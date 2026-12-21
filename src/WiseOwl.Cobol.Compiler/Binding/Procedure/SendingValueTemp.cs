@@ -661,11 +661,23 @@ internal sealed class SendingValueTemp(BinderContext ctx)
 
     /// <summary>The held form of <paramref name="all"/> (<see cref="MaterializeTableAll"/>) as its enumeration over the temporary table and the
     /// <see cref="BoundHoldTableAll"/> that fills it, for the caller to place: the pending list (<see cref="FreezeTableAll"/>), or a VALIDATE
-    /// condition's evaluation steps, whose element store is <paramref name="copy"/> (given the held element's place; null for the identity
-    /// copy) and reads each element's default where one is established (§2023:13.18.17.4 GR1, <c>ValidateBinder.ReadOf</c>). Null as
-    /// <see cref="MaterializeTableAll"/> is.</summary>
-    internal (TableAllPlace Held, BoundHoldTableAll Hold)? HoldTableAll(TableAllPlace all, string tag, Func<Place, BoundStatement>? copy)
+    /// condition's evaluation steps, whose element store is <paramref name="copy"/> (given the source element's place and the held element's;
+    /// null for the identity copy) and reads each element's default where one is established (§2023:13.18.17.4 GR1,
+    /// <c>ValidateBinder.ReadOf</c>). A reference-modified argument views each element (<c>IntrinsicBinder</c>; §2023:8.4.3.3.4 GR5), so the
+    /// whole elements are held and each held element is viewed the same way: a table of the modification's own description would be a
+    /// table of run-time-length items. Null as <see cref="MaterializeTableAll"/> is.</summary>
+    internal (TableAllPlace Held, BoundHoldTableAll Hold)? HoldTableAll(TableAllPlace all, string tag, Func<Place, Place, BoundStatement>? copy)
     {
+        if (all.Element is RefModPlace refMod)
+        {
+            var whole = refMod.Inner is NumericImagePlace or GroupImagePlace or NatImagePlace or BitImagePlace ? ((PlaceDecorator)refMod.Inner).Inner : refMod.Inner;
+            if (HoldTableAll(new TableAllPlace(whole, all.Indices, all.Counts), tag, copy) is not { } wholeHeld) return null;
+            var heldCell = wholeHeld.Held.Element;
+            var view = ctx.Refs.RefMods.RefModView(heldCell.Item, heldCell, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength))
+                ?? throw new InvalidOperationException($"SendingValueTemp: the held table(ALL) cell '{heldCell.Item.DisplayName}' has no view of the reference "
+                    + "modification its source element takes, which is of the same description");
+            return (new TableAllPlace(view, wholeHeld.Held.Indices, wholeHeld.Held.Counts), wholeHeld.Hold);
+        }
         long capacity = 1;
         bool dynamic = false;
         foreach (var level in all.Counts)
@@ -712,7 +724,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
             (count, heldCount) = (numberPlace, new AllCount.Odo(numberPlace, 0, (int)capacity));
         }
         var heldAll = new TableAllPlace(heldElement, held, [heldCount]);
-        return (heldAll, new BoundHoldTableAll(all, heldAll, count, copy?.Invoke(heldElement) ?? IdentityStore(element, model.Item, heldElement)));
+        return (heldAll, new BoundHoldTableAll(all, heldAll, count, copy?.Invoke(all.Element, heldElement) ?? IdentityStore(element, model.Item, heldElement)));
     }
 
     /// <summary>The intermediate result item's description: the cloned model plus, for a run-time-length

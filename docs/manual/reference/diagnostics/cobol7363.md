@@ -1,6 +1,6 @@
 ---
 title: "COBOL7363"
-description: "A VALIDATE operand holds an element or a clause this implementation does not yet validate (an element whose storage or occurrences cannot be reached or…"
+description: "A VALIDATE operand holds an element this implementation does not yet validate (an element whose storage, occurrences or default value cannot be reached…"
 sidebar:
   order: 787
 ---
@@ -18,80 +18,29 @@ sidebar:
 - **Rule:** ISO [§2023:14.9.50.4 GR7](../../../standard/2023/clause-14-9-50/#14-9-50-4-gr7); ISO/IEC 1989:2002 §14.8.46.3 GR6, GR7
 - **At `--std 85`:** The VALIDATE statement and its data-division clauses are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A VALIDATE operand holds an element or a clause this implementation does not yet validate (an element whose storage or occurrences cannot be reached or counted, an edited item, or a DEFAULT clause naming another element of the operand), and the VALIDATE facility is built in stages: validating only the part of the operand that is built would report as valid a record the standard calls invalid, so the statement is refused.
+A VALIDATE operand holds an element this implementation does not yet validate (an element whose storage, occurrences or default value cannot be reached, counted or held): validating only the part of the operand that is built would report as valid a record the standard calls invalid, so the statement is refused.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-The operand of a VALIDATE statement holds an element or a clause that WiseOwl COBOL does not yet validate. The standard
-defines these programs; the refusal is this implementation's. The VALIDATE facility is built in stages, and validating
-only the part of the operand that is built would report as valid a record that the standard calls invalid, so the whole
-statement is refused. The message names the part of the operand. The cases are:
+The operand of a VALIDATE statement holds an element whose storage, number of occurrences or default value is in a
+form the VALIDATE statement cannot reach, count or hold. The standard defines such a program; the refusal is this
+implementation's. Validating only the part of the operand that is built would report as valid a record that the
+standard calls invalid, so the whole statement is refused. The message names the part of the operand.
 
-- a variable-length group (one that holds a dynamic-length item or a dynamic-capacity table) whose description carries a
-  DESTINATION clause, as in the example;
-- a GLOBAL record of a containing program, validated in a contained program, when one of its clauses or conditions
-  evaluates a user-defined function or a method at each use;
-- a condition that reads an element with a default value through a table(ALL) function argument;
-- an element whose storage, number of occurrences or default value is in a form the VALIDATE statement cannot reach.
+Every operand form that WiseOwl COBOL is known to accept is validated, so no known program draws this code. It stands
+in front of a storage form that the compiler could describe later and the VALIDATE statement would not yet reach.
 
 The message cites [§2023:14.9.50.4 GR7](../../../standard/2023/clause-14-9-50/#14-9-50-4-gr7), which sets how a VALIDATE
-statement processes the tables in its operand.
-
-To fix it, describe the items that the VALIDATE statement checks with fixed sizes, as `PIC X(20)` in place of
-`PIC X DYNAMIC LENGTH LIMIT 20`, or validate the record in the program that declares it. The VALIDATE statement is
-COBOL-2002 and later.
+statement processes the tables in its operand. If a program draws it, report the program: it is a case the VALIDATE
+statement does not reach yet.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This program validates a group that holds a dynamic-length item and carries a DESTINATION clause:
+<!-- example: none: no known source draws it; every operand form the compiler accepts is validated (kb/Work PB7235) -->
 
-```cobol edition=2023 format=fixed expect=COBOL7363,COBOL0903
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. VALDYN.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  NAME-RECORD DESTINATION NAME-COPY.
-           05  NAME-TEXT       PIC X DYNAMIC LENGTH LIMIT 20.
-       01  NAME-COPY.
-           05  COPY-TEXT       PIC X DYNAMIC LENGTH LIMIT 20.
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           MOVE "ADAMS" TO NAME-TEXT
-           VALIDATE NAME-RECORD
-           DISPLAY COPY-TEXT
-           STOP RUN.
-```
-
-At `--std 2023` every VALIDATE statement and validation clause also draws the warning [COBOL0903](../cobol0903/):
-COBOL-2023 makes the VALIDATE facility obsolete ([§2023:F.2](../../../standard/2023/annex-f/#f-2), item 5). The
-corrected program is shown at `--std 2014`, where the facility is not obsolete and the program compiles with no
-diagnostic.
-
-The corrected program gives the item a fixed size. The group is valid, so the VALIDATE statement moves it to its
-destination:
-
-```cobol edition=2014 format=fixed
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. VALDYN.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  NAME-RECORD DESTINATION NAME-COPY.
-           05  NAME-TEXT       PIC X(20).
-       01  NAME-COPY.
-           05  COPY-TEXT       PIC X(20).
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           MOVE "ADAMS" TO NAME-TEXT
-           VALIDATE NAME-RECORD
-           DISPLAY COPY-TEXT
-           STOP RUN.
-```
-
-```text title="Output"
-ADAMS
-```
+The page shows no program: every operand form that the compiler accepts is validated.
 <!-- /hand:example -->

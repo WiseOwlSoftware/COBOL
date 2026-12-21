@@ -4252,7 +4252,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// the statement), so a later edition never reaches such a file and the list never needs the items;</item>
     /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
     /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6b), and the items its conditions read
-    /// (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase), which that statement evaluates (GR6c, GR6d):
+    /// (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase), which that statement evaluates (GR6c, GR6d), and the identifier-1 of its
+    /// VALIDATE-STATUS clauses, which that statement moves (GR6e):
     /// DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element; and the items its VARYING
     /// clause's arithmetic expressions name, which that statement evaluates for each occurrence (§2002:13.16.62.3 GR3), with no global-name
     /// rule either (§2002:13.16.62.2).</item>
@@ -4285,8 +4286,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return roots;
     }
 
-    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier, DESTINATION identifiers, VARYING arithmetic expressions or
-    /// conditions (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase) names - an identifier itself, every data-name or index-name
+    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier, DESTINATION identifiers, VARYING arithmetic expressions,
+    /// conditions (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase) or VALIDATE-STATUS identifier-1 (which stage five moves,
+    /// §2023:13.18.62.4 GR4, with no global-name rule, §2023:13.18.62.3) names - an identifier itself, every data-name or index-name
     /// (its table) in its subscripts and reference modifier, and a condition-name's conditional variable - identified in this element's own
     /// scope, the scope the procedure phase binds the clause in (<c>ValidateBinder.ScreenClauses</c>; a GLOBAL entry is a program's, so no
     /// method scope is active). A word that identifies no single item names none here: that resolution reports it.</summary>
@@ -4299,6 +4301,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (clauses.PresentWhen is { } present) references.Add(present);
         references.AddRange(clauses.Invalid);
         references.AddRange(clauses.ContentEntries.Select(e => e.When).OfType<Antlr4.Runtime.Tree.IParseTree>());
+        references.AddRange(clauses.Status.Select(s => s.refDataReference1).OfType<Antlr4.Runtime.Tree.IParseTree>());
         foreach (var reference in references)
         {
             var tokens = ParseTreeWalk.SelfAndDescendants(reference).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
@@ -4318,11 +4321,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The items of <see cref="PlaceableItems"/> a CONTAINED program's statements can ask a place of: the ones of
     /// a global record (<see cref="DataItem.IsGlobalName"/>, ISO §2023:8.4.6.2.2 - a GLOBAL clause on the entry or on the file whose
-    /// record it is) and the ones of a root a GLOBAL name's own clauses name (<see cref="GlobalOperandRoots"/>). A contained program's <c>PlaceTable</c> takes these from each container and no others (a table over every container item built places no contained program could ask for).</summary>
+    /// record it is), the ones of a root a GLOBAL name's own clauses name (<see cref="GlobalOperandRoots"/>) and the ones of a temporary the screen of
+    /// those clauses made (<see cref="ValidationClauseBindings.ScreenTemps"/>). A contained program's <c>PlaceTable</c> takes these from each container and no others (a table over every container item built places no contained program could ask for).</summary>
     internal IEnumerable<DataItem> GlobalPlaceableItems()
     {
         var operandRoots = GlobalOperandRoots();
-        return PlaceableItems().Where(i => i.IsGlobalName || operandRoots.Contains(i.Root));
+        var screenTemps = State.ValidationBindings.ScreenTemps;
+        return PlaceableItems().Where(i => i.IsGlobalName || operandRoots.Contains(i.Root) || (i.Root is { } root && screenTemps.Contains(root)));
     }
 
     /// <summary>The SUBORDINATE items of this forest's own TYPEDEF templates (<see cref="AllTypeDecls"/>, kept

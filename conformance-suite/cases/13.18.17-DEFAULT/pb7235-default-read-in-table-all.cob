@@ -13,7 +13,7 @@
       *> that data item, and where stage one established its default
       *> the reference "uses the default value rather than the actual
       *> content of the item" (§2023:13.18.17.4 GR1). An element of
-      *> PIC 9 holding a space is invalid on format (GR1 a); its
+      *> PIC 9 holding a space is invalid on format (GR1a); its
       *> default is literal-1 (GR2): V 4, W 9, U 5.
       *>   F  INVALID WHEN SUM (V (ALL)) > 7
       *>   G  INVALID WHEN SUM (U (ALL)) > 9, U OCCURS DEPENDING ON CNT
@@ -80,9 +80,11 @@
            VALIDATE T (2)
            DISPLAY "[" MSGS "]"
            MOVE "1 A" TO R2
+           MOVE "*" TO MY
            VALIDATE R2
            DISPLAY "[" MY "]"
            MOVE "12A" TO R2
+           MOVE "*" TO MY
            VALIDATE R2
            DISPLAY "[" MY "]"
            STOP RUN.

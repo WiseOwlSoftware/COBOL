@@ -1,9 +1,9 @@
 ---
 order: 3
 ---
-3. **VALIDATE facility** (§2023:14.9.50, §2023:13.16–13.18, F.2 item 5 / **Annex A.4.14**, claimed *Partial* in §5): implemented, and documented here for the cases it
-   still refuses by name, **COBOL7363** (kb/Work PB7235), each an Error because validating part of an operand would call a record valid that
-   the standard calls invalid:
+3. **VALIDATE facility** (§2023:14.9.50, §2023:13.16–13.18, F.2 item 5 / **Annex A.4.14**, claimed in §5): implemented, and documented here. Where the statement reaches no storage, occurrence count or default for an operand
+   part it refuses by name, **COBOL7363**, an Error because validating part of an operand would call a record valid that the standard calls
+   invalid; no known program draws it:
    * the `VALIDATE` **statement** (§2023:14.9.50; ISO/IEC 1989:2002 §14.8.46): **implemented** (`docs/rearchitecture/DESIGN-validate-facility.md`): the statement, its operands (one implicit VALIDATE per identifier-1,
      §2023:14.9.50.4 GR3), the elements of the operand with a table's occurrences looped (GR2, GR7 b), stage one's PICTURE/USAGE
      format check of numeric, alphabetic, boolean and edited items (GR6 a; an edited item's content is one its PICTURE admits,
@@ -18,7 +18,8 @@ order: 3
      is the ordinary **COBOL1639**) and screened against SR1 (reference-modified, or not described in the file, linkage, local-storage or
      working-storage section, **COBOL4777**), SR2 (class index, message-tag, object or pointer, **COBOL4778**), SR4 (a 66-level entry) and
      SR5 (ANY LENGTH), **COBOL4779**. SR3 (an entry within identifier-1 whose VALIDATE-STATUS clause names identifier-1 or an item within it) is **COBOL4779**, and SR6 is
-     **COBOL1607**. An operand part whose storage the element walk cannot reach is refused by name, **COBOL7363**, never validated in part.
+     **COBOL1607**. An operand part whose storage the element walk cannot reach is refused by name, **COBOL7363**, never validated in part;
+     no known program reaches such a part.
      Pinned by `conformance:cases/14.9.50-VALIDATE/*` and the control
      `conformance:wiseowl/cases/14.9.50-VALIDATE/pb3568-validate-legal-operands-inert`.
    * the **`DEFAULT` and `DESTINATION` clauses** (§2023:13.18.17, §2023:13.18.18; built with the statement's stage two):
@@ -26,8 +27,12 @@ order: 3
      SR2, DESTINATION SR1) through the MOVE statement's own screen; each is written at most once in an entry (**COBOL2423**). Their operands
      name what the entry's own source element sees (a method's items for a method's entry); a contained program's VALIDATE of its
      container's GLOBAL record distributes by the container's clauses through the operands the container bound in its own scope (a local
-     item of the container, or a name the contained program re-declares, is the container's item), and only
-     an operand that evaluates a function at each use is refused there (**COBOL7363**). GR9 and GR10 refuse only an overlap certain at compile time (another occurrence of the operand's
+     item of the container, or a name the contained program re-declares, is the container's item), a function an operand activates
+     included, which runs in the contained program's statement
+     (`conformance:cases/13.18.18-DESTINATION/pb5577-destination-contained-function`,
+     `conformance:cases/14.9.50-VALIDATE/pb7235-validate-contained-activations`). A variable-length group has a default value and a
+     DESTINATION as any group does, its all-spaces test (§2023:13.18.17.4 GR1 b) made over its current content
+     (`conformance:cases/13.18.17-DEFAULT/pb7235-default-variable-length-group`). GR9 and GR10 refuse only an overlap certain at compile time (another occurrence of the operand's
      table is legal). Pinned by
      `conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination` and its refusals.
    * the **`CLASS` clause** (§2023:13.18.11) and the `VALUE` clause's **format-5 content-validation entry** (§2023:13.18.63;
@@ -37,8 +42,8 @@ order: 3
      bound by the class condition's own rules (§2023:8.8.4.4.3), and a named format-5 entry is also an ordinary condition-name
      (§2023:13.16.4 GR4). A WHEN condition reads the default value stage one establishes for an element of the operand
      (§2023:13.18.17.4 GR1), as the INVALID clause does below. A container's entry with a WHEN phrase validated in a contained program
-     is checked by the condition the container bound in its own scope (see the INVALID clause below); refused by name (**COBOL7363**)
-     there only when the condition activates a function or a method. A group's CLASS clause checks a numeric, numeric-edited or boolean subordinate of usage
+     is checked by the condition the container bound in its own scope, the functions it activates included (see the INVALID clause
+     below). A group's CLASS clause checks a numeric, numeric-edited or boolean subordinate of usage
      display or national on its characters (§2023:13.18.11.4 GR3, GR4):
      `conformance:cases/13.18.11-CLASS/pb7235-group-class-numeric-subordinate`. Over a subordinate whose usage is neither, only NUMERIC over
      a numeric item applies, as the class condition over the item; every other test leaves it unchecked (section 3,
@@ -62,9 +67,12 @@ order: 3
      container's GLOBAL record evaluates the container's PRESENT WHEN, INVALID and content-validation WHEN conditions as the container
      bound them, in its own scope (§2023:8.4.6.2.1 GR3a: a local item or condition-name of the container, or a name the contained program
      re-declares, is the container's), with the VARYING counters and default values its own statement establishes:
-     `conformance:cases/14.9.50-VALIDATE/pb7235-validate-contained-conditions`; refused by name (**COBOL7363**) there only when a
-     condition activates a function or a method (`conformance:cases/13.18.31-INVALID/pb7235-invalid-contained-function`). Refused by
-     name too: a condition that reads a defaulted element through a table(ALL) argument (§2023:15.3). When identifier-1 is a table element, a reference to an occurrence outside it reads the content, since no default is
+     `conformance:cases/14.9.50-VALIDATE/pb7235-validate-contained-conditions`, a function the condition activates running at each
+     evaluation in the contained program's statement (§2023:8.4.3.2.4 GR1;
+     `conformance:cases/13.18.31-INVALID/pb7235-invalid-contained-function`). A table(ALL)
+     function argument is "as if each table element associated with that subscript position were specified" (§2023:15.3 AR14), so each
+     element it enumerates reads its default where one is established, a reference-modified argument each element's modification of the
+     value read: `conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-table-all`. When identifier-1 is a table element, a reference to an occurrence outside it reads the content, since no default is
      established for an item outside the operand: decided at compile time for literal subscripts
      (`conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-other-occurrence`) and at run time otherwise, in every storage
      form a table takes (`conformance:cases/13.18.17-DEFAULT/pb7235-validate-condition-reads-run-time-occurrence`,
@@ -84,16 +92,19 @@ order: 3
      (GR1, an `Int128`) established at every stage for each occurrence of its table the statement processes, FROM for the first and BY
      added for each later one, in the order the clause writes them (GR3), and readable as a subscript of a DESTINATION receiver, in the
      DEFAULT identifier, and in the WHEN, INVALID WHEN and PRESENT WHEN conditions of its entry and the entries below (GR4, SR2). A DEFAULT
-     identifier that reads a counter is established again at each occurrence; refused by name (**COBOL7363**) where a stage-two move
-     writes the storage it reads, or a condition reads such an element's default. A noninteger FROM or BY value sets the fatal
+     identifier that reads a counter is established again at each occurrence and held per occurrence, so a stage-two move into the storage
+     it reads changes no default (`conformance:cases/13.18.17-DEFAULT/pb7235-default-held-per-occurrence`), an element of a
+     dynamic-capacity table's included (`conformance:cases/13.18.17-DEFAULT/pb7235-default-dynamic-capacity-occurrence`); one occurrence of
+     a table in a BASED, EXTERNAL or REDEFINES record is addressed by the occurrence numbers its reference gives
+     (`conformance:cases/14.9.50-VALIDATE/pb7235-validate-view-occurrence`). A noninteger FROM or BY value sets the fatal
      **EC-VALIDATE-VARYING** when its checking is enabled and the statement ends unsuccessful (GR6; a RESUME NEXT STATEMENT continues
      after it). SR1 (no OCCURS clause), SR2 (data-name-1 defined elsewhere) and SR3 (data-name-1 in its own FROM) are **COBOL9097**.
      ⚖ Implementor choice where the standard is silent: when identifier-1 is one occurrence of a table whose entry writes the clause
      (§2023:14.9.50.4 GR7 a), its counters hold the values GR3 gives that occurrence, set for occurrence 1 and advanced through the one
      identifier-1's subscript names, at each stage; GR7 b and GR3 speak only of the repetitions the statement processes, and this is the
      value the same occurrence holds when the whole table is validated. A contained program validating its container's GLOBAL record
-     evaluates the expressions as the container bound them (a local item of the container is the container's); refused by name
-     (**COBOL7363**) there only when one activates a function. Pinned by
+     evaluates the expressions as the container bound them (a local item of the container is the container's), a function one
+     activates included. Pinned by
      `conformance:cases/13.18.64-VARYING/pb5577-validate-varying`, `pb5577-validate-varying-default-noninteger`,
      `pb5577-validate-varying-pinned`, `pb5577-validate-varying-contained` and its refusals.
    * the **`VALIDATE-STATUS` / `VAL-STATUS` clause** (§2023:13.18.62), built with the statement's stage five: each clause is screened once per
