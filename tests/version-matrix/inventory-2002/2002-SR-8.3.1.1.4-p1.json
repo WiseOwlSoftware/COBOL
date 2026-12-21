@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.1.4-p1",
+ "rule-digest": "6b7bc15dfe6a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_4-p1; conformance:cases/8.3.2-COBOL-words/pb655_context_sensitive_user_words",
+ "notes": "§2002:8.3.1.1.4 p1 context-sensitive words are reserved only in the formats in which they are specified (8.10 lists CYCLE for EXIT, ERASE for the screen entry). 2002-SR-8_3_1_1_4-p1 uses CYCLE as a data-name (ADD 1 TO CYCLE gives 4) and passes at 2002; a compiler reserving CYCLE everywhere would refuse it. pb655_context_sensitive_user_words (accept 85, 2002) passes at 2002 and shows the same word as a user word and in its keyword context."
+}

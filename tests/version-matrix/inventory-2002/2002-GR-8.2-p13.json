@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p13",
+ "rule-digest": "8d2e3ddbae4f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#SetLocaleBinder; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromUserDefault; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromSystemDefault",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p13",
+ "notes": "§2002:8.2 p13: the ability to set LC_MESSAGES and LC_NUMERIC is provided. The case (accept 2002, run at --std 2002, MATCH) has SET LOCALE LC_NUMERIC TO USER-DEFAULT, SET LOCALE LC_MESSAGES TO USER-DEFAULT and SET LOCALE LC_NUMERIC TO SYSTEM-DEFAULT compile and run; refusing either category would fail the translation. SetLocaleBinder accepts all seven category words. Querying is by SET ... TO LOCALE LC_ALL (save), not run here."
+}

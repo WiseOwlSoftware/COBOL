@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.1-p2",
+ "rule-digest": "aff24d01cf31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "test-ref": "conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-p2",
+ "notes": "§2002:8.3.1.1 p2. >>DEFINE ALPHA AS 5 with 01 ALPHA PIC 9 VALUE 3: >>IF ALPHA = 5 selects the MOVE/DISPLAY (present only if the compilation variable is read) and DISPLAY shows the data item 3; matches .out at 2002. Sharing the word with a data-name is shown; other word types are not."
+}

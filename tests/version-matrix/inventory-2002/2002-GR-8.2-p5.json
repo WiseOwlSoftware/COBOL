@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p5",
+ "rule-digest": "aafe121622ed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromUserDefault",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p5",
+ "notes": "§2002:8.2 p5: at activation the current runtime locale is the user default. The case compares LOCALE-DATE before any SET with LOCALE-DATE after SET LOCALE LC_ALL TO USER-DEFAULT and passes at --std 2002 (SAME); activation to any locale other than the user default would print DIFFERENT. It cannot tell activation-to-system-default from activation-to-user-default where the two coincide (the system default is implementor-defined). The LocaleState constructor sets the current locale to UserDefault; a later SET establishes another locale, which remains until the next SET."
+}

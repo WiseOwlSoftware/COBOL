@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.1.1-p13",
+ "rule-digest": "8bfc01a00ff5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.MakeUnit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#CallBinder.BindCall",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-p13; conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-p9",
+ "notes": "§2002:8.3.1.1.1 p13: AS phrases take only the externalized name (a literal); CALL accepts the externalized name. CALL \"SUBX\" reaches SUB-PROG AS \"SUBX\" (p13 case), CALL \"EXTSUB\" reaches EXTSUB without AS (p9 case), both at 2002. Probe: PROGRAM-ID. S AS SUBX (a word, no constant SUBX) is refused COBOL1794; CALL \"SUB-PROG\" on a program with AS \"SUBX\" is not found."
+}
