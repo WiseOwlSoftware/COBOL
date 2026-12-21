@@ -1,8 +1,8 @@
 # DESIGN - the VALIDATE facility (data validation, input distribution, error indication)
 
-> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1 to S5 BUILT; Annex A.4.14 claimed Partial (`docs/conformance/5/A.4.14.md`) until the COBOL7363 refusals of kb/Work PB7235 are built.**
-> The VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`) with all five stages; the cases it still refuses by name (COBOL7363) are kb/Work
-> PB7235 and `docs/conformance/4/VALIDATE.md`. COBOL1580, COBOL1708 and COBOL1710 are retired.
+> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1 to S5 BUILT; Annex A.4.14 claimed (`docs/conformance/5/A.4.14.md`).**
+> The VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`) with all five stages; COBOL7363 is the guard where it reaches no storage
+> for an operand part, and no known program draws it (`docs/conformance/4/VALIDATE.md`). COBOL1580, COBOL1708 and COBOL1710 are retired.
 > Work register: kb/Work (the 2002 rows) with the 2023 rows of the same clauses.
 
 ## 1. Why the decline ends
@@ -64,7 +64,8 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   one counter scope `ReferenceResolver.VaryingScope`), declared by each stage's loop and set at the start of each occurrence, FROM for
   the first and BY added after (§2023:13.18.64.4 GR3), before the default values that read it (`ValidateLoop.Establishes`). Such a default
   depends on the occurrence, so it is held in a grid with one cell per occurrence of every table the element lies in
-  (`CompilerTemps.CreateGrid`, `ValidateBinder.HeldDefault`) and assigned by stage one to the cell of each occurrence it processes
+  (`CompilerTemps.CreateGrid`, `ValidateBinder.HeldDefault`; a dynamic-capacity table's dimension is a dynamic-capacity table of the grid,
+  whose capacity grows as stage one stores a cell, `conformance:cases/13.18.17-DEFAULT/pb7235-default-dynamic-capacity-occurrence`) and assigned by stage one to the cell of each occurrence it processes
   (§2023:13.18.17.4 GR1); every later reference, the element's own stages and a condition's reference to any occurrence alike, reads the
   cell of the occurrence it names (`ValidateBinder.HeldAt`), and a stage-two move into the identifier's storage changes no default. The value lands
   through `VaryingCounters.Integer` (the runtime's one noninteger test, shared with report writer's EC-REPORT-VARYING); a noninteger
@@ -80,7 +81,13 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   with `DEFAULT 1` selects its format by the default). `MemberCursor.Child` is null for a non-canonical view of a Tier-B class
   (INITIALIZE skips a redefinition), so `ValidateBinder.ChildCursor` builds that view's place as a reference to it is built,
   `PlaceBuilder.PlaceForItem` at the occurrence numbers of the tables above it.
-- An element or operand whose storage no cursor reaches is refused by name, COBOL7363, never validated in part.
+- The occurrence numbers of identifier-1 (the key a VARYING counter, a VALIDATE-STATUS indicator and a per-occurrence default are
+  addressed by, §2023:14.9.50.4 GR7 a) are `PlaceCursor.OccurrencePositions`: a structural path's table segments, or for a Tier-B window
+  (a BASED, EXTERNAL or REDEFINES record) the numbers the window carries (`RedefViewPlace.Occurrences`), which its byte offset folds away
+  (`conformance:cases/14.9.50-VALIDATE/pb7235-validate-view-occurrence`).
+- An element or operand whose storage no cursor reaches is refused by name, COBOL7363, never validated in part. No known program reaches
+  one of these guards (`ValidateBinder.Unbuilt`): each stands where the place model answers null, so a storage form added later is refused
+  rather than validated in part.
 - No C# text in the bound node. The emitter (`Lowering/Verbs/ValidateEmitter.cs`) renders the
   plan; the five stage loops run over ALL elements before the next stage (GR4), so the emitter lays the stages out as five
   passes over the same element list, never one pass per element.
@@ -140,8 +147,10 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    WHEN phrase activates a function is built: the function runs once per check, in stage three. A container's GLOBAL entry validated in a
    contained program is checked by the condition the container's screen bound in its own scope (`ValidateBinder.ScreenCondition`,
    `ValidationClauseBindings.TryCondition`; section 6, S2's contained-program paragraph), with the counters and defaults the contained
-   program's statement establishes. NOT YET, COBOL7363: such a condition that activates a function or a method (a staged evaluation the
-   screen cannot hand to another program).
+   program's statement establishes. A condition that activates a function or a method is recorded with its activations (a
+   `BoundUdfEvaluated`), which the contained program's statement runs at each evaluation (§2023:8.4.3.2.4 GR1), through the temporaries the
+   screen made, bridged into the contained program (`ValidationClauseBindings.ScreenTemps`, `InheritStep.BridgeScreenTemps`;
+   `conformance:cases/13.18.31-INVALID/pb7235-invalid-contained-function`).
 4a. **The default value a condition reads (S4 built).** §2023:13.18.17.4 GR1: where stage one establishes a default value, "any subsequent
    reference to that data item during the execution of the current VALIDATE statement uses the default value rather than the actual content of
    the item". The WHEN phrase of a content-validation entry (stage three) and the INVALID clause (stage four) run after stage one, so
@@ -165,8 +174,12 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    its selection there, and the argument of a function activated ahead of the test reads its selection filled ahead of the activation: the
    substitution is a policy over the generated `BoundOperandRewrite`, so every place the reference walk counts as a reference is
    substituted (`conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-position`,
-   `conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-function-argument`). NOT YET, COBOL7363: a reference through another view of
-   the item, a table(ALL) argument (`TableAllPlace`, §2023:15.3), whose selection would be a table of the element's occurrences. When identifier-1 is a table element,
+   `conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-function-argument`). A reference through another view of the item (a national
+   or bit group's character string) reads the same view of its selection. A table(ALL) function argument (`TableAllPlace`, §2023:15.3 AR14)
+   reads each element it enumerates: its selection is the held form of the enumeration (`SendingValueTemp.HoldTableAll`, the
+   `BoundHoldTableAll` a function argument's hold makes), each element stored by `select(r)` for that element, and a reference-modified
+   argument holds whole elements and modifies each held one (`ValidateBinder.AllRead`;
+   `conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-table-all`). When identifier-1 is a table element,
    a reference to an occurrence outside the operand reads the content: `ReadOf` decides from the two extents where both occurrences are
    literal (`StorageExtent.OfStore`), and otherwise selects the default only while the model's run-time test holds
    (`StorageExtent.WithinAtRunTime`: each table step's occurrence position equal, level by level, and a window's byte offset inside the
@@ -232,10 +245,20 @@ OCCURS takes one status per occurrence (GR8).
   its screen binds each GLOBAL entry's condition once (`ValidateBinder.ScreenCondition`) and records it
   (`ValidationClauseBindings.RecordCondition`), the items its words name, a condition-name's conditional variable included, are bridged
   with the operands' roots (`DataBinder.ValidationOperandItems`), and the contained program's statement evaluates the recorded condition
-  through `ValidateBinder.BindWhen`, which substitutes its default reads (section 4a). NOT in S2: a container's clause operand that evaluates a function or a method at each use (a staged
-  evaluation the screen cannot hand to another program; COBOL7363), a variable-length group (a dynamic-length item or a dynamic-capacity
-  table below it, §2023:8.5.1.12.1) with a DESTINATION clause (COBOL7363). A group above an OCCURS DEPENDING table is no variable-length
-  group: its DESTINATION moves it at the length its held count gives.
+  through `ValidateBinder.BindWhen`, which substitutes its default reads (section 4a). A GLOBAL entry's operands are resolved by the screen
+  as a statement of the container resolves them (`ValidateBinder.ResolveOperands`): a DESTINATION receiver identified at its store, the
+  DEFAULT identifier's identification kept, and what the resolution staged (`ClauseOperands.Staged`, `ClauseOperands.ReceiverBrackets`)
+  carried for the contained program's statement, as are the VARYING expressions the screen bound. A function such an operand activates runs
+  in the contained program's statement, through the screen's temporaries, which every contained program bridges and places
+  (`ValidationClauseBindings.ScreenTemps`: they exist only after the container's procedure phase, so `InheritStep.BridgeScreenTemps` adds
+  them before the contained program's procedure division binds, and `DataBinder.GlobalPlaceableItems` lists them):
+  `conformance:cases/13.18.18-DESTINATION/pb5577-destination-contained-function`,
+  `conformance:cases/14.9.50-VALIDATE/pb7235-validate-contained-activations`. The identifier-1 of a VALIDATE-STATUS clause, which stage five
+  moves, is bridged with the other operands (`DataBinder.ValidationOperandItems`). A variable-length group (a dynamic-length item below it,
+  §2023:8.5.1.12) has a default value as any group does: its all-spaces test (§2023:13.18.17.4 GR1 b, c) is the §2023:8.8.4.2.17 comparison
+  with the empty carrier of its shape (`ConditionRenderer.VariableLengthGroupRelational`), and its default temporary, DEFAULT identifier and
+  DESTINATION moves are the GR9 group moves (`conformance:cases/13.18.17-DEFAULT/pb7235-default-variable-length-group`). A group above an
+  OCCURS DEPENDING table is no variable-length group: its DESTINATION moves it at the length its held count gives.
   A DEFAULT identifier that is an earlier element of the operand (GR10's exception) is read as a condition reads it (`ValidateBinder.ReadOf`):
   that element's own default where stage one establishes it, its content otherwise (§2023:13.18.17.4 GR1, GR2). The element's default is held
   first, and the selection steps run ahead of the move into the temporary (`ValidateDefault.Reads`). A later reference to a defaulted item by stages three and four is built in S3 (the content check) and S4
@@ -246,7 +269,7 @@ OCCURS takes one status per occurrence (GR8).
   an ordinary condition-name, §2023:13.16.4 GR4). `ValidateBinder.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
   per entry, COBOL9446, and binds each CLASS operand once as a class condition; a FALSE phrase on a format-5 entry is COBOL9446 and the
   format's connective pairing (SR29) COBOL2177. A container's entry with a WHEN phrase validated in a contained program is checked by the
-  condition the container bound (section 4); NOT in S3, COBOL7363: such a WHEN condition that activates a function or a method. `ValidateBinder.GroupClassCheck` decides how a group's CLASS test applies to each subordinate: an item of the test's own
+  condition the container bound (section 4), the functions it activates included. `ValidateBinder.GroupClassCheck` decides how a group's CLASS test applies to each subordinate: an item of the test's own
   classes as it is; an item of another class whose usage is display or national (numeric, numeric-edited, boolean) on its characters,
   a reference-modified view of its whole storage (§2023:13.18.11.4 GR3: "each character of the value"; `ClassView.Characters`); an item
   of another usage, which holds no characters, only for NUMERIC over a numeric item, as the class condition over the item, and
@@ -258,8 +281,8 @@ OCCURS takes one status per occurrence (GR8).
   EC-VALIDATE-VARYING, BUILT, section 2; the edited-picture format check, BUILT, section 4; the held occurrence count, GR7 c, BUILT, section 2;
   the RECORD VARYING fill, GR8, BUILT, section 2)**.
 - **S5 (BUILT)** VALIDATE-STATUS (stage five, section 5), COBOL1708 and `DeclinedFacilityPass` deleted, the grammar fragment renamed
-  `CobolValidation.g4`, `docs/conformance/` module A.4.14 claimed Partial, rows closed by `record_verdicts`. The remaining COBOL7363 refusals are
-  kb/Work PB7235 (their inventory rows are PARTIAL).
+  `CobolValidation.g4`, `docs/conformance/` module A.4.14 claimed, rows closed by `record_verdicts`. The remaining COBOL7363 sites are
+  guards no known program reaches (kb/Work PB7235 landed; Annex A.4.14 claimed).
 
 ## 7. Tests
 

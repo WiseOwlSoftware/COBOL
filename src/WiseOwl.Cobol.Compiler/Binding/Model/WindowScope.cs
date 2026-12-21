@@ -32,6 +32,13 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     /// components per occurrence — the ordinal twin of <see cref="Terms"/>.</summary>
     public IReadOnlyList<OffsetTerm> OrdinalTerms { get; init; } = [];
 
+    /// <summary>The occurrence number of every table the scope's items lie in, outermost first: the levels above the class
+    /// (the enclosing element a reference's leading subscripts select) and each level <see cref="Cross"/> crossed, fixed or
+    /// dynamic. A window carries them (<see cref="RedefViewPlace.Occurrences"/>), so a statement that keeps a value per
+    /// occurrence of an element (a VALIDATE default, <c>PlaceCursor.OccurrencePositions</c>) knows which occurrence a view is.
+    /// Null when the scope was entered through a window that does not know them.</summary>
+    public IReadOnlyList<Position>? Occurrences { get; init; } = [];
+
     /// <summary>⛔ THE ONE STEP ACROSS AN OCCURS LEVEL, the scope at occurrence <paramref name="index"/> of
     /// <paramref name="level"/>. A fixed level displaces the window by <see cref="FixedLevelTerm"/>, its BIT twin by the
     /// level's bit stride (`PIC 1(4) USAGE BIT OCCURS 6` strides 4 bits; ALIGNED strides whole bytes,
@@ -46,12 +53,15 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     /// out of a REDEFINES, so only a cell surface puts one in a class).</summary>
     public WindowScope? Cross(DataItem level, Position index, OccurrenceBound? bound)
     {
+        IReadOnlyList<Position>? occurrences = Occurrences is null ? null : [.. Occurrences, index];
         if (level.IsDynamicTable)
             return TableIn(level)?.Add(DynTableSegment.OfCell(index)) is { } element
                 ? new WindowScope(element, element.Add(CellBackingSegment.Instance), OrdinalBase: null, Entry: null, ScopeTable: level)
+                    { Occurrences = occurrences }
                 : null;
         return this with
         {
+            Occurrences = occurrences,
             Terms = [.. Terms, FixedLevelTerm(level, index, bound)],
             BitTerms = [.. BitTerms, new OffsetTerm(index, BitLayout.StrideBits(level), bound)],
             OrdinalTerms = Cell is null ? OrdinalTerms : [.. OrdinalTerms, new OffsetTerm(index, CellComponents.PerOccurrence(level), bound)],
@@ -89,7 +99,8 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     /// <see cref="Terms"/>), <paramref name="runtimeByteDisplacement"/> being the run-time part a BIT member's window needs
     /// (<see cref="RedefViewPlace.For"/>).</summary>
     public RedefViewPlace ViewOf(DataItem item, Position byteOffset, Position? runtimeByteDisplacement) =>
-        RedefViewPlace.For(Backing, item, byteOffset, runtimeByteDisplacement, BitTerms, Cell, Cell is null ? null : OrdinalOf(item));
+        RedefViewPlace.For(Backing, item, byteOffset, runtimeByteDisplacement, BitTerms, Cell, Cell is null ? null : OrdinalOf(item))
+            with { Occurrences = Occurrences };
 
     /// <summary>⛔ THE ONE DISPLACEMENT TERM OF A FIXED OCCURS LEVEL: <c>(index − 1) ×</c> the
     /// level's per-occurrence STORAGE extent, <see cref="DataItem.ByteWidth"/> — never its character-position count,

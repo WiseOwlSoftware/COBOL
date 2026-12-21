@@ -83,8 +83,11 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             var levels = SubscriptLevelsWithin(item, sc);
             if (indexExprs.Count != outerCount + levels.Count) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }   // an item-path caller's count
             if (BuildBackingPath(sc, [.. indexExprs.Take(outerCount)]) is not { } classBacking) { gap = new(DeferredShape.NestedClassBacking, item); return null; }
+            var outer = indexExprs.Take(outerCount).ToList();
             indexExprs = [.. indexExprs.Skip(outerCount)];
             if (WindowScopeOf(classBacking, BuildCellPath(sc), levels, indexExprs, CellOrdinalBase(sc), OdoReferenceCheckFor) is not { } scope) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
+            // The window's occurrence numbers: the enclosing element's, then each in-class level's (WindowScope.Occurrences).
+            scope = scope with { Occurrences = [.. outer, .. scope.Occurrences ?? []] };
             // A dynamic-capacity table referenced by its subscript IS its element, at offset zero of the element cell.
             Position origin = new PositionConstant(scope.StaticOffsetOf(item));
             // A BASED class's window is displaced by the data-address pointer's runtime offset (ISO §2023:13.18.5

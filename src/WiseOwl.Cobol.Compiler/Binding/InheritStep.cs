@@ -89,6 +89,28 @@ internal static class InheritStep
         DropShadowed(data);
     }
 
+    /// <summary>The third half of <paramref name="unit"/>'s inheritance, before its procedure division binds and after every container's: the
+    /// bridges of the temporaries each container's screen of its GLOBAL entries' validation clauses made
+    /// (<see cref="ValidationClauseBindings.ScreenTemps"/>). The operands and conditions that screen binds are the ones a VALIDATE statement of this
+    /// unit moves through and evaluates (§2002:14.8.46.3 GR6), function activations and the §2023:15.4 temporaries of their identification
+    /// included, so the temporaries they read and write are the container's, reached as its GLOBAL roots are. They exist only once the
+    /// container's procedure phase has run, which is why <see cref="Merge"/> cannot bridge them; their names are the container's own uid band's, so
+    /// no name of this unit spells one.</summary>
+    public static void BridgeScreenTemps(BoundUnit unit, ElementBinders binders)
+    {
+        var bridgedMembers = unit.Bridges.Select(b => b.MemberClrName).ToHashSet(StringComparer.Ordinal);
+        int depth = 0;
+        for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
+        {
+            depth++;
+            var container = binders.Of(anc).Data;
+            int d = depth;
+            foreach (var temp in container.State.ValidationBindings.ScreenTemps)
+                foreach (var bridge in container.Linkage.GlobalBridgesOf(temp, member => container.State.StorageTier.AnchorOf(member, d)))
+                    if (bridgedMembers.Add(bridge.MemberClrName)) unit.Bridges.Add(bridge);
+        }
+    }
+
     /// <summary>Once <paramref name="data"/>'s DATA DIVISION is bound AND every container's global data is inherited, an
     /// inherited GLOBAL constant, and an inherited symbolic-character (§2023:12.3.7.4 GR11a), is SHADOWED by a data-name,
     /// condition-name or index-name of the same spelling declared in a NEARER source element — this unit's own, or a nearer

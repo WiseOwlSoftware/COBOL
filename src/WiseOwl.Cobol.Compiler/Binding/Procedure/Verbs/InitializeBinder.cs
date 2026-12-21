@@ -316,9 +316,9 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// <para>An integer-literal subscript resolves at bind time and needs no emitted test; ANY OTHER subscript
     /// expression is carried as the dimension's run-time index and is tested exactly like a loop variable — it is
     /// the same one-based occurrence number, written in the same scope, and it is the very position the resolved
-    /// place carries in its own subscript. A storage form with no access path (the Tier-B window
-    /// cursor) yields the empty key, which is a length mismatch against any non-empty plan and is the ONE shape
-    /// <see cref="ExpandTableValue"/> has to fail loud on.</para></summary>
+    /// place carries in its own subscript (a Tier-B window's, <c>RedefViewPlace.Occurrences</c>). A place whose
+    /// occurrence numbers are not known yields the empty key, which is a length mismatch against any non-empty plan and
+    /// is the ONE shape <see cref="ExpandTableValue"/> has to fail loud on.</para></summary>
     private static IReadOnlyList<OccurrenceDim> SeedOccurrenceKey(Place place)
     {
         // The one reader of the occurrence numbers the place's own reference pins: PlaceCursor.OccurrencePositions.

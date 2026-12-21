@@ -43,8 +43,19 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// <see cref="ScreenStatus"/>'s, but SR4, which asks every VALIDATE statement of the group (<see cref="ScreenStatusOperands"/>).</summary>
     public void ScreenClauses()
     {
+        int temps = ctx.Data.Temps.Clones.Count;
         DeclareCounters();
-        if (!ClausesAreSyntax) return;
+        if (ClausesAreSyntax) ScreenEntries();
+        // The temporaries the screen made, which the operands, conditions and VARYING expressions of a GLOBAL entry read and write wherever a
+        // contained program evaluates them (InheritStep.BridgeScreenTemps).
+        if (ctx.Data.State.Clauses.ValidationClauseEntries.Any(c => c.Item.IsGlobalName))
+            ctx.Data.State.ValidationBindings.RecordScreenTemps(ctx.Data.Temps.Clones.Skip(temps).Select(c => c.Temp));
+    }
+
+    /// <summary>Screen each entry's clauses (<see cref="ScreenClauses"/>), and bind a GLOBAL entry's operands for the programs this element
+    /// contains as a statement of this element resolves them (<see cref="ResolveOperands"/>), with the evaluation their resolution stages.</summary>
+    private void ScreenEntries()
+    {
         foreach (var clauses in ctx.Data.State.Clauses.ValidationClauseEntries)
         {
             int errors = ctx.Edition.ErrorsRecorded;
@@ -54,13 +65,21 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             // and the VARYING counters of the entry and of the entries it is subordinate to (§2002:13.16.62.2 SR2).
             ClauseOperands? bound;
             using (ctx.Data.EnterScopeOf(clauses.Item)) bound = InCounterScope(CountersInScope(clauses.Item), () => ScreenEntry(clauses));
-            // A screen evaluates nothing: what its resolutions staged is each statement's own to bind, so operands that staged an
-            // evaluation are no operands another program can move through.
-            bool perEvaluation = host.Window.DrainPerEvaluation(mark) is not null;
+            // A screen evaluates nothing: what its resolutions staged is each statement's own to bind.
+            host.Window.DrainPerEvaluation(mark);
             if (ctx.Edition.ErrorsRecorded != errors) _refusedClauses.Add(clauses.Item);
             // A GLOBAL entry's operands, bound here in the scope of the element that declares it, for the programs it contains
-            // (ValidationClauseBindings): they never resolve the clause's words in their own scope.
-            else if (bound is not null && clauses.Item.IsGlobalName) ctx.Data.State.ValidationBindings.Record(clauses.Item, perEvaluation ? null : bound);
+            // (ValidationClauseBindings): they never resolve the clause's words in their own scope. They are resolved as a statement of this element
+            // resolves them, and what that resolution stages is carried with them, for the contained program's statement to evaluate.
+            else if (bound is not null && clauses.Item.IsGlobalName)
+            {
+                int brackets = ctx.Data.Procedure.ReceiverIdentifications.Mark();
+                var operands = ResolveOperands(clauses);
+                var receiverBrackets = ctx.Data.Procedure.ReceiverIdentifications.DrainFrom(brackets);
+                var staged = host.Window.DrainPerEvaluation(mark) ?? [];
+                if (operands is not null)
+                    ctx.Data.State.ValidationBindings.Record(clauses.Item, operands with { Staged = staged, ReceiverBrackets = receiverBrackets });
+            }
         }
     }
 
@@ -209,15 +228,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 if (declared is BoundUdfEvaluatedExpr)
                 {
                     // A function the expression activates is carried by each statement's own evaluation: bound again here, in the scope of the
-                    // element that declares the entry, which a contained program validating its container's GLOBAL record is not.
-                    if (container)
+                    // element that declares the entry. A contained program validating its container's GLOBAL record is not in that scope, and
+                    // evaluates the expression as the container's screen bound it, with the activations it carries (ValidationClauseBindings).
+                    if (!container)
                     {
-                        Unbuilt(operand.Written, $"{phrase} is written in a containing program and evaluates a function or a method at each use, which "
-                            + "this stage does not carry into a contained program");
-                        return null;
+                        if (BindCounterExpr(e, child, [.. CountersInScope(child.Parent!), .. counter.Group]) is not { } again) return null;
+                        x = again;
                     }
-                    if (BindCounterExpr(e, child, [.. CountersInScope(child.Parent!), .. counter.Group]) is not { } again) return null;
-                    x = again;
                     operand.State.Activates = true;
                 }
                 if (isFrom) from = x; else by = x;
@@ -608,15 +625,16 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// condition-1), in the scope the screen entered, so its faults are reported once, here: each statement of this element binds it again
     /// (<see cref="BindWhen"/>), for the functions it activates at each evaluation. A GLOBAL entry's condition is recorded as bound here for the
     /// programs this element contains (<see cref="ValidationClauseBindings.TryCondition"/>), which evaluate the container's condition and never
-    /// resolve its words in their own scope; null when it stages an evaluation, which is this element's own.</summary>
+    /// resolve its words in their own scope, with the activations it stages (a <see cref="BoundUdfEvaluated"/>), which those programs run at each
+    /// evaluation as this element's statements do.</summary>
     private void ScreenCondition(Core.ConditionContext condition, DataItem item)
     {
         int errors = ctx.Edition.ErrorsRecorded;
         var mark = host.Window.Mark;
         var bound = host.Cond.BindCondition(condition);   // reported by the condition binder
-        bool perEvaluation = host.Window.DrainPerEvaluation(mark) is not null;
+        var taken = host.Window.DrainPerEvaluation(mark);
         if (ctx.Edition.ErrorsRecorded == errors && item.IsGlobalName)
-            ctx.Data.State.ValidationBindings.RecordCondition(condition, perEvaluation ? null : bound);
+            ctx.Data.State.ValidationBindings.RecordCondition(condition, taken is null ? bound : new BoundUdfEvaluated(taken, bound));
     }
 
     /// <summary>The first data-name or index-name written in a subscript or a reference modifier of <paramref name="dref"/> that is not a
@@ -679,6 +697,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         string name = item.DisplayName;
         if (container is not null)
         {
+            if (operand.State.Operands.TryGetValue(item, out var carried)) return carried;
             if (!container.TryBound(item, out var bound))
             {
                 // The container's screen refused the clause, under the failed compile; nothing else leaves a GLOBAL entry's clause unbound.
@@ -686,17 +705,28 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     throw new InvalidOperationException($"the clauses of the GLOBAL entry '{name}' were not bound by the program that declares it");
                 return null;
             }
-            if (bound is null)
-                Unbuilt(operand.Written, $"the DEFAULT or DESTINATION clause of '{name}' is written in a containing program and evaluates a function "
-                    + "or a method at each use, which this stage does not carry into a contained program");
+            // What the operands' resolution staged is this statement's, as it is a statement's of the container (ResolveOperands).
+            ctx.Data.Procedure.PendingPreOps.AddRange(bound.Staged);
+            ctx.Data.Procedure.ReceiverIdentifications.AddRange(bound.ReceiverBrackets);
+            operand.State.Operands[item] = bound;
             return bound;
         }
         if (operand.State.Operands.TryGetValue(item, out var resolved)) return resolved;
+        resolved = ResolveOperands(clauses);
+        operand.State.Operands[item] = resolved;
+        return resolved;
+    }
+
+    /// <summary>The operands of <paramref name="clauses"/> as a statement of this element resolves them (<see cref="OperandsOf"/>), in the scope of
+    /// the source element that declares the entry. Null when they were reported by their resolution.</summary>
+    private ClauseOperands? ResolveOperands(ValidationClauses clauses)
+    {
+        var item = clauses.Item;
         // The VARYING counters of the entry and the entries above it are nameable (a subscript of a DESTINATION receiver or of the DEFAULT identifier,
         // §2023:13.18.64.4 GR4 NOTE): the statement establishes each, for a table it walks (ValidateLoop) or one identifier-1 pins (ValidatePinned).
         var counters = CountersInScope(item);
         using var declaring = ctx.Data.EnterScopeOf(item);   // the entry's own element's names, as ScreenClauses resolved them
-        resolved = InCounterScope(counters, () =>
+        return InCounterScope(counters, () =>
         {
             var receivers = new List<ClauseReceiver>();
             foreach (var dref in clauses.Destination?.dataReference() ?? [])
@@ -716,8 +746,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             }
             return new ClauseOperands(sender, receivers, statusSenders) { DefaultIdentification = identification ?? [] };
         });
-        operand.State.Operands[item] = resolved;
-        return resolved;
     }
 
     /// <summary>The rule the edition in force numbers, designated for a message (the facility begins at 2002, so no 1985 rule exists).</summary>
@@ -815,7 +843,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         if (table.OccursSpec is not { } spec || !operand.State.HeldCounts.TryGetValue(spec, out var held)) return [];
         if (spec.Depending is not { } depending || ctx.Refs.Places.ResolveOccurrence(depending, spec.DependingSubscripts) is not { } read) return [];
-        var reference = ReadOf(read, operand, $"the DEPENDING phrase of the OCCURS clause of '{table.DisplayName}'");
+        var reference = ReadOf(read, operand);
         if (reference.Refused) return null;
         return reference.Read is { } selected ? [.. reference.Select!, CountMove(selected, held)] : [CountMove(read, held)];
     }
@@ -1207,24 +1235,14 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         if (operand.State.ByItem.TryGetValue(item, out held!)) return true;
         string name = item.DisplayName;
-        if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
-        {
-            // The default temporary of a variable-length group would need the extent stage one fixes (GR7 c), which S4 holds.
-            Unbuilt(operand.Written, $"the default value of the variable-length group '{name}' is one this stage does not build");
-            return false;
-        }
         if (operands?.DefaultSender is not null && DefaultReadsCounter(item))
         {
             // One cell per occurrence of every table the element lies in: the default of each occurrence is the value of identifier-1 with the
-            // counters at that occurrence's values (§2023:13.18.64.4 GR3, GR4), assigned by stage one (§2023:13.18.17.4 GR1).
+            // counters at that occurrence's values (§2023:13.18.64.4 GR3, GR4), assigned by stage one (§2023:13.18.17.4 GR1). A dynamic-capacity
+            // table's dimension is one too, whose capacity grows as stage one stores a cell.
             var levels = item.SubscriptLevels();
-            if (levels.FirstOrDefault(level => level.OccursSpec is { IsDynamic: true } || RecordLayout.DeclaredOccurrences(level) <= 0) is { } dynamic)
-            {
-                Unbuilt(operand.Written, $"the default value of '{name}' depends on the occurrence and '{dynamic.DisplayName}' is a dynamic-capacity table, "
-                    + "whose occurrences this stage holds no default for");
-                return false;
-            }
-            ctx.Data.Temps.CreateGrid(item, [.. levels.Select(RecordLayout.DeclaredOccurrences)], "__VALDEF-", "__valdef", name, out var cell);
+            ctx.Data.Temps.CreateGrid(item, [.. levels.Select(level => level.IsDynamicTable ? (int?)null : RecordLayout.DeclaredOccurrences(level))],
+                "__VALDEF-", "__valdef", name, out var cell);
             ShareHeldCount(item, cell, operand);
             held = new HeldDefault(cell, null);
             operand.State.ByItem[item] = held;
@@ -1295,7 +1313,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 // item referenced by identifier-1" (§2023:13.18.17.4 GR2) as this statement reads it, that element's own default where stage one
                 // establishes it (GR1: "any subsequent reference to that data item ... uses the default value") and its content otherwise: the
                 // read a condition makes (ReadOf), whose own default is held first.
-                var read = ReadOf(from, operand, $"the DEFAULT clause of '{name}'");
+                var read = ReadOf(from, operand);
                 if (read.Refused) return null;
                 if (read.Read is { } selected)
                 {
@@ -1322,17 +1340,26 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// INITIALIZE value of an item invalid on format, or of a national group (GR3). Every other reference reads the content: the default the
     /// implicit INITIALIZE gives an alphanumeric or national item, or a group of alphanumeric display items, that contains all spaces is all
     /// spaces, and an item that is no element of the operand (a group containing it, an item of class index or pointer, another record's
-    /// redefinition of it) has no default established. Refused, reported (COBOL7363), where this stage cannot read the default: the operand is a
-    /// table element, so a reference may name an occurrence outside it, or the reference views the item through another form.</summary>
-    private ReferenceRead ReadOf(Place reference, Operand operand, string phrase)
+    /// redefinition of it) has no default established. A reference through a view of the item (a reference modification, a national or bit
+    /// group's character string) reads the same view of the value, and a table(ALL) function argument reads each element it enumerates so
+    /// (<see cref="AllRead"/>). Refused (reported) when the default cannot be held (<see cref="TryHoldDefault"/>).</summary>
+    private ReferenceRead ReadOf(Place reference, Operand operand)
     {
         var operandItem = operand.Place.Item;
         if (!StorageExtent.SameStorageLine(reference, operandItem)) return ReferenceRead.Content;
-        var refMod = reference as RefModPlace;
+        // A table(ALL) function argument (§2023:15.3 AR14) is "as if each table element associated with that subscript position were specified":
+        // each element is a reference to its occurrence, read through the element place the enumeration addresses it by (reference-modified
+        // when the argument is, IntrinsicBinder).
+        var all = reference as TableAllPlace;
+        var element = all?.Element ?? reference;
+        var refMod = element as RefModPlace;
         // A reference modification views the item through the image its category is modified in (RefModBinder.RefModView), which the default's
         // own view rebuilds below.
         var read = refMod?.Inner is NumericImagePlace or GroupImagePlace or NatImagePlace or BitImagePlace ? ((PlaceDecorator)refMod.Inner).Inner
-            : refMod?.Inner ?? reference;
+            : refMod?.Inner ?? element;
+        // Any other view of the item (a national or bit group's character string, §2023:13.18.29.4 GR1b, GR2b) is the same view of the value read.
+        var views = new List<PlaceDecorator>();
+        while (read is PlaceDecorator view and not OdoGroupPlace and not TableAllPlace and not RefModPlace) { views.Add(view); read = view.Inner; }
         if (read.DenotedItem is not { Renames: null } item || !IsWithin(item, operandItem)) return ReferenceRead.Content;
         if (!(item.IsGroup || item.IsElementary && OperandClassScreen.IsIn(read, ElementClasses))) return ReferenceRead.Content;
         var (declared, container) = ClausesOf(item);
@@ -1341,12 +1368,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var format = item.IsElementary ? FormatTest(read, item) : null;
         if (!fromClause && format is null && !(item.IsGroup && item.GroupUsage is GroupUsage.National)) return ReferenceRead.Content;
         if (DefaultApplies(read, item, format, none: false) is not { } established) return ReferenceRead.Content;
-        string name = item.DisplayName;
-        if (read is PlaceDecorator and not OdoGroupPlace)
-        {
-            Unbuilt(operand.Written, $"{phrase} reads '{name}', whose default value this stage reads only through a reference to the item itself");
-            return ReferenceRead.Refusal;
-        }
         BoundCondition? inOperand = null;
         if (operandItem.SubscriptArity > 0)
         {
@@ -1364,15 +1385,40 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (fromClause && (operands = OperandsOf(declared!, container, operand)) is null) return ReferenceRead.Refusal;   // reported by ScreenClauses
         if (!TryHoldDefault(item, operands, operand, out var held) || HeldAt(held, read, operand) is not { } heldAt) return ReferenceRead.Refusal;
         if (inOperand is not null) established = new BoundLogical(LogicalOperator.And, [inOperand, established]);
-        if (SelectionOf(item, read, established, heldAt, operand) is not { } selected) return ReferenceRead.Refusal;
-        if (refMod is null) return ReferenceRead.Default(selected.Place, selected.Select);
-        // The same reference modification of the selection: a subset of the value read as the reference is a subset of the item (§2023:8.4.3.3.4 GR5).
-        if (ctx.Refs.RefMods.RefModView(selected.Temp, selected.Place, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength)) is not { } slice)
+        // The value read through the reference's own view: a temporary of the item's description, viewed as the reference views the item, and the
+        // same reference modification of it, since a subset of the value read as the reference is a subset of the item (§2023:8.4.3.3.4 GR5).
+        Place Viewed(Place value)
         {
-            Unbuilt(operand.Written, $"{phrase} reads a reference modification of '{name}', whose default value this stage cannot view that way");
-            return ReferenceRead.Refusal;
+            for (int i = views.Count - 1; i >= 0; i--) value = views[i] with { Inner = value };
+            return value;
         }
-        return ReferenceRead.Default(slice, selected.Select);
+        Place Modified(DataItem temp, Place value) => refMod is null ? value
+            : ctx.Refs.RefMods.RefModView(temp, value, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength))
+                ?? throw new InvalidOperationException($"the reference modification of '{item.DisplayName}' has no view over a temporary of its own "
+                    + "description, which RefModView built over the item");
+        if (all is not null)
+        {
+            var hold = AllRead(all, established, Viewed(heldAt));
+            return ReferenceRead.Default(hold.Held, host.Window.OperandSteps([hold.Hold]));
+        }
+        if (SelectionOf(item, read, established, heldAt, operand) is not { } selected) return ReferenceRead.Refusal;
+        return ReferenceRead.Default(Modified(selected.Temp, Viewed(selected.Place)), selected.Select);
+    }
+
+    /// <summary>The held form of a table(ALL) function argument <paramref name="all"/> (§2023:15.3 AR14) over an element whose default can differ
+    /// from its content (<see cref="SendingValueTemp.HoldTableAll"/>: a temporary table of the element's description, filled in enumeration order
+    /// each time the reference is read, a reference-modified argument's held elements viewed as it views each element): each element it
+    /// enumerates holds <paramref name="defaultValue"/>, the default value held for its occurrence, where <paramref name="established"/> holds of
+    /// it, and its content otherwise (§2023:13.18.17.4 GR1), the store <see cref="SelectionOf"/> makes.</summary>
+    private (TableAllPlace Held, BoundHoldTableAll Hold) AllRead(TableAllPlace all, BoundCondition established, Place defaultValue)
+    {
+        var move = ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true };
+        if (host.SendingValue.HoldTableAll(all, "valsel", (element, heldElement) => new BoundIf(established,
+                [host.Move.BindMoveOf(new BoundFieldOperand(defaultValue), [heldElement], move)],
+                [host.Move.BindMoveOf(new BoundFieldOperand(element), [heldElement], move)])) is not { } hold)
+            throw new InvalidOperationException($"the table(ALL) argument over '{all.Element.Item.DisplayName}' has no held form, which every element of "
+                + "the operand of a VALIDATE statement has (§2023:14.9.50.4 GR2 leaves out the classes a held table cannot describe)");
+        return hold;
     }
 
     /// <summary>True at run time when <paramref name="reference"/> names storage inside the occurrence the table element <paramref name="operand"/>
@@ -1524,13 +1570,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     throw new InvalidOperationException($"{phrase} was not bound by the program that declares it");
                 return null;
             }
-            if (carried is null)
+            // The functions it activates run at each evaluation (§2023:8.4.3.2.4 GR1), as a statement of the container runs them.
+            if (carried is BoundUdfEvaluated staged)
             {
-                Unbuilt(operand.Written, $"{phrase} is written in a containing program and evaluates a function or a method at each use, which this "
-                    + "stage does not carry into a contained program");
-                return null;
+                taken = [.. staged.Activations];
+                bound = staged.Inner;
             }
-            bound = carried;
+            else bound = carried;
         }
         else
         {
@@ -1545,7 +1591,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             taken = host.Window.DrainPerEvaluation(mark);
         }
         BoundCondition asked = taken is null ? bound : new BoundUdfEvaluated(taken, bound);
-        if (ValidateDefaultReads.Substitute(asked, p => ReadOf(p, operand, phrase), out var unreached) is not { } read)
+        if (ValidateDefaultReads.Substitute(asked, p => ReadOf(p, operand), out var unreached) is not { } read)
         {
             if (unreached is not null)
                 Unbuilt(operand.Written, $"{phrase} reads the default value of '{unreached.Item.DisplayName}' where its temporary cannot stand in for it");

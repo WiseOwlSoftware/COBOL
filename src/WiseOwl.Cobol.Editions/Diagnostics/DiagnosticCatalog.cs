@@ -10993,17 +10993,15 @@ public static class DiagnosticCatalog
         "ISO §2023:13.18.24.4 GR3, GR2 c; ISO/IEC 1989:2002 §13.16.22.3",
         No1985Rule: No1985RecordFormat);
 
-    /// <summary>COBOL7363 — a VALIDATE operand holding an element or a clause this stage of the VALIDATE facility does not yet build
-    /// (docs/rearchitecture/DESIGN-validate-facility.md section 6): an element whose storage this implementation cannot reach or count, an
-    /// edited item (its format check is S4's), or a DEFAULT clause whose identifier-1 is itself an element of the operand (S4: a reference to
-    /// an element during the statement reads its default, §2002:13.16.16.3 GR1). The statement is refused by name, never accepted and skipped:
-    /// a validation that silently covered only part of the operand would report a record valid that the standard calls invalid. The refusal
-    /// ends when the stage that builds the case lands.</summary>
+    /// <summary>COBOL7363 — a VALIDATE operand holding an element the VALIDATE facility does not yet reach
+    /// (docs/rearchitecture/DESIGN-validate-facility.md section 6): an element whose storage, number of occurrences or default value is in a
+    /// form no place, cursor or temporary of the statement holds (<c>ValidateBinder.Unbuilt</c>). No known program draws it: it stands in
+    /// front of a storage form the place model may describe later (kb/Work PB7235). The statement is refused by name, never accepted and
+    /// skipped: a validation that silently covered only part of the operand would report a record valid that the standard calls invalid.</summary>
     public static readonly DiagnosticDescriptor ValidateOperandUnbuilt = new(
         "COBOL7363", "validate-operand-unbuilt", DiagnosticSeverity.Error,
-        "A VALIDATE operand holds an element or a clause this implementation does not yet validate (an element whose storage or occurrences "
-        + "cannot be reached or counted, an edited item, or a DEFAULT clause naming another element of the operand), and the VALIDATE facility "
-        + "is built in stages: validating only the part of the operand that is "
+        "A VALIDATE operand holds an element this implementation does not yet validate (an element whose storage, occurrences "
+        + "or default value cannot be reached, counted or held): validating only the part of the operand that is "
         + "built would report as valid a record the standard calls invalid, so the statement is refused.",
         "ISO §2023:14.9.50.4 GR7; ISO/IEC 1989:2002 §14.8.46.3 GR6, GR7",
         No1985Rule: No1985Validate);
