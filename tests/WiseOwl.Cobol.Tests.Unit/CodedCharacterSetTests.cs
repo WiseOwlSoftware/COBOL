@@ -46,6 +46,40 @@ public sealed class CodedCharacterSetTests
         Assert.Null(new CodedCharacterSet("UTF-8", National: true, null).MediumCorrespondence);
     }
 
+    /// <summary>The extent of each identity collating sequence (kb/Work PB7655): STANDARD-1 / STANDARD-2 collate "by the
+    /// order in which characters appear in ISO/IEC 646" (§2002:12.2.6.3 GR7c, §2023:12.3.7.4 GR7c), 128 positions, and so
+    /// does the ASCII code-name; NATIVE and UCS-4 have the 65,536 code units. A bounded sequence's HIGH-VALUE is the character
+    /// at its last position (§2002:12.2.6.3 GR8, U+007F); the others keep the native U+FFFF. CHAR's domain is the count
+    /// (§2002:15.13.2 AR2).</summary>
+    [Fact]
+    public void IdentitySequences_HaveTheirSetsPositions_AndHighValueAtTheLast()
+    {
+        foreach (var iso646 in new[]
+                 {
+                     new AlphabetDef(CodedSetClass.Alphanumeric, null, null, "STANDARD-1"),
+                     new AlphabetDef(CodedSetClass.Alphanumeric, null, null, "STANDARD-2"),
+                     new AlphabetDef(CodedSetClass.Alphanumeric, null, null, "ASCII", CodeName: ImplementorCodeNames.Ascii),
+                 })
+        {
+            Assert.Equal(128, iso646.PositionCount);
+            Assert.Equal(128, iso646.BoundedIdentityPositions);
+            Assert.Equal('\u007F', iso646.HighValue);
+            Assert.Equal('\0', iso646.LowValue);
+            Assert.Null(iso646.NonIdentity);
+        }
+        foreach (var whole in new[]
+                 {
+                     AlphabetDef.Native,
+                     new AlphabetDef(CodedSetClass.National, null, null, "NATIVE"),
+                     new AlphabetDef(CodedSetClass.National, null, null, "UCS-4"),
+                 })
+        {
+            Assert.Equal(0x10000, whole.PositionCount);
+            Assert.Null(whole.BoundedIdentityPositions);
+            Assert.Equal('\uFFFF', whole.HighValue);
+        }
+    }
+
     /// <summary>The identity sets: ordinal n is code unit / scalar n−1; STANDARD-1/2 stop at 128 (ISO/IEC 646 IRV);
     /// UCS-4/UTF-8 ordinals skip the surrogate block (not scalar values) and reach the supplementary planes as
     /// surrogate PAIRS (one character, two code units).</summary>

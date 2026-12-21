@@ -243,9 +243,29 @@ public sealed record AlphabetDef(CodedSetClass Class, CollatingTable? Table, Loc
     /// order of its class (the fast path every collating slot keeps: D-N3).</summary>
     public AlphabetDef? NonIdentity => IsIdentity ? null : this;
 
-    /// <summary>The sequence's HIGH-VALUE character (§2023:12.3.7.4 GR8 / §2023:8.3.3.6.4 GR6): the table's, else U+FFFF (a
-    /// LOCALE sequence's maximum and the native pin of both classes alike).</summary>
-    public char HighValue => Table?.HighValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue;
+    /// <summary>The number of positions in the collating sequence — the CHAR domain (§2002:15.13.2 AR2, §2023:15.15.3
+    /// AR2: "less than or equal to the number of positions") — or null for a LOCALE sequence, whose count the run time
+    /// takes from the locale (<c>LocaleCollation.PositionCount</c>). A table's is <c>NextFree + (Repertoire −
+    /// Codes.Length)</c> (GR7 k3's tail). An identity sequence's is its coded character set's, within the native
+    /// repertoire: STANDARD-1 and STANDARD-2 collate "by the order in which characters appear in ISO/IEC 646"
+    /// (§2002:12.2.6.3 GR7c, §2023:12.3.7.4 GR7c), 128 positions, and so does the ASCII code-name (the same set);
+    /// NATIVE and UCS-4 have the 65,536 code units (D-N1/D-N3).</summary>
+    public int? PositionCount => Locale is not null ? null
+        : Table is { } t ? t.NextFree + (CollatingTable.Repertoire - t.Codes.Length)
+        : Math.Min(CodedSet!.OrdinalCount, CollatingTable.Repertoire);
+
+    /// <summary>The positions of an IDENTITY sequence over FEWER characters than the native set (STANDARD-1, STANDARD-2,
+    /// the ASCII code-name: the native set's first 128), else null. It needs no comparison carrier, since the order of
+    /// those characters is the native order, but the extent is its own: CHAR's domain and the HIGH-VALUE
+    /// character are read from it.</summary>
+    public int? BoundedIdentityPositions => IsIdentity && PositionCount is int p && p < CollatingTable.Repertoire ? p : null;
+
+    /// <summary>The sequence's HIGH-VALUE character (§2002:12.2.6.3 GR8 / §2023:12.3.7.4 GR8 / §2023:8.3.3.6.4 GR6: "the
+    /// character that has the highest ordinal position in the program collating sequence"): the table's; for a bounded
+    /// identity sequence the character at its last position (U+007F, DEL, under STANDARD-1); else U+FFFF (a LOCALE
+    /// sequence's maximum and the native pin of both classes alike).</summary>
+    public char HighValue => Table?.HighValue
+        ?? (BoundedIdentityPositions is int positions ? (char)(positions - 1) : WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue);
 
     /// <summary>The sequence's LOW-VALUE character (§2023:12.3.7.4 GR9 / §2023:8.3.3.6.4 GR7): the table's, else U+0000.</summary>
     public char LowValue => Table?.LowValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue;

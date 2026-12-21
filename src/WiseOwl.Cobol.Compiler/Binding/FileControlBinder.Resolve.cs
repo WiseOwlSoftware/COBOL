@@ -318,7 +318,7 @@ public sealed partial class FileControlBinder
         string value = operand.Form switch
         {
             SuppressWhenForm.Figurative => new string(FigurativeConstants.FillChar(
-                operand.FigurativeKind!.Value, _host.State.Configuration.Collating, category, _host.State.Configuration.NationalCollating), positions),
+                operand.FigurativeKind!.Value, _host.State.Configuration.CollatingSequence, category, _host.State.Configuration.NationalCollating), positions),
             SuppressWhenForm.AllLiteral when operand.Characters.Length > 0 =>
                 string.Concat(Enumerable.Repeat(operand.Characters, positions / operand.Characters.Length + 1))[..positions],
             _ when operand.Characters.Length <= positions => operand.Characters.PadRight(positions),

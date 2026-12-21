@@ -352,7 +352,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// <summary>The fill character of a figurative VALUE (null when <paramref name="raw"/> is not one), by the CLASS of the item's picture: the one fill rule.</summary>
     internal char? FigurativeFill(string raw, PicInfo pic) =>
         FigurativeKind(raw) is { } k
-            ? FigurativeConstants.FillChar(k, ctx.Data.Configuration.Collating,
+            ? FigurativeConstants.FillChar(k, ctx.Data.Configuration.CollatingSequence,
                 IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPic(pic)), ctx.Data.Configuration.NationalCollating)
             : null;
 
