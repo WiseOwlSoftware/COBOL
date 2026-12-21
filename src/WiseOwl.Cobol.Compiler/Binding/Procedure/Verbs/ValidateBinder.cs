@@ -809,7 +809,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         return new BoundValidate(place, steps, operand.State.Fills, operand.State.Activates, VaryingRecordFile(place.Item), statuses, counts);
     }
 
-    /// <summary>The statement's hold of the number of occurrences of the occurs-depending table identifier-1 holds (§2023:14.9.50.4 GR7 c), with the
+    /// <summary>The statement's hold of the number of occurrences of the occurs-depending table identifier-1 holds (§2023:14.9.50.4 GR7c), with the
     /// steps that fill it from the DEPENDING item as the statement begins (<see cref="BoundValidate.Counts"/>): a temporary of the DEPENDING item's
     /// description, recorded by the table's clause (<see cref="OperandState.HeldCounts"/>) for every place of the statement to read
     /// (<c>PlaceBuilder.HoldingCounts</c>). An occurs-depending table is the trailing storage of its record and contains no other (§2023:13.18.38.3 SR1
@@ -1524,7 +1524,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// as the class condition does). An item of class alphabetic, alphanumeric or national is tested as it is. An item of another class whose usage
     /// is display or national (numeric, numeric-edited, boolean) is tested on its characters. An item of another usage holds no characters: the
     /// class condition admits it only for NUMERIC over a numeric item (§2023:8.8.4.4.3 SR3, SR8), whose test then reads the item itself
-    /// (§2023:8.8.4.4.4 GR3 n) 1. b. and c.), and every other test does not apply to it (D-VALIDATE-CLASS-NON-CHARACTER). Null when the test
+    /// (§2023:8.8.4.4.4 GR3n.1.b and c.), and every other test does not apply to it (D-VALIDATE-CLASS-NON-CHARACTER). Null when the test
     /// does not apply.</summary>
     private static ClassCheck? GroupClassCheck(BoundCondition test, Place place)
     {

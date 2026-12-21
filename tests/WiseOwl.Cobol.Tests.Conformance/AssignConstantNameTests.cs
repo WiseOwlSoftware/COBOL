@@ -54,7 +54,9 @@ public sealed class AssignConstantNameTests
             EditionHarness.AssertHasDiagnostic(errors, "COBOL2645");
             EditionHarness.AssertHasDiagnostic(errors, "the constant-name 'K'");
             EditionHarness.AssertHasDiagnostic(errors, why);
-            EditionHarness.AssertHasDiagnostic(errors, "ISO §2023:12.4.5.2 SR4");
+            // §2014:12.4.4.2 SR4 prints 2023's words; 2002's literal-1 rule words it otherwise and its message still cites 2023
+            // there (kb/Work PB7540's residual).
+            EditionHarness.AssertHasDiagnostic(errors, edition == 2014 ? "ISO §2014:12.4.4.2 SR4" : "ISO §2023:12.4.5.2 SR4");
         }
     }
 

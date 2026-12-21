@@ -317,6 +317,16 @@ the edition in force has no such rule, the message cites the edition where the r
   sentence whose words every later edition shares and whose citation is chosen inside it (`FormatSequenceRule`) is chosen with
   `EditionInfo.Choose`, which is a choice of words, not of a citation. A text two editions share is written once at a site (a local
   or constant passed twice) where the site's shape allows.
+- **A rule every edition prints in the same words** (kb/Work PB7540). A message that names a 2023 rule needs no arm for an edition
+  that prints that rule in the same words: every diagnostic record is made through `EditionInfo.CitingInForce` (the binder's
+  `EditionContext.Record`, the front end's `DiagnosticBag`), which at COBOL-2002 and COBOL-2014 rewrites each §2023 citation of the
+  message to that edition's. The map is generated (`RuleChains.Iso.g.cs`, by `scripts/spec/iso_rule_chains.py --write` from the three
+  transcriptions and rule catalogs): a 2023 rule or sub-item maps to the one rule of the same kind whose normalized text is identical
+  and whose clause has the same subject, a 2023 clause to the clause with the same heading path. The rewrite is all or nothing: a
+  message any of whose 2023 citations has no counterpart, or that numbers anything else in 2023's terms (a bare `SR3`, a Format or
+  Table number, an annex item), is left whole, so it is never half in one edition's numbers. Such a message chooses its words with
+  `Cite` at its site (below), and the conformance suite's citation net (`EditionCitationNet`) refuses it at 2002 and 2014 unless its
+  code is still listed in `edition-citation-sweep.json`, a list that only shrinks.
 - **An edition with no such rule** (kb/Work PB6488, PB7495). A message never cites a clause the edition in force does not have, and
   never another edition's clause in its place. (a) The construct is absent from the edition: its edition gate refuses it, and a
   message that also speaks there cites the introducing edition's rule (`CiteRuleFrom2002`, `CiteRuleFrom2014`, below). (b) One of
