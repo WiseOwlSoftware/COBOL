@@ -3,7 +3,7 @@
 *> rules: [SR-8.3.3.6.3-4, GR-8.3.3.6.4-2, GR-8.3.3.6.4-3,
 *>    SR-12.3.7.3-16, SR-12.3.7.3-17, GR-12.3.7.4-7, GR-12.3.7.4-11,
 *>    GR-12.3.7.4-12]
-*> accept: [2002, 2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---
@@ -25,6 +25,10 @@
       *>               ordinals 1-3 would be NUL/SOH/STX - the old wrong answer made neither true; a class from REV's
       *>               ordinals makes exactly one true).
       *>   EQ-ESC    - a relation against the figurative.
+      *> The SPECIAL-NAMES clauses keep the sequence the edition's general format prints (§2023:5.2.1, §2002:5.1;
+      *> kb/Work PB7482): §2023:12.3.7.2 prints CLASS before the symbolic-characters-clause and §2002:12.2.6.1
+      *> prints it after, so no one paragraph is legal at both. This test is the 2023 spelling;
+      *> pb110_symbolic_and_class_in_2002 is the same program in the 2002 sequence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB110SYM.
        ENVIRONMENT DIVISION.

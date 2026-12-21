@@ -197,7 +197,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
             $"{format.Subject}{OwnerSuffix(container)}: '{WrittenOpening(clause)}' is written after "
             + $"'{WrittenOpening(printedLater)}', but {format.CitationIn(_edition.Edition)}'s general format prints it before — no rule "
             + "of that format frees the order, so the elements shall be written in the sequence the format gives "
-            + $"({_edition.Edition.Cite("§1985:IV.2.1", "§2023:5.2.1")})");
+            + $"({_edition.Edition.Cite("§1985:IV.2.1", "§2023:5.2.1", "§2002:5.1", "§2014:5.2")})");
     }
 
     private static string OwnerSuffix(ParserRuleContext container)

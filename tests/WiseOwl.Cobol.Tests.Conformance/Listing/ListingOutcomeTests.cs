@@ -78,9 +78,10 @@ public sealed class ListingOutcomeTests : IDisposable
     public void ARefusedAssemblyWrite_StillWritesTheListing()
     {
         string source = Source();
-        // A directory where the assembly would be written: the host refuses the write.
+        // A directory where the generated C# would be written: the host refuses the write. (A directory at the assembly's own
+        // path is refused before the source is read, Options.OutputPathFault.)
         string dll = Path.Combine(_dir, "outcome.dll");
-        Directory.CreateDirectory(dll);
+        Directory.CreateDirectory(Path.ChangeExtension(dll, ".g.cs"));
         var result = Compile(new CompilerDriver.Options(source, EditionInfo.Of(85), dll, Listing: new ListingRequest()));
         Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
         Assert.Contains(result.Errors, e => e.StartsWith("cannot write the output of ", StringComparison.Ordinal));
