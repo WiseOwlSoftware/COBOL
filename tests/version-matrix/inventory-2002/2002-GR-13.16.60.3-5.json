@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.60.3-5",
+ "rule-digest": "6836dd77b03e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindStatuses",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-5",
+ "notes": "§2002:13.16.60.3 GR5: \"these clauses are applied as described above in the order in which they are specified until either the action defined under general rule 4 has occurred\". The case has two ERROR clauses (\"A\", \"B\") for one item; MATCH at 2002 shows BAD:A (a compiler applying every clause would show B) and GOOD:C. EmitStatuses guards each clause with the entry's done flag, set after the implicit MOVE (GR4). The read's defect D1 (VALIDATE inert, VALIDATE-STATUS refused COBOL1708 at 2002) no longer reproduces on the pinned build: the case compiles and runs at --std 2002."
+}

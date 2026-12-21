@@ -7,63 +7,51 @@
       *> §2002:14.8.47.3 GR37 (WRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> GR37a: key 'not greater than' the last key written gives '21'.
-      *> Whether '1' < '2' rests on the file's collating sequence, and
-      *> the test names none, so native order decides; by
+      *> from written and run by inventory-2002 w2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. WRTINV.
+       PROGRAM-ID. WRALT.
        ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           ALPHABET STD1 IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT IDX-FILE ASSIGN TO "WRTINV.DAT"
+           SELECT IXF ASSIGN TO "WRALT.DAT"
                ORGANIZATION IS INDEXED
-               ACCESS MODE IS SEQUENTIAL
-               RECORD KEY IS IDX-KEY
-               COLLATING SEQUENCE IS STD1
-               FILE STATUS IS WS-STAT.
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS IX-KEY
+               ALTERNATE RECORD KEY IS IX-ALT
+               FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.
-       FD  IDX-FILE.
-       01  IDX-REC.
-           05 IDX-KEY  PIC X.
-           05 IDX-DATA PIC X(5).
+       FD  IXF.
+       01  IX-REC.
+           05 IX-KEY  PIC X(2).
+           05 IX-ALT  PIC X(2).
        WORKING-STORAGE SECTION.
-       01  WS-STAT PIC XX.
-       01  WS-EOF  PIC X VALUE "N".
+       01  FS PIC XX.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           OPEN OUTPUT IDX-FILE
-           MOVE "2" TO IDX-KEY
-           MOVE "TWO" TO IDX-DATA
-           WRITE IDX-REC
-               INVALID KEY DISPLAY "INVALID 2 " WS-STAT
-               NOT INVALID KEY DISPLAY "OK 2 " WS-STAT
+           OPEN OUTPUT IXF
+           MOVE "K1A1" TO IX-REC
+           WRITE IX-REC
+               INVALID KEY DISPLAY "W1 INVALID " FS
+               NOT INVALID KEY DISPLAY "W1 OK " FS
            END-WRITE
-           MOVE "1" TO IDX-KEY
-           MOVE "ONE" TO IDX-DATA
-           WRITE IDX-REC
-               INVALID KEY DISPLAY "INVALID 1 " WS-STAT
-               NOT INVALID KEY DISPLAY "OK 1 " WS-STAT
+           MOVE "K2A1" TO IX-REC
+           WRITE IX-REC
+               INVALID KEY DISPLAY "W2 INVALID " FS
+               NOT INVALID KEY DISPLAY "W2 OK " FS
            END-WRITE
-           MOVE "3" TO IDX-KEY
-           MOVE "THREE" TO IDX-DATA
-           WRITE IDX-REC
-               INVALID KEY DISPLAY "INVALID 3 " WS-STAT
-               NOT INVALID KEY DISPLAY "OK 3 " WS-STAT
+           MOVE "K3A3" TO IX-REC
+           WRITE IX-REC
+               INVALID KEY DISPLAY "W3 INVALID " FS
+               NOT INVALID KEY DISPLAY "W3 OK " FS
            END-WRITE
-           CLOSE IDX-FILE
-           OPEN INPUT IDX-FILE
-           PERFORM UNTIL WS-EOF = "Y"
-               READ IDX-FILE
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END DISPLAY "READ " IDX-KEY
-               END-READ
-           END-PERFORM
-           CLOSE IDX-FILE
+           CLOSE IXF
+           OPEN INPUT IXF
+           MOVE "K2" TO IX-KEY
+           READ IXF KEY IS IX-KEY
+               INVALID KEY DISPLAY "R2 INVALID " FS
+               NOT INVALID KEY DISPLAY "R2 OK " FS
+           END-READ
+           CLOSE IXF
            STOP RUN.

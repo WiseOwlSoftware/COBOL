@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.16.16.1",
+ "rule-digest": "e8b36a0b4e4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateDefaultClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DefaultSender; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#IsNone",
+ "test-ref": "conformance:cases/13.16.16@2002-DEFAULT-clause/2002-FMT-13_16_16_1; conformance:cases/13.16.16@2002-DEFAULT-clause/2002-GR-13_16_16_3-2",
+ "notes": "§2002:13.16.16.1 DEFAULT IS {literal-1 | identifier-1 | NONE}. The read's defect (PB5577: COBOL1708 at --std 2002) no longer reproduces on the pinned build. 2002-FMT-13_16_16_1 compiles all three forms at 2002 and passes. 2002-GR-13_16_16_3-2 shows the literal (999) and identifier (WS-DEF, 555) forms take effect under VALIDATE. The grammar rule is DEFAULT IS? (literal | dataReference); NONE is the context-sensitive word, read by IsNone."
+}

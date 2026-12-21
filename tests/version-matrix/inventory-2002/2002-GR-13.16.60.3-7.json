@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.60.3-7",
+ "rule-digest": "7f2e9ba8d90f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Effect",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-7-2",
+ "notes": "§2002:13.16.60.3 GR7. Shows the initialization half the citing case does not. ValidateEmitter.Effect treats NotProcessed as neither; ValidateEmitter.EmitStatuses initializes the referenced status item."
+}

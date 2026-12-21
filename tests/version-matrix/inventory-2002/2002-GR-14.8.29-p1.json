@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.29-p1",
+ "rule-digest": "86473a387c0b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared",
+ "test-ref": "conformance:cases/14.8@2002-Statements/2002-GR-14_8_29-p1; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_record_available",
+ "notes": "§2002:14.8.29 p1: sequential access makes the next logical record available; \"For random access, the READ statement makes available a specified record from a mass storage file\". 2002-GR-14_8_29-p1 reads AAA, BBB, CCC, then EOF, in order (the sequential half). g2_read_record_available (accept 2002) reads K002 by key (NIK IX-D=D002), then K001 by a bare random READ (RND IX-D=D001): the key names the record, not the file position. Both MATCH at --std 2002. ReadEmitter.EmitRead sends Format 1 reads through ReadShared (next or previous), and KeyedIoEmitter.EmitRead sends the random read through ReadKeyedShared with the key image."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.39.3-3",
+ "rule-digest": "75b5b43317be",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportColumnArrangement; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#PlanOf",
+ "test-ref": "conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-3-2",
+ "notes": "§2002:13.16.39.3 GR3. Items a), b), e) shown here; g) is held by 2002-GR-13_16_39_3-3; c), d), f) remain unwitnessed. ReportLayoutScreens.ScreenReportGroupLines / ScreenReportColumnArrangement apply the different-PRESENT-WHEN exemptions; ReportSectionEmitter.PlanOf takes one presence snapshot per group."
+}

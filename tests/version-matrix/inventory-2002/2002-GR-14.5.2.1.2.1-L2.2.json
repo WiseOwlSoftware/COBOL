@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.2.1.2.1-L2.2",
+ "rule-digest": "ae9bc07201b1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
+ "test-ref": "conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_1-L2_2",
+ "notes": "§2002:14.5.2.1.2.1 GRL2.2. MATCH at --std 2002: CLOSE 42 / OPEN 00 twice. No citing case reached it. RecordStructEmitter.StaticReset clears the registered connectors on CANCEL, so the next activation registers them anew in no open mode."
+}

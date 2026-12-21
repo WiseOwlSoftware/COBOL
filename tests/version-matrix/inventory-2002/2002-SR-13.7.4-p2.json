@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.7.4-p2",
+ "rule-digest": "7527a1900c17",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry",
+ "test-ref": "conformance:cases/13.7@2002-Report-section/2002-SR-13_7_4-p2; conformance:cases/13.7@2002-Report-section/2002-SR-13_7_4-p2-legal",
+ "notes": "§2002:13.7.4 p2: \"The first entry of each report group description has level number 1 and a TYPE clause\" and \"If several report groups are specified, the order in which they are defined is not significant.\" 2002-SR-13_7_4-p2 (sidecar refuse-at [2002]) is refused at --std 2002 with COBOL2247 on the level 1 entry RH-GRP that has no TYPE clause (ScreenReportEntryClausePresence, citing §2002:13.13.2 SR5). 2002-SR-13_7_4-p2-legal declares DETAIL, then REPORT HEADING, then REPORT FOOTING and prints HEADING, DETAIL ALPHA, DETAIL GAMMA, FOOTING at --std 2002 (MATCH): the groups are presented by TYPE, not by the order they are written, and the data-names identify the groups for GENERATE and USE BEFORE REPORTING."
+}

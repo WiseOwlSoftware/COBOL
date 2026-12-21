@@ -1,55 +1,36 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_4_2-8
       *> rules: [2002-SR-14.8.4.2-8]
-      *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
-      *> §2002:14.8.4.2 SR8 (CALL statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WEAK: SR8
-      *> governs identifier-3, the RETURNING item; the test has no
-      *> RETURNING phrase and passes bit items only as identifier-2
-      *> (USING), which SR6 governs; by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:14.8.4.2 SR8 (CALL statement). A refusal: the rule
+      *> forbids line 13 of the program below, and WiseOwl refuses it at
+      *> 2002 with COBOL1683 there; a compiler that accepts it fails.
+      *> Placed from written and run by inventory-2002 w1 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.4.2 SR8: a bit identifier-3 shall be referenced only
+      *> with fixed-point numeric literals in its subscripts and
+      *> reference modifiers, and be aligned on a byte boundary.
+      *> B1(1:N) uses the data item N as its length.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINP.
+       PROGRAM-ID. SR8R.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  BIT-TAB.
-           05  B-ELEM PIC 1(8) USAGE BIT ALIGNED OCCURS 3 TIMES.
+       01 N PIC 99 VALUE 8.
+       01 BG.
+          05 B1 PIC 1(16) USAGE BIT VALUE B"0000000000000000".
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           MOVE B"00000000" TO B-ELEM (1)
-           MOVE B"00000000" TO B-ELEM (2)
-           MOVE B"00000000" TO B-ELEM (3)
-           CALL "SUBP" RETURNING B-ELEM (1 + 1)
-           END-CALL
-           IF B-ELEM (2) = B"10100101"
-              DISPLAY "RET STORED"
-           ELSE
-              DISPLAY "RET NOT STORED"
-           END-IF
-           IF B-ELEM (1) = B"00000000"
-              DISPLAY "ELEM 1 KEPT"
-           ELSE
-              DISPLAY "ELEM 1 ALTERED"
-           END-IF
-           IF B-ELEM (3) = B"00000000"
-              DISPLAY "ELEM 3 KEPT"
-           ELSE
-              DISPLAY "ELEM 3 ALTERED"
-           END-IF
+           CALL "SR8S" RETURNING B1(1:N)
+           DISPLAY B1
            STOP RUN.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBP.
+       PROGRAM-ID. SR8S.
        DATA DIVISION.
        LINKAGE SECTION.
-       01  LK-R PIC 1(8) USAGE BIT.
-       PROCEDURE DIVISION RETURNING LK-R.
-       SUB-PARA.
-           MOVE B"10100101" TO LK-R
-           EXIT PROGRAM.
-       END PROGRAM SUBP.
-       END PROGRAM MAINP.
+       01 LR PIC 1(8) USAGE BIT.
+       PROCEDURE DIVISION RETURNING LR.
+           MOVE B"10100101" TO LR
+           GOBACK.
+       END PROGRAM SR8S.
+       END PROGRAM SR8R.

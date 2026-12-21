@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.10-p1",
+ "rule-digest": "8fa8472438f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13_10-p1; conformance:cases/8.5.1.3.2-Level-numbers/pb1246-section-first-entry-not-level-1; conformance:cases/13.18.33-Level-number/pb1246-fd-first-entry-not-level-1",
+ "notes": "§2002:13.10 p1: \"A record description entry consists of a set of data description entries, the first of which shall have level-number 1\", and \"Any data item that has been described with level-number 1 is a record.\" 2002-GR-13_10-p1 opens a record with level-number 1 (written '1') and moves the record REC-A as one item: it prints ABC42, ABC, 42 at --std 2002 (MATCH). The refusals pb1246-section-first-entry-not-level-1 (working-storage) and pb1246-fd-first-entry-not-level-1 (file section), both with sidecar refuse-at including 2002, are refused at --std 2002 with COBOL2771 (\"level-number 5 opens no record\", citing §2002:13.10), which BindEntries raises when no level-1 entry opens the record."
+}

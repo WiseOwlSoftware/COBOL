@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.46.3-10",
+ "rule-digest": "bc6526913f2f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DefaultFill; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#TryHoldDefault",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-default-overlap; conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-10",
+ "notes": "The read's defect (VALIDATE inert at 2002, COBOL1580) no longer holds on the pinned build: COBOL1580 is retired and VALIDATE is implemented at --std 2002. §2002:14.8.46.3 GR10 'unless that DEFAULT clause follows, within the subordinate items of identifier-1, the description of the data item that the DEFAULT clause references'. The sidecar refusal case (refuse-at 2002, expect COBOL9098) is refused at --std 2002 with COBOL9098 citing GR10 (DEFAULT OV-D where OV-D follows OV-C); the citing case is the exception's control (DEFAULT DFLT, DFLT described earlier in REC) and runs (XYZ / ABCXYZ). DefaultFill reports the breach and admits the exception."
+}

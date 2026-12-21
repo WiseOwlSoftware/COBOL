@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.2.1.2.1-L2.1",
+ "rule-digest": "ab94579963da",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFor; src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit",
+ "test-ref": "conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_1-L2_1-2",
+ "notes": "§2002:14.5.2.1.2.1 GRL2.1, the communication-section part (WS and LS are witnessed by 2002-GR-14_5_2_1_2_1-L2_1). MATCH at --std 2002, with only the COBOL0903 obsolete-element warning. ValueInitializer.InitializerFor (the initial-state recipe), through FieldInitializer.FieldInit, seeds CD record items from their VALUE clauses."
+}

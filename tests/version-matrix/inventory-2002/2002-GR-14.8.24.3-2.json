@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.24.3-2",
+ "rule-digest": "475e5812a30f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#MoveClassifier; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#GroupRoute; src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs#BuildGroup",
+ "test-ref": "conformance:cases/14.8.24@2002-MOVE-STATEMENT/2002-GR-14_8_24_3-2",
+ "notes": "§2002:14.8.24.3 GR2: 'Any move that is not an elementary move is treated exactly as if it were an alphanumeric to alphanumeric elementary move, except that there is no conversion'. 2002-GR-14_8_24_3-2 MATCHes at 2002: MOVE N (9(3) = 7) TO group G gives G1='0', G2=07 (0/ 7); group S to G gives 12A; literal XY1Z to G gives XY1 (truncated). A conversion into G2 (numeric) or an elementary-wise move would change each line. MoveClassifier classes a group receiver MoveKind.Group; GroupMove.BuildGroup copies the characters with no conversion."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.37.2-5",
+ "rule-digest": "a78fb0657fd9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
+ "test-ref": "conformance:cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5; conformance:cases/14.8.37@2002-START-STATEMENT/pb5602-start-key-other-relative-occurrence; conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb5602-relative-key-file-status-subscripted-2002",
+ "notes": "§2002:14.8.37.2 SR5 \"For relative files, data-name-1, if specified, shall be the data item specified in the RELATIVE KEY clause\". Both refusal cases (sidecars refuse-at [2002], COBOL0862) are refused at --std 2002: KEY IS = WS-OTHER-KEY, and KEY IS EQUAL TO RK(1) when the RELATIVE KEY is RK(2). The positive arm (a subscripted RELATIVE KEY, 2002 data-names may be subscripted) MATCHes in pb5602-relative-key-file-status-subscripted-2002. BindStart compares DenotedItem identity and the written constant occurrence with file.RelativeKeySubscripts. Cosmetic only: the diagnostic at --std 2002 cites '§2023:14.9.41.3 SR5' rather than the §2002 locator; the refusal is right."
+}

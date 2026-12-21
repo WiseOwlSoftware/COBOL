@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.13.1",
+ "rule-digest": "7010a307b0fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportSectionEntries",
+ "test-ref": "conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-FMT-13_13_1",
+ "notes": "§2002:13.13.1: the report group clauses the citing case does not write; prints RG FORMS OK (the print file, not judged here, reads '-012   AB NN 7 7 7  22' then '0012-'). ReportEntryBinder.BindReportSectionEntries binds them."
+}

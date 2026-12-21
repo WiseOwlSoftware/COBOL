@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.4.3-1",
+ "rule-digest": "5d88c01b9978",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UnitStaticWs; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate",
+ "test-ref": "conformance:cases/13.4@2002-WORKING-STORAGE-SECTION/2002-GR-13_4_3-1",
+ "notes": "§2002:13.4.3 GR1, the function, factory and object legs: FN 1/2/3, FACTORY 1/2, OBJECT 1/2. The citing case reaches only the program leg. DataBinder.UnitStaticWs gives a function's working-storage one copy; factory and object working-storage live on the factory and instance objects."
+}

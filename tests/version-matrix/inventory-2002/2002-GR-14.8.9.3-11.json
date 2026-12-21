@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.9.3-11",
+ "rule-digest": "27d08b529dd3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindDelete",
+ "test-ref": "conformance:cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-11",
+ "notes": "§2002:14.8.9.3 GR11: transfer of control after DELETE 'depends on the presence or absence of the optional INVALID KEY and NOT INVALID KEY phrases'. The case deletes an existing record (NOT INVALID KEY taken: 'DELETE 1 OK'), a missing one and a deleted one (INVALID KEY taken twice) and reaches DONE, MATCH at --std 2002; taking the wrong phrase changes the output. BindDelete binds the INVALID KEY / NOT INVALID KEY pair (KeyedInvalidPhrase) and requires the phrase only at 1985 (ExceptionPhrases.Require), consistent with 2002's 9.1.13 no-phrase case (reader's probe w07_delete_nouse: AFTER DELETE FS=23 at 2002)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.6-5",
+ "rule-digest": "348fe909db74",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Init; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#InitCore; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Snapshot",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_sort_locale_snapshot",
+ "notes": "§2002:14.5.6 GR5 'A locale switch during execution of a SORT or MERGE statement has no effect on the processing of that SORT or MERGE statement'. pb64t1_sort_locale_snapshot (accept [2002]) MATCH at --std 2002: the first SORT's INPUT PROCEDURE switches LC_COLLATE to es-ES between RELEASEs, yet that sort orders by the root (na, n-tilde-u, nz), while the next SORT, begun after the switch, orders by Spanish (na, nz, n-tilde-u). A compiler that ignored the snapshot, or ignored the locale alphabet, would print a different order. Code: CobolSort.InitCore stores collation?.Snapshot() when the statement begins, and LocaleCollation.Snapshot binds the current tag and pins its collator. The cited 2002-GR-14_5_6-5 only checks that the output is ordered under the same alphabet, so it witnesses nothing."
+}

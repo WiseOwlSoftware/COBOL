@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.33.3-16",
+ "rule-digest": "01bc6bc500a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#RewriteLengthArg",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-16; conformance:cases/14.9.35-REWRITE/pb7272_rewrite_file_implicit_record_length; conformance:cases/14.9.35-REWRITE/pb7263_rewrite_file_runtime_length",
+ "notes": "§2002:14.8.33.3 GR16 'the execution of the REWRITE statement is unsuccessful and the I-O status in the rewrite file connector is set to '44'' (SEQUENTIAL FILES). Under GR8, the FILE phrase gives implicit-record-1 the operand's length. Record-name-1 arm: 2002-GR-14_8_33_3-16 rewrites a 20-byte record over a 10-byte one, giving 44 with the record unchanged (MATCH). Identifier-1 arm under FILE: pb7272 and pb7263 (accept from 2002) both MATCH at 2002, giving 44 when the identifier's or function's length differs and 00 when it is equal. Literal-1 arm under FILE: draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s08/2002-GR-14.8.33.3-16-file-literal.cob MATCHes at 2002 (12-byte literal over an 8-byte record gives 44 with the record kept; 8-byte gives 00) and should be placed. RewriteLengthArg passes the implicit record's length, and the connector compares it with the replaced record's length."
+}

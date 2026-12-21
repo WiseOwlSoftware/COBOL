@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.47.2-15",
+ "rule-digest": "2d0cc4add537",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#OnIntegerLiteral; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ScreenAdvancingCount",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-15; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-15-legal",
+ "notes": "§2002:14.8.47.2 SR15 \"Integer-1 shall be positive or zero.\" is the 'otherwise specified' of §2002:5.4 SR1 (\"unless otherwise specified in the associated rules\"), so zero is allowed and a negative value is not. 2002-SR-14_8_47_2-15 (ADVANCING -1 LINES) refused at 2002 with COBOL7737 (sidecar refuse-at [2002]; pinned run EXIT 65); -legal (1) MATCH. Zero leg: probe drafts/w2s06/probe/c15z.cob (record-name AFTER ADVANCING 0 LINES and WRITE FILE ... BEFORE ADVANCING 0 LINES) compiles and runs at 2002, both 00. FILE-arm negative: probe f15.cob -> COBOL7737."
+}

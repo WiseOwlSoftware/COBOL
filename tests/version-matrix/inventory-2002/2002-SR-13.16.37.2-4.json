@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.37.2-4",
+ "rule-digest": "40b56b148532",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportPageSubclause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
+ "test-ref": "conformance:cases/13.16.37@2002-PAGE-CLAUSE/2002-SR-13_16_37_2-4",
+ "notes": "§2002:13.16.37.2 SR4: the five phrases 'may be written in any order'. The case writes FOOTING, HEADING, LAST DETAIL, FIRST DETAIL, LAST CONTROL HEADING and is accepted and runs at --std 2002 (PAGE OK, MATCH); the grammar spells reportPageSubclause* and the binder identifies each phrase by keyword, then sorts by phrase for the SR6 order check."
+}

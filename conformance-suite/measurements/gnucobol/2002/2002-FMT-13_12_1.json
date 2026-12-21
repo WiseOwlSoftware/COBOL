@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: Control field WS-KEY is not referenced in report", "cause": "gnucobol-nonconformance", "citation": "§2002:13.12.1"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting EXTERNAL or GLOBAL", "cause": "unclassified"}

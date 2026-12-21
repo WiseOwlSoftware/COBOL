@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.4-p6",
+ "rule-digest": "e02ef65b9f43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sentence; src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs#MissingPeriod",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-SR-14_4-p6-2",
+ "notes": "§2002:14.4 p6 (the refuter OVERTURNED no-obligation: the definition has a refusal side). Refused at --std 2002 with COBOL0307 'A period may be missing at the end of the previous sentence' at line 7 (column 21, the END after STOP RUN), exit 65; the control runs clean. The grammar's sentence rule (statement+ DOT) requires the period; ParseErrorDiagnoses.MissingPeriod draws COBOL0307."
+}

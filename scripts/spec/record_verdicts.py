@@ -96,6 +96,7 @@ See `scripts/spec/inventory_schema.py` for the full division of labour.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import pathlib
 import sys
@@ -239,11 +240,37 @@ def merged(row: dict, rec: dict, schema, ed: Edition = NEWEST) -> dict:
     return out
 
 
-def _reference_errors(rec: dict, where: str, schema) -> list[str]:
+def _reference_errors(rec: dict, where: str, schema, root: pathlib.Path = REPO) -> list[str]:
     """Each reference the record NAMES, shape-checked by the one predicate the history replay also asks
-    (`witness_shape_error`); the row's already-carried references are the battery gate's to re-check."""
+    (`witness_shape_error`), and each test-ref of a form that names a file held to that file as the tree spells it
+    (`_spelling_error`); the row's already-carried references are the battery gate's to re-check."""
     return [f"{where}: {err}" for field in WITNESS_FIELDS for ref in schema.split(rec.get(field, ""), _sep(field, schema))
-            if (err := witness_shape_error(field, ref, schema))]
+            if (err := witness_shape_error(field, ref, schema) or (field == "test-ref" and _spelling_error(ref, schema, root)))]
+
+
+@functools.lru_cache(maxsize=None)
+def _entries(directory: pathlib.Path) -> frozenset[str]:
+    """The names a directory holds, as the file system spells them (empty for no directory); read once a run."""
+    return frozenset(e.name for e in directory.iterdir()) if directory.is_dir() else frozenset()
+
+
+def _spelling_error(ref: str, schema, root: pathlib.Path) -> str | None:
+    """Why a test-ref whose form names a repository file (`Schema.ref_path`) names none, spelled exactly as the tree
+    spells it, or None. Every component is compared with the directory's own entry names, so a reference a
+    case-insensitive file system resolves (`8.8.4.1.1@2002-Relation-conditions` for the suite's
+    `8.8.4.1.1@2002-RELATION-CONDITIONS`) is refused on Windows as Linux would (kb/Work PB7511: 61 2002 rows carried
+    such references, which `lineage_reads.py --check` reported as naming no case)."""
+    rel = schema.ref_path(ref)
+    if rel is None:
+        return None
+    here = root
+    for part in pathlib.PurePosixPath(rel).parts:
+        names = _entries(here)
+        if part not in names:
+            near = [n for n in names if n.lower() == part.lower()]
+            return (f"test-ref '{ref}' names no file: {rel}" + (f" (the tree spells '{part}' as '{near[0]}')" if near else ""))
+        here = here / part
+    return None
 
 
 def _statement_loss_errors(row: dict, after: dict, schema, where: str, chain_closed: bool | None = None) -> list[str]:

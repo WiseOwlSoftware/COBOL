@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.37.3-6",
+ "rule-digest": "d1756f397cf7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#KeyedInvalidPhrase; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+ "test-ref": "conformance:cases/14.8.37@2002-START-STATEMENT/2002-GR-14_8_37_3-6",
+ "notes": "§2002:14.8.37.3 GR6: transfer of control \"depends on the presence or absence of the optional INVALID KEY and NOT INVALID KEY phrases\" as in 9.1.13. 2002-GR-14_8_37_3-6 MATCHes: the failed START (> 0009) runs only INVALID and continues to AFTER 1; the successful one runs only NOT INVALID and positions at 0005. A compiler ignoring the dispatch would print both or neither. BindStart binds the phrases through KeyedInvalidPhrase; EmitStart branches on the returned status."
+}

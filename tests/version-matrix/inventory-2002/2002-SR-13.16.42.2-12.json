@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.42.2-12",
+ "rule-digest": "3f8edc8357d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry",
+ "test-ref": "conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/2002-SR-13_16_42_2-12",
+ "notes": "§2002:13.16.42.2 SR12 (a permission). Accepted at 2002 in both sections (COBOL0903 obsolete warning only). ResolveRedefinesPass.ScreenRedefinesEntry admits the nested redefinition."
+}

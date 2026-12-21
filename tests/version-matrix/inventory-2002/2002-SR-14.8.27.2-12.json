@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.27.2-12",
+ "rule-digest": "96bb189162ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#BindPerform; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#PerformNameRule",
+ "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-SR-14_8_27_2-12",
+ "notes": "§2002:14.8.27.2 SR12. The only suite refusal (pb390-perform-unknown-procedure-name-2) names an unknown procedure, so it does not reach the same-source-element half. The PERFORM at line 18 is refused at --std 2002 with COBOL1639; the control runs and prints I-P1 / I-P2. Side note: at 2002 the COBOL1639 message still quotes the rule as 'ISO §2023:14.9.28.3 SR13' (PerformBinder.PerformNameRule, EditionInfo.Unswept), not §2002:14.8.27.2 SR12."
+}

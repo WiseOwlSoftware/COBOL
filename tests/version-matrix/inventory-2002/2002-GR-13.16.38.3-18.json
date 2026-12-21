@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.38.3-18",
+ "rule-digest": "bb40f7f96b0f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-18",
+ "notes": "§2002:13.16.38.3 GR18: the format-2 PICTURE 'takes effect during the format validation stage of the execution of a VALIDATE statement ... in accordance with the character classification and monetary specification in the locale.' The earlier defect read (VALIDATE inert, COBOL1580/COBOL1708 at 2002) no longer reproduces: the case (PIC 999 LOCALE SIZE 3 holding '12A', VALIDATE-STATUS 'E' WHEN ERROR ON FORMAT) prints NUM:E at --std 2002 (MATCH); an inert VALIDATE would leave the status SPACE. ConditionRenderer's BoundPictureConformance visit routes a locale picture to CobolLocaleEdit.ConformsToPicture with the locale tag, in ValidateEmitter's stage one. The locale's separators and currency are implementor/locale-defined; only the digit-class check is portable."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.4-p4",
+ "rule-digest": "67a27385f069",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnStatementBlock",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14_4-p4",
+ "notes": "§2002:14.4 p4: an imperative statement \"is a conditional statement that is delimited by its explicit scope terminator\". The case writes IF ... END-IF in the ON SIZE ERROR and NOT ON SIZE ERROR operands (imperative-statement positions) followed by DISPLAY in the same phrase; it passes at --std 2002 (A, C, 9, G). Were a delimited IF not imperative the program would be refused (COBOL2796) or C/G would leave the phrase. ConditionalStatements.IsConditional classifies a statement conditional only when a conditional phrase is written and its END- terminator is not; ProcedureFormatPass.OnStatementBlock refuses only conditional statements in a non-IF statementBlock. Pinned run: EXPECT MATCH."
+}

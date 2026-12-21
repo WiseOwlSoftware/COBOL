@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.40.3-3",
+ "rule-digest": "1f2cdab1f937",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindSubtractCorresponding; src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/2002-GR-14_8_40_3-3",
+ "notes": "§2002:14.8.40.3 GR3: A=1000000000000000000000000000000 / S=+07. The citing case's small unsigned receivers did not discriminate order or precision. The standard sentence's (operand-1 - operand-2) order contradicts the first sentence and GR5 (the same misprint is in 2023, kb/Work PB228); the compiler follows the first sentence and GR5."
+}

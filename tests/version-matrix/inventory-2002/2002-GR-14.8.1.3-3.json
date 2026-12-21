@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.1.3-3",
+ "rule-digest": "3ad08f9e9e7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Lowering/Verbs/AcceptNodes.cs#BuildDevice",
+ "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z06; conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z08",
+ "notes": "§2002:14.8.1.3 GR3: 'the transferred data is stored in the receiving data item' when the device transfers the receiver's size. With the 80-character transfer (2002-DOC-B.1-5), g85_z06 and g85_z08 (accept [85, 2002]) MATCH at --std 2002: an 80-character line ACCEPTed into PIC X(80) (VALUE ALL 'Q' in z06) is stored whole, '1[0123...678Z]'. The citing case 2002-GR-14_8_1_3-3 passes but DISPLAYs only 'ACCEPT DONE' (it would pass whatever ACCEPT stored), so it is not the witness."
+}

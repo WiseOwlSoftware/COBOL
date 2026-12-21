@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.35.2-25",
+ "rule-digest": "65bcb231feb0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#BindSetLocale",
+ "test-ref": "conformance:cases/14.9.39-SET/pb64t1-locale-name-undeclared",
+ "notes": "§2002:14.8.35.2 SR25 (checked). pb64t1-locale-name-undeclared (refuse-at 2002): SET LOCALE LC_COLLATE TO FR with no LOCALE clause is refused COBOL1664 at --std 2002, message citing §2002:14.8.35.2 SR25. BindSetLocale resolves the TO operand through SpecialNames.ResolveLocaleName with the edition-aware cite (§2002 SR25). The citing case 2002-SR-14_8_35_2-25 passes at 2002 but only shows a declared locale-name is accepted; it is not the witness."
+}

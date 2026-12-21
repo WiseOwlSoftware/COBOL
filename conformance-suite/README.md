@@ -123,6 +123,9 @@ the tests pin.
   `portable: unverified` is in no suite, so take its entry from `suites/wiseowl/manifest.json`), run `run.py --compiler gnucobol --editions 85 --suites DIR`,
   and `measurements.py record --compiler gnucobol --edition 85 --version "cobc (GnuCOBOL) 3.2.0" results.json`. A FAIL or
   NO VERDICT then takes its cause (design §5), each from its own diff read against the rule the test names.
+  `python conformance-suite/harness/bring_current.py --scratch DIR` does these steps, and re-reads the status readings
+  (design §3.3) at each edition a changed case runs at, in one run on a built tree, ending with `generate.py --check`'s
+  verdict; `lineage_reads.py widen --apply` ends with it (kb/Work PB7511).
 - **Migrated tests.** The programs of the former `tests/conformance/` corpus (design §6 step 1, kb/Work PB3177)
   carry `portable: unverified`, are accepted at the edition their old directory named, and wait for their clause
   pass; one no inventory row cited is in `cases/_unassigned/`.

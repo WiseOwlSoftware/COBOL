@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.8-4",
+ "rule-digest": "3c843a48607b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs#FormatFloatStore",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_8-4",
+ "notes": "§2002:14.5.8 GR4 'aligned so that the leftmost digit is not zero'. 2002-GR-14_5_8-4 (accept [2002]) MATCH at --std 2002: 123 into +9.99E+99 gives +1.23E+02 and .0456 gives +4.56E-02. An unnormalized result (0.12E+03, 0.04E+00) would differ. Code: CobolEdit.Float's core normalizes so that the most significant significand digit is nonzero before editing into the mask."
+}

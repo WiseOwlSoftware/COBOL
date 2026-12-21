@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.10.2-1",
+ "rule-digest": "fcfef0a2e846",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindBlockContainsClause",
+ "test-ref": "conformance:cases/13.18.10-BLOCK-CONTAINS/pb1217-block-contains-equal-bounds; conformance:cases/13.18.10-BLOCK-CONTAINS/pb1217-block-contains-inverted-range; conformance:cases/13.16.10@2002-BLOCK-CONTAINS-clause/2002-SR-13_16_10_2-1",
+ "notes": "§2002:13.16.10.2 SR1 'If integer-1 is specified, integer-2 shall be greater than integer-1.' At --std 2002, BLOCK CONTAINS 5 TO 5 and 10 TO 5 are refused COBOL2009 citing §2002:13.16.10.2 SR1 (both refuse-at 2002). The citing case (2 TO 5 RECORDS) runs and matches. BindBlockContainsClause applies the ordered-pair check under DialectBehavior.BlockContainsRangeOrdered (2002 on)."
+}

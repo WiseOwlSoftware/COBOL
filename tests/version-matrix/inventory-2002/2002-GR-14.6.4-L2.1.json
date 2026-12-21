@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-L2.1",
+ "rule-digest": "603c3e7cebb9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#GuardedStore; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Divide",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-L2_1; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-4",
+ "notes": "§2002:14.6.4 GRL2.1 (size error during the arithmetic operations: all resultants keep their values). 2002-GR-14_6_4-L2_1 MATCH at 2002: zero-divide with two GIVING resultants leaves RES-B 7 and RES-C 8 (a store would change them). The refuter's 2002-only case 4 (standard intermediate out of range) is witnessed by 2002-GR-14_6_4-4: X stays 0 where the final value 10 would otherwise have been stored. EmitArith's two-phase shape evaluates before any store and skips every store when the operation raised."
+}

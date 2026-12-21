@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.20.2-2",
+ "rule-digest": "721526fd0771",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#RejectContainedReportFile",
+ "test-ref": "conformance:cases/14.9.21-INITIATE/pb5080-contained-report-local-fd-2002; conformance:cases/14.8.20@2002-INITIATE-STATEMENT/2002-SR-14_8_20_2-2",
+ "notes": "§2002:14.8.20.2 SR2: 'the file description entry associated with report-name-1 shall contain a GLOBAL clause' when the report is defined in a containing program. pb5080-contained-report-local-fd-2002 (sidecar refuse-at 2002) has RD RPT1 IS GLOBAL over an FD without GLOBAL and INITIATE in the contained program; at --std 2002 it is refused COBOL2392 at the INITIATE line (38). Control 2002-SR-14_8_20_2-2 (FD IS GLOBAL) passes at 2002 (INITIATED / PAGE  1 / LINE  0). RejectContainedReportFile is asked by INITIATE/GENERATE/TERMINATE binding and refuses exactly the non-GLOBAL FD of a containing program's report."
+}

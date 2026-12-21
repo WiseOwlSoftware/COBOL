@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.4.2-22",
+ "rule-digest": "08c6998e3fe8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallSyntaxRules.cs#Conformance; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ArgumentConformance",
+ "test-ref": "conformance:cases/14.9.4-CALL/pb237-call-prototype-argument-count; conformance:cases/14.9.4-CALL/pb239-call-address-formal-category",
+ "notes": "§2002:14.8.4.2 SR22 applies §2002:14.7 to the program-prototype format; §2002:14.7.1 'The number of arguments in the activating element shall be equal to the number of formal parameters in the activated element'. pb237 (refuse-at 2002) is refused at --std 2002 with COBOL1684 citing §2002:14.7.1 (2 arguments, 1 formal); pb239 (refuse-at 2002) is refused with COBOL1688 (an address-identifier against a formal of another category). Both are format-3 calls, so the refusal comes from SR22's conformance check (CallBinder.BindCall builds the conformance site from CallSyntaxRules.Clause(25), which prints the 2002 number SR22). pb165-content-nonconforming (refuse-at [2023] only) is also refused at 2002 with COBOL1688: its sidecar could be widened. The cited case 2002-SR-14_8_4_2-22 is a format-1 CALL (no AS phrase) and does not reach SR22. The refuter's CD-record reach (r4-r7) was reported correct; the restricted-pointer call it named (r8, the GR7 defect) now runs at 2002 (see the GR11 row)."
+}

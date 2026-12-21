@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.29.3-12",
+ "rule-digest": "f843a28bd019",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-12",
+ "notes": "§2002:14.8.29.3 GR12 b)1 and b)2; the citing case 2002-GR-14_8_29_3-12 reaches only c). RB and RC meet RA's lock (51): RB runs its USE procedure then ends the READ, RC ends the READ, neither runs INVALID KEY or NOT INVALID KEY. Prints NIK-A 00 REC1 / USE-B 51 / AFTER-B 51 / AFTER-C 51, MATCH at --std 2002. ReadEmitter.EmitRead's failure arm runs the USE hook and goes to the end of the READ."
+}

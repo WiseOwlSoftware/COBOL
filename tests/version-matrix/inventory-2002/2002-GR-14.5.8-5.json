@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.8-5",
+ "rule-digest": "a4b299f512ed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Store; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#Convert; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#FormatSimpleInsertion",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_8-5; conformance:cases/14.5@2002-Execution/2002-GR-14_5_8-5-2",
+ "notes": "§2002:14.5.8 GR5 'aligned at the leftmost character position in the data item with space fill or truncation to the right'. 2002-GR-14_5_8-5 (accept [2002]) MATCH at --std 2002: alphanumeric fill [AB   ], truncation [ABC], alphabetic [XY  ]. Right fill or left truncation would change these lines. The case does not cover the national, national-edited, alphanumeric-edited and JUSTIFIED legs. Draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w4/drafts/w4s08/2002-GR-14.5.8-5.cob covers them and MATCHes at --std 2002: N fill, N truncation, conversion from alphanumeric to N, NNBNN, XXBXX, XX/X, JUSTIFIED X, N and A, and JUSTIFIED truncation on the left [CDE]. It should be placed beside the case. Code: CobolString.Store pads or truncates on the right, or on the left when JUSTIFIED (justifiedRight)."
+}

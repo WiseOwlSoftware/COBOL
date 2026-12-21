@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.51.3-3",
+ "rule-digest": "12c5ed075507",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindReportClauses",
+ "test-ref": "conformance:cases/13.16.51@2002-SOURCE-CLAUSE/2002-GR-13_16_51_3-3; conformance:cases/13.16.51@2002-SOURCE-CLAUSE/g2src02_source_cd_move_rounded-ws",
+ "notes": "§2002:13.16.51.3 GR3 (checked): an unprintable SOURCE entry causes no action \"except where the entry is referred to by means of a SUM clause\"; otherwise an implicit MOVE (no ROUNDED) or COMPUTE (ROUNDED) runs before the line prints. 2002-GR-13_16_51_3-3 (MATCH at 2002): DL-HIDDEN has no COLUMN and is summed by FT-TOTAL, which shows 60 = 10+20+30. If the compiler took the unprintable entry as inert, the total would be 0. g2src02_source_cd_move_rounded-ws (MATCH at 2002): identifier-1 without ROUNDED moves (CFR 1.55 to 9(3) gives 001, to 9.9 gives 1.5), and with ROUNDED it computes rounded (002, 1.6). The second GENERATE shows the new CN and CA values, so the statement runs again before each print. ReportEntryBinder keeps the unprintable entry as an entry for SUM, and ReportWriterBinder binds the SOURCE as MOVE or COMPUTE. The no-action leg for an unsummed unprintable item has no portable observable (that item's content is never defined)."
+}

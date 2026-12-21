@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.6-4",
+ "rule-digest": "3ed4648bf02c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Resolve; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare; src/WiseOwl.Cobol.Lowering/Roslyn/CollationEmit.cs#CollationEmit",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_alphabet_locale_pcs; conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2002:14.5.6 GR4 'category LC_COLLATE in the associated locale is used for comparisons and ordering'. pb101_alphabet_locale_pcs (accept [2002]) MATCH at --std 2002: with PROGRAM COLLATING SEQUENCE IS an alphabet IS LOCALE, 'apple' < 'Zebra' and 'zebra' < 'Zebra'. Native order gives the opposite (0x5A < 0x61), and the assertions hold for every CLDR locale, so the output does not depend on which user default the host has (this answers the audit's UNDECIDED question). pb64t1_set_locale_categories shows that the PCS follows the CURRENT LC_COLLATE ('nz' vs n-tilde-u flips with SET LOCALE LC_COLLATE). Code: an IS LOCALE PCS lowers to LocaleCollation, which resolves the named tag, or else RunUnit.Locale.Current(Collate), at each use. The cited 2002-GR-14_5_6-4 compares only equal values, so it witnesses nothing."
+}

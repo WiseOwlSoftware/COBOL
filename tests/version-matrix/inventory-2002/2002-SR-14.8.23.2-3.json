@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.23.2-3",
+ "rule-digest": "45b1804c4d08",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenTransferRecordSizes",
+ "test-ref": "conformance:cases/14.9.24-MERGE/pb995-merge-record-size-using-giving; conformance:cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges",
+ "notes": "§2002:14.8.23.2 SR3: fixed-length SD: a USING FD 'shall not describe a record that is larger than the record described for file-name-1'; variable-length SD: neither smaller than the smallest nor larger than the largest. pb995-merge-record-size-using-giving (refuse-at 2002) is refused at --std 2002 with COBOL1757 'MERGE USING file' for both legs: IN9 (9 bytes) against fixed SDF (5), IN2 (2 bytes) against SDV 3-5. Control pb995_sort_merge_record_size_ranges (accept 85, 2002) MATCHes at 2002. ScreenTransferRecordSizes cites §2002:14.8.23.2 SR3 at 2002 for the MERGE USING direction."
+}

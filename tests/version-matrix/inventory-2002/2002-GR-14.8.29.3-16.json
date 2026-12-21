@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.29.3-16",
+ "rule-digest": "6bacaf590a7e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_record_available; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_selection_fpi",
+ "notes": "§2002:14.8.29.3 GR16: an implicit or explicit NEXT, or a PREVIOUS, makes the read sequential; \"otherwise, the read is a random read and the rules for format 2 apply\". Under dynamic access NEXT is implied only by ADVANCING, AT END or NOT AT END (§2002:14.8.29.2 SR8). In g2_read_record_available, after a keyed read of K002, a bare `READ IX RECORD` on the dynamic file reads K001 by its key (RND IX-D=D001); a sequential read would have reached end of file. In g2_read_selection_fpi, READ FI NEXT and PREVIOUS after a START step forward and back (DUP 1 2 3, PRV 1 5 4). Both MATCH at --std 2002. KeyedIoBinder.BindRead binds a dynamic-access READ as ReadKind.Random unless NEXT, PREVIOUS, ADVANCING or AT END is written; a sequential-access READ binds as Next or Previous."
+}

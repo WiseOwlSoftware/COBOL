@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.14.2-1",
+ "rule-digest": "47c8b6eace6a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportColumnClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-SR-13_16_14_2-1",
+ "notes": "§2002:13.16.14.2 SR1 'COLUMN, COL, COLUMNS, and COLS are synonyms.' Case (MATCH at --std 2002): one report line with COL 1, COLUMN 5, COLS 10, COLUMNS 15 prints 'A   B    C    D', each item at its column; a spelling not treated as a synonym would be refused or misplace its item. The grammar's reportColumnClause admits all four spellings to one clause bound by BindReportEntry. Format 2 (screen item) is outside this witness: the 2002 screen facility is declined by name at --std 2002 under PB5581 (§2002:B.3 item 1, §2002:3.1.5); probe col_screen_probe.cob is refused COBOL1560."
+}

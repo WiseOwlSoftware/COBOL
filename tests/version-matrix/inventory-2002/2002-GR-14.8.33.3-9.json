@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.33.3-9",
+ "rule-digest": "87547d4aeb83",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-9",
+ "notes": "§2002:14.8.33.3 GR9 \"the information in the area referenced by identifier-1 is available\". After REWRITE F1-REC FROM WS-NEW, the case DISPLAYs WS-NEW (identifier-1) as NEWDATA123 and MATCHes at 2002. Disturbing identifier-1 would change line 1. REWRITE FROM lowers as GR6's MOVE to the record followed by the REWRITE, so identifier-1 is only read. The read left open the FILE-phrase case, where identifier-1 is a record of file-name-1 (no 2002 rule forbids it). It now compiles at 2002. Probe E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s09/rw9-file-own-record.cob (REWRITE FILE F1 FROM F1-REC) prints STAT 00 / ID1 NEWDATA123 / FILE NEWDATA123. GR5 says the record is 'no longer available' (its content is undefined), so keeping it satisfies both GR5 and GR9."
+}

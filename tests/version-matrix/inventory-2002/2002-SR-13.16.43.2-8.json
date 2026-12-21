@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.43.2-8",
+ "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#renamesClause",
+ "test-ref": "conformance:cases/13.16.43@2002-RENAMES-CLAUSE/2002-SR-13_16_43_2-8; conformance:cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-thru-cd-and-ws",
+ "notes": "§2002:13.16.43.2 SR8: 'The words THROUGH and THRU are equivalent.' The grammar takes (THRU | THROUGH) as one alternative. Citing case (accept 2002) MATCH: R-THRU and R-THROUGH over FA..FB both read ABCD and compare equal. The communication-reach flag is closed by g2-renames-thru-cd-and-ws (accept 2002, MATCH at --std 2002), which writes THRU and THROUGH in a record under a CD and in working-storage."
+}

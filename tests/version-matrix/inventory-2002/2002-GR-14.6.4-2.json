@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-2",
+ "rule-digest": "b371e9837157",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Divide; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#ZeroDivide; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-L2_1; conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p4",
+ "notes": "§2002:14.6.4 GR2 (zero divisor in a divide operation or DIVIDE statement is a size error). 2002-GR-14_6_4-L2_1: DIVIDE DIVISOR (0) INTO NUM GIVING RES-B RES-C ON SIZE ERROR shows SIZE ERROR, both resultants unchanged; 2002-GR-14_5_12_1-p4: DIVIDE Z INTO A without the phrase raises EC-SIZE-ZERO-DIVIDE. Both MATCH at 2002; a compiler that did not treat a zero divisor as a size error would print NO ERROR / NOT REACHED. CobolNum.Divide throws CobolSizeError.ZeroDivide on b == 0. (Citing case 14.6-Execution/GR-14_6_4-2 accepts from 2023 only, not used.)"
+}

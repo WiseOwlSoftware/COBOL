@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-14.8.47.1",
+ "rule-digest": "8d688a403c37",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#writeStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryLockPhrases; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateRetryLockPlace",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-FMT-14_8_47_1; conformance:cases/14.8.47@2002-WRITE-STATEMENT/pb5620_write_eop_before_lock_2002",
+ "notes": "The read's defects (PB5620 EOP-before-lock order refused, PB5579 WRITE FILE declined) are both landed and no longer reproduce. §2002:14.8.47.1 'where retry-phrase is described in 14.6.8, RETRY phrase': Format 1 prints the END-OF-PAGE pair before [retry-phrase] [WITH LOCK | WITH NO LOCK]; Format 2 prints retry and lock before INVALID KEY; both allow FILE file-name-1 and FROM identifier/literal. At --std 2002: the citing case (WRITE FILE F1 FROM \"ALPHA\", WRITE R1 FROM \"BRAVO\") passes; pb5620_write_eop_before_lock_2002 (2002 order, both EOP spellings, FILE phrase) passes; draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w2/drafts/w2s05/2002-FMT-14.8.47.1.cob (Format 1 ADVANCING + AT/NOT AT END-OF-PAGE + RETRY + WITH NO LOCK; WRITE FILE ... AT EOP WITH LOCK; Format 2 RETRY / NO LOCK / INVALID KEY / NOT INVALID KEY and WRITE FILE ... INVALID KEY) matches its .out. The 2014 order (retry/lock before EOP) is refused at 2002 with COBOL0900 (draft 2002-FMT-14.8.47.1-2023order.cob), and lock after INVALID KEY with COBOL2987 (pb5620-write-lock-after-invalid-key, refuse-at 2002)."
+}

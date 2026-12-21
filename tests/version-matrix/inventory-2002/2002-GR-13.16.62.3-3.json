@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.62.3-3",
+ "rule-digest": "0b2333e8c736",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EstablishCounters; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#SetCounter; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#VaryingCounters",
+ "test-ref": "conformance:cases/13.16.62@2002-VARYING-clause/2002-GR-13_16_62_3-3; conformance:cases/13.16.62@2002-VARYING-clause/2002-GR-13_16_62_3-1; conformance:cases/13.18.64-VARYING/pb5577-validate-varying; conformance:cases/13.18.64-VARYING/pb7249-validate-default-is-counter",
+ "notes": "§2002:13.16.62.3 GR3: (a) the first occurrence takes arithmetic-expression-1 (\"If the FROM phrase is absent, 1 is moved to data-name-1\"); (b) each later occurrence adds arithmetic-expression-2 (1 if BY is absent). Report leg: 2002-GR-13_16_62_3-3 (FROM 2 BY 2 selects TBL-V 2,4,6) MATCH, 2 4 6; 2002-GR-13_16_62_3-1 (no FROM, no BY) MATCH, 01..12. VALIDATE leg: pb5577-validate-varying (K FROM 10 BY 5; P FROM K BY P) MATCH at 2002 with K=10,15,20 and P=10,20 / 15,30 / 20,40; pb7249-validate-default-is-counter (J2 K2 FROM 5 BY 2) MATCH. ValidateEmitter.EstablishCounters calls SetCounter with first:true for occurrence 1 and first:false for later occurrences."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.38.3-16",
+ "rule-digest": "82fa1b2df811",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#PictureLocaleOf",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-16",
+ "notes": "§2002:13.16.38.3 GR16: 'The number of character positions in the item is specified by integer-1.' PIC +Z(4)9.99 LOCALE SIZE 20 has FUNCTION LENGTH 20, the same picture without LOCALE 9 (MATCH at 2002); a compiler sizing by character-string-1 would print 09 twice. PictureLocaleOf takes the size from the SIZE integer."
+}

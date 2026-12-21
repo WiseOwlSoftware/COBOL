@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.61.2-27",
+ "rule-digest": "886d7c1b1006",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenContentEntries",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb5577-valid-and-invalid",
+ "notes": "§2002:13.16.61.2 SR27: 'The VALID phrase and the INVALID phrase shall not both be specified for the same conditional variable.' The read's defect D1 (VALIDATE declined at 2002) is fixed on the pinned build. pb5577-valid-and-invalid (VALUES 1 THRU 50 VALID plus VALUE 13 INVALID under QTY) is refused at --std 2002 with COBOL9446 citing §2002:13.16.61.2 SR27; its sidecar has refuse-at [2002, 2014, 2023]. The citing case 2002-SR-13_16_61_2-27 passes at 2002 but holds only a VALID entry and tests a format-3 condition-name, so it would pass even if SR27 were ignored, and is not named. Control draft sr27-ctl.cob (VALID under N, INVALID under a different variable M) is accepted and runs '[ ]'. ScreenContentEntries rejects the mix per conditional variable."
+}

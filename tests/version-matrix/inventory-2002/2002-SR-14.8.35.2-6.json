@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.35.2-6",
+ "rule-digest": "540d0231cd4e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#BindSetCondition",
+ "test-ref": "conformance:cases/14.9.39-SET/pb6488-s2-set-switch-2002; conformance:cases/_unassigned/pb3153-contained-own-item-set-to-true-names-no-switch",
+ "notes": "§2002:14.8.35.2 SR6 (checked). pb6488-s2-set-switch-2002 (refuse-at 2002): SET SW-ON TO TRUE with SW-ON a SPECIAL-NAMES switch-status condition-name is refused COBOL1757 at --std 2002, citing §2002:14.8.35.2 SR6; pb3153 (refuse-at 2002): SET of a data item (not a condition-name) TO TRUE refused COBOL1757 citing §2002 SR6. BindSetCondition decides SR6 and reports it there. The citing case 2002-SR-14_8_35_2-6 passes at 2002 (level-88 SET TRUE) but would pass if SR6 were ignored."
+}

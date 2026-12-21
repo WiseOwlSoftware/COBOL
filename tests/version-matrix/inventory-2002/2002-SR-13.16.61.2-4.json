@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.61.2-4",
+ "rule-digest": "61c65e13a19d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-4; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-4-legal",
+ "notes": "§2002:13.16.61.2 SR4: 'Alphanumeric literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause.' 2002-SR-13_16_61_2-4 (PIC X(3) VALUE \"ABCD\") is refused at --std 2002 with COBOL1740 citing §2002:13.16.61.2 SR4; its sidecar has refuse-at [2002]. 2002-SR-13_16_61_2-4-legal passes at 2002 with alphanumeric literals that fit exactly ([XYZ], [1234], group [HELLO12 ]), so a compiler that refused or truncated legal sizes would fail it. ValidateValueCategory raises ValueLiteralOversize."
+}

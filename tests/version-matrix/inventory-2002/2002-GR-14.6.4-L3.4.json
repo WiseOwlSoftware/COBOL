@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-L3.4",
+ "rule-digest": "b0f62db5f63a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#Overflow; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-L3_4",
+ "notes": "§2002:14.6.4 GRL3.4 (standard intermediate out of range, no phrase: EC-SIZE-OVERFLOW/UNDERFLOW, fatal processing per 14.5.12.1.2, NOT SIZE ERROR ignored). 2002-GR-14_6_4-L3_4 (redraft) MATCH at 2002: under ARITHMETIC IS STANDARD with >>TURN EC-SIZE, W = (10**2500)^3 / (10**2500)^3 = 1 fits PIC 9(4), so ignoring the intermediate check would print NOT SIZE ERROR and END; the run prints only START and exits 1 with stderr 'EC-SIZE-OVERFLOW (fatal)'. The WEAK audit's objection (result overflows anyway) does not hold for this redraft."
+}

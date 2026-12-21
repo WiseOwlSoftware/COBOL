@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.47.3-31",
+ "rule-digest": "a86d665f7b0d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-31",
+ "notes": "§2002:14.8.47.3 GR31 \"The comparison used for ensuring uniqueness or for ordering records in the physical file is based on the collating sequence for the file\". The audit's WEAK fits an older draft; the placed case declares ALPHABET REV-ALPHA \"C\" \"B\" \"A\" as the file's COLLATING SEQUENCE and reads back CCC, BBB, AAA, the reverse of native order; MATCH at 2002. Uniqueness leg: draft drafts/w2s06/2002-GR-14.8.47.3-31.cob (+ .out), ALPHABET \"A\" ALSO \"a\" \"B\" ALSO \"b\": WRITE key 'a' after key 'A' -> INVALID KEY 22, 'b' -> 00; MATCH at 2002 (offer for placement). IndexedConnector holds the declared CobolCollation per key (_primeCollation, _alts) and orders and tests equality through it."
+}

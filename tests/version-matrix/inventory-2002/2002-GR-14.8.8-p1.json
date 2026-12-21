@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.8-p1",
+ "rule-digest": "01a05359a7d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindContinue",
+ "test-ref": "conformance:cases/14.8@2002-Statements/2002-GR-14_8_8-p1",
+ "notes": "§2002:14.8.8 p1 'The CONTINUE statement is a no-operation statement' with §2002:14.8.8.3 GR1 'The CONTINUE statement has no effect on the execution of the runtime element.' The case (CONTINUE as an IF branch, between statements, and as the only statement of a performed paragraph) prints N=1 / N=2 / DONE at --std 2002 (MATCH); any effect (a transfer like NEXT SENTENCE, an exit from the paragraph, a changed item) changes the output. BindContinue binds plain CONTINUE to BoundNop."
+}

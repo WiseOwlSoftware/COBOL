@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.14.2-20",
+ "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindRenames",
+ "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-20",
+ "notes": "§2002:13.14.2 SR20 (format 2): [ABCD] / [CDEF]. The citing case uses THRU in an 88 VALUE (format 3), not in RENAMES. DataBinder.BindRenames treats the two words alike."
+}

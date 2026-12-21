@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""What a change of the suite's cases leaves out of date, as `bring_current.py` finds it (kb/Work PB7511): the editions
+whose status readings must be read again and the tests each compiler's measurement owes a verdict."""
+import sys
+from pathlib import Path
+
+import selftest_cases
+from scratch_repo import scratch_dir
+from standard_streams import ensure_utf8
+
+T = selftest_cases.subject(__file__)   # conformance-suite/harness/bring_current.py
+CS = T.critical_status
+
+
+class _Case:
+    def __init__(self, test_id, accept=("85",)):
+        self.test_id, self.accept, self.words, self.in_suite = test_id, list(accept), frozenset({"SELECT"}), True
+        self.path, self.files, self.stdin = Path("cases/c") / f"{test_id}.cob", (), None
+
+
+def _write(root, case, text):
+    (root / case.path).parent.mkdir(parents=True, exist_ok=True)
+    (root / case.path).write_text(text, encoding="utf-8", newline="\n")
+
+
+def _read(root, edition, cases):
+    CS.config.write_sidecars(CS.path_of(root, edition), {c.test_id: CS.entry_of(CS.case_inputs(root, c), CS.reading(), CS.NONE)
+                                                         for c in cases})
+
+
+def case_01_an_edition_is_read_again_when_a_test_of_it_changed_left_or_was_never_read(expect):
+    root = scratch_dir("bring-current-readings")
+    a, b = _Case("a", accept=("85", "2002")), _Case("b", accept=("85",))
+    for c in (a, b):
+        _write(root, c, f"       PROGRAM-ID. {c.test_id}.\n")
+    _read(root, "85", [a, b])
+    _read(root, "2002", [a])
+    expect.equal("every reading current: nothing to read", T.stale_readings([a, b], ["85", "2002"], root), [])
+    _write(root, a, "       PROGRAM-ID. changed.\n")
+    expect.equal("a changed test is read again at every edition it runs at", T.stale_readings([a, b], ["85", "2002"], root),
+                 ["85", "2002"])
+    _read(root, "85", [a, b])
+    _read(root, "2002", [a])
+    b.accept = ["85", "2002"]
+    expect.equal("a test widened to an edition is read there", T.stale_readings([a, b], ["85", "2002"], root), ["2002"])
+    _read(root, "2002", [a, b])
+    b.accept = ["85"]
+    expect.equal("a test that left an edition's population is dropped by reading it again",
+                 T.stale_readings([a, b], ["85", "2002"], root), ["2002"])
+    expect.equal("an edition with no record and no population reads nothing", T.stale_readings([a, b], ["2014"], root), [])
+    a.accept.append("2014")
+    expect.equal("an edition with no record and a population is read", T.stale_readings([a, b], ["2014"], root), ["2014"])
+
+
+def case_02_a_complete_edition_owes_the_verdict_of_each_new_test_and_drops_each_gone(expect):
+    pops = {"85": {"t1", "t2"}, "2002": {"t1"}, "2014": {"t3"}}
+    raw = {"editions": {"85": {"verdicts": {"t1": "PASS"}, "complete": True},
+                        "2002": {"verdicts": {"t1": "PASS", "gone": "FAIL"}, "complete": True},
+                        "2014": {"verdicts": {}, "complete": False}}}
+    owed = T.unmeasured({"gnucobol": (raw, []), "wiseowl": ({"editions": {"85": {"verdicts": {}}}}, [])}, pops)
+    expect.equal("the new test of a complete edition is owed; a stale entry is an empty run; an incomplete edition owes "
+                 "nothing; a failures-only compiler is not measured here",
+                 owed, {"gnucobol": {"85": {"t2"}, "2002": set()}})
+    owed = T.unmeasured({"gnucobol": (raw, [])}, pops, changed={"t1", "t3"})
+    expect.equal("a changed test of a complete edition is measured again; a changed test of an incomplete edition with no "
+                 "verdict is not owed", owed, {"gnucobol": {"85": {"t1", "t2"}, "2002": {"t1"}}})
+    if sys.platform == "win32":
+        expect.equal("a Windows path as WSL mounts it", T.wsl_path(Path("E:/COBOL/x")), "/mnt/e/COBOL/x")
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(selftest_cases.run(sys.modules[__name__]))

@@ -3,36 +3,31 @@
       *> rules: [2002-GR-14.8.2.3-3]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:14.8.2.3 GR3 (ADD statement). An output test: the program
       *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by inventory-2002 w1 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. ADDCORR.
+       PROGRAM-ID. ADDF3STD.
+      *> §2002:14.8.2.3 GR3 under ARITHMETIC IS STANDARD: X OF G2 +
+      *> X OF G1 = 10**30 + .5, 32 digits, exact (§2002:8.8.1.3.2);
+      *> moved to S9(31) without ROUNDED it is rounded to 31 digits
+      *> (§2002:8.8.1.3.1.3 item 3): 10**30 + 1. Native truncation
+      *> would give 10**30.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 SRC.
-          05 A PIC 99 VALUE 12.
-          05 B PIC 99 VALUE 30.
-          05 C PIC 99 VALUE 5.
-       01 DST.
-          05 A PIC 99 VALUE 10.
-          05 B PIC 99 VALUE 7.
-          05 D PIC 99 VALUE 1.
-       01  A-E1 PIC Z9.
-       01  B-E1 PIC Z9.
-       01  D-E1 PIC Z9.
-       01  C-E1 PIC Z9.
+       01 G1.
+          05 X PIC SV9 VALUE .5.
+       01 G2.
+          05 X PIC S9(31) VALUE 1000000000000000000000000000000.
+       01 X-E PIC -9(31).
        PROCEDURE DIVISION.
-           ADD CORRESPONDING SRC TO DST.
-           MOVE A OF DST TO A-E1
-           DISPLAY A-E1.
-           MOVE B OF DST TO B-E1
-           DISPLAY B-E1.
-           MOVE D OF DST TO D-E1
-           DISPLAY D-E1.
-           MOVE C OF SRC TO C-E1
-           DISPLAY C-E1.
+           ADD CORRESPONDING G1 TO G2
+           MOVE X OF G2 TO X-E
+           DISPLAY "X=" X-E
            STOP RUN.

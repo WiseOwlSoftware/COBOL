@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.36.2-2",
+ "rule-digest": "ce36947e08d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
+ "test-ref": "conformance:cases/14.9.40-SORT/l1c29-sort-collating-for-alnum-national; conformance:cases/14.9.40-SORT/l1c29-sort-collating-slot1-national; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-SR-14_8_36_2-2",
+ "notes": "§2002:14.8.36.2 SR2 'Alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence.' Both refusal cases (sidecars refuse-at 2002) name a FOR NATIONAL alphabet as alphabet-name-1, once in the FOR ALPHANUMERIC slot and once in the IS slot. At --std 2002 each is refused with COBOL5989, citing §2002:14.8.36.2 SR2. The legal control 2002-SR-14_8_36_2-2 (an alphanumeric alphabet, C B A) passes at 2002. The table format calls the same SortBindCollating (SortBinder line 373), and a probe of a format 2 SORT is refused the same way (drafts/w2s01/2002-SR-14.8.36.2-2-table.cob). SortBindCollating runs both slots through SpecialNamesBinder.CollatingAlphabetFault."
+}

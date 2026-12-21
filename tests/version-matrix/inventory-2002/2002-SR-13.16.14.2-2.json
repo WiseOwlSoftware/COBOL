@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.14.2-2",
+ "rule-digest": "93b70d4af3ef",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportRelativeSign; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-SR-13_16_14_2-2",
+ "notes": "§2002:13.16.14.2 SR2 'PLUS and + are synonyms.' The case writes COLUMN PLUS 2 and COLUMN + 2 in one line; it passes at 2002 with 'A B C' (C at column 5). If + were refused or read as anything but PLUS, the compile fails or C lands elsewhere. The grammar's one rule reportRelativeSign takes PLUSWORD or PLUS, so both spellings bind to the same relative operand."
+}

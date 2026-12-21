@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.41.3-19",
+ "rule-digest": "f903a04fd0c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OutsideVaryingBounds; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#RecordRange",
+ "test-ref": "conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-GR-13_16_41_3-19-2",
+ "notes": "§2002:13.16.41.3 GR19. SequentialConnector.OutsideVaryingBounds refuses the out-of-range WRITE; the SD/RELEASE leg (19b, EC-SORT-MERGE-RELEASE, SortEmitter.EmitRelease/RecordRange) also MATCHes at 2002 but ends abnormally, so the WRITE leg is placed."
+}

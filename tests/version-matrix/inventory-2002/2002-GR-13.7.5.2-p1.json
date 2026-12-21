@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.7.5.2-p1",
+ "rule-digest": "3e8b999d1698",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate",
+ "test-ref": "conformance:cases/13.7.5@2002-Report-subdivisions/2002-GR-13_7_5_2-p1",
+ "notes": "§2002:13.7.5.2 p1: \"Each control group may begin with a control heading and end with a control footing.\" The case's detail groups, controlled by WS-KEY over keys A, A, B, print CH DT DT CF CH DT CF at --std 2002 (MATCH): each control group is opened by its control heading and closed by its control footing. DetectBreakLevel finds the change in the control data item and Generate presents the footings, then the headings, before the detail (§2002:13.7.5.2 p2). Presenting the groups other than as brackets would change the output."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.35.2-21",
+ "rule-digest": "7d1176bbbfda",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs#BindSetProgramPointer; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs#BindSetPrototypedPointer",
+ "test-ref": "conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-21; conformance:cases/13.18.60-USAGE/pb817-set-program-pointer-signature",
+ "notes": "§2002:14.8.35.2 SR21: \"the program-prototypes associated with identifier-7 and identifier-8 shall have the same signature\". The legal case prints P1 IS NULL / P2 IS NULL / EQUAL (MATCH at 2002). pb817-set-program-pointer-signature (refuse-at 2002) is refused with COBOL1959 at 2002 (a restricted receiver with an unrestricted sender). The refuter's CD-record repro E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s09/cd-pptr-r.cob, which drew COBOL0899 then, now prints PP-SET PP-SAME PP-NULL CALLED 0042 at 2002. It has been fixed since."
+}

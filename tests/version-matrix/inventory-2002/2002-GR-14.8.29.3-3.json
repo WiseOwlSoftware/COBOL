@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.29.3-3",
+ "rule-digest": "1d608af74a2f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceTable.cs#RecordArea; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-3",
+ "notes": "§2002:14.8.29.3 GR3: when a file has several record descriptions, the records \"automatically share the same record area in storage\"; \"this is equivalent to an implicit redefinition of the area\". The case writes through REC-A; after the READ it prints B1=ABCDE and B2=FGHIJ through REC-B, which can see the data only through the shared area. MATCH at --std 2002. The record lands in the one record area (PlaceTable.RecordArea, the largest record's view) that every 01 under the FD overlays. The tail beyond the current record is undefined, which no program can observe."
+}

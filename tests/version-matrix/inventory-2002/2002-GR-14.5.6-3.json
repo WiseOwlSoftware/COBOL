@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.6-3",
+ "rule-digest": "f5d73900ad1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromLocale; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromSystemDefault; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#With",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2002:14.5.6 GR3 'the current locale remains unchanged for categories that are not switched'. pb64t1_set_locale_categories (accept [2002]) MATCH at --std 2002: SET LOCALE LC_NUMERIC LC_TIME TO ES leaves LC_COLLATE at the root (OTHERS=>), SET LOCALE LC_COLLATE TO ES switches it (COLLATE=<), and LC_TIME alone leaves LC_COLLATE (GR25=>). A compiler that switched every category, or none, would print a different line. Code: LocaleValue.With (record LocaleValue in LocaleState.cs) copies only the named categories from the new locale. The cited 2002-GR-14_5_6-3 passes but cannot fail: it compares USER-DEFAULT with SYSTEM-DEFAULT dates, which may be the same locale."
+}

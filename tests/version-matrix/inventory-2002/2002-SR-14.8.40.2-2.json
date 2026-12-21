@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.40.2-2",
+ "rule-digest": "a11e62bb2996",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindSubtract; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindArithmeticStatementOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#Receivers",
+ "test-ref": "conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr2-sending-alphanumeric; conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr2-format2-minuend-alphanumeric; conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr2-receiver-numeric-edited; conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/2002-SR-14_8_40_2-2",
+ "notes": "§2002:14.8.40.2 SR2 (cite.py OK): \"Identifier-1 and identifier-2 shall reference numeric data items.\" A syntax 'shall', met by refusal. The three l1-subtract-sr2 cases carry diagnostics sidecars with refuse-at naming 2002 and are refused at --std 2002 on the pinned build: an alphanumeric identifier-1 (COBOL0844), an alphanumeric format-2 identifier-2 (COBOL0844), a numeric-edited format-1 identifier-2 (COBOL1675, citing §2002:14.8.40.2 SR2). The citing case 2002-SR-14_8_40_2-2 is the conforming control (numeric operands, formats 1 and 2: 68/18/18, PASS). The binder binds identifier-1 through BindArithmeticStatementOperand (class check) and identifier-2 through Receivers with editedOk false for format 1, the format-2 FROM operand as a sending operand."
+}

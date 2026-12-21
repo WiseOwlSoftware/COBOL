@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.16.40.1",
+ "rule-digest": "15e1eafcdf2e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
+ "test-ref": "conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/2002-FMT-13_16_40_1; conformance:cases/13.18.42-PROPERTY/l1c21_property_clause_format",
+ "notes": "§2002:13.16.40.1 PROPERTY [WITH NO {GET|SET}] [IS FINAL]. 2002-FMT-13_16_40_1 (PROPERTY; PROPERTY WITH NO SET IS FINAL; get/set through VAL OF OBJ / CNT OF OBJ) and l1c21_property_clause_format (accept [2002]) MATCH at --std 2002; without the clause the property references would not resolve. The refuter's overturn (COBOL2563 applying 2023 SR6 to an ACTIVE-CLASS subject at 2002) no longer reproduces: BindPropertyClauses gates SR6 on Edition.Has(2014); pb1273-property-active-class's sidecar now refuses only at 2014/2023 and it compiles at 2002 (exit 0); draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w3/drafts/w3s06/2002-FMT-13.16.40.1-active-class.cob (01 O USAGE OBJECT REFERENCE ACTIVE-CLASS PROPERTY IS FINAL, then IF O OF A = NULL) MATCH NULL at 2002, worth placing as the 2002 positive witness (§2002:13.16.40.2 has no SR6)."
+}

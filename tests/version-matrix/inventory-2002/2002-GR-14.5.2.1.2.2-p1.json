@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.2.1.2.2-p1",
+ "rule-digest": "9812aa1fab76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#Cell",
+ "test-ref": "conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_2-p1",
+ "notes": "§2002:14.5.2.1.2.2 p1 'External data is always in the last-used state except when the run unit is activated.' Static data is in the last-used state except when it is in the initial state. In the case, non-initial SUBPROG's WORKING-STORAGE CNT prints 1 then 2 across two CALLs (a reset would give 1, 1). MATCH at --std 2002. The external half and CANCEL: draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w4/drafts/w4s06/2002-GR-14.5.2.1.2.2-p1.cob prints CNT 1 EXT 41 / CNT 2 EXT 42 / CNT 1 EXT 43 / MAIN 43. CANCEL re-initializes the static data and leaves the external data. MATCH at --std 2002. Code: Activate caches the non-initial instance (last-used state), Cancel discards it, and ExternalStore holds one cell per run unit."
+}
