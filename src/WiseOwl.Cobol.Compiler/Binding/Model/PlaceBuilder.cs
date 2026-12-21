@@ -83,8 +83,11 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             var levels = SubscriptLevelsWithin(item, sc);
             if (indexExprs.Count != outerCount + levels.Count) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }   // an item-path caller's count
             if (BuildBackingPath(sc, [.. indexExprs.Take(outerCount)]) is not { } classBacking) { gap = new(DeferredShape.NestedClassBacking, item); return null; }
+            var outer = indexExprs.Take(outerCount).ToList();
             indexExprs = [.. indexExprs.Skip(outerCount)];
             if (WindowScopeOf(classBacking, BuildCellPath(sc), levels, indexExprs, CellOrdinalBase(sc), OdoReferenceCheckFor) is not { } scope) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
+            // The window's occurrence numbers: the enclosing element's, then each in-class level's (WindowScope.Occurrences).
+            scope = scope with { Occurrences = [.. outer, .. scope.Occurrences ?? []] };
             // A dynamic-capacity table referenced by its subscript IS its element, at offset zero of the element cell.
             Position origin = new PositionConstant(scope.StaticOffsetOf(item));
             // A BASED class's window is displaced by the data-address pointer's runtime offset (ISO §2023:13.18.5
@@ -273,6 +276,12 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         subscripts.Count == 0 ? ResolveItem(item)
             : ResolveItemAt(item, [.. subscripts.Select(n => (Position)new PositionConstant(n))]);
 
+    /// <summary>The <see cref="Place"/> of the occurrence a clause operand's subscripts name (<see cref="ClauseOccurrence"/>): the
+    /// item's own place for none, else <see cref="ResolveItemAt"/> at its positions — a subscript that is not a literal is then read,
+    /// and range-tested, wherever the place is read or stored into.</summary>
+    internal Place? ResolveOccurrence(DataItem item, ClauseOccurrence occurrence) =>
+        occurrence.Positions.Count == 0 ? ResolveItem(item) : ResolveItemAt(item, occurrence.Positions);
+
     /// <summary>⛔ THE ONE PLACE OF AN OCCURS DEPENDING ON TABLE'S data-name-1: the admitted object
     /// (<see cref="OccursSpec.Depending"/>) at the occurrence its COBOL-2002 subscripts select
     /// (<see cref="OccursSpec.DependingSubscripts"/>, §2002:13.16.36.2 SR2), its own place when none is written.
@@ -341,11 +350,11 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
                     if (ResolveItem(record) is { } place) yield return place;
                 break;
             case FileConnectorStore.Status:
-                if (file.FileStatusItem is { } status && ResolveOccurrence(status, file.FileStatusSubscripts) is { } sp) yield return sp;
+                if (file.FileStatusItem is { } status && ResolveOccurrence(status, file.FileStatusOccurrence) is { } sp) yield return sp;
                 break;
             case FileConnectorStore.RelativeKey:
                 if (file.Organization == FileOrganization.Relative && file.RelativeKeyItem is { } key
-                    && ResolveOccurrence(key, file.RelativeKeySubscripts) is { } kp)
+                    && ResolveOccurrence(key, file.RelativeKeyOccurrence) is { } kp)
                     yield return kp;
                 break;
             case FileConnectorStore.Depending:

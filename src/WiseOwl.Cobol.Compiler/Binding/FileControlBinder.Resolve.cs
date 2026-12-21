@@ -28,9 +28,10 @@ public sealed partial class FileControlBinder
             if (file.FileStatusOperand is { } sn)
             {
                 file.FileStatusItem = _host.ResolveClauseOperand(sn, "FILE STATUS", file.FileStatusAt, out _);
-                if (!_host.ScreenClauseOperandOccurrence(file.FileStatusItem, SubscriptedClauseOperand.FileStatus, file.FileStatusSubscripts,
-                        "FILE STATUS", sn, file.FileStatusAt))
-                    file.FileStatusItem = null;
+                if (_host.ResolveClauseOccurrence(file.FileStatusItem, SubscriptedClauseOperand.FileStatus, FileStatusWritten[file],
+                        "FILE STATUS", sn, file.FileStatusAt) is { } occurrence)
+                    file.FileStatusOccurrence = occurrence;
+                else file.FileStatusItem = null;
                 ScreenFileStatusItem(file);   // §2023:12.4.5.8.3 — the clause's own syntax rules over the resolved item
             }
             // Keyed organizations: RECORD KEY / ALTERNATE RECORD KEY name items WITHIN the file's record
@@ -103,9 +104,10 @@ public sealed partial class FileControlBinder
             if (file.RelativeKeyOperand is { } rl)
             {
                 file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _);
-                if (!_host.ScreenClauseOperandOccurrence(file.RelativeKeyItem, SubscriptedClauseOperand.RelativeKey, file.RelativeKeySubscripts,
-                        "RELATIVE KEY", rl, file.RelativeKeyAt))
-                    file.RelativeKeyItem = null;
+                if (_host.ResolveClauseOccurrence(file.RelativeKeyItem, SubscriptedClauseOperand.RelativeKey, RelativeKeyWritten[file],
+                        "RELATIVE KEY", rl, file.RelativeKeyAt) is { } occurrence)
+                    file.RelativeKeyOccurrence = occurrence;
+                else file.RelativeKeyItem = null;
                 // A written operand left with no item was reported by its resolution; FileControlKeyScreen.Screen
                 // below marks the clause refused too when one of its own syntax rules refuses the resolved item.
                 file.RelativeKeyRefused = file.RelativeKeyItem is null;

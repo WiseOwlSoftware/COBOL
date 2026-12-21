@@ -145,7 +145,7 @@ internal static partial class IntrinsicArgumentRules
         && segments.Any(s => s is FixedTableSegment)
         && segments.All(s => s is RootSegment or MemberSegment or FixedTableSegment { OneBasedIndex: PositionConstant, Odo: null });
 
-    /// <summary>The data items of the expression, each place once (<see cref="SamePlace"/>), fixed-point or floating-point, or false when a
+    /// <summary>The data items of the expression, each place once (<see cref="PlaceIdentity.Same"/>), fixed-point or floating-point, or false when a
     /// leaf may hold a value that is not an integer and is no data item (a numeric function) or is none the walk reads: every concrete
     /// <see cref="BoundExpr"/> kind is named.</summary>
     private static bool CollectOperands(BoundExpr e, List<BoundNumRef> operands)
@@ -155,7 +155,7 @@ internal static partial class IntrinsicArgumentRules
         {
             case BoundNumRef { Place.DescribedItem: { IsGroup: false, Pic: { Category: PicCategory.Numeric } p } } item
                 when p.IsFloat || (p.Usage is not Usage.Index && p.Digits > 0):
-                if (!operands.Any(o => SamePlace(o.Place, item.Place))) operands.Add(item);
+                if (!operands.Any(o => PlaceIdentity.Same(o.Place, item.Place))) operands.Add(item);
                 return true;
             case BoundBinary b:
                 return CollectOperands(b.Left, operands) && CollectOperands(b.Right, operands);
@@ -186,7 +186,7 @@ internal static partial class IntrinsicArgumentRules
         switch (e)
         {
             case BoundNumRef item:
-                return operands.FindIndex(o => SamePlace(o.Place, item.Place)) is int at and >= 0 ? Polynomial.Constant(values[at]) : null;
+                return operands.FindIndex(o => PlaceIdentity.Same(o.Place, item.Place)) is int at and >= 0 ? Polynomial.Constant(values[at]) : null;
             case BoundBinary { Op: '+' or '-' } b
                 when ValueAt(b.Left, operands, values, terms) is { } l && ValueAt(b.Right, operands, values, terms) is { } r:
                 return l.Add(r, b.Op == '-' ? -ExactRational.One : ExactRational.One);
@@ -401,14 +401,14 @@ internal static partial class IntrinsicArgumentRules
         value.FirstRealAtom(ctx.IsReal) is null && value.FractionDigits(out _) == 0;
 
     /// <summary>⛔ ARE TWO TERMS ONE PURE TERM (docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 1)? Compared as bound
-    /// trees: the same item reference (<see cref="SamePlace"/>), the same function whose value its arguments fix
+    /// trees: the same item reference (<see cref="PlaceIdentity.Same"/>), the same function whose value its arguments fix
     /// (<see cref="IntrinsicSig.ValueSource"/>) over the same arguments, the same operation over the same operands. A kind that carries
     /// activations, an operand already refused and any kind added later are never one term with another: two atoms where there is one
     /// only refuses more. Every concrete <see cref="BoundExpr"/> kind is named.</summary>
     internal static bool SameTerm(BoundExpr a, BoundExpr b) => (a, b) switch
     {
         (BoundNumLiteral x, BoundNumLiteral y) => x == y,
-        (BoundNumRef x, BoundNumRef y) => SamePlace(x.Place, y.Place),
+        (BoundNumRef x, BoundNumRef y) => PlaceIdentity.Same(x.Place, y.Place),
         (BoundBinary x, BoundBinary y) => x.Op == y.Op && SameTerm(x.Left, y.Left) && SameTerm(x.Right, y.Right),
         (BoundNegate x, BoundNegate y) => SameTerm(x.Operand, y.Operand),
         (BoundPower x, BoundPower y) => x.NegativeBaseRealRoots == y.NegativeBaseRealRoots && SameTerm(x.Base, y.Base) && SameTerm(x.Exp, y.Exp),
@@ -418,7 +418,7 @@ internal static partial class IntrinsicArgumentRules
         (BoundLinageCounterRef x, BoundLinageCounterRef y) => x == y,
         (BoundReportCounterRef x, BoundReportCounterRef y) => x == y,
         (BoundVaryingCounterRef x, BoundVaryingCounterRef y) => x == y,
-        (BoundOdoExtent x, BoundOdoExtent y) => SamePlace(x.Depending, y.Depending) && x with { Depending = y.Depending } == y,
+        (BoundOdoExtent x, BoundOdoExtent y) => PlaceIdentity.Same(x.Depending, y.Depending) && x with { Depending = y.Depending } == y,
         (BoundPositionRead x, BoundPositionRead y) => x == y,
         (BoundUdfEvaluatedExpr or BoundExprError, _) => false,
         _ => false,
@@ -427,53 +427,10 @@ internal static partial class IntrinsicArgumentRules
     /// <summary>Two intrinsic arguments that are one value: the same item, the same literal, the same expression.</summary>
     private static bool SameOperand(BoundOperand a, BoundOperand b) => (a, b) switch
     {
-        (BoundFieldOperand x, BoundFieldOperand y) => SamePlace(x.Place, y.Place) && x with { Place = y.Place } == y,
+        (BoundFieldOperand x, BoundFieldOperand y) => PlaceIdentity.Same(x.Place, y.Place) && x with { Place = y.Place } == y,
         (BoundNumericLiteral x, BoundNumericLiteral y) => x == y,
         (BoundStringLiteral x, BoundStringLiteral y) => x == y,
         (BoundComputedOperand x, BoundComputedOperand y) => SameTerm(x.Expr, y.Expr) && x with { Expr = y.Expr } == y,
-        _ => false,
-    };
-
-    /// <summary>⛔ TWO PLACES THAT ARE ONE STORAGE REFERENCE: the same item reached by access paths whose
-    /// segments are the same, compared STRUCTURALLY, subscripts and reference modification included (a subscript's data item is
-    /// itself a place, read at the same time), so <c>T (I)</c> and <c>T (I)</c> are one place and <c>T (I)</c> and <c>T (J)</c>, or
-    /// <c>T (1)</c> and <c>T (2)</c>, two. A list inside a record compares by instance, which is new at every bind, so every list is
-    /// walked here; a shape this does not walk compares as a record, where a fresh list makes it unequal: two atoms where there is
-    /// one only refuses more.</summary>
-    private static bool SamePlace(Place a, Place b) => ReferenceEquals(a, b) || a == b || (a, b) switch
-    {
-        (MemberPlace x, MemberPlace y) => SamePath(x.Path, y.Path) && x with { Path = y.Path } == y,
-        (DynTablePlace x, DynTablePlace y) => SamePath(x.Path, y.Path) && x with { Path = y.Path } == y,
-        (RefModPlace x, RefModPlace y) => SamePlace(x.Inner, y.Inner) && SamePosition(x.Start, y.Start)
-            && (x.Length is null ? y.Length is null : y.Length is not null && SamePosition(x.Length, y.Length))
-            && x with { Inner = y.Inner, Start = y.Start, Length = y.Length } == y,
-        _ => false,
-    };
-
-    /// <summary>Two access paths of the same segments, compared structurally (see <see cref="SamePlace"/>).</summary>
-    private static bool SamePath(AccessPath a, AccessPath b) =>
-        a.Segments.Count == b.Segments.Count && a.Segments.Zip(b.Segments).All(p => SameSegment(p.First, p.Second));
-
-    private static bool SameSegment(AccessSegment a, AccessSegment b) => a == b || (a, b) switch
-    {
-        (FixedTableSegment x, FixedTableSegment y) => SamePosition(x.OneBasedIndex, y.OneBasedIndex)
-            && (x.Odo is null ? y.Odo is null : y.Odo is not null && SamePlace(x.Odo.Depending, y.Odo.Depending)
-                && x.Odo with { Depending = y.Odo.Depending } == y.Odo),
-        (DynTableSegment x, DynTableSegment y) => SamePosition(x.OneBasedIndex, y.OneBasedIndex),
-        (CellTableSegment x, CellTableSegment y) => SamePosition(x.Ordinal, y.Ordinal) && x with { Ordinal = y.Ordinal } == y,
-        _ => false,
-    };
-
-    /// <summary>Two subscript or reference-modification positions that are one value: the same constant, the same index, the same item
-    /// read (by <see cref="SamePath"/>), and the same operations over such positions.</summary>
-    private static bool SamePosition(Position a, Position b) => a == b || (a, b) switch
-    {
-        (PositionItemRead x, PositionItemRead y) => ReferenceEquals(x.Item, y.Item) && x.Form == y.Form && SamePath(x.Path, y.Path),
-        (PositionBinary x, PositionBinary y) => x.Op == y.Op && SamePosition(x.Left, y.Left) && SamePosition(x.Right, y.Right),
-        (PositionNegate x, PositionNegate y) => SamePosition(x.Operand, y.Operand),
-        (PositionGroup x, PositionGroup y) => SamePosition(x.Inner, y.Inner),
-        (PositionOffset x, PositionOffset y) => SamePosition(x.Origin, y.Origin) && x.Terms.Count == y.Terms.Count
-            && x.Terms.Zip(y.Terms).All(t => t.First.Stride == t.Second.Stride && SamePosition(t.First.Index, t.Second.Index)),
         _ => false,
     };
 

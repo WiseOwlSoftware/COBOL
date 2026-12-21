@@ -329,6 +329,11 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// REDEFINES class. A cursor over the window's members displaces each member's ordinal by the same amount.</summary>
     public Position? DynOrdinal { get; init; }
 
+    /// <summary>The occurrence number of every table <see cref="ViewItem"/> lies in, outermost first, as the reference or the group walk that built
+    /// the window gave them (<see cref="WindowScope.Occurrences"/>): the occurrence the window is, which its byte <see cref="Offset"/> folds
+    /// away. Null when the window was built from another that did not know them.</summary>
+    public IReadOnlyList<Position>? Occurrences { get; init; }
+
     /// <summary>⛔ TRUE WHEN THIS VIEW'S <c>Read()</c> IS A CHARACTER STRING — the ONE test for the assumption
     /// the wrapping consumers make about a Tier-B view ("its read is already the value image, use it
     /// verbatim"). It holds for the identity coding, for <see cref="BitWindow"/> (the boolean carrier) and for

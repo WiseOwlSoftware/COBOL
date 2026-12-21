@@ -396,7 +396,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // The operand's SHAPE first, for both readings: a refused shape is reported, the organization-
         // independent SR2 below is still asked, and the statement stops before any key screen reads an operand it has not got.
         bool shapeRefused = kp?.dataReference() is { } shapeRef
-            && !ScreenKeyOperandShape(shapeRef, $"START on '{name}': KEY IS", StartKeyShapeRule(file));
+            && !ScreenKeyOperandShape(shapeRef, $"START on '{name}': KEY IS", StartKeyShapeRule(file),
+                file.Organization == FileOrganization.Relative ? SubscriptedClauseOperand.StartRelativeKeyPhrase : SubscriptedClauseOperand.KeyPhrase);
         if (!shapeRefused && kp?.dataReference() is { } rkRef && RecordKeyNameOf(file, rkRef, $"START on '{name}': KEY IS") is var (use, rkIndex)
             && use is not RecordKeyNameUse.None)
         {
@@ -449,13 +450,17 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             // characters spell (§2023:12.4.5.13.4 GR1 makes 1 the first legal one). §2023:8.4.3.3.4 GR5 makes that slice "a
             // unique data item that is a subset of the data item referenced by identifier-1" — not it — and
             // §2023:13.18.45.4 GR1 makes a non-THROUGH level-66 alias another data item over the same storage.
+            // The occurrence is the clause's too (§2002:14.8.37.2 SR5, COBOL-2002): RK(2) is not RK(1), and where the clause's subscript
+            // is read at run time (RK(I)) the operand names the same element only when written with the same subscripts (PlaceIdentity).
             if (operand is not null && (!ReferenceEquals(operand.DenotedItem, file.RelativeKeyItem)
-                    || operand.ConstantOccurrence() is not { } writtenOccurrence
-                    || !writtenOccurrence.SequenceEqual(file.RelativeKeySubscripts)))
+                    || !(file.RelativeKeyOccurrence.Constants is { } clauseOccurrence
+                        ? operand.ConstantOccurrence() is { } writtenOccurrence && writtenOccurrence.SequenceEqual(clauseOccurrence)
+                        : ctx.Refs.Places.ResolveOccurrence(file.RelativeKeyItem!, file.RelativeKeyOccurrence) is { } clausePlace
+                            && PlaceIdentity.Same(operand.Undecorated, clausePlace.Undecorated))))
                 ctx.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': data-name-1 shall be the RELATIVE KEY "
                     + $"item '{file.RelativeKeyItem?.CobolName ?? "(none)"}' ({EditionInfo.Designated(StartRule(file, "SR5", "SR4"))})");
             bool operandImplied = operand is null;
-            operand ??= file.RelativeKeyItem is { } rk ? ctx.Refs.Places.ResolveOccurrence(rk, file.RelativeKeySubscripts) : null;
+            operand ??= file.RelativeKeyItem is { } rk ? ctx.Refs.Places.ResolveOccurrence(rk, file.RelativeKeyOccurrence) : null;
             // ⛔ GR8's SUBSTITUTION HAS NO OPERAND, SO THE STATEMENT HAS NO MEANING (row
             // GR-14.9.41.4-8). §2023:14.9.41.4 GR8: "If the KEY phrase is omitted, the START statement behaves as
             // though KEY IS EQUAL TO data-name-1 had been specified, where data-name-1 is the name of the key
@@ -594,8 +599,10 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// the key identity compares the occurrence it selects. Without this screen READ would ask no shape question of data-name-1 at all:
     /// <c>READ IXF KEY IS IX-T (1)</c>, a table element over the prime key's positions in another record, would compile and read by
     /// the prime key.</summary>
-    private bool ScreenKeyOperandShape(Core.DataReferenceContext dref, string face, string subscriptRule) =>
-        DataBinder.ScreenDataNameShape(dref, face, ctx.Edition, subscriptRule, SubscriptedClauseOperand.KeyPhrase);
+    /// <param name="row">The operand's row: <see cref="SubscriptedClauseOperand.KeyPhrase"/>, a record key; START on a relative file names
+    /// the RELATIVE KEY item instead (<see cref="SubscriptedClauseOperand.StartRelativeKeyPhrase"/>), whose subscript may be read at run time.</param>
+    private bool ScreenKeyOperandShape(Core.DataReferenceContext dref, string face, string subscriptRule, SubscriptedClauseOperand? row = null) =>
+        DataBinder.ScreenDataNameShape(dref, face, ctx.Edition, subscriptRule, row ?? SubscriptedClauseOperand.KeyPhrase);
 
     /// <summary>The READ KEY phrase's own rule about the operand's shape, in the targeted edition's text.</summary>
     private string ReadKeyShapeRule => ctx.Edition.Edition.Cite(

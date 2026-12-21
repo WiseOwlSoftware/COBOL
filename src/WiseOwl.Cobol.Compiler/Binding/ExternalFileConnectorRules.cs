@@ -82,11 +82,11 @@ internal static class ExternalFileConnectorRules
             foreach (var f in conns)
             {
                 if (is2023 && f.FileStatusOperand is not null && f.FileStatusItem is { } status
-                    && status.ExternalItemIdentity(f.FileStatusSubscripts) is null)
+                    && status.ExternalItemIdentity(f.FileStatusOccurrence) is null)
                     NotExternal(edition, externalName, f.ClauseOrEntryAt(f.FileStatusAt), "FILE STATUS", f.FileStatusOperand.Value.Name,
                         newIn2023, "ISO §2023:14.8.4.2; Annex E.2 item 9");
                 if (f.Organization == FileOrganization.Relative && f.RelativeKeyOperand is not null && !f.RelativeKeyRefused
-                    && f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeySubscripts) is null)
+                    && f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeyOccurrence) is null)
                     NotExternal(edition, externalName, f.ClauseOrEntryAt(f.RelativeKeyAt), "RELATIVE KEY", f.RelativeKeyOperand.Value.Name,
                         DiagnosticSeverity.Error, edition.Edition.CiteRule("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i",
                             y2014: "§2014:12.4.4.3 GR1h"));
@@ -116,7 +116,7 @@ internal static class ExternalFileConnectorRules
             // FILE STATUS (VCR 18, new in 2023): if ANY corresponding SELECT specifies FILE STATUS, ALL shall, each naming
             // the same corresponding external data item (§2023:12.4.5.3 GR1i).
             if (is2023 && conns.Any(f => f.FileStatusOperand is not null))
-                SameItem(edition, [.. conns.Where(f => !f.FileStatusRefused)], f => f.FileStatusItem?.ExternalItemIdentity(f.FileStatusSubscripts), f => f.ClauseOrEntryAt(f.FileStatusAt),
+                SameItem(edition, [.. conns.Where(f => !f.FileStatusRefused)], f => f.FileStatusItem?.ExternalItemIdentity(f.FileStatusOccurrence), f => f.ClauseOrEntryAt(f.FileStatusAt),
                     DiagnosticCatalog.ExternalFileStatusConsistency, newIn2023,
                     $"external file '{externalName}': all corresponding SELECT statements in the run unit shall "
                     + "specify FILE STATUS naming the same corresponding external data item, the same storage: the same "
@@ -129,7 +129,7 @@ internal static class ExternalFileConnectorRules
             // item's character positions in the external record, and never a name below the record: not the
             // groups between, not the item's own.
             if (conns.Any(f => f.Organization == FileOrganization.Relative) && conns.Any(f => f.RelativeKeyOperand is not null))
-                SameItem(edition, [.. conns.Where(f => !f.RelativeKeyRefused)], f => f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeySubscripts), f => f.ClauseOrEntryAt(f.RelativeKeyAt),
+                SameItem(edition, [.. conns.Where(f => !f.RelativeKeyRefused)], f => f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeyOccurrence), f => f.ClauseOrEntryAt(f.RelativeKeyAt),
                     DiagnosticCatalog.ExternalRelativeKeyConsistency, DiagnosticSeverity.Error,
                     $"external relative file '{externalName}': all corresponding SELECT statements in the run unit "
                     + "shall specify RELATIVE KEY naming the same external data item, the same storage: the same character "
