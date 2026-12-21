@@ -1,0 +1,27 @@
+      *>--- conformance-case
+      *> id: GR-13_18_38_4-18
+      *> rules: [GR-13.18.38.4-18]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.18.38.4 GR18 (OCCURS clause). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNINIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TBL.
+           05  ENT OCCURS DYNAMIC FROM 1 TO 10 INITIALIZED.
+               10  ENT-A    PIC X(3).
+               10  ENT-N    PIC 9(3).
+       PROCEDURE DIVISION.
+           MOVE "ABC" TO ENT-A (3)
+           DISPLAY "[" ENT-A (3) "]"
+           DISPLAY "[" ENT-N (3) "]"
+           DISPLAY "[" ENT-A (2) "]"
+           DISPLAY "[" ENT-N (2) "]"
+           STOP RUN.

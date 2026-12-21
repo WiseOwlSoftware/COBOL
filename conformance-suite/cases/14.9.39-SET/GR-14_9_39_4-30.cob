@@ -1,0 +1,37 @@
+      *>--- conformance-case
+      *> id: GR-14_9_39_4-30
+      *> rules: [GR-14.9.39.4-30]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.39.4 GR30 (SET statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      * Exercises SET ... CAPACITY: TO, UP BY, DOWN BY, and the
+      * rule that a capacity below the OCCURS minimum becomes the minimum.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DYNCAP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 TBL.
+          05 ELEM PIC X(2) OCCURS DYNAMIC CAPACITY IN CAP-T
+                FROM 2 TO 20.
+       01 OUT-N PIC 99.
+       01 N     PIC 99 VALUE 1.
+       PROCEDURE DIVISION.
+           SET ELEM CAPACITY TO 5
+           MOVE CAP-T TO OUT-N
+           DISPLAY OUT-N
+           SET ELEM CAPACITY UP BY N + 2
+           MOVE CAP-T TO OUT-N
+           DISPLAY OUT-N
+           SET ELEM CAPACITY DOWN BY 2
+           MOVE CAP-T TO OUT-N
+           DISPLAY OUT-N
+           SET ELEM CAPACITY DOWN BY 50
+           MOVE CAP-T TO OUT-N
+           DISPLAY OUT-N
+           STOP RUN.

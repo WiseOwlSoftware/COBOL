@@ -1,0 +1,31 @@
+      *>--- conformance-case
+      *> id: AR-15_15_3-2
+      *> rules: [AR-15.15.3-2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:15.15.3 AR2 (CHAR function). An output test: the program
+      *> must translate and run at 2023 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CHARTEST.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS ASC.
+       SPECIAL-NAMES.
+           ALPHABET ASC IS STANDARD-1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-N PIC 999.
+       PROCEDURE DIVISION.
+           DISPLAY FUNCTION CHAR(66)
+           DISPLAY FUNCTION CHAR(98)
+           COMPUTE WS-N = FUNCTION ORD(FUNCTION CHAR(128))
+           DISPLAY WS-N
+           COMPUTE WS-N = FUNCTION ORD(FUNCTION CHAR(1))
+           DISPLAY WS-N
+           STOP RUN.

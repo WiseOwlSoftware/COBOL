@@ -1,0 +1,26 @@
+      *>--- conformance-case
+      *> id: GR-14_9_3_4-7
+      *> rules: [GR-14.9.3.4-7]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.9.3.4 GR7 (ALLOCATE statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALLOCINI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 REC BASED.
+          05 A PIC X(3) VALUE "ABC".
+          05 FILLER PIC X(2) VALUE "**".
+          05 B PIC X(2).
+          05 N PIC 9(3).
+       PROCEDURE DIVISION.
+           ALLOCATE REC INITIALIZED
+           DISPLAY "[" REC "]"
+           DISPLAY "[" A "][" B "][" N "]"
+           STOP RUN.

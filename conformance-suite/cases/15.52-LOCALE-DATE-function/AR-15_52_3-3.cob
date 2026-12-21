@@ -1,0 +1,27 @@
+      *>--- conformance-case
+      *> id: AR-15_52_3-3
+      *> rules: [AR-15.52.3-3]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:15.52.3 AR3 (LOCALE-DATE function). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCDATE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           LOCALE MY-LOCALE IS "C".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-DATE-TEXT PIC X(40).
+       PROCEDURE DIVISION.
+           DISPLAY "START"
+           MOVE FUNCTION LOCALE-DATE("20240315" MY-LOCALE)
+               TO WS-DATE-TEXT
+           DISPLAY "LOCALE-DATE CALLED"
+           STOP RUN.

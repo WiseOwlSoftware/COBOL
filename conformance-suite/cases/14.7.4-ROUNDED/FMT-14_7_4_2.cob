@@ -1,0 +1,44 @@
+      *>--- conformance-case
+      *> id: FMT-14_7_4_2
+      *> rules: [FMT-14.7.4.2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.7.4.2 (ROUNDED phrase). An output test: the program
+      *> must translate and run at 2023 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RNDMODE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 R PIC S9.
+       01 E PIC -9.
+       PROCEDURE DIVISION.
+           COMPUTE R ROUNDED MODE IS NEAREST-EVEN = 2.5
+           MOVE R TO E
+           DISPLAY E
+           COMPUTE R ROUNDED MODE IS NEAREST-EVEN = 3.5
+           MOVE R TO E
+           DISPLAY E
+           COMPUTE R ROUNDED MODE IS NEAREST-AWAY-FROM-ZERO = 2.5
+           MOVE R TO E
+           DISPLAY E
+           COMPUTE R ROUNDED MODE IS NEAREST-TOWARD-ZERO = -2.5
+           MOVE R TO E
+           DISPLAY E
+           COMPUTE R ROUNDED MODE IS AWAY-FROM-ZERO = 2.1
+           MOVE R TO E
+           DISPLAY E
+           COMPUTE R ROUNDED MODE IS TRUNCATION = -2.7
+           MOVE R TO E
+           DISPLAY E
+           COMPUTE R ROUNDED MODE IS TOWARD-GREATER = -2.7
+           MOVE R TO E
+           DISPLAY E
+           COMPUTE R ROUNDED MODE IS TOWARD-LESSER = -2.1
+           MOVE R TO E
+           DISPLAY E
+           STOP RUN.

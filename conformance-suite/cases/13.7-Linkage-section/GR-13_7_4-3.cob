@@ -1,0 +1,34 @@
+      *>--- conformance-case
+      *> id: GR-13_7_4-3
+      *> rules: [GR-13.7.4-3]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.7.4 GR3 (Linkage section). An output test: the program
+      *> must translate and run at 2023 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-VAL PIC 9(3) VALUE 41.
+       01 WS-RES PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+           CALL "SUBPROG" USING WS-VAL WS-RES
+           DISPLAY "MAIN GETS " WS-RES
+           STOP RUN.
+       END PROGRAM MAINPROG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBPROG.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LK-VAL PIC 9(3).
+       01 LK-RES PIC 9(3).
+       PROCEDURE DIVISION USING LK-VAL LK-RES.
+           DISPLAY "SUB SEES " LK-VAL
+           ADD 1 TO LK-VAL GIVING LK-RES
+           GOBACK.
+       END PROGRAM SUBPROG.

@@ -1,0 +1,34 @@
+      *>--- conformance-case
+      *> id: GR-7_2_4_4-7
+      *> rules: [GR-7.2.4.4-7]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:7.2.4.4 GR7 (REPLACE statement). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPTEST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOK-A PIC XX VALUE "A0".
+       PROCEDURE DIVISION.
+           REPLACE ==TOK-A== BY =="A1"==.
+           DISPLAY TOK-A.
+           REPLACE ALSO ==TOK-A== BY =="A2"==
+                        ==TOK-B== BY =="B1"==.
+           DISPLAY TOK-A.
+           DISPLAY TOK-B.
+           REPLACE LAST OFF.
+           DISPLAY TOK-A.
+           REPLACE ALSO ==TOK-B== BY =="B2"==.
+           DISPLAY TOK-B.
+           REPLACE ==TOK-C== BY =="C1"==.
+           DISPLAY TOK-C.
+           DISPLAY TOK-A.
+           REPLACE LAST OFF.
+           DISPLAY TOK-A.
+           STOP RUN.

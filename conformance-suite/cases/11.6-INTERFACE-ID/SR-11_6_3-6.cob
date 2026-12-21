@@ -1,0 +1,45 @@
+      *>--- conformance-case
+      *> id: SR-11_6_3-6
+      *> rules: [SR-11.6.3-6]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:11.6.3 SR6 (INTERFACE-ID paragraph). An output test: the
+      *> program must translate and run at 2023 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. I1.
+       END INTERFACE I1.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. I2.
+       END INTERFACE I2.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. I3 INHERITS I1 I2.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE I1
+           INTERFACE I2.
+       END INTERFACE I3.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE I3.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 R USAGE OBJECT REFERENCE I3.
+       PROCEDURE DIVISION.
+           SET R TO NULL
+           IF R = NULL
+               DISPLAY "NULL REF"
+           ELSE
+               DISPLAY "NOT NULL"
+           END-IF
+           DISPLAY "I3 INHERITS I1 I2"
+           STOP RUN.
+       END PROGRAM MAINP.

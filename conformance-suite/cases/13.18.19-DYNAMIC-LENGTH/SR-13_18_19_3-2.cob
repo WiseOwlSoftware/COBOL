@@ -1,0 +1,28 @@
+      *>--- conformance-case
+      *> id: SR-13_18_19_3-2
+      *> rules: [SR-13.18.19.3-2]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:13.18.19.3 SR2 (DYNAMIC LENGTH clause). An output test:
+      *> the program must translate and run at 2023 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DLSTEST.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DYNAMIC LENGTH STRUCTURE DLS1 IS SHORT PREFIXED.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 DYN-ITEM PIC X DYNAMIC LENGTH DLS1 LIMIT IS 50.
+       01 LEN-OUT  PIC 99.
+       PROCEDURE DIVISION.
+           MOVE "HELLO" TO DYN-ITEM
+           DISPLAY DYN-ITEM
+           MOVE FUNCTION LENGTH (DYN-ITEM) TO LEN-OUT
+           DISPLAY LEN-OUT
+           STOP RUN.
