@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.58",
+ "rule-digest": "0df5cb4f4b30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#AcceptDisplayBinder; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_58",
+ "notes": "§2002:8.10 Table 1 row 58 (YYYYMMDD | ACCEPT statement) with the 8.10 p1 rule that a context-sensitive word outside its construct is a user-defined word. The case declares 01 YYYYMMDD and in the same program writes ACCEPT D FROM DATE YYYYMMDD: both legs; a compiler reserving the word everywhere would refuse the 01. Run at --std 2002: EXPECT MATCH (HELLO)."
+}

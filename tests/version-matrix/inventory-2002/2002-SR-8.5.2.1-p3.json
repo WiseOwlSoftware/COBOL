@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.5.2.1-p3",
+ "rule-digest": "0da6b167f575",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.IsAlphanumeric; src/WiseOwl.Cobol.Editions/EditionInfo.cs#EditionInfo.AlphabeticIsAlphanumeric",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-SR-8_5_2_1-p3; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/pb5615-alphabetic-operands-2002",
+ "notes": "§2002:8.5.2.1 p3: an alphabetic item may be specified wherever an elementary alphanumeric item is permitted as an operand; where not expressly permitted it is treated as alphanumeric. Both cases pass at 2002: PIC A items are accepted as STRING and INSPECT operands (HELLO WORLD, 2) and as CALL identifier, UNSTRING source and TEST-NUMVAL argument (rules that name alphanumeric operands); pb5615's sidecar refuses the source at 2014 where the sentence was withdrawn. Code: EditionInfo.AlphabeticIsAlphanumeric is true for 2002 and ItemCategory.IsAlphanumeric reads it."
+}

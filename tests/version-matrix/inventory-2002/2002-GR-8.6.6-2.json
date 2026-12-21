@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.6-2",
+ "rule-digest": "2d4c9052439d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/InheritedGlobals.cs#InheritedGlobals",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_6-2",
+ "notes": "§2002:8.6.6 GR2: contained programs may refer to GLOBAL data of any containing program. Case (MATCH at 2002): OUTER declares GLOBAL G-VAL and G-NUM; MIDDLE (contained) and INNER (contained in MIDDLE, so indirectly) read and update them (101, WORLD, 111). It would fail if the global attribute did not reach two levels."
+}

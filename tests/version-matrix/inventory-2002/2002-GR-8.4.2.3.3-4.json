@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.2.3.3-4",
+ "rule-digest": "66b545485e38",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModBinder.RefModView; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#CobolString.RefMod",
+ "test-ref": "conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-GR-8_4_2_3_3-4; conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/g2rfm01_refmod_cd_numeric_display_and_national",
+ "notes": "§2002:8.4.2.3.3 GR4: ordinals from 1 at the leftmost position, the SIGN IS SEPARATE sign position numbered within the item. Case MATCHES at 2002: N-LEAD(1:1) '-', N-LEAD(2:3) '123', N-TRAIL(1:3) '045', N-TRAIL(4:1) '+'; a view that omitted the separate sign would shift every line. g2rfm01 MATCHES and shows national positions (ONUM(2:2) '89'). Bit positions belong to GR5a, not this numbering rule."
+}

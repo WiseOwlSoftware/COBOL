@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.4-1",
+ "rule-digest": "ead641d4c972",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.MinimumLengthIsZero; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#MoveClassifier.ZeroLengthItemRoute",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-1",
+ "notes": "§2002:8.5.4 GR1 (a group containing only a variable-occurrence item with zero occurrences is a zero-length item) and §2002:13.16.36.3 GR8a (such a group is a zero-length item). Case run at --std 2002: G is filled with QRSTU at N=5, N set to 0, MOVE G TO X(\"ABC\") gives [   ]; a compiler taking G as length 5 would give QRS, so the output depends on the rule (the audit's WEAK original, with E never set, was redrafted). §2002:14.8.24.3 GR1 makes the move as if SPACE. Code: MinimumLengthIsZero sums children at their minimum occurrences; ZeroLengthItemRoute sends a zero-length sender through the SPACE substitution."
+}

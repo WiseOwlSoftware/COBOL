@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.2.5.3-3",
+ "rule-digest": "c174e5c27185",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.ObjectView",
+ "test-ref": "conformance:cases/8.4.2.5@2002-Object-view/2002-GR-8_4_2_5_3-3-2",
+ "notes": "§2002:8.4.2.5.3 GR3. The existing case pb1425_object_view shows only a subclass conforming and the ONLY negative; this one shows the negative leg of the no-ONLY form (a factory neither of the class nor of a subclass) and the multiple-inheritance positive leg. CobolObject.ObjectView is the one type test shared with GR2 and GR5."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.3-p10",
+ "rule-digest": "5128363688f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#ActivatedFormalEmitter.AutomaticData",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p10",
+ "notes": "§2002:8.6.3 p10 formal parameters are 'in last-used state when the runtime element is activated'. Case: SUBP sees the arguments' values 5 and 50 and its ADD 10 reaches them (15, 60). Passes at 2002; a freshly initialized formal would not show 5/50. Code: ActivatedFormalEmitter adopts the activator's storage for formals and leaves them out of AutomaticData reseeding. The automatic-argument half is not in a suite case."
+}

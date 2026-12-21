@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.1-p1",
+ "rule-digest": "ef5c520ce9fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet.NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.NearestDeclaringData",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_1-p1",
+ "notes": "§2002:8.4.5.1 p1: a local name may be referenced only in the source element declaring it. 2002-SR-8_4_5_1-p1 (passes) has MIDDLE's local WS-X unreachable from contained INNER (INNER prints OUTER's GLOBAL GLOBL; a compiler letting INNER see MIDDLE's local prints MIDDL). Probe draft 2002-SR-8.4.5.1-p1.cob (OUTERP local LOCX displayed in contained INNERP) is refused COBOL1639 at --std 2002."
+}

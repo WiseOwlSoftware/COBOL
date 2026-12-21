@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.2-1",
+ "rule-digest": "8217603f4909",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.ProgramsInScopeOf; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.ResolveVisible",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_2-1-2",
+ "notes": "§2002:8.4.5.2 SR1. The cited case shows only the container calling its contained program (the positive arm) and would pass if every contained program were visible everywhere; this one shows the sibling reference failing. The recursive self-reference arm is not drafted."
+}

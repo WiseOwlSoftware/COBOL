@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.3-p3",
+ "rule-digest": "f3ffea0ff8f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#OoNameResolution.Resolve",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p3; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p3-legal",
+ "notes": "§2002:8.4.5.3 p3: an interface-name referenced in a source element shall be the containing interface or declared in the REPOSITORY of that or a containing source element. Refusal case refused at --std 2002 with COBOL0813 for an interface IFACE defined in the group but absent from REPOSITORY (the message says exactly that); legal control declares it in MAINPG's REPOSITORY, uses it in MAINPG and contained INNERPG, ran and matched."
+}

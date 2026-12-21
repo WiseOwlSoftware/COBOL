@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.3-p1",
+ "rule-digest": "458495bb488e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandTemplate",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p1",
+ "notes": "§2002:8.5.3 p1: a type holds the positions, lengths and the BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED and USAGE of its elementary items, and a TYPE clause gives the item them. The case passes at 2002: DISPLAY P1 prints '007 A' (PX 3 bytes, PY 2 bytes) and DISPLAY PY OF P1 prints ' A' (JUSTIFIED RIGHT carried from the declaration); either would differ if the typed item did not take the type's layout and clauses. TypeExpansion.ExpandTemplate completes the declaration and copies it to each TYPE subject."
+}

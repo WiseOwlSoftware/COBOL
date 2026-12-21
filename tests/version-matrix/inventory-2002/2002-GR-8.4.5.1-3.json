@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.5.1-3",
+ "rule-digest": "db8eebc7d4a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet.NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.NearestDeclaringData",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-GR-8_4_5_1-3; conformance:cases/8.4.6.2-Local-and-global-names/pb1047_nearest_declaring_element; conformance:cases/8.4.6.2-Local-and-global-names/pb1047_global_constant_nearer_data_name",
+ "notes": "§2002:8.4.5.1 GR3 a) and b)1/2: 2002-GR-8_4_5_1-3 (passes) has INNERP's own X win over OUTERP's GLOBAL X (INNER), while INNER2, which declares none, gets the container's (OUTER). pb1047_nearest_declaring_element (accept 85, 2002; passes at 2002) has a GLOBAL name in both outer and middle: the middle (nearest containing element) wins and the contained program's own declaration wins over both, across name classes (pb1047_global_constant_nearer_data_name: a nearer GLOBAL data-name hides a farther GLOBAL constant-name). Those two cases cite the 2023 twin, whose words equal 2002's. The first sentence's refusal (two local names in B) is the ordinary uniqueness rule of 8.4.1 and was not separately probed."
+}

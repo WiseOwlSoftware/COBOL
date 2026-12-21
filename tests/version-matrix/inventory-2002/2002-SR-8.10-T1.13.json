@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.13",
+ "rule-digest": "d76c5097acab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_13",
+ "notes": "§2002:8.10 Table 1 row 13 lists EOS: context 'ERASE clause in a screen description entry'. §2002:8.10 p1: 'If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word' (checked with cite.py); §2002:8.3.1.1 SR3 agrees. Cited case declares EOS as a WORKING-STORAGE data-name and DISPLAYs it; run at --std 2002 with its .out: MATCH. A compiler that reserved EOS outside its context would refuse the program, so the case reaches the rule's user-defined half. Code: the word is a cobolWord alternative (or a plain IDENTIFIER, never a lexer token), so it is accepted as a name. The keyword half (the word inside a screen description entry) is not claimed: the screen section is declined by the compiler as a processor-dependent element (B.3 item 1); that is the screen rules' obligation, not this row's."
+}

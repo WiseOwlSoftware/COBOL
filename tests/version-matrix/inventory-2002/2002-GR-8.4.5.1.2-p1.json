@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.5.1.2-p1",
+ "rule-digest": "faa70e3797e2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#NameResolution.ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep",
+ "test-ref": "conformance:cases/8.4.5.1@2002-Local-and-global-names/2002-GR-8_4_5_1_2-p1",
+ "notes": "§2002:8.4.5.1.2 p1: the index-name of a GLOBAL table is global. Case ran at --std 2002 and matched: contained INNER reads and SET UP BY 1 the OUTER's index IX (prints BBB, then CCC in OUTER); had IX stayed local INNER would not compile. Index-names resolve through the same inherited-global scope as the table."
+}

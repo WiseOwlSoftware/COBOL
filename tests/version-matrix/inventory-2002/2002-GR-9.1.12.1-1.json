@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.1-1",
+ "rule-digest": "17fa4ee70e7d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.Success; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.Status",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-p1",
+ "notes": "§2002:9.1.12.1 GR1: I-O status = 00 for a statement successfully executed with no further information. Case 2002-GR-9_1_12-p1 (accepted at 2002; cites 9.1.12 p1 but shows this value) DISPLAYs 00 after OPEN OUTPUT, WRITE, READ and CLOSE; ran at --std 2002, MATCH."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.3-p4",
+ "rule-digest": "26717adf3499",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandTemplate",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p4; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p4-legal",
+ "notes": "§2002:8.5.3 p4: elementary items cannot be strongly typed. The refusal case 2002-GR-8_5_3-p4 (01 MY-TYPE TYPEDEF STRONG PIC X(5)) has sidecar refuse-at 2002 and the pinned build refuses it at --std 2002 with COBOL1529 on line 5 (the message cites 2023 clauses; the behaviour agrees). The control 2002-GR-8_5_3-p4-legal (STRONG on a group) passes at 2002. TypeExpansion.ExpandTemplate tests TypedefStrong with IsElementary."
+}

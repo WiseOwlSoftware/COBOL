@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.2.3.3-4",
+ "rule-digest": "4cfd8bc776f1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.Decode; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.RepertoireViolation",
+ "test-ref": "conformance:cases/8.3.1.2.3@2002-BOOLEAN-LITERALS/2002-GR-8_3_1_2_3_3-4",
+ "notes": "§2002:8.3.1.2.3.3 GR4. Case run at --std 2002, MATCH: BX\"A5\", \"E7\", \"0123\", \"4567\", \"89AB\", \"CDEF\" each equal the B literal built from the table's four-bit values (digits 0 to F covered). Decode maps each hex digit to four bits (Convert.ToString(..., 2).PadLeft(4, '0'))."
+}

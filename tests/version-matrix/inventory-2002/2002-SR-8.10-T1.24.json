@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.10-T1.24",
+ "rule-digest": "8cd4f304a2e5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_24",
+ "notes": "§2002:8.10 p1 and §2002:8.3.1.1 SR3 (checked); Table 1 row 24 'INTRINSIC | function-specifier of the REPOSITORY paragraph' (checked). Case has REPOSITORY. FUNCTION ALL INTRINSIC. and also 01 INTRINSIC: both halves, prints ABC and XY. A compiler reserving the word everywhere would refuse the declaration; the case passes at --std 2002 with its .out, so the word is a user-defined word outside its context. The keyword-in-context half is carried by the construct's own rules."
+}

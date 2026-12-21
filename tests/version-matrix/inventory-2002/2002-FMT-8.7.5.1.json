@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-8.7.5.1",
+ "rule-digest": "3153c00ba087",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/RelationalOperators.cs#RelationalOperators.Of; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator; src/WiseOwl.Cobol.Frontend/Expressions/RelationalOperatorGate.cs#RelationalOperatorGate.Check",
+ "test-ref": "conformance:cases/8.7.5@2002-RELATIONAL-OPERATORS/2002-FMT-8_7_5_1",
+ "notes": "§2002:8.7.5.1 Format 1 prints IS [NOT] GREATER THAN/>, LESS THAN/<, EQUAL TO/= and Format 2 IS GREATER/LESS THAN OR EQUAL TO, >=, <=. The case (run at --std 2002, EXPECT: MATCH) uses NOT GREATER THAN, NOT <, NOT EQUAL TO, NOT =, both extended word forms, >=, <=, LESS THAN, >; with A=5,B=7 each of the ten T/F lines would flip if NOT were dropped or an operator mis-mapped. The grammar's comparisonOperator alternatives are the printed set and RelationalOperators.Of folds token types with NOT negating. Refusal of NOT >= at 2002 is from the lineage read, not re-probed."
+}

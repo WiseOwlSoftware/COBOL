@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.2.9.3-2",
+ "rule-digest": "5619c4046135",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoWrapPropertyOps",
+ "test-ref": "conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/2002-GR-8_4_2_9_3-2",
+ "notes": "§2002:8.4.2.9.3 GR2: a receiving-only property uses temp-2 described as the set method's USING parameter and is passed to the set method. 2002-GR-8_4_2_9_3-2 passes at 2002: the set parameter is PIC 9(2) and the source is 123, and the output 'VAL= 23 CNT= 1' shows the value narrowed to the parameter's description and the set method run once per MOVE (a temp described like the source or like the object's 9(3) item would give 123). The reader's ACTIVE-CLASS defect does not reproduce on the pinned build: drafts 2002-GR-8.4.2.9.3-2-activeclass.cob and 2002-SR-8.4.2.9.2-7-activeclass.cob run at 2002 and print SAME. Code: OoWrapPropertyOps classifies each property temp's store and invokes the set accessor with it."
+}

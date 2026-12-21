@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.1-2",
+ "rule-digest": "9aa7684d9b6f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.IndexedReadStatus; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.DuplicateAlternateKey",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_1-2; conformance:cases/9.1.13.2-Successful-completion/l1_read_alt_dup_walk",
+ "notes": "§2002:9.1.12.1 GR2: 02 for a duplicate key; a) READ NEXT, b) READ PREVIOUS, c) WRITE/REWRITE creating a duplicate alternate key. 2002-GR-9_1_12_1-2 shows c (W2 02) and a (R1 02); l1_read_alt_dup_walk (accept 2002) shows b (B2 and B3 = 02 on PREVIOUS, B4 00); both ran at --std 2002, MATCH. My own PREVIOUS draft (2002-GR-9.1.12.1-2.cob) also matches."
+}

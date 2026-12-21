@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.1.2-3",
+ "rule-digest": "dd7948cce7a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionBinder.BindPosition; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionBinder.ResolveSubscriptName",
+ "test-ref": "conformance:cases/8.4.2.1@2002-Identifier/2002-SR-8_4_2_1_2-3",
+ "notes": "§2002:8.4.2.1.2 SR3 (checked): format 2 is qualified-data-name-with-subscripts as defined by 8.4.1.2. The case passes at 2002 (BBB CCC AAA): ITEM OF GRP (2), (N) and (N - 2) resolve the qualified name and apply the subscript forms of 8.4.1.2.1; a compiler that mishandled the format would refuse or print other occurrences. The refuter's CD-qualified point (CR-E OF CDIN (I)) is the qualification rows' obligation; the subscript evaluation is the same code."
+}

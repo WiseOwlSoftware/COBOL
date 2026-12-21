@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.7-1",
+ "rule-digest": "b3a1661a060d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.Analyze; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_7-1",
+ "notes": "§2002:8.5.2.7 GR1: PIC N(4) is category national. Case passes at 2002: LENGTH counts 4 national positions and the MOVE N\"AB\" pads with national spaces, compared equal to N\"AB  \"."
+}

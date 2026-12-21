@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.10-p1",
+ "rule-digest": "6da1a6dc94c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ObjectPropertyResolver.ResolveObjectProperty; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PropertyNames.cs#PropertyNames.DeclaresPropertySpecifier",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_10-p1; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_10-p1-legal",
+ "notes": "§2002:8.4.5.10 p1 checked. Refusal case (VAL OF OBJ, no PROPERTY VAL in MAINP's REPOSITORY) is refused at 2002 on the reference line, COBOL0843 citing §2002:8.4.2.9.2 SR1; the legal case (PROPERTY CNT declared) passes at 2002 (042, 007). Code: ResolveObjectProperty errors unless DeclaresPropertySpecifier."
+}

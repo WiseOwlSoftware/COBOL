@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.7.1-p1",
+ "rule-digest": "94372b746a3b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Write",
+ "test-ref": "conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_1-p1",
+ "notes": "§2002:9.1.7.1 p1 (checked). Passes at 2002. Records written BRAVO, ALPHA, CHARL then added at the end by OPEN EXTEND (DELTA) read back in exactly that order; a compiler that sorted or reordered would print ALPHA first. Successor order is write order, appending only at the end."
+}

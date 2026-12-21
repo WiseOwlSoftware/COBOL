@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.5-4",
+ "rule-digest": "63619007ba1d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_5-4",
+ "notes": "§2002:9.1.12.5 GR4. The case OPENs INPUT a non-optional file whose physical file is absent and shows 35 (the declarative runs); a compiler ignoring the rule would give 00 or 05. Run at 2002: MATCH. A probe adds I-O and EXTEND on absent non-optional files (both 35) and INPUT on an OPTIONAL absent file (05, not 35), as 'not described as optional' requires. Both connectors' OpenCore return FileNotFound only when the file is not optional."
+}

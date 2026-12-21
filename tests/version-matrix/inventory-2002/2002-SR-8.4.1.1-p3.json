@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.1.1-p3",
+ "rule-digest": "61fc0e88c255",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.NameUniqueness.cs#DataBinder.ScreenGlobalNameUniqueness; src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordNameRules.cs#ExternalRecordNameRules.Check",
+ "test-ref": "conformance:cases/8.4.1@2002-Uniqueness-of-reference/2002-SR-8_4_1_1-p3-legal; conformance:cases/8.4.1@2002-Uniqueness-of-reference/2002-SR-8_4_1_1-p3; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5427-external-record-name-reused-sibling; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5427-external-record-name-reused-nested",
+ "notes": "§2002:8.4.1.1 p3: an external record's name is not another external item's name in the run unit, and a GLOBAL item's name is not another item's name in its source element. 2002-SR-8_4_1_1-p3 (refuse-at 2002) is refused with COBOL6862 (GLOBAL ITEM-A and GRP-B's ITEM-A). 2002-SR-8_4_1_1-p3-legal passes at 2002 (an inner program may reuse a GLOBAL name). The pb5427 sibling and nested cases (refuse-at includes 2002) are refused with COBOL7282, the sibling pair being the 2002 run-unit reach."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.2.6-p1",
+ "rule-digest": "084e0fd382c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ImplicitRegisters.cs#ImplicitRegisters.ExceptionObjectRegister; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver.IsExceptionObjectRegister",
+ "test-ref": "conformance:cases/8.4.2@2002-Identifiers/2002-GR-8_4_2_6-p1; conformance:cases/8.4.2.6@2002-EXCEPTION-OBJECT/g2exo01_exception_object_after_exit_method_and_function_raising",
+ "notes": "§2002:8.4.2.6 p1 (checked), with §2002:8.4.2.6.3 GR1 carrying the observable content. 2002-GR-8_4_2_6-p1 MATCHES at 2002: RAISE OBJ, and in the USE AFTER EXCEPTION OBJECT declarative EXCEPTION-OBJECT = OBJ prints SAME OBJECT (a null or unrelated EXCEPTION-OBJECT prints DIFFERENT). g2exo01 MATCHES (null before a raise, the raised object after EXIT METHOD/FUNCTION RAISING). The audit's UNDECIDED question (a reference outside a declarative) is not asked by this sentence; p1 sets no syntax rule."
+}
