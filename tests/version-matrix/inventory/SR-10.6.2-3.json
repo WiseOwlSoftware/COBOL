@@ -3,7 +3,7 @@
  "rule-digest": "6ec27430c445",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#CheckPrototypeSignaturePairs; src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#Same",
- "test-ref": "conformance-test:UdfInvocationTests.PrototypeDefinitionSignatureMismatch_1513",
+ "test-ref": "conformance-test:UdfInvocationTests.PrototypeDefinitionSignatureMismatch_1513; conformance:cases/10.6-COBOL-compilation-group/SR-10_6_2-3",
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB894 (the sibling arm of SR2): the function pair used to be an argument-COUNT comparison keyed on the declared word; it is now SR2's check — externalized name, full signature.",
  "restricts": "yes",

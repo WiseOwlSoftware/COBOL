@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: OCCURS DYNAMIC is not implemented [-Wpending]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.6.9-Operations-on-dynamic-capacity-tables", "cause": "unclassified"}

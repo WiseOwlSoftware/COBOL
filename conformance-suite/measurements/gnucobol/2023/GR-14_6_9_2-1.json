@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: OCCURS DYNAMIC is not implemented [-Wpending]", "cause": "unclassified"}
+{"verdict": "PASS"}

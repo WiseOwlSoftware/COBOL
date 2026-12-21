@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: executable program requested but PROCEDURE/ENTRY has USING clause", "cause": "unclassified"}
+{"verdict": "PASS"}
