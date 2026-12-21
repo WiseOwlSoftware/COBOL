@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.120",
+ "rule-digest": "3ee83812cad8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStageFive",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_120",
+ "notes": "§2002:14.8.46.3 GR6 e and Table 14 row 120 (NF): content invalid ('Z' against VALUE \"A\" \"B\" IS VALID) sets EC-VALIDATE-CONTENT; case T14_120 passes at 2002: declarative runs with no RESUME and execution continues (AFTER VALIDATE, CODE Z), which shows both the raise and NF. Catalog: EC-VALIDATE-CONTENT Nonfatal."
+}

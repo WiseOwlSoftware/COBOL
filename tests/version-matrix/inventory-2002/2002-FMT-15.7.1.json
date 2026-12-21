@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-15.7.1",
+ "rule-digest": "cd68ff38d3b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "test-ref": "conformance:cases/15.7@2002-ACOS-FUNCTION/2002-FMT-15_7_1-legal; conformance:cases/15.7@2002-ACOS-FUNCTION/2002-FMT-15_7_1",
+ "notes": "§2002:15.7.1 format FUNCTION ACOS ( argument-1 ): exactly one argument. Legal case passes at 2002 (X and literal 0); refusal case ACOS (1 1) is refused at 2002 with COBOL1504 and its sidecar has refuse-at [2002]. Catalog row ACOS is arity 1..1, enforced by RowArityRefused."
+}

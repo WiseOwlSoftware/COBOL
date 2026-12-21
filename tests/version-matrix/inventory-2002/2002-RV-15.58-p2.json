@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.58-p2",
+ "rule-digest": "3a070140af31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_58-p2-2",
+ "notes": "§2002:15.58 p2: ORD-MAX returns an integer function. The case gives FACTORIAL(ORD-MAX(3 9 2)) = 2 (the largest is argument 2), an integer-operand position (§2002:8.4.2.2.2 SR9). The cited case uses subscripts and reference modification, which accept a numeric function. Code: the catalog row types ORD-MAX Integer."
+}

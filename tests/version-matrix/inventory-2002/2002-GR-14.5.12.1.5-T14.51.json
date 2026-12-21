@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.51",
+ "rule-digest": "5788f8e9c872",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#OoInvokeNames",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_51",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 51 (EC-OO-UNIVERSAL, Fatal, runtime type check failed) with §2002:14.8.22.3 GR7c (both cites checked). Case run at 2002 MATCH: INVOKE with a universal argument not conforming to a BCLS formal runs the EC-OO-UNIVERSAL declarative (stdout) and then the run ends exit 1 as fatal; without the rule the run would print NOT RAISED."
+}

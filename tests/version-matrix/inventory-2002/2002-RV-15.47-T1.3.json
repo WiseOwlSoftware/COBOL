@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.47-T1.3",
+ "rule-digest": "96fe741a5e3a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_47-T1_3-2",
+ "notes": "§2002:15.47 Table 1 row 3: MAX of index data items is an index function. An index function may not stand in an arithmetic expression: COMPUTE n = MAX(index items) + 1 is refused COBOL0844 at --std 2002, while SET D1 TO MAX(D1 D2) (the control) runs. The cited case passes whatever the type. Code: IntrinsicResultType.UniformArgumentType (index operands tested first)."
+}

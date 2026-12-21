@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.26",
+ "rule-digest": "9116156f57a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IoEop; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#LinageControl",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_26",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 26 with §2002:14.8.47.3 GR22b and GR23a (checked): a WRITE reaching the LINAGE footing area sets EC-I-O-EOP (not EC-I-O-EOP-OVERFLOW), non-fatal, so the AT END-OF-PAGE phrase runs (§2002:14.5.12.1.3 GR1) and FUNCTION EXCEPTION-STATUS (§2002:15.28.2 RV1) returns the name. Case passes at 2002 (EOP SEEN / EC-I-O-EOP / DONE); with the condition unset the second line would be blank. LinageControl sets EndOfPageCondition = IoEop for the footing case, IoEopOverflow for the page-size case."
+}

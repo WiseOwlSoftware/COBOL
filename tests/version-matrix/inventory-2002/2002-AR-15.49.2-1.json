@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.49.2-1",
+ "rule-digest": "5e4a69b9f544",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Violation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Tables",
+ "test-ref": "conformance:cases/15.61.3-Argument-rule/stat-median-arg-class-numeric",
+ "notes": "§2002:15.49.2 AR1: argument class numeric. stat-median-arg-class-numeric (MEDIAN(1, A, 9), A PIC X(3)) is refused at 2002 with COBOL1627 citing §2002:15.49.2 AR1, at position 2 of 3. My probe MEDIAN(1 BO 3) with BO boolean was also refused at 2002. The MEDIAN row is Uniform(ArgClass.Numeric)."
+}

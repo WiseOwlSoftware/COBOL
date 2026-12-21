@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.101",
+ "rule-digest": "141a3363f81a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_101",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 101, EC-SIZE-IMP Imp (cite checked). Case: >>TURN EC-SIZE-IMP CHECKING OFF translates and runs at 2002 (MATCH). Control probe: >>TURN EC-SIZE-BOGUS is refused (COBOL0711) at --std 2002, so acceptance of EC-SIZE-IMP comes from the catalog entry (EcFatality.Imp), not from names being ignored. What it raises is implementor-defined (A.1)."
+}

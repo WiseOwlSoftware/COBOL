@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.59.3-2",
+ "rule-digest": "9347e547c8b5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#CobolIntrinsics.ExtremeIndex; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#CobolIntrinsics.OrdMinExact; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.OrdMinString",
+ "test-ref": "conformance:cases/15.59@2002-ORD-MIN-FUNCTION/2002-RV-15_59_3-2",
+ "notes": "§2002:15.59.3 RV2 (comparisons per simple conditions). 2002-RV-15_59_3-2 (accept 2002, passes): numerics 5, 2.50, 2.5, 3 give 2 (2.50 = 2.5 by value, leftmost); -1, 0, -1.5 give 3 (signed compare); \"XY \" vs \"XY\" equal in both orders (space-padded compare) give 1. A string-wise or length-sensitive compare changes these lines. The PB5575 defect (standard-arithmetic argument 1/K*K) is fixed on the pinned build: ordmax_std32.cob prints ORD-MIN=1 as required (§2002:8.8.1.3.4/.5); regression guard is my draft E:/Temp/claude/s/863822338700/scratchpad/inv2002r3/waves/w4/drafts/w4s07/2002-RV-15.58.3-2.cob (MIN-EQ-3=1, MIN-LT-5=2)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.7.1.2.1-2",
+ "rule-digest": "effe4d436ffa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ByReferenceViolation",
+ "test-ref": "conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-2-2",
+ "notes": "§2002:14.7.1.2.1 SR2 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading. The suite refusal pb1115-function-arg-interface-mismatch (refuse-at 2002) pairs an interface formal with a class argument, which SR3 also refuses; the cited 2002-SR-14_7_1_2_1-2 is a passing same-interface control. The draft isolates SR2: formal interface IB, argument interface IA (no class-name, no universal): refused COBOL2470 at 2002; the same-interface control prints NULL. Refuter: Interface IB vs IA isolates SR2. The refuse draft gives COBOL2470 at 2002; the control MATCHes. Refused at 2002 as COBOL2470 at line 46; the control runs clean."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.4-p6",
+ "rule-digest": "0016c7a35ef4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/Verbs/ConditionalPhrase.cs#Pair",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-p6",
+ "notes": "§2002:14.6.4 p6 (cite.py OK). Case 2002-GR-14_6_4-p6 passes at 2002 with its .out: ADD 5 TO A (no error) skips ON SIZE ERROR and runs NOT ON SIZE ERROR (prints 'NO SIZE ERROR', F=Y); ADD 1 TO A NOT ON SIZE ERROR GO TO P2 transfers by the GO TO ('NOT REACHED' never shown, 'P2 A=16'). A compiler that ignored the NOT phrase would drop the first line and the P2 transfer, so the output depends on the rule. Code: EmitArith builds ConditionalPhrase.Pair on the statement's size-error flag, the NOT arm the complement of the flag; read and agrees. 'or expression' adds no program-visible case (an expression has no SIZE ERROR phrase)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.18",
+ "rule-digest": "1f576d2e0c8e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_18-legal-2",
+ "notes": "§2002:15.23.2 RV1 (Table 22 row 18, EXCEPTION-FILE). Reaches the value the existing -legal case does not (it compares the function with itself): '00' before any exception (RV1a); after READ at end under EC-I-O checking, '10INFILE' of length 8 (RV1b: I-O status then the SELECT file-name). EcFunctions.File builds exactly that."
+}

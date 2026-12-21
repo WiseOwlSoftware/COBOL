@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.75-p2",
+ "rule-digest": "3a070140af31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.IntegerViolation",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_75-p2-2",
+ "notes": "§2002:15.75 p2: TEST-NUMVAL returns an integer function. The case passes it to FACTORIAL (an integer-operand position that refuses a numeric function, §2002:8.4.2.2.2 SR9) and prints the result. The cited case puts the value in a subscript, reference modifier or COMPUTE, which take any arithmetic expression at 2002. Code: IntrinsicCatalog types it Integer; IntrinsicArgumentRules.IntegerViolation."
+}

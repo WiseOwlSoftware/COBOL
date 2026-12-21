@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-15.25.1",
+ "rule-digest": "777d74869eb5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15.25@2002-EXCEPTION-LOCATION-function/2002-FMT-15_25_1; conformance:cases/15.25@2002-EXCEPTION-LOCATION-function/2002-FMT-15_25_1-legal",
+ "notes": "§2002:15.25.1 (checked): FUNCTION EXCEPTION-LOCATION takes no argument list. 2002-FMT-15_25_1 (sidecar refuse-at 2002) is refused COBOL1504 'takes 0 argument(s); 1 given' at 2002 (observed); the -legal control passes at 2002. The reader's note that other witnesses do not run at 2002 is moot: these two cases do."
+}

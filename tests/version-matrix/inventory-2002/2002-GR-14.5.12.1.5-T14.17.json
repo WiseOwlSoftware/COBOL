@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.17",
+ "rule-digest": "5e6f11f30c1a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#FlowGlobalExit; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_17-2",
+ "notes": "§2002:14.8.13.3 GR2 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading and by the draft, but no case at 2002 executes EXIT PROGRAM in the range of a GLOBAL declarative: the citing case T14_17 has no EXIT PROGRAM anywhere (its declarative only displays), so it passes whatever the compiler does with the rule; the audit's CONFIRMED is wrong about the case. Draft (sibling programs MAIN17 calls SUB17; SUB17's GLOBAL declarative D1 PERFORMs D2, which holds EXIT PROGRAM; a USE ... EC-FLOW-GLOBAL-EXIT declarative prints CAUGHT GLOBAL-EXIT) passes at 2002: START, IN GLOBAL DECL, LEAVING, CAUGHT GLOBAL-EXIT, exit 1, no NOT REACHED / BACK IN MAIN. Note: in a MAIN program not under a calling element the compiler does not raise (EXIT PROGRAM is CONTINUE, §2002:14.8.13.3 GR5, checked), a reading of GR2 against GR5 that GR5's wording supports; the draft therefore uses the called form. Refuter: Draft MATCH at 2002 (START / IN GLOBAL DECL / LEAVING / CAUGHT GLOBAL-EXIT, exit 1). §2002:14.8.13.3 GR2 applies (USE GLOBAL and EXIT PROGRAM in SUB17, EXIT in the PERFORMed range)."
+}

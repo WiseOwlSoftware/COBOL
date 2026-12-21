@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.26.2-2",
+ "rule-digest": "8e798bd69956",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcLocation; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#LocationN",
+ "test-ref": "conformance:cases/15.26@2002-EXCEPTION-LOCATION-N-function/2002-RV-15_26_2-2-2",
+ "notes": "§2002:15.26.2 RV2b: the location string for a program without paragraph or section is 'LOCA; ; ', for a section-only statement 'LOCC; SEC1; ' (RV2b2a, 2c), and for an exception propagated from a callee the callee's name with 'CALLEE-P OF CALLEE-S; ' (RV2b1). Raised by RAISE EXCEPTION of a user exception for the nonfatal arms and by ADD overflow reaching a USE declarative for the propagated one."
+}

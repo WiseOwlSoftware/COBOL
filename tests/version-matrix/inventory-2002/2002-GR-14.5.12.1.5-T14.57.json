@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.57",
+ "rule-digest": "dc36fdbfd2ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitOverflow",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_57-2",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 57. Witness case: Table 14 row 57 marks EC-OVERFLOW-STRING NF. Case T14_57 has no declarative, so its output comes from STRING's own overflow rules and would be the same if the name were fatal or unmapped. Draft uses USE AFTER EXCEPTION CONDITION EC-OVERFLOW-STRING and shows the declarative running with EXCEPTION-STATUS naming it and execution continuing (run MATCH). Code: EcRaiseSites / StringEmitter.EmitOverflow agree. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

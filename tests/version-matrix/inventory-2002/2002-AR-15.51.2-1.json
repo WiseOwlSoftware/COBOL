@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.51.2-1",
+ "rule-digest": "3263f200ef1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Violation",
+ "test-ref": "conformance:cases/15.51@2002-MIN-FUNCTION/2002-AR-15_51_2-1-2",
+ "notes": "§2002:15.51.2 AR1: the arguments of MIN shall not be boolean, object, pointer or strongly-typed group items. A boolean (PIC 1(4) USAGE BIT) argument is refused COBOL1627 at --std 2002; the control uses alphanumeric items. The existing case witnesses only the pointer arm; this witnesses the boolean arm. Code: IntrinsicArgumentRules.Violation (negative list)."
+}

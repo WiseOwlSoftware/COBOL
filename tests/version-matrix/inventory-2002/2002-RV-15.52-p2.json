@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.52-p2",
+ "rule-digest": "3a070140af31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_52-p2",
+ "notes": "§2002:15.52 p2: MOD is type integer. The case passes at 2002 and uses MOD as FACTORIAL's argument and as a reference-modification start, both integer-operand positions that §2002:8.4.2.2.2 SR9 bars a numeric function from; a numeric-typed MOD would be refused, so acceptance plus FAC=6 REF=CD depends on the type. Catalog row MOD is IntrinsicType.Integer."
+}

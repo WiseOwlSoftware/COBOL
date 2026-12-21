@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.117",
+ "rule-digest": "aa4c9101db76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#L3; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_117",
+ "notes": "§2002:14.5.12.1 p7 and Table 14 row 117: EC-USER is a level-2 name; a USE naming it selects the level-3 EC-USER-suffix. Case T14_117 (>>TURN EC-USER, USE EC-USER, RAISE EC-USER-ONE) passes at --std 2002: CAUGHT prints only if the level-2 USE catches the level-3 raise. Catalog lists EC-USER at level 2 with open EC-USER-* at level 3."
+}

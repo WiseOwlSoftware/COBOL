@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.40-p2",
+ "rule-digest": "4a0a0c66f970",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_40-p2",
+ "notes": "§2002:15.40 p2 'The function type is alphanumeric.' The case MOVEs LOCALE-COMPARE to PIC X(3) (shows '[=  ]', space-padded like an alphanumeric), reference-modifies it (1:1), and compares it with the alphanumeric literal '='; a numeric-typed function would not display or compare so. Catalog row is IntrinsicType.Alphanumeric. Passes at 2002."
+}
