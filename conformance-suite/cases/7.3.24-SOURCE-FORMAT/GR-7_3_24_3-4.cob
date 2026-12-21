@@ -10,7 +10,7 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
->>SOURCE FORMAT FIXED
+       >>SOURCE FORMAT FIXED
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. SRCFMT.
 000300 PROCEDURE DIVISION.
