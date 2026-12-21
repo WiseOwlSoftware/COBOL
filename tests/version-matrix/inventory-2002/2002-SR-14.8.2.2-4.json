@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-14.8.2.2-4",
+ "rule-digest": "bd1d55785a2c",
+ "test-ref": "conformance:cases/14.9.2-ADD/pb236-add-giving-alphanumeric; conformance:cases/14.9.2-ADD/pb236-add-giving-reference-modified",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-14.9.2.3-4"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-07.json",
+  "digests": {
+   "SR-14.9.2.3-4": "bd1d55785a2c"
+  }
+ }
+}

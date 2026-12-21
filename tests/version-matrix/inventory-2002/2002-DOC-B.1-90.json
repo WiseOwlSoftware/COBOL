@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-90",
+ "rule-digest": "5f1a0493a9f3",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-90; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateRegistry.cs#ListingDirective2002; src/WiseOwl.Cobol.Cli/Program.cs",
+ "test-ref": "conformance:cases/7.3.18-LISTING/pb725_directive_facility",
+ "notes": "Own verdict from the read lineage-reads-2002/u-40.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-117, witnessed at 2002 by the cases test-ref names. The read: Words differ only in the cross-reference form ('7' vs 'Clause 7') and clause numbers; GR1 and the 6.4 sentence are the same, and the twin's golden passes at 2002. Cited: §2002:B.1; §2002:7.2.15.2 GR1; §2002:6.4."
+}

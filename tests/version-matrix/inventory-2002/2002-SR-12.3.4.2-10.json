@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-12.3.4.2-10",
+ "rule-digest": "fd52bda0dde5",
+ "test-ref": "conformance:wiseowl/cases/12.4.5-File-control/pb742_legal_entry_formats_85",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-12.4.5.2-9"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-03.json",
+  "digests": {
+   "SR-12.4.5.2-9": "fd52bda0dde5"
+  }
+ }
+}

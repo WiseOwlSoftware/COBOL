@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.1-5",
+ "rule-digest": "bad18fd84a72",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#NoRewindPhraseEffect; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#PhraseOnNonReelMedium",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb317_open_no_rewind; conformance:cases/9.1.13.2-Successful-completion/pb317_open_no_rewind_85; conformance:cases/9.1.13.2-Successful-completion/pb141_close_forms; conformance:cases/9.1.13.2-Successful-completion/pb1515_io_status_07_open_close_only; conformance:cases/9.1.13.2-Successful-completion/pb1515_io_status_07_keyed_organizations; conformance:cases/9.1.13.2-Successful-completion/pb1515_io_status_07_sharing_conflict",
+ "notes": "Own verdict from the read lineage-reads-2002/x-26.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.13.2-6, witnessed at 2002 by the cases test-ref names. The read: The 1985 item d restated; 2023 the same condition ('the input-output statement' made 'an OPEN or CLOSE statement', which is what the condition names). At 2023 a 07 also raises EC-I-O-WARNING; at 2002 it raises nothing, and the compiler keeps that (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb1515-io-warning-07-below-2023-001 (refused at --std 2002: COBOL0878 'exception-name EC-I-O-WARNING was introduced by ISO/IEC 1989:2023')). Cited: §2002:9.1.12.1 GR5."
+}

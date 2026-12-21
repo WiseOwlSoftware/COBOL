@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-14.8.39.3-4",
+ "rule-digest": "d248ee552efa",
+ "test-ref": "conformance:cases/14.7.9-RETRY/pb1033_integer_operand_full_value",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-14.9.43.4-4"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-10.json",
+  "digests": {
+   "GR-14.9.43.4-4": "d248ee552efa"
+  }
+ }
+}

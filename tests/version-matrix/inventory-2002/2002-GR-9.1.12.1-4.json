@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.1-4",
+ "rule-digest": "23efa20a4021",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteFile; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#OptionalFileNotFound",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_open_optional_create; conformance:cases/9.1.13.2-Successful-completion/l1_open_optional_input_absent",
+ "notes": "Own verdict from the read lineage-reads-2002/x-26.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.13.2-4, witnessed at 2002 by the cases test-ref names. The read: The 1985 item restated with 'physical file'; 2023's item a) word for word, and 2023 adds item b) for DELETE FILE (a statement 2002 lacks): wider. Tests match at --std 2002. Cited: §2002:9.1.12.1 GR4."
+}

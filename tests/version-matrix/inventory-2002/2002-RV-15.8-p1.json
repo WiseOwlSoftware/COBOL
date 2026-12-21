@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.8-p1",
+ "rule-digest": "046221b3632c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Annuity; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#ExpMinusOne; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+ "test-ref": "conformance:cases/15.8.4-Returned-value-rule/pb1041_trig_log_arc_exact_argument",
+ "notes": "Own verdict from the read lineage-reads-2002/x-50.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer RV-15.9.4-1, witnessed at 2002 by the cases test-ref names. The read: The 2002 paragraph is the 1985 description 1989-GR-A.2.6.1-p1 less its last sentence (the type, which 2002 puts in its own paragraph).  The value it describes is stated by the 2023 rule(s) RV-15.9.4-1 (CONFORMS) and by the 1985 counterparts, and the probe shows it at --std 2002. Cited: §2002:15.8 p1."
+}
