@@ -428,7 +428,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         get
         {
             const string from2023 = "§2023:13.18.54.3";
-            return Edition.Edition.Cite(from2023, from2023, y2014: "§2014:13.18.54.2");
+            return Edition.Edition.Cite(from2023, from2023, y2014: "§2014:13.18.54.2", y2002: EditionInfo.Unswept);
         }
     }
 

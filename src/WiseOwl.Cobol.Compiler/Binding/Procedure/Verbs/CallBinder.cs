@@ -1186,7 +1186,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     private string? ProgramName(ProgramNameOperand literal1, string verb, string clause, string clause1985)
     {
         var (name, fault) = literal1.Form(ctx.Edition.Edition.Year);
-        string rule = ctx.Edition.Edition.Cite(clause1985, clause);
+        string rule = ctx.Edition.Edition.Cite(clause1985, clause, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
         if (fault == ProgramNameFault.ZeroLength)
             ctx.Edition.Error(DiagnosticCatalog.CallProgramNameLiteral,
                 $"{verb} with a zero-length literal program name ({EditionInfo.Designated(rule)})");

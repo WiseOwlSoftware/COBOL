@@ -3436,7 +3436,9 @@ internal sealed class VersionConformancePass
             if (CobolCharacterRepertoire.LengthInCharacters(raw) > max && (_overlongWords ??= []).Add(CobolNames.Fold(raw)))
                 _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.WordLengthExceeded.Code,
                     DiagnosticSeverity.Error, DiagnosticCatalog.WordLengthExceeded.Id,
-                    CobolWordRule.LengthViolation(raw, _p._edition.Year)!, "", _p._edition.Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1")));
+                    CobolWordRule.LengthViolation(raw, _p._edition.Year)!, "", _p._edition.Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1",
+                        y2002: "ISO §2002:8.3.1.1",
+                        y2014: "ISO §2014:8.3.1.1")));
             if (!CheckedTokenTypes.Contains(ctx.Start.Type) && !IsProvableUserWordPosition(ctx))
                 return base.VisitChildren(ctx);
             string word = CobolNames.UpperFold(ctx.Start.Text);

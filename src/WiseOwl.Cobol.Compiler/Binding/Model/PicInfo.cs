@@ -322,7 +322,9 @@ public static class UsageFamilies
         Usage.FunctionPointer or Usage.MessageTag or Usage.ObjectReference or Usage.ProgramPointer
             => "ISO §2023:13.18.63.3 SR9; §2023:13.16.3 SR10",
         // COBOL-85 states the index exclusion in the USAGE clause's own rules (kb/Work PB4950).
-        Usage.Index => "a data item of class index — " + edition.CiteRuleByChain("§2023:13.16.3 SR10"),
+        Usage.Index => "a data item of class index — " + edition.CiteRuleByChain("§2023:13.16.3 SR10",
+            y2002: "§2002:13.14.2 SR10",
+            y2014: "§2014:13.16.2 SR10"),
         _ => "a data item of class pointer — ISO §2023:13.16.3 SR10",
     };
 

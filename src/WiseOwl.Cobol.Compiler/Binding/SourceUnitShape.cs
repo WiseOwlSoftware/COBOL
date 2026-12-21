@@ -82,7 +82,7 @@ internal static class SourceUnitShape
         {
             using var _ = edition.At(at);
             edition.Error(DiagnosticCatalog.SourceUnitFormat,
-                $"{what}: {requirement} ({edition.Edition.CiteRule(rule1985, "§2023:10.6.1")})");
+                $"{what}: {requirement} ({edition.Edition.CiteRule(rule1985, "§2023:10.6.1", y2002: "§2002:10.5.1", y2014: "§2014:10.6.1")})");
         }
 
         // Positioned on the identification division: a CONTAINED unit's context is the synthetic programUnit

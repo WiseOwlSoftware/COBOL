@@ -197,7 +197,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
               + $"is subordinate to the given qualifier{(qualifiers.Count > 1 ? "s" : "")} "
               + $"({string.Join(" OF ", qualifiers)}): a condition-name is qualified only by its conditional "
               + "variable and that variable's containing groups, innermost first ("
-              + edition.CiteRule("§1985:IV.4.3.8.1 SRL2.4", "§2023:13.16.3 SR23; §2023:8.4.2.2.3 SR4, SR5")
+              + edition.CiteRule("§1985:IV.4.3.8.1 SRL2.4", "§2023:13.16.3 SR23; §2023:8.4.2.2.3 SR4, SR5", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
               + ").";
 
     /// <summary>The wording of a reference in a CONDITION-ONLY position whose word names a level-88 of a containing program
@@ -226,7 +226,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     internal static string NearerDeclarationRule(EditionInfo edition) =>
         edition.CiteRule(
             "§1985:X.1.3.8.2 GR3a: \"If the name is declared in program B, the object in program B is the referenced object\"",
-            "§2023:8.4.6.2.1 GR3a: \"If the name is declared in source element B, the item in source element B is the referenced item\"");
+            "§2023:8.4.6.2.1 GR3a: \"If the name is declared in source element B, the item in source element B is the referenced item\"", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
     /// <summary>⛔ ISO §2023:13.7.3 SR4 FOR A DATA-NAME REFERENCE: the procedure division may reference a
     /// linkage item "if, and only if" it is a header operand, under one, a redefinition or renaming of one, or BASED
@@ -294,7 +294,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The repair every refusal of a linkage reference names: put the record in the header (and from 2002 describe it BASED).</summary>
     internal static string HeaderAdvice(DataItem record, EditionInfo edition) =>
-        $"Name '{record.DisplayName}' in the procedure division header" + edition.Cite(".", ", or describe it BASED.");
+        $"Name '{record.DisplayName}' in the procedure division header" + edition.Cite(".", ", or describe it BASED.", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
     /// <summary>Whether <see cref="ScreenLinkageReference"/> would refuse a reference to <paramref name="item"/>: a caller that QUEUES the screen
     /// (the subscript walk, which reports only once it commits to a position) asks this before it allocates the entry.</summary>
@@ -305,7 +305,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     internal void ReportUnreferenceableLinkage(string written, DataItem record) =>
         data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
             $"'{written}' belongs to LINKAGE SECTION record '{record.DisplayName}', which the procedure division may not "
-            + (data.Edition.Edition.Cite(
+            + (data.Edition.Edition.Choose(
                 "reference (§1985:X.5.1 GR4): the record is not an operand of the USING phrase of the Procedure "
                     + "Division header, nor a redefinition or renaming of one. Name it in the header.",
                 "reference (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.6.2 SR4", "§2023:13.7.3 SR4",

@@ -34,6 +34,12 @@ public sealed class WrittenKindRefusalTests
         + "word of its statement name, which a literal is not (ISO §2023:14.5.3.1; the names are Table 12's, §2023:14.5.1).";
     private const string AStatementIsNoWord = "a statement may begin at this position, and a statement begins with the first "
         + "word of its statement name, which a user-defined word is not (ISO §2023:14.5.3.1; the names are Table 12's, §2023:14.5.1).";
+    // The same sentence at COBOL-2002 and COBOL-2014, each citing its own edition (kb/Work PB7495): a statement's scope "begins with
+    // the first word of the statement name" (§2002:14.4.2, §2014:14.5.2), and the statement names are each edition's Table 13.
+    private const string AStatementIsNoLiteral2002 = "a statement may begin at this position, and a statement begins with the first "
+        + "word of its statement name, which a literal is not (ISO §2002:14.4.2; the names are Table 13's, §2002:14.4).";
+    private const string AStatementIsNoLiteral2014 = "a statement may begin at this position, and a statement begins with the first "
+        + "word of its statement name, which a literal is not (ISO §2014:14.5.2; the names are Table 13's, §2014:14.5).";
     // The same sentences at COBOL-85, which cite the 1985 rule (kb/Work PB4950): "A statement is a syntactically valid combination of
     // words, literals, and separators beginning with a COBOL verb" (§1985:IV.6.4.1.2).
     private const string AStatementIsNoLiteral85 = "a statement may begin at this position, and a statement begins with the first "
@@ -165,13 +171,13 @@ public sealed class WrittenKindRefusalTests
     [InlineData("literal-after-when-85", 85, Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N WHEN 1 5 END-EVALUATE.\n           STOP RUN.\n",
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral85)]
     [InlineData("literal-after-when-2002", 2002, Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N WHEN 1 5 END-EVALUATE.\n           STOP RUN.\n",
-        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral2002)]
     [InlineData("literal-after-when-2014", 2014, Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N WHEN 1 5 END-EVALUATE.\n           STOP RUN.\n",
-        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral2014)]
     [InlineData("literal-after-a-condition-2002", 2002, Table + "       PROCEDURE DIVISION.\n           IF W-N = 1 5 CONTINUE END-IF.\n           STOP RUN.\n",
-        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral2002)]
     [InlineData("literal-after-a-condition-2014", 2014, Table + "       PROCEDURE DIVISION.\n           IF W-N = 1 5 CONTINUE END-IF.\n           STOP RUN.\n",
-        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral2014)]
     [InlineData("literal-after-a-relation", 85, Table + "       PROCEDURE DIVISION.\n           IF W-N = W-X 5 CONTINUE END-IF.\n           STOP RUN.\n",
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral85)]
     [InlineData("user-word-after-then", 2023, Table + "       PROCEDURE DIVISION.\n           IF W-N = 1 THEN FOO END-IF.\n           STOP RUN.\n",
@@ -190,10 +196,10 @@ public sealed class WrittenKindRefusalTests
     // The figurative constant begins a sentence that goes on (`SPACES DISPLAY "A".`): written alone with its period,
     // `SPACES.` is a paragraph header naming a reserved word, COBOL0901.
     [InlineData("figurative-after-a-paragraph-header", 2014, Table + "       PROCEDURE DIVISION.\n       P1.\n           SPACES DISPLAY \"A\".\n           STOP RUN.\n",
-        "COBOL5506: unexpected 'SPACES'. The word SPACES is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected 'SPACES'. The word SPACES is not expected here: " + AStatementIsNoLiteral2014)]
     [InlineData("literal-after-a-section-header", 2002, Table + "       PROCEDURE DIVISION.\n       S1 SECTION.\n       P1.\n           DISPLAY \"A\".\n"
         + "       S2 SECTION.\n           \"B\".\n           STOP RUN.\n",
-        "COBOL5506: unexpected '\"B\"'. The alphanumeric literal \"B\" is not expected here: " + AStatementIsNoLiteral)]
+        "COBOL5506: unexpected '\"B\"'. The alphanumeric literal \"B\" is not expected here: " + AStatementIsNoLiteral2002)]
     [InlineData("literal-after-the-division-header", 2023, Table + "       PROCEDURE DIVISION.\n           \"B\".\n           STOP RUN.\n",
         "COBOL5506: unexpected '\"B\"'. The alphanumeric literal \"B\" is not expected here: " + AStatementIsNoLiteral)]
     public void AWrittenKindThePositionDoesNotExpect_IsNamedOnce(string name, int edition, string source, string expected)
@@ -211,6 +217,27 @@ public sealed class WrittenKindRefusalTests
                                             || e.Contains("COBOL5506", StringComparison.Ordinal)),
                 $"[{name}] the refusal names ZERO, and ZERO written there does not parse:\n{string.Join("\n", rewritten)}");
         }
+    }
+
+    /// <summary>⛔ A SYNTAX DIAGNOSTIC CITES THE CLAUSE OF THE EDITION IN FORCE (kb/Work PB6488, PB7495). A second WHEN OTHER in
+    /// an EVALUATE is refused at every edition; the sentence cites EVALUATE's general format and the ellipsis rule of the edition
+    /// compiled at: §2002:14.8.12.1 and §2002:5.1.6, §2014:14.9.12.1 and §2014:5.2.6, §2023:14.9.13.2 and §2023:5.2.7 (each
+    /// checked with <c>cite.py</c>). At 2002 and 2014 it names EVALUATE alone: PERFORM's exception-checking format, 2023's other
+    /// WHEN OTHER, is not in those editions, so no 2023 clause is printed there.</summary>
+    [Theory]
+    [InlineData(2002, "(ISO §2002:14.8.12.1, with ISO §2002:5.1.6).")]
+    [InlineData(2014, "(ISO §2014:14.9.12.1, with ISO §2014:5.2.6).")]
+    [InlineData(2023, "(ISO §2023:14.9.13.2 / §2023:14.9.28.2 Format 3, with ISO §2023:5.2.7).")]
+    public void ASecondWhenOther_CitesTheEditionsOwnClauses(int edition, string citation)
+    {
+        var errors = CompileErrors(Head + Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N\n"
+            + "             WHEN 1 CONTINUE\n             WHEN OTHER CONTINUE\n             WHEN OTHER CONTINUE\n"
+            + "           END-EVALUATE.\n           STOP RUN.\n", edition);
+        var whenOther = errors.Where(e => e.Contains("A WHEN OTHER phrase may be specified at most once", StringComparison.Ordinal)).ToList();
+        Assert.True(whenOther.Count == 1, $"[{edition}] expected the WHEN OTHER refusal once, got:\n{string.Join("\n", errors)}");
+        Assert.Contains(citation, whenOther[0], StringComparison.Ordinal);
+        if (edition != 2023)
+            Assert.DoesNotContain("§2023:", whenOther[0], StringComparison.Ordinal);
     }
 
     private const string Options = "       OPTIONS.\n           ARITHMETIC IS FOO.\n       DATA DIVISION.\n" + Proc;

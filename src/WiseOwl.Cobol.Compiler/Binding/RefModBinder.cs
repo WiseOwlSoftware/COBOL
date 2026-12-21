@@ -189,7 +189,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>The citation of §2023:8.4.3.3.3 SR1 in the edition in force: COBOL-85 says "Data-name-1 must reference a data
     /// item whose usage is DISPLAY" (§1985:IV.4.3.8.4.3 SR1; kb/Work PB4950).</summary>
     internal static string RefModIdentifierRule(EditionInfo edition) =>
-        edition.CiteByChain("§2023:8.4.3.3.3 SR1");
+        edition.CiteByChain("§2023:8.4.3.3.3 SR1", y2002: "§2002:8.4.2.3.2 SR1", y2014: "§2014:8.4.2.3.2 SR1");
 
     /// <summary>ISO §2023:8.4.3.3.3 SR1, read as an EXCLUSION test: the reason <paramref name="item"/> may NOT be
     /// identifier-1 of a reference modification, or null when it may. Admitted: a boolean, national, alphanumeric or
@@ -223,12 +223,14 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             { Category: PicCategory.NumericEdited } =>
                 underStrong ? "a numeric-edited item subordinate to a strongly-typed group item" : null,
             { Category: PicCategory.Numeric, Usage: Usage.Index } => edition.Cite("an index data item (usage INDEX)",
-                "an index data item (class index, ISO §2023:13.18.60)"),
+                "an index data item (class index, ISO §2023:13.18.60)",
+                y2002: "an index data item (class index, ISO §2002:13.16.58)",
+                y2014: "an index data item (class index, ISO §2014:13.18.60)"),
             { Category: PicCategory.Numeric, Usage: Usage.Display or Usage.National, IsFloat: false } =>
                 underStrong ? "a numeric item subordinate to a strongly-typed group item" : null,
             { Category: PicCategory.Numeric } p =>
                 $"a numeric item of USAGE {UsageFamilies.UsageWord(p.Usage)} (SR1 admits usage "
-                + edition.Cite("DISPLAY only", "DISPLAY or NATIONAL only") + ")",
+                + edition.Cite("DISPLAY only", "DISPLAY or NATIONAL only", y2002: "DISPLAY or NATIONAL only", y2014: "DISPLAY or NATIONAL only") + ")",
             { Category: PicCategory.ObjectReference } => "an object reference",
             { Category: PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer } => "a pointer",
             { } p => $"an item of category {ItemCategory.CategoryName(p)}",
@@ -346,7 +348,9 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
                 data.Edition.Error(DiagnosticCatalog.RefModLeftmostPositionOmitted,
                     $"'{WrittenSource.Of(rmp).Trim()}': a reference modifier is written ( leftmost-position : "
                     + "[ length ] ) and only the length may be omitted, so the colon cannot lead ("
-                    + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.4.2", "§2023:8.4.3.3.2") + "). Write "
+                    + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.4.2", "§2023:8.4.3.3.2",
+                        y2002: "§2002:8.4.2.3.1",
+                        y2014: "§2014:8.4.2.3.1") + "). Write "
                     + "the leftmost position explicitly, for example (1:2).");
             return null;
         }

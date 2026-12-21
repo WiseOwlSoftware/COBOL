@@ -4,6 +4,7 @@ using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;                // EditionContext, the At(ParserRuleContext) cursor
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore
 
 namespace WiseOwl.Cobol.Compiler.Validation;
@@ -93,7 +94,7 @@ internal static class EndMarkerPass
                         ? "the end program header must be present in every program which either contains or is contained within another program"
                         : "all separately compiled source programs in a sequence of programs must be terminated by an end program header "
                           + "except for the last program in the sequence",
-                    "an end marker shall be present in every source unit that contains, is contained in, or precedes another source unit"),
+                    "an end marker shall be present in every source unit that contains, is contained in, or precedes another source unit", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
                 edition);
 
         var inner = containers.Append(declared).ToList();

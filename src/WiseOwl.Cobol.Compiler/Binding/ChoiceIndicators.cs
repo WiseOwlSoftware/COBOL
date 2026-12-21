@@ -52,7 +52,7 @@ internal static class ChoiceIndicators
     {
         string later = $"§2023:{clause}";
         AtMostOnce(edition, occurrences.Length, statement, alternative,
-            clause1985 is null ? EditionInfo.Designated(later) : edition.Edition.CiteRule($"§1985:{clause1985}", later), construct);
+            clause1985 is null ? EditionInfo.Designated(later) : edition.Edition.CiteRule($"§1985:{clause1985}", later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept), construct);
         return occurrences.Length > 0 ? occurrences[0] : null;
     }
 
@@ -84,7 +84,7 @@ internal static class ChoiceIndicators
                 $"{statement}: {alternative} is specified {count} times; {format}'s general "
                 + edition.Edition.Cite(
                     "format admits one option of its braces, and §1985:IV.2.1.4 admits a single option only once",
-                    ChoiceOnceSentence(edition.Edition)));
+                    ChoiceOnceSentence(edition.Edition), y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
     }
 
     /// <summary>⛔ THE ONE READER of the FOR ALPHANUMERIC / FOR NATIONAL choice pair. Five general

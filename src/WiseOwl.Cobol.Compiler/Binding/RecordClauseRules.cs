@@ -169,13 +169,13 @@ internal static class RecordClauseRules
         + "that specified by integer-2 nor records which contain a greater number of character positions than that specified by integer-3",
         "record descriptions for the file shall describe neither records that contain a lesser number of "
         + "bytes than that specified by integer-2 nor records that contain a greater number of bytes than "
-        + "that specified by integer-3");
+        + "that specified by integer-3", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
     /// <summary>The whole of §2023:13.18.43.3 SR6, shipped by its three rows for the reason <see cref="Sr4Sentence"/>
     /// is shipped by SR4's two.</summary>
     private static string Sr6Sentence(EditionContext edition) =>
         edition.Edition.Cite("data-name-1 must describe an elementary unsigned integer in the Working-Storage or Linkage Section",
-            "data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or linkage section");
+            "data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or linkage section", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
     /// <summary>Every RECORD clause size syntax rule this compiler screens. ⛔ Order is significant only in that
     /// a clause-level row is stated before the record-level rows it can make vacuous: an inverted range (SR5/SR9)
@@ -193,7 +193,7 @@ internal static class RecordClauseRules
             (c, s) => c.Upper is { } n && s.MaxBytes > n,
             (f, c, s, ed) => $"{f.EntryFace} '{f.DisplayName}': {s.Face} describes {s.SizeFace}, but the RECORD "
                 + $"clause states {c.UpperName} = {c.Upper}; no record description entry for the file may specify "
-                + ed.Edition.Cite("a number of character positions greater than integer-1", "a number of bytes greater than integer-1"),
+                + ed.Edition.Cite("a number of character positions greater than integer-1", "a number of bytes greater than integer-1", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
             DiagnosticCatalog.RecordClauseDescriptionSize)
             { Of1985 = new("VII.3.8.3", 1, "No record description entry for the file may specify a number of character positions greater than integer-1") },
 

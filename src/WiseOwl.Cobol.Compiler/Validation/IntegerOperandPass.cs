@@ -412,7 +412,9 @@ internal static class IntegerOperandRules
         + EditionInfo.Of(dialectLevel).Cite(
             "§1985:I.1.7: \"Standard COBOL specifies no upper limit on such things as the number of statements in a program and "
             + "the number of operands permitted in certain statements\" — the limits of an implementation",
-            "ISO §2023:4.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation");
+            "ISO §2023:4.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation",
+            y2002: "ISO §2002:3.4: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation",
+            y2014: "ISO §2014:3.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation");
 
     /// <summary>The slot of <paramref name="operand"/>, from the grammar rule that spells it. A rule the table
     /// does not name takes §2023:5.5 SR1's default — the drift test keeps that from being silent.</summary>

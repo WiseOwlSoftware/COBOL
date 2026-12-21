@@ -29,6 +29,8 @@ internal readonly record struct AmbiguityWording(DiagnosticDescriptor Code, stri
     internal static AmbiguityWording SumCounters(EditionInfo edition, IReadOnlyList<ReportSumFamily> families) =>
         new(DiagnosticCatalog.ReportSumCounterReference, "a sum counter",
             $"{families.Count} entries establish a sum counter named '{families[0].Name}' ("
-            + edition.CiteRule("§1985:XIII.3.19.4 GR1", "§2023:13.18.54.4 GR1") + " gives each entry its own counter)",
+            + edition.CiteRule("§1985:XIII.3.19.4 GR1", "§2023:13.18.54.4 GR1",
+                y2002: "§2002:13.16.52.3 GR1",
+                y2014: "§2014:13.18.54.3 GR1") + " gives each entry its own counter)",
             SumCounterRemedy);
 }

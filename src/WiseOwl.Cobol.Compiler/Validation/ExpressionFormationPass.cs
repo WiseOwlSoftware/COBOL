@@ -117,8 +117,10 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
         DiagnosticCatalog.SuffixBeforeQualifier.Id,
         $"'{qualifier}' follows a subscript or reference modifier{(head is null ? "" : $" of '{head}'")}; the "
         + "subscripts follow the WHOLE qualified name ("
-        + edition.CiteRule("§1985:IV.4.3.8.2.2", "§2023:8.4.2.3.2") + ") and a reference modifier the whole "
-        + "identifier (" + edition.Cite("§1985:IV.4.3.8.4.2", "§2023:8.4.3.1.2 Format 3")
+        + edition.CiteRule("§1985:IV.4.3.8.2.2", "§2023:8.4.2.3.2",
+            y2002: "§2002:8.4.1.2.1",
+            y2014: "§2014:8.4.1.2.1") + ") and a reference modifier the whole "
+        + "identifier (" + edition.Cite("§1985:IV.4.3.8.4.2", "§2023:8.4.3.1.2 Format 3", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
         + ") — write the qualifiers first",
         "an identifier", DiagnosticCatalog.SuffixBeforeQualifier.IsoSection));
 

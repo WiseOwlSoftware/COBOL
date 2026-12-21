@@ -239,9 +239,9 @@ internal static class PictureComposition
         // ⛔ THE CITATION OF EACH COMPOSITION RULE BY EDITION (kb/Work PB4950): the 2002/2014/2023 text names §2023:13.18.40.3's
         // syntax rule, the 1985 text the general or editing rule of §1985:VI.5.9.4 / VI.5.9.5 that says the same thing.
         string Rule(string sr, string rule1985) =>
-            edition.Edition.Cite(rule1985, $"§2023:13.18.40.3 {sr}");
+            edition.Edition.Cite(rule1985, $"§2023:13.18.40.3 {sr}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
         // SR13's role swap: at COBOL-85 it is the period symbol's own rule (§1985:VI.5.9.4 GR8, "the rules for the period apply to the comma").
-        string Swap() => edition.Edition.Cite("§1985:VI.5.9.4 GR8", "SR13");
+        string Swap() => edition.Edition.Cite("§1985:VI.5.9.4 GR8", "SR13", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
 
         int Count(string sym)
         {
@@ -305,7 +305,9 @@ internal static class PictureComposition
             return Fail(DiagnosticCatalog.PictureComposition,
                 "the symbol 'Z' and the symbol '*' are mutually exclusive in character-string-1 — one item has one "
                 + $"replacement character, space for 'Z' and asterisk for '*' ({EditionInfo.Designated(Rule("SR21", "§1985:VI.5.9.5 GR3"))}"
-                + edition.Edition.Cite("; §1985:VI.5.9.5 GR8", "; §2023:13.18.40.5 GR7") + ")");
+                + edition.Edition.Cite("; §1985:VI.5.9.5 GR8", "; §2023:13.18.40.5 GR7",
+                    y2002: "; §2002:13.16.38.4 GR7",
+                    y2014: "; §2014:13.18.40.4 GR7") + ")");
 
         // SR23 "The editing sign control symbols '+', '-', 'CR', and 'DB' are mutually exclusive in
         // character-string-1 with the exception of a numeric-edited data item for a floating-point edited
@@ -373,7 +375,9 @@ internal static class PictureComposition
                 + (edition.Edition.Cite(
                     "the asterisk when used as the zero suppression symbol and the clause BLANK WHEN ZERO may not appear in "
                       + "the same entry (§1985:VI.5.9.3 SR7)",
-                    "neither 'S' nor '*' may be (ISO §2023:13.18.40.3 SR22)")));
+                    "neither 'S' nor '*' may be (ISO §2023:13.18.40.3 SR22)",
+                    y2002: "neither 'S' nor '*' may be (ISO §2002:13.16.38.2 SR18)",
+                    y2014: "neither 'S' nor '*' may be (ISO §2014:13.18.40.2 SR19)")));
         if (blankWhenZero && Count("S") > 0 && edition.DialectLevel >= 2002)
             return Fail(DiagnosticCatalog.PictureComposition,
                 "the symbol 'S' is specified beside a BLANK WHEN ZERO clause — neither 'S' nor '*' may be (ISO "
@@ -399,7 +403,9 @@ internal static class PictureComposition
             return Fail(DiagnosticCatalog.PictureComposition,
                 $"character-string-1 uses {fixedCurrency} currency symbols as FIXED insertion — only one currency "
                 + $"symbol may be used ({EditionInfo.Designated(Rule("SR24", "§1985:VI.5.9.5 GR6"))}). Two or more ADJACENT occurrences would be a floating "
-                + $"insertion string ({edition.Edition.CiteByChain("§2023:13.18.40.5 GR6")}); "
+                + $"insertion string ({edition.Edition.CiteByChain("§2023:13.18.40.5 GR6",
+                    y2002: "§2002:13.16.38.4 GR6",
+                    y2014: "§2014:13.18.40.4 GR6")}); "
                 + "these are separated by other symbols");
         if (fixedSign > 1)
             return Fail(DiagnosticCatalog.PictureComposition,
@@ -482,7 +488,7 @@ internal static class PictureComposition
                     "least one of the symbols 'A', 'X', 'Z', '9', '*', or at least two occurrences of one "
                     + $"of '+', '-', '{cs}'",
                     "least one of the symbols 'A', 'N', 'X', 'Z', '1', '9', '*', or at least two occurrences of one "
-                    + $"of character-1, 'X', '+', '-', '{cs}'")
+                    + $"of character-1, 'X', '+', '-', '{cs}'", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
                 + $" ({EditionInfo.Designated(Rule("SR12", "§1985:VI.5.9.6"))})");
 
         // The DECIMAL POINT POSITION — derived ONCE, here, because two rules count from it: SR29 just below and
@@ -515,7 +521,7 @@ internal static class PictureComposition
                 + $"decimal point position ({point}) — for floating insertion, at least one insertion symbol "
                 + $"shall be specified to the LEFT of the decimal point position ({EditionInfo.Designated(Rule("SR29", "§1985:VI.5.9.5 GR7"))}"
                 + (decimalPointIsComma ? $"; {Swap()} — the rules for the symbol period apply to the symbol comma" : "")
-                + $"). {edition.Edition.CiteByChain("§2023:13.18.40.5 GR6")} "
+                + $"). {edition.Edition.CiteByChain("§2023:13.18.40.5 GR6", y2002: "§2002:13.16.38.4 GR6", y2014: "§2014:13.18.40.4 GR6")} "
                 + "defines the image only for a string that starts left of the point");
         }
 

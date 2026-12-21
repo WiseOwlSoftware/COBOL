@@ -100,8 +100,8 @@ internal static class ReplacingOperandReader
 
         /// <summary>COBOL2572 — an operand whose content breaks one of <see cref="Rules"/>.</summary>
         public void Content(int at, int rule, string quoted, string what, string? rule1985 = null, string? quoted1985 = null)
-            => Content(at, edition.Cite(rule1985 ?? $"{Rules.Clause} SR{rule}", $"{Rules.Clause} SR{rule}"),
-                edition.Cite(quoted1985 ?? quoted, quoted), what);
+            => Content(at, edition.Cite(rule1985 ?? $"{Rules.Clause} SR{rule}", $"{Rules.Clause} SR{rule}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
+                edition.Cite(quoted1985 ?? quoted, quoted, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept), what);
 
         private void Content(int at, string citation, string quoted, string what)
             => diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.ReplacingOperandContent.Code,
@@ -171,7 +171,7 @@ internal static class ReplacingOperandReader
                 if (!CobolCharacterRepertoire.IsOutsideRepertoire(codePoint, edition.Year)) continue;
                 Content(word.Start, edition.Cite("§1985:III.2", "§2023:7.2.2.5", y2002: "§2002:7.1.1.4", y2014: "§2014:7.2.1.4"),
                     edition.Cite("Any other sequence of contiguous COBOL characters except comment lines and the word 'COPY', bounded by separators",
-                        "any other sequence of contiguous COBOL characters bounded by separators, except for: comments and the word 'COPY'"),
+                        "any other sequence of contiguous COBOL characters bounded by separators, except for: comments and the word 'COPY'", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept),
                     $"the text-word '{word.Value}' holds U+{codePoint:X4}, which is no character of the COBOL character repertoire");
                 return;
             }
@@ -197,7 +197,7 @@ internal static class ReplacingOperandReader
                 $"{Rules.Statement} statement: {what} — " + Edition.Cite(
                     "§1985:IV.4.2.1 SR6: \"An opening pseudo-text delimiter must be immediately preceded by a space; a closing "
                     + "pseudo-text delimiter must be immediately followed by one of the separators space, comma, semicolon, or period\"",
-                    PseudoTextDelimiterRule2002), mapped.LocateAt(at), default);
+                    PseudoTextDelimiterRule2002, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept), mapped.LocateAt(at), default);
 
         private const string PseudoTextDelimiterRule2002 =
             "§2023:8.3.5 SR6: \"An opening pseudo-text delimiter shall be immediately preceded by a space; a closing pseudo-text "

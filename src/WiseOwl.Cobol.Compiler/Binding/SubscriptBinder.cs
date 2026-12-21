@@ -231,7 +231,13 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             + "(§1985:IV.4.3.8.3.2).",
             "subscript list writes at least one subscript (ISO §2023:8.4.2.3.2 — \"( subscript … )\") and a reference "
             + "modifier a leftmost position (ISO §2023:8.4.3.3.2); empty parentheses belong only to a function-identifier "
-            + "with no arguments (ISO §2023:8.4.3.2.2).")
+            + "with no arguments (ISO §2023:8.4.3.2.2).",
+            y2002: "subscript list writes at least one subscript (ISO §2002:8.4.1.2.1 — \"( subscript … )\") and a reference "
+            + "modifier a leftmost position (ISO §2002:8.4.2.3.1); empty parentheses belong only to a function-identifier "
+            + "with no arguments (ISO §2002:8.4.2.2.1).",
+            y2014: "subscript list writes at least one subscript (ISO §2014:8.4.1.2.1 — \"( subscript … )\") and a reference "
+            + "modifier a leftmost position (ISO §2014:8.4.2.3.1); empty parentheses belong only to a function-identifier "
+            + "with no arguments (ISO §2014:8.4.2.2.1).")
         + " Remove the parentheses, or write the subscript.";
 
     /// <summary>⛔ A DATA REFERENCE FOLLOWED BY EMPTY PARENTHESES — <c>WS-X()</c> or <c>WS-X( )</c> — is neither
@@ -303,6 +309,12 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
                     + "(a USE FOR DEBUGGING statement, a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase)",
                     "§2023:8.4.2.3.3 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts "
                     + "(a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen "
+                    + "FROM/TO/USING phrase, a SUM addend)",
+                    y2002: "§2002:8.4.1.2.2 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts "
+                    + "(a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen "
+                    + "FROM/TO/USING phrase, a SUM addend)",
+                    y2014: "§2014:8.4.1.2.2 SR5 requires \"Each table element reference shall be subscripted\" outside seven contexts "
+                    + "(a SEARCH subject, a REDEFINES clause, an OCCURS KEY IS phrase, a SORT key or table subject, a screen "
                     + "FROM/TO/USING phrase, a SUM addend)")
                 + $", none of which this is. Write {arity} subscript{(arity == 1 ? "" : "s")}, "
                 + "outermost first.");
@@ -310,13 +322,17 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             data.Edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
                 $"'{text}': a subscript is written on '{subject}', whose data description entry neither "
                 + "contains an OCCURS clause nor is subordinate to one, so no subscript may be written on it "
-                + $"({data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR2")}). For a character span write the reference-modification colon form "
-                + $"instead — '{subject} (1:n)' ({data.Edition.Edition.Cite("§1985:IV.4.3.8.4", "§2023:8.4.3.3")}).");
+                + $"({data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR2",
+                    y2002: "§2002:8.4.1.2.2 SR2",
+                    y2014: "§2014:8.4.1.2.2 SR2")}). For a character span write the reference-modification colon form "
+                + $"instead — '{subject} (1:n)' ({data.Edition.Edition.Cite("§1985:IV.4.3.8.4", "§2023:8.4.3.3",
+                    y2002: "§2002:8.4.2.3",
+                    y2014: "§2014:8.4.2.3")}).");
         else
             data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
                 $"'{text}': {written} subscript{(written == 1 ? "" : "s")} written, but the description of "
                 + $"'{subject}' contains {arity} OCCURS clause{(arity == 1 ? "" : "s")}; "
-                + data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR3")
+                + data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.3.3 SR3", y2002: "§2002:8.4.1.2.2 SR3", y2014: "§2014:8.4.1.2.2 SR3")
                 + " requires one subscript per OCCURS clause, written in the order of successively less inclusive "
                 + "dimensions of the table.");
         return true;
@@ -522,7 +538,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             if (DeclaredInHierarchy(item, decl)) continue;
             data.Edition.Error(DiagnosticCatalog.IndexNameNotInTable,
                 $"'{item.DisplayName}' subscripted by the index-name '{t.Text}', which is not in the INDEXED BY "
-                + $"phrase of any OCCURS clause in this item's hierarchy ({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR3", "§2023:8.4.2.3.3 SR4")})");
+                + $"phrase of any OCCURS clause in this item's hierarchy ({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR3", "§2023:8.4.2.3.3 SR4",
+                    y2002: "§2002:8.4.1.2.2 SR4",
+                    y2014: "§2014:8.4.1.2.2 SR4")})");
         }
     }
 
@@ -546,7 +564,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     {
         var ed = data.Edition.Edition;
         string what = $"the index-name '{name}' is an operand of the subscript '{subscript}', but a subscript is ALL, an arithmetic "
-            + $"expression, or an index-name optionally followed by + or - and an integer ({ed.CiteRule("§1985:IV.4.3.8.2.2", "§2023:8.4.2.3.2")}), "
+            + $"expression, or an index-name optionally followed by + or - and an integer ({ed.CiteRule("§1985:IV.4.3.8.2.2", "§2023:8.4.2.3.2",
+                y2002: "§2002:8.4.1.2.1",
+                y2014: "§2014:8.4.1.2.1")}), "
             + $"and an index-name is no operand of an arithmetic expression ({EditionInfo.Designated(ed.NotArithmetic())}; "
             + $"{ed.AdmitsIndexNameOnly()} as a subscript, in PERFORM/SEARCH VARYING, in SET, or in a relation condition)";
         if (data.Edition.Permissive)

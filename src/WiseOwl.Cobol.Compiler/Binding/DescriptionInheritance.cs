@@ -82,7 +82,9 @@ internal sealed class DescriptionInheritance(DataBinder data)
             data.Edition.Error(DiagnosticCatalog.UsageGroupContradiction, $"data item '{item.DisplayName}': "
                 + $"USAGE {UsageFamilies.UsageWord(ownWritten)} contradicts the USAGE {UsageFamilies.UsageWord(fromGroup)} written for the group item "
                 + $"'{inherited.FromName ?? "FILLER"}' to which it is subordinate — a USAGE clause may be written "
-                + $"in both entries, but the same usage shall be specified in both ({data.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR2", "§2023:13.18.60.3 SR2")})");
+                + $"in both entries, but the same usage shall be specified in both ({data.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR2", "§2023:13.18.60.3 SR2",
+                    y2002: "§2002:13.16.58.2 SR2",
+                    y2014: "§2014:13.18.60.2 SR2")})");
         }
 
         // What THIS entry hands down: its own (or implied) clause together with the representation entry bind
@@ -260,7 +262,9 @@ internal sealed class DescriptionInheritance(DataBinder data)
         {
             data.Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"data item '{name}': the VALUE clause shall not "
                 + $"be specified with USAGE {UsageFamilies.UsageWord(effective)}, inherited from its group "
-                + $"'{fromGroup.FromName ?? "FILLER"}' ({UsageFamilies.NoValueClauseRule(effective, data.Edition.Edition)}; {data.Edition.Edition.Cite("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1")})");
+                + $"'{fromGroup.FromName ?? "FILLER"}' ({UsageFamilies.NoValueClauseRule(effective, data.Edition.Edition)}; {data.Edition.Edition.Cite("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1",
+                    y2002: "§2002:13.16.58.3 GR1",
+                    y2014: "§2014:13.18.60.3 GR1")})");
             item.RawValue = null;
             item.TableValues = null;
         }
@@ -333,7 +337,9 @@ internal sealed class DescriptionInheritance(DataBinder data)
                 (DiagnosticDescriptor sr8Rule, string sr8Text) = DataBinder.Sr8PicturelessVerdict(data.Edition.Edition, effective);
                 data.Edition.Error(sr8Rule, $"data item '{name}': {sr8Text} — the usage is the one written for the group "
                     + $"item '{fromGroup.FromName ?? "FILLER"}' and applies to each elementary item in it "
-                    + "(" + data.Edition.Edition.CiteRule("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1") + ")");
+                    + "(" + data.Edition.Edition.CiteRule("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1",
+                        y2002: "§2002:13.16.58.3 GR1",
+                        y2014: "§2014:13.18.60.3 GR1") + ")");
                 item.Pic = fromGroup.Pictureless ?? PicInfo.Recovery();
                 item.PicIsUsageSynthesized = fromGroup.Pictureless is not null;
                 return;

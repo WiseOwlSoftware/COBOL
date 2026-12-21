@@ -956,11 +956,19 @@ internal sealed class BinderDriver
                           + "those two programs must be directly or indirectly contained within another separately compiled program "
                           + "which does not contain the other\"",
                           "§2023:8.3.2.2: \"when two or more source elements identify something with the same externalized name, "
+                          + "they refer to the same instance\"",
+                          y2002: "§2002:8.3.1.1.1: \"when two or more source elements identify something with the same externalized name, "
+                          + "they refer to the same instance\"",
+                          y2014: "§2014:8.3.1.1.1: \"when two or more source elements identify something with the same externalized name, "
                           + "they refer to the same instance\"") + ")"
                     : $"{Noun(kind)} and {Noun(first.Kind)} are not the same kind of entity or item ("
                       + edition.Edition.Cite("§1985:IV.4.2.2.1.1: \"All user-defined words, except segment-numbers and level-numbers, "
                           + "can belong to one and only one of these disjoint sets\"",
                           "§2023:8.3.2.2: \"all instances of a given name that is externalized to the operating "
+                          + "environment shall identify the same kind of entity or item\"",
+                          y2002: "§2002:8.3.1.1.1: \"all instances of a given name that is externalized to the operating "
+                          + "environment shall identify the same kind of entity or item\"",
+                          y2014: "§2014:8.3.1.1.1: \"all instances of a given name that is externalized to the operating "
                           + "environment shall identify the same kind of entity or item\"") + ")";
                 edition.Error(DiagnosticCatalog.DuplicateExternalizedDefinition,
                     $"{spelling} and {first.Spelling} both externalize the name "
@@ -987,7 +995,11 @@ internal sealed class BinderDriver
                             "when two programs in a run unit are identically named, at least one of them must be directly or indirectly "
                             + "contained within another separately compiled program which does not contain the other (§1985:X.1.3.8.1)",
                             "the names assigned to programs that are contained directly or indirectly within the same outermost program "
-                            + "shall be unique within that outermost program (ISO §2023:8.4.6.3)"));
+                            + "shall be unique within that outermost program (ISO §2023:8.4.6.3)",
+                            y2002: "the names assigned to programs that are contained directly or indirectly within the same outermost program "
+                            + "shall be unique within that outermost program (ISO §2002:8.4.5.2)",
+                            y2014: "the names assigned to programs that are contained directly or indirectly within the same outermost program "
+                            + "shall be unique within that outermost program (ISO §2014:8.4.5.2)"));
                 }
         }
 

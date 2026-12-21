@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
-
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>The KIND of source element whose PROCEDURE DIVISION is being bound. ISO §2023:14.2.2 SR10 enumerates the
@@ -229,7 +228,7 @@ internal static partial class PlacementRules
         if (ctx.Enclosing.InDeclarativeOrPerformWhen) return false;
         ctx.Edition.Error(DiagnosticCatalog.RaisingLastOutOfPlace,
             $"{site.Context} LAST EXCEPTION: the LAST phrase may be specified only in a declarative procedure"
-            + ctx.Edition.Edition.Cite("", " or a WHEN phrase of a PERFORM statement", y2002: "")   // 2002 and 2014 SR6: a declarative only
+            + ctx.Edition.Edition.Cite("", " or a WHEN phrase of a PERFORM statement", y2002: "", y2014: "")   // 2002 and 2014 SR6: a declarative only
             + $" ({site.Citation(ctx.Edition.Edition, EcRaiseRule.Last)})");
         return true;
     }
