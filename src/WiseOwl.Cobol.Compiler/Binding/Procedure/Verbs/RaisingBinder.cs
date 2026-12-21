@@ -210,6 +210,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
             return host.Oo.OoObjectReferenceTemporary(computed, oref, rule.Code,
                 $"identifier-1 shall be an object reference ({cite})");
         var term = oref.objectReferenceAtom()!.objectReferenceTerm()!;
+        if (term.dataReference() is { } written && ExceptionNameWithoutKeyword(written, site, rule)) return null;
         // A reference that did not resolve is the resolver's diagnostic (null = reported).
         Place? op = term.selfAndSuper() is { } selfOrSuper
             ? host.Oo.OoBindOoIdentifier(selfOrSuper) is BoundNumRef self ? self.Place : null
@@ -220,6 +221,24 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
         ctx.Edition.Error(rule, $"{site.Context} '{WrittenSource.Of(oref)}': identifier-1 shall be a USAGE OBJECT REFERENCE "
             + $"data item ({cite})");
         return null;
+    }
+
+    /// <summary>An exception-name written where the format reads identifier-1: <c>GOBACK RAISING EC-USER-X</c>, <c>RAISE
+    /// EC-SIZE</c>. Each format writes the two alternatives as <c>EXCEPTION exception-name-1</c> and <c>identifier-1</c>
+    /// (§2023:14.9.18.2, §2023:14.9.14.2, §2023:14.9.29.2; §2002:14.8.17.1), so without the keyword the word stands as
+    /// identifier-1. When it identifies no data item in scope (a silent <c>Probe</c>, so a data item of that name still binds
+    /// as identifier-1) and IS an exception-name, the fault is the missing keyword, and the refusal says so — not that an
+    /// identifier is undefined (kb/Work PB7268). True having reported.</summary>
+    private bool ExceptionNameWithoutKeyword(Core.DataReferenceContext written, EcRaiseSite site, DiagnosticDescriptor rule)
+    {
+        if (ctx.Refs.Probe(written) is not null) return false;
+        if (!ExceptionNameRule.TryGet(written.GetText(), site.Context, out var info, out _)) return false;
+        string word = WrittenSource.Of(written);
+        using var atWord = ctx.Edition.At(written);
+        ctx.Edition.Error(rule, $"{site.Context} {word}: '{word}' is an exception-name, which the keyword EXCEPTION "
+            + $"introduces — write {site.Context} EXCEPTION {info.Name} ({site.FormatCitation(ctx.Edition.Edition)}); without "
+            + "it the word stands as identifier-1, an object reference, and no data item of that name is declared");
+        return true;
     }
 
     /// <summary>Capture the PROCEDURE DIVISION header RAISING phrase of a program / function unit (§2023:14.2.1) through
