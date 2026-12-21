@@ -396,7 +396,7 @@ public sealed class OoClassSymbol
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _factoryMethods = [];
 
     /// <summary>The FACTORY methods in declaration order (§2023:11.4 — a SEPARATE interface from the instance
-    /// roster; the two may share names, §2023:9.3.6).</summary>
+    /// roster; the two may share names: each half describes its own interface, §2002:11.6.2 SR9, kb/Work PB7659).</summary>
     public IReadOnlyList<OoMethodSymbol> FactoryMethods => _factoryMethodList;
     private readonly List<OoMethodSymbol> _factoryMethodList = [];
 
