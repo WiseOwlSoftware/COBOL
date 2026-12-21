@@ -42,10 +42,10 @@ internal static class FileControlKeyScreen
         // force exactly there — has none of them (§1985:XI.2.3.2 prints `ASSIGN TO {implementor-name-1 | literal-1} …`,
         // §1985:XI.2.3.3 restricts only what may follow the ASSIGN clause), so the entry's kind decides, here, where it is known.
         if (!HasApplicableRule(rules, file, kind, FileKeyRole.ClauseBeyondAssign))
-            foreach (var (code, cursor, before, rule2023, after) in file.EntryShapeFindings)
+            foreach (var (code, cursor, before, rule, after) in file.EntryShapeFindings)
             {
                 using var at = edition.At(cursor);
-                edition.Error(code, before + edition.Edition.CiteRule(AssignTargetRule.Rule1985Of(file), rule2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + after);
+                edition.Error(code, before + AssignTargetRule.SyntaxRule(edition.Edition, AssignTargetRule.Rule1985Of(file), rule) + after);
             }
         // The entry's REQUIRED members first (§2023:12.4.5.1: a clause printed with no bracket): an entry that lacks its
         // ASSIGN clause is told so before any rule over the clauses it did write.
@@ -55,7 +55,8 @@ internal static class FileControlKeyScreen
             using var at = edition.At(file.EntryAt);   // the ABSENCE of a clause has nothing but the entry to point at
             edition.Error(DiagnosticCatalog.FileControlClauseRequired,
                 $"{required.KindFace}file '{file.DisplayName}' has no {required.Face} clause ("
-                + edition.Edition.CiteRule($"{FileControlFormat1985(kind)}", $"§2023:12.4.5.1 {required.FormatsFace}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                + edition.Edition.CiteRule($"{FileControlFormat1985(kind)}", $"§2023:12.4.5.1 {required.FormatsFace}",
+                    y2002: $"§2002:12.3.4.1 {required.FormatsFace}", y2014: $"§2014:12.4.4.1 {required.FormatsFace}")
                 + $": the {required.Face} clause is printed with no bracket around it, so the "
                 + "entry shall specify it)");
         }

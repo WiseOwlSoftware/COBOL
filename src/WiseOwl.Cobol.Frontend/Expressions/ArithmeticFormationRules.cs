@@ -55,10 +55,10 @@ public static class ArithmeticFormationRules
     /// <summary>The Table 3 message of <paramref name="edition"/> — §2023:8.8.1.2 Table 3, or at COBOL-85 the table of
     /// §1985:VI.6.2.3 SR3 — quoting the table and naming the two symbols of the invalid pair (kb/Work PB4950).</summary>
     public static string StackedUnaryMessage(EditionInfo edition) =>
-        $"{edition.CiteRule("§1985:VI.6.2.3 SR3", "§2023:8.8.1.2 Table 3", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)} (combinations of symbols in arithmetic expressions): the pair "
+        $"{edition.CiteRule("§1985:VI.6.2.3 SR3", "§2023:8.8.1.2 Table 3", y2002: "§2002:8.8.1.1 Table 4", y2014: "§2014:8.8.1.1 Table 4")} (combinations of symbols in arithmetic expressions): the pair "
         + "(unary '+' or '−', unary '+' or '−') is an invalid pair — a unary operator may not be immediately "
         + "followed by another unary operator. Note that a sign written ADJACENT to the digits is part of the "
-        + $"numeric literal ({edition.Cite("§1985:IV.4.2.2.2.2 SR2", "§2023:8.3.3.3.2 rule 2", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)}), so '- -2' is the permissible (unary, literal) pair; only a "
+        + $"numeric literal ({edition.Cite("§1985:IV.4.2.2.2.2 SR2", "§2023:8.3.3.3.2 rule 2", y2002: "§2002:8.3.1.2.2.1 SR2", y2014: "§2014:8.3.1.2.2.1 item 2")}), so '- -2' is the permissible (unary, literal) pair; only a "
         + "SEPARATED second sign is a second unary operator";
 
     /// <summary>The §2023:8.8.2 Table 4 message — the boolean counterpart of the same cell.</summary>
@@ -202,10 +202,14 @@ public static class ArithmeticFormationRules
     public static string SignRuleQuote(EditionInfo edition) => edition.Cite(
         "\"A literal must not contain more than one sign character. If a sign is used, it must appear as the leftmost "
         + "character of the literal\" (§1985:IV.4.2.2.2.2 SR2)",
-        SignRuleQuote2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        SignRuleQuote2023, y2002: SignRuleQuoteWords + " (ISO §2002:8.3.1.2.2.1 SR2)",
+        y2014: SignRuleQuoteWords + " (ISO §2014:8.3.1.2.2.1 item 2)");
 
-    private const string SignRuleQuote2023 = "\"A literal shall not contain more than one sign character. If a sign is "
-        + "used, it shall appear as the leftmost character of the literal\" (ISO §2023:8.3.3.3.2 2))";
+    /// <summary>§2023:8.3.3.3.2 2)'s words, which §2002:8.3.1.2.2.1 SR2 and §2014:8.3.1.2.2.1 item 2 print the same.</summary>
+    private const string SignRuleQuoteWords = "\"A literal shall not contain more than one sign character. If a sign is "
+        + "used, it shall appear as the leftmost character of the literal\"";
+
+    private const string SignRuleQuote2023 = SignRuleQuoteWords + " (ISO §2023:8.3.3.3.2 2))";
 
     /// <summary>What is wrong with a unary-tier operand written as SIGNS in front of a bare numeric literal, where
     /// the position admits only a literal (no arithmetic expression) — "it contains more than one sign character"

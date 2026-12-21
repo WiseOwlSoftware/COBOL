@@ -6,7 +6,6 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -310,12 +309,16 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
         // The 1985 text states each of these rules, in its own words and numbers: SR7 (an index-name in the VARYING or AFTER phrase),
         // SR8 (an index-name in the FROM phrase) and SR9 (the BY literal), so every arm passes its 1985 rule: a diagnostic at
         // --std 85 cites §1985:VI.6.21.3, never the 2023 clause (kb/Work PB4950).
+        // §2002:14.8.27.2 and §2014:14.9.27.2 state the three rules in the same words as SR5, SR6 and SR7, one above 2023's.
         void Sr(string operand, string phrase, string rule, string quoted, string rule1985, string quoted1985)
         {
-            string later = $"§2023:14.9.28.3 {rule}: \"{quoted}\"";
+            int space = rule.IndexOf(' ');
+            int number = int.Parse(space < 0 ? rule[2..] : rule[2..space], System.Globalization.CultureInfo.InvariantCulture);
+            string earlier = $"SR{number + 1}{(space < 0 ? "" : rule[space..])}";
             ctx.Edition.Error(DiagnosticCatalog.PerformVaryingOperandRule,
                 $"the PERFORM VARYING {phrase} operand '{operand}' violates "
-                + ctx.Edition.Edition.CiteRule($"§1985:VI.6.21.3 {rule1985}: \"{quoted1985}\"", later, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
+                + ctx.Edition.Edition.CiteRule($"§1985:VI.6.21.3 {rule1985}: \"{quoted1985}\"", $"§2023:14.9.28.3 {rule}: \"{quoted}\"",
+                    $"§2002:14.8.27.2 {earlier}: \"{quoted}\"", $"§2014:14.9.27.2 {earlier}: \"{quoted}\""));
         }
     }
 }

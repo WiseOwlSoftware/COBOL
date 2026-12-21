@@ -312,8 +312,8 @@ the edition in force has no such rule, the message cites the edition where the r
   2023; a rule's ordinal moves when an edition adds one before it), so a 2023 clause never stands for the 2002 or 2014 one by default.
   Each arm is found from the 2023 rule's text in the other edition's transcription (the clause by its title path, the rule by its
   words; `docs/rearchitecture/spec-lineage-candidates-2002.json` pairs 2002 rules with 2023's) and checked with `cite.py --check` in
-  its own edition, its quotation that edition's words. `EditionInfo.Unswept` (a null arm) is the sweep's open debt, never a choice:
-  that edition prints the 2023 text (or, at 2014, the written 2002 one); kb/Work PB6488 records how many calls still carry one. A
+  its own edition, its quotation that edition's words. A null arm says that edition prints the next one's text (`y2014` null: the
+  2002 text; `y2002` null: 2023's), and a site writes one only where the two editions' texts are the same. A
   sentence whose words every later edition shares and whose citation is chosen inside it (`FormatSequenceRule`) is chosen with
   `EditionInfo.Choose`, which is a choice of words, not of a citation. A text two editions share is written once at a site (a local
   or constant passed twice) where the site's shape allows.

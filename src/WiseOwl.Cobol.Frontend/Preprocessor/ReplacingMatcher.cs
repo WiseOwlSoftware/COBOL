@@ -38,13 +38,14 @@ internal readonly record struct IntroducedLiteral(string Value, int Positions, b
 /// GR9 for REPLACE, which differ only in that a COPY replacing action MAY produce a REPLACE statement (REPLACE
 /// statements "shall be syntactically correct after the action of the replacing phrase of the COPY statement",
 /// §2023:7.2.1). Which lines of the produced text are debugging lines is the same for both (<see cref="IntroducedText"/>).</summary>
-internal sealed record ResultRule(string Statement, bool ForbidsReplaceStatement, string Rule, string Quoted,
-    string Rule1985, string Quoted1985)
+internal sealed record ResultRule(string Statement, bool ForbidsReplaceStatement, string Rule, string Rule2002,
+    string Rule2014, string Quoted, string Rule1985, string Quoted1985)
 {
     /// <summary>The rule and its words in the edition in force: COBOL-85 states what the processed text may not contain in
-    /// XII.2.4 GR12 (COPY) and XII.3.4 GR5 (REPLACE), which name the statements and no directive, comment or blank line.</summary>
+    /// XII.2.4 GR12 (COPY) and XII.3.4 GR5 (REPLACE), which name the statements and no directive, comment or blank line;
+    /// 2002 and 2014 print 2023's words under their own numbers.</summary>
     public (string Rule, string Quoted) In(EditionInfo edition) =>
-        (edition.Cite(Rule1985, Rule, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept), edition.Cite(Quoted1985, Quoted, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
+        (edition.Cite(Rule1985, Rule, y2002: Rule2002, y2014: Rule2014), edition.Choose(Quoted1985, Quoted));
 }
 
 /// <summary>The replacing action of a COPY REPLACING phrase (§2023:7.2.3.4 GR9) and of a REPLACE statement
@@ -54,12 +55,12 @@ internal sealed record ResultRule(string Statement, bool ForbidsReplaceStatement
 /// what matches.</summary>
 internal static class ReplacingMatcher
 {
-    internal static readonly ResultRule CopyResultRule = new("COPY", false, "§2023:7.2.3.4 GR13",
+    internal static readonly ResultRule CopyResultRule = new("COPY", false, "§2023:7.2.3.4 GR13", "§2002:7.1.2.3 GR15", "§2014:7.2.2.3 GR14",
         "The replacing action of a COPY statement shall not introduce a COPY statement, a SOURCE FORMAT directive, a "
         + "comment, or a blank line.", "§1985:XII.2.4 GR12",
         "The text produced as a result of the complete processing of a COPY statement must not contain a COPY statement.");
 
-    internal static readonly ResultRule ReplaceResultRule = new("REPLACE", true, "§2023:7.2.4.4 GR9",
+    internal static readonly ResultRule ReplaceResultRule = new("REPLACE", true, "§2023:7.2.4.4 GR9", "§2002:7.1.3.3 GR9", "§2014:7.2.3.3 GR9",
         "The text produced as a result of processing a REPLACE statement shall not contain a COPY statement, a REPLACE "
         + "statement, a SOURCE FORMAT directive, a comment, or a blank line.", "§1985:XII.3.4 GR5",
         "The text produced as a result of the processing of a REPLACE statement must contain neither a COPY statement nor a "

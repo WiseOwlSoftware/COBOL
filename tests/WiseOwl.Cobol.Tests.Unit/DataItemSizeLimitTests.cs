@@ -110,7 +110,13 @@ public sealed class DataItemSizeLimitTests
             Assert.Contains($"'T': its size, {size} character positions", report);
             Assert.Contains("134,217,728", report);
             // The rule that admits the limits of an implementation, in the edition in force.
-            Assert.Contains(edition == 85 ? "§1985:I.1.7: \"It is recognized that these limits will vary" : "ISO §2023:4.5: \"Translation may be unsuccessful", report);
+            Assert.Contains(edition switch
+            {
+                85 => "§1985:I.1.7: \"It is recognized that these limits will vary",
+                2002 => "ISO §2002:3.4: \"Translation may be unsuccessful",
+                2014 => "ISO §2014:3.5: \"Translation may be unsuccessful",
+                _ => "ISO §2023:4.5: \"Translation may be unsuccessful",
+            }, report);
         }
     }
 

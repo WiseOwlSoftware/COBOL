@@ -155,10 +155,11 @@ public sealed partial class SpecialNamesBinder
         /// 2002 text and later state them as <c>SR14 b1</c> and kin, the 1985 text in its paragraphs 4a and 4b (ALPHABET) or
         /// 11a and 11b (CLASS) — the numeric ordinal and the noninteger literal are both "if numeric, must be
         /// unsigned integers", the one-character rule is the nonnumeric one. An item the 1985 text has no counterpart of (the
-        /// CLASS IN phrase's count) cites the later text.</summary>
+        /// CLASS IN phrase's count) cites the 2002 text that introduced it (P2.3a(a)). §2002:12.2.6.2 and §2014:12.3.6.2 number and
+        /// letter the items as §2023:12.3.7.3 does.</summary>
         public string Citation(EditionInfo edition, char item) => edition.Cite(
-            item == LengthItem ? Rule1985Length : item == OrdinalItem || item == ClassItem ? Rule1985Numeric : $"§2023:12.3.7.3 {Rule(item)}",
-            $"§2023:12.3.7.3 {Rule(item)}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+            item == LengthItem ? Rule1985Length : item == OrdinalItem || item == ClassItem ? Rule1985Numeric : $"§2002:12.2.6.2 {Rule(item)}",
+            $"§2023:12.3.7.3 {Rule(item)}", y2002: $"§2002:12.2.6.2 {Rule(item)}", y2014: $"§2014:12.3.6.2 {Rule(item)}");
 
         /// <summary><see cref="Citation"/> as a message prints it, the standard named by <see cref="EditionInfo.Designated"/>.</summary>
         public string DesignatedCitation(EditionInfo edition, char item) => EditionInfo.Designated(Citation(edition, item));

@@ -65,7 +65,7 @@ public static class GoToFormats
             + "DEPENDING phrase is required: Format 1 prints "
             // COBOL-85's Format 1 is `GO TO [ procedure-name-1 ]` (§1985:VI.6.15.2), the bracket the obsolete ALTER form omits
             // (kb/Work PB7388); from COBOL-2002 it is `GO TO procedure-name-1`.
-            + edition.Cite("'[ procedure-name-1 ]', at most one procedure-name,", "one unbracketed procedure-name", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+            + edition.Choose("'[ procedure-name-1 ]', at most one procedure-name,", "one unbracketed procedure-name")
             + " and no DEPENDING "
             + $"phrase ({Brackets(edition)} — a bracket admits its element once, and only a bracketed portion may be omitted), and Format 2 prints "
             + "'{ procedure-name-1 } … DEPENDING ON identifier-1' with DEPENDING underlined"

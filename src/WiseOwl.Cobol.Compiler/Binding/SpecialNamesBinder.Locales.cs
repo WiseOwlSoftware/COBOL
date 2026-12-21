@@ -27,7 +27,7 @@ public sealed partial class SpecialNamesBinder
         LocalePhrase? alphanumeric = null, national = null;
         // The FOR pair — each class at most once (§2023:5.2.6.4) — through the one reader.
         var (alnumFor, natFor) = ChoiceIndicators.ForPhrasePair(Edition, cc.classificationForPhrase(),
-            f => f.NATIONAL() is not null, "CHARACTER CLASSIFICATION", "12.3.6.2", ConstructRegistry.Row(Constructs.CharacterClassification2002));
+            f => f.NATIONAL() is not null, "CHARACTER CLASSIFICATION", new("12.3.6.2", "12.3.5.1", "12.2.5.1"), ConstructRegistry.Row(Constructs.CharacterClassification2002));
         if (alnumFor is not null || natFor is not null)
         {
             if (alnumFor is not null

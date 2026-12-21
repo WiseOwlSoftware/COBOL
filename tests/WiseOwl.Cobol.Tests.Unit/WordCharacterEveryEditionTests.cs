@@ -61,7 +61,8 @@ public sealed class WordCharacterEveryEditionTests
             Assert.NotNull(message);
             Assert.Contains($"as its {position} character", message);
             // The rule is the edition's own (kb/Work PB4950): COBOL-85's word clause names no underscore at all.
-            Assert.Contains(level < 2002 ? "§1985:IV.4.2.2.1" : "§2023:8.3.2.1", message);
+            Assert.Contains(level switch { < 2002 => "§1985:IV.4.2.2.1", < 2014 => "§2002:8.3.1.1", < 2023 => "§2014:8.3.1.1", _ => "§2023:8.3.2.1" },
+                message);
             Assert.False(CobolWordRule.RemovedAt2023(word, level));
         }
         Assert.False(CobolCharacterRepertoire.IsWordShape(word));

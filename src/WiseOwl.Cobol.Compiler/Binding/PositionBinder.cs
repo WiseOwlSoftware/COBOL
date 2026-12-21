@@ -324,7 +324,12 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
               + edition.CiteRule(
                   "§1985:IV.4.3.8.2.3 SR7 — \"The subscript ALL may be used only\" when the subscripted identifier is used as a "
                   + "function argument. Write the occurrence you mean.",
-                  AllSubscriptRule2023, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                  AllSubscriptRule2023,
+                  y2002: "§2002:8.4.1.2.2 SR6 — \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic "
+                      + "function argument, or to identify the table in the table format of the SORT statement. Write the occurrence you mean.",
+                  y2014: "§2014:8.4.1.2.2 SR6 — \"The subscript ALL may be used only\" when the subscripted identifier is an intrinsic "
+                      + "function argument, or as the rightmost or only subscript of a table in the table format of a SORT statement. "
+                      + "Write the occurrence you mean.")
         : $"'{segment}' is written as a subscript, but a subscript is "
           + edition.Cite("ALL, an integer, a data-name or an index-name, the last two optionally followed by + or - and an integer (§1985:IV.4.3.8.2.2).",
               "ALL, an arithmetic expression, or an index-name optionally followed by + or - and an integer (ISO §2023:8.4.2.3.2).",
@@ -487,7 +492,8 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         var edition = data.Edition.Edition;
         string what = item.Pic is { Usage: Usage.Index }
                 ? $"item '{name}', an index data item ("
-                  + edition.Cite("", "class index, ISO §2023:8.5.2.1 Table 2; ", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)
+                  + edition.Cite("", "class index, ISO §2023:8.5.2.1 Table 2; ", y2002: "class index, ISO §2002:8.5.2 Table 3; ",
+                      y2014: "class index, ISO §2014:8.5.2 Table 3; ")
                   + edition.IndexDataItemRule().Replace("ISO §2023:13.18.60.3", "§2023:13.18.60.3") + ")"
             // The class SPELLED by the one Table-2 spelling: `ToString().ToLowerInvariant()` of the
             // enum printed a numeric-edited subscript as "class numericediteddeediting".

@@ -159,7 +159,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         {
             // The name is read and FORMED by the ONE program-name-literal reader, exactly as the target below is,
             // so the bind-time scope table and the run-time resolver match the same string.
-            if (ProgramName(asLit, "CALL AS NESTED", "§2023:14.9.4.3 SR2", "§1985:X.5.2.3 SR1") is not { } nestedName)
+            if (ProgramName(asLit, "CALL AS NESTED", CallProgramNameRule, "§1985:X.5.2.3 SR1") is not { } nestedName)
                 return BoundRejected.Reported(ctx.Edition);
             if (host.NestedCallables is { } nc && nc.TryGetValue(new(nestedName), out var sig))
                 (callee, calleeCompiledHere) = (sig, true);
@@ -181,7 +181,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // national literals (a hexadecimal literal IS §2023:8.3.3.2 Format 2 of an alphanumeric one), so a
             // STRINGLIT-only read would send N"P" / X".." to a run-time loud on legal source. A constant-name is
             // literal-1 too, so `CALL K` is a static call of the program K's literal names.
-            if (ProgramName(lit, "CALL", "§2023:14.9.4.3 SR2", "§1985:X.5.2.3 SR1") is not { } pn) return BoundRejected.Reported(ctx.Edition);
+            if (ProgramName(lit, "CALL", CallProgramNameRule, "§1985:X.5.2.3 SR1") is not { } pn) return BoundRejected.Reported(ctx.Edition);
             literalName = pn;
             RecordProgramName(callTarget?.litProgramName1, pn);
         }
@@ -1179,14 +1179,21 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         : dref is not null ? ProgramNameLiteral.Of(host.Expr, dref)
         : null;
 
+    /// <summary>The literal-1 syntax rule of CALL or CANCEL (SR2) in each edition from COBOL-2002 on, which number it alike
+    /// under their own statement clauses; COBOL-85's is the caller's other argument.</summary>
+    private readonly record struct ProgramNameRule(string Y2023, string Y2002, string Y2014);
+
+    /// <summary>CALL's literal-1 rule: §2023:14.9.4.3 SR2, §2014:14.9.4.2 SR2, §2002:14.8.4.2 SR2.</summary>
+    private static readonly ProgramNameRule CallProgramNameRule = new("§2023:14.9.4.3 SR2", "§2002:14.8.4.2 SR2", "§2014:14.9.4.2 SR2");
+
     /// <summary>The program-name <paramref name="literal1"/> forms, through the ONE reader (<see cref="ProgramNameLiteral"/>)
     /// — §2023:14.9.4.3 SR2 / §2023:14.9.5.3 SR2 admit an alphanumeric OR national literal whose length is not
     /// zero. Reports the SR violation itself and returns null — a boolean literal, a numeric literal, a figurative
     /// constant and a zero-length name each draw the cited diagnostic instead of a run-time loud.</summary>
-    private string? ProgramName(ProgramNameOperand literal1, string verb, string clause, string clause1985)
+    private string? ProgramName(ProgramNameOperand literal1, string verb, ProgramNameRule clause, string clause1985)
     {
         var (name, fault) = literal1.Form(ctx.Edition.Edition.Year);
-        string rule = ctx.Edition.Edition.Cite(clause1985, clause, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        string rule = ctx.Edition.Edition.Cite(clause1985, clause.Y2023, y2002: clause.Y2002, y2014: clause.Y2014);
         if (fault == ProgramNameFault.ZeroLength)
             ctx.Edition.Error(DiagnosticCatalog.CallProgramNameLiteral,
                 $"{verb} with a zero-length literal program name ({EditionInfo.Designated(rule)})");
@@ -1285,7 +1292,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // The ONE reader (national + hex admitted per §2023:14.9.5.3 SR2); a bad target reports and the LOOP CONTINUES,
                 // so a statement with one illegal target does not discard its legal ones. A constant-name is
                 // literal-1 too (§2023:13.10.3 SR2).
-                if (ProgramName(lit, "CANCEL", "§2023:14.9.5.3 SR2", "§1985:X.5.3.3 SR1") is { } pn)
+                if (ProgramName(lit, "CANCEL", new("§2023:14.9.5.3 SR2", "§2002:14.8.5.2 SR2", "§2014:14.9.5.2 SR2"), "§1985:X.5.3.3 SR1") is { } pn)
                 {
                     targets.Add((pn, null));
                     RecordProgramName(cancelTarget.litProgramName1, pn);
@@ -1442,9 +1449,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // program and the method arm read — and not at either arm.
         if (g.dataReference() is not null) ctx.Edition.Extension(ExtensionIds.GobackReturning, "GOBACK RETURNING");
         return new(g.dataReference(),
-            ChoiceIndicators.AtMostOnce(ctx.Edition, g.raisingPhrase(), "GOBACK", "the RAISING phrase", "14.9.18.2", clause1985: null, ConstructRegistry.Row(Constructs.StatementRaising2002)),
+            ChoiceIndicators.AtMostOnce(ctx.Edition, g.raisingPhrase(), "GOBACK", "the RAISING phrase", "14.9.18.2", clause2014: "14.9.17.1", clause2002: "14.8.17.1", clause1985: null, ConstructRegistry.Row(Constructs.StatementRaising2002)),
             host.TerminationStatus.BindTerminationStatus(
-                ChoiceIndicators.AtMostOnce(ctx.Edition, g.statusPhrase(), "GOBACK", "the status phrase", "14.9.18.2", clause1985: null, ConstructRegistry.Row(Constructs.GobackStatus2023))));
+                ChoiceIndicators.AtMostOnce(ctx.Edition, g.statusPhrase(), "GOBACK", "the status phrase", "14.9.18.2", clause2014: null, clause2002: null, clause1985: null, ConstructRegistry.Row(Constructs.GobackStatus2023))));
     }
 
     /// <summary>The phrases of ONE <c>gobackStatement</c>, decoded once by <see cref="DecodeGobackPhrases"/> and

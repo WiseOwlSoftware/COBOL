@@ -58,10 +58,21 @@ internal enum OperandClasses
 /// (<c>SetDiagnosticNamesReceiversDriftTests</c>); the operand the program wrote is named in the message itself.</para>
 /// <para>⛔ <see cref="Rule1985"/> is the rule's 1985 citation where ANSI X3.23-1985 states it: a program compiled at
 /// <c>--std 85</c> reads it instead of <see cref="Rule"/>; null where the 1985 text has no such rule, and the
-/// 2023 citation then stands.</para></remarks>
+/// 2023 citation then stands. <see cref="Rule2002"/> and <see cref="Rule2014"/> are the same rule in those editions'
+/// numbering, which every row writes (kb/Work PB6488); <see cref="Requirement2002"/> is the rule's words for what it
+/// admits in 2002 and 2014 where they differ from 2023's.</para></remarks>
 internal sealed record OperandPosition(
     string Statement, string Operand, string Rule, string Requirement, OperandClasses Admits,
-    DiagnosticDescriptor Diagnostic, string? Rule1985 = null);
+    DiagnosticDescriptor Diagnostic, string Rule2002, string Rule2014, string? Rule1985 = null,
+    string? Requirement2002 = null)
+{
+    /// <summary>The rule's citation in the edition in force.</summary>
+    public string RuleIn(EditionInfo edition) => edition.CiteRule(Rule1985 ?? Rule, Rule, y2002: Rule2002, y2014: Rule2014);
+
+    /// <summary>What the rule admits, in the edition in force's words.</summary>
+    public string RequirementIn(EditionInfo edition) =>
+        edition.Cite(Requirement, Requirement, y2002: Requirement2002, y2014: Requirement2002);
+}
 
 /// <summary>⛔ THE REGISTER OF CLASS-CLOSED IDENTIFIER POSITIONS. Every statement
 /// operand whose syntax rule reads "identifier-n shall reference a data item of class …" is a row HERE and is
@@ -81,7 +92,8 @@ internal static class OperandPositions
     public static readonly OperandPosition GoToDependingSelector = new(
         "GO TO DEPENDING ON", "identifier-1", "§2023:14.9.17.3 SR1",
         "a numeric elementary data item that is an integer",
-        OperandClasses.IntegerItem, DiagnosticCatalog.GoToDependingSelectorClass, Rule1985: "§1985:VI.6.15.3 SR1");
+        OperandClasses.IntegerItem, DiagnosticCatalog.GoToDependingSelectorClass, Rule2002: "§2002:14.8.16.2 SR1", Rule2014: "§2014:14.9.16.2 SR1",
+        Rule1985: "§1985:VI.6.15.3 SR1");
 
     /// <summary>ISO §2023:14.9.37.3 SR5 first sentence — SEARCH … VARYING identifier-2. The rule's second
     /// sentence is a subscript prohibition, not a class, and is asked by <c>SearchBinder</c> under the same
@@ -90,6 +102,7 @@ internal static class OperandPositions
         "SEARCH VARYING", "identifier-2", "§2023:14.9.37.3 SR5",
         "a data item whose usage is index or a data item that is an integer",
         OperandClasses.IntegerItem | OperandClasses.IndexDataItem, DiagnosticCatalog.SearchVaryingOperand,
+        Rule2002: "§2002:14.8.34.2 SR3", Rule2014: "§2014:14.9.34.2 SR3",
         Rule1985: "§1985:VI.6.22.3 SR2");
 
     /// <summary>ISO §2023:14.9.39.3 SR1 — the SET Format-1 receiving identifier-1. An index-name-1
@@ -98,6 +111,7 @@ internal static class OperandPositions
         "SET TO (Format 1, index-assignment)", "identifier-1", "§2023:14.9.39.3 SR1",
         "a data item of class index or an integer data item",
         OperandClasses.IntegerItem | OperandClasses.IndexDataItem, DiagnosticCatalog.SetIndexAssignmentOperand,
+        Rule2002: "§2002:14.8.35.2 SR1", Rule2014: "§2014:14.9.35.2 SR1",
         Rule1985: "§1985:VI.6.23.3 SR2");
 
     /// <summary>ISO §2023:14.9.28.3 SR2 first sentence over the varied identifier of the VARYING / AFTER phrase — "Each
@@ -106,13 +120,15 @@ internal static class OperandPositions
     public static readonly OperandPosition PerformVaryingIdentifier = new(
         "PERFORM VARYING / AFTER", "the varied identifier", "§2023:14.9.28.3 SR2",
         "a numeric elementary item described in the data division",
-        OperandClasses.NumericElementaryItem, DiagnosticCatalog.PerformVaryingOperandRule, Rule1985: "§1985:VI.6.21.3 SR4");
+        OperandClasses.NumericElementaryItem, DiagnosticCatalog.PerformVaryingOperandRule, Rule2002: "§2002:14.8.27.2 SR2", Rule2014: "§2014:14.9.27.2 SR2",
+        Rule1985: "§1985:VI.6.21.3 SR4");
 
     /// <summary>ISO §2023:14.9.28.3 SR5a — the varied identifier when an index-name is in the FROM phrase.</summary>
     public static readonly OperandPosition PerformVaryingIdentifierFromIndex = new(
         "PERFORM VARYING / AFTER with an index-name FROM", "the varied identifier", "§2023:14.9.28.3 SR5a",
         "an integer data item",
-        OperandClasses.IntegerItem, DiagnosticCatalog.PerformVaryingOperandRule, Rule1985: "§1985:VI.6.21.3 SR7a");
+        OperandClasses.IntegerItem, DiagnosticCatalog.PerformVaryingOperandRule, Rule2002: "§2002:14.8.27.2 SR6a", Rule2014: "§2014:14.9.27.2 SR6a",
+        Rule1985: "§1985:VI.6.21.3 SR7a");
 
     /// <summary>ISO §2023:14.9.51.3 SR14 — WRITE … ADVANCING identifier-2. The brace's OTHER
     /// alternative, integer-1 (SR15 — "positive or zero"), is a literal and is screened beside this row by
@@ -120,7 +136,8 @@ internal static class OperandPositions
     public static readonly OperandPosition WriteAdvancingIdentifier = new(
         "WRITE ADVANCING", "identifier-2", "§2023:14.9.51.3 SR14",
         "an integer data item",
-        OperandClasses.IntegerItem, DiagnosticCatalog.WriteAdvancingOperand, Rule1985: "§1985:VII.4.7.3 SR4");
+        OperandClasses.IntegerItem, DiagnosticCatalog.WriteAdvancingOperand, Rule2002: "§2002:14.8.47.2 SR14", Rule2014: "§2014:14.9.47.2 SR14",
+        Rule1985: "§1985:VII.4.7.3 SR4");
 
     /// <summary>ISO §2023:14.9.43.3 SR7 — STRING … WITH POINTER identifier-4. The rule's size half ("of sufficient size to contain a value equal
     /// to 1 plus the size of the data item referenced by identifier-3") is not a class and is asked beside this row by
@@ -128,26 +145,30 @@ internal static class OperandPositions
     public static readonly OperandPosition StringPointer = new(
         "STRING WITH POINTER", "identifier-4", "§2023:14.9.43.3 SR7",
         "an elementary numeric integer data item without the symbol P",
-        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.25.3 SR5");
+        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule2002: "§2002:14.8.39.2 SR6", Rule2014: "§2014:14.9.39.2 SR7",
+        Rule1985: "§1985:VI.6.25.3 SR5");
 
     /// <summary>ISO §2023:14.9.48.3 SR6 — UNSTRING … WITH POINTER identifier-7. Its size half is asked beside
     /// this row, as STRING's is.</summary>
     public static readonly OperandPosition UnstringPointer = new(
         "UNSTRING WITH POINTER", "identifier-7", "§2023:14.9.48.3 SR6",
         "an elementary numeric integer data item without the symbol P",
-        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.27.3 SR5");
+        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule2002: "§2002:14.8.44.2 SR6", Rule2014: "§2014:14.9.44.2 SR6",
+        Rule1985: "§1985:VI.6.27.3 SR5");
 
     /// <summary>ISO §2023:14.9.48.3 SR5 over identifier-6 — UNSTRING … COUNT IN.</summary>
     public static readonly OperandPosition UnstringCountIn = new(
         "UNSTRING COUNT IN", "identifier-6", "§2023:14.9.48.3 SR5",
         "an integer data item without the symbol P",
-        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.27.3 SR4");
+        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule2002: "§2002:14.8.44.2 SR5", Rule2014: "§2014:14.9.44.2 SR5",
+        Rule1985: "§1985:VI.6.27.3 SR4");
 
     /// <summary>ISO §2023:14.9.48.3 SR5 over identifier-8 — UNSTRING … TALLYING IN.</summary>
     public static readonly OperandPosition UnstringTallying = new(
         "UNSTRING TALLYING IN", "identifier-8", "§2023:14.9.48.3 SR5",
         "an integer data item without the symbol P",
-        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.27.3 SR4");
+        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule2002: "§2002:14.8.44.2 SR5", Rule2014: "§2014:14.9.44.2 SR5",
+        Rule1985: "§1985:VI.6.27.3 SR4");
 
     /// <summary>ISO §2023:14.9.50.3 SR2 — VALIDATE identifier-1, a closure written as the classes it EXCLUDES
     /// ("shall not reference a data item of class index, message-tag, object, or pointer"), so the row admits every other
@@ -155,7 +176,9 @@ internal static class OperandPositions
     public static readonly OperandPosition ValidateIdentifier = new(
         "VALIDATE", "identifier-1", "§2023:14.9.50.3 SR2",
         "a data item of a class other than index, message-tag, object, or pointer",
-        OperandClasses.NumericElementaryItem | OperandClasses.OtherClassItem, DiagnosticCatalog.ValidateOperandClass);
+        OperandClasses.NumericElementaryItem | OperandClasses.OtherClassItem, DiagnosticCatalog.ValidateOperandClass,
+        Rule2002: "§2002:14.8.46.2 SR2", Rule2014: "§2014:14.9.46.2 SR2",
+        Requirement2002: "a data item of a class other than index, object, or pointer");
 
     /// <summary>Every row (the drift test holds this against the declared fields, so a row cannot be declared
     /// and forgotten here).</summary>
@@ -273,7 +296,7 @@ internal static class OperandClassScreen
 
     private static void Report(EditionContext edition, OperandPosition pos, string text, string what) =>
         edition.Error(pos.Diagnostic,
-            $"{pos.Statement} {pos.Operand} '{text}' shall reference {pos.Requirement} ({edition.Edition.CiteRule(pos.Rule1985 ?? pos.Rule, pos.Rule, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept)}); "
+            $"{pos.Statement} {pos.Operand} '{text}' shall reference {pos.RequirementIn(edition.Edition)} ({pos.RuleIn(edition.Edition)}); "
             + $"'{text}' is {what}");
 
     /// <summary>What <paramref name="p"/> is, in the words of the edition in force: a reference-modified operand cites its own

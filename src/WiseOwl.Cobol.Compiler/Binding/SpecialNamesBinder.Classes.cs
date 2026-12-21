@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Editions;
 
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -77,7 +76,8 @@ public sealed partial class SpecialNamesBinder
         {
             string inName = cd.cobolWord(1).GetText();
             inSet = CodedCharacterSetOf(cd.cobolWord(1), $"CLASS {name} IN {inName}",
-                "ISO §2023:12.3.7.3 SR17 d — alphabet-name-4 shall not reference an alphabet specified with the LOCALE phrase");
+                Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR17 d", "§2023:12.3.7.3 SR17 d", "§2014:12.3.6.2 SR17 d")
+                + " — alphabet-name-4 shall not reference an alphabet specified with the LOCALE phrase");
             if (inSet is null) return;
             // SR17 b1/c1 — "When the IN phrase is specified, alphabet-name-4 shall reference an alphabet that defines
             // an alphanumeric / a national character set". The SYMBOLIC CHARACTERS clause's SR16 e1/f1 twin is the
@@ -152,7 +152,8 @@ public sealed partial class SpecialNamesBinder
         if (sc.cobolWord() is { } inWord && inWord is not null)
         {
             inSet = CodedCharacterSetOf(inWord, $"SYMBOLIC CHARACTERS IN {inWord.GetText()}",
-                "ISO §2023:12.3.7.3 SR16 g — alphabet-name-3 shall not reference an alphabet specified with the LOCALE phrase");
+                Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR16 g", "§2023:12.3.7.3 SR16 g", "§2014:12.3.6.2 SR16 g")
+                + " — alphabet-name-3 shall not reference an alphabet specified with the LOCALE phrase");
             if (inSet is null) return;
             if (inSet.National != national)
             {
@@ -179,7 +180,7 @@ public sealed partial class SpecialNamesBinder
                     + $"symbolic-character name(s) against {ords.Count} integer(s) — there shall be a one-to-one "
                     + "correspondence between the occurrences of symbolic-character-1 and of integer-1 in the clause, "
                     + "paired by position ("
-                    + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR8/SR9", "§2023:12.3.7.3 SR16 b/c", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")");
+                    + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR8/SR9", "§2023:12.3.7.3 SR16 b/c", "§2002:12.2.6.2 SR16 b/c", "§2014:12.3.6.2 SR16 b/c") + ")");
             // RECOVERY, so the one refusal does not cascade into a false "'SC1' is not defined" at each use: the names
             // the clause wrote are declared with a placeholder value (never observed: the clause failed).
             foreach (var name in names)
@@ -209,11 +210,14 @@ public sealed partial class SpecialNamesBinder
             {
                 // A null ordinal is a constant-name the integer-n reader REFUSED and reported; only a value that
                 // read is out of range here.
+                // SR16 e1/e2 (alphanumeric) and f1/f2 (national), lettered alike at 2002, 2014 and 2023.
+                string item = $"{(national ? "f" : "e")}{(inSet is not null ? "1" : "2")}";
                 if (ordValue is not null)
                     Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"SYMBOLIC CHARACTERS {symName} IS "
                         + $"{ordText}: the ordinal position does not exist in the "
                         + $"{(inSet is not null ? $"character set referenced by the IN alphabet ({inSet.Phrase}, {inSet.OrdinalCount} characters)" : $"native character set ({CollatingTable.Repertoire} characters)")}"
-                        + " — " + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR10", $"§2023:12.3.7.3 SR16 {(national ? "f" : "e")}{(inSet is not null ? "1" : "2")}", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept));
+                        + " — " + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR10", $"§2023:12.3.7.3 SR16 {item}",
+                            $"§2002:12.2.6.2 SR16 {item}", $"§2014:12.3.6.2 SR16 {item}"));
                 // RECOVERY, so one bad ordinal does not cascade: the name is DECLARED (DeclareUserWord above), and a
                 // statement that uses it must find it defined rather than draw a second, false diagnostic ("'BIG' is
                 // not defined") for a name the program did write. The placeholder value is never observed — the
@@ -226,7 +230,7 @@ public sealed partial class SpecialNamesBinder
                 Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"SYMBOLIC CHARACTERS: '{symName}' is "
                     + "already defined — a given symbolic-character-1 may be specified only once within the SYMBOLIC "
                     + "CHARACTER clauses of this SPECIAL-NAMES paragraph ("
-                    + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR7", "§2023:12.3.7.3 SR16 a", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")");
+                    + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR7", "§2023:12.3.7.3 SR16 a", "§2002:12.2.6.2 SR16 a", "§2014:12.3.6.2 SR16 a") + ")");
         }
     }
 

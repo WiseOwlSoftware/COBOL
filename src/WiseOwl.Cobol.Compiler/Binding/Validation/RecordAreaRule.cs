@@ -39,7 +39,8 @@ internal static class RecordAreaRule
               + "same storage area."
             : $"Record-name-1 and identifier-1 {must} not reference the same storage area.";
         string cite2002 = Cite2002(verb);
-        return (edition.Cite(Cite1985(verb, organization), cite2002, y2002: cite2002, y2014: EditionInfo.Unswept), words);
+        // Not asked from COBOL-2014 on (InForce); the 2014 arm is the last text that printed the rule (P2.3a(c)).
+        return (edition.CiteRemoved2014(Cite1985(verb, organization), cite2002, cite2002), words);
     }
 
     private static string Cite1985(RecordAreaVerb verb, FileOrganization organization)

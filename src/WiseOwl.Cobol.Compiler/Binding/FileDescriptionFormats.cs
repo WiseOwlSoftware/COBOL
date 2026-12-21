@@ -78,6 +78,9 @@ internal static class FileDescriptionFormats
 {
     private const string FileControlEntry = "the file control entry (ISO §2023:12.4.5.1)";
 
+    /// <summary><see cref="FileControlEntry"/>, the one home entry a row names, in the 2002 and 2014 numbering.</summary>
+    private const string FileControlEntry2002 = "the file control entry (ISO §2002:12.3.4.1)", FileControlEntry2014 = "the file control entry (ISO §2014:12.4.4.1)";
+
     /// <summary>Every <c>fileDescriptionClause</c> alternative except the <c>unrecognizedDataClause</c> error
     /// production (refused by <c>ClosedFormatPass</c>, COBOL1970), in the order §2023:13.4.5.2 prints them. The
     /// Format columns are the rendered §2023:13.4.5.2 lists.</summary>
@@ -149,7 +152,7 @@ internal static class FileDescriptionFormats
     /// <summary>⛔ HOW A DIAGNOSTIC NAMES THE FORMAT'S ENTRY in the edition in force (kb/Work PB4950): <see cref="Caption(FileDescriptionFormat)"/>
     /// from COBOL-2002 on, and at COBOL-85 the form of the entry in the module that holds the file ("the relative-file form").</summary>
     public static string Caption(EditionInfo edition, FileDescriptionFormat format, FileOrganization organization) =>
-        edition.Cite($"the {Kind1985(format, organization)}-file form", Caption(format), y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        edition.Choose($"the {Kind1985(format, organization)}-file form", Caption(format));
 
     /// <summary>The citation of the clause list the format prints, in the edition in force: the general format of §2023:13.4.5.2 or
     /// the general format of the file description entry, §1985:VII.3.2.2 / VIII.3.2.2 / IX.3.2.2 / XIII.3.2.2.</summary>
@@ -159,7 +162,8 @@ internal static class FileDescriptionFormats
     /// <summary>The entry the clause belongs to, as a message names it, in the edition in force: the file control entry of §2023:12.4.5.1
     /// or, at COBOL-85, of the module that holds the file (§1985:VII.2.3, VIII.2.3, IX.2.3).</summary>
     public static string HomeEntryOf(EditionInfo edition, FileDescriptionClauseRow row, FileDescriptionFormat format, FileOrganization organization) =>
-        edition.Cite($"the file control entry (§1985:{Module1985(format, organization)}.2.3)", row.HomeEntry!, y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+        edition.Cite($"the file control entry (§1985:{Module1985(format, organization)}.2.3)", row.HomeEntry!,
+            y2002: FileControlEntry2002, y2014: FileControlEntry2014);
 
     /// <summary>How a diagnostic names a format: "Format 2 (relative-or-indexed)", as §2023:13.4.5.2 captions it.</summary>
     public static string Caption(FileDescriptionFormat format) => format switch
@@ -189,7 +193,18 @@ internal static class FileDescriptionFormats
             + $"concerning the physical structure, identification, and {(Kind1985(format, organization) == "report" ? "report" : "record")}-names "
             + $"pertaining to a{(Kind1985(format, organization) == "indexed" ? "n" : "")} "
             + $"{Kind1985(format, organization)} file\"",
-            BindingRule(format), y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept);
+            BindingRule(format), y2002: BindingRule(format, "ISO §2002:13.3.4.2"), y2014: BindingRule(format, "ISO §2014:13.4.4.2"));
+
+    /// <summary>The syntax rule that binds an entry to <paramref name="format"/>, quoted, in the 2002 or 2014 text, whose
+    /// <paramref name="clause"/> numbers the three rules SR4, SR6 and SR7 (2023's SR5, SR7 and SR8) in the same words.</summary>
+    private static string BindingRule(FileDescriptionFormat format, string clause) => format switch
+    {
+        FileDescriptionFormat.Sequential => $"{clause} SR4: \"Format 1 is the file description entry for a sequential file\"",
+        FileDescriptionFormat.RelativeOrIndexed =>
+            $"{clause} SR6: \"Format 2 is the file description entry for a relative file or an indexed file\"",
+        FileDescriptionFormat.Report => $"{clause} SR7: \"Format 3 is the file description entry for a report file\"",
+        _ => throw new ArgumentOutOfRangeException(nameof(format), format, "not a single §2023:13.4.5.2 format"),
+    };
 
     /// <summary>The clauses <paramref name="format"/> admits, in the printed order, for the diagnostic's "admits
     /// only …" sentence — derived from the table, never restated. At COBOL-85 it lists the clauses the 1985 entry printed: the

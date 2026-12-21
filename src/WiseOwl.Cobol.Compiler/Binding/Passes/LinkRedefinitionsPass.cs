@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -92,7 +91,8 @@ internal sealed class LinkRedefinitionsPass : IBindPass
                 $"'{item.DisplayName}' REDEFINES '{tname}': data-name-2 does not name a preceding "
                 + "entry in the same scope ("
                 + binder.Edition.Edition.CiteRule($"§1985:VI.5.10.3 SR11; {binder.Edition.Edition.Citation()}",
-                    "§2023:13.18.44.3 SR4/SR7/SR10; §2023:8.4.2.1", y2002: EditionInfo.Unswept, y2014: EditionInfo.Unswept) + ")");
+                    "§2023:13.18.44.3 SR4/SR7/SR10; §2023:8.4.2.1", "§2002:13.16.42.2 SR5/SR8/SR11; §2002:8.4.1",
+                    "§2014:13.18.44.2 SR4/SR7/SR10; §2014:8.4.1") + ")");
     }
 
     /// <summary>

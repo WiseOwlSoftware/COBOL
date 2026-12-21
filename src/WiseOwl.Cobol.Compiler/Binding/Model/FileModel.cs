@@ -401,10 +401,11 @@ public sealed class FileModel
     /// (COBOL2256) — recorded when the TO phrase is read and REPORTED by <see cref="FileControlKeyScreen.Screen"/>, because the
     /// 1985 sort-merge entry (§1985:XI.2.3.2, §1985:XI.2.3.3) restricts neither and whether this entry is a sort-merge file's
     /// is known only once its SD has been read. The message is
-    /// <c>Before</c>, the rule, <c>After</c>: the rule is chosen where it is reported, the COBOL-2023 rule <c>Rule2023</c> or at COBOL-85
-    /// the one of the module the entry turned out to belong to (<c>AssignTargetRule.Rule1985Of</c>).</summary>
+    /// <c>Before</c>, the rule, <c>After</c>: the rule is chosen where it is reported, the syntax rule <c>Rule</c> ("SR5") of the
+    /// file control entry in the edition in force (<c>AssignTargetRule.SyntaxRule</c>; 2002, 2014 and 2023 number the two rules
+    /// alike) or at COBOL-85 the one of the module the entry turned out to belong to (<c>AssignTargetRule.Rule1985Of</c>).</summary>
     public List<(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticDescriptor Code, WiseOwl.Cobol.Editions.DiagnosticCursor At, string Before,
-        string Rule2023, string After)>
+        string Rule, string After)>
         EntryShapeFindings { get; } = [];
 
     /// <summary>The FILE STATUS data-name as written, resolved to <see cref="FileStatusItem"/> post-build; null if none. Its
