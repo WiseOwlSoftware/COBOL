@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
 
@@ -78,6 +79,10 @@ public static class StrongTypeModel
     //    corresponding elementary items shall have the same ALIGNED, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED,
     //    PICTURE, SIGN, SYNCHRONIZED, and USAGE clauses …"
     //
+    // ⛔ THE STRONG / EXTERNAL CONJUNCT IS COBOL-2023'S. §2002:8.5.3 p6 and §2014:8.5.3 state the equivalence without it
+    // ("Two type declarations are considered equivalent when they have the same type-name, and for each elementary
+    // item …"), so the relation and its key take the edition and ask IdentityPhrases, the conjunct's one home.
+    //
     // ⛔ A TYPE-NAME MATCH IS ONE CONJUNCT OF ONE HALF. It is not the test, and neither is a member-NAME path:
     // §2023:8.5.3.1's own NOTE ("either both items are described with the same TYPE clause or both items are
     // described as the same subordinate item in the same type declaration") describes what the rules MEAN
@@ -94,12 +99,12 @@ public static class StrongTypeModel
     /// subordinate item in a type declaration" (alternative 2 — equivalent declarations PLUS the same relative
     /// position and length within them). A MIXED pair — one whole typed item against another's subordinate — is
     /// covered by NEITHER alternative and is therefore not of the same type.</para></summary>
-    public static bool SameType(DataItem a, DataItem b)
+    public static bool SameType(DataItem a, DataItem b, EditionInfo edition)
     {
         if (TypeAnchor(a) is not { } ra || TypeAnchor(b) is not { } rb) return false;
         bool aIsSubject = ReferenceEquals(ra, a), bIsSubject = ReferenceEquals(rb, b);
         if (aIsSubject != bIsSubject) return false;
-        if (!EquivalentTypeDeclarations(ra, rb)) return false;
+        if (!EquivalentTypeDeclarations(ra, rb, edition)) return false;
         return aIsSubject || SamePosition(ra, a, rb, b);                 // alternative 1 | alternative 2
     }
 
@@ -122,8 +127,8 @@ public static class StrongTypeModel
     /// <see cref="DeclaredStrong"/> / <see cref="DeclaredExternal"/> read the three level-1 identity facts from
     /// whichever form it is, so a restricted data-pointer's resolved declaration and a TYPE subject's anchor
     /// compare through the same walk.</summary>
-    public static bool EquivalentTypeDeclarations(DataItem a, DataItem b) =>
-        EquivalentDeclarations(a, b, new Comparison());
+    public static bool EquivalentTypeDeclarations(DataItem a, DataItem b, EditionInfo edition) =>
+        EquivalentDeclarations(a, b, new Comparison(edition));
 
     private static bool EquivalentDeclarations(DataItem a, DataItem b, Comparison within)
     {
@@ -131,7 +136,7 @@ public static class StrongTypeModel
         if (!CobolNames.Same(DeclaredTypeName(a), DeclaredTypeName(b))
             || DeclaredTypeName(a) is null)
             return false;
-        if (DeclaredStrong(a) != DeclaredStrong(b) || DeclaredExternal(a) != DeclaredExternal(b)) return false;
+        if (IdentityPhrases(a, within.Edition) != IdentityPhrases(b, within.Edition)) return false;
         return SameLayout(a, b, within);
     }
 
@@ -139,8 +144,8 @@ public static class StrongTypeModel
     /// corresponding elementary item in the other type declaration, starting at the same relative byte or bit
     /// position and having the same length in bytes or bits", each pair with the same ALIGNED, BLANK WHEN ZERO,
     /// DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED and USAGE clauses — asked of two data description
-    /// entries whatever their type identity. <see cref="EquivalentTypeDeclarations"/> is this plus the type-name,
-    /// STRONG and EXTERNAL conjuncts; the prototype-versus-definition signature compare
+    /// entries whatever their type identity. <see cref="EquivalentTypeDeclarations"/> is this plus the type-name
+    /// conjunct and, from COBOL-2023, the STRONG and EXTERNAL one (<see cref="IdentityPhrases"/>); the prototype-versus-definition signature compare
     /// (<see cref="PrototypeSignatures.Same"/>, ISO §2023:13.7.3 SR2 / §2023:10.6.2 SR2–SR3) asks it of two
     /// untyped group formals, because a group's description IS its subordinate entries' descriptions.
     /// <para>The correspondence IS position-and-length, and §2023:13.18.44.3 SR12/SR14 keep REDEFINES out of a
@@ -155,22 +160,22 @@ public static class StrongTypeModel
     /// asked what the pointer may contain, so the answer is the same in every compilation and before
     /// <see cref="PrototypeSignatures.StampContentRestrictions"/> has run, as the elementary pointer formal's
     /// is.</para></summary>
-    public static bool SameElementaryLayout(DataItem a, DataItem b) =>
-        SameLayout(a, b, new Comparison());
+    public static bool SameElementaryLayout(DataItem a, DataItem b, EditionInfo edition) =>
+        SameLayout(a, b, new Comparison(edition));
 
     /// <summary><see cref="SameElementaryLayout"/> as a KEY (DESIGN-external-repository §6.4): each
     /// elementary item's relative bit position, length in bits and §2023:8.5.3.1 essential characteristics, in order — what
     /// <see cref="TypeIdentityKey"/> keys a declaration's leaves by — so two groups whose layouts are the same have equal
     /// keys and two whose layouts differ do not. A group whose items cannot be placed is the same as no group (the relation
     /// answers false even of itself), keyed apart by its name.</summary>
-    public static string ElementaryLayoutKey(DataItem group)
+    public static string ElementaryLayoutKey(DataItem group, EditionInfo edition)
     {
         List<(DataItem Item, int Start)> leaves = [];
         if (!CollectElementary(group, 0, leaves)) return "UNPLACED " + group.CobolName;
         var key = new System.Text.StringBuilder();
         List<DataItem> open = [];
         foreach (var (leaf, start) in leaves)
-            key.Append(CultureInfo.InvariantCulture, $"|{start}:{BitLayout.RunBits(leaf)}:{EssentialCharacteristicsKey(leaf, open)}");
+            key.Append(CultureInfo.InvariantCulture, $"|{start}:{BitLayout.RunBits(leaf)}:{EssentialCharacteristicsKey(leaf, open, edition)}");
         return key.ToString();
     }
 
@@ -189,7 +194,8 @@ public static class StrongTypeModel
     /// <summary>ISO §2023:8.5.3.1's same-type relation as ONE KEY, for an operand whose counterpart is described only at run
     /// time — a strongly-typed group crossing a UNIVERSAL object-reference dispatch, where §2023:14.8.2.2 / §2023:14.8.3.2 ("both
     /// shall be of the same type") is asked of two independently compiled descriptions. Built from
-    /// exactly what <see cref="SameType"/> reads: the type-name, the STRONG and EXTERNAL presence of the declaration,
+    /// exactly what <see cref="SameType"/> reads: the type-name, the STRONG and EXTERNAL presence of the declaration at an
+    /// edition that compares them (<see cref="IdentityPhrases"/>),
     /// the alternative (a TYPE subject, or a subordinate item at its relative bit position and length), and each
     /// elementary item's relative bit position, length in bits and §2023:8.5.3.1 essential characteristics (the
     /// <see cref="SameEssentialCharacteristics"/> list: ALIGNED, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED,
@@ -199,25 +205,26 @@ public static class StrongTypeModel
     /// external identification, which §2023:8.5.3.1 compares character for character between two literals but without
     /// regard to case when a word is involved: it is keyed as written, word or literal, so a literal and a word that
     /// differ only in case key apart.</summary>
-    public static string TypeIdentityKey(DataItem item) => TypeIdentityKey(item, open: []);
+    public static string TypeIdentityKey(DataItem item, EditionInfo edition) => TypeIdentityKey(item, open: [], edition);
 
     /// <param name="open">The declarations whose keys are being built, innermost last: a restricted data-pointer member
     /// keys the declaration it is restricted to (as <see cref="SameAnalyzedProfile"/> compares it), and one restricted
     /// back to a declaration still open is keyed as the back-reference <c>@depth</c>, so the key of a self-referential
     /// type terminates.</param>
-    private static string TypeIdentityKey(DataItem item, List<DataItem> open)
+    private static string TypeIdentityKey(DataItem item, List<DataItem> open, EditionInfo edition)
     {
         var anchor = TypeAnchor(item) ?? item;
         var key = new System.Text.StringBuilder();
-        key.Append(CobolNames.Fold(DeclaredTypeName(anchor) ?? "")).Append(DeclaredStrong(anchor) ? "|STRONG" : "|-")
-            .Append(DeclaredExternal(anchor) ? "|EXTERNAL" : "|-");
+        key.Append(CobolNames.Fold(DeclaredTypeName(anchor) ?? ""));
+        if (IdentityPhrases(anchor, edition) is { } phrases)
+            key.Append(phrases.Strong ? "|STRONG" : "|-").Append(phrases.External ? "|EXTERNAL" : "|-");
         if (!ReferenceEquals(anchor, item))
             key.Append(CultureInfo.InvariantCulture, $"|SUBORDINATE {BitLayout.StartBitOf(anchor, item)}:{BitLayout.RunBits(item)}");
         List<(DataItem Item, int Start)> leaves = [];
         if (!CollectElementary(anchor, 0, leaves)) return key.Append("|UNPLACED ").Append(anchor.CobolName).ToString();
         open.Add(anchor);
         foreach (var (leaf, start) in leaves)
-            key.Append(CultureInfo.InvariantCulture, $"|{start}:{BitLayout.RunBits(leaf)}:{EssentialCharacteristicsKey(leaf, open)}");
+            key.Append(CultureInfo.InvariantCulture, $"|{start}:{BitLayout.RunBits(leaf)}:{EssentialCharacteristicsKey(leaf, open, edition)}");
         open.RemoveAt(open.Count - 1);
         return key.ToString();
     }
@@ -244,7 +251,7 @@ public static class StrongTypeModel
     /// is formatted with the invariant culture: a negative <see cref="PicInfo.Scale"/> (<c>PIC 99P</c>) printed U+2212
     /// under sv-SE, and two compilations of one type on two hosts keyed apart. <see cref="AnalyzedProfileKey"/> renders
     /// under the invariant culture for that reason.</para></summary>
-    private static string EssentialCharacteristicsKey(DataItem x, List<DataItem> open)
+    private static string EssentialCharacteristicsKey(DataItem x, List<DataItem> open, EditionInfo edition)
     {
         string entry = string.Create(CultureInfo.InvariantCulture,
             $"{(x.IsAligned ? "A" : "-")}{(x.BlankWhenZero ? "B" : "-")}{(x.Justified ? "J" : "-")}{SynchronizedKey(x.Synchronized)}")
@@ -260,7 +267,7 @@ public static class StrongTypeModel
               + (p.RestrictedTypeDecl is not { } decl ? ""
                  : open.FindIndex(o => IsOpenDeclaration(o, decl)) is var at and >= 0
                      ? string.Create(CultureInfo.InvariantCulture, $"@{open.Count - at}")
-                     : $"[{TypeIdentityKey(decl, open)}]");
+                     : $"[{TypeIdentityKey(decl, open, edition)}]");
         return $"{entry}|{AnalyzedProfileKey(p)}|{rules}|{locale}|{PrototypeSignatures.NamedRestriction(x)}|{restricted}";
     }
 
@@ -448,6 +455,14 @@ public static class StrongTypeModel
     /// conforming program this reads the declaration's clause exactly.</summary>
     private static bool DeclaredExternal(DataItem d) => d.IsTypedef ? d.IsExternalTypedef : d.ExternalFromType;
 
+    /// <summary>⛔ THE ONE HOME OF THE STRONG / EXTERNAL CONJUNCT of declaration equivalence: the declaration's STRONG phrase and
+    /// EXTERNAL clause as they join its type identity, or null at an edition whose equivalence does not compare them
+    /// (<see cref="EditionInfo.TypeEquivalenceComparesStrongAndExternal"/>: §2023:8.5.3.1 has the conjunct, §2002:8.5.3 and
+    /// §2014:8.5.3 do not). The relation (<see cref="EquivalentDeclarations"/>) compares two of these and the key
+    /// (<see cref="TypeIdentityKey(DataItem, EditionInfo)"/>) spells one, so the two cannot disagree about the edition.</summary>
+    private static (bool Strong, bool External)? IdentityPhrases(DataItem d, EditionInfo edition) =>
+        edition.TypeEquivalenceComparesStrongAndExternal ? (DeclaredStrong(d), DeclaredExternal(d)) : null;
+
     /// <summary>The declaration's elementary items with their relative BIT positions, in declaration order.
     /// The placement is composed out of <see cref="BitLayout.StartBitWithin"/> — the ONE §2023:8.5.1.6.3 cursor walk
     /// — level by level, exactly as <see cref="BitLayout.StartBitOf"/> composes it, so no second geometry is
@@ -546,8 +561,11 @@ public static class StrongTypeModel
     /// member is compared by the prototype it names, <see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>, which
     /// never recurses.) Created at
     /// each public entry, so no state outlives one question.</summary>
-    private sealed class Comparison
+    private sealed class Comparison(EditionInfo edition)
     {
+        /// <summary>The edition whose equivalence is asked (<see cref="IdentityPhrases"/>).</summary>
+        public EditionInfo Edition { get; } = edition;
+
         // Allocated on the first pair: most declarations hold no restricted data-pointer.
         private HashSet<(DataItem, DataItem)>? _assumed;
 
@@ -596,8 +614,8 @@ public static class StrongTypeModel
         /// so a description never equates a record's address with its subordinate group's. Only a restriction whose
         /// declaration the model does not hold keys by its type-name alone, under the fold
         /// <see cref="SameRestriction"/> compares names with.</summary>
-        public string Key => Name is null ? "*"
-            : (Member ?? Declaration) is { } declared ? TypeIdentityKey(declared)
+        public string Key(EditionInfo edition) => Name is null ? "*"
+            : (Member ?? Declaration) is { } declared ? TypeIdentityKey(declared, edition)
             : CobolNames.Fold(Name);
 
         /// <inheritdoc/>
@@ -654,7 +672,8 @@ public static class StrongTypeModel
     /// restriction is to a TYPE, not to a member position, so this is declaration equivalence and NOT
     /// <see cref="SameType"/>, whose second alternative answers the different question of whether two OPERANDS
     /// occupy corresponding positions within their declarations.</summary>
-    public static bool SameRestriction(TypeRestriction a, TypeRestriction b) => SameRestriction(a, b, new Comparison());
+    public static bool SameRestriction(TypeRestriction a, TypeRestriction b, EditionInfo edition) =>
+        SameRestriction(a, b, new Comparison(edition));
 
     /// <summary>What is wrong with storing a data-pointer restricted to <paramref name="sender"/> into one restricted to
     /// <paramref name="receiver"/> (<see cref="DataPointerStoreFault"/>).</summary>
@@ -675,8 +694,8 @@ public static class StrongTypeModel
     /// data-address-identifier argument (<c>PtrBinder.AddressConformanceReason</c>), whose §2023:14.8.2.3.2 rule ("If either is a
     /// restricted pointer, both shall be restricted and of the same type") is the same relation over the formal (receiver) and
     /// the argument (sender). The caller words the fault; TO NULL is admitted by SR19 and never asked.</summary>
-    public static DataPointerStoreFault DataPointerStore(TypeRestriction receiver, TypeRestriction sender) =>
-        receiver.IsRestricted && !SameRestriction(receiver, sender) ? DataPointerStoreFault.ReceiverRestricted
+    public static DataPointerStoreFault DataPointerStore(TypeRestriction receiver, TypeRestriction sender, EditionInfo edition) =>
+        receiver.IsRestricted && !SameRestriction(receiver, sender, edition) ? DataPointerStoreFault.ReceiverRestricted
         : sender.IsRestricted && !receiver.IsRestricted ? DataPointerStoreFault.SenderRestricted
         : DataPointerStoreFault.None;
 

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -23,7 +24,8 @@ internal static class BackendAnswers
     /// <summary>Write every answer into the bound group: <paramref name="units"/>, the class units <paramref name="classes"/>,
     /// the files each of their source elements declares, resolved through the group's <paramref name="table"/>;
     /// <paramref name="entryUnits"/> are the units that publish a host entry (<see cref="BoundCompilation.EntryUnits"/>).</summary>
-    public static void Write(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, OoClassTable table, IReadOnlyList<BoundUnit> entryUnits)
+    public static void Write(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, OoClassTable table, IReadOnlyList<BoundUnit> entryUnits,
+        EditionInfo edition)
     {
         var entries = new HashSet<BoundUnit>(entryUnits, ReferenceEqualityComparer.Instance);
         foreach (var unit in units)
@@ -34,10 +36,10 @@ internal static class BackendAnswers
             // GR3 d)'s activated half); a host entry's arguments always state them (DESIGN-external-repository §4.3).
             if (entry || !unit.IsPrototype && unit.Data.UnitChecking.ArgMismatchChecking)
             {
-                unit.FormalDescriptions = [.. unit.Data.Linkage.Formals.Select(f => ActivationDescriptions.Of(f.Item, table))];
-                unit.ReturningDescription = unit.Data.Linkage.Returning is { } returning ? ActivationDescriptions.Of(returning, table) : null;
+                unit.FormalDescriptions = [.. unit.Data.Linkage.Formals.Select(f => ActivationDescriptions.Of(f.Item, table, edition))];
+                unit.ReturningDescription = unit.Data.Linkage.Returning is { } returning ? ActivationDescriptions.Of(returning, table, edition) : null;
             }
-            if (entry) unit.FormalsOfOneDescription = OneDescriptionPairs(unit.Data.Linkage.Formals);
+            if (entry) unit.FormalsOfOneDescription = OneDescriptionPairs(unit.Data.Linkage.Formals, edition);
         }
         foreach (var cls in classes)
             foreach (var method in cls.Symbol.Methods.Concat(cls.Symbol.FactoryMethods))
@@ -50,12 +52,12 @@ internal static class BackendAnswers
                 // superclasses renders a copy of each class off its emitted base's lineage, and a copy of an override
                 // stacked above nothing that declares the name renders a fresh slot. So every method that can have a case is described.
                 if (binding.Formals.Any(f => f.ByValue)) continue;
-                binding.FormalDescriptions = [.. binding.Formals.Select(f => ActivationDescriptions.OfFormal(f, table))];
-                binding.ReturningDescription = binding.Returning is { } returning ? ActivationDescriptions.Of(returning, table) : null;
+                binding.FormalDescriptions = [.. binding.Formals.Select(f => ActivationDescriptions.OfFormal(f, table, edition))];
+                binding.ReturningDescription = binding.Returning is { } returning ? ActivationDescriptions.Of(returning, table, edition) : null;
             }
         foreach (var files in units.Select(static u => u.Data.Files).Concat(classes.SelectMany(static c => new[] { c.Data.Files, c.FactoryData.Files })))
             foreach (var file in files.Declared)
-                if (file.IsExternal) file.SelectFingerprint = FileEntryIdentity.Of(file);
+                if (file.IsExternal) file.SelectFingerprint = FileEntryIdentity.Of(file, edition);
     }
 
     /// <summary>The classes and interfaces of a RAISING phrase, each resolved by its name in the group's class table: an entry
@@ -76,7 +78,7 @@ internal static class BackendAnswers
     /// <summary>The pairs of BY REFERENCE formals (earlier position, later position) whose descriptions are the same in both
     /// directions of the ONE pair-mode relation (<see cref="OoConformance.SignatureDifference"/>): a host entry gives one variable
     /// passed to both one storage (DESIGN-external-repository §4.3).</summary>
-    private static HashSet<(int Earlier, int Later)> OneDescriptionPairs(IReadOnlyList<LinkageFormal> formals)
+    private static HashSet<(int Earlier, int Later)> OneDescriptionPairs(IReadOnlyList<LinkageFormal> formals, EditionInfo edition)
     {
         var pairs = new HashSet<(int, int)>();
         for (int later = 0; later < formals.Count; later++)
@@ -84,8 +86,8 @@ internal static class BackendAnswers
             if (formals[later].ByValue) continue;
             for (int earlier = 0; earlier < later; earlier++)
                 if (!formals[earlier].ByValue
-                    && OoConformance.SignatureDifference(formals[earlier].Item, formals[later].Item, "formal", "other formal") is null
-                    && OoConformance.SignatureDifference(formals[later].Item, formals[earlier].Item, "formal", "other formal") is null)
+                    && OoConformance.SignatureDifference(formals[earlier].Item, formals[later].Item, "formal", "other formal", edition) is null
+                    && OoConformance.SignatureDifference(formals[later].Item, formals[earlier].Item, "formal", "other formal", edition) is null)
                     pairs.Add((earlier, later));
         }
         return pairs;

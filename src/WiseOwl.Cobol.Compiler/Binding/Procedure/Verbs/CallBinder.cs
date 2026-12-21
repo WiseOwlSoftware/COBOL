@@ -873,7 +873,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // recompiled since (DESIGN-external-repository §4.2).
         if (!calleeCompiledHere)
             for (int i = 0; i < args.Count; i++)
-                args[i] = Described(host, ctx.Symbols, args[i]);
+                args[i] = Described(host, ctx.Symbols, args[i], ctx.Edition.Edition);
         // The CALL's receivers -- each BY REFERENCE argument and the RETURNING item -- are identified at its start
         // (§2023:14.9.4.4 GR3a) and stored at the return, before either EXCEPTION phrase runs: CallEmitter places an
         // object-property receiver's accessors there.
@@ -887,7 +887,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             IsPointerTarget = isPointerTarget,
             CalleeSignatureKnown = callee is not null,
             CalleeCompiledHere = calleeCompiledHere,
-            ReturningDescription = !calleeCompiledHere && returning is { } described ? ActivationDescriptions.OfPlace(described, host.OoClasses) : null,
+            ReturningDescription = !calleeCompiledHere && returning is { } described ? ActivationDescriptions.OfPlace(described, host.OoClasses, ctx.Edition.Edition) : null,
         };
     }
 
@@ -906,9 +906,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// element's prototype table, <paramref name="symbols"/>). The CALL statement and the user-defined function reference
     /// (<c>UdfBinder</c>) both describe their arguments through it whenever the element they activate is not a definition
     /// this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>).</summary>
-    internal static BoundCallArg Described(StatementBinder host, SymbolTable symbols, BoundCallArg arg) => arg with
+    internal static BoundCallArg Described(StatementBinder host, SymbolTable symbols, BoundCallArg arg, EditionInfo edition) => arg with
     {
-        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.ProgramRestrictionOf(arg.ProgramAddress), host.OoClasses),
+        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.ProgramRestrictionOf(arg.ProgramAddress), host.OoClasses, edition),
     };
 
     /// <summary>Bind ONE address-identifier argument (ISO §2023:8.4.3.1.2 identifier Format 9; §2023:14.9.4.3 SR3/SR4)

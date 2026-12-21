@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -84,7 +85,7 @@ public sealed class ObjectReferenceIdentityDescriptionTests
     public void AClassDescription_NamesTheClassAndItsLineageByIdentity()
     {
         var (item, _, classes, _) = Bind();
-        var d = ActivationDescriptions.Of(item, classes)!;
+        var d = ActivationDescriptions.Of(item, classes, EditionInfo.Latest)!;
         Assert.Equal(CobolNames.Fold("PB2104-ACCOUNT"), d.ObjectName);
         Assert.Equal([CobolNames.Fold("PB2104-ACCOUNT"), CobolNames.Fold("BASE")], d.ObjectClasses!);
         Assert.Equal([CobolNames.Fold("PB2104-SPEAKER")], d.ObjectInterfaces!);
@@ -94,7 +95,7 @@ public sealed class ObjectReferenceIdentityDescriptionTests
     public void AnInterfaceDescription_NamesTheInterfaceByIdentity()
     {
         var (_, item, classes, _) = Bind();
-        var d = ActivationDescriptions.Of(item, classes)!;
+        var d = ActivationDescriptions.Of(item, classes, EditionInfo.Latest)!;
         Assert.Equal(CobolNames.Fold("PB2104-SPEAKER"), d.ObjectName);
         Assert.Equal([CobolNames.Fold("PB2104-SPEAKER")], d.ObjectInterfaces!);
     }
@@ -105,8 +106,8 @@ public sealed class ObjectReferenceIdentityDescriptionTests
         var (klass, iface, _, _) = Bind();
         Assert.Equal("PB2104-ACCOUNT", klass.Pic!.ObjectRef!.Value.Identity);
         Assert.Equal("PB2104-SPEAKER", iface.Pic!.ObjectRef!.Value.Identity);
-        Assert.Equal(CobolNames.Fold("PB2104-ACCOUNT"), ActivationDescriptions.Of(klass, classes: null)!.ObjectName);
-        Assert.Equal(CobolNames.Fold("PB2104-SPEAKER"), ActivationDescriptions.Of(iface, classes: null)!.ObjectName);
+        Assert.Equal(CobolNames.Fold("PB2104-ACCOUNT"), ActivationDescriptions.Of(klass, classes: null, EditionInfo.Latest)!.ObjectName);
+        Assert.Equal(CobolNames.Fold("PB2104-SPEAKER"), ActivationDescriptions.Of(iface, classes: null, EditionInfo.Latest)!.ObjectName);
     }
 
     [Fact]
@@ -128,7 +129,7 @@ public sealed class ObjectReferenceIdentityDescriptionTests
         Assert.Equal(2, unit.FormalDescriptions.Count);
         foreach (var (item, bound) in new[] { (klass, unit.FormalDescriptions[0]!), (iface, unit.FormalDescriptions[1]!) })
         {
-            var built = ActivationDescriptions.Of(item, classes)!;
+            var built = ActivationDescriptions.Of(item, classes, EditionInfo.Latest)!;
             Assert.Equal(built.ObjectName, bound.ObjectName);
             Assert.Equal(built.ObjectClasses, bound.ObjectClasses);
             Assert.Equal(built.ObjectInterfaces, bound.ObjectInterfaces);

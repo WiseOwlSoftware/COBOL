@@ -67,12 +67,12 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
             foreach (var argument in arguments)
             {
                 var oof = new OoFormal(formal, 0, "p");
-                var da = ActivationDescriptions.OfPlace(argument, classes: null)!;
-                var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
+                var da = ActivationDescriptions.OfPlace(argument, classes: null, EditionInfo.Latest)!;
+                var df = ActivationDescriptions.OfFormal(oof, classes: null, EditionInfo.Latest)!;
                 bool relation = ActivationMatch.Matches(da, null, df, null!)
                     && ArgumentConformance.ParameterViolation(da, df) is null;
                 var verdict = OoBinder.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
-                    ObjectReferenceSet.Rules2023, 2023, ConformanceClauses.Iso2023);
+                    ObjectReferenceSet.Rules2023, EditionInfo.Latest, ConformanceClauses.Iso2023);
                 bool binder = verdict.Refusal is null && verdict.NoMatch is null;
                 pairs++;
                 if (binder) matched++;
@@ -110,11 +110,11 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
             foreach (var argument in arguments)
             {
                 var oof = new OoFormal(formal, 0, "p");
-                var da = ActivationDescriptions.OfPlace(argument, classes: null)!;
-                var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
+                var da = ActivationDescriptions.OfPlace(argument, classes: null, EditionInfo.Of(2002))!;
+                var df = ActivationDescriptions.OfFormal(oof, classes: null, EditionInfo.Of(2002))!;
                 bool relation = ArgumentConformance.NameBoundParameterViolation(da, df) is null;
                 bool binder = OoBinder.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
-                    "§2002:14.8.35.2", 2002, ConformanceClauses.Iso2002).Refusal is null;
+                    "§2002:14.8.35.2", EditionInfo.Of(2002), ConformanceClauses.Iso2002).Refusal is null;
                 pairs++;
                 Assert.True(binder == relation,
                     $"formal PIC {formal.PictureText} vs argument PIC {argument.Item.PictureText} at 2002: the typed binder says "
