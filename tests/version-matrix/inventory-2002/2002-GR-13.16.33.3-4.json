@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.33.3-4",
+ "rule-digest": "2413dfe7caaf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#LowerLimit",
+ "test-ref": "conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-GR-13_16_33_3-4-2",
+ "notes": "§2002:13.16.33.3 GR4. At LC 9 a DEPENDING count of 1 fits (P01 L10); with WS-F='N' the 3-line group fits at LC 9 (P03 L10), with 'Y' it advances (P04 L03). ReportGroupPresentation.PresentBody performs the fit tests and LowerLimit gives the limit."
+}

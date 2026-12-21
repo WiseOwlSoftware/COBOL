@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.47.3-8",
+ "rule-digest": "1b2128a274bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteSharedInStatement; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-8",
+ "notes": "§2002:14.8.47.3 GR8: W1 00 / W2 00 / READ1 51 / READ2 00 FREE; without the lock READ1 would be 00. The citing case re-reads through the same connector (§2002:9.1.15 p4), so it does not reach the rule. FileRegistry.WriteSharedInStatement locks only for WITH LOCK when LocksEffective holds. Record locks having an effect is WiseOwl's determination (docs/conformance 2002-DOC-B.3-28)."
+}

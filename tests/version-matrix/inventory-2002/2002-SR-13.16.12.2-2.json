@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.12.2-2",
+ "rule-digest": "d56d0fb68fa5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReportCode",
+ "test-ref": "conformance:cases/13.16.12@2002-CODE-clause/2002-SR-13_16_12_2-2",
+ "notes": "§2002:13.16.12.2 SR2, communication-section reach: refused at 2002 with COBOL2713; the control (CODE IS SD1) prints 'ZZ          DD '. The working-storage arm is held by 2002-SR-13_16_12_2-2. ResolveReportCode asks the item's category. The message cites §2023 (PB5922)."
+}

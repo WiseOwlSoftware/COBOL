@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.6-7",
+ "rule-digest": "55d83b154835",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Compare; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Resolve",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_6-7-2",
+ "notes": "§2002:14.5.6 GR7. MATCH at --std 2002: NAMED-ES=< / CURRENT-US=> / OTHER-CATS=> / CURRENT-ES=<. The adjudicator's draft read the default (root) locale on its second line; this case sets LC_COLLATE to US first, so it does not depend on the environment's default. No 2002 case covered the unnamed leg (pb64t4 is 2014 only). CobolLocale.Compare uses the named locale, or LocaleCollation's current LC_COLLATE, at use."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.38.5-p9",
+ "rule-digest": "14fe773638b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p9-2",
+ "notes": "§2002:13.16.38.5 p9. Refused at 2002 with COBOL1673 at line 6; Z$9 is refused too, and +$Z.Z9 (every pair Table 12 allows) is accepted. PictureAnalyzer.AnalyzeLocaleEdited enforces the precedence. Message cites §2023 Table 11 (message only)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-13.16.55.1",
+ "rule-digest": "6720cad46c30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-FMT-13_16_55_1-2",
+ "notes": "§2002:13.16.55.1. Places the two spellings no 2002 case held (CH with explicit FOR, CONTROL FOOTING ON written out); the other spellings are held by 2002-FMT-13_16_55_1, g2-type-cd-group-hierarchy, 2002-GR-13_16_55_3-6/-7, g2-type-groups-print-in-generate-terminate, g2-type-group-lower-limits and pb1298_control_heading_or_page. ReportEntryBinder.BindReportEntry binds every TYPE spelling."
+}

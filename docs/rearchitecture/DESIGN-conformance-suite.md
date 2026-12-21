@@ -750,7 +750,10 @@ row as a witness-only `test-ref` where the rule's verdict is its own (CHANGED or
 chain's and stays unrecorded there, and a rule with no change record yet is placed and listed as unclassified, its
 witness recorded once a change record classifies it. A rule is placed once, whichever pass's records place it: a run
 that would write a different case for a rule the suite already holds is refused, naming the source of the placed test
-and the records file that places it again, unless `--replace` removes the old case's files first.
+and the records file that places it again, unless `--replace` removes the old case's files first or `--beside` places
+the new one beside it as `<id>-<n>`. A witness of another arm of a rule, or of the arm the held case does not reach, goes
+beside: the held case is still a test of what it shows (often the accepted control of a refusal), and a cleared test
+replaced leaves the suite until the new case clears.
 
 **A placement carries the weakest evidence it rests on** (decisions 5, 10, 14). The generator derives, per test and
 edition, the weakest class among the edges the placement relies on (its rules' bands and its facilities' windows) and

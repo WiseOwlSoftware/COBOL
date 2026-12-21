@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.45.3-9",
+ "rule-digest": "f8128720b878",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup",
+ "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-9",
+ "notes": "§2002:14.8.45.3 GR9 a) and c) only, the items stdout shows; b) and d) lie in the report file and are not witnessed here. No case cited the rule. ReportGroupPresentation.BeginGroup applies the sums, runs the declarative, then does page fit."
+}

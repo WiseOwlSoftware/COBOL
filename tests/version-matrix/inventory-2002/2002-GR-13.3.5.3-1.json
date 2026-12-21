@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.3.5.3-1",
+ "rule-digest": "a05a77dfd0b8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Rules",
+ "test-ref": "conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/2002-GR-13_3_5_3-1",
+ "notes": "§2002:13.3.5.3 GR1: a national SD record whose size in bytes equals the RECORD integer is accepted and sorts. The citing case's X(6) record cannot tell bytes from characters. RecordClauseRules.Rules compares the record's MaxBytes with integer-1 (RECORD CONTAINS 2 is refused COBOL2010). The bytes per national character are WiseOwl's choice."
+}
