@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.75",
+ "rule-digest": "41fd5c7fe1e8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolCollation.cs#ThruMember; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#RangeInvalidError",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_75-2",
+ "notes": "§2002:14.6.7 GR2. Witness case: The placed case does not witness this row: EC-RANGE-INVALID applies to alphanumeric or national THROUGH ranges (§2002:14.6.7 GR2, 'When the value of literal-1 is greater than the value of literal-2 ... EC-RANGE-INVALID ... as if the range of values were empty'); the case uses numeric PIC 9 items and no declarative, so OTHER/DONE prints whether or not the exception is raised. Draft written (alphanumeric inverted range in EVALUATE, USE AFTER EXCEPTION CONDITION EC-RANGE-INVALID, control with a proper range): passes at 2002 with RAISED, OTHER, IN RANGE, DONE. Side note for the owner: for NUMERIC 5 THROUGH 1 the 2002 text (§2002:14.6.7 GR1 'all algebraic values between literal-1 and literal-2') does not itself say the range is empty, so the placed case's OTHER for value 3 is not derivable from the 2002 text. Code agrees with the 2002 rule: CobolCollation#ThruMember raises RangeInvalidError and treats the range as empty. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+}

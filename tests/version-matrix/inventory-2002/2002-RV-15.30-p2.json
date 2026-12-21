@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.30-p2",
+ "rule-digest": "abd06ed5822c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_30-p1; conformance:cases/15.30@2002-EXP10-FUNCTION/2002-FMT-15_30_1",
+ "notes": "§2002:15.30 p2 and §2002:15.1 item 4 (numeric, may carry fraction digits). The cited case 2002-RV-15_30-p2 uses HIGHEST-ALGEBRAIC, not EXP10, so it does not witness this rule. 2002-RV-15_30-p1 and 2002-FMT-15_30_1 (both pass at 2002) use EXP10 as a COMPUTE source and in IF and keep the fraction (EXP10(-2)=0.01, EXP10(-1)=0.10); an integer typing would give 0, an alphanumeric typing would be refused. Catalog row EXP10 is Numeric."
+}

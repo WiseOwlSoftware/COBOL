@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.5-T22.19",
+ "rule-digest": "3c7fe70a1e2e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#FileN; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Add",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_19-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_19",
+ "notes": "§2002:15.5 Table 22 row 19 (Nat, no arguments) and §2002:15.24.2 RV1b (status value then file-name, in national characters; checked). Legal case: EC-I-O checking on, READ at end gives status 10; FUNCTION EXCEPTION-FILE-N (1:2) = N\"10\" and passes at 2002 (MATCH). The refusal case COMPUTE N = FUNCTION EXCEPTION-FILE-N (diagnostics sidecar refuse-at 2002, COBOL0844) shows the type is not numeric. The file-name part of the string is not compared by this case; the same code serves the draft for row 18, which passed."
+}
