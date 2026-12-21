@@ -157,6 +157,24 @@ public static class ArgumentConformance
         return CallArgumentViolation(CobolPassMode.Reference, argument, formal, specifiedProgram: true, clauses: ConformanceClauses.Iso2002);
     }
 
+    /// <summary>⛔ THE LEGALITY OF A BY REFERENCE METHOD ARGUMENT THAT §2023:9.3.6 DOES NOT MATCH (<see cref="ActivationMatch.MatchViolation"/>
+    /// answered <paramref name="noMatch"/>), asked of a typed INVOKE at compile time (§2023:14.9.23.3 SR5c; kb/Work PB7491). Null when the
+    /// source is legal — the pair conforms and the statement raises EC-OO-METHOD when it runs — else the reason it is refused.
+    /// §2023:14.8.2.1: "If both an argument and its corresponding formal parameters are elementary items, the conformance rules for
+    /// elementary items apply; otherwise, the conformance rules for group items apply." The elementary rules a method's pair
+    /// owes (§2023:14.8.2.3.2 rules 1-3, the class-pointer paragraph, rule 2's clause identity with "Additionally" a)-e)) are
+    /// the identities match rule 3 c)-e) compares, so a non-matching elementary pair does not conform and its refusal is the
+    /// match's reason. A pair with a group on either side takes §2023:14.8.2.2, whose rule 1 admits an alphanumeric group
+    /// opposite an elementary alphanumeric item of no fewer bytes — a pair 3 e)'s clause identity never matches — so the
+    /// group rules decide it (<see cref="ByReferenceViolation"/> under rule 2's "a method" arm). Match rules 3 a) and 3 b) restate
+    /// syntax rules (§2023:14.9.23.3 SR5a: a BY REFERENCE argument needs a BY REFERENCE formal; SR18: OMITTED needs OPTIONAL), so
+    /// their non-match is a refusal whatever the descriptions.</summary>
+    public static string? NonMatchingParameterViolation(ActivationDescription argument, ActivationDescription formal,
+        string noMatch, ConformanceClauses? clauses = null) =>
+        !formal.ByValue && argument.Shape is not ActivationShape.Omitted && (IsGroup(argument) || IsGroup(formal))
+            ? ByReferenceViolation(argument, formal, specifiedProgram: true, clauses ?? ConformanceClauses.Iso2023)
+            : noMatch;
+
     /// <summary>Whether §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's LENGTH sentence governs a pair: two items treated as
     /// elementary (§2023:14.8.2.1: a bit or national group is one) neither of which is of class object or pointer, and no
     /// value without storage, whose length rule 1 cannot measure.</summary>
