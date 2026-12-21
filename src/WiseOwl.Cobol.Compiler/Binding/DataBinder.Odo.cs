@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -177,7 +178,7 @@ public sealed partial class DataBinder
                     Refuse(ph, $"the {names[r]} phrase is written after the {names[last]} phrase; Format 4 prints "
                         + "CAPACITY IN, FROM, TO, INITIALIZED in that order (ISO §2023:13.18.38.2), and \"The words, "
                         + "phrases, clauses, punctuation, and operands in each general format shall be written in the "
-                        + "compilation group in the sequence given in the general format\" (ISO §2023:5.2.1)");
+                        + $"compilation group in the sequence given in the general format\" ({EditionInfo.Designated(Edition.Edition.FormatSequenceRule)})");
                 last = Math.Max(last, r);
             }
             return;

@@ -366,7 +366,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                         $"the ON phrase of the VALIDATE-STATUS clause of '{name}' names {stage.GetText().ToUpperInvariant()} twice; one or more of the "
                         + "alternatives contained within the choice indicators shall be specified, but any single alternative shall be specified only once "
-                        + $"({Rule("§2002:5.2.6.4", "§2014:5.2.6.4", "§2023:5.2.6.4")})");
+                        + $"({EditionInfo.Designated(ctx.Edition.Edition.ChoiceIndicatorRule)})");
                     clean = false;
                 }
                 on |= named;

@@ -101,8 +101,18 @@ public readonly record struct IntrinsicSig(
     IntrinsicDomain Domain = IntrinsicDomain.None, string? DomainRule = null, int? DomainRule1989 = null,
     FunctionDeviceForm DeviceForm = FunctionDeviceForm.Value, int DeviceDigits = 0,
     IntrinsicResultLength Length = default,
-    IntrinsicValueSource ValueSource = IntrinsicValueSource.Arguments)
+    IntrinsicValueSource ValueSource = IntrinsicValueSource.Arguments,
+    string? ArgumentsIntroducedBy = null)
 {
+    /// <summary>⛔ DOES THE FUNCTION'S DEFINITION AT <paramref name="edition"/> PERMIT ARGUMENTS — the precondition of
+    /// §2023:8.4.3.2.3 SR6 (§2002:8.4.2.2.2 SR4, §2014:8.4.2.2.2 SR6), under which the '(' after the name is ALWAYS the argument
+    /// list. The DEFINITION is the edition's: a function whose arguments a later edition added (<see cref="ArgumentsIntroducedBy"/>,
+    /// the construct row that introduced them: EXCEPTION-FILE's and EXCEPTION-FILE-N's file-connector argument, new in 2023,
+    /// §2023:15.28.2, where §2002:15.23.1 and §2014:15.25.1 print no argument) takes none below that edition, so there
+    /// <c>FUNCTION EXCEPTION-FILE (1:2)</c> is a reference-modified function-identifier.</summary>
+    public bool PermitsArgumentsAt(EditionInfo edition) =>
+        MaxArgs > 0 && (ArgumentsIntroducedBy is null || ConstructRegistry.IsAvailable(edition, ArgumentsIntroducedBy));
+
     /// <summary>Is the function an intrinsic-function-name of the edition <paramref name="dialectLevel"/> — inside
     /// its D8 window [<see cref="IntroducedIn"/>, <see cref="RemovedIn"/>)? The REPOSITORY's <c>FUNCTION ALL
     /// INTRINSIC</c> list is the §2023:8.11 names OF THAT EDITION: Annex E.2 item 13 names seven functions whose names
@@ -361,14 +371,14 @@ public static class IntrinsicCatalog
         // the 2023 text names no codeset facility), so both argument forms are fully implemented.
         Add(new("DISPLAY-OF", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime, false, 2002));   // §2023:15.26
         Add(new("NATIONAL-OF", IntrinsicType.National, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime, false, 2002));     // §2023:15.66
-        Add(new("EXCEPTION-FILE", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime, false, 2002, ValueSource: IntrinsicValueSource.RunUnitState)); // §2023:15.28 (no-arg form r1; the 2023 file-connector-arg form renders loud — VCR row 68)
+        Add(new("EXCEPTION-FILE", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime, false, 2002, ValueSource: IntrinsicValueSource.RunUnitState, ArgumentsIntroducedBy: Constructs.ExceptionFileArgument2023)); // §2023:15.28 (no-arg form r1; the 2023 file-connector-arg form renders loud — VCR row 68)
         // The EXCEPTION-* family renders the runtime last-exception register (EcFunctions, the §11 EC model).
         // The -N national twins — EXCEPTION-FILE-N §2023:15.29 / EXCEPTION-LOCATION-N §2023:15.31, the ONLY two ISO
         // defines (no -N exists for EXCEPTION-STATEMENT/-STATUS) — are the same renderings projected national
         // through the ONE NationalOf repertoire translator (P10 Step-11 EC-N wave); their National type rows
         // carry the category-national result. EXCEPTION-FILE-N's 2023 file-connector-argument form (§2023:15.29.4
         // r2, E.3.3 item 26) renders loud like the base's — VCR row 69, PHASE-13 Step 9.
-        Add(new("EXCEPTION-FILE-N", IntrinsicType.National, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime, false, 2002, ValueSource: IntrinsicValueSource.RunUnitState));   // §2023:15.29
+        Add(new("EXCEPTION-FILE-N", IntrinsicType.National, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime, false, 2002, ValueSource: IntrinsicValueSource.RunUnitState, ArgumentsIntroducedBy: Constructs.ExceptionFileNArgument2023));   // §2023:15.29
         Add(new("EXCEPTION-LOCATION", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, false, 2002, ValueSource: IntrinsicValueSource.RunUnitState));  // §2023:15.30
         Add(new("EXCEPTION-LOCATION-N", IntrinsicType.National, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, false, 2002, ValueSource: IntrinsicValueSource.RunUnitState));   // §2023:15.31
         Add(new("EXCEPTION-STATEMENT", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, false, 2002, ValueSource: IntrinsicValueSource.RunUnitState)); // §2023:15.32

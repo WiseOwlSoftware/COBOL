@@ -27,7 +27,7 @@ public sealed record ParagraphPeriod(GeneralFormat Format, string Printed, Type?
 
     /// <summary>The rule that binds the punctuation a format prints, in the edition in force: §2023:5.2.1, and at COBOL-85
     /// §1985:IV.4.2.1 SR3 (the separator period "must be used only to indicate the end of a sentence, or as shown in formats").</summary>
-    public static string PunctuationRule(EditionInfo edition) => edition.Cite("§1985:IV.4.2.1 SR3", "§2023:5.2.1");
+    public static string PunctuationRule(EditionInfo edition) => edition.Cite("§1985:IV.4.2.1 SR3", "§2023:5.2.1", y2002: "§2002:5.1", y2014: "§2014:5.2");
 }
 
 /// <summary>One sentence of a paragraph: its entries and the separator period that closes it (null when the

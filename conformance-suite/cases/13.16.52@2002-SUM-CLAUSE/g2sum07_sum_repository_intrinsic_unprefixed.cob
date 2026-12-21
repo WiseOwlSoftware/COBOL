@@ -28,17 +28,19 @@
       *>  B  SOURCE WA + SUM(WB WC)        1 + 110       => 0111
       *>  C  SOURCE SUM(1 2 3)             6             => 0006
       *>  D  SUM OF SUM(WB WC)             110           => 0110
-      *>  E  SUM WA SUM (WB * WC)          a SUM written after a
-      *>     complete addend begins a second SUM group (SR1's repeated
-      *>     keyword), whose addend is (WB * WC):  1 + 1000  => 1001
+      *>  E  SUM WA SUM (WB * WC)          2002 reads the second SUM
+      *>     either as a second SUM group (SR1's repeated keyword) whose
+      *>     addend is (WB * WC), or as the function SUM(WB * WC), a
+      *>     second addend of the one group; both readings parse, and
+      *>     both add WA and 1000 on the one GENERATE (§2002:13.16.52.3
+      *>     GR7c, GR9):  1 + 1000  => 1001
       *>  F  PRESENT WHEN SUM(WB WC) = 110 true, present   => Y
       *>  G  PRESENT WHEN SUM(WB WC) > 110 false, absent   => space
       *>     (§2002:13.16.39.3 GR2b: as though the entry were omitted)
       *>  H  VALUE "Z"                                     => Z
       *>  I  SOURCE FUNCTION MAX(WA SUM(WB WC))  max(1,110) => 110
       *> A leg fails if the unprefixed SUM is read as the SUM clause
-      *> (the entry does not compile), if E's second SUM is read as the
-      *> function, or if a sum is formed wrongly.
+      *> (the entry does not compile) or if a sum is formed wrongly.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2SUM07.
        ENVIRONMENT DIVISION.
