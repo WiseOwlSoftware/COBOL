@@ -44,7 +44,8 @@ wrong-answer and crash note), a docs set, a tooling change. Never mix chunks in 
 request per small fix. Before creating a branch, ask which open chunk branch the work belongs to; a defect a suite branch
 finds is fixed on that suite's chunk. Parallel agents commit on sub-branches in their own worktrees with targeted
 checks only (no `build-local`, no push, no pull request); the lead merges them into the chunk branch, runs
-`build-local` **once**, and lands the chunk as one pull request at a milestone. A small pull request of its own is only
+`build-local` **once**, and lands the chunk as one pull request at a milestone. An agent's bounded run (a few hours,
+a fixed list) is not a milestone: it ends in commits on the chunk branch, and the next run continues that branch. A small pull request of its own is only
 for a red main or nightly that blocks others.
 
 The chunk lands as a pull request: push the branch, `gh pr create --base main …`, then `gh pr merge <n> --auto`. Main
