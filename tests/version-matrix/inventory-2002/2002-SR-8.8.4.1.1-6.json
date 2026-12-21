@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.4.1.1-6",
+ "rule-digest": "09ba48ca32b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#IsNumericIntegerOperand",
+ "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-6",
+ "notes": "§2002:8.8.4.1.1 SR6 defines comparison of a numeric integer with an alphanumeric or national operand. The case (PIC 9(3) 123 against PIC X(3) \"123\") displays EQUAL, MATCH at --std 2002. The national leg is not in the case: draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/pilot/drafts/s04/2002-SR-8.8.4.1.1-6-nat.cob (PIC 9(3) against PIC N(3) N\"123\") MATCHes EQUAL at --std 2002; place it beside the case. RelationComparability.Breach admits the integer/character pair."
+}

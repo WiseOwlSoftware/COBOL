@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-GR-13.16.53.3-2",
+ "rule-digest": "38d4effc71de",
+ "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "GR-13.18.55.4-3"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-06.json",
+  "digests": {
+   "GR-13.18.55.4-3": "38d4effc71de"
+  }
+ }
+}

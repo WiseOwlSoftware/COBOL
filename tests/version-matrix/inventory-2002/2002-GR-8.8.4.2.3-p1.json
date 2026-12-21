@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.2.3-p1",
+ "rule-digest": "c075d26bf737",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalAndExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_2-T1_1; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-nested-conditions-85",
+ "notes": "§2002:8.8.4.2.3 'The precedence of logical operators determines the conditions to which logical operators apply' ... order 'NOT', 'AND', 'OR'; NOTE 'condition-1 OR NOT condition-2 AND condition-3' = 'condition-1 OR ((NOT condition-2) AND condition-3)'. 1985-GR-VI_6_3_2-T1_1 at --std 2002: MATCH PREC FTFFTTTT over all eight cases with EQV 0 (agrees with the explicit expansion), PAREN FTFFFTFT for '(c1 OR (NOT c2)) AND c3'; pb5924-paren-nested-conditions-85 (accept [85, 2002]) MATCH. Grammar tiers: OR over (XOR, absent below 2023) over AND over NOT-primary; parentheses are primaryCondition's '(' condition ')' alternative."
+}

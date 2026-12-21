@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-49",
+ "rule-digest": "1d04f8fb9a92",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-49; src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckWords",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name; conformance:cases/A.1-Implementor-defined-language-element-list/w73d_pb1539_as_name_formation; conformance:cases/7.3.9-CALL-CONVENTION/pb1383_call_convention_cobol",
+ "notes": "Own verdict from the read lineage-reads-2002/u-38.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-68, witnessed at 2002 by the cases test-ref names. The read: CALL-CONVENTION directive and the six-place externalization list are the same in both editions; the determination already gives the below-2023 Annex case-mapping difference (final sigma, dotless i) by edition. Witnesses hold at 2002. Cited: §2002:B.1; §2002:7.2.8.2 GR2a."
+}

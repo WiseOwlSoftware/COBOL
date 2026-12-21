@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-14.8.44.2-6",
+ "rule-digest": "60c5dd910fdb",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb5607-string-unstring-pointer-fits",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-14.9.48.3-6"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-10.json",
+  "digests": {
+   "SR-14.9.48.3-6": "60c5dd910fdb"
+  }
+ }
+}

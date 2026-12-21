@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-8.8.4.1.2.1",
+ "rule-digest": "b10ded63a2e9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindPrimary; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindPrimaryBoolean; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4.1.2@2002-Boolean-condition/2002-FMT-8_8_4_1_2_1",
+ "notes": "§2002:8.8.4.1.2.1 '[ NOT ] boolean-expression-1'; §2002:8.8.4.1.2.3 GR1 (true iff the result is 1), GR2 'The condition NOT boolean-expression-1 evaluates to the reverse truth-value of boolean-expression-1.' Case run at --std 2002: MATCH (F1 T2 T3: B1 B-AND B0 false, NOT B0 true, B1 B-OR B0 true). primaryCondition's boolExprAhead()-gated booleanExpression alternative binds through BindPrimaryBoolean; unaryLogicalExpression's NOT wraps the whole boolean expression in BoundNot. Extra probe drafts/s07/bool-cond-2002.cob MATCH at 2002: NOT B1 B-AND B0 = T and NOT B1 B-OR B0 = F (NOT applies to the whole expression), a lone PIC 1 item and B-NOT B0 as conditions, boolean conditions as AND/OR operands. The read's refuter probed the 2002-only CD-record scope (A.1.1.2) correct at 2002 (r2-cd-condname.cob)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-104",
+ "rule-digest": "f78f7f4b0f2c",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-104; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ShareOf; src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs#FileSharingFacility; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
+ "test-ref": "conformance:cases/14.9.27-OPEN/pb322_default_sharing_by_open_mode; conformance:cases/14.9.27-OPEN/pb322_clauseless_reader_sees_record_lock; conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file",
+ "notes": "Own verdict from the read lineage-reads-2002/u-34.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-131, witnessed at 2002 by the cases test-ref names. The read: Identical sentence; the determination says 'COBOL 2002 and later'. Sharing is a 2002 feature (processor-dependent, claimed). Witnesses run clean at 2002. Cited: §2002:B.1; §2002:14.8.26.3 GR22."
+}

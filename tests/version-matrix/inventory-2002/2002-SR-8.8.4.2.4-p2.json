@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.4.2.4-p2",
+ "rule-digest": "dd3e67cead13",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#abbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindObjectOfRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbrevCarry.cs#AbbrevCarry",
+ "test-ref": "conformance:cases/8.8.4.2@2002-Complex-conditions/2002-SR-8_8_4_2_4-p2",
+ "notes": "§2002:8.8.4.2.4 p2 'Within a sequence of relation conditions, both forms of omission may be used.' Case run at --std 2002: MATCH ('A = 1 OR 2 OR > 8' mixes subject-and-operator omission with subject-only omission; A=2 T, A=9 T, A=5 F). The one AbbrevCarry threads both kinds through the sequence in source order."
+}

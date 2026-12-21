@@ -1,0 +1,17 @@
+{
+ "rule-id": "2002-SR-12.3.6.2-3",
+ "rule-digest": "122cd6428e07",
+ "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087-same-external-file",
+ "next": {
+  "kind": "KEPT",
+  "edition": 2023,
+  "to": [
+   "SR-12.4.6.4.3-3"
+  ],
+  "bridge": true,
+  "source": "lineage-reads-2002/w-04.json",
+  "digests": {
+   "SR-12.4.6.4.3-3": "122cd6428e07"
+  }
+ }
+}

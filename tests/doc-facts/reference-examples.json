@@ -9296,6 +9296,15 @@
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SALESRPT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT REPORT-FILE ASSIGN TO \"SALESRPT.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  REPORT-FILE\n           REPORT IS SALES-REPORT.\n       WORKING-STORAGE SECTION.\n       01  REGION          PIC X(5) VALUE \"NORTH\".\n       01  UNITS           PIC 9(3) VALUE 7.\n       01  OTHER-FIELD     PIC X VALUE \"A\".\n       REPORT SECTION.\n       RD  SALES-REPORT.\n       01  REPORT-TITLE TYPE IS REPORT HEADING.\n           05  LINE PLUS 1 COLUMN 1 PIC X(5) VALUE \"SALES\".\n       01  SALES-LINE TYPE IS DETAIL.\n           05  LINE PLUS 1.\n               10  COLUMN 1 PIC X(5) SOURCE REGION.\n               10  COLUMN 10 PIC ZZ9 SOURCE UNITS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT REPORT-FILE\n           INITIATE SALES-REPORT\n           GENERATE SALES-LINE\n           TERMINATE SALES-REPORT\n           CLOSE REPORT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
       "expected": "REPORT WRITTEN\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9508_1",
+      "page": "docs/manual/reference/diagnostics/cobol9508.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GROUPMATCH.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS SHOWER2.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 OBJ USAGE OBJECT REFERENCE SHOWER2.\n       01 G.\n          05 G1 PIC X(3) VALUE \"ABC\".\n       PROCEDURE DIVISION.\n           INVOKE SHOWER2 \"NEW\" RETURNING OBJ\n           INVOKE OBJ \"SHOW\" USING G\n           STOP RUN.\n       END PROGRAM GROUPMATCH.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. SHOWER2 INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. SHOW.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01 L.\n          05 L1 PIC X(3).\n       PROCEDURE DIVISION USING L.\n           DISPLAY \"SHOW:\" L.\n       END METHOD SHOW.\n       END OBJECT.\n       END CLASS SHOWER2.\n",
+      "expected": "SHOW:ABC\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [
@@ -20540,6 +20549,19 @@
         {
           "code": "COBOL9507",
           "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9508_0",
+      "page": "docs/manual/reference/diagnostics/cobol9508.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOMATCH.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS SHOWER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 OBJ USAGE OBJECT REFERENCE SHOWER.\n       01 G.\n          05 G1 PIC X(3) VALUE \"ABC\".\n       PROCEDURE DIVISION.\n           INVOKE SHOWER \"NEW\" RETURNING OBJ\n           INVOKE OBJ \"SHOW\" USING G\n           STOP RUN.\n       END PROGRAM NOMATCH.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. SHOWER INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. SHOW.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01 L PIC X(3).\n       PROCEDURE DIVISION USING L.\n           DISPLAY \"SHOW:\" L.\n       END METHOD SHOW.\n       END OBJECT.\n       END CLASS SHOWER.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9508",
+          "severity": "warning"
         }
       ]
     }

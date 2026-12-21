@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.1.3.6-2",
+ "rule-digest": "20fce72a882c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowStandard; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowMagnitude; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#MulStep",
+ "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_6-2; conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/pb5575-rt-std-arith-32-digit-truncation",
+ "notes": "§2002:8.8.1.3.6 GR2 'When the value of operand-2 is greater than zero, the results shall be determined as follows': a) to d) name (op1), (op1*op1), ((op1*op1)*op1), ((op1*op1)*(op1*op1)), each multiplication per §2002:8.8.1.3.4 p1. 2002-GR-8_8_1_3_6-2 shows 1.5**1..4 = 1.5000, 2.2500, 3.3750, 5.0625 (exponent 4 from an item); pb5575-rt-std-arith-32-digit-truncation (accept [2002], source-format free) shows PB ** 3 equal to (PB*PB)*PB digit for digit at 32-digit truncation (POW=MUL=949.9746743386454625047540903404, POWCMP=EQUAL), the discriminating leg. Both pass at --std 2002 (the free-form case run directly with --source-format free in runs/s02/pb5575-free-manual, since run_probe passes no source format; via run_probe it fails on fixed-form indicators, a harness gap, not a compiler one). Code: PowMagnitude's square-and-multiply gives b, b*b, b*(b*b), (b*b)*(b*b) for 1..4, each multiplication through MulStep, which truncates every product with ToSidi under standard; b*(b*b) equals (b*b)*b since each is the exact product truncated. e) is implementor-defined (PowCore)."
+}

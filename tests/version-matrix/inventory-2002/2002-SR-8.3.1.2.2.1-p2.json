@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.1.2.2.1-p2",
+ "rule-digest": "d61cd5f950b2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#numericLiteralCore; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#tokensAreContiguous; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.Normalize; src/WiseOwl.Cobol.Compiler/Binding/EditionContext.cs#CheckDigitCapacity; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#TryUnscaledParts",
+ "test-ref": "conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446_comma_point_literal_value_and_size",
+ "notes": "Own verdict from the read lineage-reads-2002/x-10.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-8.3.3.3.2-4, witnessed at 2002 by the cases test-ref names. The read: 1985's sentence restated ('fixed-point' only excludes 2002's new floating-point literals, which have a decimal point in the significand anyway). The 2023 rule GR-8.3.3.3.2-4 carries the identical sentence, and the 1985 row's KEPT next names GR-8.3.3.3.2-4 for this sentence. The pointer's own tests are about value and size; the integer-literal case is shown at 2002 by the probe. Cited: §2002:8.3.1.2.2.1 p2."
+}

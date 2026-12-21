@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.6-p2",
+ "rule-digest": "a4b059277593",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#UsesStandardComparison; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_6-p2",
+ "notes": "§2002:8.8.4.1.1.6 p2. Standard comparison would pad and print EMPTY EQUAL SPACES; the locale-based path does not. The outcome holds for every CLDR locale (determination L11, non-ignorable variables), and the suite runner pins the user locale. Same program as 2002-GR-8.8.4.1.1.6.2-p1 (placed as one case). MATCH at --std 2002."
+}

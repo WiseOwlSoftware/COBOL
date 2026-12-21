@@ -37,14 +37,16 @@ internal sealed record ValidateStatusFor(DataItem Item, IReadOnlyList<long>? Lit
 internal readonly record struct ValidateStatusOperandRule(DataItem Target, EditionContext Edition, DiagnosticCursor At, string Message);
 
 /// <summary>
-/// ⛔ A GLOBAL RECORD'S DEFAULT AND DESTINATION CLAUSES, BOUND ONCE WHERE THEY ARE WRITTEN. A data description
+/// ⛔ A GLOBAL RECORD'S VALIDATION CLAUSES, BOUND ONCE WHERE THEY ARE WRITTEN. A data description
 /// entry's clause operands are references written in the source element that declares the entry, so they name what that element sees: a
 /// non-global item of its own (§2002:13.16.16.2 has no global-name rule for DEFAULT), or a name a program it contains re-declares
 /// (§2023:8.4.6.2.1 GR3a governs a reference written in the contained program, not one written in the container). A program contained in
 /// the declaring one may still VALIDATE the record, which is a global name there (§2023:13.18.27.4 GR2), and stage two then moves through
-/// the container's clauses (§2002:14.8.46.3 GR6b). So the declaring element binds each GLOBAL entry's operands in its own scope, once
-/// (<c>ValidateBinder.ScreenClauses</c>), and every contained program's VALIDATE moves through those bound operands; it never resolves the
-/// clause's words again in its own scope. The roots those operands reach are bridged and placed in every contained program
+/// the container's clauses (§2002:14.8.46.3 GR6b) and evaluates the container's conditions: PRESENT WHEN (stage selection, §2002:13.16.39.3 GR5),
+/// the WHEN phrase of a content-validation entry (stage three, §2002:13.16.61.3 GR22) and INVALID (stage four, §2002:13.16.29.3 GR3). So the
+/// declaring element binds each GLOBAL entry's operands and conditions in its own scope, once (<c>ValidateBinder.ScreenClauses</c>), and every
+/// contained program's VALIDATE moves through those bound operands and evaluates those bound conditions; it never resolves the clause's words
+/// again in its own scope. The roots those operands and conditions reach are bridged and placed in every contained program
 /// (<see cref="DataBinder.GlobalOperandRoots"/>), as a GLOBAL file's clause operands are.
 /// <para>One per source element (<see cref="DataBindState.ValidationBindings"/>); a contained program reads its containers', nearest first
 /// (<see cref="InheritedGlobals.ContainerValidationClauses"/>).</para>
@@ -64,6 +66,20 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
     /// <summary>Record the operands of a GLOBAL entry's clauses as the declaring element bound them (<c>ValidateBinder.ScreenClauses</c>
     /// only); null when they evaluate per use.</summary>
     internal void Record(DataItem item, ClauseOperands? operands) => _bound.Add(item, operands);
+
+    private readonly Dictionary<Antlr4.Runtime.ParserRuleContext, BoundCondition?> _conditions = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Whether the declaring element's screen bound <paramref name="condition"/>, the condition-2 of a GLOBAL entry's PRESENT WHEN clause
+    /// (§2002:13.16.39), the condition-1 of its INVALID clause (§2002:13.16.29) or of the WHEN phrase of a content-validation entry that follows it
+    /// (§2002:13.16.61), and to what: null when it evaluates a function or a method at each use (a staged evaluation the screen cannot hand to
+    /// another program). A program the declaring one contains evaluates the condition as bound here, with the VARYING counters it establishes for
+    /// the entry (<see cref="CountersOf"/>) and the default values its statement holds (<c>ValidateBinder.BindWhen</c>). False when the screen did
+    /// not bind it (it refused it, under the failed compile).</summary>
+    internal bool TryCondition(Antlr4.Runtime.ParserRuleContext condition, out BoundCondition? bound) => _conditions.TryGetValue(condition, out bound);
+
+    /// <summary>Record a GLOBAL entry's condition as the declaring element bound it (<c>ValidateBinder.ScreenClauses</c> only); null when it
+    /// evaluates per use.</summary>
+    internal void RecordCondition(Antlr4.Runtime.ParserRuleContext condition, BoundCondition? bound) => _conditions.Add(condition, bound);
 
     private readonly Dictionary<DataItem, BoundCondition> _classTests = new(ReferenceEqualityComparer.Instance);
 

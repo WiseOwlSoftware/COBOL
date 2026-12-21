@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.2-p1",
+ "rule-digest": "08a62c8d8c5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalAndExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_2-T1_1; conformance:cases/8.8.4.2.2@2002-COMBINED-CONDITIONS/g2_combined_and_or",
+ "notes": "§2002:8.8.4.2 p1 'The truth value of a complex condition, whether parenthesized or not, is the truth value that results from the interaction of the stated logical operators on its constituent conditions.' 1985-GR-VI_6_3_2-T1_1 at --std 2002: MATCH (NOT TF, PNOT TF, NOTP TF, COMB TFFT, NEST T: negation, parenthesized negation, multi-term combinations, nesting). The 2002-only boolean simple conditions combine the same way: drafts/s07/bool-cond-2002.cob C5-C7 MATCH at 2002. Every tier folds through the one BindFlatSequence; a parenthesized condition binds as its inner condition (BindPrimary)."
+}

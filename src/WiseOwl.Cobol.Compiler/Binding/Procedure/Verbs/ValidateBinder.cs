@@ -260,7 +260,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     $"'{name}' is {(ReferenceEquals(strong, item) ? "a strongly-typed group item" : "subordinate to a strongly-typed group item")} "
                     + "and has a PRESENT WHEN clause; the PRESENT WHEN clause shall not be specified for a strongly-typed group item or any item "
                     + $"subordinate to a strongly-typed group item ({Rule("§2002:13.16.39.2 SR1", "§2014:13.18.41.2 SR1", "§2023:13.18.41.3 SR1")})");
-            else host.Cond.BindCondition(present);   // its faults reported once, here (each statement binds it again, Expand)
+            else ScreenCondition(present, item);
         }
         // The subject as a sending or receiving operand: its first occurrence when it is a table element. The MOVE rules ask its class and
         // category, which every occurrence shares.
@@ -312,7 +312,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             using var at = ctx.Edition.At(condition);
             if (SubjectClassAdmits(subject, "an INVALID", Rule("§2002:13.16.29.2 SR1", "§2014:13.18.31.2 SR1", "§2023:13.18.31.3 SR1")))
-                host.Cond.BindCondition(condition);   // its faults reported once, here (each statement binds it again, TryRelationOf)
+                ScreenCondition(condition, item);
         }
         ScreenContentEntries(clauses);
         var statusSenders = ScreenStatus(clauses, subject);
@@ -600,8 +600,23 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (entry.When is { } when)
             {
                 using var at = ctx.Edition.At(when);
-                host.Cond.BindCondition(when);   // reported by the condition binder
+                ScreenCondition(when, clauses.Item);
             }
+    }
+
+    /// <summary>Bind one condition an entry writes (PRESENT WHEN's condition-2, INVALID's or a content-validation entry's WHEN phrase's
+    /// condition-1), in the scope the screen entered, so its faults are reported once, here: each statement of this element binds it again
+    /// (<see cref="BindWhen"/>), for the functions it activates at each evaluation. A GLOBAL entry's condition is recorded as bound here for the
+    /// programs this element contains (<see cref="ValidationClauseBindings.TryCondition"/>), which evaluate the container's condition and never
+    /// resolve its words in their own scope; null when it stages an evaluation, which is this element's own.</summary>
+    private void ScreenCondition(Core.ConditionContext condition, DataItem item)
+    {
+        int errors = ctx.Edition.ErrorsRecorded;
+        var mark = host.Window.Mark;
+        var bound = host.Cond.BindCondition(condition);   // reported by the condition binder
+        bool perEvaluation = host.Window.DrainPerEvaluation(mark) is not null;
+        if (ctx.Edition.ErrorsRecorded == errors && item.IsGlobalName)
+            ctx.Data.State.ValidationBindings.RecordCondition(condition, perEvaluation ? null : bound);
     }
 
     /// <summary>The first data-name or index-name written in a subscript or a reference modifier of <paramref name="dref"/> that is not a
@@ -988,14 +1003,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             || !(item.IsGroup || item.IsElementary && OperandClassScreen.IsIn(cur.ToPlace(), ElementClasses)))
             return ExpandMarked(cur, steps, operand, key, classes);
         // §2023:13.18.41.4 GR5: condition-2 decides, per occurrence, whether the subject and every item subordinate to it are processed at all.
-        if (container is not null)
-        {
-            Unbuilt(operand.Written, $"the PRESENT WHEN clause of '{item.DisplayName}' is written in a containing program, whose condition this stage "
-                + "does not carry into a contained program");
-            return false;
-        }
         var activations = new List<BoundStatement>();
-        if (BindWhen(presentWhen, item, operand, activations, $"the PRESENT WHEN clause of '{item.DisplayName}'") is not { } present) return false;
+        if (BindWhen(presentWhen, item, container, operand, activations, $"the PRESENT WHEN clause of '{item.DisplayName}'") is not { } present) return false;
         var body = new List<ValidateStep>();
         if (!ExpandMarked(cur, body, operand, key, classes)) return false;
         steps.Add(new ValidatePresent(activations.Count == 0 ? present : new BoundUdfEvaluated(activations, present), body));
@@ -1415,23 +1424,17 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// A function a condition references is activated when stage four evaluates it (§2023:8.4.3.2.4 GR1), once per check, ahead of the test.
     /// The test takes effect only while the element's indicator is still valid (§2002:13.16.29.3 GR2), which the emitter reads from stage three's
     /// answer, so a function the content check activates is activated once per check.
-    /// False, reported, when a condition is refused: its binding failed, it reads a default value this stage cannot read (<see cref="BindWhen"/>),
-    /// or the entry is a container's.</summary>
+    /// False, reported, when a condition is refused: its binding failed, it reads a default value this stage cannot read, or it is a container's
+    /// that evaluates a function or a method at each use (<see cref="BindWhen"/>).</summary>
     private bool TryRelationOf(DataItem item, ValidationClauses declared, ValidationClauseBindings? container, Operand operand,
         out BoundCondition? relation)
     {
         relation = null;
-        if (container is not null)
-        {
-            Unbuilt(operand.Written, $"the INVALID clause of '{item.DisplayName}' is written in a containing program, whose condition this stage does "
-                + "not carry into a contained program");
-            return false;
-        }
         var activations = new List<BoundStatement>();
         var conditions = new List<BoundCondition>();
         foreach (var condition in declared.Invalid)
         {
-            if (BindWhen(condition, item, operand, activations, $"the INVALID clause of '{item.DisplayName}'") is not { } bound) return false;
+            if (BindWhen(condition, item, container, operand, activations, $"the INVALID clause of '{item.DisplayName}'") is not { } bound) return false;
             conditions.Add(bound);
         }
         BoundCondition any = conditions.Count == 1 ? conditions[0] : new BoundLogical(LogicalOperator.Or, conditions);
@@ -1464,13 +1467,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         foreach (var entry in declared?.ContentEntries ?? [])
         {
             if (entry.When is not { } when) { entries.Add((entry.Values, null)); continue; }
-            if (container is not null)
-            {
-                Unbuilt(operand.Written, $"the content-validation entry of '{item.DisplayName}' is written in a containing program with a WHEN phrase, "
-                    + "whose condition this stage does not carry into a contained program");
-                return null;
-            }
-            if (BindWhen(when, item, operand, activations, $"the WHEN phrase of the content-validation entry of '{item.DisplayName}'") is not { } bound) return null;
+            if (BindWhen(when, item, container, operand, activations, $"the WHEN phrase of the content-validation entry of '{item.DisplayName}'") is not { } bound) return null;
             entries.Add((entry.Values, bound));
         }
         return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..]);
@@ -1499,8 +1496,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private sealed record ClassCheck(BoundCondition Test, ClassView View);
 
     /// <summary>A condition an entry of the operand writes, for one statement: the WHEN phrase's condition-1 of a content-validation entry
-    /// (§2002:13.16.61.3 GR22) or an INVALID clause's (§2002:13.16.29.3 GR3), <paramref name="phrase"/> naming it, bound in the scope of the element
-    /// that declares the entry, as its screen bound it. It is evaluated after stage one, so a reference it makes to an element of the operand reads
+    /// (§2002:13.16.61.3 GR22), an INVALID clause's (§2002:13.16.29.3 GR3) or a PRESENT WHEN clause's condition-2, <paramref name="phrase"/> naming
+    /// it, bound in the scope of the element that declares the entry, as its screen bound it; for a containing program's entry
+    /// (<paramref name="container"/>), the condition the container's screen bound (<see cref="ValidationClauseBindings.TryCondition"/>), refused
+    /// (COBOL7363) when it evaluates a function or a method at each use. It is evaluated after stage one, so a reference it makes to an element of the operand reads
     /// the default value stage one established for it, where one is (§2002:13.16.16.3 GR1; <see cref="ReadOf"/>, <see cref="ValidateDefaultReads"/>).
     /// Null, reported, when such a reference is one this stage cannot read the default through, or when its binding was refused (reported by the
     /// screen).
@@ -1509,18 +1508,42 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// ahead of the statement's first stage. The activations are drained onto <paramref name="activations"/>, not attached to the condition:
     /// a check may ask the condition in more than one place (<see cref="ContentChecks.On"/>), and each entry's condition-1 decides once per
     /// check whether the entry applies (§2002:13.16.61.3 GR22), so the check runs them once, ahead of its entries.</para></summary>
-    private BoundCondition? BindWhen(Core.ConditionContext when, DataItem item, Operand operand, List<BoundStatement> activations, string phrase)
+    private BoundCondition? BindWhen(Core.ConditionContext when, DataItem item, ValidationClauseBindings? container, Operand operand,
+        List<BoundStatement> activations, string phrase)
     {
-        // The VARYING counters the statement establishes for the entry and the entries above it (§2002:13.16.62.2 SR2) are nameable.
-        var counters = CountersInScope(item);
-        int errors = ctx.Edition.ErrorsRecorded;
-        var mark = host.Window.Mark;
+        List<BoundStatement>? taken = null;
         BoundCondition bound;
-        using (ctx.Data.EnterScopeOf(item)) bound = InCounterScope(counters, () => host.Cond.BindCondition(when));
-        if (ctx.Edition.ErrorsRecorded != errors) return null;
-        // The functions the condition activates run ahead of it, so it is asked as the evaluation it is: an argument that reads a default reads
-        // its selection, filled ahead of the activation.
-        var taken = host.Window.DrainPerEvaluation(mark);
+        if (container is not null)
+        {
+            // A containing program's entry: its condition as the container's screen bound it, in the container's scope with the counters of the
+            // entry and the entries above it nameable (ScreenCondition), which this statement establishes (BindCounters).
+            if (!container.TryCondition(when, out var carried))
+            {
+                // The container's screen refused the condition, under the failed compile; nothing else leaves a GLOBAL entry's condition unbound.
+                if (!ctx.Edition.HasErrors)
+                    throw new InvalidOperationException($"{phrase} was not bound by the program that declares it");
+                return null;
+            }
+            if (carried is null)
+            {
+                Unbuilt(operand.Written, $"{phrase} is written in a containing program and evaluates a function or a method at each use, which this "
+                    + "stage does not carry into a contained program");
+                return null;
+            }
+            bound = carried;
+        }
+        else
+        {
+            // The VARYING counters the statement establishes for the entry and the entries above it (§2002:13.16.62.2 SR2) are nameable.
+            var counters = CountersInScope(item);
+            int errors = ctx.Edition.ErrorsRecorded;
+            var mark = host.Window.Mark;
+            using (ctx.Data.EnterScopeOf(item)) bound = InCounterScope(counters, () => host.Cond.BindCondition(when));
+            if (ctx.Edition.ErrorsRecorded != errors) return null;
+            // The functions the condition activates run ahead of it, so it is asked as the evaluation it is: an argument that reads a default reads
+            // its selection, filled ahead of the activation.
+            taken = host.Window.DrainPerEvaluation(mark);
+        }
         BoundCondition asked = taken is null ? bound : new BoundUdfEvaluated(taken, bound);
         if (ValidateDefaultReads.Substitute(asked, p => ReadOf(p, operand, phrase), out var unreached) is not { } read)
         {

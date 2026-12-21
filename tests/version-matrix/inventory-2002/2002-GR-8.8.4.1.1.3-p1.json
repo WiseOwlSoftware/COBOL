@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.3-p1",
+ "rule-digest": "c7e3efb6fd80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#NumericRelationalNode; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_3-p1; conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/pb5575-rt-std-arith-32-digit-truncation",
+ "notes": "§2002:8.8.4.1.1.3 p1 (checked): comparison is by algebraic value whatever the usage, literal length is not significant, and zero is one value whatever its sign. Under standard arithmetic a compared standard intermediate is rounded to 31 digits (§2002:8.8.1.3.1.3 GR1, checked). The GR3-p1 case (DISPLAY, BINARY and PACKED 125; 0000125.000; +0, unsigned 0 and -0) MATCHes at 2002. pb5575 (ARITHMETIC IS STANDARD, where (2/3)*3 = 2 gives COMPARE=EQUAL only through the 31-digit rounding) MATCHes at 2002, run with --source-format free as its header says. The extra draft drafts/s05/2002-GR-8_8_4_1_1_3-p1-std.cob MATCHes: 2/3 = .666...7 is EQUAL, 1/3 is EQUAL, and the truncated .666...6 is NOT EQUAL. On the native-operand sentence, drafts/s05/native-probe.cob shows that under STANDARD, A2 / BINARY-LONG does not give the standard 31-digit value (NOT-EQUAL), while A2 / A3 does (EQUAL). The native result itself is the implementor's (§2002:8.8.1.2)."
+}
