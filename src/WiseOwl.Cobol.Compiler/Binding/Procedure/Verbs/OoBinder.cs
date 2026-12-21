@@ -1164,17 +1164,39 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     $"INVOKE \"{m.DisplayName}\" RETURNING '{WrittenSource.Of(retRef)}': {rerr} "
                     + $"({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary)} returning-item conformance)");
             }
-            // §2023:9.3.6 match rules 6 / 7: the method's returning item "may be a sending item in a SET / MOVE statement" with the
-            // invocation's as the receiver — asked of the same descriptions the universal switch compares at run time.
-            if (matches && ActivationDescriptions.OfPlace(rp, host.OoClasses) is { } receiving
-                && ActivationDescriptions.Of(m.Binding!.Returning!, host.OoClasses) is { } sending
-                && !WiseOwl.Cobol.Runtime.ActivationMatch.ReturningMatches(receiving, sending))
-                Unmatched($"the method's returning item ({sending}) may not be the sending item of the SET or MOVE statement with "
-                    + $"the invocation's returning item ({receiving}) as the receiving item (ISO §2023:9.3.6 match rules 6 and 7)");
+            if (matches && ReturningMatchViolation(m.Binding!.Returning!, rp, invokedWith) is { } returningNoMatch)
+                Unmatched(returningNoMatch);
             retPlace = rp;
         }
         return Identified(new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m)
             { InvocationNoMatch = invocationNoMatch });
+    }
+
+    /// <summary>§2023:9.3.6 match rules 6 and 7 for a typed invocation: the method's returning item <paramref name="sending"/> "may be a
+    /// sending item in a SET statement" (rule 6, an object reference, pointer or index receiver) or "in a MOVE statement" (rule 7) with
+    /// the invocation's <paramref name="receiving"/> as the receiver. Two object references take the SET relation the conformance asks
+    /// (<see cref="OoConformance.ObjectRefAssignmentMismatch"/>) with an ACTIVE-CLASS sender described by the invocation
+    /// (<see cref="OoConformance.ReturningSender"/>, §2023:14.8.3.3 rule 2), which a static description cannot carry; every other pair
+    /// takes the descriptions the universal switch compares at run time (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.ReturningMatches"/>).
+    /// Null when the returning items match, else the reason.</summary>
+    private string? ReturningMatchViolation(DataItem sending, Place receiving, ObjectRefDescriptor invokedWith)
+    {
+        const string Rule = "(ISO §2023:9.3.6 match rules 6 and 7)";
+        if (sending.Pic is { Category: PicCategory.ObjectReference } sendPic
+            && receiving.Item.Pic is { Category: PicCategory.ObjectReference } recvPic)
+            return host.OoClasses is { } classes
+                   && OoConformance.ObjectRefAssignmentMismatch(classes,
+                       OoConformance.ReturningSender(sendPic.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith),
+                       recvPic.ObjectRef ?? ObjectRefDescriptor.Universal, OoConformance.SetRules(ctx.Edition.Edition)) is { } why
+                ? $"the method's returning item may not be the sending item of a SET statement with the invocation's returning item as "
+                  + $"the receiving item: {why} {Rule}"
+                : null;
+        return ActivationDescriptions.OfPlace(receiving, host.OoClasses) is { } r
+               && ActivationDescriptions.Of(sending, host.OoClasses) is { } d
+               && !WiseOwl.Cobol.Runtime.ActivationMatch.ReturningMatches(r, d)
+            ? $"the method's returning item ({d}) may not be the sending item of the SET or MOVE statement with the invocation's "
+              + $"returning item ({r}) as the receiving item {Rule}"
+            : null;
     }
 
     /// <summary>The INVOKE general rule that places the method's result into identifier-4 (§2023:14.9.23.4 GR8), as the edition in
