@@ -9872,9 +9872,11 @@ public static class DiagnosticCatalog
         "An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric. §2023:8.8.1.1: "
         + "\"An arithmetic expression may be an identifier referencing a numeric data item, a numeric literal, the "
         + "figurative constant ZERO (ZEROS, ZEROES)\"; a concatenation expression, an alphanumeric, national or boolean "
-        + "literal, an object reference or any other figurative constant is not one.",
-        "ISO §2023:8.8.1.1",
-        Rule1985: "§1985:VI.6.2.1");
+        + "literal, an object reference or any other figurative constant is not one. An operand of ADD, SUBTRACT, MULTIPLY or "
+        + "DIVIDE is refused by the statement's own rules, which require numeric data items and numeric literals.",
+        "ISO §2023:8.8.1.1 / §2023:14.9.2.3 / §2023:14.9.12.3 / §2023:14.9.26.3 / §2023:14.9.44.3",
+        Rule1985: "§1985:VI.6.2.1 / §1985:VI.6.6.3 SR1 / §1985:VI.6.6.3 SR2 / §1985:VI.6.11.3 SR1 / §1985:VI.6.11.3 SR2 / "
+        + "§1985:VI.6.20.3 SR1 / §1985:VI.6.20.3 SR2 / §1985:VI.6.26.3 SR1 / §1985:VI.6.26.3 SR2");
 
     /// <summary>COBOL5995 — boolean relation form.</summary>
     public static readonly DiagnosticDescriptor BooleanRelationForm = new(
