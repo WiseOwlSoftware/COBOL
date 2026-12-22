@@ -2,7 +2,6 @@
       *> id: pb7731_use_file_of_propagated_exception
       *> rules: [GR-14.9.49.4-3]
       *> accept: {from: 2002}
-      *> portable: unverified
       *> source-format: fixed
       *>---
       *> kb/Work PB7731. §2023:14.9.49.4 GR3c and d (§2014:14.9.45.3
