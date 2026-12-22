@@ -3,6 +3,6 @@
  "rule-digest": "369b2b53106c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#AsIfElementaryPartners",
- "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L3_3-2",
- "notes": "§2002:14.7.2.2 SRL3.3 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading and probe, but the cited case uses plain CALL, so no conformance rule is applied at 2002 and it passes without the rule. Drafts at --std 2002 with CALL AS NESTED RETURNING RES: L3.3-control.cob (national group 2+3 vs PIC N(5)) accepted, AB / CDE; L3.3-refused.cob (group of 6 vs N(5)) refused COBOL1736. Refuter: The draft is right by 'Additionally' 3). Re-ran L3.3-refused at 2002: COBOL1736. Refused at 2002 as COBOL1736 at line 9; the control runs clean."
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L3_3-2; conformance:cases/14.8.3-Returning-items/pb8110_returning_into_slice",
+ "notes": "kb/Work PB8110: the receiving operand of a reference-modified RETURNING item is the slice, described as the place it is on every lane; a national group of 4 positions is returned into N8(3:4). || §2002:14.7.2.2 SRL3.3 (the adjudicator checked the cite; the refuter upheld the verdict). CONFORMS by reading and probe, but the cited case uses plain CALL, so no conformance rule is applied at 2002 and it passes without the rule. Drafts at --std 2002 with CALL AS NESTED RETURNING RES: L3.3-control.cob (national group 2+3 vs PIC N(5)) accepted, AB / CDE; L3.3-refused.cob (group of 6 vs N(5)) refused COBOL1736. Refuter: The draft is right by 'Additionally' 3). Re-ran L3.3-refused at 2002: COBOL1736. Refused at 2002 as COBOL1736 at line 9; the control runs clean."
 }

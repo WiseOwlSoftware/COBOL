@@ -131,11 +131,14 @@ public static class ReturningConformance
         // LENGTH sending item is by construction: §2023:13.18.2.4 GR1b gives it "n repetitions of the picture symbol …,
         // where n is the length of the corresponding argument or returning item of the activating runtime element".
         if (receiving.Shape is ActivationShape.AlphanumericGroup || sending.Shape is ActivationShape.AlphanumericGroup)
-            return ActivationClauses.IsAlphanumericGroupPartner(receiving) && ActivationClauses.IsAlphanumericGroupPartner(sending)
-                   && (sending.AnyLength || receiving.Positions == sending.Positions)
+        {
+            bool alphanumeric = ActivationClauses.IsAlphanumericGroupPartner(receiving) && ActivationClauses.IsAlphanumericGroupPartner(sending);
+            return alphanumeric && (sending.AnyLength || receiving.Positions == sending.Positions)
                 ? null
                 : $"the returning item ({sending}) and the receiving item ({receiving}) are not two alphanumeric items "
-                  + $"of the same length (ISO {c.ReturningGroups})";
+                  + "of the same length" + (alphanumeric ? $": {sending.Positions} and {receiving.Positions} character positions" : "")
+                  + $" (ISO {c.ReturningGroups})";
+        }
         // §2023:14.8.3.3 "Additionally" 2) / 3): a bit / national group matches a bit / national item of its positions.
         if (receiving.Shape is ActivationShape.AsIfElementaryGroup || sending.Shape is ActivationShape.AsIfElementaryGroup)
             return ActivationClauses.AsIfElementaryPartners(receiving, sending) ? null

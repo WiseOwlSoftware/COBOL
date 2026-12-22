@@ -1200,7 +1200,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // (ParameterConformance.ReturningConformanceReason): an object reference conforms "as if
             // a SET statement were performed" (rule 1; rule 2's ACTIVE-CLASS sender is described by the INVOCATION),
             // everything else keeps the strict description check.
-            string? rerr = host.Params.ReturningConformanceViolation(m.Binding!.Returning!, rp.Item, invokedWith);
+            string? rerr = host.Params.ReturningConformanceViolation(m.Binding!.Returning!, rp, invokedWith);
             if (rerr is not null && host.Params.ChecksConformance)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
@@ -1216,8 +1216,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // between the two is §2023:9.3.6 rule 7's: the method's returning item "may be a sending item in a MOVE statement" with identifier-4 as
             // the receiver, so the result is received into a temporary of the method's own description (§2023:8.4.3.4.4 GR1's inline temporary)
             // and MOVEd to identifier-4 (docs/conformance/D-NONCONFORMING-ACTIVATION). COBOL-2002 binds by name and asks no match (§2002:9.3.5),
-            // so every nonconforming elementary pair is delivered that way.
-            if (rerr is not null && (returningNoMatch is null || !matches) && !m.Binding!.Returning!.IsGroup && !rp.Item.IsGroup
+            // so every nonconforming elementary pair is delivered that way. A reference-modified receiver is an elementary item whatever it windows.
+            if (rerr is not null && (returningNoMatch is null || !matches) && !m.Binding!.Returning!.IsGroup && (rp is RefModPlace || !rp.Item.IsGroup)
                 && m.Binding!.Returning!.Pic is not { Category: PicCategory.ObjectReference }
                 && ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocation(m.Binding!.Returning!, m.Name)) is { } via)
                 returningVia = via;
@@ -1693,7 +1693,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                             ? " — a reference-modified argument has no PICTURE clause (ISO "
                               + ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.3.3 GR6", "§2023:8.4.3.3.4 GR6",
                                   y2014: "§2014:8.4.2.3.3 GR6") + "), so BY "
-                              + "REFERENCE it conforms only to an alphanumeric group formal of no more bytes; pass it BY "
+                              + "REFERENCE it conforms only to an alphanumeric group formal of no more bytes, or to a bit or national group formal of the same number of positions; pass it BY "
                               + "CONTENT (ISO §2023:9.3.6 match rule 4 d)) or describe the formal as a group"
                             : ""));
                     return null;
@@ -1995,7 +1995,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (site.ReturningRef is { } retRef)
         {
             if (OoResolveReturning(retRef, methodName: null) is not { } rp) return BoundRejected.Reported(ctx.Edition);
-            retDesc = ActivationDescriptions.Of(rp.Item, host.OoClasses, ctx.Edition.Edition);
+            retDesc = ActivationDescriptions.OfPlace(rp, host.OoClasses, ctx.Edition.Edition);   // a slice as itself, like an argument
             if (retDesc is null)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,

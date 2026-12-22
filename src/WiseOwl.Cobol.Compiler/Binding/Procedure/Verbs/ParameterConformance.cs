@@ -310,19 +310,23 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// latitude — "the same length"), §2023:14.8.3.3's elementary identity and its "Additionally" 4) / 5) ANY LENGTH
     /// rules.</item>
     /// </list>
+    /// ⛔ THE RECEIVING ITEM IS THE PLACE THE STATEMENT NAMES, never the item it windows (kb/Work PB8110): a reference-modified
+    /// receiver is the unique data item §2023:8.4.3.3.4 GR5 creates, of its own length and with no PICTURE clause, so it takes a
+    /// group of its length (§2023:14.8.3.2; a bit or national group, "Additionally" 2) / 3)) and no other elementary item
+    /// (docs/conformance D-RM1), and a level-66 alias has the renamed item's description (§2023:13.18.45.4 GR1).
     /// A function-identifier asks nothing: its result temporary IS a clone of the RETURNING item (§2023:8.4.3.2.4 GR1), so
     /// the pair conforms by construction. Null when conformant, or when <see cref="ChecksConformance"/> is off.</summary>
-    internal string? ReturningConformanceReason(DataItem activated, DataItem receiving,
+    internal string? ReturningConformanceReason(DataItem activated, Place receiving,
         ObjectRefDescriptor? invokedWith = null) =>
         ChecksConformance ? ReturningConformanceViolation(activated, receiving, invokedWith) : null;
 
     /// <summary>The §2023:14.8.3 relation <see cref="ReturningConformanceReason"/> reports, asked whatever the §2023:4.2.2 suboption says:
     /// what the activation's delivery depends on (an INVOKE whose returning items match under §2023:9.3.6 rule 7 but do not conform
     /// delivers by that rule's MOVE, kb/Work PB7521), not a diagnostic. Null when conformant.</summary>
-    internal string? ReturningConformanceViolation(DataItem activated, DataItem receiving, ObjectRefDescriptor? invokedWith = null)
+    internal string? ReturningConformanceViolation(DataItem activated, Place receiving, ObjectRefDescriptor? invokedWith = null)
     {
         if (activated.Pic is { Category: PicCategory.ObjectReference } sendPic
-            && receiving.Pic is { Category: PicCategory.ObjectReference } recvPic)
+            && receiving.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } recvPic)
             return host.OoClasses is { } classes
                 ? WiseOwl.Cobol.Compiler.Oo.OoConformance.ObjectRefAssignmentMismatch(classes,
                     WiseOwl.Cobol.Compiler.Oo.OoConformance.ReturningSender(
@@ -337,9 +341,15 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         // groups, §2023:14.8.3.3's elementary identity and its "Additionally" 4) / 5) ANY LENGTH rules.
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(activated, host.OoClasses, ctx.Edition.Edition) is not { } sending)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(activated, "returning item");
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(receiving, host.OoClasses, ctx.Edition.Edition) is not { } receivingItem)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(receiving, "receiving item");
-        return ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses);
+        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(receiving, host.OoClasses, ctx.Edition.Edition) is not { } receivingItem)
+            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(receiving.Item, "receiving item");
+        if (ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses) is not { } why) return null;
+        return receiving is RefModPlace && !activated.IsGroup
+            ? $"{why} — a reference-modified item has no PICTURE clause ("
+              + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.3.3 GR6", "§2023:8.4.3.3.4 GR6", y2014: "§2014:8.4.2.3.3 GR6")
+              + "), so it receives only a group item of its length; receive the result in an item described as the returning item is "
+              + "and MOVE it, or describe the returning item as a group"
+            : why;
     }
 
     /// <summary>The CALL lane's twin of <see cref="CheckArgument"/>'s carrier residue for the RETURNING item:
