@@ -3989,6 +3989,8 @@ public static class DiagnosticCatalog
     /// <summary>COBOL2572 — a COPY REPLACING or REPLACE operand whose CONTENT breaks the operand syntax rules.
     /// The rules are written twice, word for word — §2023:7.2.3.3 SR6/SR9/SR10/SR11/SR12/SR13 (COPY) and
     /// §2023:7.2.4.3 SR3/SR9/SR10/SR5/SR6/SR7 (REPLACE) — and checked by ONE screen (ReplacingOperandReader.ScreenOperandPair).
+    /// The identifier operands of COPY that COBOL-2002 and COBOL-2014 admit have §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9 besides
+    /// (OperandScreen.Identifier); COBOL-2023 has no such operand.
     /// Before, an empty or comma-only pseudo-text-1 was silently dropped, a multi-word partial-word used only its first
     /// word, and a literal partial-word, a directive line inside pseudo-text or an over-long text-word compiled.</summary>
     public static readonly DiagnosticDescriptor ReplacingOperandContent = new(
@@ -3996,8 +3998,10 @@ public static class DiagnosticCatalog
         "A REPLACING operand of a COPY or REPLACE statement breaks an operand syntax rule: pseudo-text-1 holds no "
         + "text-word other than a separator comma or semicolon; partial-word-1 is not exactly one text-word, or "
         + "partial-word-2 more than one; a partial-word is an alphanumeric, boolean or national literal; a compiler "
-        + "directive line is written inside an operand; or a text-word is longer than 65,535 characters.",
-        "ISO §2023:7.2.3.3 SR6 / SR9–SR13; §2023:7.2.4.3 SR3 / SR5–SR7 / SR9 / SR10",
+        + "directive line is written inside an operand; or a text-word is longer than 65,535 characters. At COBOL-2002 and "
+        + "COBOL-2014 also: an identifier operand of COPY holds a function reference that is not intrinsic, an identifier of a "
+        + "format the rule does not list, or a subscript that is an arithmetic expression.",
+        "ISO §2023:7.2.3.3 SR6 / SR9–SR13; §2023:7.2.4.3 SR3 / SR5–SR7 / SR9 / SR10; §2002:7.1.2.2 SR9; §2014:7.2.2.2 SR9",
         Rule1985: "§1985:XII.2.3 SR3 / §1985:XII.3.3 SR3 / §1985:XII.2.3 SR9 / §1985:XII.3.3 SR7 / §1985:III.2 / §1985:XII.2.3 SR8 / §1985:XII.3.3 SR6");
 
     /// <summary>COBOL2573 — a pseudo-text delimiter that is not separated as §2023:8.3.5 SR6 requires:
