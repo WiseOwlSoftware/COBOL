@@ -171,11 +171,11 @@ internal static class OptionsBinder
             // edition it targets.
             edition?.Error(DiagnosticCatalog.ArithmeticStandardBinaryUnsupported, "ARITHMETIC IS STANDARD-BINARY "
                 + edition.Edition.Cite(
-                    "is a processor-dependent element of COBOL-2014 (targeting COBOL-85; ISO Annex A.3 item 2, §2014:3.2.5) for which "
+                    "is a processor-dependent element of COBOL-2014 (targeting COBOL-85) (ISO Annex A.3 item 2, §2014:3.2.5) for which "
                     + "support is not claimed",
                     "is a processor-dependent language element (ISO Annex A.3 item 2) for which support is not claimed "
                     + "(§2023:4.2.6); it is also obsolete (§2023:8.8.1.4.1 NOTE 1 / Annex F.2 item 3)",
-                    y2002: "is a processor-dependent element of COBOL-2014 (targeting COBOL-2002; ISO Annex A.3 item 2, §2014:3.2.5) "
+                    y2002: "is a processor-dependent element of COBOL-2014 (targeting COBOL-2002) (ISO Annex A.3 item 2, §2014:3.2.5) "
                     + "for which support is not claimed",
                     y2014: "is a processor-dependent language element (ISO Annex A.3 item 2) for which support is not claimed "
                     + "(§2014:3.2.5)")
