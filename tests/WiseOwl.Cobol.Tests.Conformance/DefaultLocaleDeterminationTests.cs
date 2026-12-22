@@ -27,7 +27,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// switch of current locale by a non-COBOL runtime module is utilized by COBOL." DETERMINATION: no, for every category:
 /// the run unit reads the process culture once, when it starts, and a later change of <c>CultureInfo.CurrentCulture</c>
 /// by the .NET host is not utilized, not even by <c>SET LOCALE … TO USER-DEFAULT</c>, whose user default is the one the
-/// run unit started with. The next run unit starts from the culture in effect then.</item>
+/// run unit started with. §2023:8.2.1 (cite.py OK) says a default switched by a non-COBOL module "is not utilized by COBOL unless a SET
+/// statement is executed to make it the current runtime locale": the SET is necessary, and whether the switch is recognized at all is the
+/// implementor's to specify (§2023:14.6.6 GR1; of the user-default locale by name, §2023:D.14.3.2.3 and §2002:E.13.2.1.2; all cite.py OK).
+/// The next run unit starts from the culture in effect then.</item>
 /// </list>
 /// </summary>
 public sealed class DefaultLocaleDeterminationTests
@@ -144,7 +147,7 @@ public sealed class DefaultLocaleDeterminationTests
 
     /// <summary>§2002:14.5.6 GR1: "At run unit activation, the user default locale becomes the current locale for the run unit for all
     /// locale categories." A COBOL-2002 program that sets no locale is run with the user and the system default different, and then with the two exchanged.
-    /// Three categories are read through what the clause says uses the current one: LC_COLLATE through the alphabet that names no locale (GR4),
+    /// Three categories are read here, LC_CTYPE in the next test, through what the clause says uses the current one: LC_COLLATE through the alphabet that names no locale (GR4),
     /// LC_MONETARY through a LOCALE phrase with no locale-name (GR6) and LC_TIME through LOCALE-DATE with no locale argument (GR8). The last two are
     /// compared with the same operation given each locale by name, so no CLDR format is written here.</summary>
     [Theory]
@@ -153,6 +156,36 @@ public sealed class DefaultLocaleDeterminationTests
     public void ARunUnitOfA2002Program_StartsInTheUserDefaultLocale_ForEveryCategoryRead(string user, string system, string expected)
     {
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRun(CategoriesProgram,
+            new Dictionary<string, string?> { [UserVariable] = user, [SystemVariable] = system });
+        Assert.True(ok, detail);
+        Assert.Equal(expected, stdout);
+    }
+
+    private const string ClassificationProgram = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. A118CTY.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        OBJECT-COMPUTER. GENERIC-BOX
+            CHARACTER CLASSIFICATION IS LOCALE.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A PIC X(1) VALUE "i".
+        PROCEDURE DIVISION.
+        MAIN-P.
+            IF FUNCTION UPPER-CASE(A) = "I" DISPLAY "CTYPE US" ELSE DISPLAY "CTYPE TR".
+            STOP RUN.
+        """;
+
+    /// <summary>§2002:14.5.6 GR1 for LC_CTYPE: CHARACTER CLASSIFICATION IS LOCALE takes the classification of the current locale
+    /// (§2002:12.2.5.3 GR5b), and UPPER-CASE its uppercase letters (§2002:15.78.3 RV2). The uppercase of "i" is "I" in English and the
+    /// dotted capital in Turkish, so the answer shows which of the two defaults the run unit started in.</summary>
+    [Theory]
+    [InlineData("tr-TR", "en-US", "CTYPE TR")]
+    [InlineData("en-US", "tr-TR", "CTYPE US")]
+    public void ARunUnitOfA2002Program_StartsInTheUserDefaultLocale_ForCharacterClassification(string user, string system, string expected)
+    {
+        var (ok, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRun(ClassificationProgram,
             new Dictionary<string, string?> { [UserVariable] = user, [SystemVariable] = system });
         Assert.True(ok, detail);
         Assert.Equal(expected, stdout);
