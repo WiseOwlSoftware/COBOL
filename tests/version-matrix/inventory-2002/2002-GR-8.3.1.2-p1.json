@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.2-p1",
+ "rule-digest": "0db1ef0e0180",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#literal",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.3.1.2-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.3.1.2-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The first sentence defines the term literal; the second summarizes the four classes that the per-literal rules assign, each in its own row: alphanumeric 2002-GR-8.3.1.2.1.3-2, numeric 2002-GR-8.3.1.2.2-p1, boolean 2002-GR-8.3.1.2.3.3-2 and national 2002-GR-8.3.1.2.4.3-2. A compiler that misclassified a literal would break one of those rows, not anything this one adds (§2002:8.3.1.2 p1)."
+}

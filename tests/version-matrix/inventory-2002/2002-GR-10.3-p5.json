@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.3-p5",
+ "rule-digest": "aed21df75286",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.CollectUnits",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-10.3-p5",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-10.3-p5 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says how the standard regards the code of a contained source unit: as one with its container's (§2002:10.3 p5). It asks for no output of its own; what a program can see of the unity, that cancelling a program cancels those it contains, is required by 2002-GR-14.8.5.3-4 (§2002:14.8.5.3 GR4), and who may reference a contained name by 8.4.5."
+}

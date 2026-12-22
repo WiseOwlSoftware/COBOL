@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-3.3-1",
+ "rule-digest": "66f39c077c76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CompilerDriver.cs#CompilerDriver.Compile",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-3.3-1",
+ "notes": "CONFORMS on the definitional derivation DRV-2002-GR-3.3-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is one condition in the definition of a conforming run unit: its runtime modules result from successful compilations of conforming compilation units (§2002:3.3 GR1). It is a property of the user's run unit and obliges the implementation to no behaviour a program can observe. Successful compilation itself is governed by the syntax rules."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-18",
+ "rule-digest": "331be818e7a1",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-18; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.OpenCore",
+ "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2opn-format-io-extend-sharing",
+ "notes": "§2002:B.3 item 18; §2002:3.1.5 (claimed support is documented, absence specified). Claimed. Run at --std 2002, output matched: after OPEN EXTEND the written BBBB follows AAAA (O3 SQ AAAA BBBB 10); an EXTEND that truncated or overwrote would change that line."
+}

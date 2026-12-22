@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p3",
+ "rule-digest": "112bc7aba436",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.Current; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#LocaleCollation",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2002:8.2 p3: the algorithm of a locale category is determined at runtime. The case (accept 2002, ran at --std 2002, MATCH) performs one relation condition under ALPHABET CUR IS LOCALE repeatedly; its answer changes from > to < after SET LOCALE LC_COLLATE, so a compiler that fixed the ordering at compile time would print the same verdict on every line. The collator is resolved from the run unit's current LC_COLLATE at each comparison."
+}

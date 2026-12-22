@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-160",
+ "rule-digest": "5ab8e67243cd",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-160; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits",
+ "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
+ "notes": "§2002:13.16.53.3 GR8: effect on items and containing groups and implicit filler. Run at 2002: the SYNC=3 leg (an aligning compiler answers 4) and the SBIT=1 leg (generated filler answers 2) show the no-alignment, no-filler determination."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.1-p1",
+ "rule-digest": "e28a941acf8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindBlockContainsClause",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-9.1.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence is a lead-in that describes what the physical aspects of a file are and introduces a list. It states no behaviour a program could observe (§2002:9.1.1 p1)."
+}

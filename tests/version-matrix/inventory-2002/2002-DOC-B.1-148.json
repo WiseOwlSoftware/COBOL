@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-148",
+ "rule-digest": "5696dbc096b0",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-148; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetCodeName",
+ "test-ref": "conformance:cases/B@2002-Rules/2002-DOC-B_1-148",
+ "notes": "No 2002 witness: the register's national refusal witness AlphabetLiteralPhraseTests.NationalUnsupportedCodeName_IsSR15 compiles at 2023 only, and pb770-alphabet-unsupported-code-name is the alphanumeric arm. Drafted refusal (violating line 9, sidecar 2002-DOC-B.1-148.json, refuse-at 2002) and conforming control 2002-DOC-B.1-148-control.cob (UCS-4, exit 0); run at 2002, COBOL1907 as expected. Once placed (wiseowl/cases/12.3.7-SPECIAL-NAMES) the row closes DOCUMENTED-NON-SUPPORT: no code-name-2 exists."
+}

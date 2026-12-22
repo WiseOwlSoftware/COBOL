@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-18",
+ "rule-digest": "529047a6638a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SendToDestinations",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-A.1.2.3-18",
+ "notes": "CONFORMS on the definitional derivation DRV-2002-GR-A.1.2.3-18 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule says it is the responsibility of the user that the value of data-name-1 is valid. That is a property of the user's program; what the implementation does with an invalid count is stated by general rule 17 and tested there, under 2002-GR-A.1.2.3-17. §2002:A.1.2.3 GR18."
+}

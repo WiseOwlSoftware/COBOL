@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.3.4-p1",
+ "rule-digest": "9d983d71dd8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionEntry",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-13.3.4-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-13.3.4-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says where the FD entry stands among the entries of the file section and requires nothing of a program or a compiler. The entry's structure, an FD followed by its record descriptions, is carried by the general format rule 2002-FMT-13.3.4.1 (§2002:13.3.4 p1)."
+}

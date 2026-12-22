@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-132",
+ "rule-digest": "62f6d9a4e9a4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-132; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryInterval",
+ "test-ref": "unit:RunUnitProcessBoundaryTests.TheRetryIntervalAndTheMaximumTimeOutOfA2002Program_AreTheDocumentedOnes",
+ "notes": "§2002:B.1 item 132 (§2002:14.6.8.2 GR1, \"The implementor determines the interval between these attempts\"), shared with DOC-A.1-165: 100 ms before each attempt against a holder outside the run unit, none against one inside it. In a program compiled at --std 2002 RETRY 3 TIMES waits three times, 100 ms each as the runtime's wait seam reports, against another run unit, and RETRY 1000 TIMES never waits against its own connector."
+}

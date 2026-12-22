@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.13-p5",
+ "rule-digest": "28687e713832",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RepositoryCheck.cs#RepositoryCheck",
+ "test-ref": "conformance-test:ExternalRepositoryResolutionTests.ARebuildThatChangesTheSignature_IsRepo9_UnlessCheckingIsOff",
+ "notes": "§2002:8.13 p5: a mechanism lets the user \"specify whether to flag differences in prototypes and definitions in the compilation group from the information in the external repository\". It is --repository-check on|off. At --std 2002 a rebuild with a changed signature draws COBOL5969 with it on and nothing with it off. Code: RepositoryCheck."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.5.2-p1",
+ "rule-digest": "ff0451e07d17",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "test-ref": "conformance:wiseowl/cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_2-p1-2",
+ "notes": "§2002:8.5.1.5.2 p1 with docs/conformance DOC-A.1-197 (every byte position is a natural national character boundary): a national item after a bit item starts at the next byte boundary, never inside a byte, and a national item after one alphanumeric character needs no slack."
+}

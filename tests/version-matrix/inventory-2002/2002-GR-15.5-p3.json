@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-15.5-p3",
+ "rule-digest": "0a614ff083f0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.TryGet",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-15.5-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-15.5-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row expands the abbreviations used in Table 22. It is notation of the document and no compiler behaviour can contradict it; the argument classes themselves are stated in each function's Arguments rules. Checked at §2002:15.5 p3."
+}

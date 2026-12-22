@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.2.2.2-10",
+ "rule-digest": "ac93ace43243",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.UnsignedIntegerViolation; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-SR-8.4.2.2.2-10",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-SR-8.4.2.2.2-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule restricts an integer function only where an unsigned integer is required. The 2002 positions requiring one either name data items that must be described in a data division section or literals, which a function cannot be, or are the screen operands of ACCEPT and DISPLAY (§2002:14.8.1.2 SR5, §2002:14.8.10.2 SR3). Screen handling is refused (COBOL1560, COBOL1707), so no accepted program reaches such a position (§2002:8.4.2.2.2 SR10)."
+}

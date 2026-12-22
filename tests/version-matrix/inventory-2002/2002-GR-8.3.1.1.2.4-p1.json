@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.2.4-p1",
+ "rule-digest": "04dba174e2e4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames.Lookup",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp01_upon_device_mnemonic",
+ "notes": "§2002:8.3.1.1.2.4 p1 (a device-name identifies an input-output device). Run at --std 2002: SYSOUT and CONSOLE reach standard output while the SYSERR line goes to standard error and is absent from the .out; a compiler that did not identify the device by its name would print it there. ImplementorNames maps each device-name to its device (DOC-A.1-189)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.13-p2",
+ "rule-digest": "eeab59615305",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver",
+ "test-ref": "unit:RepositoryCodecTests.TheRecord_StatesTheUnitFactsSection813Lists; unit:RepositoryCodecTests.AClassAndAnInterfaceRecord_StateTheFactsSection813Lists; conformance-test:ExternalRepositoryResolutionTests.ACallerIsCheckedAgainstTheEntryInItsOutputDirectory",
+ "notes": "§2002:8.13 p2: the repository holds \"all information required for activating programs, functions, or methods and for checking conformance\", with the list that follows. At --std 2002 the unit tests read each listed fact back from the record of a program, a function, a class and an interface; the conformance test compiles a caller apart from its definition and checks it against the stored entry. Code: BinderDriver writes the record of every published unit."
+}

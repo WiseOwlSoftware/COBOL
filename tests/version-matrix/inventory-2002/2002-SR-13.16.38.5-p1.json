@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.38.5-p1",
+ "rule-digest": "2b9cb6fcb3e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-SR-13.16.38.5-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-SR-13.16.38.5-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence tells the reader how to read an 'x' in Tables 11 and 12: it is not the whole permission, because other rules may restrict further. Each such restriction is its own rule with its own row, so no behaviour of a compiler falsifies this sentence. See §2002:13.16.38.5 p1."
+}

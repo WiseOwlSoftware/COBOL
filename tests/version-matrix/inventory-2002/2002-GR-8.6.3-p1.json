@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.3-p1",
+ "rule-digest": "3cde3c613c2d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#AutomaticData; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.EndInitialActivation",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p1; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p5",
+ "notes": "§2002:8.6.3 p1: each internal item is automatic, initial or static, which governs the persistence of its contents. The p1 case shows a static item counting 1, 2 while an automatic (local-storage) item stays 1; the p5 case shows an initial item printing 1 on both calls. An item given the wrong persistence changes the output. Ran at --std 2002 on pin6: match."
+}

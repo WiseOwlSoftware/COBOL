@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.12.3-2",
+ "rule-digest": "fe1d11b2fa4e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagNativeArithmetic",
+ "test-ref": "conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/2002-GR-7_2_12_3-2-implied-on; unit:Flag85DirectiveTests.FlagNativeArithmetic_FlagsAnOperationUsingNativeArithmetic_UnderStandardArithmetic",
+ "notes": "§2002:7.2.12.3 GR2: ON explicit or implied flags an operation that uses, or may use, native arithmetic (statements, relations, numeric functions with a binary argument)."
+}

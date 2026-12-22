@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.6-p1",
+ "rule-digest": "86e24f1b4f5d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.5.6-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.5.6-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row defines the term locale identification and introduces the numbered rules ('occurs as follows'). Neither sentence requires anything by itself; the requirements are the rows 2002-GR-14.5.6-1 and its siblings, each judged on its own. See §2002:14.5.6 p1."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-B.2-20",
+ "rule-digest": "6f700121beb2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/InitialStateBackground.cs#InitialStateBackground",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-B.2-20",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2002-GR-B.2-20 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The item lists data with no VALUE clause, indexes, based items and EXTERNAL items as having undefined initial values, so no output can be required of a program reading them. The object-reference and pointer exception is carried by the VALUE clause rule the item cites (§2002:B.2 GR20)."
+}

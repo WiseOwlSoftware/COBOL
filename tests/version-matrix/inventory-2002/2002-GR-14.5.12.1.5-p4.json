@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-p4",
+ "rule-digest": "89ef0ca19d7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.5.12.1.5-p4",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.5.12.1.5-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence is the legend of the Description column. The conditions that raise each name are stated by the statement rules and the table rows, not by this legend. See §2002:14.5.12.1.5 p4."
+}

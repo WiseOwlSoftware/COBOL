@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.5.5-p2",
+ "rule-digest": "6289c4cf5968",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.AlignedAsLevelOne",
+ "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_5-p2-2; conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_5-p2-3",
+ "notes": "Conforms by reading and by the draft (MATCH at 2002 on pin6). Strong groups whose first item is a pointer or a boolean have BYTE-LENGTH equal to that item plus the following X, so no slack precedes the first item (the coincidence exception), and a group MOVE keeps both values (type characteristics). The relation is portable: it uses no absolute pointer size. Not covered: the national-group first item (earlier refuter: GROUP-USAGE is refused inside a strong group, 13.16.27.2 SR1). §2002:8.5.1.5.5 p2: a strongly-typed group whose first item is an object reference. The group is as long as its two items, so no slack precedes the first item."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-23",
+ "rule-digest": "8586b65ed5a0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-23; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.HasExtendedLetter",
+ "test-ref": "conformance:cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters; conformance:cases/15.2-Types-of-functions/national_intrinsics",
+ "notes": "§2002:B.3 item 23; §2002:3.1.5 (claimed support is documented, absence specified). Claimed. Run at --std 2002, both outputs matched: source with extended-letter data-names (ZÄHLER, CAFÉ, Greek and Cyrillic) compiles and runs, and national data from a national literal prints its non-ASCII character (SUB1=A世B)."
+}

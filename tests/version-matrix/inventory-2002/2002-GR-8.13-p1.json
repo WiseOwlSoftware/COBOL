@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.13-p1",
+ "rule-digest": "0e4c766bfe90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryCodec.cs#RepositoryCodec",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.13-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.13-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says what the external repository is by naming the kinds of source unit whose information it holds. What must be stored from those units is required by 2002-GR-8.13-p2, so this row adds no separate obligation (§2002:8.13)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.37.2-7",
+ "rule-digest": "b2a5609dbf4e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf",
+ "test-ref": "conformance:cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-7; conformance:cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-7-other-file",
+ "notes": "§2002:14.8.37.2 SR7: record-key-name-1 is one of file-name-1's own SOURCE keys. START on the file's own SOURCE key runs; START F1 naming F2's record-key-name is refused (COBOL0862), since RecordKeyNameOf looks in the START file's keys."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-77",
+ "rule-digest": "e09bf3e81016",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-77; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvoke; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#__CobolInvoke",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_invoke_dotnet_member_universal",
+ "notes": "§2002:14.8.22.3 GR2 b): behavior for a non-COBOL method is implementor-defined; the entry says none is ever invoked. The case (run at 2002, matches) shows universal INVOKE of ToString raising EC-OO-METHOD; reaching System.Object would change the output. The typed refusals COBOL0823 and COBOL0825 were reproduced at --std 2002."
+}

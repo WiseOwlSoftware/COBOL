@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-14",
+ "rule-digest": "ebbdfce32cd4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/McsStore.cs#McsStore.Transmit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.ScreenSendAdvancing",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-14-2",
+ "notes": "§2002:A.2.6.3 GR14, GR12: where vertical positioning is applicable, a SEND with no ADVANCING phrase advances as AFTER ADVANCING 1 LINE; where it is not, the phrase is ignored. The same messages sent to D1 with no phrase and to D2 with AFTER ADVANCING 1 LINE leave equal device files either way. NOT PORTABLE: the implementor defines how names are made known to the MCS."
+}

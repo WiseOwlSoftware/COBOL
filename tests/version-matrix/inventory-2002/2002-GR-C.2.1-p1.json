@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-C.2.1-p1",
+ "rule-digest": "92816376da8d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.IsWordCharacter",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-C.2.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-C.2.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces the table that follows, and the NOTE, which ISO drafting makes informative, explains why level 3 combining marks are absent from it. Which characters are accepted is carried by the table's own rows, and use of them in words by 2002-GR-8.1.2.1-4 (§2002:C.2.1 p1)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.8.4.2.3-p2",
+ "rule-digest": "574053cd1671",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition",
+ "test-ref": "conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-right-before-left-85; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-unbalanced-left-85; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-nested-conditions-85",
+ "notes": "§2002:8.8.4.2.3 p2 requires a one-to-one correspondence of parentheses, each left one to the left of its right one. A right parenthesis before its left and an unbalanced left one are refused at 2002; properly nested parentheses run as written (T1 F2 T3). primaryCondition admits a parenthesis only as the LPAREN condition RPAREN pair."
+}

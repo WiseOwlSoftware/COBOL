@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-31",
+ "rule-digest": "50b54506bcc7",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-31; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.AbnormalTermination",
+ "test-ref": "conformance-test:FatalRaiseSelectionTests.SetAddressOfProgram_NotFound_NoHandler_TerminatesAbnormally",
+ "notes": "§2002:B.3 item 31 with §2002:14.5.11 (checked: the OS shall indicate an abnormal termination). Shares A.3 item 44, Claimed. The test compiles at 2002 and asserts exit 1 and the abnormal-termination message; suite cases do not judge exit status. The same shape run on the pinned build at 2002 (drafts/w4s10/2002-DOC-B.3-31.cob) gave BEFORE, EXIT 1 and the message; the unit test itself was not run."
+}

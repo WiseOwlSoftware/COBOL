@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.1.1-p1",
+ "rule-digest": "f1cf8d0b31d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf",
+ "test-ref": "conformance:cases/6.1@2002-Indicators/2002-SR-6_1_1-p1",
+ "notes": "§2002:6.1.1 p1: fixed indicators may be specified in the indicator area of fixed form. Case passes at --std 2002 on the pinned build: the * and / lines in position 7 are not compiled, the hyphen line continues a literal and space lines run; ignoring indicators there would change or break the output. KindOf reads the position-7 character."
+}

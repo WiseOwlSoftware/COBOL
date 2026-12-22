@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.12.2-7",
+ "rule-digest": "c18f4a2963b9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#WhenPhraseBinder.ScreenPairing",
+ "test-ref": "conformance:cases/14.8.12@2002-EVALUATE-STATEMENT/2002-SR-14_8_12_2-7; conformance:cases/14.9.13-EVALUATE/pb399-evaluate-pointer-object-class-mix; conformance:cases/14.9.13-EVALUATE/pb400-evaluate-boolean-width-vs-truefalse; conformance:cases/14.9.13-EVALUATE/pb398-evaluate-partial-condition-subject",
+ "notes": "§2002:14.8.12.2 SR7 a-d: the positive case passes (ANY, partial expression, condition against TRUE); pb399 (a), pb400 (b) and pb398 (d) are refused at --std 2002, as their refuse-at says. The earlier owner question on index data items is answered by the text: §2002:13.16.58.2 SR9 lets an index data item be referenced in a relation condition, and §2002:8.8.4.1.1.10 GR3 pairs it with an index-name or index data item, so accepting EVALUATE IXD1 WHEN IXD2 is right despite §2002:8.8.4.1.1.2 SR2's class list; EVALUATE IXD WHEN 3 is refused (COBOL2533)."
+}

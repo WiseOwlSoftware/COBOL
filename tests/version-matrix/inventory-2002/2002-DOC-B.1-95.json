@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-95",
+ "rule-digest": "4ae60974c77b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-95; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#HexGroupViolation",
+ "test-ref": "conformance:cases/8.3.1.2.4@2002-NATIONAL-LITERALS/g2002_national_literal_hex_forms; conformance:cases/8.3.3.2-Alphanumeric-literals/pb1393_hex_literal_positions",
+ "notes": "§2002:8.3.1.2.4.2 SR5. Four hex digits per national character, as DOC-A.1-122 says: at --std 2002 NX\"00410042\" equals N\"AB\" and LENGTH(NX\"00410042\") is 2. The refusal case g2002-hex-national-literal-misgrouped (refuse-at 2002) was run: NX\"004\" is COBOL1635."
+}

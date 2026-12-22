@@ -1,0 +1,3 @@
+---
+cells: ["DRV-2002-GR-A.2.6.3-5", "undefined-in-rule", "\"the data item referenced by identifier-1 is undefined\"", "The rule's whole text declares the effect of special control characters in identifier-1 undefined, so no output of a SEND whose content holds them can be required or forbidden. The runtime carries them as data, which is one of the permitted outcomes (§2002:A.2.6.3 GR5). The independent refuter, trying to write the witness the derivation says cannot exist (SEND a message holding form feed or NUL and require a delivered form: any delivery, loss or alteration is permitted, so no expected value exists), UPHELD it.", "claude: 2026-12-21", "tests/version-matrix/derivation-refutations/inventory-2002-r6-w4.jsonl"]
+---

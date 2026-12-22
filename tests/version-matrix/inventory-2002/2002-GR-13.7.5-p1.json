@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.7.5-p1",
+ "rule-digest": "af06a9c662f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#PageAdvance",
+ "test-ref": "conformance:cases/13.7@2002-Report-section/2002-GR-13_7_5-p1",
+ "notes": "§2002:13.7.5 p1: the report's physical and logical subdivisions interact to fix what each page holds. The case prints P= 1 L= 8, then P= 2 L= 4: a compiler that ignored the page subdivision never reaches page 2."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1-p1",
+ "rule-digest": "963c7702afec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#ImplementorCodeNames",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces the three character set concepts of the clause and requires nothing. Their requirements are in 8.1.1, 8.1.2 and the alphabet rules, which have their own rows. Checked at §2002:8.1 p1."
+}

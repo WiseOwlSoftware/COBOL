@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.2.4-p1",
+ "rule-digest": "25be7d70b627",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#sourceComputerParagraph",
+ "test-ref": "conformance:cases/12.2@2002-CONFIGURATION-SECTION/2002-GR-12_2_4-p1",
+ "notes": "§2002:12.2.4 p1: the paragraph is a means of describing the source computer. The case writes SOURCE-COMPUTER with a computer-name and runs at 2002; a compiler offering no such means would refuse it."
+}

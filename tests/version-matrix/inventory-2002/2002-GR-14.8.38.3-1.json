@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.38.3-1",
+ "rule-digest": "0dd6f67889f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain",
+ "test-ref": "conformance-test:RunUnitTermination2002Tests.AStopRunAndAnAbnormalEnd_BothCloseTheOpenFile_BeforeTheNextRunUnitOpensIt; conformance-test:RunUnitTermination2002Tests.ThePortionsOfMessagesARunUnitLeaves_AreGoneForTheNextRunUnit",
+ "notes": "§2002:14.8.38.3 GR1: STOP RUN performs the operations of §2002:14.5.10. The effects come after the last statement, so the tests look from a later run unit at --std 2002: the file that a STOP RUN left open is closed and holds its record (14.5.10 GR1), and the partial messages it left are gone (14.5.10 GR2). Code: ProgramTable.RunMain ends the run unit through RunUnit.Terminate, which closes all files and ends the message session."
+}

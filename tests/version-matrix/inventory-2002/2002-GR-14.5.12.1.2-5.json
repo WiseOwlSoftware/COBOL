@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.2-5",
+ "rule-digest": "32a55e199a44",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Store",
+ "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4093_truncation_not_enabled_stores_low_order_digits",
+ "notes": "§2002:14.5.12.1.2 GR5 (B.1 item 51, shared with A.1 item 70, documented in DOC-A.1-70). pb4093 (accept from 2002, ran MATCH at 2002) shows the documented determination: unchecked fatal EC-SIZE-TRUNCATION continues and the receivers take the low-order digits; the checked control keeps the old value."
+}

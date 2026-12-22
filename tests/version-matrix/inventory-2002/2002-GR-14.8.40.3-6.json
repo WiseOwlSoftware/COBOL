@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.40.3-6",
+ "rule-digest": "c020a5715644",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitGiving",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.40.3-6",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.8.40.3-6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row's one sentence only points the reader to the clauses that hold the rules for overlapping operands, incompatible data, ROUNDED, SIZE ERROR, CORRESPONDING and arithmetic statements. It requires nothing of a program or compiler by itself; each requirement is carried by its own clause's rows (§2002:14.8.40.3 GR6)."
+}

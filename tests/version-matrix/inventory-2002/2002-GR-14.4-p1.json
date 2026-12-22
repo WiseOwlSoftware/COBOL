@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.4-p1",
+ "rule-digest": "eafa929dbab2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#ConditionalStatements.BuildTerminators",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.4-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.4-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The first sentence defines the standard's term procedural statement and the second points the reader to table 13 (§2002:14.4 p1). Neither asks a behaviour of a compiler or a program; which statements exist and what each does is stated by the general format and rules of each statement."
+}

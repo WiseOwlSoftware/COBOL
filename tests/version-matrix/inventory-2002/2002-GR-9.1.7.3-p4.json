@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.7.3-p4",
+ "rule-digest": "88df92272351",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.KeyOf; src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#FixedFileAttributes.Conflicts",
+ "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source; conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_3-p4",
+ "notes": "§2002:9.1.7.3 p4: prime and alternate keys are made of one or more portions of the record area (pb1099: two-portion SOURCE keys in reverse record order; key order and lookups depend on the concatenation). Position is a fixed attribute (p4 case: a moved key gives 39 at OPEN; validation is the implementor's, DOC-A.1-129)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.11-p2",
+ "rule-digest": "d6db711e5685",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#AbnormalTermination",
+ "test-ref": "conformance-test:RunUnitTermination2002Tests.AnAbnormalEnd_IsIndicatedToTheOperatingSystem",
+ "notes": "§2002:14.5.11 p2: \"The operating system shall indicate an abnormal termination of the run unit if such a capability exists\". At --std 2002 the fatal condition ends the process with a non-zero exit code and names the condition on stderr, and the same program without the fault exits 0. Code: ProgramTable.AbnormalTermination."
+}

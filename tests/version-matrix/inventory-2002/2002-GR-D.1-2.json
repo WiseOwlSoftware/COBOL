@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-D.1-2",
+ "rule-digest": "a3400e31a2f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/CobolNames.cs#CobolNames.Fold",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-D.1-2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-D.1-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The item defines what the pair form of two code values means in the annex. Each actual pair is an obligation of the D.2 item rows, not of this convention (§2002:D.1 GR2)."
+}

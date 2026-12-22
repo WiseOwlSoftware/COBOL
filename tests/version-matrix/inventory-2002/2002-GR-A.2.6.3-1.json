@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-1",
+ "rule-digest": "c2eba5279fc7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/McsStore.cs#McsStore.Transmit; src/WiseOwl.Cobol.Runtime/Communication/MessageDefinitions.cs#MessageDefinitions.Devices",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-A.2.6.3-1",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-A.2.6.3-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule opens 'When a receiving communication device ... is oriented to a fixed line size', and all of a) to c) hang on that. WiseOwl's devices are all oriented to variable-length messages, so no program can reach one to see line packing or space fill; what such a device shows is carried by 2002-GR-A.2.6.3-2 (§2002:A.2.6.3 GR2)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-20",
+ "rule-digest": "61c95d523abb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageStoreState.cs#FindDestination; src/WiseOwl.Cobol.Runtime/Communication/MessageDefinitions.cs#McsNames",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-20-2",
+ "notes": "§2002:A.1.2.3 GR20: the symbolic destination holds a name \"previously known to the MCS\", formed as a system-name. Letter case is not significant in a COBOL word, so d1 designates the destination the MCS holds as D1; an unknown name answers 20 with its error key 1. NOT PORTABLE: the implementor defines how names are made known to the MCS."
+}

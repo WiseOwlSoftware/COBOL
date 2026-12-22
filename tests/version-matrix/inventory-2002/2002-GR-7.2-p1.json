@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2-p1",
+ "rule-digest": "a3513bde1098",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#TurnDirectiveProcessor.Process",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_2-p1; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2trn06_off_disables_following",
+ "notes": "§2002:7.2 p1: directives specify options for the compiler, define compilation-variables and control conditional compilation. 7_2-p1 defines a variable and selects lines by it; g2trn06 shows TURN directives setting the checking option, visible in the displayed exception status. A compiler ignoring either kind changes the output."
+}

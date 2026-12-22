@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-143",
+ "rule-digest": "d1dd83058d9a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-143; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#MulChecked; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#AddChecked",
+ "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4092_size_checking_is_per_name",
+ "notes": "§2002:14.6.4 case 4: whether the native intermediate range is checked is the implementor's. Run at 2002: with EC-SIZE-OVERFLOW / -UNDERFLOW checking on, a relation condition whose binary64 product leaves the range raises it (no resultant is involved), and with that checking off nothing is raised, as the entry says. The entry's COMP-5 example (HIGHEST-ALGEBRAIC + 1) was also reproduced at 2002 on the pinned build: the run unit ends with EC-SIZE-OVERFLOW."
+}

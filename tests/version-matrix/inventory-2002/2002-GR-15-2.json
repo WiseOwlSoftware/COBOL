@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-15-2",
+ "rule-digest": "63815c53b30f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-15-2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-15-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is one entry of the list introduced by 'Each intrinsic function definition specifies:', saying that a definition states the type. It tells the reader how the definitions are laid out and asks nothing of a program or compiler; each requirement is carried by the rules of the individual function and by 15.1 to 15.3 (§2002:15 GR2)."
+}

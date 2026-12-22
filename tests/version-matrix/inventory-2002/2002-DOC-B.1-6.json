@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-6",
+ "rule-digest": "8a26ccdb96e8",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-6; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#OffsetOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#PhysicalWidth",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c01_group_start_coincident; conformance:cases/A.1-Implementor-defined-language-element-list/l1c01_group_start_typed_national_bit",
+ "notes": "§2002:8.5.1.5.5 (alignment of a group relative to its first item is implementor-defined). Both cases pass at --std 2002; a slack byte before a first item would change the printed lengths."
+}

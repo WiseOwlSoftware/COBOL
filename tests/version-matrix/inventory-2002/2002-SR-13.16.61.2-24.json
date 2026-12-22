@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.61.2-24",
+ "rule-digest": "f1c4fe0e4773",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CollatingSelection.ThroughRangeClass",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-SR-13.16.61.2-24",
+ "notes": "CONFORMS on the informative derivation DRV-2002-SR-13.16.61.2-24 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row's one sentence says where the manner of determining a THROUGH range is described. It requires nothing of a program or compiler; the range itself is required by 2002-GR-14.6.7-1 and 2002-GR-14.6.7-2 (§2002:14.6.7 GR1)."
+}

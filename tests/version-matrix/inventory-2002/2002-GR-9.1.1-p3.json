@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.1-p3",
+ "rule-digest": "60e5c45ce10b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Read",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.1-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-9.1.1-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Both sentences define vocabulary: the distinction, and what a logical record is. The behaviour of records in input and output is stated by the OPEN, READ and WRITE rules (§2002:9.1.1 p3)."
+}

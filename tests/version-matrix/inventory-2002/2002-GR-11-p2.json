@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11-p2",
+ "rule-digest": "34251924481f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#programIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_14-p1",
+ "notes": "§2002:11 p2: the paragraph header identifies the kind of information in the paragraph. The case uses CLASS-ID, OBJECT, METHOD-ID and PROGRAM-ID headers and prints 7 and 9 at 2002, which needs each paragraph taken as the kind its header names."
+}

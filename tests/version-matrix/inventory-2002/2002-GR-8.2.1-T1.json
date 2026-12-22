@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2.1-T1",
+ "rule-digest": "e9ed7c493734",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#LocaleFacts",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.2.1-T1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.2.1-T1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The table lists the ISO/IEC 9945-2 field names with a description of each so that other clauses can cite them. It states no requirement; the uses of the fields are the rules for LOCALE-picture editing and for LOCALE-DATE and LOCALE-TIME. See §2002:8.2.1 p1, \"The following locale field names are explicitly referenced\"."
+}

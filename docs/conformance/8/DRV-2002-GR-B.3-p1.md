@@ -1,0 +1,3 @@
+---
+cells: ["DRV-2002-GR-B.3-p1", "informative", "describes the standard's term processor: \"hardware and associated software used to translate\"", "The row's one sentence states what the standard means by the word processor: the hardware and associated software used to translate a compilation group or execute a run unit (§2002:B.3 p1). It asks nothing of a program or of an implementation, so no behaviour can make it false. The independent refuter, trying to write the witness the derivation says cannot exist (No behaviour of a compiler contradicts the meaning of the term), UPHELD it.", "claude: 2026-12-21", "tests/version-matrix/derivation-refutations/inventory-2002-r6-w4.jsonl"]
+---

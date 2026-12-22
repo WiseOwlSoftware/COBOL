@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A-p2",
+ "rule-digest": "4b928a0c44d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VersionConformancePass",
+ "test-ref": "conformance:cases/A@2002-Rules/2002-GR-A-p2-2",
+ "notes": "The sentence 'it is an obsolete element' is observable through the obsolete warning (§2002:3.1.11): CD at --std 2002 compiles, runs and warns COBOL0903 (seen on the draft and on the CD cases), but no case asserts the warning. Draft .cob, .out and .json (warn-at [2002], COBOL0903) sit together; the id 2002-GR-A-p2 is taken by the existing case that uses no CD, so place it under a new id (2002-GR-A-p2-2) with its warn-at sidecar. The optional-element sentence and the NOTE require nothing."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.2-8",
+ "rule-digest": "0c9b3f50e44b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Admissible; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-AR-15_2-8",
+ "notes": "§2002:15.2 AR8: a national literal, an elementary usage national item and a national group are admitted as a National argument; the case passes all three to DISPLAY-OF at 2002 and prints their content, so refusing any of them changes the result. A numeric usage national item is class numeric: every 2002 function argument rule selects by class (§2002:15.21 AR1 'shall be of class national'; 15.47.2 AR2 same class), so MAX of such items is the Numeric/Integer type and DISPLAY-OF refuses it (COBOL1546), as the pinned build does."
+}

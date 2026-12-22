@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.14-p1",
+ "rule-digest": "aac1de68ffac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#SpecialNamesBinder.LocaleBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#SpecialNamesBinder.ResolveLocaleName",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb2763_locale_modifier_availability",
+ "notes": "§2002:8.3.1.1.1.14 p1: a locale-name \"identifies a locale that specifies a set of cultural elements\" and \"is defined in the SPECIAL-NAMES paragraph\". Locale-names TR and MD defined there give LOCALE-COMPARE(\"ch\" \"cz\") the results > and < (traditional and modern Spanish collation), and the unavailable BM raises EC-LOCALE-MISSING. Run at 2002, match."
+}

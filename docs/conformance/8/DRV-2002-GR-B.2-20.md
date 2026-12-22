@@ -1,0 +1,3 @@
+---
+cells: ["DRV-2002-GR-B.2-20", "undefined-in-rule", "\"the initial value of the data item is undefined\"", "The item lists data with no VALUE clause, indexes, based items and EXTERNAL items as having undefined initial values, so no output can be required of a program reading them. The object-reference and pointer exception is carried by the VALUE clause rule the item cites (§2002:B.2 GR20). The independent refuter, trying to write the witness the derivation says cannot exist (A WORKING-STORAGE pointer without VALUE that is not NULL: violates the VALUE clause rule, since this item states no value for it), UPHELD it.", "claude: 2026-12-21", "tests/version-matrix/derivation-refutations/inventory-2002-r6-w4.jsonl"]
+---

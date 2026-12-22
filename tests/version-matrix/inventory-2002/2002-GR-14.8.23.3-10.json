@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.23.3-10",
+ "rule-digest": "f340dcc8dc80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBinder.BindMerge",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.23.3-10",
+ "notes": "CONFORMS on the definitional derivation DRV-2002-GR-14.8.23.3-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The words 'no statement may be executed manipulating the file' restrict the user's output procedure and name no outcome or exception condition. A program that breaks the restriction has undefined results (§2002:3.3), so no implementation behaviour is required."
+}

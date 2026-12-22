@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.26.3-20",
+ "rule-digest": "3b8b3a50e82d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt",
+ "test-ref": "conformance:cases/14.9.27-OPEN/l1c11_sharing_every_device_shareable; conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-GR-14_8_26_3-20-2",
+ "notes": "§2002:14.8.26.3 GR20: the SHARING phrase of the OPEN statement takes precedence over the SHARING clause of the file control entry. Both files share with all other, so the second OPEN succeeds; under OPEN SHARING WITH NO OTHER the other connector of the same physical file is refused with a file sharing conflict (61), whichever device class assigns it."
+}

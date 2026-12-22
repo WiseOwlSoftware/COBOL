@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-18",
+ "rule-digest": "0f0da53d40f1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/McsStore.cs#McsStore.Transmit; src/WiseOwl.Cobol.Runtime/Communication/MessageDefinitions.cs#MessageDefinitions.Devices",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-A.2.6.3-18",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-A.2.6.3-18 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule speaks of replacing characters previously transmitted to the same line on a device without superimposition. No SEND can be positioned onto a used line here, so replacement and its absence give the same output; the new-position requirement is 2002-GR-A.2.6.3-2's (§2002:A.2.6.3 GR2)."
+}

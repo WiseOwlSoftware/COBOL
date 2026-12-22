@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p2",
+ "rule-digest": "b5d59109ed13",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.2-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.2-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The first sentence names the document that defines the category and field names. The second is a latitude on the format of locales; its proviso, logically-equivalent functionality, is the functionality that the category rows (2002-GR-8.2-T1.1 to T1.7) and §2002:14.5.6 require and are witnessed for. See §2002:8.2 p2, \"logically-equivalent functionality is supported\"."
+}

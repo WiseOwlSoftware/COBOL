@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.11.3-7",
+ "rule-digest": "1474a83ce4e3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/DivideRemainderEmitter.cs#DivideRemainderEmitter.NativeSubsidiaryQuotient; src/WiseOwl.Cobol.Lowering/Verbs/DivideRemainderEmitter.cs#DivideRemainderEmitter.CarriedSubsidiaryQuotient",
+ "test-ref": "conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/2002-GR-14_8_11_3-7; conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/2002-GR-14_8_11_3-7-standard",
+ "notes": "§2002:14.8.11.3 GR7: remainder = dividend - subsidiary-quotient * divisor, under native and STANDARD arithmetic. Both cases pass at --std 2002: the native case shows 2, 0.1, -2, the standard case shows +.0...02 where a remainder formed from the rounded identifier-3 quotient would give -.0...01 (§2002:14.8.11.3 GR6). The earlier defect is fixed on the pinned build: its repro now matches."
+}

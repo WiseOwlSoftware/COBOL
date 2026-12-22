@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.14-p1",
+ "rule-digest": "cf28354905a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classIdParagraph",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.3.14-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-9.3.14-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row's one sentence, that an object's life cycle begins at creation and ends at destruction, only names the span the standard goes on to discuss. It requires no act of a compiler: when factory and instance objects are created and destroyed is required by the text of 9.3.14.1 and 9.3.14.2, which have their own rows. Checked: §2002:9.3.14 p1."
+}

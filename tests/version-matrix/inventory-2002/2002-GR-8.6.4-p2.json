@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.4-p2",
+ "rule-digest": "029f7ee49edf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#PtrBinder.BindSetAddress",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_4-p2",
+ "notes": "§2002:8.6.4 p2: the association ceases when, among other causes, the implicit data-address pointer no longer references the actual data. The case re-points based X from A to B and stores through X: A still prints AAAAA and B prints CCCCC. A compiler that kept the old association would print A changed. The other cause (the data no longer existing) has its end points listed by p3, which has its own row. Ran at --std 2002 on pin6: match."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.3.4.10.3-3",
+ "rule-digest": "496654030402",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Padding.cs#FileControlBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-12.3.4.10.3-3",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-12.3.4.10.3-3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. §2002:12.3.4.10.3 GR3 fixes the value of the padding character when an OPEN creates the file. An OPEN of that kind occurs, but the value is used only by the padding of GR1, which GR2 suppresses on every file: its use is what never happens. No program can therefore observe which value was taken."
+}

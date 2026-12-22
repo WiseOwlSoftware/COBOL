@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.50",
+ "rule-digest": "988c9107cce9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_50-2",
+ "notes": "Conforms by reading: RAISE EXCEPTION EC-OO-RESOURCE runs the declarative and then ends the run unit (fatal). Draft MATCH on the pinned build (BEFORE, RESOURCE; no AFTER; exit 1). The existing case T14_50 only accepts the name. The raise on real resource exhaustion belongs to the New method rule, §2002:16.1.1.1 GR2."
+}

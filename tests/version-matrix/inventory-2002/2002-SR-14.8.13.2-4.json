@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.13.2-4",
+ "rule-digest": "f54f33436164",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#RaisingBinder.EcBindRaising",
+ "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/2002-SR-14_8_13_2-4-2",
+ "notes": "A sending operand is observable: an object property as identifier-1 (EXIT PROGRAM RAISING ERRX OF H) must invoke the GET PROPERTY method, and no SET method exists. The draft matches its .out at --std 2002 on the pinned build (RAISING, GET-ERRX, CAUGHT). Add it as a 2002 case for this row."
+}
