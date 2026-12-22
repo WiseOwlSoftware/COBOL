@@ -104,7 +104,7 @@ internal static class ExternalizedName
             switch (reading.Kind)
             {
                 case ConstantReadingKind.NotAConstant:
-                    Reject($"{ConstantReading.NotAConstantMessage(tag, word.GetText())} ({rule})");
+                    Reject($"{ConstantReading.NotAConstantMessage(edition.Edition, tag, word.GetText())} ({rule})");
                     return null;
                 case ConstantReadingKind.Refused:
                     return null;   // the constant entry reported its own fault

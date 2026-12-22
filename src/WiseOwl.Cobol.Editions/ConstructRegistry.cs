@@ -75,7 +75,8 @@ public static partial class ConstructRegistry
         // and 2014 a construct not yet introduced has no rule in the edition in force, so the row's own citation, the rule of
         // an edition that has it, is the one to name (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a, "An edition with no such rule" (a)).
         string citation = verdict.Availability == ConstructAvailability.NotYetIntroduced
-            ? edition.Cite(c.Rule1985 ?? c.Citation, c.Citation, y2002: c.Citation, y2014: c.Citation) : c.Citation;
+            ? edition.Cite(c.Rule1985 ?? c.Citation, c.Citation, y2002: c.Citation, y2014: c.Citation)
+            : edition.Cite(c.Citation, c.Citation, y2002: c.Citation2002 ?? c.Citation, y2014: c.Citation2014 ?? c.Citation);
         string message = verdict.Availability switch
         {
             ConstructAvailability.NotYetIntroduced =>

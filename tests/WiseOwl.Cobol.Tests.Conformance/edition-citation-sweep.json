@@ -1,15 +1,72 @@
 {
-  "2002": [
-    "COBOL1588",
-    "COBOL1625",
-    "COBOL1720",
-    "COBOL1915",
-    "COBOL1946",
-    "COBOL2954"
-  ],
-  "2014": [
-    "COBOL1625",
-    "COBOL1720",
-    "COBOL2954"
-  ]
+  "open": {
+    "2002": [],
+    "2014": []
+  },
+  "recorded": {
+    "2002": {
+      "COBOL0903": {
+        "reason": "The message names the later edition that removed the element it warns of, and cites that edition's record of the removal.",
+        "witness": "pb5070-padding-literal-two-characters"
+      },
+      "COBOL1565": {
+        "reason": "The WITH NO SIGN phrase is COBOL-2023's alone, so the rule it breaks has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
+        "witness": "pb3517-no-sign-phrase-on-binary-usage"
+      },
+      "COBOL1566": {
+        "reason": "The WITH NO SIGN phrase is COBOL-2023's alone, so the rule it breaks has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
+        "witness": "pb570-group-no-sign-signed-picture"
+      },
+      "COBOL1588": {
+        "reason": "A table of dynamic capacity starts in COBOL-2014, so the rule has no number in COBOL-2002; the OCCURS DYNAMIC clause's own edition gate refuses it beside this message.",
+        "witness": "pb505-table-value-subordinate-dynamic-no-to"
+      },
+      "COBOL1625": {
+        "reason": "A numeric literal in the VALUE clause of a numeric-edited item is COBOL-2023's alone, so the rule has no number in an earlier edition; its own edition gate refuses it beside this message.",
+        "witness": "pb97-value-edited-truncation"
+      },
+      "COBOL1720": {
+        "reason": "LINE SEQUENTIAL organization is COBOL-2023's alone, so the rule has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
+        "witness": "pb334-read-previous-line-sequential"
+      },
+      "COBOL1915": {
+        "reason": "The zero-length literal starts in COBOL-2014, so the rule has no number in COBOL-2002; the literal's own edition gate refuses it beside this message.",
+        "witness": "pb348-release-from-zero-length-literal"
+      },
+      "COBOL1946": {
+        "reason": "A table of dynamic capacity starts in COBOL-2014, so the rule has no number in COBOL-2002; the OCCURS DYNAMIC clause's own edition gate refuses it beside this message.",
+        "witness": "pb505-table-value-dynamic-span-levels"
+      },
+      "COBOL2954": {
+        "reason": "PERFORM UNTIL EXIT is COBOL-2023's alone, so the rule has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
+        "witness": "pb434-varying-until-exit"
+      }
+    },
+    "2014": {
+      "COBOL0903": {
+        "reason": "The message names the later edition that removed the element it warns of, and cites that edition's record of the removal.",
+        "witness": "pb5600-flag85-trailing-text"
+      },
+      "COBOL1565": {
+        "reason": "The WITH NO SIGN phrase is COBOL-2023's alone, so the rule it breaks has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
+        "witness": "pb3517-no-sign-phrase-on-binary-usage"
+      },
+      "COBOL1566": {
+        "reason": "The WITH NO SIGN phrase is COBOL-2023's alone, so the rule it breaks has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
+        "witness": "pb570-group-no-sign-signed-picture"
+      },
+      "COBOL1625": {
+        "reason": "A numeric literal in the VALUE clause of a numeric-edited item is COBOL-2023's alone, so the rule has no number in an earlier edition; its own edition gate refuses it beside this message.",
+        "witness": "pb97-value-edited-truncation"
+      },
+      "COBOL1720": {
+        "reason": "LINE SEQUENTIAL organization is COBOL-2023's alone, so the rule has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
+        "witness": "pb334-read-previous-line-sequential"
+      },
+      "COBOL2954": {
+        "reason": "PERFORM UNTIL EXIT is COBOL-2023's alone, so the rule has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
+        "witness": "pb434-varying-until-exit"
+      }
+    }
+  }
 }

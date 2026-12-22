@@ -244,7 +244,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.ArithmeticFormatOperand,
                     $"{verb} without GIVING: Format 1 prints receiving identifiers only ({EditionInfo.Designated(cite)}), and "
-                    + $"'{WrittenSource.Of(bad)}' is {ArithmeticOperandRole.Describe(bad)} — a sending operand belongs to "
+                    + $"'{WrittenSource.Of(bad)}' is {ArithmeticOperandRole.Describe(ctx.Edition.Edition, bad)} — a sending operand belongs to "
                     + "the GIVING form");
                 ok = false;
             }
@@ -303,7 +303,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             + $"not '{WrittenSource.Of(expr)}' (ISO {BooleanComputeClause} Format 2 / "
             + ctx.Edition.Edition.CiteFrom2002("§2002:8.8.2", "§2023:8.8.2", y2014: "§2014:8.8.2") + ")");
         return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"COMPUTE boolean receiver takes a boolean expression, not '{WrittenSource.Of(expr)}' "
-            + "(ISO §2023:14.9.8 Format 2)");
+            + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.7.1 Format 2", "§2023:14.9.8 Format 2", y2014: "§2014:14.9.7.1 Format 2")})");
     }
 
     private BoundStatement BindComputeBoolean(Core.ComputeStatementContext compute, Core.BooleanExpressionContext boolExpr)

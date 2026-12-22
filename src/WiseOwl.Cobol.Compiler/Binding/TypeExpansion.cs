@@ -57,7 +57,7 @@ internal sealed class TypeExpansion(DataBinder data)
         {
             using var _ = data.Edition.At(template);
             data.Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{template.DisplayName}': an ELEMENTARY "
-                + "type definition shall not be specified with the STRONG phrase (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.56.2 SR1", "§2023:13.18.58.3 SR1", y2014: "§2014:13.18.58.2 SR1") + "; §2023:8.5.3.1) — "
+                + "type definition shall not be specified with the STRONG phrase (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.56.2 SR1", "§2023:13.18.58.3 SR1", y2014: "§2014:13.18.58.2 SR1") + "; " + data.Edition.Edition.CiteFrom2002("§2002:8.5.3", "§2023:8.5.3.1", y2014: "§2014:8.5.3") + ") — "
                 + "" + data.Edition.Edition.CiteFrom2002("§2002:8.5.3.2", "§2023:8.5.3.3", y2014: "§2014:8.5.3.2") + " makes group items the only kind of item that may be strongly typed");
         }
         // §2023:13.18.55.4 GR1 is part of the declaration's description: its group-level SYNCHRONIZED clause is "instead"
@@ -658,7 +658,7 @@ internal sealed class TypeExpansion(DataBinder data)
         if (target.IsConstantRecord)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': the description of SAME AS "
-                + $"target '{targetName}' shall not contain a CONSTANT RECORD clause (ISO §2023:13.18.49.3 SR10)");
+                + $"target '{targetName}' shall not contain a CONSTANT RECORD clause ({data.Edition.Edition.CiteRuleFrom2014("§2014:13.18.49.2 SR10", "§2023:13.18.49.3 SR10")})");
             return false;
         }
         // §2023:13.18.49.3 SR8 (the TYPE clause's SR7 twin) and SR6 (its SR8 twin), through the screens both read.
