@@ -16,7 +16,8 @@
 *>   RECORD 1 ABSENT   PB3540F's own ROLLBACK, with no recursive element active, restores RELF to the start of the run
 *>                     unit (14.9.36.4 GR3). Before PB3540 the COMMIT under the method went through, record 1 was
 *>                     committed, and this line read RECORD 1=AAAA.
-*>                     The run unit's start had no file (OPEN OUTPUT created it), so the ROLLBACK removes it and the
+*>                     The run unit's start had no file (OPEN OUTPUT created it) and RELF was not open, so the ROLLBACK
+*>                     closes RELF (9.1.15), removes the file and the
 *>                     OPTIONAL file's OPEN INPUT answers 05 (9.1.13.2 item 4 a)) before the READ (kb/Work PB3492).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3540F.
@@ -46,7 +47,6 @@
            WRITE RREC
            INVOKE PB3540K "DOWORK"
            ROLLBACK
-           CLOSE RELF
            OPEN INPUT RELF
            MOVE 1 TO RK
            READ RELF

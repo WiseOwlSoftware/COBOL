@@ -107,7 +107,6 @@ public sealed partial class SequentialConnector : IJournalData
     /// until the OPEN ends, withdrawn by an unsuccessful one that did not change the file (<see cref="AbandonOpen"/>).</summary>
     private void BeginCoveredOpen(FileOpenMode mode, bool exists)
     {
-        FileRemovedByRollback = false;
         var journal = Journal;
         if (exists)
         {
@@ -251,8 +250,7 @@ public sealed partial class SequentialConnector : IJournalData
 
     /// <summary>⛔ THE APPEND'S STEP (2.2.2.3, 2.2.2.5 R3), the last before a WRITE's bytes reach the writer. A covered connector
     /// whose run unit has no transaction on the file begins one under the entry mutex — the entry step, the lock test (another
-    /// live transaction holds the end: '51') and the header, then the <c>L</c> record (<see cref="BeginAppending"/>) — or, when a
-    /// ROLLBACK removed the file under it, begins one with no file at its start and creates the file again as its OPEN did; one
+    /// live transaction holds the end: '51') and the header, then the <c>L</c> record (<see cref="BeginAppending"/>); one
     /// whose transaction stands writes <c>L</c> at its first append and nothing after. A connector whose file lock admits another
     /// run unit's writer (<c>SHARING WITH ALL OTHER</c>) meets every other live transaction's END holding: '51'. Every lock test
     /// is <see cref="JournalLockTest"/>'s, the statement's RETRY phrase applying. Returns the failing status, or null; throws on
@@ -264,7 +262,7 @@ public sealed partial class SequentialConnector : IJournalData
         bool sharing = FileLockPosture.AdmitsAnotherWriter(HostShare);
         if (!CommitControlled) return sharing ? UncoveredChangeGuard(EveryHolding, out release) : null;
         var journal = Journal;
-        if (journal is null || FileRemovedByRollback) return JournalLockTest(journal?.Id, EveryHolding, underMutex: true, BeginAppending);
+        if (journal is null) return JournalLockTest(null, EveryHolding, underMutex: true, BeginAppending);
         if (sharing && JournalLockTest(journal.Id, EveryHolding, underMutex: false) is { } held) return held;
         if (!journal.Replaced && journal.CommittedLength is null)
         {
@@ -277,57 +275,30 @@ public sealed partial class SequentialConnector : IJournalData
     /// <summary>Every live transaction holds the end of the file (2.2.2.3), so every holding meets a WRITE.</summary>
     private static readonly Func<SequentialJournal.Holding, bool> EveryHolding = static _ => true;
 
-    /// <summary>The covered WRITE's first change, under the entry mutex its lock test holds (<see cref="JournalAppend"/>): the state
-    /// at the last COMMIT had no file (a ROLLBACK removed it, 2.2.2.7) — the transaction begins with no file at its start and the
-    /// WRITE creates the file again, as its OPEN did (<see cref="CreateTheFileAgain"/>); otherwise the transaction begins and its
-    /// <c>L</c> is read at this first append. Returns the failing I-O status, or null; throws on a refusal (R5: '30').</summary>
+    /// <summary>The covered WRITE's first change, under the entry mutex its lock test holds (<see cref="JournalAppend"/>): the
+    /// transaction begins and its <c>L</c> is read at this first append. Always null (no I-O status of its own); throws on a
+    /// refusal (R5: '30').</summary>
     private string? BeginAppending()
     {
-        if (FileRemovedByRollback) return CreateTheFileAgain();
         var journal = Transactions.Begin(HostPath, SequentialJournal.StartState.Present);
         _writer!.Flush();
         journal.NoteFirstAppend(_held!.Length);
         return null;
     }
 
-    /// <summary>⛔ THE WRITE THAT CREATES THE FILE AGAIN AFTER THE RUN UNIT'S ROLLBACK REMOVED IT (§2023:14.9.36.4 GR3, <i>"restored to the
-    /// state they were in at the execution of the last COMMIT statement or the start of the run unit"</i>, a state with no file;
-    /// DESIGN-runtime-library.md 2.2.2.14; the keyed twin is <c>KeyedConnector.CreateTheFileAgain</c>). The
-    /// ROLLBACK released this connector's file lock of a file not open at the last COMMIT (§2023:9.1.15) and reversed only this run
-    /// unit's own changes, so a file another run unit has made at the path since is protected from this one (§2023:9.1.17): the WRITE
-    /// is refused '30' (§2023:9.1.13.6 GR1), never appended to it. The presence probe and the creating handle are one decision
-    /// under the entry mutex the lock test holds, and the handle is opened <see cref="FileMode.CreateNew"/>, so a file made
-    /// between the probe and the open (by a run unit whose OPEN takes no entry mutex) is refused rather than adopted.
-    /// <para>An unsuccessful creation leaves the connector on no file (<see cref="FileConnector.FileRemovedByRollback"/> stays set). The journal this WRITE
-    /// began is WITHDRAWN when the file was not created (2.2.2.14: the file is as the journal's start says,
-    /// <see cref="FileConnector.WithdrawWhatTheOpenBegan"/>, the rule of an unsuccessful OPEN); otherwise it is left to item 8's ROLLBACK (§2023:14.6.13.1.3 8; the '30' is
-    /// fatal), which removes the file this WRITE made. Returns the failing I-O status, or null.</para></summary>
-    private string? CreateTheFileAgain()
+    /// <summary>⛔ THE LINE END A CLOSE WRITES IS A CHANGE TO THE FILE LIKE A WRITE'S (<see cref="CloseCore"/>): a line the last COMMIT left
+    /// open ends here, so a ROLLBACK that opens the file again finds the line as the COMMIT left it (§2023:14.9.36.4 GR3) and the
+    /// next record does not end it twice. Its journal step is the WRITE's (<see cref="JournalAppend"/>); one that is refused writes
+    /// nothing, and the CLOSE answers '30'.</summary>
+    private void EndTheOpenLine(StreamWriter writer)
     {
-        string? refused = null;
-        (_begunByOpen, _openChangedFile) = (null, false);
-        try
+        if (CommitControlled)
         {
-            if (HostFile.Probe(HostPath) is not FilePresence.Absent) return refused = FileStatusCode.PermanentError;
-            if (Journal is null) _begunByOpen = Transactions.Begin(HostPath, SequentialJournal.StartState.Absent);
-            _ = TakeHeld(FileMode.CreateNew, FileAccess.ReadWrite, HostShare);   // refuses a file made since the probe; sets _openChangedFile
-            _writer = OpenWriter(FileMode.Append);   // over the handle just taken: HeldStream answers this OPEN's own
-            if (!ResumeRunUnitFileLock()) refused = FileStatusCode.PermanentError;   // R5: the Table 19 column cannot be published again
+            string? refused = JournalAppend(out var release);
+            release?.Dispose();   // a covered connector is handed none: its transaction holds the end of the file
+            if (refused is not null) throw new IOException($"the CLOSE of '{HostPath}' could not end its open line: status '{refused}'");
         }
-        catch (IOException e) { refused = HostFaultClassifier.WriteStatus(e); }   // '34' / '30'
-        catch (UnauthorizedAccessException) { refused = FileStatusCode.PermanentError; }
-        finally
-        {
-            bool created = _openChangedFile;   // TakeHeld(CreateNew) made the file: it stands for item 8's ROLLBACK
-            if (refused is null) (_begunByOpen, _openChangedFile) = (null, false);   // the journal this WRITE began is the run unit's transaction now
-            else
-            {
-                WithdrawWhatTheOpenBegan();   // the one rule (FileConnector): the journal stands only when the file was changed
-                if (created) ((IJournalData)this).Release();   // the connector leaves the file this WRITE made
-            }
-        }
-        if (refused is null) FileRemovedByRollback = false;
-        return refused;
+        writer.Write(_lineEnd);
     }
 
     /// <summary>⛔ THE OVERWRITE'S STEP (2.2.2.3, 2.2.2.5 R2), before <see cref="OverwriteInPlace(Stream, long, ReadOnlySpan{byte}, string, bool)"/>
@@ -411,7 +382,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// under it, so no other transaction begins between the test and the change — and gives it back before any wait, so a
     /// waiting statement never keeps another run unit's entry step out. Returns '51' (a RETRY's exhaustion status: '51', or
     /// FOREVER's '52' for the run unit's own holding), the status <paramref name="proceed"/> answered when the first change was
-    /// refused (no conflict, so no RETRY: <see cref="CreateTheFileAgain"/>'s '30'), or null when the statement proceeds; throws on
+    /// refused (no conflict, so no RETRY), or null when the statement proceeds; throws on
     /// a refusal (R5: '30').</summary>
     private string? JournalLockTest(int? ownId, Func<SequentialJournal.Holding, bool> held, bool underMutex, Func<string?>? proceed = null) =>
         JournalLockTest(ownId, held, underMutex ? EntryMutexUse.ForTheAttempt : EntryMutexUse.None, proceed, out _);
@@ -547,49 +518,23 @@ public sealed partial class SequentialConnector : IJournalData
     }
 
     /// <inheritdoc/>
-    /// <remarks>The file is about to be removed (a creation rolled back, START <c>A</c>): the writer and reader over the handle go
-    /// with it, and the connector, which stays in its open mode, notes the removal and its Table 19 column goes too
-    /// (<see cref="FileConnector.NoteFileRemovedByRollback"/>): a READ then reads AT END and a REWRITE
-    /// answers '43' (<see cref="AfterRollback"/>), and its next WRITE creates the file again (2.2.2.7). Where the host
-    /// publishes it through a handle on the file (a SHARING WITH ALL OTHER or READ ONLY connector on Windows) that handle refused
-    /// the removal, and the ROLLBACK answered '30'; the WRITE that creates the file again publishes it again.</remarks>
+    /// <remarks>The file is about to be removed (a creation rolled back, START <c>A</c>). The OPEN that created it was executed since the
+    /// last COMMIT, so the connector is closed by now (<see cref="FileConnector.OpenedSinceTheCommit"/>) and gives back everything
+    /// its CLOSE kept: a handle, or a Table 19 column the host publishes through one, refuses the removal.</remarks>
     void IJournalData.Release()
     {
-        try
-        {
-            try { _writer?.Dispose(); }
-            finally { _reader?.Dispose(); }
-        }
-        finally
-        {
-            if (Modes.IsOpen)
-            {
-                NoteFileRemovedByRollback();
-            }
-            (_writer, _reader) = (null, null);
-            GiveBackHeld();
-        }
+        ReleaseKept();
+        if (!Modes.IsOpen) GiveBackHeld();
     }
 
-    /// <summary>⛔ THE CONNECTOR AFTER ITS RUN UNIT'S ROLLBACK (2.2.2.7; §2023:14.9.36.4 GR3 restores the file and its locks and leaves
-    /// the open mode to the implementor): an OUTPUT or EXTEND writer's next WRITE lands at the restored end, or — the file removed
-    /// — creates it again; an I-O or INPUT reader keeps its file position indicator and its last-read anchors, its buffer
-    /// re-read from the restored file (a removed file reads AT END and a REWRITE on it answers '43'); a print file's logical page
-    /// is restored from the snapshot the last COMMIT or the OPEN took.</summary>
+    /// <summary>⛔ THE CONNECTOR THAT STAYED OPEN ACROSS ITS RUN UNIT'S ROLLBACK (2.2.2.7), its OPEN the one that stood at the last COMMIT: an
+    /// OUTPUT or EXTEND writer's next WRITE lands at the restored end; an I-O or INPUT reader keeps its file position indicator
+    /// and its last-read anchors, its buffer re-read from the restored file; a print file's logical page is restored from the
+    /// snapshot the last COMMIT or the OPEN took.</summary>
     internal void AfterRollback()
     {
         if (!Modes.IsOpen) return;
         RestorePageSnapshot();
-        if (FileRemovedByRollback)
-        {
-            _writerDiscarded = false;               // the next WRITE builds the writer when it creates the file again
-            if (Modes.Mode is FileOpenMode.Input or FileOpenMode.IO)
-            {
-                OptionalAbsent = true;              // reads AT END ('10')
-                PrevOpWasSuccessfulRead = false;    // a REWRITE answers '43'
-            }
-            return;
-        }
         if (_writerDiscarded)
         {
             _writerDiscarded = false;
@@ -601,6 +546,45 @@ public sealed partial class SequentialConnector : IJournalData
             reader.BaseStream.Seek(_codec.ReadPosition, SeekOrigin.Begin);
             reader.DiscardBufferedData();
         }
+    }
+
+    // ── The open state a ROLLBACK restores (2.2.2.7) ──
+
+    /// <summary>The file position indicator — the next record's offset and the ordinal before it, the rest of a line longer than the
+    /// record, whether a START set it, an OPEN REVERSED's direction — the logical page, and the ordinal of the last record
+    /// released to the physical file (<see cref="OrganizationState"/>).</summary>
+    private sealed record SavedState(long ReadPosition, string? Remainder, long ReadOrdinal, bool StartEstablished, bool Reversed,
+        long ReversedRecordCount, bool ReversedInapplicable, PageState Page, long ReleasedOrdinal) : OrganizationState;
+
+    /// <inheritdoc/>
+    private protected override OrganizationState SaveOrganizationState() => new SavedState(_codec.ReadPosition, (_codec as LineRecordCodec)?.Remainder,
+        _readOrdinal, _startEstablished, Reversed, _reversedRecordCount, _reversedInapplicable,
+        new PageState(Linage.Snapshot(), _device, _printControl), SharedPhysical?.ReleasedOrdinal ?? 0);
+
+    /// <inheritdoc/>
+    private protected override void RestoreOrganizationState(OrganizationState state)
+    {
+        var saved = (SavedState)state;
+        if (_reader is { BaseStream.CanSeek: true })
+        {
+            SeekToRecord(saved.ReadPosition, saved.ReadOrdinal);
+            if (saved.Remainder is { } remainder) ((LineRecordCodec)_codec).KeepRemainder(remainder);
+        }
+        (_startEstablished, Reversed, _reversedRecordCount, _reversedInapplicable) =
+            (saved.StartEstablished, saved.Reversed, saved.ReversedRecordCount, saved.ReversedInapplicable);
+        _pageSnapshot = saved.Page;
+        RestorePageSnapshot();
+        RestoreWriteAnchor(state);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The records it has counted on the medium are counted again from the file's start (<see cref="PhysicalOrdinalOfRelease"/>):
+    /// the last one may be gone.</remarks>
+    private protected override void RestoreWriteAnchor(OrganizationState state)
+    {
+        if (_writer is null) return;
+        (_countedTo, _recordsBefore) = (0, 0);
+        if (SharedPhysical is { } shared) shared.ReleasedOrdinal = ((SavedState)state).ReleasedOrdinal;
     }
 
     /// <summary>The COMMIT made the file's state the one a later ROLLBACK restores, the logical page's included.</summary>

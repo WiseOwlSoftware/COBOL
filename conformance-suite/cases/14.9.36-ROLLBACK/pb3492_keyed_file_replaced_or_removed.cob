@@ -20,8 +20,9 @@
 *> record 2 present), an uncommitted change made before the capture that the ROLLBACK keeps (record 3 / K3 present), a
 *> DELETE FILE refused 62 or kept (05 at the reopen after the ROLLBACK), a COMMIT that does not keep the replacement and
 *> the removal, and a creation that the ROLLBACK keeps (00 instead of 05), whether its connector was CLOSEd at the
-*> ROLLBACK or is still OPEN on the file (GR3 leaves the open mode: the connector stays open on no file, and its next
-*> WRITE creates the file again).
+*> ROLLBACK or is still OPEN on the file: the file was not open at the COMMIT, so the ROLLBACK closes it (GR3; ISO 9.1.15,
+*> "where a file was not open prior to the previous commit ... and was subsequently opened, the file lock is released by
+*> the ROLLBACK statement"), and an OPEN follows with no CLOSE (05, never 41).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3492KY.
        ENVIRONMENT DIVISION.
@@ -133,28 +134,32 @@
            CLOSE X
            ROLLBACK
            PERFORM SHOW-FILES
-      *> Leg 5: a creation rolled back while its connector is still OPEN: the file is gone and the connector
-      *> stays open on no file - a READ finds no record (23) and its next WRITE creates the file again, which
-      *> the COMMIT keeps.
+      *> Leg 5: a creation rolled back while its connector is still OPEN: the file is gone and the connector is
+      *> closed - an OPEN INPUT follows with no CLOSE and finds no file (05), a READ no record (23) - and an
+      *> OPEN OUTPUT creates the file again, which the COMMIT keeps.
            OPEN I-O X
            DISPLAY "OPEN I-O X CREATES " XS
            MOVE "K6" TO XK
            MOVE "FFFF" TO XD
            WRITE XREC
            ROLLBACK
+           OPEN INPUT X
+           DISPLAY "OPEN INPUT X AFTER ROLLBACK " XS
            MOVE "K6" TO XK
            READ X
                INVALID KEY DISPLAY "READ X AFTER ROLLBACK " XS
            END-READ
+           CLOSE X
+           OPEN OUTPUT X
+           DISPLAY "OPEN OUTPUT X CREATES " XS
            MOVE "K3" TO XK
            MOVE "GGGG" TO XD
            WRITE XREC
-           DISPLAY "WRITE X AFTER ROLLBACK " XS
            COMMIT
            CLOSE X
            PERFORM SHOW-FILES
-      *> Leg 6: the same creation rolled back while OPEN with nothing written after it: no file, never the
-      *> empty file the rolled-back OPEN made (05 at the reopen).
+      *> Leg 6: the same creation by an OPEN OUTPUT, rolled back while OPEN, and SHOW-FILES opens the file with no
+      *> CLOSE before it: no file, never the empty file the rolled-back OPEN made (05).
            DELETE FILE X
            DISPLAY "DELETE FILE X " XS
            COMMIT
@@ -164,8 +169,6 @@
            MOVE "HHHH" TO XD
            WRITE XREC
            ROLLBACK
-           CLOSE X
-           DISPLAY "CLOSE X AFTER ROLLBACK " XS
            PERFORM SHOW-FILES
            STOP RUN.
        SHOW-FILES.
