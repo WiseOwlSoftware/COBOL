@@ -188,6 +188,16 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         var s = slot.Kind;
         var o = ObjectKind(item, objectBare);
 
+        // §2023:14.9.13.3 SR6 speaks of "a boolean expression that results in one boolean character", and c) and d) treat one as
+        // boolean-expression-2 / boolean-expression-1 against anything but TRUE or FALSE. A single boolean literal of one position is
+        // such an expression (§2023:8.8.2), so for this pair it is not the literal GR1 makes of it. A longer one stays a literal,
+        // and literal × literal is a blank cell of Table 15. A positionless literal (ALL B"1") has its counterpart's length.
+        if (s is EvaluateSubjectOperand.Literal && subjectBare.Form is BareOperandForm.Boolean
+            && IsOneBooleanCharacter(subjectBare.BooleanLength ?? objectBare.BooleanLength))
+            s = EvaluateSubjectOperand.BooleanExpression;
+        if (o is EvaluateObjectOperand.Literal && objectBare.Form is BareOperandForm.Boolean
+            && IsOneBooleanCharacter(objectBare.BooleanLength ?? subjectBare.BooleanLength))
+            o = EvaluateObjectOperand.BooleanExpression;
         // §2023:14.9.13.3 SR6a — a TRUE/FALSE subject makes a one-boolean-character boolean object condition-2.
         if (s is EvaluateSubjectOperand.TrueOrFalse && o is EvaluateObjectOperand.BooleanExpression
             && IsOneBooleanCharacter(objectBare.BooleanLength))
@@ -198,8 +208,6 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         else if (o is EvaluateObjectOperand.TrueOrFalse && s is EvaluateSubjectOperand.BooleanExpression
             && IsOneBooleanCharacter(subjectBare.BooleanLength))
             s = EvaluateSubjectOperand.Condition;
-        // SR6 c) and d) are the IDENTITY here: an operand facing a counterpart that is not TRUE or FALSE stays
-        // boolean-expression-2 / boolean-expression-1, which is the kind BareOperandKind already gave it.
         // SR6 e) — "If the selection object is a partial expression and the selection subject is a data item of
         // the class boolean or numeric, the selection subject is treated as an identifier." It runs AFTER a)–d)
         // because it is the one arm keyed on the OBJECT being a partial expression, and it OVERRIDES d): a
@@ -413,7 +421,9 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // §2023:14.9.13.2's [NOT] boolean-expression-2 (Table 15's Boolean-expression ROW) before SR6 reclassifies it by
         // its result length.
         if (BooleanOperatorBearing(item) is not null) return EvaluateObjectOperand.BooleanExpression;
-        return BareOperand(item) is { } vo ? EvaluateOperands.BareOperandKind(vo, bare) : null;
+        // The operand as written starts after the item's own NOT, so it is the item's child that carries the parentheses.
+        return BareOperand(item) is { } vo
+            ? EvaluateOperands.BareOperandKind(host, (Antlr4.Runtime.ParserRuleContext?)item.booleanExpression() ?? vo, vo, bare) : null;
     }
 
     private BoundCondition BindWhenItem(EvaluateSubjectBinder.SubjectSlot slot, Core.EvaluateWhenItemContext item)
