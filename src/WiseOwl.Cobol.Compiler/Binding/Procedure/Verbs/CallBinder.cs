@@ -565,8 +565,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // invoke the SET accessor on an operand SR17 calls SENDING. The test is the ONE SR3 question
                 // INVOKE's GR6 a) asks too (ParameterConformance), so a special register or
                 // factory/instance object data takes the same a)2 leg the property does.
-                if (formatTwo && bareMode is CobolPassMode.Reference && !host.Params.MeetsByReferenceRules(bare))
-                    bareMode = CobolPassMode.Content;
+                bool contentAssumed = formatTwo && bareMode is CobolPassMode.Reference && !host.Params.MeetsByReferenceRules(bare);
+                if (contentAssumed) bareMode = CobolPassMode.Content;
                 // A sending operand resolves through the SENDING resolver: the receiving chokepoint's screens
                 // (§2023:13.18.15.3 SR2, the CAPACITY register, LINE-COUNTER) are receiving-operand rules and would
                 // be false rejections here.
@@ -577,11 +577,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     // A counter register is identifier-4 with no storage: GR9 a)2 and b) pass its value.
                     if (host.Expr.SendingRegisterOperand(bare) is { } register)
                     {
+                        if (contentAssumed && bare.PAGE_COUNTER() is not null) ReportOmittedContent(bare);
                         args.Add(OperandArg(register, bareMode));
                         continue;
                     }
                     if (host.Expr.ResolveSending(bare) is var br && (bp = br.Place) is null)
                         return OperandUnresolved(bare, "USING argument", br);
+                    if (contentAssumed && !ctx.Refs.ObjectProperties.IsObjectPropertyReference(bare) && host.Expr.PermitsReceiving(bare, bp))
+                        ReportOmittedContent(bare);
                 }
                 else if ((bp = host.Expr.ResolveReceiving(bare)) is null)
                     return OperandUnresolved(bare, "USING argument");
@@ -1596,6 +1599,17 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         }
         return answer?.Refusal(ctx.Edition) ?? BoundRejected.Reported(ctx.Edition);
     }
+
+    /// <summary>ISO §2023:14.9.4.3 SR20, broken by a keyword-less identifier of the program-prototype CALL for which GR9 a)2 assumes BY
+    /// CONTENT: the phrase "shall not be omitted when identifier-4 is an identifier that is permitted as a receiving operand, except
+    /// that BY CONTENT may be omitted when identifier-4 is an object property". Such an identifier is one that may receive and that SR3 keeps
+    /// from BY REFERENCE: PAGE-COUNTER, a sum counter, and the working-storage and file data of a factory or an instance object. A
+    /// BY VALUE formal parameter gives the argument BY VALUE (GR9 b) and the question does not arise.</summary>
+    private void ReportOmittedContent(Core.DataReferenceContext written) =>
+        ctx.Edition.Error(DiagnosticCatalog.CallContentPhraseOmitted,
+            $"CALL USING argument '{WrittenSource.Of(written)}' is permitted as a receiving operand and cannot be passed BY REFERENCE "
+            + $"({CallSyntaxRules.Rule(ctx.Edition.Edition, 3)}), so BY CONTENT shall not be omitted "
+            + $"({CallSyntaxRules.Rule(ctx.Edition.Edition, 20)}); write BY CONTENT {WrittenSource.Of(written)}");
 
     /// <summary>The CALL operand chokepoint — ISO §2023:14.9.4.3 SR3/SR6/SR8/SR10/SR11/SR12/SR18
     /// over the RESOLVED mode (after GR5's transitivity or GR9's formal derivation), for every Place-carrying

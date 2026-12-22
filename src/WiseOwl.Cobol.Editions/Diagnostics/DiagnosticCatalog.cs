@@ -1015,6 +1015,14 @@ public static class DiagnosticCatalog
         + "Object data is shared state; only BY CONTENT or BY VALUE may carry it out of a method's CALL.",
         "ISO §2023:14.9.4.3 SR3",
         No1985Rule: No1985Oo);
+    public static readonly DiagnosticDescriptor CallContentPhraseOmitted = new(
+        "COBOL9511", "call-content-phrase-omitted", DiagnosticSeverity.Error,
+        "ISO §2023:14.9.4.3 syntax rule 20 (the program-prototype CALL): \"BY CONTENT shall not be omitted when identifier-4 is an "
+        + "identifier that is permitted as a receiving operand, except that BY CONTENT may be omitted when identifier-4 is an object "
+        + "property.\" PAGE-COUNTER, a sum counter, and the working-storage and file data of a factory or an instance object may receive "
+        + "a value but cannot be passed BY REFERENCE, so the statement has to say BY CONTENT.",
+        "ISO §2023:14.9.4.3 SR20",
+        No1985Rule: "The program-prototype CALL, and BY CONTENT assumed for an argument without a phrase, are not in ANSI X3.23-1985, whose CALL passes an argument BY REFERENCE until BY CONTENT is written, so the 1985 text has no rule of the omitted phrase.");
     public static readonly DiagnosticDescriptor CallByReferenceOperandKind = new(
         "COBOL1679", "call-by-reference-operand-kind", DiagnosticSeverity.Error,
         "ISO §2023:14.9.4.3 syntax rule 10 (Format 1): \"If the BY REFERENCE phrase is specified or implied for "
