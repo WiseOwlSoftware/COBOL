@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: GR-11_8_4-1
-      *> rules: [GR-11.8.4-1]
+      *> rules: [GR-11.8.4-1, SR-8.10-T2.11]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

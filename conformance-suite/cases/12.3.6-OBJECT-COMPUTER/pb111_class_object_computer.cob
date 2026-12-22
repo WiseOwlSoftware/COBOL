@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb111_class_object_computer
-*> rules: [GR-12.3.6.4-8, GR-12.3.6.4-11, GR-14.6.6-2]
+*> rules: [GR-12.3.6.4-8, GR-12.3.6.4-11, GR-14.6.6-2, SR-8.10-T1.19]
 *> accept: [2002, 2023]
 *> requires: [A.4.9]
 *> source-format: free

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: a42-screen-highlight
-*> rules: [GR-13.18.30.3-1, GR-13.18.30.3-2, FMT-13.18.30.2]
+*> rules: [GR-13.18.30.3-1, GR-13.18.30.3-2, FMT-13.18.30.2,
+*>    SR-8.10-T2.9]
 *> source-format: free
 *> portable: unverified
 *>---
