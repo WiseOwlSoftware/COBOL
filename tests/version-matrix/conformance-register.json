@@ -5044,13 +5044,6 @@
    "refuter": "—"
   },
   {
-   "key": "DRV-RV-15.4.1-4",
-   "arm": "unpopulatable-antecedent",
-   "names": "the set item 4 governs is CLOSED by the standard itself and is EMPTY: the functions that have an equivalent arithmetic expression are exactly §2023:15.7 ABS, §2023:15.9 ANNUITY, §2023:15.17 COMBINED-DATETIME, §2023:15.23 DATE-TO-YYYYMMDD, §2023:15.25 DAY-TO-YYYYDDD, §2023:15.36 FACTORIAL, §2023:15.60 MEAN, §2023:15.74 PRESENT-VALUE, §2023:15.79 SECONDS-FROM-FORMATTED-TIME, §2023:15.81 SIGN, §2023:15.86 STANDARD-DEVIATION, §2023:15.88 SUM, §2023:15.98 VARIANCE and §2023:15.100 YEAR-TO-YYYY — the fourteen clauses containing “The equivalent arithmetic expression is as follows” — and NOT ONE of those fourteen function clauses contains the words “implementor-defined”, “implementor defines” or “defined by the implementor” anywhere in it",
-   "signature": "owner: 2026-09-03",
-   "refuter": "—"
-  },
-  {
    "key": "DRV-RV-15.50.4-9",
    "arm": "indistinguishable-consequent",
    "names": "RV-15.50.4-5",

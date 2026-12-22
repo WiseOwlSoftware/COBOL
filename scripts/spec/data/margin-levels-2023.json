@@ -134,17 +134,6 @@
    "text": "At the end of the compilation group, processing continues with the resultant log"
   },
   {
-   "clause": "7.3.3",
-   "follows": "SR5",
-   "digest": "0b7f65f68e4f",
-   "order": 0,
-   "page": 84,
-   "level": "continues the rule (read on the page)",
-   "x_offset_pt": null,
-   "text": "> **Editorial note — not part of ISO/IEC 1989:2023.** The standard writes the in",
-   "read_on_page": 84
-  },
-  {
    "clause": "8.1.2",
    "follows": "GR3",
    "digest": "b5e613bee8f7",
@@ -647,17 +636,6 @@
   {
    "clause": "8.8.1.2",
    "follows": "GR4",
-   "digest": "c1364574abce",
-   "order": 0,
-   "page": 206,
-   "level": "continues the rule (read on the page)",
-   "x_offset_pt": null,
-   "text": "> **Table note.** The printed table has a TWO-LEVEL header: the corner cell `Fir",
-   "read_on_page": 206
-  },
-  {
-   "clause": "8.8.1.2",
-   "follows": "GR4",
    "digest": "dec35fae2155",
    "order": 0,
    "page": 206,
@@ -824,17 +802,6 @@
    "level": 1,
    "x_offset_pt": 17.5,
    "text": "Otherwise the expression shall end with one of the following: — the symbol ')' —"
-  },
-  {
-   "clause": "8.8.2",
-   "follows": "SR6",
-   "digest": "c0608aa3b7e6",
-   "order": 0,
-   "page": 213,
-   "level": "continues the rule (read on the page)",
-   "x_offset_pt": null,
-   "text": "> **Table note.** The printed table has a TWO-LEVEL header: the corner cell besi",
-   "read_on_page": 213
   },
   {
    "clause": "8.8.2",
@@ -3240,17 +3207,6 @@
    "text": "The value of the data item referenced by the DEPENDING ON phrase of a RECORD IS "
   },
   {
-   "clause": "14.9.25.3",
-   "follows": "SR10",
-   "digest": "c0608aa3b7e6",
-   "order": 0,
-   "page": 696,
-   "level": "continues the rule (read on the page)",
-   "x_offset_pt": null,
-   "text": "> **Table note.** The printed table has a TWO-LEVEL header: the corner cell besi",
-   "read_on_page": 696
-  },
-  {
    "clause": "14.9.25.4",
    "follows": "GR1",
    "digest": "479e0842d619",
@@ -4129,17 +4085,6 @@
    "level": 4,
    "x_offset_pt": 61.7,
    "text": "[ space-string ] where — digit is a string of one or more of the digits 0 throug"
-  },
-  {
-   "clause": "15.69.3",
-   "follows": "AR1",
-   "digest": "4b5713db4420",
-   "order": 0,
-   "page": 928,
-   "level": "continues the rule (read on the page)",
-   "x_offset_pt": null,
-   "text": "> **Figure notes (NUMVAL-F argument-1 content format syntax diagram).** Nothing ",
-   "read_on_page": 928
   },
   {
    "clause": "15.69.3",

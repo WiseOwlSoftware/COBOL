@@ -878,7 +878,7 @@ public static class CobolDate
     /// argument at max(receiver scale, 6): measured under <c>ARITHMETIC IS STANDARD-DECIMAL</c> with
     /// <c>WS-S PIC 9(5)V9(8) VALUE 3661.12345678</c>, <c>COMBINED-DATETIME(1, WS-S)</c> displayed
     /// 1.0366112345678 while <c>COMBINED-DATETIME(1, WS-S + 0)</c> — the same value through a §2023:15.3 type-10
-    /// arithmetic expression — displayed 1.03661123456, and §2023:15.4.1 NOTE 2's relation condition
+    /// arithmetic expression — displayed 1.03661123456, and §2023:15.4.1 r1's relation condition (its NOTE 2)
     /// <c>function-identifier = equivalent-arithmetic-expression</c>, which "will evaluate to true", evaluated
     /// FALSE.</para>
     /// <para>The division is by a power of ten, so it is exact on a decimal carrier at every argument scale; it

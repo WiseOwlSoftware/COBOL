@@ -1073,11 +1073,11 @@
   },
   "15.4.1": {
    "title": "Numeric and integer functions",
-   "ordinals": 6,
-   "lists": 2,
-   "longest": 4,
+   "ordinals": 2,
+   "lists": 1,
+   "longest": 2,
    "disposition": "rules",
-   "shape": "multi-sublist",
+   "shape": "single-list",
    "kind": "RV",
    "why": "ADMITTED 2026-08-04 (fix-queue PB29). SS15.4.1 states the RETURNED VALUE rules for numeric and integer functions, including r1 'the returned value shall equal the value of the equivalent arithmetic expression' (cite.py --check OK) - the rule PB38 and the D3 design correction both turn on, cited repeatedly while it sat OUTSIDE the denominator. Kind RV per SS5.3.5, 'Returned value rules define how the arguments are used to derive the result of an intrinsic function' (--check OK); its parent SS15.4 is titled 'Returned values'. THIS ALSO EXPLAINS THE STANDING PARSE GAP: the extractor has long reported 'RV SS15.4 (Returned values)' as a recognised block yielding ZERO rules, unowned. SS15.4's rules are not missing - they live in the SS15.4.1 sub-clause, whose prose heading the KINDS map does not recognise. Same defect class as PB29, one level down."
   },
