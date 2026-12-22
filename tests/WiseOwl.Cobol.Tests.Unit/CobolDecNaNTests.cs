@@ -77,7 +77,7 @@ public sealed class CobolDecNaNTests
             Action[] signaling =
             [
                 () => CobolFloat.SignalInvalid(Signaling64),
-                () => CobolFloat.SignalInvalid(CobolFloat.WidenContent(BitConverter.UInt32BitsToSingle(0x7F80_0001))),
+                () => CobolFloat.SignalInvalid(CobolFloat.WidenContent(CobolFloat.FromBinary32Bits(0x7F80_0001))),
                 () => CobolDec.CompareOrder(Quiet, Two, 1),
             ];
             foreach (Action raise in signaling)

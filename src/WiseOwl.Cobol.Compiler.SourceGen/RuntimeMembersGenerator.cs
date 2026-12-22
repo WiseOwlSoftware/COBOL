@@ -145,7 +145,13 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             {
                 if (type.DeclaredAccessibility != Accessibility.Public) errors.Add($"{type} is marked [GeneratedCodeCallable] but is not public");
                 else if (type.TypeKind == TypeKind.Interface) AddInterfaceSlots(type);
-                else AddType(type);
+                else
+                {
+                    AddType(type);
+                    // a `with` expression over a marked record class calls its compiler-written copy method, which no attribute can mark (the CIL writers name it)
+                    if (type is { IsRecord: true, IsReferenceType: true, IsAbstract: false })
+                        foreach (IMethodSymbol copy in type.GetMembers("<Clone>$").OfType<IMethodSymbol>()) AddMethod(copy);
+                }
             }
             foreach (ISymbol member in type.GetMembers())
             {
