@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.6-L2.6",
+ "rule-digest": "75698d6bf067",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#__CobolInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeCase",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/w67q_pb1500_universal_no_match; conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations",
+ "notes": "§2014:9.3.6 step 6: no matching method sets EC-OO-METHOD; the handled lines would read EC-OO-UNIVERSAL or vanish if the search bound by name."
+}

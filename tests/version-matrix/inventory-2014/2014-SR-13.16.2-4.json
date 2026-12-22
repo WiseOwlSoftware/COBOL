@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-4",
+ "rule-digest": "ef56ee7d569c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenLeadingClausePosition",
+ "test-ref": "conformance:cases/13.16-Data-description/pb1280-redefines-after-picture; conformance:cases/13.16-Data-description/pb486-typedef-not-first; conformance:cases/13.16-Data-description/pb486_leading_clauses; conformance:cases/13.16-Data-description/pb488-typedef-filler",
+ "notes": "If position checking broke, REDEFINES after PICTURE or TYPEDEF after PICTURE would compile. Arms: REDEFINES position, pb1280-redefines-after-picture; TYPEDEF position, pb486-typedef-not-first; TYPEDEF needs a data-name, pb488-typedef-filler; any order for the rest, pb486_leading_clauses; REDEFINES directly after the level-number without a name, probe only."
+}

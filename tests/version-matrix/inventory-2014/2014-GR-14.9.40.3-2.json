@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.40.3-2",
+ "rule-digest": "e5579a9916d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#ArithmeticBinder.BindSubtract",
+ "test-ref": "conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/2002-GR-14_8_40_3-2-2; conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/2002-GR-14_8_40_3-2; conformance:cases/14.9.44-SUBTRACT/pb228_subtract_standard_decimal_order",
+ "notes": "Subtracting in the other direction or storing elsewhere changes the GIVING results. Arms: GIVING stores: 2002-GR-14_8_40_3-2-2; standard arithmetic: 2002-GR-14_8_40_3-2; standard-decimal: pb228; standard-binary: documented non-support."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.6-3",
+ "rule-digest": "d537c761fb49",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitCompute",
+ "test-ref": "conformance:cases/14.7.7-Arithmetic-statements/w59_rounded_final_transfer_only; conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_7-3",
+ "notes": "§2014:14.7.6 GR3. Rounding intermediates or ignoring the 14.6.8 truncation would change T=0.9 / U=2.0 in w59. Standard-binary is declined."
+}

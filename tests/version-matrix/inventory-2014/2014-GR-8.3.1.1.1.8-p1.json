@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1.8-p1",
+ "rule-digest": "fb0db1fa9891",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#DynamicLengthStructureBind; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure; conformance:cases/12.3.7-SPECIAL-NAMES/pb1094_dynamic_length_structure_record_image",
+ "notes": "§2014:8.3.1.1.1.8 p1. If the name did not select the declared layout, pb829_dynamic_length_structure would not print the 65535/32767/70000 lengths. Arms: name specifies the layout (pb829); relationship established in SPECIAL-NAMES (pb829 declares there; an undeclared name is probe only: COBOL2258)."
+}

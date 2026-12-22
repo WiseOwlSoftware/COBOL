@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-7",
+ "rule-digest": "fc8b1dca4ad5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#MnemonicDevice; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FeatureAdvancing; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConfigurationNames.cs#MnemonicNamed",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2spn01_device_mnemonic_accept_display; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-7; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2spn03_set_device_mnemonic",
+ "notes": "§2014:12.3.6.2 SR7: DISPLAY and ACCEPT accept a device mnemonic while WRITE ADVANCING and SET refuse it (all run at 2014)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-8",
+ "rule-digest": "b19987de9228",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames; src/WiseOwl.Cobol.Compiler/Binding/ImplementorNameEntry.cs#ImplementorNameEntry; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindImplementorNameEntry",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb862-unavailable-device-name; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2spn01_device_mnemonic_accept_display",
+ "notes": "§2014:12.3.6.2 SR8 is implementor-defined (documented, docs/conformance/7/DOC-A.1-189.md and 191): an unlisted name is refused COBOL2241 and listed ones are accepted (run at 2014)."
+}

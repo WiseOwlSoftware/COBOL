@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.3.4-p9",
+ "rule-digest": "e868bc1337ff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.ConvertLine",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-GR-6_2_4-p9",
+ "notes": "§2014:6.3.4 p9. Without the implied space, WS-A and B on two lines would join into WS-AB and the output XY would change."
+}

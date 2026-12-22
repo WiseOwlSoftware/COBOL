@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.33.3-24",
+ "rule-digest": "d2228be59894",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#KeySuppressionOf",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/pb5579_indexed_write_rewrite_keys_2002; conformance:cases/_unassigned/ca17_indexed_rewrite_collating",
+ "notes": "§2014:14.9.33.3 GR24: a) '21', b) '23', c) '22', with no update and the record area unaffected (pb5579), and equality by the file's collating sequence (ca17: 'a123' rewrites 'A123' with '00'; an ordinal compare would print '21'). ca17 declares accept 2002 only and matched when run at 2014. A probe under ALSO also got '22' for an alternate key equal only by collating sequence."
+}

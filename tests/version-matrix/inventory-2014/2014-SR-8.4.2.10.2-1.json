@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.10.2-1",
+ "rule-digest": "c1cb7771d108",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.NullAdmittingOperand; src/WiseOwl.Cobol.Compiler/Binding/PredefinedNullRule.cs#PredefinedNullRule.Report",
+ "test-ref": "conformance:cases/8.4.2.10@2002-Predefined-address/2002-SR-8_4_2_10_2-1; conformance:cases/8.4.3.1-Identifier/pb1427_null_operand_model; conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb148-display-null",
+ "notes": "§2014:8.4.2.10.2 SR1 lists where NULL may stand. Arms: SET sender and relation (2002-SR case); INITIALIZE (pb1427 model); a context outside the list is refused COBOL2576 (pb148); program-prototype and function argument (probe only, callfn matches); non-prototype CALL USING NULL refused COBOL9500 (probe only). A method-invocation argument is accepted by this rule but fails at run time at 2014: that defect is recorded under 2014-GR-9.3.6-L3.4 and L3.5."
+}

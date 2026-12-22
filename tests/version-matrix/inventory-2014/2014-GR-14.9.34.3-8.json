@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.34.3-8",
+ "rule-digest": "6ad429e2b247",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearchAll",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/l1_search_all_index_and_others",
+ "notes": "§2014:14.9.34.3 GR8: the first index-name is the search index and the second stays unchanged; varying the other index changes the printed values."
+}

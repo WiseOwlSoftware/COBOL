@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.45.2-8",
+ "rule-digest": "8dafcc28bf04",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#RenamesRangeFault",
+ "test-ref": "conformance:cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-strong-object; conformance:cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-strong-pointer; conformance:cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-strong-subgroup; conformance:cases/13.18.45-RENAMES/pb1284-renames-dynamic-in-range; conformance:cases/13.18.45-RENAMES/pb1284-renames-odo-in-range",
+ "notes": "§2014:13.18.45.2 SR8. Arms, each a refusal that would be accepted: object (strong-object), pointer (strong-pointer), strongly-typed item or subordinate (strong-subgroup, COBOL5992), variable-length data item (dynamic-in-range), occurs-depending table (odo-in-range)."
+}

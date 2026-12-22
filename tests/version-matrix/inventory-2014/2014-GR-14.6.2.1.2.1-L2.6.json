@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.2.1.2.1-L2.6",
+ "rule-digest": "0069a6ac8af2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#ValueInitializer",
+ "test-ref": "conformance:cases/14.6.2.3-Initial-and-last-used-states-of/GR-14_6_2_3_2-L2_7",
+ "notes": "§2014:14.6.2.1.2.1 GRL2.6. A dynamic-length item without VALUE has length 0 in initial state (LEN=0 and INITIAL LENGTH ZERO would change)."
+}

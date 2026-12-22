@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.8.1.2-9",
+ "rule-digest": "f22f051603e2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#RaisingMismatches; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#MethodConformanceMismatches",
+ "test-ref": "conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb972_raising_conformance; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb972-raising-exception-name-differs; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb972-raising-class-not-in-interface; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb972-raising-interface-not-inherited; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb972-raising-override-widens",
+ "notes": "If the RAISING check broke, the four refusal cases would compile. Arms: a) exception-name, pb972-raising-exception-name-differs; b) superclass or instance-implemented interface accepted, pb972_raising_conformance W1/W2, and a class absent from interface-1 refused, pb972-raising-class-not-in-interface; FACTORY added refused, pb972-raising-override-widens; FACTORY matched accepted and FACTORY dropped refused, probe only; interface implemented by the factory object, probe only (not probed); c) inheriting interface accepted (W3) and unrelated one refused, pb972-raising-interface-not-inherited."
+}

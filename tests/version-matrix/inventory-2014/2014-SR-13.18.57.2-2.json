@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-2",
+ "rule-digest": "a19133e409d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-2-2",
+ "notes": "§2014:13.18.57.2 SR2. Subordinate entry after TYPE refused (2002-SR2-2-2, COBOL1537). Level-88 entry after TYPE: probe only (refused COBOL1537)."
+}

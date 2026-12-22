@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.3.2-3",
+ "rule-digest": "a952d94abf1e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#RepertoireViolation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BOOL_BODY; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#Screen",
+ "test-ref": "conformance:cases/8.3.3.4-Boolean-literals/w73a-hex-boolean-literal-non-hex-digit; conformance:cases/8.3.3.4-Boolean-literals/w73a_prefix_literal_beside_named_item",
+ "notes": "§2014:8.3.1.2.3.2 SR3. Non-hex digit refused (w73a boolean); hex boolean accepted and applied (prefix-literal case)."
+}

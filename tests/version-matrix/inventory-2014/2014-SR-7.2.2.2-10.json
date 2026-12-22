@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2.2.2-10",
+ "rule-digest": "09cf81383637",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#Characters",
+ "test-ref": "conformance:cases/7.1.2.2@2002-COPY-STATEMENT/g2-copy-replacing-word-operands; conformance:cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-6; conformance:cases/7.1.2.2@2002-COPY-STATEMENT/pb5085-replacing-directive-indicator",
+ "notes": "§2014:7.2.2.2 SR10. Any other single word admitted (word-operands output changes if refused or not applied); 'COPY' refused as word-1 (1985-SR-XII_2_3-6, COBOL7006 at 2014); word-2 probed, refused; directive indicator refused (pb5085); comment indicator: probe only, *> starts a comment so the operand is missing (COBOL2449)."
+}
