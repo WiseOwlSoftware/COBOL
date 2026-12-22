@@ -155,10 +155,10 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} RETURNING");
         }
 
-        // ⛔ THE RESULT TEMPORARY HAS NO CATEGORY RESTRICTION (§2023:8.4.3.2.4 GR1 — the temp's "description, class, and
-        // category" ARE the RETURNING item's; §2023:14.2.2 SR5 places NO category restriction on a function's RETURNING
-        // item). Every category the data model can describe — fixed-point and floating-point
-        // numeric, alphanumeric/alphabetic, numeric-edited, national, boolean, index, data pointer, object
+        // ⛔ THE RESULT TEMPORARY HAS NO CATEGORY RESTRICTION OF ITS OWN (§2023:8.4.3.2.4 GR1 — the temp's "description, class,
+        // and category" ARE the RETURNING item's). The one category a function cannot return, index (§2023:13.18.60.3 SR10), is
+        // refused at the function's own header (ProcedureHeaderScreen.ReturningIndexItem), not here. Every category the data model can describe — fixed-point and floating-point
+        // numeric, alphanumeric/alphabetic, numeric-edited, national, boolean, data pointer, object
         // reference, and a group of any shape (character image, binary / packed / float leaves, strongly typed,
         // internal REDEFINES, variable length) — is carried: the temp clones the full description, every operand
         // chokepoint maps the read to a BoundFieldOperand (category drives MOVE Table-16 legality, relation class
