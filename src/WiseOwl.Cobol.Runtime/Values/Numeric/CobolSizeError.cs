@@ -52,6 +52,11 @@ public sealed class CobolSizeError : CobolFatalException
     /// (checked, DOC-A.1-179), in the words of <paramref name="detail"/>.</summary>
     internal static CobolSizeError Overflow(string detail) => new(detail, ExceptionCatalog.SizeOverflow);
 
+    /// <summary>EC-SIZE-OVERFLOW, §2014:14.7.3.2 GR11a: the ROUNDED phrase's value is further from zero than an SDIDI holds.</summary>
+    internal static CobolSizeError RoundedPastSdidi() =>
+        new("the rounded value is further from zero than a standard-decimal intermediate data item permits "
+            + "(ISO §2014:14.7.3.2 GR11a — EC-SIZE-OVERFLOW)", ExceptionCatalog.SizeOverflow);
+
     /// <summary>EC-SIZE-UNDERFLOW: a nonzero intermediate nearer to zero than its range (§2023:8.8.1.5.2 GR2).</summary>
     internal static CobolSizeError Underflow(string detail) => new(detail, ExceptionCatalog.SizeUnderflow);
 
@@ -153,6 +158,6 @@ public sealed class CobolSizeError : CobolFatalException
     /// receiver's raise (<c>CobolNum.StoreOrRaise</c>). The raise of the activating element's §2023:14.2.3 GR9/GR10
     /// crossing COMPUTE into a floating-point formal (<c>CobolArgAdapt.LandForFormal</c>).</summary>
     public static CobolSizeError FloatTruncation(bool single) =>
-        new($"the value is further from zero than the {(single ? "binary32" : "binary64")} floating-point receiving item "
-            + "permits (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION)", ExceptionCatalog.SizeTruncation);
+        new($"the value is further from zero, or nearer to it, than the {(single ? "binary32" : "binary64")} floating-point receiving item "
+            + "permits (ISO §2023:14.7.5 cases 3 and 4 — EC-SIZE-TRUNCATION)", ExceptionCatalog.SizeTruncation);
 }

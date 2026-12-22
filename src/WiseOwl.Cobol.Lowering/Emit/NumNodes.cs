@@ -277,11 +277,14 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary><c>CobolExact.FromApproximation</c>.</summary>
     public EmitExpr ExactFromApproximation(EmitExpr real) => b.Call(RuntimeRefs.CobolExact.FromApproximation, null, real);
     /// <summary><c>FloatResultant.FromExact</c> / <c>FromExactOrRaise</c>: the final transfer of an exact value into a float receiver.</summary>
-    public EmitExpr ExactToBinary64(EmitExpr exact, CobolRounding mode, bool single, bool checkedTransfer) =>
-        b.Call(checkedTransfer ? RuntimeRefs.FloatResultant.FromExactOrRaise : RuntimeRefs.FloatResultant.FromExact, null, exact, Mode(mode), Flag(single));
+    public EmitExpr ExactToBinary64(EmitExpr exact, CobolRounding mode, bool single, bool checkedTransfer, bool underflowIsSizeError) =>
+        checkedTransfer
+            ? b.Call(RuntimeRefs.FloatResultant.FromExactOrRaise, null, exact, Mode(mode), Flag(single), Flag(underflowIsSizeError))
+            : b.Call(RuntimeRefs.FloatResultant.FromExact, null, exact, Mode(mode), Flag(single));
     /// <summary>⛔ THE ONE CHOICE OF <c>FloatResultant</c> ENTRY for a value's carrier (§2023:14.7.5 case 3: the transfer of an arithmetic value into a floating-point resultant): the
     /// unchecked landing, the checked one that answers whether it fit (<c>Try…</c>), the raising one an argument crossing with no SIZE ERROR phrase takes (<c>…OrRaise</c>, rule 4),
-    /// and the value's leading arguments (a binary64, an SDIDI, an unsigned-wide or a signed scaled value and its scale). The mode and the binary32 flag follow them.</summary>
+    /// and the value's leading arguments (a binary64, an SDIDI, an unsigned-wide or a signed scaled value and its scale). The mode and the binary32 flag follow them, and in a
+    /// checked entry whether an underflow is a size error (<see cref="FloatUnderflow"/>).</summary>
     public (MethodRef Store, MethodRef Try, MethodRef Raise, EmitExpr[] Leading) FloatResultantEntry(NumX value) => value switch
     {
         { Real: true } => (RuntimeRefs.FloatResultant.FromReal, RuntimeRefs.FloatResultant.TryFromReal, RuntimeRefs.FloatResultant.FromRealOrRaise, [value.Node]),
@@ -292,11 +295,13 @@ internal readonly struct NumNodes(EmitBuilder b)
             [NumValue.Widened(b, value.Node) ?? throw new InvalidOperationException("a floating-point resultant of a value no Int128 holds"), I(value.Scale)]),
     };
     /// <summary>The landing of <paramref name="value"/> in a floating-point resultant (<see cref="FloatResultantEntry"/>): the raising entry when <paramref name="raise"/>, else the
-    /// unchecked one.</summary>
-    public EmitExpr FloatResultantStore(NumX value, CobolRounding mode, bool single, bool raise)
+    /// unchecked one. <paramref name="underflowIsSizeError"/> is <see cref="FloatUnderflow"/>'s answer.</summary>
+    public EmitExpr FloatResultantStore(NumX value, CobolRounding mode, bool single, bool raise, bool underflowIsSizeError)
     {
         var (store, _, raising, leading) = FloatResultantEntry(value);
-        return b.Call(raise ? raising : store, null, [.. leading, Mode(mode), Flag(single)]);
+        return raise
+            ? b.Call(raising, null, [.. leading, Mode(mode), Flag(single), Flag(underflowIsSizeError)])
+            : b.Call(store, null, [.. leading, Mode(mode), Flag(single)]);
     }
     /// <summary><c>(exact).ToUnscaled(toScale, mode, checked)</c>.</summary>
     public EmitExpr ExactToUnscaled(EmitExpr exact, int toScale, CobolRounding mode, bool checkedTransfer) =>

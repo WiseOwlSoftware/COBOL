@@ -1224,8 +1224,8 @@ parsed-mask value type `CobolEdit.FloatMask` (parsed per call from the picture l
 carries — no per-item static field; the parse is a few dozen characters and the image store dominates) and the
 entry points `FormatFloatStore(value, picture, mode, …)` (an Int128+scale, a `CobolDec` or a `double` sender — the
 UNCHECKED store; the caller names the landing: a MOVE passes TRUNCATION, the no-phrase arithmetic store the
-receiver's own §2023:14.7.4.3 mode), `TryFormatFloat(…, out image, mode)` (the CHECKED arithmetic store — false on either
-divergence and on a PROHIBITED-inexact significand, §2023:14.7.4.3 GR7),
+receiver's own §2023:14.7.4.3 mode), `TryFormatFloat(…, out image, mode, underflowIsSizeError, …)` (the CHECKED arithmetic store — false on
+overflow, on underflow where the edition makes it a size error (`FloatUnderflow`, the lowering's one statement of that rule), and on a PROHIBITED-inexact significand, §2023:14.7.4.3 GR7),
 `DeEditFloat(image, picture, …, blankWhenZero) → CobolDec` (an all-spaces image of a BLANK WHEN ZERO item is zero,
 §2023:13.18.8.4 GR3; under EC-DATA-INCOMPATIBLE checking the de-edited value is re-rendered through `FormatFloatCore` with the
 item's BLANK WHEN ZERO and must reproduce the image — the fixed-point `DeEdit`'s round trip, so an un-normalized
@@ -1236,7 +1236,7 @@ mode (TRUNCATION for a MOVE, §2023:14.6.8.4 GR2; the receiver's ROUNDED [MODE] 
 applicable rounding specifications"), then render — no float on the store path (a binary64 sender enters
 through `CobolDec.FromBinary64ToOdd`, its exact value). (8) the MOVE overflow "undefined" content is PINNED to the saturated extreme image
 (all-nines significand at the maximum exponent, the value's sign) — a CONFORMANCE.md determination; MOVE
-underflow is the rule-8 zero image with no exception; the arithmetic store raises the size error on BOTH
+underflow is the rule-8 zero image with no exception; the arithmetic store raises the size error on overflow at every edition and on underflow by the edition's rule (`FloatUnderflow`)
 (receiver unchanged), and names EC-SIZE-TRUNCATION like every sibling receiver arm. (9) the §2023:15.43.4 / §2023:15.58.4 RV1 well-formedness rule is enforced AT THE FUNCTION REFERENCE:
 `HIGHEST-ALGEBRAIC` of a mask whose extreme exceeds the mode's intermediate (binary64 under NATIVE, decimal128
 under STANDARD-DECIMAL) is a diagnostic; the returned values are the all-nines-significand extremes (LOWEST = 0

@@ -84,7 +84,9 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// <summary>Puts the arithmetic <see cref="OperationArithmetic"/> decided in force for the operation now binding.</summary>
     public Scoped<bool>.RestoreScope InOperationArithmetic(bool native) => data.Procedure.NativeArithmeticOperation.Push(native);
 
-    private bool ArithmeticIsStandard => data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic == ArithmeticMode.Standard;
+    /// <summary>Whether the ARITHMETIC IS STANDARD clause governs the statement now binding (§2014:8.8.1.3: "Standard arithmetic is in effect when the
+    /// ARITHMETIC IS STANDARD clause is specified in the OPTIONS paragraph"), whatever arithmetic its operands put in force for an operation.</summary>
+    public bool ArithmeticIsStandard => data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic == ArithmeticMode.Standard;
 
     /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10) — the intrinsic binder resolves a
     /// function-name synonym / removal through it. <c>Empty</c> when there is no directive.</summary>

@@ -94,7 +94,7 @@ public static partial class CobolEdit
     /// ARITHMETIC store passes the receiver's own §2023:14.7.4.3 mode — ROUNDED applies to a floating-point edited
     /// resultant exactly as to any other, at the significand's digit count; a PROHIBITED value the significand cannot
     /// hold exactly raises <see cref="CobolSizeError.ProhibitedInexact"/> here (§2023:14.7.4.3 GR7), where
-    /// <see cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, EditRule[])"/> answers false.</para></summary>
+    /// <see cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, bool, EditRule[])"/> answers false.</para></summary>
     [GeneratedCodeCallable]
     public static string FormatFloatStore(Int128 value, int valueScale, string picture, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
         => FormatFloatStoreCore((BigInteger)value, -valueScale, picture, mode, blankWhenZero, commaMode, edits);
@@ -147,41 +147,42 @@ public static partial class CobolEdit
         return commaMode ? SwapSeparators(image) : image;
     }
 
-    /// <summary>The ARITHMETIC store (ISO §2023:14.7.5 cases 3 and 4 — both the size error condition, receiver unchanged):
-    /// false when the value is farther from zero OR nearer to zero than the mask permits, or when
+    /// <summary>The ARITHMETIC store (ISO §2023:14.7.5 cases 3 and 4, receiver unchanged):
+    /// false when the value is farther from zero than the mask permits, or nearer to zero where the statement's edition makes that
+    /// a size error (<paramref name="underflowIsSizeError"/>, the compiler's <c>FloatUnderflow</c>; otherwise the zero image), or when
     /// <paramref name="mode"/> is <see cref="CobolRounding.Prohibited"/> and the significand cannot be represented
     /// exactly (§2023:14.7.4.3 GR7: the size error condition exists and the resultant is unchanged) — the caller
     /// raises the size error and leaves the receiver alone — else the edited image in <paramref name="image"/>,
     /// the significand rounded to the mask's digits by <paramref name="mode"/> (§2023:14.7.4.3 rules 3 to 10).</summary>
     [GeneratedCodeCallable]
-    public static bool TryFormatFloat(Int128 value, int valueScale, string picture, out string image, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
-        => TryFormatFloatCore((BigInteger)value, -valueScale, picture, out image, mode, blankWhenZero, commaMode, edits);
+    public static bool TryFormatFloat(Int128 value, int valueScale, string picture, out string image, CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, EditRule[]? edits)
+        => TryFormatFloatCore((BigInteger)value, -valueScale, picture, out image, mode, underflowIsSizeError, blankWhenZero, commaMode, edits);
 
-    /// <summary>The unsigned-wide lane of <see cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, EditRule[])"/>
+    /// <summary>The unsigned-wide lane of <see cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, bool, EditRule[])"/>
     /// (distinctly named — see <see cref="FormatFloatStoreU"/>).</summary>
     [GeneratedCodeCallable]
-    public static bool TryFormatFloatU(UInt128 value, int valueScale, string picture, out string image, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
+    public static bool TryFormatFloatU(UInt128 value, int valueScale, string picture, out string image, CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, EditRule[]? edits)
     {
         var (sig, scale) = UnsignedWideSignificand(value, valueScale);
-        return TryFormatFloat(sig, scale, picture, out image, mode, blankWhenZero, commaMode, edits);
+        return TryFormatFloat(sig, scale, picture, out image, mode, underflowIsSizeError, blankWhenZero, commaMode, edits);
     }
 
-    /// <inheritdoc cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, EditRule[])"/>
+    /// <inheritdoc cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, bool, EditRule[])"/>
     [GeneratedCodeCallable]
-    public static bool TryFormatFloat(CobolDec value, string picture, out string image, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
-        => TryFormatFloatCore((BigInteger)value.Sig, value.Exp, picture, out image, mode, blankWhenZero, commaMode, edits);
+    public static bool TryFormatFloat(CobolDec value, string picture, out string image, CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, EditRule[]? edits)
+        => TryFormatFloatCore((BigInteger)value.Sig, value.Exp, picture, out image, mode, underflowIsSizeError, blankWhenZero, commaMode, edits);
 
-    /// <inheritdoc cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, EditRule[])"/>
+    /// <inheritdoc cref="TryFormatFloat(Int128, int, string, out string, CobolRounding, bool, bool, bool, EditRule[])"/>
     [GeneratedCodeCallable]
-    public static bool TryFormatFloat(double value, string picture, out string image, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
-        => TryFormatFloat(CobolDec.FromBinary64ToOdd(value), picture, out image, mode, blankWhenZero, commaMode, edits);
+    public static bool TryFormatFloat(double value, string picture, out string image, CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, EditRule[]? edits)
+        => TryFormatFloat(CobolDec.FromBinary64ToOdd(value), picture, out image, mode, underflowIsSizeError, blankWhenZero, commaMode, edits);
 
-    private static bool TryFormatFloatCore(BigInteger sig, int exp10, string picture, out string image, CobolRounding mode, bool blankWhenZero, bool commaMode, EditRule[]? edits)
+    private static bool TryFormatFloatCore(BigInteger sig, int exp10, string picture, out string image, CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, EditRule[]? edits)
     {
         var m = FloatMask.Parse(picture, commaMode, edits);
         string img = FormatFloatCore(NormalizeFloat(sig, exp10, m, mode), m, blankWhenZero, out var outcome);
         image = commaMode ? SwapSeparators(img) : img;
-        return outcome == FloatStoreOutcome.Ok;
+        return outcome == FloatStoreOutcome.Ok || (outcome == FloatStoreOutcome.Underflow && !underflowIsSizeError);
     }
 
     /// <summary>The core: normalize (§2023:14.6.8.4 GR1) by exact integer arithmetic to the mask's significand digit
@@ -248,10 +249,41 @@ public static partial class CobolEdit
         int maxExp = m.MaxExp;
         if (e > maxExp)   // the pinned saturated image
             return new NormalizedFloat(false, negative, Pow10.AsWide(m.SigDigits) - 1, maxExp, FloatStoreOutcome.Overflow);
-        // §2023:14.9.25.4 GR6d 4 b: a value nearer to zero than the receiver permits "is treated as zero" — so
-        // the value BEING STORED is zero and §2023:13.18.8.4 GR1 blanks.
-        if (e < -maxExp) return new NormalizedFloat(true, false, 0, 0, FloatStoreOutcome.Underflow);
+        if (e < -maxExp) return NearestTheBottom(a.ToString(System.Globalization.CultureInfo.InvariantCulture), exp10, negative, m, mode);
         return new NormalizedFloat(false, negative, (Int128)s, e, inexact ? FloatStoreOutcome.Inexact : FloatStoreOutcome.Ok);
+    }
+
+    /// <summary>A nonzero magnitude, its <paramref name="digits"/> × 10^<paramref name="exp10"/>, below the item's smallest nonzero one, 1 at the lowest exponent:
+    /// the mode chooses between the two values around it, zero and that one ("rounded to the nearest value that can be represented in the
+    /// resultant identifier", §2023:14.7.4.3 GR4, and its siblings). A value the mode rounds to zero is the underflow, and it is zero that is
+    /// stored (§2023:14.9.25.4 GR6d 4 b, "is treated as zero"; a MOVE truncates), so §2023:13.18.8.4 GR1 blanks. Under PROHIBITED neither is the
+    /// value's exact representation (GR7).</summary>
+    private static NormalizedFloat NearestTheBottom(string digits, int exp10, bool negative, in FloatMask m, CobolRounding mode)
+    {
+        if (mode == CobolRounding.Prohibited) return new NormalizedFloat(true, false, 0, 0, FloatStoreOutcome.Inexact);
+        // The smallest nonzero value is 10^bottom, and half of it is 5 at the next lower position: a value whose leading digit stands below that
+        // position is under the half, and one whose leading digit stands at it compares with it as its digits do with "5".
+        int bottom = m.SigDigits - 1 - m.SigScale - m.MaxExp;
+        int againstHalf = digits.Length - 1 + exp10 < bottom - 1 ? -1 : string.CompareOrdinal(digits.TrimEnd('0'), "5");
+        return RoundingRule.Bumps(RoundingRule.StepOf(mode, negative), truncatedIsOdd: false, againstHalf)
+            ? new NormalizedFloat(false, negative, Pow10.AsWide(m.SigDigits - 1), -m.MaxExp, FloatStoreOutcome.Ok)
+            : new NormalizedFloat(true, false, 0, 0, FloatStoreOutcome.Underflow);
+    }
+
+    /// <summary>⛔ §2014:14.7.3.2 GR11a — under standard-decimal arithmetic, "If the rounding specification would result in a value that is
+    /// farther from zero than is allowed for an SBIDI or SDIDI respectively, the EC-SIZE-OVERFLOW exception condition is set to exist, the
+    /// size error condition exists, and the content of the resultant identifier is unchanged." The SDIDI's largest value has 34 nines, so
+    /// a value the significand's fewer digits round up can pass it, and an item whose exponent has four digits would hold the result. The
+    /// value itself when the rounding stays within the SDIDI, and when another condition is the store's outcome ("no other exception
+    /// condition has been raised in the rounding process"). The rule is COBOL-2014's alone (VCR row 7.151).</summary>
+    [GeneratedCodeCallable]
+    public static CobolDec RoundWithinSdidi(CobolDec value, string picture, CobolRounding mode, bool commaMode = false, EditRule[]? edits = null)
+    {
+        var m = FloatMask.Parse(picture, commaMode, edits);
+        var n = NormalizeFloat(value.Sig, value.Exp, m, mode);
+        return n is { Zero: false, Outcome: FloatStoreOutcome.Ok } && n.Exponent - m.SigScale + m.SigDigits - 1 > CobolDec.MaxAdjustedExp
+            ? throw CobolSizeError.RoundedPastSdidi()
+            : value;
     }
 
     /// <summary>⛔ THE VALUE A FLOATING-POINT NUMERIC-EDITED ITEM HOLDS FOR <paramref name="value"/> UNDER TRUNCATION — the

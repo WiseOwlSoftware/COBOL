@@ -314,6 +314,17 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                     + "usage — a numeric VALUE shall be a permissible value within the range the USAGE indicates (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.61.2 SR2", "§2023:13.18.63.3 SR2", y2014: "§2014:13.18.63.2 SR2") + "; "
                     + "the exponent range is implementor-defined, " + Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 item 3") + ")");
                 return raw;
+            //    SR2's second sentence — "The values specified shall be representable exactly in the subject of the entry, without truncation of
+            //    leading or trailing nonzero digits" — with exception b) for "a standard binary floating-point usage and the value is a noninteger
+            //    literal". ⛔ THE TERM IS THE LITERAL'S FORM: "An integer literal is a fixed-point numeric literal that contains no decimal point"
+            //    (§2023:8.3.3.3.2), so 16777217 is refused in a FLOAT-BINARY-32 item, which holds 24 significant bits, while 16777217.0 and
+            //    1.6777217E+7 are rounded. The other binary usages (FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED) are exception a), implementor-defined.
+            case PicCategory.Numeric when isNumeric && !isFloatLit && UsageFamilies.IsStandardBinaryFloat(pic.Usage)
+                && !NumericLiteral.IntegerIsExactInBinaryFloat(raw, pic.IsSingle):
+                Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: the VALUE literal {raw} is not representable exactly in the item's "
+                    + $"{(pic.IsSingle ? "FLOAT-BINARY-32 usage (24" : "FLOAT-BINARY-64 usage (53")} significant bits) — an integer literal shall not lose a nonzero "
+                    + "digit; only a noninteger literal may be rounded (ISO " + Edition.Edition.CiteFrom2014("§2014:13.18.63.2 SR2", "§2023:13.18.63.3 SR2") + ")");
+                return raw;
             //    §2023:13.18.63.3 SR6 — a numeric-edited subject's numeric literal shall be of ITS form: "literals for
             //    fixed-point formats shall be specified as fixed-point, while literals for floating-point formats
             //    shall be specified as floating-point, though the figurative constant ZERO or ZEROES and the integer

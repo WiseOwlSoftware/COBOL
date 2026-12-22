@@ -408,11 +408,29 @@ internal static class NumericMove
     }
 
     /// <summary>The capacity-checked twin of <see cref="EditedFloat"/> (<c>CobolEdit.TryFormatFloat</c>, §2023:14.7.5 cases 3 and 4 and §2023:14.7.4.3 GR7's
-    /// PROHIBITED-inexact), into <paramref name="image"/>, an <c>out</c> argument.</summary>
-    internal static EmitExpr TryEditedFloat(EmitBuilder b, NumX value, DataItem target, CobolRounding mode, EmitExpr image)
+    /// PROHIBITED-inexact), into <paramref name="image"/>, an <c>out</c> argument. <paramref name="underflowIsSizeError"/> is <see cref="FloatUnderflow"/>'s answer for the
+    /// statement.</summary>
+    internal static EmitExpr TryEditedFloat(EmitBuilder b, NumX value, DataItem target, CobolRounding mode, bool underflowIsSizeError, EmitExpr image)
     {
         var (_, tryStore, leading) = FloatEditEntry(b, value);
-        return b.Call(tryStore, null, [.. leading, b.Constant(Text, target.OperandPic!.EditMask!), image, RoundingMode(b, mode), .. FloatEditTail(b, target)]);
+        return b.Call(tryStore, null, [.. leading, b.Constant(Text, target.OperandPic!.EditMask!), image, RoundingMode(b, mode),
+            b.Constant(Bool, underflowIsSizeError), .. FloatEditTail(b, target)]);
+    }
+
+    /// <summary>⛔ §2014:14.7.3.2 GR11a BEFORE THE STORE OF AN ARITHMETIC RESULT into a floating-point numeric-edited resultant: under standard-decimal arithmetic a value
+    /// the ROUNDED phrase takes past the SDIDI's largest raises EC-SIZE-OVERFLOW (<c>CobolEdit.RoundWithinSdidi</c>), so the resultant is unchanged. Only an item whose
+    /// exponent has four digits could hold it, a TRUNCATION never leaves the range, and the rule is COBOL-2014's
+    /// (<see cref="DialectBehavior.RoundedResultMayExceedSdidi"/>), so every other store reads the value as it is.</summary>
+    internal static NumX RoundedWithinIntermediate(EmitContext ctx, NumX value, PicInfo pic, CobolRounding mode)
+    {
+        if (!value.Dec || mode is CobolRounding.Truncation or CobolRounding.Prohibited
+            || ctx.CurrentOptions.Arithmetic != ArithmeticMode.StandardDecimal
+            || DialectBehaviors.IsActive(DialectBehavior.RoundedResultMayExceedSdidi, ctx.Data.DialectLevel)
+            || CobolEdit.FloatMask.Parse(pic.EditMask!, pic.DecimalPointIsComma).ExpDigits < 4)
+            return value;
+        var b = ctx.NodeBuilder;
+        return value with { Node = b.Call(RuntimeRefs.CobolEdit.RoundWithinSdidi, null, value.Node, b.Constant(Text, pic.EditMask!), RoundingMode(b, mode),
+            b.Constant(Bool, pic.DecimalPointIsComma), EditRules(b, pic)) };
     }
 
     /// <summary>The configuration a floating-point edit takes after its mode: BLANK WHEN ZERO, DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and the PICTURE EDITING
@@ -430,14 +448,14 @@ internal static class NumericMove
     private static (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatEditEntry(EmitBuilder b, NumX value) => value.Carrier switch
     {
         NumXCarrier.Binary64 when value.Approximate => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromApproximation, null, value.Node)]),
+            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromApproximation, null, value.Node)]),
         NumXCarrier.Binary64 => (RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_Double_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray, [value.Node]),
+            RuntimeRefs.CobolEdit.TryFormatFloat_Double_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [value.Node]),
         NumXCarrier.Sdidi => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray, [value.Node]),
+            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [value.Node]),
         NumXCarrier.UnsignedWide => (RuntimeRefs.CobolEdit.FormatFloatStoreU, RuntimeRefs.CobolEdit.TryFormatFloatU, [value.Node, b.Constant(Int, value.Scale)]),
         _ => (RuntimeRefs.CobolEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_Int128_Int32_String_RefString_CobolRounding_Boolean_Boolean_EditRuleArray,
+            RuntimeRefs.CobolEdit.TryFormatFloat_Int128_Int32_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray,
             [NumValue.Widened(b, value.Node) ?? throw new InvalidOperationException("a floating-point edited resultant of a value no Int128 holds"), b.Constant(Int, value.Scale)]),
     };
 
