@@ -3939,9 +3939,7 @@ A locale provides a specification of cultural elements for use at runtime. Cultu
 | LC_MONETARY | Monetary formatting |
 | LC_NUMERIC | Numeric formatting |
 | LC_TIME | Date and time formats |
-| LC_ALL | Locale-categories LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, |
-
-LC_NUMERIC, and LC_TIME, and any other categories included in the locale.
+| LC_ALL | Locale-categories LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, LC_NUMERIC, and LC_TIME, and any other categories included in the locale. |
 
 Locale category names, the details of locale-categories, and locale field names are specified in ISO/IEC 9945:2009, clause 7, Locale. The format and implementation of locales may differ from those specifications provided that logically-equivalent functionality is supported.
 
@@ -3977,35 +3975,23 @@ The set of cultural elements constituting LC_ALL may include categories and cult
 
 The following locale field names are referenced in the COBOL specification in order to clarify processing:
 
-Category Field name Description
-
-LC_MONETARY
-
-| int_curr_symbol | international currency symbol |
-|---|---|
-| currency_symbol | local currency symbol |
-
-   mon_decimal_point decimal delimiter
-
-   mon_thousands_sep string used to group digits to the left of the decimal delimiter
-
-| mon_grouping | size of each group of digits |
-|---|---|
-| positive_sign | string used to indicate nonnegative valued quantities |
-| negative_sign | string used to indicate negative-valued quantities |
-| int_frac_digits | number of fractional digits to the right of the decimal delimiter |
-| frac_digits | number of fractional digits to the right of the decimal delimiter |
-| p_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for |
-
-a nonnegative quantity
-
-   n_cs_precedes indicator of whether the currency symbol precedes or succeeds the value for a negative quantity
-
-LC_TIME
-
-| d_fmt | date representation |
-|---|---|
-| t_fmt | time representation |
+| Category | Field name | Description |
+|---|---|---|
+| LC_MONETARY |  |  |
+|  | int_curr_symbol | international currency symbol |
+|  | currency_symbol | local currency symbol |
+|  | mon_decimal_point | decimal delimiter |
+|  | mon_thousands_sep | string used to group digits to the left of the decimal delimiter |
+|  | mon_grouping | size of each group of digits |
+|  | positive_sign | string used to indicate nonnegative valued quantities |
+|  | negative_sign | string used to indicate negative-valued quantities |
+|  | int_frac_digits | number of fractional digits to the right of the decimal delimiter |
+|  | frac_digits | number of fractional digits to the right of the decimal delimiter |
+|  | p_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a nonnegative quantity |
+|  | n_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a negative quantity |
+| LC_TIME |  |  |
+|  | d_fmt | date representation |
+|  | t_fmt | time representation |
 
 ## Page 100
 
@@ -19374,7 +19360,7 @@ MOVE screen-item TO receiving-field
 
 ## Page 489
 
-2\. If the EC-DATA-INCOMPATIBLE exception condition does not exist, control is transferred to the end of the ACCEPT statement and the NOT ON EXCEPTION phrase, if specified, is ignored.
+   2\. If the EC-DATA-INCOMPATIBLE exception condition does not exist, control is transferred to the end of the ACCEPT statement and the NOT ON EXCEPTION phrase, if specified, is ignored.
 
 ## Page 490
 
@@ -27420,9 +27406,11 @@ The type of this function depends upon the argument types as follows:
 
 ## Page 716
 
-$\*\*,\*\*9.99 0\
-BINARY-CHAR SIGNED -128 (assuming an 8-bit twos-complement representation)\
-BINARY-CHAR UNSIGNED 0 (assuming an 8-bit twos-compliment representation)
+| | |
+|---|---|
+| $\*\*,\*\*9.99 | 0 |
+| BINARY-CHAR SIGNED | -128 (assuming an 8-bit twos-complement representation) |
+| BINARY-CHAR UNSIGNED | 0 (assuming an 8-bit twos-compliment representation) |
 
 ## Page 717
 
@@ -28032,11 +28020,11 @@ The type of this function is numeric.
 
    (FUNCTION SUM (
 
-(argument-2<sub>1</sub> / (1 + argument-1) \*\* 1)
+   (argument-2<sub>1</sub> / (1 + argument-1) \*\* 1)
 
-...
+   ...
 
-(argument-2<sub>n</sub> / (1 + argument-1) \*\* n)))
+   (argument-2<sub>n</sub> / (1 + argument-1) \*\* n)))
 
    where argument-1 and argument-2<sub>i</sub> in the terms of the SUM function are the same as the arguments for the PRESENT-VALUE function itself.
 
@@ -28819,11 +28807,11 @@ The type of this function is numeric.
 
    (FUNCTION SUM (
 
-((argument-1<sub>1</sub> – FUNCTION MEAN (argument-list)) \*\* 2)
+   ((argument-1<sub>1</sub> – FUNCTION MEAN (argument-list)) \*\* 2)
 
-...
+   ...
 
-((argument-1<sub>n</sub> – FUNCTION MEAN (argument-list)) \*\* 2)) / n)
+   ((argument-1<sub>n</sub> – FUNCTION MEAN (argument-list)) \*\* 2)) / n)
 
    where argument-list is the argument-1 list for the VARIANCE function itself and argument-1<sub>i</sub> is the ith argument of the argument-1 list for the VARIANCE function itself.
 

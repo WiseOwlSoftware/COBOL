@@ -54,7 +54,7 @@ extractor's own `ORDINAL`), and runs to the next row's anchor in the same clause
 are the rule. A row that cannot be anchored is a drift of the catalog from the transcription and FAILS the citation
 that names it (`unanchored`; the self-test anchors every row of every held catalog). The committed catalogs are the
 extractor's current output (the RULE CATALOG audits fail on a stale one), so the boundaries are the extractor's.
-An edition with NO catalog (2014 until its catalog lands; 2002's landed with kb/Work PB5256) is checked in LABEL MODE: its rule
+An edition with NO catalog is checked in LABEL MODE (no held edition is; the self-test plants one): its rule
 blocks are the clauses the catalog's own kind table types by their heading (`extract_rule_catalog.kind_of`), its
 rules run from one column-0 rule label to the next (`LABELS`, the reader of sub-items in every edition), and every
 verdict reached that way carries `LABEL_MODE_MARK`: it is never a silent fall back to checking the clause alone.
@@ -560,7 +560,10 @@ class RuleBook:
         return self._items[rule]
 
     def item_paths(self, rule: Rule) -> list[tuple[str, ...]]:
-        """Every sub-item path `rule` prints, in order."""
+        """Every sub-item path `rule` prints, in order. A paragraph or a table row is cited whole (`citation.UNIT_RULE`
+        carries no path), so a list lettered inside one (`§2014:7.2 p7`) gives none."""
+        if rule.unit and not ITEM_LABEL.fullmatch(rule.unit):
+            return []
         return list(dict.fromkeys(t for _i, t, is_label in self.items(rule) if is_label))
 
     def text_of(self, rule: Rule, path: tuple[str, ...] = ()) -> list[str]:
@@ -1479,7 +1482,7 @@ def _planted_two_tables_reads() -> tuple[str, ...]:
 
 def self_test() -> int:
     """Each guard is shown to FIRE on its defect and to stay SILENT on its neighbour, in
-    every edition the tree holds: 1985, 2002 and 2023 against their catalogs, 2014 in LABEL MODE, and a planted 2002
+    every edition the tree holds against its catalog, and a planted 2002
     transcription and catalog for both modes on one small text."""
     lines, cls = load(2023)
 
@@ -1652,7 +1655,7 @@ def self_test() -> int:
         ("2023: a designator form the checker does not read fails by name, never on the clause alone",
          resolve(citation.Citation(2023, "14.9.8.4", "GR1..2"), q23).kind == "designator-not-understood"
          and _refused("§2023:14.9.8.4 GR1..2")),  # citation-audit: example
-        # 2002 against its catalog (kb/Work PB5256): no verdict marked; 2014 has none yet: LABEL MODE, every verdict marked.
+        # 2002 and 2014 against their catalogs: no verdict marked.
         ("2002: GR99 fails", fails("§2002:14.8.21.3 GR99", q02, "no-ordinal")),  # citation-audit: example
         ("2002: the wrong ordinal fails naming GR1; GR1 passes, against the catalog (unmarked)",
          fails("§2002:14.8.21.3 GR2", q02, "text-not-in-rule", "GR1")
@@ -1660,9 +1663,9 @@ def self_test() -> int:
         ("2002: a one-character quotation fails; a clause with no syntax rules cited SR1 fails",
          fails("§2002:14.8.21.3 GR1", "x", "quote-too-short")
          and fails("§2002:14.8.21.3 SR1", q02, "no-rule-list")),  # citation-audit: example
-        ("2014 LABEL MODE: GR6c with item b)'s text fails naming GR6b (the reviewer's case); GR6b passes",
+        ("2014: GR6c with item b)'s text fails naming GR6b (the reviewer's case); GR6b passes",
          fails("§2014:13.18.14.3 GR6c", q14, "text-not-in-rule", "GR6b") and v("§2014:13.18.14.3 GR6b", q14).ok),
-        ("2014 LABEL MODE: SR1 with SR2's text fails; SR2 passes",
+        ("2014: SR1 with SR2's text fails; SR2 passes",
          fails("§2014:14.9.23.2 SR1", "File-name-1 shall be described in a sort-merge file description entry",
                "text-not-in-rule", "SR2")
          and v("§2014:14.9.23.2 SR2", "File-name-1 shall be described in a sort-merge file description entry").ok),

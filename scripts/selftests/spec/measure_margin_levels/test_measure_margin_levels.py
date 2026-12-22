@@ -196,7 +196,7 @@ def case_06_a_typeset_pdf_reads_its_margin_from_its_layout(expect):
 
 def case_07_the_editions_that_measure_and_the_committed_2002_data(expect):
     expect.equal("1985 and every ISO edition whose margins are measured have a reader; 2023 is not measured yet",
-                 sorted(M.READERS), [1985, 2002])
+                 sorted(M.READERS), [1985, 2002, 2014])
     leads, after = M.READERS[2002]()
     recorded = M.load(2002)
     expect.equal("no refusal of the committed 2002 data and reading", M.refusals(after, recorded, M.readings(2002)), [])

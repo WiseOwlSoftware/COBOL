@@ -32,12 +32,12 @@ Usage:
     python scripts/spec/extract_rule_catalog.py --self-test     # the ISO arm on planted text, a correction applied
 
 THE ISO EDITIONS ARE ONE EXTRACTION OVER A TABLE (kb/Work PB5256). ISO/IEC 1989:2002 and ISO/IEC 1989:2023 are built
-alike, so `extract` reads both and `ISO` holds what differs between them (`IsoEdition`: a rule-bearing annex, the
+alike, as is ISO/IEC 1989:2014, so `extract` reads them all and `ISO` holds what differs between them (`IsoEdition`: a rule-bearing annex, the
 implementor-defined list's annex, the excluded and known-empty blocks, the conventions clause, the table of contents'
 form, the row form, and whether the transcription is reconciled yet). The 1985 standard is not built like ISO's (Roman
 sections, modules, levels and level-2 boxes, two amendments), so its arm is its own reader, `rule_catalog_1985.py`,
 which shares this module's heading rules, kind table, content-keyed scan and standing lists; `--edition` takes the
-edition from spec_pdf's one table, and an edition with no arm here (2014) exits naming the table.
+edition from spec_pdf's one table.
 
 WHAT IT CANNOT READ IS A FINDING, NEVER A GUESS (the owner's rule: "If it cannot be resolved, there is a problem/bug").
 Each is a `Finding` naming its kind, clause, line and PDF page, counted by kind (`FINDING_KINDS`). A reconciled edition
@@ -132,7 +132,17 @@ def furniture(year: int) -> re.Pattern[str]:
 # lines inside rule blocks, 37 distinct, and every single one is a group label (zero false positives). The
 # optional `#` prefix is matched so a transcription that heading-ifies one is absorbed rather than obeyed; those
 # are reported as transcription defects to repair (see `heading_labels` below), never silently tolerated.
-GROUP_LABEL = re.compile(r"^(?:#{1,6}\s+)?(?P<label>[A-Z][A-Z0-9 \-/&,]*)\s*$")
+# A FORMATS label may print its "and" in lowercase (§2014:13.18.63.2, page 440: "FORMATS 3, 4, and 5").
+GROUP_LABEL = re.compile(r"^(?:#{1,6}\s+)?(?P<label>[A-Z][A-Z0-9 \-/&,]*|FORMATS (?:\d+,? )+and \d+)\s*$")
+
+
+def group_label(lines: list[str], i: int) -> re.Match[str] | None:
+    """The in-clause group label line `i` is, or None. The line after a Markdown hard break (a trailing backslash) goes on
+    with its paragraph, whatever its letters: the last name of a printed column of names (§2014:8.11's
+    LOCALE-TIME-FROM-SECONDS) has a label's shape and is the list's text."""
+    return None if i and lines[i - 1].endswith("\\") else GROUP_LABEL.match(lines[i])
+
+
 # A top-level rule ordinal at the start of a line. The transcription uses BOTH "1)" and "1." — an earlier version
 # matched only "1)" and silently dropped every rule in §2023:8.8.3.2, §2023:11.9.11.2, §2023:13.18.24.3 and §2023:14.9.30.3. The
 # completeness self-check is what surfaced it; without it the denominator would have been quietly short.
@@ -216,7 +226,7 @@ INDENTED_ORDINAL = re.compile(r"^\s+(?P<n>\d+)\\?[.)]\s")
 # 8.8.4.6.3 and 8.8.4.7.4, each headed "General rule(s)"; §2002:8.8.1.3.1.3 "Rounding rules" (when a standard intermediate
 # data item is rounded) became §2023:11.9.11.2's General rules of the INTERMEDIATE ROUNDING clause, and 2023's own
 # intermediate-data-item lists (§2023:8.8.1.4.2, 8.8.1.5.2) are admitted as GR. A taxonomy clause headed "Rules"
-# (§2002:5.2, §2023:5.3) stays out through `IsoEdition.excluded_blocks`, which `extract` honours before it opens a block.
+# (§2002:5.2, §2014:5.3, §2023:5.3) stays out through `IsoEdition.excluded_blocks`, which `extract` honours before it opens a block.
 KINDS = {
     "syntax rule": "SR",
     "general rule": "GR",
@@ -224,7 +234,7 @@ KINDS = {
     "returned value rule": "RV", "returned value": "RV",
     "editing rule": "GR",       # §2023:13.18.40.5 — typed by §2023:5.3.3, not a new kind
     "precedence rule": "SR",    # §2023:13.18.40.6 — typed by §2023:5.3.2, not a new kind
-    "rounding rule": "GR",      # §2002:8.8.1.3.1.3 — a general rule by §2002:5.2.2, as §2023:11.9.11.2
+    "rounding rule": "GR",      # §2002:8.8.1.3.1.3, §2014:8.8.1.3.1.3.1-.4 — general rules by §2002:5.2.2, as §2023:11.9.11.2
     "rule": "GR",               # §2002:8.8.4.1.4.2, 8.8.4.1.5.2, 8.8.4.1.6.2 — as §2023:8.8.4.5.3-8.8.4.7.4
 }
 
@@ -252,6 +262,9 @@ def canonical_title(title: str) -> str:
     t = re.sub(r"\brules\b", "rule", t)
     t = re.sub(r"\barguments\b", "argument", t)
     t = re.sub(r"\bvalues\b", "value", t)      # §2023:15.69.4 "Returned values rules" — a THIRD pluralisation axis
+    # 2014 prints 2002's one "Rounding rules" clause as one per rounding mode (§2014:8.8.1.3.1.3.1, "Rounding rules for
+    # INTERMEDIATE ROUNDING IS NEAREST-AWAY-FROM-ZERO"): the same kind of block, qualified.
+    t = re.sub(r"^rounding rule for .+$", "rounding rule", t)
     return t
 
 
@@ -366,13 +379,13 @@ def ordinal_shape(body: list[str], ordinal: re.Pattern[str] = ORDINAL) -> dict |
 #: `§1985:VI.6.4.2`, since the base text and Amendment 1 both have an `A.2.1`) ⇒ its measured shape, its `disposition`
 #: (`rules` with its `kind`, `not-rules` with `why`, or `pending`, never a decision) and the reason.
 UNHARVESTED_OF = {year: REPO / "docs" / "rearchitecture" / f"spec-unharvested-rule-blocks{'' if year == 2023 else f'-{year}'}.json"
-                  for year in (1985, 2002, 2023)}
+                  for year in (1985, 2002, 2014, 2023)}
 #: THE STANDING LISTS of an edition, held once as data (element_standing.py): each catalog rule's
 #: `status` is read from them, by the one call every arm makes (`element_standing.apply`). 1985's is the obsolete list
-#: of §1985:C.1; 2002's are the archaic list of §2002:G.1 and the obsolete list of §2002:G.2; 2023's are the archaic
+#: of §1985:C.1; 2002's are the archaic list of §2002:G.1 and the obsolete list of §2002:G.2; 2014's those of §2014:F.1 and §2014:F.2; 2023's are the archaic
 #: list of §2023:F.1 and the obsolete list of §2023:F.2.
 STANDING_OF = {edition: REPO / "docs" / "rearchitecture" / f"spec-element-standing-{edition}.json"
-               for edition in (1985, 2002, 2023)}
+               for edition in (1985, 2002, 2014, 2023)}
 
 
 def catalog_path(year: int) -> pathlib.Path:
@@ -529,7 +542,7 @@ def iso_body(ed: IsoEdition, lines: list[str], start: int, end: int):
             yield i + 1, line, "furniture"
         elif ANY_HEADING.match(line):
             yield i + 1, line, "heading"
-        elif GROUP_LABEL.match(line):
+        elif group_label(lines, i):
             yield i + 1, line, "group label"
         else:
             yield i + 1, line, ""
@@ -756,6 +769,27 @@ ISO: dict[int, IsoEdition] = {
         conventions=frozenset({"5.2.1", "5.2.2", "5.2.3", "5.2.4"}),
         toc=toc_pattern("dotted"), toc_lists="clauses", edition_rows=True,
         normative_annexes="ABCD", margins_measured=True),
+    2014: IsoEdition(
+        year=2014, rule_annexes="", doc_list="A.1",
+        excluded_blocks={
+            "5.3": "'Rules' defines the rule taxonomy itself (§2014:5.3: \"Except for intrinsic functions, rules are "
+                   "categorized as syntax rules and general rules\"; §2014:5.3.1 to 5.3.4 define each kind in prose) and "
+                   "carries no numbered rule; it is the clause that types §2014:13.18.40.4 and 13.18.40.5, which is why "
+                   "KINDS types them.",
+        },
+        known_empty_blocks={
+            "8.8.1.3.1.3": "'Rounding rules for standard arithmetic' is one sentence that points to §2014:11.9.9; its rules "
+                           "live in the SUB-CLAUSES §2014:8.8.1.3.1.3.1 to 8.8.1.3.1.3.4, one for each rounding mode, "
+                           "each typed GR.",
+            "15.4": "its numbered rules live in the SUB-CLAUSE §2014:15.4.1 'Numeric and integer functions', whose prose "
+                    "heading KINDS does not recognise; this heading resolves to RV and yields nothing of its own.",
+            "13.18.40.5": "the PICTURE precedence rules are unnumbered prose and Table 11 and Table 12: typed SR by "
+                          "§2014:5.3.1 (\"The rules of the PICTURE clause specified in 13.18.40.5, Precedence rules, are "
+                          "syntax rules\") so the heading resolves, with no row.",
+        },
+        conventions=frozenset({"5.3.1", "5.3.2", "5.3.3", "5.3.4"}),
+        toc=toc_pattern("dotted"), toc_lists="clauses", edition_rows=True,
+        normative_annexes="ABC", margins_measured=True),
 }
 
 
@@ -868,6 +902,27 @@ def refuter_records(path: str, root: pathlib.Path = REPO) -> tuple[dict, ...] | 
     return tuple(json.loads(ln) for ln in file.read_text(encoding="utf-8").splitlines() if ln.strip())
 
 
+#: The manifest's switch that says its `restates` and `not-a-rule` entries decided by reading still await their
+#: refuter's pass: DATA, set when an edition's units are first decided (2014) and removed when the records are imported.
+AWAITING_REFUTER = "awaiting-refuter"
+
+
+def awaiting_refuter(manifest: pathlib.Path) -> bool:
+    """Whether `manifest` says its reading-decided entries await their refuter (`AWAITING_REFUTER`)."""
+    return manifest.exists() and bool(json.loads(manifest.read_text(encoding="utf-8")).get(AWAITING_REFUTER))
+
+
+@functools.lru_cache(maxsize=None)
+def source_of(year: int) -> "text_units.Source | None":
+    """The held ISO edition `year` as a `same-as` entry of another edition's manifest reads it (text_units.Source): its
+    committed dispositions and the words of its committed catalog's rows; None for an edition with no ISO reader."""
+    if year not in ISO:
+        return None
+    declared, blocks = manifest_of(ISO[year])
+    return text_units.Source(text_units.decided(blocks), declared,
+                             {r["id"]: text_units.digest(r["text"]) for r in inventory_schema.edition(year).rules()})
+
+
 def unit_context(year: int, rules: list[dict]) -> "text_units.Context":
     """What the dispositions audit of `year`'s units checks a decided disposition against (text_units.Context), read from
     the edition's catalog rows `rules`: their ids, the openings of their sentences (the shape guard), whether their text
@@ -892,7 +947,9 @@ def unit_context(year: int, rules: list[dict]) -> "text_units.Context":
 
     return text_units.Context(row_ids={r["id"] for r in rules}, shapes=text_units.openings(texts),
                               verbal=text_units.verbal_forms(year), named=named, resolves=resolves,
-                              records=refuter_records)
+                              records=refuter_records, source=source_of,
+                              words={r["id"]: text_units.digest(r["text"]) for r in rules},
+                              awaiting=awaiting_refuter(UNHARVESTED_OF[year]))
 
 
 def measured_peers_of(ed: IsoEdition) -> set[str]:
@@ -1129,7 +1186,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
         # skipped in ONE place, before both the heading branch and the buffering branch, so the truncation and
         # the contamination cannot come back independently. Only inside an open block: outside one, an all-caps
         # heading is a document division ("## BIBLIOGRAPHY") and must keep terminating nothing.
-        if cur is not None and (gl := GROUP_LABEL.match(line)):
+        if cur is not None and (gl := group_label(lines, line_no - 1)):
             if line.lstrip().startswith("#"):
                 find("heading-label", ed.label(cur[0]), line_no,
                      f"the group label '{gl.group('label')}' is a Markdown heading; the printed standard sets it in "
@@ -1622,7 +1679,8 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     said = Counter(u.shape for us in units.values() for u in us)
     say(f"✓ {sum(said.values())} units of unnumbered text in {len(units)} clauses ("
         + ", ".join(f"{n} {shape}" for shape, n in sorted(said.items())) + "), each with its disposition: "
-        f"{text_units.pending(paragraph_blocks)} pending, {sum(1 for r in rules if r.get('shape'))} rows"
+        f"{text_units.pending(paragraph_blocks)} pending, {sum(1 for r in rules if r.get('shape'))} rows, "
+        f"{text_units.awaiting(paragraph_blocks)} kept out by a reading no refuter has judged"
         if not paragraph_defects else
         f"\n⛔ {len(paragraph_defects)} REFUSAL(S) OF THE DISPOSITIONS OF THE UNITS OF UNNUMBERED TEXT "
         "(text_units.audit; `extract_rule_catalog.py` without --check enters a new unit pending):\n      "
@@ -1667,10 +1725,15 @@ def findings_summary(findings: list[Finding]) -> list[str]:
 PENDING_UNITS = "pending-units"
 
 
-def catalog_document(ed: IsoEdition, cat: IsoCatalog, units_pending: int = 0) -> dict[str, Any]:
+#: The `outside-denominator` key that counts the units kept out by a `restates` or `not-a-rule` no refuter has judged.
+AWAITING_UNITS = "units-awaiting-refuter"
+
+
+def catalog_document(ed: IsoEdition, cat: IsoCatalog, units_pending: int = 0, units_awaiting: int = 0) -> dict[str, Any]:
     """The committed catalog of `ed`: its source, its counts, its parse gaps, its findings (an unreconciled edition's;
     a reconciled one fails `--check` on any, so it records none), what its count leaves out, and its rows.
-    `units_pending` is the manifest's count of units awaiting a disposition (text_units.pending)."""
+    `units_pending` is the manifest's count of units awaiting a disposition (text_units.pending), `units_awaiting` its
+    count of units kept out of the rows by a reader alone (text_units.awaiting)."""
     doc: dict[str, Any] = {"generated_from": ed.spec.relative_to(REPO).as_posix(), "rule_count": len(cat.rules),
                            "blocks": cat.blocks, "parse_gaps": cat.parse_gaps}
     if not ed.reconciled:
@@ -1684,6 +1747,8 @@ def catalog_document(ed: IsoEdition, cat: IsoCatalog, units_pending: int = 0) ->
     if cat.pending or untyped or units_pending:
         doc[OUTSIDE] = {"pending-clauses": [ed.label(s) for s in cat.pending], "untyped-headings": untyped,
                         PENDING_UNITS: units_pending}
+    if units_awaiting:
+        doc.setdefault(OUTSIDE, {})[AWAITING_UNITS] = units_awaiting
     doc["rules"] = cat.rules
     return doc
 
@@ -1754,7 +1819,7 @@ def main_iso(ed: IsoEdition, args: argparse.Namespace) -> int:
     # general-format text in specs/ISO_COBOL_2023.md made without regenerating it leaves the catalog carrying the old
     # text (FMT-7.3.15.2, FMT-13.18.35.2, FMT-14.9.38.2). So `--check` compares the transcription with the manifests
     # and with the file it writes.
-    doc = catalog_document(ed, cat, text_units.pending(paragraph_blocks))
+    doc = catalog_document(ed, cat, text_units.pending(paragraph_blocks), text_units.awaiting(paragraph_blocks))
     stale: list[str] = []
     if ed.catalog.exists():
         old = json.loads(ed.catalog.read_text(encoding="utf-8"))
@@ -2029,6 +2094,9 @@ def self_test() -> int:
             return extract(ed, text.splitlines(), {}, {}, set(), standing, cite=False)
 
         before = run(PLANTED_2002)
+        named = ["LOCALE-DATE\\", "LOCALE-TIME", "", "FORMAT 2"]
+        ok(group_label(named, 1) is None and group_label(named, 3) is not None,
+           "the line after a hard break goes on with its list; a line of its own in capitals is a group label")
         ids = [r["id"] for r in before.rules]
         by_id = {r["id"]: r for r in before.rules}
         ok(ids == ["2002-SR-14.8.90.2-1", "2002-SR-14.8.90.2-2", "2002-GR-14.8.90.3-1", "2002-GR-14.8.90.3-2",
