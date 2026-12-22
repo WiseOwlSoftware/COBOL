@@ -7454,7 +7454,8 @@ public static class DiagnosticCatalog
     /// general format does not end — refused by name in ClosedFormatPass through ParagraphPeriods.</summary>
     public static readonly DiagnosticDescriptor ParagraphInteriorPeriod = new(
         "COBOL3407", "paragraph-interior-period", DiagnosticSeverity.Error,
-        "A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph. "
+        "A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or "
+        + "an I-O-CONTROL paragraph has one more than its format prints. "
         + "Each of these general formats prints ONE separator period after the paragraph's entries (ISO §2023:12.3.7.2, "
         + "§2023:12.3.8.2; §2023:12.4.6.2 prints a second one only around the APPLY COMMIT clause, which is a sentence of its "
         + "own), and §2023:5.2.1 binds the punctuation a format prints. Delete the period and keep the one after the last "
@@ -7468,7 +7469,8 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ParagraphPeriodMissing = new(
         "COBOL3408", "paragraph-period-missing", DiagnosticSeverity.Error,
         "An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries "
-        + "ends without the separator period its general format prints after the last entry (ISO §2023:12.4.6.2, "
+        + "ends without the separator period its general format prints after the last entry, or an APPLY COMMIT clause and a SAME "
+        + "clause share a sentence though the format prints a period in each one's group (ISO §2023:12.4.6.2, "
         + "§2023:12.3.7.2, §2023:12.3.8.2, §2023:12.3.5.2, §2023:12.3.6.2; §2023:5.2.1). The SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs "
         + "may omit that second period only when nothing follows the paragraph header (§2023:12.3.5.3 SR1, §2023:12.3.6.3 SR4). "
         + "Write the period after the last entry.",
