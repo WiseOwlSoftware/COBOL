@@ -1,5 +1,5 @@
 {
- "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 carries each §7 row's key and the first 64 characters of its determination, enough for every schema determination-prefix; the prose behind it is not data and is not here. determinations carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the unfalsifiable-under-determination arm names (kb/Work PB5831). olderAnnexes carries each row of an older edition's annex register (§10, §11): its key (the rule-id it determines), its section, the keys it shares and its entry's lead.",
+ "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 carries each §7 row's key and the first 64 characters of its determination, enough for every schema determination-prefix; the prose behind it is not data and is not here. determinations carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the unfalsifiable-under-determination arm names (kb/Work PB5831). olderAnnexes carries each row of an older edition's annex register (§10 to §14): its key (the rule-id it determines), its section, the keys it shares and its entry's lead.",
  "annexA1": [
   {
    "key": "DOC-A.1-1",
@@ -2404,6 +2404,316 @@
     "44"
    ],
    "lead": "Shared with A.3 item 44** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-1",
+   "section": "13",
+   "shares": [
+    "1"
+   ],
+   "lead": "Shared with A.3 item 1** (§2): that disposition is WiseOwl COBOL"
+  },
+  {
+   "key": "2014-DOC-A.3-2",
+   "section": "13",
+   "shares": [
+    "2"
+   ],
+   "lead": "Shared with A.3 item 2** (§2): that disposition, not claimed, is"
+  },
+  {
+   "key": "2014-DOC-A.3-3",
+   "section": "13",
+   "shares": [
+    "3"
+   ],
+   "lead": "Shared with A.3 item 3** (§2): that disposition is WiseOwl COBOL"
+  },
+  {
+   "key": "2014-DOC-A.3-4",
+   "section": "13",
+   "shares": [
+    "9"
+   ],
+   "lead": "Shared with A.3 item 9** (§2): that disposition is WiseOwl COBOL"
+  },
+  {
+   "key": "2014-DOC-A.3-5",
+   "section": "13",
+   "shares": [
+    "10"
+   ],
+   "lead": "Shared with A.3 item 10** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-6",
+   "section": "13",
+   "shares": [
+    "12"
+   ],
+   "lead": "Shared with A.3 item 12** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-7",
+   "section": "13",
+   "shares": [
+    "13"
+   ],
+   "lead": "Shared with A.3 item 13** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-8",
+   "section": "13",
+   "shares": [
+    "14"
+   ],
+   "lead": "Shared with A.3 item 14** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-9",
+   "section": "13",
+   "shares": [
+    "15"
+   ],
+   "lead": "Shared with A.3 item 15** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-10",
+   "section": "13",
+   "shares": [
+    "16"
+   ],
+   "lead": "Shared with A.3 item 16** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-11",
+   "section": "13",
+   "shares": [
+    "17"
+   ],
+   "lead": "Shared with A.3 item 17** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-12",
+   "section": "13",
+   "shares": [
+    "18"
+   ],
+   "lead": "Shared with A.3 item 18** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-13",
+   "section": "13",
+   "shares": [
+    "19"
+   ],
+   "lead": "Shared with A.3 item 19** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-14",
+   "section": "13",
+   "shares": [
+    "20–21"
+   ],
+   "lead": "Shared with A.3 items 20 to 21** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-15",
+   "section": "13",
+   "shares": [
+    "20–21"
+   ],
+   "lead": "Shared with A.3 items 20 to 21** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-16",
+   "section": "13",
+   "shares": [
+    "22"
+   ],
+   "lead": "Shared with A.3 item 22** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-17",
+   "section": "13",
+   "shares": [
+    "23"
+   ],
+   "lead": "Shared with A.3 item 23** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-20",
+   "section": "13",
+   "shares": [
+    "26"
+   ],
+   "lead": "Shared with A.3 item 26** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-21",
+   "section": "13",
+   "shares": [
+    "27"
+   ],
+   "lead": "Shared with A.3 item 27** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-22",
+   "section": "13",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 item 28-30** (§2): that disposition is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.3-23",
+   "section": "13",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 item 28-30** (§2): that disposition is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.3-24",
+   "section": "13",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 item 28-30** (§2): that disposition is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.3-25",
+   "section": "13",
+   "shares": [
+    "31"
+   ],
+   "lead": "Shared with A.3 item 31** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-26",
+   "section": "13",
+   "shares": [
+    "32"
+   ],
+   "lead": "Shared with A.3 item 32** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-27",
+   "section": "13",
+   "shares": [
+    "33–34"
+   ],
+   "lead": "Shared with A.3 item 33-34** (§2): that disposition is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.3-28",
+   "section": "13",
+   "shares": [
+    "33–34"
+   ],
+   "lead": "Shared with A.3 item 33-34** (§2): that disposition is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.3-29",
+   "section": "13",
+   "shares": [
+    "35"
+   ],
+   "lead": "Shared with A.3 item 35** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-30",
+   "section": "13",
+   "shares": [
+    "36"
+   ],
+   "lead": "Shared with A.3 item 36** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-31",
+   "section": "13",
+   "shares": [
+    "37"
+   ],
+   "lead": "Shared with A.3 item 37** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-32",
+   "section": "13",
+   "shares": [
+    "38"
+   ],
+   "lead": "Shared with A.3 item 38** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-33",
+   "section": "13",
+   "shares": [
+    "39"
+   ],
+   "lead": "Shared with A.3 item 39** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-34",
+   "section": "13",
+   "shares": [
+    "40"
+   ],
+   "lead": "Shared with A.3 item 40** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-35",
+   "section": "13",
+   "shares": [
+    "41–42"
+   ],
+   "lead": "Shared with A.3 item 41-42** (§2): that disposition is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.3-36",
+   "section": "13",
+   "shares": [
+    "41–42"
+   ],
+   "lead": "Shared with A.3 item 41-42** (§2): that disposition is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.3-37",
+   "section": "13",
+   "shares": [
+    "43"
+   ],
+   "lead": "Shared with A.3 item 43** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-38",
+   "section": "13",
+   "shares": [
+    "44"
+   ],
+   "lead": "Shared with A.3 item 44** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-39",
+   "section": "13",
+   "shares": [
+    "45"
+   ],
+   "lead": "Shared with A.3 item 45** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-40",
+   "section": "13",
+   "shares": [
+    "46"
+   ],
+   "lead": "Shared with A.3 item 46** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.4-p3",
+   "section": "14",
+   "shares": [],
+   "lead": "Provided.** This section identifies, item by item, the optional "
   }
  ],
  "determinations": [
@@ -3677,7 +3987,7 @@
   {
    "key": "DRV-2002-GR-8.1.1-p5",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of mixed alphanumeric and national recognition modes this implementation provides is empty: every alphanumeric position is one UTF-16 code unit of the single coded set and no option reads it otherwise (DOC-A.1-38)",
+   "names": "the set of mixed alphanumeric and national recognition modes this implementation provides is empty: every alphanumeric position is one UTF-16 code unit of the single coded set and no option reads it otherwise (A.1 item 38)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
@@ -3691,14 +4001,14 @@
   {
    "key": "DRV-2002-GR-8.1.1-p10",
    "arm": "unpopulatable-antecedent",
-   "names": "source text is decoded to UTF-16 before lexing, both runtime classes are the one UTF-16 BMP set, and no option, directive or environment variable selects another (DOC-A.1-31, DOC-A.1-37)",
+   "names": "source text is decoded to UTF-16 before lexing, both runtime classes are the one UTF-16 BMP set, and no option, directive or environment variable selects another (A.1 item 31, A.1 item 37)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
   {
    "key": "DRV-2002-GR-8.1.2.1-5",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of COBOL-repertoire characters this implementation cannot represent graphically is empty: source text and alphanumeric and national items are UTF-16 (ISO/IEC 10646), which encodes every repertoire character (DOC-A.1-25)",
+   "names": "the set of COBOL-repertoire characters this implementation cannot represent graphically is empty: source text and alphanumeric and national items are UTF-16 (ISO/IEC 10646), which encodes every repertoire character (A.1 item 25)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
@@ -4279,7 +4589,7 @@
   {
    "key": "DRV-2002-GR-14.5.12.1-p6",
    "arm": "unpopulatable-antecedent",
-   "names": "the closed ExceptionCatalog table holds no level-3 EC-IMP- name and TryGet synthesizes none (DOC-A.1-99)",
+   "names": "the closed ExceptionCatalog table holds no level-3 EC-IMP- name and TryGet synthesizes none (A.1 item 99)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },

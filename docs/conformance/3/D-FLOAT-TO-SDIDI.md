@@ -61,7 +61,7 @@
   **A NaN or an infinity.** An infinite operand is farther from zero than an SDIDI holds: the size error condition with
   EC-SIZE-OVERFLOW (§2023:8.8.1.5.2 GR2). A quiet NaN enters as decimal128's quiet NaN (`CobolDec.NaN`): each operation over it gives
   a quiet NaN and no exception, a floating-point resultant stores a NaN, a fixed-point or numeric-edited one stores zero
-  (DOC-A.1-70), and an equality with it is false. A signaling NaN is the 'invalid operation' state of ISO/IEC 60559, for which
+  (A.1 item 70, §7), and an equality with it is false. A signaling NaN is the 'invalid operation' state of ISO/IEC 60559, for which
   §2023:8.8.1.5.1 (§2014:8.8.1.5) sets EC-DATA-INCOMPATIBLE (`CobolFloat.SignalInvalid`, asked where the operand is converted), and so is
   a quiet NaN in one of the relations <, <=, > and >= (`CobolDec.CompareOrder`). That condition is fatal and is not a size error, so
   neither SIZE ERROR phrase runs; with checking for it off the statement goes on with the quiet NaN, and the ordering relation is
