@@ -20,7 +20,7 @@ cs.GENERATORS["planted"] = lambda root: ("the computed part", tuple(PLANTED_FIND
 EXPECTED = (
     "# Conformance\n\n> the status\n\n"
     "## 1. Summary\n\nprose\n\n"
-    "## 2. Annex A.3\n\n| A.3 # | Element |\n|---|---|\n| 2 | e2 |\n| 10 | a \\| b |\n| 28–30 | a range |\n\n#### 10\n\nthe rest of 10\n\n"
+    "## 2. Annex A.3\n\n| A.3 item | Element |\n|---|---|\n| DOC-A.3-2 | e2 |\n| DOC-A.3-10 | a \\| b |\n\n#### DOC-A.3-10\n\nthe rest of 10\n\n"
     + cs.EPILOGUE_MARKER + "\n\nfor the whole section\n\n"
     "## 3. Determinations\n\n- **D-B2 — the second.** The two.\n  continued\n\n- **D-B10 the tenth.** The ten.\n\n"
     "### 3.1 Undefined\n\nThe preamble.\n\n- **D-UND — a case.** text\n\n"
@@ -31,7 +31,10 @@ EXPECTED = (
     "## 8. Derivations\n\n| Rule | Arm |\n|---|---|\n| DRV-GR-1-1 | a |\n\n"
     "## 9. A claim\n\nThe frame.\n\nthe computed part\n\n### 9.1 Its exceptions\n\n| Rule | Ground |\n|---|---|\n| `x-1` | g |\n\n"
     "## 10. Annex B.1 of 2002\n\n| B.1 item | E |\n|---|---|\n| 2002-DOC-B.1-1 | e |\n\n"
-    "## 11. Annex B.3 of 2002\n\n| B.3 item | E |\n|---|---|\n| 2002-DOC-B.3-1 | e |\n")
+    "## 11. Annex B.3 of 2002\n\n| B.3 item | E |\n|---|---|\n| 2002-DOC-B.3-1 | e |\n\n"
+    "## 12. Annex A.1 of 2014\n\n| A.1 item | E |\n|---|---|\n| 2014-DOC-A.1-1 | e |\n\n"
+    "## 13. Annex A.3 of 2014\n\n| A.3 item | E |\n|---|---|\n| 2014-DOC-A.3-1 | e |\n\n"
+    "## 14. Annex A.4 of 2014\n\n| A.4 item | E |\n|---|---|\n| 2014-DOC-A.4.2-1 | e |\n")
 
 
 def _plant(root: pathlib.Path) -> pathlib.Path:
@@ -44,10 +47,9 @@ def _plant(root: pathlib.Path) -> pathlib.Path:
     put(cs.HEAD_FILE, "# Conformance\n\n> the status\n")
     put(cs.README_FILE, "# the directory's page\n")
     put("1/index.md", cs.with_frontmatter({"heading": "## 1. Summary"}, "prose"))
-    put("2/index.md", cs.with_frontmatter({"heading": "## 2. Annex A.3", "columns": ["A.3 #", "Element"]}, ""))
-    put("2/10.md", cs.with_frontmatter({"cells": ["10", "a | b"]}, "the rest of 10"))
-    put("2/2.md", cs.with_frontmatter({"cells": ["2", "e2"]}, ""))
-    put("2/28-30.md", cs.with_frontmatter({"cells": ["28–30", "a range"]}, ""))   # an en dash key, an ASCII file name
+    put("2/index.md", cs.with_frontmatter({"heading": "## 2. Annex A.3", "columns": ["A.3 item", "Element"]}, ""))
+    put("2/DOC-A.3-10.md", cs.with_frontmatter({"cells": ["DOC-A.3-10", "a | b"]}, "the rest of 10"))
+    put("2/DOC-A.3-2.md", cs.with_frontmatter({"cells": ["DOC-A.3-2", "e2"]}, ""))
     put("2/epilogue.md", "for the whole section\n")
     put("3/index.md", cs.with_frontmatter({"heading": "## 3. Determinations"}, ""))
     put("3/D-B10.md", "- **D-B10 the tenth.** The ten.\n")
@@ -72,6 +74,12 @@ def _plant(root: pathlib.Path) -> pathlib.Path:
     put("10/2002-DOC-B.1-1.md", cs.with_frontmatter({"cells": ["2002-DOC-B.1-1", "e"]}, ""))
     put("11/index.md", cs.with_frontmatter({"heading": "## 11. Annex B.3 of 2002", "columns": ["B.3 item", "E"]}, ""))
     put("11/2002-DOC-B.3-1.md", cs.with_frontmatter({"cells": ["2002-DOC-B.3-1", "e"]}, ""))
+    put("12/index.md", cs.with_frontmatter({"heading": "## 12. Annex A.1 of 2014", "columns": ["A.1 item", "E"]}, ""))
+    put("12/2014-DOC-A.1-1.md", cs.with_frontmatter({"cells": ["2014-DOC-A.1-1", "e"]}, ""))
+    put("13/index.md", cs.with_frontmatter({"heading": "## 13. Annex A.3 of 2014", "columns": ["A.3 item", "E"]}, ""))
+    put("13/2014-DOC-A.3-1.md", cs.with_frontmatter({"cells": ["2014-DOC-A.3-1", "e"]}, ""))
+    put("14/index.md", cs.with_frontmatter({"heading": "## 14. Annex A.4 of 2014", "columns": ["A.4 item", "E"]}, ""))
+    put("14/2014-DOC-A.4.2-1.md", cs.with_frontmatter({"cells": ["2014-DOC-A.4.2-1", "e"]}, ""))
     return base
 
 

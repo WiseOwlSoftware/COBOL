@@ -669,7 +669,7 @@ def self_test() -> int:
         "## 2. Annex A.3 — processor-dependent language elements",
         "| Item | Element | Disposition |",
         "|---|---|---|",
-        "| 26 | an A.3 element of the file control entry, §2023:12.4.5 | documented |",
+        "| DOC-A.3-26 | an A.3 element of the file control entry, §2023:12.4.5 | documented |",
         "## 7. Annex A.1 — implementor-defined language elements",
         "| A.1 item | Element | What we do | Pinned by |",
         "|---|---|---|---|",

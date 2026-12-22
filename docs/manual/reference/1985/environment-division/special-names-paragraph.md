@@ -161,7 +161,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **27** (Annex A.3, processor-dependent): The identity-correspondence sets are CLAIMED
+- **DOC-A.3-27** (Annex A.3, processor-dependent): CODE-SET clause
 - **ALLOCATE-FILL** (documented non-support): ALLOCATE's GR8/GR9 fill keys on the OPTIONS INITIALIZE clause's PRESENCE, not its &gt; section list
 - **LOCALE** (documented non-support): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
 - **DOC-A.1-1** (Annex A.1, implementor-defined): ACCEPT statement — conversion of data

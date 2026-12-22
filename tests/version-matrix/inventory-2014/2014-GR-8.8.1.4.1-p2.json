@@ -4,5 +4,5 @@
  "verdict": "DOCUMENTED-NON-SUPPORT",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
  "test-ref": "conformance:cases/14.9.12-DIVIDE/l1-divide-arithmetic-standard-binary; conformance:cases/15.3-Arguments/pb5891-standard-binary-argument",
- "notes": "§2014:8.8.1.4: the representation of the standard-binary intermediate item hangs off ARITHMETIC IS STANDARD-BINARY, which docs/conformance/2/2.md records as not claimed (processor-dependent). The clause is refused with COBOL0806 at 2014, so no evaluation reaches this rule."
+ "notes": "§2014:8.8.1.4: the representation of the standard-binary intermediate item hangs off ARITHMETIC IS STANDARD-BINARY, which docs/conformance/2/DOC-A.3-2.md records as not claimed (processor-dependent). The clause is refused with COBOL0806 at 2014, so no evaluation reaches this rule."
 }

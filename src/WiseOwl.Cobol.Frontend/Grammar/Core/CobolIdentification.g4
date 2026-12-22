@@ -256,7 +256,7 @@ floatBinaryClause
 // group, so the clause reuses its ONE rule, floatFormatPhrase (Core/CobolData.g4), instead of a second, ORDERED
 // copy that refused the legal endianness-first spelling with a raw parse error (the two-arm defect PB174 left:
 // it fixed the USAGE arm only). The clause is DECLINED whole — COBOL2424 (OptionsBinder.DeclineFloatDecimal,
-// docs/CONFORMANCE.md §2 row 13; kb/Work R43) — so every legal spelling must reach that warning, and §2023:4.2.6 frees
+// docs/CONFORMANCE.md DOC-A.3-13; kb/Work R43) — so every legal spelling must reach that warning, and §2023:4.2.6 frees
 // the implementation from diagnosing a repeated phrase inside the unsupported syntax.
 floatDecimalClause
     : FLOAT_DECIMAL DEFAULT? IS? floatFormatPhrase+

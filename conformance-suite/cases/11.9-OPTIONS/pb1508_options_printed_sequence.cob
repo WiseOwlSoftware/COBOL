@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1508_options_printed_sequence
 *> rules: [FMT-11.9.2, FMT-11.9.10.2, SR-8.10-T1.22, SR-8.10-T2.2,
-*>    SR-8.10-T2.8]
+*>    SR-8.10-T2.8, DOC-A.3-9]
 *> accept: {from: 2023}
 *> requires: [A.3-9, A.3-10, A.3-12, A.3-13]
 *> source-format: free

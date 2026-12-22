@@ -40,7 +40,7 @@
       *> conformance:cases/14.9.12-DIVIDE/l1_divide_quotient_remainder_standard_decimal (the same six statements, the same
       *> derived values, under ARITHMETIC IS STANDARD-DECIMAL); the standard-binary clause is refused by
       *> name — conformance:cases/14.9.12-DIVIDE/l1-divide-arithmetic-standard-binary — under the §2023:4.2.6
-      *> processor-dependence decline recorded in docs/CONFORMANCE.md §2 row 2, so that clause is
+      *> processor-dependence decline recorded in docs/CONFORMANCE.md DOC-A.3-2, so that clause is
       *> UNREACHABLE rather than unverified.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1DIVN.
