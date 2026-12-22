@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.38.2-31",
  "rule-digest": "8a23ca044c6b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#CapacityRegisterName",
- "test-ref": "conformance:cases/13.18.38-OCCURS/pb885-capacity-subscripted; conformance:cases/14.9.39-SET/pb457-capacity-register-subscripted",
- "notes": "Arms: subscript in the CAPACITY phrase (COBOL2024 lost); subscript on a procedure reference (COBOL2125 lost)."
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#CapacityRegisterName; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#RegisterLengthOperandRefused",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb885-capacity-subscripted; conformance:cases/14.9.39-SET/pb457-capacity-register-subscripted; conformance:cases/13.18.38-OCCURS/pb7863-constant-length-of-subscripted-capacity-register",
+ "notes": "Arms: subscript in the CAPACITY phrase (COBOL2024 lost); subscript on a procedure reference (COBOL2125 lost). kb/Work PB7863: a subscripted data-name-3 in a constant entry's length phrase is refused COBOL2125."
 }
