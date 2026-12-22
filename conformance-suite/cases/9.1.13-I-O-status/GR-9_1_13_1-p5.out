@@ -1,0 +1,8 @@
+S NOT 05 EC-I-O-WARNING                 
+L NOT 05 EC-I-O-WARNING                 
+R NOT 05 EC-I-O-WARNING                 
+I NOT 05 EC-I-O-WARNING                 
+ONLY 05
+41 ON EXCEPTION 41
+DECLARATIVE 05
+USE 05
