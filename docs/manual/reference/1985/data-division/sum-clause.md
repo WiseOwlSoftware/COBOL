@@ -103,7 +103,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item
 - **D-RW-PAGE-ADVANCE-CONTROLS** (determination): Report Writer — which control values a page group sees during a control footing's page advance ([§2023:13.18.16.4 GR4](../../../../standard/2023/clause-13-18-16/#13-18-16-4-gr4) a) from 2002; [§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13) at --std 85)
 - **SUM-CATEGORY** (documented non-support): a SUM entry's category is judged against the INTEGER numeric row of Table 16 ([§2023:13.18.54.3 SR2](../../../../standard/2023/clause-13-18-54/#13-18-54-3-sr2))
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Claimed
 - **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
 <!-- /generated:specifics -->
 
