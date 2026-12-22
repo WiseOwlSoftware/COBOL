@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-9.3.6-p9",
  "rule-digest": "1dcb4d0d1af9",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder",
- "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism",
- "notes": "§2014:9.3.6 p9. It states an exact-match criterion that only ranks overloaded methods; parametric polymorphism is optional (§2014:9.3.5.2) and not claimed (docs/conformance 5/A.4.10 item 3); two methods of one name are refused COBOL0822 at 2014."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#SameDescription; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.MethodSearch.cs#OoBindSearchedInvoke; src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#Resolve",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb7810_search_two_superclasses; conformance:cases/9.3.6-Method-invocation/pb7810_search_levels_and_factory",
+ "notes": "§2014:9.3.6 p9: every argument passed by reference is an exact match, and an invocation is exact when all its parameters are: EL and GR by reference and the universal INVOKE bind the first class whose method matches. The exact-match criteria decide between the methods of several inherited classes (steps 1 and 2 come before 3 and 4), beside ranking the methods of one class, which parametric polymorphism would add (COBOL0822). kb/Work PB7810. retired-witness: conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism (it shows two methods of one name in one class refused, which is not what the criterion decides between two classes)"
 }

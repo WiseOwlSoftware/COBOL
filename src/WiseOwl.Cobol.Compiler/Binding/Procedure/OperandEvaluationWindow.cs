@@ -85,6 +85,14 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// its suffix stays for the statement's own property wrap, which classifies each reference by polarity.</summary>
     internal List<BoundStatement>? TakeOperandSteps(PendingMark mark) => DrainPending(mark.PreOps);
 
+    /// <summary>Forget everything registered past <paramref name="mark"/> on both lists: the operand was bound only to ask a question of it
+    /// (the method search of an INVOKE), and the binding that stands registers its own steps.</summary>
+    internal void Discard(PendingMark mark)
+    {
+        if (Pending.AnyAfter(mark.PreOps)) _ = Pending.DrainFrom(mark.PreOps);
+        _ = TakePropertyOps(mark.PropertyOps);
+    }
+
     /// <summary>Bind with <paramref name="bind"/> and take what it registered on the pre-op list as its own OPERAND-EVALUATION
     /// steps (<see cref="TakeOperandSteps"/>), the receiver's identification bracket that runs at its store
     /// (<c>ExpressionBinder.ResolveReceivingAtStore</c>). A bind that answers null (reported) takes nothing,

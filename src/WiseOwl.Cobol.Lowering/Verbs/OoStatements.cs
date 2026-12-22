@@ -106,6 +106,20 @@ internal sealed partial class OoEmitter
     {
         var b = Statement(out var tree, out var family);
         using var scope = family;
+        if (inv.RuntimeClasses is { Count: > 0 } runtimeClasses)
+        {
+            // §2023:9.3.6 resolves on the class of the object: an object of a class listed here binds another method (BoundInvoke.RuntimeClasses).
+            // A null receiver is of no class, so it reaches the last branch and GR5.
+            var otherwise = EmitInstanceInvoke(inv with { RuntimeClasses = [] });
+            foreach (var runtime in runtimeClasses.Reverse())
+            {
+                var reference = inv.Receiver is { } place ? tree.Places.Read(place)
+                    : b.Convert(b.Load(b.ThisAt(tree.Self)), RuntimeRefs.Types.CobolObject, ConversionKind.Reference);
+                otherwise = [b.Commented(b.If(b.IsType(reference, ClassNamed(DerivationTypeName(runtime.Class, 0, runtime.Factory))),
+                    b.Block(EmitInstanceInvoke(runtime.Invoke)), b.Block(otherwise)), "§2023:9.3.6 — the class of the object")];
+            }
+            return otherwise;
+        }
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var m = inv.Method ?? throw new InvalidOperationException($"OoEmitter: the typed INVOKE of '{inv.MethodClrName}' carries no method symbol");
         // ⛔ NO METHOD MATCHES (kb/Work PB7491): the arguments conform (§2023:14.9.23.3 SR5c) and one does not match its formal (§2023:9.3.6 rule 3), so the method
@@ -192,6 +206,17 @@ internal sealed partial class OoEmitter
     private Call InvokeCall(EmitBuilder b, TreeEmission tree, BoundInvoke inv, OoMethodSymbol m, ImmutableArray<EmitExpr> args)
     {
         string name = inv.MethodClrName!;
+        if (inv.Reach is { } reach)
+        {
+            // The method named in the type of the object's class that holds its definition, under its SUPER target when C# dispatch of the name runs another there.
+            var (host, position) = reach.Class.DefinitionSite(m.Owner);
+            var holds = ClassNamed(DerivationTypeName(host, position, m.IsFactory));
+            EmitExpr on = inv.Form is InvokeForm.Factory ? b.Call(FactoryInstanceGetter(FactoryClassOf(inv.ClassClrName)), null)
+                : inv.Receiver is { } place ? RequireNonNull(b, tree.Places.Read(place), ObjectTypeOf(place))
+                : b.Convert(b.Load(b.ThisAt(tree.Self)), RuntimeRefs.Types.CobolObject, ConversionKind.Reference);
+            var held = EmitTypeText.Same(on.Type, holds) ? on : b.Convert(on, holds, ConversionKind.Reference, isImplicit: false);
+            return b.Call(MethodRefOf(holds, reach.Target ? NamingConvention.SuperTargetName(m.Owner, m.ClrName) : name, m), held, args);
+        }
         switch (inv.Form)
         {
             case InvokeForm.Super:

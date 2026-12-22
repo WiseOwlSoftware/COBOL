@@ -29,7 +29,8 @@ not carry the OVERRIDE phrase. COBOL requires an override to say so, so that a m
 by accident. [§2023:11.7.3 SR4](../../../standard/2023/clause-11/#11-7-3-sr4) a): "if this method definition is
 contained in a class definition, no inherited method shall have the same method resolution signature as the method
 declared by this method definition". The method resolution signature is the method's name together with the
-descriptions of its parameters and returning item. Under `--permissive` the compiler reports this as a warning.
+descriptions of its parameters and returning item. A method of the same name whose parameters or returning item are
+described by other clauses is not an override, and needs no phrase; at `--std 2002` the same name is enough. Under `--permissive` the compiler reports this as a warning.
 
 To fix it, add the OVERRIDE phrase, `METHOD-ID. SPEAK OVERRIDE.`, when the method is meant to replace the inherited
 one. Otherwise give the method a name of its own.

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.7.2-4",
+ "rule-digest": "9e20f6fd7c74",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#CheckSignatures",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/pb7811-redefinition-same-signature; conformance:cases/11.7-METHOD-ID/pb7811_redefinition_by_signature",
+ "notes": "§2014:11.7.2 SR4 a): without OVERRIDE an inherited method of the same signature is refused COBOL0837, and one of another signature leaves the declaration legal. The interface half b) is COBOL2761 (pb1502 cases). kb/Work PB7811."
+}

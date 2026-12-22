@@ -155,6 +155,18 @@ public static class ActivationDescriptions
         };
     }
 
+    /// <summary>One parameter's or returning item's part of a method resolution signature (§2023:9.3.5.3 6), §2014:9.3.5.2 6)): the clauses the
+    /// item is described with, as the §2023:9.3.6 match compares them. A group carries none of them, so every group of one category has
+    /// one text, whatever its size, and never the text of an elementary item; an object reference has its USAGE clause's class or
+    /// interface, FACTORY and ONLY. An item with no crossing form is told apart by its category alone.</summary>
+    public static string SignatureOf(DataItem item, EditionInfo edition) => Of(item, classes: null, edition) switch
+    {
+        null => "?",
+        { Shape: ActivationShape.ObjectReference } o => $"object {o.ObjectKind} {o.ObjectName} {(o.Factory ? "factory" : "")} {(o.Only ? "only" : "")}",
+        var d => $"{d.Category} {d.Clauses} {d.Aligned} {(d.AnyLength ? "any" : "")} "
+            + (d.LocaleExternal is { } locale ? d.LocaleFromLiteral ? $"\"{locale}\"" : CobolNames.Fold(locale) : ""),
+    };
+
     /// <summary>The type identity of a WEAKLY-typed group — one described with a TYPE clause, or subordinate to one, whose type
     /// declaration is not strong (<see cref="StrongTypeModel.TypeIdentityKey(DataItem, EditionInfo)"/>), null for an untyped
     /// group. The sentences that need only ONE side strongly typed ("If either the formal parameter or the corresponding argument is

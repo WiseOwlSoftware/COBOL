@@ -71,7 +71,24 @@ public sealed record BoundInvoke(
 
     /// <inheritdoc/>
     public BoundStatement WithCheckingProfile(WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile profile)
-        => this with { CheckingProfile = profile };
+        => this with
+        {
+            CheckingProfile = profile,
+            RuntimeClasses = RuntimeClasses is { Count: > 0 } classes
+                ? [.. classes.Select(r => r with { Invoke = r.Invoke with { CheckingProfile = profile } })] : RuntimeClasses,
+        };
+
+    /// <summary>⛔ THE RUNTIME CLASSES WHOSE ANSWER DIFFERS. §2023:9.3.6 resolves a method on "the class of the actual object referenced at
+    /// runtime", and C# dispatch of the selected method's name gives that answer except where the class of the object has several
+    /// methods of the name with different signatures (<see cref="MethodRoster.Candidates"/>). Each such class of the compilation, a
+    /// subclass before its superclasses, with the invocation of the method an object of it binds; the first whose object the
+    /// receiver references runs in place of this invocation. Empty for every other INVOKE.</summary>
+    public IReadOnlyList<RuntimeClassInvoke> RuntimeClasses { get; init; } = [];
+
+    /// <summary>Set when the call names the method in a type of the receiver's class instead of dispatching on its declared type: the class
+    /// the receiver references an object of, and whether the method is reached under its SUPER target, because C# dispatch of
+    /// its name runs another method of the name there (<see cref="OoClassSymbol.SelfCallReach"/>).</summary>
+    public MethodReach? Reach { get; init; }
 
     /// <summary>The class the method was resolved in (§2023:9.3.6): the receiver's class for an INVOKE through a typed object reference or a class-name, null when the method
     /// was found otherwise (SELF, SUPER, an interface's prototype, a property's accessor). Its emitted derivation names the type that declares the method's C# member
@@ -98,6 +115,13 @@ public sealed record BoundInvoke(
     /// EC-OO-METHOD in place of the activation (kb/Work PB7491, PB7520).</summary>
     public string? NoMatch => InvocationNoMatch ?? Args?.FirstOrDefault(a => a.NoMatch is not null)?.NoMatch;
 }
+
+/// <summary>One runtime class of <see cref="BoundInvoke.RuntimeClasses"/> and the invocation its objects take.</summary>
+public sealed record RuntimeClassInvoke(OoClassSymbol Class, bool Factory, BoundInvoke Invoke);
+
+/// <summary>How an INVOKE reaches its method on an object of <paramref name="Class"/> (<see cref="BoundInvoke.Reach"/>): by C# dispatch in that
+/// class's type, or by the method's SUPER target when <paramref name="Target"/> (<see cref="OoClassSymbol.SuperTargets"/>).</summary>
+public sealed record MethodReach(OoClassSymbol Class, bool Target);
 
 /// <summary>One bound INVOKE argument (deep-dive D6; §2023:14.9.23.4 GR6): the FORMAL it corresponds to
 /// positionally (its description drives the marshaling — §2023:14.8.2's strict conformance was validated at bind,
@@ -170,9 +194,13 @@ public sealed record BoundInvokeArg(
     public bool SelfObject { get; init; }
 
     /// <summary>Why this BY REFERENCE argument, which conforms to <see cref="Formal"/> (§2023:14.8.2), does not MATCH it under §2023:9.3.6 match rule 3 — an
-    /// alphanumeric group opposite an elementary alphanumeric formal — or null when it matches. Every method of the name has this formal, so the invocation never
-    /// locates a method (<see cref="BoundInvoke.NoMatch"/>).</summary>
+    /// alphanumeric group opposite an elementary alphanumeric formal — or null when it matches. No method the search inspects matches (<c>OoBinder.OoBindSearchedInvoke</c>),
+    /// so the invocation never locates one (<see cref="BoundInvoke.NoMatch"/>).</summary>
     public string? NoMatch { get; init; }
+
+    /// <summary>Whether the argument matches its formal EXACTLY (§2023:9.3.6): every argument passed by reference or omitted, and one passed by
+    /// content or by value whose description is the formal's. Read by the method search alone.</summary>
+    public bool MatchesExactly { get; init; }
 }
 
 /// <summary>A bound UNIVERSAL-receiver INVOKE (deep-dive D10/D-U5): there is NO formal roster at compile

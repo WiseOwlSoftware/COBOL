@@ -88,8 +88,8 @@ public static class ActivationMatch
     }
 
     /// <summary>⛔ THE TYPED LANE'S RUN-TIME ANSWER TO A STATIC NON-MATCH (kb/Work PB7491): an INVOKE whose arguments conform to the method the
-    /// compiler sees (§2023:14.9.23.3 SR5c — legal source) but one of which does not match its formal under <see cref="MatchViolation"/>. Every
-    /// method of the name has that formal, so §2023:9.3.6 locates none: "otherwise, the EC-OO-METHOD exception condition is set to exist"
+    /// compiler sees (§2023:14.9.23.3 SR5c — legal source) but one of which does not match its formal under <see cref="MatchViolation"/>. No
+    /// method of the name an object of the receiver's class has matches either, so §2023:9.3.6 locates none: "otherwise, the EC-OO-METHOD exception condition is set to exist"
     /// (§2023:9.3.6 6); §2023:14.9.23.4 GR7b "the method invocation is not successful"). Raised when checking for it is enabled at the INVOKE;
     /// unchecked, the run unit terminates with no condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>), as the universal
     /// switch's root (<see cref="CobolObject.__CobolInvoke"/>) answers the same pair. It never returns.</summary>

@@ -35,9 +35,10 @@ The method is located when the statement runs, by the method resolution rules
 ([§2023:14.9.23.4 GR7b](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr7)). For an argument passed by reference,
 those rules ask for the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE
 clauses on both sides ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6), match rule 3 e). A group has none of
-them, so it never matches an elementary formal parameter. No method of the name matches, and the statement sets the
-EC-OO-METHOD exception condition each time it runs. With checking for EC-OO-METHOD not enabled, the run unit ends.
-The compiler reports this as a warning because every method of the name has the formal parameter it sees.
+them, so it never matches an elementary formal parameter. No method of the name in the class or its superclasses matches,
+and the statement sets the EC-OO-METHOD exception condition each time it runs. With checking for EC-OO-METHOD not
+enabled, the run unit ends. When a subclass has another method of the name that does match, the warning says that the
+statement sets EC-OO-METHOD unless the object is of such a class.
 
 With `--conformance-checking off` the compiler does not check that arguments and returning items conform
 ([§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2)). A program whose argument has a different PICTURE, that passes
