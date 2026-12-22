@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.7.3-p1",
+ "rule-digest": "4c788da0607b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate",
+ "test-ref": "conformance:cases/13.7@2002-Report-section/2002-GR-13_7_3-p1; conformance:cases/13.7@2002-Report-section/2002-GR-13_7_5-p1",
+ "notes": "§2002:13.7.3 p1: the RD entry names the report and defines its physical and logical subdivisions. The first case INITIATEs the report by its RD name and reads PAGE-COUNTER and LINE-COUNTER qualified by it; the second shows the RD's PAGE limits making the page subdivisions."
+}

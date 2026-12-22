@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2.7-3",
+ "rule-digest": "fbd1250ae107",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfPic",
+ "test-ref": "conformance:cases/15.51@2002-MIN-FUNCTION/g2min01-argument-same-class; conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2dof02-argument-numeric-national",
+ "notes": "§2002:8.5.2.7 GR3 read literally puts a PIC 9 or PIC 1 item of usage national in category national. D-USAGE-NATIONAL-CLASS-2002 decides against the literal reading, because the rest of the text (and every later edition) keeps such an item numeric or boolean. The cases show the determination: MIN of a PIC 9(3) and a PIC 9(3) USAGE NATIONAL item is accepted as one class (numeric), and DISPLAY-OF of a PIC 999 USAGE NATIONAL item is refused (COBOL1546)."
+}

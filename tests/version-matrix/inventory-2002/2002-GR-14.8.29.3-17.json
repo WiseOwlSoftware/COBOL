@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.29.3-17",
+ "rule-digest": "8319930b5280",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.29.3-17",
+ "notes": "CONFORMS on the definitional derivation DRV-2002-GR-14.8.29.3-17 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says that with PREVIOUS the physical file \"shall be a single reel/unit mass storage file\": a condition on the file the user's run unit reads backwards, not a result the implementation must produce. No program output can show the implementation breaking it. The record selection PREVIOUS performs is carried by 2002-GR-14.8.29.3-18 (§2002:14.8.29.3 GR17)."
+}

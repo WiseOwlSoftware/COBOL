@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A-p4",
+ "rule-digest": "5bb1cc97182b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#CommunicationSectionBinder.BindSection",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-A-p4",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-A-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is an index of the other clauses of the standard that mention the communications facility, sentence by sentence. Each listed requirement (reserved words, run unit termination, CALL and INVOKE restrictions) is stated by the clause listed and has its own row there. No compiler behaviour can make the list false (§2002:A p4)."
+}

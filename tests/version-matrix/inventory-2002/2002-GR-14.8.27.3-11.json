@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.27.3-11",
+ "rule-digest": "aaf8e799b770",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#performStatement",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.27.3-11",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2002-GR-14.8.27.3-11 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The overlapping PERFORM sequence has undefined results, so no output can be required of it; the words about no exception condition apply only to such a run. The properly nested cases are carried by the other PERFORM rules. Cite §2002:14.8.27.3 GR11."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-15.5-p1",
+ "rule-digest": "c6547b5852e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.TryGet",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-15.5-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-15.5-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says that Table 22 summarizes the available functions, so it describes the standard's own table. No behaviour of a compiler or program makes that sentence false; each function's availability and behaviour are required by its own clause (15.6 onward). Checked at §2002:15.5 p1."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.4-1",
+ "rule-digest": "0c1e8cd21902",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-1-2",
+ "notes": "The refuter's defect no longer reproduces on the pinned build: FUNCTION LOCALE-DATE(FUNCTION SWLOC), where SWLOC does SET LOCALE LC_TIME, now formats with the locale current before the function evaluation (order of §2002:14.5.4 p1; 14.5.6 GR8). The draft prints only comparisons (FORMATS DIFFER / IDENTIFIED BEFORE FUNCTION / SWITCH TOOK EFFECT), EXPECT MATCH. The existing case 2002-GR-14_5_4-1 does not depend on the step. Add the draft and its .out."
+}

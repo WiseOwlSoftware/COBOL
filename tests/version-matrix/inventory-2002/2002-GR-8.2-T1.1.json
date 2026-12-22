@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-T1.1",
+ "rule-digest": "9f133c05193d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.Current; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleManager.cs#LocaleManager.CurrentLocale",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2002:8.2 Table 1 row 1: LC_COLLATE governs the collating sequence. SET LOCALE LC_NUMERIC LC_TIME leaves the comparison unchanged, SET LOCALE LC_COLLATE changes it."
+}

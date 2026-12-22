@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-B.3-p1",
+ "rule-digest": "176883195770",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CompilerDriver.cs#CompilerDriver",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-B.3-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-B.3-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row's one sentence states what the standard means by the word processor: the hardware and associated software used to translate a compilation group or execute a run unit (§2002:B.3 p1). It asks nothing of a program or of an implementation, so no behaviour can make it false."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.26.3-17",
+ "rule-digest": "2f6d0f2955eb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Category",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.26.3-17",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-14.8.26.3-17 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule sets the current volume pointer to one reel/unit among those of a physical file. No supported file has reels or units and no statement exposes the pointer, so no program can show any of a), b) or c). Where records are read or appended after OPEN is carried by 2002-GR-14.8.26.3-12. Cite §2002:14.8.26.3 GR17."
+}

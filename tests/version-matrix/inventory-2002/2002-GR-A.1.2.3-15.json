@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-15",
+ "rule-digest": "655e8ea46932",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SendToDestinations",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-2-2",
+ "notes": "§2002:A.1.2.3 GR15: the output CD information is not sent to the terminal. The case SENDs two messages under an output CD (destination count, text length, symbolic destination DEV) and reads the destination's file, which holds exactly HELLO and WORLD: any CD item delivered with the text would change those lines. MATCH at --std 2002; the code delivers only the portion of the SEND operand."
+}

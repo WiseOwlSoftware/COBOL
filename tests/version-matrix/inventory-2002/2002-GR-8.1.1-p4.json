@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1.1-p4",
+ "rule-digest": "61a0ba8814f4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/NationalImage.cs#NationalImage",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.1.1-p4",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.1.1-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row describes the model of an alphanumeric and a national runtime set, which may be distinct or one and need not be disjoint, and fixes what the unqualified term means; its notes are not normative. Every arrangement a compiler could choose fits the description, and the testable requirements on the two sets are the numbered rules 1 to 3 of 8.1.1. Checked at §2002:8.1.1 p4."
+}

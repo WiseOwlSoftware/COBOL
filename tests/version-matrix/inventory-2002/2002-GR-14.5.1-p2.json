@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.1-p2",
+ "rule-digest": "950202a6418f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs#ProgramEmitter",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.5.1-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.5.1-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Both sentences name what a runtime module is and what it contains. No behaviour of a compiler or a program makes them false, since how elements are packaged into modules is not visible to a program; activating the elements is governed by the CALL, INVOKE and function rules (§2002:14.5.1 p2)."
+}

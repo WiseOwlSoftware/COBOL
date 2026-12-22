@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.4-p1",
+ "rule-digest": "9e0b3c641c65",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.4.4-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.4.4-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Every sentence defines the terms explicit reference and implicit reference, including the implicit reference made by a PERFORM control item. The rules that use the terms (the PERFORM statement's rules and the exception checks made when an item is referenced) state what must happen; the definitions require nothing on their own (§2002:8.4.4 p1)."
+}

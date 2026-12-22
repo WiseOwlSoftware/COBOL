@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10-p1",
+ "rule-digest": "4947bdf7e858",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationUnit",
+ "test-ref": "conformance:wiseowl/cases/10@2002-Structured-compilation-group/2002-GR-10-p1-2",
+ "notes": "Sentence 1 requires a group of zero compilation units to be accepted (the earlier OVERTURN); the citing case shows only COPY/REPLACE. Draft is a wiseowl multi-unit case (test id w2002_10_p1_zero_units, folder wiseowl/cases/10@2002-Structured-compilation-group) whose build step compiles zerounit.cbl (comments, >>DEFINE and a false >>IF only). On the pin the step compiles (rc 0) and the program prints the .out. Run by hand with cobol.exe, not through the suite harness (run_probe has no build steps). The conformer is the compiler; only the witness is missing."
+}

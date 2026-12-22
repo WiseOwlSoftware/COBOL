@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1-p9",
+ "rule-digest": "716c03d6c360",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_4-p2; conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p9",
+ "notes": "§2002:14.5.12.1 p9. Case 1_4-p2: an exception object raised by RAISE runs its declarative and execution continues (AFTER), so it is non-fatal. Case p9: the Table 14 fatal condition EC-SIZE-TRUNCATION ends the run unit after START. Both ran MATCH at --std 2002."
+}

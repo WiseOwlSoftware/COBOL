@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.2-p1",
+ "rule-digest": "2889045c3a0f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem",
+ "test-ref": "conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_2-p1; conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_2-p3-2",
+ "notes": "§2002:8.5.1.2 p1: a record is subdivided for data reference and a subdivision may be further subdivided. 8_5_1_2-p1 references the record, its groups and the items of a further subdivided group, each showing its own extent; p3-2 nests four levels. Both MATCH at 2002; a wrong hierarchy changes the displayed text."
+}

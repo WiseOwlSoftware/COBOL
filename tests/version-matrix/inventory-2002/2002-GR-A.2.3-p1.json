@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.3-p1",
+ "rule-digest": "6acc7dd3851c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SetPath",
+ "test-ref": "conformance:cases/A.2.3@2002-ENABLE-statement/2002-GR-A_2_3_3-5-2; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-input-terminal-source; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-io-terminal-path",
+ "notes": "§2002:A.2.3 p1: ENABLE notifies the MCS 'to allow data transfer' for output, input and input-output. The cases show transfer allowed again after ENABLE OUTPUT (destinations take the next SEND), ENABLE INPUT TERMINAL (held messages reach their queues) and ENABLE I-O TERMINAL (SEND 10 then 00); an ENABLE that notified nothing changes those lines. SetPath sets each path's enabled state in the MCS store."
+}

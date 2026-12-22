@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.4-p3",
+ "rule-digest": "2f7a7cdb8ffe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#UseStatementBinder.DeclBindUse; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14_4-p3",
+ "notes": "§2002:14.4 p3: a declarative statement begins with USE and directs actions for conditions met while other statements run. The case's USE declarative prints DECLARATIVE STATUS 10 during the second READ and AFTER EOF 1 counts one execution; MATCH at --std 2002."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.2.5-p1",
+ "rule-digest": "dfa03c9a4f38",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#objectComputerParagraph",
+ "test-ref": "conformance:cases/12.2@2002-CONFIGURATION-SECTION/2002-GR-12_2_5-p1",
+ "notes": "§2002:12.2.5 p1: the paragraph is a means of describing the computer the runtime module runs on. The case writes OBJECT-COMPUTER with a computer-name and runs at 2002; a compiler offering no such means would refuse it."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.2.3-2",
+ "rule-digest": "0d9c237fa214",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SendToTerminal",
+ "test-ref": "conformance:cases/A.2.2@2002-DISABLE-STATEMENT/2002-GR-A_2_2_3-2-2",
+ "notes": "Observable, so not a derivation: a disabled inactive terminal refuses the next SEND (10), and a compiler that dropped the pending portion on DISABLE I-O TERMINAL would put WORLD instead of HELLOWORLD in DESK1.out, or lose the unreceived FGHIJ. Draft (.cob + .out) MATCHES on pin6; it reads DESK1.out itself."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-D-p1",
+ "rule-digest": "80806329ac35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/CobolNames.cs#CobolNames.Fold",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-D-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-D-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The one sentence says what the annex shows. The requirement to fold by these mappings is carried by 2002-GR-8.1.2.1-4 and the Annex D.2 item rows (§2002:D p1)."
+}

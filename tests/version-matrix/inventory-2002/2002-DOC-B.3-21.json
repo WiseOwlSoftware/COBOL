@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-21",
+ "rule-digest": "95c304ad67e1",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-21; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.WriteAdvancing",
+ "test-ref": "conformance:cases/14.9.51-WRITE/pb1840_before_after_open_line",
+ "notes": "§2002:B.3 item 21; §2002:3.1.5 (claimed support is documented, absence specified). Claimed. Run at --std 2002, output matched: the case reads the print file back byte by byte, so both BEFORE and AFTER ADVANCING placement is visible on the medium."
+}

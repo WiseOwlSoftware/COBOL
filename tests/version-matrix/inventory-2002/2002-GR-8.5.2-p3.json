@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2-p3",
+ "rule-digest": "81418ea98aa0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.UsageOf",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2-p3-2",
+ "notes": "Conforms by reading (ItemCategory.UsageOf gives an alphanumeric group usage display). The cited case's INSPECT names groups explicitly, so it does not depend on the sentence. The draft STRINGs a group with binary subordinates and a group declared USAGE BINARY; STRING SR1 requires usage display or national, so only this sentence makes it legal. It runs and matches its .out on the pinned build at --std 2002."
+}

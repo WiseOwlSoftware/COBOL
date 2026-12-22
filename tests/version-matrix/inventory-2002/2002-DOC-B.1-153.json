@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-153",
+ "rule-digest": "8993c826d2cc",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-153; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FeatureAdvancing; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames",
+ "test-ref": "conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature",
+ "notes": "§2002:B.1 item 153 (12.2.6): feature-names, positioning rules and use. Run at 2002, stdout matched and the written print file is byte-identical to the .exp: C01 writes a form feed, CSP a bare carriage return, both used as WRITE ADVANCING operands, as the register entry states."
+}

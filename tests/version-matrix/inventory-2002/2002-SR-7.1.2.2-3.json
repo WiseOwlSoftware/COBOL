@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-7.1.2.2-3",
+ "rule-digest": "7641637cf7a4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-40; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyTextLocator.cs#LocateInLibrary",
+ "test-ref": "conformance:wiseowl/cases/7.2.3-COPY/pb1355_library_text_located",
+ "notes": "§2002:7.1.2.2 SR3: a text-name is unique within its library. Two files of one library folder can answer to one text-name, and DOC-A.1-40's order names exactly one of them. The case is accepted from 2002 and its library holds both pb1355d.cbl and pb1355d.cob; a compiler that took both, or the other, prints something else."
+}

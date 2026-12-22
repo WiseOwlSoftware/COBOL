@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.10.3-3",
+ "rule-digest": "bce878d5fb09",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindBlockContainsClause",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-13.16.10.3-3",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-13.16.10.3-3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. §2002:13.16.10.3 GR3 states the size of the physical record in bytes. Which attributes of a file an OPEN validates is the implementor's choice (§2002:14.8.26.3 GR8) and the physical record size is not one of them; no statement returns it, and no part of the runtime reads the integers of BLOCK CONTAINS, which the compiler checks for order and keeps to compare descriptions. No program can therefore reach a state in which a physical record of the wrong size is used."
+}

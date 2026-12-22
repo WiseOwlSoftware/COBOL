@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-20",
+ "rule-digest": "65fe7030a701",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-20; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#UseStatementBinder.DeclBindUse",
+ "test-ref": "conformance:cases/14.9.49-USE/l1_use_four_mode_phrases",
+ "notes": "§2002:B.3 item 20; §2002:3.1.5 (claimed support is documented, absence specified). Claimed. Run at --std 2002, output matched: the failing OPEN I-O runs the USE ... ON I-O declarative (H-IO, FIO=35); a phrase ignored or mapped to another mode would change the lines."
+}

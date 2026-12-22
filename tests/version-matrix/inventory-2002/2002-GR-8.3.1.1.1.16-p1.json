@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.16-p1",
+ "rule-digest": "2b8f70518852",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder.BindImplementorNameEntry; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb862_implementor_names; conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature",
+ "notes": "§2002:8.3.1.1.1.16 p1: a mnemonic-name \"identifies an implementor-named device-name, feature-name, or switch-name\", a relationship \"established in the SPECIAL-NAMES paragraph\". The switch mnemonic SW3 declared there is SET ON and its status tested, and the device mnemonics OUT-DEV and CON-DEV take DISPLAY UPON; run at 2002 it prints SW3=OFF, SW3=ON, U7=OFF, HEX=YES (match). Feature mnemonics are declared in the case and accepted."
+}

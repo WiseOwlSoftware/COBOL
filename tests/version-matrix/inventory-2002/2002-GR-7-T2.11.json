@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7-T2.11",
+ "rule-digest": "77ba3fe1e356",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.LeftDirectives; src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#TurnDirectiveProcessor.Process",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-T2_11-2",
+ "notes": "§2002:7 Table 2, the TURN directive: it acts in the compilation stage, on the structured compilation group (§2002:7 p4), which does not hold the false path of an >>IF. A TURN ... CHECKING OFF in a false path leaves the checking on."
+}

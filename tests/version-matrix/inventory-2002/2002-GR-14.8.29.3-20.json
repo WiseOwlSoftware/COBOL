@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.29.3-20",
+ "rule-digest": "46b58531e530",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Category",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.29.3-20",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-14.8.29.3-20 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule acts only when the end of a reel/unit is recognized, or a reel/unit holds no records, before the logical end of the file. No file connector has reels or units, so that state never arises and no source text can create it (§2002:14.8.29.3 GR20)."
+}

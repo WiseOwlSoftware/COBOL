@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1.1-p1",
+ "rule-digest": "900b5f79be52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs#SourceTextDecoder.Decode",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.1.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.1.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row defines the term 'computer's coded character set'. A definition of the standard's vocabulary cannot be violated by any compiler; the obligations that use the term are the rest of 8.1.1. Checked at §2002:8.1.1 p1."
+}

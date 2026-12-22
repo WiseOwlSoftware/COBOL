@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-2",
+ "rule-digest": "c6d2fdd8f831",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection",
+ "test-ref": "conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color; conformance:wiseowl/cases/13.18.6-BELL/a42-screen-bell; conformance:wiseowl/cases/13.18.9-BLINK/a42-screen-blink; conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color; conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight; conformance:wiseowl/cases/13.18.36-LOWLIGHT/a42-screen-lowlight; conformance:wiseowl/cases/13.18.48-REVERSE-VIDEO/a42-screen-reverse-video; conformance:wiseowl/cases/13.18.59-UNDERLINE/a42-screen-underline",
+ "notes": "§2002:B.3 item 2; §2002:3.1.5 (claimed support is documented, absence specified). Entry: N/A, the eight clauses belong to the unimplemented screen facility (item 1). All eight refusal cases were run at --std 2002 and each reports COBOL1560 naming its clause; each sidecar lists 2002 in refuse-at."
+}

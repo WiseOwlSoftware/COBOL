@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1.2-10",
+ "rule-digest": "7a342ca7286a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder.ScreenEntryConvention",
+ "test-ref": "conformance:wiseowl/cases/9.3.7.1.2@2002-Conformance-between-interfaces/2002-GR-9_3_7_1_2-10-2",
+ "notes": "§2002:9.3.7.1.2 rule 10: the methods of the two interfaces have the same entry convention. ENTRY-CONVENTION IS COBOL is written on an interface whose implementing class writes none, and on a class whose interface writes none; COBOL is the convention applied where none is written (docs/conformance), so both conform."
+}

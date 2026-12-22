@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-87",
+ "rule-digest": "b6d869f6c455",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-87; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Time; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CurrentDate; src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#LeapSecondDirectiveProcessor",
+ "test-ref": "conformance-test:LeapSecondReportedSecondsPinTests.ReportedSeconds_On_2002_LastTickBeforeLeapSecond_NeverExceeds59; conformance-test:LeapSecondReportedSecondsPinTests.ReportedSeconds_SpecifiedOff_2002_LastTickBeforeLeapSecond_NeverExceeds59",
+ "notes": "§2002:7.2.14.3 GR2: the implementor defines whether a value over 59 is reported; the entry says never. The class compiles these arms at 2002 (ACCEPT TIME, CURRENT-DATE) and expects 59; all 6 tests of the class passed from the built assembly. WHEN-COMPILED is pinned only at 2023 (same emitter path)."
+}

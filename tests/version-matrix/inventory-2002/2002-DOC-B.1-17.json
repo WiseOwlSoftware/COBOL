@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-17",
+ "rule-digest": "2a1c20379c55",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-17; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#CallEmitter",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/doc_a1_17_call_other_effects_2002",
+ "notes": "§2002:14.8.4.3 GR3g.2 (all other effects of the CALL are the implementor's); documentation by DOC-A.1-17, none beyond the transfer of control. The 2002 case passes at --std 2002 on pin6: after each handled CALL failure the arguments keep their values and the callee is not activated, which a compiler with another effect would change."
+}

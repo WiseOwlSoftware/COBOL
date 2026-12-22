@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.10-4",
+ "rule-digest": "139b5cdb2d81",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.Terminate; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.FactoryObject",
+ "test-ref": "conformance-test:RunUnitScopeHostTests.ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData; unit:RunUnitStateDriftTests.StaticStorage_IsResetAtAdoption_OnceEach_AndAgainAtTermination",
+ "notes": "§2002:14.5.10 GR4: objects are destroyed at run-unit termination. The first test compiles at 2002 and prints COUNT 1 in both run units of one process, where a factory object that outlived the first would print COUNT 2; the second shows the static storage that can hold object references reset at termination."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-15",
+ "rule-digest": "9d93e6c6881f",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-15; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#DeleteShared",
+ "test-ref": "conformance:cases/14.9.10-DELETE/pb144_indexed_delete_record",
+ "notes": "§2002:B.3 item 15. The entry shares A.3 item 31: DELETE is claimed. The case passes at --std 2002 and its output shows the effect of deleting a record from an indexed file."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.5.4-p3",
+ "rule-digest": "4656862e4c90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.5.1.5.4-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.5.1.5.4-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The single sentence defines the word synchronized for later text. It requires nothing; the behaviour of synchronized items is stated by the SYNCHRONIZED clause rules (13.16.53) and 2002-GR-8.5.1.5.4-p5. See §2002:8.5.1.5.4 p3."
+}

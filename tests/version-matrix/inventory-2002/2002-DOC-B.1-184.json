@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-184",
+ "rule-digest": "1b5981c7bbdc",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-184; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FeatureAdvancing",
+ "test-ref": "conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature",
+ "notes": "§2002:B.1 item 184: the feature-names and the advance each stands for are documented. The case is accepted at 2002 and its output file holds the form feed of C01 and the carriage return of CSP."
+}

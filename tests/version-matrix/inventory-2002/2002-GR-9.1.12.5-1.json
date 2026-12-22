@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.5-1",
+ "rule-digest": "496b685aec5d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.Open",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_5-1-2",
+ "notes": "Conforms by reading and by run. The draft (MATCH on the pinned build at 2002: USE 30 / OPEN 30) opens OUTPUT in a missing directory: a permanent error meeting none of 31, 34, 35, 37, 38, 39, so 30. The existing case 2002-GR-9_1_12_5-1 never produces 30. Unsure: the earlier refuter called this host-dependent; only Windows was run (relative path, same behaviour expected on Linux)."
+}

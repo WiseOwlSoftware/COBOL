@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-44",
+ "rule-digest": "ef542285fa86",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-44; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ScreenEntryConvention",
+ "test-ref": "conformance:wiseowl/cases/11.8.5@2002-ENTRY-CONVENTION-CLAUSE/wo2002-entry-convention-cobol; conformance:cases/11.9.7-ENTRY-CONVENTION/pb232-entry-convention-name",
+ "notes": "§2002:11.8.5.3 GR2: the meaning of the entry convention is implementor-defined. At --std 2002 ENTRY-CONVENTION IS COBOL is accepted and the program runs (OUTER, INNER, OUTER-END); another name is refused with COBOL2385, as the entry says."
+}

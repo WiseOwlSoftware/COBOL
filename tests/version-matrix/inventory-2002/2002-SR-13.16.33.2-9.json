@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.33.2-9",
  "rule-digest": "1f5bb8515c7f",
  "test-ref": "conformance:cases/13.18.35-LINE/pb1248-or-page-heading-absolute-line; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-9",
- "notes": "§2002:13.16.33.2 SR9: 'all the LINE clauses in the report group description shall be relative' for a CH ... OR PAGE. pb1248 (refuse-at includes 2002) is refused at --std 2002 with COBOL2199 for LINE 5 in a CH OR PAGE; the 2002 case is the conforming control (all-relative CH OR PAGE, MATCH). ScreenReportLineClauses applies SR9 at every edition that has OR PAGE. Observation: the COBOL2199 text cites §2023:13.18.35.3 SR9 at --std 2002 (message only).",
+ "notes": "§2002:13.16.33.2 SR9: in a control heading with OR PAGE all LINE clauses shall be relative. pb1248 is refused at --std 2002 with COBOL2199 (message cites §2002:13.16.33.2 SR9); the all-relative control case MATCHes.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

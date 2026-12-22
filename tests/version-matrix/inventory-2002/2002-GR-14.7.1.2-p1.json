@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.7.1.2-p1",
+ "rule-digest": "4cdc464714ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ParameterConformance; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ArgumentConformance",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.7.1.2-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.7.1.2-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says that the elementary-item conformance rules differ with the passing mode; it is a lead-in that requires nothing itself. The requirements it points to are the by-reference rules of 14.7.1.2.1 and the by-content and by-value rules of 14.7.1.2.2, each a row of its own (for example 2002-SR-14.7.1.2.1-L2.2 and 2002-SR-14.7.1.2.2-L2.2). Checked §2002:14.7.1.2."
+}

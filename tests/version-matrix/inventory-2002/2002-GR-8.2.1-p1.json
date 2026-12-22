@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2.1-p1",
+ "rule-digest": "62eda7313a7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#LocaleFacts",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.2.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.2.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentences say why field names appear in the specification, where they are defined, and that a list follows. No compiler behaviour or program can make them false. See §2002:8.2.1 p1, \"The following locale field names are explicitly referenced\"."
+}

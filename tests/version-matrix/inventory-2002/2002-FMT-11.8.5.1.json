@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-11.8.5.1",
+ "rule-digest": "16e2a50456ed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ScreenEntryConvention",
+ "test-ref": "conformance:wiseowl/cases/11.8.5@2002-ENTRY-CONVENTION-CLAUSE/wo2002-entry-convention-cobol",
+ "notes": "§2002:11.8.5.1: ENTRY-CONVENTION IS entry-convention-name-1. The one name defined at 2002, COBOL (implementor's, §2002:11.8.5.3 GR2; 2002-DOC-B.1-44), is accepted on an outermost program and the program runs."
+}

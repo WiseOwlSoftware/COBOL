@@ -1,0 +1,3 @@
+---
+cells: ["DRV-2002-GR-D.1-2", "informative", "describes the standard's notation for a case mapping pair: \"denotes a mapping of an uppercase letter\"", "The item defines what the pair form of two code values means in the annex. Each actual pair is an obligation of the D.2 item rows, not of this convention (§2002:D.1 GR2). The independent refuter, trying to write the witness the derivation says cannot exist (A compiler that folds a wrong pair violates that pair's D.2 item, not the meaning of the notation), UPHELD it.", "claude: 2026-12-21", "tests/version-matrix/derivation-refutations/inventory-2002-r6-w4.jsonl"]
+---
