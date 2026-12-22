@@ -862,6 +862,10 @@ public enum DialectBehavior
     /// sending item's content is checked there (§2014:14.6.12.2), and each character is converted (determination D-B5; VCR row
     /// 7.148). The consumer is <c>ElementaryMoveConverter.CharacterStore</c>.</summary>
     MoveToBooleanContentUnchecked = 92,
+    /// <summary>§2014:14.9.35.2 SR31a — SET CONTENT OF ... TO FARTHEST-FROM-ZERO or NEAREST-TO-ZERO: "If identifier-14 describes an unsigned
+    /// numeric item, the SIGN phrase shall not be specified", so <c>--std 2014</c> refuses the phrase there. §2023:14.9.39.3 SR31 keeps only
+    /// the two arms for a signed item, so from 2023 the phrase is admitted (VCR row 7.149). The consumer is <c>SetContentBinder.BindSetContent</c>.</summary>
+    SetContentSignOfUnsignedAdmitted = 93,
 }
 
 /// <summary>
@@ -1309,6 +1313,10 @@ public static class DialectBehaviors
             "7.148", "§2014:14.9.24.3 GR6", "§2002:14.8.24.3 GR4d",
             "a MOVE of characters that are not all 0 or 1 to a boolean item raises EC-DATA-INCOMPATIBLE, when checked, only at "
             + "COBOL-2002; from COBOL-2014 the rule is gone and each character is converted"),
+        new(DialectBehavior.SetContentSignOfUnsignedAdmitted, "set-content-sign-of-unsigned-admitted", 2023,
+            "7.149", "§2023:14.9.39.3 SR31", "§2014:14.9.35.2 SR31a",
+            "the SIGN phrase of SET CONTENT TO FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is admitted for an unsigned item only from "
+            + "COBOL-2023; COBOL-2014 forbids it"),
     ];
 
     static DialectBehaviors()

@@ -2000,6 +2000,7 @@ const WiseOwl.Cobol.Runtime.NativeCollatingSequence.Positions = 65536 -> int
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Char(long n, int positions) -> string!
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalSpacesBeforeFirstDigitIgnored = 91 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.MoveToBooleanContentUnchecked = 92 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.SetContentSignOfUnsignedAdmitted = 93 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.LocaleCollation.LocaleCollation(string? localeTag, string? incompatibleRule, string? missingRule) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3) -> bool
