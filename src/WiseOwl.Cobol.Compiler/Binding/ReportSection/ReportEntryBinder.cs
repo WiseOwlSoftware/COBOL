@@ -283,7 +283,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     // counter) cannot make an illegal clause look legal.
                     var sops = sc.reportValueOperand();
                     sourceOpsWritten += sops.Length;
-                    Operands.ScreenSourceOperandParens(sops, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'");   // SR7
+                    Operands.ScreenSourceOperandParens(sops, sc.roundedPhrase() is not null, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'");   // SR7
                     // §2023:13.18.53.3 SR3 — an arithmetic-expression operand, or the ROUNDED phrase, requires the
                     // ENTRY to define a numeric or numeric-edited item. The entry's PICTURE is analyzed below
                     // (it needs the COLUMN block's usage/editing context), so the obligation is recorded here
