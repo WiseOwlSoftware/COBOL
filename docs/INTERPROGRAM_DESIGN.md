@@ -427,7 +427,7 @@ STANDARD-DECIMAL expression, or a numeric function that returned an SDIDI) is no
 chose:** it crosses at its OWN exponent through `CobolArgAdapt.SdidiValue` (`NumericRenderer.SdidiOfNode` names
 the value; the `Int128` cell holds the value at `-Exp` fraction digits, capped at the carrier's 38, and its `Sending`
 states the value's own characters and digits), so only the formal cuts it: a Format-1 `CALL "W" USING BY CONTENT FUNCTION
-MIN(F 3)` sends the group formal the same digits as `CALL … AS NESTED` and `MOVE` (it sent `0000100` of 0.0001, and `2000000`
+MIN(F 3)` (which §2023:14.9.4.3 SR3 refuses and `--permissive` takes, D-CALLV) sends the group formal the same digits as `CALL … AS NESTED` and `MOVE` (it sent `0000100` of 0.0001, and `2000000`
 of 2, from the 6-digit floor), and a formal the activation boundary lands by GR9's COMPUTE (a REPOSITORY program-specifier)
 takes `0.333333333333` of 0.3333333333333333 where the floor gave `0.333333000000`.
 
@@ -943,12 +943,17 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   working-storage, local-storage, or linkage section" (CALL SR3, INVOKE SR9) and the RETURNING item such a data
   item (CALL SR7, INVOKE SR11) — answered once from the resolved place by `Model/SectionDataItem` (a report's
   PAGE-COUNTER, a sum counter, DEBUG-ITEM, EXCEPTION-OBJECT and every compiler temporary are not; an object property
-  is admitted by §2023:8.4.3.9.3 SR5/SR6) and reported by `ScreenSection` (COBOL1677 / COBOL2452); and the
+  is admitted by §2023:8.4.3.9.3 SR5/SR6) and reported by `ScreenSection` (COBOL1677 / COBOL2452). CALL's SR3 governs identifier-2
+  whatever the BY phrase, so in the CALL that names no prototype a BY CONTENT operand owes it too: `CallBinder.ScreenNoSection` refuses the
+  operands that reach no place (a function-identifier, an inline method invocation, SELF, a counter), which the program-prototype CALL passes as
+  identifier-4; and the
   BIT-ALIGNMENT proof (CALL SR6/SR8, INVOKE SR12 — COBOL1683 / COBOL2453). The keyword-less MODE TEST both
   general rules build on it — §2023:14.9.4.4 GR9a (Format-2 CALL) and §2023:14.9.23.4 GR6a (INVOKE): BY REFERENCE when
   the argument meets the section rule and is not factory/instance object data, BY CONTENT otherwise — is
   `MeetsByReferenceRules`, asked BEFORE the operand is resolved because the mode decides its role (receiving vs
-  sending). A keyword-less object property or PAGE-COUNTER therefore crosses BY CONTENT; through a UNIVERSAL
+  sending). A keyword-less object property therefore crosses BY CONTENT. So does LINE-COUNTER or LINAGE-COUNTER, by its value; an identifier
+  that may receive (PAGE-COUNTER, a sum counter, object data) crosses so in an INVOKE, and in the program-prototype CALL has to have BY
+  CONTENT written (§2023:14.9.4.3 SR20, COBOL9511). Through a UNIVERSAL
   receiver (SR6: BY REFERENCE only) the same operand is refused.
 - **A function argument's passing manner is §2023:8.4.3.2.4 GR5's.** BY VALUE when the formal is BY
   VALUE; BY REFERENCE for "an identifier that is permitted as a receiving operand, other than an object property
