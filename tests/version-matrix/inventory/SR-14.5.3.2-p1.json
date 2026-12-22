@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-14.5.3.2-p1",
  "rule-digest": "1b6b777baab6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#ProcedureFormatPass",
+ "test-ref": "conformance:cases/14.5.3-Scope-of-statements/GR-14_5_3_2-2; conformance:cases/14.5.3.2-Explicit-scope-termination/l1_if_nested_else_endif_match; conformance:cases/14.9.34-RETURN/pb351-return-at-end-conditional; conformance:cases/14.9.40-SORT/GR-14_9_40_4-7; conformance:cases/14.5.3-Scope-of-statements/SR-14_5_3_2-p1",
+ "editions": "85,2002,2014,2023",
+ "notes": "Terminators close the scope (output lines of the accept cases) and a delimited form is imperative. Probe t12 accepts the other Table 12 terminators at 2023 except ACCEPT and DISPLAY screen, SEND, RECEIVE and DELETE FILE, which it does not write. §2023:14.5.3.2.",
  "restricts": "no",
  "identified-as": "other"
 }

@@ -4,9 +4,9 @@
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
+      *>---
       *> NOT PORTABLE: which fixed file attributes OPEN validates is the
       *> implementor's (§2023:14.9.27.4 GR10).
-      *>---
       *> ISO/IEC 1989:2023 §2023:9.1.7.4 p4 (GR-9.1.7.4-p4): "Both the
       *> prime record and any alternate record keys are made up from one
       *> or more portions of the record area associated with the file."

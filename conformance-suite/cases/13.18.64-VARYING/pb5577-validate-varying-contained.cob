@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-validate-varying-contained
-      *> rules: [GR-13.18.64.4-3, GR-13.18.18.4-5]
+      *> rules: [GR-13.18.64.4-3, GR-13.18.18.4-5, GR-13.18.64.1-p2]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

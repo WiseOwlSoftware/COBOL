@@ -1,0 +1,314 @@
+"""What the suite generator learns from the TEXT of one test (DESIGN-conformance-suite.md §3, §4): its words, the names it
+defines, the program the compiler reads as a line of words, where it observes an exception or reads standard input, its marked
+line, and every refusal its text alone draws (an undeclared COPY, the marked line, the portability lint of §3.3).
+
+`read` is a function of one value, `Program`, and of the code of the modules in `READERS`: it opens no file and reads no
+inventory. So a reading holds wherever the same program is read by the same code, and `Store` keeps it: a test whose text did not
+change costs a lookup, in every worktree and every test process of the host. A changed test, library text, header fact or reader
+has another key, so nothing is ever invalidated and no stale reading can be found. The store holds nothing that `read` cannot make
+again; deleting its file costs one full reading.
+
+Standard library only (§5).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import sys
+import time
+import zlib
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+import cobol_source as cobol
+import cobol_text
+import reach
+
+HARNESS = Path(__file__).resolve().parent
+
+#: The modules whose code a reading depends on: this one and every harness module it reads a program through.
+READERS = ("program_reading.py", "cobol_source.py", "cobol_text.py", "reach.py")
+
+#: What marks a flagged test's line (§3.2), by reference format.
+FIXED_MARK = "<<"
+FREE_MARK = re.compile(r"\*>\s*<<\s*$")
+
+
+@dataclass(frozen=True)
+class Declared:
+    """One declared file of a test: its name in `files`, its path in the tree, and its content (None when no file is there)."""
+
+    name: str
+    path: str
+    content: bytes | None
+
+
+@dataclass(frozen=True)
+class Program:
+    """Everything a reading depends on besides the readers' code. A fact the reading needs is a field here, and the key of the
+    store is made of every field."""
+
+    path: str
+    text: str
+    source_format: str
+    header_end: int
+    flag_line: int | None  # the header line of the `flag` field, None for a test that is not flagged
+    accept: tuple[str, ...]
+    in_suite: bool
+    files: tuple[Declared, ...]
+
+    def key(self) -> bytes:
+        """The digest of every field, in an encoding that writes no two programs alike (JSON)."""
+        facts = {**vars(self), "files": [
+            [f.name, f.path, None if f.content is None else hashlib.sha256(f.content).hexdigest()] for f in self.files]}
+        return hashlib.sha256(json.dumps(facts, sort_keys=True).encode("ascii")).digest()
+
+
+@dataclass
+class Reading:
+    """What the text of a program states. The fields are `generate.Case`'s of the same names."""
+
+    refusals: list[tuple[str, int, str]] = field(default_factory=list)
+    marked_line: int | None = None
+    words: list[str] = field(default_factory=list)
+    defined: list[str] = field(default_factory=list)
+    stream: str = ""
+    written: str = ""
+    observes_at: tuple[str, int] | None = None
+    device_accept_at: tuple[str, int] | None = None
+
+    def refuse(self, path: str, line: int, message: str) -> None:
+        self.refusals.append((path, line, message))
+
+
+def read(program: Program) -> Reading:
+    """The reading of `program`."""
+    r = Reading()
+    rel = program.path
+    tokens = cobol_text.tokenize(cobol_text.read_lines(program.text, program.source_format))
+    _marked_line(program, r)
+    # COPY of an undeclared copybook (§4). A test that is neither accepted nor flagged is one WiseOwl only refuses
+    # (wiseowl/diagnostics/): it never runs, and a library text that is not available can be what it
+    # witnesses (ISO 7.2.3.4 GR 2: library-name-1 "names a resource that shall be available to the compiler").
+    copies = _all_copies(program, tokens)
+    for stmt in copies if program.accept or program.flag_line is not None else ():
+        if not any(_names_text(f.name, stmt) for f in program.files):
+            where = f"library {stmt.library}" if stmt.library else "the default library"
+            r.refuse(stmt.source or rel, stmt.line, f"COPY {stmt.name}: the text is not a declared file of {where} "
+                                                    f"(`files` for the default library, `libraries` for a named one, §3.1)")
+    # A run-time expectation at 85 (§3.2), in the program or in the library text it copies.
+    copied = cobol_text.expand_copies(tokens, lambda name: _library(program, name))
+    expanded = cobol_text.apply_replace_statements(copied)
+    r.words = sorted({t.upper for t in expanded if t.kind == cobol_text.WORD and any(ch.isalpha() for ch in t.text)})
+    r.defined = sorted(cobol.defined_names(expanded))
+    r.stream = reach.stream(expanded)
+    r.written = reach.stream(copied)
+    observed = cobol.observes_exception(expanded)
+    r.observes_at = (observed.source or rel, observed.line) if observed is not None else None
+    accepts = cobol.device_accepts(expanded)
+    r.device_accept_at = (accepts[0].source or rel, accepts[0].line) if accepts else None
+    if program.in_suite:
+        _portability(program, copies, expanded, r)
+    return r
+
+
+def _marked_line(program: Program, r: Reading) -> None:
+    """The one line a flagged test marks (§3.2)."""
+    marks = []
+    for number, raw in enumerate(program.text.split("\n"), start=1):
+        raw = raw.rstrip("\r")
+        if number <= program.header_end:
+            continue
+        if (program.source_format == "fixed" and raw[:cobol_text.SEQUENCE_AREA].startswith(FIXED_MARK)) or (
+                program.source_format == "free" and FREE_MARK.search(raw)):
+            marks.append(number)
+    if program.flag_line is not None:
+        if len(marks) != 1:
+            how = ("`<<` opening the sequence number area (columns 1-6)" if program.source_format == "fixed"
+                   else "a closing floating comment `*> <<`")
+            r.refuse(program.path, program.flag_line, f"a flagged test marks exactly one line, with {how}; it marks "
+                                                      f"{len(marks)} (§3.2)")
+        else:
+            r.marked_line = marks[0]
+    elif marks:
+        r.refuse(program.path, marks[0], "a marked line `<<` in a test that is not flagged")
+
+
+def _portability(program: Program, copies: list[cobol_text.CopyStatement], expanded: list[cobol_text.Token],
+                 r: Reading) -> None:
+    """The portability lint (§3.3), for a test the suites carry: on the program text the compiler reads, the test's own and
+    every library text it copies."""
+    rel = program.path
+    if program.source_format == "fixed":
+        texts = [(rel, program.text)] + [t for t in (_library_text(program, n) for n in
+                                                     dict.fromkeys(s.name for s in copies)) if t is not None]
+        for path, program_text in texts:
+            for number in cobol_text.program_text_past_margin(program_text):
+                r.refuse(path, number, f"program text past column {cobol_text.FIXED_TEXT_END}: margin R is "
+                                       f"implementor-defined (ISO 6.3.1)")
+    for issue in cobol.display_issues(expanded):
+        r.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
+                                                  f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
+                                                  f"form the implementor's)")
+    accept = program.accept
+    for issue in (cobol.usage_issues(expanded, accept) + cobol.storage_issues(expanded)
+                  + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
+                  + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept)
+                  + cobol.relation_of_literals_issues(expanded, accept)):
+        r.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
+
+
+# ── the library texts ────────────────────────────────────────────────────────────────────────────────────────────────
+
+def _names_text(declared: str, stmt: cobol_text.CopyStatement) -> bool:
+    """Is the declared file `declared` (a file beside the test, or `<library>/<file>`) the text the COPY statement names: the
+    text-name as the file's name or stem, in the library the statement's OF or IN phrase names, or in the default library
+    (a file beside the test) when it has none (§1985:XII.2.3 SR1)?"""
+    library, _, base = declared.rpartition("/")
+    return (library or None) == stmt.library and (base == stmt.name or Path(base).stem == stmt.name)
+
+
+def _library_text(program: Program, name: str) -> tuple[str, str] | None:
+    """The declared library text `name` names (a file of `files`, by its name or its stem): its path relative to
+    the tree and its text, or None when no declared file is there."""
+    for f in program.files:
+        if f.name == name or Path(f.name).stem == name:
+            return None if f.content is None else (f.path, cobol_text.decode(f.content))
+    return None
+
+
+def _library(program: Program, name: str) -> list[cobol_text.Token] | None:
+    found = _library_text(program, name)
+    if found is None:
+        return None
+    path, text = found
+    return cobol_text.tokenize(cobol_text.read_lines(text, program.source_format), path)
+
+
+def _all_copies(program: Program, tokens: list[cobol_text.Token]) -> list[cobol_text.CopyStatement]:
+    """The COPY statements of the program and, recursively, of the declared library texts it copies."""
+    found = list(cobol_text.copy_statements(tokens))
+    seen: set[str] = set()
+    queue = [s.name for s in found]
+    while queue:
+        name = queue.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        included = _library(program, name)
+        if included is not None:
+            nested = cobol_text.copy_statements(included)
+            found.extend(nested)
+            queue.extend(s.name for s in nested)
+    return found
+
+
+# ── the store ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def readers_digest() -> bytes:
+    """The digest of the code a reading depends on: the readers' source, and the Python that runs them (its character
+    tables decide what a letter is)."""
+    h = hashlib.sha256(sys.version.encode("utf-8"))
+    for name in READERS:
+        h.update(hashlib.sha256((HARNESS / name).read_bytes()).digest())
+    return h.digest()
+
+
+def store_path() -> Path:
+    """The host's one store, outside every worktree: the user's cache directory."""
+    base = os.environ.get("LOCALAPPDATA") if os.name == "nt" else os.environ.get("XDG_CACHE_HOME")
+    return (Path(base) if base else Path.home() / ".cache") / "wiseowl-cobol" / "program-readings.sqlite"
+
+
+class Store:
+    """The readings kept between runs, by key. An unusable store (no permission, a damaged file) is reported on the error
+    stream and the programs are read: the store decides how long a run takes, never what it says."""
+
+    #: A reading no run has used for this many days is removed.
+    KEPT_DAYS = 14
+    #: New readings are written in batches, so processes that read the suite side by side share them.
+    BATCH = 500
+
+    def __init__(self, path: Path) -> None:
+        self._readers = readers_digest()
+        self._today = int(time.time() // 86_400)
+        self._new: list[tuple[bytes, bytes, int]] = []
+        self._used: list[tuple[int, bytes]] = []
+        self.found = self.made = 0
+        self._db: sqlite3.Connection | None = None
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            self._db = sqlite3.connect(path, timeout=60)
+            self._db.execute("PRAGMA journal_mode=WAL")
+            self._db.execute("PRAGMA synchronous=NORMAL")
+            self._db.execute("CREATE TABLE IF NOT EXISTS reading (key BLOB PRIMARY KEY, value BLOB NOT NULL, "
+                             "used INTEGER NOT NULL)")
+        except (OSError, sqlite3.Error) as e:
+            self._unusable(e)
+
+    def reading(self, program: Program) -> Reading:
+        """The kept reading of `program`, or a new one."""
+        key = hashlib.sha256(self._readers + program.key()).digest()
+        kept = self._find(key)
+        if kept is not None:
+            self.found += 1
+            return kept
+        self.made += 1
+        made = read(program)
+        self._new.append((key, zlib.compress(json.dumps(asdict(made)).encode("ascii"), 1), self._today))
+        if len(self._new) >= self.BATCH:
+            self._write()
+        return made
+
+    def _find(self, key: bytes) -> Reading | None:
+        if self._db is None:
+            return None
+        try:
+            row = self._db.execute("SELECT value, used FROM reading WHERE key = ?", (key,)).fetchone()
+            if row is None:
+                return None
+            value: dict[str, Any] = json.loads(zlib.decompress(row[0]))
+        except (sqlite3.Error, zlib.error, ValueError) as e:
+            self._unusable(e)
+            return None
+        if row[1] != self._today:
+            self._used.append((self._today, key))
+        value["refusals"] = [tuple(x) for x in value["refusals"]]
+        for at in ("observes_at", "device_accept_at"):
+            value[at] = tuple(value[at]) if value[at] is not None else None
+        return Reading(**value)
+
+    def _write(self) -> None:
+        new, used, self._new, self._used = self._new, self._used, [], []
+        if self._db is None or not (new or used):
+            return
+        try:
+            with self._db:
+                self._db.executemany("INSERT OR REPLACE INTO reading VALUES (?, ?, ?)", new)
+                self._db.executemany("UPDATE reading SET used = ? WHERE key = ?", used)
+        except sqlite3.Error as e:
+            self._unusable(e)
+
+    def close(self) -> None:
+        """Write what is new and remove what no run has used for `KEPT_DAYS`."""
+        self._write()
+        if self._db is None:
+            return
+        try:
+            if self.made:
+                with self._db:
+                    self._db.execute("DELETE FROM reading WHERE used < ?", (self._today - self.KEPT_DAYS,))
+            self._db.close()
+            self._db = None
+        except sqlite3.Error as e:
+            self._unusable(e)
+
+    def _unusable(self, why: Exception) -> None:
+        print(f"the store of program readings is not usable, so every program is read: {why}", file=sys.stderr)
+        db, self._db = self._db, None
+        if db is not None:
+            db.close()

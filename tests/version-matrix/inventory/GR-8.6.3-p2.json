@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.3-p2",
+ "rule-digest": "68bf2f47f1c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#Cell",
+ "test-ref": "conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_2-p1; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_2-p2; conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_3-p2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.6.3. Cases run at 2023. An EXTERNAL record is shared: 2002-GR-8_6_2-p1 (line SHARE) and -p2; without EXTERNAL it is internal: p1 (lines OTHER, LOCAL). Items of a type declaration subordinate to an external record: probe only."
+}

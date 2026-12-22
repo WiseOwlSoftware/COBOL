@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.7.2-T2.1",
+ "rule-digest": "79a521940b54",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/BooleanExpressionResolver.cs#BooleanExpressionResolver",
+ "test-ref": "conformance:cases/8.8-Expressions/SR-8_8_2-1; conformance:cases/8.8-Expressions/GR-8_8_2-7",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.7.2. The page prints '-NOT' (PDF p.202), a misprint for B-NOT (§2023:8.8.2, 8.9); the transcription is faithful. Negation: GR-8_8_2-7 line 4 (0010) changes if it is wrong."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1146_procedure_division_formats
-      *> rules: [FMT-14.2.1]
-      *> accept: [85, 2002]
+      *> rules: [FMT-14.2.1, GR-14.1-p1]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *>---
       *> kb/Work PB1146. ISO 14.2.1 at --std 85: Format 1 (with-sections) is the procedure division header,

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.1.3-p1",
+ "rule-digest": "479c7322b2ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf; docs/CONFORMANCE.md#DOC-A.1-123",
+ "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb4569_native_integer_power_exact; conformance:cases/11.9-OPTIONS/pb60_nested_configuration_inheritance",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.8.1.3: native arithmetic is implementor-defined. pb4569_native discriminates the default; pb60 writes ARITHMETIC IS NATIVE and prints ARITH2=1,999999 where STANDARD-DECIMAL prints 2,000000."
+}

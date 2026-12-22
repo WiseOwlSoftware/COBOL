@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_vldi_initial_program_reverts
-      *> rules: [GR-8.5.1.11.3-2]
-      *> accept: [2014]
+      *> rules: [GR-8.5.1.11.3-2, GR-8.6.4-p12]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

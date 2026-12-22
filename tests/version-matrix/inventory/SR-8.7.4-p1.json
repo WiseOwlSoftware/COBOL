@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.7.4-p1",
  "rule-digest": "b05a3dcc2aef",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#SeparatorRule",
+ "test-ref": "conformance:cases/8.4.3.4-Inline-method-invocation/pb1430-invocation-operator-spacing; conformance:cases/8.7.4-Invocation-operator/invocation_operator_spaces_2023; conformance:cases/8.7-Operators/SR-8_7_4-p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.7.4. Preceded by a space: pb1430-invocation-operator-spacing (COBOL2993); correctly spaced accepted: pb1430_operator_separator_spaces. Followed by a space: probe only (COBOL2993).",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

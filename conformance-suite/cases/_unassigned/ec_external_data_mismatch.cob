@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: ec_external_data_mismatch
-*> rules: []
+*> rules: [GR-14.8.4.2-p1, GR-14.8.1-p3]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.11]
 *> source-format: free

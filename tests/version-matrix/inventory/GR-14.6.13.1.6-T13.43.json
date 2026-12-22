@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.43",
+ "rule-digest": "cb5ca25fa625",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#L3",
+ "test-ref": "unit:OmittedFormalGuardDriftTests.Guard_RaisesItsKindsName_UnderTheEmittersFlag; conformance:cases/8.4.3.2-Function-identifier/pb971_function_arg_omitted",
+ "editions": "2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: fatal, function argument omitted. The case (header accept 2014) matches its .out at 2023: both F-CAUGHT lines show the name. Fatality is probe only (the case RESUMEs)."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: SR-6_3_5-2
-      *> rules: [SR-6.3.5-2]
+      *> rules: [SR-6.3.5-2, SR-6.2.2-p1, SR-6.3.5-p4]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

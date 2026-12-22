@@ -71,13 +71,13 @@ EDGE = V.Register("85|2002", "85", "2002", (_item("I-alters", "alters", ["R-a"])
 OLDER = {"R-a": {}, "R-r": {}, "R-kept": {}, "R-changed": {}, "R-gone": {}, "R-other": {}, "R-x": {}, "R-p": {}, "R-n": {}, "R-rep": {}}
 SPEC = R.Spec
 REACH = R.Reach("85|2002", {
-    "I-alters": SPEC((), (R.token_pattern("ALTERS-X"),), (), False, "does the output differ?", "w"),
-    "I-restricts": SPEC((), (R.token_pattern("FORM-R"),), (), False, None, "w"),
-    "I-gone": SPEC((), (R.token_pattern("GONE"),), (), False, None, "w"),
+    "I-alters": SPEC((), (R.trigger("ALTERS-X"),), (), False, "does the output differ?", "w"),
+    "I-restricts": SPEC((), (R.trigger("FORM-R"),), (), False, None, "w"),
+    "I-gone": SPEC((), (R.trigger("GONE"),), (), False, None, "w"),
     "I-latest": SPEC((), (), (), False, "does it?", "w"),
     "I-pts": SPEC(("pt-1",), (), (), False, None, "w"),
     "I-new": SPEC((), (), (), True, None, "w"),
-    "I-rep": SPEC((), (), (R.token_pattern("REPLACE"),), False, None, "w"),
+    "I-rep": SPEC((), (), (R.trigger("REPLACE"),), False, None, "w"),
 }, {"t-2": {"I-alters": R.Judgment(True, "w"), "I-latest": R.Judgment(False, "w")},
     "t-neg": {"I-relax": R.Judgment(True, "w")}}, frozenset({"NEWWORD"}))
 
