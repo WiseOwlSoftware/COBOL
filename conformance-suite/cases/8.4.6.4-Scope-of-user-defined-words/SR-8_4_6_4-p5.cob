@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: SR-8_4_6_4-p5
-      *> rules: [SR-8.4.6.4-p5]
+      *> rules: [SR-8.4.6.4-p5, GR-8.3.2.2.17-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

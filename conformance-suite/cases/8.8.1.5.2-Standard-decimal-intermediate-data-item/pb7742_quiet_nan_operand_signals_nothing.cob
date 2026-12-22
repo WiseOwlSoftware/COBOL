@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb7742_quiet_nan_operand_signals_nothing
 *> rules: [GR-8.8.1.5.2-1, 2014-GR-8.8.1.5-p1, 2014-GR-8.8.1.5-p3,
-*>    2014-GR-8.8.1.5.1-p3]
+*>    2014-GR-8.8.1.5.1-p3, GR-8.8.1.5.1-p3]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
