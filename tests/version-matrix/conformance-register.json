@@ -4483,6 +4483,13 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
   {
+   "key": "DRV-2002-GR-15-5",
+   "arm": "informative",
+   "names": "describes the standard's function definitions of Clause 15: \"the returned value.\"",
+   "signature": "claude: 2026-12-21",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
+  },
+  {
    "key": "DRV-2002-GR-15.3.1-p1",
    "arm": "informative",
    "names": "describes the standard's equivalent arithmetic expressions: \"the rules may contain an equivalent arithmetic expression\"",

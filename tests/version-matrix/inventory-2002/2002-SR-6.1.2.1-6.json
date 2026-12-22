@@ -3,6 +3,6 @@
  "rule-digest": "186e17719218",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder",
- "test-ref": "conformance:cases/6.1.2@2002-FLOATING-INDICATORS/2002-SR-6_1_2_1-6; conformance:cases/6.2.3-Floating-indicators/pb1359-floating-continuation-no-quotation-symbol; conformance:cases/6.2.3-Floating-indicators/pb1492-continuation-no-quotation-symbol; conformance:cases/6.2.3-Floating-indicators/pb1492-continuation-other-quotation-symbol",
- "notes": "§2002:6.1.2.1 SR6: the first non-blank character of the continuation line is the quotation symbol of the opening delimiter. The legal form runs; a continuation line that begins with another character is refused COBOL2684. How a debugging line inside a continued literal is read is kb/Work PB7683's question, not this rule's."
+ "test-ref": "conformance:cases/6.1.2@2002-FLOATING-INDICATORS/2002-SR-6_1_2_1-6; conformance:cases/6.2.3-Floating-indicators/pb1359-floating-continuation-no-quotation-symbol; conformance:cases/6.2.3-Floating-indicators/pb1492-continuation-no-quotation-symbol; conformance:cases/6.2.3-Floating-indicators/pb1492-continuation-other-quotation-symbol; conformance:cases/6.1.2@2002-FLOATING-INDICATORS/pb7683-debugging-line-no-quotation-symbol",
+ "notes": "§2002:6.1.2.1 SR6: the first non-blank character of the continuation line is the quotation symbol of the opening delimiter. The legal form runs; a continuation line that begins with another character is refused COBOL2684. A line after a debugging line inside the literal that does not begin with the quotation symbol is refused COBOL2684 at the debugging line (kb/Work PB7683)."
 }
