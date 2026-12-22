@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_fdt_offset_omitted_is_zero
-*> rules: [AR-15.40.3-7]
+*> rules: [AR-15.40.3-7, GR-15.3.3.6.1-p5]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

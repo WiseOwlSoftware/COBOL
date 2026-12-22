@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.72",
+ "rule-digest": "466d9d6eea01",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#McsImp",
+ "test-ref": "unit:MessagingProcessTests.AStartCommandThatCannotBeStarted_IsEcMcsImp",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: Imp. DOC-A.1-100 and D-MCS-CHECK define it: set for a failure of the message control system itself, fatal; the test sees it for a start command that cannot run."
+}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb145_pow_range
-*> rules: [GR-8.8.1.5.2-2, GR-8.8.1.5.4-2, GR-8.8.1.5.4-3]
+*> rules: [GR-8.8.1.5.2-2, GR-8.8.1.5.4-2, GR-8.8.1.5.4-3,
+*>    GR-8.8.1.5.2-p2, GR-8.8.1.5.2-p3, GR-8.8.1.5.2-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-3]
 *> source-format: free

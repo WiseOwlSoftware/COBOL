@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-14.8.2.3.2-p3",
  "rule-digest": "58dd64524b37",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs",
+ "test-ref": "conformance:cases/14.8.2.3-Elementary-items/SR-14_8_2_3_2-p3; conformance:cases/14.8.2.3-Elementary-items/SR-14_8_2_3_2-p3-2",
+ "editions": "2023",
+ "notes": "§2023:14.8.2.3.2: when the formal parameter or the argument is an object reference the other shall be one; both directions are refused (COBOL1688) and the conforming pair is accepted.",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

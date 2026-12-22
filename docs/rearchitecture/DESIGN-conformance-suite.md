@@ -1007,6 +1007,15 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   A sibling's cases are a case file under `harness/selftests/` (scripts/selftest_layout.py); `generate.py --self-test`
   runs its own cases and then every case file, and the Unit assembly's `HarnessSelfTestDriftTests` runs it, so CI and
   build-local hold every sibling to its cases (kb/Work PB7497).
+- **A program is read once.** What the text of one test states (its words, its word stream, its marked line, the lint's
+  refusals) is `harness/program_reading.py`'s `read`, a function of one value, `Program`, and of the readers' code: it opens no
+  file and reads no inventory. `Store` keeps each reading in one file of the user's cache directory, under the digest of that value
+  and of the readers' source, so an unchanged test costs a lookup in every worktree and test process of the host, and a changed test,
+  library text, header fact or reader has another key: nothing is invalidated, and no stale reading can be found. The generator reads
+  the repository's own suite through the store and a planted tree without it; an unusable store is reported and costs time only.
+  A fact that is not of the text alone (the inventory, the registries, a relation between tests) is `generate.py`'s and is computed
+  on every run. A variant's token trigger states the words its matches begin with (`reach.first_words`), so a program is searched
+  only for the triggers whose first word it writes.
 - **The refusals.** Every "refuses" in §3 and §6.3 is a generator refusal. Besides them it refuses: a syntax flag on a
   row neither FMT- nor identified-as a syntax rule; a conformance flag outside 14.8.2, 14.8.3 and 9.3.8.2.3; a test
   accepted and flagged at one edition whose kind does not allow it; an `id` shared or equal to a file's name; a file of

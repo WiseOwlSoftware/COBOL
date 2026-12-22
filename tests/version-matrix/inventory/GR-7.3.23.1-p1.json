@@ -1,5 +1,10 @@
 {
  "rule-id": "GR-7.3.23.1-p1",
  "rule-digest": "9bfbfcae9206",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/RefModZeroLengthDirectiveProcessor.cs#Process",
+ "test-ref": "conformance:cases/7.3.23-REF-MOD-ZERO-LENGTH/ref_mod_zero_length; conformance:cases/7.3.23-REF-MOD-ZERO-LENGTH/pb1380_renames_ref_mod_zero_length",
+ "editions": "2023",
+ "notes": "§2023:7.3.23.1: the directive specifies whether a zero-length reference modification is allowed. Arms: omitted and OFF raise EC-BOUND-REF-MOD, ON allows (pb1380 by position; ref_mod_zero_length for ON). The stage sentence is not observable.",
  "facility": "construct:ref-mod-zero-length-2023"
 }

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb306_concat_usage_national
-*> rules: [AR-15.12.3-1, RV-15.18.4-2]
+*> rules: [AR-15.12.3-1, RV-15.18.4-2, RV-15.6-T21.6, RV-15.6-T21.12]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

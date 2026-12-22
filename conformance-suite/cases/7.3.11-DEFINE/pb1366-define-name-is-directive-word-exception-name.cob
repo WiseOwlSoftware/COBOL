@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1366-define-name-is-directive-word-exception-name
-*> rules: [SR-7.3.11.3-1]
+*> rules: [SR-7.3.11.3-1, SR-8.12-p2]
 *> source-format: free
 *> portable: unverified
 *>---

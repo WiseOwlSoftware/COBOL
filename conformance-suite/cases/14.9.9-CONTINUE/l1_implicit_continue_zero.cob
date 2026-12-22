@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_implicit_continue_zero
-*> rules: [GR-14.9.9.4-2]
+*> rules: [GR-14.9.9.4-2, GR-14.9.9.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

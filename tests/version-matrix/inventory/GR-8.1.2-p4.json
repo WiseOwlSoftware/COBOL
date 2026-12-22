@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p4",
+ "rule-digest": "6de75a82917a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-31; src/WiseOwl.Cobol.Runtime/Values/Text/NationalImage.cs#BytesPerNational",
+ "test-ref": "conformance:cases/8.1.2-Computer-s-coded-character-set/l1_usage_display_character_size; conformance:cases/8.1.2-Computer-s-coded-character-set/l1c04_national_uniform_bytes",
+ "editions": "2002,2014,2023",
+ "notes": "Describes and names the runtime alphanumeric and national coded character sets; the obligations are GR-8.1.2-p9 (specify them) and the byte-size rules of §2023:8.1.2 GR1-GR3. (§2023:8.1.2 \"The implementor shall specify the set of characters in and the encoding\")"
+}

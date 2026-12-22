@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.22",
+ "rule-digest": "63d7d9a701b2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "test-ref": "conformance:cases/15.28.4-Returned-value-rules/exception_file_arg",
+ "editions": "2023",
+ "notes": "§2023:15.6 Table 21. File1 argument, alphanumeric result (INF=[10INF], UNU=[  ])."
+}

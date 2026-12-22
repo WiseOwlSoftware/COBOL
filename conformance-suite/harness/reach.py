@@ -23,6 +23,7 @@ there, and a relaxation is the newer edition accepting what the older refused (`
 """
 from __future__ import annotations
 
+import functools
 import json
 import re
 import sys
@@ -78,12 +79,25 @@ def stream(tokens: Iterable[cobol_text.Token]) -> str:
 
 
 @dataclass(frozen=True)
+class Trigger:
+    """A token trigger: its pattern, and the words one of which every match of it begins with (None when the token's text does not
+    name them). A program that writes none of them is not searched: most programs write the first word of few triggers."""
+
+    pattern: re.Pattern[str]
+    first: frozenset[str] | None
+
+    def found_in(self, text: str, words: frozenset[str]) -> bool:
+        """Is the trigger in the stream `text`, whose words are `words`?"""
+        return (self.first is None or not self.first.isdisjoint(words)) and self.pattern.search(text) is not None
+
+
+@dataclass(frozen=True)
 class Spec:
     """What reaches one item: see the module text."""
 
     points: tuple[str, ...]
-    tokens: tuple[re.Pattern[str], ...]
-    written: tuple[re.Pattern[str], ...]
+    tokens: tuple[Trigger, ...]
+    written: tuple[Trigger, ...]
     reserved: bool
     judged: str | None
     why: str
@@ -119,9 +133,39 @@ def token_pattern(token: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![^ ])(?:{token})(?![^ ])")
 
 
+_WORDS = r"[A-Z0-9][A-Z0-9-]*"
+_ONE_OF = re.compile(rf"(?:({_WORDS})|\(\?:({_WORDS}(?:\|{_WORDS})*)\))(?= |$)")
+_ONLY_WORDS = re.compile(rf"{_WORDS}(?:\|{_WORDS})*")
+
+
+def first_words(token: str) -> frozenset[str] | None:
+    """The words one of which every match of `token` begins with, or None when its text does not name them: a token that is an
+    alternation of words, or that opens with a word or a group of words and a space and has no alternation outside a group. A match
+    begins where a stream word begins and the word is followed by a space or the match's end, so it is a whole word of the stream."""
+    if _ONLY_WORDS.fullmatch(token):
+        return frozenset(token.split("|"))
+    depth = 0
+    for i, ch in enumerate(token):
+        if ch in "[\\":
+            break   # a class or an escape may hold a parenthesis or a bar of its own: what follows is not read
+        depth += (ch == "(") - (ch == ")")
+        if ch == "|" and depth == 0:
+            return None
+    else:
+        i = len(token)
+    if "|" in token[i:]:
+        return None
+    m = _ONE_OF.match(token)
+    return frozenset((m.group(1) or m.group(2)).split("|")) if m else None
+
+
+def trigger(token: str) -> Trigger:
+    return Trigger(token_pattern(token), first_words(token))
+
+
 def parse(reach_doc: Mapping[str, Any], judgment_doc: Mapping[str, Any], new_words: frozenset[str] = frozenset()) -> Reach:
-    specs = {item: Spec(points=tuple(e.get("points", ())), tokens=tuple(token_pattern(t) for t in e.get("tokens", ())),
-                        written=tuple(token_pattern(t) for t in e.get("written", ())),
+    specs = {item: Spec(points=tuple(e.get("points", ())), tokens=tuple(trigger(t) for t in e.get("tokens", ())),
+                        written=tuple(trigger(t) for t in e.get("written", ())),
                         reserved=bool(e.get("reserved", False)), judged=e.get("judged"), why=e.get("why", ""))
              for item, e in reach_doc["reach"].items()}
     judgments = {test: {item: Judgment(bool(j["reached"]), str(j["why"])) for item, j in by_item.items()}
@@ -174,9 +218,15 @@ def credited(edition: str = "85") -> dict[str, frozenset[str]]:
 def reached(spec: Spec, stream_text: str, written_text: str, points: frozenset[str], new_words: frozenset[str]) -> bool:
     """Does the program (its `stream`, its `written` text and the points it credits) write what `spec` names? False when `spec` names
     nothing mechanical."""
-    return (bool(points.intersection(spec.points)) or any(p.search(stream_text) for p in spec.tokens)
-            or any(p.search(written_text) for p in spec.written)
-            or (spec.reserved and any(w in new_words for w in stream_text.split(" "))))
+    return (not points.isdisjoint(spec.points) or any(t.found_in(stream_text, words_of(stream_text)) for t in spec.tokens)
+            or any(t.found_in(written_text, words_of(written_text)) for t in spec.written)
+            or (spec.reserved and not new_words.isdisjoint(words_of(stream_text))))
+
+
+@functools.lru_cache(maxsize=4)
+def words_of(stream_text: str) -> frozenset[str]:
+    """The words of a stream. Every item of an edge is asked of one program in turn, so the last few are kept."""
+    return frozenset(stream_text.split(" "))
 
 
 def verdict(item_id: str, test_id: str, spec: Spec, stream_text: str, written_text: str, points: frozenset[str],

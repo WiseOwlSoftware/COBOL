@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-14.8.3.2-p3",
  "rule-digest": "998dfa9355b8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#PairCharWidths",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb965_vlg_into_fixed_boundary; conformance:cases/14.2-Procedure-division-structure/pb965_vlg_into_fixed_invoke; conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-returning-incompatible; conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_boundary; conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_invoke",
+ "editions": "2014,2023",
+ "notes": "Compatible RETURNING pairs accepted (CALL and INVOKE, match at 2023); an incompatible one refused with COBOL1736 at 2023.",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

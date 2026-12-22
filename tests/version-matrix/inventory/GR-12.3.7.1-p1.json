@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-12.3.7.1-p1",
+ "rule-digest": "97ea0d966a7b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#specialNamesParagraph",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-1; conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-9; conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-18",
+ "editions": "85,2002,2014,2023",
+ "notes": "Lists what SPECIAL-NAMES provides; each clause is carried by the §2023:12.3.7 format and general rules. CURSOR and CRT STATUS belong to screen handling, which is not claimed (docs/conformance/4/SCREEN.md)."
+}

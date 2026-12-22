@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.9-p1",
+ "rule-digest": "2c2d1096a827",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "test-ref": "conformance:cases/9.1-Files/files_9_1_9-p1; conformance:cases/9.1.13.2-Successful-completion/pb1515_io_status_07_open_close_only",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.9 p1: REEL and UNIT are accepted alike (CLOSE REEL and CLOSE UNIT both answer 07 on a single-device file, the file stays open) and the file reads as one wholly contained file. The first two cases pass at 2023 (headed 2002 and 85/2002)."
+}

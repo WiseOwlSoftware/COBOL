@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb4031_report_overflow_checking
-      *> rules: [GR-14.7.5-3, GR-7.3.25.4-6, GR-13.18.53.4-2, GR-13.18.41.4-2, GR-13.18.64.4-3, DOC-A.1-70]
+      *> rules: [GR-14.7.5-3, GR-7.3.25.4-6, GR-13.18.53.4-2, GR-13.18.41.4-2, GR-13.18.64.4-3, DOC-A.1-70,
+      *>    GR-14.7.5-p1]
       *> accept: {from: 2014}
       *> requires: [A.3-22, A.4.11, A.4.12]
       *> source-format: fixed

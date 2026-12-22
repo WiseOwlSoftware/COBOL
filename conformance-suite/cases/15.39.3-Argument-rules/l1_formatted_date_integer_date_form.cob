@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_formatted_date_integer_date_form
-*> rules: [AR-15.39.3-3]
+*> rules: [AR-15.39.3-3, RV-15.6-T21.33]
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free

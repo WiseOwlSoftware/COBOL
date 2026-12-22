@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.7.3-p2",
+ "rule-digest": "6fbae9679125",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedConnector",
+ "test-ref": "conformance:cases/9.1-Files/files_relative_p1; conformance:cases/9.1-Files/files_relative_p2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.7.3 p2: record N is area N whether or not earlier areas were written (first WRITE at key 3 or 10, reads of lower keys answer invalid key, sequential read yields 3 then 10). Cases headed 2002 pass at 2023."
+}
