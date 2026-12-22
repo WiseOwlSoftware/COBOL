@@ -404,8 +404,9 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    `CallArgumentViolation` (program, function) or `MatchViolation` then `ParameterViolation`
    (method — the match first, §2023:14.9.23.4 GR7b); the returning arm asks the returning relations. Pair mode —
    `MethodConformanceMismatches` (override, implements, interface) asks `InterfaceDifference` through
-   `OoConformance.InterfaceConformanceDifference`; the property accessor check,
-   `PrototypeSignatures` (§2023:13.7.3 SR2) and the variable-length MOVE element test ask `SignatureDifference` through
+   `OoConformance.InterfaceConformanceDifference`; the property accessor check and
+   `PrototypeSignatures` (§2023:13.7.3 SR2), whose rules list no clauses, ask `OoConformance.DescriptionDifference`, which adds
+   the SYNCHRONIZED clause and a group's subordinate entries; it and the variable-length MOVE element test ask `SignatureDifference` through
    ONE entry, `OoConformance.SignatureDifference(DataItem, DataItem, …)`, which describes both items with
    `ActivationDescriptions.Of` (an item with no description is the same as nothing). There is NO
    `DataItem` comparator: `OoConformance.DescriptionMismatch`, `ContentMismatch`, `ContentValueMismatch`, the literal
@@ -443,8 +444,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    reducing a keyword-less CALL argument before dispatching its shape keeps CALL's boolean arm from passing an
    identifier that reaches a boolean node on a later argument's B-operator BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes
    BY REFERENCE. Pair mode is OUTSIDE the prototype signature classification, in the relation:
-   `MethodConformanceMismatches` (every formal and a non-object RETURNING), the property accessors and
-   `MoveBinder.ElementMovesOf` ask `OoConformance.SignatureDifference`, and an object-reference description carries
+   `MethodConformanceMismatches` (every formal and a non-object RETURNING), the property accessors (through
+   `DescriptionDifference`) and `MoveBinder.ElementMovesOf` ask `OoConformance.SignatureDifference`, and an object-reference description carries
    `ObjectNameIsParameter` (a skeleton's parameter-name; §2023:9.3.8.2.4 makes its identity each expansion's
    question, so a pair that turns on it is admitted, `ActivationSignature.TurnsOnParameterName`). The relation
    settled one difference the comparator carried from §2023:14.8.2.2 SR1's activation reading: a 4-byte alphanumeric group
@@ -469,7 +470,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    name their prototypes. (No partition refinement makes mutually naming prototypes one
    class: under D-RP1 it would admit a prototype `USING TO Q1` for a definition `USING TO Q2` whose formal a
    caller checked against the prototype could not pass BY REFERENCE.) `PrototypeSignatures.Same` asks
-   `OoConformance.SignatureDifference` per formal and returning item (with BY VALUE and OPTIONAL) under plain identity
+   `OoConformance.DescriptionDifference` per formal and returning item (with BY VALUE and OPTIONAL) under plain identity
    equality, so there is no `DataItem` comparator family (`DescriptionMismatch`, `StrongTypeMismatch`,
    `AsIfElementaryGroupMismatch`, `CategoryArmMismatch`, `PictureClauseIdentity.Mismatch` / `MismatchAtAnyLength`,
    `ObjectRefDescriptor.SameDescriptionAs` / `TurnsOnFormal` are deleted); the conformance
