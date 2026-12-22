@@ -3,6 +3,6 @@
  "rule-digest": "29d372b5a2d0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagNativeArithmetic",
- "test-ref": "conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/2002-GR-7_2_12_3-2-implied-on; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-onoff; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5744-flag-native-arithmetic-compared-and-function",
- "notes": "§2014:7.3.13.3 GR2. ON implied (implied-on case) and explicit (onoff case) each warn COBOL7391 at 2014; operations with the potential to use native arithmetic (pb5744 comparison and function lines)."
+ "test-ref": "conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/2002-GR-7_2_12_3-2-implied-on; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-onoff; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5744-flag-native-arithmetic-compared-and-function; conformance:wiseowl/cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC-directive/pb7820-flag-native-word-omitted",
+ "notes": "§2014:7.3.13.3 GR2. ON implied (implied-on case) and explicit (onoff case) each warn COBOL7391 at 2014; operations with the potential to use native arithmetic (pb5744 comparison and function lines). A function without the word FUNCTION and a pair of an ADD CORRESPONDING are flagged too (pb7820-flag-native-word-omitted, kb/Work PB7820)."
 }

@@ -239,6 +239,8 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         _ => null,
     };
 
+    IntrinsicSig? IStatementSite.ProbeIntrinsic(Antlr4.Runtime.ParserRuleContext reference) => Intrinsic.IntrinsicReferencedBy(reference);
+
     /// <summary>The procedure phase of the data division's clause operands. The ONE guard in front of <see cref="ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
     /// clause expressions of the reports THIS unit declares, when it declares any. A program unit and a class's method
     /// roster both ask it, so no unit kind can forget the procedure phase of its own reports or of its DEFAULT and DESTINATION clauses.</summary>
