@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-10.5-p2",
+ "rule-digest": "d97c254149f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.CollectUnits",
+ "test-ref": "conformance:cases/13.5-Working-storage-section/GR-13_5_4-1",
+ "editions": "2002,2014,2023",
+ "notes": "Defines 'runtime element'; its effect is carried by the rules that activate one (CALL GR1 and on) and by the run unit rules. (§2023:14.9.4.4 GR1 \"is the activating runtime element\")"
+}

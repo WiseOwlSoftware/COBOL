@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.12-p2",
+ "rule-digest": "3074d6f82ca9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Expand; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-3",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.12. An expansion is invoked as any class (BOX:ELEM)."
+}

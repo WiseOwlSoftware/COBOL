@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-13.18.40.6-T11.1",
  "rule-digest": "807e1d6a90bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:13.18.40.6 Table 11 row 9 has no blank cell. pb64t6_locale_edit_rules (run at 2023: MATCH; add 2023) writes a 9 after 9, cs, '.', '+' and Z (its A, B, D pictures) and also covers every X cell of the other rows. Draft SR-13.18.40.6-T11.1 matches too.",
  "restricts": "no",
  "identified-as": "other"
 }

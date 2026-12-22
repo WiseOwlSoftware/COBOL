@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.3-p1",
+ "rule-digest": "a28a73dc1de9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.6.3: statements and procedures run in written order unless transferred (BEFORE-EXIT, AFTER-EXIT, S2A, S4A fall-through)."
+}

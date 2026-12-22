@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.9.8.1-p1",
+ "rule-digest": "77e8ffb7340d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindCompute; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindComputeBoolean",
+ "test-ref": "conformance:cases/14.9.8-COMPUTE/pb157_compute_bit_group; conformance:cases/14.9.8-COMPUTE/compute_assigns_each_receiver",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.9.8.1. Arms: arithmetic value to more than one item (pb157_compute_multi_sizeerr line BIG=123456 SML=99); boolean value (pb157_compute_bit_group lines H1, B8). An arithmetic value assigned to several items: compute_assigns_each_receiver."
+}

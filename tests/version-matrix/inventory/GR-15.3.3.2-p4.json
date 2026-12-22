@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.2-p4",
+ "rule-digest": "cf7bed5424a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.IsCommonTime",
+ "test-ref": "conformance:cases/15.3.3.2-Common-time-formats-fractional-seconds/time_format_decimal_point_is_comma",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.3.2: under DECIMAL-POINT IS COMMA the decimal separator of a time format is the comma (time_format_decimal_point_is_comma)."
+}

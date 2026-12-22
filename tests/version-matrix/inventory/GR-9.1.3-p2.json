@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.3-p2",
+ "rule-digest": "2f6aa2e437d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector",
+ "test-ref": "conformance:cases/14.9.30-READ/pb338_random_read_conflict_position; conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.1.3 p2 attributes are held per connector: pb338 has random and dynamic access, manual locking, a record lock (I-R=51), its own position, key of reference (I-N2) and I-O status; pb6161 has open mode, sharing outcome and status per connector (C-IO=61, C-EXT3=41)."
+}
