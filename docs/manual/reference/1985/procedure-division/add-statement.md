@@ -174,6 +174,7 @@ TOTAL= 47
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL0844](../../../../reference/diagnostics/cobol0844/) (error): An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric.
 - [COBOL1675](../../../../reference/diagnostics/cobol1675/) (error): An arithmetic statement's resultant identifier is not of a category its syntax rule admits.
 - [COBOL1689](../../../../reference/diagnostics/cobol1689/) (error): An arithmetic statement's operand does not fit the format its phrases select.
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
