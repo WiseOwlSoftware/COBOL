@@ -103,22 +103,24 @@ public sealed class RelativeEnginePermanentErrorWitnessTests
             "OPEN 00\nUSE 30\nREAD 30 NONE\nUSE 30\nNEXT 30 NONE\nUSE 30\nWRITE 30 NONE\nCLOSE 00", stdout);
     }
 
-    /// <summary>§2002:9.1.12 GR5: "Any specified exception procedures are executed. The permanent error condition remains in effect for all
+    /// <summary>§2002:9.1.12 GR5 and §2014:9.1.12 GR5: "Any specified exception procedures are executed. The permanent error condition remains in effect for all
     /// subsequent input-output operations on the file unless an implementor-defined technique is invoked to correct the permanent error condition"
     /// (the technique is CLOSE, docs/CONFORMANCE.md DOC-A.1-105). Only the page that carries record 4 is torn: record 3000 is read before the
     /// error and again after the CLOSE and a new OPEN ('00'), so its '30' in between, with the USE procedure run again, is the condition in
     /// effect and no fault of its own page.</summary>
-    [Fact]
-    public void APermanentErrorAt2002_StaysInEffectForAStatementItsOwnRecordWouldNotFail_UntilTheClose()
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void APermanentError_StaysInEffectForAStatementItsOwnRecordWouldNotFail_UntilTheClose(int edition)
     {
-        string host = FileHarness.Tmp("pb3333-torn-2002");
+        string host = FileHarness.Tmp($"pb3333-torn-{edition}");
         FileHarness.SeedRecords(host, FileOrg.Relative, 3000);
         Assert.Equal(1, FileHarness.TearPagesCarrying(host, "0004AAAA"u8));
         try
         {
-            var (ok, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRun($"""
+            var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRun($"""
                 IDENTIFICATION DIVISION.
-                PROGRAM-ID. RLTORN02.
+                PROGRAM-ID. RLTORNP.
                 ENVIRONMENT DIVISION.
                 INPUT-OUTPUT SECTION.
                 FILE-CONTROL.

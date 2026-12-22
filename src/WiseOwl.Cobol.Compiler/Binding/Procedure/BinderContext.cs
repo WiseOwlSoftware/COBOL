@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// Collaborator handles register here as their batches land — exactly ONE instance each, because per-verb
 /// counters/memos are per-unit lifetime.
 /// </summary>
-internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
+internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : IOperandFacts
 {
     /// <summary>The unit's bound data model (files/reports/alphabets/options/collected facts).</summary>
     public DataBinder Data => data;
@@ -57,7 +57,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// once. Null when the arithmetic is not STANDARD: the statement carries no decision.</summary>
     public bool? NativeArithmeticOperation(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.StatementContext statement) =>
         ArithmeticIsStandard
-            ? NativeArithmeticOperations.StatementUsesNativeArithmetic(statement, OperandItem)
+            ? NativeArithmeticOperations.StatementUsesNativeArithmetic(statement, this)
             : null;
 
     /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE OPERATION: §2002:8.8.1.3 decides per operation, so an
@@ -68,24 +68,18 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// The expression binder and the intrinsic binder push it around the bind (<see cref="InOperationArithmetic"/>) and stamp it
     /// on the bound root (<c>BoundExpr.NativeArithmeticOperation</c>), which the numeric renderer pushes in turn.</summary>
     public bool? OperationArithmetic(Antlr4.Runtime.ParserRuleContext node) =>
-        ArithmeticIsStandard && NativeArithmeticOperations.IsOwnOperation(node)
-            ? NativeArithmeticOperations.UsesNativeArithmetic(node, OperandItem)
+        ArithmeticIsStandard && NativeArithmeticOperations.IsOwnOperation(node, this)
+            ? NativeArithmeticOperations.UsesNativeArithmetic(node, this)
             : null;
 
-    /// <summary><see cref="OperationArithmetic"/> for the intrinsic <paramref name="function"/> written without the word FUNCTION, whose
-    /// node <paramref name="call"/> the parser reads as a data reference: a numeric or integer function that no enclosing operation
-    /// covers is an operation of its own.</summary>
-    public bool? OmittedKeywordArithmetic(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext call, IntrinsicSig function) =>
-        ArithmeticIsStandard && function.Type is IntrinsicType.Numeric or IntrinsicType.Integer
-            && !NativeArithmeticOperations.IsCoveredArithmetic(call)
-            ? NativeArithmeticOperations.IsNativeOperand(call, OperandItem)
-            : null;
-
-    // The data item a written operand denotes, asked silently: the resolver's probe for a data reference or an object property, the
-    // statement site's for the temporary a function or a method returns.
-    private DataItem? OperandItem(Antlr4.Runtime.ParserRuleContext operand) =>
+    /// <summary>The data item a written operand denotes, asked silently: the resolver's probe for a data reference or an object property, the
+    /// statement site's for the temporary a function or a method returns.</summary>
+    DataItem? IOperandFacts.OperandItemOf(Antlr4.Runtime.ParserRuleContext operand) =>
         (operand is WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext reference ? refs.Probe(reference)?.Item : null)
         ?? refs.Site?.ProbeActivationResult(operand);
+
+    /// <summary>The intrinsic function a written reference names, asked silently of the statement site.</summary>
+    IntrinsicSig? IOperandFacts.IntrinsicOf(Antlr4.Runtime.ParserRuleContext reference) => refs.Site?.ProbeIntrinsic(reference);
 
     /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE REPORT SUM CLAUSE: §2002:8.8.1.3 names "the SUM clause" among the operations
     /// that use native arithmetic when an operand has a usage of binary-char … float-extended, and §2023:13.18.54.4 GR9 sums the clause's
@@ -93,7 +87,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// the arithmetic is not STANDARD: the clause binds and renders under what is in force.</summary>
     public bool? SumClauseArithmetic(IEnumerable<Antlr4.Runtime.Tree.IParseTree> written, IEnumerable<Antlr4.Runtime.Tree.IParseTree> sources) =>
         ArithmeticIsStandard
-            ? NativeArithmeticOperations.SumClauseUsesNativeArithmetic(written, sources, OperandItem)
+            ? NativeArithmeticOperations.SumClauseUsesNativeArithmetic(written, sources, this)
             : null;
 
     /// <summary>Puts the arithmetic <see cref="OperationArithmetic"/> decided in force for the operation now binding.</summary>

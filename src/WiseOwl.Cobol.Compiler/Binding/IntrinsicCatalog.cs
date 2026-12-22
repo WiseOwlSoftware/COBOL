@@ -63,11 +63,47 @@ public enum IntrinsicBind { Runtime, Fold, Deferred }
 /// size reader (<c>IntrinsicBinder.KnownWidth</c>) answers as unknown.</summary>
 public readonly record struct IntrinsicResultLength(int? Positions, bool OfArgument1)
 {
+    /// <summary>The most character positions a returned value of run-time length can have, where the definition says so as a number (the 31 of
+    /// EXCEPTION-STATUS). EXCEPTION-STATEMENT's 31 is that of the editions whose FLAG-85 asks it, 2002 and 2014 (§2014:15.29.2 RV2); 2023 has 63.</summary>
+    public int? AtMost { get; private init; }
+
+    /// <summary>The arguments a returned value of run-time length is never longer than.</summary>
+    public IntrinsicLengthBound LongestOf { get; private init; }
+
+    /// <summary>Whether the returned value can have no character positions although no argument is a zero-length item: TRIM of spaces
+    /// (§2014:15.89.3 RV4).</summary>
+    public bool CanBeEmpty { get; private init; }
+
     /// <summary>A returned value of exactly <paramref name="positions"/> character positions.</summary>
     public static IntrinsicResultLength Fixed(int positions) => new(positions, false);
 
     /// <summary>A returned value as long as argument-1.</summary>
-    public static IntrinsicResultLength SameAsArgument1 => new(null, true);
+    public static IntrinsicResultLength SameAsArgument1 => new(null, true) { LongestOf = IntrinsicLengthBound.Argument1 };
+
+    /// <summary>A returned value of at most <paramref name="positions"/> character positions, whose own count an edition or the run time fixes.</summary>
+    public static IntrinsicResultLength UpTo(int positions) => new(null, false) { AtMost = positions };
+
+    /// <summary>A returned value of run-time length made of argument-1's characters, or of one character for each of them.</summary>
+    public static IntrinsicResultLength UpToArgument1 => new(null, false) { LongestOf = IntrinsicLengthBound.Argument1 };
+
+    /// <summary>TRIM's: argument-1 without the characters it removes, which can be all of them.</summary>
+    public static IntrinsicResultLength PartOfArgument1 => UpToArgument1 with { CanBeEmpty = true };
+
+    /// <summary>MAX's and MIN's: the content of one of the arguments.</summary>
+    public static IntrinsicResultLength OfOneArgument => new(null, false) { LongestOf = IntrinsicLengthBound.EveryArgument };
+}
+
+/// <summary>Which arguments bound the length of a returned value (<see cref="IntrinsicResultLength.LongestOf"/>).</summary>
+public enum IntrinsicLengthBound
+{
+    /// <summary>None: the definition bounds it by no argument.</summary>
+    None,
+
+    /// <summary>Argument-1.</summary>
+    Argument1,
+
+    /// <summary>The longest of the arguments.</summary>
+    EveryArgument,
 }
 
 /// <summary>
@@ -313,8 +349,8 @@ public static class IntrinsicCatalog
         Add(new("INTEGER-PART", IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, false)); // §2023:15.49
         Add(new("MOD", IntrinsicType.Integer, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, false));      // §2023:15.64
         Add(new("REM", IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, false));      // §2023:15.77
-        Add(new("MAX", IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, inf, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsUniformArguments, DeviceForm: FunctionDeviceForm.Argument));  // §2023:15.59.1
-        Add(new("MIN", IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, inf, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsUniformArguments, DeviceForm: FunctionDeviceForm.Argument));  // §2023:15.63.1
+        Add(new("MAX", IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, inf, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsUniformArguments, DeviceForm: FunctionDeviceForm.Argument, Length: IntrinsicResultLength.OfOneArgument));  // §2023:15.59.1
+        Add(new("MIN", IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, inf, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsUniformArguments, DeviceForm: FunctionDeviceForm.Argument, Length: IntrinsicResultLength.OfOneArgument));  // §2023:15.63.1
         Add(new("ORD-MAX", IntrinsicType.Integer, IntrinsicArity.Variadic, 1, inf, IntrinsicBind.Runtime, false)); // §2023:15.71
         Add(new("ORD-MIN", IntrinsicType.Integer, IntrinsicArity.Variadic, 1, inf, IntrinsicBind.Runtime, false)); // §2023:15.72
         Add(new("SUM", IntrinsicType.Numeric, IntrinsicArity.Variadic, 1, inf, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.IntegerFollowsAllArguments));  // §2023:15.88.1
@@ -378,8 +414,8 @@ public static class IntrinsicCatalog
         // DISPLAY-OF (§2023:15.26) / NATIONAL-OF (§2023:15.66) — the sanctioned national↔alphanumeric repertoire pair
         // (P10 national wave). Argument-2 is a one-character SUBSTITUTION CHARACTER (§2023:15.26.3 AR2 / §2023:15.66.3 AR2 —
         // the 2023 text names no codeset facility), so both argument forms are fully implemented.
-        Add(new("DISPLAY-OF", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime, false));   // §2023:15.26
-        Add(new("NATIONAL-OF", IntrinsicType.National, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime, false));     // §2023:15.66
+        Add(new("DISPLAY-OF", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime, false, Length: IntrinsicResultLength.UpToArgument1));   // §2023:15.26
+        Add(new("NATIONAL-OF", IntrinsicType.National, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime, false, Length: IntrinsicResultLength.UpToArgument1));     // §2023:15.66
         Add(new("EXCEPTION-FILE", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime, false, ValueSource: IntrinsicValueSource.RunUnitState, ArgumentsIntroducedBy: Constructs.ExceptionFileArgument2023)); // §2023:15.28 (no-arg form r1; the 2023 file-connector-arg form renders loud — VCR row 68)
         // The EXCEPTION-* family renders the runtime last-exception register (EcFunctions, the §11 EC model).
         // The -N national twins — EXCEPTION-FILE-N §2023:15.29 / EXCEPTION-LOCATION-N §2023:15.31, the ONLY two ISO
@@ -390,8 +426,8 @@ public static class IntrinsicCatalog
         Add(new("EXCEPTION-FILE-N", IntrinsicType.National, IntrinsicArity.OptionalTrailing, 0, 1, IntrinsicBind.Runtime, false, ValueSource: IntrinsicValueSource.RunUnitState, ArgumentsIntroducedBy: Constructs.ExceptionFileNArgument2023));   // §2023:15.29
         Add(new("EXCEPTION-LOCATION", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, false, ValueSource: IntrinsicValueSource.RunUnitState));  // §2023:15.30
         Add(new("EXCEPTION-LOCATION-N", IntrinsicType.National, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, false, ValueSource: IntrinsicValueSource.RunUnitState));   // §2023:15.31
-        Add(new("EXCEPTION-STATEMENT", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, false, ValueSource: IntrinsicValueSource.RunUnitState)); // §2023:15.32
-        Add(new("EXCEPTION-STATUS", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, false, ValueSource: IntrinsicValueSource.RunUnitState));    // §2023:15.33
+        Add(new("EXCEPTION-STATEMENT", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, false, ValueSource: IntrinsicValueSource.RunUnitState, Length: IntrinsicResultLength.UpTo(31))); // §2023:15.32
+        Add(new("EXCEPTION-STATUS", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, false, ValueSource: IntrinsicValueSource.RunUnitState, Length: IntrinsicResultLength.UpTo(31)));    // §2023:15.33
         Add(new("HIGHEST-ALGEBRAIC", IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold, false, Result: IntrinsicResultRule.IntegerFollowsArgument1)); // §2023:15.43.1 (compile-time PICTURE fold)
         Add(new("LOWEST-ALGEBRAIC", IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold, false, Result: IntrinsicResultRule.IntegerFollowsArgument1));  // §2023:15.58.1 (compile-time PICTURE fold)
         Add(new("INTEGER-OF-BOOLEAN", IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, false)); // §2023:15.45 — the unsigned MSB-first value of the bit configuration (r1)
@@ -456,10 +492,10 @@ public static class IntrinsicCatalog
         // ⚠ The FORMATTED-* family's result type follows argument-1 — the FORMAT literal (§2023:15.38.1/§2023:15.39.1/
         // §2023:15.40.1/§2023:15.41.1) — so FUNCTION FORMATTED-DATE(N"YYYYMMDD" D) is a NATIONAL function even though the
         // date it renders is an integer. §2023:15.38.3 AR1 and siblings admit "a national or alphanumeric literal".
-        Add(new("FORMATTED-CURRENT-DATE", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsArgument1, ValueSource: IntrinsicValueSource.RunUnitState)); // §2023:15.38.1
-        Add(new("FORMATTED-DATE", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsArgument1));        // §2023:15.39.1
-        Add(new("FORMATTED-DATETIME", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 3, 4, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsArgument1)); // §2023:15.40.1 (a4 = optional offset minutes)
-        Add(new("FORMATTED-TIME", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 3, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsArgument1));      // §2023:15.41.1 (a3 = optional offset minutes)
+        Add(new("FORMATTED-CURRENT-DATE", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsArgument1, ValueSource: IntrinsicValueSource.RunUnitState, Length: IntrinsicResultLength.UpToArgument1)); // §2023:15.38.1
+        Add(new("FORMATTED-DATE", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.UpToArgument1));        // §2023:15.39.1
+        Add(new("FORMATTED-DATETIME", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 3, 4, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.UpToArgument1)); // §2023:15.40.1 (a4 = optional offset minutes)
+        Add(new("FORMATTED-TIME", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 3, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.UpToArgument1));      // §2023:15.41.1 (a3 = optional offset minutes)
         Add(new("INTEGER-OF-FORMATTED-DATE", IntrinsicType.Integer, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, false)); // §2023:15.48
         // ⛔ 2002, not 2014 (kb/Work R28): the COBOL Consortium's COBOL 2002 introduction
         // names NUMVAL-F/TEST-NUMVAL-F among the functions ADDED by COBOL 2002, and both are ABSENT from the
@@ -468,7 +504,7 @@ public static class IntrinsicCatalog
         Add(new("SECONDS-FROM-FORMATTED-TIME", IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, false)); // §2023:15.79
         Add(new("TEST-FORMATTED-DATETIME", IntrinsicType.Integer, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, false)); // §2023:15.92
         Add(new("TEST-NUMVAL-F", IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, false));   // §2023:15.95 — 2002 per the R28 research (see NUMVAL-F above)
-        Add(new("TRIM", IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 1, inf, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsArgument1)); // §2023:15.96.1 — arg-1 + the LEADING/TRAILING phrase + one-or-more argument-2 trim chars (special bind path)
+        Add(new("TRIM", IntrinsicType.Alphanumeric, IntrinsicArity.Variadic, 1, inf, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.PartOfArgument1)); // §2023:15.96.1 — arg-1 + the LEADING/TRAILING phrase + one-or-more argument-2 trim chars (special bind path)
 
         // ── COBOL-2023 additions (docs/VERSION_CHANGE_REFERENCE.md rows 65–73) ────────────────────────────────
         Add(new("BASECONVERT", IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 3, 3, IntrinsicBind.Runtime, false, Result: IntrinsicResultRule.FollowsArgument1)); // §2023:15.12.1
