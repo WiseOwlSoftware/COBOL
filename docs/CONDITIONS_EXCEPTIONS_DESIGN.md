@@ -521,6 +521,9 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   CLOSE or READ on a never-opened connector (42/47) is an access. Argument-1 shall be "specified in an FD statement"
   (§2023:15.28.3 AR1 / §2023:15.29.3 AR1): `BindExceptionFileArg` requires `HasFd && !IsSortMerge` and cites the function's own
   clause (COBOL1574). Covered by `pb63_exception_file_select_names` and the `pb63-exception-file-*` negatives.
+  A condition handed to the activator by RAISING LAST EXCEPTION or PROPAGATE ON is the one raised (§2023:14.9.18.4 GR1b3a), so it
+  crosses with its file and I-O status (`ExceptionEngine.StagedCondition`); the activator's EXCEPTION-FILE gives them, and its selector is
+  asked with that file (`ExceptionState.AssociatedFile`; kb/Work PB7731). A condition the RAISING phrase names has no file (RV1b).
 
 **Automatic propagation — `>>PROPAGATE` (ISO §2023:7.3.21).** The directive stage
 (`PropagateDirectiveProcessor`) collects ON/OFF toggles into a `DirectiveTimeline` like every line-scoped directive

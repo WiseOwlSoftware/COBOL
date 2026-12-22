@@ -15,19 +15,23 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `external-record-name-not-unique`
-- **Rule:** ISO [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1); [§1985:IV.4.3.8.1 SR4](../../../standard/1985/section-iv/#iv-4-3-8-1-sr4)
+- **Rule:** ISO [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1); [§1985:IV.4.3.8.1 p2](../../../standard/1985/section-iv/#iv-4-3-8-1-p2)
 
-A data-name is the name of an external record and also the name of another external data item. [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1): "The same name shall not be used both as the name of an external record and as the name of any other external data item described in the run unit." [§1985:IV.4.3.8.1 SR4](../../../standard/1985/section-iv/#iv-4-3-8-1-sr4) limits the 1985 rule to the programs contained within or containing the program which describes that external data record. The rule is about the declarations, so an item no statement references is refused too.
+A data-name is the name of an external record and also the name of another external data item. [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1): "The same name shall not be used both as the name of an external record and as the name of any other external data item described in the run unit." [§1985:IV.4.3.8.1 p2](../../../standard/1985/section-iv/#iv-4-3-8-1-p2) limits the 1985 rule to the programs contained within or containing the program which describes that external data record. The rule is about the declarations, so an item no statement references is refused too.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-One name is used both for an external record and for another external data item, here an item subordinate to a second
-external record. External items are shared by name across the run unit, so a name that stands for two of them is
-ambiguous. [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1): "The same name shall not be used both as the name
+One name is used both for an external record and for another external data item: an item subordinate to an external
+record, or another external record. Two external files that each have a record `R` are an example, and so are an external
+file with a record `R` and an external working-storage record `R`. Programs that describe the same external record under
+one name are correct: records of the same external file, or working-storage records with the same externalized name. A
+qualified reference, or an `AS` literal that differs, does not make the two uses legal. External
+items are shared by name across the run unit, so a name that stands for two of them is ambiguous.
+[§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1): "The same name shall not be used both as the name
 of an external record and as the name of any other external data item described in the run unit." At COBOL-85,
-[§1985:IV.4.3.8.1 SR4](../../../standard/1985/section-iv/#iv-4-3-8-1-sr4) sets the same rule over the program that
+[§1985:IV.4.3.8.1 p2](../../../standard/1985/section-iv/#iv-4-3-8-1-p2) sets the same rule over the program that
 describes the external record and the programs that contain it or that it contains. The rule is about the declarations,
 so the error comes even when no statement references the name.
 
