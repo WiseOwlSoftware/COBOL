@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.9.39.1-p1",
+ "rule-digest": "25c257aa72fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetBinder.cs#BindSet",
+ "test-ref": "conformance:cases/14.9.39-SET/GR-14_9_39_4-5; conformance:cases/14.9.39-SET/GR-14_9_39_4-10; conformance:cases/14.9.39-SET/GR-14_9_39_4-20; conformance:cases/14.9.39-SET/GR-14_9_39_4-30",
+ "editions": "2002,2014,2023",
+ "notes": "A list of the SET formats of 14.9.39.2, each with its own general rules in 14.9.39.4; §2023:14.9.39.4 GR1 \"Index-names are associated with a given table\". The screen-attribute format belongs to the unclaimed optional SCREEN facility (docs/conformance/5/A.4.2.md)."
+}
