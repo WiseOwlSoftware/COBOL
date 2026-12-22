@@ -597,8 +597,10 @@ stopStatement
 // status-phrase) — only `ERROR` and `NORMAL` are underlined, and `WITH` and `STATUS` are not; the STOP figure
 // at §2023:14.9.42.2 carries the identical underlining, which is why ONE rule is right for both verbs and why
 // fixing it here fixes both (feedback_scan_all_similar).
+// The operand is `{identifier-n | literal-n}` in a sending role, so the one sendingOperand rule: a function-identifier and an
+// inline method invocation are identifiers (§2023:8.4.3.1.2 Formats 1 and 4; kb/Work PB7995).
 statusPhrase
-    : WITH? (ERROR | NORMAL) STATUS? (refDataReference1=dataReference | literal)?
+    : WITH? (ERROR | NORMAL) STATUS? sendingOperand?
     ;
 
 // ==========================================

@@ -352,7 +352,7 @@ internal sealed partial class OoBinder
     {
         var target = inv.invokeTarget().objectReference();
         var roster = target.inlineMethodInvocation() is { } chain ? ProbedResultRoster(chain) : ProbedRoster(target.objectReferenceAtom()!);
-        var written = inv.invokeMethodName();
+        var written = inv.invokeMethodName().sendingOperand();
         return roster is { } r
                && ProbedMethodName(written.dataReference() is { } word ? host.Expr.LiteralAliasOf(word) : null, written.literal()) is { } name
             ? r.Find(new ExternalizedMethodName(name))

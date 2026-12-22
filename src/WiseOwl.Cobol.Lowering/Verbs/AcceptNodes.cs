@@ -54,6 +54,9 @@ internal static class AcceptNodes
         // A reference-modified receiver: the slice's evaluated length IS the transfer size, and the splice left-justifies and space-fills into the slice (§2023:8.4.3.3.4 GR6),
         // which coincides with GR4's left-aligned store.
         if (target is RefModPlace slice) return places.Write(slice, b.Call(RuntimeRefs.AcceptSource.Device, null, places.SlicePositions(slice)));
+        // A dynamic-length receiver has no size to fill: "The new length of the dynamic-length elementary item is determined by the length of new content" (§2014:8.5.1.7.3,
+        // §2023:8.5.1.10.4), so one transfer is its content, truncated at its maximum, and no additional data is requested (D-DL2).
+        if (item.IsDynamicLength) return places.Write(target, ReceivingStore.DynamicCharacters(b, item, b.Call(RuntimeRefs.AcceptSource.DeviceTransfer, null)));
         // The transfer size is the receiver's AT EXECUTION (GR3, GR4; an ANY LENGTH receiver's is its carrier's, §2023:13.18.2.4 GR1b; an occurs-depending group's its current
         // extent, §2023:13.18.38.4 GR8a).
         var size = ReceivingStore.CharacterPositions(b, places, target);
@@ -93,10 +96,8 @@ internal static class AcceptNodes
                 // each transferred '1' converts to boolean one and every other character to zero (AcceptSource.DeviceBoolean)
                 return places.Write(target, b.Call(RuntimeRefs.AcceptSource.DeviceBoolean, null, size));
             default:
-                // Alphanumeric, alphabetic, national or edited: the characters store as they are (GR3, GR4; no editing). A dynamic-length receiver's characters become its content
-                // (§2023:8.5.1.10.4).
-                var characters = b.Call(RuntimeRefs.AcceptSource.Device, null, size);
-                return places.Write(target, item.IsDynamicLength ? ReceivingStore.DynamicCharacters(b, item, characters) : characters);
+                // Alphanumeric, alphabetic, national or edited: the characters store as they are (GR3, GR4; no editing).
+                return places.Write(target, b.Call(RuntimeRefs.AcceptSource.Device, null, size));
         }
     }
 
