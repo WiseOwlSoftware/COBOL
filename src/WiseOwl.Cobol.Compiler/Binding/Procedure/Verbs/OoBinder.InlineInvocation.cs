@@ -295,8 +295,8 @@ internal sealed partial class OoBinder
                 // Every failure path already reported (the receiver, roster, arity and conformance
                 // diagnostics are the INVOKE binder's own, re-worded by InvocationSite.Verb).
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"inline method invocation of \"{methodName}\"");
-            // A property that is this invocation's identifier-1 or an argument has its value before the method runs (§2023:8.4.3.1.4 GR1 d)
-            // before e)); wherever the statement places the invocation, the GET stands ahead of it.
+            // A property that is this invocation's identifier-1 or an argument has its value before the method runs (§2023:8.4.3.1.4 GR1d
+            // before GR1e); wherever the statement places the invocation, the GET stands ahead of it.
             host.Window.PlacePropertyGetsAtArgument(beforeInvocation);
             ctx.Data.Procedure.PendingPreOps.Add(activation);
             chained = result;

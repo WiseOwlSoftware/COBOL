@@ -1505,7 +1505,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // IntrinsicBinder already use (feedback_one_rule_one_place — that helper is now shared, not re-copied).
         var dref = soleRef;
         // A function-identifier written without the word FUNCTION (§2023:8.4.3.2.3 SR2) parses as a data reference and is the function: a
-        // sending operand (SR1) that takes the function arm below, BY CONTENT when no phrase is written (§2023:14.9.23.4 GR6 a) 2). Under a
+        // sending operand (SR1) that takes the function arm below, BY CONTENT when no phrase is written (§2023:14.9.23.4 GR6a.2). Under a
         // written BY REFERENCE it stays identifier-3, which the receiving chokepoint refuses.
         var keywordOmitted = dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref) ? dref : null;
         if (keywordOmitted is not null)
