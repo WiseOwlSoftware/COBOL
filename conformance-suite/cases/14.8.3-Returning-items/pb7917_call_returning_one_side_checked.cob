@@ -12,8 +12,8 @@
       *> the two disagree and checking for it is enabled in both the
       *> called program and the calling runtime element, the
       *> EC-PROGRAM-ARG-MISMATCH exception condition is set to exist
-      *> and the program is not called (§2023:14.9.4.4 GR3 d),
-      *> §2014:14.9.4.3 GR3 d), §2002:14.8.4.3 GR3 d)).
+      *> and the program is not called (§2023:14.9.4.4 GR3d,
+      *> §2014:14.9.4.3 GR3d, §2002:14.8.4.3 GR3d).
       *> Six calls disagree: by the name in an identifier (1, 2), by a
       *> literal (3, 4) and through a program-pointer (5, 6), the odd
       *> ones with RETURNING in the CALL alone, the even ones with it

@@ -11,13 +11,13 @@
       *> kb/Work PB7915. "If locale-name-2 is specified, the initial
       *> national character classification is the character
       *> classification associated with locale-name-2"
-      *> (§2023:12.3.6.4 GR5 f), §2002:12.2.5.3 GR5 f)), and it is
-      *> used for the UPPER-CASE and LOWER-CASE functions (GR7 a)).
+      *> (§2023:12.3.6.4 GR5f, §2002:12.2.5.3 GR5f), and it is
+      *> used for the UPPER-CASE and LOWER-CASE functions (GR7a).
       *> A numeric-edited item of usage national is of class national.
       *> The currency string "Ti" of EN is in it, and UPPER-CASE of
       *> "i" is U+0130 under the Turkish LC_CTYPE, U+0049 ("I") under
       *> the classification of the coded character set, which is the
-      *> one in effect for alphanumeric characters here (GR5 e)). UD,
+      *> one in effect for alphanumeric characters here (GR5e). UD,
       *> the same picture of usage display, is the control.
       *> COBOL-2002 writes the LOCALE clause before the CURRENCY SIGN
       *> clause and later editions after it (§2002:12.2.6.1,

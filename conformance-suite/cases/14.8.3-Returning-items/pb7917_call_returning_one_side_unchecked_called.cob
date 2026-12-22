@@ -10,7 +10,7 @@
       *> docs/conformance/4/RETURNING-MISMATCH.md.
       *> kb/Work PB7917. EC-PROGRAM-ARG-MISMATCH is set to exist "if
       *> checking for it is enabled in both the activated program and
-      *> activating runtime element" (§2023:14.9.4.4 GR3 d); the same
+      *> activating runtime element" (§2023:14.9.4.4 GR3d; the same
       *> condition in §2014:14.9.4.3 and §2002:14.8.4.3). Here it is
       *> enabled in the calling program and disabled in
       *> the called programs, so no condition exists and

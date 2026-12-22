@@ -8,7 +8,7 @@
       *> kb/Work PB7916. Table 1 gives Index for Index
       *> (§2023:15.59.1, §2023:15.63.1; §2002:15.47, §2002:15.51),
       *> and an index function is of the class and category index
-      *> (§2023:15.2 6), §2002:15.1 6)), so MAX whose argument is MIN
+      *> (§2023:15.2 GR6, §2002:15.1 GR6), so MAX whose argument is MIN
       *> of index data items is an index function too, wherever that
       *> argument stands. Its value may be compared with an index data
       *> item (§2023:8.8.4.2.10, §2002:8.8.4.1.1.8) and be the sending
