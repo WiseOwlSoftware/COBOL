@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2961: condition-name 'C': the VALUE range 1234567890123456789012345678902 THRU 1234567890123456789012345678901 does not ascend"}
