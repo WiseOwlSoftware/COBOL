@@ -141,7 +141,8 @@ internal sealed class OccursKeyResolvePass : IBindPass
                 return $"the key is subordinate to '{g.DisplayNameOrMember}', a group within the table that contains an "
                     + "OCCURS clause — \"If data-name-2 is subordinate to an alphanumeric group item, bit group item, "
                     + "national group item, or strongly-typed group item that is subordinate to the entry containing the "
-                    + "OCCURS clause, that group item shall not contain an OCCURS clause\" (ISO §2023:13.18.38.3 SR4)";
+                    + "OCCURS clause, that group item shall not contain an OCCURS clause\" "
+                    + $"({edition.CiteRuleFrom2002("§2002:13.16.36.2 SR4", "§2023:13.18.38.3 SR4", y2014: "§2014:13.18.38.2 SR4")})";
         if (!ReferenceEquals(key, table) && key.IsTable)
             return "the key's own entry contains an OCCURS clause — \"The data item identified by data-name-2 "
                 + edition.Cite("must not contain an OCCURS clause except when data-name-2 is the subject of the entry\" (§1985:VI.5.8.3 SR11)",
@@ -149,11 +150,16 @@ internal sealed class OccursKeyResolvePass : IBindPass
                     y2002: "shall not contain an OCCURS clause except when data-name-2 is the subject of the entry\" (ISO §2002:13.16.36.2 SR6)",
                     y2014: "shall not contain an OCCURS clause except when data-name-2 is the subject of the entry\" (ISO §2014:13.18.38.2 SR6)");
         if (ItemCategory.IsBooleanMessageTagObjectOrPointer(key))
-            return "the key is a data item of class boolean, message-tag, object or pointer — \"The KEY phrase shall not "
-                + "be specified for a data item of class boolean, message-tag, object, or pointer\" (ISO §2023:13.18.38.3 SR8)";
+        {
+            // The message-tag class is COBOL-2023's; the earlier editions' rule does not name it.
+            string classes = edition.Choose("boolean, object, or pointer", "boolean, message-tag, object, or pointer",
+                y2014: "boolean, object, or pointer");
+            return $"the key is a data item of class {classes} — \"The KEY phrase shall not be specified for a data item of "
+                + $"class {classes}\" ({edition.CiteRuleFrom2002("§2002:13.16.36.2 SR8", "§2023:13.18.38.3 SR8", y2014: "§2014:13.18.38.2 SR8")})";
+        }
         if (ItemCategory.GroupKindsOf(key).HasFlag(GroupKinds.VariableLength))
-            return "the key is a variable-length group (ISO §2023:8.5.1.12.1) — \"Data-name-2 shall not reference a "
-                + "variable-length group\" (ISO §2023:13.18.38.3 SR9)";
+            return $"the key is a variable-length group ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")}) — \"Data-name-2 shall not reference a "
+                + $"variable-length group\" ({edition.CiteRuleFrom2014("§2014:13.18.38.2 SR9", "§2023:13.18.38.3 SR9")})";
         return null;
     }
 

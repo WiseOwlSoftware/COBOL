@@ -23,8 +23,9 @@ public sealed class ConformanceClauses
     private ConformanceClauses(string field, string parameters, string argumentCount, string groupItems, string byReference,
         string byContent, string byReferenceClauses, string returning, string returningGeneral, string returningGroups,
         string returningElementary, string typeEquivalence, string variableLengthGroups, string variableLengthGeneral,
-        string variableLengthMatching, string nullOperand, string groupMove, string setRules, string arithmeticExpressions,
-        string universalInvoke, MoveCitations move, string moveClass, string moveStrongType, string moveVariableLength)
+        string variableLengthMatching, string variableLengthSignature, string nullOperand, string groupMove, string setRules, string arithmeticExpressions,
+        string universalInvoke, string interfaceConformance,
+        string interfaceStrongTypeRule, MoveCitations move, string moveClass, string moveStrongType, string moveVariableLength)
     {
         Field = field;
         Parameters = parameters;
@@ -41,11 +42,14 @@ public sealed class ConformanceClauses
         VariableLengthGroups = variableLengthGroups;
         VariableLengthGeneral = variableLengthGeneral;
         VariableLengthMatching = variableLengthMatching;
+        VariableLengthSignature = variableLengthSignature;
         NullOperand = nullOperand;
         GroupMove = groupMove;
         SetRules = setRules;
         ArithmeticExpressions = arithmeticExpressions;
         UniversalInvoke = universalInvoke;
+        InterfaceConformance = interfaceConformance;
+        InterfaceStrongTypeRule = interfaceStrongTypeRule;
         Move = move;
         MoveClass = moveClass;
         MoveStrongType = moveStrongType;
@@ -101,6 +105,10 @@ public sealed class ConformanceClauses
     /// <summary>The matching of corresponding tables, which gives the pair its lengths (§2023:8.5.1.12.3).</summary>
     public string VariableLengthMatching { get; }
 
+    /// <summary>The parametric-polymorphism rule that makes a variable-length group's matching information part of the method
+    /// resolution signature (§2023:9.3.5.3 GR7).</summary>
+    public string VariableLengthSignature { get; }
+
     /// <summary>The syntax rule naming where the predefined address NULL may be written (§2023:8.4.3.10.3).</summary>
     public string NullOperand { get; }
 
@@ -117,6 +125,14 @@ public sealed class ConformanceClauses
     /// <summary>The INVOKE general rule that applies the chapter to a method invoked through a universal object reference and
     /// bans ANY LENGTH there (§2023:14.9.23.4 GR7c).</summary>
     public string UniversalInvoke { get; }
+
+    /// <summary>The conformance between interfaces (§2023:9.3.8.2.3), whose numbered conditions the pair-mode identity of two
+    /// descriptions is asked under; the three editions number them alike.</summary>
+    public string InterfaceConformance { get; }
+
+    /// <summary>The condition of <see cref="InterfaceConformance"/> that asks a strongly-typed group pair to be of one type
+    /// (§2023:9.3.8.2.3 GR7; the 2014 transcription prints the conditions as items).</summary>
+    public string InterfaceStrongTypeRule { get; }
 
     /// <summary>The citations of the MOVE rules a MOVE of the pair would break (rule 2 d of <see cref="ByContent"/>: "the conformance
     /// rules are the same as for a MOVE statement"), as this edition numbers them (§2023:14.9.25.3).</summary>
@@ -144,8 +160,10 @@ public sealed class ConformanceClauses
         returningGroups: "§2002:14.7.2.1", returningElementary: "§2002:14.7.2.2",
         typeEquivalence: "§2002:8.5.3",
         variableLengthGroups: "§2014:8.5.1.9", variableLengthGeneral: "§2014:8.5.1.9", variableLengthMatching: "§2014:8.5.1.9.2",
+        variableLengthSignature: "§2014:9.3.5.2",
         nullOperand: "§2002:8.4.2.10.2", groupMove: "§2002:14.8.24.3 GR2", setRules: ObjectReferenceSet.Rules2002,
         arithmeticExpressions: "§2002:8.8.1", universalInvoke: "§2002:14.8.22.3 GR7c",
+        interfaceConformance: "§2002:9.3.7.1.2", interfaceStrongTypeRule: "§2002:9.3.7.1.2 GR7",
         move: MoveCitations.Iso2002, moveClass: "§2002:14.8.24.2 SR1", moveStrongType: "§2002:14.8.24.2 SR2 / §2002:8.5.3.2",
         moveVariableLength: "§2014:14.9.24.2 SR9");
 
@@ -159,8 +177,10 @@ public sealed class ConformanceClauses
         returningGroups: "§2014:14.8.2.1", returningElementary: "§2014:14.8.2.2",
         typeEquivalence: "§2014:8.5.3",
         variableLengthGroups: "§2014:8.5.1.9", variableLengthGeneral: "§2014:8.5.1.9", variableLengthMatching: "§2014:8.5.1.9.2",
+        variableLengthSignature: "§2014:9.3.5.2",
         nullOperand: "§2014:8.4.2.10.2", groupMove: "§2014:14.9.24.3 GR4", setRules: ObjectReferenceSet.Rules2014,
         arithmeticExpressions: "§2014:8.8.1", universalInvoke: "§2014:14.9.22.3 GR7c",
+        interfaceConformance: "§2014:9.3.8.1.2", interfaceStrongTypeRule: "§2014:9.3.8.1.2 item 7",
         move: MoveCitations.Iso2014, moveClass: "§2014:14.9.24.2 SR1", moveStrongType: "§2014:14.9.24.2 SR2 / §2014:8.5.3.2",
         moveVariableLength: "§2014:14.9.24.2 SR9");
 
@@ -175,8 +195,10 @@ public sealed class ConformanceClauses
         returningGroups: "§2023:14.8.3.2", returningElementary: "§2023:14.8.3.3",
         typeEquivalence: "§2023:8.5.3.1",
         variableLengthGroups: "§2023:8.5.1.12", variableLengthGeneral: "§2023:8.5.1.12.1", variableLengthMatching: "§2023:8.5.1.12.3",
+        variableLengthSignature: "§2023:9.3.5.3 GR7",
         nullOperand: "§2023:8.4.3.10.3", groupMove: "§2023:14.9.25.4 GR4", setRules: ObjectReferenceSet.Rules2023,
         arithmeticExpressions: "§2023:8.8.1.1", universalInvoke: "§2023:14.9.23.4 GR7c",
+        interfaceConformance: "§2023:9.3.8.2.3", interfaceStrongTypeRule: "§2023:9.3.8.2.3 GR7",
         move: MoveCitations.Iso2023, moveClass: "§2023:14.9.25.3 SR1", moveStrongType: "§2023:14.9.25.3 SR2 / §2023:8.5.3.3",
         moveVariableLength: "§2023:14.9.25.3 SR9");
 }

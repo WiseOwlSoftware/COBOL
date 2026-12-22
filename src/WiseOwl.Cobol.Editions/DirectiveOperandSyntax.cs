@@ -89,6 +89,10 @@ public sealed record DirectiveOperandSyntax
     /// silently unchecked directive.</summary>
     public string Owner { get; init; } = "";
 
+    /// <summary><see cref="Citation"/> as COBOL-2002 numbers it, for a row whose 2023 citations the 2002 text does not all
+    /// have word for word; null where every one has a counterpart.</summary>
+    public string? Citation2002 { get; init; }
+
     /// <summary>The ISO citation this row's operand syntax is derived from — the general format clause, plus the
     /// syntax rule where one governs. Required on every row, including the unchecked ones: a
     /// <see cref="DirectiveOperandForm.Text"/> row states WHY its content is not checked.</summary>

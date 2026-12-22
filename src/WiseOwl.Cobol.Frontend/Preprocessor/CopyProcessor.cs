@@ -59,7 +59,7 @@ public sealed class CopyProcessor(
             + "COBOL-2023 (Annex E.2 item 1 bullet 4) — use ==pseudo-text==; first use at line " + line, loc, default);
     }
 
-    // One report per compilation for the archaic identifier operand (text-1 / text-2, §2002:7.1.2.2 SR9).
+    // One report per compilation for the archaic identifier operand (text-1 / text-2, §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9).
     private bool _identifierOperandFlagged;
 
     /// <summary>The archaic identifier operand of COPY REPLACING: "Text-1 and text-2 are archaic features and their use should
@@ -74,10 +74,13 @@ public sealed class CopyProcessor(
             || ConstructRegistry.VerdictAt(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyReplacingIdentifierArchaic2002)
                 is not { Availability: ConstructAvailability.Archaic } verdict) return;
         _identifierOperandFlagged = true;
+        var edition = EditionInfo.Of(dialectLevel, permissive);
         var loc = mapped.LocateAt(pos);
         _diagnostics.Report(verdict, "an identifier as a COPY REPLACING operand (text-1 or text-2: qualified, subscripted, "
-            + "reference-modified or a function-identifier) is archaic (§2002:7.1.2.2 SR9; §2002:G.1 item 5; §2014:F.1 item 5) — "
-            + "write it as ==pseudo-text==; first use at line " + (loc.Line + 1), loc, default);
+            + "reference-modified or a function-identifier) is archaic ("
+            + edition.CiteFrom2002("§2002:7.1.2.2 SR9; §2002:G.1 item 5", "§2014:7.2.2.2 SR9; §2014:F.1 item 5",
+                y2014: "§2014:7.2.2.2 SR9; §2014:F.1 item 5")
+            + ") — write it as ==pseudo-text==; first use at line " + (loc.Line + 1), loc, default);
     }
 
     /// <summary>Maximum COPY nesting depth to prevent infinite recursion.</summary>
@@ -178,7 +181,7 @@ public sealed class CopyProcessor(
         // edition gate (CopyNestedLibraryText2002, below) is that refusal, and a second one would cite a 2023 rule.
         if (inLibraryText && statement.ReplacingSpecified && EditionInfo.Of(dialectLevel, permissive).Has(2002))
             _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingNestedCopy.Code,
-                $"COPY {libraryName} REPLACING is written inside library text — ISO §2023:7.2.3.4 GR12: \"If the REPLACING "
+                $"COPY {libraryName} REPLACING is written inside library text — ISO " + EditionInfo.Of(dialectLevel, permissive).CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13") + $": \"If the REPLACING "
                 + "phrase is not specified, the library text may contain a COPY statement that does not include a "
                 + "REPLACING phrase\". Move the REPLACING phrase to the outermost COPY, or flatten the copybook.",
                 at, default);
@@ -210,7 +213,7 @@ public sealed class CopyProcessor(
         bool? copyFixed = _referenceFormats.TryGetValue(copyLine.File, out var copyFormats) ? copyFormats.LibraryTextDefaultAt(copyLine.Line) : null;
         // The library text's bytes become characters in SourceTextDecoder (A.1 items 25 and 26): a marked
         // file not well-formed in its encoding is COBOL5434 (reported there), and the COPY draws no second diagnostic.
-        if (_locator.ReadLibraryText(copybookPath, _diagnostics) is not { } libraryText)
+        if (_locator.ReadLibraryText(copybookPath, _diagnostics, EditionInfo.Of(dialectLevel, permissive)) is not { } libraryText)
         {
             alreadyIncluded.Remove(copybookPath);   // nothing was included, so a later COPY of it is no circular include
             return new OneCopyResult(CopyOutcome.NotFound, $"{TextCarrier.CopyNote.Text}{libraryName} — library text malformed for its byte-order mark", null, TextName: libraryName, LibraryName: statement.LibraryName, Suppress: statement.Suppress);
@@ -258,7 +261,8 @@ public sealed class CopyProcessor(
                 $"COPY {libraryName} REPLACING: the library text contains a COPY statement — ISO §2023:7.2.3.4 "
                 + "GR10 forbids the combination (\"If the REPLACING phrase is specified, the library text "
                 + "shall not contain a COPY statement\"); nesting is permitted only without REPLACING "
-                + "(GR12). Flatten the copybook, or drop the REPLACING phrase.",
+                + "(" + EditionInfo.Of(dialectLevel, permissive).CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13")
+                + "). Flatten the copybook, or drop the REPLACING phrase.",
                 at, default);
         // The source listing's record of the lines the REPLACING phrase changed (DESIGN-listing.md section 4.4): asked only of a
         // trace that records, so a compilation without a listing builds no list and no observer.

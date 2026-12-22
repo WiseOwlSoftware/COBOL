@@ -128,7 +128,7 @@ public sealed partial class SpecialNamesBinder
                 {
                     Edition.Error(DiagnosticCatalog.RangeAlphabetClassMismatch, $"{where}: alphabet '{alphabetNameWritten}' "
                         + $"({nd.Phrase}) names a national CODED CHARACTER SET only — it defines no national "
-                        + "collating sequence (ISO §2023:12.3.7.4 GR7 Table 6; §2023:14.9.13.3 SR3)");
+                        + "collating sequence (ISO " + Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR7", "§2023:12.3.7.4 GR7", y2014: "§2014:12.3.6.3 GR7") + " Table 6; §2023:14.9.13.3 SR3)");
                     return null;
                 }
                 return RangeCollationOf(alphabetName, nd);
@@ -599,14 +599,15 @@ public sealed partial class SpecialNamesBinder
     /// clause reported already, and a second "not declared" would be false about the source (one fault, one
     /// verdict) — the caller then finds no definition to apply and continues on the native order, in a compilation
     /// that cannot produce a program.</para></summary>
-    internal static string? CollatingAlphabetFault(CollatingAlphabet alphabet, bool national)
+    internal static string? CollatingAlphabetFault(EditionInfo edition, CollatingAlphabet alphabet, bool national)
     {
         string name = alphabet.Name;
         if (!alphabet.IsAlphabetName && alphabet.DeclarationRefused) return null;
         if (national)
             return alphabet.National is { } nd
                 ? nd.HasCollatingSequence ? null
-                    : $"'{name}' ({nd.Phrase}) names a national coded character set only (ISO §2023:12.3.7.4 Table 6)"
+                    : $"'{name}' ({nd.Phrase}) names a national coded character set only ("
+                        + edition.CiteRuleFrom2002("§2002:12.2.6.3 Table 7", "§2023:12.3.7.4 Table 6", y2014: "§2014:12.3.6.3 Table 7") + ")"
                 : alphabet.Alphanumeric is not null ? $"'{name}' is an alphanumeric alphabet"
                 : $"'{name}' is not an alphabet declared in SPECIAL-NAMES";
         return alphabet.Alphanumeric is not null ? null

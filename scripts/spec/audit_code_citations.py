@@ -1375,7 +1375,7 @@ def construct_citation_defects(text: str) -> list[str]:
 
 def construct_citation_scan(root: pathlib.Path = REPO):
     """CONSTRUCT-CODE over every citation `ConstructRegistry` and `CompilerDirectiveCatalog` put in front of a user:
-    a row's `citation` and `rule1985`, and the `citation` of its directive blocks. The catalogue is one file per construct
+    a row's `citation` (and its `citation2002` / `citation2014`) and `rule1985`, and the `citation` of its directive blocks. The catalogue is one file per construct
     (construct_store, kb/Work PB5110), so a finding is sited at the row's own file."""
     findings: list[tuple[str, str, str, str]] = []
     try:
@@ -1386,7 +1386,7 @@ def construct_citation_scan(root: pathlib.Path = REPO):
         rel = f"{construct_store.STORE_REL}/{construct_store.row_name(row['id'])}"
         at = next((n for n, ln in enumerate((root / rel).read_text(encoding="utf-8").splitlines(), 1)
                    if re.match(r'\s*"id":\s*"', ln)), 1)
-        blocks_ = [("citation", row.get("citation")), ("rule1985", row.get("rule1985"))] + [
+        blocks_ = [(k, row.get(k)) for k in ("citation", "citation2002", "citation2014", "rule1985")] + [
             (f"{k}.citation", (row.get(k) or {}).get("citation")) for k in ("directiveOperand", "directivePlacement")]
         for key, text in blocks_:
             if not text:

@@ -4,6 +4,8 @@
  "display": "MOVE of the figurative constant QUOTE to a numeric or numeric-edited item",
  "diagnosticCode": "COBOL0902",
  "citation": "Annex E.2 item 21 (obsolete in COBOL-2014) and Annex E.2 item 1 (deleted by COBOL-2023); §2023:14.9.25.3 SR5; §1985:VI.6.19.4 GR3; archaic in COBOL-2002 (§2002:G.1 item 2), obsolete in COBOL-2014 (§2014:F.2 item 3)",
+ "citation2002": "§1985:VI.6.19.4 GR3; archaic in COBOL-2002 (§2002:G.1 item 2), obsolete in COBOL-2014 and deleted by COBOL-2023 (Annex E.2 items 21 and 1)",
+ "citation2014": "§1985:VI.6.19.4 GR3; archaic in COBOL-2002 (§2002:G.1 item 2), obsolete in COBOL-2014 (§2014:F.2 item 3), deleted by COBOL-2023 (Annex E.2 item 1)",
  "introducedIn": 85,
  "removedIn": 2023,
  "obsoleteIn": 2014,

@@ -74,7 +74,7 @@ public sealed partial class DataBinder
         {
             Edition.Error(DiagnosticCatalog.SameAsEntryRule, $"{entryWhere}: the SAME AS clause shall not be "
                 + "specified in the same data description entry with any clauses except CONSTANT RECORD, "
-                + "entry-name, EXTERNAL, GLOBAL, level-number, and OCCURS (ISO §2023:13.16.3 SR12); this entry also "
+                + "entry-name, EXTERNAL, GLOBAL, level-number, and OCCURS (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR12", "§2023:13.16.3 SR12", y2014: "§2014:13.16.2 SR12") + "); this entry also "
                 + $"specifies {DataClauseKinds.Name(sameAsBad)}");
             refused |= sameAsBad & ~DataClauseKinds.EntryRoleClauses;   // reported whole, dropped as DESCRIPTION clauses only
         }

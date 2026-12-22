@@ -76,9 +76,12 @@ public abstract class LiteralPhraseCollation : CobolCollation
     /// §2023:8.8.4.2.9 for the national one): the shorter operand space-extends on the right (§2023:8.8.4.2.1 — the pad
     /// SPACE itself weighs through the sequence), and the first position whose WEIGHTS differ decides.
     /// </summary>
-    public override int Compare(string? left, string? right)
+    public override int Compare(string? left, string? right) => CompareByKeys(left, right);
+
+    /// <summary><see cref="Compare"/> over spans: a table sequence has no key to build, so the comparison is the same one, and a
+    /// consumer that decodes its operands into a buffer makes no string for them.</summary>
+    internal override int CompareByKeys(ReadOnlySpan<char> left, ReadOnlySpan<char> right)
     {
-        left ??= ""; right ??= "";
         int n = Math.Max(left.Length, right.Length);
         for (int i = 0; i < n; i++)
         {

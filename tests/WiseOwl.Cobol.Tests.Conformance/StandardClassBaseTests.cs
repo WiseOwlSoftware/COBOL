@@ -59,7 +59,7 @@ public sealed class StandardClassBaseTests
             END CLASS SCB1.
             """);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL2448");
-        EditionHarness.AssertHasDiagnostic(errors, "SR4 f)");
+        EditionHarness.AssertHasDiagnostic(errors, "SR4f");
     }
 
     /// <summary>§2023:14.9.23.3 SR4h: SUPER "New" in a factory method names a method of "the factory interface of a
@@ -122,7 +122,7 @@ public sealed class StandardClassBaseTests
             END CLASS SCB3.
             """);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL2448");
-        EditionHarness.AssertHasDiagnostic(errors, "SR4 a)");
+        EditionHarness.AssertHasDiagnostic(errors, "SR4a");
     }
 
     /// <summary>§2023:14.9.23.3 SR4c: through a reference described FACTORY OF ACTIVE-CLASS, literal-1 names "a method
@@ -149,7 +149,7 @@ public sealed class StandardClassBaseTests
             END CLASS SCB3C.
             """);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL2448");
-        EditionHarness.AssertHasDiagnostic(errors, "SR4 c)");
+        EditionHarness.AssertHasDiagnostic(errors, "SR4c");
     }
 
     /// <summary>§2023:11.3.3 SR2 + §2023:8.4.6.4: the standard class is reached like any other — INHERITS FROM BASE without

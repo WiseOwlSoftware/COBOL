@@ -325,8 +325,7 @@ the edition in force has no such rule, the message cites the edition where the r
   and whose clause has the same subject, a 2023 clause to the clause with the same heading path. The rewrite is all or nothing: a
   message any of whose 2023 citations has no counterpart, or that numbers anything else in 2023's terms (a bare `SR3`, a Format or
   Table number, an annex item), is left whole, so it is never half in one edition's numbers. Such a message chooses its words with
-  `Cite` at its site (below), and the conformance suite's citation net (`EditionCitationNet`) refuses it at 2002 and 2014 unless its
-  code is still listed in `edition-citation-sweep.json`, a list that only shrinks.
+  `Cite` at its site (below), and the conformance suite's citation net (`EditionCitationNet`, below) refuses it at 2002 and 2014.
 - **An edition with no such rule** (kb/Work PB6488, PB7495). A message never cites a clause the edition in force does not have, and
   never another edition's clause in its place. (a) The construct is absent from the edition: its edition gate refuses it, and a
   message that also speaks there cites the introducing edition's rule (`CiteRuleFrom2002`, `CiteRuleFrom2014`, below). (b) One of
@@ -402,10 +401,15 @@ the edition in force has no such rule, the message cites the edition where the r
   an edition gate (its words include "(targeting COBOL-85)", which a rule of a construct COBOL-2002 introduced that still fires
   at 85 says too) or its code's descriptors record `No1985Rule`. It is a plain rule with no allowance list.
 - **The net at 2002 and 2014** (the same decision's other directions). The same net asks every refusal the manifest
-  compiles at `--std 2002` and `--std 2014`: a diagnostic that cites a rule of a LATER edition (`§2014:` or `§2023:` at 2002,
-  `§2023:` at 2014, or the prose form) and none of its own edition fails, unless it is an edition gate naming the edition it
-  targets ("(targeting COBOL-2002)"). Codes whose message still cites only a later rule somewhere at 2002 or 2014 remain open
-  work (`tests/WiseOwl.Cobol.Tests.Conformance/edition-citation-sweep.json` lists them, per edition). An intrinsic function's
+  compiles at `--std 2002` and `--std 2014`: a diagnostic that cites a rule of a LATER edition at all (`§2014:` or `§2023:` at
+  2002, `§2023:` at 2014, or the prose form) fails, whether it cites its own edition's rule beside it or not, unless it is an
+  edition gate naming the edition it targets ("(targeting COBOL-2002)"). Two lists in
+  `tests/WiseOwl.Cobol.Tests.Conformance/edition-citation-sweep.json`, per edition and code, excuse a line. `open` holds the
+  codes whose message still cites a later rule somewhere: open work, a list that only shrinks. `recorded` holds a later
+  citation that is right as it stands, with its reason and one refusal that draws it (`EditionCitationNetDriftTests` compiles
+  the witness, so a reason no message needs fails): a message that names the edition which removed an element (COBOL0903), and
+  a rule about a phrase only a later edition has, which the phrase's own gate refuses beside the message (WITH NO SIGN).
+  An intrinsic function's
   argument rules are the first family closed: `IntrinsicCitations.Clause`
   turns each §2023:15.n.3 rule into the function's own `15.m.2` clause of the edition (`IntrinsicCatalog.Paragraph` numbers m, the
   catalog's functions in ordinal name order from 15.6 at 2002 and 15.7 at 2014 and 2023; `IntrinsicCitations.Edition2002` and

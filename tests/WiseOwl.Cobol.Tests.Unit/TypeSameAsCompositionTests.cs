@@ -44,7 +44,7 @@ public sealed class TypeSameAsCompositionTests : WiseOwlCobolTestBase
         Assert.False(ok);
         Assert.Contains("COBOL2510: 'X': TYPE 'T' brings a BASED clause", detail, StringComparison.Ordinal);
         Assert.Contains("COBOL2510: 'S': SAME AS 'B' brings a BASED clause", detail, StringComparison.Ordinal);
-        Assert.Contains("§2023:13.16.3 SR16", detail, StringComparison.Ordinal);
+        Assert.Contains("§2002:13.14.2 SR15", detail, StringComparison.Ordinal);
     }
 
     /// <summary>§2023:13.16.3 SR5 — "The EXTERNAL clause shall not be specified in the same data description entry as
@@ -57,7 +57,7 @@ public sealed class TypeSameAsCompositionTests : WiseOwlCobolTestBase
                 "           DISPLAY \"X\"\n"), dialectLevel: 2002);
         Assert.False(ok);
         Assert.Contains("COBOL2510: 'E': TYPE 'T' brings a BASED clause", detail, StringComparison.Ordinal);
-        Assert.Contains("§2023:13.16.3 SR5", detail, StringComparison.Ordinal);
+        Assert.Contains("§2002:13.14.2 SR5", detail, StringComparison.Ordinal);
     }
 
     /// <summary>The level-01 subject is legal and IS a based item: no storage of its own until SET ADDRESS OF,

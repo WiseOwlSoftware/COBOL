@@ -1167,7 +1167,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     private string? NameTargetRefusal(Place target) =>
         IntrinsicArgumentRules.ClassOfPlace(target) is null || ItemCategory.IsAlphanumericOrNational(target, ctx.Edition.Edition)
             ? null
-            : ItemCategory.Face(target);
+            : ItemCategory.Face(target, ctx.Edition.Edition);
 
     /// <summary>literal-1 of a CALL or CANCEL target written <c>literal | dataReference</c>: the written literal, or
     /// the literal a constant-name or symbolic-character spells (ISO §2023:13.10.3 SR2; §2023:8.3.3.6.3 SR1), or

@@ -57,11 +57,11 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // no diagnostic. Rejecting the entry makes that path unreachable.
         foreach (var (side, sideItem) in new[]
                  { ("the subject of the REDEFINES entry", item), ("data-name-2 of a REDEFINES entry", target) })
-            if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(sideItem) is { } shape)
+            if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(sideItem, binder.Edition.Edition) is { } shape)
                 binder.Edition.Error(DiagnosticCatalog.RedefinesVariableLength,
                     $"'{sideItem.DisplayNameOrMember}' is {side} but is {shape}: neither "
                     + "data-name-2 nor the subject of the entry shall be a variable-length group or a "
-                    + "dynamic-length elementary item (ISO §2023:13.18.44.3 SR17)");
+                    + "dynamic-length elementary item (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.2 SR17", "§2023:13.18.44.3 SR17") + ")");
         // §2023:13.18.44.3 SR5 SENTENCE 1 — the OBJECT side, per written entry like its two neighbours above.
         // "The data description entry for data-name-2 shall not contain an OCCURS clause." ANY format: the
         // fixed OCCURS of Format 1, Format 2's occurs-depending table, and Format 4's dynamic-capacity table
@@ -188,8 +188,10 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 using var dynamicSubjectAt = binder.Edition.At(dynSubject);   // the REDEFINES entry as written; this pass runs post-build
                 binder.Edition.Error(DiagnosticCatalog.RedefinesSubjectIsDynamicTable, $"REDEFINES entry '{dynSubject.DisplayNameOrMember}' is "
                     + "itself a dynamic-capacity table: its capacity \"may vary during execution\" (ISO "
-                    + "§2023:8.5.1.9.1), so it has no fixed area for the storage association §2023:13.18.44.4 GR1 requires; "
-                    + "it shall not be the subject of a REDEFINES");
+                    + binder.Edition.Edition.CiteFrom2014("§2014:8.5.1.6.3", "§2023:8.5.1.9.1")
+                    + "), so it has no fixed area for the storage association "
+                    + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.3 GR1", "§2023:13.18.44.4 GR1")
+                    + " requires; it shall not be the subject of a REDEFINES");
                 binder.Edition.NoteEntryRefusalReported(dynSubject);
                 tier = RedefinesTier.Rejected;
                 reject ??= "REDEFINES subject is a dynamic-capacity table (§2023:13.18.44.4 GR1 / §2023:8.5.1.9.1)";
@@ -233,11 +235,11 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // answer — but it does not close that path by itself.
             if (!implicitArea)
                 foreach (var m in cls.Members)
-                    if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(m) is { } vlShape)
+                    if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(m, binder.Edition.Edition) is { } vlShape)
                     {
                         tier = RedefinesTier.Rejected;
                         reject = $"REDEFINES entry side '{m.DisplayNameOrMember}' is {vlShape} "
-                            + "(ISO §2023:13.18.44.3 SR17)";
+                            + "(ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.2 SR17", "§2023:13.18.44.3 SR17") + ")";
                     }
             // ⛔ THE IMPLICIT-AREA ARM. No syntax rule forbids a file's records
             // from being a dynamic-length item, a variable-length group or a pointer — §2023:13.18.33.4 GR3 simply makes

@@ -320,25 +320,28 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
     private string? RolledRepetitionFault(ReportEntryFamily data, ReportSumFamily target)
     {
         int d = data.Extents.Count, t = target.Extents.Count;
+        // SR4 b), c) and d) at the edition in force (they are COBOL-2002's SR3).
+        string Sr4(string sub2002, string sub) => Edition.Edition.CiteRuleFrom2002(
+            $"§2002:13.16.52.2 {sub2002}", $"§2023:13.18.54.3 {sub}", y2014: $"§2014:13.18.54.2 {sub}");
         if (ReferenceEquals(data.Group, target.Group))
         {
             if (!DialectBehaviors.IsActive(DialectBehavior.SumDataNameRules, Edition.DialectLevel)) return null;
             if (d == 0)
                 return "it is in the same report group description as the SUM entry, so it shall be a repeating item "
-                    + "(ISO §2023:13.18.54.3 SR4b)";
+                    + $"({Sr4("SR3b", "SR4b")})";
             if (d < t + 1)
                 return $"it is in the same report group description as the SUM entry, so it shall be subject to at least one more "
-                    + $"level of repetition than the subject of the entry ({d} against {t}) (ISO §2023:13.18.54.3 SR4b)";
+                    + $"level of repetition than the subject of the entry ({d} against {t}) ({Sr4("SR3b", "SR4b")})";
         }
         else if (d > 0 && d < t)
             return $"it is in a different report group description and is a repeating item, so it shall be subject to at least "
-                + $"the same number of levels of repetition as the subject of the entry ({d} against {t}) (ISO §2023:13.18.54.3 SR4 c))";
+                + $"the same number of levels of repetition as the subject of the entry ({d} against {t}) ({Sr4("SR3 c)", "SR4 c)")})";
         for (int k = 0; k < Math.Min(d, t); k++)
             if (data.Extents[d - 1 - k] != target.Extents[t - 1 - k])
                 return $"its maximum number of repetitions at level {k + 1} counted from the innermost "
                     + $"({data.Extents[d - 1 - k]}) differs from the subject's ({target.Extents[t - 1 - k]}): the maximum number of "
                     + "repetitions shall be equal at each corresponding level taken in order beginning with the lowest level of "
-                    + "nesting (ISO §2023:13.18.54.3 SR4d)";
+                    + $"nesting ({Sr4("SR3d", "SR4d")})";
         return null;
     }
 

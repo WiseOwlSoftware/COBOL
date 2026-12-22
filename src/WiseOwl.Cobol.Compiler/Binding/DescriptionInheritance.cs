@@ -189,12 +189,12 @@ internal sealed class DescriptionInheritance(DataBinder data)
             if (StrongTypeModel.IsStrongGroup(item))
                 data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': the "
                     + "GROUP-USAGE clause may be specified only if the subject of the entry is not strongly typed "
-                    + "(ISO §2023:13.18.29.3 SR1)");
+                    + "(ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + ")");
             using (data.Edition.Muted(answered))
                 if (DataItem.HasVariableLengthSubordinate(item))
                     data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': the "
                         + "GROUP-USAGE clause may be specified only if the subject of the entry is not a "
-                        + "variable-length group (ISO §2023:13.18.29.3 SR1; §2023:8.5.1.12)");
+                        + "variable-length group (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + "; " + data.Edition.Edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12") + ")");
             foreach (var c in item.Children)
             {
                 if (c.Children.Count == 0) continue;
@@ -240,7 +240,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         {
             data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{name}': the GROUP-USAGE "
                 + "clause may be specified only if the subject of the entry is a group item — this entry has no "
-                + "subordinate entries (ISO §2023:13.18.29.3 SR1)");
+                + "subordinate entries (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + ")");
             item.GroupUsage = GroupUsage.None;
             item.Pending = PicPending.None;
             item.Pic = PicInfo.Recovery();
@@ -380,7 +380,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         if (item.Pic is not { } pic || pic.IsRecovery || pic.Usage is not Usage.Packed) return;
         string gr1 = fromGroupName is null ? ""
             : $" — the phrase is the one written for the group item '{fromGroupName}', whose USAGE clause applies "
-              + "to each elementary item in the group (ISO §2023:13.18.60.4 GR1)";
+              + "to each elementary item in the group (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.58.3 GR1", "§2023:13.18.60.4 GR1", y2014: "§2014:13.18.60.3 GR1") + ")";
         if (pic.Signed)
             data.Edition.Error(DiagnosticCatalog.PackedDecimalNoSignWithSignedPicture, $"data item '{item.DisplayName}': a PICTURE containing 'S' shall "
                 + "not be specified with PACKED-DECIMAL WITH NO SIGN (ISO §2023:13.18.40.3 SR31 — an unsigned "

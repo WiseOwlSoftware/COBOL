@@ -275,10 +275,11 @@ public sealed class FileRegistry
     }
 
     /// <summary>Register a SELECTed INDEXED file with its PRIME key's byte windows (§2023:12.4.5.12; one per data-name-2 of
-    /// the SOURCE phrase, GR2 — <see cref="KeySegment"/>).</summary>
+    /// the SOURCE phrase, GR2 — <see cref="KeySegment"/>) and its optional §2023:12.4.5.7 collating sequence (null = native
+    /// ordinal; <paramref name="primeNational"/> when it is a national one).</summary>
     public void RegisterIndexed(string cobolName, string assignTarget, int recordWidth, bool optional,
         int accessMode, KeySegment[] primeKey, int varyMin, int varyMax, CobolCollation? primeCollation = null,
-        string? selectName = null, int edition = 2023)
+        bool primeNational = false, string? selectName = null, int edition = 2023)
     {
         if (FileRegistryKey.IsExternal(cobolName) && _files.ContainsKey(cobolName))
         {
@@ -290,7 +291,7 @@ public sealed class FileRegistry
         _alternateKeysDescribed = null;
         CloseDisplaced(cobolName);
         _files[cobolName] = new IndexedConnector(CobolFile.ResolveHostPath(assignTarget), recordWidth,
-            (KeyedAccess)accessMode, primeKey, varyMin, varyMax, primeCollation)
+            (KeyedAccess)accessMode, primeKey, varyMin, varyMax, primeCollation, primeNational)
         {
             IsOptional = optional, SelectName = selectName ?? KeyTail(cobolName), SharedStores = _stores,
             KeyCheck = KeyCheck, Edition = edition, KeptSink = kept => Transactions.Keep(cobolName, kept), Transactions = Transactions.Sequential,
@@ -302,13 +303,14 @@ public sealed class FileRegistry
     private string? _alternateKeysDescribed;
 
     /// <summary>Register one ALTERNATE RECORD KEY (§2023:12.4.5.6) by its byte windows, in declaration order, with its
-    /// optional §2023:12.4.5.7 collating-weight table (null = native ordinal) and §2023:12.4.5.6.4 GR6 SUPPRESS WHEN value.</summary>
+    /// optional §2023:12.4.5.7 collating sequence (null = native ordinal; <paramref name="national"/> when it is a national one)
+    /// and §2023:12.4.5.6.4 GR6 SUPPRESS WHEN value.</summary>
     public void AddAlternateKey(string name, KeySegment[] key, bool duplicates, CobolCollation? collation = null,
-        string? suppress = null)
+        bool national = false, string? suppress = null)
     {
         if (name == _alternateKeysDescribed) return;
         if (_files.TryGetValue(name, out var c) && c is IndexedConnector ix)
-            ix.AddAlternateKey(key, duplicates, collation, suppress);
+            ix.AddAlternateKey(key, duplicates, collation, national, suppress);
     }
 
     // ── OPEN / CLOSE ─────────────────────────────────────────────────────────────────────────────────────────

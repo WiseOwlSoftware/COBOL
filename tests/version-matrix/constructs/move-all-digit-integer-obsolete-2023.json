@@ -4,6 +4,8 @@
  "display": "MOVE of a digit-only ALL literal (or a digit symbolic-character) to an integer numeric item",
  "diagnosticCode": "COBOL0903",
  "citation": "§2023:14.9.25.3 SR5 + its NOTE; Annex F.2 item 2: the one MOVE of a figurative constant to a numeric item that remains, obsolete from COBOL-2023; archaic in COBOL-2002 and COBOL-2014 (§2002:G.1 item 2; §2014:F.1 item 2)",
+ "citation2002": "archaic in COBOL-2002 (§2002:G.1 item 2); obsolete from COBOL-2023 (Annex F.2 item 2)",
+ "citation2014": "archaic in COBOL-2002 and COBOL-2014 (§2002:G.1 item 2; §2014:F.1 item 2); obsolete from COBOL-2023 (Annex F.2 item 2)",
  "introducedIn": 85,
  "removedIn": null,
  "obsoleteIn": 2023,
