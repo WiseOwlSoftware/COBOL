@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.6.2-p1",
+ "rule-digest": "98a7cf326781",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Classify",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form; conformance:cases/15.3.3-Common-time-formats/GR-15_3_3_3-p1",
+ "editions": "2014,2023",
+ "notes": "Refers the common portion of an offset time to the permissible values of 15.3.3.3; §2023:15.3.3.3 \"The hours subfield of the data (corresponding to\"."
+}

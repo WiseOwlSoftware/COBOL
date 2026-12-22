@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.2-p2",
+ "rule-digest": "e360b3330039",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#IsCommonTime; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#FormattedTime",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_time_fraction_max_digits; conformance:cases/15.3.3-Common-time-formats/GR-15_3_3_2-p2",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.3.2. Ten-character extended format with one fraction digit, and longer ones: the F1, F9 and F18 lines show both colons and the separator in the data. A format with no digit after the separator is refused (probe, COBOL1631)."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.1.5.2-p2",
+ "rule-digest": "8e4c22a21567",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec",
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_pow_range; conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/pb4569_standard_decimal_power_is_34_digits; conformance:cases/8.8.1.5-Standard-decimal-arithmetic/GR-8_8_1_5_2-p2",
+ "editions": "2014,2023",
+ "notes": "§2023:8.8.1.5.2. Exponents beyond binary64 are held: pb145_pow_range (TINY, HUGE); 34 digits are held: pb4569_standard_decimal. The extremes 9.99...E+6144 and 1.0E-6176: probe only."
+}

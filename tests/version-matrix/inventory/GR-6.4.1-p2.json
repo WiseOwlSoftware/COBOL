@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.4.1-p2",
+ "rule-digest": "5e8e33b1b41e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add",
+ "test-ref": "conformance:cases/6-Reference-format/pb1496_free_form_line_255; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "editions": "2002,2014,2023",
+ "notes": "The whole line is program-text area (255 positions, pb1496_free_form_line_255); floating indicators are read in free form (2002-SR-6_3_3-p4 and pb1359 free, run at 2023: MATCH). Probe: * in column 7 of a free line is not a comment (refused). retired-witness: conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_3-p4 (the case is a 2002 test whose rule ids have no 2023 band: not widened)"
+}

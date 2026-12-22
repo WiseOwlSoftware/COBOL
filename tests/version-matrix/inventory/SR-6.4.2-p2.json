@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.4.2-p2",
  "rule-digest": "1871dcbee771",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#PartIsEmpty; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#AfterOpeningQuote; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Scan",
+ "test-ref": "conformance:cases/6-Reference-format/pb1359_floating_continuation_free; conformance:cases/6.2.3-Floating-indicators/pb1359-floating-continuation-no-quotation-symbol; conformance:cases/6.4-Free-form-reference-format/SR-6_4_2-p2; conformance:cases/6.4-Free-form-reference-format/pb1359-floating-continuation-no-content",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.4.2 floating continuation. Arms: alphanumeric, national and hexadecimal literals, spaces before and after the indicator (pb1359 free); boolean and a hexadecimal digit pair split across the lines (SR-6_4_2-p2); the first nonblank character of the continuation line is the matching quotation symbol (no-quotation-symbol, COBOL2684); content required on each line (no-content, COBOL2690). retired-witness: conformance:cases/6.4.2-Free-form-reference-format/pb1359-floating-continuation-no-content (the case moved beside the other case of the clause)",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

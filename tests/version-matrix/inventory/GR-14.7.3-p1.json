@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.3-p1",
+ "rule-digest": "dc47ec7823ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#L3",
+ "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use; conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_ec_set",
+ "editions": "2002,2014,2023",
+ "notes": "Defines the invalid key condition (status 2x). §2023:9.1.14 (rows GR-9.1.14-1, -2) carries its effect. (§2023:14.7.3 'The invalid key condition is associated with the I-O status')"
+}

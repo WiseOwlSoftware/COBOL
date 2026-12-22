@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-14.8.3.3-p2",
  "rule-digest": "ba55cc3536dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceReason",
+ "test-ref": "conformance:cases/14.8.3-Returning-items/GR-14_8_3_3-L2_1; conformance:cases/14.8.3.3-Elementary-items/pb4107-invoke-returning-same-signature; conformance:cases/14.8.3-Returning-items/SR-14_8_3_3-p2; conformance:cases/14.8.3-Returning-items/SR-14_8_3_3-p2-2; conformance:cases/14.8.3-Returning-items/SR-14_8_3_3-p2-3; conformance:cases/14.8.3-Returning-items/SR-14_8_3_3-p2-4; conformance:cases/14.8.3-Returning-items/SR-14_8_3_3-p2-5; conformance:cases/14.8.3-Returning-items/SR-14_8_3_3-p2-6; conformance:cases/14.8.3-Returning-items/SR-14_8_3_3-p2-7",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.8.3.3: the returning operands have the same PICTURE, USAGE, SIGN, JUSTIFIED, BLANK WHEN ZERO, ALIGNED and DYNAMIC LENGTH. Each clause is refused on its own (COBOL1736) and the conforming pair is accepted.",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

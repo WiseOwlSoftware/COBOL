@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.8.1.1-p1",
  "rule-digest": "32c98b26c451",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#ArithmeticFormationRules; src/WiseOwl.Cobol.Compiler/Binding/ArithmeticOperandRule.cs#Admits",
+ "test-ref": "conformance:cases/8.8-Expressions/arithmetic_expression_forms_2023; conformance:cases/8.5.2.12-Numeric-category/l1c04-bwz-not-numeric-operand; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158-stacked-unary-identifier; conformance:cases/8.8-Expressions/arithmetic_expression_binop_binop; conformance:cases/8.8-Expressions/arithmetic_expression_binop_close; conformance:cases/8.8-Expressions/arithmetic_expression_close_open; conformance:cases/8.8-Expressions/arithmetic_expression_open_binop; conformance:cases/8.8-Expressions/arithmetic_expression_open_close; conformance:cases/8.8-Expressions/arithmetic_expression_operand_operand; conformance:cases/8.8-Expressions/arithmetic_expression_unary_binop; conformance:cases/8.8-Expressions/arithmetic_expression_spaced_power; conformance:cases/8.8-Expressions/arithmetic_expression_pairs_legal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.8.1.1: the permitted operands and pairs of Table 3. Accepted: the forms of arithmetic_expression_forms_2023, stacked unary operators (pb158) and the pairs of the control arithmetic_expression_pairs_legal. Refused: a non-numeric operand (l1c04-bwz) and one program each for the invalid pairs binary-binary, binary-close, close-open, open-binary, open-close, operand-operand, unary-binary and the spaced \"* *\".",
  "restricts": "yes",
  "restricts-by": "permissible",
  "identified-as": "syntax-rule"
