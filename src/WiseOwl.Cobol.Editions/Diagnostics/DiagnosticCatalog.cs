@@ -8629,20 +8629,39 @@ public static class DiagnosticCatalog
         + "names the superclass whose methods the search includes.",
         "ISO §2023:8.4.3.8.3 SR5", No1985Rule: No1985Oo);
 
-    /// <summary>COBOL0822 — the DECLINED Annex A.4.10 item 3: two methods of one name in a class's
-    /// instance or factory definition, or two method prototypes of one name in an interface. Overloading by method
-    /// resolution signature is parametric polymorphism (§2023:9.3.5.3), an OPTIONAL element this implementation does not
-    /// claim (docs/CONFORMANCE.md §5, row A.4.10): the implemented method resolution signature is the method NAME
-    /// alone, so a second definition of a name is refused through <c>EditionContext.Declined</c>.</summary>
+    /// <summary>COBOL0822 — two methods of one name in a class's instance or factory definition, or two method prototypes of
+    /// one name in an interface. What the edition's text makes of it differs, so the message is chosen by edition (P2.3a(d)):
+    /// COBOL-2002 distinguishes methods by name alone, and a second definition of a name breaks the scope rule
+    /// §2002:8.4.5.4 p2 ("The methods declared in a class definition shall have unique method-names within that class
+    /// definition") and p3 (the same of an interface definition), a plain syntax error; from COBOL-2014 the scope rule asks
+    /// unique method resolution signatures (§2014:8.4.5.4, §2023:8.4.6.5), and two methods of one name distinguished by their
+    /// signatures are parametric polymorphism (§2014:9.3.5.2, §2023:9.3.5.3), an OPTIONAL element (§2014:A.4.9 item 3,
+    /// §2023:A.4.10 item 3) this implementation does not claim (docs/CONFORMANCE.md §5, row A.4.10): the implemented method
+    /// resolution signature is the method NAME alone, so a second definition of a name is refused through
+    /// <c>EditionContext.Declined</c>, which reads <see cref="DiagnosticDescriptor.Title2002"/> at COBOL-2002 (kb/Work PB7671).</summary>
     public static readonly DiagnosticDescriptor ParametricPolymorphismDeclined = new(
         "COBOL0822", "parametric-polymorphism-declined", DiagnosticSeverity.Error,
-        "Parametric polymorphism — two methods of one name in a factory or instance definition, or two method "
-        + "prototypes of one name in an interface, distinguished by their method resolution signatures (§2023:9.3.5.3, "
-        + "method overloading) — is an OPTIONAL element (§2023:4.2.7; Annex A.4.10 item 3) whose support WiseOwl COBOL does "
+        "Two methods of one name in a factory or instance definition, or two method prototypes of one name in an interface: "
+        + "methods of the same method resolution signature break §2023:8.4.6.5 (\"The methods declared in an object class "
+        + "definition shall have unique method resolution signatures within that object class definition\"), and methods "
+        + "of one name distinguished by their method resolution signatures are parametric polymorphism (§2023:9.3.5.3, "
+        + "method overloading), an OPTIONAL element (§2023:4.2.7; Annex A.4.10 item 3) whose support WiseOwl COBOL does "
         + "not claim: the method resolution signature is the method name alone, so a method-name is defined once per "
         + "definition. See the conformance statement, section 5.",
-        "ISO §2023:4.2.7 / Annex A.4.10 item 3 / §2023:9.3.5.3", DeclinedOptionalElement, Annex: DeclinedAnnex.A4,
-        No1985Rule: No1985Oo);
+        "ISO §2023:8.4.6.5 / §2023:4.2.7 / Annex A.4.10 item 3 / §2023:9.3.5.3 / §2002:8.4.5.4", DeclinedOptionalElement, Annex: DeclinedAnnex.A4,
+        No1985Rule: No1985Oo,
+        Title2002: "Two methods of one name in a factory or instance definition, or two method prototypes of one name in an "
+            + "interface, break the scope of method-names: §2002:8.4.5.4 p2, \"The methods declared in a class definition shall "
+            + "have unique method-names within that class definition\", and §2002:8.4.5.4 p3, \"The methods declared in an "
+            + "interface definition shall have unique method-names within that interface definition\". COBOL-2002 distinguishes "
+            + "methods by their name alone, so a method-name is defined once per definition.",
+        Title2014: "Two methods of one name in a factory or instance definition, or two method prototypes of one name in an "
+            + "interface: methods of the same method resolution signature break §2014:8.4.5.4 (\"The methods declared in a class "
+            + "definition shall have unique method resolution signatures within that class definition\"), and methods of one "
+            + "name distinguished by their method resolution signatures are parametric polymorphism (§2014:9.3.5.2, method "
+            + "overloading), an OPTIONAL element (§2014:3.2.6; Annex A.4.9 item 3) whose support WiseOwl COBOL does not claim: "
+            + "the method resolution signature is the method name alone, so a method-name is defined once per definition. "
+            + "See the conformance statement, section 5.");
 
     /// <summary>COBOL4212 — a method prototype (an interface's METHOD-ID) carries the OVERRIDE phrase (§2023:11.7.3 SR2)
     /// or the FINAL clause (§2023:11.7.3 SR8). Split off COBOL0840.</summary>
