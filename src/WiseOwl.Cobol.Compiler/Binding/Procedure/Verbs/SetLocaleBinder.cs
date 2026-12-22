@@ -77,7 +77,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
         }
         // The TO operand: USER-DEFAULT / SYSTEM-DEFAULT / locale-name-1 / identifier-10.
         // The grammar split the keywords from the names (setLocaleSource): USER-DEFAULT / SYSTEM-DEFAULT
-        // arrive as a formatWord, identifier-10 / locale-name-1 as the dataReference.
+        // arrive as a formatWord, identifier-10 / locale-name-1 as the sendingIdentifier.
         var source = sl.setLocaleSource();
         string first = setsUserDefault ? "SET LOCALE USER-DEFAULT" : $"SET LOCALE {string.Join(' ', words.Skip(1).Select(x => x.GetText()))}";
         if (source.formatWord() is { } keyword)
@@ -91,7 +91,22 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
             }
             return new BoundSetLocale(categories, false, user ? LocaleSetSource.UserDefault : LocaleSetSource.SystemDefault, null, null);
         }
-        var to = source.dataReference();
+        BoundStatement NotADataPointer(string written, string what) =>
+            BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"{first} TO {written}: identifier-10 shall reference an elementary data item of category "
+                + $"data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR26", "§2023:14.9.39.3 SR27", y2014: "§2014:14.9.35.2 SR27")}) — '{written}' is {what}");
+        string CategoryOf(DataItem item) => item.Pic is { } pic ? $"of category {ItemCategory.CategoryName(pic)}" : "a group";
+        // identifier-10 written as a function-identifier or an inline method invocation (§2023:8.4.3.1.2 Formats 1 and 4).
+        var sending = source.sendingIdentifier();
+        if (host.Expr.ComputedIdentifier(sending) is { } computed)
+            return computed switch
+            {
+                BoundOperandError => BoundRejected.Reported(ctx.Edition),
+                BoundFieldOperand { Place: { Item.Pic.Category: PicCategory.Pointer } saved } =>
+                    new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, saved),
+                BoundFieldOperand { Place: var other } => NotADataPointer(WrittenSource.Of(sending), CategoryOf(other.Item)),
+                _ => NotADataPointer(WrittenSource.Of(sending), "an intrinsic function"),
+            };
+        var to = sending.dataReference();
         string toText = to.GetText();
         string toTextWritten = WrittenSource.Of(to);
         // A bare word that is a declared locale-name (SR26): §2023:8.3.2.2 keeps the two name types apart within one
@@ -105,11 +120,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
         // identifier-10: an elementary data item of category data-pointer (SR27).
         if (ctx.Refs.Probe(to) is { } probe)
         {
-            if (probe.Item.Pic?.Category is not PicCategory.Pointer)
-            {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"{first} TO {toTextWritten}: identifier-10 shall reference an elementary data item of category "
-                    + $"data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR26", "§2023:14.9.39.3 SR27", y2014: "§2014:14.9.35.2 SR27")}) — '{toTextWritten}' is {(probe.Item.Pic is { } pic ? $"of category {ItemCategory.CategoryName(pic)}" : "a group")}");
-            }
+            if (probe.Item.Pic?.Category is not PicCategory.Pointer) return NotADataPointer(toTextWritten, CategoryOf(probe.Item));
             if (host.Expr.ResolveSending(to) is var toAnswer && toAnswer.Place is not { } place)
                 return toAnswer.Refusal(ctx.Edition);   // the resolver's answer
             return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, place);

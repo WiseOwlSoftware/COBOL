@@ -468,6 +468,18 @@ sendingOperand
     | refDataReference1=dataReference
     ;
 
+// A sending position whose general format prints an identifier and no literal: the sending group of the CORRESPONDING formats
+// (§2023:14.9.25.2 identifier-3, §2023:14.9.2.2 and §2023:14.9.44.2 identifier-4) and SET Format 11's identifier-10 (§2023:14.9.39.2).
+// A function-identifier or an inline method invocation is one when its temporary item is what the position's rule asks for: "the
+// description, class, and category of the temporary data item is that specified by the description in the linkage section of the item
+// specified in the RETURNING phrase" (§2023:8.4.3.2.4 GR1), a group among them (kb/Work PB8115).
+// ExpressionBinder.ComputedIdentifier reads the two computed formats.
+sendingIdentifier
+    : functionCall
+    | inlineMethodInvocation
+    | refDataReference1=dataReference
+    ;
+
 // ⛔ THE TO / FROM / BY / INTO OPERAND OF ADD, SUBTRACT, MULTIPLY AND DIVIDE IS ONE RULE (kb/Work PB2114, PB2144).
 // §2023:14.9.2.2, §2023:14.9.44.2, §2023:14.9.26.2 and §2023:14.9.12.2 print the position twice: Format 1 as receivers,
 // `{identifier-2 [rounded-phrase]} …`, and every GIVING format (DIVIDE's BY formats among them) as ONE sending
@@ -515,7 +527,7 @@ roundingModeName
 // literal-2} GIVING …` (only the word TO optional: without it the last sendingOperand is identifier-2) and Format 3
 // CORRESPONDING. ArithmeticBinder narrows the union per format, and refuses a Format 2 of one addend (kb/Work PB5203).
 addStatement
-    : ADD (CORRESPONDING | CORR) refDataReference1=dataReference TO receivingIdentifier roundedPhrase? conditionalPhrases END_ADD?
+    : ADD (CORRESPONDING | CORR) sendingIdentifier TO receivingIdentifier roundedPhrase? conditionalPhrases END_ADD?
     | ADD sendingOperand+ addToPhrase? arithmeticGivingPhrase? conditionalPhrases END_ADD?
     ;
 
@@ -531,7 +543,7 @@ subtractStatement
     // Every §2023:14.9.44.2 format prints FROM; `subtractFromPhrase?` lets the binder name the omission (COBOL1689), and
     // the grammar audit reads the next line and reports FROM as DECIDED (kb/Work PB2024):
     // audit:required-word FROM decided-by ArithmeticBinder.BindSubtract
-    : SUBTRACT (CORRESPONDING | CORR) refDataReference1=dataReference FROM receivingIdentifier roundedPhrase? conditionalPhrases END_SUBTRACT?
+    : SUBTRACT (CORRESPONDING | CORR) sendingIdentifier FROM receivingIdentifier roundedPhrase? conditionalPhrases END_SUBTRACT?
     | SUBTRACT sendingOperand+ subtractFromPhrase? arithmeticGivingPhrase? conditionalPhrases END_SUBTRACT?
     ;
 
@@ -586,7 +598,7 @@ computeStore
 // ==========================================
 
 moveStatement
-    : MOVE (CORRESPONDING | CORR) refDataReference1=dataReference TO receivingIdentifier
+    : MOVE (CORRESPONDING | CORR) sendingIdentifier TO receivingIdentifier
     | MOVE sendingOperand moveReceivingPhrase
     ;
 
@@ -849,10 +861,10 @@ setLocaleStatement
     ;
 
 // Format 11's TO operand: { identifier-10 | locale-name-1 | USER-DEFAULT | SYSTEM-DEFAULT } — two keywords and two
-// names; the names stay ONE dataReference the binder splits (§2023:14.9.39.3 SR26 / SR27).
+// names; the names stay ONE sendingIdentifier the binder splits (§2023:14.9.39.3 SR26 / SR27).
 setLocaleSource
     : {wordAhead("USER-DEFAULT", "SYSTEM-DEFAULT")}? formatWord
-    | refDataReference1=dataReference
+    | sendingIdentifier
     ;
 
 // ⛔ SET program-pointer+ TO ENTRY {literal | identifier} IS A VENDOR EXTENSION, NOT AN ISO FORMAT — and this
