@@ -1761,9 +1761,8 @@ in a class condition — split by descriptor: `strong-move-mismatch`/`strong-com
 strong group compares for equality/inequality only; the NAMED spec rule; its second descriptor, the staged
 RENAMES-in-TYPEDEF refusal, is gone — a TYPEDEF's RENAMES clauses are cloned onto each subject); **1555/1556/1557** SAME AS subject-entry / referenced-entry / cycle rule families
 (§2023:13.16.3 SR12 + §2023:13.18.49.3); **1558** EXTERNAL-type conformance (§2023:13.18.22.4 GR2/SR5); **0899**
-`strong-group-comparison-member` (a strong-group relation that reaches a dynamic-capacity table member, an OCCURS
-DEPENDING ON object inside a table, or a REDEFINES storage tier the element walk cannot reach — the residue of the
-§2023:8.8.4.2.12 element order below).
+`strong-group-comparison-member` (a strong-group relation that reaches an OCCURS DEPENDING ON object inside a table or a
+storage form the element walk cannot reach, §2023:8.8.4.2.12 below; no program the data division's rules accept is known to hold one).
 
 **Strongly-typed group RELATIONS compare element by element (§2023:8.8.4.2.12).** "Each elementary item
 of the first operand is compared with the corresponding elementary item of the second operand, in accordance with
@@ -1779,6 +1778,9 @@ pointer leaves — so no leaf kind is special-cased and the next one is automati
 subscripted strong group keeps its subscripts; a fixed OCCURS expands per occurrence, and an OCCURS DEPENDING
 occurrence beyond the minimum is guarded by `data-name-1 >= k` (§2023:13.18.38.4 GR8 — one count serves both operands:
 outside the group it is one item, inside it SR20 places it before the table so it was already compared equal).
+An OCCURS DYNAMIC table is one `BoundTableComparison`, a loop over its occurrences at run time, because each operand has its own
+current capacity: corresponding elements first, then each remaining element of the larger table with spaces (§2023:14.6.9.3), nested
+tables alike; what a remaining item is that has no comparison with spaces is the determination D-STRONG-TABLE-SPACES.
 Correspondence is by leaf POSITION (§2023:8.5.3.1 defines equivalence over elementary items, not group structure);
 REDEFINES entries are set aside (⚠ determination — the redefined entry's storage is already compared at its
 position). §2023:8.8.4.2.3 SR4's equality-only screen asks the §2023:8.5.2.1 class lattice (`IntrinsicArgumentRules.ClassOfItem`),
