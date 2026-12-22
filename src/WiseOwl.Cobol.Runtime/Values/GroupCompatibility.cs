@@ -87,6 +87,12 @@ public enum GroupMismatchKind
 public sealed record GroupMismatch(GroupMismatchKind Kind, bool OnFirst, int Atom, int OtherAtom, long Position,
     GroupMismatch? Inner = null, long FirstLength = 0, long SecondLength = 0);
 
+/// <summary>A dynamic-capacity table of one of two compatible groups that corresponds to no variable-length data item of the
+/// other (<see cref="GroupCompatibility.UnpairedTable"/>).</summary>
+/// <param name="OnFirst">True when the table is the first group's.</param>
+/// <param name="Position">Its relative byte position in its group (in its element, for a table of a table's element).</param>
+internal readonly record struct UnpairedDynamicTable(bool OnFirst, long Position);
+
 /// <summary>The per-side character tally the walk accumulates — the pair-relative character lengths of two
 /// groups (<c>VariableLengthCompatibility.PairCharWidths</c>).</summary>
 public sealed class GroupCharTally
@@ -225,6 +231,37 @@ public static class GroupCompatibility
         }
         (lengthA, lengthB) = (pa, pb);
         return null;
+    }
+
+    /// <summary>⛔ THE SECOND CONJUNCT OF THE INTERFACE RULE (ISO §2023:9.3.8.2.3, §2014:9.3.8.1.2): "Variable-length groups conform if they
+    /// are compatible groups, and all variable-length data items correspond to variable-length data items". Compatibility alone
+    /// lets a dynamic-capacity table correspond to a table that is none (§2023:8.5.1.12.3 sentence 3) or, beyond the shorter group's
+    /// last character, to "a space-filled fixed-length table" (§2023:8.5.1.12.2); neither of those is a variable-length data item
+    /// (§2023:8.5.1.11.1). A dynamic-length item corresponds to nothing but another one, so only a dynamic-capacity table can fail
+    /// here. It is asked of two groups the walk found compatible, a corresponding table's elements included. Null when every
+    /// variable-length item has its counterpart, else the first table that has none.</summary>
+    internal static UnpairedDynamicTable? UnpairedTable(GroupAtom[] a, GroupAtom[] b)
+    {
+        var pairs = new List<(int First, int Second)>();
+        if (Walk(a, b, pairs) is { } why)
+            throw new InvalidOperationException($"internal error: groups that are not compatible ({why.Kind}) were asked for an unpaired table");
+        foreach (var (i, j) in pairs)
+        {
+            if (a[i].IsComponent != b[j].IsComponent)
+                return new UnpairedDynamicTable(a[i].IsComponent, a[i].IsComponent ? Position(a, i) : Position(b, j));
+            if (a[i].Element is { } x && b[j].Element is { } y && UnpairedTable(x, y) is { } inner) return inner;
+        }
+        return Beyond(a, pairs.Select(p => p.First), first: true) ?? Beyond(b, pairs.Select(p => p.Second), first: false);
+
+        // every pair before the unpaired table is of two variable-length items, so its own atoms give the table's position
+        static long Position(GroupAtom[] atoms, int at) => atoms.Take(at).Sum(x => (long)x.Bytes);
+        static UnpairedDynamicTable? Beyond(GroupAtom[] atoms, IEnumerable<int> paired, bool first)
+        {
+            var seen = paired.ToHashSet();
+            for (int i = 0; i < atoms.Length; i++)
+                if (atoms[i].IsComponent && !seen.Contains(i)) return new UnpairedDynamicTable(first, Position(atoms, i));
+            return null;
+        }
     }
 
     /// <summary>Walk the lagging side forward over material the other side has already passed. A variable-length item
