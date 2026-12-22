@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: numval_argument_formats
-*> rules: [FMT-15.67.2]
+*> rules: [FMT-15.67.2, RV-15.6-T21.61]
 *> accept: [2002, 2023]
 *> source-format: free
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: rv_median_is_no_integer_operand
-      *> rules: [RV-15.61.1-p2]
+      *> rules: [RV-15.61.1-p2, RV-15.6-T21.55]
       *> source-format: fixed
       *> portable: unverified
       *>---

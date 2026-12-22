@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.12.1-T1.2",
  "rule-digest": "c115a81bfb33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve",
+ "test-ref": "conformance:cases/15-Intrinsic-functions/rv_national_argument_functions",
+ "editions": "2023",
+ "notes": "§2023:15.12.1 table: BASECONVERT of a national argument-1 is national; rv_national_argument_functions takes DISPLAY-OF of it, which admits class national only (§2023:15.26.3 AR1).",
  "facility": "function:BASECONVERT"
 }

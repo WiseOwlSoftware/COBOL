@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: FMT-15_9_2
-      *> rules: [FMT-15.9.2]
+      *> rules: [FMT-15.9.2, RV-15.9.1-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

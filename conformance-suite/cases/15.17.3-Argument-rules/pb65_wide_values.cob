@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb65_wide_values
 *> rules: [AR-15.17.3-1, AR-15.17.3-2, RV-15.45.4-1, RV-15.79.4-1,
-*>    RV-15.6-T21.39]
+*>    RV-15.6-T21.39, RV-15.17.1-p2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

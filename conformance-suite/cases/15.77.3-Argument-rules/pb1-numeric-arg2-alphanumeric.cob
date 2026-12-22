@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1-numeric-arg2-alphanumeric
-*> rules: [AR-15.77.3-1]
+*> rules: [AR-15.77.3-1, RV-15.6-T21.71]
 *> source-format: free
 *> portable: unverified
 *>---
