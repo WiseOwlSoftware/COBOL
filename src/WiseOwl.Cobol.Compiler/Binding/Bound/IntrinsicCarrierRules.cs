@@ -419,7 +419,9 @@ internal static class IntrinsicCarrierRules
     /// <para>Which magnitudes are added is a property of the FUNCTION: SUM adds every argument (a table(ALL)
     /// argument, whose run-time count is unknown, is charged 9 more digits); RANGE subtracts two; MEDIAN and
     /// MIDRANGE add two and halve through ×10; MOD forms argument-2 × FUNCTION INTEGER (argument-1 / argument-2), which reaches
-    /// the sum of the two magnitudes; REM, MAX and MIN add nothing.</para>
+    /// the sum of the two magnitudes; REM, MAX and MIN add nothing, so they leave the carrier only by the alignment itself: a
+    /// list whose arguments all have one scale is not shifted, and each argument is already in the carrier, a 39-digit value of
+    /// a 16-byte binary container included.</para>
     /// <para>The aligned value's own digits are an UPPER bound by construction: an argument's unscaled digits plus
     /// the scale gap it is shifted by.</para></remarks>
     internal static bool AlignmentMayLeaveCarrier(string functionName, IReadOnlyList<AlignedOperand?> operands)
@@ -438,6 +440,8 @@ internal static class IntrinsicCarrierRules
         if (xs.Any(x => x.Unbounded))
             return NumericLanes.AlignmentLeavesLane(xs.Any(x => x.Scale != s || x.RunTimeScaled),
                 xs.Max(x => NumericLanes.DigitBound(new ExactFacts(NumericLane.Scaled, x.Scale, x.Digits, null)) + (s - x.Scale)));
+        bool addsNothing = functionName is "REM" or "MAX" or "MIN";
+        if (addsNothing && xs.All(x => x.Scale == s && !x.RunTimeScaled)) return false;
         // ⛔ THE BOUND IS ON THE VALUE, NOT ON THE WIDEST ARGUMENT PLUS A DIGIT COUNT. Argument i, aligned to the common
         // scale, is below 10^D_i (D_i its unscaled digits plus the scale gap — a table(ALL) argument stands for an
         // unknown number of elements, so it is charged nine more digits); the function's value is bounded by the sum of
@@ -445,7 +449,7 @@ internal static class IntrinsicCarrierRules
         // for MEDIAN and MIDRANGE (added, then halved through ×10). `9(29)` beside `V9(9)` is 38 + 9 digits of two
         // values whose sum is 1.0000000010e38 — the Int128 carrier holds it, and the old "widest + digits of n"
         // allowance sent it to the SDIDI, which keeps 34 digits.
-        var bounds = xs.Select(x => Pow10Bound(x.Digits + (s - x.Scale) + (x.TableAll ? 9 : 0))).ToList();
+        var bounds = xs.Select(x => Pow10Bound(x.Digits + (s - x.Scale) + (x.TableAll && !addsNothing ? 9 : 0))).ToList();
         // ⛔ AN ARGUMENT WHOSE ALIGNED BOUND IS PAST UInt128 MAY LEAVE THE CARRIER BY ITSELF, whatever the function adds: the
         // native arm aligns EVERY argument (AlignedArgs), so that one alignment already escapes. It is answered here, before
         // the largest terms are chosen, because an unbounded term is NOT the largest to an ordering: OrderByDescending puts
