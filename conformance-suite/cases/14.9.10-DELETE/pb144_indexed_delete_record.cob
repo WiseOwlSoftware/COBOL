@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb144_indexed_delete_record
 *> rules: [SR-14.9.10.3-2, GR-14.9.10.4-1, GR-14.9.10.4-3, GR-14.9.10.4-8, GR-14.9.10.4-9,
-*>    GR-14.9.10.4-11, 2002-SR-14.8.9.2-2, 2014-GR-14.9.9.3-11]
+*>    GR-14.9.10.4-11, 2002-SR-14.8.9.2-2, 2014-GR-14.9.9.3-11,
+*>    2014-DOC-A.3-25]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

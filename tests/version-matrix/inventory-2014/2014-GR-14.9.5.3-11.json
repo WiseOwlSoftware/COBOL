@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.5.3-11",
+ "rule-digest": "fbc7475f9059",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.5.3-11",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.9.5.3-11 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. A CALL through a program-pointer set before the program was canceled has an undefined result, so no output can be required (§2014:14.9.5.3 GR11). What CANCEL does to the next call is carried by the other rules of the clause."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_date_of_integer_standard_form
-      *> rules: [RV-15.22.4-1, RV-15.22.4-2]
-      *> accept: [85, 2002, 2023]
+      *> rules: [RV-15.22.4-1, RV-15.22.4-2, 2014-AR-15.19.2-1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:15.22.4 RV1/r2 — DATE-OF-INTEGER's returned value IS the standard

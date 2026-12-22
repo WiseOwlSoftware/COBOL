@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite02-data-records-control
-      *> rules: [FMT-13.4.5.2]
+      *> rules: [FMT-13.4.5.2, 2014-FMT-13.2.1, 2014-FMT-13.4.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

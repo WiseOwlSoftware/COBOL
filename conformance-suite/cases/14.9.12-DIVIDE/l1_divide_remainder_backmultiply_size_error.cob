@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_divide_remainder_backmultiply_size_error
-*> rules: [GR-14.9.12.4-7]
+*> rules: [GR-14.9.12.4-7, 2014-FMT-14.9.11.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

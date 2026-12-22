@@ -368,7 +368,7 @@ public static class PictureAnalyzer
             // stands as the loud assertion of that agreement: a picture that reaches here holds an 'N' and some
             // symbol no category-defining rule admits, so it defines NO category and must never fall through to
             // the numeric geometry below.
-            edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE {picture} — {where} (ISO §2023:13.18.40.4 GR9/GR10: a "
+            edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE {picture} — {where} ({edition.Edition.CiteRuleFrom2002("§2002:13.16.38.3 GR9 / §2002:13.16.38.3 GR10", "§2023:13.18.40.4 GR9 / §2023:13.18.40.4 GR10", y2014: "§2014:13.18.40.3 GR9 / §2014:13.18.40.3 GR10")}: a "
                 + "character-string containing the symbol 'N' defines an item only when it is all 'N' (national) "
                 + "or 'N' with the insertion symbols character-1 / B 0 / (national-edited))");
             return PicInfo.Recovery(expanded.Length);
@@ -392,9 +392,10 @@ public static class PictureAnalyzer
             // while Table 10 is transparent to a declared EDITING character-1 — so `PIC 11T EDITING T IS ":"`
             // passes the matrix and still defines no category. There is no boolean-edited category (Table 7 gives
             // category boolean "None").
-            edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE {picture} — {where} (ISO §2023:13.18.40.4 GR8: to define "
+            edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE {picture} — {where} ({edition.Edition.CiteRuleFrom2002("§2002:13.16.38.3 GR8", "§2023:13.18.40.4 GR8", y2014: "§2014:13.18.40.3 GR8")}: to define "
                 + "an item as boolean, character-string-1 shall contain only occurrences of the symbol '1'; "
-                + "§2023:13.18.40.5 Table 7 gives category boolean no editing)");
+                + $"{edition.Edition.CiteFrom2002("§2002:13.16.38.4 Table 8", "§2023:13.18.40.5 Table 7", y2014: "§2014:13.18.40.4 Table 8")} "
+                + "gives category boolean no editing)");
             return PicInfo.Recovery(expanded.Length);
         }
 
@@ -476,7 +477,7 @@ public static class PictureAnalyzer
             // silently SHORT alphanumeric items for as long as no rule read symbol COMBINATION.
             if (!runs.All(c => c is 'A' or 'X' or '9' || CobolEdit.IsEditedCategorySymbol(c, char1Set)))
             {
-                edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE {picture} — {where} (ISO §2023:13.18.40.4 GR6/GR7: a "
+                edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE {picture} — {where} ({edition.Edition.CiteRule("§1985:VI.5.9.4 GR4 / §1985:VI.5.9.4 GR5", "§2023:13.18.40.4 GR6 / §2023:13.18.40.4 GR7", y2002: "§2002:13.16.38.3 GR6 / §2002:13.16.38.3 GR7", y2014: "§2014:13.18.40.3 GR6 / §2014:13.18.40.3 GR7")}: a "
                     + "character-string containing the symbol 'A' or 'X' defines an item only when its symbols "
                     + "come from the set 'A', 'X', '9' (alphanumeric), optionally with character-1 or the "
                     + "insertion symbols B 0 / (alphanumeric-edited))");
@@ -538,9 +539,9 @@ public static class PictureAnalyzer
         // never reach a PicInfo.
         if (digits == 0)
         {
-            edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE {picture} — {where} (ISO §2023:13.18.40.4 GR11: to "
-                + "define an item as fixed-point numeric, character-string-1 shall include at least one symbol "
-                + "'9'; a character-string of 'S', 'V' and 'P' alone defines none of GR3's eight categories)");
+            edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE {picture} — {where} ({edition.Edition.CiteRule("§1985:VI.5.9.4 GR3", "§2023:13.18.40.4 GR11", y2002: "§2002:13.16.38.3 GR11", y2014: "§2014:13.18.40.3 GR11")}: to "
+                + "define an item as numeric, character-string-1 shall include at least one symbol "
+                + "'9'; a character-string of 'S', 'V' and 'P' alone defines no category)");
             return PicInfo.Recovery(expanded.Length);
         }
 

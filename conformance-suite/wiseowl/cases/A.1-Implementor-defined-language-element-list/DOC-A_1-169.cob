@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: DOC-A_1-169
-      *> rules: [DOC-A.1-169]
+      *> rules: [DOC-A.1-169, 2014-DOC-A.1-150]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

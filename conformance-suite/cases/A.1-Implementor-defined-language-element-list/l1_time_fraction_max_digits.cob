@@ -2,7 +2,7 @@
 *> id: l1_time_fraction_max_digits
 *> rules: [DOC-A.1-202, 2014-GR-15.3.1.2.1.2-p1,
 *>    2014-GR-15.3.1.2.1.2-p2, 2014-GR-15.3.1.2.1.2-p3,
-*>    2014-GR-15.3.1.2.1.2-p5]
+*>    2014-GR-15.3.1.2.1.2-p5, 2014-DOC-A.1-184]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

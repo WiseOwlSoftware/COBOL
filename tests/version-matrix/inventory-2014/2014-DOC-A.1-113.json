@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-113",
+ "rule-digest": "0ad5ba45d196",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-113; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#HasFraction; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolIndex.cs; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.cs#IntegerArgScaled; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#PositionOf; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Scaled; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Value; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitPositionValue",
+ "test-ref": "conformance:cases/5.5-Integer-operands/pb1890_position_expression_exact; conformance:cases/8.4.2.3-Subscripts/pb41_position_not_integer; conformance:cases/15.3-Arguments/pb5889_run_time_check_unchecked",
+ "notes": "§2014:A.1 item 113. A truncating integer test would change the pb41 and pb1890 lines."
+}

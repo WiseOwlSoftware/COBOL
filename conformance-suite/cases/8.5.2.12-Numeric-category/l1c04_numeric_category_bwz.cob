@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c04_numeric_category_bwz
-      *> rules: [GR-8.5.2.12-1]
-      *> accept: [85, 2002]
+      *> rules: [GR-8.5.2.12-1, 2014-FMT-14.9.19.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.5.2.12 GR1 — numeric PICTURE is category numeric only

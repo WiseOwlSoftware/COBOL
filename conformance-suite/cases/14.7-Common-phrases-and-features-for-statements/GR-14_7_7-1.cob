@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_7_7-1
-      *> rules: [GR-14.7.7-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.7.7-1, 2014-FMT-13.18.60.1, 2014-FMT-14.9.2.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.7.7 GR1 (Common phrases and features for statements).

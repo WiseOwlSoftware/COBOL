@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.2-1",
+ "rule-digest": "8427f346689d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.2-1; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder",
+ "test-ref": "conformance:cases/14.7.4-ROUNDED/pb5575_standard_rounded_truncation_is_a_phrase; conformance:cases/14.8.2@2002-ADD-STATEMENT/2002-GR-14_8_2_3-1; conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/2002-GR-14_8_11_3-7-standard; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-4",
+ "notes": "§2014:A.4.2 item 1. ARITHMETIC IS STANDARD is claimed: the ADD, DIVIDE, rounding and size-error results of the named cases are those of standard arithmetic. PB7741 (a returned value of a native usage under STANDARD) is open and recorded apart."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.10-4",
+ "rule-digest": "6816a81466c2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Begin; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Locale",
+ "test-ref": "unit:RunUnitStateDriftTests.EveryMember_IsFreshInTheNextRunUnit; conformance-test:DefaultLocaleDeterminationTests.AHostCultureSwitchDuringARunUnit_IsNotUtilized_ButTheNextRunUnitStartsFromIt; conformance-test:RunUnitScopeHostTests.NormalTermination_ReleasesTheRunUnitsStorage_AndResetsItsLocale",
+ "notes": "§2014:14.6.10 GR4 with the determination of §2014:A.1 item 149: the locale is reset. A run unit that ends with the system default current is followed by one that starts in the user default."
+}

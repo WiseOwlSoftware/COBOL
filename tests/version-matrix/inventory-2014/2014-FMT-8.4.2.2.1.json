@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.2.1",
+ "rule-digest": "387040312f27",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#subscriptPart",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb969_empty_argument_list; conformance:cases/8.4.3.2-Function-identifier/pb969_function_pointer_empty_arguments; conformance:cases/8.4.3.2-Function-identifier/SR-8_4_3_2_3-7; conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-GR-12_2_7_3-14; conformance:cases/8.4.3.2-Function-identifier/pb971_function_arg_omitted; conformance:cases/8.4.3.2-Function-identifier/GR-8_4_3_2_4-4; conformance:cases/8.4.3.2-Function-identifier/pb847-function-pointer-no-parentheses",
+ "notes": "§2014:8.4.2.2.1 general format. FUNCTION intrinsic with empty parentheses: pb969_empty_argument_list; function-pointer with an empty list: pb969_function_pointer_empty_arguments, with an argument: GR-8_4_3_2_4-4; without parentheses refused: pb847-function-pointer-no-parentheses (COBOL2234); FUNCTION omitted for a user function with OMITTED: SR-8_4_3_2_3-7, for intrinsics: 2002-GR-12_2_7_3-14; arguments mixed with OMITTED: pb757_invoke_omitted, pb971_function_arg_omitted."
+}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb6069_mod_rem_integer_argument_rounded_2014
-      *> rules: [RV-15.64.4-1, RV-15.77.4-1, RV-15.49.4-1]
+      *> rules: [RV-15.64.4-1, RV-15.77.4-1, RV-15.49.4-1,
+      *>    2014-RV-15.60.3-1]
       *> accept: [2014]
       *> source-format: fixed
       *>---

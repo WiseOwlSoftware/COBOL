@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5412_from_part_of_the_record_area
-      *> rules: [GR-14.9.51.4-5]
+      *> rules: [GR-14.9.51.4-5, 2014-FMT-14.9.47.1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

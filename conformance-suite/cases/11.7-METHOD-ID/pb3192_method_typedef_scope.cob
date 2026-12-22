@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3192_method_typedef_scope
-*> rules: [GR-11.7.4-5, 2014-GR-8.4.5.1.1-p1]
+*> rules: [GR-11.7.4-5, 2014-GR-8.4.5.1.1-p1, 2014-FMT-13.6.1]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

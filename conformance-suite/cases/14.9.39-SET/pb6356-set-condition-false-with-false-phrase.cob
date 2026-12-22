@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6356-set-condition-false-with-false-phrase
-*> rules: [SR-14.9.39.3-7]
+*> rules: [SR-14.9.39.3-7, 2014-FMT-14.9.35.1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1907_write_past_record
-      *> rules: [GR-14.9.51.4-13]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.51.4-13, 2014-DOC-A.1-128]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1907 - ISO 14.9.51.4 GR13 (Annex A.2 item 64): when the

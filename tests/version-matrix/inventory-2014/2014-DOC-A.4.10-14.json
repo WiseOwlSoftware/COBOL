@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-14",
+ "rule-digest": "a44e43466b02",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-14; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindPresentWhen",
+ "test-ref": "conformance:cases/13.18.53-SOURCE/pb1294_report_rolled_totals; conformance:cases/13.18.53-SOURCE/pb4092_report_compose_per_name",
+ "notes": "§2014:A.4.10 item 14. Claimed. PRESENT WHEN in a report item: the absent items and the totals of pb1294_report_rolled_totals and the groups of pb4092 change if the condition were ignored."
+}

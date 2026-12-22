@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5595-currency-hexadecimal-literal-8-2002
-      *> rules: [SR-12.3.7.3-26, 2002-SR-12.2.6.2-22]
-      *> accept: [2002]
+      *> rules: [SR-12.3.7.3-26, 2002-SR-12.2.6.2-22, 2014-FMT-12.3.6.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5595 - the PICTURE SYMBOL literal-8 written in hexadecimal format. §2014:12.3.6.2 SR26: "It shall be

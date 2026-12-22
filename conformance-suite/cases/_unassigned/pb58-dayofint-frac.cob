@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-dayofint-frac
-*> rules: []
+*> rules: [2014-AR-15.21.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

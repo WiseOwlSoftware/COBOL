@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c10_figurative_code_values
-      *> rules: [GR-8.3.3.6.4-5, DOC-A.1-74, GR-8.3.3.6.4-1]
-      *> accept: [2002]
+      *> rules: [GR-8.3.3.6.4-5, DOC-A.1-74, GR-8.3.3.6.4-1,
+      *>    2014-DOC-A.1-67]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

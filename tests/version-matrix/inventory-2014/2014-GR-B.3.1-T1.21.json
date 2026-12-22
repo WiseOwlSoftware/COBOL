@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-B.3.1-T1.21",
+ "rule-digest": "b4e092ba94d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.B2014Letters",
+ "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_11-2",
+ "notes": "Compiler 2014 table equals this row of §2014:B.3.1 code point for code point. A 2014 probe declared every code point of the row inside user-defined words (drafts/own-021/row21-accept.cob, printed ROW 21 OK) and drafts/own-021/row21-refuse.cob drew COBOL2773 for each of its 14 words (neighbours just outside the row). Arms: characters of the row accepted in a word: 2002-GR-C_2_1-T1_11-2, run at 2014, expected output (without the row in the 2014 table the word X-କ would be refused and the output lost)."
+}

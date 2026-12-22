@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb157_compute_multi_sizeerr
-      *> rules: [GR-14.9.8.4-2]
+      *> rules: [GR-14.9.8.4-2, 2014-FMT-14.9.7.1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

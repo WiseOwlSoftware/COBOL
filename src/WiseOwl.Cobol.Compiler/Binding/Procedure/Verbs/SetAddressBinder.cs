@@ -130,7 +130,9 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                     $"SET {written} TO ENTRY {lit.Spelling}: the ENTRY literal shall be an alphanumeric or national "
-                    + "literal, not zero-length, naming a program (ISO §2023:8.4.3.13.3 SR2 / §2023:8.3.2.2)");
+                    + "literal, not zero-length, naming a program "
+                    + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.12.2 SR2 / §2002:8.3.1.1.1", "§2023:8.4.3.13.3 SR2 / §2023:8.3.2.2",
+                        y2014: "§2014:8.4.2.13.2 SR2 / §2014:8.3.1.1.1")})");
             }
             return RestrictedReceiverRefusesEntry(targets, written, lit.Spelling)
                 ? BoundRejected.Reported(ctx.Edition)

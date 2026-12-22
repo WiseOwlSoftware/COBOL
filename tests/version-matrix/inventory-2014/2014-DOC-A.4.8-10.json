@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.8-10",
+ "rule-digest": "2220013b1da4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.8-10; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#LocaleFacts",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare; conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_alphabet_locale_pcs",
+ "notes": "§2014:A.4.8 item 10. Claimed: the LOCALE clause and its scope, and an alphabet defined by a locale."
+}

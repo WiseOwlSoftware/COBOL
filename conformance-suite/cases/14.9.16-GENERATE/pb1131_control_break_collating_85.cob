@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1131_control_break_collating_85
-      *> rules: [GR-14.9.16.4-3, 2014-GR-12.3.5.3-11]
+      *> rules: [GR-14.9.16.4-3, 2014-GR-12.3.5.3-11, 2014-DOC-A.4.10-8,
+      *>    2014-DOC-A.4.10-21]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.16.3-6",
+ "rule-digest": "f44e1c48c470",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#ControlOperandShapeViolation",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-13.18.16.3-6",
+ "notes": "CONFORMS on the definitional derivation DRV-2014-GR-13.18.16.3-6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule restricts the user's program and states no exception condition or result for a violation (§2014:13.18.16.3 GR6). A zero-length item can be reached, as a record of no bytes, and what a control break then does is what the rule leaves without a stated result."
+}

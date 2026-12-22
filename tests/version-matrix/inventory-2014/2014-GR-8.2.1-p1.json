@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2.1-p1",
+ "rule-digest": "27867c1df851",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/LocaleCategory.cs#LocaleCategory",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.2.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.2.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence only introduces the table of locale field names (§2014:8.2.1 p1); the rules that use each field carry the obligation."
+}

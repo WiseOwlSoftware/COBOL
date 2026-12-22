@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-7_3_14_2
-      *> rules: [FMT-7.3.14.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-7.3.14.2, 2014-FMT-7.3.11.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.3.14.2 (FLAG-02 directive). An output test: the program

@@ -570,7 +570,9 @@ public static class DiagnosticCatalog
         + "names the three), and otherwise the literal categories expected (SET W-N TO \"A\" writes an alphanumeric "
         + "literal where §2023:14.9.39.2 Format 1 prints integer-1 as its one literal). What is expected is what the "
         + "compiler's parse takes, which is a superset of the general format wherever a later check names the departure "
-        + "better (INSPECT's tallying phrase is parsed with FIRST and TRAILING so COBOL2269 can refuse them by name). "
+        + "better, except for an element that the targeted edition prints nowhere at that position: INSPECT's tallying "
+        + "phrase is parsed with FIRST and TRAILING so COBOL2269 can refuse them by name, and the message names neither; "
+        + "at COBOL-85 POINTER is a word of STRING and UNSTRING and no usage, so the list of usages leaves it out. "
         + "A keyword is named only if the targeted edition has it: a word the §2023:8.9 table shows a LATER edition "
         + "introduced is a user-defined word at this one (§2023:8.3.2.1 1: \"Reserved words shall not be used as "
         + "user-defined words or system-names\"), so the boolean operators B-AND, B-OR and B-XOR are named from COBOL-2002 "
@@ -2335,7 +2337,7 @@ public static class DiagnosticCatalog
         + "-EXTENDED) are outside both — GR13/GR21 leave their representation to the implementor, and WiseOwl COBOL "
         + "pins them big-endian (Annex A.1 item 48).",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR19c-d",
-        No1985Rule: No1985Binary);
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageEncodingPhraseScope = new(
         "COBOL1717", "usage-encoding-phrase-scope", DiagnosticSeverity.Error,
         "ISO §2023:13.18.60.2 general format: the encoding-phrase is written only with the standard DECIMAL "
@@ -2345,7 +2347,7 @@ public static class DiagnosticCatalog
         + "described with any standard decimal floating-point usage is the binary encoding as specified in "
         + "ISO/IEC 60559:2020, 3.5.\"",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR20",
-        No1985Rule: No1985Binary);
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageFloatFormatPhraseRepeated = new(
         "COBOL1718", "usage-float-format-phrase-repeated", DiagnosticSeverity.Error,
         "ISO §2023:5.2.6.4, Choice indicators: \"When enclosed by brackets, zero or more of the alternatives "

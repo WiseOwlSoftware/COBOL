@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: wo2002-use-fatal-io-terminates-open
-      *> rules: [2002-DOC-B.1-181]
-      *> accept: [2002]
+      *> rules: [2002-DOC-B.1-181, 2014-DOC-A.1-200]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

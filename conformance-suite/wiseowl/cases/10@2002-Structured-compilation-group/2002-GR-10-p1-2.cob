@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-10-p1-2
-      *> rules: [2002-GR-10-p1]
-      *> accept: [2002]
+      *> rules: [2002-GR-10-p1, 2014-GR-10.1-p1]
+      *> accept: [2002, 2014]
       *> files: [zerounit.cbl]
       *> build: ["zerounit.cbl > ZEROUNIT", "{self}"]
       *> source-format: fixed

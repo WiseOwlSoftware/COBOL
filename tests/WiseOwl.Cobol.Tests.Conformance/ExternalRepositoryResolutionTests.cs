@@ -414,21 +414,38 @@ public sealed class ExternalRepositoryResolutionTests
     }
 
     [Theory]   // REPO-9 (§2002:8.13, §2023:8.13): the previous build of the output differs; --repository-check off does not compare.
-    [InlineData(2002)]
-    [InlineData(2014)]
-    public void ARebuildThatChangesTheSignature_IsRepo9_UnlessCheckingIsOff(int edition)
+    [InlineData(2002, "ISO §2002:14.8.4.3 GR3d", "ISO §2002:8.13")]
+    [InlineData(2014, "ISO §2014:14.9.4.3 GR3d", "ISO §2014:8.13")]
+    [InlineData(2023, "ISO §2023:14.9.4.4 GR3d", "ISO §2023:8.13")]
+    public void ARebuildThatChangesTheSignature_IsRepo9_UnlessCheckingIsOff(int edition, string callRule, string repositoryRule)
     {
         WithDirectory("repo-9", dir =>
         {
             Assert.True(Compile(dir, "R2103P", Callee, edition: edition).Success);
             var changed = Compile(dir, "R2103P", CalleeChanged, edition: edition);
             Assert.True(changed.Success, Codes(changed));
-            Assert.Contains(changed.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal) && w.Contains("USING formal 1", StringComparison.Ordinal));
+            Assert.Contains(changed.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal) && w.Contains("USING formal 1", StringComparison.Ordinal)
+                && w.Contains(callRule, StringComparison.Ordinal) && w.Contains(repositoryRule, StringComparison.Ordinal));
             var unchecked_ = Compile(dir, "R2103P", Callee, check: false, edition: edition);
             Assert.True(unchecked_.Success);
             Assert.DoesNotContain(unchecked_.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal));
             var same = Compile(dir, "R2103P", Callee, edition: edition);
             Assert.DoesNotContain(same.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal));
+        });
+    }
+
+    [Theory]   // REPO-7 cites the implementor-defined repository information of the edition in force.
+    [InlineData(2002, "(ISO §2002:8.13; Annex B.1 item 48)")]
+    [InlineData(2014, "(ISO §2014:8.13; Annex A.1 item 60)")]
+    [InlineData(2023, "(ISO §2023:8.13; Annex A.1 item 67)")]
+    public void AStaleEntry_IsRepo7_AndCitesTheEditionInForce(int edition, string rule)
+    {
+        WithDirectory("repo-7-cite", dir =>
+        {
+            Assert.True(Compile(dir, "R2103F", FunctionLibrary(""), edition: edition).Success);
+            MakeStale(Path.Combine(dir, "R2103F.dll"));
+            var stale = Compile(dir, "R2103FM", FunctionSpecifierCaller, edition: edition);
+            Assert.Contains(stale.Errors, e => e.Contains("COBOL5967", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal));
         });
     }
 

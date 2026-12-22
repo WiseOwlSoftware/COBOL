@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7601_resume_before_reporting_2014_2023
-      *> rules: [GR-14.9.33.4-2, GR-14.9.49.4-9]
+      *> rules: [GR-14.9.33.4-2, GR-14.9.49.4-9, 2014-DOC-A.4.11-1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *> output-file: {name: rsmbr5.txt,

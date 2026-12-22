@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5172_class_in_alphabet_2002
-      *> rules: [GR-12.3.7.4-12]
+      *> rules: [GR-12.3.7.4-12, 2014-FMT-12.3.6.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

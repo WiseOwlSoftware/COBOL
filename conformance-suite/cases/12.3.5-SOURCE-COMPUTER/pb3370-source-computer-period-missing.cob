@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3370-source-computer-period-missing
-*> rules: [FMT-12.3.5.2, SR-12.3.5.3-1]
+*> rules: [FMT-12.3.5.2, SR-12.3.5.3-1, 2014-FMT-12.3.4.1]
 *> source-format: free
 *> portable: unverified
 *>---

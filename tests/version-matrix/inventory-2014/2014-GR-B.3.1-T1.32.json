@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-B.3.1-T1.32",
+ "rule-digest": "4bc609394563",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.B2014Combining",
+ "test-ref": "conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_32; conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_32-2; conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_32-3",
+ "notes": "§2014:B.3.1 Table 1 row 32 lists the characters and §2014:8.1.2.1 GR4 makes them extended letters of a user-defined word, barred by GR4b only from the first and last place. The program declares every code point of the row; one refused character loses the output. First and last are refused (COBOL2773): the cases placed beside this one."
+}

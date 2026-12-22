@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_subtract_corr_word_equivalence
-      *> rules: [SR-14.9.44.3-5]
-      *> accept: [85, 2002, 2023]
+      *> rules: [SR-14.9.44.3-5, 2014-FMT-14.9.40.1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.44.3 SR5 (FORMAT 3) — "The words CORR and

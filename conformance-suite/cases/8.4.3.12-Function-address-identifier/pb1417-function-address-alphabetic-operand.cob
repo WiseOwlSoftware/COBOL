@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1417-function-address-alphabetic-operand
-*> rules: [SR-8.4.3.12.3-1]
+*> rules: [SR-8.4.3.12.3-1, 2014-FMT-8.4.2.12.1]
 *> source-format: free
 *> portable: unverified
 *>---

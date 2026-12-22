@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_1_3-4
-      *> rules: [2002-GR-14.8.1.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.1.3-4, 2014-DOC-A.1-1]
+      *> accept: [2002, 2014]
       *> stdin: 2002-GR-14_8_1_3-4.txt
       *> source-format: fixed
       *>---

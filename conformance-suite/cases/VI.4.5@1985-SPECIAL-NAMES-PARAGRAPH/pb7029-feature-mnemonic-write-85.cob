@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-feature-mnemonic-write-85
-      *> rules: [1985-SR-VI.4.5.3-2, 2014-GR-8.3.1.1.1.16-p1]
+      *> rules: [1985-SR-VI.4.5.3-2, 2014-GR-8.3.1.1.1.16-p1,
+      *>    2014-DOC-A.3-31, 2014-FMT-14.9.47.1, 2014-SR-12.3.6.2-6]
       *> accept: [85, 2014]
       *> source-format: fixed
       *> portable: unverified

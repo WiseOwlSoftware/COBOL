@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: format_roundtrip_character_numeric
 *> rules: [GR-13.18.24.4-1, GR-13.18.24.4-3, GR-13.18.24.4-4, GR-13.18.24.4-6, GR-13.18.24.4-7, GR-13.18.24.4-8, GR-13.18.24.4-9, GR-13.18.24.4-11, DOC-A.1-84, FMT-13.18.24.2, GR-13.18.24.4-2,
-*>    2014-GR-13.18.24.3-2]
+*>    2014-GR-13.18.24.3-2, 2014-DOC-A.4.7-1, 2014-DOC-A.1-77]
 *> accept: {from: 2002}
 *> constructs: [format-clause-2002]
 *> requires: [A.3-23, A.4.8]

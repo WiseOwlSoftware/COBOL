@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.1.3-1",
+ "rule-digest": "9c701324d81c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+ "test-ref": "conformance:cases/14.9.1-ACCEPT/pb6074_accept_odo_group_current_extent; conformance:cases/14.9.1-ACCEPT/pb5856-accept-binary-packed-window",
+ "notes": "§2014:14.9.1.3 GR1. pb6074's marker-filled groups are overwritten by the transfer (they would keep the dashes if not); conversion is the implementor's (DOC-A.1-1), shown by pb5856's receivers."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1217_block_contains_ordered_range
-      *> rules: []
-      *> accept: [85, 2002]
+      *> rules: [2014-FMT-13.4.4.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1217 - the positive twin (compile-only).  ISO 13.18.10.3 SR1: with integer-1 specified, integer-2 shall be greater than integer-1.

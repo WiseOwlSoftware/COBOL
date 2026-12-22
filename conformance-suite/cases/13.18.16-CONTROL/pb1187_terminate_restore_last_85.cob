@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1187_terminate_restore_last_85
-      *> rules: [GR-13.18.16.4-5, GR-14.9.46.4-3]
+      *> rules: [GR-13.18.16.4-5, GR-14.9.46.4-3, 2014-DOC-A.4.10-22,
+      *>    2014-DOC-A.4.10-24]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-50",
+ "rule-digest": "06d53392637d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-50; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_transfer_size",
+ "notes": "§2014:A.1 item 50. The case matches at 2014; a transfer limit cuts the TAIL line."
+}

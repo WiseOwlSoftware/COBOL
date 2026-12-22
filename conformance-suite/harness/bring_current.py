@@ -32,7 +32,8 @@ import pathlib
 import shlex
 import subprocess
 import sys
-from typing import Any
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 SUITE = HERE.parent
@@ -130,6 +131,16 @@ def second_compiler_run(suites: pathlib.Path, edition: str, tests: set[str], out
     return results, r.stdout.strip().splitlines()[-1]
 
 
+def side_by_side(editions: list[str], jobs: int, run: Callable[[str, int], Any]) -> dict[str, Any]:
+    """`{edition: run(edition, its share of the jobs)}`: the editions' runs share no output, so they run at the same time
+    within one budget of `jobs`. Every run ends before a failure of any is raised."""
+    if not editions:
+        return {}
+    with ThreadPoolExecutor(max_workers=len(editions)) as pool:
+        futures = {e: pool.submit(run, e, max(1, jobs // len(editions))) for e in editions}
+    return {e: f.result() for e, f in futures.items()}
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--scratch", type=pathlib.Path, required=True, help="a directory for the generated suites and the runs")
@@ -146,9 +157,9 @@ def main(argv: list[str]) -> int:
     readings = stale_readings(reader.cases, editions)
     print(f"{TOOL}: status readings out of date at {readings or 'no edition'}")
     if not a.dry_run:
-        for e in readings:
-            subprocess.run([sys.executable, str(HERE / "status_reads.py"), "--edition", e, "--record", "--jobs", str(a.jobs),
-                            *(["--cobol", a.cobol] if a.cobol else [])], check=True)
+        side_by_side(readings, a.jobs, lambda e, jobs: subprocess.run(
+            [sys.executable, str(HERE / "status_reads.py"), "--edition", e, "--record", "--jobs", str(jobs),
+             *(["--cobol", a.cobol] if a.cobol else [])], check=True))
     measured = measurements.load_all(SUITE)
     owed = unmeasured(measured, measurements.populations(reader.cases, inputs.schema), changed_tests(reader.cases))
     for compiler, by in owed.items():
@@ -162,9 +173,12 @@ def main(argv: list[str]) -> int:
         _, made = generate.generate(generate.SUITE, inputs, [], suites, echo=False, report=False)
         if made.refusals:
             raise SystemExit(f"{TOOL}: generate.py refuses the tree, so no suite can be run: see generate.py --check")
-        for edition, tests in sorted(owed.get(SECOND, {}).items()):
-            if tests:
-                results, version = second_compiler_run(suites, edition, tests, a.scratch / "runs", a.jobs)
+        by_edition = owed.get(SECOND, {})
+        ran = side_by_side(sorted(e for e, tests in by_edition.items() if tests), a.jobs, lambda e, jobs: second_compiler_run(
+            suites, e, by_edition[e], a.scratch / "runs", jobs))
+        for edition in sorted(by_edition):   # one at a time: every edition's record shares record.json
+            if edition in ran:
+                results, version = ran[edition]
             else:
                 results = a.scratch / "runs" / f"{SECOND}-{edition}-empty.json"
                 results.parent.mkdir(parents=True, exist_ok=True)

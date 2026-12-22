@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_bf13_05
-      *> rules: [1985-SR-VI.6.17.3-1, 1985-GR-VI.6.17.4-1, 1985-GR-VI.6.17.4-2]
-      *> accept: [85, 2002]
+      *> rules: [1985-SR-VI.6.17.3-1, 1985-GR-VI.6.17.4-1, 1985-GR-VI.6.17.4-2,
+      *>    2014-FMT-14.9.19.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.17.4 GR1 - each REPLACING key word names a category

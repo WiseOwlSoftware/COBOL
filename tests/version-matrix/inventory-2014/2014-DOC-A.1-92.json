@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-92",
+ "rule-digest": "24d176548a64",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-92; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvoke; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#__CobolInvoke",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_invoke_dotnet_member_universal; conformance:cases/A.1-Implementor-defined-language-element-list/l1-invoke-dotnet-class-new; conformance:cases/A.1-Implementor-defined-language-element-list/l1-invoke-dotnet-member-typed",
+ "notes": "§2014:A.1 item 92. A .NET member reached through INVOKE would change the universal case's EC-OO-METHOD line and lift the two refusals."
+}

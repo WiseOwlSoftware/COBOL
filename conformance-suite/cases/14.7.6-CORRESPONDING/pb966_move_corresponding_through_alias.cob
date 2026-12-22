@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb966_move_corresponding_through_alias
-      *> rules: [GR-14.7.6-1, SR-14.9.25.3-12]
+      *> rules: [GR-14.7.6-1, SR-14.9.25.3-12, 2014-FMT-13.16.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

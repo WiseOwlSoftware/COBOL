@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.5.4-p3",
+ "rule-digest": "4656862e4c90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs#DataBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.5.4-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.1.5.4-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The one sentence defines the word synchronized; the placement of such items is required by the SYNCHRONIZED clause (2014-GR-13.18.55.3-1 to -10) and by 2014-GR-8.5.1.5.4-p5 (§2014:8.5.1.5.4 p3)."
+}

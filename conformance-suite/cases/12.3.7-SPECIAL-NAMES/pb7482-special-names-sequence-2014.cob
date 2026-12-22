@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7482-special-names-sequence-2014
-      *> rules: [FMT-12.3.7.2]
+      *> rules: [FMT-12.3.7.2, 2014-FMT-12.3.6.1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

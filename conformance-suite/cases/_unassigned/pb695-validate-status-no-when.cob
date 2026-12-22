@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb695-validate-status-no-when
-*> rules: [FMT-13.18.62.2]
+*> rules: [FMT-13.18.62.2, 2014-FMT-13.16.1]
 *> accept: {from: 2002}
 *> requires: [A.4.14]
 *> source-format: free

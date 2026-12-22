@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.5.2-2",
+ "rule-digest": "c58094f01fe9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckWords",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.3.5.2-2",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-9.3.5.2-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. No program can populate a second calling convention, so none can observe whether the item is compared (§2014:9.3.5.2 GR2)."
+}

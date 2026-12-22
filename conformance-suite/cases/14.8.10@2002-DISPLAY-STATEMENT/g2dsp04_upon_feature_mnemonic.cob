@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2dsp04_upon_feature_mnemonic
-      *> rules: [2002-SR-14.8.10.2-2]
+      *> rules: [2002-SR-14.8.10.2-2, 2014-SR-12.3.6.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

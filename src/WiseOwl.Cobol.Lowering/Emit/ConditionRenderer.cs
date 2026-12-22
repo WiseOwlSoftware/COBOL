@@ -477,7 +477,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // only the working-scale request carries the comparand.
         // ⛔ KEEP AN EXACT WIDE OPERAND: `IF A * B = C * D` over operands whose products pass the Int128
         // carrier compares the EXACT products — §2023:8.8.4.2.4 compares algebraic values, and two products that differ below the
-        // SDIDI's 34th digit are not equal; nor are `P - 1` and `2.0E0 + P`, an exact wide value beside an SDIDI-carried operand
+        // SDIDI's 34th digit are not equal; nor are `P - 1` and `FUNCTION NUMVAL ("2") + P`, an exact wide value beside an SDIDI-carried operand
         // (NumX.Exact). A pair with no exact form to compare on lowers to the SDIDI as before.
         NumX l = num.AsNum(r.Left, ReceiverContext.None with { Scale = StaticScaleOf(r.Right) }, keepWide: true),
              rr = num.AsNum(r.Right, ReceiverContext.None with { Scale = StaticScaleOf(r.Left) }, keepWide: true);
@@ -500,9 +500,12 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // and compared decimally — a float lifts via the §2023:8.8.1.5.1 float→SDIDI conversion (DecOperand →
         // CobolDec.FromBinary64: its exact value, so a COMP-2 holding 0.1 is NOT equal to the literal 0.1) and a fixed operand lifts EXACTLY (CobolDec.From), preserving decimal precision that a
         // native (double)-rounded compare would lose. A native STANDARD-DECIMAL intermediate (.Dec) also lands here.
-        if (l.Dec || rr.Dec || l.Real || rr.Real)
-            return DecRelation(r.Op, num.SidiRoundedNode(l with { Node = num.DecOperandNode(l) }),
-                num.SidiRoundedNode(rr with { Node = num.DecOperandNode(rr) }));   // §2002:8.8.1.3.1.3 situation 1
+        // So does a fixed-point operand the intermediate may not hold (a floating-point literal of 35 digits, a 16-byte binary item): the
+        // comparison is of the converted values (§2023:8.8.4.2.4, §2014:8.8.4.1.1.3), 2.0 for 1.99999999999999999999999999999999999E+0.
+        bool convertsLeft = num.StandardConversionRounds(l.Shape), convertsRight = num.StandardConversionRounds(rr.Shape);
+        if (l.Dec || rr.Dec || l.Real || rr.Real || convertsLeft || convertsRight)
+            return DecRelation(r.Op, num.SidiRoundedNode(l with { Node = num.DecOperandNode(l), Dec = l.Dec || convertsLeft }),
+                num.SidiRoundedNode(rr with { Node = num.DecOperandNode(rr), Dec = rr.Dec || convertsRight }));   // §2002:8.8.1.3.1.3 situation 1
         // An UNSIGNED-WIDE operand (a 16-byte unsigned COMP-5 read or the HIGHEST-ALGEBRAIC fold literal —
         // kb/Work R10) compares by algebraic VALUE over the full [0, 2^128) range: CobolNum.CompareU's overload
         // set covers U-vs-U and either mixed order, so the comparison never narrows through the Int128 funnel

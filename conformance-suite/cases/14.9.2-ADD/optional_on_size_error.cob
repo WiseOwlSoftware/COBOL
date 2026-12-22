@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: optional_on_size_error
       *> rules: [GR-14.9.2.4-6, GR-14.9.8.4-2, GR-14.9.44.4-6,
-      *>    FMT-14.9.2.2, FMT-14.9.8.2, FMT-14.9.12.2]
+      *>    FMT-14.9.2.2, FMT-14.9.8.2, FMT-14.9.12.2,
+      *>    2014-FMT-14.9.2.1, 2014-FMT-14.9.25.1, 2014-FMT-14.9.40.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

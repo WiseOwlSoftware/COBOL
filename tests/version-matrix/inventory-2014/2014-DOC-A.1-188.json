@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-188",
+ "rule-digest": "7c3b6f37f62b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-188; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#InBinaryRange",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb592_binary_usage_range_bounds",
+ "notes": "§2014:A.1 item 188. The case MATCHes at 2014; a narrower or wider band changes the size-error lines."
+}

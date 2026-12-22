@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-199",
+ "rule-digest": "d37d0ae81565",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-199; src/WiseOwl.Cobol.Runtime/Control/ProgramPointer.cs#ProgramPointer; src/WiseOwl.Cobol.Runtime/Control/PointerImage.cs#PointerImage",
+ "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/13.18.60-USAGE/program_pointer; conformance:cases/14.9.39-SET/pb460_set_program_pointer_effect",
+ "notes": "§2014:A.1 item 199. Size 8 in the CARR line of pb61; not-found NULL in program_pointer."
+}

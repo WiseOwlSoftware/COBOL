@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4420-dotted-capital-i-name-other-spelling-undefined
-      *> rules: [GR-8.1.3.2-4]
+      *> rules: [GR-8.1.3.2-4, 2014-GR-C.2-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-184",
+ "rule-digest": "ec7806d676b8",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-184; src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#MaxFractionDigits",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_time_fraction_max_digits; conformance:cases/_unassigned/l1-time-fraction-past-max",
+ "notes": "§2014:A.1 item 184. The accept case has 18 fraction digits; the 19-digit case is refused with COBOL1631."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_margin_r_program_text_area
-      *> rules: [DOC-A.1-158]
-      *> accept: {from: 2023}
+      *> rules: [DOC-A.1-158, 2014-DOC-A.1-139]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

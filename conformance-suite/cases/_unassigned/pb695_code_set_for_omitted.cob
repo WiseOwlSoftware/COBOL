@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb695_code_set_for_omitted
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-FMT-13.4.4.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

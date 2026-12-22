@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: debugging-mode
-*> rules: []
+*> rules: [2014-FMT-12.3.4.1]
 *> source-format: free
 *> portable: unverified
 *>---

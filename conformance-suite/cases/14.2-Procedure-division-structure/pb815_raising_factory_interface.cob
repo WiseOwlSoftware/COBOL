@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb815_raising_factory_interface
 *> rules: [SR-14.2.2-8, SR-14.2.2-9, GR-14.2.3-12, SR-14.9.18.3-4, 2002-SR-14.1.2-8,
-*>    2002-SR-14.1.2-9]
-*> accept: [2002]
+*>    2002-SR-14.1.2-9, 2014-FMT-13.18.60.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB815 + PB814 -- the procedure-division-header RAISING phrase is a TUPLE, and the GOBACK

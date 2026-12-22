@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb412_go_to_general_formats
-      *> rules: [FMT-14.9.17.2, 1985-GR-VI.6.15.1-p1]
-      *> accept: [85]
+      *> rules: [FMT-14.9.17.2, 1985-GR-VI.6.15.1-p1,
+      *>    2014-FMT-13.18.38.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB412 — EVERY SPELLING §2023:14.9.17.2's TWO GENERAL FORMATS ADMIT, end to end. The grammar rule

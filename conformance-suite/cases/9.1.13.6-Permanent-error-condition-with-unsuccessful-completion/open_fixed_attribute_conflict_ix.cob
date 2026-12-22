@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: open_fixed_attribute_conflict_ix
       *> rules: [GR-9.1.13.6-7, GR-12.4.5.6.4-3, GR-12.4.5.12.4-3,
-      *>    GR-14.9.27.4-10, DOC-A.1-129, 2014-GR-9.1.6-p1]
+      *>    GR-14.9.27.4-10, DOC-A.1-129, 2014-GR-9.1.6-p1,
+      *>    2014-DOC-A.1-118]
       *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
