@@ -16,8 +16,9 @@
       *> data-name is expected here, not a literal" was silenced as false
       *> (kb/Work PB906): a numeric literal IS expected there. COBOL5506
       *> now names both sides at every edition: the literal written is
-      *> alphanumeric, and of the literals only a numeric literal or the
-      *> figurative constant ZERO is expected: a sole SET IX TO ZERO
+      *> alphanumeric, and of the literals only a numeric literal or,
+      *> from COBOL-2002, the figurative constant ZERO is expected (1985
+      *> prints integer-1, VI.6.23.2): a sole SET IX TO ZERO
       *> parses, the ZERO read as the arithmetic expression's operand
       *> where the slot refuses the figurative (kb/Work PB4120), so the
       *> message names it.
