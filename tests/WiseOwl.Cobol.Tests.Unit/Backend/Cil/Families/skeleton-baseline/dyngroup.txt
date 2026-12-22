@@ -53,7 +53,7 @@ Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|19_0 instance defaul
   roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolString::Store default string(string, int32, boolean, char)
   cil:    
 Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|19_0 instance default int32(int32, int32, boolean, valuetype Cobol.dyngroup.DYNGK/<>c__DisplayClass19_0&) @ dyngroup.cob (39,12)-(39,34) Field
-  roslyn: field Cobol.dyngroup.DYNGK/<>c__DisplayClass19_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_7 ; field Cobol.dyngroup.DYNGK/_T_7::TX : string
+  roslyn: field Cobol.dyngroup.DYNGK/<>c__DisplayClass19_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_11 ; field Cobol.dyngroup.DYNGK/_T_11::TX : string
   cil:    
 Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|19_0 instance default int32(int32, int32, boolean, valuetype Cobol.dyngroup.DYNGK/<>c__DisplayClass19_0&) @ dyngroup.cob (39,12)-(39,34) String
   roslyn: "RET"
@@ -62,7 +62,7 @@ Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|19_0 instance defaul
   roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence::op_Implicit default valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence(int64) ; class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13>::RefReceiving instance default !0&(valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolString::Store default string(string, int32, boolean, char)
   cil:    
 Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|19_0 instance default int32(int32, int32, boolean, valuetype Cobol.dyngroup.DYNGK/<>c__DisplayClass19_0&) @ dyngroup.cob (40,12)-(40,39) Field
-  roslyn: field Cobol.dyngroup.DYNGK/<>c__DisplayClass19_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_7 ; field Cobol.dyngroup.DYNGK/_T_7::TT : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13> ; field Cobol.dyngroup.DYNGK/_T_13::TT_X : string
+  roslyn: field Cobol.dyngroup.DYNGK/<>c__DisplayClass19_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_11 ; field Cobol.dyngroup.DYNGK/_T_11::TT : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13> ; field Cobol.dyngroup.DYNGK/_T_13::TT_X : string
   cil:    
 Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|19_0 instance default int32(int32, int32, boolean, valuetype Cobol.dyngroup.DYNGK/<>c__DisplayClass19_0&) @ dyngroup.cob (40,12)-(40,39) String
   roslyn: "rr"
@@ -71,7 +71,7 @@ Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|19_0 instance defaul
   roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence::op_Implicit default valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence(int64) ; class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13>::RefReceiving instance default !0&(valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodReturn::.ctor instance default void()
   cil:    
 Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|19_0 instance default int32(int32, int32, boolean, valuetype Cobol.dyngroup.DYNGK/<>c__DisplayClass19_0&) @ dyngroup.cob (41,12)-(41,38) Field
-  roslyn: field Cobol.dyngroup.DYNGK/<>c__DisplayClass19_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_7 ; field Cobol.dyngroup.DYNGK/_T_7::TT : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13> ; field Cobol.dyngroup.DYNGK/_T_13::TT_O : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolObject
+  roslyn: field Cobol.dyngroup.DYNGK/<>c__DisplayClass19_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_11 ; field Cobol.dyngroup.DYNGK/_T_11::TT : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13> ; field Cobol.dyngroup.DYNGK/_T_13::TT_O : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolObject
   cil:    
 Cobol.dyngroup._PRG_DYNGM::__Dispatch instance default int32(int32, int32, boolean) @ dyngroup.cob (69,12)-(69,36) Member
   roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolObject::RequireNonNull default`1 !!0(!!0) <class Cobol.dyngroup.__CLASSIF_DYNGK> ; Cobol.dyngroup._PRG_DYNGM/<>c__DisplayClass18_0::<__Dispatch>b__0 instance default object[]() ; class [System.Runtime]System.Func`1<object[]>::.ctor instance default void(object, intptr) ; Cobol.dyngroup._PRG_DYNGM/<>c__DisplayClass18_0::<__Dispatch>b__1 instance default void(object[]) ; class [System.Runtime]System.Action`1<object[]>::.ctor instance default void(object, intptr) ; class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ManagedPointer`1<object[]>::OverField default class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ManagedPointer`1<!0>(class [System.Runtime]System.Func`1<!0>, class [System.Runtime]System.Action`1<!0>) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CellPointer::.ctor instance default void(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.StorageCell, int64) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CellPointer::set_DynBase instance default void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)(int32) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CellPointer::set_Shape instance default void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.GroupAtom[]) ; Cobol.dyngroup.__CLASSIF_DYNGK::TAKEG instance default void(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ManagedPointer`1<object[]>, class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CellPointer, boolean) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn default void()
@@ -138,7 +138,7 @@ Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|1_0 instance default
   cil:    [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolString::Store default string(string, int32, boolean, char)
 Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.dyngroup.DYNGK/<>c__DisplayClass1_0&) @ dyngroup.cob (39,12)-(39,34) Field
   roslyn: 
-  cil:    field Cobol.dyngroup.DYNGK/<>c__DisplayClass1_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_7 ; field Cobol.dyngroup.DYNGK/_T_7::TX : string
+  cil:    field Cobol.dyngroup.DYNGK/<>c__DisplayClass1_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_11 ; field Cobol.dyngroup.DYNGK/_T_11::TX : string
 Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.dyngroup.DYNGK/<>c__DisplayClass1_0&) @ dyngroup.cob (39,12)-(39,34) String
   roslyn: 
   cil:    "RET"
@@ -147,7 +147,7 @@ Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|1_0 instance default
   cil:    [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence::op_Implicit default valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence(int64) ; class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13>::RefReceiving instance default !0&(valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolString::Store default string(string, int32, boolean, char)
 Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.dyngroup.DYNGK/<>c__DisplayClass1_0&) @ dyngroup.cob (40,12)-(40,39) Field
   roslyn: 
-  cil:    field Cobol.dyngroup.DYNGK/<>c__DisplayClass1_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_7 ; field Cobol.dyngroup.DYNGK/_T_7::TT : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13> ; field Cobol.dyngroup.DYNGK/_T_13::TT_X : string
+  cil:    field Cobol.dyngroup.DYNGK/<>c__DisplayClass1_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_11 ; field Cobol.dyngroup.DYNGK/_T_11::TT : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13> ; field Cobol.dyngroup.DYNGK/_T_13::TT_X : string
 Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.dyngroup.DYNGK/<>c__DisplayClass1_0&) @ dyngroup.cob (40,12)-(40,39) String
   roslyn: 
   cil:    "rr"
@@ -156,4 +156,4 @@ Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|1_0 instance default
   cil:    [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence::op_Implicit default valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence(int64) ; class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13>::RefReceiving instance default !0&(valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodReturn::.ctor instance default void()
 Cobol.dyngroup.DYNGK::<__SUPER_5_DYNGK_MAKEG>g____MDispatch|1_0 instance default int32(int32, int32, boolean, valuetype Cobol.dyngroup.DYNGK/<>c__DisplayClass1_0&) @ dyngroup.cob (41,12)-(41,38) Field
   roslyn: 
-  cil:    field Cobol.dyngroup.DYNGK/<>c__DisplayClass1_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_7 ; field Cobol.dyngroup.DYNGK/_T_7::TT : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13> ; field Cobol.dyngroup.DYNGK/_T_13::TT_O : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolObject
+  cil:    field Cobol.dyngroup.DYNGK/<>c__DisplayClass1_0::RG : valuetype Cobol.dyngroup.DYNGK/_T_11 ; field Cobol.dyngroup.DYNGK/_T_11::TT : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1<valuetype Cobol.dyngroup.DYNGK/_T_13> ; field Cobol.dyngroup.DYNGK/_T_13::TT_O : class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolObject

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.15.3-3",
  "rule-digest": "e5737149427c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddControl; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddControl; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#EmitReportConstruction",
  "test-ref": "conformance:cases/14.9.16-GENERATE/pb1131_control_break_collating_85",
- "notes": "§2014:14.9.15.3 GR3. Control values saved and compared at each GENERATE; a wrong save or compare changes the break lines."
+ "notes": "§2014:14.9.15.3 GR3. Control values saved and compared at each GENERATE; a wrong save or compare changes the break lines. retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction (EmitReportConstruction is now ReportSectionEmitter.Construction.EmitReportConstruction (kb/Work PB7884))"
 }

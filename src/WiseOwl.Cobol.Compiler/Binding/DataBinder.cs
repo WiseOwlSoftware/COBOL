@@ -3609,13 +3609,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>SR17 and SR18 of the entry a SAME AS clause composes: the clause acts "as though the data description identified by
     /// data-name-1 had been coded in place" of it (§2023:13.18.49.4 GR1), so the clauses the subject writes beside SAME AS
     /// (<see cref="DataClauseKinds.SameAsCoPermitted"/>) stand beside the ANY LENGTH or DYNAMIC LENGTH clause it brings in. No TYPE clause
-    /// brings one to its subject, because neither may be written beside TYPEDEF (the same two rules).</summary>
+    /// brings one to its subject, because neither may be written beside TYPEDEF (the same two rules).
+    /// CONSTANT RECORD beside either clause is SR13's own refusal (<c>CheckConstantRecordSubtreesPass</c>).</summary>
     internal void ScreenComposedLengthClause(DataItem subject, string targetName)
     {
         if (!subject.IsAnyLength && !subject.IsDynamicLength) return;
         var beside = (subject.HasExternalClause ? DataClauseKind.External : DataClauseKind.None)
             | (subject.HasGlobalClause ? DataClauseKind.Global : DataClauseKind.None)
-            | (subject.IsConstantRecord ? DataClauseKind.ConstantRecord : DataClauseKind.None)
             | (subject.Occurs is not null || subject.OccursSpec is not null ? DataClauseKind.Occurs : DataClauseKind.None);
         if (beside == DataClauseKind.None) return;
         string where = $"data item '{subject.DisplayName}'";
