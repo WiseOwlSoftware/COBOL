@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.1-p6",
+ "rule-digest": "12ef6495b99e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "test-ref": "conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic; conformance:cases/12.4.5.10-ORGANIZATION/pb327_national_line_sequential_fill",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.1 p6. CODE-SET arm: pb793 reads the medium without the clause and shows the EBCDIC code units (accept 2023). FORMAT arm: format_then_code_set reads the formatted medium (accept 2002, passes at 2023). Padding arm: probe only, a short line-sequential record read into an 8-character area shows AB and six spaces."
+}

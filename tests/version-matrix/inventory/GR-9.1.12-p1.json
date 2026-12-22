@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.12-p1",
+ "rule-digest": "27f17a08c724",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+ "test-ref": "conformance:cases/9.1.12-Input-output-exception-processing/pb344_use_f3_perform_preempt",
+ "editions": "2023",
+ "notes": "§2023:9.1.12 p1 defines 'applicable exception processing statements' (WHEN phrases of an active PERFORM, USE declaratives); the obligation is carried by GR-9.1.12-p2 (\"The first one in the list that matches is the one selected\"), GR-14.9.28 rule 17 and GR-14.9.49.4. (§2023:9.1.12 p2 \"The first one in the list that matches is the one selected\")"
+}

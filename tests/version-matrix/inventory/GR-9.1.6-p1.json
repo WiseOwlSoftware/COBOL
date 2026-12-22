@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.6-p1",
+ "rule-digest": "885e6e41ed11",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedConnector; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "test-ref": "conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict_ix; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict; conformance:cases/9.1-Files/files_sharing_not_fixed_attribute; unit:FixedFileAttributeFormatTests.AnIndexedKeyTableDisagreementIsAConflict",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.6: fixed file attributes are set at creation and an OPEN that disagrees is refused with status 39. Arms: record description and organization (open_fixed_attribute_conflict, _ix), the key table (unit test), sharing is not fixed (files_sharing_not_fixed_attribute). The collating-sequence arm has no case."
+}

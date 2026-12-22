@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.4-p6",
+ "rule-digest": "17dcf0566c39",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel",
+ "test-ref": "conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_3-p3; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_3-p8; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_3-p8-2; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/pb154_cancel_initial; conformance:cases/14.6.2.3.2-Initial-state/pb1133_recursive_container_dynamic_initial; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_file_connector_persists; conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_4-p6",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.6.4: static items and file connectors of a non-initial element keep their state between activations (the scope copies), CANCEL of the containing program resets the contained one (pb1133), a file connector stays open until CANCEL (scope_file_connector_persists), and each object has one copy of each inherited item (GR-8_6_4-p6)."
+}

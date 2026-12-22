@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.1.4.1-p3",
+ "rule-digest": "90c561b3b49f",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
+ "test-ref": "unit:ArithmeticModeScreenDriftTests.StandardBinary_IsDeclinedInEveryUnitKind_PinnedToSpec; unit:ArithmeticModeScreenDriftTests.StandardBinary_PerEditionDiagnostics_AreDistinct_PinnedToSpec",
+ "editions": "2014,2023",
+ "notes": "ARITHMETIC IS STANDARD-BINARY is not claimed (docs/conformance/2/2.md, processor-dependent, §2023:2023:4.2.6) and is refused COBOL0806; the rule applies only under that mode. Same determination as the sibling rows GR-8.8.1.4.4-1..4."
+}

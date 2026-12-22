@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.3-p1",
+ "rule-digest": "81ffee323176",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "test-ref": "conformance:cases/9.1-Files/files_9_1_3-p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.1.3 p1 defines the file connector; its effects are carried by GR-9.1.3-p3 (one connector per file description entry, or one per run unit when external), GR-9.1.4-p2 (open mode) and the I-O status rows of 9.1.13. The case (two connectors, each with its own status) ran at 2023. (§2023:9.1.3 p3 \"one file connector is associated with each file description entry\")"
+}

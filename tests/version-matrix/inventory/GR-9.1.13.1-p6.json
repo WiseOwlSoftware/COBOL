@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.13.1-p6",
+ "rule-digest": "ecdd72f42a14",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status",
+ "test-ref": "conformance:cases/14.9.51-WRITE/pb1880_write_with_lock_under_permanent_error",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.13.1 p6: the categories take the values of 9.1.13.2 to 9.1.13.11 (their own rows). The obligation here is persistence: after a 34 on an open connector later statements answer 34 and the declarative runs, until CLOSE, the documented technique (DOC-A.1-105). A failed OPEN leaves the connector closed, which the register counts as corrected. The failed OPEN: §2023:9.1.13.1 p7."
+}

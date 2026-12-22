@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.1.1-p1",
+ "rule-digest": "9e4dc020eb23",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Classify",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
+ "editions": "2014,2023",
+ "notes": "Introduces the format arguments; 15.3.1.2 to 15.3.3.7 and the function format-argument rules carry its effect; §2023:15.3.1.2 \"The basic calendar date format contains eight characters\"."
+}

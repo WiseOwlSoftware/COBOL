@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.5.1-p1",
+ "rule-digest": "56e02e30112a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#DiagnosticCatalog",
+ "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism; conformance:cases/9.3.5-Polymorphism/GR-9_3_5_3-1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.5.1 p1 introduces the two kinds of polymorphism and obliges nothing by itself; class polymorphism is carried by the rows of 9.3.5.2 and parametric polymorphism by GR-9.3.5.3-p2 and its siblings (\"Parametric polymorphism is an optional feature\"). (§2023:9.3.5.3 p2 \"Parametric polymorphism is an optional feature\")"
+}

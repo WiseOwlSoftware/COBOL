@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.2.1-p11",
+ "rule-digest": "7c13f5df895f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/l1c24_replace_after_conditional_2023",
+ "editions": "2002,2014,2023",
+ "notes": "REPLACE is applied to the conditionally processed group, in order, after COPY REPLACING; a false-path REPLACE has no effect (run at 2023 with l1c24ca.cpy: MATCH). retired-witness: conformance:cases/7.2.4-REPLACE/l1c24_replace_source_text_is_cc_group (the case is a 2002 test whose rule ids have no 2023 band: not widened)"
+}

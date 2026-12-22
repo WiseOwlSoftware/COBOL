@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.15-p1",
+ "rule-digest": "c7eaab6654b6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry",
+ "test-ref": "conformance:cases/9.1.15-Sharing-mode/pb683_open_sharing_no_other; conformance:cases/9.1.15-Sharing-mode/pb683_open_sharing_read_only",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.1.15 p1 describes the sharing mode; its effect is carried by GR-9.1.15-p5 and the mode rules 1 to 3 of 9.1.15 with Table 19 (\"the sharing mode and the open mode of that OPEN statement shall be allowed by all other file connectors\"). (§2023:9.1.15 p5 \"shall be allowed by all other file connectors\")"
+}

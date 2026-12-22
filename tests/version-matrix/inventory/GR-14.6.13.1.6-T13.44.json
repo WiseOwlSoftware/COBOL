@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.44",
+ "rule-digest": "cbfd4cf44b3e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#L3",
+ "test-ref": "unit:EcImplementorNamesDocumentationDriftTests.Item100_NamesExactlyTheCatalogsImplementorDefinedLevel2Names",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: Imp. §2023:14.6.13.1.1 leaves action, fatality and raising to the implementor; DOC-A.1-100 records it (fatal, set only by the program's RAISE) and the test holds the catalog to that record."
+}
