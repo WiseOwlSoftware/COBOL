@@ -319,7 +319,7 @@ SWITCH IS OFF
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…
 - [COBOL2473](../../../../reference/diagnostics/cobol2473/) (error): An operand of a concatenation expression is a literal (ISO §2023:8.8.3.1 — literal-1 &amp; literal-2) or a figurative…
 - [COBOL2474](../../../../reference/diagnostics/cobol2474/) (error): ISO §2023:12.3.7.3 syntax rule 11: "Literal-1, literal-2, literal-3, literal-4, literal-5, literal-6, and literal-9…
-- [COBOL3407](../../../../reference/diagnostics/cobol3407/) (error): A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph.
+- [COBOL3407](../../../../reference/diagnostics/cobol3407/) (error): A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or an…
 - [COBOL3408](../../../../reference/diagnostics/cobol3408/) (error): An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries ends without…
 - [COBOL5985](../../../../reference/diagnostics/cobol5985/) (error): An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause.
 - [COBOL5988](../../../../reference/diagnostics/cobol5988/) (error): An operand of a SPECIAL-NAMES clause is a symbolic-character figurative constant or a zero-length literal.
@@ -329,7 +329,7 @@ SWITCH IS OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_count_at_native_bound`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent`
@@ -368,4 +368,5 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb7029-symbolic-characters-class-currency-85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb7197-alphabet-is-standard-1-twice-85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb7197-switch-entries-nine-forms-85`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb7770_special_names_lone_period_85`
 <!-- /generated:proven-by -->

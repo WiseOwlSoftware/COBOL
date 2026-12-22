@@ -4135,7 +4135,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             "PICTURE may not be specified with a fixed-width binary usage "
             + $"(BINARY-CHAR/-SHORT/-LONG/-DOUBLE) — the item is picture-less ({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")})"),
         Usage.ProgramPointer or Usage.FunctionPointer => (DiagnosticCatalog.UsageClauseCompatibility,
-            "PICTURE may not be specified with USAGE PROGRAM-POINTER or FUNCTION-POINTER — the item "
+            $"PICTURE may not be specified with USAGE {UsageFamilies.UsageWord(usage)} — the item "
             + $"is picture-less ({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")})"),
         Usage.Pointer => (DiagnosticCatalog.UsageClauseCompatibility,
             "PICTURE may not be specified with USAGE POINTER — a data-pointer item is picture-less "

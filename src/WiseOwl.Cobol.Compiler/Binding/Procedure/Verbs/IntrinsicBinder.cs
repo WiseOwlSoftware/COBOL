@@ -77,15 +77,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             }
             if (!ctx.Data.Words.IsRepositoryIntrinsic(fw))   // the ONE REPOSITORY membership
             {
-                // Where the REPOSITORY FUNCTION entry does not exist yet (the same the construct catalogue row KeywordOmittedFunction
-                // and the entry's own gate read) there is nothing to add: the word FUNCTION is the only form.
-                string remedy = ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)
-                    ? $"write 'FUNCTION {fn}', or add 'REPOSITORY. FUNCTION {fn} INTRINSIC.' (or FUNCTION ALL INTRINSIC)."
-                    : $"the REPOSITORY FUNCTION entry is a COBOL-2002 introduction (targeting COBOL-{ctx.Edition.DialectLevel}), "
-                      + $"so write 'FUNCTION {fn}'.";
-                ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
-                    $"'{fn}' is written without the word FUNCTION, but the REPOSITORY paragraph does not declare "
-                    + $"it. {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2 prints the word FUNCTION in every function-identifier and has no omission of it", "§2023:8.4.3.2.3 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2002:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2014:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY")} — {remedy}");
+                RefuseMissingFunctionKeyword(fn);
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {fn}");
             }
             // The parenthesis after the name is the ARGUMENT LIST (subscriptPart) unless it holds a colon, in which
@@ -160,6 +152,20 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (FunctionPrototypeWritten(written, report: false) is { } function)
             return function.Signature is { } fn && fn.Formals.Count > 0;
         return IntrinsicCatalog.TryGet(name, out var sig) && sig.PermitsArgumentsAt(ctx.Edition.Edition);
+    }
+
+    /// <summary>The refusal of a catalogued intrinsic written without the word FUNCTION that REPOSITORY does not declare
+    /// (§2023:8.4.3.2.3 SR2), for the reserved names and every other one. Where the REPOSITORY FUNCTION entry does not exist yet (the
+    /// construct catalogue row the entry's own gate reads) there is nothing to add: the word FUNCTION is the only form.</summary>
+    private void RefuseMissingFunctionKeyword(string fn)
+    {
+        string remedy = ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)
+            ? $"write 'FUNCTION {fn}', or add 'REPOSITORY. FUNCTION {fn} INTRINSIC.' (or FUNCTION ALL INTRINSIC)."
+            : $"the REPOSITORY FUNCTION entry is a COBOL-2002 introduction (targeting COBOL-{ctx.Edition.DialectLevel}), "
+              + $"so write 'FUNCTION {fn}'.";
+        ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
+            $"'{fn}' is written without the word FUNCTION, but the REPOSITORY paragraph does not declare "
+            + $"it. {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2 prints the word FUNCTION in every function-identifier and has no omission of it", "§2023:8.4.3.2.3 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2002:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2014:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY")} — {remedy}");
     }
 
     /// <summary>The SR6/SR8 verdict for a `(start:length)` group written directly after the NAME of a function
@@ -476,11 +482,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // arm below — so a mere name-collision with, say, SQRT still reports as the ordinary unresolved
             // name it is.
             if (sp is null && sig.MinArgs != 0) return null;
-            ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
-                $"'{name}' is written without the word FUNCTION, but the REPOSITORY paragraph does not declare "
-                + $"it. {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2 prints the word FUNCTION in every function-identifier and has no omission of it", "§2023:8.4.3.2.3 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2002:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2014:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY")} — "
-                + $"write 'FUNCTION {name}', or add 'REPOSITORY. FUNCTION {name} INTRINSIC.' (or FUNCTION ALL "
-                + "INTRINSIC).");
+            RefuseMissingFunctionKeyword(name);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
         if (sp is null)
