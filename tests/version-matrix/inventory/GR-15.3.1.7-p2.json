@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.1.7-p2",
+ "rule-digest": "6ab481724f8e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#FormattedDate",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form; conformance:cases/15.3.1.7-Week-date-values/week_date_year_edges",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.1.7. Year-edge weeks: week_date_year_edges."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.29",
+ "rule-digest": "73fb9337c1db",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Exp10; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Add",
+ "test-ref": "conformance:cases/15.35-EXP10-function/AR-15_35_3-1; conformance:cases/15.35.3-Argument-rule/l1-exp10-class-numeric; conformance:cases/15.35.4-Returned-value-rule/pb4516_function_value_lands_one_way; conformance:cases/15.6-Summary-of-functions/table21_exp10_type_refused; conformance:cases/15.6-Summary-of-functions/table21_exp10_type_control",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.6 Table 21. Refused: FUNCTION EXP10, of type numeric, where FACTORIAL requires an integer (table21_exp10_type_refused)."
+}

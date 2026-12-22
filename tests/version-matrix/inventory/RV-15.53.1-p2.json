@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.53.1-p2",
  "rule-digest": "4a0a0c66f970",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15.53-LOCALE-TIME-function/FMT-15_53_2; conformance:cases/15-Intrinsic-functions/rv_locale_functions_national_argument",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.53.1: LOCALE-TIME is alphanumeric. MOVE FUNCTION LOCALE-TIME(\"134500\") TO WS-T, a PIC X(80) item; a national type would be refused at that MOVE (§2023:14.9.25.3 SR10). The case rv_locale_functions_national_argument holds the alphanumeric type for a national argument.",
  "facility": "function:LOCALE-TIME"
 }

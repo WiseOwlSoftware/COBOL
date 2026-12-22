@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.11-p1",
+ "rule-digest": "285b877c2b70",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.ReadRecord; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedConnector.FpiValid",
+ "test-ref": "conformance:cases/14.9.10-DELETE/l1_delete_fpi_unaffected; conformance:cases/14.9.35-REWRITE/l1c25_rewrite_position_unaffected; conformance:cases/9.1.11-File-position-indicator/write_keeps_file_position",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.11: DELETE leaves the indicator (READ3=00 R003), REWRITE leaves it (SEQ2, RSQ2, RDY3). CLOSE, OPEN, READ and START setting it is carried by those statements' rows. WRITE leaves it (write_keeps_file_position)."
+}

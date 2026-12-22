@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.19-p1",
+ "rule-digest": "7f84b01f854d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort.Sort",
+ "test-ref": "conformance:cases/13.4.6-Sort-merge-file-description/GR-13_4_6_4-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.19: RELEASE creates the sort file, SORT orders it, RETURN gives it back: the case releases 222 then 111 and returns 111yyyy first. The buffering sentences oblige nothing observable."
+}

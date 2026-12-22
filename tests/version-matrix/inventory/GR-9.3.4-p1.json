@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.4-p1",
+ "rule-digest": "8ebef20da480",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#OoEmitter.EmitInvoke",
+ "test-ref": "conformance:cases/_unassigned/pb2087_invoke_area_strong_recursion; conformance:cases/9.3-Objects/GR-9_3_6-L2_3; conformance:cases/9.3-Objects/GR-9_3_6-2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.4. Arms: invoked code runs, with parameters: GR-9_3_6-L2_3; returning item: GR-9_3_6-2 (FACTORY 1/2); a method calls itself with its own LOCAL-STORAGE per activation: pb2087 (RD-IN / RD-OUT lines). Add 2023 to pb2087; it matches at 2023."
+}

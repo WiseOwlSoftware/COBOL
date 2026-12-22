@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-13.18.40.6-T11.3",
  "rule-digest": "26706184526d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules; conformance:cases/13.18.40-PICTURE/table11_3_accepted_neighbour; conformance:cases/13.18.40-PICTURE/table11_period_period_refused",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:13.18.40.6 Table 11: the accepted cells are pb64t6_locale_edit_rules; each blank cell of the row is refused COBOL1673 (table11_period_period_refused).",
  "restricts": "no",
  "identified-as": "other"
 }

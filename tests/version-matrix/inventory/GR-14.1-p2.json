@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.1-p2",
+ "rule-digest": "f07d55a234c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#factoryParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph; src/WiseOwl.Cobol.Lowering/Verbs/OoClassMembers.cs#FactoryInstance",
+ "test-ref": "conformance:cases/11.4-FACTORY/GR-11_4_4-1; conformance:cases/11.7-METHOD-ID/pb7483_inherited_prototypes_override_2023; conformance:cases/14.2-Procedure-division-structure/l1c22-factory-pd-not-format3; conformance:cases/14.2-Procedure-division-structure/l1c22-object-pd-not-format3",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.1: factory methods invoked (GR-11_4_4-1, 42); instance methods invoked (pb7483 A-M ...); a bare statement in a factory or instance procedure division is refused (l1c22, COBOL5506)."
+}

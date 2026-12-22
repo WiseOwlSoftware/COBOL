@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.20-p1",
+ "rule-digest": "f31ed631fd97",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort.Merge; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort.Return",
+ "test-ref": "conformance:cases/14.9.24-MERGE/GR-14_9_24_4-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.20: MERGE combines the inputs and RETURN makes the records available: AAA11, BBB22, CCC33 interleaved from two files."
+}

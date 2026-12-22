@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.4.3-p1",
+ "rule-digest": "ca4e590e3202",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#AddParagraph; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#AddAnonymousParagraph",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit; conformance:cases/14.2-Procedure-division-structure/pb4305_sentences_before_first_paragraph_2002; conformance:cases/14.2-Procedure-division-structure/pb4305_declarative_sentence_before_first_paragraph_2002; conformance:cases/13.18.40-PICTURE/SR-13_18_40_3-34",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.4.3: empty paragraph P5 (zero sentences); omitted paragraph-name after the PD header (SR-13_18_40_3-34), after a section header (pb4305: X, Y) and in declaratives (D1 35)."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.7.2-p1",
+ "rule-digest": "94372b746a3b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Write",
+ "test-ref": "conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/l1_open_extend_position",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.7.2: successor order is WRITE order and records are added only at the end; Q1=SEQ001, Q2=SEQ002, Q3=SEQ003, QE=10 change otherwise."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.5.3-p1",
+ "rule-digest": "02f6b0865053",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism",
+ "editions": "2002,2014,2023",
+ "notes": "Parametric polymorphism is optional (§2023:9.3.5.3) and not claimed (docs/conformance/5/A.4.10.md item 3). Two methods of one name are refused COBOL0822 at 2023."
+}

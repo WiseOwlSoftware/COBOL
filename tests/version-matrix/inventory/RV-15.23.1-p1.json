@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.23.1-p1",
  "rule-digest": "1db1f8d7deee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DateToYyyymmdd",
+ "test-ref": "conformance:cases/15.23-DATE-TO-YYYYMMDD-function/RV-15_23_4-1; conformance:cases/15.23-DATE-TO-YYYYMMDD-function/AR-15_23_3-3; conformance:cases/15.23.3-Argument-rules/pb65_date_windowing",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.23.1 p1: conversion and explicit argument-3 by RV-15_23_4-1 (19851003, 18981002) and pb65_date_windowing (OK-A3=18851003); window end by argument-2 by the same lines. Probe: both window boundaries for +50 and -50 hold.",
  "facility": "function:DATE-TO-YYYYMMDD"
 }

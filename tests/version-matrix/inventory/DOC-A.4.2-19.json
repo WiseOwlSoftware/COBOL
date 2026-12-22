@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.2-19",
  "rule-digest": "3f7c28c1f34b",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.48-REVERSE-VIDEO/a42-screen-reverse-video",
+ "editions": "2014,2023",
+ "notes": "Screen handling is not claimed (docs/conformance/5/A.4.2.md); §2023:A.4.1 admits an optional element's syntax only when claimed. COBOL1560 names \"the REVERSE-VIDEO clause\"; accepting the clause removes that line.",
  "enumerates": "none"
 }

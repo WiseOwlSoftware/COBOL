@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.75",
+ "rule-digest": "d6e019b84574",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "test-ref": "conformance:cases/15.81.4-Returned-value-rule/pb9_reserved_intrinsic_names; conformance:cases/15.81.3-Argument-rule/l1-sign-argument-class; conformance:cases/15.90-TEST-DATE-YYYYMMDD-function/integer_functions_in_integer_positions",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.6 Table 21. Value: lines SGN-NEG, SGN-ZER, SGN-POS, SGN-F. Alphanumeric argument refused. Probe only, conforms: Int type, SIGN of a non-integer in an integer position (drafts/same-21/RV-15.6-T21.75.cob). The type Int: integer_functions_in_integer_positions puts the function where an integer operand is required (§2023:8.4.3.2.3 SR11)."
+}
