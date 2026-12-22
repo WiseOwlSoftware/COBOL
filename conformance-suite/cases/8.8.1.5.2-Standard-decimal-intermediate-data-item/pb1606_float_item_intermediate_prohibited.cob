@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1606_float_item_intermediate_prohibited
-*> rules: [GR-8.8.1.5.2-1]
+*> rules: [GR-8.8.1.5.2-1, GR-8.8.1.5.1-p1]
 *> accept: {from: 2014}
 *> requires: [A.3-1, A.3-3, A.3-10, A.3-22]
 *> source-format: free

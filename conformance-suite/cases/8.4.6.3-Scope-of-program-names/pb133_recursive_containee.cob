@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb133_recursive_containee
-*> rules: [SR-8.4.6.3-3, GR-11.10.4-4, GR-14.9.4.4-1]
+*> rules: [SR-8.4.6.3-3, GR-11.10.4-4, GR-14.9.4.4-1, GR-8.6.6-p4]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

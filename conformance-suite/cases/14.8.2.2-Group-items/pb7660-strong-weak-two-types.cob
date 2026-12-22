@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7660-strong-weak-two-types
-      *> rules: [SR-14.8.2.2-2]
+      *> rules: [SR-14.8.2.2-2, GR-8.5.3.1-p3, GR-8.5.3.1-p6]
       *> source-format: fixed
       *> portable: unverified
       *>---

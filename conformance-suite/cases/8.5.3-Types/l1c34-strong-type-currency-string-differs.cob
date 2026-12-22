@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c34-strong-type-currency-string-differs
-      *> rules: [GR-8.5.3.1-1]
+      *> rules: [GR-8.5.3.1-1, GR-8.5.3.1-p6]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: logical_xor
-*> rules: [FMT-8.8.4.11.2]
+*> rules: [FMT-8.8.4.11.2, SR-8.7.6-p1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---
