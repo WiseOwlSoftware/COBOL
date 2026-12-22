@@ -3,7 +3,7 @@
  "rule-digest": "4ace4416e900",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#CheckSignatures",
- "test-ref": "conformance-test:OoSpineTests.OverrideFinal_0838_0839_FinalBase_2791; conformance:cases/11.7-METHOD-ID/pb7811-override-returning-subclass; conformance:cases/11.7-METHOD-ID/pb7811-override-group-parameter; conformance:cases/11.7-METHOD-ID/pb7811_redefined_and_overridden_methods",
+ "test-ref": "conformance-test:OoSpineTests.OverrideFinal_0838_0839_FinalBase_2791; conformance:cases/11.7-METHOD-ID/pb7811-override-returning-subclass; conformance:cases/11.7-METHOD-ID/pb7811-override-group-parameter; conformance:cases/11.7-METHOD-ID/pb7811_redefined_and_overridden_methods; conformance:cases/11.7-METHOD-ID/pb7813_final_method_of_other_signature; conformance:cases/11.7-METHOD-ID/pb7813-final-method-of-same-signature",
  "editions": "2002,2014,2023",
  "notes": "§2023:11.7.3 SR3, first sentence: OVERRIDE needs a method \"with the same method resolution signature\" in a superclass. No method of the name is COBOL0838 (OverrideResolver.MarkRoster); a method of the name whose parameters or returning item are described by other clauses (a returning item of a subclass, a group opposite a PIC X(4)) is COBOL0838 from CheckSignatures (kb/Work PB7811), or COBOL0829 where SR9 refuses the pair. Second sentence: a FINAL superclass method is COBOL0839, an indirect FINAL ancestor included. An OVERRIDE whose only same-named method is a prototype of an implemented interface is COBOL0838, because the lookup is of superclasses.",
  "restricts": "yes",

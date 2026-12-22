@@ -100,19 +100,25 @@ internal static class OverrideResolver
                         + $" ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR3", "§2023:11.7.3 SR3", y2014: "§2014:11.7.2 SR3")})");
                 continue;
             }
-            // Where the signature decides, whether this is a redefinition is asked once every formal is described (CheckSignatures).
-            if (!m.HasOverride && !ResolvesBySignature(edition)) ReportRedefinition(sym, m, baseM, edition);
-            if (baseM.IsFinal)
-                edition.Error(DiagnosticCatalog.FinalMethodOverridden,
-                    $"class '{sym.DisplayName}': {kind}method '{m.SourceName}' overrides '{baseM.Owner.DisplayName}'."
-                    + $"'{baseM.SourceName}', which is declared FINAL — a FINAL method shall not be "
-                    + "overridden ("
-                    + edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR3 / §2002:11.6.3 GR3", "§2023:11.7.3 SR3 / §2023:11.7.4 GR3",
-                        y2014: "§2014:11.7.2 SR3 / §2014:11.7.3 GR3")
-                    + ")");
+            // Where the signature decides, whether this is a redefinition, and of a FINAL method, is asked once every formal is described (CheckSignatures).
+            if (!ResolvesBySignature(edition))
+            {
+                if (!m.HasOverride) ReportRedefinition(sym, m, baseM, edition);
+                if (baseM.IsFinal) ReportFinalOverridden(sym, m, baseM, edition);
+            }
             m.OverrideOf = baseM;
         }
     }
+
+    /// <summary>COBOL0839: <paramref name="m"/> of <paramref name="sym"/> overrides <paramref name="inherited"/>, which is FINAL (§2023:11.7.3 SR3, §2023:11.7.4 GR3).</summary>
+    private static void ReportFinalOverridden(OoClassSymbol sym, OoMethodSymbol m, OoMethodSymbol inherited, EditionContext edition) =>
+        edition.Error(DiagnosticCatalog.FinalMethodOverridden,
+            $"class '{sym.DisplayName}': {(m.IsFactory ? "factory " : "")}method '{m.SourceName}' overrides '{inherited.Owner.DisplayName}'."
+            + $"'{inherited.SourceName}', which is declared FINAL — a FINAL method shall not be "
+            + "overridden ("
+            + edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR3 / §2002:11.6.3 GR3", "§2023:11.7.3 SR3 / §2023:11.7.4 GR3",
+                y2014: "§2014:11.7.2 SR3 / §2014:11.7.3 GR3")
+            + ")");
 
     /// <summary>COBOL0837: <paramref name="m"/> redefines the inherited method <paramref name="inherited"/> without OVERRIDE.</summary>
     private static void ReportRedefinition(OoClassSymbol sym, OoMethodSymbol m, OoMethodSymbol inherited, EditionContext edition) =>
@@ -145,7 +151,8 @@ internal static class OverrideResolver
     /// superclass"; SR4 a): without it, "no inherited method shall have the same method resolution signature". So a method whose
     /// parameters or returning item are described by other clauses than those of every inherited method of its name (a returning item
     /// of a subclass, a group opposite a <c>PIC X(n)</c>) is a method of its own: it is declared without OVERRIDE, and SR9 alone relates
-    /// it to the inherited one. A pair SR9 refuses draws that one diagnostic (<see cref="OoConformance.ValidateOverrideSignatures"/>,
+    /// it to the inherited one. FINAL "indicates that this method shall not be overridden in any subclasses" (§2023:11.7.4 GR3), and such a method overrides
+    /// none, so an inherited FINAL method refuses only one of its own signature. A pair SR9 refuses draws that one diagnostic (<see cref="OoConformance.ValidateOverrideSignatures"/>,
     /// which runs before this). COBOL-2002 relates the two by name (§2002:11.6.2 SR3, SR4 a)), which <see cref="ResolveOverrides"/> asks.</summary>
     public static void CheckSignatures(OoClassTable table, SourceMap sources, EditionContext edition)
     {
@@ -160,6 +167,7 @@ internal static class OverrideResolver
                 var same = sym.Lineage().Skip(1).Select(c => c.OwnMethod(m.RosterKey, m.IsFactory))
                     .FirstOrDefault(b => b is not null && b.ResolutionSignature == m.ResolutionSignature);
                 if (!m.HasOverride && same is not null) ReportRedefinition(sym, m, same, edition);
+                if (same is { IsFinal: true }) ReportFinalOverridden(sym, m, same, edition);
                 if (!m.HasOverride || same is not null) continue;
                 if (OoConformance.MethodConformanceMismatches(table, edition.Edition, m, inherited, "", sym.Name, inherited.Owner.Name).Any()) continue;
                 edition.Error(DiagnosticCatalog.OverrideWithoutInheritedMethod,
