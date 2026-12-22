@@ -29,7 +29,7 @@ public sealed class ExceptionEngine
     public bool LastFatal { get; private set; }
 
     /// <summary>The file-connector key associated with the last EC-I-O exception (null for non-I-O conditions
-    /// and for an EC-I-O raised by RAISE / EXIT RAISING / GOBACK RAISING — §2023:15.28.4 RV1b).</summary>
+    /// and for an EC-I-O whose exception-name a RAISE, EXIT RAISING or GOBACK RAISING statement specifies — §2023:15.28.4 RV1b).</summary>
     public string? LastFile { get; private set; }
 
     /// <summary>The two-character I-O status associated with the last EC-I-O exception (§2023:15.28.4 RV1c).</summary>
@@ -199,7 +199,15 @@ public sealed class ExceptionEngine
 
     // ── GOBACK / EXIT … RAISING propagation (§2023:14.9.18 GR / §2023:14.6.13.1.3 #6 shape) ────────────────────────────
 
-    private (string Name, bool Fatal, string? Statement, string? Location, long For)? _propagated;
+    /// <summary>The condition a <c>GOBACK / EXIT … RAISING</c> staged for its activator. <paramref name="File"/> and
+    /// <paramref name="IoStatus"/> are the file connector and I-O status an EC-I-O condition is associated with: the LAST phrase sets
+    /// "that exception condition … to exist in the activating runtime element" (§2023:14.9.18.4 GR1b3a), the one raised, whose origin
+    /// is the input-output statement, so <c>FUNCTION EXCEPTION-FILE</c> gives its status and file-name there (§2023:15.28.4 RV1c). They
+    /// are null for a condition the RAISING phrase names (RV1b) and for one of no file.</summary>
+    private readonly record struct StagedCondition(
+        string Name, bool Fatal, string? Statement, string? Location, long For, string? File = null, string? IoStatus = null);
+
+    private StagedCondition? _propagated;
 
     // ── ⛔ A STAGED CONDITION NAMES THE ACTIVATION IT WAS STAGED FOR (Arm B) ──────────────────────
     // §2023:14.9.18.4 GR1b raises the condition "in the ACTIVATING runtime element if checking for that exception
@@ -236,7 +244,7 @@ public sealed class ExceptionEngine
     /// activator's declarative; they do not pre-empt the enablement question.</para></summary>
     public void SetPropagating(string name, bool fatal, string? statement = null, string? location = null)
     {
-        _propagated = (name.ToUpperInvariant(), fatal, statement, location, StagingFor);
+        _propagated = new(name.ToUpperInvariant(), fatal, statement, location, StagingFor);
         _propagatedObject = default;   // the slots are mutually exclusive — a name supersedes a staged object
     }
 
@@ -322,10 +330,10 @@ public sealed class ExceptionEngine
             // GR1b3a's third sentence — the fatality comes from the catalog (Table 13), never a literal here.
             bool fatal = !ExceptionCatalog.TryGet(RaisingNotSpecified, out var rns)
                 || rns.IsFatal;
-            _propagated = (RaisingNotSpecified, fatal, statement, location, StagingFor);
+            _propagated = new(RaisingNotSpecified, fatal, statement, location, StagingFor);
         }
         else
-            _propagated = (n, LastFatal, LastStatement, LastLocation, StagingFor);
+            _propagated = new(n, LastFatal, LastStatement, LastLocation, StagingFor, LastFile, LastIoStatus);
         _propagatedObject = default;   // the slots are mutually exclusive
     }
 
@@ -366,7 +374,7 @@ public sealed class ExceptionEngine
     /// running now.</summary>
     public void ConvertObjectPropagationToNamed()
     {
-        _propagated = (OoException, OoExceptionFatal, null, null, _activations.CurrentActivation);
+        _propagated = new(OoException, OoExceptionFatal, null, null, _activations.CurrentActivation);
         _propagatedObject = default;
     }
 
@@ -394,7 +402,8 @@ public sealed class ExceptionEngine
         if (_propagated is not { } p || !IsForThisActivation(p.For)) return false;   // not staged for THIS activation
         _propagated = null;
         if (!EcCheckingProfile.Of(activatorChecking).Enabled(p.Name)) return false;   // GR1b — not raised here
-        Set(p.Name, p.Fatal, p.Statement, p.Location);
+        if (p is { File: { } file, IoStatus: { } ioStatus }) SetIo(p.Name, p.Fatal, file, ioStatus, p.Statement, p.Location);
+        else Set(p.Name, p.Fatal, p.Statement, p.Location);
         name = p.Name;
         fatal = p.Fatal;
         return true;
@@ -1924,6 +1933,11 @@ public static class ExceptionState
 
     /// <inheritdoc cref="ExceptionEngine.LastFile"/>
     public static string? LastFile => E.LastFile;
+
+    /// <summary>The file connector key the last exception condition is associated with, or the empty string when it is associated with
+    /// none: the selectors' file operand (§2023:14.9.49.4 GR3c and d, "the exception condition is associated with file-name-2").</summary>
+    [GeneratedCodeCallable]
+    public static string AssociatedFile() => E.LastFile ?? "";
 
     /// <inheritdoc cref="ExceptionEngine.LastIoStatus"/>
     public static string? LastIoStatus => E.LastIoStatus;
