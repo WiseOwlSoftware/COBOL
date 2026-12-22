@@ -159,7 +159,7 @@ public sealed class MethodOmittedArgumentTests
     /// edition numbers it: §2002:9.3.7.1.2 GR8 and §2014:9.3.8.1.2 GR8.</summary>
     [Theory]
     [InlineData(2002, "§2002:9.3.7.1.2 GR8")]
-    [InlineData(2014, "§2014:9.3.8.1.2 item 8")]
+    [InlineData(2014, "§2014:9.3.8.1.2 GR8")]
     public void Implements_OptionalPresenceDiffers_0841(int edition, string citation)
         => EditionHarness.AssertHasDiagnostic(ErrorsOf("""
             IDENTIFICATION DIVISION.
