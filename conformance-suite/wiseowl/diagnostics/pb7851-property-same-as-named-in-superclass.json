@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2563: class 'R11PRP07C': property subject 'X': superclass 'R11PRP07B' already defines a property of that name"}

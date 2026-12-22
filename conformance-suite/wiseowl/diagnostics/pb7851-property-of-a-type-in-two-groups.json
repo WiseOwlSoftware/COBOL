@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2563: class 'R11PRP05C': property subject 'X' (which the TYPE or SAME AS clause of 'G' describes): the name 'X' is not unique in the object data"}
