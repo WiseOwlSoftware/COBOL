@@ -2,7 +2,7 @@
       *> id: l1c04_national_uniform_bytes
       *> rules: [GR-8.1.2-2, GR-8.1.2-p9, GR-8.1.2-p4, 2014-DOC-A.1-43,
       *>    2014-DOC-A.1-195]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -3,7 +3,7 @@
       *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3, GR-13.18.27.4-2,
       *>    GR-8.4.2.1-p2, GR-8.4.6.2.1-p3, GR-8.4.6.1-p5,
       *>    2014-GR-8.4.5.1-3]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:8.4.6.2.1 - a name duplicated across nested programs

@@ -4,7 +4,7 @@
 *>    2014-GR-12.3.6.3-17, 2014-GR-14.6.12.1.5-T14.65, 2014-GR-A.3-19,
 *>    2014-DOC-A.1-39, 2014-DOC-A.1-62, 2014-DOC-A.4.8-1,
 *>    2014-FMT-12.3.6.1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO 15.85.4 rule 2: "If the cultural ordering table is not available on the processor, or the specified

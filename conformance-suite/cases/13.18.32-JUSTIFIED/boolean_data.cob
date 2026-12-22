@@ -2,7 +2,7 @@
 *> id: boolean_data
 *> rules: [GR-13.18.32.4-2, GR-13.18.40.4-8, GR-14.6.8.6-p1,
 *>    2014-GR-14.6.8.5-p1, 2014-GR-13.18.32.3-2, 2014-SR-13.18.32.2-3]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

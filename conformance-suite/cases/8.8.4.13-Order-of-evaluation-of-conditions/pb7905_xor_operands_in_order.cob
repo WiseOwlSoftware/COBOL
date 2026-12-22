@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7905_xor_operands_in_order
-      *> rules: [GR-8.8.4.13-1, GR-8.8.4.13-2]
+      *> rules: [GR-8.8.4.13-p1, GR-8.8.4.13-1, GR-8.8.4.13-2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

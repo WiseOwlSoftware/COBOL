@@ -3,7 +3,7 @@
       *> rules: [AR-15.44.3-1, RV-15.44.4-1, RV-15.49.4-1, FMT-15.44.2,
       *>    FMT-15.49.2, GR-15.6-p4, 2014-RV-15.6-T22.34,
       *>    2014-RV-15.6-T22.39]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:15.44.4 RV1 — FUNCTION INTEGER returns "the greatest integer less than or equal to the value of

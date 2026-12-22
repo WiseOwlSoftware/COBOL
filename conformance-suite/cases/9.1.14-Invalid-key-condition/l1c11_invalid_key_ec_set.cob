@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c11_invalid_key_ec_set
       *> rules: [GR-9.1.14-1, GR-14.7.3-p1, 2014-GR-9.1.12-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:9.1.14 1) — invalid key: I-O status set and, if enabled,

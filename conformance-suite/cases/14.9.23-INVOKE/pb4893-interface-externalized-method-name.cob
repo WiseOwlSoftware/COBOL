@@ -2,7 +2,7 @@
 *> id: pb4893-interface-externalized-method-name
 *> rules: [GR-14.9.23.4-2, GR-8.3.2.2-p15, 2014-SR-8.3.1.1.1-L3.6,
 *>    2014-GR-11.7.3-1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> kb/Work PB4893: literal-1 names the method to invoke "as described in 8.3.2.2, User-defined words" (GR 2a), that is by
