@@ -680,6 +680,35 @@ public sealed class CopyProcessor(
         return w.Finish();
     }
 
+    /// <summary>The COPY statements of <paramref name="mapped"/>, text in the FALSE PATH of an IF or EVALUATE directive, read
+    /// for their syntax alone: "COPY statements" are among the elements that "shall be syntactically correct in the initial
+    /// source text and library text" (§2002:7.1; §2014:7.2; §2023:7.2.1), and the false path is part of that text, though
+    /// its lines "may be omitted from the expanded compilation group". Each statement is parsed in its general format by
+    /// <see cref="ParseCopyStatement"/>, the parse of an included one, with every syntax diagnostic it gives; its library text
+    /// is never looked up or incorporated, so a false-path COPY of a library text that does not exist is no error.
+    /// Returns the span of each statement (its COPY word to just past its separator period), whose text-words the
+    /// statement's parse has already judged.</summary>
+    internal List<(int Start, int End)> CheckOmittedCopyStatements(MappedText mapped)
+    {
+        var spans = new List<(int Start, int End)>();
+        string text = mapped.Text;
+        var edition = EditionInfo.Of(dialectLevel, permissive);
+        for (int pos = 0; pos < text.Length;)
+        {
+            int copyIdx = FindStatementKeyword(text, pos, "COPY", edition, glued => ReportPlacement(mapped.LocateAt(glued),
+                "COPY is glued to the character-string before it (no space follows the period, comma or semicolon), "
+                + "so it forms no COPY statement — " + CopyPrecedingRule));
+            if (copyIdx < 0) break;
+            if (copyIdx > 0 && !CobolSpace.IsSeparator(text[copyIdx - 1]))
+                ReportPlacement(mapped.LocateAt(copyIdx), $"COPY is not preceded by a space (it follows '{text[copyIdx - 1]}') — "
+                    + CopyPrecedingRule);
+            int end = Math.Max(ParseCopyStatement(mapped, copyIdx).End, copyIdx + "COPY".Length);
+            spans.Add((copyIdx, end));
+            pos = end;
+        }
+        return spans;
+    }
+
     private static bool RestOfLineBlank(string text, int from)
     {
         for (int i = from; i < text.Length && text[i] != '\n'; i++)

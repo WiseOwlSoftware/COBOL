@@ -45,6 +45,11 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     /// where constant-name-1 is written", and GR2 — its class and category are those of "the literal represented by
     /// compilation-variable-name-1" (<see cref="CtValue.Category"/>).</item>
     /// </list>
+    /// The value is the one step 2b of text manipulation substitutes (§2002:7.1 GR2b "substitution of compilation-variable
+    /// values into constant entries", §2014:7.2, §2023:7.2.1): step 2 runs in encounter order, so the definition in force where
+    /// the entry stands is the one it meets, and it runs BEFORE the REPLACE statements of step 3, so the text stage keeps
+    /// every REPLACE operand off the name read here (<c>ConstantEntryFromPhrase.SubstitutedOperands</c>) and the word is the
+    /// one the source wrote.
     /// The name lives in the compilation-variable namespace, never the data division's: §2023:8.3.2.2 1) lets it be spelled
     /// like any other user-defined word, so <c>FROM CQ</c> beside <c>01 CQ CONSTANT AS …</c> reads the variable.
     /// A numeric variable's text is the directive's literal, written with a period (NOTE 4 of §2023:12.3.7.4 — directives are
