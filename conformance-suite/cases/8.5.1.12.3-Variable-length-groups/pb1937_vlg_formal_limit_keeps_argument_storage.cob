@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1937_vlg_formal_limit_keeps_argument_storage
-*> rules: []
-*> accept: [2014]
+*> rules: [GR-8.5.1.12.3-p1]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

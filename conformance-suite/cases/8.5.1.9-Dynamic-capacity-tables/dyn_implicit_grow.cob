@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: dyn_implicit_grow
-*> rules: [GR-8.5.1.9.1-1]
-*> accept: [2014]
+*> rules: [GR-8.5.1.9.1-1, SR-8.5.1.9.2-p1, GR-8.5.1.9.3-p1]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

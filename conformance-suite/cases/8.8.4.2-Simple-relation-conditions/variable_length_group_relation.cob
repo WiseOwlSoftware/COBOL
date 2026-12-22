@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: variable_length_group_relation
 *> rules: [GR-8.8.4.2.1-13, GR-8.8.4.2.17-p1, GR-8.8.4.2.17-p2,
-*>    GR-8.8.4.2.1-p6]
+*>    GR-8.8.4.2.1-p6, GR-8.5.1.11.2-p1, SR-8.5.1.11.3-p1]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
