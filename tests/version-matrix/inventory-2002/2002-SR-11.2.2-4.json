@@ -3,6 +3,6 @@
  "rule-digest": "25fe9948fd21",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder.Build",
- "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-SR-11_2_2-4-2; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-SR-11_2_2-4-3",
- "notes": "§2002:11.2.2 SR4: \"Class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or indirectly.\" GENC inherits from MIDC, which inherits from XC1, an expansion of GENC. §2002:11.2.2 SR4, the legal side: a parameterized class inherits from a class that expands no form of it, and a program uses its expansion."
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-SR-11_2_2-4-2; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-SR-11_2_2-4-3; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb7685-inherits-from-own-expansion",
+ "notes": "§2002:11.2.2 SR4: \"Class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or indirectly.\" GENC inherits from MIDC, which inherits from XC1, an expansion of GENC. §2002:11.2.2 SR4, the legal side: a parameterized class inherits from a class that expands no form of it, and a program uses its expansion. A parameterized class that inherits from its own expansion is refused COBOL2791, named as the definition (kb/Work PB7685)."
 }

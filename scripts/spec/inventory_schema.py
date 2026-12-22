@@ -1136,6 +1136,10 @@ class Derivation:
                 return [Refusal("quote-not-in-rule",
                                 f"determination '{entry.key}': the quotation {quote!r} is not in the text of {rid} in "
                                 "its edition's catalog")]
+            if len(quote.split()) < 4 and spaced(quote) != spaced(own[1]):
+                return [Refusal("quote-too-short",
+                                f"determination '{entry.key}': the quotation {quote!r} has under four words and is not "
+                                f"the whole text of {rid}")]
             return []
         return [Refusal("unknown-check",
                         f"determination '{entry.key}': arm {entry.arm} declares check '{check}', which this "

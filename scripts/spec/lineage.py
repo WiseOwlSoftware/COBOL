@@ -596,6 +596,8 @@ def self_test() -> int:
             ('explains 1985-SR-VI.5.8.3-9: "the statement on the receiving item"', "unknown-rule", "a rule no catalog has"),
             (f'explains {target_rule}: "the statement on the receiving item"', "unknown-rule", "another edition's rule"),
             (f'explains {rid}: "the statement on the receiving item"', "explains-itself", "the row itself"),
+            ('describes the standard\'s kinds of statement: "is undefined"', "quote-too-short",
+             "under four words of a longer text"),
             ('describes the standard\'s text: "on the receiving item is undefined"', "names-shape",
              "a <what> under ten characters")):
         informing(names)
