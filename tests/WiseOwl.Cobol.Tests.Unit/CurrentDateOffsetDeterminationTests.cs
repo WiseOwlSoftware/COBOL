@@ -178,8 +178,14 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
         finally { RunUnit.Current.Clock = prior; }
     }
 
-    [Fact]
-    public void WhenCompiled_AndCurrentDate_AgreeOnPositions17To21_UnderOneClock()
+    /// <summary>At every edition: the 1989 amendment and each later standard print the one table for WHEN-COMPILED (§1989:A.2.46.3 RV1,
+    /// §2002:15.80.2 RV1, §2014:15.92.2 RV1, §2023:15.99.3 RV1).</summary>
+    [Theory]
+    [InlineData(85)]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void WhenCompiled_AndCurrentDate_AgreeOnPositions17To21_UnderOneClock(int edition)
     {
         // §2023:15.99.3 RV1's table is character-for-character §2023:15.21.3 RV1's, and the determination is stated ONCE for
         // both — which is only legitimate if the two paths really share the formatter. They are independent
@@ -208,7 +214,7 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
         try
         {
             CompilationInputs.CompileClock = () => at;
-            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(edition), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(result.Success, string.Join("\n", result.Errors));
             generated = File.ReadAllText(result.GeneratedCsPath!);
         }
