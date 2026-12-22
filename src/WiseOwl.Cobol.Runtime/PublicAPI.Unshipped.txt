@@ -1856,6 +1856,7 @@ static WiseOwl.Cobol.Runtime.FunctionValueField.OfItem(WiseOwl.Cobol.Runtime.Cob
 static WiseOwl.Cobol.Runtime.FunctionValueField.OfLiteral(WiseOwl.Cobol.Runtime.CobolDec value, int digits, int scale, bool signed) -> WiseOwl.Cobol.Runtime.FunctionValueField
 static WiseOwl.Cobol.Runtime.FunctionValueField.OfValue(WiseOwl.Cobol.Runtime.CobolDec value) -> WiseOwl.Cobol.Runtime.FunctionValueField
 static WiseOwl.Cobol.Runtime.FunctionValueField.OfWide(WiseOwl.Cobol.Runtime.CobolWide value, int scale) -> WiseOwl.Cobol.Runtime.FunctionValueField
+static WiseOwl.Cobol.Runtime.FunctionValueField.OfWideItem(WiseOwl.Cobol.Runtime.CobolWide value, int scale, in WiseOwl.Cobol.Runtime.NumProfile item, int positions, int bytes) -> WiseOwl.Cobol.Runtime.FunctionValueField
 static WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Parse(string? text) -> WiseOwl.Cobol.Runtime.Globalization.LocaleTag!
 static WiseOwl.Cobol.Runtime.Globalization.LocaleTag.PredefinedCulture(string! baseTag) -> System.Globalization.CultureInfo?
 static WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Root.get -> WiseOwl.Cobol.Runtime.Globalization.LocaleTag!

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
 
 
@@ -123,6 +124,37 @@ public static class ArithmeticModes
             "ARITHMETIC IS STANDARD-BINARY is declined at bind (COBOL0806); no expression is evaluated under it"),
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no intermediate precision for this mode"),
     };
+
+    /// <summary>⛔ THE ONE RULE OF the decimal engine's mode under the options in force: the INTERMEDIATE ROUNDING clause's, and under ARITHMETIC
+    /// IS STANDARD truncation (§2002:8.8.1.3.2 cuts each result to 32 digits) unless the clause says PROHIBITED (§2014:8.8.1.3.1.3.3).</summary>
+    public static CobolRounding IntermediateRoundingOf(OptionsModel options) =>
+        options.Arithmetic == ArithmeticMode.Standard && options.IntermediateRounding != CobolRounding.Prohibited
+            ? CobolRounding.Truncation
+            : options.IntermediateRounding;
+
+    /// <summary>⛔ A FUNCTION'S RETURNED VALUE THE BINDER COMPUTED, AS THE MODE'S INTERMEDIATE HOLDS IT: under a standard mode "the returned value for
+    /// numeric and integer functions is contained in a temporary standard data item in the intermediate form defined for the arithmetic mode in effect"
+    /// (§2023:15.4.1, §2014:15.4.1, §2002:15.3.1), so HIGHEST-ALGEBRAIC of a 16-byte unsigned binary item is 2**128 - 1 rounded to the 34 digits of the
+    /// SDIDI (§2023:8.8.1.5.2 GR1) - the NOTE of §2023:15.43.1 sends a program that wants the exact extreme to the SET statement. <paramref name="text"/> is a
+    /// canonical literal of either form, and so is the result; one the intermediate holds comes back as it is. Under INTERMEDIATE
+    /// ROUNDING IS PROHIBITED an inexact value leaves the result undefined (§2023:11.9.11.2 GR3d): the text stays, and an arithmetic or relational
+    /// operand raises EC-SIZE-TRUNCATION where it converts it.</summary>
+    public static string ReturnedValueText(string text, OptionsModel options)
+    {
+        if (!IsDecimalEngine(options.Arithmetic) || !NumericLiteral.TryParse(text, out var parts) || !parts.TryExponent(out int exponent)) return text;
+        var mode = IntermediateRoundingOf(options);
+        string digits = parts.Digits.TrimStart('0');
+        if (digits.Length <= IntermediateSignificantDigits(options.Arithmetic) || mode == CobolRounding.Prohibited
+            || !UInt128.TryParse(digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out UInt128 magnitude))
+            return text;
+        var held = CobolDec.FromUnsigned(magnitude, parts.Scale - exponent, mode);
+        if (options.Arithmetic == ArithmeticMode.Standard) held = held.ToSidi(mode);
+        string rounded = held.Sig.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string significand = parts.IsFloating ? $"{rounded[0]}.{(rounded.Length > 1 ? rounded[1..] : "0")}E{held.Exp + rounded.Length - 1:+0;-0}"
+            : held.Exp >= 0 ? rounded + new string('0', held.Exp)
+            : rounded.PadLeft(1 - held.Exp, '0').Insert(Math.Max(rounded.Length, 1 - held.Exp) + held.Exp, ".");
+        return parts.Negative ? "-" + significand : significand;
+    }
 
     /// <summary>⛔ THE MAGNITUDE PAST WHICH TEST-NUMVAL-F REPORTS THE EXPONENT'S FIRST DIGIT, as the largest admitted ADJUSTED
     /// exponent (the exponent of the most significant digit), or null where the edition and mode state no such leg. §2014:15.88.3 RV1 NOTE 6: "If standard arithmetic, standard-decimal arithmetic, or standard-binary arithmetic is
