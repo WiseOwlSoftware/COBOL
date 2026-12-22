@@ -3,8 +3,8 @@
  "rule-digest": "d2ad067dd464",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit",
- "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name; conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name_2014; conformance:cases/11.5-FUNCTION-ID/GR-11_5_4-1",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name; conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name_2014; conformance:cases/11.5-FUNCTION-ID/GR-11_5_4-1; conformance:cases/11.5-FUNCTION-ID/function_externalized_by_its_literal",
  "editions": "2002,2014,2023",
- "notes": "User-function-name-1 names the function and literal-1 externalizes it: FUNCTION user-function-name activates the definition through the declared WORD (8.4.6.6 / 8.4.6.7) while the unit registers in the run unit under its externalized name, which UserFunctionSignature.Externalized carries to the emitted activation so the two cannot drift. kb/Work PB303.",
+ "notes": "User-function-name-1 names the function and literal-1 externalizes it: FUNCTION user-function-name activates the definition through the declared WORD (8.4.6.6 / 8.4.6.7) while the unit registers in the run unit under its externalized name, which UserFunctionSignature.Externalized carries to the emitted activation so the two cannot drift. kb/Work PB303. The definition's literal is shown by function_externalized_by_its_literal: FUNCTION TWICE AS \"DBLEXT\" runs the function whose definition says AS \"DBLEXT\", and without that literal the answer is another function's. pb303_as_externalized_name and GR-11_5_4-1 write the same word in both places and do not show it.",
  "facility": "construct:function-definition-2002"
 }

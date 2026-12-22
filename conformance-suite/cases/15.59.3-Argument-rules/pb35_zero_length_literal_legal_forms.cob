@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb35_zero_length_literal_legal_forms
-*> rules: [GR-8.5.4-8]
+*> rules: [AR-15.59.3-3]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
