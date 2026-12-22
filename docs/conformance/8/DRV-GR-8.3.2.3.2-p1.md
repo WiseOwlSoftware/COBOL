@@ -1,0 +1,3 @@
+---
+cells: ["DRV-GR-8.3.2.3.2-p1", "unpopulatable-antecedent", "WiseOwl defines no call-convention-name: the admissible set of >>CALL-CONVENTION is COBOL alone, any other word is COBOL1911", "The row says what a call-convention-name identifies, and no program can hold one here: the implementor's set of them is empty (DOC-A.1-68) and the directive with any other word is refused, as case pb1383-call-convention-undefined-name shows. The effect of a named convention on externalized names is carried by the CALL-CONVENTION directive rules (§2023:8.3.2.3.2 p1). The independent refuter of the row upheld that it states no obligation a program can observe.", "claude: 2026-12-22", "tests/version-matrix/derivation-refutations/inventory-2023-lane-g.jsonl"]
+---
