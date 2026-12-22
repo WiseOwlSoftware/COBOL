@@ -3051,8 +3051,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (isFunctionPointer && restrictedPrototypeName is null && !usageRefused)
             Edition.Error(DiagnosticCatalog.PrototypePointerRestriction, $"{entryWhere}: USAGE FUNCTION-POINTER "
                 + "shall be followed by [TO] function-prototype-name — the operand is not bracketed in the general "
-                + "format (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.58.1", "§2023:13.18.60.2", y2014: "§2014:13.18.60.1") + "), and §2023:13.18.60.4 GR26 takes every function-pointer's signature "
-                + "restriction from it");
+                + "format (ISO " + Edition.Edition.CiteFrom2014("§2014:13.18.60.1", "§2023:13.18.60.2") + "), and "
+                + Edition.Edition.CiteRuleFrom2014("§2014:13.18.60.3 GR25", "§2023:13.18.60.4 GR26") + " takes every function-pointer's "
+                + "signature restriction from it");
 
         // (2) §2023:13.18.60.3 SR18 and SR19 — ONE sentence written twice, so ONE screen: "If {type-name-1 |
         // program-prototype-name-1} is specified, the TYPEDEF clause shall be specified for the subject of the
@@ -3231,10 +3232,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             string? crViolation =
                 level != 1
                     ? "the CONSTANT RECORD clause may be specified only in a data description entry whose "
-                      + "level-number is 1 (ISO §2023:13.16.3 SR6)"
+                      + "level-number is 1 (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR6", "§2023:13.16.3 SR6") + ")"
                 : redefinesTargetName is not null
                     ? "REDEFINES shall not be specified in the same data description entry as the CONSTANT "
-                      + "RECORD clause (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR3", "§2023:13.16.3 SR3", y2014: "§2014:13.16.2 SR3") + ")"
+                      + "RECORD clause (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR3", "§2023:13.16.3 SR3") + ")"
                 // ⛔ SR13 ¶1 over the WRITTEN clause set: an `||` chain would list five of the
                 // rule's EIGHT excluded clauses — DYNAMIC LENGTH, select-when and the validation clauses would be
                 // missing, and no amount of care would keep a hand list complete as the grammar grew.

@@ -463,7 +463,7 @@ public static class MoveTable16
     public static string? SenderClassRefusal(BoundOperand sender, EditionInfo edition, bool procedureDivisionStatement = true) =>
         Sr1ClassRefusal(edition, IntrinsicArgumentRules.ClassOf(sender),
             sender is BoundComputedOperand { Expr: BoundIntrinsicCall ic }
-                ? $"§2023:15.2 item 6 — FUNCTION {ic.Sig.Name} over index arguments is an INDEX function, of the "
+                ? $"{edition.CiteFrom2002("§2002:15.1 GR6", "§2023:15.2 item 6", y2014: "§2014:15.2 GR6")} — FUNCTION {ic.Sig.Name} over index arguments is an INDEX function, of the "
                   + "class and category index"
                 : null,
             procedureDivisionStatement);

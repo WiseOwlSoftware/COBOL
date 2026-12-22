@@ -510,16 +510,19 @@ public sealed class ExternalRepositoryResolutionTests
         END PROGRAM R2103O.
         """;
 
-    [Fact]   // REPO-11 (§2023:6.4): the entry's formal is an object reference to a class neither this group nor any entry has.
-    public void AnEntryNamingAClassNoEntryPublishes_IsRepo11()
+    [Theory]   // REPO-11 (§2023:6.4): the entry's formal is an object reference to a class neither this group nor any entry has.
+    [InlineData(2002, "(ISO §2002:12.2.7.3 GR6)")]
+    [InlineData(2014, "(ISO §2014:12.3.7.3 GR6)")]
+    [InlineData(2023, "(ISO §2023:12.3.8.4 GR6)")]
+    public void AnEntryNamingAClassNoEntryPublishes_IsRepo11(int edition, string cite)
     {
         WithDirectory("repo-11", dir =>
         {
             // The class is published by an assembly of its own (a class the entry's own assembly or another one
             // publishes is IMPORTED, so it is answered); the program's assembly is the only place searched.
             string classes = Path.Combine(dir, "classes"), programs = Path.Combine(dir, "programs");
-            Assert.True(Compile(classes, "R2103K", ClassOnly).Success);
-            var library = Compile(programs, "R2103O", ProgramOfTheClass, repositories: [classes]);
+            Assert.True(Compile(classes, "R2103K", ClassOnly, edition: edition).Success);
+            var library = Compile(programs, "R2103O", ProgramOfTheClass, repositories: [classes], edition: edition);
             Assert.True(library.Success, Codes(library));
             var r = Compile(dir, "R2103U", """
                 IDENTIFICATION DIVISION.
@@ -531,9 +534,10 @@ public sealed class ExternalRepositoryResolutionTests
                 PROCEDURE DIVISION.
                     GOBACK.
                 END PROGRAM R2103U.
-                """, repositories: [programs]);
+                """, repositories: [programs], edition: edition);
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5971", StringComparison.Ordinal) && e.Contains("R2103K", StringComparison.Ordinal));
+            Assert.Contains(r.Errors, e => e.Contains("COBOL5971", StringComparison.Ordinal) && e.Contains("R2103K", StringComparison.Ordinal)
+                && e.Contains(cite, StringComparison.Ordinal));
         });
     }
 
