@@ -26,5 +26,11 @@
   Enterprise COBOL have no parameterized interfaces or classes, so CLAUDE.md rule 1's precedence offers nothing below the
   ISO text. Refusals: COBOL0859 (USE AFTER EXCEPTION OBJECT), COBOL0813 (USAGE OBJECT REFERENCE) and COBOL0823 (INVOKE,
   whose wording does not yet state this ground); their text cites 2023 rules at every edition, a PB4950
-  instance at 2002 and 2014. The owner may overturn this determination; overturning it means implementing the
+  instance at 2002 and 2014. **A reference inside
+  the parameterized definition itself** is refused as well. §2002:12.2.7.2 SR5 (SR8 for an interface) says that there
+  "references to class-name-1 are to that class definition", so the name denotes the skeleton and nothing else; the
+  class an EXPANDS phrase creates is made "by replacing each specification of the formal parameter by the corresponding
+  actual parameter" (§2002:12.2.7.3 GR5), which replaces no occurrence of the class's own name. Inside the expansion
+  the name would still denote the skeleton, a class of no object, so an item typed by it could hold only NULL. A class
+  that links objects of its own expansion writes ACTIVE-CLASS or a universal object reference. The owner may overturn this determination; overturning it means implementing the
   unexpanded reference at `--std 2002` only.

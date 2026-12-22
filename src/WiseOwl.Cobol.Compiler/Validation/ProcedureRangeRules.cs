@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// ⛔ THE PROCEDURE-REGION RULES OF THE BOUND PROGRAM (DESIGN-architecture-review §8.3 (6)): the
 /// statement-placement rules whose region is a SORT or MERGE procedure (§2023:14.9.40.3 SR3, §2023:14.9.24.3 SR1, §2023:14.9.7.3 SR2,
 /// §2023:14.9.36.3 SR2), the range of a SORT or MERGE procedure at COBOL-85 (§1985:XI.4.2.3 SR2, §1985:XI.4.3.3 SR3, with the CALL
-/// reach of §1985:XI.4.4.4 GR7, GR10), and the PERFORM range of a USE BEFORE REPORTING procedure (§1985:XIII.4.9.3 SR3). They read a
+/// reach of §1985:XI.4.4.4 GR7, GR10), the RELEASE of a merge file from COBOL-2002 (§2023:9.1.20), and the PERFORM range of a USE BEFORE REPORTING procedure (§1985:XIII.4.9.3 SR3). They read a
 /// whole-program procedure analysis, not a construct's edition, so they are their own type beside the edition gate that calls them
 /// (<see cref="VersionConformancePass"/>, at the point of its walk it always called them, so the diagnostic order is the walk's).
 /// The MERGE removal keeps reporting through <see cref="ConstructRegistry.VerdictAt"/>. The binder legs of the same rule family
@@ -27,18 +27,68 @@ internal sealed class ProcedureRangeRules
     private readonly IDiagnosticSink _sink;
 
     /// <summary>The group's programs a CALL reaches from an input or output procedure's range (<see cref="CalledFromRange"/>), read by
-    /// <see cref="GateReleaseReturnRange"/>; empty where the caller passes no units (COBOL-2002 and later, where that gate is not asked).</summary>
+    /// <see cref="GateReleaseReturnRange"/>; empty from COBOL-2002, where that gate is not asked.</summary>
     private readonly Dictionary<BoundProgram, HashSet<(FileModel File, bool Release)>> _calledFromRange;
+
+    /// <summary>The merge files of the group: the sort-merge files a MERGE statement and no SORT statement names (<see cref="MergeOnlyFiles"/>).</summary>
+    private readonly HashSet<FileModel> _mergeOnlyFiles;
 
     /// <summary>Each program's one <see cref="SortMergeProcedures"/> (<see cref="ProceduresOf"/>).</summary>
     private readonly Dictionary<BoundProgram, SortMergeProcedures> _procedures = new(ReferenceEqualityComparer.Instance);
 
-    /// <param name="callGraphUnits">The group's units whose CALL graph extends a RELEASE / RETURN range, or null when no rule reads it.</param>
-    public ProcedureRangeRules(EditionInfo edition, IDiagnosticSink sink, IReadOnlyList<BoundUnit>? callGraphUnits)
+    /// <param name="units">The group's units, whose CALL graph extends a RELEASE / RETURN range at COBOL-85 (§1985:XI.4.4.4 GR7, GR10).</param>
+    /// <param name="programs">Every bound program of the group, a class's OBJECT and FACTORY halves included: their SORT and MERGE statements
+    /// say which sort-merge files are merge files from COBOL-2002.</param>
+    public ProcedureRangeRules(EditionInfo edition, IDiagnosticSink sink, IReadOnlyList<BoundUnit> units, IEnumerable<BoundProgram> programs)
     {
         _edition = edition;
         _sink = sink;
-        _calledFromRange = callGraphUnits is null ? [] : CalledFromRange(callGraphUnits);
+        _calledFromRange = edition.Year < 2002 ? CalledFromRange(units) : [];
+        _mergeOnlyFiles = edition.Year < 2002 ? [] : MergeOnlyFiles(programs);
+    }
+
+    /// <summary>⛔ §2023:9.1.20 p2 — A RELEASE STATEMENT DOES NOT REFERENCE A MERGE FILE (COBOL7681, from COBOL-2002): "The only statements that
+    /// may reference a merge file are the RETURN and MERGE statements." The specific prohibition narrows §2023:14.9.32.3 SR1, which
+    /// admits the record of any sort-merge file description entry; the run-time EC-FLOW-RELEASE of §2023:14.9.32.4 GR1 stays for
+    /// a sort file's RELEASE executed outside its input procedure.</summary>
+    public void GateReleaseOfMergeFile(BoundProgram prog)
+    {
+        if (_mergeOnlyFiles.Count == 0) return;
+        foreach (var (node, file, release, _) in ProceduresOf(prog).Uses)
+        {
+            if (!release || !_mergeOnlyFiles.Contains(file)) continue;
+            using var at = _sink.At(node.At);
+            string rule = _edition.CiteRuleFrom2002("§2002:9.1.17", "§2023:9.1.20", y2014: "§2014:9.1.17");
+            _sink.Report(new EditionDiagnostic(DiagnosticCatalog.ReleaseOfMergeFile.Code, DiagnosticSeverity.Error,
+                DiagnosticCatalog.ReleaseOfMergeFile.Id,
+                $"a RELEASE statement names the record of '{file.DisplayName}', a merge file: a MERGE statement names '{file.DisplayName}' and no SORT "
+                    + $"statement does ({rule}: \"The only statements that may reference a merge file are the RETURN and MERGE statements.\")",
+                "RELEASE", rule));
+        }
+    }
+
+    /// <summary>The sort-merge files of the group that a MERGE statement names and no SORT statement does. The question is the group's, not one
+    /// program's: every method of an object shares the SDs of its OBJECT paragraph, and a contained program names an SD's record through the
+    /// record's own GLOBAL clause, so a SORT in either is as good as one beside the MERGE. A refused SORT or MERGE counts as a SORT: it has its own diagnostic, and a RELEASE of its file is no cascade.</summary>
+    private static HashSet<FileModel> MergeOnlyFiles(IEnumerable<BoundProgram> programs)
+    {
+        var merged = new HashSet<FileModel>(ReferenceEqualityComparer.Instance);
+        var sorted = new HashSet<FileModel>(ReferenceEqualityComparer.Instance);
+        void Collect(BoundStatement s)
+        {
+            switch (s)
+            {
+                case BoundMerge mg: merged.Add(mg.File); break;
+                case BoundSort so: sorted.Add(so.File); break;
+                case BoundRejected { RefusedSortMerge: { } rf }: sorted.Add(rf.File); break;
+            }
+            foreach (var c in s.StatementChildren()) Collect(c);
+        }
+        foreach (var program in programs)
+            foreach (var paragraph in program.Paragraphs)
+                foreach (var stmt in paragraph.Statements) Collect(stmt);
+        merged.ExceptWith(sorted);
+        return merged;
     }
 
     /// <summary>⛔ §1985:XI.4.2.3 SR2 AND §1985:XI.4.3.3 SR3 — A RELEASE STATEMENT IS WITHIN THE RANGE OF AN INPUT PROCEDURE OF A SORT NAMING
