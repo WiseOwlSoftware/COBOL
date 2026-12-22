@@ -568,8 +568,10 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             : pic.HoldsSign;
         if (signedLiteral && !signBearing)
         {
+            // The numeric-edited data item with a representation of a sign is COBOL-2023's addition: the earlier texts admit a signed
+            // numeric data item alone.
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: a signed numeric literal in the VALUE clause "
-                + $"requires a signed numeric or sign-bearing numeric-edited subject ('{raw.Trim()}'; {Edition.Edition.CiteRule("§1985:VI.5.15.3 SR2", "§2023:13.18.63.3 SR3",
+                + $"requires a signed numeric {Edition.Edition.Cite("", "or sign-bearing numeric-edited ", y2002: "", y2014: "")}subject ('{raw.Trim()}'; {Edition.Edition.CiteRule("§1985:VI.5.15.3 SR2", "§2023:13.18.63.3 SR3",
                     y2002: "§2002:13.16.61.2 SR3",
                     y2014: "§2014:13.18.63.2 SR3")})");
             return;

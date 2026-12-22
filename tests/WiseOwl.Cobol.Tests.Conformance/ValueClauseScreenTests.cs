@@ -39,8 +39,14 @@ public sealed class ValueClauseScreenTests
     /// <summary>The editions that have the CONSTANT RECORD clause, a COBOL-2014 introduction (VCR row 7.48): at 2002 it is COBOL0900, so a rule about its content does not apply there.</summary>
     private static readonly int[] WithConstantRecord = [2014, 2023];
 
-    /// <summary>The sign rule's phrase, every edition's (§2023:13.18.63.3 SR3; at COBOL-85 §1985:VI.5.15.3 SR2, kb/Work PB4950).</summary>
-    private const string SignRule = "requires a signed numeric or sign-bearing numeric-edited subject";
+    /// <summary>The sign rule, asked at every edition: until COBOL-2014 "the subject of the entry shall be a signed numeric data item"
+    /// (§2002:13.16.61.2 SR3, §2014:13.18.63.2 SR3; at COBOL-85 §1985:VI.5.15.3 SR2), and COBOL-2023 adds "a numeric-edited data item with a
+    /// representation of a sign" (§2023:13.18.63.3 SR3).</summary>
+    private static void RejectsTheSign(string source)
+    {
+        Rejects(source, "requires a signed numeric subject", 85, 2002, 2014);
+        Rejects(source, "requires a signed numeric or sign-bearing numeric-edited subject", 2023);
+    }
 
     private static void Rejects(string source, string code, params int[] editions)
     {
@@ -135,7 +141,7 @@ public sealed class ValueClauseScreenTests
     {
         Rejects(Prog("VCS586A", "01 W PIC 9(2).\n   88 C-BIG VALUE 12345."), "COBOL1625");
         Rejects(Prog("VCS586B", "01 W PIC 9(2).\n   88 C-R VALUE 1 THRU 12345."), "COBOL1625");
-        Rejects(Prog("VCS586C", "01 W PIC 9(2).\n   88 C-N VALUE -1."), SignRule);
+        RejectsTheSign(Prog("VCS586C", "01 W PIC 9(2).\n   88 C-N VALUE -1."));
         Rejects(Prog("VCS586D", "01 W PIC 9(2)V9.\n   88 C-F VALUE 1.25."), "COBOL1625");
         Rejects(Prog("VCS586E", "01 W PIC 9(2).\n   88 C-T VALUE 1 WHEN SET TO FALSE 500."), "COBOL1625", Post85);
     }
@@ -175,7 +181,7 @@ public sealed class ValueClauseScreenTests
     public void ReportLiteral_OutsideThePrintableItemsRange_IsRejected()
     {
         Rejects(Report("VCSR1", "        03  COLUMN 1 PIC 9(2) VALUE 12345."), "COBOL1625");
-        Rejects(Report("VCSR2", "        03  COLUMN 1 PIC 9(2) VALUE -3."), SignRule);
+        RejectsTheSign(Report("VCSR2", "        03  COLUMN 1 PIC 9(2) VALUE -3."));
         // SR2's class half: before the funnel this leaked Roslyn CS0103 against the generated C#.
         Rejects(Report("VCSR3", "        03  COLUMN 1 PIC 9(2) VALUE \"AB\"."), "COBOL1657");
     }
