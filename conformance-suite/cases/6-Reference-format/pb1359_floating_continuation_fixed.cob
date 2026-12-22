@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb1359_floating_continuation_fixed
       *> rules: [GR-6.1-1, SR-6.2.3.2-4, SR-6.3.4-2, SR-6.3.5-2,
-      *>    GR-6.5-4, GR-6.5-8, SR-7.2.3.3-8, SR-7.2.4.3-8]
-      *> accept: [2002]
+      *>    GR-6.5-4, GR-6.5-8, SR-7.2.3.3-8, SR-7.2.4.3-8,
+      *>    SR-6.2.3.1-p1, SR-6.3.5-p1, SR-6.3.5-p5, SR-6.3.5-p7]
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> kb/Work PB1359 - the FLOATING literal continuation indicator,

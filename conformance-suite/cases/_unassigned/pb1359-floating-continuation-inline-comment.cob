@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1359-floating-continuation-inline-comment
-*> rules: []
+*> rules: [SR-6.3.7.3-p1]
 *> source-format: free
 *> portable: unverified
 *>---

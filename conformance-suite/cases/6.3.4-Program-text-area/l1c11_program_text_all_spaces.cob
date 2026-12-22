@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c11_program_text_all_spaces
-      *> rules: [SR-6.3.4-3]
-      *> accept: [85, 2002]
+      *> rules: [SR-6.3.4-3, SR-6.3.6-p1, SR-6.3.2-p1]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---

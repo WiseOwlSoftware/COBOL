@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.3.2-p1",
  "rule-digest": "1bc495c24703",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.SequenceArea; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.ConvertLine",
+ "test-ref": "conformance:cases/6.5-Logical-conversion/pb1361_directive_in_format_in_effect; conformance:cases/6.3.4-Program-text-area/l1c11_program_text_all_spaces",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.2 p1. Letters in the sequence number area (pb1361); repeated and descending numbers (l1c11).",
  "restricts": "no",
  "identified-as": "other"
 }

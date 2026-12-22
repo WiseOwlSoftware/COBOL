@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1494-indicator-not-fixed
-      *> rules: [SR-6.3.4-2, GR-6.5-5]
+      *> rules: [SR-6.3.4-2, GR-6.5-5, SR-6.3.1-p7]
       *> source-format: fixed
       *> portable: unverified
       *>---
