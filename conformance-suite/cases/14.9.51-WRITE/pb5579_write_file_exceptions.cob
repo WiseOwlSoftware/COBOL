@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb5579_write_file_exceptions
-*> rules: [GR-14.9.51.4-8, GR-14.9.51.4-14, GR-14.9.51.4-3]
+*> rules: [GR-14.9.51.4-8, GR-14.9.51.4-14, GR-14.9.51.4-3,
+*>    DOC-A.4.13-2]
 *> accept: {from: 2014}
 *> requires: [A.3-43, A.4.13]
 *> source-format: free

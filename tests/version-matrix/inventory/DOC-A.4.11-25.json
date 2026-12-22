@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.11-25",
  "rule-digest": "90eed8373484",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution.Advise",
+ "test-ref": "conformance:cases/14.9.49-USE/pb326_ec_flow_report; conformance:cases/14.9.16-GENERATE/pb326_ec_report_active_inactive; conformance:cases/14.9.46-TERMINATE/l1c33_terminate_single_in_exc_perform; conformance:cases/14.9.16-GENERATE/ec_report_names_every_position",
+ "editions": "2014,2023",
+ "notes": "Claimed. The three cases: conditions that arise and select USE or WHEN. The every-position program: the EC-REPORT names and EC-FLOW-REPORT in RAISE, WHEN, GOBACK RAISING, EXIT PROGRAM RAISING, USE and TURN. The procedure division header position cannot hold the name: §2023:14.2.2 SR7 (COBOL0858), covered by SR-14.2.2-7.",
  "enumerates": "none"
 }
