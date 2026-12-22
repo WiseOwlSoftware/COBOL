@@ -271,8 +271,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                             Edition.Error(DiagnosticCatalog.ReportColumnBeyondPageWidth, $"RD '{model.DisplayName}' entry "
                                 + $"'{entryName ?? "FILLER"}': the COLUMN clause's {(relative ? "relative offset" : "column")} "
                                 + $"{column} exceeds the page width {pageWidth}"
-                                + (model.PageWidthWritten ? "" : " (assumed 999, §2023:13.18.39.4 GR5)")
-                                + " (ISO §2023:13.18.14.3 SR6)");
+                                + (model.PageWidthWritten ? "" : $" (assumed 999, {Edition.Edition.CiteFrom2002("§2002:13.16.37.3 GR5", "§2023:13.18.39.4 GR5", y2014: "§2014:13.18.39.3 GR5")})")
+                                + $" ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.14.2 SR6", "§2023:13.18.14.3 SR6", y2014: "§2014:13.18.14.2 SR6")})");
                         columns.Add(new ReportColumnSpec(relative, column, alignment));
                     }
                 }
