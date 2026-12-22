@@ -173,8 +173,8 @@ unseparated sign on the [SIGN clause](../sign-clause/) page (**DOC-A.1-177**).
 **The editing sign of zero (D-EDIT-SIGN-ZERO).** An editing sign follows the value the item holds after alignment and
 truncation. A negative value that truncates to zero edits as zero: `MOVE -0.001` to `PIC -9.99` gives ` 0.00`.
 
-**The currency symbol (DOC-A.1-43).** A currency symbol outside the COBOL character set matches only itself and the
-characters with the same invariant uppercase mapping, so `é` and `É` are the same symbol.
+**The currency symbol.** A currency symbol that is not a COBOL character matches only itself: under
+`CURRENCY SIGN IS "é"` the PICTURE writes `é`, and `É` is not a picture symbol.
 
 **Size of an item (D-ITEM-SIZE).** The standard sets no maximum size for an item. WiseOwl COBOL allows up to
 134,217,728 character positions.
