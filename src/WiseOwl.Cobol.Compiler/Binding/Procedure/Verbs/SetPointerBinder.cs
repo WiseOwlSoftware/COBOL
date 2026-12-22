@@ -322,7 +322,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     /// rules are §2023:14.9.39.3, §2002:14.8.35.2, §2014:14.9.35.2.</summary>
     private sealed record EditionRules(
         string Format2023, string Rule2023, string AddressClause2023,
-        string Format2002, string Rule2002, string AddressClause2002,
+        string? Format2002, string? Rule2002, string? AddressClause2002,
         string Format2014, string Rule2014, string AddressClause2014);
 
     /// <summary>What SET Format 9 and Format 8 (<see cref="BindSetPrototypedPointer"/>) spell differently: the carrier's
@@ -340,40 +340,42 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
 
         public static readonly PrototypedPointerFormat FunctionPointer = new(PicCategory.FunctionPointer,
             "function-pointer", Usage.FunctionPointer,
-            new("Format 8", "SR20", "§2023:8.4.3.12", "Format 8", "SR20", "§2014:8.4.2.12", "Format 8", "SR20", "§2014:8.4.2.12"),
+            new("Format 8", "SR20", "§2023:8.4.3.12", null, null, null, "Format 8", "SR20", "§2014:8.4.2.12"),
             "identifier-13", "an ADDRESS OF FUNCTION function-address-identifier",
             static (targets, source, toNull) => new BoundSetFunctionPointer(targets, source, toNull));
 
+        /// <summary>The citation of the edition in force, of the three spellings of one rule. COBOL-2002 takes the 2014 one for a
+        /// carrier it has no format of (<see cref="EditionRules"/>): its own numbers there are another carrier's rules.</summary>
+        private string InForce(EditionInfo e, string later, string y2002, string y2014) =>
+            e.Choose(later, later, y2002: Numbering.Format2002 is null ? y2014 : y2002, y2014: y2014);
+
         /// <summary>SET's general format of this carrier, as the edition in force prints it (<c>ISO §2023:14.9.39.2 Format 9</c>).</summary>
-        public string General(EditionInfo e) => e.Choose(
-            $"ISO §2023:14.9.39.2 {Numbering.Format2023}", $"ISO §2023:14.9.39.2 {Numbering.Format2023}",
-            y2002: $"ISO §2002:14.8.35.1 {Numbering.Format2002}", y2014: $"ISO §2014:14.9.35.1 {Numbering.Format2014}");
+        public string General(EditionInfo e) => InForce(e, $"ISO §2023:14.9.39.2 {Numbering.Format2023}",
+            $"ISO §2002:14.8.35.1 {Numbering.Format2002}", $"ISO §2014:14.9.35.1 {Numbering.Format2014}");
 
         /// <summary>The syntax rule of this carrier's SET format (<c>§2023:14.9.39.3 SR21</c>).</summary>
-        public string Rule(EditionInfo e) => e.Choose(
-            $"§2023:14.9.39.3 {Numbering.Rule2023}", $"§2023:14.9.39.3 {Numbering.Rule2023}",
-            y2002: $"§2002:14.8.35.2 {Numbering.Rule2002}", y2014: $"§2014:14.9.35.2 {Numbering.Rule2014}");
+        public string Rule(EditionInfo e) => InForce(e, $"§2023:14.9.39.3 {Numbering.Rule2023}",
+            $"§2002:14.8.35.2 {Numbering.Rule2002}", $"§2014:14.9.35.2 {Numbering.Rule2014}");
 
         /// <summary>The general format and the syntax rule, as one citation list (<c>ISO §2023:14.9.39 Format 9, §2023:14.9.39.3 SR21</c>).</summary>
-        public string Rules(EditionInfo e) => e.Choose(
+        public string Rules(EditionInfo e) => InForce(e,
             $"ISO §2023:14.9.39 {Numbering.Format2023}, §2023:14.9.39.3 {Numbering.Rule2023}",
-            $"ISO §2023:14.9.39 {Numbering.Format2023}, §2023:14.9.39.3 {Numbering.Rule2023}",
-            y2002: $"ISO §2002:14.8.35.1 {Numbering.Format2002}, §2002:14.8.35.2 {Numbering.Rule2002}",
-            y2014: $"ISO §2014:14.9.35.1 {Numbering.Format2014}, §2014:14.9.35.2 {Numbering.Rule2014}");
+            $"ISO §2002:14.8.35.1 {Numbering.Format2002}, §2002:14.8.35.2 {Numbering.Rule2002}",
+            $"ISO §2014:14.9.35.1 {Numbering.Format2014}, §2014:14.9.35.2 {Numbering.Rule2014}");
 
         /// <summary>The receiving operand's rule with the format beside it where the format's own rule is the one cited
         /// (<c>ISO §2023:14.9.39.3 SR21, Format 9</c>; the function-pointer carrier cites its rule alone).</summary>
         public string ReceiverRules(EditionInfo e) => Carrier == PicCategory.ProgramPointer
-            ? e.Choose(
-                $"ISO §2023:14.9.39.3 {Numbering.Rule2023}, {Numbering.Format2023}", $"ISO §2023:14.9.39.3 {Numbering.Rule2023}, {Numbering.Format2023}",
-                y2002: $"ISO §2002:14.8.35.2 {Numbering.Rule2002}, {Numbering.Format2002}", y2014: $"ISO §2014:14.9.35.2 {Numbering.Rule2014}, {Numbering.Format2014}")
-            : e.Choose(
-                $"ISO §2023:14.9.39.3 {Numbering.Rule2023}", $"ISO §2023:14.9.39.3 {Numbering.Rule2023}",
-                y2002: $"ISO §2002:14.8.35.2 {Numbering.Rule2002}", y2014: $"ISO §2014:14.9.35.2 {Numbering.Rule2014}");
+            ? InForce(e,
+                $"ISO §2023:14.9.39.3 {Numbering.Rule2023}, {Numbering.Format2023}",
+                $"ISO §2002:14.8.35.2 {Numbering.Rule2002}, {Numbering.Format2002}",
+                $"ISO §2014:14.9.35.2 {Numbering.Rule2014}, {Numbering.Format2014}")
+            : InForce(e, $"ISO §2023:14.9.39.3 {Numbering.Rule2023}",
+                $"ISO §2002:14.8.35.2 {Numbering.Rule2002}", $"ISO §2014:14.9.35.2 {Numbering.Rule2014}");
 
         /// <summary>The clause of the address-identifier that may send this carrier (<c>§2023:8.4.3.13</c>).</summary>
-        public string AddressIdentifierClause(EditionInfo e) => e.Choose(
-            Numbering.AddressClause2023, Numbering.AddressClause2023, y2002: Numbering.AddressClause2002, y2014: Numbering.AddressClause2014);
+        public string AddressIdentifierClause(EditionInfo e) =>
+            InForce(e, Numbering.AddressClause2023, Numbering.AddressClause2002 ?? Numbering.AddressClause2014, Numbering.AddressClause2014);
 
         /// <summary>The carrier named in prose as a plural noun ("program pointers").</summary>
         public string Plural => Kind.Replace('-', ' ') + "s";
