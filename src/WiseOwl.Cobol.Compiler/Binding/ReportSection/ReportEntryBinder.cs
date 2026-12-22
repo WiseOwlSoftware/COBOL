@@ -747,7 +747,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: an OCCURS clause in a report group description "
                 + "entry is the report-writer format — OCCURS [integer-1 TO] integer-2 TIMES [DEPENDING ON "
                 + "data-name-1] [STEP integer-3]; the DYNAMIC, ASCENDING/DESCENDING KEY and INDEXED BY phrases "
-                + "belong to formats 1, 2 and 4 (ISO §2023:13.18.38.2)");
+                + $"belong to formats 1, 2 and 4 ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.36.1", "§2023:13.18.38.2", y2014: "§2014:13.18.38.1")})");
             return null;
         }
         // SR1a — "The OCCURS clause shall not be specified in a data description entry that … has a level-number

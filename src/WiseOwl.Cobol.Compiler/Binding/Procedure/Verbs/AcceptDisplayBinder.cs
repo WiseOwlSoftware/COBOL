@@ -37,7 +37,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             ScreenFacility.ReportAcceptScreen(ctx.Edition, why);
             return BoundRejected.Reported(ctx.Edition);
         }
-        if (DeviceFormatPhrase(ac.conditionalPhrases(), "ACCEPT", ac.receivingIdentifier(), "§2023:14.9.1.2 Format 1 (device)",
+        if (DeviceFormatPhrase(ac.conditionalPhrases(), "ACCEPT", ac.receivingIdentifier(), ctx.Edition.Edition.CiteRule("§1985:VI.6.5.2", "§2023:14.9.1.2", y2002: "§2002:14.8.1.1", y2014: "§2014:14.9.1.1")
+                + " Format 1 (device)",
                 "Format 3 (screen), whose operand is screen-name-1") is { } shape)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, shape);
 
@@ -99,7 +100,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptVariableLengthGroup, $"ACCEPT receiver '{rItem.DisplayName}' references a "
                 + "variable-length group (a DYNAMIC LENGTH item or dynamic-capacity table is subordinate to "
-                + "it) — ISO §2023:14.9.1.3 SR6");
+                + $"it) — {ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.1.2 SR6", "§2023:14.9.1.3 SR6")}");
         }
 
         if (ac.acceptSource() is not { } src)
@@ -258,15 +259,15 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// it and a screen-name is a declaration fact it cannot see. The statement-format shape COBOL2269,
     /// the parse layer's code for an unowned phrase, and never the screen refusal COBOL1707: a device ACCEPT / DISPLAY
     /// with an exception phrase is not the declined module, and claiming that module would not make it legal.</summary>
-    private static string? DeviceFormatPhrase(Core.ConditionalPhrasesContext phrases, string verb,
+    private string? DeviceFormatPhrase(Core.ConditionalPhrasesContext phrases, string verb,
         Antlr4.Runtime.ParserRuleContext? operand, string format1, string screenFormat) =>
         phrases.ChildCount > 0 && ConditionalPhrases.FirstOf(phrases, ConditionalPhraseFamily.Exception) is { } phrase
             ? $"{verb} {ConditionalPhrases.KindOf(phrase).Words}: "
               + (operand is null ? "the operand" : $"'{WrittenSource.Of(operand)}'")
               + " is not declared in the SCREEN SECTION, "
-              + $"so this is {EditionInfo.Designated(format1)}, which prints no exception phrase — only {screenFormat}, "
+              + $"so this is {format1}, which prints no exception phrase — only {screenFormat}, "
               + "prints [NOT] ON EXCEPTION — and the phrase may be syntactically associated with no statement open here "
-              + "(ISO §2023:14.5.3.3)"
+              + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.4.2.2 p2", "§2023:14.5.3.3", y2014: "§2014:14.5.2.2 p2")})"
             : null;
 
     public BoundStatement BindDisplay(Core.DisplayStatementContext display)
@@ -280,7 +281,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         }
         // A DISPLAY whose phrase was associated wrote exactly one data-reference operand (the selectors rule out the rest).
         if (DeviceFormatPhrase(display.conditionalPhrases(), "DISPLAY", display.dataReference(0),
-                "§2023:14.9.11.2 Format 1 (device)", "Format 2 (screen), whose one operand is screen-name-1") is { } shape)
+                ctx.Edition.Edition.CiteRule("§1985:VI.6.10.2", "§2023:14.9.11.2", y2002: "§2002:14.8.10.1", y2014: "§2014:14.9.10.1")
+                + " Format 1 (device)", "Format 2 (screen), whose one operand is screen-name-1") is { } shape)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, shape);
 
         var ops = new List<BoundOperand>();

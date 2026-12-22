@@ -283,8 +283,9 @@ public sealed partial class SpecialNamesBinder
                 }
                 Edition.Error(r.Code, $"{r.What}: {w.GetText()} is not a literal — each operand shall be a numeric "
                     + $"literal, {(r.National ? "a NATIONAL" : "an alphanumeric")} literal, a figurative constant or a "
-                    + $"constant-name standing for a literal ({r.DesignatedCitation(Edition.Edition, r.ClassItem)}; §2023:12.3.7.4 GR10; "
-                    + "§2023:13.10.3 SR2)");
+                    + $"constant-name standing for a literal ({r.DesignatedCitation(Edition.Edition, r.ClassItem)}; "
+                    + $"{Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR10", "§2023:12.3.7.4 GR10", y2014: "§2014:12.3.6.3 GR10")}; "
+                    + $"{Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})");
                 return null;
         }
         return null;

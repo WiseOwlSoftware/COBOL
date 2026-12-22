@@ -118,7 +118,8 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         if (DynamicCapacityKind(item) is { } kind)
         {
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                $"is {kind}, so it shall not be the identifier-1 of ADDRESS OF (ISO §2023:8.4.3.11.3 SR6)");
+                $"is {kind}, so it shall not be the identifier-1 of ADDRESS OF "
+                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.11.2 SR7", "§2023:8.4.3.11.3 SR6")})");
             ok = false;
         }
 
