@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3564_aligned_filler_keeps_group_bits
-*> rules: [GR-13.18.1.4-1, GR-13.18.1.4-2, GR-13.18.29.4-1, GR-14.9.25.4-4]
+*> rules: [GR-13.18.1.4-1, GR-13.18.1.4-2, GR-13.18.29.4-1, GR-14.9.25.4-4,
+*>    GR-8.5.1.6.3-p4]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

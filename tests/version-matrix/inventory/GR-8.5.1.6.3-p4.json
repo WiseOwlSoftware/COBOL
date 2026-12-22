@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.6.3-p4",
+ "rule-digest": "26c385c056e0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#FillersOf",
+ "test-ref": "conformance:cases/13.18.55-SYNCHRONIZED/pb7874_sync_bit_item_own_bytes; conformance:cases/13.18.55-SYNCHRONIZED/pb7874_sync_group_of_bit_items; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler; conformance:cases/13.18.1-ALIGNED/pb3564_aligned_filler_keeps_group_bits; conformance:cases/13.18.60-USAGE/pb43_usage_bit_occupies_bits; conformance:cases/8.5.1.6-Alignment-of-data-items-in-storage/GR-8_5_1_6_3-p4; conformance:cases/8.5.1.6-Alignment-of-data-items-in-storage/GR-8_5_1_6_5-p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.5.1.6.3. Implicit filler follows a bit item up to the boundary of the next item and at the end of an alphanumeric or strongly typed record; a SYNCHRONIZED bit item takes whole bytes of its own (docs/conformance DOC-A.1-197)."
+}

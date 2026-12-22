@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5427-external-record-name-reused-nested
-      *> rules: [1985-SR-IV.4.3.8.1-4]
+      *> rules: [1985-SR-IV.4.3.8.1-4, SR-8.4.2.1-p3]
       *> source-format: fixed
       *> portable: unverified
       *>---
