@@ -547,10 +547,10 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                 _scope.RefusePresentWhen(cond);
             }
             foreach (var n in names)
-                if (HasWord(cond, n))
+                if (ReferenceWriting(cond, n) is { } reference)
                 {
                     Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"RD '{model.DisplayName}': a PRESENT WHEN condition shall not "
-                        + $"reference the report section data item '{n}' (ISO §2023:13.15.3 SR16{Since2002})");
+                        + $"reference the report section data item '{reference}' (ISO §2023:13.15.3 SR16{Since2002})");
                     _scope.RefusePresentWhen(cond);
                     break;
                 }
