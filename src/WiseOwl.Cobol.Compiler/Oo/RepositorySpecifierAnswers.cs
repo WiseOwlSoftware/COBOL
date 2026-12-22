@@ -33,7 +33,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
         string identity = externalized ?? word;
         // A parameterized definition or the formal answers before the import is asked; the class is the one the specifier names
         // (ObjectClassNames.ResolveSpecifier, the one word-to-symbol rule).
-        if (table.IsParameterized(word) || elements.RepositoryScopeFor(specifier).IsFormal(word) || table.Names.ResolveSpecifier(specifier).Class is not null
+        if (table.SpecifiesParameterized(word, externalized) || elements.RepositoryScopeFor(specifier).IsFormal(word) || table.Names.ResolveSpecifier(specifier).Class is not null
             || table.Importer?.Refused(identity, isInterface: false) == true)
             return null;
         return table.Importer?.Searched(identity, isInterface: false) ?? "no external repository is named";
@@ -48,7 +48,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
     {
         if (!_specifiersAsked.Add(specifier)) return null;
         string identity = externalized ?? word;
-        if (table.IsParameterized(word) || elements.RepositoryScopeFor(specifier).IsFormal(word) || table.Names.ResolveSpecifier(specifier).Interface is not null
+        if (table.SpecifiesParameterized(word, externalized) || elements.RepositoryScopeFor(specifier).IsFormal(word) || table.Names.ResolveSpecifier(specifier).Interface is not null
             || table.Importer?.Refused(identity, isInterface: true) == true)
             return null;
         return table.Importer?.Searched(identity, isInterface: true) ?? "no external repository is named";

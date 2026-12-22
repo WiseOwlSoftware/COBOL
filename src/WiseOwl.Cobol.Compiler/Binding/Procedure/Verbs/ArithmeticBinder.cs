@@ -142,14 +142,15 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             else if (by is not null) (dividend, divisor) = (a, GivingSendingOperand("DIVIDE", "BY", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 5", "§2023:14.9.12.2 Format 5", y2002: "§2002:14.8.11.1 Format 5", y2014: "§2014:14.9.11.1 Format 5"), by));
             else return DivideShape();
             var quotients = host.Expr.Receivers(g.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2"));
-            if (quotients.Count != 1)
+            if (g.receivingArithmeticOperand().Length != 1)
             {
                 // §2023:14.9.12.2 Formats 4–5 print exactly ONE identifier-3. It is a GENERAL FORMAT fact and
                 // there is no syntax rule to pair with it — §2023:14.9.12.3 has four.
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ArithmeticFormatOperand,
-                    $"DIVIDE REMAINDER with {quotients.Count} GIVING receivers: Formats 4–5 print exactly one quotient receiver "
+                    $"DIVIDE REMAINDER with {g.receivingArithmeticOperand().Length} GIVING receivers: Formats 4–5 print exactly one quotient receiver "
                     + "(" + ctx.Edition.Edition.CiteRule("§1985:VI.6.11.2", "§2023:14.9.12.2", y2002: "§2002:14.8.11.1", y2014: "§2014:14.9.11.1") + ")");
             }
+            if (quotients.Count != 1) return BoundRejected.Reported(ctx.Edition);   // the one receiver was refused at its own operand
             // identifier-4 rides the ONE receiving chokepoint like every other resultant —
             // a direct Refs.Resolve bypass would skip the CONSTANT RECORD / CAPACITY-register / constant-name
             // screens, and §2023:14.9.12.3 SR2 fixes its category (numeric or numeric-edited). It is identified when the remainder

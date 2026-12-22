@@ -333,6 +333,17 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// for.</para></summary>
     public Place? RecordArea(FileModel file) => file.AreaRecord is { } area ? ResolveItem(area) : null;
 
+    /// <summary>The control data items GENERATE and TERMINATE store into for <paramref name="report"/>, which the statement never names:
+    /// "If any control footing is defined for the report, the current contents of control data items are saved and the corresponding
+    /// prior controls are stored in the control data items before any control footing is printed" (§2023:13.18.16.4 GR4a; GR5 for
+    /// TERMINATE). None for a report with no control footing (GR4b stores the prior controls alone).</summary>
+    public IEnumerable<Place> ControlStores(ReportModel report)
+    {
+        if (!report.Groups.Any(g => g.Kind == ReportGroupKindModel.ControlFooting)) yield break;
+        foreach (var control in report.Controls)
+            if (control.Item is { } item && ResolveOccurrence(item, control.Occurrence) is { } place) yield return place;
+    }
+
     /// <summary>⛔ THE PLACES AN INPUT-OUTPUT STATEMENT STORES INTO THROUGH ITS FILE CONNECTOR, which the statement names
     /// by its file and never by the item: <paramref name="store"/> of <paramref name="file"/>. Asked by
     /// <c>BoundStores.StoresInto</c>, whose I-O arms say which of them each verb stores. Empty where the file has no such

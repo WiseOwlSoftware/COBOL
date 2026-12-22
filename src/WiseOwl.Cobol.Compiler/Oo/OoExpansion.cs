@@ -343,7 +343,9 @@ internal static class OoExpansion
                 }
 
             string gr = ExpandsCitations.Expansion(edition.Edition, isInterface);
-            var sk = names.WrittenSkeleton(targetWord);
+            // The target is the definition its own specifier names: by the specifier's literal when it writes one (GR2).
+            var targetAs = ExpansionNames.SpecifierDeclaring(paragraph, target, specifierOnly: true, isInterface: isInterface)?.externalizedNamePhrase();
+            var sk = names.SpecifiedSkeleton(target, targetAs is null ? null : SkeletonIdentity(targetAs, target));
             var usable = sk is not null && sk.IsInterface == isInterface ? sk : ImportedSkeleton(targetWord, isInterface, paragraph);
             if (usable is null)
             {
@@ -354,7 +356,8 @@ internal static class OoExpansion
                         ? $"it is a parameterized {(sk.IsInterface ? "interface" : "class")}, and "
                           + $"{(isInterface ? "an interface-specifier expands a parameterized interface" : "a class-specifier expands a parameterized class")}"
                         : isPlain ? $"it has no USING clause, so there is no formal parameter to replace"
-                        : "no definition of that name is in this compilation group")
+                        : targetAs is null ? "no definition of that name is in this compilation group"
+                        : $"its specifier names \"{SkeletonIdentity(targetAs, target)}\", and no parameterized definition of this compilation group has that externalized name")
                     + $" ({gr})");
                 return null;
             }

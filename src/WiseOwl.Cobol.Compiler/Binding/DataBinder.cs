@@ -533,7 +533,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (re.PROPERTY() is not null && re.propertyName() is { } pn)
             {
                 specifierWords.Add((re, pn.GetText(), UserWordKind.PropertyName));
-                string? propertyExternalized = BindSpecifierExternalizedName(re, "PROPERTY", pn.GetText(), "literal-4");
+                string? propertyExternalized = BindSpecifierExternalizedName(re, "PROPERTY", pn.GetText());
                 Symbols.Properties.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText());   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
                 // §2023:12.3.8.3 SR16: checked once every class's roster is complete (RepositorySpecifierAnswers.CheckPropertySpecifiers, run by BinderDriver).
                 // A refused literal-4 (reported by SR2) leaves nothing to search for: the word is not the name the source gave,
@@ -550,7 +550,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             else if (re.CLASS() is not null && re.className() is { } cn)
             {
                 specifierWords.Add((re, cn.GetText(), UserWordKind.ObjectClassName));
-                string? classExternalized = BindSpecifierExternalizedName(re, "CLASS", cn.GetText(), "literal-1");
+                string? classExternalized = BindSpecifierExternalizedName(re, "CLASS", cn.GetText());
                 bool classLiteralRefused = classExternalized is null;   // SR2 reported it; nothing remains to search for
                 if (classLiteralRefused) Edition.NoteEntryRefusalReported(re);
                 if (re.externalizedNamePhrase() is null) classExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
@@ -570,7 +570,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             else if (re.INTERFACE() is not null && re.interfaceName() is { } inm)
             {
                 specifierWords.Add((re, inm.GetText(), UserWordKind.InterfaceName));
-                string? interfaceExternalized = BindSpecifierExternalizedName(re, "INTERFACE", inm.GetText(), "literal-2");
+                string? interfaceExternalized = BindSpecifierExternalizedName(re, "INTERFACE", inm.GetText());
                 bool interfaceLiteralRefused = interfaceExternalized is null;   // SR2 reported it
                 if (interfaceLiteralRefused) Edition.NoteEntryRefusalReported(re);
                 if (re.externalizedNamePhrase() is null) interfaceExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
@@ -580,7 +580,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     {
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY INTERFACE {inm.GetText()}{(interfaceExternalized is null ? "" : $" AS \"{interfaceExternalized}\"")} names no interface: no "
-                            + $"interface definition of this compilation group is named or externalized \"{interfaceExternalized ?? inm.GetText()}\", and no information "
+                            + $"interface definition of this compilation group is externalized \"{interfaceExternalized ?? inm.GetText()}\", and no information "
                             + $"exists for it in the external repository ({searched}) — {Edition.Edition.CiteRule("§2023:12.3.8.3 SR9", "§2023:12.3.8.3 SR9", y2002: "§2002:12.2.7.2 SR9", y2014: "§2014:12.3.7.2 SR9")}");
                         Edition.NoteEntryRefusalReported(re);
                     }
@@ -591,8 +591,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 specifierWords.Add((re, fn.GetText(), UserWordKind.FunctionPrototypeName));
                 // A refused literal-5 registers NO specifier (the program specifier's posture): the word is
                 // declared, but resolving it by the word would answer REPO-1 about a name the source never gave.
-                if (BindSpecifierExternalizedName(re, "FUNCTION", fn.GetText(), "literal-5") is { } functionExternalized)
-                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, new FunctionSpecifier(fn.GetText(), functionExternalized, re));
+                if (BindSpecifierExternalizedName(re, "FUNCTION", fn.GetText()) is { } functionExternalized)
+                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, new FunctionSpecifier(fn.GetText(), functionExternalized, re.externalizedNamePhrase() is not null, re));
                 else
                 {
                     Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, specifier: null);

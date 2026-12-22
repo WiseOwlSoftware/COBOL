@@ -115,7 +115,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         foreach (var t in targetRefs)
         {
             if (SetIndexNameOperand(t, "receiving operand", "data-pointer", DataPointerSetRule())) return BoundRejected.Reported(ctx.Edition);
-            if (host.Expr.ResolveReceiving(t) is not { } tp || tp.Item.Pic?.Category is not PicCategory.Pointer)
+            if (host.Expr.ResolveReceiving(t) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+            if (tp.Item.Pic?.Category is not PicCategory.Pointer)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                     $"SET '{WrittenSource.Of(t)}': the receiving operand of a data-pointer SET shall be of category "
@@ -204,7 +205,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                 + "(ISO §2023:14.9.39.2 Format 17 prints no repetition of the receiving operand)");
         var t = receivers[0];
         if (SetIndexNameOperand(t, "receiving operand", "message-tag", "ISO §2023:14.9.39 Format 17, §2023:14.9.39.3 SR35")) return BoundRejected.Reported(ctx.Edition);
-        if (host.Expr.ResolveReceiving(t) is not { } target || target.Item.Pic?.Category is not PicCategory.MessageTag)
+        if (host.Expr.ResolveReceiving(t) is not { } target) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+        if (target.Item.Pic?.Category is not PicCategory.MessageTag)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                 $"SET '{WrittenSource.Of(t)}': the receiving operand of a message-tag SET shall be a message-tag data item "
                 + "(ISO §2023:14.9.39.3 SR35 — \"Data-name-4 and data-name-5 shall be message-tag data items\")");
@@ -271,7 +273,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         foreach (var t in targetRefs)
         {
             if (SetIndexNameOperand(t, "receiving operand", format.Kind, rules)) return BoundRejected.Reported(ctx.Edition);
-            if (host.Expr.ResolveReceiving(t) is not { } tp || tp.Item.Pic?.Category != format.Carrier)
+            if (host.Expr.ResolveReceiving(t) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+            if (tp.Item.Pic?.Category != format.Carrier)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                     $"SET '{WrittenSource.Of(t)}': the receiving operand of a {format.Kind} SET shall be USAGE "
