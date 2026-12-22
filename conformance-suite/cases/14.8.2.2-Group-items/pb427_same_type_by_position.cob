@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb427_same_type_by_position
-*> rules: [SR-14.8.2.2-2, SR-14.9.25.3-2]
-*> accept: [2002]
+*> rules: [SR-14.8.2.2-2, SR-14.9.25.3-2, SR-14.8.2.2-p2]
+*> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

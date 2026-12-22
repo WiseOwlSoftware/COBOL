@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb965_odo_group_argument_length
-*> rules: [SR-14.8.2.2-2]
-*> accept: [2002]
+*> rules: [SR-14.8.2.2-2, GR-14.8.2.2-p4]
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
       *> kb/Work PB965 (finisher) - AN OCCURS DEPENDING GROUP ARGUMENT: MAXIMUM LENGTH BY REFERENCE, CURRENT

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb230_incompatible_corresponding
-*> rules: [GR-14.9.2.4-6]
+*> rules: [GR-14.9.2.4-6, GR-14.7.6-p6]
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free

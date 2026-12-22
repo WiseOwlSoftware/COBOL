@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.7-p1",
+ "rule-digest": "699a993e1e83",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#StoredShapeOf; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
+ "test-ref": "conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_7-1; conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_7-3",
+ "editions": "2002,2014,2023",
+ "notes": "Lists the arithmetic statements and announces their common features; the obligations are the rows of items 1 to 4 (GR-14.7.7-1, GR-14.7.7-3, SR-14.7.7-2; §2023:14.7.7)."
+}

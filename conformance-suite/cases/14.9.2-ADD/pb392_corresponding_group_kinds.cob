@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb392_corresponding_group_kinds
-*> rules: [SR-14.9.2.3-6, SR-14.9.44.3-6]
-*> accept: [2002]
+*> rules: [SR-14.9.2.3-6, SR-14.9.44.3-6, GR-14.7.6-p1]
+*> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

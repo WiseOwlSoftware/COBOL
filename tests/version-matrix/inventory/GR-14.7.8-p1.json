@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.8-p1",
+ "rule-digest": "f2d8130fed32",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#Condition88; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#BindWhenItem",
+ "test-ref": "conformance:cases/13.18.63-VALUE/ec_range_invalid",
+ "editions": "2002,2014,2023",
+ "notes": "The THROUGH rules apply to VALUE and EVALUATE (§2023:14.7.8): ec_range_invalid shows both, I88[EC-RANGE-INVALID] for a level-88 VALUE range and IEV[EC-RANGE-INVALID] for an EVALUATE WHEN range."
+}
