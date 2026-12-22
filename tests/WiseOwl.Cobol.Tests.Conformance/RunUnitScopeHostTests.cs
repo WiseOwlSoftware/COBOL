@@ -313,4 +313,118 @@ public sealed class RunUnitScopeHostTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    /// <summary>An object's method opens a file of the object; the program then drops the only reference to the object. Entered twice in
+    /// one run unit: K 1 creates, opens and drops, K 2 opens the same physical file through the program's own connector.</summary>
+    private const string InstanceFile = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. HOBJF.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               REPOSITORY.
+                   CLASS HOBJFC.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT HF ASSIGN TO "hobjf.dat" FILE STATUS IS PS.
+               DATA DIVISION.
+               FILE SECTION.
+               FD  HF.
+               01  P-REC PIC X(4).
+               WORKING-STORAGE SECTION.
+               01  PS PIC XX.
+               01  O  USAGE OBJECT REFERENCE HOBJFC.
+               LINKAGE SECTION.
+               01  K  PIC 9.
+               PROCEDURE DIVISION USING K.
+               P1.
+                   IF K = 1
+                       INVOKE HOBJFC "NEW" RETURNING O
+                       INVOKE O "OPEN-IT"
+                       OPEN OUTPUT HF
+                       DISPLAY "REACHABLE " PS
+                       SET O TO NULL
+                   ELSE
+                       OPEN OUTPUT HF
+                       DISPLAY "COLLECTED " PS
+                       CLOSE HF
+                   END-IF
+                   GOBACK.
+               END PROGRAM HOBJF.
+
+               IDENTIFICATION DIVISION.
+               CLASS-ID. HOBJFC INHERITS FROM BASE.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               REPOSITORY.
+                   CLASS BASE.
+               IDENTIFICATION DIVISION.
+               OBJECT.
+               ENVIRONMENT DIVISION.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT BF ASSIGN TO "hobjf.dat" FILE STATUS IS BS.
+               DATA DIVISION.
+               FILE SECTION.
+               FD  BF.
+               01  O-REC PIC X(4).
+               WORKING-STORAGE SECTION.
+               01  BS PIC XX.
+               PROCEDURE DIVISION.
+               METHOD-ID. OPEN-IT.
+               PROCEDURE DIVISION.
+               P1.
+                   OPEN OUTPUT BF
+                   DISPLAY "OBJECT " BS.
+               END METHOD OPEN-IT.
+               END OBJECT.
+               END CLASS HOBJFC.
+        """;
+
+    /// <summary>The host: one run unit that enters the program, has the .NET garbage collector run, and enters it again.</summary>
+    private const string InstanceFileHost = """
+        using System;
+        using System.Runtime.CompilerServices;
+        using WiseOwl.Cobol.Runtime;
+
+        public static class HObjFHost
+        {
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            private static void Activate(long kind) => Cobol.HOBJF.HOBJF.Call(ref kind);
+
+            public static int Main()
+            {
+                RunUnit.Run(_ =>
+                {
+                    Activate(1);
+                    for (int i = 0; i < 3; i++) { GC.Collect(); GC.WaitForPendingFinalizers(); }
+                    Activate(2);
+                });
+                return 0;
+            }
+        }
+        """;
+
+    /// <summary>An instance object is destroyed "when it is determined that the object cannot take part in the continued execution of the run
+    /// unit" (§2002:9.3.14.2, §2014:9.3.14.2, §2023:9.3.14.3), and the timing and the algorithm are the implementor's: the .NET garbage
+    /// collector's (docs/CONFORMANCE.md DOC-A.1-113, 2002-DOC-B.1-88). The object's file is open while the program refers to the object, so
+    /// the program's own OPEN of the same physical file is 61; once the collector has run with no reference left, the object's connector is
+    /// closed in that run unit and the OPEN is 00.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void AnObjectWithNoReferenceLeft_IsDestroyedByTheCollector_AndItsFileIsClosed(int edition)
+    {
+        string dir = ScratchDirectory.Create("ruobjf");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "HOBJF", InstanceFile, edition, InitialReferenceFormat.Fixed);
+            NonCobolElement.CompileCSharp(dir, "HOBJFHOST", InstanceFileHost, "HOBJF", "HOBJF");
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "HOBJFHOST.dll"), dir);
+            Assert.Equal("OBJECT 00\nREACHABLE 61\nCOLLECTED 00", stdout);
+            Assert.Equal(0, exit);
+            Assert.Equal("", stderr);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 }
