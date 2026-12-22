@@ -111,4 +111,8 @@ The corrected program writes BY CONTENT:
        END PROGRAM SHOWPAGE.
        END PROGRAM PAGECALL.
 ```
+
+```text title="Output"
+0001
+```
 <!-- /hand:example -->
