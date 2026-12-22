@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.1.2-p3",
  "rule-digest": "9931526eee5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#CommentAt",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets; conformance:cases/6.5-Logical-conversion/pb1496_lone_cr_is_a_character",
+ "editions": "2002,2014,2023",
+ "notes": "Comments accept any source character (non-ASCII in pb793 comment lines; lone CR in pb1496; probe of control and astral characters, free and fixed), subject to rule 3b.",
  "restricts": "no",
  "identified-as": "other"
 }

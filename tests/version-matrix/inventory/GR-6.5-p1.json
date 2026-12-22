@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.5-p1",
+ "rule-digest": "180332093fd5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Discard; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Join",
+ "test-ref": "conformance:cases/6-Reference-format/GR-6_5-2; conformance:cases/6-Reference-format/GR-6_5-4; conformance:cases/6-Reference-format/GR-6_5-6; conformance:cases/6.5-Logical-conversion/pb1359_floating_continuation_copy_replacing; conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format; conformance:cases/6-Reference-format/GR-6_5-p1",
+ "editions": "2002,2014,2023",
+ "notes": "Arms: comments and blank lines removed (GR-6_5-2); continuation concatenated, floating and fixed (GR-6_5-4/6); conversion precedes replacing (pb1359 copy replacing and pb1067, run at 2023 with copybooks: MATCH); no maximum length after conversion: probe only (450-character literal, draft)."
+}
