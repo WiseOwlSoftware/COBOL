@@ -25,6 +25,7 @@ import json
 import pathlib
 import sys
 from dataclasses import dataclass
+from functools import cached_property
 from typing import Any, Iterable, Mapping
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -65,7 +66,11 @@ class Register:
 
     def by_rule(self) -> dict[str, tuple[Item, ...]]:
         """Each rule id to the variants that name it (`rows-older`, and `rows-latest` for a rule of the newest text no older
-        rule carries into), in the register's order."""
+        rule carries into), in the register's order. Built once: the callers read it and do not change it."""
+        return self._by_rule
+
+    @cached_property
+    def _by_rule(self) -> dict[str, tuple[Item, ...]]:
         out: dict[str, list[Item]] = {}
         for item in self.variants():
             for rule in (*item.rows_older, *item.rows_latest):
