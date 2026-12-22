@@ -59,12 +59,16 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, IReadOnlyList<O
     }
 
     /// <summary>The methods of <paramref name="inspected"/>, the classes' own methods of one name in the order they are inspected, that an
-    /// invocation can bind (<see cref="Candidates"/>).</summary>
+    /// invocation can bind (<see cref="Candidates"/>). Where every method that conforms to the first has its signature
+    /// (<see cref="OoMethodSymbol.TakesInvocation"/> is false), the first is the only one: a later one of another signature stands in the
+    /// class only when the compilation does not check conformance (§2023:4.2.2's suboption), the standard defines no result for it, and
+    /// the method the class of the object declares, or inherits first, is the one that runs.</summary>
     internal static IReadOnlyList<OoMethodSymbol> Distinct(IEnumerable<OoMethodSymbol?> inspected)
     {
         var candidates = new List<OoMethodSymbol>();
         foreach (var own in inspected)
             if (own is { } m && !candidates.Exists(earlier => earlier.ResolutionSignature == m.ResolutionSignature)
+                && (candidates.Count == 0 || candidates[0] is { Binding: null } or { TakesInvocation: true })
                 && (m.Standard is StandardMethod.None || candidates.Count == 0))   // BASE's New and FactoryObject have a call of their own, and no method of another signature conforms to their ACTIVE-CLASS result
                 candidates.Add(m);
         return candidates;
