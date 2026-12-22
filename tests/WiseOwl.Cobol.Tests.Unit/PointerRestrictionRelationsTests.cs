@@ -205,7 +205,7 @@ public sealed class PointerRestrictionRelationsTests
         Assert.False(Returning(program, function));
         Assert.False(ByReference(program, function));
         Assert.False(Set(program, function));
-        Assert.NotNull(ActivationSignature.SignatureDifference(program, function));
+        Assert.NotNull(ActivationSignature.SignatureDifference(program, function, ConformanceClauses.Iso2023));
     }
 
     /// <summary>⛔ THE DESCRIPTION OF A RESTRICTED POINTER IS ITS TO PHRASE, FOR EVERY ASKER. §2023:9.3.8.2.3
@@ -221,13 +221,13 @@ public sealed class PointerRestrictionRelationsTests
         var q1 = Pointer(category, "TO q1", "SIG s");
         var q2 = Pointer(category, "TO q2", "SIG s");
         var other = Pointer(category, "TO q3", "SIG t");
-        Assert.NotNull(ActivationSignature.SignatureDifference(q1, q2));
-        Assert.NotNull(ActivationSignature.SignatureDifference(q2, q1));
-        Assert.Null(ActivationSignature.SignatureDifference(q1, q1 with { }));
+        Assert.NotNull(ActivationSignature.SignatureDifference(q1, q2, ConformanceClauses.Iso2023));
+        Assert.NotNull(ActivationSignature.SignatureDifference(q2, q1, ConformanceClauses.Iso2023));
+        Assert.Null(ActivationSignature.SignatureDifference(q1, q1 with { }, ConformanceClauses.Iso2023));
         Assert.True(Set(q1, q2));
         Assert.False(Set(q1, other));
         // An unrestricted pointer is a third description.
         var unrestricted = Pointer(category, ActivationDescription.Unrestricted, ActivationDescription.Unrestricted);
-        Assert.NotNull(ActivationSignature.SignatureDifference(q1, unrestricted));
+        Assert.NotNull(ActivationSignature.SignatureDifference(q1, unrestricted, ConformanceClauses.Iso2023));
     }
 }

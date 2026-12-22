@@ -298,9 +298,9 @@ public static class OoConformance
             if (r.Pic is { Category: PicCategory.ObjectReference } rp
                 && pr.Pic is { Category: PicCategory.ObjectReference } prp)
             {
-                if (ObjectRefAssignmentMismatch(table, rp, prp, ObjectReferenceSet.Rules2023, activeClassSenderAdmitted: false) is { } werr)
+                if (ObjectRefAssignmentMismatch(table, rp, prp, SetRules(edition), activeClassSenderAdmitted: false) is { } werr)
                     // Rule 5 d) governs interface-2's ACTIVE-CLASS returning item; 5 a)–c) every other description.
-                    yield return $"RETURNING: {werr} (ISO §2023:9.3.8.2.3 "
+                    yield return $"RETURNING: {werr} (ISO {ConformanceChapter.Of(edition).InterfaceConformance} "
                         + $"{(prp.ObjectRef is { Kind: ObjectRefKind.ActiveClass } ? "rule 5 d)" : "rules 5a/5c2")})";
             }
             else if (InterfaceConformanceDifference(r, pr, "returning item", $"returning item of {counterpart}", edition) is { } rerr)
@@ -488,7 +488,7 @@ public static class OoConformance
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
         if (ActivationDescriptions.Of(second, classes: null, edition) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
-        return ActivationSignature.SignatureDifference(a, b, firstRole, secondRole);
+        return ActivationSignature.SignatureDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole);
     }
 
     /// <summary>The pair-mode relation as the conformance between two interfaces asks it (ISO §2023:9.3.8.2.3 rules 2, 3,
@@ -505,7 +505,7 @@ public static class OoConformance
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
         if (ActivationDescriptions.OfInterfaceConformance(second, edition) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
-        return ActivationSignature.SignatureDifference(a, b, firstRole, secondRole);
+        return ActivationSignature.SignatureDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole);
     }
 
     // ══ ACTIVE-CLASS — CONFORMANCE THAT DEPENDS ON HOW THE METHOD IS INVOKED ═══════════════════════
