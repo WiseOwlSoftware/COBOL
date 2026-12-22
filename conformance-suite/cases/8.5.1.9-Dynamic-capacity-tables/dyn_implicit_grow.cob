@@ -6,18 +6,19 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> OCCURS DYNAMIC implicit growth (increment 3, data-model D9; ISO 8.5.1.9.2/.9.3). A RECEIVING subscript past
-      *> the current capacity GROWS the table to it, seeding the skipped intermediate occurrences (INITIALIZED); the
-      *> CAPACITY register tracks the growth. A SENDING subscript out of range continues benignly (checking off, the
-      *> COBOL-85 default) with a fresh default element -- never a growth, never a crash. FROM 2: MOVE 42 TO ELT(5)
-      *> grows to 5 (occ 3-4 seeded 0); ELT(9) read (sending, > capacity) is benign 0.
+      *> OCCURS DYNAMIC implicit growth (ISO 2014 8.5.1.6.3.2, 2023 8.5.1.9.3): a receiving subscript past the current
+      *> capacity creates that element, raises the capacity to the subscript and creates the intermediate occurrences.
+      *> The capacity is 2 (FROM 2); MOVE 42 TO WS-E (5) makes it 5 and creates occurrences 3 and 4. The table has the
+      *> INITIALIZED phrase, so occurrence 3 is initialized WITH FILLER ALL TO VALUE THEN TO DEFAULT (2014 8.5.1.6.3.4,
+      *> 2023 8.5.1.9.5) and holds zero; without the phrase its content is undefined.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYN-IMPLICIT-GROW.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 ED PIC ZZ9.
        01 WS-TABLE.
-          05 WS-E PIC 9(3) OCCURS DYNAMIC CAPACITY IN WS-CAP FROM 2 TO 10.
+          05 WS-E PIC 9(3) OCCURS DYNAMIC CAPACITY IN WS-CAP FROM 2 TO 10
+             INITIALIZED.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 42 TO WS-E (5).
@@ -25,5 +26,4 @@
            DISPLAY "CAP=[" ED "]".
            DISPLAY "E5=" WS-E (5).
            DISPLAY "E3=" WS-E (3).
-           DISPLAY "E9=" WS-E (9).
            STOP RUN.

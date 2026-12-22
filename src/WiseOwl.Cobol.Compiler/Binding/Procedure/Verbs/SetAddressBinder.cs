@@ -81,7 +81,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
                     + "the two do not have the same signature (ISO §2023:14.9.39.3 SR20)");
             }
         }
-        return new BoundSetFunctionAddress(targets, operand.NameLiteral, operand.NamePlace, expectedFormals);
+        return new BoundSetFunctionAddress(targets, operand.NameLiteral, operand.NamePlace, expectedFormals,
+            operand.NamePlace is null ? [] : host.AddressId.RenamedFunctionPrototypes());
     }
 
     /// <summary>The run-time signature granularity of §2023:14.9.39.4 GR14 for a receiver restricted to a prototype of

@@ -661,7 +661,7 @@ public sealed class ExternalRepositoryExpansionTests
             var r = Compile(dir, "CLIENTCRATE", ClientOfCrate("CLIENTCRATE"));
             Assert.False(r.Success);
             string refusal = Assert.Single(r.Errors.Concat(r.Warnings), m => m.Contains("COBOL2240"));
-            Assert.Contains("shall not have the same externalized object-class-name", refusal);
+            Assert.Contains("shall not have the same externalized class-name", refusal);
             Assert.Contains("REPOSITORY CLASS 'HOLD-BOX'", refusal);
             Assert.Equal(before, File.ReadAllBytes(file));
             var (exit, stdout, stderr) = Run(Path.Combine(dir, "CLIENTBOX.dll"), dir);   // the first group's class is the one the file still holds

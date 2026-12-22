@@ -234,7 +234,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1629](cobol1629/) | error | Reference modification is applied to the result of a function that is not of a class the standard permits to be… |
 | [COBOL1630](cobol1630/) | error | A reference modification is applied to something that is already reference-modified. |
 | [COBOL1631](cobol1631/) | error | A date/time FORMAT argument is not a format the standard defines, or is the wrong KIND for the function. |
-| [COBOL1632](cobol1632/) | error | A function-identifier is written where the statement MODIFIES the operand. |
+| [COBOL1632](cobol1632/) | error | A function-identifier or an inline method invocation is written where the statement MODIFIES the operand. |
 | [COBOL1633](cobol1633/) | error | An offset-from-UTC argument is supplied for a format whose time portion is a LOCAL time — it carries no place to put an… |
 | [COBOL1634](cobol1634/) | error | This EVALUATE selection subject and selection object may not be paired. |
 | [COBOL1635](cobol1635/) | error | A hexadecimal literal's digits do not form whole characters. |
@@ -308,7 +308,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1716](cobol1716/) | error | ISO §2023:13.18.60.2 general format: the endianness-phrase is written only with the standard floating-point usages… |
 | [COBOL1717](cobol1717/) | error | ISO §2023:13.18.60.2 general format: the encoding-phrase is written only with the standard DECIMAL floating-point… |
 | [COBOL1718](cobol1718/) | error | ISO §2023:5.2.6.4, Choice indicators: "When enclosed by brackets, zero or more of the alternatives contained within the… |
-| [COBOL1719](cobol1719/) | error | ISO §2023:8.8.1.2 Table 3, Combinations of symbols in arithmetic expressions: "The letter 'P' indicates a permissible… |
+| [COBOL1719](cobol1719/) | error | Two adjacent symbols of an expression are a pair its combination table does not permit. |
 | [COBOL1720](cobol1720/) | error | An input-output statement specifies a phrase its syntax rules exclude for that file's organization or access mode. |
 | [COBOL1724](cobol1724/) | error | ISO §2023:13.18.60.3 syntax rule 14: "A USAGE clause with the MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER… |
 | [COBOL1725](cobol1725/) | error | ISO §2023:13.18.60.3 syntax rule 15: "The USAGE OBJECT REFERENCE clause shall not be specified in the file section."… |
@@ -835,3 +835,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9507](cobol9507/) | error | GENERATE names a report group that is not a DETAIL group. |
 | [COBOL9508](cobol9508/) | warning | An argument of an INVOKE statement conforms to the formal parameter of the invoked method (§2023:14.8.2), so the… |
 | [COBOL9509](cobol9509/) | error | The word after the compiler directive indicator &gt;&gt; is not the word of a compiler directive. |
+| [COBOL9510](cobol9510/) | error | The name after FUNCTION is a data item that cannot be function-pointer-name-1. |
