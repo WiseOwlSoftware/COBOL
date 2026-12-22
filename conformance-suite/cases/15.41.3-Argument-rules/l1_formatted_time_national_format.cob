@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_formatted_time_national_format
       *> rules: [AR-15.41.3-1, RV-15.6-T21.35, GR-15.3.2-p1,
-      *>    GR-15.3.3.1-p1, GR-15.3.3.1-p2]
+      *>    GR-15.3.3.1-p1, GR-15.3.3.1-p2, GR-15.5.5-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

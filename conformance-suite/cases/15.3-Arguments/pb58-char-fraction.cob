@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-char-fraction
-*> rules: [AR-15.3-6]
+*> rules: [AR-15.3-6, GR-15.6-p2, RV-15.6-T21.9]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-boolint-arg1-fraction
-*> rules: []
+*> rules: [RV-15.6-T21.7]
 *> source-format: free
 *> portable: unverified
 *>---
