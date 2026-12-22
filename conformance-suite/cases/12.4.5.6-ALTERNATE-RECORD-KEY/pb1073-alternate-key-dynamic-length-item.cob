@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1073-alternate-key-dynamic-length-item
-*> rules: [SR-12.4.5.6.3-3]
+*> rules: [SR-12.4.5.6.3-3, 2014-SR-12.4.4.5.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-13_18_8_3-1
-      *> rules: [SR-13.18.8.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.8.3-1, 2014-GR-13.18.8.3-1,
+      *>    2014-SR-13.18.8.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.8.3 SR1 (BLANK WHEN ZERO clause). An output test:

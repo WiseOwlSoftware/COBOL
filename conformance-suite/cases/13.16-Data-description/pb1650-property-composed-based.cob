@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1650-property-composed-based
-*> rules: [SR-13.16.3-21]
+*> rules: [SR-13.16.3-21, 2014-SR-13.16.2-21]
 *> source-format: free
 *> portable: unverified
 *>---

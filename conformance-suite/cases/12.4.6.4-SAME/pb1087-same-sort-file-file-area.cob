@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1087-same-sort-file-file-area
-      *> rules: [SR-12.4.6.4.3-6]
+      *> rules: [SR-12.4.6.4.3-6, 2014-SR-12.4.6.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

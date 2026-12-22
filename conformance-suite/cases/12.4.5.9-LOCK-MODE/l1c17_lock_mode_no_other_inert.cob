@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c17_lock_mode_no_other_inert
-      *> rules: [GR-12.4.5.9.4-3, GR-12.4.5.9.4-8, 2014-GR-9.1.14-1]
+      *> rules: [GR-12.4.5.9.4-3, GR-12.4.5.9.4-8, 2014-GR-9.1.14-1,
+      *>    2014-GR-12.4.4.8.3-3, 2014-GR-12.4.4.14.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

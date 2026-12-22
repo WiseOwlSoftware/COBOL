@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.13.3-6",
+ "rule-digest": "2da9f48c543c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#ToNative; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#ToMedium",
+ "test-ref": "conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic",
+ "notes": "§2014:13.18.13.3 GR6. Arms: a) input replaces medium characters (ROUNDTRIP line); b) output replaces native characters (MEDIUM lines)."
+}

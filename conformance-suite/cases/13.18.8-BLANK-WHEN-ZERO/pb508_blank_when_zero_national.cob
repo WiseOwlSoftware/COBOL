@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb508_blank_when_zero_national
-*> rules: [GR-13.18.8.4-1, GR-13.18.8.4-2]
+*> rules: [GR-13.18.8.4-1, GR-13.18.8.4-2, 2014-GR-13.18.8.3-1,
+*>    2014-SR-13.18.8.2-2]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

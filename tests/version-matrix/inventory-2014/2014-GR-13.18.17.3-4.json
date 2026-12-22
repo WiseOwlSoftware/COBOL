@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.17.3-4",
+ "rule-digest": "c1ae2c8ad0c3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit",
+ "test-ref": "conformance:cases/13.18.17@2014-DEFAULT-clause/2014-GR-13_18_17_3-4; conformance:cases/13.16.16@2002-DEFAULT-clause/2002-GR-13_16_16_3-4; conformance:cases/13.18.17-DEFAULT/pb7606-default-all-spaces-edited-and-mixed-group; conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination",
+ "notes": "§2014:13.18.17.3 GR4. Valid data moved and an all-spaces elementary item ignored (2002-GR-13_16_16_3-4), all-spaces group ignored (pb7606), invalid elementary item ignored (pb5577-validate-default-destination); a group holding an invalid item is neither, so its destination still receives the content (the placed program)."
+}

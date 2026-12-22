@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb541-report-usage-comp
-*> rules: [GR-13.15.4-2, SR-13.18.60.3-7]
+*> rules: [GR-13.15.4-2, SR-13.18.60.3-7, 2014-GR-13.15.3-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1363_conditional_compilation_structure_legal
-*> rules: [SR-7.3.16.3-7, FMT-7.3.13.2, FMT-7.3.16.2]
-*> accept: {from: 2023}
+*> rules: [SR-7.3.16.3-7, FMT-7.3.13.2, FMT-7.3.16.2,
+*>    2014-SR-7.3.14.2-7]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO/IEC 1989:2023 7.3.16.2 / 7.3.13.2 general formats (kb/Work PB1363): IF [ELSE] END-IF and

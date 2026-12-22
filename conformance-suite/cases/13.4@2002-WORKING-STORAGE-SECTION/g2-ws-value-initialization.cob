@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-ws-value-initialization
-      *> rules: [2002-GR-13.4.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.4.3-3, 2014-GR-13.5.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.4.3 GR3 - "Data items in the working-storage section

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1474-present-when-subscripted-by-page-counter
-*> rules: [SR-8.4.2.3.3-8]
+*> rules: [SR-8.4.2.3.3-8, 2014-SR-13.15.2-16]
 *> source-format: free
 *> portable: unverified
 *>---

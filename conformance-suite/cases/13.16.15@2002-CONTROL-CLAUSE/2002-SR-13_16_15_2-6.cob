@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_15_2-6
-      *> rules: [2002-SR-13.16.15.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.15.2-6, 2014-SR-13.18.16.2-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.15.2 SR6 (CONTROL clause). An output test: the

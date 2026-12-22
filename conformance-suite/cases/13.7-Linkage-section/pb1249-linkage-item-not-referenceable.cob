@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1249-linkage-item-not-referenceable
-*> rules: [SR-13.7.3-4]
+*> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1078_assign_hex_and_concat_literal
 *> rules: [GR-8.3.3.2.4-2, GR-8.8.3.3-3, SR-12.4.5.2-4,
-*>    2014-GR-8.8.3.3-3]
+*>    2014-GR-8.8.3.3-3, 2014-SR-12.4.4.2-4]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

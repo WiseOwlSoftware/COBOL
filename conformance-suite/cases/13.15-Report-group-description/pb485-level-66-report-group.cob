@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb485-level-66-report-group
-      *> rules: [SR-13.15.3-3, SR-13.18.33.3-4]
+      *> rules: [SR-13.15.3-3, SR-13.18.33.3-4, 2014-SR-13.15.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

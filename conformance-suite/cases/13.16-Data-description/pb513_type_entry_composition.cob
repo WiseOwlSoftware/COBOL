@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb513_type_entry_composition
-*> rules: [SR-13.16.3-14]
-*> accept: [2002]
+*> rules: [SR-13.16.3-14, 2014-SR-13.16.2-14]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

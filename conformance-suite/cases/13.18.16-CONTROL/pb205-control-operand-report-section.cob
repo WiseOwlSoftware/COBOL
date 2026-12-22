@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb205-control-operand-report-section
-*> rules: [SR-13.18.16.3-2]
+*> rules: [SR-13.18.16.3-2, 2014-SR-13.18.16.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_15_3-3
-      *> rules: [2002-GR-13.16.15.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.15.3-3, 2014-GR-13.18.16.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.15.3 GR3 (CONTROL clause). An output test: the

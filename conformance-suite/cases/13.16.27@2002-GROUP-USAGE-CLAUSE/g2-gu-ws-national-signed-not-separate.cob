@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-gu-ws-national-signed-not-separate
-      *> rules: [2002-SR-13.16.27.2-3]
+      *> rules: [2002-SR-13.16.27.2-3, 2014-SR-13.18.29.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

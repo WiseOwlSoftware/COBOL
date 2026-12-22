@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb488_condition_name_associations_ok
 *> rules: [SR-13.16.3-15, SR-13.16.3-24, SR-13.18.60.3-11,
-*>    2014-SR-13.16.2-24]
+*>    2014-SR-13.16.2-24, 2014-SR-13.16.2-15]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

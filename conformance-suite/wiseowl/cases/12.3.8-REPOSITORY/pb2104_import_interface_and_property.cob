@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb2104_import_interface_and_property
       *> rules: [SR-12.3.8.3-9, GR-12.3.8.4-9, SR-12.3.8.3-16, DOC-A.1-162, GR-11.6.4-1, GR-8.3.2.2-L2.1,
-      *>    2014-GR-8.13-p1, 2014-DOC-A.1-143]
+      *>    2014-GR-8.13-p1, 2014-DOC-A.1-143, 2014-GR-12.3.7.3-9,
+      *>    2014-SR-12.3.7.2-9]
       *> accept: {from: 2002}
       *> files: [pb2104_speaker_lib.cbl]
       *> build: ["pb2104_speaker_lib.cbl > P2104SPK", "{self}"]

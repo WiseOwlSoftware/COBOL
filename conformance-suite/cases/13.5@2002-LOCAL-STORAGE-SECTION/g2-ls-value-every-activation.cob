@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-ls-value-every-activation
-      *> rules: [2002-GR-13.5.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.5.3-2, 2014-GR-13.6.3-1, 2014-GR-13.6.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

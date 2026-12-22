@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb2848_lock_ceiling_after_record_rules
-      *> rules: [2014-DOC-A.1-95, 2014-DOC-A.1-136, 2014-FMT-12.4.4.1]
+      *> rules: [2014-DOC-A.1-95, 2014-DOC-A.1-136, 2014-FMT-12.4.4.1,
+      *>    2014-GR-12.4.4.8.3-8]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

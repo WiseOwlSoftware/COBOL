@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb536-code-set-signed-without-separate
-*> rules: [SR-13.18.52.3-3]
+*> rules: [SR-13.18.52.3-3, 2014-SR-13.18.13.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

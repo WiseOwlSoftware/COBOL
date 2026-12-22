@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1087-same-file-area-partly-in-sort-area
-*> rules: [SR-12.4.6.4.3-10]
+*> rules: [SR-12.4.6.4.3-10, 2014-SR-12.4.6.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

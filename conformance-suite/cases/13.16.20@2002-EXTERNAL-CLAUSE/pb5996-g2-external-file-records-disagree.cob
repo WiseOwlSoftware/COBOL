@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5996-g2-external-file-records-disagree
-      *> rules: [2002-GR-13.16.20.3-4]
+      *> rules: [2002-GR-13.16.20.3-4, 2014-GR-13.4.4.3-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

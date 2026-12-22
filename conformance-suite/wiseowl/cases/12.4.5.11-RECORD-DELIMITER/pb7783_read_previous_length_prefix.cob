@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7783_read_previous_length_prefix
-      *> rules: [GR-12.4.5.11.4-4, DOC-A.1-150, 2002-DOC-B.3-25]
+      *> rules: [GR-12.4.5.11.4-4, DOC-A.1-150, 2002-DOC-B.3-25,
+      *>    2014-SR-12.4.4.10.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

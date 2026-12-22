@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: format_external_representation
 *> rules: [GR-13.18.24.4-10, 2002-GR-13.16.22.3-10, DOC-A.1-84,
-*>    2014-DOC-A.1-77]
+*>    2014-DOC-A.1-77, 2014-GR-13.18.24.3-1, 2014-GR-13.18.24.3-9,
+*>    2014-GR-13.18.24.3-10, 2014-GR-13.18.24.3-3, 2014-GR-13.18.24.3-4,
+*>    2014-GR-13.18.24.3-6, 2014-GR-13.18.24.3-8]
 *> accept: [2002, 2014]
 *> constructs: [format-clause-2002]
 *> source-format: free

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002_currency_string_and_symbol
-      *> rules: [2002-GR-12.2.6.3-13]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.2.6.3-13, 2014-GR-12.3.6.3-13]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.2.6.3 GR13 - the CURRENCY SIGN clause gives a currency

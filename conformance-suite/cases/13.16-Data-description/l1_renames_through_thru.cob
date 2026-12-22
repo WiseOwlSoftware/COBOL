@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_renames_through_thru
       *> rules: [SR-13.16.3-22, SR-13.18.45.3-1, SR-13.18.45.3-9,
-      *>    FMT-13.18.45.2, 2014-GR-13.18.33-p1]
+      *>    FMT-13.18.45.2, 2014-GR-13.18.33-p1, 2014-SR-13.16.2-22]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

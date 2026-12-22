@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-dde-ws-sync-group
-      *> rules: [2002-SR-13.14.2-11]
+      *> rules: [2002-SR-13.14.2-11, 2014-SR-13.16.2-11]
       *> source-format: fixed
       *> portable: unverified
       *>---

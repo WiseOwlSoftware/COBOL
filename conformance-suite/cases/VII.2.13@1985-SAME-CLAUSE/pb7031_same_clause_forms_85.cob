@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb7031_same_clause_forms_85
       *> rules: [1985-SR-VII.2.10.3-1, 1985-SR-VII.2.13.3-1,
-      *>     1985-SR-VII.2.13.3-2, 1985-SR-VII.2.3.3-2]
-      *> accept: [85, 2002]
+      *>     1985-SR-VII.2.13.3-2, 1985-SR-VII.2.3.3-2,
+      *>    2014-GR-12.4.6.3-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.13.3 SR1, SR2 and §1985:VII.2.10.3 SR1 (THE SAME

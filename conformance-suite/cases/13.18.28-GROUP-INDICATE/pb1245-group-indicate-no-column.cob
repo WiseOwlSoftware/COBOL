@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1245-group-indicate-no-column
-*> rules: [SR-13.18.28.3-1]
+*> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb485-level-77-filler
-*> rules: [SR-13.16.3-2]
+*> rules: [SR-13.16.3-2, 2014-SR-13.16.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

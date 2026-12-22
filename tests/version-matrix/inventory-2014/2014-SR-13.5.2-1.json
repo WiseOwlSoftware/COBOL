@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.5.2-1",
+ "rule-digest": "beb8e06dd183",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDefinitionRules.cs#OoDefinitionRules.Screen; src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#ScreenBody",
+ "test-ref": "conformance:cases/13.5@2014-Working-storage-section/2014-SR-13_5_2-1; conformance:cases/13.4@2002-WORKING-STORAGE-SECTION/2002-GR-13_4_3-1; conformance:cases/13.5-Working-storage-section/pb1308-method-working-storage-every-edition",
+ "notes": "§2014:13.5.2 SR1. The working-storage section stands in a program, function, factory or instance definition (2002-GR-13_4_3-1); refused in a method (pb1308-method-working-storage-every-edition) and in an interface definition (the placed refusal)."
+}

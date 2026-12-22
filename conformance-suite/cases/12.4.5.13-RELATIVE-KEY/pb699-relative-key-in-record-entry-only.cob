@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb699-relative-key-in-record-entry-only
-      *> rules: [SR-12.4.5.13.3-3]
+      *> rules: [SR-12.4.5.13.3-3, 2014-SR-12.4.4.12.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

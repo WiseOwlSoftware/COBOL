@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1059-column-beyond-page-width
-*> rules: [SR-13.18.14.3-6]
+*> rules: [SR-13.18.14.3-6, 2014-SR-13.18.14.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: constant_entry
-*> rules: [SR-13.10.3-1, GR-13.10.4-1, GR-13.10.4-2, GR-13.10.4-3]
-*> accept: [2002]
+*> rules: [SR-13.10.3-1, GR-13.10.4-1, GR-13.10.4-2, GR-13.10.4-3,
+*>    2014-SR-13.10.2-1, 2014-GR-13.10.3-1, 2014-SR-13.10.2-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

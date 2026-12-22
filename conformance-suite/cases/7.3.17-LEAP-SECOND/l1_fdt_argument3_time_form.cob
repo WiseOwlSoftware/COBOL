@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_fdt_argument3_time_form
-*> rules: [GR-7.3.17.4-1, AR-15.40.3-4]
-*> accept: {from: 2023}
+*> rules: [GR-7.3.17.4-1, AR-15.40.3-4, 2014-GR-7.3.15.3-1,
+*>    2014-GR-7.3.15.3-5]
+*> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
 *>---

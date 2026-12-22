@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2cta04_division_by_zero_refused
-      *> rules: [2002-SR-7.2.5.1-1, 2014-SR-7.3.5.1-1]
+      *> rules: [2002-SR-7.2.5.1-1, 2014-SR-7.3.5.1-1,
+      *>    2014-SR-13.10.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

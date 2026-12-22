@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.24.3-12",
+ "rule-digest": "d64052639b72",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#CheckFormat",
+ "test-ref": "conformance:cases/13.18.24@2014-FORMAT-clause/2014-GR-13_18_24_3-12; conformance:cases/13.16.22@2002-FORMAT-CLAUSE/2002-GR-13_16_22_3-12; conformance:wiseowl/cases/13.18.24-FORMAT-clause/format_external_file_disagreement; conformance:cases/13.18.24@2014-FORMAT-clause/2014-GR-13_18_24_3-12-legal",
+ "notes": "§2014:13.18.24.3 GR12. Equal FORMAT clauses accepted (2002-GR-13_16_22_3-12) and the same phrases in another order (placed control); FORMAT against none refused (format_external_file_disagreement); two clauses with different phrases refused (the placed program, COBOL6847)."
+}

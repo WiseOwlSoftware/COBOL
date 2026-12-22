@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1g4-global-redefines-object-not-global
-*> rules: [GR-13.18.27.4-3]
+*> rules: [GR-13.18.27.4-3, 2014-GR-13.18.27.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

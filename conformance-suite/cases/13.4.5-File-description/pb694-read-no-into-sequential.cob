@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb694-read-no-into-sequential
-*> rules: [SR-13.4.5.3-3]
+*> rules: [SR-13.4.5.3-3, 2014-SR-13.4.4.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

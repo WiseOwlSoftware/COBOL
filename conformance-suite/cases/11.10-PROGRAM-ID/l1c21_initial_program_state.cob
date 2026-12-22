@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c21_initial_program_state
       *> rules: [GR-11.10.4-3, 1985-GR-X.2.4.2-4, 1985-GR-X.3.1.4-3,
-      *>    2014-GR-8.6.3-p5, 2014-GR-11.10.3-3]
+      *>    2014-GR-8.6.3-p5, 2014-GR-11.10.3-3, 2014-GR-13.5.3-2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1083-special-names-intrinsic-words
-*> rules: [SR-12.3.8.3-12]
+*> rules: [SR-12.3.8.3-12, 2014-SR-12.3.7.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

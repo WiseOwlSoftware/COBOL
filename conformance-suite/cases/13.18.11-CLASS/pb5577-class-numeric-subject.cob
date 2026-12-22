@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-class-numeric-subject
-      *> rules: [SR-13.18.11.3-1]
+      *> rules: [SR-13.18.11.3-1, 2014-SR-13.18.11.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

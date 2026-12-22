@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: a42-screen-value
-*> rules: [SR-13.18.63.3-15, GR-13.18.63.4-10]
+*> rules: [SR-13.18.63.3-15, GR-13.18.63.4-10, 2014-SR-13.17.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

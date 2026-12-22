@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1115_prototype_group_description
-*> rules: [SR-13.7.3-2, 2002-SR-13.6.2-2]
-*> accept: [2002]
+*> rules: [SR-13.7.3-2, 2002-SR-13.6.2-2, 2014-SR-13.7.2-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1115, row SR-13.7.3-2 -- ISO 13.7.3 SR2: "The

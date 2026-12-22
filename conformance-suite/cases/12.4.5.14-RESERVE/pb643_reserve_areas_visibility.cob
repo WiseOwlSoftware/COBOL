@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb643_reserve_areas_visibility
-*> rules: [GR-12.4.5.14.3-1, DOC-A.1-164, 2014-DOC-A.1-145]
+*> rules: [GR-12.4.5.14.3-1, DOC-A.1-164, 2014-DOC-A.1-145,
+*>    2014-GR-12.4.4.13.2-1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

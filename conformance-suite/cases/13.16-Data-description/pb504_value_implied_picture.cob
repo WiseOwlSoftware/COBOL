@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb504_value_implied_picture
-*> rules: [SR-13.16.3-9]
-*> accept: [2002]
+*> rules: [SR-13.16.3-9, 2014-SR-13.16.2-9]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

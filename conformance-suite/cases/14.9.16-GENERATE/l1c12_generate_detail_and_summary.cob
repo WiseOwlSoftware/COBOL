@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c12_generate_detail_and_summary
-      *> rules: [GR-14.9.16.4-2, FMT-14.9.16.2]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.16.4-2, FMT-14.9.16.2, 2014-GR-13.18.16.3-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.16.2 / §2023:14.9.16.4 GR2 — GENERATE data-name-1 and

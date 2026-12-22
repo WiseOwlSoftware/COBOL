@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb882_report_sum_counter_identity
       *> rules: [SR-13.8.6.2.3-1, GR-13.18.54.4-1, GR-13.18.54.4-5,
-      *>    GR-13.18.54.4-12]
-      *> accept: [85, 2002]
+      *>    GR-13.18.54.4-12, 2014-SR-13.8.5.1.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ⛔ A SUM COUNTER'S IDENTITY IS ITS ENTRY, AND ITS DATA-NAME IS A NAME THE PROCEDURE DIVISION MAY USE

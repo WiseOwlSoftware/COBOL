@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c04_constant_record_ws_ls
-      *> rules: [SR-13.18.15.3-1, 2014-FMT-13.18.15.1, 2014-FMT-13.6.1]
+      *> rules: [SR-13.18.15.3-1, 2014-FMT-13.18.15.1, 2014-FMT-13.6.1,
+      *>    2014-SR-13.18.15.2-1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

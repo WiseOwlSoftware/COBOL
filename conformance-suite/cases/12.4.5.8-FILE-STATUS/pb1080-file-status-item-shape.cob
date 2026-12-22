@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1080-file-status-item-shape
-*> rules: [SR-12.4.5.8.3-1, SR-12.4.5.8.3-2]
+*> rules: [SR-12.4.5.8.3-1, SR-12.4.5.8.3-2, 2014-SR-12.4.4.7.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

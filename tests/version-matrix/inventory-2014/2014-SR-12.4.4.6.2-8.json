@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.6.2-8",
+ "rule-digest": "227d9861d196",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstructOperandRegister.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating",
+ "test-ref": "conformance:cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-SR-12_4_4_6_2-8; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb703-collating-key-in-two-clauses; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb703_collating_key_named_twice",
+ "notes": "§2014:12.4.4.6.2 SR8 \"Neither data-name-1 nor record-key-name-1 shall be specified in more\". record-key-name-1 in two COLLATING SEQUENCE clauses refused (placed, COBOL1582); once is accepted (the control)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1744-parameter-name-intrinsic
-*> rules: [SR-12.3.8.3-13]
+*> rules: [SR-12.3.8.3-13, 2014-SR-12.3.7.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

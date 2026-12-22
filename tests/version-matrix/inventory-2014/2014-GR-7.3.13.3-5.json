@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.13.3-5",
+ "rule-digest": "ad7a38097ea3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagNativeArithmetic",
+ "test-ref": "conformance:wiseowl/cases/7.3.13@2014-FLAG-NATIVE-ARITHMETIC-directive/2014-GR-7_3_13_3-5",
+ "notes": "§2014:7.3.13.3 GR5 \"If the FLAG-NATIVE-ARITHMETIC directive is not specified, the default\". Without a directive nothing is flagged; the ADD after a directive is."
+}

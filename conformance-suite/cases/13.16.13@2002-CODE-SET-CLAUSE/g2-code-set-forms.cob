@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-code-set-forms
-      *> rules: [2002-FMT-13.16.13.1, 2014-FMT-13.4.4.1]
+      *> rules: [2002-FMT-13.16.13.1, 2014-FMT-13.4.4.1,
+      *>    2014-GR-13.18.13.3-7]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

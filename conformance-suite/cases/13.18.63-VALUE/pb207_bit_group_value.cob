@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb207_bit_group_value
-*> rules: [GR-13.18.63.4-5]
-*> accept: {from: 2023}
+*> rules: [GR-13.18.63.4-5, 2014-GR-13.18.29.3-1]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

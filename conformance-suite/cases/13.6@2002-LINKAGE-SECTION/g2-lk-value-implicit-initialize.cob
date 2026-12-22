@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-lk-value-implicit-initialize
-      *> rules: [2002-GR-13.6.3-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.6.3-5, 2014-GR-13.7.3-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.6.3 GR5 - "A data-item format or table format VALUE

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5071_sort_merge_entry_organization
-      *> rules: [SR-12.4.5.2-13, 2014-FMT-12.4.4.1]
+      *> rules: [SR-12.4.5.2-13, 2014-FMT-12.4.4.1, 2014-SR-12.4.4.2-12]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

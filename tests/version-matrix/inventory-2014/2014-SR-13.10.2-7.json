@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.10.2-7",
+ "rule-digest": "cf4d953c21b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvalArith; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantArithmetic; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs#StandardDecimalMode",
+ "test-ref": "conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/g2cta02_exponentiation_refused; conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/g2cta03_floating_literal_refused; conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/g2cta04_division_by_zero_refused; conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/g2cta05_above_range_refused; conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/g2cta06_below_range_refused; conformance:cases/7.3.5@2014-Compile-time-arithmetic-expressions/pb7782-past-upper-bound-refused; conformance:cases/7.3.6-Compile-time-arithmetic-expressions/constant-figurative-arith-operand; conformance:cases/13.10-Constant/pb3429-constant-qualified-operand; conformance:cases/13.9@2002-CONSTANT-ENTRY/2002-SR-13_9_2-7; conformance:cases/13.10-Constant/SR-13_10_3-7",
+ "notes": "§2014:13.10.2 SR7. Arms, all COBOL1547: exponentiation, floating literal, division by zero, intermediate above and below the range (7.3.5.1 SR1a-c); figurative operand; data-name operand (pb3429); compilation-variable-name (2002-SR-13_9_2-7); conforming expressions evaluate (SR-13_10_3-7). DEFECTS item 64 is fixed in the probed compiler."
+}

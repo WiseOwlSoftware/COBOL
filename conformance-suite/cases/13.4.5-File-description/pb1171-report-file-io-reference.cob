@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1171-report-file-io-reference
-*> rules: [SR-13.4.5.3-9, SR-13.18.46.3-3]
+*> rules: [SR-13.4.5.3-9, SR-13.18.46.3-3, 2014-SR-13.4.4.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

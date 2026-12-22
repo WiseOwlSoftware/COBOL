@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb79-group-usage-subordinate-conflict
-*> rules: [SR-13.18.29.3-2]
+*> rules: [SR-13.18.29.3-2, 2014-SR-13.18.29.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

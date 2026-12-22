@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1025-indexed-key-beyond-minimum
-      *> rules: [SR-12.4.5.12.3-4]
+      *> rules: [SR-12.4.5.12.3-4, 2014-SR-12.4.4.11.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

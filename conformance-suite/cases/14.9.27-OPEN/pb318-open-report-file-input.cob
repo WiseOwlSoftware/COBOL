@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb318-open-report-file-input
-      *> rules: [SR-14.9.27.3-1]
+      *> rules: [SR-14.9.27.3-1, 2014-SR-13.4.4.2-8]
       *> source-format: fixed
       *> portable: unverified
       *>---

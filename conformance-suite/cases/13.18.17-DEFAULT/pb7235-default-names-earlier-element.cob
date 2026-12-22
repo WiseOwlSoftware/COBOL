@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7235-default-names-earlier-element
       *> rules: [GR-14.9.50.4-10, GR-13.18.17.4-1, GR-13.18.17.4-2,
-      *>    2014-DOC-A.4.13-2]
+      *>    2014-DOC-A.4.13-2, 2014-GR-13.18.18.3-1,
+      *>    2014-GR-13.18.18.3-3]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb345-sd-no-record
-*> rules: [SR-13.4.6.3-2, 2014-FMT-13.4.1]
+*> rules: [SR-13.4.6.3-2, 2014-FMT-13.4.1, 2014-SR-13.4.5.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

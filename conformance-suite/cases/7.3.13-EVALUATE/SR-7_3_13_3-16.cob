@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-7_3_13_3-16
-      *> rules: [SR-7.3.13.3-16]
-      *> accept: {from: 2023}
+      *> rules: [SR-7.3.13.3-16, 2014-SR-7.3.10.2-16]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.3.13.3 SR16 (EVALUATE directive). An output test: the

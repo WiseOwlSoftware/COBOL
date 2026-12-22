@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5709-constant-length-data-name-subscript-from-2014
-*> rules: [SR-13.10.3-3]
+*> rules: [SR-13.10.3-3, 2014-SR-13.10.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

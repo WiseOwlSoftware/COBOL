@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.6.2-7",
+ "rule-digest": "23b7145acfb7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#CollatingAlphabetFault",
+ "test-ref": "conformance:cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-SR-12_4_4_6_2-7; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_literal_key_sequence; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/SR-12_4_5_7_3-7; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1074-file-collating-alphabet-class; conformance:cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-SR-12_4_4_6_2-7-2; conformance:cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-SR-12_4_4_6_2-7-3; conformance:cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-SR-12_4_4_6_2-7-legal",
+ "notes": "§2014:12.4.4.6.2 SR7 \"When the class of data-name-1 or record-key-name-1 is national\". The key's class must be the alphabet's: alphanumeric data-name-1, national data-name-1 and national record-key-name-1 each refused with the other class (placed, COBOL1583); matching classes accepted (the control, pb7695_national_literal_key_sequence, SR-12_4_5_7_3-7)."
+}

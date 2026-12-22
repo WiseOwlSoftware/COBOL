@@ -2,7 +2,7 @@
       *> id: pb1094_dynamic_length_structure_record_image
       *> rules: [GR-12.3.7.4-18, GR-12.3.7.4-19, 2014-GR-12.3.6.3-18,
       *>    2014-GR-8.3.1.1.1.8-p1, 2014-GR-8.5.1.7.1-p1,
-      *>    2014-FMT-12.3.6.1]
+      *>    2014-FMT-12.3.6.1, 2014-GR-12.3.6.3-19]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

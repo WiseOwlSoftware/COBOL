@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.15.2-16",
+ "rule-digest": "0e0c08950503",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#CheckConditionOperands; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ReportSectionOnlyNames",
+ "test-ref": "conformance:cases/13.15@2014-Report-group-description-entry/2014-SR-13_15_2-16; conformance:cases/13.15-Report-group-description/pb1289-present-when-on-printless-group; conformance:cases/8.4.2.3-Subscripts/pb1474-present-when-subscripted-by-line-counter; conformance:cases/8.4.2.3-Subscripts/pb1474-present-when-subscripted-by-page-counter; conformance:cases/13.15@2014-Report-group-description-entry/2014-SR-13_15_2-16-2",
+ "notes": "§2014:13.15.2 SR16. A PRESENT WHEN condition names no counter or data item of the report section: LINE-COUNTER (pb1289-present-when-on-printless-group, pb1474 line-counter), PAGE-COUNTER (pb1474 page-counter), a sum counter and another report item (the placed refusals)."
+}

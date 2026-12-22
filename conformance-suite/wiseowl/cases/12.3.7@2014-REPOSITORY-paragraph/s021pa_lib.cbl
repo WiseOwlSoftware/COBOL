@@ -1,0 +1,9 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S021P.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L PIC X(7).
+       PROCEDURE DIVISION USING L.
+           DISPLAY "LIB " L
+           GOBACK.
+       END PROGRAM S021P.

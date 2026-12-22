@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3429-constant-qualified-operand
-*> rules: [SR-7.3.6.2-1, SR-13.10.3-7]
+*> rules: [SR-7.3.6.2-1, SR-13.10.3-7, 2014-SR-13.10.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

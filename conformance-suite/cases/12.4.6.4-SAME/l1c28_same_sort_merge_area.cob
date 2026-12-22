@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c28_same_sort_merge_area
-      *> rules: [SR-12.4.6.4.3-1, GR-12.4.6.4.4-4, GR-12.4.6.4.4-5]
-      *> accept: [85, 2002]
+      *> rules: [SR-12.4.6.4.3-1, GR-12.4.6.4.4-4, GR-12.4.6.4.4-5,
+      *>    2014-GR-12.4.6.3-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.6.4.3 SR1 / §2023:12.4.6.4.4 GR4 — sort-merge-area SAME

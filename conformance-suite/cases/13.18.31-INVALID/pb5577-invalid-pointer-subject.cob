@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-invalid-pointer-subject
-      *> rules: [SR-13.18.31.3-1]
+      *> rules: [SR-13.18.31.3-1, 2014-SR-13.18.31.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

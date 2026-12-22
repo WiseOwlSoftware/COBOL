@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.4.4.3-2",
+ "rule-digest": "563eed5552d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Describe; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "test-ref": "conformance:cases/13.4.5-File-description/l1_external_fd_agreement; conformance:cases/13.4.5-File-description/l1_external_fd_report_agreement; conformance:cases/13.16.20@2002-EXTERNAL-CLAUSE/pb5996-g2-external-file-records-disagree",
+ "notes": "§2014:13.4.4.3 GR2. The rule binds the run unit's descriptions (2014 has no exception condition for breaking it); the agreeing forms a) BLOCK, b) CODE-SET under two alphabet-names, c) LINAGE literal and external data item, d) sizes, e) REPORT run and share one connector."
+}

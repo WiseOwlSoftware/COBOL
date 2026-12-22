@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-12_4_5_6_4-5
-      *> rules: [GR-12.4.5.6.4-5]
-      *> accept: {from: 2023}
+      *> rules: [GR-12.4.5.6.4-5, 2014-GR-12.4.4.5.3-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.6.4 GR5 (ALTERNATE RECORD KEY clause). An output

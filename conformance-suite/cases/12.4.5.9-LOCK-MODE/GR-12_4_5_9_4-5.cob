@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-12_4_5_9_4-5
-      *> rules: [GR-12.4.5.9.4-5]
-      *> accept: {from: 2023}
+      *> rules: [GR-12.4.5.9.4-5, 2014-GR-12.4.4.8.3-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.9.4 GR5 (LOCK MODE clause). An output test: the

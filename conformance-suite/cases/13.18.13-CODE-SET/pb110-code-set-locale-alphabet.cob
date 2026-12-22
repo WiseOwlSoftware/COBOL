@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb110-code-set-locale-alphabet
 *> rules: [SR-13.18.13.3-1, SR-13.18.13.3-2, FMT-13.18.13.2,
-*>    2014-GR-12.3.6.3-7]
+*>    2014-GR-12.3.6.3-7, 2014-SR-13.18.13.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

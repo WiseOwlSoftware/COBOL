@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1277-sd-varying-national-above-max
-*> rules: [GR-13.4.6.4-1]
+*> rules: [GR-13.4.6.4-1, 2014-GR-13.4.5.3-1]
 *> source-format: free
 *> portable: unverified
 *>---

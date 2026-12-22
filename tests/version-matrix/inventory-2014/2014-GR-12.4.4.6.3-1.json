@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.6.3-1",
+ "rule-digest": "a34d13ebbff2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FreezeOpenSequences; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#FreezeOpenSequences; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveKeyCollating",
+ "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb3331_locale_key_sequence_fixed_at_open; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_literal_key_sequence; conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/g2col01_one_file_level_clause",
+ "notes": "§2014:12.4.4.6.3 GR1. Arms: set by the creating OPEN (pb3331: R 00V and N 1 4 2 5 3 6 7 would change if the order followed the current locale); fixed attribute (pb3331 O2 39, pb7695 literal CONFLICT 39 would become 00); sequence chosen by the following rules (g2col01 P:ZZ/XX/AA)."
+}

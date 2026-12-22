@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1210-any-length-constant-two-instances
-*> rules: [SR-13.18.2.3-1]
+*> rules: [SR-13.18.2.3-1, 2014-SR-13.18.2.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

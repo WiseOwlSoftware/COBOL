@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1941_constant_length_report_ahead
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-SR-13.10.2-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

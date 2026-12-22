@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c13_run_unit_lock_max_53
-      *> rules: [GR-9.1.13.8-3, 2014-DOC-A.1-135, 2014-GR-9.1.12.7-3]
+      *> rules: [GR-9.1.13.8-3, 2014-DOC-A.1-135, 2014-GR-9.1.12.7-3,
+      *>    2014-GR-12.4.4.8.3-7]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

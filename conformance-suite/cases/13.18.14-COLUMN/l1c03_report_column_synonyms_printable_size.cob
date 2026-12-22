@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c03_report_column_synonyms_printable_size
-      *> rules: [SR-13.18.14.3-1, GR-13.18.14.4-3, 2002-GR-13.16.14.3-3]
-      *> accept: [2002]
+      *> rules: [SR-13.18.14.3-1, GR-13.18.14.4-3, 2002-GR-13.16.14.3-3,
+      *>    2014-SR-13.18.14.2-1, 2014-GR-13.18.14.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

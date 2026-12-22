@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1650_property_typed
-*> rules: [SR-13.16.3-21, 2002-SR-13.14.2-19]
-*> accept: [2002]
+*> rules: [SR-13.16.3-21, 2002-SR-13.14.2-19, 2014-SR-13.16.2-21,
+*>    2014-SR-13.16.2-14]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

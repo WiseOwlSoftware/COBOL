@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.6.2-9",
+ "rule-digest": "a5438b4526d5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses",
+ "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087-same-file-area-partly-in-record-area; conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal; conformance:cases/12.4.6.4-SAME/SR-12_4_6_4_3-9",
+ "notes": "§2014:12.4.6.2 SR9. Arms: file-area partly inside record-area (refusal omits F2); additional record-area names allowed (legal, SR-12_4_6_4_3-9)."
+}

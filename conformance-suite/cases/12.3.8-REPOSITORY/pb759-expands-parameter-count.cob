@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb759-expands-parameter-count
-*> rules: [GR-12.3.8.4-5, 2014-GR-12.3.7.3-5]
+*> rules: [GR-12.3.8.4-5, 2014-GR-12.3.7.3-5, 2014-GR-12.3.7.3-8]
 *> source-format: free
 *> portable: unverified
 *>---

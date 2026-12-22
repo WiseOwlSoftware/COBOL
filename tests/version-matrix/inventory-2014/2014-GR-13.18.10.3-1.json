@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.10.3-1",
+ "rule-digest": "d48f15b329e2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blockContainsClause",
+ "test-ref": "conformance:cases/13.18.10-BLOCK-CONTAINS/l1c02_block_contains_forms",
+ "notes": "§2014:13.18.10.3 GR1. One logical record per physical record is written, so condition a) always holds and omission is legal: a compiler demanding the clause would refuse FD FE of l1c02_block_contains_forms."
+}

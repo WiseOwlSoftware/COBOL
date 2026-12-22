@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002-sr-10-5-2-3-function-signatures-differ
-      *> rules: [2002-SR-10.5.2-3, 2014-SR-10.6.2-3]
+      *> rules: [2002-SR-10.5.2-3, 2014-SR-10.6.2-3, 2014-SR-13.7.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

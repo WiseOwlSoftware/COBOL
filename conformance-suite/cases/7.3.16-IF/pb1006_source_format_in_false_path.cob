@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1006_source_format_in_false_path
-*> rules: [GR-7.3.16.4-2, GR-7.3.16.4-3, 2014-GR-7.2-p6]
+*> rules: [GR-7.3.16.4-2, GR-7.3.16.4-3, 2014-GR-7.2-p6,
+*>    2014-GR-7.3.14.3-2, 2014-GR-7.3.14.3-3]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

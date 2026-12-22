@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.12.2-2",
+ "rule-digest": "7d66aca5fae9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReportCode",
+ "test-ref": "conformance:cases/13.18.12@2014-CODE-clause/2014-SR-13_18_12_2-2; conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier; conformance:cases/13.18.12-CODE/pb1129-code-identifier-numeric; conformance:cases/13.18.12-CODE/pb1129-code-identifier-odo-group; conformance:cases/13.18.12@2014-CODE-clause/2014-SR-13_18_12_2-2-2; conformance:cases/13.18.12@2014-CODE-clause/2014-SR-13_18_12_2-2-3",
+ "notes": "§2014:13.18.12.2 SR2. An alphanumeric item accepted (pb1129_rd_code_identifier); non-alphanumeric refused (pb1129-code-identifier-numeric); an OCCURS DEPENDING group refused (pb1129-code-identifier-odo-group); a variable-length group (dynamic-length item or dynamic-capacity table) and a dynamic-length elementary item refused (the placed programs, COBOL2713 at the RD entry)."
+}

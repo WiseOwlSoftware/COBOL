@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c07_evaldir_thru_through
       *> rules: [SR-7.3.13.3-13, 2002-SR-7.2.10.2-13,
-      *>    2014-SR-7.3.10.2-13, 2014-SR-7.3.10.2-12]
+      *>    2014-SR-7.3.10.2-13, 2014-SR-7.3.10.2-12,
+      *>    2014-GR-7.3.10.3-4]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

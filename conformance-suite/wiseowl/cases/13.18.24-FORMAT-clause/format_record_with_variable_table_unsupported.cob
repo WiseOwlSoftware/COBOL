@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: format_record_with_variable_table_unsupported
-*> rules: [GR-13.18.24.4-3]
+*> rules: [GR-13.18.24.4-3, 2014-GR-13.18.24.3-3]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified

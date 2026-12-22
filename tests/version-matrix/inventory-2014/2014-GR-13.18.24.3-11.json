@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.24.3-11",
+ "rule-digest": "ca91620a7844",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal",
+ "test-ref": "conformance:cases/13.18.24@2014-FORMAT-clause/2014-GR-13_18_24_3-11; conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_character_numeric; conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_bit; conformance:wiseowl/cases/13.18.24-FORMAT-clause/format_record_dynamic_length_item",
+ "notes": "§2014:13.18.24.3 GR11. Display numeric, binary, packed and character items restored (format_roundtrip_character_numeric), bits (format_roundtrip_bit), national characters (format_record_dynamic_length_item); a signed national numeric and a floating-point item (the placed program)."
+}

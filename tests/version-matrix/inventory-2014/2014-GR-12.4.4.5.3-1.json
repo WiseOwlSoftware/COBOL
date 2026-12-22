@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.5.3-1",
+ "rule-digest": "3f37f5d35a22",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AddAlternateKey; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/l1_read_key_of_reference; conformance:cases/12.3.4.5@2002-ALTERNATE-RECORD-KEY-CLAUSE/2002-GR-12_3_4_5_3-1",
+ "notes": "§2014:12.4.4.5.3 GR1. Without the alternate path READ KEY IS R-ALT and the following READ NEXT change their lines."
+}

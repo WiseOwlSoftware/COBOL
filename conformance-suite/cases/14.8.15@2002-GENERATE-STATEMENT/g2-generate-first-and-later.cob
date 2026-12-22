@@ -2,8 +2,8 @@
       *> id: g2-generate-first-and-later
       *> rules: [2002-GR-14.8.15.3-4, 2002-GR-14.8.15.3-5,
       *>    2002-SR-14.8.15.2-1, 2002-SR-14.8.15.2-2,
-      *>    2002-FMT-14.8.15.1]
-      *> accept: [2002]
+      *>    2002-FMT-14.8.15.1, 2014-GR-13.18.16.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.15.3 GR4 - the chronologically first GENERATE after

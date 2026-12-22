@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb703-collating-key-in-two-clauses
-*> rules: [SR-12.4.5.7.3-8]
+*> rules: [SR-12.4.5.7.3-8, 2014-SR-12.4.4.6.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

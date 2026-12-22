@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb512-justified-on-a-group
-*> rules: [SR-13.16.3-11, SR-13.18.32.3-1]
+*> rules: [SR-13.16.3-11, SR-13.18.32.3-1, 2014-SR-13.16.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

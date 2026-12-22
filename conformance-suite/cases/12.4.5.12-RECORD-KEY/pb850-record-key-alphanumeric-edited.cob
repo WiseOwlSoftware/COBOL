@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb850-record-key-alphanumeric-edited
-*> rules: [SR-12.4.5.12.3-2]
+*> rules: [SR-12.4.5.12.3-2, 2014-SR-12.4.4.11.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

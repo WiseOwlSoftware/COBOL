@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6376_function_group_result_ref_mod
 *> rules: [SR-8.4.3.3.3-2, GR-8.4.3.2.4-1, GR-8.4.3.3.4-5,
-*>    2014-SR-8.4.2.3.2-2]
+*>    2014-SR-8.4.2.3.2-2, 2014-SR-13.7.2-4]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

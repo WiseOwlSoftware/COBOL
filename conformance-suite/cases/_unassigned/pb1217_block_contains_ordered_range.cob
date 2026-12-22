@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1217_block_contains_ordered_range
-      *> rules: [2014-FMT-13.4.4.1]
+      *> rules: [2014-FMT-13.4.4.1, 2014-SR-13.18.10.2-1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

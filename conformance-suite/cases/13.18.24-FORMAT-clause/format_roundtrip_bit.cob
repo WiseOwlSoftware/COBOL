@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: format_roundtrip_bit
 *> rules: [GR-13.18.24.4-5, GR-13.18.24.4-7, DOC-A.1-85, FMT-13.18.24.2, GR-13.18.24.4-11,
-*>    2014-DOC-A.4.7-1, 2014-DOC-A.1-77, 2014-FMT-13.4.4.1]
+*>    2014-DOC-A.4.7-1, 2014-DOC-A.1-77, 2014-FMT-13.4.4.1,
+*>    2014-GR-13.18.24.3-11]
 *> accept: {from: 2002}
 *> constructs: [format-clause-2002]
 *> requires: [A.4.8]

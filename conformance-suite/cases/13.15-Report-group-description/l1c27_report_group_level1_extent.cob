@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c27_report_group_level1_extent
-      *> rules: [GR-13.15.4-1]
-      *> accept: [85, 2002]
+      *> rules: [GR-13.15.4-1, 2014-GR-13.15.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.15.4 GR1 — a level 1 entry and its subordinates = a

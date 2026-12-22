@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1363-if-opened-in-library-text
-*> rules: [SR-7.3.16.3-7, FMT-7.3.16.2]
+*> rules: [SR-7.3.16.3-7, FMT-7.3.16.2, 2014-SR-7.3.14.2-7]
 *> files: [PB1363IF.cpy]
 *> source-format: free
 *> portable: unverified

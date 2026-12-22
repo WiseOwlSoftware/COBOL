@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c07_evaldir_copy_replace
-      *> rules: [GR-7.3.13.4-1, 2014-GR-7.2-p7]
+      *> rules: [GR-7.3.13.4-1, 2014-GR-7.2-p7, 2014-GR-7.3.10.3-1]
       *> accept: [2002, 2014]
       *> files: [l1c07cb.cpy]
       *> source-format: fixed

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: format_record_less_operand_entry
-*> rules: [GR-13.18.24.4-2, 2014-GR-13.18.24.3-2]
+*> rules: [GR-13.18.24.4-2, 2014-GR-13.18.24.3-2, 2014-GR-13.18.24.3-9]
 *> accept: {from: 2014}
 *> constructs: [format-clause-2002]
 *> requires: [A.4.8, A.4.13]

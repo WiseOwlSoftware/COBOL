@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1164-call-returning-superclass-into-subclass
-*> rules: [GR-14.8.3.3-1]
+*> rules: [GR-14.8.3.3-1, 2014-SR-13.7.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

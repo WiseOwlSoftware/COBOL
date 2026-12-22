@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c07_evaldir_fmt1_other_nomatch
-      *> rules: [GR-7.3.13.4-5, GR-7.3.13.4-6, 2014-GR-7.3.10.3-6]
+      *> rules: [GR-7.3.13.4-5, GR-7.3.13.4-6, 2014-GR-7.3.10.3-6,
+      *>    2014-GR-7.3.10.3-5]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
