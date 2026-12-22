@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-10.2-2",
+ "rule-digest": "26393505957a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_2-2-2",
+ "notes": "§2002:10.2 SR2 (item 2 of the ordered list of divisions: environment division before data division). Refusal draft COBOL5506 at the ENVIRONMENT DIVISION that follows a DATA DIVISION in a method; the control in the listed order runs."
+}

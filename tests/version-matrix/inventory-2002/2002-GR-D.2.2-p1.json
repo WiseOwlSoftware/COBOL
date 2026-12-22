@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-D.2.2-p1",
+ "rule-digest": "d788a13aace2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/CobolNames.cs#CobolNames.Fold",
+ "test-ref": "conformance:cases/D.2@2002-Rules/2002-GR-D_2_2-p1-2",
+ "notes": "§2002:D.2.2 pair (U+03C2,U+03C3) with §2002:8.1.2.1 GR4c: a name declared XΣY (capital sigma) and referenced xςy (final sigma) is one name, since final sigma folds to sigma. The second pair of D.2.2, (U+0131,U+0069), pairs a lowercase extended letter with the basic letter i; the compiler does not apply it, by the owner decision (kb/Work PB4420, 'Follow gnucobol') recorded in docs/conformance/7/DOC-A.1-20.md (GR4c folds to the corresponding lowercase extended letter, and every pair between two extended letters still folds); a probe naming xız for XIZ is refused COBOL1639 and is not placed, as it rests on that decision. CobolNames.Fold applies the sigma pair."
+}

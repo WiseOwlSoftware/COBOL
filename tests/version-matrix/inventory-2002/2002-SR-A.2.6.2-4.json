@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.2.6.2-4",
+ "rule-digest": "cf5b2f702b3d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.ScreenSendAdvancing; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.IsIntegerItem",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-SR-A_2_6_2-4-2",
+ "notes": "§2002:A.2.6.2 SR4: identifier-3 of ADVANCING shall reference an integer data item. ADV PIC 9V9 is refused COBOL6171 quoting SR4 at the SEND's ADVANCING line; the control with ADV PIC 9 compiles and runs. The cited case only shows a PIC 9(2) identifier accepted. CommunicationBinder.ScreenSendAdvancing (IsIntegerItem) refuses it."
+}

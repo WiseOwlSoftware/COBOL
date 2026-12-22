@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.5-TA.2",
+ "rule-digest": "443492957bdd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SetErrorKeys",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_5-TA_2-2",
+ "notes": "§2002:A.1.2.5 Table A.2 SEND column: error key 2 for a SEND to a disabled destination (status 10) and 6 for a SEND past the destination's capacity (status 65). Error keys 0, 1, 2, 5 appear in g2002-disable-output-already-and-path; key 6 does not, and the cited cases set and test their own items. MessageControlSession.SetErrorKeys sets the keys. Error key 4 is in the TA.1 case."
+}

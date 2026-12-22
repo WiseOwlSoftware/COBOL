@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.4.3-3",
+ "rule-digest": "c0a429bc519b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Purge",
+ "test-ref": "conformance:cases/A.2.4@2002-PURGE-statement/2002-GR-A_2_4_3-3-2",
+ "notes": "§2002:A.2.4.3 GR3 with §2002:A.1.2.4 Table A.1 and §2002:A.1.2.5 Table A.2: PURGE of a partial gives status 00 / error key 0; with none pending 70 / 4; an unknown destination NOSUCH gives 20 / 1. Only the I-O CD status 00 was witnessed before. Purge sets the status through Statement and each error key through SetErrorKey."
+}

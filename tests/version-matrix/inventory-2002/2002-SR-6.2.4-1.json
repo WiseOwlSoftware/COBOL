@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.4-1",
+ "rule-digest": "8b0a8ab12468",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.ContinueFixed",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-1-2",
+ "notes": "§2002:6.2.4 SR1 (continuation of a boolean literal). The continued literal B\"...1\" plus \"0101\" displays 45 digits; a compiler that did not join the parts would refuse or truncate."
+}

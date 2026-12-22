@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.3.3-2",
+ "rule-digest": "61a8bdbe844a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/ObjectReferenceFacts.cs#ImplementsClosure",
+ "test-ref": "conformance:cases/11.3@2002-FACTORY-PARAGRAPH/2002-GR-11_3_3-2-2",
+ "notes": "§2002:11.3.3 GR2b (factory implements an interface that inherits int-1). SET R(I1) TO R2(I2) of the C3 factory and INVOKE R SHOW-NAME prints C3-FACTORY; removing IMPLEMENTS I2 is refused COBOL0867. Arms a) and c) are witnessed by 2002-GR-11_3_3-2; this is arm b). ImplementsClosure takes the inheritance closure of the implemented interfaces."
+}

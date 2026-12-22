@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-C.2.1-T1.1",
+ "rule-digest": "9ace9d539e3f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire",
+ "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_1-2",
+ "notes": "§2002:C.2.1 Table 1 row 1 (Latin) with §2002:8.1.2.1 GR4a: U+00C0, U+00E4 (within 00D8-00F6) and U+00FF (within 00F8-01F5) are extended letters accepted in user-defined words, because WiseOwl's compile-time character set is Unicode. The cited case uses ASCII names only. CobolCharacterRepertoire's Edition2002 table holds the ranges (AnnexBCDriftTests covers all ranges)."
+}

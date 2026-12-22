@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-19",
+ "rule-digest": "501f8f78f6e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#Send",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-19-2",
+ "notes": "§2002:A.1.2.3 GR19: a SEND transfers only the leftmost TEXT LENGTH characters of the sending item (HELLO of HELLOWORLD). The message control system is implementor-defined, so the program writes the definition file it needs (mcs.json in the run directory) itself; the displayed lines depend on the rule."
+}

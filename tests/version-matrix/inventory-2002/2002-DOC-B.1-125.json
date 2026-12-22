@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-125",
+ "rule-digest": "d65c9a4b54ef",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-125; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine",
+ "test-ref": "conformance:cases/B@2002-Rules/2002-DOC-B_1-125",
+ "notes": "§2002:B.1 item 125 with §2002:6.2 margin R: the position of margin R is implementor-defined and documented (DOC-A.1-158): text right of position 72 is ignored. On a normal line and on a D debugging line (WITH DEBUGGING MODE) a DISPLAY statement written from position 73 is ignored, so only the text inside position 72 runs. The ignored text starts at position 73 itself, so a margin R at 73 or further right would execute it. FixedFormLine reads positions 8 to 72 as program text. No 2002 case holds the margin."
+}

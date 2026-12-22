@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-27",
+ "rule-digest": "841e7e8b62e3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/CommunicationArea.cs#CommunicationArea.SetReceived",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-27-2",
+ "notes": "§2002:A.1.2.3 GR27: the message time item (HHMMSSTT) is updated only by RECEIVE. RECEIVE sets 23595999; SEND, PURGE, DISABLE and ENABLE leave 11111111. The cited case shows only the item's length. CommunicationArea.SetReceived writes the time at RECEIVE only."
+}

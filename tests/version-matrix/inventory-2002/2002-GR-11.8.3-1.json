@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.8.3-1",
+ "rule-digest": "4cd240464a6d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#BindParagraph",
+ "test-ref": "conformance:cases/11.8@2002-OPTIONS-paragraph/2002-GR-11_8_3-1-2",
+ "notes": "§2002:11.8.3 GR1 (OPTIONS inheritance and override). INNP, two levels below OUTP with no OPTIONS, prints 0 (STANDARD inherited); LVL2 overrides its NATIVE container and prints 0. BindParagraph folds the paragraph over the containing element's model. The citing case 2002-GR-11_8_3-1 stores 1.00 under NATIVE as well, so it witnesses neither arm."
+}

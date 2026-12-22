@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-6",
+ "rule-digest": "9893dbbc7fb9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#Dialogue.Release",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-6-2",
+ "notes": "§2002:A.2.6.3 GR6: a message is not transmitted to the destination until it is completed by EMI or EGI. After SEND WITH ESI there is no DEV.out; after the closing EMI the device holds one message HELLO. The cited case prints SENT whatever the MCS does. Dialogue.Release keeps the portion until EMI or EGI."
+}

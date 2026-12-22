@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-6",
+ "rule-digest": "341bf718db6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.InitialArea",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-6-2",
+ "notes": "§2002:A.1.2.3 GR6, last sentence: in all cases but a program scheduled by the MCS, the four queue-name items of the INITIAL CD are initialized to spaces before the first Procedure Division statement, whatever their VALUE clauses hold. The case is an ordinary run unit with VALUE 'QUEUE','SUB1'.. on the record and shows four spaces names. The scheduled arm (implementor-defined scheduling) is not placed. MessageControlSession.InitialArea clears the names."
+}

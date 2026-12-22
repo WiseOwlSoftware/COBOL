@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.4.3-2",
+ "rule-digest": "34f8b20eb74c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveFunction",
+ "test-ref": "conformance:cases/11.4@2002-FUNCTION-ID-paragraph/2002-GR-11_4_3-2-2",
+ "notes": "§2002:11.4.3 GR2 (FORMAT 2 function prototype externalized name). DPROTO AS \"EXTD\" IS PROTOTYPE is realized by DOUBLER AS \"EXTD\": DISPLAY prints 042; with the prototype literal changed to \"ZZZ\" the function cannot be located at run time. The citing case 2002-GR-11_4_3-2 is FORMAT 1. ResolveFunction binds a prototype by its externalized name."
+}

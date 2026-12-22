@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6-2",
+ "rule-digest": "0e072826a717",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter.NormalizeToFreeFormMapped",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6-2-2",
+ "notes": "§2002:6 GR2b with §2002:6.4 p1 (logical conversion has no maximum line length). Word continuations build a logical line of about 379 positions with no literal; a compiler that applied the 255 free-form limit after conversion would refuse it. The citing case prints HELLO under any compiler that accepts fixed form and does not depend on conversion."
+}
