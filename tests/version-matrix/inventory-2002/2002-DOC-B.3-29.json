@@ -3,6 +3,6 @@
  "rule-digest": "118f2f7dfc7b",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-29; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#FileControlBinder.ResolveKeyCollating",
- "test-ref": "conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/g2col01_one_file_level_clause; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb3331_locale_key_sequence_fixed_at_open",
- "notes": "§2002:B.3 item 29 with §2002:12.3.4.6.3 GR2 (checked). Shares A.3 items 41-42: g2col01 orders the prime key by a literal alphabet and the alternate natively (P:ZZ first against A:AA first), pb3331 gives a culturally-dependent LOCALE order; both MATCH at 2002. A probe with two alternate keys under two different alphabets also walked each in its own order (drafts/w4s10/alts.cob). The national-key subset not provided is stated in the entry."
+ "test-ref": "conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/g2col01_one_file_level_clause; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb3331_locale_key_sequence_fixed_at_open; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_locale_key_sequence",
+ "notes": "§2002:B.3 item 29 with §2002:12.3.4.6.3 GR2 (checked). Shares A.3 items 41-42: g2col01 orders the prime key by a literal alphabet and the alternate natively (P:ZZ first against A:AA first), pb3331 gives a culturally-dependent LOCALE order; both MATCH at 2002. A probe with two alternate keys under two different alphabets also walked each in its own order (drafts/w4s10/alts.cob). National keys are ordered by culturally-dependent and literal sequences too (pb7695)."
 }

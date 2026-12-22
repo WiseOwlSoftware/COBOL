@@ -39,7 +39,10 @@ public sealed class IndexedConnector : KeyedConnector
     private readonly KeySegment[] _prime;
     private readonly int _primeLen;
     private readonly CobolCollation? _primeCollation;   // §2023:12.4.5.7 prime-key collating sequence AS DECLARED (the CobolCollation carrier); null = native ordinal
-    private readonly List<(KeySegment[] Segments, int Len, bool Dups, CobolCollation? Collation, string? Suppress)> _alts = [];
+    /// <summary>Whether the prime key's declared sequence is a national one (§2023:12.4.5.7.4 GR3 and GR6): it compares the key's
+    /// two-byte national positions. False beside a null sequence, whose order is the bytes' own for either class.</summary>
+    private readonly bool _primeNational;
+    private readonly List<(KeySegment[] Segments, int Len, bool Dups, CobolCollation? Collation, bool National, string? Suppress)> _alts = [];
     /// <summary>The key sequences IN EFFECT for the current OPEN — index 0 the prime key, 1.. the alternates — each the
     /// declared sequence's <see cref="CobolCollation.Snapshot"/> taken by <see cref="FreezeOpenSequences"/>. Every key
     /// comparison and the declared attributes read these (<see cref="SequenceOf"/>), never the declared carriers: a
@@ -108,24 +111,27 @@ public sealed class IndexedConnector : KeyedConnector
     /// <param name="primeKey">The prime record key's byte windows in order (§2023:12.4.5.12): one for data-name-1, one per
     /// data-name-2 of the SOURCE phrase (GR2), each with its record type's layout when a variable-length member
     /// precedes it.</param>
+    /// <param name="primeNational">Whether <paramref name="primeCollation"/> is a national sequence, declared for a key of
+    /// class national (§2023:12.4.5.7.4 GR3 and GR6).</param>
     public IndexedConnector(string hostPath, int recordWidth, KeyedAccess access, KeySegment[] primeKey,
-        int varyMin = -1, int varyMax = -1, CobolCollation? primeCollation = null)
+        int varyMin = -1, int varyMax = -1, CobolCollation? primeCollation = null, bool primeNational = false)
         : base(hostPath, recordWidth, access, varyMin, varyMax)
     {
         _prime = CheckedKey(primeKey);
         _primeLen = WidthOf(_prime);
         _primeCollation = primeCollation;
+        _primeNational = primeCollation is not null && primeNational;
         _layoutKeys = _prime.Any(s => s.Layout is not null);
     }
 
     /// <summary>Register one ALTERNATE RECORD KEY's byte windows and WITH DUPLICATES phrase (§2023:12.4.5.6), with its
-    /// optional §2023:12.4.5.7 collating-weight table (null = native ordinal) and §2023:12.4.5.6.4 GR6 SUPPRESS WHEN value
-    /// (null = no suppression). <paramref name="key"/> is shaped as the prime key's is (one segment per
+    /// optional §2023:12.4.5.7 collating sequence (null = native ordinal; <paramref name="national"/> when it is a national one,
+    /// declared for a key of class national) and §2023:12.4.5.6.4 GR6 SUPPRESS WHEN value (null = no suppression). <paramref name="key"/> is shaped as the prime key's is (one segment per
     /// data-name-2 of the SOURCE phrase, §2023:12.4.5.6.4 GR2).</summary>
-    public void AddAlternateKey(KeySegment[] key, bool duplicates, CobolCollation? collation = null, string? suppress = null)
+    public void AddAlternateKey(KeySegment[] key, bool duplicates, CobolCollation? collation = null, bool national = false, string? suppress = null)
     {
         var segments = CheckedKey(key);
-        _alts.Add((segments, WidthOf(segments), duplicates, collation, suppress));
+        _alts.Add((segments, WidthOf(segments), duplicates, collation, collation is not null && national, suppress));
         _layoutKeys |= segments.Any(s => s.Layout is not null);
     }
 
@@ -167,7 +173,7 @@ public sealed class IndexedConnector : KeyedConnector
     /// of "the data description … as well as their relative location" this implementation can act on:
     /// §2023:12.4.5.12.3 SR2 confines a record key to category alphanumeric or category national,
     /// §2023:12.4.5.12.4 GR1 makes key equality a
-    /// relation condition under the file's collating sequence (recorded, via
+    /// relation condition under the file's collating sequence (recorded, with the class of a declared one, via
     /// <see cref="FixedFileAttributes.Fingerprint"/>), and both native sequences are one code-unit ordinal over
     /// the UTF-16 substrate (CONFORMANCE.md DOC-A.1-33/188) — so two descriptions with the same window and the
     /// same sequence order every key value identically, whatever their category.</para></remarks>
@@ -177,12 +183,12 @@ public sealed class IndexedConnector : KeyedConnector
         {
             var keys = new List<FixedFileAttributes.KeyDescriptor>(_alts.Count + 1)
             {
-                new(Windows(_prime), false, null, FixedFileAttributes.Fingerprint(SequenceOf(PrimeKey))),
+                new(Windows(_prime), false, null, FixedFileAttributes.Fingerprint(SequenceOf(PrimeKey), _primeNational)),
             };
             for (int i = 0; i < _alts.Count; i++)
             {
-                var (segments, _, dups, _, suppress) = _alts[i];
-                keys.Add(new(Windows(segments), dups, suppress, FixedFileAttributes.Fingerprint(SequenceOf(i))));
+                var (segments, _, dups, _, national, suppress) = _alts[i];
+                keys.Add(new(Windows(segments), dups, suppress, FixedFileAttributes.Fingerprint(SequenceOf(i), national)));
             }
             return keys;
             // The recorded descriptor is each window's offset and length; a layout is how a record is READ, not
@@ -301,9 +307,10 @@ public sealed class IndexedConnector : KeyedConnector
     /// <summary>The key order a key's collating sequence selects (2.2.1.4): ORDINAL bytes for the native sequence over
     /// the native character set, WEIGHTED (decode, then the sequence — §2023:12.4.5.7.4) for a declared sequence or a CODE-SET
     /// conversion, whose channel byte order is the coded set's. <paramref name="keyLength"/> is the key's length in
-    /// character positions, the record key a START's partial key is a prefix of (§2023:14.9.41.4 GR14).</summary>
-    private IKeyOrder KeyOrder(CobolCollation? collation, int keyLength) =>
-        collation is null && CodeSet is null ? KeyOrders.Ordinal : new WeightedKeyOrder(CodeSet, collation, keyLength);
+    /// bytes, the record key a START's partial key is a prefix of (§2023:14.9.41.4 GR14); <paramref name="national"/> says
+    /// the sequence is a national one, over the key's two-byte positions.</summary>
+    private IKeyOrder KeyOrder(CobolCollation? collation, int keyLength, bool national) =>
+        collation is null && CodeSet is null ? KeyOrders.Ordinal : new WeightedKeyOrder(CodeSet, collation, keyLength, national);
 
     // ── OPEN (ISO §2023:14.9.27; the arms are KeyedConnector.OpenCore's) ─────────────────────────────────────────────
 
@@ -317,8 +324,8 @@ public sealed class IndexedConnector : KeyedConnector
         _lastWrittenPrime = null;
         _lastReadPrime = null;
         _lastWrittenPrimeId = null;
-        var alternates = _alts.Select((a, i) => KeyOrder(SequenceOf(i), a.Len)).ToArray();
-        _orders = new IndexedKeyOrders(KeyOrder(SequenceOf(PrimeKey), _primeLen), alternates,
+        var alternates = _alts.Select((a, i) => KeyOrder(SequenceOf(i), a.Len, a.National)).ToArray();
+        _orders = new IndexedKeyOrders(KeyOrder(SequenceOf(PrimeKey), _primeLen, _primeNational), alternates,
             [.. alternates.Select(order => (IKeyOrder)new CompositeKeyOrder(order))]);
         _suppress = [.. _alts.Select(a => a.Suppress is { } value ? KeyBytes(value) : null)];
     }
@@ -485,9 +492,9 @@ public sealed class IndexedConnector : KeyedConnector
     /// (§2023:8.3.3.6.4 GR7), as the tree's channel bytes. Null when that character has no byte image.</summary>
     private byte[]? LowestKey()
     {
-        int length = _refKey < 0 ? _primeLen : _alts[_refKey].Len;
+        var (length, national) = _refKey < 0 ? (_primeLen, _primeNational) : (_alts[_refKey].Len, _alts[_refKey].National);
         char low = SequenceOf(_refKey)?.LowValue ?? NativeCollatingSequence.LowValue;
-        return KeyBytes(new string(low, length));
+        return KeyBytes(national ? NationalImage.Bytes(new string(low, length / NationalImage.BytesPerNational)) : new string(low, length));
     }
 
     /// <inheritdoc/>

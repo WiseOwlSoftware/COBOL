@@ -44,7 +44,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             {
                 ctx.Edition.Error(DiagnosticCatalog.OmittedConditionOperand,
                     $"omitted-argument condition '{fname} IS OMITTED': data-name-1 shall be a formal parameter "
-                    + "defined in the source element in which this condition is specified (ISO §2023:8.8.4.8.3 SR1)");
+                    + "defined in the source element in which this condition is specified (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.7.2 SR1", "§2023:8.8.4.8.3 SR1", y2014: "§2014:8.8.4.1.7.2 SR1") + ")");
                 return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"omitted-argument condition '{fname}'");
             }
             return new BoundOmittedCondition(formal, not);

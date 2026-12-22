@@ -257,7 +257,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         if (natWord is not null)
         {
             var natAlphabet = ctx.Data.SpecialNames.WrittenAlphabet(natWord);
-            if (SpecialNamesBinder.CollatingAlphabetFault(natAlphabet, national: true) is { } natFault)
+            if (SpecialNamesBinder.CollatingAlphabetFault(ctx.Edition.Edition, natAlphabet, national: true) is { } natFault)
                 ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
                     natAlphabet.Name, national: true, natFault, clauses.National));
             else if (natAlphabet.National is { } def)
@@ -270,7 +270,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         var alnumAlphabet = ctx.Data.SpecialNames.WrittenAlphabet(alnumWord);
         if (alnumAlphabet.Alphanumeric is not { } alnumDef)
         {
-            if (SpecialNamesBinder.CollatingAlphabetFault(alnumAlphabet, national: false) is { } fault)
+            if (SpecialNamesBinder.CollatingAlphabetFault(ctx.Edition.Edition, alnumAlphabet, national: false) is { } fault)
                 ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
                     alnumAlphabet.Name, national: false, fault, clauses.Alphanumeric));
             // A FOR NATIONAL alphabet in the slot leaves the statement bindable (the alphanumeric keys fall to the
@@ -383,7 +383,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                     continue;   // a key with no window: its clause's own rules have reported it
                 case (false, (true, null)):
                     why = $"the prime record key '{prime.Face}' is the concatenation of data-name-2 operands that are not "
-                        + "one run of bytes in its record (ISO §2023:12.4.5.12.4 GR2), so no data item occupies its byte positions";
+                        + $"one run of bytes in its record ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:12.3.4.12.3 GR2", "§2023:12.4.5.12.4 GR2", y2014: "§2014:12.4.4.11.3 GR2")}), so no data item occupies its byte positions";
                     break;
                 case (false, (true, { } pw)) when pw.Offset != first.Offset || pw.Bytes != first.Length:
                     why = $"the first key occupies bytes {first.Offset + 1}..{first.Offset + first.Length} of its record but the "

@@ -50,6 +50,24 @@ public sealed class MessageTagIntroductionGateTests
         EditionHarness.AssertHasDiagnostic(errors, $"targeting COBOL-{edition}");
     }
 
+    /// <summary>§2023:13.18.60.3 SR21 (MESSAGE-TAG excludes every other USAGE clause) is a rule of the edition that has the usage. Below
+    /// it a second USAGE clause, on either side, leaves the gate the whole answer about the usage.</summary>
+    [Theory]
+    [InlineData("01 M USAGE MESSAGE-TAG USAGE DISPLAY PIC X.")]
+    [InlineData("01 M USAGE DISPLAY USAGE MESSAGE-TAG PIC X.")]
+    public void BesideAnotherUsage_TheGateBelowTheIntroduction_AndTheRuleAtIt(string entry)
+    {
+        foreach (int edition in (int[])[85, 2002, 2014])
+        {
+            var gated = ErrorsAt(entry, edition);
+            EditionHarness.AssertHasDiagnostic(gated, "USAGE MESSAGE-TAG requires COBOL-2023");
+            EditionHarness.AssertNoDiagnostic(gated, "COBOL2158");
+        }
+        var ruled = ErrorsAt(entry, 2023);
+        EditionHarness.AssertHasDiagnostic(ruled, "COBOL2158");
+        EditionHarness.AssertNoDiagnostic(ruled, "COBOL0900");
+    }
+
     [Theory]
     [InlineData(Written)]
     [InlineData(Bare)]

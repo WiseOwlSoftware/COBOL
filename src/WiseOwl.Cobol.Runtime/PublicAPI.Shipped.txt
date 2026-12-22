@@ -1412,7 +1412,7 @@ WiseOwl.Cobol.Runtime.IO.FileRecordLock.None = 0 -> WiseOwl.Cobol.Runtime.IO.Fil
 WiseOwl.Cobol.Runtime.IO.FileRecordLock.WithLock = 1 -> WiseOwl.Cobol.Runtime.IO.FileRecordLock
 WiseOwl.Cobol.Runtime.IO.FileRecordLock.WithNoLock = 2 -> WiseOwl.Cobol.Runtime.IO.FileRecordLock
 WiseOwl.Cobol.Runtime.IO.FileRegistry
-WiseOwl.Cobol.Runtime.IO.FileRegistry.AddAlternateKey(string! name, WiseOwl.Cobol.Runtime.IO.KeySegment[]! key, bool duplicates, WiseOwl.Cobol.Runtime.CobolCollation? collation = null, string? suppress = null) -> void
+WiseOwl.Cobol.Runtime.IO.FileRegistry.AddAlternateKey(string! name, WiseOwl.Cobol.Runtime.IO.KeySegment[]! key, bool duplicates, WiseOwl.Cobol.Runtime.CobolCollation? collation = null, bool national = false, string? suppress = null) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.Close(string! name) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.CloseAll() -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.CloseAndDrop(string! key) -> void
@@ -1453,7 +1453,7 @@ WiseOwl.Cobol.Runtime.IO.FileRegistry.ReadKeyedShared(string! name, int keyIndex
 WiseOwl.Cobol.Runtime.IO.FileRegistry.ReadShared(string! name, bool previous, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, bool advancingOnLock, bool ignoringLock, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, out string! image) -> string!
 WiseOwl.Cobol.Runtime.IO.FileRegistry.Register(string! cobolName, string! assignTarget, int recordWidth, bool lineSequential, bool optional, int varyMin, int varyMax, string? selectName = null, int edition = 2023, int recordMax = 0) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterCodeSet(string! name, char[]! toNative) -> void
-WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterIndexed(string! cobolName, string! assignTarget, int recordWidth, bool optional, int accessMode, WiseOwl.Cobol.Runtime.IO.KeySegment[]! primeKey, int varyMin, int varyMax, WiseOwl.Cobol.Runtime.CobolCollation? primeCollation = null, string? selectName = null, int edition = 2023) -> void
+WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterIndexed(string! cobolName, string! assignTarget, int recordWidth, bool optional, int accessMode, WiseOwl.Cobol.Runtime.IO.KeySegment[]! primeKey, int varyMin, int varyMax, WiseOwl.Cobol.Runtime.CobolCollation? primeCollation = null, bool primeNational = false, string? selectName = null, int edition = 2023) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterNationalArea(string! name) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterRecordLengthFromDepending(string! name) -> void
 WiseOwl.Cobol.Runtime.IO.FileRegistry.RegisterRelative(string! cobolName, string! assignTarget, int recordWidth, bool optional, int accessMode, int relativeKeyDigits, int varyMin, int varyMax, string? selectName = null, int edition = 2023) -> void
@@ -1520,9 +1520,9 @@ WiseOwl.Cobol.Runtime.IO.HostFile
 WiseOwl.Cobol.Runtime.IO.IClock
 WiseOwl.Cobol.Runtime.IO.IClock.Now() -> System.DateTimeOffset
 WiseOwl.Cobol.Runtime.IO.IndexedConnector
-WiseOwl.Cobol.Runtime.IO.IndexedConnector.AddAlternateKey(WiseOwl.Cobol.Runtime.IO.KeySegment[]! key, bool duplicates, WiseOwl.Cobol.Runtime.CobolCollation? collation = null, string? suppress = null) -> void
+WiseOwl.Cobol.Runtime.IO.IndexedConnector.AddAlternateKey(WiseOwl.Cobol.Runtime.IO.KeySegment[]! key, bool duplicates, WiseOwl.Cobol.Runtime.CobolCollation? collation = null, bool national = false, string? suppress = null) -> void
 WiseOwl.Cobol.Runtime.IO.IndexedConnector.Delete(string! keyedRecordImage, WiseOwl.Cobol.Runtime.RecordExtents? areaExtents = null) -> string!
-WiseOwl.Cobol.Runtime.IO.IndexedConnector.IndexedConnector(string! hostPath, int recordWidth, WiseOwl.Cobol.Runtime.IO.KeyedAccess access, WiseOwl.Cobol.Runtime.IO.KeySegment[]! primeKey, int varyMin = -1, int varyMax = -1, WiseOwl.Cobol.Runtime.CobolCollation? primeCollation = null) -> void
+WiseOwl.Cobol.Runtime.IO.IndexedConnector.IndexedConnector(string! hostPath, int recordWidth, WiseOwl.Cobol.Runtime.IO.KeyedAccess access, WiseOwl.Cobol.Runtime.IO.KeySegment[]! primeKey, int varyMin = -1, int varyMax = -1, WiseOwl.Cobol.Runtime.CobolCollation? primeCollation = null, bool primeNational = false) -> void
 WiseOwl.Cobol.Runtime.IO.IndexedConnector.ReadNext(out string! image) -> string!
 WiseOwl.Cobol.Runtime.IO.IndexedConnector.ReadPrevious(out string! image) -> string!
 WiseOwl.Cobol.Runtime.IO.IndexedConnector.ReadRandom(int keyIndex, string! keyedRecordImage, out string! image, WiseOwl.Cobol.Runtime.RecordExtents? areaExtents = null) -> string!
@@ -3261,7 +3261,7 @@ static WiseOwl.Cobol.Runtime.GroupCompatibility.SameShape(WiseOwl.Cobol.Runtime.
 static WiseOwl.Cobol.Runtime.GroupCompatibility.Walk(WiseOwl.Cobol.Runtime.GroupAtom![]! a, WiseOwl.Cobol.Runtime.GroupAtom![]! b, System.Collections.Generic.List<(int First, int Second)>? pairs = null, WiseOwl.Cobol.Runtime.GroupCharTally? tally = null) -> WiseOwl.Cobol.Runtime.GroupMismatch?
 static WiseOwl.Cobol.Runtime.GroupMismatch.operator !=(WiseOwl.Cobol.Runtime.GroupMismatch? left, WiseOwl.Cobol.Runtime.GroupMismatch? right) -> bool
 static WiseOwl.Cobol.Runtime.GroupMismatch.operator ==(WiseOwl.Cobol.Runtime.GroupMismatch? left, WiseOwl.Cobol.Runtime.GroupMismatch? right) -> bool
-static WiseOwl.Cobol.Runtime.IO.CobolFile.AddAlternateKey(string! name, WiseOwl.Cobol.Runtime.IO.KeySegment[]! key, bool duplicates, WiseOwl.Cobol.Runtime.CobolCollation? collation = null, string? suppress = null) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.AddAlternateKey(string! name, WiseOwl.Cobol.Runtime.IO.KeySegment[]! key, bool duplicates, WiseOwl.Cobol.Runtime.CobolCollation? collation = null, bool national = false, string? suppress = null) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Close(string! name) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.CloseIfOpen(string! name) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.CloseNoRewind(string! name) -> void
@@ -3297,7 +3297,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.ReadKeyedShared(string! name, int keyI
 static WiseOwl.Cobol.Runtime.IO.CobolFile.ReadShared(string! name, bool previous, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, bool advancingOnLock, bool ignoringLock, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, out string! image) -> string!
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Register(string! cobolName, string! assignTarget, int recordWidth, bool lineSequential, bool optional, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023, int recordMax = 0) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterCodeSet(string! name, char[]! toNative) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterIndexed(string! cobolName, string! assignTarget, int recordWidth, bool optional, int accessMode, WiseOwl.Cobol.Runtime.IO.KeySegment[]! primeKey, int varyMin = -1, int varyMax = -1, WiseOwl.Cobol.Runtime.CobolCollation? primeCollation = null, string? selectName = null, int edition = 2023) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterIndexed(string! cobolName, string! assignTarget, int recordWidth, bool optional, int accessMode, WiseOwl.Cobol.Runtime.IO.KeySegment[]! primeKey, int varyMin = -1, int varyMax = -1, WiseOwl.Cobol.Runtime.CobolCollation? primeCollation = null, bool primeNational = false, string? selectName = null, int edition = 2023) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterNationalArea(string! name) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRecordLengthFromDepending(string! name) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRelative(string! cobolName, string! assignTarget, int recordWidth, bool optional, int accessMode, int relativeKeyDigits, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023) -> void
@@ -3362,7 +3362,7 @@ static WiseOwl.Cobol.Runtime.IO.FileRegistry.ImplementorDefaultSharing(WiseOwl.C
 static WiseOwl.Cobol.Runtime.IO.FileRegistry.RetryLoop(System.Func<WiseOwl.Cobol.Runtime.IO.RetryAttempt>! attempt, WiseOwl.Cobol.Runtime.IO.FileRetryKind kind, long amount, WiseOwl.Cobol.Runtime.IO.FileConnector? waiter = null) -> string!
 static WiseOwl.Cobol.Runtime.IO.HostFaultClassifier.DeleteFileStatus(System.IO.IOException! ex) -> string!
 static WiseOwl.Cobol.Runtime.IO.HostFaultClassifier.WriteStatus(System.IO.IOException! ex) -> string!
-static WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.Fingerprint(WiseOwl.Cobol.Runtime.CobolCollation? collation) -> string!
+static WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.Fingerprint(WiseOwl.Cobol.Runtime.CobolCollation? collation, bool national = false) -> string!
 static WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor.operator !=(WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor left, WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor right) -> bool
 static WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor.operator ==(WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor left, WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.KeyDescriptor right) -> bool
 static WiseOwl.Cobol.Runtime.IO.FixedFileAttributes.operator !=(WiseOwl.Cobol.Runtime.IO.FixedFileAttributes? left, WiseOwl.Cobol.Runtime.IO.FixedFileAttributes? right) -> bool

@@ -52,7 +52,7 @@ internal readonly record struct FileKeyOperand(
     /// <summary>The first data-name-2 as a message names it — the operand the same-category rows compare against:
     /// its name and what it is, or the bare phrase on an operand that carries no SOURCE phrase.</summary>
     public string FirstSourceFace => Source?.Operands[0] is { Item: { } first } op
-        ? $"'{op.Operand.Name}' is {ItemCategory.Face(first)}" : "the first data-name-2 is of another category";
+        ? $"'{op.Operand.Name}' is {ItemCategory.Face(first, Edition)}" : "the first data-name-2 is of another category";
 
     /// <summary>§2023:12.4.5.12.3 SR2 / §2023:12.4.5.6.3 SR2's last sentence — "All occurrences of data-name-2 shall be of the
     /// same category" — broken by this data-name-2 when its category differs from the FIRST data-name-2's (the one

@@ -17,8 +17,8 @@ internal sealed class CopyTextLocator(IEnumerable<string>? searchPaths, Compilat
     /// returned), read through <see cref="SourceTextFindings.Read"/>, the one funnel the main source is read by too; null
     /// when a marked file is not well-formed in its encoding, which that read reports (COBOL5434; A.1 items 25 and
     /// 26).</summary>
-    internal string? ReadLibraryText(string copybookPath, DiagnosticBag? diagnostics)
-        => SourceTextFindings.Read(inputs, copybookPath, diagnostics);
+    internal string? ReadLibraryText(string copybookPath, DiagnosticBag? diagnostics, Editions.EditionInfo edition)
+        => SourceTextFindings.Read(inputs, copybookPath, diagnostics, edition);
 
     /// <summary>The suffixes tried, in order, after a text-name as spelled (the DOC-A.1-40 determination —
     /// GnuCOBOL's list and order; see <see cref="LocateInLibrary"/>).</summary>

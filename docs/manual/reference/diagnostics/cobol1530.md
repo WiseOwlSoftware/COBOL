@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.18.58.3 SR2](../../../standard/2023/clause-13-18-58/#13-18-58-3-sr2)
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A type declaration references itself, directly or indirectly. [§2023:13.18.58.3 SR2](../../../standard/2023/clause-13-18-58/#13-18-58-3-sr2): "The description of the subject of the entry, including its subordinate items, shall not contain a TYPE clause that directly or indirectly references this type definition."
+A type declaration references itself, directly or indirectly. [§2023:13.18.58.3 SR2](../../../standard/2023/clause-13-18-58/#13-18-58-3-sr2): "The description of the subject of the entry, including its subordinate items, shall not contain a TYPE clause that directly or indirectly references this type definition." COBOL-2002 has no such syntax rule; its general rule of the type name ([§2002:13.16.55.3 GR1](../../../standard/2002/clause-13-16-55/#13-16-55-3-gr1)) leaves the declaration without a description, and its NOTE says the rules prohibit the circular reference.
 <!-- /generated:summary -->
 
 ## Cause and fix

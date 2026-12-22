@@ -36,7 +36,8 @@ public sealed class FrontendDriver(FrontendOptions options)
     {
         // The bytes become characters in SourceTextDecoder (A.1 items 25 and 26): a marked file that is not well-formed in its
         // encoding is COBOL5434 and ends the compilation here, an unmarked non-UTF-8 file is read as ISO/IEC 8859-1 with COBOL5435.
-        if (SourceTextFindings.Read(options.Inputs, sourcePath, diagnostics) is not { } raw) return FrontendResult.None;
+        if (SourceTextFindings.Read(options.Inputs, sourcePath, diagnostics,
+            Editions.EditionInfo.Of(options.DialectLevel, options.Permissive)) is not { } raw) return FrontendResult.None;
         return new ImplicitOpFixedPoint(options, new TextStages(options), new GroupParse(options)).Run(raw, sourcePath, diagnostics);
     }
 }

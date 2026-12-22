@@ -244,7 +244,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.ArithmeticFormatOperand,
                     $"{verb} without GIVING: Format 1 prints receiving identifiers only ({EditionInfo.Designated(cite)}), and "
-                    + $"'{WrittenSource.Of(bad)}' is {ArithmeticOperandRole.Describe(bad)} — a sending operand belongs to "
+                    + $"'{WrittenSource.Of(bad)}' is {ArithmeticOperandRole.Describe(ctx.Edition.Edition, bad)} — a sending operand belongs to "
                     + "the GIVING form");
                 ok = false;
             }
@@ -291,14 +291,19 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         return new BoundCompute(rhs, host.Expr.Receivers(compute.computeStore()), host.BindSizeError(compute.conditionalPhrases()));
     }
 
+    /// <summary>The COMPUTE statement's clause, whose format 2 is the boolean one, as the edition in force numbers it.</summary>
+    private string BooleanComputeClause =>
+        ctx.Edition.Edition.CiteFrom2002("§2002:14.8.7", "§2023:14.9.8", y2014: "§2014:14.9.7");
+
     /// <summary>The refusal of a boolean COMPUTE whose right-hand operand is no boolean expression (ISO §2023:14.9.8
     /// Format 2 / §2023:8.8.2): the diagnostic AND the error node, so the statement never compiles clean.</summary>
     private BoundBoolExpr RefuseNonBooleanComputeOperand(Core.ArithmeticExpressionContext expr)
     {
         ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"a boolean COMPUTE receiver takes a boolean expression, "
-            + $"not '{WrittenSource.Of(expr)}' (ISO §2023:14.9.8 Format 2 / §2023:8.8.2)");
+            + $"not '{WrittenSource.Of(expr)}' (ISO {BooleanComputeClause} Format 2 / "
+            + ctx.Edition.Edition.CiteFrom2002("§2002:8.8.2", "§2023:8.8.2", y2014: "§2014:8.8.2") + ")");
         return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"COMPUTE boolean receiver takes a boolean expression, not '{WrittenSource.Of(expr)}' "
-            + "(ISO §2023:14.9.8 Format 2)");
+            + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.7.1 Format 2", "§2023:14.9.8 Format 2", y2014: "§2014:14.9.7.1 Format 2")})");
     }
 
     private BoundStatement BindComputeBoolean(Core.ComputeStatementContext compute, Core.BooleanExpressionContext boolExpr)
@@ -376,7 +381,9 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // (§2023:8.3.3.6.3 SR2 excludes figuratives from Format 6's literal-1).
         if (rhs is BoundBoolAll { IsAllLiteral: true })
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "a boolean COMPUTE expression shall not consist solely of an ALL "
-                + "literal (ISO §2023:14.9.8.3 SR3, Format 2)");
+                + "literal (ISO "
+                + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.7.2 SR3", "§2023:14.9.8.3 SR3", y2014: "§2014:14.9.7.2 SR3")
+                + ", Format 2)");
         return BuildComputeBoolean(compute, rhs);
     }
 
@@ -390,13 +397,13 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
     {
         if (ConditionalPhrases.HasFamily(compute.conditionalPhrases(), ConditionalPhraseFamily.SizeError))
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "ON SIZE ERROR may not be specified on a boolean COMPUTE "
-                + "(ISO §2023:14.9.8 Format 2 — no size-error phrase)");
+                + $"(ISO {BooleanComputeClause} Format 2 — no size-error phrase)");
         var targets = new List<Place>();
         foreach (var store in compute.computeStore())
         {
             if (store.roundedPhrase() is not null)
                 ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "ROUNDED may not be specified on a boolean COMPUTE "
-                    + "(ISO §2023:14.9.8 Format 2)");
+                    + $"(ISO {BooleanComputeClause} Format 2)");
             // The Format-2 boolean receivers ride the ONE receiving chokepoint (a direct
             // Refs.Resolve bypass would skip the CONSTANT RECORD / CAPACITY / constant-name screens); the
             // ARITHMETIC category screen deliberately does not apply — §2023:14.9.8.3 SR2's boolean-receiver rule
@@ -413,7 +420,9 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             var cat = p is RefModPlace rm ? rm.Category : p.Item.OperandPic?.Category;
             if (cat is not PicCategory.Boolean)
                 ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"the receiver '{WrittenSource.Of(store.receivingIdentifier())}' of a boolean "
-                    + "COMPUTE shall be an elementary boolean item (ISO §2023:14.9.8.3 SR2, Format 2)");
+                    + "COMPUTE shall be an elementary boolean item (ISO "
+                    + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.7.2 SR2", "§2023:14.9.8.3 SR2", y2014: "§2014:14.9.7.2 SR2")
+                    + ", Format 2)");
             targets.Add(p);
         }
         return new BoundComputeBoolean(rhs, targets);

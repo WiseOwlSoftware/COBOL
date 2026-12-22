@@ -28,6 +28,10 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// <summary>The targeted edition whose rules the screen applies and whose sink receives its findings.</summary>
     private EditionContext Edition { get; } = edition;
 
+    /// <summary>The boolean VALUE rule at the edition in force (boolean data is COBOL-2002's).</summary>
+    private string BooleanValueRule => Edition.Edition.CiteRuleFrom2002(
+        "§2002:13.16.61.2 SR6", "§2023:13.18.63.3 SR10", y2014: "§2014:13.18.63.2 SR6");
+
     /// <summary>How a VALUE operand's text reads as a numeric literal (optional sign, digits, one decimal point —
     /// ISO §2023:8.3.3.3.2 fixed-point; the floating-point form's significand likewise, §2023:8.3.3.3.3: the exponent cannot
     /// make a zero significand nonzero): <see cref="NumericLiteralMagnitude.NotNumeric"/> for a quoted, national,
@@ -307,8 +311,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 && !NumericLiteral.FitsBinaryFloat(raw, pic.IsSingle):
                 Edition.Error(DiagnosticCatalog.FloatingLiteral, $"{where}: the VALUE literal {raw} lies outside the range of the "
                     + $"item's {(pic.IsSingle ? "binary32 (FLOAT-SHORT / FLOAT-BINARY-32)" : "binary64 (FLOAT-LONG / FLOAT-BINARY-64)")} "
-                    + "usage — a numeric VALUE shall be a permissible value within the range the USAGE indicates (ISO §2023:13.18.63.3 SR2; "
-                    + "the exponent range is implementor-defined, §2023:8.3.3.3.3 SR3)");
+                    + "usage — a numeric VALUE shall be a permissible value within the range the USAGE indicates (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.61.2 SR2", "§2023:13.18.63.3 SR2", y2014: "§2014:13.18.63.2 SR2") + "; "
+                    + "the exponent range is implementor-defined, " + Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 item 3") + ")");
                 return raw;
             //    §2023:13.18.63.3 SR6 — a numeric-edited subject's numeric literal shall be of ITS form: "literals for
             //    fixed-point formats shall be specified as fixed-point, while literals for floating-point formats
@@ -352,7 +356,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             // exists (§2023:14.9.25.3 SR7 posture).
             case PicCategory.Boolean when !isBoolLit && !isZeroWord:
                 Edition.Error(DiagnosticCatalog.ValueBooleanLiteralRule, $"{where}: the VALUE of a boolean data item shall be a boolean "
-                    + "literal (B\"…\") or the figurative constant ZERO (ISO §2023:13.18.63.3 SR10)");
+                    + $"literal (B\"…\") or the figurative constant ZERO ({BooleanValueRule})");
                 break;
             // SR10 sentences 2 and 3 — the same sentence pair as SR5's, over boolean positions: an elementary
             // item's explicit PICTURE, or "the size of the group item" for a bit group item (whose positions are
@@ -360,7 +364,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             case PicCategory.Boolean when lit is LiteralClass.Boolean
                     && subject.SizePositions is { } boolLimit && CobolLiteral.Decode(raw).Length > boolLimit:
                 Edition.Error(DiagnosticCatalog.ValueBooleanLiteralRule, $"{where}: the VALUE boolean literal exceeds the item's "
-                    + $"{boolLimit} boolean positions (ISO §2023:13.18.63.3 SR10)");
+                    + $"{boolLimit} boolean positions ({BooleanValueRule})");
                 break;
             // ⛔ A NUMERIC-EDITED SUBJECT'S CHARACTER LITERAL IS §2023:13.18.63.3 SR7's, AND SR7 IS NOT ASKED HERE.
             //   Every other arm of this screen reads the subject's CATEGORY, which entry bind

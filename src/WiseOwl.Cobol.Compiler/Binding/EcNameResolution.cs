@@ -38,7 +38,7 @@ internal static class EcNameResolution
         // The SR2 rule itself (is it a name, does the edition have it) is ExceptionNameRule's — the front end's
         // >>TURN stage asks the same two questions, and an omitted conditional-compilation branch never reaches
         // this binder.
-        if (!ExceptionNameRule.TryGet(raw, where, out info, out var unknown))
+        if (!ExceptionNameRule.TryGet(raw, where, edition.Edition, out info, out var unknown))
         {
             edition.Error(unknown.Descriptor, unknown.Message);
             return false;
@@ -73,7 +73,7 @@ internal static class EcNameResolution
     /// never a user error, so it throws rather than vanish.</summary>
     public static bool AdviseResolved(EditionContext edition, string resolvedName, string where, out EcInfo info)
     {
-        if (!ExceptionNameRule.TryGet(resolvedName, where, out info, out var violation))
+        if (!ExceptionNameRule.TryGet(resolvedName, where, edition.Edition, out info, out var violation))
             throw new InvalidOperationException(
                 $"{where}: the front end handed the binder an exception-name it never resolved: {violation.Message}");
         return Advise(edition, info, where);

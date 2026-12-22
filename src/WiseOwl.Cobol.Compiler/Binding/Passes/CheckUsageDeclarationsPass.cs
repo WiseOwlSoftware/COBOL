@@ -289,11 +289,11 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         string described = ReferenceEquals(carrier, item)
             ? $"is described with USAGE {phrase}"
             : $"has a subordinate item '{carrier.DisplayName}' described with USAGE {phrase}";
-        string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO §2023:13.18.57.4 GR1)" : "";
+        string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1") + $")" : "";
         binder.Edition.Error(DiagnosticCatalog.UsageConstantRecord, $"data item '{name}' {described}{acquired} and "
             + $"is{(item.IsConstantRecord ? "" : " subordinate to")} a data item described with the CONSTANT RECORD "
             + "clause — the INDEX, MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, and PROGRAM-POINTER "
-            + "phrases shall not be specified there (ISO §2023:13.18.60.3 SR4)");
+            + "phrases shall not be specified there (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.60.2 SR4", "§2023:13.18.60.3 SR4") + ")");
         return true;
     }
 
@@ -303,11 +303,11 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// <see cref="Run"/>: the shape is the entry's COMPOSED one, however it was acquired.</summary>
     private static bool ScreenBasedSubjectShape(DataBinder binder, DataItem item, string name)
     {
-        if (!item.IsBased || VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item) is not { } shape)
+        if (!item.IsBased || VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, binder.Edition.Edition) is not { } shape)
             return false;
         binder.Edition.Error(DiagnosticCatalog.BasedSubjectVariableLength, $"data item '{name}' is described with "
             + $"the BASED clause and is {shape}; the subject of a BASED entry shall not be a "
-            + "dynamic-length elementary item or a variable-length group (ISO §2023:13.18.5.3 SR2)");
+            + $"dynamic-length elementary item or a variable-length group ({binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.5.2 SR2", "§2023:13.18.5.3 SR2")})");
         // The BASED placement arms' discipline: the refusal clears the flag, so the entry binds as ordinary
         // storage under an already-failed compile and the cell classifier never adds its carriage verdict
         // ("not yet implemented") for a shape the standard forbids outright.
@@ -327,7 +327,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         if (Sr14CopiedMember(item) || !Sr14Elementary(item) || Sr14PhraseOf(item) is not { } phrase) return;
         if (Sr14PermittedLevel(item.Level) || item.IsUnderStrongTypeDeclaration) return;
 
-        string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO §2023:13.18.57.4 GR1)" : "";
+        string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1") + $")" : "";
         binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is described with "
             + $"USAGE {phrase}{acquired} at level {item.Level:00}, subordinate to "
             + $"'{item.Parent?.DisplayName}', which is not a type declaration that includes the "
@@ -349,7 +349,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
             + $"with USAGE {Sr14PhraseNameOf(item)} — of class "
             + $"{(item.Pic!.Category is PicCategory.ObjectReference ? "object" : "pointer")} — and with "
             + "the EXTERNAL clause; the EXTERNAL clause shall not be specified for a data item of class "
-            + "object or pointer (ISO §2023:13.18.22.3 SR4)");
+            + "object or pointer (ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.20.2 SR4", "§2023:13.18.22.3 SR4", y2014: "§2014:13.18.22.2 SR4") + ")");
         return true;
     }
 

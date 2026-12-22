@@ -416,7 +416,7 @@ internal sealed class StatementValidation(DataBinder data)
             + ")"
             + (isDataName
                 ? $"; '{head}' is declared as a DATA ITEM, and a procedure-name is a different class of "
-                  + "user-defined word (§2023:8.3.2.2)"
+                  + "user-defined word (" + data.Edition.Edition.CiteFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1") + ")"
                 : "")
             + (methodLocal
                 ? "; resolution inside a method is METHOD-LOCAL — a method definition begins with an "
@@ -486,7 +486,7 @@ internal sealed class StatementValidation(DataBinder data)
                     + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: the only "
                     + "qualifier a paragraph-name takes is its section-name (§1985:IV.4.3.8.1 format 2), and every candidate carries it. "
                     + "Rename one of the paragraphs or one of the sections.",
-                    "§2023:8.4.2.2.3 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    "" + data.Edition.Edition.CiteFrom2002("§2002:8.4.1.1.2 SR1", "§2023:8.4.2.2.3 SR1", y2014: "§2014:8.4.1.1.2 SR1") + " requires that \"uniqueness shall be established through a sequence of qualifiers that "
                     + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
                     + "§2023:8.4.2.2.2 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
                     + "it. Rename one of the paragraphs or one of the sections.",
@@ -902,7 +902,7 @@ internal sealed class StatementValidation(DataBinder data)
               + $"group items ({EditionInfo.Designated(rule.ClauseAt(data.Edition.Edition))})"
             // The kind IS a group kind, and the rule names a narrower set: say which kind it is and which the
             // rule admits, because "shall be group items" would be a false explanation of a group's refusal.
-            : $"{rule.Verb} CORRESPONDING operand '{refText}' is {ItemCategory.Face(item)} — the operands shall "
+            : $"{rule.Verb} CORRESPONDING operand '{refText}' is {ItemCategory.Face(item, data.Edition.Edition)} — the operands shall "
               + $"be {ItemCategory.Spell(rule.Admitted)} ({EditionInfo.Designated(rule.ClauseAt(data.Edition.Edition))})");
         return false;
     }
@@ -1220,11 +1220,11 @@ internal sealed class StatementValidation(DataBinder data)
     public void SearchNestedDynamicWithoutOccurrence(string verb, string written, DataItem table) =>
         Identifier1(verb, written, $"'{table.DisplayName}' is a dynamic-capacity table inside "
             + $"{table.SubscriptArity - 1} enclosing table{(table.SubscriptArity == 2 ? "" : "s")}, so the search is "
-            + "bounded by the current capacity of ONE occurrence's table (§2023:8.5.1.9.1: \"The number of occurrences "
+            + $"bounded by the current capacity of ONE occurrence's table ({data.Edition.Edition.CiteFrom2014("§2014:8.5.1.6.3", "§2023:8.5.1.9.1")}: \"The number of occurrences "
             + "allocated at a particular time is referred to as the current capacity of the table\"), and neither "
             + "identifier-1 nor any WHEN phrase subscripts it: \"The subscript that is used to determine the "
             + "occurrence of each superordinate table to search is specified by the user in the WHEN phrases\" "
-            + "(ISO §2023:14.9.37.4 GR1). "
+            + $"({data.Edition.Edition.CiteRuleFrom2014("§2014:14.9.34.3 GR1", "§2023:14.9.37.4 GR1")}). "
             + (IdentifierOneMayWriteEnclosingSubscripts ? "Write the enclosing subscripts on identifier-1, or reference" : "Reference")
             + $" an element of '{table.DisplayName}' in a WHEN phrase"
             + (IdentifierOneMayWriteEnclosingSubscripts ? "." : " (COBOL-2023 first lets identifier-1 write the enclosing subscripts)."));
@@ -1563,8 +1563,8 @@ internal sealed class StatementValidation(DataBinder data)
         if (badRecord is null && !badReceiver) return true;
 
         string why = badReceiver
-            ? $"identifier-1 '{ReceiverFace(receiver)}' is {ItemCategory.Face(receiver.Item)}"
-            : $"the record '{badRecord!.DisplayName}' is {ItemCategory.Face(badRecord)}";
+            ? $"identifier-1 '{ReceiverFace(receiver)}' is {ItemCategory.Face(receiver.Item, data.Edition.Edition)}"
+            : $"the record '{badRecord!.DisplayName}' is {ItemCategory.Face(badRecord, data.Edition.Edition)}";
         // The rule as the edition being compiled numbers and words it: a general rule of the file's I-O module at
         // COBOL-85, the 2023 syntax rule from 2002.
         int level = data.Edition.DialectLevel;
@@ -1735,8 +1735,8 @@ internal sealed class StatementValidation(DataBinder data)
             {
                 data.Edition.Error(DiagnosticCatalog.InitializeReplacingPointerNeedsIdentifier,
                     $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY the literal {literalText}: "
-                    + "identifier-2 shall be specified (ISO §2023:14.9.20.3 SR3 — the implicit statement for this "
-                    + "category is a SET, §2023:14.9.20.4 GR4, and no SET format admits a literal sending operand)");
+                    + $"identifier-2 shall be specified ({data.Edition.Edition.CiteRuleFrom2002("§2002:14.8.19.2 SR2", "§2023:14.9.20.3 SR3", y2014: "§2014:14.9.19.2 SR2")} — the implicit statement for this "
+                    + $"category is a SET, {data.Edition.Edition.CiteFrom2002("§2002:14.8.19.3 GR4", "§2023:14.9.20.4 GR4", y2014: "§2014:14.9.19.3 GR4")}, and no SET format admits a literal sending operand)");
                 return;   // one message per REPLACING item, naming the first offending category
             }
     }
@@ -1753,8 +1753,8 @@ internal sealed class StatementValidation(DataBinder data)
         data.Edition.Error(DiagnosticCatalog.InitializeReplacingSetCategoryMismatch,
             $"INITIALIZE REPLACING {spelled} DATA BY {senderText}, which is "
             + (senderCat is { } sc ? $"an item of category {InitializeCategories.Spelling(sc)}" : "not a data item")
-            + $": ISO §2023:14.9.20.3 SR4 requires that `SET <a {spelled} item> TO identifier-2` be valid, and "
-            + "§2023:14.9.39 admits only a sending operand of the receiver's own category");
+            + $": {data.Edition.Edition.CiteRuleFrom2002("§2002:14.8.19.2 SR3", "§2023:14.9.20.3 SR4", y2014: "§2014:14.9.19.2 SR3")} requires that `SET <a {spelled} item> TO identifier-2` be valid, and "
+            + $"{data.Edition.Edition.CiteFrom2002("§2002:14.8.35", "§2023:14.9.39", y2014: "§2014:14.9.35")} admits only a sending operand of the receiver's own category");
     }
 
     /// <summary>ISO §2023:14.9.20.3 SR5 — "The data description entry for the data item referenced by identifier-1
@@ -2388,7 +2388,9 @@ internal sealed class StatementValidation(DataBinder data)
         if (!IsWrittenLiteral(subject) || !IsWrittenLiteral(obj)) return;
         data.Edition.Warning(DiagnosticCatalog.RelationOperandsAllLiteral,
             "both operands of this relation condition are literals (a figurative constant, a symbolic-character and a "
-            + $"constant-name are literals: §2023:8.3.3.6, §2023:8.3.2.2.29, §2023:13.10.4 GR1), and {EditionInfo.Designated(RelationOperandRuleCite)} requires that \"A "
+            + $"constant-name are literals: {data.Edition.Edition.CiteFrom2002("§2002:8.3.1.2.5", "§2023:8.3.3.6", y2014: "§2014:8.3.1.2.5")}, "
+            + $"{data.Edition.Edition.CiteFrom2002("§2002:8.3.1.1.1.28", "§2023:8.3.2.2.29", y2014: "§2014:8.3.1.1.1.28")}, "
+            + $"{data.Edition.Edition.CiteFrom2002("§2002:13.9.3 GR1", "§2023:13.10.4 GR1", y2014: "§2014:13.10.3 GR1")}), and {EditionInfo.Designated(RelationOperandRuleCite)} requires that \"A "
             + "relation condition shall contain at least one reference to an operand that is not a literal\" — compare "
             + "a data item; the relation is evaluated as written");
     }
@@ -2507,11 +2509,11 @@ internal sealed class StatementValidation(DataBinder data)
                 && (set.Length == 0 || Array.IndexOf(set, CobolClass.Boolean) >= 0);
             if (!(BoolCompatible(left) && BoolCompatible(right)))
                 data.Edition.Error(DiagnosticCatalog.BooleanRelationForm, "a boolean operand may be compared only with another "
-                    + "boolean operand or the figurative constant ZERO (ISO §2023:8.8.4.2.2; §2023:8.8.4.2.3 "
-                    + "SR2/SR3 exclude class boolean from the general relation)");
+                    + $"boolean operand or the figurative constant ZERO ({data.Edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.1", "§2023:8.8.4.2.2", y2014: "§2014:8.8.4.1.1.1")}; "
+                    + $"{data.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.1.2 SR2/SR3", "§2023:8.8.4.2.3 SR2/SR3", y2014: "§2014:8.8.4.1.1.2 SR2/SR3")} exclude class boolean from the general relation)");
             else if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual))
                 data.Edition.Error(DiagnosticCatalog.BooleanRelationForm, "boolean operands compare for equality only — an ordering "
-                    + "relation is not defined for class boolean (ISO §2023:8.8.4.2.2 Format 2)");
+                    + $"relation is not defined for class boolean ({data.Edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.1 Format 2", "§2023:8.8.4.2.2 Format 2", y2014: "§2014:8.8.4.1.1.1 Format 2")})");
         }
         // §2023:8.8.4.2.3 SR1 (data-model D17): if either operand is a strongly-typed group, both shall be of the same
         // type (§2023:8.5.3.3). This is the ONE relation checkpoint, so it also covers EVALUATE pairings/ranges,
@@ -2526,7 +2528,7 @@ internal sealed class StatementValidation(DataBinder data)
             if (sl is null || sr is null || !StrongTypeModel.IsStrongGroup(sl) || !StrongTypeModel.IsStrongGroup(sr)
                 || !StrongTypeModel.SameType(sl, sr, data.Edition.Edition))
                 data.Edition.Error(DiagnosticCatalog.StrongCompareMismatch, "a strongly-typed group may be compared only with a "
-                    + "strongly-typed group of the same type (ISO §2023:8.8.4.2.3 SR1 / §2023:8.5.3.3)");
+                    + "strongly-typed group of the same type (ISO " + data.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.1.2 SR1", "§2023:8.8.4.2.3 SR1", y2014: "§2014:8.8.4.1.1.2 SR1") + " / " + data.Edition.Edition.CiteFrom2002("§2002:8.5.3.2", "§2023:8.5.3.3", y2014: "§2014:8.5.3.2") + ")");
             // §2023:8.8.4.2.3 SR4: "Strongly-typed group items that contain elementary items of class boolean,
             // message-tag, object, or pointer, may be compared only for equality or inequality" — an ordering
             // relation on such a group is a syntax error. Every other same-type ordering is LEGAL and is compared
@@ -2534,7 +2536,7 @@ internal sealed class StatementValidation(DataBinder data)
             else if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual) && (ContainsNonOrderableLeaf(sl) || ContainsNonOrderableLeaf(sr)))
                 data.Edition.Error(DiagnosticCatalog.StrongCompareOrdering, "a strongly-typed group containing a boolean, message-tag, object-reference, "
                     + "or pointer element may be compared only for equality or inequality "
-                    + "(ISO §2023:8.8.4.2.3 SR4 — no ordering relation is defined for such a group)");
+                    + "(ISO " + data.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.1.2 SR4", "§2023:8.8.4.2.3 SR4", y2014: "§2014:8.8.4.1.1.2 SR4") + " — no ordering relation is defined for such a group)");
         }
         // ISO §2023:8.5.1.12.1: a variable-length group "may not undergo a comparison … unless the other
         // operand is a compatible group" — asked of the ONE pair classifier the relation's construction also asks,
@@ -2543,7 +2545,7 @@ internal sealed class StatementValidation(DataBinder data)
         else if (RelationPair.Classify(left, right, data.Edition.Edition) is RelationPairShape.VariableLengthGroup)
         {
             if (VariableLengthCompatibility.PairRefusal(MoveTable16.OperandItem(left), MoveTable16.OperandItem(right), "first", "second",
-                    "may be compared only with a compatible GROUP") is { } why)
+                    "may be compared only with a compatible GROUP", data.Edition.Edition) is { } why)
                 data.Edition.Error(DiagnosticCatalog.VariableLengthGroupComparison, why);
         }
         // Every other pair is a GENERAL relation (or a boolean / Format 3 one, which the table answers "not mine"):

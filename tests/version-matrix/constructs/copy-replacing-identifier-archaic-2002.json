@@ -4,6 +4,7 @@
  "display": "an identifier COPY REPLACING operand (text-1 / text-2)",
  "diagnosticCode": "COBOL0902",
  "citation": "archaic 2002 and 2014 (§2002:7.1.2.2 SR9; §2002:G.1 item 5; §2014:F.1 item 5); removed 2023 with every non-pseudo-text operand (Annex E.2 item 1 bullet 4); §1985:XII.2.3 SR6",
+ "citation2002": "archaic in COBOL-2002 (§2002:7.1.2.2 SR9; §2002:G.1 item 5); removed 2023 with every non-pseudo-text operand (Annex E.2 item 1 bullet 4); §1985:XII.2.3 SR6",
  "introducedIn": 85,
  "removedIn": 2023,
  "obsoleteIn": null,

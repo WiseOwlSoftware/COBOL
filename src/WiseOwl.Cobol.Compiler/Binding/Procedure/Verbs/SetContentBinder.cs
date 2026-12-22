@@ -117,11 +117,12 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetContentNotStandardFloat,
                     $"SET CONTENT OF '{name}' TO {FloatWordOf(v)}: identifier-14 shall reference a data item "
-                    + "described with a standard floating-point usage — FLOAT-BINARY-32/-64/-128 (ISO §2023:3.166) or "
-                    + "FLOAT-DECIMAL-16/-34 (§2023:3.167). FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, COMP-1 and COMP-2 "
+                    + "described with a standard floating-point usage — FLOAT-BINARY-32/-64/-128 (ISO "
+                    + ctx.Edition.Edition.CiteFrom2014("§2014:4", "§2023:3.166") + ") or "
+                    + "FLOAT-DECIMAL-16/-34 (" + ctx.Edition.Edition.CiteFrom2014("§2014:4", "§2023:3.167") + "). FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, COMP-1 and COMP-2 "
                     + "are floating-point but not STANDARD floating-point, and carry no ISO/IEC 60559:2020 basic "
                     + "interchange format for the canonical representation to be taken from "
-                    + "(ISO §2023:14.9.39.3 syntax rule 32)");
+                    + "(ISO " + ctx.Edition.Edition.CiteFrom2014("§2014:14.9.35.2 syntax rule 32", "§2023:14.9.39.3 syntax rule 32") + ")");
             }
             stores.Add(new SetContentStore(place, Store: null, IeeeBits: IeeeSpecials.Bits(IeeeSpecialOf(v), fpic.IsSingle, negative)));
         }
