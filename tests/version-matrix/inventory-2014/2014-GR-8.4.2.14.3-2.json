@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.14.3-2",
+ "rule-digest": "4dd059698294",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#LinageCounter; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Visit; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#LinageCounter",
+ "test-ref": "conformance:cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_eop_overflow; conformance:cases/8.4.3.14-LINAGE-COUNTER/SR-8_4_3_14_3-3; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image",
+ "notes": "§2014:8.4.2.14.3 GR2 points to §2014:13.18.34.3 GR7, whose own rows carry the detailed obligations. Reached: a separate counter per file and advance by n (SR-3 A= 3 B= 1), advance by one (pb1153 LNC= 2), reset on ADVANCING PAGE (pb578 A-W2 001)."
+}

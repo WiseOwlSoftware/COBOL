@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.17.2-2",
+ "rule-digest": "fd91f04989b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#ScreenImplicitMove",
+ "test-ref": "conformance:cases/13.18.17@2014-DEFAULT-clause/2014-SR-13_18_17_2-2; conformance:cases/13.18.17-DEFAULT/pb5577-default-move-invalid; conformance:cases/13.16.16@2002-DEFAULT-clause/2002-SR-13_16_16_2-2",
+ "notes": "§2014:13.18.17.2 SR2. An invalid literal sender refused (pb5577-default-move-invalid), valid senders accepted (2002-SR-13_16_16_2-2); an invalid identifier-1 sender refused (the placed program, COBOL0819)."
+}

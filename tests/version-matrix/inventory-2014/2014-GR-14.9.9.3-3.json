@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.9.3-3",
+ "rule-digest": "91b57a21a82f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete",
+ "test-ref": "conformance:cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04; conformance:cases/14.9.10-DELETE/pb144_indexed_delete_record",
+ "notes": "Arms: random access delete by prime record key (RDEL=00, RK02=23, although the record area held another alternate key), dynamic access (IXDEL00, DDEL1), absent key is invalid key (RIK09=23, IXIK23=23). Widen to 2014: g85_bf30_04 (accept [85, 2002])."
+}

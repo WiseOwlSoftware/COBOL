@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.2-5",
+ "rule-digest": "93c4976e594b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#Agree; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceFacts.cs#ReadsForeignDynamicLength",
+ "test-ref": "conformance:cases/14.6.13.2-Incompatible-data/pb1118_dyn_length_agreement",
+ "notes": "§2014:14.6.12.2 GR5. A dynamic-length item read through a description whose DYNAMIC LENGTH maximum it exceeds raises EC-DATA-INCOMPATIBLE; a managed string is always correctly formed, so disagreement is the reachable arm."
+}

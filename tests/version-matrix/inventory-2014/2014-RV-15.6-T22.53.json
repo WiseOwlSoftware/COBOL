@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.53",
+ "rule-digest": "2a2cef3beca2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#MinAt; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_46; conformance:cases/A.2.23@1985-MAX-FUNCTION/w85_pb7024_max_min_alpha; conformance:cases/15.2@2002-ARGUMENTS/g2-arg-index-pointer; conformance:cases/15.59.4-Returned-value-rules/pb3839_max_min_round_once",
+ "notes": "§2014:15.6 Table 22 row 53. A maximum or first argument instead of the minimum changes 3 A. Arms: value, alphanumeric and integer: T22_46; alphabetic: w85_pb7024; index: g2-arg-index-pointer; noninteger numeric: pb3839; national value and type: probe only."
+}

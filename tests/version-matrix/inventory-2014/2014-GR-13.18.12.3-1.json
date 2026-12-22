@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.12.3-1",
+ "rule-digest": "4094117271a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_literal; conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier; conformance:cases/13.18.12-CODE/pb1050_reports_share_file",
+ "notes": "§2014:13.18.12.3 GR1. Arms: literal-1 first in each record (A1HELLO); identifier-1 first in heading, detail and footing records; each report keeps its own code on a shared file (A- and B- lines)."
+}

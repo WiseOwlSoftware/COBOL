@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.14.2-3",
+ "rule-digest": "ff6cf1b5c794",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#SubordinateToLineClause",
+ "test-ref": "conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-3; conformance:cases/13.15-Report-group-description/pb1224-report-column-without-line; conformance:cases/13.15-Report-group-description/pb1288-report-column-sibling-of-line; conformance:cases/13.15-Report-group-description/pb1288_report_entry_placement",
+ "notes": "§2014:13.18.14.2 SR3. COLUMN with no LINE entry at or above it refused (pb1224-report-column-without-line, pb1288-report-column-sibling-of-line); under a LINE entry accepted (pb1288_report_entry_placement); COLUMN on a group entry refused (the placed program, COBOL2247)."
+}

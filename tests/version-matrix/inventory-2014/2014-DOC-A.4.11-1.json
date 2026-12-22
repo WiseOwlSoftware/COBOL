@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.11-1",
+ "rule-digest": "a3fadae8ad27",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.11-1; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#EcBinder",
+ "test-ref": "conformance:cases/14.9.33-RESUME/pb892_performed_declarative_resume; conformance:wiseowl/cases/14.9.33-RESUME/pb7601_resume_before_reporting_2014_2023",
+ "notes": "§2014:A.4.11 item 1. Claimed. RESUME in a declarative: the control flow of pb892 and pb7601 changes."
+}

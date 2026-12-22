@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-A.2-32",
+ "rule-digest": "6c7103413e90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MoveBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-A.2-32",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-A.2-32 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The result of a MOVE of incompatible data is undefined (§2014:A.2 GR32); detection of incompatible data is carried by 2014-GR-14.9.24.3-6 and the incompatible-data rules."
+}

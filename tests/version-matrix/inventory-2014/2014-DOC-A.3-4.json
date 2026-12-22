@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-4",
+ "rule-digest": "dff6ae9767ad",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-4; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder",
+ "test-ref": "conformance:cases/11.9.6-DEFAULT-ROUNDED/options_default_rounded; conformance:cases/14.7.4-ROUNDED/pb5575_standard_rounded_truncation_is_a_phrase",
+ "notes": "§2014:A.3 item 4. The DEFAULT ROUNDED clause is claimed: options_default_rounded rounds 2.5 to 002 only under the clause; pb5575 shows TRUNCATION as a phrase."
+}

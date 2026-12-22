@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.5.2-2",
+ "rule-digest": "6a87bff9adbd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ProgramNameLiteral.cs#ProgramNameLiteral",
+ "test-ref": "conformance:cases/14.9.5@2014-CANCEL-statement/2014-SR-14_9_5_2-2; conformance:cases/14.9.5-CANCEL/SR-14_9_5_3-2; conformance:cases/14.8.5@2002-CANCEL-STATEMENT/g2can04_numeric_literal_refused; conformance:cases/14.9.4-CALL/pb130-cancel-zero-length",
+ "notes": "§2014:14.9.5.2 SR2. A national literal cancels the program (this draft: third line N=1); alphanumeric literal (SR-14_9_5_3-2); numeric literal refused (g2can04_numeric_literal_refused); zero-length refused (pb130-cancel-zero-length). Boolean literal: probe only."
+}

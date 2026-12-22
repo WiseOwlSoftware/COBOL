@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.12.3-3",
+ "rule-digest": "ec948a7d09a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagState.cs#FlagState",
+ "test-ref": "conformance:wiseowl/cases/7.3.12@2014-FLAG-85-directive/2014-GR-7_3_12_3-3",
+ "notes": "§2014:7.3.12.3 GR3 \"If OFF is specified, flagging for the selected option\". OFF of one option, of a list, ALL OFF and bare OFF each stop the flag for what they select."
+}

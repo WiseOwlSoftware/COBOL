@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.3-2",
+ "rule-digest": "26393505957a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#methodDefinition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#factoryParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph",
+ "test-ref": "conformance:cases/10@2014-Structured-compilation-group/2014-SR-10_3-2; conformance:cases/IV.7@1985-REFERENCE-FORMAT/pb5924-division-order-85; conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_2-2-2; conformance:cases/10@2014-Structured-compilation-group/2014-SR-10_3-2-2",
+ "notes": "§2014:10.3 SR2. An environment division after a data division is refused in a program (pb5924-division-order-85), a method (2002-SR-10_2-2-2), a factory and an instance definition (the placed programs, COBOL5506); the listed order runs (2002-SR-10_2-2)."
+}

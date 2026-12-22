@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.9.2-1",
+ "rule-digest": "13d78a2f4d82",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindDelete",
+ "test-ref": "conformance:cases/14.9.10-DELETE/delete-record-sequential-org; conformance:cases/14.9.10-DELETE/l1-delete-record-sequential-organization; conformance:cases/14.9.10-DELETE/l1-delete-record-implicit-sequential-organization; conformance:cases/14.8.9@2002-DELETE-STATEMENT/g2del01_record_format_phrases",
+ "notes": "Arms: explicit and implicit sequential organization refused (COBOL0865 cites §2014:14.9.9.2 SR1); indexed and relative accepted - g2del01."
+}

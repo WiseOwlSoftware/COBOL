@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-25",
+ "rule-digest": "fb19834b1617",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConfigurationSlice.cs#FinalizeCurrencySigns; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb60_currency_sign_bare_implied_dollar",
+ "notes": "§2014:12.3.6.2 SR25: PIC $$,$$9.99 beside CURRENCY SIGN '#' would be rejected if the '$' clause were not implied."
+}

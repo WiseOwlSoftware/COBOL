@@ -817,6 +817,35 @@ public sealed class AcceptDifferentialTests
             stdin: "KLMNOPQRSTUV\nqrstuvwx\n",
             dialect: 2014);
 
+    // An empty DYNAMIC LENGTH item is written like one that is not empty: "the new value becomes the content of the item. The new
+    // length of the dynamic-length elementary item is determined by the length of new content" (§2014:8.5.1.7.3; §2023:8.5.1.10.4).
+    // The receiving size is the maximum, 20 (docs/conformance/3/D-DL2.md), so the 80-character transfer is cut to 20 characters. The
+    // last sentence of §2014:14.9.1.3 GR4b ("If identifier-1 references a zero-length item, all the characters of the transferred data
+    // are ignored") is for zero-length items of the other kinds.
+    [Theory]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void Device_EmptyDynamicLengthReceiver_StoresTheContentAndItsLength(int edition)
+        => AssertOutputs("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. ACCDYN0.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 D PIC X DYNAMIC LENGTH LIMIT 20 VALUE "xy".
+            01 E PIC X DYNAMIC LENGTH LIMIT 20.
+            PROCEDURE DIVISION.
+                DISPLAY FUNCTION LENGTH(E).
+                ACCEPT D.
+                DISPLAY D "]" FUNCTION LENGTH(D).
+                ACCEPT E.
+                DISPLAY E "]" FUNCTION LENGTH(E).
+                STOP RUN.
+            END PROGRAM ACCDYN0.
+            """,
+            expected: "000000000\nabcdef              ]000000020\nghijkl              ]000000020",
+            stdin: "abcdef\nghijkl\n",
+            dialect: edition);
+
     // §2023:14.9.1.4 GR3: "If a device is capable of transferring data of the same size as the receiving data
     // item, the transferred data is stored in the receiving data item." This implementation's transfer size
     // is one 80-character card-image record (GR2 — "the implementor shall define, for each device, the size

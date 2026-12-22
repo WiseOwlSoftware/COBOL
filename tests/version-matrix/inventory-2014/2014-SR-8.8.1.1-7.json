@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.1.1-7",
+ "rule-digest": "117f8bbe2f00",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindCompute",
+ "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/l1_compute_composite_exempt; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/l1-add-composite-over-31",
+ "notes": "§2014:8.8.1.1 SR7. COMPUTE over 9(18) and 9V9(17), a 35-digit superimposition, prints SUM=7.50 at 2014; it would be refused if the composite restriction applied to expressions. The control ADD of the same pair is refused. The exempt case needs its header widened from 2023 to 2014."
+}

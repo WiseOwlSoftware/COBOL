@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.17.3-2",
+ "rule-digest": "0f1a0db47a20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit",
+ "test-ref": "conformance:cases/13.16.16@2002-DEFAULT-clause/2002-GR-13_16_16_3-2; conformance:cases/13.18.64-VARYING/pb7249-validate-default-is-counter",
+ "notes": "Arms: literal-1 (999 and 888 destinations) and identifier-1 (WS-DEF 555); pb7249 has an identifier whose value changes per occurrence, so a value fixed at compile time would differ."
+}

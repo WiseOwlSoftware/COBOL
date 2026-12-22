@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-29",
+ "rule-digest": "e52eb3c86213",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#DynamicBoundWithinMaximum",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1264-occurs-dynamic-from-above-maximum; conformance:cases/13.18.38-OCCURS/pb1264_occurs_dynamic_maximum_is_legal",
+ "notes": "If the maximum were not enforced, FROM above 1,073,741,823 would compile. Arms: integer-4, the FROM refusal and legal-maximum cases; integer-5 (TO), probe only. The maximum is documented in docs/conformance/7/DOC-A.1-60.md."
+}

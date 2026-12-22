@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.34.2-8",
+ "rule-digest": "8d95256b6c5b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckSendingSide; src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckSendingIdentifier",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/pb445-search-all-sending-is-key; conformance:cases/14.9.37-SEARCH/pb445-search-all-sending-uses-index; conformance:cases/14.9.37-SEARCH/pb445_search_all_format2_legal",
+ "notes": "§2014:14.9.34.2 SR8, both prohibitions, COBOL1966 at 2014; a break would let either sending operand compile."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.2.2-2",
+ "rule-digest": "dc5525124238",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderBinder.cs#SweepAnyLength; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "test-ref": "conformance:cases/13.18.2@2014-ANY-LENGTH-clause/2014-SR-13_18_2_2-2; conformance:cases/13.18.2-ANY-LENGTH/SR-13_18_2_3-4; conformance:cases/13.18.2-ANY-LENGTH/any_length_contained; conformance:cases/13.18.2-ANY-LENGTH/oo_any_length; conformance:cases/13.18.2-ANY-LENGTH/any-length-outermost; conformance:cases/_unassigned/pb1167-any-length-returning-property-method; conformance:cases/13.18.2@2014-ANY-LENGTH-clause/2014-SR-13_18_2_2-2-2; conformance:cases/13.18.2@2014-ANY-LENGTH-clause/2014-SR-13_18_2_2-2-3; conformance:cases/13.18.2@2014-ANY-LENGTH-clause/2014-SR-13_18_2_2-2-4",
+ "notes": "§2014:13.18.2.2 SR2. An elementary level 1 linkage item in a function, contained program or method that is not a property method: accepted (SR-13_18_2_3-4, any_length_contained, oo_any_length); refused in an outermost program (any-length-outermost), in a get property method (pb1167-any-length-returning-property-method) and a set property method, at level 77, at level 05 and in working storage (the placed refusals). A group has no PICTURE, so every group also breaks SR1."
+}

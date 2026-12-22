@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p2",
+ "rule-digest": "a597e08c3b68",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.2-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.2-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The first sentence names the document that specifies the names; the second is a latitude on the format of locales, whose proviso is the functionality that the locale category rows and SET LOCALE require (§2014:8.2 p2)."
+}

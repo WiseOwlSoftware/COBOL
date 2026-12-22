@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.3-p1",
+ "rule-digest": "6dc93d6c3808",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.SetCapacity",
+ "test-ref": "conformance:cases/14.9.39-SET/dyn_capacity_set; conformance:cases/14.9.39-SET/pb459_set_capacity_amount_guards",
+ "notes": "§2014:8.5.1.6.3.3 p1. Arms: increase and decrease by SET on the CAPACITY register (dyn_capacity_set TO/UP/DOWN lines); removed higher occurrences not revived by a later increase: probe only. Without a CAPACITY phrase there is no name to SET."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.43.2-8",
+ "rule-digest": "718a5d40d7f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#RecordClauseRules.Screen",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb721-record-contains-inverted-range; conformance:cases/13.18.43-RECORD/pb5196-record-contains-equal-bounds-2002; conformance:cases/13.18.43-RECORD/GR-13_18_43_4-18",
+ "notes": "§2014:13.18.43.2 SR8. Arms: integer-5 less than integer-4 refused; equal refused COBOL2009; greater accepted (10 TO 20 output)."
+}

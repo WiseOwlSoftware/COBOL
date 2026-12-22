@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// runs in, so any selector fixed elsewhere would let a callee's raise run the ACTIVATOR's declaratives. A generated element
 /// overrides <see cref="INonfatalSelector.NonfatalDispatch"/> only when it has Format-3 selection machinery; every other one
 /// answers <see cref="DispatchResult.NoHandler"/> by the interface default, so installing it unconditionally is correct.</item>
-/// <item><see cref="IsCobol85"/>: the activated element is a COBOL-85 element, so a run-time answer that differs by edition
-/// answers by its text.</item>
+/// <item><see cref="Edition"/>: the edition the activated element was compiled for, so a run-time answer that differs by edition
+/// answers by its text and a run-time message cites its rules.</item>
 /// <item><see cref="ActivatorExternalMask"/>: the ACTIVATING element's EC-EXTERNAL half (§2023:14.8.4.1), as
 /// <see cref="ExternalChecks"/> bits, latched at the activation boundary before the activated element's checking scope
 /// opens; the activated element's external-item registrations AND it with their own half.</item>
@@ -28,5 +28,11 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// A method activation inherits what its prologue does not install (its frame is pushed with the running context), and the
 /// main program's activation has no activating element, so its two activator facts are the root's: zero and false.
 /// </summary>
-public readonly record struct ActivationContext(INonfatalSelector? Selector, bool IsCobol85, int ActivatorExternalMask,
-    bool ActivatorApplyCommit);
+public readonly record struct ActivationContext(INonfatalSelector? Selector, int Edition, int ActivatorExternalMask,
+    bool ActivatorApplyCommit)
+{
+    /// <summary>The activated element is a COBOL-85 element. Outside every activation of a run unit whose main program has not
+    /// started, <see cref="Edition"/> is 0 and this is false.</summary>
+    [EditionDerived]
+    public bool IsCobol85 => Edition == 85;
+}

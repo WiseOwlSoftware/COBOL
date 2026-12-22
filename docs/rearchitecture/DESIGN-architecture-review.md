@@ -486,7 +486,7 @@ concern binder lands). No row keeps its rule code on `DataBinder`: four rows sch
 `ResolveReports`, `CallBindExternalAndGlobal` and `OoRouteMethodRedefinesBackings` call `ReportSectionBinder`,
 `LinkageBinder` and `OoDataBinder`). The rows run under the
 `PassPhase` watermark (`Passes/IBindPass.cs:23`: None, TypesExpanded, UsageResolved, SignResolved,
-RedefinesClassified, StrongTypeChecked, OccursResolved, FilesResolved, FileRecordsScreened, ReportsResolved,
+RedefinesClassified, StrongTypeChecked, CapacityRegistersMinted, OccursResolved, FilesResolved, FileRecordsScreened, ReportsResolved,
 ExternalAndGlobalBound, StorageCellsClaimed, StaticStorageRouted, FileRecordImageLeavesMarked, ProcedureBound, UsageCollected,
 StorageComputed, PlacesBuilt, EditionConformanceChecked); §2023:12.3's configuration facts ("The configuration section specifies aspects of the data
 processing system that are dependent on the specific system", §2023:12.3.1) in `Switches` (now `SpecialNamesBinder`) and the I-O-CONTROL
@@ -825,7 +825,7 @@ public or internal collection of its own, and a slice's mutator is called only f
 - `ForestSlice` (`State.Forest`): `Roots`, `WorkingStorageRoots`, `LocalStorageRoots`, the name tables `ByName` and
   `Conditions`, the element's own index declarations (`OwnIndexes`) and type declarations (`TypeDeclarations`) in order, and
   `ScreenNames` (the index-names, CAPACITY register names and type-names are the symbol table's since listing step 6b, kb/Work
-  PB5932, the register read gated: a lookup before `OccursResolved` throws), and the inheritance
+  PB5932, the register read gated: a lookup before `CapacityRegistersMinted` throws), and the inheritance
   tier of a container's GLOBAL names (`DeclaringDepth`, `InheritsGlobalData`, `DeclaresOwnDataName`, which read the tier and
   so live beside it). Its writers are the declaration walk (`DataBinder.RegisterName`, `RegisterCondition`, `BindEntries`,
   `InheritGlobalSubtree`, the post-build TYPE copies through the same funnel) and `DynamicResolvePass`, and one LATE door,
@@ -1490,8 +1490,8 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
     until step 12's `QualifierChains`) and the cross-class hide (`NearerNameOfAnotherClassHides`, until step 13's `NameSet`), so no
     lookup allocates a delegate. `IndexCandidates` takes the reference's `CobolName` (its `Word` is the written spelling), and the
     name set's register row reads `NearestCapacityRegisterTable` as a depth and a line, so neither string-taking member gives a binder
-    symbol (rule (3)). §2023:13.18.38.3 SR30's duplicate stays the element's (`DuplicatesCapacityRegister`): its data-name half is
-    another class's, its register half is `CapacityRegisterNames.DuplicatesRegister`. The three files keep git's rename record (11 rows re-spelled); the row citing the nested
+    symbol (rule (3)). §2023:13.18.38.3 SR30's duplicate stays the element's (`DuplicatesCapacityRegister`): its name half is
+    `SymbolTable.DefinedElsewhere`, its register half is `CapacityRegisterNames.DuplicatesRegister`. The three files keep git's rename record (11 rows re-spelled); the row citing the nested
     `IndexNameTable` was re-sited with `record_verdicts`.
 12. `DataNames`, `ConditionNames`, `QualifierChains`. Built: `QualifierChains` (over `CommunicationNames` and `FileNames`,
     the outermost qualifier's two classes: the one §2023:8.4.2.2.3 SR4 walk `QualifierWalk`, static, and its three starts, a data
@@ -1569,13 +1569,14 @@ nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirt
   `_reportPicturesScreened`.
 - **The vertical and horizontal geometry**, static and pure over the model: `MinimumLastLine`, `RelativeGroupLowerLimit`,
   `Cobol85FinalLineCounter`, `GroupLimits`, `RelativeFirstLineFloor`, `NominalPlacements` with `NominalPlacement`,
-  `PresentWhenClausesOf`, `DifferentPresentWhen`, `EachDifferentPresentWhen`.
+  `PresentWhenClausesOf`, `DifferentPresentWhen`, `EachDifferentPresentWhen`, and
+  `RepetitionsApart`, which says whose rule a pair of placed lines or items is.
 - **The NEXT GROUP binding and the layout screens over the bound groups**: `BindNextGroupClauses` (bind phase, after the walk),
   `ScreenReportGroupCensus`, `ScreenReportGroupLines` and `ScreenReportColumnArrangement` with `ColumnPresentWhenRule`
   (resolve phase).
 - **The entry walk**: `BindReportSectionEntries`, `BindReportEntries` (the one replay of a repeating entry), `BindReportEntry`
-  (495 lines), the repetition readers (`ReportRepetitionOf`, `ReportOccursOf`, `MultipleLineOperands`, `ReportEntryLineSpan`,
-  `ReportEntryPictureWidth`, `RepeatedLine` with `BareNextPageInterval`, `RepeatedPlacements`, and `ReportOccursDependingRule`, an
+  (495 lines), the repetition readers (`ReportRepetitionOf`, `ReportOccursOf`, `MultipleLineOperands`,
+  `RepeatedLine` with `BareNextPageInterval`, `RepeatedPlacements`, and `ReportOccursDependingRule`, an
   instance property only `ReportOccursOf` asks), `VaryingCountersOf`, `BindGroupType`, `UnprintableItem`,
   `SealSumCounters`, and the walk's working memory `ReportGroupBuild` with `ReportRepetitionFrame`.
 - **The SOURCE, SUM and VALUE operands and their families**: `SumFamilyOf`, `SourceFamilyOf`, `RecordSourceOccurrences`,
@@ -1690,7 +1691,8 @@ cross-phase reporter `ReportItemReferences`.
   from step 3.
 - **The VARYING name rule is asked in two places by design**: the arms within an entry and its subordinates by the flat screen,
   the "elsewhere in the source element" arm (§2023:13.18.64.3 SR2, "Data-name-1 shall not be defined elsewhere in the source
-  element") by the resolver once the element is complete.
+  element") by the resolver once the element is complete. The answer is the element's own, `SymbolTable.DefinedElsewhere`, which the
+  VALIDATE leg of the rule and the CAPACITY phrase's SR30 ask too.
 - **Geometry is pure and reports nothing.** The page-limit and minimum-last-line arithmetic (§2023:13.18.37.3 SR1, "Integer-1 and
   integer-2 shall not exceed the page limit") and the nominal placements the column screen judges (§2023:13.18.14.3 SR8, "they
   shall each be subject to a different PRESENT WHEN clause") are static over the model; the screens that report read them.

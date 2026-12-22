@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.6.3-10",
+ "rule-digest": "9a61ee8291f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetFigurative",
+ "test-ref": "conformance:cases/12.3.6@2014-SPECIAL-NAMES-paragraph/2014-GR-12_3_6_3-10; conformance:cases/8.3.3.6-Figurative-constant-values/pb1759_high_value_is_the_highest_native_character; conformance:cases/12.3.7-SPECIAL-NAMES/pb1093_alphabet_high_value_tail",
+ "notes": "§2014:12.3.6.3 GR10. LOW-VALUE in CLASS is native for alphanumeric and national, and national HIGH-VALUE, while the procedure division figurative follows the sequence (RUNLV=B): this case. Alphanumeric HIGH-VALUE in ALPHABET: pb1093 XFF and ORDXFF."
+}

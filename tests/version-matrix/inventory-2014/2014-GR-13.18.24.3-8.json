@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.24.3-8",
+ "rule-digest": "0b292d5b67ff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal",
+ "test-ref": "conformance:cases/13.18.24@2014-FORMAT-clause/2014-GR-13_18_24_3-8; conformance:wiseowl/cases/13.16.22@2002-FORMAT-CLAUSE/format_external_representation",
+ "notes": "§2014:13.18.24.3 GR8. The formatted image is what is written (format_external_representation) and formatting does not appear in the record area (the placed program). The REWRITE arm is unreachable: a FORMAT file may not be opened I-O (§2014:14.9.26.2 SR7)."
+}

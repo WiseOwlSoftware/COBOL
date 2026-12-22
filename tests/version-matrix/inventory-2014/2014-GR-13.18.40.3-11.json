@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.3-11",
+ "rule-digest": "f2b782d954eb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.Analyze; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002-pic-cd-p-scaling-legal-forms-ws; conformance:cases/13.18.40-PICTURE/pb535-picture-no-category",
+ "notes": "Arms: shall include a 9 (S, PPP, SV, SPPP refused COBOL1934; the case fails if the 9 requirement is dropped); may contain P, S, V (P1..P4 compare and move as numbers)."
+}

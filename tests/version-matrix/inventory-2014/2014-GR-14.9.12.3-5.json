@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.12.3-5",
+ "rule-digest": "209c22f19a4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EvaluateBinder.cs#Bind; src/WiseOwl.Cobol.Lowering/Verbs/EvaluateEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.9.13-EVALUATE/pb396_required_imperative_85",
+ "notes": "§2014:14.9.12.3 GR5. Arms: a) first imperative after the selected WHEN, stacked WHENs included (EVAL-SHARED); b) WHEN OTHER (EVAL-OTHER); c) ends after the imperative, and with no match and no OTHER (EVAL-FALLTHROUGH)."
+}

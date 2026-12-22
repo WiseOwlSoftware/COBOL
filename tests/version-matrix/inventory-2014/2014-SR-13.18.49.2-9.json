@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.49.2-9",
+ "rule-digest": "dfc640f54703",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAs; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.SuperordinateWithRepresentationClause",
+ "test-ref": "conformance:cases/13.18.49@2014-SAME-AS-clause/2014-SR-13_18_49_2-9; conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/2002-SR-13_16_47_2-9-2; conformance:cases/13.18.49-SAME-AS/pb889-group-usage-over-same-as",
+ "notes": "§2014:13.18.49.2 SR9. Arms: USAGE on a containing group (2002-SR-13_16_47_2-9-2); GROUP-USAGE (pb889-group-usage-over-same-as); SIGN two levels up (the placed program, COBOL1555)."
+}

@@ -281,7 +281,8 @@ computerName
 specialNamesParagraph
     // §2023:12.3.7.2 prints `SPECIAL-NAMES. [clauses] .` and §2023:12.3.7.3 SR31 lets ONE of the two separator periods go
     // when no clause is written (kb/Work PB1090) — the full empty spelling `SPECIAL-NAMES. .` is the second alternative,
-    // as the SOURCE-COMPUTER / OBJECT-COMPUTER siblings write theirs. ⛔ A non-empty paragraph has ONE closing period,
+    // as the SOURCE-COMPUTER / OBJECT-COMPUTER siblings write theirs, and §1985:VI.4.5.2 allows it too, bracketing
+    // each clause inside the bracket that holds the period (kb/Work PB7770). ⛔ A non-empty paragraph has ONE closing period,
     // after its last clause. The `DOT?` after every entry is a PUNCTUATION SUPERSET written HERE, on the paragraph
     // (not inside specialNameEntry), so the periods are this rule's own children: ClosedFormatPass reads them through
     // ParagraphPeriods and refuses a period after an inner entry (COBOL3407) or a missing closing one

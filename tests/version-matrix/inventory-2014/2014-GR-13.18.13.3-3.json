@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.13.3-3",
+ "rule-digest": "d57278e95611",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#ToMedium; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindCodeSetClause",
+ "test-ref": "conformance:cases/13.18.13@2014-CODE-SET-clause/2014-GR-13_18_13_3-3; conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic; conformance:wiseowl/cases/13.16.13@2002-CODE-SET-CLAUSE/format_then_code_set_conversion_on_output; conformance:cases/13.18.13@2014-CODE-SET-clause/2014-GR-13_18_13_3-3-2",
+ "notes": "§2014:13.18.13.3 GR3. Without SELECT WHEN every data item of every record is converted: the placed EBCDIC program has two record description entries (alphanumeric and signed numeric items with a separate sign), shows the medium bytes and reads them back through the first entry; the placed national program shows the national items on the medium (every provided national set is the identity). pb793 and format_then_code_set_conversion_on_output show one-entry files."
+}

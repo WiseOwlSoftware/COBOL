@@ -46,17 +46,20 @@ internal sealed partial class EcEmitter
     /// on and no declarative would CONTINUE the run unit while the CALL arm of the same condition terminated it.</para>
     /// <para><paramref name="ecName"/> builds the raised level-3 exception-name wherever the selection reads it; <paramref name="terminate"/> builds the statement that terminates the run unit
     /// (normally <see cref="FatalTermination"/>), or is null for a NONFATAL condition (prefer <see cref="RaiseCondition"/>, which takes the fatality from Table 13);
-    /// <paramref name="fatalWhen"/> builds an extra condition ANDed onto the fatal default, for a site whose name, and so its fatality, is chosen at run time (the GOBACK … RAISING pickup's propagated fatal flag).</para></summary>
+    /// <paramref name="fatalWhen"/> builds an extra condition ANDed onto the fatal default, for a site whose name, and so its fatality, is chosen at run time (the GOBACK … RAISING pickup's propagated fatal flag);
+    /// <paramref name="file"/> builds the key of the file connector the condition is associated with, for a site whose condition may be an EC-I-O one (the same pickup's), so a format 3
+    /// USE statement or a WHEN phrase that names the file qualifies (§2023:14.9.49.4 GR3c and d); no other site's condition has a file.</para></summary>
     /// <returns>The selection's statements; <paramref name="result"/> is the local holding its <c>DispatchResult</c>, for a site whose NOT phrase must ask whether a handler ran
     /// (<c>DispatchResult.RanAHandler</c>; §2023:14.6.13.1.4 GR3).</returns>
-    public ImmutableArray<EmitStmt> Select(Func<EmitExpr> ecName, Func<EmitStmt>? terminate, out Local result, Func<EmitExpr>? fatalWhen = null)
+    public ImmutableArray<EmitStmt> Select(Func<EmitExpr> ecName, Func<EmitStmt>? terminate, out Local result, Func<EmitExpr>? fatalWhen = null,
+        Func<EmitExpr>? file = null)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var r = b.NewLocal(ctx.Names.Next(NameStems.RaiseResult), IntT);
         result = r;
-        body.Add(b.LocalDecl(r, DispatchCall(ecName(), b.Constant(StrT, ""))));
+        body.Add(b.LocalDecl(r, DispatchCall(ecName(), file?.Invoke() ?? b.Constant(StrT, ""))));
         // The ONE landing: it unwinds by itself inside an operand-evaluation step.
         body.Add(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
         if (terminate is null)
@@ -155,7 +158,7 @@ internal sealed partial class EcEmitter
     {
         var info = CataloguedLevel3(ecName);
         var b = B;
-        string standard = $"{info.Name} was set to exist and not resumed (ISO 14.6.13.1.3 5)/7))";
+        string standard = $"{info.Name} was set to exist and not resumed (ISO §2023:14.6.13.1.3 GR5/GR7)";
         return Select(() => b.Constant(StrT, info.Name), info.IsFatal
             ? () => FatalTermination(() => b.Constant(StrT, info.Name),
                 () => detail is null ? b.Constant(StrT, standard) : b.Concat(detail(), b.Constant(StrT, " — " + standard)))
@@ -363,7 +366,7 @@ internal sealed partial class EcEmitter
             b.Constant(StrT, r.WithLocation ? "RAISE" : null), b.Constant(StrT, r.WithLocation ? r.Location : null))), "§2023:14.9.29.4 GR1 — raise + EXCEPTION-OBJECT null");
         // Nonfatal: handled-or-not, execution continues after the RAISE (§2023:14.6.13.1.4 #3/#4).
         var selection = Select(() => b.Constant(StrT, r.EcName), r.Fatal
-            ? () => FatalTermination(() => b.Constant(StrT, r.EcName), () => b.Constant(StrT, "raised by RAISE and not resumed (ISO 14.6.13.1.3 #5/#7)"))
+            ? () => FatalTermination(() => b.Constant(StrT, r.EcName), () => b.Constant(StrT, "raised by RAISE and not resumed (ISO §2023:14.6.13.1.3 GR5/GR7)"))
             : null, out _);
         return Lowered.Through([set, .. selection]);
     }
@@ -373,7 +376,7 @@ internal sealed partial class EcEmitter
     /// the equivalent of the execution of a CONTINUE statement." A declarative may PERFORM a LOCAL declarative or any other procedure (§2023:14.9.49.3 SR4), so a RESUME that SR2 let through statically can still be executed while a
     /// GLOBAL declarative is active, and it must then fall through. The "scope of execution of a global declarative" is exactly §2023:14.9.18.4 GR6's
     /// "within the range of a declarative procedure whose USE statement contains the GLOBAL phrase", so the ONE test is <see cref="TerminationNodes.InGlobalDeclarativeRange"/> (the
-    /// per-program-instance <c>__useActive[global ids]</c>); a unit declaring no GLOBAL declarative emits the unconditional unwind. The RESUME was EXECUTED even when it continues, so the declaratives of THIS program that
+    /// <c>__useActive[global ids]</c> of the program instance, or of the method's activation); a unit declaring no GLOBAL declarative emits the unconditional unwind. The RESUME was EXECUTED even when it continues, so the declaratives of THIS program that
     /// are open have not completed normally (§2023:14.6.13.1.2 1: "a RESUME … that is specified in this … program is executed"): the no-op arm marks their activation records, and the declarative
     /// falls off its end as <see cref="DispatchResult.NotNormal"/>.</para></summary>
     public Lowered EmitResume(BoundResume r)
@@ -387,12 +390,11 @@ internal sealed partial class EcEmitter
         // (X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c).
         ImmutableArray<EmitStmt> Unwind() =>
             [.. dispatch.OwedBeforeTransferNodes(), Note(b.Throw(b.New(RuntimeRefs.ResumeSignal.New, b.Constant(IntT, r.TargetPc))), why)];
-        if (ctx.Tree is not { } tree || TerminationNodes.InGlobalDeclarativeRange(b, tree, ctx.Element) is not { } inGlobalRange)
+        if (ctx.Tree is not { } tree || TerminationNodes.InGlobalDeclarativeRange(b, tree, dispatch, ctx.Element) is not { } inGlobalRange)
             return Lowered.Transfer(Unwind());
         return Lowered.Through([b.If(b.Unary(UnaryOp.Not, inGlobalRange), b.Block(Unwind()),
-            b.Block(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.MarkDeclarativesNotNormal, null, b.Convert(b.Load(b.FieldAt(b.Load(b.ThisAt(tree.Self)),
-                new FieldRef(tree.Self, DispatchState.UseActiveField, new ArrayType(BoolT), false))), ObjectT, ConversionKind.Reference, isImplicit: false))),
-                "GR1: within a global declarative's scope of execution RESUME ≡ CONTINUE — executed, so not normal completion (§2023:14.6.13.1.2 1))")))]);
+            b.Block(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.MarkDeclarativesNotNormal, null, b.Convert(dispatch.UseGuards(b, tree.Self), ObjectT, ConversionKind.Reference, isImplicit: false))),
+                "GR1: within a global declarative's scope of execution RESUME ≡ CONTINUE — executed, so not normal completion (§2023:14.6.13.1.2 GR1)")))]);
     }
 
     // ── The EC-SIZE family over the checked-arithmetic shape (§2023:14.7.5 ↔ Table 13) ───────────────────────
@@ -413,7 +415,7 @@ internal sealed partial class EcEmitter
                 {
                     // The message decoration reads the statement name back from the status Set just recorded: the ONE channel, rather than a second baked literal.
                     var statement = b.NewLocal("__szs", StrT);
-                    return b.Concat(b.Constant(StrT, "size error and not resumed (ISO 14.7.5; 14.6.13.1.3 #5/#7)"),
+                    return b.Concat(b.Constant(StrT, "size error and not resumed (ISO §2023:14.7.5; §2023:14.6.13.1.3 GR5/GR7)"),
                         b.Conditional(b.IsPattern(b.Call(RuntimeRefs.ExceptionState.get_LastStatement, null), b.PropertyPattern(), statement),
                             b.Concat(b.Constant(StrT, " in "), b.Call(RuntimeRefs.String.TrimEnd_None, b.Load(b.LocalAt(statement)))), b.Constant(StrT, "")));
                 }), out _));

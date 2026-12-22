@@ -125,7 +125,7 @@ internal static class BitImageCodec
             at = start + BitLayout.RunBits(m);
         }
         int total = BitLayout.ExtentBits(group);
-        if (total > at) parts.Add(zeros(total - at));
+        if (total > at) parts.Add(gapAt(at, total - at) ?? zeros(total - at));   // after a SYNCHRONIZED last member (§2023:13.18.55.4 GR2a)
         return parts;
     }
 

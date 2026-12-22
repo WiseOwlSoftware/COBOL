@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-145",
+ "rule-digest": "e83b3cc63689",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-145; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#InputOutputAreas; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#TakeFileLock; src/WiseOwl.Cobol.Runtime/IO/Store/PageCache.cs#PageCache; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#Attach; src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#OpenConnectorStream; src/WiseOwl.Cobol.Runtime/IO/IoAreaSizing.cs#ImplementorInputOutputAreas; src/WiseOwl.Cobol.Runtime/IO/IoAreaSizing.cs#InputOutputAreaBuffer",
+ "test-ref": "conformance:cases/12.4.5.14-RESERVE/pb643_reserve_areas_visibility; conformance:cases/12.4.5.14-RESERVE/pb643_reserve_areas_all_organizations; conformance:cases/14.9.51-WRITE/pb1587_write_released_to_input_reader; conformance-test:ReserveAreasHostTests.TheCountOfAreas_DecidesWhatAHostSeesInTheFileBeforeTheClose",
+ "notes": "§2014:A.1 item 145. The three cases MATCH at 2014 and show that a second COBOL reader sees every record whatever the count of areas; ReserveAreasHostTests shows the count: a host reads the length of the file before the CLOSE, and one 4,096-byte area is allocated when the clause is omitted."
+}

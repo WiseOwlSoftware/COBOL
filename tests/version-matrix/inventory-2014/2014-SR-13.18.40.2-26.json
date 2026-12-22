@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-26",
+ "rule-digest": "05a7dd98e602",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/l1_picture_currency_equivalent_2002; conformance:cases/12.3.7-SPECIAL-NAMES/l1_picture_currency_equivalent; conformance:cases/13.18.40-PICTURE/l1-picture-currency-not-equivalent",
+ "notes": "§2014:13.18.40.2 SR26. Arms: equivalent occurrences (two cases) form one floating string; non-equivalent $$W9 refused (COBOL0808)."
+}

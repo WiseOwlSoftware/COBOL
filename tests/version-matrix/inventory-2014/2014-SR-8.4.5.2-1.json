@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.2-1",
+ "rule-digest": "8217603f4909",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ResolveVisible; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit",
+ "test-ref": "conformance:cases/8.4.5@2014-Scope-of-names/2014-SR-8_4_5_2-1; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_2-1-2; conformance:cases/8.4.6.3-Scope-of-program-names/pb1133_recursive_attribute_scope; conformance:cases/14.8.5@2002-CANCEL-STATEMENT/g2-cancel-program-name-scope; conformance:cases/8.4.5@2014-Scope-of-names/2014-SR-8_4_5_2-1-2; conformance:cases/8.4.5@2014-Scope-of-names/2014-SR-8_4_5_2-1-3",
+ "notes": "§2014:8.4.5.2 SR1. The container calls a contained program, a sibling cannot: 2002-SR-8_4_5_2-1-2. A recursive program calls itself, a program inside it does not reach it: pb1133. A program without the recursive attribute cannot reference itself: the placed self call (SELF NOT IN SCOPE). A program above the container cannot reference it: the placed grandparent program. CANCEL from a sibling does not reach a program outside its scope, while the container's CANCEL does: the placed CANCEL program. CANCEL scope among homonyms: g2-cancel. A program-address-identifier names only an outermost program (§2014:8.4.2.13.3 GR2), so it reaches no contained one."
+}

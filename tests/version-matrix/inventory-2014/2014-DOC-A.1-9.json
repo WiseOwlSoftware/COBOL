@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-9",
+ "rule-digest": "b408eaff98fa",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-9; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#HexGroupViolation; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs",
+ "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/pb1393_hex_literal_positions; conformance:cases/8.3.3.2-Alphanumeric-literals/r03-hex-literal-digit-grouping; conformance:cases/8.3.3.2-Alphanumeric-literals/pb1393-concat-operand-hex-grouping",
+ "notes": "§2014:A.1 item 9. Accept side: pb1393_hex_literal_positions MATCH; refusal side: both refusal cases report COBOL1635 citing §2014."
+}

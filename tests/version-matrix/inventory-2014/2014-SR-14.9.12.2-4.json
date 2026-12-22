@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.12.2-4",
+ "rule-digest": "e44b00962461",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#ScreenRangeOperands",
+ "test-ref": "conformance:cases/14.9.12@2014-EVALUATE-statement/2014-SR-14_9_12_2-4; conformance:cases/14.8.12@2002-EVALUATE-STATEMENT/g2evr00_range_same_class_accepted; conformance:cases/14.8.12@2002-EVALUATE-STATEMENT/g2evr01_range_object_class_refused; conformance:cases/14.8.12@2002-EVALUATE-STATEMENT/g2evr04_range_mixed_class_refused; conformance:cases/14.9.13-EVALUATE/pb399-evaluate-range-pointer-class; conformance:cases/14.9.13-EVALUATE/pb399-evaluate-range-boolean-class; conformance:cases/8.3.3.2-Alphanumeric-literals/pb399-evaluate-range-class-mix; conformance:cases/14.9.13-EVALUATE/pb3355-evaluate-range-strong-groups-of-two-types; conformance:cases/14.9.13-EVALUATE/pb399_evaluate_selection_set_shapes",
+ "notes": "§2014:14.9.12.2 SR4. Arms: same class admitted (g2evr00, pb399_evaluate_selection_set_shapes ALPHA-RANGE); alphabetic with alphanumeric refused, two classes by §2014:8.5.2 (this draft, COBOL2107); national, numeric, object, pointer, boolean and strongly typed mixes refused (g2evr01, g2evr04, pb399-evaluate-range-class-mix, pb399 pointer and boolean, pb3355)."
+}

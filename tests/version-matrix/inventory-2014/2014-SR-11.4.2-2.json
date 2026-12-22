@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.4.2-2",
+ "rule-digest": "1b00d4078353",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidateImplements; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#MethodConformanceMismatches",
+ "test-ref": "conformance:cases/11.4@2014-FACTORY-paragraph/2014-SR-11_4_2-2; conformance:cases/11.4-FACTORY/l1c09-factory-implements-nonconforming-method; conformance:cases/11.3@2002-FACTORY-PARAGRAPH/g2fac04-factory-method-missing; conformance:cases/11.3@2002-FACTORY-PARAGRAPH/g2fac03-factory-returning-nonconforming; conformance:cases/11.3@2002-FACTORY-PARAGRAPH/g2fac01_factory_conforms",
+ "notes": "§2014:11.4.2 SR2. A factory method with another description is refused (l1c09-factory-implements-nonconforming-method), a missing method (g2fac04) and another returning item (g2fac03); a conforming factory runs (g2fac01); the second of two implemented interfaces not conformed to is refused (the placed program, COBOL0841)."
+}

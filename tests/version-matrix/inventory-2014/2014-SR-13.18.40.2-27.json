@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-27",
+ "rule-digest": "83c185331c47",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#DecimalPointPosition",
+ "test-ref": "conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-27-v-currency; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-27-v-currency-control; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-27-p-currency; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-27-p-currency-control; conformance:cases/13.18.40-PICTURE/pb530-picture-floating-left-of-point; conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point",
+ "notes": "§2014:13.18.40.2 SR27. Arms: a floating string wholly right of '.' refused (pb530); wholly right of an implied V, and of P scaling, refused (the two hand-placed cases); a string that starts left of the point accepted, with one symbol right of V (pb7860)."
+}

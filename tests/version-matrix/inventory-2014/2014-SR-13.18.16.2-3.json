@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.16.2-3",
+ "rule-digest": "b67be3019485",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportControlOperands.cs#ControlOperandRef",
+ "test-ref": "conformance:cases/13.18.16-CONTROL/pb205-control-operand-subscripted",
+ "notes": "If the check broke, the subscripted CONTROL operand would compile."
+}

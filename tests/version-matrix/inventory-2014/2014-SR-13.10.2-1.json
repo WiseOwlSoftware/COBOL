@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.10.2-1",
+ "rule-digest": "5dc8f01810ff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/SoleOperand.cs#NumericLiteral; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateArithmeticOperand; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantArithmetic",
+ "test-ref": "conformance:cases/13.10-Constant/pb1230_constant_literal_as_written; conformance:cases/13.10-Constant/constant_entry",
+ "notes": "§2014:13.10.2 SR1. A single numeric literal stays the literal as written (constant_entry FRAC=0.25 would be truncated to 0 if it were an expression)."
+}

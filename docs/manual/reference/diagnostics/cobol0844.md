@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `arithmetic-operand-not-numeric`
-- **Rule:** ISO [§2023:8.8.1.1](../../../standard/2023/clause-8-8/#8-8-1-1)
-- **At `--std 85`:** [§1985:VI.6.2.1](../../../standard/1985/section-vi-6/#vi-6-2-1)
+- **Rule:** ISO [§2023:8.8.1.1](../../../standard/2023/clause-8-8/#8-8-1-1) / [§2023:14.9.2.3](../../../standard/2023/clause-14-9-2/#14-9-2-3) / [§2023:14.9.12.3](../../../standard/2023/clause-14-9-12/#14-9-12-3) / [§2023:14.9.26.3](../../../standard/2023/clause-14-9-26/#14-9-26-3) / [§2023:14.9.44.3](../../../standard/2023/clause-14-9-44/#14-9-44-3)
+- **At `--std 85`:** [§1985:VI.6.2.1](../../../standard/1985/section-vi-6/#vi-6-2-1) / [§1985:VI.6.6.3 SR1](../../../standard/1985/section-vi-6/#vi-6-6-3-sr1) / [§1985:VI.6.6.3 SR2](../../../standard/1985/section-vi-6/#vi-6-6-3-sr2) / [§1985:VI.6.11.3 SR1](../../../standard/1985/section-vi-6/#vi-6-11-3-sr1) / [§1985:VI.6.11.3 SR2](../../../standard/1985/section-vi-6/#vi-6-11-3-sr2) / [§1985:VI.6.20.3 SR1](../../../standard/1985/section-vi-6/#vi-6-20-3-sr1) / [§1985:VI.6.20.3 SR2](../../../standard/1985/section-vi-6/#vi-6-20-3-sr2) / [§1985:VI.6.26.3 SR1](../../../standard/1985/section-vi-6/#vi-6-26-3-sr1) / [§1985:VI.6.26.3 SR2](../../../standard/1985/section-vi-6/#vi-6-26-3-sr2)
 
-An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric. [§2023:8.8.1.1](../../../standard/2023/clause-8-8/#8-8-1-1): "An arithmetic expression may be an identifier referencing a numeric data item, a numeric literal, the figurative constant ZERO (ZEROS, ZEROES)"; a concatenation expression, an alphanumeric, national or boolean literal, an object reference or any other figurative constant is not one.
+An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric. [§2023:8.8.1.1](../../../standard/2023/clause-8-8/#8-8-1-1): "An arithmetic expression may be an identifier referencing a numeric data item, a numeric literal, the figurative constant ZERO (ZEROS, ZEROES)"; a concatenation expression, an alphanumeric, national or boolean literal, an object reference or any other figurative constant is not one. An operand of ADD, SUBTRACT, MULTIPLY or DIVIDE is refused by the statement's own rules, which require numeric data items and numeric literals.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -30,6 +30,9 @@ a `PIC X` item are still alphanumeric data. [§1985:VI.6.2.1](../../../standard/
 arithmetic expression can be an identifier of a numeric elementary item, a numeric literal, the figurative constant
 ZERO (ZEROS, ZEROES), such identifiers, figurative constants, and literals separated by arithmetic operators"; COBOL-2023
 states the same rule in [§2023:8.8.1.1](../../../standard/2023/clause-8-8/#8-8-1-1).
+
+An operand of `ADD`, `SUBTRACT`, `MULTIPLY` or `DIVIDE` is not an arithmetic expression, so the message cites the
+statement's own rule: its identifiers name numeric data items and its literals are numeric literals.
 
 To fix it, describe the item as numeric (`PIC 9(3)` in place of `PIC X(3)`), or move the alphanumeric item to a numeric
 item first and compute with that item. `--permissive` accepts the operand as an extension and decodes its digits.

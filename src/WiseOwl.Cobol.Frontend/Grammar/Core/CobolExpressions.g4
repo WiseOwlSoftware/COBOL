@@ -1227,6 +1227,19 @@ addressIdentifier
     | dataAddressIdentifier
     ;
 
+// ⛔ THE IDENTIFIER FORMATS OF CLASS OBJECT OR POINTER, IN A SENDING POSITION THAT NAMES AN IDENTIFIER (kb/Work PB8104):
+// Format 9's address-identifier and Format 6's SELF / SUPER. Each is an identifier (§2023:8.4.3.1.2), so a general format
+// that prints identifier-n offers it, and the statement's own class rule decides: CALL takes a program-address-identifier
+// (§2023:14.9.4.3 SR1), INITIALIZE REPLACING an operand of the named category (§2023:14.9.20.3 SR4), and DISPLAY, MOVE, STRING,
+// UNSTRING, INSPECT and the arithmetic statements refuse both by the rule that closes their operand. A sending rule that left
+// them out would refuse them as misused reserved words (COBOL0901), and with them the two statements that admit one. The
+// expression tier carries the same formats at its own nodes (`primaryExpression`, `addressIdentifier`), and
+// AddressIdentifierBinder.ClassObjectOrPointerOperand binds this rule for every statement.
+classObjectOrPointerIdentifier
+    : addressIdentifier
+    | selfAndSuper
+    ;
+
 // §2023:8.4.3.11.2 DATA-ADDRESS-IDENTIFIER: `ADDRESS OF identifier-1`, with ADDRESS the whole underline roster
 // (rendered, folio 140 — kb/Work PB695), so OF is optional. ONE rule for every surface that takes it: the SET
 // Format-7 sender and the CALL argument (kb/Work PB239); the data pass forces each named record onto cell

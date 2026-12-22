@@ -68,7 +68,13 @@ internal static class ActivationClauses
             ? string.Equals(argument.AnyLengthClauses, formal.Clauses, StringComparison.Ordinal)
             : argument.AnyLength == formal.AnyLength
               && string.Equals(argument.Clauses, formal.Clauses, StringComparison.Ordinal))
+        && SameAligned(argument, formal)
         && SameLocaleIdentification(argument, formal);
+
+    /// <summary>The ALIGNED half of "the same ... clauses" (kb/Work PB7701): the same presence or absence of the clause, asked only when
+    /// both descriptions were compiled at an edition whose lists name it (<see cref="AlignedIdentity"/>).</summary>
+    private static bool SameAligned(ActivationDescription a, ActivationDescription b) =>
+        a.Aligned == b.Aligned || a.Aligned is AlignedIdentity.NotCompared || b.Aligned is AlignedIdentity.NotCompared;
 
     /// <summary>ISO §2023:9.3.6 match rule 3 e) 3. b. (and §2023:14.8.2.3.2 / §2023:14.8.3.3 "Additionally"): "both specify the LOCALE
     /// phrase without a locale-name or both specify the LOCALE phrase with the same external identification".</summary>
@@ -99,12 +105,13 @@ internal static class ActivationClauses
         };
 
     /// <summary>§2023:14.8.3.3's elementary identity of two returning items: the same class and category, the same clause
-    /// identity (<see cref="ActivationDescription.Clauses"/> — ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE
+    /// identity (<see cref="ActivationDescription.Aligned"/> and <see cref="ActivationDescription.Clauses"/> — ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE
     /// with its currency and DECIMAL-POINT IS COMMA facets, SIGN, USAGE and the LOCALE phrase's SIZE) and the same LOCALE
     /// external identification ("Additionally" a)).</summary>
     internal static bool SameElementaryClauses(ActivationDescription a, ActivationDescription b) =>
         string.Equals(a.Category, b.Category, StringComparison.Ordinal)
         && string.Equals(a.Clauses, b.Clauses, StringComparison.Ordinal)
+        && SameAligned(a, b)
         && SameLocaleIdentification(a, b);
 
     /// <summary>Whether a description is an item treated as elementary (§2023:14.8.2.1: a bit or national group is one) that is
@@ -147,6 +154,10 @@ internal static class ActivationClauses
     /// program-prototype has the same signature; an unrestricted receiver takes any.</item>
     /// <item>function-pointer — Format 8 SR20: "The function-prototypes associated with identifier-12 and
     /// identifier-13 shall have the same signature".</item>
+    /// <item>⛔ THE PREDEFINED NULL, WHICH IS NO DATA ITEM AND HAS NO CLASS OF ITS OWN HERE (kb/Work PB7700): it is the null object
+    /// reference opposite an object reference (SR10 to SR14 each list it among their senders) and the null address opposite any
+    /// class pointer, restricted or not (SR19, SR20 and SR22: "shall be the predefined address NULL or shall reference ..."), and
+    /// no sender of an index item, whose Formats 1 and 2 list none.</item>
     /// </list>
     /// A pointer's restriction here is what it may CONTAIN, <see cref="ActivationDescription.ContentRestriction"/>
     /// (<see cref="ActivationDescription.Unrestricted"/> for none): for a prototype pointer the SIGNATURE class of its
@@ -156,6 +167,7 @@ internal static class ActivationClauses
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>).</summary>
     internal static bool MaySet(string setClass, ActivationDescription receiving, ActivationDescription sending)
     {
+        if (sending.Shape is ActivationShape.PredefinedNull) return setClass is not ActivationCategory.Index;
         if (!string.Equals(SetClass(sending), setClass, StringComparison.Ordinal)) return false;
         return setClass switch
         {
@@ -201,7 +213,8 @@ internal static class ActivationClauses
     /// Null when the move is valid, else the rule it breaks.</summary>
     internal static string? MoveViolation(ActivationDescription sending, ActivationDescription receiving, ConformanceClauses c)
     {
-        if (SetClass(sending) is not null)                                                                    // SR1
+        // SR1. The predefined NULL is of class object or pointer (§2023:8.4.3.7.3 SR2, §2023:8.4.3.10.1), whichever it is associated with.
+        if (SetClass(sending) is not null || sending.Shape is ActivationShape.PredefinedNull)
             return $"the sending operand is of class index, object or pointer, which no MOVE sends (ISO {c.MoveClass})";
         // "a group item of the same type": a strongly-typed one, or below COBOL-2023 a weakly-typed group of an equivalent
         // declaration (§2002:8.5.3 p6 has no STRONG conjunct), whose description carries its type identity too.

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-96",
+ "rule-digest": "1f2b51f85052",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-96; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#PermanentErrorReplay; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadExceedsRecordMaximum",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb1541_permanent_error_remains_in_effect; conformance:cases/14.9.51-WRITE/pb1880_write_with_lock_under_permanent_error",
+ "notes": "§2014:A.1 item 96. Replay until CLOSE: the pb1541 lines change otherwise."
+}

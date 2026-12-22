@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.34.3-4",
+ "rule-digest": "ae585bffda7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#SerialScan",
+ "test-ref": "conformance:cases/14.9.9-CONTINUE/ec_range_search; conformance:cases/14.8.34@2002-SEARCH-STATEMENT/2002-GR-14_8_34_3-4",
+ "notes": "§2014:14.9.34.3 GR4: an initial index below 1 or above the maximum raises EC-RANGE-SEARCH-INDEX and running off the end raises EC-RANGE-SEARCH-NO-MATCH. The below-table behaviour is active at 2014 (DialectBehavior.SearchIndexBelowTableUnsuccessful). A break changes the EXCEPTION-STATUS lines."
+}

@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// NULL, the group MOVE, the SET rules, arithmetic expressions, the universal INVOKE's conformance rule), so no reason writes a
 /// designator of its own. A rule an edition lacks (COBOL-2002 has no variable-length group: dynamic-length items and
 /// dynamic-capacity tables came with COBOL-2014) is cited at the edition that introduced it, never at COBOL-2023's number.
-/// The compiler picks its edition's instance (<c>ConformanceChapter.Of</c> in the compiler's binding model); the run time, which
-/// has no edition, asks <see cref="Iso2023"/>; the COBOL-2002 name-bound relation
+/// The compiler picks its edition's instance (<c>ConformanceChapter.Of</c> in the compiler's binding model); the run time asks
+/// <see cref="InForce"/>, the running element's; the COBOL-2002 name-bound relation
 /// (<see cref="ArgumentConformance.NameBoundParameterViolation"/>) is §2002's by definition and asks <see cref="Iso2002"/>.
 /// </summary>
 [GeneratedCodeCallable]
@@ -24,8 +24,8 @@ public sealed class ConformanceClauses
         string byContent, string byReferenceClauses, string returning, string returningGeneral, string returningGroups,
         string returningElementary, string typeEquivalence, string variableLengthGroups, string variableLengthGeneral,
         string variableLengthMatching, string variableLengthSignature, string nullOperand, string groupMove, string setRules, string arithmeticExpressions,
-        string universalInvoke, string interfaceConformance,
-        string interfaceStrongTypeRule, MoveCitations move, string moveClass, string moveStrongType, string moveVariableLength)
+        string universalInvoke, string interfaceConformance, string interfaceClauses,
+        string interfaceStrongTypeRule, string variableLengthConformance, string methodMatch, MoveCitations move, string moveClass, string moveStrongType, string moveVariableLength)
     {
         Field = field;
         Parameters = parameters;
@@ -49,7 +49,10 @@ public sealed class ConformanceClauses
         ArithmeticExpressions = arithmeticExpressions;
         UniversalInvoke = universalInvoke;
         InterfaceConformance = interfaceConformance;
+        InterfaceClauses = interfaceClauses;
         InterfaceStrongTypeRule = interfaceStrongTypeRule;
+        VariableLengthConformance = variableLengthConformance;
+        MethodMatch = methodMatch;
         Move = move;
         MoveClass = moveClass;
         MoveStrongType = moveStrongType;
@@ -130,9 +133,22 @@ public sealed class ConformanceClauses
     /// descriptions is asked under; the three editions number them alike.</summary>
     public string InterfaceConformance { get; }
 
+    /// <summary>The clauses conditions 3 and 6 of <see cref="InterfaceConformance"/> say two corresponding items have the same, as this
+    /// edition lists them, and match rule 3 e) of a method invocation the same list (§2023:9.3.6; §2014:9.3.6, neither ALIGNED;
+    /// COBOL-2002 has no match).</summary>
+    public string InterfaceClauses { get; }
+
     /// <summary>The condition of <see cref="InterfaceConformance"/> that asks a strongly-typed group pair to be of one type
     /// (§2023:9.3.8.2.3 GR7; the 2014 transcription prints the conditions as items).</summary>
     public string InterfaceStrongTypeRule { get; }
+
+    /// <summary>The paragraph of the conformance between interfaces that says when two variable-length groups conform (§2023:9.3.8.2.3);
+    /// COBOL-2002 has no such group, so its table cites the edition that introduced the paragraph.</summary>
+    public string VariableLengthConformance { get; }
+
+    /// <summary>The clause whose rules say which method an invocation matches (§2023:9.3.6, "method invocation"), whose rule numbers 2014 and 2023 share;
+    /// COBOL-2002 binds by name (§2002:9.3.5) and asks no match, so its table cites the edition that introduced the rules.</summary>
+    public string MethodMatch { get; }
 
     /// <summary>The citations of the MOVE rules a MOVE of the pair would break (rule 2 d of <see cref="ByContent"/>: "the conformance
     /// rules are the same as for a MOVE statement"), as this edition numbers them (§2023:14.9.25.3).</summary>
@@ -163,7 +179,9 @@ public sealed class ConformanceClauses
         variableLengthSignature: "§2014:9.3.5.2",
         nullOperand: "§2002:8.4.2.10.2", groupMove: "§2002:14.8.24.3 GR2", setRules: ObjectReferenceSet.Rules2002,
         arithmeticExpressions: "§2002:8.8.1", universalInvoke: "§2002:14.8.22.3 GR7c",
-        interfaceConformance: "§2002:9.3.7.1.2", interfaceStrongTypeRule: "§2002:9.3.7.1.2 GR7",
+        interfaceConformance: "§2002:9.3.7.1.2",
+        interfaceClauses: "ANY LENGTH, BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN and USAGE", interfaceStrongTypeRule: "§2002:9.3.7.1.2 GR7", variableLengthConformance: "§2014:9.3.8.1.2",
+        methodMatch: "§2014:9.3.6",
         move: MoveCitations.Iso2002, moveClass: "§2002:14.8.24.2 SR1", moveStrongType: "§2002:14.8.24.2 SR2 / §2002:8.5.3.2",
         moveVariableLength: "§2014:14.9.24.2 SR9");
 
@@ -180,9 +198,20 @@ public sealed class ConformanceClauses
         variableLengthSignature: "§2014:9.3.5.2",
         nullOperand: "§2014:8.4.2.10.2", groupMove: "§2014:14.9.24.3 GR4", setRules: ObjectReferenceSet.Rules2014,
         arithmeticExpressions: "§2014:8.8.1", universalInvoke: "§2014:14.9.22.3 GR7c",
-        interfaceConformance: "§2014:9.3.8.1.2", interfaceStrongTypeRule: "§2014:9.3.8.1.2 item 7",
+        interfaceConformance: "§2014:9.3.8.1.2",
+        interfaceClauses: "ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE", interfaceStrongTypeRule: "§2014:9.3.8.1.2 GR7", variableLengthConformance: "§2014:9.3.8.1.2",
+        methodMatch: "§2014:9.3.6",
         move: MoveCitations.Iso2014, moveClass: "§2014:14.9.24.2 SR1", moveStrongType: "§2014:14.9.24.2 SR2 / §2014:8.5.3.2",
         moveVariableLength: "§2014:14.9.24.2 SR9");
+
+    /// <summary>The table of the running element's edition (<see cref="Exceptions.ExceptionEngine.Edition"/>), which the reasons a
+    /// run-time activation check gives cite.</summary>
+    internal static ConformanceClauses InForce => Exceptions.ExceptionState.Edition switch
+    {
+        2002 => Iso2002,
+        2014 => Iso2014,
+        _ => Iso2023,
+    };
 
     /// <summary>COBOL-2023, §2023:14.8.2 and §2023:14.8.3: "the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN,
     /// and USAGE clauses" (§2023:14.8.2.3.2).</summary>
@@ -198,7 +227,9 @@ public sealed class ConformanceClauses
         variableLengthSignature: "§2023:9.3.5.3 GR7",
         nullOperand: "§2023:8.4.3.10.3", groupMove: "§2023:14.9.25.4 GR4", setRules: ObjectReferenceSet.Rules2023,
         arithmeticExpressions: "§2023:8.8.1.1", universalInvoke: "§2023:14.9.23.4 GR7c",
-        interfaceConformance: "§2023:9.3.8.2.3", interfaceStrongTypeRule: "§2023:9.3.8.2.3 GR7",
+        interfaceConformance: "§2023:9.3.8.2.3",
+        interfaceClauses: "ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE", interfaceStrongTypeRule: "§2023:9.3.8.2.3 GR7", variableLengthConformance: "§2023:9.3.8.2.3",
+        methodMatch: "§2023:9.3.6",
         move: MoveCitations.Iso2023, moveClass: "§2023:14.9.25.3 SR1", moveStrongType: "§2023:14.9.25.3 SR2 / §2023:8.5.3.3",
         moveVariableLength: "§2023:14.9.25.3 SR9");
 }

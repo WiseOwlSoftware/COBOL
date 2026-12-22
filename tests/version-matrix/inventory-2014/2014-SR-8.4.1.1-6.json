@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.1-6",
+ "rule-digest": "7116b2080d95",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ProcedureNames.cs#ProcedureNamed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ProcedureNames.cs#ProcedureNames",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb466_procedure_name_uniqueness; conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_1-6; conformance:cases/8.4.2.2-Qualification/pb466-ambiguous-procedure-name",
+ "notes": "Without the same-section excuse, PERFORM COMMON-P inside its section is refused; extending it elsewhere loses COBOL2121. The two accept cases need 2014 added; both match at 2014."
+}

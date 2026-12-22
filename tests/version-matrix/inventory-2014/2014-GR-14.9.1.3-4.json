@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.1.3-4",
+ "rule-digest": "d70b0d47f662",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs#CharacterPositions",
+ "test-ref": "conformance:cases/14.9.1@2014-ACCEPT-statement/2014-GR-14_9_1_3-4-zero; conformance:cases/14.9.1@2014-ACCEPT-statement/2014-GR-14_9_1_3-4-dynamic; conformance:cases/14.9.1-ACCEPT/pb6074_accept_odo_group_current_extent; conformance:cases/14.9.1-ACCEPT/pb5856-accept-binary-packed-window",
+ "notes": "§2014:14.9.1.3 GR4. b) the zero-length arm: ACCEPT into a group of zero occurrences stores nothing in the storage it describes, and two occurrences take two characters (the -zero case, whose PLAIN item is the same storage); the current extent of an occurs-depending group (pb6074); binary and packed receivers (pb5856). An empty DYNAMIC LENGTH item takes the transferred data as a nonempty one does (the -dynamic case): §2014:8.5.1.7.3 gives every dynamic-length receiver the new content and its length, and D-DL2 reads the receiver's size as the maximum."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.29.3-3",
+ "rule-digest": "51695fb2df27",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#OperandPic",
+ "test-ref": "conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/2002-GR-13_16_27_3-3; conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/g2-gu-bit-group-ws-and-cd",
+ "notes": "§2014:13.18.29.3 GR3. Without the clause a group is alphanumeric whatever its subordinates: numeric display (2002-GR-13_16_27_3-3) and national only (pb61_length_byte_length_rule_branches); with it the group is a bit group (g2-gu-bit-group-ws-and-cd)."
+}

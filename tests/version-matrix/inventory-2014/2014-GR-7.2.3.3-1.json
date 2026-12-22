@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.3.3-1",
+ "rule-digest": "570ba4eaaa0b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Process; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/l1c24_replace_source_text_is_cc_group; conformance:cases/7.2.4-REPLACE/GR-7_2_4_4-1",
+ "notes": "§2014:7.2.3.3 GR1. Arm: 'source text' is the conditionally processed group (l1c24: a false-path REPLACE is absent and copied text is replaced; GR-7_2_4_4-1: AB spans an omitted IF branch). Both pass at --std 2014."
+}

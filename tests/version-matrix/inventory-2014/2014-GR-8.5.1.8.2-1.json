@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.8.2-1",
+ "rule-digest": "a0ef659ec391",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.8.2-1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.1.8.2-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is one item of the list of moments at which the resources may be freed automatically (§2014:8.5.1.8.2 GR1). It is a permission, the actual time being left to the implementor, and freeing changes no content a program can still reach: persistence is carried by 2014-GR-8.5.1.8.2-p2."
+}

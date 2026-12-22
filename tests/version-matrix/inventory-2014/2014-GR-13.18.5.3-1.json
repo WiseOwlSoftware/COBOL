@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.5.3-1",
+ "rule-digest": "cacb79c18391",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Deref; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Ptr.cs#ForceStringCanonical",
+ "test-ref": "conformance:cases/13.18.5-BASED/based_pointer; conformance:cases/13.18.5-BASED/GR-13_18_5_4-1",
+ "notes": "The based item shows the storage it was last associated with (based_pointer B=HELLO, X=WORLD); an item with storage of its own would not."
+}

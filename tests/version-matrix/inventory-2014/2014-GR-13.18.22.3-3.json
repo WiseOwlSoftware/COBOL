@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.22.3-3",
+ "rule-digest": "5338d2d582e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallMakeExternal; src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalClauseName.cs#Of",
+ "test-ref": "conformance:cases/13.18.22-EXTERNAL/GR-13_18_22_4-5; conformance:cases/8.3.2.2-User-defined-words/pb511_external_as_name; conformance:cases/13.16.20@2002-EXTERNAL-CLAUSE/2002-GR-13_16_20_3-4; conformance:cases/13.16.20@2002-EXTERNAL-CLAUSE/2002-GR-13_16_20_3-2",
+ "notes": "§2014:13.18.22.3 GR3. Arms: literal-1 names a record (GR-13_18_22_4-5, different data-names share) and a file connector (pb511_external_as_name, different file-names share); without it the data-name (2002-GR-13_16_20_3-4) and the file-name (2002-GR-13_16_20_3-2) are the shared names."
+}

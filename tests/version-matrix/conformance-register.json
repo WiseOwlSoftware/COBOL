@@ -1,5 +1,5 @@
 {
- "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 carries each §7 row's key and the first 64 characters of its determination, enough for every schema determination-prefix; the prose behind it is not data and is not here. determinations carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the unfalsifiable-under-determination arm names (kb/Work PB5831). olderAnnexes carries each row of an older edition's annex register (§10, §11): its key (the rule-id it determines), its section, the keys it shares and its entry's lead.",
+ "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 carries each §7 row's key and the first 64 characters of its determination, enough for every schema determination-prefix; the prose behind it is not data and is not here. determinations carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the unfalsifiable-under-determination arm names (kb/Work PB5831). olderAnnexes carries each row of an older edition's annex register (§10 to §14): its key (the rule-id it determines), its section, the keys it shares and its entry's lead.",
  "annexA1": [
   {
    "key": "DOC-A.1-1",
@@ -135,7 +135,7 @@
   },
   {
    "key": "DOC-A.1-38",
-   "lead": "Not provided — and no character needs it.** Every UTF-16 BMP cha"
+   "lead": "Condition absent: the capability is not provided, and no charact"
   },
   {
    "key": "DOC-A.1-39",
@@ -151,7 +151,7 @@
   },
   {
    "key": "DOC-A.1-43",
-   "lead": "A currency symbol outside the COBOL character repertoire is equi"
+   "lead": "The item covers the characters **outside the COBOL character rep"
   },
   {
    "key": "DOC-A.1-44",
@@ -367,7 +367,7 @@
   },
   {
    "key": "DOC-A.1-100",
-   "lead": "Provided: 20 of Table 13's 22 EC-level-2-IMP names are valid exc"
+   "lead": "Provided: 21 of Table 13's 22 EC-level-2-IMP names are valid exc"
   },
   {
    "key": "DOC-A.1-101",
@@ -407,7 +407,7 @@
   },
   {
    "key": "DOC-A.1-110",
-   "lead": "WiseOwl COBOL defines two implementor-defined I-O statuses. `'90"
+   "lead": "WiseOwl COBOL defines two implementor-defined I-O statuses at CO"
   },
   {
    "key": "DOC-A.1-111",
@@ -743,7 +743,7 @@
   },
   {
    "key": "DOC-A.1-195",
-   "lead": "WiseOwl COBOL performs NO physical alignment for SYNCHRONIZED an"
+   "lead": "An item that occupies whole bytes is laid out as it is without t"
   },
   {
    "key": "DOC-A.1-196",
@@ -751,7 +751,7 @@
   },
   {
    "key": "DOC-A.1-197",
-   "lead": "The item is positioned exactly where it would be without the cla"
+   "lead": "The item begins at the byte immediately after the preceding item"
   },
   {
    "key": "DOC-A.1-198",
@@ -915,9 +915,10 @@
    "key": "2002-DOC-B.1-10",
    "section": "10",
    "shares": [
-    "DOC-A.1-10"
+    "DOC-A.1-10",
+    "DOC-A.1-73"
    ],
-   "lead": "Shared with A.1 item 10** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 10 and A.1 item 73** (§7): that determinati"
   },
   {
    "key": "2002-DOC-B.1-11",
@@ -1673,6 +1674,22 @@
    "lead": "Shared with A.1 item 148** (§7): that determination is WiseOwl C"
   },
   {
+   "key": "2002-DOC-B.1-117",
+   "section": "10",
+   "shares": [
+    "DOC-A.1-149"
+   ],
+   "lead": "Shared with A.1 item 149** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2002-DOC-B.1-118",
+   "section": "10",
+   "shares": [
+    "DOC-A.1-150"
+   ],
+   "lead": "Shared with A.1 item 150** (§7): that determination is WiseOwl C"
+  },
+  {
    "key": "2002-DOC-B.1-119",
    "section": "10",
    "shares": [
@@ -2404,6 +2421,2677 @@
     "44"
    ],
    "lead": "Shared with A.3 item 44** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.1-1",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-1"
+   ],
+   "lead": "Shared with A.1 item 1** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-2",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-2"
+   ],
+   "lead": "Shared with A.1 item 2** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-3",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-4",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-5",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-5"
+   ],
+   "lead": "Shared with A.1 item 5** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-6",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-6"
+   ],
+   "lead": "Shared with A.1 item 6** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-7",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-7"
+   ],
+   "lead": "Not provided** at `--std 2014`. **Shared with A.1 item 7** (§7):"
+  },
+  {
+   "key": "2014-DOC-A.1-8",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-8"
+   ],
+   "lead": "Shared with A.1 item 8** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-9",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-9"
+   ],
+   "lead": "Shared with A.1 item 9** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-10",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-10",
+    "DOC-A.1-73"
+   ],
+   "lead": "Shared with A.1 item 10 and A.1 item 73** (§7): that determinati"
+  },
+  {
+   "key": "2014-DOC-A.1-11",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-12",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-12"
+   ],
+   "lead": "Shared with A.1 item 12** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-13",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-13"
+   ],
+   "lead": "Shared with A.1 item 13** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-14",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-14"
+   ],
+   "lead": "Shared with A.1 item 14** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-15",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-15"
+   ],
+   "lead": "Shared with A.1 item 15** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-16",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-16"
+   ],
+   "lead": "Shared with A.1 item 16** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-17",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-17"
+   ],
+   "lead": "Shared with A.1 item 17** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-18",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-18"
+   ],
+   "lead": "Shared with A.1 item 18** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-19",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-19"
+   ],
+   "lead": "Shared with A.1 item 19** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-20",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-20"
+   ],
+   "lead": "Shared with A.1 item 20** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-21",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-21"
+   ],
+   "lead": "Shared with A.1 item 21** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-22",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-22"
+   ],
+   "lead": "Shared with A.1 item 22** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-23",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-23"
+   ],
+   "lead": "Shared with A.1 item 23** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-24",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-24"
+   ],
+   "lead": "Shared with A.1 item 24** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-25",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-25"
+   ],
+   "lead": "Shared with A.1 item 25** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-26",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-26"
+   ],
+   "lead": "Shared with A.1 item 26** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-27",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-28",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-30"
+   ],
+   "lead": "Shared with A.1 item 30** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-29",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-31"
+   ],
+   "lead": "Shared with A.1 item 31** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-30",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-32"
+   ],
+   "lead": "Shared with A.1 item 32** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-31",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-33"
+   ],
+   "lead": "Shared with A.1 item 33** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-32",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-34"
+   ],
+   "lead": "Shared with A.1 item 34** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-33",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-35"
+   ],
+   "lead": "Shared with A.1 item 35** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-34",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-36"
+   ],
+   "lead": "Shared with A.1 item 36** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-35",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-37"
+   ],
+   "lead": "Shared with A.1 item 37** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-36",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-38"
+   ],
+   "lead": "Shared with A.1 item 38** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-37",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-40"
+   ],
+   "lead": "Shared with A.1 item 40** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-38",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-39",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-42"
+   ],
+   "lead": "Shared with A.1 item 42** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-40",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-43"
+   ],
+   "lead": "Shared with A.1 item 43** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-41",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-44"
+   ],
+   "lead": "Shared with A.1 item 44** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-42",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-43",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-46"
+   ],
+   "lead": "Shared with A.1 item 46** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-44",
+   "section": "12",
+   "shares": [],
+   "lead": "Not required. **The feature the item depends on is processor-dep"
+  },
+  {
+   "key": "2014-DOC-A.1-45",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-48"
+   ],
+   "lead": "Shared with A.1 item 48** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-46",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-49"
+   ],
+   "lead": "Shared with A.1 item 49** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-47",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-52"
+   ],
+   "lead": "Shared with A.1 item 52** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-48",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-56"
+   ],
+   "lead": "Shared with A.1 item 56** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-49",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-57"
+   ],
+   "lead": "Shared with A.1 item 57** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-50",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-58"
+   ],
+   "lead": "Shared with A.1 item 58** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-51",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-59"
+   ],
+   "lead": "Shared with A.1 item 59** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-52",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-60"
+   ],
+   "lead": "Shared with A.1 item 60** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-53",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-61"
+   ],
+   "lead": "Shared with A.1 item 61** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-54",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-62"
+   ],
+   "lead": "Shared with A.1 item 62** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-55",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-63"
+   ],
+   "lead": "Shared with A.1 item 63** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-56",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-64"
+   ],
+   "lead": "Shared with A.1 item 64** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-57",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-65"
+   ],
+   "lead": "Shared with A.1 item 65** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-58",
+   "section": "12",
+   "shares": [],
+   "lead": "Under ARITHMETIC IS STANDARD at `--std 2014`, the implementor-de"
+  },
+  {
+   "key": "2014-DOC-A.1-59",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-66"
+   ],
+   "lead": "Shared with A.1 item 66** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-60",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-67"
+   ],
+   "lead": "Shared with A.1 item 67** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-61",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-68"
+   ],
+   "lead": "Shared with A.1 item 68** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-62",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-69"
+   ],
+   "lead": "Shared with A.1 item 69** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-63",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-70"
+   ],
+   "lead": "Shared with A.1 item 70** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-64",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-71"
+   ],
+   "lead": "Shared with A.1 item 71** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-65",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-72"
+   ],
+   "lead": "Shared with A.1 item 72** (§7): the consistency rule stated ther"
+  },
+  {
+   "key": "2014-DOC-A.1-66",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-73"
+   ],
+   "lead": "Shared with A.1 item 73** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-67",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-74"
+   ],
+   "lead": "Shared with A.1 item 74** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-68",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-75"
+   ],
+   "lead": "Shared with A.1 item 75** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-69",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-76"
+   ],
+   "lead": "Shared with A.1 item 76** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-70",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-77"
+   ],
+   "lead": "Shared with A.1 item 77** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-71",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-78"
+   ],
+   "lead": "Shared with A.1 item 78** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-72",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-79"
+   ],
+   "lead": "Shared with A.1 item 79** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-73",
+   "section": "12",
+   "shares": [],
+   "lead": "A compile-time warning, COBOL7390, for each flagged construct; t"
+  },
+  {
+   "key": "2014-DOC-A.1-74",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-81"
+   ],
+   "lead": "Shared with A.1 item 81** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-75",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-82"
+   ],
+   "lead": "Shared with A.1 item 82** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-76",
+   "section": "12",
+   "shares": [],
+   "lead": "Not required. **The clause belongs to screen handling, an option"
+  },
+  {
+   "key": "2014-DOC-A.1-77",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-84"
+   ],
+   "lead": "Shared with A.1 item 84** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-78",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-85"
+   ],
+   "lead": "Shared with A.1 item 85** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-79",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-86"
+   ],
+   "lead": "Shared with A.1 item 86** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-80",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-87"
+   ],
+   "lead": "Shared with A.1 item 87** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-81",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-88"
+   ],
+   "lead": "Condition absent. **Shared with A.1 item 88** (§7): that determi"
+  },
+  {
+   "key": "2014-DOC-A.1-82",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-89"
+   ],
+   "lead": "Shared with A.1 item 89** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-83",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-90"
+   ],
+   "lead": "Shared with A.1 item 90** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-84",
+   "section": "12",
+   "shares": [],
+   "lead": "Not provided. **Function keys belong to screen handling, an opti"
+  },
+  {
+   "key": "2014-DOC-A.1-85",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-92"
+   ],
+   "lead": "Shared with A.1 item 92** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-86",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-95"
+   ],
+   "lead": "Shared with A.1 item 95** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-87",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-96"
+   ],
+   "lead": "Condition absent. **Shared with A.1 item 96** (§7): that determi"
+  },
+  {
+   "key": "2014-DOC-A.1-88",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-97"
+   ],
+   "lead": "Shared with A.1 item 97** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-89",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-98"
+   ],
+   "lead": "Condition absent. **Shared with A.1 item 98** (§7): that determi"
+  },
+  {
+   "key": "2014-DOC-A.1-90",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-99"
+   ],
+   "lead": "Not provided. **Shared with A.1 item 99** (§7): that determinati"
+  },
+  {
+   "key": "2014-DOC-A.1-91",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-100"
+   ],
+   "lead": "Shared with A.1 item 100** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-92",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-101"
+   ],
+   "lead": "Shared with A.1 item 101** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-93",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-102"
+   ],
+   "lead": "Shared with A.1 item 102** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-94",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-103"
+   ],
+   "lead": "Shared with A.1 item 103** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-95",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-104"
+   ],
+   "lead": "Shared with A.1 item 104** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-96",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-105"
+   ],
+   "lead": "Shared with A.1 item 105** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-97",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-106"
+   ],
+   "lead": "Not provided** at `--std 2014`. **Shared with A.1 item 106** (§7"
+  },
+  {
+   "key": "2014-DOC-A.1-98",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-107"
+   ],
+   "lead": "Shared with A.1 item 107** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-99",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-108"
+   ],
+   "lead": "Shared with A.1 item 108** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-100",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-109"
+   ],
+   "lead": "Shared with A.1 item 109** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-101",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-110"
+   ],
+   "lead": "Shared with A.1 item 110** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-102",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-111"
+   ],
+   "lead": "Shared with A.1 item 111** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-103",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-112"
+   ],
+   "lead": "Shared with A.1 item 112** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-104",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-113"
+   ],
+   "lead": "Shared with A.1 item 113** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-105",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-116"
+   ],
+   "lead": "Shared with A.1 item 116** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-106",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-117"
+   ],
+   "lead": "Shared with A.1 item 117** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-107",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-118"
+   ],
+   "lead": "Shared with A.1 item 118** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-108",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-119"
+   ],
+   "lead": "Shared with A.1 item 119** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-109",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-120"
+   ],
+   "lead": "Shared with A.1 item 120** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-110",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-121"
+   ],
+   "lead": "Shared with A.1 item 121** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-111",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-122"
+   ],
+   "lead": "Shared with A.1 item 122** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-112",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-123"
+   ],
+   "lead": "Shared with A.1 item 123** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-113",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-124"
+   ],
+   "lead": "Shared with A.1 item 124** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-114",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-125"
+   ],
+   "lead": "Shared with A.1 item 125** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-115",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-126"
+   ],
+   "lead": "Shared with A.1 item 126** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-116",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-127"
+   ],
+   "lead": "Shared with A.1 item 127** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-117",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-128"
+   ],
+   "lead": "Shared with A.1 item 128** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-118",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-129"
+   ],
+   "lead": "Shared with A.1 item 129** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-119",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-130"
+   ],
+   "lead": "Shared with A.1 item 130** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-120",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-131"
+   ],
+   "lead": "Shared with A.1 item 131** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-121",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-138"
+   ],
+   "lead": "Shared with A.1 item 138** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-122",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-141"
+   ],
+   "lead": "Shared with A.1 item 141** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-123",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-142"
+   ],
+   "lead": "Shared with A.1 item 142** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-124",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-143"
+   ],
+   "lead": "Shared with A.1 item 143** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-125",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-144"
+   ],
+   "lead": "Shared with A.1 item 144** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-126",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-145"
+   ],
+   "lead": "Shared with A.1 item 145** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-127",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-146"
+   ],
+   "lead": "Shared with A.1 item 146** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-128",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-147"
+   ],
+   "lead": "Shared with A.1 item 147** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-129",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-148"
+   ],
+   "lead": "Shared with A.1 item 148** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-130",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-149"
+   ],
+   "lead": "Shared with A.1 item 149** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-131",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-150"
+   ],
+   "lead": "Shared with A.1 item 150** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-132",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-151"
+   ],
+   "lead": "Shared with A.1 item 151** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-133",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-152"
+   ],
+   "lead": "Shared with A.1 item 152** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-134",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-153"
+   ],
+   "lead": "Shared with A.1 item 153** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-135",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-154"
+   ],
+   "lead": "Shared with A.1 item 154** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-136",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-155"
+   ],
+   "lead": "Shared with A.1 item 155** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-137",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-156"
+   ],
+   "lead": "Shared with A.1 item 156** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-138",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-157"
+   ],
+   "lead": "Shared with A.1 item 157** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-139",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-158"
+   ],
+   "lead": "Shared with A.1 item 158** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-140",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-159"
+   ],
+   "lead": "Shared with A.1 item 159** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-141",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-160"
+   ],
+   "lead": "Shared with A.1 item 160** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-142",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-161"
+   ],
+   "lead": "Shared with A.1 item 161** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-143",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-162"
+   ],
+   "lead": "Shared with A.1 item 162** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-144",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-163"
+   ],
+   "lead": "Shared with A.1 item 163** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-145",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-164"
+   ],
+   "lead": "Shared with A.1 item 164** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-146",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-165"
+   ],
+   "lead": "Shared with A.1 item 165** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-147",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-166"
+   ],
+   "lead": "Shared with A.1 item 166** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-148",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-167"
+   ],
+   "lead": "Shared with A.1 item 167** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-149",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-168"
+   ],
+   "lead": "Shared with A.1 item 168** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-150",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-169"
+   ],
+   "lead": "Shared with A.1 item 169** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-151",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-170"
+   ],
+   "lead": "Shared with A.1 item 170** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-152",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-171"
+   ],
+   "lead": "Shared with A.1 item 171** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-153",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-154",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-173"
+   ],
+   "lead": "Shared with A.1 item 173** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-155",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-174"
+   ],
+   "lead": "Shared with A.1 item 174** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-156",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-175"
+   ],
+   "lead": "Shared with A.1 item 175** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-157",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-176"
+   ],
+   "lead": "Shared with A.1 item 176** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-158",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-177"
+   ],
+   "lead": "Shared with A.1 item 177** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-159",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-178"
+   ],
+   "lead": "Shared with A.1 item 178** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-160",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-179"
+   ],
+   "lead": "Shared with A.1 item 179** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-161",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-181"
+   ],
+   "lead": "Shared with A.1 item 181** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-162",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-182"
+   ],
+   "lead": "Shared with A.1 item 182** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-163",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-183"
+   ],
+   "lead": "Shared with A.1 item 183** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-164",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-184"
+   ],
+   "lead": "Shared with A.1 item 184** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-165",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-185"
+   ],
+   "lead": "Shared with A.1 item 185** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-166",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-186"
+   ],
+   "lead": "Shared with A.1 item 186** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-167",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-187"
+   ],
+   "lead": "Shared with A.1 item 187** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-168",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-188"
+   ],
+   "lead": "Shared with A.1 item 188** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-169",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-189"
+   ],
+   "lead": "Shared with A.1 item 189** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-170",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-190"
+   ],
+   "lead": "Shared with A.1 item 190** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-171",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-191"
+   ],
+   "lead": "Shared with A.1 item 191** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-172",
+   "section": "12",
+   "shares": [],
+   "lead": "A standard intermediate data item is held as a decimal significa"
+  },
+  {
+   "key": "2014-DOC-A.1-173",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-192"
+   ],
+   "lead": "Shared with A.1 item 192** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-174",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-193"
+   ],
+   "lead": "Not provided** at `--std 2014`. **Shared with A.1 item 193** (§7"
+  },
+  {
+   "key": "2014-DOC-A.1-175",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-194"
+   ],
+   "lead": "Shared with A.1 item 194** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-176",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-191"
+   ],
+   "lead": "Shared with A.1 item 191** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-177",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-195"
+   ],
+   "lead": "Shared with A.1 item 195** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-178",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-196"
+   ],
+   "lead": "Not provided** at `--std 2014`. **Shared with A.1 item 196** (§7"
+  },
+  {
+   "key": "2014-DOC-A.1-179",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-197"
+   ],
+   "lead": "Shared with A.1 item 197** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-180",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-198"
+   ],
+   "lead": "Shared with A.1 item 198** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-181",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-182",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-200"
+   ],
+   "lead": "Shared with A.1 item 200** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-183",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-201"
+   ],
+   "lead": "Shared with A.1 item 201** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-184",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-202"
+   ],
+   "lead": "Shared with A.1 item 202** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-185",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-203"
+   ],
+   "lead": "Shared with A.1 item 203** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-186",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-204"
+   ],
+   "lead": "Shared with A.1 item 204** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-187",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-205"
+   ],
+   "lead": "Shared with A.1 item 205** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-188",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-206"
+   ],
+   "lead": "Shared with A.1 item 206** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-189",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-207"
+   ],
+   "lead": "Shared with A.1 item 207** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-190",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-208"
+   ],
+   "lead": "Shared with A.1 item 208** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-191",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-209"
+   ],
+   "lead": "Shared with A.1 item 209** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-192",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-207"
+   ],
+   "lead": "Shared with A.1 item 207** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-193",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-210"
+   ],
+   "lead": "Shared with A.1 item 210** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-194",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-211"
+   ],
+   "lead": "Shared with A.1 item 211** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-195",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-213"
+   ],
+   "lead": "Shared with A.1 item 213** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-196",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-214"
+   ],
+   "lead": "Shared with A.1 item 214** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-197",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-215"
+   ],
+   "lead": "Shared with A.1 item 215** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-198",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-216"
+   ],
+   "lead": "Shared with A.1 item 216** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-199",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-217"
+   ],
+   "lead": "Shared with A.1 item 217** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-200",
+   "section": "12",
+   "shares": [],
+   "lead": "WiseOwl COBOL TERMINATES the run unit abnormally when checking f"
+  },
+  {
+   "key": "2014-DOC-A.1-201",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-219"
+   ],
+   "lead": "Shared with A.1 item 219** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-202",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-220"
+   ],
+   "lead": "Shared with A.1 item 220** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-203",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-221"
+   ],
+   "lead": "Shared with A.1 item 221** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-204",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-222"
+   ],
+   "lead": "Shared with A.1 item 222** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.3-1",
+   "section": "13",
+   "shares": [
+    "1"
+   ],
+   "lead": "Shared with A.3 item 1** (§2): that disposition is WiseOwl COBOL"
+  },
+  {
+   "key": "2014-DOC-A.3-2",
+   "section": "13",
+   "shares": [
+    "2"
+   ],
+   "lead": "Shared with A.3 item 2** (§2): that disposition, not claimed, is"
+  },
+  {
+   "key": "2014-DOC-A.3-3",
+   "section": "13",
+   "shares": [
+    "3"
+   ],
+   "lead": "Shared with A.3 item 3** (§2): that disposition is WiseOwl COBOL"
+  },
+  {
+   "key": "2014-DOC-A.3-4",
+   "section": "13",
+   "shares": [
+    "9"
+   ],
+   "lead": "Shared with A.3 item 9** (§2): that disposition is WiseOwl COBOL"
+  },
+  {
+   "key": "2014-DOC-A.3-5",
+   "section": "13",
+   "shares": [
+    "10"
+   ],
+   "lead": "Shared with A.3 item 10** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-6",
+   "section": "13",
+   "shares": [
+    "12"
+   ],
+   "lead": "Shared with A.3 item 12** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-7",
+   "section": "13",
+   "shares": [
+    "13"
+   ],
+   "lead": "Shared with A.3 item 13** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-8",
+   "section": "13",
+   "shares": [
+    "14"
+   ],
+   "lead": "Shared with A.3 item 14** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-9",
+   "section": "13",
+   "shares": [
+    "15"
+   ],
+   "lead": "Shared with A.3 item 15** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-10",
+   "section": "13",
+   "shares": [
+    "16"
+   ],
+   "lead": "Shared with A.3 item 16** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-11",
+   "section": "13",
+   "shares": [
+    "17"
+   ],
+   "lead": "Shared with A.3 item 17** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-12",
+   "section": "13",
+   "shares": [
+    "18"
+   ],
+   "lead": "Shared with A.3 item 18** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-13",
+   "section": "13",
+   "shares": [
+    "19"
+   ],
+   "lead": "Shared with A.3 item 19** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-14",
+   "section": "13",
+   "shares": [
+    "20–21"
+   ],
+   "lead": "Shared with A.3 items 20 to 21** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-15",
+   "section": "13",
+   "shares": [
+    "20–21"
+   ],
+   "lead": "Shared with A.3 items 20 to 21** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-16",
+   "section": "13",
+   "shares": [
+    "22"
+   ],
+   "lead": "Shared with A.3 item 22** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-17",
+   "section": "13",
+   "shares": [
+    "23"
+   ],
+   "lead": "Shared with A.3 item 23** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-20",
+   "section": "13",
+   "shares": [
+    "26"
+   ],
+   "lead": "Shared with A.3 item 26** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-21",
+   "section": "13",
+   "shares": [
+    "27"
+   ],
+   "lead": "Shared with A.3 item 27** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-22",
+   "section": "13",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 items 28 to 30** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-23",
+   "section": "13",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 items 28 to 30** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-24",
+   "section": "13",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 items 28 to 30** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-25",
+   "section": "13",
+   "shares": [
+    "31"
+   ],
+   "lead": "Shared with A.3 item 31** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-26",
+   "section": "13",
+   "shares": [
+    "32"
+   ],
+   "lead": "Shared with A.3 item 32** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-27",
+   "section": "13",
+   "shares": [
+    "33–34"
+   ],
+   "lead": "Shared with A.3 items 33 to 34** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-28",
+   "section": "13",
+   "shares": [
+    "33–34"
+   ],
+   "lead": "Shared with A.3 items 33 to 34** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-29",
+   "section": "13",
+   "shares": [
+    "35"
+   ],
+   "lead": "Shared with A.3 item 35** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-30",
+   "section": "13",
+   "shares": [
+    "36"
+   ],
+   "lead": "Shared with A.3 item 36** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-31",
+   "section": "13",
+   "shares": [
+    "37"
+   ],
+   "lead": "Shared with A.3 item 37** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-32",
+   "section": "13",
+   "shares": [
+    "38"
+   ],
+   "lead": "Shared with A.3 item 38** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-33",
+   "section": "13",
+   "shares": [
+    "39"
+   ],
+   "lead": "Shared with A.3 item 39** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-34",
+   "section": "13",
+   "shares": [
+    "40"
+   ],
+   "lead": "Shared with A.3 item 40** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-35",
+   "section": "13",
+   "shares": [
+    "41–42"
+   ],
+   "lead": "Shared with A.3 items 41 to 42** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-36",
+   "section": "13",
+   "shares": [
+    "41–42"
+   ],
+   "lead": "Shared with A.3 items 41 to 42** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-37",
+   "section": "13",
+   "shares": [
+    "43"
+   ],
+   "lead": "Shared with A.3 item 43** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-38",
+   "section": "13",
+   "shares": [
+    "44"
+   ],
+   "lead": "Shared with A.3 item 44** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-39",
+   "section": "13",
+   "shares": [
+    "45"
+   ],
+   "lead": "Shared with A.3 item 45** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-40",
+   "section": "13",
+   "shares": [
+    "46"
+   ],
+   "lead": "Shared with A.3 item 46** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.4-p3",
+   "section": "14",
+   "shares": [],
+   "lead": "Provided.** This section identifies, item by item, the optional "
+  },
+  {
+   "key": "2014-DOC-A.4.1-1",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-2",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-3",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-4",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-5",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-6",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-7",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-8",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-9",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-10",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-11",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-12",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-13",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-14",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-15",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-16",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-17",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-18",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-19",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-20",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-21",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-22",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-23",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-24",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-25",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-26",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.2-1",
+   "section": "14",
+   "shares": [],
+   "lead": "Claimed.** ARITHMETIC IS STANDARD (§2014:11.9.4) is provided. Th"
+  },
+  {
+   "key": "2014-DOC-A.4.3-1",
+   "section": "14",
+   "shares": [
+    "A.4.4"
+   ],
+   "lead": "Shared with A.4.4** (§5): claimed at `--std 2014`. No program ca"
+  },
+  {
+   "key": "2014-DOC-A.4.3-2",
+   "section": "14",
+   "shares": [
+    "A.4.4"
+   ],
+   "lead": "Shared with A.4.4** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.3-3",
+   "section": "14",
+   "shares": [
+    "A.4.4"
+   ],
+   "lead": "Shared with A.4.4** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.4-1",
+   "section": "14",
+   "shares": [
+    "A.4.5"
+   ],
+   "lead": "Shared with A.4.5** (§5): claimed at `--std 2014`, for categorie"
+  },
+  {
+   "key": "2014-DOC-A.4.5-1",
+   "section": "14",
+   "shares": [
+    "A.4.6"
+   ],
+   "lead": "Shared with A.4.6** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-1",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-2",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-3",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-4",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-5",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-6",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-7",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`. No program ca"
+  },
+  {
+   "key": "2014-DOC-A.4.7-1",
+   "section": "14",
+   "shares": [
+    "A.4.8"
+   ],
+   "lead": "Shared with A.4.8** (§5): partial at `--std 2014`, with that row"
+  },
+  {
+   "key": "2014-DOC-A.4.7-2",
+   "section": "14",
+   "shares": [
+    "A.4.8"
+   ],
+   "lead": "Shared with A.4.8** (§5): the clause is claimed at `--std 2014` "
+  },
+  {
+   "key": "2014-DOC-A.4.8-1",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`. No program ca"
+  },
+  {
+   "key": "2014-DOC-A.4.8-2",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-3",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-4",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-5",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-6",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-7",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-8",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-9",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-10",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-11",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-12",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-13",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.9-1",
+   "section": "14",
+   "shares": [
+    "A.4.10"
+   ],
+   "lead": "Claimed.** Shared with A.4.10 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.9-2",
+   "section": "14",
+   "shares": [
+    "A.4.10"
+   ],
+   "lead": "Claimed.** Shared with A.4.10 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.9-3",
+   "section": "14",
+   "shares": [
+    "A.4.10"
+   ],
+   "lead": "Not claimed.** Shared with A.4.10 (§5): a second method of one n"
+  },
+  {
+   "key": "2014-DOC-A.4.10-1",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-2",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-3",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-4",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-5",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-6",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-7",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-8",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-9",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-10",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-11",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-12",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-13",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-14",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-15",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-16",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-17",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-18",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-19",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-20",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-21",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-22",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-23",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-24",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-25",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.11-1",
+   "section": "14",
+   "shares": [
+    "A.4.12"
+   ],
+   "lead": "Claimed.** Shared with A.4.12 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.12-1",
+   "section": "14",
+   "shares": [
+    "A.4.13"
+   ],
+   "lead": "Claimed.** Shared with A.4.13 (§5). At `--std 2014` the REWRITE "
+  },
+  {
+   "key": "2014-DOC-A.4.12-2",
+   "section": "14",
+   "shares": [
+    "A.4.13"
+   ],
+   "lead": "Claimed.** Shared with A.4.13 (§5). At `--std 2014` the WRITE st"
+  },
+  {
+   "key": "2014-DOC-A.4.13-1",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-2",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-3",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-4",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-5",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-6",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-7",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-8",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-9",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-10",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
   }
  ],
  "determinations": [
@@ -2424,6 +5112,7 @@
   "D-85-SPACE-CLASS",
   "D-85-TERMINATE-BREAK",
   "D-85-USE-FILE-NAME-SCOPE",
+  "D-ACTIVE-CLASS-MATCH",
   "D-ADDRNF",
   "D-ALR1",
   "D-ARGEXPR",
@@ -2461,14 +5150,12 @@
   "D-DL1",
   "D-DL2",
   "D-DL3",
-  "D-DYNAMIC-LENGTH-PAIRING",
   "D-EDIT-SIGN-ZERO",
   "D-EVALUATE-DIRECTIVE-END",
   "D-EXPECT",
   "D-F2-85",
   "D-F3S",
   "D-FACTORY-INSTANCE-METHOD-NAMES",
-  "D-FALSE-PATH-NOT-COMPARED",
   "D-FIGURATIVE-UNSPECIFIED-LENGTH",
   "D-FIXED-REWRITE-SIZE",
   "D-FLOAT-EC-DATA",
@@ -2476,9 +5163,11 @@
   "D-FLOAT-STRING-INSERTION",
   "D-FLOAT-TO-FIXED",
   "D-FLOAT-TO-SDIDI",
+  "D-FLOAT-UNDERFLOW",
   "D-FNUSE",
   "D-FRA",
   "D-GLOBAL-EXIT",
+  "D-GROUP-ELEMENTARY-MATCH",
   "D-IGNORED-DIRECTIVES",
   "D-INCOMPATIBLE-DYNAMIC",
   "D-INCOMPATIBLE-FIXED",
@@ -2499,7 +5188,6 @@
   "D-IO-STATUS-39",
   "D-ITEM-SIZE",
   "D-KWV",
-  "D-LAST-EXCEPTION-NEWEST",
   "D-MCS-ARG",
   "D-MCS-CHECK",
   "D-MCS-LENGTH",
@@ -2511,11 +5199,13 @@
   "D-MCS-WAIT",
   "D-MEDIUM-85",
   "D-N8",
+  "D-NATIONAL-GROUP-TO-NUMERIC-EDITED",
   "D-NONCONFORMING-ACTIVATION",
   "D-NUMVAL-F-EXPONENT-SIGN",
   "D-NUMVAL-F-EXPONENT-SPACE",
   "D-ODO1",
   "D-ODO2",
+  "D-OMITTED-INTRINSIC",
   "D-OO-EXCEPTION-PROPAGATED",
   "D-OOCIRC",
   "D-OVL1",
@@ -2550,7 +5240,7 @@
   "D-RW-85",
   "D-RW-NEXT-GROUP-SUM-SIZE-CONTROL",
   "D-RW-PAGE-ADVANCE-CONTROLS",
-  "D-SECONDS-PAST-MIDNIGHT",
+  "D-SELECT-WHEN-USAGE",
   "D-SEQ",
   "D-SET17",
   "D-SET-INDEX-UNCHECKED",
@@ -2563,6 +5253,7 @@
   "D-SMF",
   "D-SORT-GIVING-SAME-85",
   "D-SORT-IMPLICIT-TRANSFERS",
+  "D-SORT-KEY-CONTENT",
   "D-SORT-RELEASE-RETURN-RANGE-85",
   "D-SORT-RELEASE-SIZE-85",
   "D-SORT-USE-ABNORMAL-EXIT",
@@ -2574,7 +5265,6 @@
   "D-STR4",
   "D-SUPER-RUNTIME-CLASS",
   "D-SWK",
-  "D-TABLE-21-WIDER-ARGUMENTS",
   "D-TERMINATION-STATUS",
   "D-TFD1",
   "D-TFD2",
@@ -2590,6 +5280,7 @@
   "D-USE-OPEN-MODE-BOTH",
   "D-UTC-OFFSET",
   "D-VALIDATE-CLASS-NON-CHARACTER",
+  "D-VALIDATE-EDITED-ZERO",
   "D-VARYING-AFTER-ORDER",
   "D-VARYING-COUNTERS",
   "D-VGB",
@@ -3679,7 +6370,7 @@
   {
    "key": "DRV-2002-GR-8.1.1-p5",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of mixed alphanumeric and national recognition modes this implementation provides is empty: every alphanumeric position is one UTF-16 code unit of the single coded set and no option reads it otherwise (DOC-A.1-38)",
+   "names": "the set of mixed alphanumeric and national recognition modes this implementation provides is empty: every alphanumeric position is one UTF-16 code unit of the single coded set and no option reads it otherwise (A.1 item 38)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
@@ -3693,14 +6384,14 @@
   {
    "key": "DRV-2002-GR-8.1.1-p10",
    "arm": "unpopulatable-antecedent",
-   "names": "source text is decoded to UTF-16 before lexing, both runtime classes are the one UTF-16 BMP set, and no option, directive or environment variable selects another (DOC-A.1-31, DOC-A.1-37)",
+   "names": "source text is decoded to UTF-16 before lexing, both runtime classes are the one UTF-16 BMP set, and no option, directive or environment variable selects another (A.1 item 31, A.1 item 37)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
   {
    "key": "DRV-2002-GR-8.1.2.1-5",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of COBOL-repertoire characters this implementation cannot represent graphically is empty: source text and alphanumeric and national items are UTF-16 (ISO/IEC 10646), which encodes every repertoire character (DOC-A.1-25)",
+   "names": "the set of COBOL-repertoire characters this implementation cannot represent graphically is empty: source text and alphanumeric and national items are UTF-16 (ISO/IEC 10646), which encodes every repertoire character (A.1 item 25)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
@@ -4281,7 +6972,7 @@
   {
    "key": "DRV-2002-GR-14.5.12.1-p6",
    "arm": "unpopulatable-antecedent",
-   "names": "the closed ExceptionCatalog table holds no level-3 EC-IMP- name and TryGet synthesizes none (DOC-A.1-99)",
+   "names": "the closed ExceptionCatalog table holds no level-3 EC-IMP- name and TryGet synthesizes none (A.1 item 99)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
@@ -4426,13 +7117,6 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
   {
-   "key": "DRV-2002-GR-14.8.29.3-20",
-   "arm": "unpopulatable-antecedent",
-   "names": "The connectors' PhysicalFileCategory values are a closed set: SequentialConnector is NonUnit, RelativeConnector and IndexedConnector are NonSequential, and no connector returns a reel/unit category (SequentialSingleUnit or SequentialMultiUnit)",
-   "signature": "claude: 2026-12-21",
-   "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
-  },
-  {
    "key": "DRV-2002-GR-14.8.34.3-5",
    "arm": "definitional",
    "names": "defines the state the user's table keys and WHEN references must be in when a SEARCH ALL starts",
@@ -4450,13 +7134,6 @@
    "key": "DRV-2002-GR-14.8.40.3-6",
    "arm": "informative",
    "names": "describes the standard's cross-references for the SUBTRACT statement: \"Additional rules and explanations relative to this statement\"",
-   "signature": "claude: 2026-12-21",
-   "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
-  },
-  {
-   "key": "DRV-2002-GR-14.8.47.3-20",
-   "arm": "unpopulatable-antecedent",
-   "names": "The connectors' PhysicalFileCategory values are a closed set: SequentialConnector is NonUnit, RelativeConnector and IndexedConnector are NonSequential, and no connector returns a reel/unit category (SequentialSingleUnit or SequentialMultiUnit)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
@@ -4811,6 +7488,1427 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w4.jsonl"
   },
   {
+   "key": "DRV-2014-AR-15.3-p2",
+   "arm": "informative",
+   "names": "describes the standard's list of argument types: \"The types of argument are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-3.2.9-1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of nonstandard extensions: \"documented language elements not defined in this International Standard\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-3.2.9-2",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of nonstandard extensions: \"for which different functionality is implemented\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-3.4-1",
+   "arm": "definitional",
+   "names": "defines which runtime modules a conforming run unit of the user's program is composed of",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-3.4-2",
+   "arm": "definitional",
+   "names": "defines what makes the user's run unit a conforming run unit",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-6.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's classification of indicators: \"Each indicator is classified as either\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-6.2.1-p3",
+   "arm": "informative",
+   "names": "describes the standard's classification of fixed indicators: \"are not COBOL characters from the COBOL character repertoire\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.1-T1.5",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of CALL-CONVENTION directives that change how a name is mapped is empty: COBOL is the only convention-name the compiler accepts, and it is the default (§2014:7.3.8.2 GR1)",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's compiler directing facility: \"The compiler directing facility consists of compiler directing statements\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.1-p6",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-200",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.2.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's cross-reference for undefined terms: \"have the meaning defined in 8, Language fundamentals\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.3.3-3",
+   "arm": "unpopulatable-antecedent",
+   "names": "the implementation's directive words are a closed set and IMP is not one of them, so no IMP directive is defined and >>IMP is refused (COBOL9509)",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.3.8.2-3",
+   "arm": "informative",
+   "names": "describes the standard's latitude left to the implementor for CALL-CONVENTION: \"may also be used by the implementor to determine\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary: \"The character set concepts in COBOL are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1-p3",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary: \"used in defining the syntax of the language\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's term for the memory character set: \"set of characters used in the memory of the computer\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.1-p4",
+   "arm": "informative",
+   "names": "describes the standard's terminology for runtime character sets: \"coded character set references both the alphanumeric\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.1-p5",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of mixed alphanumeric and national recognition modes this implementation provides is empty: every alphanumeric position is one UTF-16 code unit of the single coded set and no option reads it otherwise (register item DOC-A.1-38)",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.1-p6",
+   "arm": "informative",
+   "names": "describes the standard's independence from character encodings: \"specification is independent of the encoding used\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.1-p17",
+   "arm": "unpopulatable-antecedent",
+   "names": "source text is decoded to UTF-16 before lexing, both runtime classes are the one UTF-16 set, and no option, directive or environment variable selects another (register items DOC-A.1-31 and DOC-A.1-37)",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.2.1-5",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of COBOL-repertoire characters this implementation cannot represent graphically is empty: source text and data are UTF-16, which encodes every repertoire character",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-T1.3",
+   "arm": "informative",
+   "names": "describes the standard's table of locale categories: \"Formats of informative and diagnostic messages\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-T1.5",
+   "arm": "informative",
+   "names": "describes the standard's table of locale categories: \"LC_NUMERIC | Numeric formatting\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's locale vocabulary and its category table: \"provides a specification of cultural elements\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-p2",
+   "arm": "informative",
+   "names": "describes the standard's source of locale category and field names: \"are specified in ISO/IEC 9945:2009\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-p4",
+   "arm": "informative",
+   "names": "describes the standard's system-default and user-default locale terms: \"called a system-default locale\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-p14",
+   "arm": "informative",
+   "names": "explains 2014-GR-8.2-T1.7: \"categories and cultural elements not used by COBOL\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2.1-T1",
+   "arm": "informative",
+   "names": "describes the standard's table of locale field names: \"international currency symbol currency_symbol local currency symbol mon_decimal_point\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's introduction of the locale field names: \"field names are referenced in the COBOL specification\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's classification of lexical elements: \"lexical elements are character-strings and separators\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.1-L4.2",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of call-convention-names is COBOL alone: >>CALL-CONVENTION with any other word is COBOL1911, so call-convention-name-1 is never specified",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary: \"a COBOL word that is supplied by the user\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's list of the kinds of user-defined word: \"The types of user-defined words are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.2.1-p1",
+   "arm": "unpopulatable-antecedent",
+   "names": "WiseOwl defines no call-convention-name: the admissible set of >>CALL-CONVENTION is COBOL alone, which the format writes as an alternative of its own, and any other word is COBOL1911",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.2.3-p1",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-127",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.2.5-p1",
+   "arm": "unpopulatable-antecedent",
+   "names": "WiseOwl defines no entry-convention-name: ENTRY-CONVENTION admits COBOL alone, which the 2014 format writes as an alternative of its own beside entry-convention-name-1, and any other word is COBOL2385",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.3-p3",
+   "arm": "informative",
+   "names": "describes the standard's classification of reserved words: \"The types of reserved words\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.2-p1",
+   "arm": "informative",
+   "names": "explains 2014-GR-8.3.1.2.1.3-2: \"Each literal possesses a class and category\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.3-p1",
+   "arm": "informative",
+   "names": "explains 2014-SR-13.18.40.2-2: \"An explanation of the picture character-string\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of references: \"Additional forms of reference are identifiers and condition-names\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.2.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's term identifier: \"An identifier is a sequence of character-strings and separators\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.4-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of explicit and implicit references: \"Such references may be explicit or implicit references\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.4-p2",
+   "arm": "informative",
+   "names": "describes the standard's definition of explicit reference: \"when the name of the item is written\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.4-p3",
+   "arm": "informative",
+   "names": "describes the standard's definition of implicit reference: \"when the name of the data item is not written\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.4-p4",
+   "arm": "informative",
+   "names": "describes the standard's permission to name implicitly referenced data items: \"may specify the name of a data item as an explicit reference\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.5-p6",
+   "arm": "informative",
+   "names": "describes the standard's organization of name conventions: \"Specific conventions for declarations and references\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's language elements for files: \"language elements for describing physical aspects of a file\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.5.4-2",
+   "arm": "informative",
+   "names": "explains 2014-GR-8.5.1.5.4-p5: \"organizing the data suitably without the use of the SYNCHRONIZED clause\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.5.4-p1",
+   "arm": "informative",
+   "names": "explains 2014-GR-8.5.1.5.4-p5: \"need not respect these natural boundaries\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.5.4-p2",
+   "arm": "informative",
+   "names": "explains 2014-GR-8.5.1.5.4-p5: \"may be facilitated if the data is stored\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.5.4-p3",
+   "arm": "informative",
+   "names": "describes the standard's definition of the term synchronized: \"are defined to be synchronized\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.6-p1",
+   "arm": "informative",
+   "names": "describes the standard's overview of tables: \"Repetitive data may be described in COBOL as a table\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.6-p2",
+   "arm": "informative",
+   "names": "describes the standard's terms for the capacity of a table: \"capacity of a table is the number of occurrences\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.6.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's definition of a fixed-capacity table: \"physical and logical capacities are the same\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.6.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's definition of an occurs-depending table: \"physical capacity is fixed at compile time\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8-p1",
+   "arm": "informative",
+   "names": "describes the standard's term variable-length data item: \"refers to either a dynamic-capacity table or a dynamic-length elementary item\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8-p2",
+   "arm": "informative",
+   "names": "describes the standard's term fixed-length data item: \"is referred to as a fixed-length data item\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-1",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"an object instance containing the data item is finalized\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-2",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"the program containing the data item is an INITIAL program\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-3",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"the program containing the data item is a main program\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-4",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"the program containing the data item is a called program and a CANCEL is executed\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-5",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"the program containing the data item encounters a fatal exception\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-6",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"the variable-length data item is explicitly or implicitly reduced in size\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-7",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"variable-length data item is overwritten with a new value\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-p4",
+   "arm": "informative",
+   "names": "describes the standard's latitude on the time of freeing: \"are freed is implementor-defined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2-p6",
+   "arm": "informative",
+   "names": "describes the standard's convention for reading a class or category name: \"Use of the name of a data class or data category in the rules of COBOL\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category alphabetic: \"Such an item is referred to as an alphabetic data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.2-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category alphanumeric: \"Such an item is referred to as an alphanumeric data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.3-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category alphanumeric-edited: \"Such an item is referred to as an alphanumeric-edited data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.4-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category boolean: \"Such an item is referred to as a boolean data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.7-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category index: \"Such an item is referred to as an index data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.8-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category national: \"Such an item is referred to as a national data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.9-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category national-edited: \"Such an item is referred to as a national-edited data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.10-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category numeric: \"Such an item is referred to as a numeric data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.11-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category numeric-edited: \"Such an item is referred to as a numeric-edited data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.6.3-p9",
+   "arm": "informative",
+   "names": "describes the standard's cross-references to the object clauses: \"Further details are specified in 9.3.1\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.8.1.3.6-p1",
+   "arm": "informative",
+   "names": "describes the standard's notation for the exponentiation rules: \"the operands and operator are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.8.1.4.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's notation for the exponentiation rules: \"the operands and operator are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.8.1.5.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's notation for the exponentiation rules: \"the operands and operator are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.1-1",
+   "arm": "informative",
+   "names": "describes the standard's list of the physical features of a file: \"grouping of logical records within the physical limitations\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.1-2",
+   "arm": "informative",
+   "names": "describes the standard's list of the physical features of a file: \"means by which the file shall be identified\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's description of the physical aspects of a file: \"describe the data as it appears on the input or output media\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.1-p3",
+   "arm": "informative",
+   "names": "describes the standard's distinction between physical and logical records: \"important to distinguish between a physical record and a logical record\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.1-p4",
+   "arm": "informative",
+   "names": "describes the standard's definition of a physical record: \"A physical record is a physical unit of information\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's term file connector: \"is a conceptual entity used by the run unit\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.7.2-p3",
+   "arm": "informative",
+   "names": "describes the standard's latitude on relative record storage: \"may be different from the number of bytes in the description of that record\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.10-p1",
+   "arm": "informative",
+   "names": "describes the standard's conceptual entity, the current volume pointer: \"is a conceptual entity used in this document\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.12-2",
+   "arm": "unpopulatable-antecedent",
+   "names": "no condition is implementor-specified: the successful status values the runtime can set are 00, 02, 04, 05, 06, 07 and 09, none a 0x letter status",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.12.2-1",
+   "arm": "unpopulatable-antecedent",
+   "names": "no implementor-defined 0x condition exists: the successful status values the runtime can set are 00, 02, 04, 05, 06, 07 and 09, none with a letter",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.14-p3",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-75",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.19-p1",
+   "arm": "definitional",
+   "names": "defines which files of the user's program are report files",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.3.5-p1",
+   "arm": "informative",
+   "names": "describes the standard's introduction of polymorphism: \"supports two types of polymorphism\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.3.5.2-2",
+   "arm": "unpopulatable-antecedent",
+   "names": "the calling-convention set is closed at one member, COBOL, on both sides: >>CALL-CONVENTION admits only COBOL (COBOL1911) and ENTRY-CONVENTION only COBOL (COBOL2385), so two signatures never differ in this component",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r8.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.3.6-L3.2",
+   "arm": "unpopulatable-antecedent",
+   "names": "the calling-convention set is closed at one member, COBOL, on both sides of an invocation: >>CALL-CONVENTION admits only COBOL (COBOL1911) and ENTRY-CONVENTION only COBOL (COBOL2385)",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.3.8-p1",
+   "arm": "informative",
+   "names": "describes the standard's use of the term conformance: \"used in this document with several different meanings\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.3.14-p1",
+   "arm": "informative",
+   "names": "describes the standard's term object life cycle: \"life cycle for an object begins when it is created\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-10.4-p5",
+   "arm": "informative",
+   "names": "explains 2014-GR-14.9.5.3-4: \"executable code resulting from compilation of a contained source unit\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-10.5-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary term source element: \"A source element is a source unit excluding any contained source units\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-10.5-p2",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary term runtime element: \"A runtime element is the result of successful compilation\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-11.10.3-5",
+   "arm": "informative",
+   "names": "describes the standard's cross-reference to clause 8.6.5: \"Additional rules concerning initial and recursive programs are given\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r8.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-12.3.4.3-1",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of SOURCE-COMPUTER clauses with any effect is empty: the 2014 format holds computer-name-1 alone, which names no configuration in this one-target implementation",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-12.3.4.3-2",
+   "arm": "definitional",
+   "names": "defines the source computer of the user's source unit when no SOURCE-COMPUTER paragraph applies to it: \"the computer on which the source unit is being compiled is the source computer\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r8.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-12.3.4.3-3",
+   "arm": "definitional",
+   "names": "defines the source computer of the user's source unit when the paragraph names no computer, a term no rule's outcome reads",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-12.4.4.8.3-2",
+   "arm": "unpopulatable-antecedent",
+   "names": "the one runtime supports record locking on every host, so no processor without record locking exists for a program of this implementation",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-12.4.6.3-1",
+   "arm": "definitional",
+   "names": "defines a constraint on the user's run unit, that no more than one of the files of a file-area SAME clause is in the open mode at a given time",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r10.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-12.4.6.3-4",
+   "arm": "definitional",
+   "names": "defines a constraint on the user's run unit, that the non-sort files of a sort-merge-area SAME clause are not in the open mode while a SORT or MERGE of its sort file is processed",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r10.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.4-p1",
+   "arm": "informative",
+   "names": "describes the standard's file section and its purpose: \"The purpose of the file section\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.4.4-p1",
+   "arm": "informative",
+   "names": "describes the standard's file section hierarchy: \"represents the highest level of organization\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.18.10.3-3",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of run-time consumers of a physical record size is empty: BLOCK CONTAINS sizes nothing and OPEN does not validate the physical record size",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.18.10.3-4",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of run-time consumers of a physical record size is empty: BLOCK CONTAINS sizes nothing and OPEN does not validate the physical record size",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.18.16.3-6",
+   "arm": "definitional",
+   "names": "defines a property of the user's CONTROL operand: data-name-1 does not name a zero-length group",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.18.41.3-6",
+   "arm": "definitional",
+   "names": "defines which data items condition-2 of the user's PRESENT WHEN clause may reference in a VALIDATE description",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r13.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.18.49.3-4",
+   "arm": "unpopulatable-antecedent",
+   "names": "data-name-1 is only an elementary item (elementary subject) or a level 1 group (subordinate to nothing), 2014:13.18.49.2 SR7, refused otherwise by COBOL1556",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.18.63.3-10",
+   "arm": "informative",
+   "names": "describes the standard's location of the range rules: \"is described in 14.7.7, THROUGH phrase\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.2.3-7",
+   "arm": "undefined-in-rule",
+   "names": "\"initial value of the returning item, data-name-2, is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.2.3-13",
+   "arm": "indistinguishable-consequent",
+   "names": "2014-DOC-A.1-122",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.5-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of procedural statements: \"Statement names are identified in table 13\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.5.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's index of conditional phrases: \"conditional phrases are specified in table 13\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.5.2.2-p3",
+   "arm": "informative",
+   "names": "describes the standard's term for a contained statement: \"is also referred to as a nested statement\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's runtime module terminology: \"A runtime module results from compiling a compilation unit\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.3-p6",
+   "arm": "informative",
+   "names": "describes the standard's term next executable statement: \"is used to refer to the next COBOL statement\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.3-p8",
+   "arm": "undefined-in-rule",
+   "names": "\"In these cases the flow of control is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.6-p1",
+   "arm": "informative",
+   "names": "describes the standard's locale identification concept: \"the process of identifying a specific locale\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.7-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of sending and receiving operands: \"sending operand if its contents prior to the execution\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.8-p1",
+   "arm": "informative",
+   "names": "describes the standard's lead-in to the alignment rules: \"information is aligned and transferred into receiving data items\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.8.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's term floating-point numeric data item: \"A floating-point numeric data item is a data item described with\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.9-1",
+   "arm": "undefined-in-rule",
+   "names": "\"When the data items are not described by the same data description entry, the result of the statement is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r15.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.9-p1",
+   "arm": "informative",
+   "names": "describes the standard's lead-in to the overlapping-operand rules: \"do not provide for a specific result in the following circumstances\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.9-p2",
+   "arm": "informative",
+   "names": "describes the standard's warning about overlapping receiving operands: \"there may be unexpected results among those receiving operands\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.9-p3",
+   "arm": "undefined-in-rule",
+   "names": "\"the results of the operation are undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.12.1-p6",
+   "arm": "unpopulatable-antecedent",
+   "names": "the exception catalog holds no level-3 EC-IMP- name and synthesizes none, so no implementor-defined exception condition exists",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.12.1.5-p1",
+   "arm": "informative",
+   "names": "describes the standard's table of exception-names: \"is a list of the exception-names\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.12.1.5-p2",
+   "arm": "informative",
+   "names": "describes the standard's Table 14 column headed Exception-name: \"The exception-name associated with an exception condition\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.12.1.5-p4",
+   "arm": "informative",
+   "names": "describes the standard's Table 14 column headed Description: \"A brief description of what the exception condition means\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.7-p1",
+   "arm": "informative",
+   "names": "describes the standard's clause on common phrases: \"This clause provides a description of the common phrases\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.7.8-p1",
+   "arm": "informative",
+   "names": "explains 2014-GR-14.7.8.2-1: \"to continue to attempt to obtain access\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.8.1.2-p1",
+   "arm": "informative",
+   "names": "explains 2014-SR-14.8.1.2.1-L2.2: \"conformance rules for elementary items depend\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.8.2-p3",
+   "arm": "informative",
+   "names": "explains 2014-SR-14.8.2.1-p1: \"rules for conformance between the sending operand\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.3.3-8",
+   "arm": "undefined-in-rule",
+   "names": "\"the content of the allocated storage is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.5.3-10",
+   "arm": "unpopulatable-antecedent",
+   "names": "CANCEL resolves only against registered WiseOwl COBOL units; no CALL-CONVENTION names a non-COBOL program",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r16.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.5.3-11",
+   "arm": "undefined-in-rule",
+   "names": "\"the result of referencing the program-pointer in a subsequent CALL statement is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.10.3-11",
+   "arm": "unpopulatable-antecedent",
+   "names": "every DISPLAY destination is standard output or standard error (CONSOLE, SYSOUT, SYSERR), both line devices",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.19.3-8",
+   "arm": "undefined-in-rule",
+   "names": "\"the result of the execution of this statement is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.23.3-10",
+   "arm": "definitional",
+   "names": "defines which statements a user's MERGE output procedure may execute on file-name-2 and file-name-3",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.23.3-11",
+   "arm": "definitional",
+   "names": "defines which statements a user's USE procedure may execute on the MERGE files while the MERGE runs",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.26.3-10",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of storage media that permit rewinding is empty: sequential connectors are the non-unit category and relative and indexed ones are non-sequential",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.26.3-17",
+   "arm": "unpopulatable-antecedent",
+   "names": "no supported physical file has reels or units: connectors report only the non-unit and non-sequential categories",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.27.3-11",
+   "arm": "undefined-in-rule",
+   "names": "\"The results of executing the following sequence of PERFORM statements are undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.29.3-3",
+   "arm": "undefined-in-rule",
+   "names": "\"is undefined at the completion of the execution of the READ statement\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.29.3-18",
+   "arm": "definitional",
+   "names": "defines the kind of physical file the user's run unit must supply to a READ with the PREVIOUS phrase",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.32.3-2",
+   "arm": "undefined-in-rule",
+   "names": "\"is undefined at the completion of the execution of the RETURN statement\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.34.3-5",
+   "arm": "definitional",
+   "names": "defines the state the user's table keys and WHEN references must be in when a SEARCH ALL starts",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.36.3-4",
+   "arm": "undefined-in-rule",
+   "names": "\"the relative order of the contents of these table elements is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.36.3-6",
+   "arm": "informative",
+   "names": "explains 2014-GR-12.4.4.3-3: \"Additional rules affecting the execution of the SORT statement\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.1-1",
+   "arm": "informative",
+   "names": "describes the standard's list of what each function definition contains: \"the name and description of the function\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.1-2",
+   "arm": "informative",
+   "names": "describes the standard's list of what each function definition contains: \"the type of the function\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.1-3",
+   "arm": "informative",
+   "names": "describes the standard's list of what each function definition contains: \"the general format of the function\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.1-4",
+   "arm": "informative",
+   "names": "describes the standard's list of what each function definition contains: \"the arguments, if any\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.1-5",
+   "arm": "informative",
+   "names": "describes the standard's list of what each function definition contains: \"the returned value.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.3.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's introduction of the date and time formats: \"date, time, and combined date and time formats described below\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.3.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's term subfield: \"are considered subfields of the format\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.3.1.2-p2",
+   "arm": "informative",
+   "names": "describes the standard's name for the shared part of the time formats: \"are referred to as 'common time format'\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.4.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's device of an equivalent arithmetic expression: \"the rules may contain an equivalent arithmetic expression\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.6-p1",
+   "arm": "informative",
+   "names": "describes the standard's summary table of functions: \"summarizes the functions that are available\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.6-p2",
+   "arm": "informative",
+   "names": "describes the standard's columns of Table 22: \"column defines argument type and\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.6-p3",
+   "arm": "informative",
+   "names": "describes the standard's abbreviations used in Table 22: \"Type means a type declaration\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.6-p4",
+   "arm": "informative",
+   "names": "describes the standard's notation Num and Int in Table 22: \"Num in the arguments column includes Int\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.6-p7",
+   "arm": "informative",
+   "names": "describes the standard's synopsis column of Table 22: \"additional details are specified in the definition of the function\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's list of implementor-defined elements: \"These terms have the following meaning\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's editorial form of the Annex A.1 items: \"provide a paraphrase of the normative detailed specification\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.2-19",
+   "arm": "undefined-in-rule",
+   "names": "\"the initial value of the data item is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.2-32",
+   "arm": "undefined-in-rule",
+   "names": "\"The results of the execution of a MOVE statement are undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's list of undefined elements: \"a list of the COBOL language elements\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.3-18",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of DISPLAY devices on which positioning is not applicable is empty: CONSOLE, SYSOUT and SYSERR are character streams that take the line advance, and the screen format is refused",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's term processor: \"hardware and associated software used to translate\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.3-p2",
+   "arm": "informative",
+   "names": "describes the standard's list of processor-dependent elements: \"The following is a list of the COBOL language elements\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.4-p2",
+   "arm": "informative",
+   "names": "describes the standard's statement of how far optionality reaches: \"syntax rules, general rules, other rules, exception conditions\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.4-p4",
+   "arm": "informative",
+   "names": "describes the standard's application of Annex A.1 to optional elements: \"apply for all supported optional language elements\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-B.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's notation for code values and ranges: \"A range of characters is specified in the form\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-B.3.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's list of characters taken from TR 10176 Annex A: \"The following list presents the characters identified\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-C-p1",
+   "arm": "informative",
+   "names": "describes the standard's annex on case mapping: \"This annex shows the mapping of uppercase letters\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-C.1-1",
+   "arm": "informative",
+   "names": "describes the standard's Ummmm notation for code values: \"represents a code value that identifies a letter\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-C.1-2",
+   "arm": "informative",
+   "names": "describes the standard's notation for a case-mapping pair: \"denotes a mapping of an uppercase letter\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-RV-15.4.1-2",
+   "arm": "informative",
+   "names": "explains 2014-RV-15.4.1-1: \"result of an equivalent arithmetic expression is implementor-defined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-RV-15.4.1-p4",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-92",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-RV-15.4.1-p7",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-92",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-6.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's figure of the fixed-form line: \"is depicted in Figure 1\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-7.3.10.2-1",
+   "arm": "informative",
+   "names": "describes the standard's names operand-1, operand-2 and operand-3 for the later syntax rules: \"For descriptive purposes in these syntax rules, operand-1 refers to literal-1\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-7.3.10.2-10",
+   "arm": "informative",
+   "names": "describes the standard's names for the operands of EVALUATE and WHEN: \"Literal-1, arithmetic-expression-1, and boolean-expression-1 are selection subjects.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.3.1.1.3-1",
+   "arm": "informative",
+   "names": "describes the standard's own reserved word list, the first characters: \"shall not begin with the digits\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.3.1.1.3-2",
+   "arm": "informative",
+   "names": "describes the standard's own reserved word list, the minimum letters: \"shall be composed of at least two basic letters\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.3.1.1.3-3",
+   "arm": "informative",
+   "names": "describes the standard's own reserved word list, the hyphenated prefixes: \"shall not begin with 1 or 2 letters\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.3.1.1.3-4",
+   "arm": "informative",
+   "names": "describes the standard's own reserved word list, the consecutive hyphens: \"Reserved words shall not be formed\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.3.1.1.3-p2",
+   "arm": "informative",
+   "names": "describes the standard's reserved word formation: \"rules apply to the formation of reserved words\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.4.2.1.2-9",
+   "arm": "informative",
+   "names": "explains 2014-SR-8.4.2.10.2-1: \"is defined in 8.4.2.10, NULL address pointer\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.4.2.2.2-12",
+   "arm": "unpopulatable-antecedent",
+   "names": "Every 2014 position requiring an unsigned integer operand that could be a function-identifier is a screen LINE or COLUMN operand, and screen handling is not provided",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.4.5.9-p1",
+   "arm": "indistinguishable-consequent",
+   "names": "2014-SR-8.4.5.3-p1",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.7.5.2-1",
+   "arm": "informative",
+   "names": "describes the standard's names for its two groups of relational operators: \"Format 1 specifies simple relational operators.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.7.5.2-2",
+   "arm": "informative",
+   "names": "describes the standard's names for its two groups of relational operators: \"Format 2 specifies extended relational operators.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-13.18.38.2-23",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of report group description entries subordinate to a CONSTANT RECORD item is empty, and format 3 is written in no other entry",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r12.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-13.18.40.5-p1",
+   "arm": "informative",
+   "names": "describes the standard's precedence tables: \"additional Syntax Rules or General Rules may apply further restrictions\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-13.18.63.2-27",
+   "arm": "informative",
+   "names": "describes the standard's location of the range rules: \"is described in 14.7.7, THROUGH phrase\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r14.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-B.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's annex listing the characters for user-defined words: \"This annex presents the repertoire of characters\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
    "key": "DRV-DOC-A.1-19",
    "arm": "indistinguishable-consequent",
    "names": "GR-14.9.5.4-7",
@@ -5049,6 +9147,13 @@
    "refuter": "—"
   },
   {
+   "key": "DRV-RV-15.4.1-4",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set item 4 governs is CLOSED by the standard itself and is EMPTY: the functions that have an equivalent arithmetic expression are exactly §2023:15.7 ABS, §2023:15.9 ANNUITY, §2023:15.17 COMBINED-DATETIME, §2023:15.23 DATE-TO-YYYYMMDD, §2023:15.25 DAY-TO-YYYYDDD, §2023:15.36 FACTORIAL, §2023:15.60 MEAN, §2023:15.74 PRESENT-VALUE, §2023:15.79 SECONDS-FROM-FORMATTED-TIME, §2023:15.81 SIGN, §2023:15.86 STANDARD-DEVIATION, §2023:15.88 SUM, §2023:15.98 VARIANCE and §2023:15.100 YEAR-TO-YYYY — the fourteen clauses containing “The equivalent arithmetic expression is as follows” — and NOT ONE of those fourteen function clauses contains the words “implementor-defined”, “implementor defines” or “defined by the implementor” anywhere in it",
+   "signature": "owner: 2026-09-03",
+   "refuter": "—"
+  },
+  {
    "key": "DRV-RV-15.50.4-9",
    "arm": "indistinguishable-consequent",
    "names": "RV-15.50.4-5",
@@ -5076,6 +9181,7 @@
    "COBOL1672",
    "COBOL1716",
    "COBOL1718",
+   "COBOL1720",
    "COBOL1778",
    "COBOL1802",
    "COBOL1803",
@@ -5092,6 +9198,8 @@
    "COBOL0902",
    "COBOL1559",
    "COBOL1560",
+   "COBOL1561",
+   "COBOL1563",
    "COBOL1581",
    "COBOL1630",
    "COBOL1690",

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.62.3-1",
+ "rule-digest": "be4be26f121c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStageFive; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindStatuses",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-1; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-6; conformance:cases/13.18.31-INVALID/SR-13_18_31_3-1",
+ "notes": "Arms: takes effect for a VALIDATE referencing identifier-2 directly (3-6 VALIDATE WS-INPUT) and indirectly (3-1); ignored by other statements (MOVED N would change); final stage sees relation-stage results (SR-13_18_31_3-1)."
+}

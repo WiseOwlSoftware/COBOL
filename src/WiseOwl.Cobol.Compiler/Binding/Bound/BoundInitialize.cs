@@ -196,7 +196,7 @@ public sealed record InitializeSetNull(Place Target) : InitializeAction
 /// <c>SetEmitter.EmitSetPointer</c>'s straight handle copy for the pointer family, <c>OoEmitter</c>'s Format-5
 /// cast-and-copy (§2023:14.9.39.4 GR9, "reference copy") for an object-reference receiver — because §2023:14.9.20.4 GR4 does
 /// not describe a similar statement, it names THE SET statement.</para></summary>
-public sealed record InitializeSetFrom(Place Target, Place Source) : InitializeAction
+public sealed record InitializeSetFrom(Place Target, BoundOperand Source) : InitializeAction
 {
     /// <summary>The TARGET alone: identifier-2 is the sender (§2023:14.9.20.4 GR6b).</summary>
     public override IEnumerable<Place> Receivers() => [Target];

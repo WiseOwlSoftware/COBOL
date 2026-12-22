@@ -184,9 +184,9 @@ internal sealed partial class CallEmitter
             // function's category, so it crosses exactly as a nonnumeric literal of that category does — and into a KNOWN GROUP formal as GR4's unconverted move.
             case BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } } sc:
                 return NewArg(a.Mode, Cell(Text, GroupFormal(a) is not null ? GroupMoveSender(sc) : new OperandCharacters(num).AsString(sc)));
-            // ⛔ A NUMERIC FUNCTION'S VALUE INTO A KNOWN PLAIN-GROUP FORMAL IS GR4's UNCONVERTED MOVE: the digits of its value through the one group-move sender.
-            case BoundComputedOperand { IsNumericFunctionValue: true } nf when GroupFormal(a) is not null:
-                return NewArg(a.Mode, Cell(Text, GroupMoveSender(nf)));
+            // ⛔ A NUMERIC FUNCTION'S VALUE, OR A COUNTER REGISTER'S, INTO A KNOWN PLAIN-GROUP FORMAL IS GR4's UNCONVERTED MOVE: the digits of its value through the one group-move sender.
+            case BoundComputedOperand sent when (sent.IsNumericFunctionValue || sent.CounterRegisterValue) && GroupFormal(a) is not null:
+                return NewArg(a.Mode, Cell(Text, GroupMoveSender(sent)));
             case BoundComputedOperand expr:
                 return ComputedArg(a, expr, ref approximateReal);
             // ⛔ NULL IS AN IDENTIFIER, NOT A FILL (§2023:8.4.3.1.2 Format 8, §2023:8.4.3.10.3 SR1a): it crosses in its OWN mode as the storage-free NULL carrier whose value the
@@ -217,7 +217,7 @@ internal sealed partial class CallEmitter
         var b = B;
         ReceiverContext rcv = !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value
                               && a.Formal is { IsGroup: false, Pic: { IsClassNumeric: true } formalPic }
-            ? ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks)
+            ? ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks, FloatUnderflow.IsSizeError(ctx, formalPic, phrase: false))
             : ReceiverContext.None;
         NumX rendered = NumericRenderer.DeU(num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless));
         if (rcv.Receiverless && num.SdidiOfNode(rendered) is { } dec)
@@ -445,7 +445,8 @@ internal sealed partial class CallEmitter
     private EmitExpr LandedForFormal(BoundCallArg a, EmitExpr built) =>
         !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value && a.Formal is { } f && NumericLandingPic(f) is { } fp
             ? B.Call(new MethodInstance(RuntimeRefs.CobolArgAdapt.LandForFormal, [CarrierTypes.Of(fp.Carrier)]), null,
-                built, NumProfileTree.Of(fp, ctx.SignEncoding), B.Constant(Int, fp.Scale), B.Constant(Bool, ecState.SizeTruncationChecking))
+                built, NumProfileTree.Of(fp, ctx.SignEncoding), B.Constant(Int, fp.Scale), B.Constant(Bool, ecState.SizeTruncationChecking),
+                B.Constant(Bool, FloatUnderflow.IsSizeError(ctx, fp, phrase: false)))
             : built;
 
     // ── GR9's sending operand ──────────────────────────────────────────────────────────────────
@@ -505,7 +506,7 @@ internal sealed partial class CallEmitter
             BoundFieldOperand f => f.Place.DescribedItem?.Pic?.Category is PicCategory.Numeric or PicCategory.NumericEdited,
             _ => false,
         };
-        if (!numeric) return NewSending(chars, image);
+        if (!numeric) return NewSending(chars, image, nationalGroup: MoveClassifier.IsNationalGroupSender(op));
         bool computed = op is BoundNumericLiteral { FunctionValue: true };
         NumX x = num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric);
         return x.Real ? NewSending(chars, image, real: ToReal(x.Node), computed: computed)
@@ -513,17 +514,17 @@ internal sealed partial class CallEmitter
             : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);
     }
 
-    /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed)</c>, every argument stated, as a
+    /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed, NationalGroup)</c>, every argument stated, as a
     /// <c>MoveSending?</c> (the argument's <c>Sending</c>).</summary>
     private EmitExpr NewSending(EmitExpr characters, EmitExpr? image, bool group = false, bool fill = false, (EmitExpr Unscaled, int Scale)? value = null,
-        EmitExpr? real = null, bool computed = false)
+        EmitExpr? real = null, bool computed = false, bool nationalGroup = false)
     {
         var b = B;
         bool numeric = value is not null || real is not null;
         var sending = b.New(RuntimeRefs.MoveSending.New, characters, b.Constant(Bool, group), b.Constant(Bool, fill), b.Constant(Bool, numeric),
             value is { } v ? v.Unscaled : b.Default(Wide), b.Constant(Int, value?.Scale ?? 0),
             real is null ? b.Constant(NullableReal, null) : b.New(RuntimeRefs.Nullable_1.New.On(Real), real),
-            image ?? b.Constant(Text, null), b.Constant(Bool, false), b.Constant(Bool, computed));
+            image ?? b.Constant(Text, null), b.Constant(Bool, false), b.Constant(Bool, computed), b.Constant(Bool, nationalGroup));
         return b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.MoveSending), sending);
     }
 

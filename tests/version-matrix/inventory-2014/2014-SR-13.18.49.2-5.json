@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.49.2-5",
+ "rule-digest": "05d537c0144b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandSameAsEntry",
+ "test-ref": "conformance:cases/13.18.49-SAME-AS/pb7724-same-as-target-with-occurs; conformance:cases/13.18.49-SAME-AS/SR-13_18_49_3-5",
+ "notes": "§2014:13.18.49.2 SR5. OCCURS on data-name-1 is refused (COBOL1556); OCCURS on a subordinate item is copied and subscripted."
+}

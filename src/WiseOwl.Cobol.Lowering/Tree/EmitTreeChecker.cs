@@ -57,12 +57,14 @@ public static class EmitTreeChecker
     public static ImmutableArray<EmitTreeFinding> Check(EmitModule module)
     {
         var findings = new List<EmitTreeFinding>();
-        var types = new Dictionary<string, TypeDecl>(StringComparer.Ordinal);
-        foreach (var type in module.Declaration.Types) Declare(type, null, types, findings);
-        EmitDeclarationChecker.Check(types, module.Declaration, findings);
-        DeclarationConstants(module.Declaration.AssemblyAttributes, types, findings, "module " + module.Declaration.Name);
-        foreach (var (qualified, type) in types)
+        var declared = new Dictionary<string, TypeDecl>(StringComparer.Ordinal);
+        foreach (var type in module.Declaration.Types) Declare(type, null, declared, findings);
+        var all = new DeclaredTypes(declared, scope: null);
+        EmitDeclarationChecker.Check(all, module.Declaration, findings);
+        DeclarationConstants(module.Declaration.AssemblyAttributes, all, findings, "module " + module.Declaration.Name);
+        foreach (var (qualified, type) in declared)
         {
+            var types = all.In(qualified);
             DeclarationConstants(type.Attributes, types, findings, qualified);
             foreach (var constant in type.Constants) DeclaredConstant(constant.Value, types, findings, qualified + "." + constant.Name);
             foreach (var field in type.Fields)
@@ -81,15 +83,16 @@ public static class EmitTreeChecker
         }
 
         HashSet<string> ooTypes = module.OoTypes.IsDefault ? [] : [.. module.OoTypes.Select(t => t.Name)];
-        var shape = new ShapeWalker(types, ooTypes, findings);
+        var shape = new ShapeWalker(all, ooTypes, findings);
         shape.Walk(module.Declaration, "module " + module.Declaration.Name);
         foreach (var unit in module.Units)
         {
-            shape.Walk(unit.Body, "unit " + unit.Name);
-            new EmitBodyChecker(types, findings, "unit " + unit.Name, selfType: null, method: null, ooTypes).CheckBody(unit.Body);
+            shape.Walk(unit.Body, "unit " + unit.Name, unit.SelfType);
+            new EmitBodyChecker(all.In(unit.SelfType), findings, "unit " + unit.Name, selfType: null, method: null, ooTypes).CheckBody(unit.Body);
         }
-        foreach (var (qualified, type) in types)
+        foreach (var (qualified, type) in declared)
         {
+            var types = all.In(qualified);
             foreach (var method in type.Methods.Where(m => m.Slot != MethodSlot.Abstract).Concat(type.Properties.Select(EmitDeclarationChecker.Getter)).Concat(type.Constructors.Select(EmitDeclarationChecker.AsMethod))
                 .Concat(type.StaticConstructors.Select(EmitDeclarationChecker.AsMethod)))
                 new EmitBodyChecker(types, findings, qualified + "." + method.Name, qualified, method, ooTypes).CheckBody(method.Body);
@@ -110,7 +113,7 @@ public static class EmitTreeChecker
 
     /// <summary>⛔ D18 (kb/Work PB6879): a field's initializer is checked as an expression of no method: of the field's type, naming no <c>this</c>, parameter or local. The findings
     /// that are no body rule's (B1, B2) are stated as the rule's.</summary>
-    private static void CheckInitializer(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string qualified, FieldDecl field, EmitExpr initializer)
+    private static void CheckInitializer(DeclaredTypes types, List<EmitTreeFinding> findings, string qualified, FieldDecl field, EmitExpr initializer)
     {
         var own = new List<EmitTreeFinding>();
         new EmitBodyChecker(types, own, qualified + "." + field.Name, qualified, method: null).CheckInitializer(field, initializer);
@@ -118,7 +121,7 @@ public static class EmitTreeChecker
     }
 
     /// <summary>The constants a declaration holds (attribute arguments, a field's value, a parameter's default) obey the body's constant rule.</summary>
-    private static void DeclarationConstants(ImmutableArray<AttributeUse> attributes, Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where)
+    private static void DeclarationConstants(ImmutableArray<AttributeUse> attributes, DeclaredTypes types, List<EmitTreeFinding> findings, string where)
     {
         if (attributes.IsDefault) return;
         foreach (var attribute in attributes)
@@ -127,7 +130,7 @@ public static class EmitTreeChecker
     }
 
     /// <summary>The constants of one attribute argument: the constant itself, or each element of an array argument (kb/Work PB6912); any other expression is D15's.</summary>
-    private static void AttributeArgumentConstants(EmitExpr argument, Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where)
+    private static void AttributeArgumentConstants(EmitExpr argument, DeclaredTypes types, List<EmitTreeFinding> findings, string where)
     {
         if (argument is Constant constant) DeclaredConstant(constant, types, findings, where);
         else if (argument is ArrayInit array)
@@ -135,7 +138,7 @@ public static class EmitTreeChecker
     }
 
     /// <summary>The constants of a parameter list: each parameter's default and its attributes' arguments.</summary>
-    private static void ParameterConstants(ImmutableArray<ParameterDecl> parameters, Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where)
+    private static void ParameterConstants(ImmutableArray<ParameterDecl> parameters, DeclaredTypes types, List<EmitTreeFinding> findings, string where)
     {
         foreach (var parameter in parameters)
         {
@@ -144,7 +147,7 @@ public static class EmitTreeChecker
         }
     }
 
-    private static void DeclaredConstant(Constant constant, Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where)
+    private static void DeclaredConstant(Constant constant, DeclaredTypes types, List<EmitTreeFinding> findings, string where)
     {
         if (EmitBodyChecker.ConstantProblem(constant, types) is { } problem) findings.Add(new(constant.Origin, null, where, problem));
     }
@@ -157,24 +160,26 @@ public static class EmitTreeChecker
     }
 
     /// <summary>The structural pass over everything the module holds: origins, and every type a node names. It reads each kind's state from <see cref="EmitShape"/>.</summary>
-    private sealed class ShapeWalker(Dictionary<string, TypeDecl> types, HashSet<string> ooTypes, List<EmitTreeFinding> findings) : IEmitShapeSink
+    private sealed class ShapeWalker(DeclaredTypes types, HashSet<string> ooTypes, List<EmitTreeFinding> findings) : IEmitShapeSink
     {
         public bool DescribesScalars => true;
 
-        private readonly record struct Frame(string Kind, EmitFamily Family, StatementSpan? Span, string Where);
+        private readonly record struct Frame(string Kind, EmitFamily Family, StatementSpan? Span, string Where, string? Scope);
 
         private readonly Stack<Frame> _stack = new();
         private string _root = "";
+        private string? _rootScope;
 
-        public void Walk(object node, string root)
+        /// <summary>Walk <paramref name="node"/>, which stands inside the type whose key is <paramref name="scope"/>, or in no type.</summary>
+        public void Walk(object node, string root, string? scope = null)
         {
-            _root = root;
+            (_root, _rootScope) = (root, scope);
             EmitShape.Describe(node, this);
         }
 
         public void Begin(string kind)
         {
-            var top = _stack.Count > 0 ? _stack.Peek() : new Frame("", EmitFamily.None, null, _root);
+            var top = _stack.Count > 0 ? _stack.Peek() : new Frame("", EmitFamily.None, null, _root, _rootScope);
             _stack.Push(top with { Kind = kind });
         }
 
@@ -190,10 +195,14 @@ public static class EmitTreeChecker
                     top = top with { Family = origin };
                     break;
                 case ("Name", string declared) when top.Kind is nameof(TypeDecl) or nameof(MethodDecl):
-                    top = top with { Where = top.Where + "." + declared };
+                    top = top with
+                    {
+                        Where = top.Where + "." + declared,
+                        Scope = top.Kind is not nameof(TypeDecl) ? top.Scope : top.Scope is null ? declared : top.Scope + "." + declared,
+                    };
                     break;
                 case ("QualifiedName", string qualified) when top.Kind == nameof(ModuleType):
-                    if (!types.ContainsKey(qualified) && !ooTypes.Contains(qualified)) findings.Add(new(top.Family, top.Span, top.Where, $"the module declares no type '{qualified}'"));
+                    if (!types.In(top.Scope).ContainsKey(qualified) && !ooTypes.Contains(qualified)) findings.Add(new(top.Family, top.Span, top.Where, $"the module declares no type '{qualified}'"));
                     break;
                 case ("Span", StatementSpan span): top = top with { Span = span }; break;
             }

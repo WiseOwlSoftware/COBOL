@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.6.2-1",
+ "rule-digest": "2c672d333ed6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose",
+ "test-ref": "conformance:cases/14.9.6@2014-CLOSE-statement/2014-SR-14_9_6_2-1; conformance:cases/14.9.6-CLOSE/pb140-close-reel-relative; conformance:cases/14.9.6-CLOSE/pb140-close-norewind-indexed; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo06_phrases_non_sequential_refused; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo05_sequential_phrases_non_unit; conformance:cases/14.9.6-CLOSE/SR-14_9_6_3-1; conformance:cases/14.9.6@2014-CLOSE-statement/2014-SR-14_9_6_2-1-2; conformance:cases/14.9.6@2014-CLOSE-statement/2014-SR-14_9_6_2-1-3; conformance:cases/14.9.6@2014-CLOSE-statement/2014-SR-14_9_6_2-1-4",
+ "notes": "§2014:14.9.6.2 SR1. UNIT refused on relative (unit-relative draft) and on indexed (unit-indexed draft), REEL on indexed (reel-indexed draft) and on relative (pb140-close-reel-relative), NO REWIND on relative (norewind-relative draft) and on indexed (pb140-close-norewind-indexed), each COBOL1693; all three phrases accepted on a sequential file (g2clo05_sequential_phrases_non_unit, SR-14_9_6_3-1); a plain CLOSE of the other organization is each draft's control."
+}

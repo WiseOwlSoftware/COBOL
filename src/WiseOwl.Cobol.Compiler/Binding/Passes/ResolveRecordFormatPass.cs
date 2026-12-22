@@ -116,11 +116,11 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         }
 
         // SR4: every condition-name's conditional variable is at one position, with one usage and one size.
-        (int Offset, string Usage, int Size)? reference = null;
+        VariableShape? reference = null;
         foreach (var record in records)
         {
             if (record.SelectWhen is not { Condition: { } cond } sw) continue;
-            var shape = ShapeOf(record, cond.Parent);
+            var shape = ShapeOf(cond.Parent);
             using var _ = edition.At(sw.At);
             if (shape is null)
             {
@@ -132,8 +132,8 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             if (reference is not { } r) { reference = shape; continue; }
             if (shape.Value != r)
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: its conditional variable '{cond.Parent.DisplayName}' is at byte {shape.Value.Offset + 1}, {shape.Value.Usage}, {shape.Value.Size} bytes, but "
-                    + $"another condition-name of file '{file.DisplayName}' has its variable at byte {r.Offset + 1}, {r.Usage}, {r.Size} bytes: all shall be at the same position, with the same "
+                    $"SELECT WHEN {sw.ConditionName}: its conditional variable '{cond.Parent.DisplayName}' is {shape.Value.Describe()}, but "
+                    + $"another condition-name of file '{file.DisplayName}' has a variable that is {r.Describe()}: all shall be at the same position, with the same "
                     + $"usage and the same size ({RecordFormatCitations.SelectWhen(level, "SR4")})");
         }
 
@@ -239,12 +239,34 @@ internal sealed class ResolveRecordFormatPass : IBindPass
     private static DataItem? FirstElementary(DataItem item) =>
         item.IsElementary ? item : item.Children.Select(FirstElementary).FirstOrDefault(x => x is not null);
 
-    /// <summary>The position, usage and size of a conditional variable in its record (SELECT WHEN SR4), or null when it has no one position.</summary>
-    private static (int Offset, string Usage, int Size)? ShapeOf(DataItem record, DataItem variable)
+    /// <summary>⛔ THE THREE THINGS SR4 COMPARES, AND NOTHING ELSE: "a conditional variable defined at the same position in the record, with the
+    /// same usage, and with the same size" (§2023:13.18.51.3 SR4). Class, category, sign, scale and group-or-elementary are not in the sentence, so
+    /// a <c>PIC X</c> and a <c>PIC 9</c> of usage display at one byte agree.
+    /// <para>All three are held in BITS: a usage bit item can begin inside a byte and end inside one (§2023:8.5.1.6.3), so two of them in one byte
+    /// can be at different positions or of different sizes. Every other usage takes whole bytes.</para></summary>
+    private readonly record struct VariableShape(long StartBit, Usage Usage, long Bits)
     {
-        if (RecordLayout.OffsetInRecord(variable.Root, variable) is not { } offset) return null;
-        string usage = variable.Pic is { } pic ? $"usage {UsageFamilies.UsageWord(pic.Usage)}, category {ItemCategory.CategoryName(pic)}" : "a group item";
-        return (offset, usage, RecordLayout.PhysicalWidth(variable));
+        public string Describe() => Usage is Usage.Bit
+            ? $"at byte {StartBit / BitLayout.BitsPerCharacter + 1}, bit {StartBit % BitLayout.BitsPerCharacter + 1}, usage BIT, {Count(Bits, "bit")}"
+            : $"at byte {StartBit / BitLayout.BitsPerCharacter + 1}, usage {UsageFamilies.UsageWord(Usage)}, {Count(Bits / BitLayout.BitsPerCharacter, "byte")}";
+
+        private static string Count(long n, string unit) => n == 1 ? $"1 {unit}" : $"{n} {unit}s";
     }
 
+    /// <summary>The position, usage and size of a conditional variable in its record (SELECT WHEN SR4), or null when it has no one position.
+    /// A usage bit item is placed by <see cref="BitLayout.StartBitInRecord"/>; any other begins a byte of the record's image.</summary>
+    private static VariableShape? ShapeOf(DataItem variable)
+    {
+        if (RecordLayout.OffsetInRecord(variable.Root, variable) is not { } offset) return null;
+        if (BitLayout.IsBitItem(variable))
+            return BitLayout.StartBitInRecord(variable) is { } bit ? new(bit, Usage.Bit, BitLayout.WidthBits(variable)) : null;
+        return new(offset * (long)BitLayout.BitsPerCharacter, UsageOf(variable), RecordLayout.PhysicalWidth(variable) * (long)BitLayout.BitsPerCharacter);
+    }
+
+    /// <summary>The usage an item has. A group has one: "An alphanumeric group item is treated as though it had a usage of display"
+    /// (§2023:8.5.2.1; §2002:8.5.2; §2014:8.5.2), a national group is an item of usage national and a bit group one of usage bit
+    /// (§2023:13.18.29.4 GR1b, GR2b). Two USAGE phrases of one representation (COMPUTATIONAL and BINARY) are two usages here
+    /// (docs/conformance/3/D-SELECT-WHEN-USAGE.md).</summary>
+    private static Usage UsageOf(DataItem item) => item.IsElementary && item.Pic is { } pic ? pic.Usage
+        : item.GroupUsage switch { GroupUsage.Bit => Usage.Bit, GroupUsage.National => Usage.National, _ => Usage.Display };
 }

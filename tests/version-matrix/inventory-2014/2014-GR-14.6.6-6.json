@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.6-6",
+ "rule-digest": "a32394e03913",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/MonetaryFacts.cs#Require; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#Current; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs; src/WiseOwl.Cobol.Runtime/Globalization/MonetaryFacts.cs",
+ "test-ref": "conformance:cases/14.6@2014-Execution/2014-GR-14_6_6-6; conformance:cases/14.5@2002-Execution/2002-GR-14_5_6-6-2; conformance:cases/13.18.40-PICTURE/pb64t6_picture_locale_smoke; conformance:cases/14.6.4-Item-identification/pb1123_locale_current_at_editing",
+ "notes": "§2014:14.6.6 GR6. Editing with the named locale and with the locale current at the time: 2002-GR-14_5_6-6-2, pb1123_locale_current_at_editing. De-editing with the named locale under another current locale, and with the locale current at the de-editing after it changed: the draft. pb64t6_picture_locale_smoke shows the LOCALE phrase."
+}

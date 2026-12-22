@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.9.3-1",
+ "rule-digest": "4cd240464a6d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#BindParagraph; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#EntryOptions",
+ "test-ref": "conformance:cases/11.9-OPTIONS/pb60_nested_configuration_inheritance; conformance:cases/11.8@2002-OPTIONS-paragraph/2002-GR-11_8_3-1-2; conformance:cases/11.9.8-FLOAT-BINARY/pb4464_method_options_float_binary",
+ "notes": "§2014:11.9.3 GR1. Arms: applies to the element and its contained programs: 2002-GR-11_8_3-1-2 (INNP two levels down prints 0), pb60. contained method: pb4464. overridden by a contained clause: 2002-GR-11_8_3-1-2 (LVL2), pb60 (clause by clause)."
+}

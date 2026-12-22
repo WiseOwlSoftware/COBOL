@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.5-5",
+ "rule-digest": "d323eadab533",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#RuleFiveExcludesSubordinates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMembers",
+ "test-ref": "conformance:cases/14.7.6-CORRESPONDING/l1c04_corr_occurs_redefines_subordinate",
+ "notes": "§2014:14.7.5 GR5. Subordinate OCCURS group (O1=) and REDEFINES group on the sending side (R2=) and receiving side (S1=): each would change from 10. Passed at 2014."
+}

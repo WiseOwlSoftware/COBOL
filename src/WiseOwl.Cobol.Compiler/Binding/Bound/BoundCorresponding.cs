@@ -33,6 +33,10 @@ public sealed record CorrespondingPair(Place Source, Place Target)
     /// two items does (the binder builds it, not the emitter). Null for ADD / SUBTRACT, whose implied
     /// statements are arithmetic. A child statement, so the generated <c>StatementChildren</c> walk reaches it.</summary>
     public BoundMove? Move { get; init; }
+
+    /// <summary>ADD and SUBTRACT CORRESPONDING under ARITHMETIC IS STANDARD: whether this pair's implied statement uses native
+    /// arithmetic (<c>NativeArithmeticOperations.PairUsesNativeArithmetic</c>); null when the statement decides nothing of its own.</summary>
+    public bool? NativeArithmeticOperation { get; init; }
 }
 
 /// <summary>A MOVE/ADD/SUBTRACT CORRESPONDING statement, expanded at BIND time into its corresponding pairs in D1

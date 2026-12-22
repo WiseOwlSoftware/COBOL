@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.1.2.1-3",
+ "rule-digest": "a06f49177e19",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ByReferenceViolation",
+ "test-ref": "conformance:cases/14.8.1.2@2014-Elementary-items/2014-SR-14_8_1_2_1-3; conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-3-2; conformance:cases/8.4.3.2-Function-identifier/pb1115-function-arg-only-mismatch",
+ "notes": "§2014:14.8.1.2.1 SR3. Another class-name refused: 2002-SR-14_7_1_2_1-3-2. Differing ONLY refused: pb1115-function-arg-only-mismatch. Same class accepted: 2002-SR-14_7_1_2_1-3. Differing FACTORY refused: the draft (COBOL2470)."
+}

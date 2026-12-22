@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.3-p1",
+ "rule-digest": "3ef5240e834e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#NumericStoreEmitter",
+ "test-ref": "conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions",
+ "notes": "§2014:14.7.3 p1. Lines 3 (-3.33 into two decimals) and 4 (17.1 into one) change if truncation did not follow each resultant's own size."
+}

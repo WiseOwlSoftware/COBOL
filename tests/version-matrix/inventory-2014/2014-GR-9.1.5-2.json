@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.5-2",
+ "rule-digest": "83dbd5f05dcc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit",
+ "test-ref": "conformance:cases/9.1.5-Sharing-file-connectors/l1c11_global_file_common_connector; conformance:cases/9.1-Files/GR-9_1_5-2",
+ "notes": "§2014:9.1.5 GR2 \"If a program is contained within another\". Arms: reference in the containing program and in directly and indirectly contained programs (l1c11: C-GF=00 would change if the indirect reference had its own connector); READ from contained programs (GR-9_1_5-2: EOF-DEEP would change)."
+}

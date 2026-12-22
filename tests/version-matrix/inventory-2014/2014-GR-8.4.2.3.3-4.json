@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.3.3-4",
+ "rule-digest": "66b545485e38",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#RefMod; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#RefModPlace",
+ "test-ref": "conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-GR-8_4_2_3_3-4; conformance:cases/8.4.3.3-Reference-modification/GR-8_4_3_3_4-4; conformance:cases/8.4.3.3-Reference-modification/ec_bound_ref_mod",
+ "notes": "§2014:8.4.2.3.3 GR4. Ordinals from one at the leftmost position and the SIGN IS SEPARATE position numbered inside the item: 2002-GR-8_4_2_3_3-4 and GR-8_4_3_3_4-4 (N(1:1) is '-', trailing sign at position 4); a 0-based or sign-less numbering shifts every line. ec_bound_ref_mod pins the far end. All run at 2014."
+}

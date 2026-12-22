@@ -50,7 +50,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// <summary>The subject's Table-15 COLUMN before SR6, or null when the shape cannot be named with
     /// certainty. The two subject-only forms are grammatical (TRUE/FALSE, and a written condition — condition-1
     /// per §2023:14.9.13.4 GR3e); everything else is the SHARED bare-operand classification.</summary>
-    private static EvaluateSubjectOperand? SubjectKind(Core.EvaluateSubjectContext subject, in BareOperandAnalysis bare)
+    private EvaluateSubjectOperand? SubjectKind(Core.EvaluateSubjectContext subject, in BareOperandAnalysis bare)
     {
         if (subject.booleanLiteral() is not null) return EvaluateSubjectOperand.TrueOrFalse;
         if (subject.condition() is not null) return EvaluateSubjectOperand.Condition;  // EVALUATE X > 1, NOT BW, X NUMERIC
@@ -61,7 +61,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         if (BooleanOperatorBearing(subject) is not null)
             return EvaluateOperandCombinations.AsSubjectOperand(EvaluateObjectOperand.BooleanExpression);
         if (BareOperand(subject) is not { } vo) return null;
-        return EvaluateOperands.BareOperandKind(vo, bare) is { } row ? EvaluateOperandCombinations.AsSubjectOperand(row) : null;
+        return EvaluateOperands.BareOperandKind(host, subject, vo, bare) is { } row ? EvaluateOperandCombinations.AsSubjectOperand(row) : null;
     }
 
     /// <summary>§2023:14.9.13.3 SR6e's antecedent — "the selection subject is a data item of the class boolean or
@@ -116,6 +116,10 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         var truth = slot.Node.condition() is { } cond ? host.Cond.BindCondition(cond)
             : host.Cond.AsCondition(slot.Bare);
         if (truth is null) return null;
+        // SR6 b)'s boolean subject is condition-1 only where a TRUE or FALSE object asks, and the slot has assigned its value already
+        // (GR3): the truth value is that value's.
+        if (!slot.IsCondition1ByForm && slot.Value is BoundFieldOperand { Place: var assigned } && !ReferenceEquals(slot.Value, slot.InPlaceValue))
+            return new BoundBooleanCondition(new BoundBoolRef(assigned));
         return slot.NeedsIntermediate ? host.SendingValue.MaterializeTruth(truth, "evaluate") : truth;
     }
 
@@ -182,7 +186,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
 
         /// <summary>The subject's Table-15 COLUMN before §2023:14.9.13.3 SR6 (<see cref="SubjectKind"/>), from the
         /// statement's one bare-operand resolution.</summary>
-        public EvaluateSubjectOperand? Kind => SubjectKind(node, Bare);
+        public EvaluateSubjectOperand? Kind => owner.SubjectKind(node, Bare);
 
         /// <summary>§2023:14.9.13.3 SR6e's antecedent, "the selection subject is a data item of the class boolean or
         /// numeric" (<see cref="IsDataItemOfClassBooleanOrNumeric"/>).</summary>
@@ -238,7 +242,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         // boolean expressions". The slot's ONE bound tree is the value, held in a boolean intermediate of
         // its §2023:8.8.2 GR10 result length through the same store a boolean function argument takes
         // (SendingValueTemp.MaterializeBoolean) when more than one pair reads it. A length no intermediate item can
-        // describe (positionless, or a run-time function length) stays un-held, as ArgumentOrder.StoreAt leaves it.
+        // describe (positionless, or a run-time function length) stays un-held, as OperandOrder.StoreAt leaves it.
         if (BooleanOperatorBearing(subject) is not null && slot.Bare.Boolean is { } boolean)
         {
             // ExpressionAsWritten: an operator-bearing boolean expression is not identifier-1 of a class partial (§2023:8.8.4.4.2).
@@ -291,16 +295,14 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// un-hoisted: the one render then sits in the FIRST arm's condition, which the emitted if/else-if chain
     /// always executes, so it happens "at the beginning of the execution of the EVALUATE statement". A single
     /// use in a LATER arm does not — an earlier arm can select and the render is skipped — so that shape takes
-    /// the intermediate too.</para>
-    /// <para><c>ChangeableBeforeRead</c> is asked of that one shape only: the program's own code runs between the beginning
-    /// of the statement and the render, in a later subject's evaluation or in the object the subject is paired with (the pairs
-    /// before it are ANY). It can change the item the subject names, and the subject has the value it was assigned at the
-    /// beginning, the subjects taken "in left to right order" (§2023:14.6.4), so that value is held.</para></summary>
+    /// the intermediate too.</para></summary>
+    /// <para><c>Overtaken</c>: the value is assigned at the beginning, left to right (§2023:14.6.4 GR7), and the first arm would read the operand
+    /// after a later subject's activation or after its own object's, which runs before the relation.</para>
     private SubjectUsage SubjectUsageOf(Core.EvaluateStatementContext ev, int index)
     {
         int uses = 0;
         bool readByFirst = false, seenFirst = false;
-        Core.EvaluateWhenItemContext? firstObject = null;
+        bool overtaken = ev.evaluateSubject().Skip(index + 1).Any(host.Window.MayActivate);
         foreach (var clause in ev.evaluateWhenClause())
             foreach (var phrase in clause.evaluateWhenPhrase())
             {
@@ -309,12 +311,10 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
                 bool reads = item is not null && item.ANY() is null;
                 // The pairs of a phrase are AND-ed and stop at the first false one (GR4 c), so the render of subject
                 // `index` runs unconditionally only when every pair before it is ANY, which is true without a render.
-                if (!seenFirst) { readByFirst = reads && AllAnyBefore(objects, index); seenFirst = true; firstObject = item; }
+                if (!seenFirst) { readByFirst = reads && AllAnyBefore(objects, index); overtaken |= reads && host.Window.MayActivate(item!); seenFirst = true; }
                 if (reads) uses += item!.valueRange() is not null ? 2 : 1;
             }
-        bool changeable = uses == 1 && readByFirst
-            && (EvaluateOperands.RunsProgramCode(ctx, firstObject!) || ev.evaluateSubject().Skip(index + 1).Any(s => EvaluateOperands.RunsProgramCode(ctx, s)));
-        return new SubjectUsage(uses, readByFirst, changeable);
+        return new SubjectUsage(uses, readByFirst, overtaken);
     }
 
     private static bool AllAnyBefore(Core.EvaluateWhenItemContext[] objects, int index)
@@ -324,10 +324,10 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     }
 
     /// <summary>The §2023:14.9.13.4 GR3 usage profile of one selection subject — see <see cref="SubjectUsageOf"/>.</summary>
-    internal readonly record struct SubjectUsage(int Uses, bool ReadByFirstPhrase, bool ChangeableBeforeRead)
+    internal readonly record struct SubjectUsage(int Uses, bool ReadByFirstPhrase, bool Overtaken)
     {
-        /// <summary>True unless the subject's ONE relational use is the first arm's and nothing can change what it reads before
-        /// it, which is the only shape in which the un-hoisted render is itself GR3's evaluation.</summary>
-        public bool NeedsIntermediate => !(Uses == 1 && ReadByFirstPhrase && !ChangeableBeforeRead);
+        /// <summary>True unless the subject's ONE relational use is the first arm's and nothing activates before it, which is the only
+        /// shape in which the un-hoisted render is itself GR3's evaluation.</summary>
+        public bool NeedsIntermediate => !(Uses == 1 && ReadByFirstPhrase && !Overtaken);
     }
 }

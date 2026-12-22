@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.38.3-4",
+ "rule-digest": "a1869bf7d2d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#At; src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/l1c20_occurs_clauses_per_occurrence; conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-4; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/2002-GR-13_16_36_3-4",
+ "notes": "A table of other than integer-2 occurrences changes a printed group image or LENGTH value."
+}

@@ -178,7 +178,8 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             || s.sortInputProcedurePhrase() is not null || s.sortOutputProcedurePhrase() is not null)
         {
             ctx.Validation.RejectStatementOperand($"SORT of '{name}': USING/GIVING/INPUT/OUTPUT PROCEDURE apply "
-                + "only to a sort-merge FILE operand (ISO §2023:14.9.40.2 — Format 2 sorts the table in place)");
+                + $"only to a sort-merge FILE operand ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.36.1", "§2023:14.9.40.2", y2014: "§2014:14.9.36.1")} "
+                + "— Format 2 sorts the table in place)");
             return BoundRejected.Reported(ctx.Edition);
         }
 

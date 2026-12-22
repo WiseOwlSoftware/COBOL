@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-21",
+ "rule-digest": "b99842378af7",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-21",
+ "test-ref": "conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic; conformance:cases/13.18.13-CODE-SET/pb110-code-set-nonidentity",
+ "notes": "§2014:A.3 item 21. Partial claim. Provided side: the ROUNDTRIP and MEDIUM lines of pb793 change if the EBCDIC code set were not applied. Refused side: pb110 expects COBOL1672 at 2014."
+}

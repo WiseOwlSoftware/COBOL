@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.5-4",
+ "rule-digest": "9654966697b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrEligible",
+ "test-ref": "conformance:cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_5-4-2; conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf04_05",
+ "notes": "§2014:14.7.5 GR4. Arms: OCCURS on sender or receiver (pb229 TA, TB stay 10); REDEFINES on either side (pb229 RA; 14_6_5-4-2 Z1, V2); index and pointer excluded (14_6_5-4-2 IX1=5, PT=NULL, though the MOVE rules also bar them). RENAMES is probe only (draft prints [p-]); class object cannot be told apart from the MOVE validity rule of GR2 and is in the same draft."
+}

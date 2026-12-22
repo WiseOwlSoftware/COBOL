@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.5.1-p3",
+ "rule-digest": "07b380bc58e0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.Recreate",
+ "test-ref": "conformance:cases/8.5.1.9.6-Exceeding-capacity/pb1144_dyn_move_recreate; conformance:cases/14.6.9.2-Moving-a-table/pb1144_dyn_move_elements",
+ "notes": "Without the space-filled top-up to the minimum capacity (§2014:8.5.1.6.3.5.1), line A would not read capacity 3 with two blank elements."
+}

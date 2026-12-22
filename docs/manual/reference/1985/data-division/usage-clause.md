@@ -118,14 +118,14 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-B3** (determination): the usage of a boolean literal is DISPLAY, so a MOVE of one to a group deposits its '0'/'1' characters
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
-- **D-FLOAT-EC-DATA** (determination): EC-DATA-NOT-FINITE / EC-DATA-OVERFLOW applied to EVERY floating-point usage ([§2023:14.6.13.2 GR3](../../../../standard/2023/clause-14-6/#14-6-13-2-gr3) / [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) d)4.a)
+- **D-FLOAT-EC-DATA** (determination): which floating-point usages EC-DATA-NOT-FINITE and EC-DATA-OVERFLOW apply to ([§2023:14.6.13.2 GR3](../../../../standard/2023/clause-14-6/#14-6-13-2-gr3) / [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) d)4.a)
 - **D-INCOMPATIBLE-FIXED** (determination): Incompatible data in a fixed-point numeric sending operand ([§2023:14.6.13.2 GR2](../../../../standard/2023/clause-14-6/#14-6-13-2-gr2))
 - **D-N8** (determination): a group sender into a national DYNAMIC LENGTH receiver
 - **D-USAGE-BIT** (determination): USAGE BIT — alignment and representation of data ([§2023:13.18.60.4 GR5](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr5) · [§2023:8.5.1.6.3](../../../../standard/2023/clause-8-5/#8-5-1-6-3))
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 - **usage-comp-4** (nonstandard extension): USAGE COMP-4 / COMPUTATIONAL-4, binary
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Claimed
 - **DOC-A.1-148** (Annex A.1, implementor-defined): RECORD clause — whether format 3 (RECORD CONTAINS integer-4 TO integer-5) produces fixed-length or variable-length records
 - **DOC-A.1-205** (Annex A.1, implementor-defined): USAGE BINARY clause — computer storage allocation, alignment and representation of data
 - **DOC-A.1-209** (Annex A.1, implementor-defined): USAGE DISPLAY — size and representation of characters
@@ -234,13 +234,16 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - [COBOL1675](../../../../reference/diagnostics/cobol1675/) (error): An arithmetic statement's resultant identifier is not of a category its syntax rule admits.
 - [COBOL1694](../../../../reference/diagnostics/cobol1694/) (error): A statement operand is of a class its syntax rules exclude.
 - [COBOL1700](../../../../reference/diagnostics/cobol1700/) (error): ISO §2023:13.18.60.3 syntax rule 10: "An index data item may be referenced explicitly only in a SEARCH or SET…
+- [COBOL1716](../../../../reference/diagnostics/cobol1716/) (error): ISO §2023:13.18.60.2 general format: the endianness-phrase is written only with the standard floating-point usages…
+- [COBOL1717](../../../../reference/diagnostics/cobol1717/) (error): ISO §2023:13.18.60.2 general format: the encoding-phrase is written only with the standard DECIMAL floating-point…
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL1927](../../../../reference/diagnostics/cobol1927/) (error): A data description entry and a group item it is subordinate to both write a USAGE clause, and the two name different…
 - [COBOL1976](../../../../reference/diagnostics/cobol1976/) (error): ISO §2023:13.16.3 syntax rule 24: "A condition-name may be associated with any data description entry that contains a…
 - [COBOL2168](../../../../reference/diagnostics/cobol2168/) (error): §2023:13.16.3 SR10: "The VALUE clause shall not be specified for data items of class index, message-tag, object, or…
 - [COBOL2198](../../../../reference/diagnostics/cobol2198/) (error): A USAGE clause associated with a report group item specifies neither DISPLAY nor NATIONAL.
 - [COBOL2405](../../../../reference/diagnostics/cobol2405/) (error): A BLANK WHEN ZERO, JUSTIFIED or (COBOL-85) SYNCHRONIZED clause was specified for an item whose category or usage the…
-- [COBOL6979](../../../../reference/diagnostics/cobol6979/) (error): §1985:VI.5.14.3 SR5: "An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation…
+- [COBOL4733](../../../../reference/diagnostics/cobol4733/) (error): ISO §2023:13.18.60.2 general format: the SIGNED / UNSIGNED choice is printed only on the BINARY-CHAR, BINARY-SHORT…
+- [COBOL6979](../../../../reference/diagnostics/cobol6979/) (error): A statement or a procedure division header references an index data item where its edition does not allow one.
 <!-- /generated:diagnostics -->
 
 ## Proven by

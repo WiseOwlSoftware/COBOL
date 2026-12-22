@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.3-p6",
+ "rule-digest": "475e13446aa0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Cancel",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p6; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p9; conformance:cases/14.9.5-CANCEL/pb5847_cancel_implicit_close_status",
+ "notes": "§2014:8.6.3 p6. If static items were not reset by CANCEL, p6 would not print 1 as its last line, and a file connector left open would change pb5847's second C 00. Arms: data items initialized before first use, persisting and reset by CANCEL: p6; file connector reset: pb5847; object data, one copy per object for its life: p9; end of run unit: trivially; screen item attributes static: no program can observe it (SET screen ATTRIBUTE, the only modifier, is refused as not claimed)."
+}

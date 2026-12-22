@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.12.2-2",
+ "rule-digest": "6d239ea147d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs#BindSetFunctionAddress",
+ "test-ref": "conformance:cases/8.4.2.12@2014-Function-address-identifier/2014-SR-8_4_2_12_2-2; conformance:cases/8.4.3.12-Function-address-identifier/SR-8_4_3_12_3-2; conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb452_set_function_pointer; conformance:cases/8.4.2.12@2014-Function-address-identifier/2014-SR-8_4_2_12_2-2-legal",
+ "notes": "§2014:8.4.2.12.2 SR2. A REPOSITORY function prototype accepted: SR-8_4_3_12_3-2, pb452_set_function_pointer, the placed output program. A function the REPOSITORY omits refused: the placed refusal (COBOL1960)."
+}

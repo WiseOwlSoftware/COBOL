@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-9",
+ "rule-digest": "456f49faec0b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RaisingPhrase.cs#Partition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#raisingTarget",
+ "test-ref": "conformance:cases/14.2@2014-Procedure-division-structure/2014-SR-14_2_2-9; conformance:cases/14.2-Procedure-division-structure/pb815_raising_factory_interface; conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-9",
+ "notes": "§2014:14.2.2 SR9. An interface named in REPOSITORY accepted: pb815_raising_factory_interface, SR-14_2_2-9 and the control. A defined interface REPOSITORY does not specify refused: the draft (COBOL0858)."
+}

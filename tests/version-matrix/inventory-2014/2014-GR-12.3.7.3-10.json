@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.7.3-10",
+ "rule-digest": "805aaaa2ca79",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#RepositoryResolver",
+ "test-ref": "conformance:wiseowl/cases/12.3.7@2014-REPOSITORY-paragraph/2014-GR-12_3_7_3-10-arm_a; conformance:wiseowl/cases/12.3.7@2014-REPOSITORY-paragraph/2014-GR-12_3_7_3-10-arm_b; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-10",
+ "notes": "§2014:12.3.7.3 GR10 \"Program-prototype-name-1 is the name of a program prototype that\". a) a program definition in the group gives the details and the repository's are ignored (arm_a); b) a prototype definition in the group likewise (arm_b); c) the external repository (GR-12_3_8_4-10)."
+}

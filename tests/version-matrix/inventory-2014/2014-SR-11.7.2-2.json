@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.7.2-2",
+ "rule-digest": "7deb1760a24e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/l1m7-method-prototype-override; conformance:cases/11.7-METHOD-ID/SR-11_7_3-2",
+ "notes": "§2014:11.7.2 SR2. Refusal: l1m7-method-prototype-override (COBOL4212 disappears). Accept side, a prototype without OVERRIDE: SR-11_7_3-2."
+}

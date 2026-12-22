@@ -99,7 +99,7 @@ to the A⊑B⊑C⊑D lattice (join = max tier). The one-canonical-backing model 
 while staying coherent, and confines bytes to genuine mixed-USAGE puns only.
 
 == 9. CLAUSES: SYNCHRONIZED / JUSTIFIED / BLANK WHEN ZERO ==
-  • SYNCHRONIZED: alignment is a BYTE-LAYOUT concept. In a typed-native model there are no byte boundaries to align to (a `long` field is naturally aligned by the CLR). DECISION: SYNC is a NO-OP for in-memory typed data; it only matters at the file/byte serialization boundary (G6), where the record-image builder honors it. Capture IsSynchronized for that future use. (Rationale: the only observable effect of SYNC absent byte access is on REDEFINES-overlay size, which is already the G6 byte path.)
+  • SYNCHRONIZED: alignment is a BYTE-LAYOUT concept. In a typed-native model there are no byte boundaries to align to (a `long` field is naturally aligned by the CLR). DECISION: every byte is a natural boundary, so SYNC is a NO-OP for an item of whole bytes, in memory and in the record image. A USAGE BIT item takes bytes of its own (§2023:13.18.55.4 GR2): `BitLayout` places it and its unused bits, which are stored filler (docs/conformance DOC-A.1-195).
   • JUSTIFIED RIGHT: already threaded — CobolString.Store(value,width,justifiedRight) pads/truncates on the left. `DataItem.Justified` carries the flag; the Place's WriteStmt for an alphanumeric receiver passes it.
   • BLANK WHEN ZERO: a STORE-time rule (ISO §2023:13.18.8.4 GR1) — "the content of the data item is set to all spaces when the item is a receiving operand and THE VALUE BEING STORED is zero". DECISION: a property of the item's rendering, applied in the ONE numeric-edited formatter (`CobolEdit.Render`, and `CobolLocaleEdit.Format` for PICTURE format 2), and applied to THE STORED VALUE — the aligned, truncated digit positions, NOT the sending value. §2023:14.9.25.4 GR6d sends the store to §2023:14.6.8 and §2023:14.6.8.2 GR5 gives a numeric-edited receiver "further alignment, zero fill or truncation", so `MOVE 0.4 TO PIC 9(3) BLANK WHEN ZERO` and `MOVE 100 TO PIC 99 BLANK WHEN ZERO` both store zero and both blank. ⛔ The guard therefore sits AFTER the mask rescale, never before it: a guard on the raw sending pair blanks for the arithmetic arms (whose emitters hand the formatter a value already at the resultant's scale) and not for MOVE, on identical items. GR3 is the same rule read backwards — an all-spaces BLANK WHEN ZERO item that is a SENDER has the value zero whenever the object of the operation is a numeric or numeric-edited data item, which reaches the de-editing MOVE and the relation condition alike. Capture BlankWhenZero on PicInfo.
 
@@ -207,6 +207,10 @@ outcome is implementor-defined and the value is stored (D-SET-INDEX-UNCHECKED), 
 **Rejected alternatives.** Materializing 88s as stored booleans kept in sync on every parent write — rejected: redundant state, sync bugs, non-idiomatic.
 
 **⛔ WHICH ENTRY A CONDITION-NAME MAY BE ASSOCIATED WITH IS A RULE, AND IT IS ITS OWN PASS**. ISO §2023:13.16.3 SR24 carries two obligations beyond the VALUE decoding above: the condition-name entries "shall immediately follow the entry describing the item with which the condition-name is associated", and the associated entry may not be one of EIGHT lettered shapes (another level 88; a level 66; an alphanumeric group containing items of a usage other than display; a group containing items described with JUSTIFIED or SYNCHRONIZED; a data item of class index, message-tag, object or pointer; an ANY LENGTH item; a STRONG type declaration or a group subordinate to one; a variable-length group). None of it had a site: `BindCondition` hung the `Condition88` off whatever item the caller passed and the caller passed `stack.Peek()` unconditionally. TWO of the failures were worse than permissive — a level-66 alias never enters the level stack, so `66 R1 RENAMES A THRU B.` followed by `88 COND-R VALUE "CD".` bound COND-R to the PRECEDING `05 B` and answered about it; and an 88 with an empty stack was dropped silently and surfaced as a RUN-TIME `NotImplementedCobolFeatureException`. **THREE STRUCTURAL DECISIONS.** (1) `BindEntries` tracks `lastDescribed` — SR24's own subject, the entry the 88 IMMEDIATELY FOLLOWS — instead of the level stack's top; the two coincide for every entry that enters the hierarchy and diverge exactly for the entries that do not (a 66 alias, a §2023:13.10 constant entry, and the start of a section), which is where the wrong answers were. `BindRenames` returns its alias for that reason. (2) The exclusions are ONE TABLE — `CheckConditionNameAssociationsPass.Sr24Exclusions`, one row per letter in the standard's order carrying the standard's words — not eight scattered tests, so a ninth exclusion is a row; `ConditionalVariableExclusion` returns the first matching row and the diagnostic quotes it. (3) It is a POST-BIND PASS (`CheckConditionNameAssociations`, `DataBinder.ConditionName.cs`, registered in `BindPipeline` at `PassPhase.UsageResolved`) and cannot be a test inside `BindCondition`: four of the eight exclusions ask about the conditional variable's SUBORDINATES, and a condition-name on a group is written BEFORE them, so `parent.Children` is still empty at bind time. The association is RECORDED where source order is known and ADJUDICATED once the forest is complete — which is also what carries the two shapes `ConformanceForest` cannot reach, a level-66 alias and an association with no item at all. Exclusion e) resolves its class question through §2023:13.18.60.3 SR4's own predicate (`Sr4PhraseOf`), because SR4's six USAGE phrases produce exactly SR24 e)'s four classes and §2023:13.18.60.3 SR11 states the same prohibition in the other direction; g) shares `DataItem.IsUnderStrongTypeDeclaration` with §2023:13.18.60.3 SR14, whose second arm is the same words; h) delegates to `DataItem.HasVariableLengthSubordinate`, which IS §2023:8.5.1.12.1's definition — a group with a dynamic-length elementary item or a dynamic-capacity table subordinate, **not** an occurs-depending-on group. Diagnostics **1976** (an excluded conditional variable, naming the letter) and **1977** (no conditional variable at all). UNGATED across the four editions: COBOL-85's own condition-name rule states the same exclusions for every shape COBOL-85 can write, and the later letters name constructs their own introduction gates already refuse. Goldens: 20 negatives `negative/pb488-*` (one per arm, each verified to carry its diagnostic at every edition it names) and the over-rejection positives `2023/pb488_condition_name_associations_ok` + `85/pb488_condition_name_associations_ok_85`.
+
+**The same pass asks §2023:13.18.63.3 SR1 of the level 88 entries SR24 does not speak of** (`ScreenValueSubject`, COBOL1703). SR1 is a rule of every
+VALUE format, so it governs a content-validation entry that writes no condition-name, and any level 88 entry a TYPE or SAME AS clause brings into a
+strongly-typed or variable-length group.
 
 **⛔ WHAT A CONSTANT RECORD'S SUBTREE MAY NOT CONTAIN IS A POSITIONAL RULE, ASKED OF THE COMPOSED FOREST**.
 §2023:13.16.3 SR13 (the excluded clauses), §2023:13.18.40.3 SR32 (no format 2 PICTURE) and §2023:13.18.38.3 SR19 / SR23 / SR33 (no
@@ -359,18 +363,17 @@ then it lacked USAGE INDEX, which SR9 does not name and SR10 does (`77 I USAGE I
 compiled at every edition and seeded the index item). §2023:13.18.63.4 GR4 initializes the object and pointer classes
 to null with no clause written, so the prohibition costs nothing.
 
-**⛔ THE VALUE CLAUSE'S PLACEMENT RULES ARE ONE SCREEN** (`DataBinder.ValuePlacement`,
+**⛔ THE VALUE CLAUSE'S PLACEMENT RULES ARE ONE SCREEN** (`Passes/CheckValuePlacementPass.cs`,
 **COBOL2406**). §2023:13.18.63.3 SR12 (format 1; SR16 carries it into format 2) bars a VALUE clause in an entry
 that contains a REDEFINES clause or is subordinate to one; SR25 bars a format 3, 4 or 5 VALUE clause in or under
-a CONSTANT RECORD entry. Both ask one question of the entry's ancestor chain, so both are asked at the moment the
-chain exists — `BindEntries` right after an entry is attached (formats 1/2), `BindCondition` for a level-88
-(format 3) — per WRITTEN entry, so a TYPE clone never re-reports. SR12 keys on the WRITTEN clause
+a CONSTANT RECORD entry. Both ask one question of the entry's ancestor chain, so one pass asks both, right after
+`ExpandTypes`, of the composed forest: a VALUE clause or a level-88 entry that a TYPE or SAME AS clause brings in stands
+"as though" coded in place (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1) and is refused at the entry that wrote the clause;
+a violation wholly inside a type declaration is reported there once. SR12 keys on the WRITTEN clause
 (`RedefinesTargetName`), never the storage fact: the redefined ANCHOR keeps its VALUE, an FD's implicit
 redefinitions and a SAME RECORD AREA record write no clause, and a level-88 under a REDEFINES entry is format 3,
 which SR24 does not bring under SR12. SR25's format-4 leg is vacuous under today's grammar (a report group entry
-admits no CONSTANT RECORD clause) and its format-5 leg belongs to the declined VALIDATE facility. Before the
-screen both shapes compiled clean: a redefining entry's VALUE was silently discarded (a REDEFINES view never
-seeds the storage it shares), and a condition-name under a CONSTANT RECORD was live.
+admits no CONSTANT RECORD clause); its format-5 leg is a content-validation entry, a level-88 entry too.
 
 **⛔ §2023:13.18.63.3 SR2/SR3 ARE ALL-FORMATS RULES, AND ONE FUNNEL ASKS THEM FOR EVERY FORMAT**
 `ValueLiteralScreen.ScreenValueLiteral` is the ONE literal screen — SR2's class half (`ValidateValueCategory`),
@@ -409,7 +412,7 @@ content-validation half is answered by the same conjunction: a content-validatio
 
 **Rejected alternatives.** (a) **Separate independent typed fields** — rejected: two independent fields cannot stay coherent under a cross-type pun, reproducing the silent-stale-read the no-byte-substrate model exists to prevent — even a loud cross-type-read guard only *detects* it, it does not make the program correct. (b) Global `byte[]` for all REDEFINES — rejected: the abolished substrate. (c) `[StructLayout(Explicit)]`/`[FieldOffset]` overlay — rejected: cannot overlay a `string` on a `long`, which is the dominant pun.
 
-### D6. SYNCHRONIZED is a no-op for in-memory typed data; honored only at the file/byte-serialization boundary (G6). BLANK WHEN ZERO and JUSTIFIED are display/store-time rules on PicInfo.
+### D6. SYNCHRONIZED is a no-op for an item of whole bytes; a bit item it describes has its bytes to itself (`BitLayout`). BLANK WHEN ZERO and JUSTIFIED are display/store-time rules on PicInfo.
 
 **Rationale.** Alignment has no meaning without byte addresses (the CLR aligns a `long` naturally); its only observable effect is on overlay/serialization size, which is already the byte path. BLANK-WHEN-ZERO/JUSTIFIED are pure value-rendering rules.
 
@@ -1224,8 +1227,8 @@ parsed-mask value type `CobolEdit.FloatMask` (parsed per call from the picture l
 carries — no per-item static field; the parse is a few dozen characters and the image store dominates) and the
 entry points `FormatFloatStore(value, picture, mode, …)` (an Int128+scale, a `CobolDec` or a `double` sender — the
 UNCHECKED store; the caller names the landing: a MOVE passes TRUNCATION, the no-phrase arithmetic store the
-receiver's own §2023:14.7.4.3 mode), `TryFormatFloat(…, out image, mode)` (the CHECKED arithmetic store — false on either
-divergence and on a PROHIBITED-inexact significand, §2023:14.7.4.3 GR7),
+receiver's own §2023:14.7.4.3 mode), `TryFormatFloat(…, out image, mode, underflowIsSizeError, …)` (the CHECKED arithmetic store — false on
+overflow, on underflow where the edition makes it a size error (`FloatUnderflow`, the lowering's one statement of that rule), and on a PROHIBITED-inexact significand, §2023:14.7.4.3 GR7),
 `DeEditFloat(image, picture, …, blankWhenZero) → CobolDec` (an all-spaces image of a BLANK WHEN ZERO item is zero,
 §2023:13.18.8.4 GR3; under EC-DATA-INCOMPATIBLE checking the de-edited value is re-rendered through `FormatFloatCore` with the
 item's BLANK WHEN ZERO and must reproduce the image — the fixed-point `DeEdit`'s round trip, so an un-normalized
@@ -1236,7 +1239,7 @@ mode (TRUNCATION for a MOVE, §2023:14.6.8.4 GR2; the receiver's ROUNDED [MODE] 
 applicable rounding specifications"), then render — no float on the store path (a binary64 sender enters
 through `CobolDec.FromBinary64ToOdd`, its exact value). (8) the MOVE overflow "undefined" content is PINNED to the saturated extreme image
 (all-nines significand at the maximum exponent, the value's sign) — a CONFORMANCE.md determination; MOVE
-underflow is the rule-8 zero image with no exception; the arithmetic store raises the size error on BOTH
+underflow is the rule-8 zero image with no exception; the arithmetic store raises the size error on overflow at every edition and on underflow by the edition's rule (`FloatUnderflow`)
 (receiver unchanged), and names EC-SIZE-TRUNCATION like every sibling receiver arm. (9) the §2023:15.43.4 / §2023:15.58.4 RV1 well-formedness rule is enforced AT THE FUNCTION REFERENCE:
 `HIGHEST-ALGEBRAIC` of a mask whose extreme exceeds the mode's intermediate (binary64 under NATIVE, decimal128
 under STANDARD-DECIMAL) is a diagnostic; the returned values are the all-nines-significand extremes (LOWEST = 0
@@ -1297,7 +1300,10 @@ numeric literal at any edition** (kb/Work PB7278): SR6 enumerates formats 1, 2 a
 numeric-edited conditional variable writes the edited image SR7 describes. §2023:13.18.63.4 GR19 and §2023:14.9.39.4
 GR6 say how a legal literal is treated and add no format to SR6's list; every earlier edition says the same without
 SR6's exception (§2014:13.18.63.2 SR4, §2002:13.16.61.2 SR4, §1985:VI.5.15.4 GR1b). The screen refuses the literal with
-COBOL1657 and no edition gate, and asks nothing more of it. Goldens `2023/pb921_numeric_edited_value_formats` (the
+COBOL1657 and no edition gate, and asks nothing more of it. **An ALL literal of more than one character over a
+numeric-edited subject is COBOL0902 from 2002** (kb/Work PB7790): §2023:8.3.3.6.3 SR3 (§2002:8.3.1.2.5.2 SR3) bars its
+association with the item, and the VALUE clause is an association, so `ValidateValueCategory` asks
+`FigurativeAssociation.GateSr3` for every format; at 85 it is the obsolete element of §1985:IV.4.2.2.2.3 SRL3.2. Goldens `2023/pb921_numeric_edited_value_formats` (the
 over-rejection guard across formats 3 and 4 plus the exempt spellings) and the negatives
 `pb7278-condition-name-numeric-literal-numeric-edited`, `pb921-report-numeric-edited-below-2023`.
 
@@ -1792,7 +1798,8 @@ grammar (`STRONG` token + `typedefClause`; `EditionGateHints.TypedefClause` → 
 itself strongly typed) + `IsStrongGroup`/`IsStronglyTyped` + the static `SameType(a,b)` — ISO §2023:8.5.3.1 exactly:
 declaration EQUIVALENCE (same type-name, same EXTERNAL/STRONG presence, corresponding elementary items at the same
 relative position and length with the same ALIGNED / BLANK WHEN ZERO / DYNAMIC LENGTH / JUSTIFIED / PICTURE / SIGN /
-SYNCHRONIZED / USAGE clauses), plus the same relative position and length for a SUBORDINATE pair. USE gates → **1533**: `CheckStrongMove` in `BindMove` (§2023:14.9.25.3 SR2),
+SYNCHRONIZED / USAGE clauses; the lists of §2002:8.5.3 and §2014:8.5.3 have no ALIGNED, `EditionInfo.ClauseIdentityComparesAligned`),
+plus the same relative position and length for a SUBORDINATE pair. USE gates → **1533**: `CheckStrongMove` in `BindMove` (§2023:14.9.25.3 SR2),
 the strong-group same-type check in the ONE `CheckedRelational` chokepoint (§2023:8.8.4.2.3 SR1 — so it also covers
 EVALUATE/PERFORM UNTIL/SEARCH WHEN), a strong-group guard in `CheckClassConditionOperand` (§2023:8.8.4.4.3 SR1). DECL gates
 → **1532**: SR6 at clone time in `ExpandType` (level-1-or-under-strong; also catches SR7's 77→group), SR3/SR4 in a
@@ -1850,10 +1857,13 @@ leaves a recovery profile on its subject, so the §2023:13.16.3 SR8 guard does n
 §2023:13.18.22.3 SR5 (now asked over every typed entry a composed subject in an external record holds), §2023:13.16.3 SR13,
 §2023:8.5.3.1's equivalence (`StrongTypeModel.DeclaredStrong`) and §2023:13.18.58.3 SR1, which is asked when the declaration is
 COMPLETED so `01 T TYPEDEF STRONG TYPE E.` over an elementary E is refused (**1529**). §2023:8.4.2.2.1 SR4's antecedent
-is `DataItem.ReferencedByTypeClause`, recorded from every WRITTEN TYPE clause before anything expands; once set, the
+is `DataItem.ReferencedByTypeClause`, recorded from every WRITTEN TYPE clause before anything expands, those of the contained
+programs that name a GLOBAL type declaration included (read from the parse tree, since a contained program binds later); once set, the
 declaration's members join a name's storage candidates in `DataNames.TryResolve` (`TypeNames.WithLapsedTypeMembers`)
 as definitions that COUNT for uniqueness but never resolve alone, except a member the candidate is itself a copy of
-(`DataItem.ClonedFrom`), which is §2023:13.18.58.4 GR1's one-group case.
+(`DataItem.ClonedFrom`), which is §2023:13.18.58.4 GR1's one-group case. The members of a container's GLOBAL declaration are global
+names (§2023:8.4.6.2.2), so they count in a contained program too, at the container's distance (`ForestSlice.DeclaringDepth`): a nearer
+declaration of the name hides them (§2023:8.4.6.2.1 GR3).
 
 **Additional hardening (current invariants).** `ExpandType` sets `TypeName`/`StrongType` BEFORE cloning children, so a
 nested TYPE ref's SR6 ancestor walk sees the enclosing strong item (no false SR6 strong-in-strong rejection).
@@ -2722,7 +2732,7 @@ editions that have it, rejected-with-the-right-diagnostic below its intro editio
 - §2023:13.18.38 OCCURS clause; GR8 (occurs-depending whole-group extent: with data-name-1 OUTSIDE the group the CURRENT count is used for both directions (GR8a), with it INSIDE the group sending uses the current count and receiving uses the MAX length (GR8b)); INDEXED BY index-names are distinct entities
 - §2023:13.18.44 REDEFINES — same storage area; (file-record implicit redefinition)
 - §2023:13.18.45 RENAMES (level 66) — alternative grouping over a contiguous run
-- §2023:13.18.55 SYNCHRONIZED — natural-boundary alignment (a byte-layout concern; no-op for typed in-memory data)
+- §2023:13.18.55 SYNCHRONIZED — natural-boundary alignment (every byte is a boundary: no-op but for usage bit)
 - §2023:13.18.32 JUSTIFIED — right-justification for alphanumeric/alphabetic receivers only
 - §2023:13.18.8 BLANK WHEN ZERO — all spaces when THE STORED value is zero (GR1), and an all-spaces image de-edits to zero when it is sent to a numeric or numeric-edited receiver (GR3; a relation condition still compares its characters, §2023:8.8.4.2.1 NOTE)
 - §2023:13.18.63 / §2023:14.9.4 VALUE clause and initial state — default initial values; table initialization; figurative constants

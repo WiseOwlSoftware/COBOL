@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.15.2-11",
+ "rule-digest": "a3961a741d10",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence",
+ "test-ref": "conformance:cases/13.15@2014-Report-group-description-entry/2014-SR-13_15_2-11; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/g2-rgd-elementary-clauses; conformance:cases/13.15-Report-group-description/pb853-report-group-entry-picture; conformance:cases/13.15@2014-Report-group-description-entry/2014-SR-13_15_2-11-2; conformance:cases/13.15@2014-Report-group-description-entry/2014-SR-13_15_2-11-3; conformance:cases/13.15@2014-Report-group-description-entry/2014-SR-13_15_2-11-4; conformance:cases/13.15@2014-Report-group-description-entry/2014-SR-13_15_2-11-5; conformance:cases/13.15@2014-Report-group-description-entry/2014-SR-13_15_2-11-6",
+ "notes": "§2014:13.15.2 SR11. PICTURE, COLUMN, SOURCE, VALUE, SUM and GROUP INDICATE only on an elementary entry: one placed refusal per clause (COBOL2247 naming the clause); pb853-report-group-entry-picture holds PICTURE and VALUE together. Accept side: g2-rgd-elementary-clauses."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.5.3-10",
+ "rule-digest": "f2982f8000fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#Members",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/l1c19_native_collating_default",
+ "notes": "§2014:12.3.5.3 GR10: outer and contained programs with no clause would print different a/B and ORD lines if the default were not native; the later unit's clause must not leak."
+}

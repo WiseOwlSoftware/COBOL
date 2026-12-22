@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.7.3.2-1",
+ "rule-digest": "5699e9302a7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvalDefined",
+ "test-ref": "conformance:cases/7.3.8.4-Defined-condition/pb5703_defined_condition_flag_85; conformance:cases/7.3.8.4-Defined-condition/pb1366-defined-condition-directive-word; conformance:cases/7.3.8.4-Defined-condition/pb1366-defined-condition-exception-name",
+ "notes": "§2014:7.3.7.3.2 SR1. Arms: a directive word of the 2014 list is refused in a defined condition (FLAG-85, which the 2023 list drops: pb5703; LISTING: pb1366); an exception-name is refused (EC-SIZE: pb1366). A 2023-only word accepted as a name is probe only."
+}

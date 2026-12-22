@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.44.2-14",
+ "rule-digest": "572c645700e0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#Sr12Sr14Violation",
+ "test-ref": "conformance:wiseowl/cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-14-object; conformance:wiseowl/cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-14-typed; conformance:wiseowl/cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-14-group; conformance:cases/13.18.44-REDEFINES/pb179-redefines-pointer-target; conformance:cases/13.18.44-REDEFINES/pb1282-redefines-in-strong-typedef; conformance:cases/13.18.44-REDEFINES/pb1282_redefines_in_weak_typedef_ok; conformance:cases/13.18.44-REDEFINES/SR-13_18_44_3-14",
+ "notes": "§2014:13.18.44.2 SR14. Arms: pointer data-name-2 refused (pb179-redefines-pointer-target); class object data-name-2 refused (first placed program); a level 1 item of a STRONG type as data-name-2 refused (second placed program, answered by the TYPE clause rule, COBOL5991); a strongly-typed group data-name-2 refused (third placed program, pinned by the message words); an item subordinate to a strong group refused (pb1282-redefines-in-strong-typedef); weak types and legal targets accepted (pb1282_redefines_in_weak_typedef_ok, SR-13_18_44_3-14)."
+}

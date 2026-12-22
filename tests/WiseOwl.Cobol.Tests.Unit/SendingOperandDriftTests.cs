@@ -9,9 +9,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE SENDING OPERAND <c>{identifier-n | literal-n}</c> IS <c>sendingOperand</c>, AND A RECEIVING OPERAND IS NEITHER
 /// COMPUTED IDENTIFIER FORMAT.
-/// <para>A general format that writes an operand as <c>identifier-n | literal-n</c> in a SENDING role admits four grammar
-/// shapes: a literal, a data reference, a function-identifier (ISO §2023:8.4.3.1.2 Format 1) and an inline method
-/// invocation (§2023:8.4.3.1.2 Format 4). A RECEIVING operand admits neither the function-identifier (§2023:8.4.3.2.3 SR1)
+/// <para>A general format that writes an operand as <c>identifier-n | literal-n</c> in a SENDING role admits five grammar
+/// shapes: a literal, a data reference, a function-identifier (ISO §2023:8.4.3.1.2 Format 1), an inline method
+/// invocation (§2023:8.4.3.1.2 Format 4), and an identifier of class object or pointer (SELF and SUPER, Format 6; an
+/// address-identifier, Format 9), which the statement's own class rule admits or refuses. A RECEIVING operand admits neither the function-identifier (§2023:8.4.3.2.3 SR1)
 /// nor the inline method invocation (§2023:8.4.3.4.3 SR1), so a grammar that offered either would accept illegal
 /// source.</para>
 /// <para>⚠ It reads the GRAMMAR SOURCE, not the generated parser.</para>
@@ -20,7 +21,7 @@ public sealed class SendingOperandDriftTests
 {
     private const string SendingRule = "sendingOperand";
 
-    private static readonly string[] SendingShapes = ["literal", "functionCall", "inlineMethodInvocation", "dataReference"];
+    private static readonly string[] SendingShapes = ["literal", "functionCall", "inlineMethodInvocation", "classObjectOrPointerIdentifier", "dataReference"];
 
     /// <summary>rule-name → body, over every grammar file, comments stripped.</summary>
     private static Dictionary<string, string> GrammarRules()
@@ -75,7 +76,7 @@ public sealed class SendingOperandDriftTests
     }
 
     [Fact]
-    public void TheSendingOperandRule_OffersExactlyTheFourShapes()
+    public void TheSendingOperandRule_OffersExactlyItsShapes()
     {
         var rules = GrammarRules();
         Assert.True(rules.TryGetValue(SendingRule, out string? body), $"the {SendingRule} rule is gone");

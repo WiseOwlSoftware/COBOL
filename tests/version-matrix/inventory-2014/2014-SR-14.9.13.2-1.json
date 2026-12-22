@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.13.2-1",
+ "rule-digest": "aaf7af3f7b02",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementPosition.cs#RefusedOutOfSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementPosition.cs#StatementPosition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindStatement",
+ "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2_exit_alone_in_paragraph; conformance:cases/14.8.13@2002-EXIT-STATEMENT/2002-SR-14_8_13_2-1; conformance:cases/14.9.14-EXIT/pb397-exit-not-alone",
+ "notes": "§2014:14.9.13.2 SR1. Arms: accepted alone; sentence by itself (2002-SR-1, COBOL2966); only sentence of the paragraph (pb397). An EXIT-only section with no paragraph-name also runs at 2014 (probe)."
+}

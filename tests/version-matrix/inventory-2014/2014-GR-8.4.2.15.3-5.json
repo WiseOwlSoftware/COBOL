@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.15.3-5",
+ "rule-digest": "3c235b0d53d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+ "test-ref": "conformance:cases/8.4.3.15-Report-counters/l1m8_counters_dummy_suppressed; conformance:cases/8.4.3.15-Report-counters/GR-8_4_3_15_4-5",
+ "notes": "§2014:8.4.2.15.3 GR5. Dummy detail and SUPPRESSed detail leave LINE-COUNTER and PAGE-COUNTER unchanged (l1m8 rows S2, S3, S5, S6, S9, S10); processing either would change the printed LC or PC."
+}

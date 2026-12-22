@@ -144,10 +144,10 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         ByWord(userFunctionName, otherThan).Select(FunctionAnswerOf);
 
     /// <summary>True when the questions for a specifier — <paramref name="externalizedName"/> by name (D-R3 step 1) and, for a
-    /// function, <paramref name="word"/> by word (step 2) — drew a finding of their own (REPO-3, -4, -5, -7, -8, -10, -11), so
+    /// function that no literal names, <paramref name="word"/> by word (step 2; null when it was not asked) — drew a finding of their own (REPO-3, -4, -5, -7, -8, -10, -11), so
     /// the resolver reports no REPO-1 beside it.</summary>
-    public bool Refused(RepositoryFamily family, string word, string externalizedName) =>
-        RefusedByName(family, externalizedName) || (family == RepositoryFamily.Function && _refusedWords.Contains(CobolNames.Fold(word)));
+    public bool Refused(RepositoryFamily family, string? word, string externalizedName) =>
+        RefusedByName(family, externalizedName) || (family == RepositoryFamily.Function && word is not null && _refusedWords.Contains(CobolNames.Fold(word)));
 
     /// <summary>True when the by-name question for <paramref name="externalizedName"/> drew a finding of its own.</summary>
     internal bool RefusedByName(RepositoryFamily family, string externalizedName) => _refused.Contains(Key(family, externalizedName));
@@ -368,7 +368,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         {
             if (report)
                 _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew,
-                    $"the repository entry '{entry.Path}' cannot be used: {skew}; recompile it (ISO §2023:8.13; Annex A.1 item 67)");
+                    $"the repository entry '{entry.Path}' cannot be used: {skew}; recompile it ({InformationRule})");
         }
         else
         {
@@ -409,7 +409,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
                                 break;
                             case RepositoryReadFailure.OtherSchemaVersion:
                                 _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew,
-                                    $"the repository entry '{entry.Path}' cannot be read: {outcome.Detail}; recompile it (ISO §2023:8.13; Annex A.1 item 67)");
+                                    $"the repository entry '{entry.Path}' cannot be read: {outcome.Detail}; recompile it ({InformationRule})");
                                 break;
                             default:
                                 ReportFileFault(outcome.Failure, $"'{entry.Path}': {outcome.Detail}");
@@ -438,7 +438,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
                     $"{reason}: the file was replaced while this compilation read it; compile again (ISO §2023:8.13)");
                 break;
             case RepositoryReadFailure.OtherSchemaVersion:
-                _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew, $"{reason} (ISO §2023:8.13; Annex A.1 item 67)");
+                _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew, $"{reason} ({InformationRule})");
                 break;
             default:
                 _edition.Error(DiagnosticCatalog.RepositoryEntryMalformed, $"{reason} (ISO §2023:8.13)");
@@ -488,6 +488,11 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     internal void Unanswered(string what, bool isInterface, string identity) =>
         _edition.Error(DiagnosticCatalog.RepositoryIdentityUnanswered,
             $"{what} the {(isInterface ? "interface" : "class")} \"{identity}\", which no {(isInterface ? "interface" : "class")} of this "
-            + "compilation group defines and no entry of the external repository publishes (ISO §2023:12.3.8.4 GR6)");
+            + "compilation group defines and no entry of the external repository publishes ("
+            + _edition.Edition.CiteRuleFrom2002("§2002:12.2.7.3 GR6", "§2023:12.3.8.4 GR6", y2014: "§2014:12.3.7.3 GR6") + ")");
 
+    /// <summary>The rule of the information the external repository holds beside a signature: 8.13's "any other information that the
+    /// implementor requires" and its implementor-defined item, at the edition in force.</summary>
+    private string InformationRule =>
+        _edition.Edition.CiteRuleFrom2002("§2002:8.13; Annex B.1 item 48", "§2023:8.13; Annex A.1 item 67", y2014: "§2014:8.13; Annex A.1 item 60");
 }

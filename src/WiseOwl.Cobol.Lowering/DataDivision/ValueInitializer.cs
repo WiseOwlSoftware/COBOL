@@ -95,11 +95,12 @@ internal sealed class ValueInitializer(EmitContext ctx)
             return b.New(RuntimeRefs.CobolDynTable_1.New_Func_T_Int32_Nullable_Int32_Func_T.On(elementType), opening, SeedNodes.Int(b, min), expected, created);
         }
         int cap = Math.Max(min, item.TableValueInitialCapacity ?? min);
-        var runs = TableValueRuns.Of(item, outer, cap);
+        // A created occurrence is keyed past the opening capacity too, up to the last one a phrase names (TableValueRuns.Reach).
+        var createdRuns = TableValueRuns.Of(item, outer, Math.Max(cap, TableValueRuns.Reach(item, outer.Count)));
         var perOccurrence = new GenericInstance(RuntimeRefs.Types.Func_2, [SeedNodes.IntType, elementType]);
-        EmitExpr openingAt = openingKeyed ? OccurrenceSwitch(b, elementType, runs, o => elementAt(o, recipe))
+        EmitExpr openingAt = openingKeyed ? OccurrenceSwitch(b, elementType, TableValueRuns.Of(item, outer, cap), o => elementAt(o, recipe))
             : OccurrenceRunEmit.Lambda(b, perOccurrence, [OccurrenceRunEmit.Parameter(b, "__i")], elementAt(0, recipe));
-        EmitExpr createdAt = s.Initialized ? OccurrenceSwitch(b, elementType, runs, o => elementAt(o, SeedRecipe.Initialize)) : b.Constant(perOccurrence, null);
+        EmitExpr createdAt = s.Initialized ? OccurrenceSwitch(b, elementType, createdRuns, o => elementAt(o, SeedRecipe.Initialize)) : b.Constant(perOccurrence, null);
         return b.New(RuntimeRefs.CobolDynTable_1.New_Func_Int32_T_Int32_Nullable_Int32_Func_Int32_T_Int32.On(elementType), openingAt, SeedNodes.Int(b, min), expected, createdAt, SeedNodes.Int(b, openingKeyed ? cap : min));
     }
 
@@ -182,7 +183,10 @@ internal sealed class ValueInitializer(EmitContext ctx)
             // an INITIALIZE ... TO VALUE reaches its own recipe, not this initial-state reader.
             if (effRaw is not { } dv || item.IsInFileSectionRecord) return SeedNodes.Text(b, "");
             if (FigurativeInitializer(b, dv, pic) is { } figFill) return figFill;
-            return b.Call(RuntimeRefs.CobolDynString.Store, null, SeedNodes.Text(b, CobolLiteral.Decode(dv)), SeedNodes.Int(b, item.DynMaxSize));
+            // `ALL literal-1` is the literal once: no fixed-length item sizes the string, so its length is literal-1's
+            // (§2023:8.3.3.6.4 GR3c, §2014:8.3.1.2.5.3 GR2d; docs/conformance D-FIGURATIVE-UNSPECIFIED-LENGTH).
+            string content = CobolLiteral.Decode(FigurativeConstants.Classify(dv).AllLiteral ?? dv);
+            return b.Call(RuntimeRefs.CobolDynString.Store, null, SeedNodes.Text(b, content), SeedNodes.Int(b, item.DynMaxSize));
         }
 
         // ⛔ THE NO-VALUE BRANCH — §2023:14.6.2.3.2 action 1, the BACKGROUND. `SeedNodes.DefaultOf` is the

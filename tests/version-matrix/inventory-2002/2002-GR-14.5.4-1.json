@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.4-1",
  "rule-digest": "0c1e8cd21902",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer",
- "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-1-2",
- "notes": "The refuter's defect no longer reproduces on the pinned build: FUNCTION LOCALE-DATE(FUNCTION SWLOC), where SWLOC does SET LOCALE LC_TIME, now formats with the locale current before the function evaluation (order of §2002:14.5.4 p1; 14.5.6 GR8). The draft prints only comparisons (FORMATS DIFFER / IDENTIFIED BEFORE FUNCTION / SWITCH TOOK EFFECT), EXPECT MATCH. The existing case 2002-GR-14_5_4-1 does not depend on the step. Add the draft and its .out."
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.HoldLocale",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-1-2; conformance:cases/14.6-Execution/pb7609-locale-identified-before-arguments; conformance:cases/14.6-Execution/pb7990-numval-c-locale-identified-before-argument",
+ "notes": "§2002:14.5.4 step 1 before step 2: a function whose result depends on the current locale takes the locale current before its arguments are evaluated. LOCALE-DATE (FUNCTION SWLOC), where SWLOC sets LC_TIME, formats by the earlier locale (2002-GR-14_5_4-1-2, pb7609); NUMVAL-C and TEST-NUMVAL-C with LOCALE read argument-1 by the earlier locale (pb7990; wrong until kb/Work PB7990). The existing case 2002-GR-14_5_4-1 does not depend on the step."
 }

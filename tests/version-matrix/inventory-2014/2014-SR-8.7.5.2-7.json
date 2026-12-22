@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.7.5.2-7",
+ "rule-digest": "7d981a7109b3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator; src/WiseOwl.Cobol.Frontend/Parsing/RelationalOperators.cs#Of",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/l1c26_relational_operator_spellings",
+ "notes": "§2014:8.7.5.2 SR7: l1c26 rows EQ =, EQ IS = and EQ EQUAL TO agree (FTF)."
+}

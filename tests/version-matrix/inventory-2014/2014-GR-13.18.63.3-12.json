@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-12",
+ "rule-digest": "0f8297812613",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/TableValuePlan.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Model/TableValuePlan.cs#Step",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb505_table_value_geometry; conformance:cases/13.18.63-VALUE/pb505_table_value_subordinate_odometer; conformance:cases/13.18.63-VALUE/pb1716_table_value_element_count",
+ "notes": "§2014:13.18.63.3 GR12. Successive literals in consecutive elements, least inclusive subscript first with carry (geometry line 2 123|456, line 3 AZ|ZA; pb1716 lines 1 and 2). Probe only: the carry at a dynamic dimension's expected number ([ABCA])."
+}

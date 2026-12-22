@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.6.3-17",
+ "rule-digest": "bacf33136a12",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#OrderTableBind; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleCollationResolver.cs#TryGetOrderingTable",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_ec_order_not_supported; conformance:cases/15.3-Arguments/standard-compare-unknown-ordering-name",
+ "notes": "If ordering-name-1 did not select the table named by literal-9, the STANDARD-COMPARE results in pb101_standard_compare would change."
+}

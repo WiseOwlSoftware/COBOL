@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.13-p2",
+ "rule-digest": "75318b086087",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#PrototypeSignatures",
+ "test-ref": "conformance-test:ExternalRepositoryResolutionTests.APrototypeAndItsDefinition_StoreTheSameSignature",
+ "notes": "§2014:8.13 p2: the 2014 arm passed (vstest, pinned build); it would draw COBOL5969 between a prototype's and its definition's entry if the stored signatures differed. Arms: program and function (both in the test); the first sentence only names the term."
+}

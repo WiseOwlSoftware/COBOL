@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.20.3-1",
+ "rule-digest": "aba83a0a35b1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry",
+ "test-ref": "conformance:cases/13.18.20@2014-Entry-name-clause/2014-GR-13_18_20_3-1; conformance:cases/13.16.18@2002-ENTRY-NAME-CLAUSE/2002-GR-13_16_18_3-1; conformance:cases/13.16.18@2002-ENTRY-NAME-CLAUSE/2002-SR-13_16_18_2-2; conformance:cases/13.15-Report-group-description/pb1226_report_filler_entry_name; conformance:cases/13.18.20@2014-Entry-name-clause/2014-GR-13_18_20_3-1-2; conformance:cases/13.18.20@2014-Entry-name-clause/2014-GR-13_18_20_3-1-3",
+ "notes": "§2014:13.18.20.3 GR1. FILLER names a data item (2002-SR-13_16_18_2-2) and a report item (pb1226_report_filler_entry_name) and is never referred to: as a sending operand (2002-GR-13_16_18_3-1), in REDEFINES, as a qualifier and as a report SUM operand (the placed programs). Screen items are not claimed."
+}

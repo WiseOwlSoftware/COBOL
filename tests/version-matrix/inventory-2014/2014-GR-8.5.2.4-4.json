@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.4-4",
+ "rule-digest": "ddd539abca5b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.ResultCategory",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_4-4",
+ "notes": "§2014:8.5.2.4 GR4. BOOLEAN-OF-INTEGER(5,4) compares equal to B\"0101\" and moves to PIC 1(4) as 0101."
+}

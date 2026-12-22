@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-15",
+ "rule-digest": "f09cc84d84d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupCensus",
+ "test-ref": "conformance:cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-15; conformance:cases/13.18.57-TYPE/pb1299-no-body-group-report-heading-only; conformance:cases/13.18.57-TYPE/pb1299-no-body-group-headings-and-footings; conformance:cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only; conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-15",
+ "notes": "§2014:13.18.57.2 SR15. No body group refused: the pb1299-no-body-group pair. A detail only, a control footing only: pb1299_report_group_census_legal and SR-13_18_57_3-15. A control heading as the only body group: the placed program."
+}

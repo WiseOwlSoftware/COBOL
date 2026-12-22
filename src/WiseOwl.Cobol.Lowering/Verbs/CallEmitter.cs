@@ -156,7 +156,13 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         var tree = Tree;
         var b = tree.Builder;
         bool describe = DescribesOperands(c, argMismatchChecking);
-        EmitExpr? target = c.IsPointerTarget && c.DynamicName is BoundFieldOperand pf ? tree.Places.Read(pf.Place) : null;
+        EmitExpr? target = !c.IsPointerTarget ? null : c.DynamicName switch
+        {
+            BoundFieldOperand pf => tree.Places.Read(pf.Place),
+            // §2023:8.4.3.13.4 GR4's miss is the CALL's own failure (§2023:14.9.4.4 GR3a, GR3h), as an address argument's is.
+            BoundAddressOperand { Program: { } program } => ptr.ProgramAddress(program, callArgument: true),
+            _ => null,
+        };
         EmitExpr? name = target is null ? Name(c.LiteralName, c.DynamicName) : null;
         var callerPath = b.Constant(Text, ctx.Element.SelfPath);
         var args = ArgsArray(c, describe);
@@ -204,9 +210,20 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         var (profile, atoms) = PlaceDescription(rp);
         return b.New(RuntimeRefs.CobolArg.New, Mode(CobolPassMode.Reference), AsPointer(carrier), NullableProfileOf(profile), atoms ?? b.Constant(AtomArray, null),
             b.Constant(Int, BoundaryLength(rp)),
-            description is null ? b.Constant(RuntimeRefs.Types.ActivationDescription, null) : ActivationDescriptionTree.Of(description),
+            description is null ? b.Constant(RuntimeRefs.Types.ActivationDescription, null) : ReceiverDescription(rp, description),
             (rp.DescribedItem is { } g && ActivationCrossing.LeafCarried(g) ? ArgumentAreaNode(rp) : null) ?? b.Constant(RuntimeRefs.Types.CellPointer, null),
             b.Constant(NullableSending, null));
+    }
+
+    /// <summary>⛔ THE DESCRIPTION OF A RETURNING ITEM COMPARED AT RUN TIME (a CALL located by name, a universal INVOKE): <paramref name="description"/> as the binder built it,
+    /// and for a reference-modified receiver at its EVALUATED length (§2023:8.4.3.3.4 GR5c, the twin of an argument's), which §2023:14.8.3.2 compares with the returning
+    /// item's. The binder's own measure of a slice whose length is a run-time value is its maximum extent (docs/conformance D-RM1 a)).</summary>
+    internal EmitExpr ReceiverDescription(Place receiver, ActivationDescription description)
+    {
+        var built = ActivationDescriptionTree.Of(description);
+        return receiver is RefModPlace slice
+            ? B.CloneWith(built, B.PropertyInit(RuntimeRefs.ActivationDescription.Positions, Tree.Places.SlicePositions(slice)))
+            : built;
     }
 
     // ── The EC-PROGRAM arms ────────────────────────────────────────────────────────────────────
@@ -321,7 +338,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         EmitExpr Name() => b.Load(b.LocalAt(name));
         // The propagated name — and so its fatality — is chosen at run time: the staged flag gates the default.
         namedArm.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Constant(Text,
-            "exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed (ISO 14.9.18; 14.6.13.1.3 #6/#7)")), out _, fatalWhen: () => b.Load(b.LocalAt(fatal))));
+            "exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed (ISO §2023:14.9.18; §2023:14.6.13.1.3 GR6/GR7)")), out _, fatalWhen: () => b.Load(b.LocalAt(fatal)),
+            file: () => b.Call(RuntimeRefs.ExceptionState.AssociatedFile, null)));
         body.Add(b.Commented(b.If(b.Call(RuntimeRefs.ExceptionState.TakeRaisedPropagation, null, b.Constant(Text, site.CheckingProfile.Encoded),
                 b.AddressOf(b.LocalAt(name), EmitRefKind.Out), b.AddressOf(b.LocalAt(fatal), EmitRefKind.Out)), b.Block(namedArm.ToImmutable())),
             "§2023:14.9.18.4 GR1b — raised HERE iff checking is enabled HERE", CommentPlacement.OwnLine));
@@ -472,9 +490,11 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         var formal = p.DescribedItem;
         var landingPic = formal is null ? null : NumericLandingPic(formal);
         EmitExpr? landing =
-            // the numeric COMPUTE's carrier: CarrierLanding<T>.Instance as the CarrierLanding the parameter takes (an upcast, which C# and the IL leave implicit)
+            // the numeric COMPUTE's carrier: CarrierLanding<T>.Instance, or .UnderflowChecked where the edition makes an underflow into the formal a size error
+            // (FloatUnderflow), as the CarrierLanding the parameter takes (an upcast, which C# and the IL leave implicit)
             landingPic is { } pic
-                ? b.Convert(b.Load(b.FieldAt(null, RuntimeRefs.CarrierLanding_1.Instance.On(CarrierTypes.Of(pic.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
+                ? b.Convert(b.Load(b.FieldAt(null, (FloatUnderflow.IsSizeError(ctx, pic, phrase: false) ? RuntimeRefs.CarrierLanding_1.UnderflowChecked : RuntimeRefs.CarrierLanding_1.Instance)
+                    .On(CarrierTypes.Of(pic.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
             : formal is not null && IsMovedFormal(formal) ? b.Convert(MoveLandingNode(b, formal), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
             : null;
         return RegisteredBoundary(b, formal, length, description, landing);
@@ -717,6 +737,6 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>EXIT PROGRAM [RAISING …] (ISO §2023:14.9.14 Format 2; <see cref="TerminationNodes.ExitProgram"/>).</summary>
     public ImmutableArray<EmitStmt> EmitExitProgram(BoundExitProgram ep) => TerminationNodes.ExitProgram(ctx, dispatch, ec, debug, ep);
 
-    /// <summary>A method GOBACK's RAISING phrase staged for the activator (§2023:14.9.18.4 GR1b; <see cref="TerminationNodes.RaisingStage"/>).</summary>
-    public EmitStmt RaisingStage(BoundRaising r) => TerminationNodes.RaisingStage(ctx, ec, r);
+    /// <summary>EXIT METHOD [RAISING …], and a method's GOBACK (<see cref="TerminationNodes.MethodReturn"/>).</summary>
+    public ImmutableArray<EmitStmt> EmitMethodReturn(BoundMethodReturn n) => TerminationNodes.MethodReturn(ctx, dispatch, ec, n);
 }

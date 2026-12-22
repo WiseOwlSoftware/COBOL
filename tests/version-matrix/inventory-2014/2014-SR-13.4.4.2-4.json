@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.4.4.2-4",
+ "rule-digest": "98e48aad5011",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Of",
+ "test-ref": "conformance:cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-4; conformance:cases/13.4.4@2014-File-description-entry/2014-FMT-13_4_4_1; conformance:cases/13.4.5-File-description/pb1238-fd-linage-relative; conformance:cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-4-2",
+ "notes": "§2014:13.4.4.2 SR4. Format 1 clauses are for a sequential file: accepted there (2014-FMT-13_4_4_1); refused on a relative file (pb1238-fd-linage-relative, LINAGE) and on an indexed file (the placed refusals, LINAGE and CODE-SET)."
+}

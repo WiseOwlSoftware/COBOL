@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.3.3-2",
+ "rule-digest": "52785734dd6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Allocate; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#AllocateReal",
+ "test-ref": "conformance:cases/14.8.3@2002-ALLOCATE-STATEMENT/g2-allocate-nonpositive-null-ws; conformance:cases/14.9.3-ALLOCATE/pb151_allocate",
+ "notes": "§2014:14.9.3.3 GR2. Arms: zero (ZERO-LIT, ZERO-EXPR NULL lines) and negative (NEG-ITEM, NEG-EXPR, NEG-FRACTION NULL); each pointer held an address first. Passed when run at 2014 (widen; the case has no communication section)."
+}

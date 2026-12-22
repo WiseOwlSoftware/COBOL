@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.16.3-2",
+ "rule-digest": "62bc0967d9f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
+ "test-ref": "conformance:cases/13.14-Report-description/pb483_control_final_first; conformance:cases/13.18.16-CONTROL/GR-13_18_16_4-2",
+ "notes": "Arms: FINAL never breaks during GENERATE and its footing prints only at TERMINATE; it is the most major level (heading first, footing last: CH FINAL ... CF DEPT, CF FINAL)."
+}

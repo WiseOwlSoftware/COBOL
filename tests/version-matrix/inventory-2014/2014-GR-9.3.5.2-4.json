@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.5.2-4",
+ "rule-digest": "ff00b706a422",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#SignatureDifference; src/WiseOwl.Cobol.Runtime/Control/ActivationSignature.cs#SignatureDifference",
+ "test-ref": "conformance:cases/9.3.8.1@2014-Conformance-for-object-orientation/2014-GR-9_3_8_1_2-3; conformance:cases/9.3.6-Method-invocation/w61b_pb1166_picture_identity",
+ "notes": "§2014:9.3.5.2 GR4: the override differing only in the currency string would compile. Arms: different strings refused COBOL0829; equal strings under different symbols accepted (CUR line)."
+}

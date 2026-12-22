@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.19.2-5",
+ "rule-digest": "fdd2c7530d0a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInitializeCategoryUnique; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#CategorySetOf",
+ "test-ref": "conformance:cases/14.9.20-INITIALIZE/l1-initialize-replacing-category-repeat; conformance:cases/14.9.20-INITIALIZE/pb415-initialize-category-repeated-word; conformance:cases/14.9.20-INITIALIZE/SR-14_9_20_3-6",
+ "notes": "Arms: repeated across items and within one category list (both COBOL0834); distinct categories accepted."
+}

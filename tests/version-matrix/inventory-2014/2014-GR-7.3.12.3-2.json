@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.12.3-2",
+ "rule-digest": "9c72783e823d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagState.cs#FlagState",
+ "test-ref": "conformance:wiseowl/cases/7.3.12@2014-FLAG-85-directive/2014-GR-7_3_12_3-2",
+ "notes": "§2014:7.3.12.3 GR2 \"If ON is explicitly or implicitly specified for an\". ON written and implied persists to the end of the compilation group, into a second program, until that option or ALL is turned off."
+}

@@ -13,3 +13,7 @@ internal sealed record FunctionPrototypeReference(string Word, UserFunctionSigna
     /// <summary>The signature as a callee's (§2023:14.8.2, §2023:14.8.3), the shape every name-to-name signature screen compares.</summary>
     public CalleeSignature? CalleeSignature => Signature is { } s ? new CalleeSignature(s.Formals, s.Returning) : null;
 }
+
+/// <summary>A function-prototype-name and the externalized name of the function it names (ISO §2023:12.3.8.4 GR2 and GR11, literal-5 when
+/// the specifier has an AS phrase).</summary>
+internal sealed record FunctionPrototypeExternalName(string Word, string Externalized);

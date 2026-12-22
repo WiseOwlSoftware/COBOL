@@ -308,4 +308,59 @@ public sealed class ConformanceCheckingSuboptionTests
             END OBJECT.
             END CLASS CCSS.
             """, "COBOL0829");
+
+    /// <summary>§2023:9.3.9 over a method-name inherited from two superclasses: PIC 9(4) and PIC 9(5), and neither method conforms to the
+    /// other (COBOL2791).</summary>
+    [Fact]
+    public void TwoInheritedMethodsOfOtherDescriptions_AreCheckedOnly_WithTheSuboptionOn() =>
+        OnRefusesOffCompiles(
+            """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. CCSTW.
+            PROCEDURE DIVISION.
+            MAIN.
+                STOP RUN.
+            END PROGRAM CCSTW.
+
+            IDENTIFICATION DIVISION.
+            CLASS-ID. CCSA.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. M.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 L PIC 9(4).
+            PROCEDURE DIVISION USING L.
+            MAIN.
+                DISPLAY L.
+            END METHOD M.
+            END OBJECT.
+            END CLASS CCSA.
+
+            IDENTIFICATION DIVISION.
+            CLASS-ID. CCSC.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. M.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 L PIC 9(5).
+            PROCEDURE DIVISION USING L.
+            MAIN.
+                DISPLAY L.
+            END METHOD M.
+            END OBJECT.
+            END CLASS CCSC.
+
+            IDENTIFICATION DIVISION.
+            CLASS-ID. CCSD INHERITS FROM CCSA CCSC.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS CCSA
+                CLASS CCSC.
+            END CLASS CCSD.
+            """, "COBOL2791");
 }

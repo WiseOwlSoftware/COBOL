@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.33.2-3",
+ "rule-digest": "6c5d7c7ff1d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber",
+ "test-ref": "conformance:cases/8.5.1.3.2-Level-numbers/pb485_level_number_legal_forms; conformance:cases/13.18.33-Level-number/SR-13_18_33_3-3",
+ "notes": "Two-digit 01 to 09 and one-digit 1 are the same levels (§2014:13.18.33.2 SR3): L9 nests only if 09 is level 9, and ONEV prints only if 1 opens a record."
+}

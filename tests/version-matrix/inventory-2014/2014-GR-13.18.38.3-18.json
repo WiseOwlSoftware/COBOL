@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.38.3-18",
+ "rule-digest": "a899b02e045a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#GrowTo; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#NoValueSeed; src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit",
+ "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-GR-13_18_38_3-18; conformance:cases/13.18.38-OCCURS/pb1267_dyn_initialized_seed",
+ "notes": "§2014:13.18.38.3 GR18. Named items of a new element are initialized (pb1267_dyn_initialized_seed); FILLER with and without VALUE is too, in the referenced, intermediate and SET-created elements (placed case)."
+}

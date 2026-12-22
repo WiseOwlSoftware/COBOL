@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.24.3-4",
+ "rule-digest": "4814d44170a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#Formats; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordPlans.cs#KindOf",
+ "test-ref": "conformance:cases/13.18.24@2014-FORMAT-clause/2014-GR-13_18_24_3-4; conformance:wiseowl/cases/13.16.22@2002-FORMAT-CLAUSE/format_external_representation",
+ "notes": "§2014:13.18.24.3 GR4. CHARACTER selects the character classes and signed numeric items of usage display and national: the placed program reads every kind of the list from the medium and restores it; format_external_representation shows the signed display item. The character kinds are represented as themselves."
+}

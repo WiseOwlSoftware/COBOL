@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.6.2-1",
+ "rule-digest": "2dc51316bc28",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDefinitionRules.cs#OoDefinitionRules.Screen; src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#ScreenBody",
+ "test-ref": "conformance:cases/13.6@2014-Local-storage-section/2014-SR-13_6_2-1; conformance:cases/13.5@2002-LOCAL-STORAGE-SECTION/g2-local-storage-placement; conformance:cases/13.6-Local-storage-section/pb1251-factory-local-storage; conformance:cases/13.6-Local-storage-section/pb1251-object-local-storage",
+ "notes": "§2014:13.6.2 SR1. Local storage stands in a program, function or method of a class (g2-local-storage-placement); refused in a factory and an instance definition (the pb1251 pair) and in the method prototype of an interface (the placed refusal)."
+}

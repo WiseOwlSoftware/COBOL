@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.3-2",
+ "rule-digest": "87d6df713eb3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindLengthFamily; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#CobolInspect.Tally",
+ "test-ref": "conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_3-2; conformance:cases/8.5.1.4-Limitations-of-character-handling/l1c05_surrogate_halves_positions",
+ "notes": "§2014:8.5.1.3 GR2: each half of a surrogate pair is one position. Surrogate recognition would change the INSPECT tally 02, the LENGTH 02 and the truncation to N(1)."
+}

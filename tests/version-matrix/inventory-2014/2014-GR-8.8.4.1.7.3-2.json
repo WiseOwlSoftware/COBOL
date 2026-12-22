@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.7.3-2",
+ "rule-digest": "d88d89b4e862",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted; conformance:cases/8.8.4.8-Simple-omitted-argument-condition/GR-8_8_4_8_4-2",
+ "notes": "§2014:8.8.4.1.7.3 GR2: same words. Arm: IS NOT OMITTED is the one reversed condition, both ways (pb757 TWO lines; GR-8_8_4_8_4-2 PRESENT/OMITTED)."
+}

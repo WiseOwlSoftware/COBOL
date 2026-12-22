@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.60.3-23",
+ "rule-digest": "9570b8ede40e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ParseUsage; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ProgramPointerItem; src/WiseOwl.Cobol.Runtime/Control/ProgramPointer.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs#BindSetProgramAddress; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer",
+ "test-ref": "conformance:cases/13.18.60-USAGE/program_pointer; conformance:cases/8.4.3.13-Program-address-identifier/pb549_program_address_identifier; conformance:cases/14.9.4-CALL/pb6608_pointer_call_outermost",
+ "notes": "Arms: holds the address of a program and NULL (CALL through it prints SUB-CALLED); implementor representation (DOC-A.1-217); other languages is a permission with none declared; the address is an outermost program (pb6608 OUTERMOST would read CONTAINED)."
+}

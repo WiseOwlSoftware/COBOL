@@ -39,8 +39,14 @@ public sealed class ValueClauseScreenTests
     /// <summary>The editions that have the CONSTANT RECORD clause, a COBOL-2014 introduction (VCR row 7.48): at 2002 it is COBOL0900, so a rule about its content does not apply there.</summary>
     private static readonly int[] WithConstantRecord = [2014, 2023];
 
-    /// <summary>The sign rule's phrase, every edition's (§2023:13.18.63.3 SR3; at COBOL-85 §1985:VI.5.15.3 SR2, kb/Work PB4950).</summary>
-    private const string SignRule = "requires a signed numeric or sign-bearing numeric-edited subject";
+    /// <summary>The sign rule, asked at every edition: until COBOL-2014 "the subject of the entry shall be a signed numeric data item"
+    /// (§2002:13.16.61.2 SR3, §2014:13.18.63.2 SR3; at COBOL-85 §1985:VI.5.15.3 SR2), and COBOL-2023 adds "a numeric-edited data item with a
+    /// representation of a sign" (§2023:13.18.63.3 SR3).</summary>
+    private static void RejectsTheSign(string source)
+    {
+        Rejects(source, "requires a signed numeric subject", 85, 2002, 2014);
+        Rejects(source, "requires a signed numeric or sign-bearing numeric-edited subject", 2023);
+    }
 
     private static void Rejects(string source, string code, params int[] editions)
     {
@@ -135,7 +141,7 @@ public sealed class ValueClauseScreenTests
     {
         Rejects(Prog("VCS586A", "01 W PIC 9(2).\n   88 C-BIG VALUE 12345."), "COBOL1625");
         Rejects(Prog("VCS586B", "01 W PIC 9(2).\n   88 C-R VALUE 1 THRU 12345."), "COBOL1625");
-        Rejects(Prog("VCS586C", "01 W PIC 9(2).\n   88 C-N VALUE -1."), SignRule);
+        RejectsTheSign(Prog("VCS586C", "01 W PIC 9(2).\n   88 C-N VALUE -1."));
         Rejects(Prog("VCS586D", "01 W PIC 9(2)V9.\n   88 C-F VALUE 1.25."), "COBOL1625");
         Rejects(Prog("VCS586E", "01 W PIC 9(2).\n   88 C-T VALUE 1 WHEN SET TO FALSE 500."), "COBOL1625", Post85);
     }
@@ -143,6 +149,26 @@ public sealed class ValueClauseScreenTests
     [Fact]
     public void Level88Literal_AtTheRangeBoundaries_Compiles() =>
         Accepts(Prog("VCS586F", "01 W PIC S9(2)V9.\n   88 C-ALL VALUE -99.9 THRU 99.9.\n   88 C-Z VALUE 0.\n01 U PIC 9(2).\n   88 U-TOP VALUE 99."));
+
+    /// <summary>A national or boolean literal for a subject of another class: the message cites the rule of the SUBJECT in the edition in
+    /// force, SR2 of a numeric one and SR4 of an alphanumeric one. A numeric-edited subject has its own rules in COBOL-2023 (SR6, SR7);
+    /// before it, its class is the one its usage gives it (SR4, or SR5 with usage national).</summary>
+    [Theory]
+    [InlineData("PIC 9(2)", "N\"12\"", "§2002:13.16.61.2 SR2", "§2014:13.18.63.2 SR2", "§2023:13.18.63.3 SR2")]
+    [InlineData("PIC 9(2)", "B\"10\"", "§2002:13.16.61.2 SR2", "§2014:13.18.63.2 SR2", "§2023:13.18.63.3 SR2")]
+    [InlineData("PIC X(2)", "N\"AB\"", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR4")]
+    [InlineData("PIC X(2)", "B\"10\"", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR4")]
+    [InlineData("PIC A(2)", "N\"AB\"", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR4")]
+    [InlineData("PIC XBX", "B\"101\"", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR4")]
+    [InlineData("PIC Z9", "B\"10\"", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7")]
+    [InlineData("PIC Z9 USAGE NATIONAL", "B\"10\"", "§2002:13.16.61.2 SR5", "§2014:13.18.63.2 SR5", "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7")]
+    public void NationalOrBooleanLiteral_OfAnotherClass_CitesTheRuleOfTheSubject(string description, string literal, string y2002, string y2014, string y2023)
+    {
+        string source = Prog("VCS7893", $"01 W {description} VALUE {literal}.");
+        Rejects(source, $"own category (ISO {y2002})", 2002);
+        Rejects(source, $"own category (ISO {y2014})", 2014);
+        Rejects(source, $"own category (ISO {y2023})", 2023);
+    }
 
     // ── §2023:13.18.63.3 SR2 / SR3 / SR4 — ALL FORMATS: format 4, the report section ────────────
 
@@ -175,7 +201,7 @@ public sealed class ValueClauseScreenTests
     public void ReportLiteral_OutsideThePrintableItemsRange_IsRejected()
     {
         Rejects(Report("VCSR1", "        03  COLUMN 1 PIC 9(2) VALUE 12345."), "COBOL1625");
-        Rejects(Report("VCSR2", "        03  COLUMN 1 PIC 9(2) VALUE -3."), SignRule);
+        RejectsTheSign(Report("VCSR2", "        03  COLUMN 1 PIC 9(2) VALUE -3."));
         // SR2's class half: before the funnel this leaked Roslyn CS0103 against the generated C#.
         Rejects(Report("VCSR3", "        03  COLUMN 1 PIC 9(2) VALUE \"AB\"."), "COBOL1657");
     }

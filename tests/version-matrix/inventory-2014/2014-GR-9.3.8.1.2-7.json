@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.8.1.2-7",
+ "rule-digest": "63ad963e8598",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameType; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#SignatureDifference; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#StrongTypeViolation",
+ "test-ref": "conformance:cases/9.3.8.1@2014-Conformance-for-object-orientation/2014-GR-9_3_8_1_2-7; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-strong-type-other-name; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-strong-type-vs-plain-group; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-strong-type-returning-other; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb1012-strong-type-factory-strong-one-side; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05_oo_strong_type_same_type; conformance:cases/9.3.8.2-Conformance-for-object-orientation/GR-9_3_8_2_3-7",
+ "notes": "§2014:9.3.8.1.2 GR7. Different types refused (l1c05-oo-strong-type-other-name, -returning-other); strong in interface-2 only (l1c05-oo-strong-type-vs-plain-group); strong in interface-1 only (the placed refusal, the implementing method strongly typed, COBOL0841); the same type accepted (l1c05_oo_strong_type_same_type, GR-9_3_8_2_3-7)."
+}

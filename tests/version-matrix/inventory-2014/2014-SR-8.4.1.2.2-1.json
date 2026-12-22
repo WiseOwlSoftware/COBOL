@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.2.2-1",
+ "rule-digest": "96daecabc503",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#DataItemNamed; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#qualification; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ReadSubscripts",
+ "test-ref": "conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-1; conformance:cases/8.4.2.3-Subscripts/l1c32_subscript_qualified_names",
+ "notes": "§2014:8.4.1.2.2 SR1, a cross-reference to §2014:8.4.1.1. Arms: qualified data-name with a subscript (2002-SR-8_4_1_2_2-1 prints B, Z: the wrong qualification changes a line); qualified condition-name with a subscript (l1c32, lines S-1 T / S-2 F / S-4 F)."
+}

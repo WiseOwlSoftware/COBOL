@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.8-p1",
+ "rule-digest": "f72cbae0ddc7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceConformsTo",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.3.8-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-9.3.8-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph tells the reader that conformance has several meanings and which applies to object orientation, and its NOTE says when checking happens (§2014:9.3.8 p1). What conforms is stated by the interface conformance rules and the statements that check them."
+}

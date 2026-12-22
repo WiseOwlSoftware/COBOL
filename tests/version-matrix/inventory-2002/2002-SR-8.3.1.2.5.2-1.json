@@ -3,6 +3,6 @@
  "rule-digest": "e75155955975",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#FigurativeAssociation.GateAllZeroAsNumeric; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValueLiteralScreen.ValidateValueCategory",
- "test-ref": "conformance:cases/8.3.1.2.5@2002-FIGURATIVE-CONSTANT-VALUES/suite02-value-all-zeros-condition-name-flagged; conformance:cases/8.3.1.2.5@2002-FIGURATIVE-CONSTANT-VALUES/suite02-value-all-zeros-condition-name-control",
+ "test-ref": "conformance:cases/8.3.1.2.5@2002-FIGURATIVE-CONSTANT-VALUES/suite02-value-all-zeros-condition-name-flagged; conformance:cases/8.3.1.2.5@2002-FIGURATIVE-CONSTANT-VALUES/suite02-value-all-zeros-condition-name-control; conformance:cases/14.9.4-CALL/pb7982_call_cancel_figurative_program_name; conformance:cases/14.9.4-CALL/pb7982_figurative_program_names_2002",
  "notes": "§2002:8.3.1.2.5.2 SR1a. Flagged case (refuse-at 2002, COBOL0902) run at --std 2002: 88 G-ZE VALUE ALL ZEROS on a numeric item is refused COBOL0902 citing §2002:8.3.1.2.5.2 SR1a; the control with ZEROS (no ALL) runs and MATCHes (MAIN). SR1b defers to each rule that prohibits a figurative constant."
 }

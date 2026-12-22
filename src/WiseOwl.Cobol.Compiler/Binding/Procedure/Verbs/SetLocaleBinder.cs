@@ -130,7 +130,8 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
     {
         bool userDefault = ctx.CobolWords.Is(sl.formatWord(1).GetText(), "USER-DEFAULT");
         var target = sl.setReceivingIdentifier().dataReference();   // a data reference: BindSet refused any other form
-        if (host.Expr.ResolveReceiving(target) is not { } place || place.Item.Pic?.Category is not PicCategory.Pointer)
+        if (host.Expr.ResolveReceiving(target) is not { } place) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+        if (place.Item.Pic?.Category is not PicCategory.Pointer)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"SET {WrittenSource.Of(target)} TO LOCALE {(userDefault ? "USER-DEFAULT" : "LC_ALL")}: identifier-11 shall "
                 + $"reference an elementary data item of category data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR27", "§2023:14.9.39.3 SR28", y2014: "§2014:14.9.35.2 SR28")})");

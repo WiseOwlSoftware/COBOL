@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.3.3-2",
+ "rule-digest": "9a85b899d0c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Append; src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#FigurativeChar; src/WiseOwl.Cobol.Compiler/Binding/LiteralEnvironment.cs#HighValue",
+ "test-ref": "conformance:cases/8.8.3-Concatenation-expressions/literal_concat; conformance:cases/8.8.3-Concatenation-expressions/pb1406_concat_word_operands; conformance:cases/12.3.7-SPECIAL-NAMES/pb3218-class-zero-length-concatenation; conformance:cases/12.3.7-SPECIAL-NAMES/pb3218-alphabet-zero-length-concatenation",
+ "notes": "§2014:8.8.3.3 GR2. The value is the concatenation of the operands: literal_concat (CHAIN and FIG lines), pb1406 (W1 to W3). Two zero-length operands give a zero-length literal: the two pb3218 cases refuse \"\" & \"\" where a zero-length literal is forbidden, and would compile if the value were one space."
+}

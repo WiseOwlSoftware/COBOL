@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.8-2",
+ "rule-digest": "d3a084e48750",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.8-2; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#LocaleCollation",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions; conformance:cases/15.51.4-Returned-value-rules/pb107_locale_compare_settings",
+ "notes": "§2014:A.4.8 item 2. Claimed: the locale comparison results of the two cases change if the locale were not applied."
+}

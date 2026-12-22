@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.8.2-p4",
+ "rule-digest": "6cc7d3daf671",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.8.2-p4",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.1.8.2-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence leaves the actual time at which the resources of a variable-length item are freed to the implementor, and Annex A.1 does not require it to be documented (§2014:8.5.1.8.2 p4; §2014:A.1 item 202), so no behaviour of any compiler makes it false; persistence is carried by 2014-GR-8.5.1.8.2-p2."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-11",
+ "rule-digest": "d95b279fc956",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-11; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses",
+ "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms",
+ "notes": "§2014:A.4.10 item 11. Claimed. NEXT GROUP clause: the blank lines and line numbers of pb957 shift."
+}

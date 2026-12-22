@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.7.2-14",
+ "rule-digest": "1c08d3830c61",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ReportUnanswered; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveProgram; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Configuration.cs#BindProgramSpecifier; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolvePrograms",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-14; conformance:cases/8.3.2.2-User-defined-words/pb237_program_prototype; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-10; conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb2103_structure_compared_by_definition; conformance:cases/12.3.8-REPOSITORY/pb1086-program-specifier-no-information; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-14-2; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-14-legal",
+ "notes": "§2014:12.3.7.2 SR14 \"Literal-4, if specified, or program-prototype-name-1, if literal-4 is not\". Prototype in the group, literal-4 naming it (pb237_program_prototype); definition specified earlier (GR-12_3_8_4-10); external repository (pb2103_structure_compared_by_definition); none of them refused (pb1086). Placed: literal-4 that names nothing is refused although the word names a program; a definition that follows the specifier does not count (COBOL5962); the control prints REAL."
+}

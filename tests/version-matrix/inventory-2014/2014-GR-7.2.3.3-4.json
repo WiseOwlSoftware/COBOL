@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.3.3-4",
+ "rule-digest": "3f26ca380bbb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStates",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/pb1357_replace_also_last; conformance:cases/7.2.4-REPLACE/GR-7_2_4_4-4",
+ "notes": "§2014:7.2.3.3 GR4. Arms: active, inactive (queued, popped by LAST OFF), canceled (pb1357: the [CCBB]/[AABB]/[X1-X2-] lines change; GR-7_2_4_4-4 prints B1, B0, A1). Both pass at --std 2014."
+}

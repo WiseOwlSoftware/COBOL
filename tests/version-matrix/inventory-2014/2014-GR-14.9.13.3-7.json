@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.13.3-7",
+ "rule-digest": "ba08b555438a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindMethodGoback; src/WiseOwl.Cobol.Runtime/Control/Signals/MethodReturn.cs; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
+ "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2exi03_exit_method_returning; conformance:cases/14.8.13@2002-EXIT-STATEMENT/2002-GR-14_8_13_3-7",
+ "notes": "§2014:14.9.13.3 GR7. Arms: the method ends and returns to INVOKE; the RETURNING value is the result."
+}

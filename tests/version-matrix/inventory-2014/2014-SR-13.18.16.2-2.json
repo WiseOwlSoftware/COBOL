@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.16.2-2",
+ "rule-digest": "0c0b43559109",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#IsReportSectionOnlyName",
+ "test-ref": "conformance:cases/13.18.16-CONTROL/pb205-control-operand-report-section; conformance:cases/13.16.15@2002-CONTROL-CLAUSE/2002-SR-13_16_15_2-1",
+ "notes": "pb205 (one violation, citing §2014:13.18.16.2) refuses a report section item; a working-storage operand is accepted. Probes of a report group name, a sum counter and a qualified report item are refused the same way."
+}

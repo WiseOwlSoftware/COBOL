@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.7.2-7",
+ "rule-digest": "7278804e7574",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Validate",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-7; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-7-2; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-7-3",
+ "notes": "§2014:12.3.7.2 SR7 \"Interface-name-3, class-name-4, and interface-name-4 shall be defined in the\". Each of the three names SR7 requires of an interface expansion is refused when its specifier is removed (placed, COBOL2240, one each); the controls run."
+}

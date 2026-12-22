@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.17.3-3",
+ "rule-digest": "545085787d3f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#TryHoldDefault",
+ "test-ref": "conformance:cases/13.18.17@2014-DEFAULT-clause/2014-GR-13_18_17_3-3; conformance:cases/13.16.16@2002-DEFAULT-clause/2002-GR-13_16_16_3-3-2",
+ "notes": "§2014:13.18.17.3 GR3. An entry with no DEFAULT clause (2002-GR-13_16_16_3-3-2); the DEFAULT NONE value and an item without VALUE, including one with VALUE, defaulting by category (the placed program, read through VALIDATE-STATUS)."
+}

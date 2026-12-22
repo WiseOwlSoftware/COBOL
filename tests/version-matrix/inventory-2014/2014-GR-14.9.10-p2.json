@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.10-p2",
+ "rule-digest": "5df24e4e616f",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility; docs/CONFORMANCE.md#A.4.2",
+ "test-ref": "conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal; conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-positioned",
+ "notes": "§2014:14.9.10 p2 belongs to screen handling, optional under §2014:A.4.1 and not claimed (docs/conformance, row A.4.2). Refused at 2014 with COBOL1707 and COBOL1560."
+}

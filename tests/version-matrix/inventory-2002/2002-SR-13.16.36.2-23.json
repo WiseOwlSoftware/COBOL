@@ -1,7 +1,7 @@
 {
  "rule-id": "2002-SR-13.16.36.2-23",
  "rule-digest": "adef351a29aa",
- "test-ref": "conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition; conformance:cases/13.15-Report-group-description/pb565_report_repeating_entry",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition; conformance:cases/13.15-Report-group-description/pb565_report_repeating_entry; conformance:cases/13.18.38-OCCURS/pb7850-step-over-nested-lines; conformance:cases/13.18.38-OCCURS/pb7850-step-over-relative-repetitions; conformance:cases/13.18.38-OCCURS/pb7850-step-over-mixed-lines; conformance:cases/13.18.38-OCCURS/pb7850-step-over-nested-columns; conformance:cases/13.18.38-OCCURS/pb7850-step-over-multiple-column; conformance:cases/13.18.38-OCCURS/pb7850_step_keeps_repetitions_apart",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

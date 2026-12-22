@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.7.2-p3",
+ "rule-digest": "16f69d237722",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.1.7.2-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-9.1.7.2-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The one sentence is a permission: the bytes reserved for a relative record may differ from its description, so an equal, a larger and a smaller reservation all conform (§2014:9.1.7.2 p3)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.9.6.3-2",
+ "rule-digest": "f9f4a74c9307",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ScreenEntryConvention",
+ "test-ref": "conformance:cases/11.9.7-ENTRY-CONVENTION/pb232_entry_convention_cobol; conformance:cases/8.3.2.2-User-defined-words/l1c06_entry_convention_oo; conformance:cases/11.9.7-ENTRY-CONVENTION/GR-11_9_7_4-2",
+ "notes": "§2014:11.9.6.3 GR2 with §2014:8.3.1.1.1. Arms: program-names: pb232_entry_convention_cobol (CALL \"w56ecin\" reaches W56ECIN). method-names: l1c06_entry_convention_oo (INVOKE \"sayhi\" reaches SayHi). Other aspects are implementor-defined."
+}

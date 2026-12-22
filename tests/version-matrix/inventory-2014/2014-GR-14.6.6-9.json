@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.6-9",
+ "rule-digest": "c9b54c882d82",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Locale; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromLocale",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return; conformance:cases/14.6.4-Item-identification/pb1123_locale_current_at_editing",
+ "notes": "§2014:14.6.6 rule 9. Arms: return from a program (OUTER-2=< after the callee's SET; restoring prints >); from a function (pb1123 L2 edits in the locale the function left); from a method, probe only (draft printed BEFORE > / AFTER <). MATCH at 2014."
+}

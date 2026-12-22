@@ -12,8 +12,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// that makes an item a bit or national group — was in NEITHER, so <c>01 R TYPE T</c> over a
 /// <c>GROUP-USAGE NATIONAL</c> template bound as an ORDINARY alphanumeric group with the wrong class, the
 /// wrong category and the wrong LENGTH, silently. A classification that every stored field
-/// MUST carry turns the next such field from a silent omission into a compile-time-visible choice, and
-/// <c>DescriptionCopyCompletenessDriftTests</c> makes the choice behaviourally true.</para></summary>
+/// MUST carry turns the next such field from a silent omission into a visible choice.</para>
+/// <para>⛔ A CLAUSE OF THE ENTRY IS A FIELD OF THE ITEM. A clause recorded anywhere else (a side table keyed by the written entry) is
+/// outside this shape, and a copy loses it: the validation-clauses are the one field <see cref="DataItem.Validation"/>, a list of every clause of
+/// the group.</para></summary>
 [Flags]
 public enum DescriptionCopyKind
 {
@@ -43,14 +45,13 @@ public enum DescriptionCopyKind
     MemberOnly = 4,
 
     /// <summary>Not a verbatim copy — a copier WRITES it as the PROVENANCE of a copied clause
-    /// (<see cref="DataItem.ValueCopiedFrom"/>, <see cref="DataItem.ExternalFromType"/>). The drift test
-    /// therefore neither requires it to equal the source's value nor requires it to stay default.</summary>
+    /// (<see cref="DataItem.ValueCopiedFrom"/>, <see cref="DataItem.ExternalFromType"/>).</summary>
     CopyWritten = 8,
 
     /// <summary>A data description clause carried by every ENTRY copy (TYPE subject, SAME AS subject, reproduced
     /// subordinate — it is in neither GR-1 exclusion list) but NOT onto a COMPILER TEMPORARY
-    /// (<see cref="DescriptionCopyScope.CompilerTemp"/>): the VALUE clause in both its spellings, ANY LENGTH, and
-    /// BASED (§2023:13.18.5 — a temporary is storage the pre-op creates, never a template awaiting an address).
+    /// (<see cref="DescriptionCopyScope.CompilerTemp"/>): the VALUE clause in both its spellings, the validation-clauses (a temporary is
+    /// the operand of no VALIDATE statement), ANY LENGTH, and BASED (§2023:13.18.5 — a temporary is storage the pre-op creates, never a template awaiting an address).
     /// A temporary is the ISO §2023:8.4.3.2.4 GR1 / §2023:8.4.3.4.4 GR1 / §2023:14.9.25.4 GR1 item whose content is always
     /// STORED by the pre-op that creates it before anything reads it, so an initial value is unobservable — and a
     /// Format-2 VALUE's FROM subscripts would address an OCCURS a temp's root never reproduces; ANY LENGTH is a
@@ -61,7 +62,7 @@ public enum DescriptionCopyKind
 
 /// <summary>WHICH description copy <c>DataBinder.CopyEntryDescription</c> is performing — the one axis on which
 /// the ISO rules make the copies differ. Every data description copy in the compiler names one of these; none
-/// spells its own field list (<c>DescriptionCopyCompletenessDriftTests</c>).</summary>
+/// spells its own field list.</summary>
 public enum DescriptionCopyScope
 {
     /// <summary>The subject of a TYPE clause (ISO §2023:13.18.57.4 GR1): every clause but alignment.</summary>
@@ -84,11 +85,7 @@ public enum DescriptionCopyScope
 /// <summary>⛔ REQUIRED ON EVERY STORED <see cref="DataItem"/> PROPERTY. Declares what the field is to the
 /// ONE description copy (<c>DataBinder.CopyEntryDescription</c>, and the <c>TypeExpansion.CloneItem</c>,
 /// <c>CompilerTemps.Create</c> and <c>CompilerTemps.CloneNode</c> that funnel through it) and WHY, so the classification is made where the field is declared rather than
-/// inferred from a list somewhere else.
-/// <para><c>DescriptionCopyCompletenessDriftTests</c> (Unit) fails when a stored property has no attribute,
-/// when a <see cref="DescriptionCopyKind.Clause"/> / <see cref="DescriptionCopyKind.Alignment"/> field is not
-/// actually transferred by the copy, and when a <see cref="DescriptionCopyKind.None"/> /
-/// <see cref="DescriptionCopyKind.MemberOnly"/> field IS.</para></summary>
+/// inferred from a list somewhere else.</summary>
 /// <param name="Kind">What the field is to the copy.</param>
 /// <param name="Reason">The clause and rule that put it in that class — the ISO §/GR, or the pass that owns
 /// the fact for a post-build value. Never empty.</param>

@@ -110,26 +110,27 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 || (c.reportColumnClause()?.reportColumnOperand().Length ?? 0) > 1);
             if (!repeating)
                 Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"{where}: a VARYING clause requires the entry to also "
-                    + $"contain an OCCURS clause or a multiple LINE or multiple COLUMN clause (ISO §2023:13.18.64.3 SR1{Since2002})");
+                    + $"contain an OCCURS clause or a multiple LINE or multiple COLUMN clause ({VaryingRule(1)})");
             foreach (var spec in specs)
             {
                 string name = spec.cobolWord().GetText();
+                using (Edition.At(spec.cobolWord())) _d.Words.DeclareUserWord(name, UserWordKind.DataName);   // §2023:8.3.2.2
                 var declared = counters.Declare(spec.cobolWord());
                 if (declared == VaryingCounterDeclaration.TwiceInEntry)
                     Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"{where} VARYING '{name}': the counter is defined twice in "
                         + "this entry; data-name-1 shall not be defined elsewhere in the source element, except as "
                         + "data-name-1 in another VARYING clause of an entry not subordinate to the subject of the "
-                        + $"current entry (ISO §2023:13.18.64.3 SR2{Since2002})");
+                        + $"current entry ({VaryingRule(2)})");
                 else if (declared == VaryingCounterDeclaration.DeclaredAbove)
                     Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"{where} VARYING '{name}': an entry above this one already "
                         + "defines the counter in its VARYING clause; a reuse of the name is permitted only in an entry "
-                        + $"not subordinate to the subject of the current entry (ISO §2023:13.18.64.3 SR2{Since2002})");
+                        + $"not subordinate to the subject of the current entry ({VaryingRule(2)})");
             }
             foreach (var spec in specs)
                 if (spec.FROM() is not null && counters.OwnCounterWhere(n => HasWord(spec.arithmeticExpression(0), n)) is { } hit)
                     Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"{where} VARYING '{spec.cobolWord().GetText()}': the "
-                        + $"counter '{hit}' shall not be referenced in arithmetic-expression-1 of the same VARYING clause (ISO "
-                        + $"§2023:13.18.64.3 SR3{Since2002})");
+                        + $"counter '{hit}' shall not be referenced in arithmetic-expression-1 of the same VARYING clause "
+                        + $"({VaryingRule(3)})");
             counters.EndEntry(level);
         }
     }

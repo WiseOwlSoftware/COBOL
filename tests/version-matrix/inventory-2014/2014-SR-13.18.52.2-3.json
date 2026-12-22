@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.52.2-3",
+ "rule-digest": "169b99e2dd57",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckCodeSetRecordItemsPass.cs#CheckCodeSetRecordItemsPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckCodeSetRecordItemsPass.cs#CheckSelectedRecordSigns; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#CodeSetRecordClass",
+ "test-ref": "conformance:cases/13.18.52@2014-SIGN-clause/2014-SR-13_18_52_2-3; conformance:cases/13.18.52-SIGN/pb536-code-set-signed-without-separate; conformance:cases/13.18.52-SIGN/pb7871-code-set-select-when-no-sign-clause; conformance:cases/13.18.52-SIGN/pb7871-code-set-select-when-not-separate; conformance:cases/13.18.52-SIGN/pb7871-code-set-select-when-signed-comp; conformance:cases/13.18.52-SIGN/pb7871_code_set_select_when_sign_separate",
+ "notes": "§2014:13.18.52.2 SR3. Arms: a signed item with no SIGN clause refused; SIGN without SEPARATE refused, without SELECT WHEN (the placed case) and with it; a signed binary item refused; SIGN SEPARATE accepted."
+}

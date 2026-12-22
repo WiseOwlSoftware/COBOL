@@ -191,18 +191,20 @@ internal static class ClassConditionModel
     /// <para>The strongly-typed-group arm keeps its own catalog entry (the COBOL1533 strong-typing family,
     /// which is split by rule); the class and variable-length-group arms share this one. SR1 is therefore ONE
     /// rule reported through two codes, stated here so it is not re-argued.</para></summary>
-    public static string? Sr1Refusal(BoundOperand op)
+    public static string? Sr1Refusal(BoundOperand op, EditionInfo edition)
     {
+        // Class message-tag is COBOL-2023's (§2002:8.8.4.1.3.2 SR1 and §2014:8.8.4.1.3.2 SR1 name the other three classes).
+        string classes = edition.Choose("index", "index, message-tag, object, or pointer", y2002: "index, object, or pointer", y2014: "index, object, or pointer");
         if (op is BoundFieldOperand f)
         {
             var item = f.Place.Item;
             if (ItemCategory.IsIndexMessageTagObjectOrPointer(item))
-                return "a data item of class index, message-tag, object, or pointer";
+                return $"a data item of class {classes}";
             if (item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
                 return "a variable-length group";
         }
         return IntrinsicArgumentRules.ClassOf(op) is CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer
-            ? "an operand of class index, message-tag, object, or pointer"
+            ? $"an operand of class {classes}"
             : null;
     }
 

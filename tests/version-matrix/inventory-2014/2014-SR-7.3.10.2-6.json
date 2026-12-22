@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.10.2-6",
+ "rule-digest": "4ca719a910e5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1364-when-other-trailing-text-after-match; conformance:cases/7.3.13-EVALUATE/gl2m2_evaldir_directives_in_text",
+ "notes": "§2014:7.3.10.2 SR6. Text-2 on the WHEN OTHER line is refused (pb1364, COBOL2649; the one violation of that program); text-2 on new lines is accepted (gl2m2 'A3 NESTED-EVAL-OTHER')."
+}

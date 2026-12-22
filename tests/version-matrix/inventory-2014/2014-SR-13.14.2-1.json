@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.14.2-1",
+ "rule-digest": "99ab2cc9aa5b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportClauseNameRule; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ScreenReportClauseNames",
+ "test-ref": "conformance:cases/13.14-Report-description/pb1285-report-in-no-clause; conformance:cases/13.14-Report-description/pb1285-report-in-two-clauses; conformance:cases/13.14-Report-description/SR-13_14_3-1",
+ "notes": "§2014:13.14.2 SR1. Arms: no REPORT clause refused, two refused (COBOL2714), exactly one runs."
+}

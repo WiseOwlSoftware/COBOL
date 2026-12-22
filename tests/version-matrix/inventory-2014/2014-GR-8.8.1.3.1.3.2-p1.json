@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.3.1.3.2-p1",
+ "rule-digest": "7fbba950d960",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#NumericRenderer.SidiRoundingOf",
+ "test-ref": "conformance:cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/2014-GR-8_8_1_3_1_3_2-p1",
+ "notes": "§2014:8.8.1.3.1.3.2 p1. Comparison (CMP lines), function argument (ARG lines) and move (MOV lines); both halves tell even rounding from truncation and from away-from-zero."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.4-L3.3",
+ "rule-digest": "de8df2b335c5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#CobolSizeError; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#FatalAmbientGates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitArgOrPlain",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-L3_4; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_pow_range",
+ "notes": "§2014:14.7.4 GRL3.3. If the intermediate overflow set no condition, 2002-GR-14_6_4-L3_4 would print NOT SIZE ERROR and END. Arms: overflow, no phrase, standard arithmetic: 2002 case; standard-decimal overflow and underflow with no phrase: probe only (draft matches); underflow with a phrase: pb145. retired-witness: src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitArgOrPlain (EmitArgOrPlain is now EcRaiseSites.EmitArgOrPlain (kb/Work PB7884))"
+}
