@@ -122,6 +122,16 @@ internal sealed partial class OoEmitter
         int id = Ctx.Names.Ordinal(NameSequence.Invoke);
         var argList = ImmutableArray.CreateBuilder<EmitExpr>();
         var args = inv.Args ?? [];
+        // What the invocation tells the class of the object (§2023:9.3.6). An argument whose value depends on the kind of the parameter the object's method has waits in the
+        // carrier for the answer, which the invocation then records: that one is this call's own.
+        var presented = inv.Presented ?? m;
+        EmitExpr Invocation() => inv.Invocation is { } stated ? resolution.Invocation(b, stated) : NoInvocation(b);
+        Local? answered = null;
+        if (inv.Invocation is not null && args.Any(a => a.ConvertedForOtherKind is not null))
+        {
+            answered = b.NewLocal(NameStems.InvokeInvocation.At(id), RuntimeRefs.Types.MethodInvocation);
+            body.Add(b.LocalDecl(answered, b.Call(RuntimeRefs.MethodInvocation.ForOneCall, Invocation())));
+        }
         for (int i = 0; i < args.Count; i++)
         {
             var a = args[i];
@@ -152,7 +162,11 @@ internal sealed partial class OoEmitter
             }
             var tmp = b.NewLocal(NameStems.InvokeArgument.At(id, i), crossing);
             body.Add(b.LocalDecl(tmp, forwarded is null ? value : b.Conditional(Presence(), b.Default(crossing), value)));
-            argList.Add(b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Load(b.LocalAt(tmp))));
+            argList.Add(answered is not null && a.ConvertedForOtherKind is { } other
+                ? b.Call(RuntimeRefs.MethodInvocation.Content, b.Load(b.LocalAt(answered)), b.Constant(Int, i), b.Load(b.LocalAt(tmp)),
+                    b.Constant(new PrimitiveType(Primitive.Char), other.IsGroup ? MethodInvocation.GroupKind : MethodInvocation.ElementaryKind),
+                    ArgumentValue(b, tree, a with { Formal = other }, crossing, null))
+                : b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Load(b.LocalAt(tmp))));
             argList.Add(NoArea(b));
             argList.Add(Presence());
         }
@@ -162,7 +176,9 @@ internal sealed partial class OoEmitter
         if (inv.ReturningSource is { IsAnyLength: true, Pic: { } anyRetPic })
             argList.Add(inv.Returning is { } anyRecv ? ReceiverLength(b, tree, anyRecv) : b.Constant(Int, Math.Max(1, anyRetPic.Length)));
 
-        var call = InvokeCall(b, tree, inv, m, argList.ToImmutable());
+        if (presented.TakesInvocation) argList.Add(answered is not null ? b.Load(b.LocalAt(answered)) : Invocation());
+
+        var call = InvokeCall(b, tree, inv, presented, argList.ToImmutable());
         if (inv.ReturningSource is { } rs && inv.Returning is { } recv)
         {
             // GR8 — capture the result AT RETURN and store into identifier-4 LAST (the final effect of the INVOKE; every BY REFERENCE argument already holds the method's
@@ -191,7 +207,6 @@ internal sealed partial class OoEmitter
     /// an interface's prototype in the interface, any other in the type that renders its owner's definitions.</summary>
     private Call InvokeCall(EmitBuilder b, TreeEmission tree, BoundInvoke inv, OoMethodSymbol m, ImmutableArray<EmitExpr> args)
     {
-        string name = inv.MethodClrName!;
         switch (inv.Form)
         {
             case InvokeForm.Super:
@@ -206,7 +221,7 @@ internal sealed partial class OoEmitter
             }
             default:
             {
-                var recv = inv.Receiver ?? throw new InvalidOperationException($"OoEmitter: the instance INVOKE of '{name}' names no receiver");
+                var recv = inv.Receiver ?? throw new InvalidOperationException($"OoEmitter: the instance INVOKE of '{m.Name}' names no receiver");
                 var target = RequireNonNull(b, tree.Places.Read(recv), ObjectTypeOf(recv));
                 return b.Call(InvokedMethod(inv, m, recv), target, args);
             }
@@ -222,9 +237,9 @@ internal sealed partial class OoEmitter
     /// an accessor's class).</summary>
     private MethodRef InvokedMethod(BoundInvoke inv, OoMethodSymbol m, Place? receiver)
     {
-        string name = inv.MethodClrName ?? throw new InvalidOperationException($"OoEmitter: the INVOKE of '{m.Name}' names no C# method");
+        string name = m.ClrName;
         if (inv.ReceiverInterface is { } through) return MethodRefOf(CarrierTypes.OfInterface(through.Presenting(m).ClrName), name, m);
-        if (receiver?.Item.Pic?.ObjectRef is { IsClrInterface: true }) return MethodRefOf(ObjectTypeOf(receiver), name, m, typed: OverriddenRoot(m));
+        if (receiver?.Item.Pic?.ObjectRef is { IsClrInterface: true }) return MethodRefOf(ObjectTypeOf(receiver), name, m, typed: m.OverriddenRoot);
         if (m.Standard is not StandardMethod.None) return MethodRefOf(m.IsFactory ? RuntimeRefs.Types.__FACTORY_BASE : RuntimeRefs.Types.BASE, name, m);
         if (inv.ReceiverClass is { } resolvedIn) return MethodRefOf(DeclaringTypeOf(resolvedIn, m), name, m);
         if (_frame is { } f && m.Owner is not null)

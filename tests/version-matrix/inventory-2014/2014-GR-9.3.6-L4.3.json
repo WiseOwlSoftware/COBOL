@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-9.3.6-L4.3",
  "rule-digest": "802c39ca81c4",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
- "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism",
- "notes": "§2014:9.3.6 exact-match criteria (non-object-reference) only rank several methods of one name, which needs parametric polymorphism: optional (§2014:9.3.5.2), not claimed (docs/conformance 5/A.4.10 item 3), refused COBOL0822 at 2014."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#SameDescription; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.MethodSearch.cs#OoBindSearchedInvoke",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb7810_search_two_superclasses; conformance:cases/9.3.6-Method-invocation/pb7810_search_levels_and_factory; conformance:cases/9.3.6-Method-invocation/pb7810_search_through_interface; conformance:wiseowl/cases/9.3.6-Method-invocation/pb7812_subclass_of_another_module; conformance:wiseowl/cases/9.3.6-Method-invocation/pb7812_content_value_by_formal",
+ "notes": "§2014:9.3.6 exact-match criterion, the same clauses: a PIC X(4) argument by content binds the PIC X(4) method, a group the group method, and a JUSTIFIED item matches neither exactly. The exact-match criteria decide between the methods of several inherited classes (steps 1 and 2 come before 3 and 4), beside ranking the methods of one class, which parametric polymorphism would add (COBOL0822). kb/Work PB7810. retired-witness: conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism (it shows two methods of one name in one class refused, which is not what the criterion decides between two classes)"
 }

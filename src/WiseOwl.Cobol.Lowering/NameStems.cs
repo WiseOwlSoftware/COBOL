@@ -140,6 +140,7 @@ internal static class NameStems
     // ── INVOKE ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     public static readonly NameStem InvokeArgument = new("__iv", NameSequence.Invoke, Indices: 1);
     public static readonly NameStem InvokeResult = new("__ivr", NameSequence.Invoke);
+    public static readonly NameStem InvokeInvocation = new("__ivn", NameSequence.Invoke);
 
     // ── pointers ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     public static readonly NameStem PointerAmount = new("__ptrBy", NameSequence.Pointer);

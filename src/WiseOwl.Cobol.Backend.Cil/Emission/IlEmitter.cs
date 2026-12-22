@@ -211,6 +211,7 @@ internal static class IlEmitter
 
         public void DefineMembers(TypeDecl type, IlTypeDef def)
         {
+            refs.Enter(type, def);
             foreach (EmitType face in type.Interfaces) def.AddInterface(refs.Type(face));
             // and every interface those inherit, as C# lists it (ECMA-335 II.12.2), once
             foreach (IlType inherited in refs.InheritedInterfaces(type.Interfaces.OfType<RuntimeType>())) def.AddInterface(inherited);
@@ -432,6 +433,7 @@ internal static class IlEmitter
 
         public void PrintBodies(TypeDecl type, IlTypeDef def)
         {
+            refs.Enter(type, def);
             var lambdas = new IlLambdaHost(refs, def, document);
             FieldDecl[] instanceInits = [.. type.Fields.Where(f => !f.IsStatic && f.Initializer is not null)];
             foreach (EmitMember member in type.Members)

@@ -1,10 +1,12 @@
 *>--- conformance-case
-*> id: pb1499_interface_return_covariance
+*> id: pb7811_interface_return_covariance
 *> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5]
-*> accept: [2002, 2014]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
-      *> kb/Work PB1499 -- ISO 9.3.8.2.3 rule 5 a) (cite.py --check 9.3.8.2.3 "If the returning item in interface-2 is
+      *> kb/Work PB1499, PB7811 -- pb1499_interface_return_covariance as COBOL-2014 and 2023 have it written: O2..O4 return a
+      *> reference of another USAGE clause than the inherited MAKE, so of another method resolution signature, and
+      *> are declared without OVERRIDE (§2014:11.7.2 SR3 and SR4 a), §2023:11.7.3 SR3 and SR4 a)).  ISO 9.3.8.2.3 rule 5 a) (cite.py --check 9.3.8.2.3 "If the returning item in interface-2 is
       *> a universal object reference, the corresponding returning item in interface-1 is an object reference" ->
       *> OK 9.3.8.2.3 5) a)): where interface-2's RETURNING item is universal, interface-1's may be ANY object
       *> reference -- universal, class-typed, INTERFACE-typed or ACTIVE-CLASS.  Interface-1 is a class implementing
@@ -253,7 +255,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. MAKE OVERRIDE.
+       METHOD-ID. MAKE.
        DATA DIVISION.
        LINKAGE SECTION.
        01 R USAGE OBJECT REFERENCE KCV.
@@ -274,7 +276,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. MAKE OVERRIDE.
+       METHOD-ID. MAKE.
        DATA DIVISION.
        LINKAGE SECTION.
        01 R USAGE OBJECT REFERENCE IKCV.
@@ -293,7 +295,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. MAKE OVERRIDE.
+       METHOD-ID. MAKE.
        DATA DIVISION.
        LINKAGE SECTION.
        01 R USAGE OBJECT REFERENCE ACTIVE-CLASS.

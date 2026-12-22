@@ -26,13 +26,14 @@ A METHOD-ID specifies OVERRIDE, but no superclass defines a method with the same
 <!-- hand:cause -->
 A METHOD-ID paragraph carries the OVERRIDE phrase, but no superclass of the class defines a method with the same
 method resolution signature (the method's name and the descriptions of its parameters and returning item), so there is
-nothing to override. The cause is often a misspelled method name, a superclass method with other parameters, or an
-OVERRIDE copied into the class that defines the method first.
+nothing to override. The cause is often a misspelled method name, a superclass method with other parameters, an
+OVERRIDE copied into the class that defines the method first, or a returning item that is a reference to another class
+than the superclass method's. COBOL 2002 compares the name alone, so there a method that returns a subclass may be an override.
 [§2023:11.7.3 SR3](../../../standard/2023/clause-11/#11-7-3-sr3): "If the OVERRIDE phrase is specified, there shall be
 a method with the same method resolution signature as the method declared by this method definition defined in a
 superclass."
 
-To fix it, remove the OVERRIDE phrase from a method that is new in its class, or correct the name and parameters so
+To fix it, remove the OVERRIDE phrase from a method that is new in its class or has another signature, or correct the name and parameters so
 that they match the superclass method the method is meant to replace.
 <!-- /hand:cause -->
 

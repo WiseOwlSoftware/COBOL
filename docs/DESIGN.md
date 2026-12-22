@@ -1215,8 +1215,9 @@ Instance methods are `virtual` by default (COBOL forbids implicit hiding, §2023
 same class/category — so `ref` is conformant); RETURNING → C# return value. **Parametric polymorphism is DECLINED, not
 merely deferred** — an OPTIONAL element (ISO **§2023:9.3.5.3**, rule 7 "Parametric polymorphism is an optional feature in
 this Working Draft International Standard"; Annex **A.4.10 item 3**) whose support WiseOwl COBOL does not claim: a duplicate
-method name is refused BY NAME with `COBOL0822`, naming the facility and its A.4.10 item. (`PIC 9(4)`/`PIC 9(8)`
-both map to `long`, so a signature-keyed resolution would collide in the emitted type anyway.) This paragraph and the
+method name in one class is refused BY NAME with `COBOL0822`, naming the facility and its A.4.10 item. (`PIC 9(4)`/`PIC 9(8)`
+both map to `long`, so two methods of one class would collide in the emitted type anyway.) Two methods of one name in different
+classes of a lineage are not the option: docs/OO_DESIGN.md "Method resolution". This paragraph and the
 two `COBOL0822` emit sites cite the `cite.py --check`ed §2023:9.3.5.3.
 
 ### 10.4 The correctness blocker (resolved)
