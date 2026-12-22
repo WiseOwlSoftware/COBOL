@@ -2,7 +2,7 @@
 order: 15
 ---
 > ⚖ **DETERMINATION — the §2023:14.9.51.4 GR26 a)/b) boundary at LINAGE-COUNTER = page size** (kb/Work
-> PB686). GR26's two arms cannot both be honoured at that one counter value. Arm a) fires when the counter "is
+> PB686), and §2014:14.9.47.3 GR23 a)/b) in the same words. GR26's two arms cannot both be honoured at that one counter value. Arm a) fires when the counter "is
 > equal to or exceeds the page size"; arm b) is clamped to "equal to or exceeds the current value of the footing
 > start **and is less than the page size**". Both were verified against the PDF text layer (printed page 792) —
 > **this is the standard's own text, not a transcription defect.** Read literally, a WRITE landing the counter

@@ -3,7 +3,7 @@
   greater than the number of bytes in record-name-1, the content of the bytes that extend outside the end of
   record-name-1 are undefined"* (`cite.py --check 14.9.51.4 "the content of the bytes that extend outside the end of
   record-name-1 are undefined"` → OK 13)); §2023:14.9.35.4 GR15 says the same of REWRITE (`cite.py --check 14.9.35.4
-  "the content of the bytes that extend outside the end of record-name-1 are undefined"` → OK 15)). **The rule is the same at COBOL-2002 and the determination applies there too**:
+  "the content of the bytes that extend outside the end of record-name-1 are undefined"` → OK 15)). **The rule is the same at COBOL-2002 and at COBOL-2014 (§2014:14.9.47.3 GR13, §2014:14.9.33.3 GR15) and the determination applies there too**:
   §2002:14.8.47.3 GR12 (WRITE) and §2002:14.8.33.3 GR15 (REWRITE), each `cite.py --check` OK on "if the number of bytes to
   be written to the file is greater than the number of bytes in record-name-1", leave undefined what the 2002 Annex B.2 items 68
   and 48 call "The content of the bytes that extend beyond the end of the record" (2002 says "beyond", 2023 "outside"). **The NUMBER of
