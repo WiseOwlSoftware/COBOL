@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.7-7",
  "rule-digest": "48653d190792",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.7; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution.Advise",
+ "test-ref": "conformance:cases/9.1.15-Sharing-mode/ec_file_sharing_name_every_position",
+ "editions": "2014,2023",
+ "notes": "Claimed. The every-position program: the name in RAISE, WHEN, GOBACK RAISING, EXIT PROGRAM RAISING, USE and TURN. The procedure division header position cannot hold the name: §2023:14.2.2 SR7 (COBOL0858), covered by SR-14.2.2-7.",
  "enumerates": "none"
 }

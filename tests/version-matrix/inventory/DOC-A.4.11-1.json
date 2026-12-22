@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.11-1",
  "rule-digest": "0f24be9eef09",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportSectionEntries",
+ "test-ref": "conformance:cases/13.8-Report-section/FMT-13_8_2; conformance:cases/13.15-Report-group-description/GR-13_15_4-1",
+ "editions": "2014,2023",
+ "notes": "Claimed; a program with a REPORT SECTION compiles and its groups are presented.",
  "enumerates": "none"
 }
