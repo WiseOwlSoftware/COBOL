@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.1-p1",
+ "rule-digest": "c88449ba15c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/l1_perform_until_condition_forms; conformance:cases/8.8.4.6-Simple-switch-status-condition/l1_search_when_condition_forms; conformance:cases/8.8.4.11-Complex-Combined-conditions/w73a_xor_parenthesized_condition",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.1. Simple and complex conditions in parentheses."
+}

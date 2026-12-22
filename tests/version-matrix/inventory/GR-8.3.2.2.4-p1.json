@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.4-p1",
+ "rule-digest": "fd79f438fa3d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConditionNames.cs#DeclareConditionName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConfigurationNames.cs#DeclareSwitchCondition",
+ "test-ref": "conformance:cases/13.18.63-VALUE/SR-13_18_63_3-24; conformance:cases/13.18.63-VALUE/pb5215_group_condition_name_alphanumeric; conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.2.4 p1. Condition-names of a data item and of SPECIAL-NAMES switches."
+}

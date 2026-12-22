@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p1",
+ "rule-digest": "900b5f79be52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs#Decode",
+ "test-ref": "conformance:cases/8.1-Character-sets/GR-8_1_2-2",
+ "editions": "2002,2014,2023",
+ "notes": "Defines the computer’s coded character set; the obligations that use it are the rest of §2023:8.1.2."
+}

@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.4.6.11-p1",
  "rule-digest": "6da1a6dc94c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ObjectPropertyResolver.ResolveObjectProperty; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PropertyNames.cs#PropertyNames.DeclaresPropertySpecifier",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_10-p1; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-15; conformance:wiseowl/cases/8.4.6-Scope-of-names/SR-8_4_6_11-p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.4.6.11 p1. An undeclared property is refused COBOL0843. Declared in a containing element and used from the contained program: draft. add 2023 to 2002-SR-8_4_5_10-p1, 2002-SR-8_4_5_10-p1-legal (run at 2023: passes).",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

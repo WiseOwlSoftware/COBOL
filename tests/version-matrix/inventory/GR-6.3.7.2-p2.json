@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.3.7.2-p2",
+ "rule-digest": "31fbdbc3fd10",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Listing/Text/PageComposer.cs#PageComposer; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "unit:Listing2023Tests.ASlantLine_StartsAPage_AndAnAsteriskLineFollowsItsPredecessor",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.7.2 p2. The test compiles at 2023: page break only before the '/' line, which leads its page; the '*' line follows its predecessor."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.1.4.1-p2",
+ "rule-digest": "9a74eb347e85",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
+ "test-ref": "conformance:cases/14.9.12-DIVIDE/l1-divide-arithmetic-standard-binary; conformance:cases/15.3-Arguments/pb5891-standard-binary-argument",
+ "editions": "2014,2023",
+ "notes": "§2023:8.8.1.4.1: the float-to-SBIDI conversion exists only under ARITHMETIC IS STANDARD-BINARY, a processor-dependent element not claimed (docs/conformance/2/2.md); refused COBOL0806 at 2023."
+}

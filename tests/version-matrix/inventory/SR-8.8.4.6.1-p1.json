@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.8.4.6.1-p1",
  "rule-digest": "f41b8618d96c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchCondOf; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundAlterSwitches.cs#BoundSwitchCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#AnalyzeBareOperand; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Get; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4.6-Simple-switch-status-condition/l1_search_when_condition_forms; conformance:cases/8.8.4.6-Simple-switch-status-condition/pb1464_parenthesized_bare_conditions; conformance:wiseowl/cases/VI.6.3.1.4@1985-Switch-status-condition/pb6712-switch-mnemonic-as-condition",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.6.1: condition-names named for a SPECIAL-NAMES switch test its status. A mnemonic-name written as the condition is refused COBOL2318: probe only. Add 2023 to pb1464_parenthesized_bare_conditions (passes when run at 2023).",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"
