@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-C.1-p2",
+ "rule-digest": "51f62953d4cd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#Violation",
+ "test-ref": "unit:AnnexBCDriftTests.AnnexCLists_EqualTheSpec",
+ "editions": "2002,2014,2023",
+ "notes": "Notation of the C.2 list; carried by GR-C.2-p1 (unit AnnexBCDriftTests.AnnexCLists_EqualTheSpec)."
+}

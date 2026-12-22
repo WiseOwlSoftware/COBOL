@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.1-T2.9",
+ "rule-digest": "5e3c0c652035",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory",
+ "test-ref": "conformance:cases/13.18.60-USAGE/l1-display-pointer-operand; conformance:cases/13.18.60-USAGE/l1-display-program-pointer-operand; conformance:cases/13.16-Data-description/pb488-cond-var-class-pointer; conformance:cases/8.5.2.1-Classes-and-categories/GR-8_5_2_1-T2_9",
+ "editions": "2014,2023",
+ "notes": "Data-pointer and program-pointer are refused as class pointer (COBOL1694; pb488 conditional variable). Function-pointer is refused the same way: probe only."
+}

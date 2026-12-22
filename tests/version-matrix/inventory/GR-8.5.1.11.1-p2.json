@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.11.1-p2",
+ "rule-digest": "44fd4ab3e941",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#IsVariableLength",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/set_size",
+ "editions": "2014,2023",
+ "notes": "Defines fixed-length data item as the complement; its effect is in the rows that use the term, GR-8.5.1.12.1-p4 among them (§2023:8.5.1.12.1 'unless the other operand is a compatible group'). (§2023:8.5.1.12.1 \"unless the other operand is a compatible group\")"
+}

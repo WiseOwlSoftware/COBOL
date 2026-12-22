@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.9-T1.2",
+ "rule-digest": "9e0a6dfb7c76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence",
+ "test-ref": "conformance:cases/8.8.4.11-Complex-Combined-conditions/logical_xor",
+ "editions": "2023",
+ "notes": "§2023:8.8.4.9 Table: logical_xor 1T (one true), 2F (both true), 3F (both false)."
+}

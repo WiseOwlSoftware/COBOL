@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-A.4.1-p1",
+ "rule-digest": "b88a4a30acda",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#DiagnosticCatalog",
+ "test-ref": "unit:DeclinedFacilityAnnexDriftTests.EveryDeclinedDescriptor_AgreesWithTheConformanceRegisters",
+ "editions": "2014,2023",
+ "notes": "Obliges only for claimed optional elements; the functionality is carried by the rows of each claimed element and the claims in docs/conformance."
+}

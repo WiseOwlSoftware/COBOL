@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.17",
+ "rule-digest": "d22271953e31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.9.9-CONTINUE/continue_after; conformance:cases/14.9.9-CONTINUE/pb138_continue_after",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: a negative AFTER value raises the nonfatal condition and execution continues."
+}

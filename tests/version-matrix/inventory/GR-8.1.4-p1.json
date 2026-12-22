@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.4-p1",
+ "rule-digest": "219b5ef047f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-9; conformance:cases/14.9.40-SORT/SR-14_9_40_3-1; conformance:cases/14.9.24-MERGE/SR-14_9_24_3-5; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/GR-12_4_5_7_4-1; conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.1.4: an ALPHABET declared in SPECIAL-NAMES and used by alphabet-name: a literal alphabet (GR-12_3_7_4-9), SORT and MERGE COLLATING SEQUENCE, the file-control COLLATING SEQUENCE clause, code-name alphabets (pb793). Each output depends on the named set."
+}

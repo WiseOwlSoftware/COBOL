@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.39",
+ "rule-digest": "3aeb361905fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.9.36-ROLLBACK/pb3544_item8_rollback_in_sort_procedure_ec_flow; conformance:cases/14.9.7-COMMIT/pb3338_commit_rollback_under_recursive_element",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: ROLLBACK where it is not permitted."
+}
