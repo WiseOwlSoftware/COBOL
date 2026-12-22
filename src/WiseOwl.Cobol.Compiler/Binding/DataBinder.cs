@@ -429,6 +429,24 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal Cursor<OoMethodDataScope?>.RestoreScope EnterScopeOf(DataItem item) =>
         Procedure.ActiveMethodScope.Enter(Oo.RootOwner.GetValueOrDefault(item.Root)?.DataScope);
 
+    /// <summary>Resolve as a clause of <paramref name="subject"/>'s data description entry does, until the returned scope is disposed: in the
+    /// element that declares the entry (<see cref="EnterScopeOf"/>), and with the groups above the subject as implicit qualifiers
+    /// (§2023:8.4.2.2.1 SR5; <see cref="ProcedureBindState.ActiveClauseSubject"/>). For the operands, conditions and expressions of a clause the
+    /// procedure phase binds (the validation-clauses). An entry a TYPE or SAME AS clause copied is entered as itself, its clauses being "coded in
+    /// place" (§2023:13.18.57.4 GR1), so a name its clause writes finds the member of the same copy.</summary>
+    internal EntryClauseScope EnterEntryClauseOf(DataItem subject) => new(EnterScopeOf(subject), Procedure.ActiveClauseSubject.Enter(subject));
+
+    /// <summary>The scope of one <see cref="EnterEntryClauseOf"/>: disposing it restores both cursors.</summary>
+    internal readonly struct EntryClauseScope(Cursor<OoMethodDataScope?>.RestoreScope element, Cursor<DataItem?>.RestoreScope subject) : IDisposable
+    {
+        /// <inheritdoc/>
+        public void Dispose()
+        {
+            subject.Dispose();
+            element.Dispose();
+        }
+    }
+
     /// <summary>⛔ THE ONE ANSWER TO "WHOSE NAME INDEX DOES <paramref name="item"/>'S NAME JOIN?": the
     /// owning METHOD's scope when its record is the method's (<see cref="ScopeOf"/> of its root), else null — this
     /// binder's own maps. Asked by every registration — a data-name (<see cref="RegisterName"/>), its index-names
@@ -1757,10 +1775,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// ordinary alphanumeric group with the wrong class, category and LENGTH, and how
     /// SYNCHRONIZED, ALIGNED, ANY LENGTH and DYNAMIC LENGTH were lost with it. Every stored
     /// <see cref="DataItem"/> property therefore carries a <see cref="DescriptionCopyAttribute"/> saying what it
-    /// is to this copy and why, and <c>DescriptionCopyCompletenessDriftTests</c> (Unit) fails when a property
-    /// has no classification, when a <see cref="DescriptionCopyKind.Clause"/> field is not transferred here, or
-    /// when a <see cref="DescriptionCopyKind.None"/> / <see cref="DescriptionCopyKind.MemberOnly"/> field is.
-    /// Adding a field to <see cref="DataItem"/> is then a CHOICE, not an omission.</para></summary>
+    /// is to this copy and why: adding a field to <see cref="DataItem"/> is a CHOICE, not an omission. A clause the entry walk recorded in a
+    /// side table instead would be lost by every copy, so none is (<see cref="DataItem.Validation"/> is the validation-clauses group).</para></summary>
     /// <param name="scope">Which copy this is — the one axis on which the rules make the copies differ
     /// (<see cref="DescriptionCopyScope"/>). The ALIGNMENT clauses — SYNCHRONIZED (§2023:13.18.55) and ALIGNED
     /// (§2023:13.18.1) — stay behind for a TYPE SUBJECT alone: §2023:13.18.57.4 GR1 is the only GR-1 that excludes
@@ -1811,7 +1827,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         to.Justified |= from.Justified;                             // JUSTIFIED (§2023:13.18.32)
         to.BlankWhenZero |= from.BlankWhenZero;                     // BLANK WHEN ZERO (§2023:13.18.8)
-        to.HasValidationClauses |= from.HasValidationClauses;       // the validation-clauses (§2023:13.16.2)
         // ⛔ BOTH ALIGNMENT CLAUSES, not just SYNCHRONIZED: §2023:13.18.57.4 GR1 excludes "alignment", and ALIGNED
         // (§2023:13.18.1) is the other clause that word names — §2023:13.18.1.3 SR1 admits it on a bit group item or an
         // elementary bit data item, i.e. exactly on a TYPEDEF member, where dropping it moved every following
@@ -1843,6 +1858,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // same thing, so the |= is the whole of GR4. The composed entry's placement is screened at the
         // copy's site (ScreenComposedBased), where the subject's level and section are known.
         if (entryCopy) to.IsBased |= from.IsBased;           // EntryOnly: a temporary is never a template
+        // The validation-clauses (§2023:13.16.2), which neither GR-1 excludes. EntryOnly: a temporary is no VALIDATE operand.
+        if (entryCopy && from.Validation is { } validation) to.Validation = ValidationClauses.Compose(to, to.Validation, validation);
         if (!to.IsDynamicLength && from.IsDynamicLength)
         {
             to.IsDynamicLength = true;
@@ -1924,7 +1941,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>Bind a level-88 entry on its conditional variable <paramref name="parent"/>, capturing the
     /// VALUE set (singletons + THRU ranges) as raw operand text (decoded at emit time). An entry written in the content-validation
     /// format (§2002:13.14.1 format 4, its VALUE clause §2002:13.16.61 format 5) is recorded on its variable for the VALIDATE statement's
-    /// stage three (<see cref="ClauseFacts.RecordContentEntry"/>); its value set is format 3's (§2023:13.18.63.3 SR36 applies format 3's
+    /// stage three (<see cref="ValidationClauses.ContentEntries"/>); its value set is format 3's (§2023:13.18.63.3 SR36 applies format 3's
     /// rules to it), screened by the same code. The condition-name of that format is optional, and an entry that writes one is a
     /// condition-name "used in the same way" as format 3's (§2023:13.16.4 GR4); one that writes none names no condition.</summary>
     private void BindCondition(Core.DataDescriptionEntryContext entry, DataItem parent, bool registerGlobal = true)
@@ -2122,7 +2139,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 }
 
         if (validPhrase is not null)
-            State.Clauses.RecordContentEntry(parent, new ContentValidationEntry(cond, validPhrase.VALID() is not null, validPhrase.condition()));
+            (parent.Validation ??= new ValidationClauses(parent, [])).ContentEntries.Add(new ContentValidationEntry(cond, validPhrase.VALID() is not null, validPhrase.condition()));
         if (name is null) return;   // a format-4 entry that writes no condition-name names no condition (§2023:13.16.2)
         parent.Own88s.Add(cond);   // the item owns its 88s (source of truth; lets CloneItem carry a TYPEDEF's 88s)
         Symbols.ConditionNames.EnterConditionName(cond);
@@ -2615,13 +2632,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         Core.DataReferenceContext? sameAsWritten = null;   // data-name-1 as written, its COBOL-2002 subscripts screened at expansion
         bool isAligned = false;        // ALIGNED (ISO §2023:13.18.1 — bit alignment at the first bit of the first available byte)
         SelectWhenSpec? selectWhen = null;   // SELECT WHEN (ISO §2023:13.18.51 — the record description entry's selection condition)
-        Core.ValidateDefaultClauseContext? validateDefault = null;          // DEFAULT (§2002:13.16.16; the VALIDATE facility's stage one)
-        Core.ValidateDestinationClauseContext? validateDestination = null;  // DESTINATION (§2002:13.16.17; its stage two)
-        Core.ValidateClassClauseContext? validateClass = null;              // CLASS (§2002:13.16.11; its stage three)
-        List<Core.ConditionContext>? validateInvalid = null;                // INVALID (§2002:13.16.29; its stage four), every one written
-        Core.ConditionContext? validatePresent = null;                      // PRESENT WHEN format 2 (§2002:13.16.39; selects among the elements)
-        Core.ValidateVaryingClauseContext? validateVarying = null;          // VARYING (§2002:13.16.62; the counters of a table's occurrences)
-        List<Core.ValidateStatusClauseContext>? validateStatus = null;      // VALIDATE-STATUS (§2002:13.16.60; stage five), every one written
+        List<Antlr4.Runtime.ParserRuleContext>? validation = null;          // the validation-clauses group (§2023:13.16.2), in the order written
+        int validationBeforeType = 0;                                       // … those before the TYPE clause (ValidationClauses.BeforeTypeClause)
 
         // The §2023:13.16.2 Format-1 clause slots this entry WRITES. ⛔ THE operand of every §2023:13.16.3
         // permitted-set rule below — SR12, SR13, SR17, SR18 are all "…in the same data description entry…" rules
@@ -2716,7 +2728,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // TYPE IS type-name — cloned in ExpandTypes (D17). The COBOL-2002 introduction gate is
                     // VersionConformancePass ParseArm.VisitTypeClause (14g.2, recognition-based — TypeRefName is
                     // nulled by ExpandTypes during bind, so a bound-arm gate would drop it).
+                {
                     typeRefName = trn;
+                    validationBeforeType = validation?.Count ?? 0;
+                }
                 else if (clause.SameAsTarget() is { } sat)
                     // SAME AS data-name-1 (ISO §2023:13.18.49; P10 Step 16) — the subject copies data-name-1's
                     // description via the ONE ExpandTypes/CloneItem machinery (ExpandSameAs, GR1/GR2). The
@@ -2758,25 +2773,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // description entry in the file, linkage, local-storage, or working-storage section" (a 77 is not a record).
                     selectWhen = new SelectWhenSpec { ConditionName = sw.OTHER() is not null ? null : sw.conditionName().GetText(), At = Edition.Cursor };
                 else if (clause.validationClause() is { } vc)
-                {
-                    // DEFAULT, DESTINATION (§2002:13.16.16, §2002:13.16.17; S2), CLASS (§2002:13.16.11; S3), INVALID and PRESENT WHEN (§2002:13.16.29, §2002:13.16.39; S4) of
-                    // docs/rearchitecture/DESIGN-validate-facility.md: captured as written, their operands resolved in the procedure phase
-                    // (ValidateBinder.ScreenClauses). The general format brackets each clause once (§2002:13.14.1), so the first one written is the
-                    // entry's and ClosedFormatPass refuses a second.
-                    validateDefault ??= vc.validateDefaultClause();
-                    validateDestination ??= vc.validateDestinationClause();
-                    validateClass ??= vc.validateClassClause();
-                    // INVALID (§2002:13.16.29; S4): the group repeats it, so every one is kept and stage four joins them by OR (§2002:14.8.46.3 GR6d).
-                    if (vc.validateInvalidClause() is { } invalid) (validateInvalid ??= []).Add(invalid.condition());
-                    // PRESENT WHEN, format 2 (§2002:13.16.39; S4): a report group description entry's clause is the report writer's own rule
-                    // (reportPresentWhenClause), so this one is the validation format.
-                    validatePresent ??= vc.validatePresentWhenClause()?.condition();
-                    // VARYING (§2002:13.16.62; S4): a report group description entry's clause is the report writer's own rule (reportVaryingClause),
-                    // so this one is read by the VALIDATE statement.
-                    validateVarying ??= vc.validateVaryingClause();
-                    // VALIDATE-STATUS (§2002:13.16.60; S5): the group repeats it, so every one is kept, in the order stage five applies them (§2023:13.18.62.4 GR5).
-                    if (vc.validateStatusClause() is { } status) (validateStatus ??= []).Add(status);
-                }
+                    // The validation-clauses group (docs/rearchitecture/DESIGN-validate-facility.md), captured as written, the operands resolved in
+                    // the procedure phase (ValidateBinder.ScreenClauses). A validationClause is an alternation of the group's clauses, so its
+                    // one child is the clause. PRESENT WHEN and VARYING are the VALIDATE formats: a report group description entry's are the
+                    // report writer's own rules (reportPresentWhenClause, reportVaryingClause).
+                    (validation ??= []).Add((Antlr4.Runtime.ParserRuleContext)vc.GetChild(0));
                 else if (clause.alignedClause() is not null)
                     // ALIGNED (ISO §2023:13.18.1). The COBOL-2002 introduction gate is
                     // VersionConformancePass ParseArm.VisitAlignedClause; §2023:13.18.1.3 SR1 (a bit group item or an
@@ -3362,16 +3363,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // has run. Exactly the placement argument CheckUsageDeclarations records for §2023:13.18.60.3 SR14.
         item.IsAligned = isAligned;
         if (selectWhen is not null) BindSelectWhen(item, selectWhen);
-        if (validateDefault is not null || validateDestination is not null || validateClass is not null || validateInvalid is not null
-            || validatePresent is not null || validateVarying is not null || validateStatus is not null)
-        {
-            var clauses = new ValidationClauses(item, validateDefault, validateDestination, validateClass)
-                { PresentWhen = validatePresent, Varying = validateVarying };
-            clauses.Invalid.AddRange(validateInvalid ?? []);
-            clauses.Status.AddRange(validateStatus ?? []);
-            State.Clauses.RecordValidationClauses(clauses);
-            item.HasValidationClauses = true;
-        }
+        if (validation is not null) item.Validation = new ValidationClauses(item, validation) { BeforeTypeClause = validationBeforeType };
 
         // ANY LENGTH declaration-shape validation (ISO §2023:13.18.2; the COBOL1542 SR band — the 08xx declaration
         // band is exhausted, the 1521 precedent). Violations clear the flag so the item binds as ordinary storage
@@ -4413,24 +4405,26 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         foreach (var clauses in State.Clauses.ValidationClauseEntries)
             if (clauses.Item.IsGlobalName)
+            {
+                using var subject = EnterEntryClauseOf(clauses.Item);
                 foreach (var item in ValidationOperandItems(clauses)) Add(item);
+            }
         return roots;
     }
 
     /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier, DESTINATION identifiers, VARYING arithmetic expressions,
     /// conditions (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase) or VALIDATE-STATUS identifier-1 (which stage five moves,
     /// §2023:13.18.62.4 GR4, with no global-name rule, §2023:13.18.62.3) names - an identifier itself, every data-name or index-name
-    /// (its table) in its subscripts and reference modifier, and a condition-name's conditional variable - identified in this element's own
-    /// scope, the scope the procedure phase binds the clause in (<c>ValidateBinder.ScreenClauses</c>; a GLOBAL entry is a program's, so no
-    /// method scope is active). A word that identifies no single item names none here: that resolution reports it.</summary>
+    /// (its table) in its subscripts and reference modifier, and a condition-name's conditional variable - identified as the procedure phase
+    /// identifies them (<c>ValidateBinder.ScreenClauses</c>): the caller has entered the entry (<see cref="EnterEntryClauseOf"/>). A word that identifies no single item names none here: that resolution reports it.</summary>
     private IEnumerable<DataItem> ValidationOperandItems(ValidationClauses clauses)
     {
         var references = new List<Antlr4.Runtime.Tree.IParseTree>();
         if (clauses.Default?.dataReference() is { } d) references.Add(d);
         if (clauses.Destination is { } dest) references.AddRange(dest.dataReference());
         if (clauses.Varying is { } varying) references.AddRange(varying.validateVaryingSpec().SelectMany(s => s.arithmeticExpression()));
-        if (clauses.PresentWhen is { } present) references.Add(present);
-        references.AddRange(clauses.Invalid);
+        if (clauses.PresentWhen is { } present) references.Add(present.condition());
+        references.AddRange(clauses.Invalid.Select(c => c.condition()));
         references.AddRange(clauses.ContentEntries.Select(e => e.When).OfType<Antlr4.Runtime.Tree.IParseTree>());
         references.AddRange(clauses.Status.Select(s => s.refDataReference1).OfType<Antlr4.Runtime.Tree.IParseTree>());
         foreach (var reference in references)
