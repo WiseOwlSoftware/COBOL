@@ -161,17 +161,19 @@ public static class ArgumentConformance
     /// answered <paramref name="noMatch"/>), asked of a typed INVOKE at compile time (§2023:14.9.23.3 SR5c; kb/Work PB7491). Null when the
     /// source is legal — the pair conforms and the statement raises EC-OO-METHOD when it runs — else the reason it is refused.
     /// §2023:14.8.2.1: "If both an argument and its corresponding formal parameters are elementary items, the conformance rules for
-    /// elementary items apply; otherwise, the conformance rules for group items apply." The elementary rules a method's pair
-    /// owes (§2023:14.8.2.3.2 rules 1-3, the class-pointer paragraph, rule 2's clause identity with "Additionally" a)-e)) are
-    /// the identities match rule 3 c)-e) compares, so a non-matching elementary pair does not conform and its refusal is the
-    /// match's reason. A pair with a group on either side takes §2023:14.8.2.2, whose rule 1 admits an alphanumeric group
+    /// elementary items apply; otherwise, the conformance rules for group items apply." The rules of two items described as elementary
+    /// (§2023:14.8.2.3.2 rules 1-3, the class-pointer paragraph, rule 2's clause identity with "Additionally" a), d), e)) are
+    /// the identities match rule 3 c)-e) compares, so such a pair that does not match does not conform and its refusal is the
+    /// match's reason. "Additionally" b) and c) are no clause identity: a bit or national group conforms to an elementary bit or national item of the
+    /// same number of positions whatever its other clauses are, a reference-modified item, which has no PICTURE clause, included (kb/Work PB8112), so
+    /// a pair with such a group is asked the elementary rules themselves. A pair with a group on either side takes §2023:14.8.2.2, whose rule 1 admits an alphanumeric group
     /// opposite an elementary alphanumeric item of no fewer bytes — a pair 3 e)'s clause identity never matches — so the
     /// group rules decide it (<see cref="ByReferenceViolation"/> under rule 2's "a method" arm). Match rules 3 a) and 3 b) restate
     /// syntax rules (§2023:14.9.23.3 SR5a: a BY REFERENCE argument needs a BY REFERENCE formal; SR18: OMITTED needs OPTIONAL), so
     /// their non-match is a refusal whatever the descriptions.</summary>
     public static string? NonMatchingParameterViolation(ActivationDescription argument, ActivationDescription formal,
         string noMatch, ConformanceClauses? clauses = null) =>
-        !formal.ByValue && argument.Shape is not ActivationShape.Omitted && (IsGroup(argument) || IsGroup(formal))
+        !formal.ByValue && argument.Shape is not ActivationShape.Omitted && (HasGroupRule(argument) || HasGroupRule(formal))
             ? ByReferenceViolation(argument, formal, specifiedProgram: true, clauses ?? ConformanceClauses.InForce)
             : noMatch;
 
@@ -206,17 +208,18 @@ public static class ArgumentConformance
         if (ReferenceGroupViolation(argument, formal, c) is { } groupWhy) return groupWhy;
         if (!ActivationClauses.IsElementaryData(argument) || !ActivationClauses.IsElementaryData(formal) || !specifiedProgram)
             return null;
-        // Rule 2. "Additionally" b) / c): a bit group matches an elementary bit item, a national group an elementary
-        // national item, of the same number of positions.
-        if (argument.Shape is ActivationShape.AsIfElementaryGroup || formal.Shape is ActivationShape.AsIfElementaryGroup)
-            return ActivationClauses.AsIfElementaryPartners(argument, formal) ? null
-                : $"the formal parameter ({formal}) and the argument ({argument}) do not match (ISO {c.ByReference} "
-                  + "\"Additionally\" b) / c))";
         // "Additionally" e): "If the argument is described with the ANY LENGTH clause, the corresponding formal parameter
         // shall be described with the ANY LENGTH clause."
         if (argument.AnyLength && !formal.AnyLength)
             return $"the argument ({argument}) is described with the ANY LENGTH clause and the formal parameter is not "
                 + $"(ISO {c.ByReference} \"Additionally\" e))";
+        // Rule 2. "Additionally" b) / c): a bit group matches an elementary bit item, a national group an elementary
+        // national item, of the same number of positions.
+        if (argument.Shape is ActivationShape.AsIfElementaryGroup || formal.Shape is ActivationShape.AsIfElementaryGroup)
+            return ActivationClauses.AsIfElementaryPartners(argument, formal) ? null
+                : $"the formal parameter ({formal}) and the argument ({argument}) do not match (ISO {c.ByReference} "
+                  + "\"Additionally\" b) / c))"
+                  + (argument.Positions == formal.Positions ? "" : $": {formal.Positions} and {argument.Positions} positions");
         // "Additionally" d): an ANY LENGTH formal's "length is considered to match the length of the corresponding
         // argument" — the LENGTH and nothing else, so the argument is compared as if it were described with ANY LENGTH
         // and every other clause of rule 2 (JUSTIFIED, SIGN, BLANK WHEN ZERO, USAGE, …) is still compared: the reading
@@ -302,6 +305,11 @@ public static class ArgumentConformance
     private static bool IsPointerClass(ActivationDescription d) =>
         d.Shape is ActivationShape.Elementary && d.Category is ActivationCategory.DataPointer
             or ActivationCategory.ProgramPointer or ActivationCategory.FunctionPointer;
+
+    /// <summary>A group whose conformance is stated by a rule of its own, not by rule 2's clause identity: §2023:14.8.2.2 for an alphanumeric,
+    /// strongly-typed or variable-length group, §2023:14.8.2.3.2 "Additionally" b) / c) for a bit or national group.</summary>
+    private static bool HasGroupRule(ActivationDescription d) =>
+        IsGroup(d) || d.Shape is ActivationShape.AsIfElementaryGroup;
 
     private static bool IsGroup(ActivationDescription d) =>
         d.Shape is ActivationShape.AlphanumericGroup or ActivationShape.StrongGroup or ActivationShape.VariableLengthGroup;

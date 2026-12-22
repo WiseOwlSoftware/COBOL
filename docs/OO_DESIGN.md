@@ -348,7 +348,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    descriptions. What the one relation settles by
    construction: a reference-modified argument is §2023:8.4.3.3.4 GR6's PICTURE-less elementary item
    (`OfReferenceModification`), so BY REFERENCE it matches an alphanumeric group formal of no more bytes and never an
-   elementary one (3 e)) — the typed lane refuses `X(1:5)` into `PIC X(5)` (§2023:14.8.2.3.2 rule 2: no PICTURE clause); a whole
+   elementary one (3 e)), and it conforms to a bit or national group formal of its own number of positions without matching it (kb/Work PB8112: legal source,
+   EC-OO-METHOD at run time) — the typed lane refuses `X(1:5)` into `PIC X(5)` (§2023:14.8.2.3.2 rule 2: no PICTURE clause); a whole
    `PIC X(n)` into a group formal of no more bytes conforms (§2023:14.8.2.2 SR1) and does not match (3 e)), so it raises
    EC-OO-METHOD on both lanes (golden `9.3.6-Method-invocation/pb7491_typed_group_argument_no_match`); a bit / national group is "described with PICTURE 1(m) / N(m)" (§2023:13.18.29.4 GR1b /
    GR2 b)), so its description carries that picture's clauses: it matches an elementary bit / national item of its
