@@ -222,7 +222,19 @@ def source_units(tokens: list[Token]) -> list[SourceUnit]:
     """The source units of `tokens` (COPY already expanded), in order. A contained program is a unit of its own (it
     follows its container's procedure division, and its end marker ends it), and its `container` names the unit it
     sits in: a unit opened before the open units' end markers is contained in the innermost of them. Text before any
-    unit paragraph, such as a fragment that is only a division, forms one unit."""
+    unit paragraph, such as a fragment that is only a division, forms one unit. The units of the last token list asked
+    are kept: each lint of one program asks for them in turn, and none changes them."""
+    global _last_units
+    if _last_units is None or _last_units[0] is not tokens or _last_units[1] != len(tokens):
+        _last_units = (tokens, len(tokens), _source_units(tokens))
+    return list(_last_units[2])
+
+
+#: The token list `source_units` was last asked for, its length then, and its units.
+_last_units: tuple[list[Token], int, list[SourceUnit]] | None = None
+
+
+def _source_units(tokens: list[Token]) -> list[SourceUnit]:
     units = [SourceUnit()]
     open_units: list[int] = []  # the units opened and not yet ended by their end marker, innermost last
     division: str | None = None
@@ -1591,7 +1603,19 @@ def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] 
     """For each unit, a lookup of a data-name's classes (with the qualifiers written after it) and the configuration
     environment that applies to it (`configuration_environment`): the unit's own entries of the name, those its
     qualifiers settle first, then every unit's (a GLOBAL or EXTERNAL item of another), a symbolic-character, a special
-    register."""
+    register. The lookups of the last program asked are kept, as `source_units` keeps its units."""
+    global _last_lookups
+    if _last_lookups is None or len(_last_lookups[0]) != len(units) or any(
+            a is not b for a, b in zip(_last_lookups[0], units)):
+        _last_lookups = (list(units), _lookups(units))
+    return list(_last_lookups[1])
+
+
+#: The units `_unit_lookups` was last asked for, and their lookups.
+_last_lookups: tuple[list[SourceUnit], list[tuple[Callable[..., set[str] | None], list[Token]]]] | None = None
+
+
+def _lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
     configuration = [configuration_environment(units, k) for k in range(len(units))]
     entries = [data_class_entries(u.data, same_record_areas(u.environment), currency_symbols(configuration[k]))
                for k, u in enumerate(units)]
