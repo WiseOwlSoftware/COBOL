@@ -490,9 +490,18 @@ GR4 excludes only operands "described with usage" binary-*/float-*, a LITERAL is
 anything, and §2023:14.7.7 SR2 lists "a floating-point literal" as its OWN bullet beside the usage list — proof the
 drafters name it when they mean it. Measured: `ADD 1.0E+0` to a PIC 9(20) holding 12345678901234567890 owed …891
 and delivered …168.
-**D16 IS NARROWED, NOT OVERTURNED.** `CombineCore` is unchanged and its `Real` lane still takes precedence whenever
-a float ITEM or a float RECEIVER is present — that is native float arithmetic, IEEE binary64, and it is exactly
-the case where GR4's own condition stops holding. What D16 does not claim is that the notation of a literal changes its
+**D16 IS A RULE OF ARITHMETIC EXPRESSIONS.** `CombineCore`'s `Real` lane takes precedence whenever
+a float ITEM or a float RECEIVER is present — that is native float arithmetic, IEEE binary64.
+⛔ **THE SUM OF ADD AND SUBTRACT IS NOT AN EXPRESSION'S** (`NumericRenderer.Sum.cs`; kb/Work PB8090). GR4 stops holding only for an operand
+described with one of the seven usages it lists. FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED are listed; FLOAT-BINARY-32 and FLOAT-BINARY-64 are not
+(§2023:14.7.7 SR2 names "a standard floating-point usage" beside the seven where both are meant), and a function has no usage. So the two statements, their
+CORRESPONDING pairs and a SUM counter's addition go through `Sum` / `Difference` / `SumInto`, never `Combine`, and `NumericLanes.Sum` gives the lane of each addition:
+- binary64 when an item of the listed float usages is one of its operands, or when every resultant is one (a set with a standard floating-point item in it is not);
+- the scaled `Int128` lane, or the form its digit law needs, when both operands are on it;
+- the run-time-scaled exact value (`CobolExact`) otherwise: a standard floating-point item enters by `CobolExact.FromStandardFloat`, its exact expansion WITHOUT the mark by
+  which `FromBinary64` makes a float item's content own an expression's operation; a function's value by `CobolExact.AsSumOperand`, which drops that mark.
+Each resultant takes the exact sum by one rounding in its own mode, a FLOAT-BINARY one included, so without ROUNDED it is truncated toward zero (§2023:14.7.4.3 GR2, GR10).
+A NaN or an infinity has no digits: the sum over it is the binary64's (`CobolExact.IsNonFinite`). What D16 does not claim is that the notation of a literal changes its
 VALUE: `ADD 1.0E+0` computes what `ADD 1.0` computes, and `2 ** 0.5E+0` what `2 ** 0.5` computes, because those
 are the same values. The notation does not
 select a lane either: `A * B + 0.0E+0` is `A * B + 0.0`, and INTERMEDIATE ROUNDING (§2023:11.9.11) reaches neither under native
@@ -1377,7 +1386,7 @@ and `MoveAlphanumericSenderTests`.
    float-…" (§2023:14.9.2.4 GR4 and §2023:14.9.44.4 GR4 — ADD and SUBTRACT, the other statements' native rule being the implementor's,
    §2023:8.8.1.3; §2023:14.7.7 SR2 lists an intrinsic function and the float / binary usages in separate bullets). A floating-math function's returned value, a function of approximations only (ABS (FUNCTION EXP10 (-6))) and a non-integer native power are engine-produced approximations,
    flagged `NumX.Approximate` (a value a function derives from a float ITEM's content is not: it is `Real` and lands by the item's exact binary value); `CombineCore` lifts such an operand to the SDIDI (its shortest-round-trip decimal — the same
-   VALUE) unless a float ITEM, a float literal carrier or a float receiver is present (`FloatItemLane`). One value
+   VALUE) unless a float ITEM, a float literal carrier or a float receiver is present (`FloatItemLane`). That is an expression's operation; the sum of an ADD or SUBTRACT statement takes `NumericLanes.Sum` (D16, kb/Work PB8090). One value
    across every channel, exact decimal arithmetic beside decimal operands: `13.2 + FUNCTION SQRT(16)` is 17.2, and the
    receiver-less `0.1 + FUNCTION SQRT(0.04) = 0.3` is TRUE.
 3. *Whose sign is the dropped tail?* `CobolDec.AddSigned` shifts the smaller operand down; truncation toward zero makes the
@@ -1386,8 +1395,8 @@ and `MoveAlphanumericSenderTests`.
    remainder, and a cancellation down to the tail's own digits (only a 38-digit `CobolDec.From` operand can) is computed
    exactly. §2023:11.9.11.2 GR3e: TRUNCATION delivers "the nearest value … nearer to zero".
 
-**Report SUM.** §2023:13.18.54.4 GR3 is literal: a term's addition is the ADD statement's — `Fold` the addends, `Combine`
-with the counter's content at the wider scale, `StoreNode(raiseOnSizeError)` once through the counter's profile
+**Report SUM.** §2023:13.18.54.4 GR3 is literal: a term's addition is the ADD statement's — `Sum` of the addends, `SumInto`
+the counter's content at the wider scale, `StoreNode(raiseOnSizeError)` once through the counter's profile
 (`ReportWriterEmitter`; `ReportWriter.SumTerm` is `Func<Int128, Int128>`). **Integer arguments.** §2023:15.3
 type 6 is a rule about the VALUE: `CobolIntrinsics.IntegerArg*` ask `CobolNum.HasFraction` / `CobolDec.HasFraction` / the
 binary64 truncation test on EVERY carrier (narrow and wide, `IntrinsicRenderer.IntegerIntake`) and raise EC-ARGUMENT-FUNCTION; the

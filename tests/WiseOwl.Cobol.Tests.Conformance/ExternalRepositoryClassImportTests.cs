@@ -630,6 +630,153 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
+    /// <summary>What a method invocation of a library binds on an object of a class that inherits two classes of the library, in each order (kb/Work PB7812).</summary>
+    private const string TwoSignaturesLibrary = """
+        IDENTIFICATION DIVISION.
+        CLASS-ID. P7812G INHERITS BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. M.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01  P.
+            05  P1 PIC X(4).
+        PROCEDURE DIVISION USING P.
+            DISPLAY "G-M".
+        END METHOD M.
+        METHOD-ID. SELFR.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01  EL PIC X(4).
+        01  GR.
+            05  GR1 PIC X(4).
+        PROCEDURE DIVISION USING EL GR.
+            INVOKE SELF "M" USING EL.
+            INVOKE SELF "M" USING GR.
+        END METHOD SELFR.
+        METHOD-ID. SELFC.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01  EL PIC X(4).
+        01  GR.
+            05  GR1 PIC X(4).
+        PROCEDURE DIVISION USING EL GR.
+            INVOKE SELF "M" USING BY CONTENT EL.
+            INVOKE SELF "M" USING BY CONTENT GR.
+        END METHOD SELFC.
+        END OBJECT.
+        END CLASS P7812G.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. P7812E INHERITS BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. M.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01  P PIC X(4).
+        PROCEDURE DIVISION USING P.
+            DISPLAY "E-M".
+        END METHOD M.
+        END OBJECT.
+        END CLASS P7812E.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. P7812T INHERITS BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE
+            CLASS P7812G.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01  EL PIC X(4) VALUE "ELEM".
+        01  EJ PIC X(4) JUSTIFIED VALUE "JUST".
+        01  GR.
+            05  GR1 PIC X(4) VALUE "GRUP".
+        PROCEDURE DIVISION.
+        METHOD-ID. TYPED.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01  G USAGE OBJECT REFERENCE P7812G.
+        PROCEDURE DIVISION USING G.
+            INVOKE G "M" USING BY CONTENT EL
+            INVOKE G "M" USING BY CONTENT GR
+            INVOKE G "M" USING BY CONTENT EJ
+            INVOKE G "M" USING BY CONTENT "ABCD"
+            INVOKE G "M" USING GR.
+        END METHOD TYPED.
+        END OBJECT.
+        END CLASS P7812T.
+        """;
+
+    [Theory]   // §2014:9.3.6, §2023:9.3.6: "It is the class of the actual object referenced at runtime that is used in resolving a method invocation". TYPED, compiled in the
+               // library, invokes M through a P7812G reference: by content a PIC X(4) item (an exact match of P7812E's M), a group (of P7812G's), a JUSTIFIED item (a match of
+               // both, exact of neither: the first class in the INHERITS order) and a literal (an item with no PICTURE clause: P7812G's), then a group by reference.
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void ASubclassOfTwoImportedClasses_ResolvesWhatALibraryInvokes(int edition)
+    {
+        WithDirectory("class-two-signatures", dir =>
+        {
+            var lib = Compile(dir, "P7812LIB", TwoSignaturesLibrary, definitions: true, edition: edition);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P7812MN", """
+                IDENTIFICATION DIVISION.
+                CLASS-ID. P7812EG INHERITS P7812E P7812G.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P7812E
+                    CLASS P7812G.
+                END CLASS P7812EG.
+                IDENTIFICATION DIVISION.
+                CLASS-ID. P7812GE INHERITS P7812G P7812E.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P7812G
+                    CLASS P7812E.
+                END CLASS P7812GE.
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. P7812MN.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P7812T
+                    CLASS P7812G
+                    CLASS P7812EG
+                    CLASS P7812GE.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01  G USAGE OBJECT REFERENCE P7812G.
+                01  T USAGE OBJECT REFERENCE P7812T.
+                PROCEDURE DIVISION.
+                    INVOKE P7812T "NEW" RETURNING T
+                    INVOKE P7812EG "NEW" RETURNING G
+                    INVOKE T "TYPED" USING G
+                    INVOKE P7812GE "NEW" RETURNING G
+                    INVOKE T "TYPED" USING G
+                    STOP RUN.
+                END PROGRAM P7812MN.
+                """, edition: edition);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P7812MN.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal("E-M G-M E-M G-M G-M E-M G-M G-M G-M G-M", string.Join(' ', stdout.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)));
+        });
+    }
+
     [Fact]   // docs/OO_DESIGN.md, "A copy of an imported class": a copy binds its carried definition only as it was compiled. Compiled at COBOL-2014,
              // P6969A's definition is not bound by a COBOL-2023 compilation (another edition: CompileState.BindsAs), refused COBOL9468.
     public void ACopyOfAnImportedClass_UnderAnotherEdition_IsRefused()

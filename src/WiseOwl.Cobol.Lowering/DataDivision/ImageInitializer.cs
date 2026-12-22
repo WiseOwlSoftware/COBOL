@@ -180,6 +180,13 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     private static IEnumerable<CellSeed> CellScopeSeeds(DataItem scope, bool useValues, Subscripts subs, int? firstOrdinal = null)
     {
         int ordinal = firstOrdinal ?? (scope.IsDynamicTable ? 0 : scope.ClassDynOrdinal);
+        // A record that IS a dynamic-length item (`01 X PIC X DYNAMIC LENGTH`) is the one component of its own cell; the walk below
+        // answers for what a scope CONTAINS, so its VALUE was lost whenever the item was given a cell (a BY REFERENCE argument).
+        if (DynSlotWindow.CarriedBySlot(scope))
+        {
+            if (useValues && scope.RawValue is not null) yield return new CellSeed(ordinal, scope, false, subs);
+            yield break;
+        }
         foreach (var (c, _, fixedSubs) in CellComponents.Of(scope))
         {
             int k = ordinal++;

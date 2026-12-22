@@ -108,6 +108,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **DOC-A.1-123** (Annex A.1, implementor-defined): Native arithmetic — techniques used, intermediate data item
 - **DOC-A.1-82** (Annex A.1, implementor-defined): Floating-point numeric literals — the maximum and minimum permitted value of the exponent
 - **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image
 <!-- /generated:specifics -->

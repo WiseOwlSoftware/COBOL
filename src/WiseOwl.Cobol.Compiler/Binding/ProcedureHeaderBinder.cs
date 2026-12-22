@@ -101,13 +101,13 @@ internal static class ProcedureHeaderBinder
             else if (header.AdmitFormal(pname, item))
             {
                 if (optional && byValue) header.OptionalNeedsByReference(pname);   // §2023:14.2.1: OPTIONAL is a BY REFERENCE word
-                if (byValue)
-                {
-                    // §2023:14.2.2 SR2: a BY VALUE formal is of class numeric, message-tag, object or pointer, the carried legs
-                    // of the §2023:14.2.3 GR10 value copy.
-                    data.Demand.CompleteDescriptionAhead(item);   // a TYPE-typed formal has no class until its subject is composed
-                    header.ByValueClass(pname, item);
-                }
+                // A formal described by a TYPE or SAME AS clause has no class, no ANY LENGTH clause and no subordinates until its
+                // subject is composed, and both questions below ask for them: a BY VALUE formal is of class numeric, message-tag,
+                // object or pointer (§2023:14.2.2 SR2, the carried legs of the §2023:14.2.3 GR10 value copy), and an elementary formal
+                // is reached through its carrier. Asked of the uncomposed entry, every such formal was an area formal, whose window is
+                // the description's own length, so one the clause made ANY LENGTH was one character long.
+                if (byValue || item.TypeRefName is not null || item.SameAs is not null) data.Demand.CompleteDescriptionAhead(item);
+                if (byValue) header.ByValueClass(pname, item);
                 formals.Add(new HeaderFormal(item, pos, byValue, optional,
                     LinkageBinder.FormalIsCarrierResident(item, linkageRoots, addressed)));
             }
@@ -126,7 +126,7 @@ internal static class ProcedureHeaderBinder
                     $"{prefix}PROCEDURE DIVISION RETURNING item '{WrittenSource.Of(rref)}' is not a level-01/77 LINKAGE SECTION "
                     + $"item{owner} ({edition.Edition.CiteRuleFrom2002("§2002:14.1.2 SR1", "§2023:14.2.2 SR1", y2014: "§2014:14.2.2 SR1")})");
             else
-                header.CheckReturning(rref.GetText(), returning);   // SR5 / SR6
+                header.CheckReturning(rref.GetText(), returning, method);   // SR5 / SR6, §2023:13.18.60.3 SR10
         }
         return new ProcedureHeader(formals, returning);
     }
@@ -139,9 +139,13 @@ internal static class ProcedureHeaderBinder
     /// BY VALUE formal does not qualify, SR3a) or as the RETURNING item. SR4 (function): as a BY REFERENCE formal only.
     /// A violation clears <see cref="DataItem.IsAnyLength"/> (the IsBased discipline: the item binds as its ordinary
     /// one-character shape under an already-failed compile, never a half-varying state). <paramref name="prefix"/> names the
-    /// element in each message ("" for a program or function).</summary>
+    /// element in each message ("" for a program or function).
+    /// <para>Asked twice, and the second pass over an item changes nothing: of the written entries when the element's header is
+    /// bound, so an entry in the wrong place hands no ANY LENGTH clause to a copy; and of the composed forest
+    /// (<c>CheckAnyLengthPlacementPass</c>), because a SAME AS clause acts "as though" the description it names "had been coded in
+    /// place" (§2023:13.18.49.4 GR1), so the copy answers for the place the clause brings it to.</para></summary>
     internal static void SweepAnyLength(EditionContext edition, IEnumerable<DataItem> candidates, IReadOnlyList<DataItem> linkageRoots,
-        ProcedureHeaderOwner owner, ProcedureHeader header, string prefix)
+        ProcedureHeaderOwner owner, IEnumerable<DataItem> byReferenceFormals, DataItem? returningItem, string prefix)
     {
         foreach (var root in candidates)
         {
@@ -151,6 +155,9 @@ internal static class ProcedureHeaderBinder
             if (!linkageRoots.Contains(root))
                 edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may be specified only in an "
                     + "elementary level 1 entry in the LINKAGE SECTION (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
+            else if (root.Level != 1)   // a level 77 entry; a copy may bring the clause to one (BindEntry asks it of a written clause)
+                edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may be specified only in an "
+                    + $"elementary LEVEL 1 entry, and this entry's level-number is {root.Level:00} (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
             else if (root.IsGroup)
                 edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the subject of an ANY LENGTH clause shall be "
                     + "ELEMENTARY — this entry has subordinate items (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
@@ -167,15 +174,15 @@ internal static class ProcedureHeaderBinder
                     + "method (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + " — a method that is not a property method)");
             else
             {
-                bool formal = header.Formals.Any(f => ReferenceEquals(f.Item, root) && !f.ByValue);   // SR3a/SR4: BY REFERENCE only
-                bool returning = ReferenceEquals(header.Returning, root);
+                bool formal = byReferenceFormals.Any(f => ReferenceEquals(f, root));   // SR3a/SR4: BY REFERENCE only
+                bool returning = ReferenceEquals(returningItem, root);
                 if (owner == ProcedureHeaderOwner.Function ? !formal : !(formal || returning))
                     edition.Error(DiagnosticCatalog.AnyLengthSubjectNotInHeader, owner == ProcedureHeaderOwner.Function
                         ? $"{where}: in a FUNCTION the subject of an ANY LENGTH clause shall be referenced in "
                           + "the procedure division header as a formal parameter with the BY REFERENCE phrase "
-                          + "(ISO §2023:13.18.2.3 SR4)"
+                          + "(ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR3", "§2023:13.18.2.3 SR4", y2014: "§2014:13.18.2.2 SR4") + ")"
                         : $"{where}: the subject of an ANY LENGTH clause shall be referenced in the procedure division header "
-                          + "as a BY REFERENCE formal parameter or as the RETURNING item (ISO §2023:13.18.2.3 SR3)");
+                          + "as a BY REFERENCE formal parameter or as the RETURNING item (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR2", "§2023:13.18.2.3 SR3", y2014: "§2014:13.18.2.2 SR3") + ")");
                 else
                     continue;   // conformant — keep the flag. A RETURNING item (SR3b) takes the ACTIVATOR's receiver length at
                                 // activation entry (§2023:13.18.2.4 GR1b; ActivatedFormalEmitter.EmitCallMethod, OoSignatureNodes).

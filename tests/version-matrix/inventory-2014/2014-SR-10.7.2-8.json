@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-10.7.2-8",
  "rule-digest": "2ceb18c217f2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenProgram",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
  "test-ref": "conformance:cases/10.7-End-markers/pb988-end-program-prototype-name-mismatch; conformance:cases/10.7-End-markers/pb988_end_markers",
- "notes": "§2014:10.7.2 SR8. Arms: another program-prototype name refused (pb988-end-program-prototype-name-mismatch); the same name accepted (pb988_end_markers)."
+ "notes": "§2014:10.7.2 SR8. Arms: another program-prototype name refused (pb988-end-program-prototype-name-mismatch); the same name accepted (pb988_end_markers). retired-witness: src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenProgram (ScreenProgram is now EndMarkerPass.ScreenPrograms (kb/Work PB7884))"
 }

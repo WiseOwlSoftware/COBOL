@@ -774,7 +774,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL6946](cobol6946/) | error | A procedure-name defined within a debugging section is referenced by a statement outside the set of debugging sections… |
 | [COBOL6947](cobol6947/) | error | The ALL PROCEDURES phrase of a USE FOR DEBUGGING statement is written a second time in the program, or a USE FOR… |
 | [COBOL6948](cobol6948/) | error | A debugging section (a section that contains a USE FOR DEBUGGING statement, §1985:III.2) follows a declarative section… |
-| [COBOL6979](cobol6979/) | error | §1985:VI.5.14.3 SR5: "An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation… |
+| [COBOL6979](cobol6979/) | error | A statement or a procedure division header references an index data item where its edition does not allow one. |
 | [COBOL7006](cobol7006/) | error | A word that the edition bars is written as word-1 or word-2 of a COPY statement's REPLACING phrase. |
 | [COBOL7039](cobol7039/) | error | A COPY REPLACING or REPLACE replacement places on a debugging line a literal too long for one line, so the literal… |
 | [COBOL7060](cobol7060/) | error | A debugging line (indicator D) stands before the end of the OBJECT-COMPUTER paragraph, or in a program that has none… |

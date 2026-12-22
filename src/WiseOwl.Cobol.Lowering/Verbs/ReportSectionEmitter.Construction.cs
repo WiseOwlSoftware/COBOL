@@ -346,7 +346,7 @@ internal sealed partial class ReportSectionEmitter
     /// general rules of the ADD statement with the ON SIZE ERROR phrase or, in the case of an arithmetic expression,
     /// the COMPUTE statement with the ON SIZE ERROR phrase", and GR9 sums the addends together — so ONE addition is
     /// <c>ADD addend-1 … addend-n TO counter</c>: the addends' sum is the one initial evaluation
-    /// (<c>NumericRenderer.Fold</c>), combined with the counter's content at the WIDER of the two scales
+    /// (<c>NumericRenderer.Sum</c>), combined with the counter's content at the WIDER of the two scales
     /// and stored ONCE at the counter's scale with its capacity, its ROUNDED mode and its size-error test (the
     /// receiver's profile — GR1). The counter's content arrives as the closure's argument and the stored content is the
     /// closure's value. A null addend was refused at bind, and the closure then fails loudly rather than add nothing.
@@ -378,7 +378,7 @@ internal sealed partial class ReportSectionEmitter
             ? K.Loud(Wide, rejected)
             : addendExprs.Count == 0
                 ? Read(counter)
-                : NumericRenderer.StoreNode(num.Combine(new NumX(Read(counter), family.Scale), "+", num.Fold(addendExprs, rcv), rcv, outermost: true),
+                : NumericRenderer.StoreNode(num.SumInto(new NumX(Read(counter), family.Scale), "+", num.Sum(addendExprs, rcv, binaryResultants: false), rcv),
                     family.Scale, Tree.Places.Profile(family.Register), sum.Rounding, raiseOnSizeError: true);
         body.Add(b.Return(apply));
         return Closures.Lambda(b, [counter], [.. body], Apply, isStatic: false);

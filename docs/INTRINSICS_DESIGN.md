@@ -467,8 +467,8 @@ so `BoundOdoExtent.TrailingWidth` gives the padding back once an occurrence exis
 positions (r2), built the same way. An ODO group inside a BASED entry
 or a REDEFINES-class record is never wrapped as an `OdoGroupPlace` by the resolver, so its r4 extent (and its GR8
 sending slice) is not applied. PHYSICAL (§2023:15.50.4 RV8 / §2023:15.14.4 RV7) is accepted on both functions
-and transparent under WiseOwl COBOL's determination that a group is physically located where it is defined
-(CONFORMANCE.md). Witnessed by `pb61_length_byte_length_rule_branches` (one probe per rule branch, values derived in
+and transparent under WiseOwl COBOL's determination that a group is physically located where it is defined, whatever its
+subordinate dynamic tables' arrays do (CONFORMANCE.md). Witnessed by `pb61_length_byte_length_rule_branches` (one probe per rule branch, values derived in
 its header), `pb24_length_*`, `v59_length_agrees`, and the `pb61-*` negatives.
 
 **§2023:8.4.3.2.3 SR6 is decided ONCE, from the function's DEFINITION, and BEFORE any argument binds** (`IntrinsicBinder.

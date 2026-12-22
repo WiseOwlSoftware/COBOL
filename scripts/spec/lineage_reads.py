@@ -61,7 +61,7 @@ its rule needs (`Witnesses.own_problems`, which reads no target); and every row'
 reference format the edition defines (`format_problem`, kb/Work PB5754: before 2002 a free-form case witnesses nothing).
 Every stored OWN verdict of a rule whose tracked read decides `own-verdict-from-pointer` is held to the same test of its
 own `test-ref`, whatever its notes say, and one whose notes name its read (`OWN_SOURCE`) to that read's standing as well
-(`own_stored_errors`). A later change that narrows a witness's band, moves
+(`own_stored_errors`); it may also rest on a host test that names the edition or on a derivation of its own (kb/Work PB7883). A later change that narrows a witness's band, moves
 it, or rewrites a read, turns it red, naming the row and the case; a KEPT row with no witness of its own is a GAP. (A flag the screen raises AFTER a record is stored is the screen's change, listed as owed by
 lineage_screen.py --check, never red.)
 """
@@ -77,7 +77,7 @@ import pathlib
 import re
 import subprocess
 import sys
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import inventory_schema  # noqa: E402  (the editions, the repository root, the test-ref forms)
@@ -933,7 +933,8 @@ class Witnesses:
                 " (only a diagnosis, which witnesses no rule that grants a form or states a behaviour)" if diagnoses else "")))
         return list(dict.fromkeys(found)), out
 
-    def own_problems(self, ed: Edition, refs: Iterable[str], diagnosable: bool, licence: str | None) -> list[str]:
+    def own_problems(self, ed: Edition, refs: Iterable[str], diagnosable: bool, licence: str | None,
+                     host: Callable[[str], bool] | None = None) -> list[str]:
         """THE AUDIT'S EVIDENCE TEST of a stored chained row (kb/Work PB5675): why each test-ref the row carries of its
         own is no witness at `ed` of the kind its rule needs. It reads the row's own references, the suite and the
         row's rule, never a target: each names a conformance-suite case (`lineage.SUITE_FORM`) written in a reference
@@ -941,17 +942,24 @@ class Witnesses:
         for a `diagnosable` rule or a read whose `licence` `licence_problem` accepts (the declined facility the writer
         found it through). A diagnosis beside a case ACCEPTED at the edition is the rule's restriction witnessed beside
         its grant, so it is reported only when no reference of the row is accepted there (a stored own verdict cites
-        both:. Empty when every one witnesses."""
+        both). `host` is an own verdict's test of a host test (`host_test_runs_at`): a test method that names the edition
+        among those it compiles or runs at witnesses there as a suite case does, and one that names none adds nothing and
+        takes nothing from another witness (kb/Work PB7883). Without `host` (a KEPT row, which inherits another
+        edition's verdict) only a suite case witnesses. Empty when every one witnesses."""
         sp, out = ed.spelling, []
         refs = list(refs)
         keys = [key.strip() for form, _, key in (r.partition(":") for r in refs) if form == lineage.SUITE_FORM]
         granted = any(k in self.cases and sp in self.cases[k].accept
                       and format_problem(self.cases[k].source_format, sp) is None for k in keys)
+        hosted = host is not None and any(host(r) for r in refs if r.partition(":")[0] != lineage.SUITE_FORM)
         for ref in refs:
             form, _, key = ref.partition(":")
             c = self.cases.get(key.strip()) if form == lineage.SUITE_FORM else None
             if form != lineage.SUITE_FORM:
-                out.append(f"{ref}: a {form} test runs at no older edition")
+                if host is None:
+                    out.append(f"{ref}: a {form} test runs at no older edition")
+                elif not granted and not hosted:
+                    out.append(f"{ref}: a {form} test that does not name {sp} among the editions it runs at")
             elif c is None:
                 out.append(f"{ref}: names no conformance-suite case")
             elif why := format_problem(c.source_format, sp):
@@ -976,6 +984,34 @@ class Witnesses:
             if c is not None and (why := format_problem(c.source_format, ed.spelling)):
                 out.append(f"{ref}: {why}")
         return out
+
+
+def host_test_runs_at(ref: str, ed: Edition, schema: inventory_schema.Schema, repo: pathlib.Path = REPO) -> bool:
+    """Does the host test `ref` names (`<form>:<Class>.<Method>`) run at `ed`: is the edition's year or spelling an argument of
+    an `[InlineData]` row of the method, or a part of the method's name (`..._On_2002_...`, `...At2002_...`)? Read
+    from the test's own source, in the form's `test-dir`. It fails closed: a method not found, and one whose editions come
+    from a member or from the compiler's default, name none (kb/Work PB7883)."""
+    form, _, key = ref.partition(":")
+    folder = (schema.test_ref_forms.get(form.strip()) or {}).get("test-dir")
+    cls, _, method = key.strip().rpartition(".")
+    if not folder or not cls or not method:
+        return False
+    years = {str(ed.year), ed.spelling}
+    if str(ed.year) in re.findall(r"(?<!\d)\d{4}(?!\d)", method):
+        return True
+    for path in sorted((repo / folder).rglob(f"{cls}.cs")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            if not re.search(rf"\b{re.escape(method)}\s*\(", line) or line.lstrip().startswith("//"):
+                continue
+            for above in reversed(lines[:i]):
+                above = above.strip()
+                if not above.startswith(("[", "//")):
+                    break
+                m = re.match(r"\[InlineData\((.*)\)\]", above)
+                if m and any(a.strip().strip('"') in years for a in m.group(1).split(",")):
+                    return True
+    return False
 
 
 def pairing_problems(rid: str, to: Iterable[str], lin: Lineage) -> list[tuple[str, str]]:
@@ -1275,7 +1311,9 @@ def own_stored_errors(ed: Edition, row: dict[str, Any], read: Read | None, by_sl
     UPHELD, of a rule with no candidate pair. Every such record, whatever its notes, is held (with `w`) to the KEPT row's
     test of its OWN witnesses (`Witnesses.own_problems`: each test-ref a conformance-suite case that runs at the edition,
     of the kind the rule needs, the read's licence for a diagnosis), and must carry one: no pointer is read here, as
-    none is for a KEPT row (kb/Work PB5675)."""
+    none is for a KEPT row (kb/Work PB5675). A row decided on its own text since may rest on what any own verdict of its
+    edition may (kb/Work PB7883): a host test that runs at the edition (`host_test_runs_at`), or, with no
+    test-ref, a derivation of its own, which `audit_derivations.py --check` judges."""
     rid = row["rule-id"]
     if src := OWN_SOURCE.match(row.get("notes") or ""):
         if int(src.group(2)) != ed.year:
@@ -1295,9 +1333,13 @@ def own_stored_errors(ed: Edition, row: dict[str, Any], read: Read | None, by_sl
         return []
     refs = lineage.own_witness_refs(row, schema)
     if not refs:
+        derivation = schema.derivation
+        if derivation is not None and (row.get(derivation.field) or "").strip():
+            return []
         return [f"{rid}: {NO_OWN_WITNESS}: an own verdict from a read carries no test-ref of its own"]
     return [f"{rid}: {NO_OWN_WITNESS}: {why}"
-            for why in w.own_problems(ed, refs, lin.diagnosable(rid), read.licence)]
+            for why in w.own_problems(ed, refs, lin.diagnosable(rid), read.licence,
+                                      lambda ref: host_test_runs_at(ref, ed, schema))]
 
 
 # -- what a read becomes ------------------------------------------------------------------------------------------------

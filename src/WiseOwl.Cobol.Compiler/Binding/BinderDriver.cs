@@ -184,14 +184,16 @@ internal sealed class BinderDriver
         // §2023:11.6.3 SR5's presented prototype is a RESOLUTION fact: the IMPLEMENTS check, the class bodies'
         // INVOKE binding and StorageFormPass below read it, so it resolves here, after the pointer types exist and before them all;
         // the validation after it only reports what it could not choose.
+        if (hasClassDefinitions) OverrideResolver.DescribeSignatures(table, edition);   // §2023:9.3.5.3 — what §2023:9.3.6 tells two methods of one name apart by
         if (hasInterfaceDefinitions) table.ResolveInheritedPrototypes(edition.Edition);
         if (hasInterfaceDefinitions) OoConformance.ValidateInterfaceInheritance(table, sources, edition);   // §2023:11.6.3 SR5 — an inheriting interface conforms to all it inherits
         if (hasClassDefinitions) OoConformance.ValidateOverrideSignatures(table, sources, edition);   // §2023:9.3.8.2 — after all formals resolve (slice 3a)
+        if (hasClassDefinitions) OverrideResolver.CheckSignatures(table, sources, edition);   // §2023:11.7.3 SR3, SR4 a) — an OVERRIDE has the signature of what it overrides
         if (hasClassDefinitions) OoConformance.ValidateMultipleInheritance(table, sources, edition);   // §2023:11.3.3 SR6, §2002:11.2.2 SR7
         if (hasClassDefinitions) OoConformance.ValidatePropertyAccessorPairs(table, sources, edition);   // §2023:8.4.3.9.3 SR7 — get RETURNING = set USING, over the formals just resolved
         var ooAdapters = hasClassDefinitions ? OoConformance.ValidateImplements(table, sources, edition) : [];   // §2023:9.3.11 via §2023:9.3.8.2.3 (D-I1 — the binder is the authority; returns the covariant adapters)
         foreach (var cls in classes) oo.BindClassBody(cls, units);
-        if (table.Classes.Any()) table.ResolveSuperCalls();   // every SUPER reaches its method, an unqualified one the runtime class's
+        if (table.Classes.Any()) table.ResolveSuperCalls(edition.Edition);   // every SUPER reaches its method, an unqualified one the runtime class's
         // The method BODIES of a parameterized definition nothing expands bind as themselves too, after every emitted
         // class's (OO deep-dive D12 determination 6): every rule of their text is asked, and a statement
         // that selects a method through a parameter-name is each expansion's (BoundDeferredToExpansion). Nothing emits

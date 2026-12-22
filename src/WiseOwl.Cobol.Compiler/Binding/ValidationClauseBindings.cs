@@ -66,7 +66,7 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
 {
     private readonly Dictionary<DataItem, ClauseOperands?> _bound = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>The DEFAULT and DESTINATION clauses <paramref name="item"/>'s entry wrote in this source element, or null.</summary>
+    /// <summary>The validation clauses that describe <paramref name="item"/>, an entry of this source element, or null.</summary>
     internal ValidationClauses? ClausesOf(DataItem item) => written.ValidationClausesOf(item);
 
     /// <summary>Whether the declaring element's screen bound <paramref name="item"/>'s clauses, and to what. False when the screen did not bind them
@@ -88,19 +88,20 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
     /// <summary>Record the temporaries the screen made (<c>ValidateBinder.ScreenClauses</c> only).</summary>
     internal void RecordScreenTemps(IEnumerable<DataItem> temps) => _screenTemps.AddRange(temps);
 
-    private readonly Dictionary<Antlr4.Runtime.ParserRuleContext, BoundCondition> _conditions = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<(DataItem Item, Antlr4.Runtime.ParserRuleContext Condition), BoundCondition> _conditions = [];
 
-    /// <summary>Whether the declaring element's screen bound <paramref name="condition"/>, the condition-2 of a GLOBAL entry's PRESENT WHEN clause
+    /// <summary>Whether the declaring element's screen bound <paramref name="condition"/> for <paramref name="item"/> (two entries of one type share the
+    /// written condition, and each names its own members), the condition-2 of a GLOBAL entry's PRESENT WHEN clause
     /// (§2002:13.16.39), the condition-1 of its INVALID clause (§2002:13.16.29) or of the WHEN phrase of a content-validation entry that follows it
     /// (§2002:13.16.61), and to what: a <see cref="BoundUdfEvaluated"/> when it activates a function or a method, whose activations run at each
     /// evaluation. A program the declaring one contains evaluates the condition as bound here, with the VARYING counters it establishes for
     /// the entry (<see cref="CountersOf"/>) and the default values its statement holds (<c>ValidateBinder.BindWhen</c>). False when the screen did
     /// not bind it (it refused it, under the failed compile).</summary>
-    internal bool TryCondition(Antlr4.Runtime.ParserRuleContext condition, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out BoundCondition? bound) =>
-        _conditions.TryGetValue(condition, out bound);
+    internal bool TryCondition(DataItem item, Antlr4.Runtime.ParserRuleContext condition, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out BoundCondition? bound) =>
+        _conditions.TryGetValue((item, condition), out bound);
 
     /// <summary>Record a GLOBAL entry's condition as the declaring element bound it (<c>ValidateBinder.ScreenClauses</c> only).</summary>
-    internal void RecordCondition(Antlr4.Runtime.ParserRuleContext condition, BoundCondition bound) => _conditions.Add(condition, bound);
+    internal void RecordCondition(DataItem item, Antlr4.Runtime.ParserRuleContext condition, BoundCondition bound) => _conditions.Add((item, condition), bound);
 
     private readonly Dictionary<DataItem, BoundCondition> _classTests = new(ReferenceEqualityComparer.Instance);
 

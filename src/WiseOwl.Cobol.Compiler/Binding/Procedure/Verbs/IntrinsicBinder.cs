@@ -2652,11 +2652,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <para>⚖ <b>WHAT IT RETURNS IS AN IMPLEMENTOR DETERMINATION, AND §2023:15.50.4 RV8 IS THE ONE THAT MAKES IT
     /// SMALL.</b> r8's closing sentence: <i>"If argument-1 is physically located where it is defined, LENGTH
     /// returns the same value that would be returned had the PHYSICAL argument not been specified."</i> WiseOwl COBOL
-    /// determines that a variable-length group IS physically located where it is defined — the program has no
-    /// addressable out-of-line pointer to observe, and the group presents as a contiguous character image at its
-    /// defined position — so PHYSICAL returns the r7 value. The alternative reading (r8's middle sentence: "the
-    /// returned value includes only the length of the implementor-defined pointer") would require inventing a
-    /// user-visible pointer width that nothing in this implementation exposes. Recorded in
+    /// determines that a variable-length group IS physically located where it is defined: the rule asks about argument-1,
+    /// the group, whose storage is the record its description entry defines. Its dynamic-capacity tables and dynamic-length
+    /// items hold their content outside the record (A.1 item 61), which moves them and not the group, and r7 counts them at
+    /// their current capacity and length. So PHYSICAL returns the r7 value, and r8's middle sentence ("the returned value
+    /// includes only the length of the implementor-defined pointer") has no group to speak of. Recorded in
     /// <c>docs/CONFORMANCE.md</c> per §2023:4.2.16.</para>
     /// <para>The keyword is therefore ACCEPTED and semantically transparent: rejecting it
     /// would reject legal source.</para>

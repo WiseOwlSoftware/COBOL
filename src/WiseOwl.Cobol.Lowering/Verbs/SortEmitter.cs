@@ -269,15 +269,13 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             // statement are closed". With an OUTPUT PROCEDURE each USING file's as-if CLOSE is GR7c's, after the procedure, which
             // the terminated statement never reaches - so the files the raise leaves open are closed here, as a program's
             // implicit CLOSE closes an open file: no USE procedure, the I-O status stored. Without an output
-            // procedure every USING file is closed already and no GIVING file is open yet.
+            // procedure every USING file is closed already and no GIVING file is open yet. A key whose content is not valid ends the
+            // merge at the same point (§2023:14.6.13.2 GR2, GR3) and leaves the same files open, so they are closed the same way.
             var merge = b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.Merge, null, Key(mg.File))), "the keys and the GR5 sequences are Init's; GR6's sequence test");
-            if (closeAfterOutputProcedure && mg.Using.Count > 0 && ec.EnabledHere("EC-SORT-MERGE-SEQUENCE"))
+            if (closeAfterOutputProcedure && mg.Using.Count > 0 && MergeConditions.Any(name => ec.EnabledHere(name)))
             {
-                var raised = b.NewLocal("__seqEx", RuntimeRefs.Types.CobolFatalException);
-                var isSequence = b.Call(RuntimeRefs.String.op_Equality, null, b.Call(RuntimeRefs.CobolFatalException.get_EcName, b.Load(b.LocalAt(raised))),
-                    b.Constant(Str, "EC-SORT-MERGE-SEQUENCE"));
                 var closeAll = b.Block([.. mg.Using.Select(seqIo.OpenClose.EmitImplicitClose), b.Rethrow()]);
-                phases.Add(b.Commented(b.Try(b.Block(merge), [b.Catch(RuntimeRefs.Types.CobolFatalException, raised, isSequence, closeAll)]),
+                phases.Add(b.Commented(b.Try(b.Block(merge), [b.Catch(RuntimeRefs.Types.CobolFatalException, null, null, closeAll)]),
                     "GR6 - all files associated with the MERGE statement are closed", CommentPlacement.OwnLine));
             }
             else phases.Add(merge);
@@ -301,6 +299,10 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             return phases.ToImmutable();
         }
     }
+
+    /// <summary>The conditions the merge operation itself sets to exist (<c>CobolSort.Merge</c>): the order of the USING files (§2023:14.9.24.4 GR6) and the content
+    /// of a key it compares (§2023:14.6.13.2 GR2, GR3).</summary>
+    private static readonly ImmutableArray<string> MergeConditions = ["EC-SORT-MERGE-SEQUENCE", "EC-DATA-INCOMPATIBLE", "EC-DATA-NOT-FINITE"];
 
     /// <summary>The implicit USING transfer for one input file (SORT GR12 / MERGE GR7): OPEN INPUT, READ-loop
     /// releasing each record — through the ordinary runtime file verbs so status and declaratives
@@ -976,7 +978,8 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         var types = ctor.ParameterTypes;
         return b.ArrayInit(RuntimeRefs.Types.CobolSort_Key, [.. keys.Select(k => (EmitExpr)b.New(ctor, b.Constant(Int, k.Offset), b.Constant(Int, k.Length), b.Constant(Flag, k.Descending),
             b.Constant(types[3], (int)KeyClassOf(k.Class)), k.Item is { } item ? Tree.Places.ProfileValue(item) : b.Default(types[4]),
-            k.LayoutRecord is { } record ? KeyedIoEmitter.ContiguousLayout(b, Tree.Places, record) : b.Omitted(ctor, 5)))]);
+            k.LayoutRecord is { } record ? KeyedIoEmitter.ContiguousLayout(b, Tree.Places, record) : b.Omitted(ctor, 5),
+            k.Item?.Pic is { } pic && SendingRef.Normal.FloatChecked(pic) ? b.Constant(Flag, true) : b.Omitted(ctor, 6)))]);
     }
 
     /// <summary>⛔ THE ONE MAPPING between the binder's <see cref="CollatingClass"/> and the runtime's <c>CobolSort.KeyClass</c> — the two enumerations state the SAME ISO rule
