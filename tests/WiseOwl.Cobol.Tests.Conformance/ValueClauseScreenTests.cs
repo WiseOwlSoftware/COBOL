@@ -150,6 +150,26 @@ public sealed class ValueClauseScreenTests
     public void Level88Literal_AtTheRangeBoundaries_Compiles() =>
         Accepts(Prog("VCS586F", "01 W PIC S9(2)V9.\n   88 C-ALL VALUE -99.9 THRU 99.9.\n   88 C-Z VALUE 0.\n01 U PIC 9(2).\n   88 U-TOP VALUE 99."));
 
+    /// <summary>A national or boolean literal for a subject of another class: the message cites the rule of the SUBJECT in the edition in
+    /// force, SR2 of a numeric one and SR4 of an alphanumeric one. A numeric-edited subject has its own rules in COBOL-2023 (SR6, SR7);
+    /// before it, its class is the one its usage gives it (SR4, or SR5 with usage national).</summary>
+    [Theory]
+    [InlineData("PIC 9(2)", "N\"12\"", "§2002:13.16.61.2 SR2", "§2014:13.18.63.2 SR2", "§2023:13.18.63.3 SR2")]
+    [InlineData("PIC 9(2)", "B\"10\"", "§2002:13.16.61.2 SR2", "§2014:13.18.63.2 SR2", "§2023:13.18.63.3 SR2")]
+    [InlineData("PIC X(2)", "N\"AB\"", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR4")]
+    [InlineData("PIC X(2)", "B\"10\"", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR4")]
+    [InlineData("PIC A(2)", "N\"AB\"", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR4")]
+    [InlineData("PIC XBX", "B\"101\"", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR4")]
+    [InlineData("PIC Z9", "B\"10\"", "§2002:13.16.61.2 SR4", "§2014:13.18.63.2 SR4", "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7")]
+    [InlineData("PIC Z9 USAGE NATIONAL", "B\"10\"", "§2002:13.16.61.2 SR5", "§2014:13.18.63.2 SR5", "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7")]
+    public void NationalOrBooleanLiteral_OfAnotherClass_CitesTheRuleOfTheSubject(string description, string literal, string y2002, string y2014, string y2023)
+    {
+        string source = Prog("VCS7893", $"01 W {description} VALUE {literal}.");
+        Rejects(source, $"own category ({y2002})", 2002);
+        Rejects(source, $"own category ({y2014})", 2014);
+        Rejects(source, $"own category ({y2023})", 2023);
+    }
+
     // ── §2023:13.18.63.3 SR2 / SR3 / SR4 — ALL FORMATS: format 4, the report section ────────────
 
     private static string Report(string id, string entries) => $$"""
