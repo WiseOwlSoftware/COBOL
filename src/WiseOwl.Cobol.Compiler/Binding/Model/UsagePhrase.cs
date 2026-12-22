@@ -88,12 +88,14 @@ public static class UsagePhraseRules
     private static readonly UsagePhraseRule Endianness = new(UsagePhrase.Endianness, Every(UsageFamilies.IsStandardFloat),
         "endianness-phrase (HIGH-ORDER-LEFT / HIGH-ORDER-RIGHT)",
         "a standard floating-point usage — FLOAT-BINARY-32/-64/-128 or FLOAT-DECIMAL-16/-34",
-        DiagnosticCatalog.UsageEndiannessPhraseScope, _ => "§2023:13.18.60.4 GR19c/d");
+        DiagnosticCatalog.UsageEndiannessPhraseScope,
+        edition => edition.CiteFrom2014("§2014:13.18.60.3 GR18c/d", "§2023:13.18.60.4 GR19c/d"));
 
     /// <summary>Only FLOAT-DECIMAL-16/-34; §2023:13.18.60.4 GR20a says the same in prose ("any standard decimal
     /// floating-point usage").</summary>
     private static readonly UsagePhraseRule Encoding = new(UsagePhrase.Encoding, Every(UsageFamilies.IsStandardDecimalFloat),
         "encoding-phrase (BINARY-ENCODING / DECIMAL-ENCODING)",
         "a standard decimal floating-point usage — FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34",
-        DiagnosticCatalog.UsageEncodingPhraseScope, _ => "§2023:13.18.60.4 GR20a");
+        DiagnosticCatalog.UsageEncodingPhraseScope,
+        edition => edition.CiteFrom2014("§2014:13.18.60.3 GR19a", "§2023:13.18.60.4 GR20a"));
 }
