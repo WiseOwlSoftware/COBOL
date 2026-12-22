@@ -1110,9 +1110,9 @@ THE OO IDENTIFIERS IN THE EXPRESSION TIER (§2023:8.4.3.1.3 SR1; live; golden
   (`IntrinsicArgumentRules.IsDigitDecodable`).
   The object of an object-property identifier (`BAL OF SELF`, `BAL OF [K OF] SUPER`, `BAL OF U AS C`) is Format 7's
   identifier-3 — see the PROPERTY paragraph above (`ObjectPropertyResolver.ResolveObjectProperty`).
-  NOT YET: the statement operand rules that list `functionCall` / `inlineMethodInvocation` outside the expression tier
-  (MOVE's sender, …), where an object operand is illegal anyway and is refused by a parse error rather than by its own
-  rule (MOVE §2023:14.9.25.3 SR1).
+  OUTSIDE the expression tier a sending identifier is the grammar's `sendingIdentifier`, which has the same formats, bound by
+  `SendingIdentifierBinder` (DESIGN-frontend-grammar.md §3.15). An object operand there is refused by its statement's own rule
+  (MOVE §2023:14.9.25.3 SR1), never as a parse error.
 
 DYNAMIC/UNIVERSAL dispatch (live; goldens oo_universal / _name / _inherit / _relation):
   INVOKE U MNAME USING X RETURNING R →

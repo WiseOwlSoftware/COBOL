@@ -90,7 +90,7 @@ public sealed partial class SendingIdentifierPositionTests
         SUBSCRIPT       | MOVE TK2 (?) TO N                                              | §2023:8.4.2.3.2                        | AN=0844 INT=ok BOOL=0844 PTR=0844{2363: ADDRESS OF XD} PRG=0844{2363: ADDRESS OF PROGRAM "AB"} OBJ=0844 NULL=2363
         REFMOD          | MOVE XL (? :1) TO R                                            | §2023:8.4.3.3.3 SR4                    | AN=0844 INT=ok BOOL=0844 PTR=0844{2363: ADDRESS OF XD} PRG=0844{2363: ADDRESS OF PROGRAM "AB"} OBJ=0844 NULL=2363
         DEFAULT         | 01 V# PIC AA DEFAULT IS ?                                      | §2023:13.18.17.3 SR2                   | AN=ok INT=0819 BOOL=0819 PTR=0809 PRG=0809 OBJ=0809 NULL=2576
-        VAL-STATUS      | 01 V# PIC XX VALIDATE-STATUS IS ? WHEN ERROR FOR XD            | §2023:13.18.62.3 SR1                   | AN=ok INT=ok BOOL=ok PTR=0809 PRG=0809 OBJ=0809 NULL=2576
+        VAL-STATUS      | 01 V# PIC XX VALIDATE-STATUS IS ? WHEN ERROR FOR VT            | §2023:13.18.62.3 SR1                   | AN=ok INT=ok BOOL=ok PTR=0809 PRG=0809 OBJ=0809 NULL=2576
         SOURCE          | 02 COL PLUS 1 PIC X(4) SOURCE IS ?                             | §2023:13.18.53.3 SR2                   | AN=ok INT=ok{2904: LINAGE-COUNTER OF LFIL} BOOL=ok PTR=2770{0901: ADDRESS OF XD} PRG=2770{0901 5506: ADDRESS OF PROGRAM "AB"} OBJ=2770 NULL=5506
         SUM             | 02 COL PLUS 1 PIC 99 SUM ?                                     | §2023:13.18.54.3 SR5                   | AN=0844{2045: XD, T1X OF T1 OF G1 (2), XL (3:2), PXL OF OB (3:2)} INT=ok{2904: LINAGE-COUNTER OF LFIL} BOOL=0844{2045: BD, BL (2:1)} PTR=0844{2045: PT; 0901: ADDRESS OF XD} PRG=0844{2045: PQ; 0001 0901: ADDRESS OF PROGRAM "AB"} OBJ=0844{2045: OB} NULL=5506
         """;
@@ -520,6 +520,7 @@ public sealed partial class SendingIdentifierPositionTests
         01 BD PIC 1 VALUE B"1".
         01 BL PIC 1(3) VALUE B"010".
         01 BR PIC 1 VALUE B"0".
+        01 VT PIC XX.
         @DATA@
         REPORT SECTION.
         RD RP CONTROL IS FINAL PAGE LIMIT 20 LINES.
@@ -543,7 +544,7 @@ public sealed partial class SendingIdentifierPositionTests
             OPEN OUTPUT LFIL
             OPEN OUTPUT RFIL
             INITIATE RP
-            CONTINUE.
+            VALIDATE VT.
         PX1.
         @STATEMENTS@
         EX1. CONTINUE.
