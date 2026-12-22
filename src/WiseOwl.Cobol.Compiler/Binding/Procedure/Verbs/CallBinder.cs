@@ -385,6 +385,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // written numeric literal takes (RefExpr substitutes it), so the two spellings bind alike.
                 if (cAlias is { IsNumeric: false } contentAlias)
                     args.Add(new BoundCallArg(CobolPassMode.Content, null, host.Expr.AliasOperand(contentAlias)));
+                else if (cDref is not null && host.Expr.SendingRegisterOperand(cDref) is { } cRegister)
+                    args.Add(OperandArg(cRegister, CobolPassMode.Content));   // a counter's value: no program storage holds it
                 else if (cDref is not null && ctx.Refs.Probe(cDref) is not null)
                 {
                     // Discriminated as identifier-2: the committed answer decides, never a fall-through to the
@@ -458,6 +460,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     Sr23AliasIsNumeric(valueAlias, "BY VALUE");
                     args.Add(new BoundCallArg(CobolPassMode.Value, null, host.Expr.AliasOperand(valueAlias)));
                 }
+                else if (vDref is not null && host.Expr.SendingRegisterOperand(vDref) is { } vRegister)
+                    args.Add(OperandArg(vRegister, CobolPassMode.Value));   // class numeric, so SR22 admits it
                 else if (vDref is { } vdref && ctx.Refs.Probe(vdref) is not null)
                 {
                     if (host.Expr.ResolveSending(vdref) is var vr && vr.Place is not { } vp) return vr.Refusal(ctx.Edition);
@@ -550,7 +554,6 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 }
                 CobolPassMode bareMode = CallArgumentModes.KeywordLessIdentifier(formatTwo, mode,
                     CallArgumentModes.FormalIsByValue(calleeFormals, args.Count));
-                bool byContentAssumed = false;
                 // ── §2023:14.9.4.4 GR9 a)2 + §2023:14.9.4.3 SR20 — the leg with no arm at all ────────
                 // GR9 a)'s test is SYNTAX RULE 3 ("an address-identifier or a data item defined in the file,
                 // working-storage, local-storage, or linkage section"), NOT "the receiving chokepoint accepted
@@ -563,16 +566,20 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // INVOKE's GR6 a) asks too (ParameterConformance), so a special register or
                 // factory/instance object data takes the same a)2 leg the property does.
                 if (formatTwo && bareMode is CobolPassMode.Reference && !host.Params.MeetsByReferenceRules(bare))
-                {
                     bareMode = CobolPassMode.Content;
-                    byContentAssumed = true;
-                }
                 // A sending operand resolves through the SENDING resolver: the receiving chokepoint's screens
                 // (§2023:13.18.15.3 SR2, the CAPACITY register, LINE-COUNTER) are receiving-operand rules and would
                 // be false rejections here.
+                // Under Format 1 the BY CONTENT phrase GR5 carries over makes it a sending operand too (SR4).
                 Place? bp;
-                if (byContentAssumed || bareMode is CobolPassMode.Value)
+                if (bareMode is not CobolPassMode.Reference)
                 {
+                    // A counter register is identifier-4 with no storage: GR9 a)2 and b) pass its value.
+                    if (host.Expr.SendingRegisterOperand(bare) is { } register)
+                    {
+                        args.Add(OperandArg(register, bareMode));
+                        continue;
+                    }
                     if (host.Expr.ResolveSending(bare) is var br && (bp = br.Place) is null)
                         return OperandUnresolved(bare, "USING argument", br);
                 }

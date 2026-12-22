@@ -905,12 +905,13 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
     public bool FunctionValue { get; init; }
 
     /// <summary>True when the operand is a COUNTER REGISTER (LINAGE-/LINE-/PAGE-COUNTER) written as the sole, unparenthesized
-    /// argument of an intrinsic function - the binder's statement that the source named the register, "a temporary unsigned integer
+    /// operand of its position - the binder's statement that the source named the register, "a temporary unsigned integer
     /// data item" (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1), as <see cref="FunctionValue"/> is its statement for a function-identifier.
     /// <c>(LINAGE-COUNTER)</c> is an arithmetic expression enclosed in parentheses (§2023:8.8.1.1), no data item,
     /// yet the expression binder drops the parentheses and gives the same <see cref="Expr"/>, so the data-item screens ask THIS, never
-    /// the tree: <c>IntrinsicArgumentRules.IsDataItem</c>, the LENGTH and BYTE-LENGTH folds and the ALGEBRAIC folds. Set only by
-    /// <c>IntrinsicBinder.BindArgOperandCore</c>.</summary>
+    /// the tree: <c>IntrinsicArgumentRules.IsDataItem</c>, the LENGTH and BYTE-LENGTH folds, the ALGEBRAIC folds and the
+    /// description of an activation's argument (<c>ActivationDescriptions.OfValue</c>). Set by <c>IntrinsicBinder.BindArgOperandCore</c>
+    /// for a function's argument and by <c>ExpressionBinder.FieldOperand</c> for every bare reference.</summary>
     public bool CounterRegisterValue { get; init; }
 
     /// <summary>True when the operand is the value of a NUMERIC function-identifier: <see cref="FunctionValue"/> (the binder's
