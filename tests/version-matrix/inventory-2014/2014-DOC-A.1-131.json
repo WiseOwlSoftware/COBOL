@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-131",
+ "rule-digest": "5bcdc3f4a90a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-131; src/WiseOwl.Cobol.Compiler/Binding/RecordDelimiterNames.cs#TryMethod; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ApplyRecordDelimiter; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#RecordDelimiterNameUndefined; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_implementor_names; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_word_not_a_name; conformance-test:RecordDelimiterClauseTests.Refusals_CiteTheEditionsOwnText",
+ "notes": "§2014:A.1 item 131. BINARY-SEQUENTIAL and LINE-SEQUENTIAL are the feature-names (pb5844_rd_implementor_names); any other word is refused with COBOL7598, citing the edition's rule."
+}

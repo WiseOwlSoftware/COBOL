@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1684_implementor_float_is_not_checked_for_nonfinite
-*> rules: []
-*> accept: {from: 2023}
+*> rules: [2014-GR-14.6.12.1.5-T14.18]
+*> accept: {from: 2014}
 *> requires: [A.3-22, A.4.12]
 *> source-format: free
 *> portable: unverified

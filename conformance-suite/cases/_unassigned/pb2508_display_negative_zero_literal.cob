@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb2508_display_negative_zero_literal
-      *> rules: []
+      *> rules: [2014-DOC-A.1-48]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

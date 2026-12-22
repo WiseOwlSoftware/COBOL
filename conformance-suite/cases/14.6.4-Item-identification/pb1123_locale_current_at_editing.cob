@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1123_locale_current_at_editing
-*> rules: [GR-14.6.4-1]
+*> rules: [GR-14.6.4-1, 2014-FMT-14.9.35.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

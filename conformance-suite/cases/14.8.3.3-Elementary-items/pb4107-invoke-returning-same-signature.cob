@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4107-invoke-returning-same-signature
-*> rules: [GR-14.8.3.3-2]
+*> rules: [GR-14.8.3.3-2, 2014-SR-14.8.2.2-p2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-iofd-arity3
-*> rules: [FMT-15.48.2]
+*> rules: [FMT-15.48.2, 2014-FMT-15.44.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-39",
+ "rule-digest": "768c1374eb72",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-39; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#OrderTableBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#TryClauseTextLiteral; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleCollationResolver.cs#TryGetOrderingTable; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleCollationResolver.cs#IsDefaultOrderingTableName; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleCollationResolver.cs#IsKnownLocale",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_ec_order_not_supported",
+ "notes": "§2014:A.1 item 39. The accepted names and the unknown-name arm (EC-ORDER-NOT-SUPPORTED) change pb101 output. The table is one for every edition; the entry states that as a departure from the 2011 table the text cites, and its row is 2014-AR-15.79.2-5."
+}

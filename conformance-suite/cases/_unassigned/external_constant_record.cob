@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: external_constant_record
-*> rules: []
+*> rules: [2014-FMT-13.16.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7031_write_advancing_forms_85
       *> rules: [1985-SR-VII.4.7.3-5, 1985-SR-VII.4.7.3-7,
-      *>     1985-SR-VII.4.7.3-8, 2014-GR-14.9.47.3-22]
+      *>     1985-SR-VII.4.7.3-8, 2014-GR-14.9.47.3-22,
+      *>    2014-FMT-14.9.47.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

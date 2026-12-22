@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_10-p1
-      *> rules: [2002-GR-13.10-p1]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.10-p1, 2014-GR-13.11-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.10 p1 (Data division). An output test: the program

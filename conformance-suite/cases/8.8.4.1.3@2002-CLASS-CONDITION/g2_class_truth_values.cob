@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_class_truth_values
       *> rules: [2002-GR-8.8.4.1.3.3-2, 2002-GR-8.8.4.1.3.3-3, 2002-FMT-8.8.4.1.3.1,
-      *>    2014-GR-8.8.4.1.3.3-3]
+      *>    2014-GR-8.8.4.1.3.3-3, 2014-FMT-8.8.4.1.3.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

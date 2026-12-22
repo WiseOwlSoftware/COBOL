@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6119-set-index-no-sending-operand
-*> rules: [FMT-14.9.39.2, 1985-FMT-VI.6.23.2]
+*> rules: [FMT-14.9.39.2, 1985-FMT-VI.6.23.2, 2014-FMT-14.9.35.1]
 *> source-format: free
 *> portable: unverified
 *>---

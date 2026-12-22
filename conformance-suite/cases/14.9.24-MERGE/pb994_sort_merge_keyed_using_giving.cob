@@ -2,8 +2,8 @@
       *> id: pb994_sort_merge_keyed_using_giving
       *> rules: [SR-14.9.24.3-13, GR-14.9.24.4-12, SR-14.9.40.3-9,
       *>    SR-14.9.40.3-12, GR-14.9.40.4-15, FMT-14.9.40.2,
-      *>    1985-SR-XI.4.4.3-8]
-      *> accept: [85, 2002]
+      *>    1985-SR-XI.4.4.3-8, 2014-GR-14.9.23.3-12]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB994 - SORT AND MERGE USE AND GIVE RELATIVE AND INDEXED FILES.

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb470_locale_argument_substitute
-*> rules: [DOC-A.1-90]
+*> rules: [DOC-A.1-90, 2014-DOC-A.4.8-3, 2014-DOC-A.4.8-4,
+*>    2014-DOC-A.4.8-5, 2014-DOC-A.1-83]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

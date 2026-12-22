@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb742-indexed-format-on-sort-merge-entry
-*> rules: [SR-12.4.5.2-8]
+*> rules: [SR-12.4.5.2-8, 2014-FMT-12.4.4.1]
 *> source-format: free
 *> portable: unverified
 *>---

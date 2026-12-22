@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb447_search_all_index_stays_in_table
-      *> rules: [GR-14.9.37.4-9, DOC-A.1-170, 2014-GR-14.9.34.3-9]
+      *> rules: [GR-14.9.37.4-9, DOC-A.1-170, 2014-GR-14.9.34.3-9,
+      *>    2014-DOC-A.1-151]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

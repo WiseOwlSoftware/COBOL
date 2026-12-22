@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1034-abbreviated-not-gteq
-      *> rules: [FMT-8.7.5.1]
+      *> rules: [FMT-8.7.5.1, 2014-FMT-8.8.4.2.4.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

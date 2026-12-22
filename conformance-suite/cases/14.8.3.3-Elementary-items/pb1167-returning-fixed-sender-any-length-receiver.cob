@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1167-returning-fixed-sender-any-length-receiver
-*> rules: [GR-14.8.3.3-L3.4]
+*> rules: [GR-14.8.3.3-L3.4, 2014-SR-14.8.2.2-p2]
 *> source-format: free
 *> portable: unverified
 *>---

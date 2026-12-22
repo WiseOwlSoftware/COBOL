@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-11_9_6_2
-      *> rules: [FMT-11.9.6.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-11.9.6.2, 2014-FMT-11.9.5.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:11.9.6.2 (DEFAULT ROUNDED clause). An output test: the

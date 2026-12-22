@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-DOC-B.1-118",
  "rule-digest": "f32c6c0406a6",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#RecordDelimiterUnsupported; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
- "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness",
- "notes": "Own verdict from the read lineage-reads-2002/u-34.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-150, witnessed at 2002 by the cases test-ref names. The read: General format, SR1, SR2, GR1, GR4, GR5 identical (2023 only modernizes the ISO 1001 reference of the STANDARD-1 arm, not this item). Cited: §2002:B.1; §2002:12.3.4.11.2 SR2. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindFileControl (the member is declared in a sibling file of the same directory; this file only calls it)"
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-118; src/WiseOwl.Cobol.Compiler/Binding/RecordDelimiterNames.cs#TryMethod; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ApplyRecordDelimiter; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#RecordDelimiterNameUndefined",
+ "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_implementor_names; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_word_not_a_name; conformance-test:RecordDelimiterClauseTests.Refusals_CiteTheEditionsOwnText",
+ "notes": "§2002:12.3.4.11.2 SR2: \"The implementor shall specify the names available for use as feature-name-1.\" They are provided at --std 2002: BINARY-SEQUENTIAL and LINE-SEQUENTIAL, with the methods of DOC-A.1-150 under the record rules before 2023. pb5844_rd_implementor_names shows each name's method at --std 2002 (records written at their size, trailing spaces kept), and Refusals_CiteTheEditionsOwnText the refusal of another word with COBOL7598 citing §2002:12.3.4.11.2 SR2. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindFileControl (the member is declared in a sibling file of the same directory; this file only calls it) retired-witness: src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#RecordDelimiterUnsupported (the row is about the names and the rules WiseOwl COBOL provides; this member is the diagnostic of the declined STANDARD-1 phrase)"
 }

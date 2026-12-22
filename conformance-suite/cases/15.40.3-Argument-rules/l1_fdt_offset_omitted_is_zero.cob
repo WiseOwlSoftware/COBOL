@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: l1_fdt_offset_omitted_is_zero
-*> rules: [AR-15.40.3-7]
-*> accept: {from: 2023}
+*> rules: [AR-15.40.3-7, 2014-GR-15.3.1.2.4.1-p2,
+*>    2014-GR-15.3.1.2.4.1-p5, 2014-GR-15.3.1.2.4.1-p6,
+*>    2014-GR-15.3.1.2.5-p2]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO §2023:15.40.3 AR7 - "If argument-4 is omitted and the time portion of

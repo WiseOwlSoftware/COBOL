@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7723_set_content_sign_control
-*> rules: [SR-14.9.39.3-31]
+*> rules: [SR-14.9.39.3-31, 2014-SR-14.9.35.2-31, 2014-FMT-14.9.35.1]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

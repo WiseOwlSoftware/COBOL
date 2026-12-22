@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_18_32_3-2
-      *> rules: [SR-13.18.32.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.32.3-2, 2014-FMT-13.16.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.32.3 SR2 (JUSTIFIED clause). An output test: the

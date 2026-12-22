@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb340_advancing_on_lock_indexed
 *> rules: [SR-14.9.30.3-9, GR-14.9.30.4-19, GR-14.9.30.4-22, 2002-SR-14.8.29.2-8,
-*>    2002-GR-14.8.29.3-19, 2014-GR-14.9.29.3-20]
+*>    2002-GR-14.8.29.3-19, 2014-GR-14.9.29.3-20, 2014-DOC-A.4.6-2]
 *> accept: [2002, 2014]
 *> requires: [A.4.7]
 *> source-format: free

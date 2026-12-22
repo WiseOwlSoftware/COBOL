@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: options_default_rounded
 *> rules: [GR-11.9.6.3-1, GR-14.7.4.3-1, FMT-11.9.6.2,
-*>    2014-GR-11.9.5.2-2]
+*>    2014-GR-11.9.5.2-2, 2014-DOC-A.3-4, 2014-DOC-A.3-8,
+*>    2014-FMT-11.9.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

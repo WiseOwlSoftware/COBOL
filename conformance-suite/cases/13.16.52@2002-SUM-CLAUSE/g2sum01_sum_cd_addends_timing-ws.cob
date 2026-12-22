@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2sum01_sum_cd_addends_timing-ws
       *> rules: [2002-GR-13.16.52.3-6, 2002-GR-13.16.52.3-7,
-      *>    2002-GR-13.16.52.3-9, 2014-GR-13.18.54.3-7]
+      *>    2002-GR-13.16.52.3-9, 2014-GR-13.18.54.3-7,
+      *>    2014-FMT-13.18.54.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

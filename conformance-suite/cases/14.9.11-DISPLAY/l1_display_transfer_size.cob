@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_display_transfer_size
       *> rules: [GR-14.9.11.4-2, GR-14.9.11.4-5, DOC-A.1-58,
-      *>    2014-GR-14.9.10.3-5]
+      *>    2014-GR-14.9.10.3-5, 2014-DOC-A.1-50]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

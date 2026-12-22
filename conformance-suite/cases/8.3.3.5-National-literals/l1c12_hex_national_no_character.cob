@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c12_hex_national_no_character
-      *> rules: [GR-8.3.3.5.4-5, DOC-A.1-97, DOC-A.1-98]
-      *> accept: [2002]
+      *> rules: [GR-8.3.3.5.4-5, DOC-A.1-97, DOC-A.1-98,
+      *>    2014-DOC-A.1-88, 2014-DOC-A.1-89]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

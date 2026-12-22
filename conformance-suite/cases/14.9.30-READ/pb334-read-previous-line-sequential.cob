@@ -9,8 +9,9 @@
       *> SR7 had NO ENFORCEMENT ANYWHERE, and could not have had one: the rule pairs an organization
       *> with a read DIRECTION, and the direction did not exist below the parse tree on the one binder
       *> arm every LINE SEQUENTIAL file takes. The phrase was discarded and the read ran FORWARD.
-      *> Not listed at 85: LINE SEQUENTIAL is not a COBOL-85 organization, so the 85 rejection is a
-      *> different diagnostic about the file control entry.
+      *> 2023 only: no earlier edition has the LINE SEQUENTIAL organization or SR7, and the ORGANIZATION
+      *> clause is refused there. A file of 2002 and 2014 whose records end at a line delimiter has a RECORD
+      *> DELIMITER clause instead: pb7783-read-previous-line-delimited-refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB334NLS.
        ENVIRONMENT DIVISION.

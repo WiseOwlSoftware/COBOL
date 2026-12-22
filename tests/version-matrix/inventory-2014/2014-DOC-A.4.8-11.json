@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.8-11",
+ "rule-digest": "44601d57da16",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.8-11; src/WiseOwl.Cobol.Runtime/Values/Text/CobolCollation.cs#CobolCollation",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
+ "notes": "§2014:A.4.8 item 11. Claimed: STANDARD-COMPARE; its results change if the ordering table were not applied."
+}

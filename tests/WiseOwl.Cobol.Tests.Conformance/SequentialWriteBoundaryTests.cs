@@ -13,7 +13,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// write beyond the externally defined boundaries of a sequential file"). The one host medium that is full by construction is Linux's <c>/dev/full</c>, as in
 /// <see cref="ReportLineRefusalConformanceTests"/>; a host without the device must not be Linux, so this cannot pass on the CI host by not running.</para>
 /// <para>COBOL-2002 names the value: "the execution of the WRITE statement is unsuccessful and the I-O status value of the write file connector is set to '34'"
-/// (§2002:14.8.47.3 GR19; §2002:9.1.12.5 GR3).</para>
+/// (§2002:14.8.47.3 GR19; §2002:9.1.12.5 GR3). COBOL-2014 says the same: §2014:14.9.47.3 GR20, "the I-O status value of the write file
+/// connector is set to '34'", and §2014:9.1.12.5 GR3, a boundary violation is "an attempt is made to write outside the
+/// externally-defined boundaries of a physical sequential file".</para>
 /// </summary>
 public sealed class SequentialWriteBoundaryTests
 {
@@ -58,6 +60,7 @@ public sealed class SequentialWriteBoundaryTests
     [Theory]
     [InlineData(85)]
     [InlineData(2002)]
+    [InlineData(2014)]
     public void AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone(int edition)
     {
         const string full = "/dev/full";

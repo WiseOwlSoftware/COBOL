@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb974-repository-class-as-zero-length
-*> rules: [SR-12.3.8.3-2, FMT-12.3.8.2, DOC-A.1-163]
+*> rules: [SR-12.3.8.3-2, FMT-12.3.8.2, DOC-A.1-163, 2014-DOC-A.1-144]
 *> source-format: free
 *> portable: unverified
 *>---

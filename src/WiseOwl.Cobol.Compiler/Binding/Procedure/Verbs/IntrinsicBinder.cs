@@ -190,6 +190,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// drift apart on SR2/SR3/SR6.</summary>
     private BoundExpr FinishIntrinsic(Core.FunctionCallContext fc, BoundExpr call, string display)
     {
+        if (call is BoundNumRef { Place.Item: { } returned }) ctx.Data.State.ResolvedOperands.RecordResult(fc, returned);
         var refMods = fc.refModPart();
         if (refMods.Length == 0) return call;
         // §2023:8.4.3.3.3 SR3, enforced by the ONE count screen rather than by the grammar's arity, so that a function
@@ -523,8 +524,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 ? bare
                 : ResultRefMod(bare, capturedRefMod, name));
         }
+        // A numeric or integer intrinsic that is an operation of its own binds under its own arithmetic, as BindIntrinsic's does.
+        bool? native = catalogued && FunctionPrototypeWritten(cw.Start, report: false) is null ? ctx.OmittedKeywordArithmetic(dref, sig) : null;
+        using var arithmetic = native is { } ofItsOwn ? ctx.InOperationArithmetic(ofItsOwn) : (Scoped<bool>.RestoreScope?)null;
         var call = ArgumentsOf(sp) is { } args
-            ? BindIntrinsicCore(functionWord, cw.Start, args)
+            ? BindIntrinsicCore(functionWord, cw.Start, args) is var bound && native is not null
+                ? bound with { NativeArithmeticOperation = native } : bound
             : BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} arguments");
         return Activated(tailRefMod is null
             ? call
@@ -535,6 +540,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundExpr Activated(BoundExpr result)
         {
             ctx.Data.State.ActivationSites.Add(dref);
+            if (result is BoundNumRef { Place.Item: { } returned }) ctx.Data.State.ResolvedOperands.RecordResult(dref, returned);
             return result;
         }
     }
@@ -2356,13 +2362,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundFieldOperand { Place.Item.IsAnyLength: true } =>
             new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic },
         // A DYNAMIC LENGTH item's LENGTH is its CURRENT length in BYTES (ISO §2023:15.50.4 RV6 — unlike the
-        // character-position count of rules 2/3), never a compile-time fold. For a PIC X item one byte per
-        // character position, so the runtime .Length over the native string IS the answer (the ANY LENGTH
-        // channel). A PIC N (national) item is 2 bytes per position (D-N1) — the byte count is 2 × positions,
-        // and the plain .Length is the character count (half): staged loud by name until the doubling is wired
-        // (no national dynamic-length consumer in the corpus; §1.4).
-        // §2023:15.50.4 RV6 — a DYNAMIC LENGTH item's length is its current length in BYTES: a national item's is
-        // 2 × its positions (D-N1), read from the storage channel (RV-15.50.4-6).
+        // character-position count of rules 2/3), never a compile-time fold. A PIC X item has one byte per character
+        // position, so the runtime .Length over the native string is the answer (the ANY LENGTH channel); a PIC N
+        // (national) item has 2 (D-N1), read from the storage channel.
         // BYTE-LENGTH's run-time body (the renderer's ByteLength arm) counts the storage bytes already (§2023:15.14.4 RV5), so only
         // LENGTH asks the doubling.
         BoundFieldOperand { Place.Item: { IsDynamicLength: true, Pic.Usage: Usage.National } } =>

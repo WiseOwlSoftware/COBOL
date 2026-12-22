@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_linage_zero_margins
-      *> rules: [SR-13.18.34.3-4, 2014-GR-13.18.34.3-6]
+      *> rules: [SR-13.18.34.3-4, 2014-GR-13.18.34.3-6,
+      *>    2014-DOC-A.4.10-10]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

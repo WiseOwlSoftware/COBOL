@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb873_by_value_image_carried_formal
-*> rules: [GR-14.2.3-11]
-*> accept: [2002]
+*> rules: [GR-14.2.3-11, 2014-FMT-14.9.40.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

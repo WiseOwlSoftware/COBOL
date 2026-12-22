@@ -135,6 +135,17 @@ public static partial class CobolEdit
     public static string FormatFloatStore(double value, string picture, CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, EditRule[]? edits = null)
         => FormatFloatStore(CobolDec.FromBinary64ToOdd(value), picture, mode, blankWhenZero, commaMode, edits);
 
+    /// <summary>An exact value of any width (<see cref="CobolExact"/>: a product past the Int128 carrier, a sum with a floating-point literal of a far exponent) from every
+    /// digit: a significand of 33 to 36 digits (§2023:13.18.40.3 SR15) is not two digits coarser than the SDIDI's 34, so the value's 34-digit image would
+    /// round it twice. A NaN has no exact form and keeps the SDIDI's edit.</summary>
+    [GeneratedCodeCallable]
+    public static string FormatFloatStoreExact(CobolExact value, string picture, CobolRounding mode, bool blankWhenZero, bool commaMode, EditRule[]? edits)
+    {
+        if (value.IsNaN) return FormatFloatStore(value.Image, picture, mode, blankWhenZero, commaMode, edits);
+        var exact = value.EveryDigit;
+        return FormatFloatStoreCore(exact.Value, -exact.Scale, picture, mode, blankWhenZero, commaMode, edits);
+    }
+
     private static string FormatFloatStoreCore(BigInteger sig, int exp10, string picture, CobolRounding mode, bool blankWhenZero, bool commaMode, EditRule[]? edits)
     {
         var m = FloatMask.Parse(picture, commaMode, edits);
@@ -176,6 +187,15 @@ public static partial class CobolEdit
     [GeneratedCodeCallable]
     public static bool TryFormatFloat(double value, string picture, out string image, CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, EditRule[]? edits)
         => TryFormatFloat(CobolDec.FromBinary64ToOdd(value), picture, out image, mode, underflowIsSizeError, blankWhenZero, commaMode, edits);
+
+    /// <summary>The checked twin of <see cref="FormatFloatStoreExact(CobolExact, string, CobolRounding, bool, bool, EditRule[])"/>.</summary>
+    [GeneratedCodeCallable]
+    public static bool TryFormatFloatExact(CobolExact value, string picture, out string image, CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, EditRule[]? edits)
+    {
+        if (value.IsNaN) return TryFormatFloat(value.Image, picture, out image, mode, underflowIsSizeError, blankWhenZero, commaMode, edits);
+        var exact = value.EveryDigit;
+        return TryFormatFloatCore(exact.Value, -exact.Scale, picture, out image, mode, underflowIsSizeError, blankWhenZero, commaMode, edits);
+    }
 
     private static bool TryFormatFloatCore(BigInteger sig, int exp10, string picture, out string image, CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, EditRule[]? edits)
     {

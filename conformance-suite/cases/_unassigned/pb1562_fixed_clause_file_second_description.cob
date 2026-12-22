@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1562_fixed_clause_file_second_description
-*> rules: []
+*> rules: [2014-DOC-A.1-55]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

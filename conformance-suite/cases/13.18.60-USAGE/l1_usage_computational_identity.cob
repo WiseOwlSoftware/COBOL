@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_usage_computational_identity
-*> rules: [GR-13.18.60.4-6]
-*> accept: {from: 2023}
+*> rules: [GR-13.18.60.4-6, 2014-DOC-A.1-43, 2014-DOC-A.1-190]
+*> accept: {from: 2014}
 *> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified

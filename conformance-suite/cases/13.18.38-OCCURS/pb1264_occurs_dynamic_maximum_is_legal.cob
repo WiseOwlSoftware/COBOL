@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1264_occurs_dynamic_maximum_is_legal
-*> rules: [SR-13.18.38.3-29, 2014-SR-13.18.38.2-29]
+*> rules: [SR-13.18.38.3-29, 2014-SR-13.18.38.2-29, 2014-DOC-A.1-52,
+*>    2014-FMT-13.18.38.1]
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1034-not-greater-or-equal-words
-*> rules: [SR-8.7.5.2-2, FMT-8.7.5.1]
+*> rules: [SR-8.7.5.2-2, FMT-8.7.5.1, 2014-FMT-8.7.5.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-35",
+ "rule-digest": "64fbc953dd39",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-35; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Repertoire",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide",
+ "notes": "§2014:A.1 item 35. Condition absent: one encoding. The case MATCHes at 2014."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2694_multi_receiver_root_quotient
-      *> rules: []
-      *> accept: {from: 2023}
+      *> rules: [2014-FMT-14.9.11.1]
+      *> accept: {from: 2014}
       *> requires: [A.3-14]
       *> source-format: fixed
       *> portable: unverified

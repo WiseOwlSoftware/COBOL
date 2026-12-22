@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-146",
+ "rule-digest": "017f977f1f58",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-146; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop",
+ "test-ref": "unit:RunUnitProcessBoundaryTests.TheRetryIntervalAndTheMaximumTimeOut_AreTheDocumentedOnes",
+ "notes": "§2014:A.1 item 146. The test measures the interval between the attempts of a RETRY phrase."
+}

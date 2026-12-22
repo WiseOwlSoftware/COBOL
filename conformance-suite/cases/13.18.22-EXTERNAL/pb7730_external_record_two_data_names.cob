@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7730_external_record_two_data_names
-      *> rules: [GR-13.18.22.4-5]
+      *> rules: [GR-13.18.22.4-5, 2014-SR-8.4.1-p3, 2014-FMT-13.16.1,
+      *>    2014-FMT-13.4.4.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

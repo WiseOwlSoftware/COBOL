@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-59",
+ "rule-digest": "f604a8ac7072",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-59; src/WiseOwl.Cobol.Cli/Program.cs; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveProgram; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ReportUnanswered; src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryPublication.cs#EntryUnitsOf; src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryIndexCache.cs#Program",
+ "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_prototype_group_split_across_units; conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb2103_structure_compared_by_definition; conformance-test:ExternalRepositoryResolutionTests.ARebuildThatChangesTheSignature_IsRepo9_UnlessCheckingIsOff; conformance-test:ExternalRepositoryResolutionTests.AnEntryBuiltWithoutSignatures_IsRepo8",
+ "notes": "§2014:A.1 item 59. The tests build at 2014: a changed signature warns COBOL5969 and --repository-check off does not; an entry built with --repository-update off is unusable (COBOL5968). pb2103 shows what is compared."
+}

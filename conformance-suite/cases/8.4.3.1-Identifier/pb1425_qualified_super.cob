@@ -2,8 +2,8 @@
 *> id: pb1425_qualified_super
 *> rules: [SR-8.4.3.1.3-7, SR-8.4.3.8.3-3, SR-8.4.3.8.3-4, SR-8.4.3.8.3-6, GR-8.4.3.8.4-4,
 *>    FMT-8.4.3.8.2, 2002-SR-8.4.2.1.2-7, 2002-FMT-8.4.2.8.1, 2002-SR-8.4.2.8.2-3,
-*>    2002-SR-8.4.2.8.2-6]
-*> accept: [2002]
+*>    2002-SR-8.4.2.8.2-6, 2014-FMT-8.4.2.1.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1425 - the qualified predefined object reference `object-class-name-1 OF SUPER`.

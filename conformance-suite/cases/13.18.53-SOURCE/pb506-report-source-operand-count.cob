@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb506-report-source-operand-count
-*> rules: [SR-13.18.53.3-6]
+*> rules: [SR-13.18.53.3-6, 2014-FMT-13.18.53.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,7 +2,7 @@
 *> id: pb428_inline_method_invocation
 *> rules: [SR-8.4.3.1.3-1, SR-8.4.3.1.3-5, GR-8.4.3.1.4-1, SR-8.4.3.4.3-2, GR-8.4.3.4.4-1,
 *>    SR-14.9.25.3-3, FMT-8.4.3.4.2, 2002-FMT-8.4.2.4.1,
-*>    2014-GR-8.4.2.4.3-1]
+*>    2014-GR-8.4.2.4.3-1, 2014-FMT-8.4.2.1.1]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

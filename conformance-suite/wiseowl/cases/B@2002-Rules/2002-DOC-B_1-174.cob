@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-DOC-B_1-174
-*> rules: [2002-DOC-B.1-174]
-*> accept: [2002]
+*> rules: [2002-DOC-B.1-174, 2014-DOC-A.1-192]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> §2002:13.16.58.3 GR12: size and permitted range are the

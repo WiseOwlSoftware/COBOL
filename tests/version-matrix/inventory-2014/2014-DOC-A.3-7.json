@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-7",
+ "rule-digest": "5caf6d90161c",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-7; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder",
+ "test-ref": "conformance:cases/11.9.9-FLOAT-DECIMAL/pb7724_float_decimal_clause_warned",
+ "notes": "§2014:A.3 item 7. The FLOAT-DECIMAL clause is not claimed: accepted without effect with a warning that cites this item (pb7724)."
+}

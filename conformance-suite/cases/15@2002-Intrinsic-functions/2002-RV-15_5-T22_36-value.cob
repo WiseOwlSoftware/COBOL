@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_5-T22_36-value
-      *> rules: [2002-RV-15.5-T22.36]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.5-T22.36, 2014-RV-15.6-T22.42]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.5 Table 22 row 36 and §2002:15.41.3 RV2: LOCALE-DATE

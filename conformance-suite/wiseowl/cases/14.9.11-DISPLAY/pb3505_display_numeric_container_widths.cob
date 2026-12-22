@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3505_display_numeric_container_widths
-*> rules: [GR-14.9.11.4-1, DOC-A.1-56]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.11.4-1, DOC-A.1-56, 2014-DOC-A.1-48]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

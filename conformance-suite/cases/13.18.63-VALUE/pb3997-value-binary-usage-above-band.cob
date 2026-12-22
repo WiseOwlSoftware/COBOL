@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3997-value-binary-usage-above-band
-*> rules: [SR-13.18.63.3-2]
+*> rules: [SR-13.18.63.3-2, 2014-SR-13.18.63.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

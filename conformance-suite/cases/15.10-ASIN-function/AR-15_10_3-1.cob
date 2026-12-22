@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_10_3-1
-      *> rules: [AR-15.10.3-1]
-      *> accept: [2002, 2023]
+      *> rules: [AR-15.10.3-1, 2014-RV-15.6-T22.4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.10.3 AR1 (ASIN function). An output test: the program

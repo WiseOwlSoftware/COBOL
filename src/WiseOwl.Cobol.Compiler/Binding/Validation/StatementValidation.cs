@@ -1919,6 +1919,28 @@ internal sealed class StatementValidation(DataBinder data)
         return true;
     }
 
+    /// <summary>READ … PREVIOUS on a file whose records end at a line delimiter is refused (COBOL1720), by the rule each edition has.
+    /// COBOL-2023, which has the line sequential file, forbids it: "The phrase PREVIOUS shall not be specified if FILE ORGANIZATION LINE
+    /// SEQUENTIAL is specified in the file control entry for file-name-1" (§2023:14.9.30.3 SR7). COBOL-2002 and COBOL-2014 have no such
+    /// file and no such rule: the file is a sequential file whose RECORD DELIMITER clause names LINE-SEQUENTIAL, a method this
+    /// implementation provides (docs/conformance/7/DOC-A.1-150.md). There PREVIOUS is processor-dependent (§2002:B.3 item 25, §2014:A.3
+    /// item 33), and an implementation may support a subset it documents (§2002:3.1.5, §2014:3.2.5): this one reads no
+    /// line-delimited file in reverse order, and the message says that it is this implementation's limit.</summary>
+    public void CheckReadPreviousOrganization(FileModel file)
+    {
+        if (file.Organization is not FileOrganization.LineSequential) return;
+        var edition = data.Edition.Edition;
+        if (DialectBehaviors.IsActive(DialectBehavior.LineSequentialFileRules, edition.Year))
+        {
+            ScreenForbiddenPhrase(true, "PREVIOUS", "READ", "a file with line sequential organization", "ISO §2023:14.9.30.3 SR7");
+            return;
+        }
+        data.Edition.Removed(DiagnosticCatalog.IoPhraseForbiddenHere.Code,
+            $"READ '{file.DisplayName}' PREVIOUS — the records of the file end at a line delimiter, and WiseOwl COBOL does not read such "
+            + "a file in reverse order (WiseOwl COBOL's conformance statement, section 7, DOC-A.1-150; the PREVIOUS phrase is "
+            + $"processor-dependent, ISO {edition.CiteFrom2002("§2002:B.3 item 25", "§2023:A.3 item 39", y2014: "§2014:A.3 item 33")})");
+    }
+
     /// <summary>⛔ THE ONE ENFORCEMENT OF ISO §2023:14.9.30.3 SR6 — "None of the phrases ADVANCING, AT END, NEXT,
     /// NOT AT END, or PREVIOUS shall be specified if ACCESS MODE RANDOM is specified in the file control entry
     /// for file-name-1." Both READ binder arms call THIS: the rule is about the file control entry's access

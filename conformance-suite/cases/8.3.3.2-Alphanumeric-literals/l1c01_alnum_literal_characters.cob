@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c01_alnum_literal_characters
-      *> rules: [SR-8.3.3.2.3-2, SR-8.3.3.2.3-4]
-      *> accept: [85, 2002]
+      *> rules: [SR-8.3.3.2.3-2, SR-8.3.3.2.3-4, 2014-DOC-A.1-36]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

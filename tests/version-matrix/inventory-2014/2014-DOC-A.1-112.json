@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-112",
+ "rule-digest": "56df82467fc9",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-112; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Widen; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolExact.cs#Pow",
+ "test-ref": "conformance:cases/11.9.5-ARITHMETIC/l1_native_arithmetic_intermediate; conformance:cases/11.9.5-ARITHMETIC/l1_native_arith_lane_and_rounding; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb3538_chained_division_native; conformance:cases/14.9.26-MULTIPLY/pb1143_native_product_beyond_scaled_int128",
+ "notes": "§2014:A.1 item 112. Another intermediate technique changes the result lines. The cases ran MATCH at 2014."
+}

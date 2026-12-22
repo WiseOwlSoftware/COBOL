@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: w61b-pb1166-invoke-currency-dpc
 *> rules: [GR-9.3.6-L3.3, GR-14.8.2.3.2-L2.2, GR-14.8.3.3-2,
-*>    GR-14.8.3.3-L2.1, GR-14.8.3.3-L2.2, GR-14.8.3.3-L2.3]
+*>    GR-14.8.3.3-L2.1, GR-14.8.3.3-L2.2, GR-14.8.3.3-L2.3,
+*>    2014-SR-14.8.1.2.1-L2.2]
 *> source-format: free
 *> portable: unverified
 *>---

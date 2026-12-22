@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5079-next-group-without-line-legal
-      *> rules: [SR-13.18.37.3-1]
+      *> rules: [SR-13.18.37.3-1, 2014-FMT-13.18.54.1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

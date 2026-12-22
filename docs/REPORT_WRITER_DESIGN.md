@@ -733,7 +733,7 @@ off-by-one through every later counter check.
 - Multi-unit: engine fields are per-instance; the engine's file name is the SAME emit-qualified
   `"PROG::FILE"` name `EmitFileRegistration` registers (the IC114A connector precedent).
 
-## 5. The full §13/§14 RW surface — implemented vs staged LOUD
+## 5. The full §13/§14 RW surface
 
 **Implemented:** PAGE LIMIT geometry + GR3 defaults; RH/PH/CH/DE/CF/PF/RF groups; absolute + relative LINE
 (any level); COLUMN/PIC/SOURCE/VALUE/JUSTIFIED/BLANK WHEN ZERO/SIGN printable items, **with the multi-operand

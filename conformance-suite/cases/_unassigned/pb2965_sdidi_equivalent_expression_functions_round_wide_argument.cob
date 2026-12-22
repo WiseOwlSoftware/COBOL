@@ -61,10 +61,15 @@
       *>   "The returned value is the greatest integer less than or equal
       *>   to the value of argument-1" (cite.py OK 15.44.4 1)), and MAX /
       *>   MIN 15.59.4 r1 return "the content of the argument-1 having the
-      *>   greatest value" (cite.py OK 15.59.4 1)), so the value of a data
-      *>   item argument is the item's own: INTEGER(S) and MIN(S, 1)
-      *>   stay -2**127 (low 19 digits -1687303715884105728) and
-      *>   MAX(S, 1) is 1.
+      *>   greatest value" (cite.py OK 15.59.4 1)), so no expression
+      *>   rounds the argument.  The value returned is rounded all the
+      *>   same: "the returned value for numeric and integer functions is
+      *>   contained in a temporary standard data item in the intermediate
+      *>   form defined for the arithmetic mode in effect" (15.4.1), an
+      *>   SDIDI, and it is an operand of the COMPUTE's arithmetic
+      *>   expression (8.8.1.5.2 r1).  INTEGER(S) and MIN(S, 1) are
+      *>   -...100000 (low 19 digits -1687303715884100000) and MAX(S, 1)
+      *>   is 1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB2965A.
        OPTIONS.

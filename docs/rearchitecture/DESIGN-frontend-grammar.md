@@ -1221,8 +1221,9 @@ reference formats, and the only place source comments are recognized. Its model:
   comment line receive the continuation and a blank line crash the origin tracking.
   The continuation RULES are checks of this state, written once for both formats: the first nonblank character of a
   continuation line is the literal's opening quotation symbol (§2023:6.2.3.2 SR6; COBOL2684), a national literal is
-  continued only by the floating form (§2023:6.3.5 SR2; 2685), a floating indicator never stands on a fixed-continuation
-  line (SR5; 2686), a literal is continued by one form only (SR4; 2687), a join never spells `==` or `::` (§2023:6.3.5 SR2; 2688,
+  continued only by the floating form (§2023:6.3.5 SR2; 2685), a floating indicator never stands on a line
+  whose hyphen continues a literal (SR5, "a fixed literal continuation indicator"; 2686; where the hyphen continues a COBOL word or
+  another character-string it may), a literal is continued by one form only (SR4; 2687), a join never spells `==` or `::` (§2023:6.3.5 SR2; 2688,
   and `*>` / `>>` keep 2496), no inline comment follows the indicator (§2023:6.3.7.3 / §2023:6.4.4.3; 2689), and a free-form
   line of a continued literal holds literal content (§2023:6.4.2; 2690). §2023:6.2.3.2 SR4's first sentence — the floating
   indicator only for an alphanumeric, boolean or national literal — has no violation to detect: the indicator is

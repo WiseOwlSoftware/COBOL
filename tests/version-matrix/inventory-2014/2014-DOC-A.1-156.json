@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-156",
+ "rule-digest": "899d6ddb7715",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-156; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EntryOf; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSetProgramPointer",
+ "test-ref": "conformance:cases/14.9.39-SET/pb460_set_program_pointer_effect; conformance:cases/13.18.60-USAGE/program_pointer",
+ "notes": "§2014:A.1 item 156. COUNT=2 becomes COUNT=1 if SET re-initialized the program."
+}

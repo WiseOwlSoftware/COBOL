@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_property_ref
-*> rules: [DOC-A.1-121]
-*> accept: [2002]
+*> rules: [DOC-A.1-121, 2014-DOC-A.1-110]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

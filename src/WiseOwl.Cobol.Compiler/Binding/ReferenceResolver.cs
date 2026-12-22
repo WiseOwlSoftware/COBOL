@@ -521,6 +521,7 @@ public sealed class ReferenceResolver
         {
             if (ObjectProperties.ViewOfQualifiedItem(dref, report) is { } viewOfItem) return Ends(viewOfItem);
             var (temp, final) = ObjectProperties.ResolveObjectProperty(dref, written);
+            if (temp is { } property && report && Site is not null) _data.State.ResolvedOperands.RecordResult(dref, property);
             if (final is not null) return Ends(final);
             objectProperty = (item = temp) is not null;
         }

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb969_function_pointer_empty_arguments
-*> rules: [SR-8.4.3.2.3-2, FMT-8.4.3.2.2]
+*> rules: [SR-8.4.3.2.3-2, FMT-8.4.3.2.2, 2014-FMT-8.4.2.2.1,
+*>    2014-FMT-13.18.60.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

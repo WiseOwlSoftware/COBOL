@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-formatted-date-no-function-word
-*> rules: [FMT-15.39.2]
+*> rules: [FMT-15.39.2, 2014-FMT-15.35.1]
 *> source-format: free
 *> portable: unverified
 *>---

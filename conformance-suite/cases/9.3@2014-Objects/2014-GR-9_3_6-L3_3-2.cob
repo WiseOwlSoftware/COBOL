@@ -1,0 +1,137 @@
+      *>--- conformance-case
+      *> id: 2014-GR-9_3_6-L3_3-2
+      *> rules: [2014-GR-9.3.6-L3.3]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:9.3.6 GRL3.3 (Objects). An output test: the program must
+      *> translate and run at 2014 and DISPLAY exactly the lines its
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by inventory-2014 repair-r2 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-OO CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MU.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS MUC
+           INTERFACE MUI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 U  USAGE OBJECT REFERENCE.
+       01 U2 USAGE OBJECT REFERENCE.
+       01 K  USAGE OBJECT REFERENCE MUC.
+       01 KO USAGE OBJECT REFERENCE MUC ONLY.
+       01 IFR USAGE OBJECT REFERENCE MUI.
+       01 A  PIC ZZ9.
+       01 B  PIC 9(3) BLANK WHEN ZERO.
+       01 J  PIC X(4) JUSTIFIED.
+       01 X4 PIC X(4).
+       01 S  PIC S9(3) SIGN LEADING SEPARATE.
+       01 S0 PIC S9(3).
+       01 G  PIC S9(3) USAGE PACKED-DECIMAL.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       H SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO.
+       H-P.
+           DISPLAY "NOMATCH " FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       M SECTION.
+       MP.
+           INVOKE MUC "NEW" RETURNING U
+           DISPLAY "D1 universal"
+           INVOKE U "TU" USING U2
+           INVOKE U "TU" USING K
+           DISPLAY "D2 interface"
+           INVOKE U "TI" USING IFR
+           INVOKE U "TI" USING K
+           DISPLAY "D3 class"
+           INVOKE U "TK" USING K
+           INVOKE U "TK" USING KO
+           INVOKE U "TK" USING U2
+           DISPLAY "E BWZ"
+           INVOKE U "TB" USING B
+           INVOKE U "TB" USING A
+           DISPLAY "E JUST"
+           INVOKE U "TJ" USING J
+           INVOKE U "TJ" USING X4
+           DISPLAY "E SIGN"
+           INVOKE U "TS" USING S
+           INVOKE U "TS" USING S0
+           DISPLAY "E USAGE"
+           INVOKE U "TG" USING G
+           INVOKE U "TG" USING S0
+           DISPLAY "END"
+           STOP RUN.
+       END PROGRAM MU.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. MUI.
+       PROCEDURE DIVISION.
+       END INTERFACE MUI.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. MUC INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS MUC
+           INTERFACE MUI.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. TU.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TU".
+       END METHOD TU.
+       METHOD-ID. TI.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE OBJECT REFERENCE MUI.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TI".
+       END METHOD TI.
+       METHOD-ID. TK.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE OBJECT REFERENCE MUC.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TK".
+       END METHOD TK.
+       METHOD-ID. TB.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC 9(3) BLANK WHEN ZERO.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TB".
+       END METHOD TB.
+       METHOD-ID. TJ.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC X(4) JUSTIFIED.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TJ".
+       END METHOD TJ.
+       METHOD-ID. TS.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC S9(3) SIGN LEADING SEPARATE.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TS".
+       END METHOD TS.
+       METHOD-ID. TG.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC S9(3) USAGE PACKED-DECIMAL.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TG".
+       END METHOD TG.
+       END OBJECT.
+       END CLASS MUC.

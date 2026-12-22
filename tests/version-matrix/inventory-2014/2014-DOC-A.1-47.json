@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-47",
+ "rule-digest": "74d6a98ca71c",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-47; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs",
+ "test-ref": "conformance:cases/14.9.27-OPEN/l1c11_sharing_every_device_shareable",
+ "notes": "§2014:A.1 item 47. The case MATCHes at 2014; a device that refused concurrent access changes its statuses."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: redef_sign_views
-      *> rules: [GR-13.18.44.4-2]
+      *> rules: [GR-13.18.44.4-2, 2014-FMT-8.8.4.1.3.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

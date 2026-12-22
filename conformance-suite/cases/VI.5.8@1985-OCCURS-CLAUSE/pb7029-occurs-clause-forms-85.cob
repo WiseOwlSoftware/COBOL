@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-occurs-clause-forms-85
-      *> rules: [1985-FMT-VI.5.8.2]
-      *> accept: [85]
+      *> rules: [1985-FMT-VI.5.8.2, 2014-FMT-13.18.38.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.8.2 (THE OCCURS CLAUSE), format 1, OCCURS integer-2 TIMES [{ASCENDING|DESCENDING}

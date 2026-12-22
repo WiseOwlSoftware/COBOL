@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_74_3-1
-      *> rules: [AR-15.74.3-1]
-      *> accept: [2002, 2023]
+      *> rules: [AR-15.74.3-1, 2014-RV-15.6-T22.63]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.74.3 AR1 (PRESENT-VALUE function). An output test: the
