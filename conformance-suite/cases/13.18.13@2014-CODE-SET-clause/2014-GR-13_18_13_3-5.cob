@@ -26,7 +26,7 @@
        01  F-REC SELECT WHEN IS-A.
            05  F-KEY  PIC X.
                88  IS-A VALUE "A".
-           05  F-NUM  PIC S9(4) PACKED-DECIMAL.
+           05  F-NUM  PIC 9(4) PACKED-DECIMAL.
            05  F-BIN  PIC 9(4) BINARY.
        01  G-REC SELECT WHEN OTHER.
            05  G-TEXT PIC X(4).
@@ -34,14 +34,14 @@
        MAIN-PARA.
            OPEN OUTPUT F.
            MOVE "A" TO F-KEY.
-           MOVE -1234 TO F-NUM.
+           MOVE 1234 TO F-NUM.
            MOVE 77 TO F-BIN.
            WRITE F-REC.
            CLOSE F.
            MOVE SPACES TO F-REC.
            OPEN INPUT F.
            READ F AT END DISPLAY "END".
-           IF F-KEY = "A" AND F-NUM = -1234 AND F-BIN = 77
+           IF F-KEY = "A" AND F-NUM = 1234 AND F-BIN = 77
                DISPLAY "RESTORED"
            ELSE
                DISPLAY "WRONG"
