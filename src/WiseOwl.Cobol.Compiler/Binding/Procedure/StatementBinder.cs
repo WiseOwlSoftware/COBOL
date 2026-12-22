@@ -225,6 +225,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     PropertyReceiver? IStatementSite.BindPropertyObject(Core.PropertyObjectContext propertyObject,
         Core.CobolWordContext? superQualifier, bool probe) => Oo.OoBindPropertyObject(propertyObject, superQualifier, probe);
 
+    bool IStatementSite.TryBindPropertyFunction(Core.DataReferenceContext written, bool probe, out PropertyReceiver? receiver) =>
+        Oo.OoTryBindPropertyFunction(written, probe, out receiver);
+
     /// <summary>The view of a qualified data item written as one chain (<c>A OF G AS C</c>, §2023:8.4.3.1.4 GR1a before c)),
     /// bound by the OO binder like every object view.</summary>
     Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written, int subjectProperties) =>

@@ -185,7 +185,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             literalName = pn;
             RecordProgramName(callTarget?.litProgramName1, pn);
         }
-        else if (target?.dataReference() is { } dref)
+        // A function-identifier without the word FUNCTION (§2023:8.4.3.2.3 SR2) is the computed target below.
+        else if (target?.dataReference() is { } dref && !host.Intrinsic.IsKeywordOmittedFunction(dref))
         {
             // §2023:14.9.4.2 Format 2 spelling (b): with the whole `⎡{identifier-1|literal-1} AS⎤`
             // bracket omitted, the operand IS program-prototype-name-1 and is spelled exactly like identifier-1.
@@ -1324,7 +1325,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     RecordProgramName(cancelTarget.litProgramName1, pn);
                 }
             }
-            else if (t.dataReference() is { } dref)
+            // A function-identifier without the word FUNCTION (§2023:8.4.3.2.3 SR2) is the computed target below.
+            else if (t.dataReference() is { } dref && !host.Intrinsic.IsKeywordOmittedFunction(dref))
             {
                 // §2023:14.9.5.2's THIRD brace alternative — program-prototype-name-1. It has no
                 // production of its own because it is spelled exactly like identifier-1, so the discrimination is

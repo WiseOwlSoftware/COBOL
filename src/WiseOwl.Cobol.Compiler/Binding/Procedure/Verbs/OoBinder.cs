@@ -591,6 +591,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         var (_, nonNumCtx, _, dref, boolCtx, arithCtx, groupedCtx) = ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
         bool explicitReference = arg.ByReferenceWritten;
+        // A function-identifier without the word FUNCTION (§2023:8.4.3.2.3 SR2) is the function its arithmetic node binds to.
+        if (dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref)) dref = null;
         // A constant-name or symbolic-character is literal-2 unless BY REFERENCE makes it identifier-3 (§2023:13.10.3 SR2;
         // the typed lane's reading).
         if (dref is not null && !explicitReference && host.Expr.LiteralAliasOf(dref) is { } alias)
@@ -1055,7 +1057,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         foreach (var a in site.Args)
         {
             if (a.Address is { } addrCtx) _ = host.AddressId.BindAddressIdentifier(addrCtx, $"{site.Verb} USING");
-            else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null)
+            else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null && !host.Intrinsic.IsKeywordOmittedFunction(dref))
                 _ = host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition);
         }
         if (site.ReturningRef is { } retRef) _ = host.Expr.ResolveReceiving(retRef);
@@ -1502,6 +1504,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // an expression"; the binder can, through the SAME sole-reference reduction ConditionBinder and
         // IntrinsicBinder already use (feedback_one_rule_one_place — that helper is now shared, not re-copied).
         var dref = soleRef;
+        // A function-identifier written without the word FUNCTION (§2023:8.4.3.2.3 SR2) parses as a data reference and is the function: a
+        // sending operand (SR1) that takes the function arm below, BY CONTENT when no phrase is written (§2023:14.9.23.4 GR6 a) 2). Under a
+        // written BY REFERENCE it stays identifier-3, which the receiving chokepoint refuses.
+        var keywordOmitted = dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref) ? dref : null;
+        if (keywordOmitted is not null)
+        {
+            dref = null;
+            impliedContent = !arg.ByValueWritten;
+        }
         // ⛔ A CONSTANT-NAME IS LITERAL-2, NEVER AN IDENTIFIER. ISO §2023:13.10.3 SR2: "constant-name-1
         // may be used anywhere that a format specifies a literal of the class and category of constant-name-1", and
         // §2023:14.9.23.2's BY CONTENT branch specifies literal-2 — so a bare or BY CONTENT constant-name is literal-2,
@@ -1565,9 +1576,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // working-storage, local-storage, or linkage section", so §2023:14.9.23.3 SR9 is not met and GR6 a)2 assumes it.
         string? foldedAlnum = null;
         if (dref is null && inlinePlace is null && formal.Pic?.Category is not PicCategory.Numeric
-            && arithCtx is not null && SoleOperand.FunctionCall(arithCtx) is { } soleFn)
+            && arithCtx is not null && ((Antlr4.Runtime.ParserRuleContext?)keywordOmitted ?? SoleOperand.FunctionCall(arithCtx)) is { } soleFn)
         {
-            var fnOperand = host.Intrinsic.IntrinsicOperand(soleFn);
+            var fnOperand = soleFn is Core.FunctionCallContext written ? host.Intrinsic.IntrinsicOperand(written)
+                : IntrinsicBinder.OperandOf(host.Intrinsic.KeywordOmittedFunction(keywordOmitted!)!, functionValue: true);
             if (fnOperand is BoundOperandError) return null;                                        // reported there
             // A function the binder FOLDED to its value (FUNCTION LENGTH of a fixed-length item, …) has no
             // temporary to materialize — its value is a compile-time constant, so it crosses through the literal
@@ -1734,7 +1746,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             var expr = host.Expr.BindExpr(ax);
             // A SOLE function-identifier is a MOVE sender, not an arithmetic expression: whatever tree the
             // binder lowered it to, the description and the emitter's group arm must read it as the function value it is.
-            bool functionValue = arithCtx is not null && SoleOperand.FunctionCall(arithCtx) is not null;
+            bool functionValue = arithCtx is not null && (keywordOmitted is not null || SoleOperand.FunctionCall(arithCtx) is not null);
             var exprVerdict = ContentArgumentVerdict(oof, LiteralArg(new BoundComputedOperand(expr) { FunctionValue = functionValue }));
             if (exprVerdict.Refusal is { } aErr)
             {
