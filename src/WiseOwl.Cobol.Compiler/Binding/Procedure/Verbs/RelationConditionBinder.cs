@@ -76,10 +76,11 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         {
             // A fully-stated relation establishes the subject + operator for any following abbreviated relation in the
             // sequence (ISO §2023:8.8.4.12.4 GR1 — "the last preceding stated subject … and the last stated operator").
+            var beforeSubject = host.Window.Mark;
             BoundOperand subject = ComparisonOperand(operands[0]);
             RelationalOperator op = RelationalOperators.Of(opCtx);
-            carry.Subject = subject;
-            carry.SubjectNode = operands[0].valueOperand();
+            carry.StateSubject(subject, operands[0].valueOperand(),
+                host.Window.Mark != beforeSubject && subject is not BoundOperandError ? () => ComparisonOperand(operands[0]) : null);
             carry.Op = op;
             BoundOperand right = ComparisonOperand(operands[1]);
             // §2023:8.8.4.12.3 SR1 is decided HERE, on the relation's operand class, where the carry is seeded.
@@ -169,11 +170,11 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// checkpoint: `EVALUATE NB WHEN "0001" THRU "0020" IN AL` (NB COMP) and `EVALUATE I1 WHEN "1" THRU "5" IN AL`
     /// (I1 an index-name) compiled clean while the identical ranges without the phrase were refused.</summary>
     public BoundCondition CheckedRangeMembership(BoundOperand subject, BoundOperand lo, BoundOperand hi, bool checkInvalid,
-        RangeCollationId? collation)
+        RangeCollationId? collation, IReadOnlyList<BoundStatement>? highSteps = null)
     {
         ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.GreaterOrEqual, lo);
         ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.LessOrEqual, hi);
-        return new BoundRangeMembership(subject, lo, hi, CheckInvalid: checkInvalid, Collation: collation);
+        return new BoundRangeMembership(subject, lo, hi, CheckInvalid: checkInvalid, Collation: collation, HighSteps: highSteps);
     }
 
     /// <summary>The operand each implementor's intermediate result item stands for (§2023:14.9.13.4 GR3's EVALUATE subject
