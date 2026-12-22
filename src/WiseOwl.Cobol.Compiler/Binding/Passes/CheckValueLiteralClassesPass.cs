@@ -76,8 +76,11 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
         binder.Edition.Error(DiagnosticCatalog.ValueLiteralClassNumericEdited, $"{where}: the VALUE literal {raw} is of class "
             + $"{(isNatLit ? "national" : "alphanumeric")}, but the numeric-edited item is of usage "
             + $"{(pic.Usage is Usage.National ? "NATIONAL and therefore of class national" : "DISPLAY and therefore of class alphanumeric")}"
-            + " — the class of the literal shall conform to that of the data item (ISO §2023:13.18.63.3 SR7; "
-            + "§2023:8.5.2.1 Table 2)");
+            + " — the class of the literal shall conform to that of the data item ("
+            // COBOL-2002 and 2014 have no rule of their own for a numeric-edited item: the rule of the class its usage
+            // gives it (alphanumeric items SR4, national items SR5) and the table of categories to classes say it.
+            + $"{binder.Edition.Edition.CiteRuleFrom2002($"§2002:13.16.61.2 {(pic.Usage is Usage.National ? "SR5" : "SR4")}", "§2023:13.18.63.3 SR7", y2014: $"§2014:13.18.63.2 {(pic.Usage is Usage.National ? "SR5" : "SR4")}")}; "
+            + $"{binder.Edition.Edition.CiteFrom2002("§2002:8.5.2 Table 3", "§2023:8.5.2.1 Table 2", y2014: "§2014:8.5.2 Table 3")})");
     }
 
     /// <summary>⛔ THE LITERALS OF A CONDITION-NAME WHOSE CONDITIONAL VARIABLE IS AN ALPHANUMERIC GROUP.

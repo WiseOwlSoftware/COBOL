@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
@@ -42,6 +43,10 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
     /// the loop below already rejects. A REDEFINES written INSIDE the typedef TEMPLATE has no TYPE-clause subject at
     /// all, so SR4 never reaches it — SR14 does, and a negative
     /// (<c>pb1282-redefines-in-strong-typedef</c>) guards that.</para></summary>
+    /// <summary>The rule that a strongly-typed item is not redefined, at the edition in force.</summary>
+    private static string StrongRedefinitionRule(EditionInfo edition) => edition.CiteRuleFrom2002(
+        "§2002:13.16.55.2 SR4", "§2023:13.18.57.3 SR4", y2014: "§2014:13.18.57.2 SR4");
+
     public void Run(DataBinder binder)
     {
         // ⛔ SR4's IMPLICIT arm: "the subject of the entry shall not be implicitly or explicitly
@@ -58,12 +63,12 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
                     {
                         using var _ = binder.Edition.At(strong);
                         string by = item.RedefinesKind is RedefinitionKind.SameRecordArea
-                            ? "a record-area SAME clause (ISO §2023:12.4.6.4.4 GR2)"
-                            : "the FD/SD's multiple level 1 entries (ISO §2023:13.18.33.4 GR3)";
+                            ? $"a record-area SAME clause ({binder.Edition.Edition.CiteRuleFrom2002("§2002:12.3.6.3 GR2", "§2023:12.4.6.4.4 GR2", y2014: "§2014:12.4.6.3 GR2")})"
+                            : $"the FD/SD's multiple level 1 entries ({binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.31.3 GR3", "§2023:13.18.33.4 GR3", y2014: "§2014:13.18.33.3 GR3")})";
                         binder.Edition.Error(DiagnosticCatalog.StrongTypeRedefined, $"'{strong.DisplayNameOrMember}' is a strongly-typed item "
                             + $"and shares its storage area with '{other.DisplayNameOrMember}' — an implicit redefinition by {by}: "
                             + "a strongly-typed item shall not be implicitly or explicitly redefined in whole or in "
-                            + "part (ISO §2023:13.18.57.3 SR4)");
+                            + $"part ({StrongRedefinitionRule(binder.Edition.Edition)})");
                     }
 
         // A REDEFINES written in a TYPEDEF template is asked too: `05 G TYPE T2. 05 H REDEFINES G.`
@@ -77,7 +82,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
                 using var _ = binder.Edition.At(item);
                 binder.Edition.Error(DiagnosticCatalog.StrongTypeRedefined, $"'{item.DisplayNameOrMember}' REDEFINES strongly-typed item "
                     + $"'{tgt.DisplayNameOrMember}': a strongly-typed item shall not be redefined in whole or in "
-                    + "part (ISO §2023:13.18.57.3 SR4)");
+                    + $"part ({StrongRedefinitionRule(binder.Edition.Edition)})");
             }
 
         foreach (var owner in binder.RenamesOwners())

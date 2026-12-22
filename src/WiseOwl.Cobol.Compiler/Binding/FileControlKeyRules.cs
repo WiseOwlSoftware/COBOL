@@ -74,6 +74,15 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal static class FileControlKeyRules
 {
+    /// <summary>The file control entry's sequential format, at the edition in force.</summary>
+    private static string SequentialFormatOf(EditionInfo edition) => edition.CiteRuleFrom2002(
+        "§2002:12.3.4.1 Format 3", "§2023:12.4.5.1 Format 3", y2014: "§2014:12.4.4.1 Format 3");
+
+    /// <summary>The syntax rule that keeps the sequential format to a sequential or report file and away from a sort-merge
+    /// file, at the edition in force.</summary>
+    private static string SequentialFormatRule(EditionInfo edition) => edition.CiteRuleFrom2002(
+        "§2002:12.3.4.2 SR12", "§2023:12.4.5.2 SR11", y2014: "§2014:12.4.4.2 SR11");
+
     /// <summary>Every file-control-entry key syntax rule this compiler screens, keyed by organization and role.
     /// ⛔ ORDER IS SIGNIFICANT ONLY WITHIN A ROLE, and only so a program hears the most specific true sentence
     /// first: the "clause absent" and "operand references nothing in a record of this file" rows are mutually
@@ -387,10 +396,10 @@ internal static class FileControlKeyRules
             FileKinds.SortMerge, FileKeyRole.Entry,
             SpecifiesSequentialFormat,
             (_, _) => true,
-            (f, _) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
+            (f, op) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
                 + $"control entry specifies the sequential format ({SequentialFormatMarker(f)}); the file description "
-                + "entry associated with ISO §2023:12.4.5.1 Format 3 shall not be a sort-merge file description entry "
-                + "(ISO §2023:12.4.5.2 SR11)",
+                + $"entry associated with {SequentialFormatOf(op.Edition)} shall not be a sort-merge file description entry "
+                + $"({SequentialFormatRule(op.Edition)})",
             DiagnosticCatalog.FileControlFormatOnSortMerge)
         { Window = From2002 },
 
@@ -399,9 +408,9 @@ internal static class FileControlKeyRules
             FileKinds.Indexed | FileKinds.Relative, FileKeyRole.Entry,
             f => !f.IsReportFile && SpecifiesSequentialFormat(f),
             (_, _) => true,
-            (f, _) => $"file '{f.DisplayName}' is {f.OrganizationFace(EditionInfo.Of(2023))}, but its file control entry specifies the "
-                + $"sequential format ({SequentialFormatMarker(f)}), which appears only in ISO §2023:12.4.5.1 Format 3; "
-                + "Format 3 shall be specified only for a sequential file or a report file (ISO §2023:12.4.5.2 SR11)",
+            (f, op) => $"file '{f.DisplayName}' is {f.OrganizationFace(EditionInfo.Of(2023))}, but its file control entry specifies the "
+                + $"sequential format ({SequentialFormatMarker(f)}), which appears only in {SequentialFormatOf(op.Edition)}; "
+                + $"Format 3 shall be specified only for a sequential file or a report file ({SequentialFormatRule(op.Edition)})",
             DiagnosticCatalog.FileControlFormat3OnKeyedFile),
 
         // SR13 — the SD's own rule: the entry of a sort-merge file is Format 4 (SELECT [OPTIONAL], ASSIGN,
