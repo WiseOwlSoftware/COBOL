@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7956_same_type_through_any_declaration
-      *> rules: [GR-8.5.3.1-p5, 2002-GR-8.5.3-p5, 2014-GR-8.5.3-p5]
+      *> rules: [GR-8.5.3.1-p5, GR-8.8.4.2.12-p1, 2002-GR-8.5.3-p5,
+      *>    2014-GR-8.5.3-p5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
