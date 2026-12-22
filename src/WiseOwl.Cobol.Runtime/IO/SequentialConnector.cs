@@ -1101,13 +1101,21 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// conversion travels with the question: a character a STANDARD-1 CODE-SET cannot represent
     /// is '71' on the WRITE, exactly as '91' on every other organization, and a medium byte outside that set is
     /// '09' on the READ.</para>
-    /// <para>A file whose CODE-SET converts item by item (<see cref="Format"/>) asks of the record ON THE MEDIUM: no byte of it is a control the
-    /// line has a use for, and the native character of each is in the alphabet's set.</para></summary>
-    private bool RecordAreaOutsideLineCharacterSet(ReadOnlySpan<char> recordArea, bool national) =>
-        _lineSequential && (Format is { CodeSet: { } converted }
-            ? LineSequentialCharacterSet.HasCharacterOutside(recordArea, national: false, codeSet: null)
-                || LineSequentialCharacterSet.HasCharacterOutside(converted.ToNative(recordArea.ToString()), national: false, converted)
-            : LineSequentialCharacterSet.HasCharacterOutside(recordArea, national, CodeSet));
+    /// <para>A file whose CODE-SET converts item by item (<see cref="Format"/>, <see cref="NamedItems"/>) asks of the record ON THE
+    /// MEDIUM, the bytes of the items no alphabet converts included: the native character of each byte is in the alphabet's set. That is what a
+    /// READ of the line asks, so a record is refused exactly when its READ would answer '09'.</para></summary>
+    private bool RecordAreaOutsideLineCharacterSet(ReadOnlySpan<char> recordArea, bool national)
+    {
+        if (!_lineSequential) return false;
+        if (Format is { CodeSet: { } converted }) return MediumOutside(recordArea.ToString(), converted);
+        if (!national && NamedItems is { } items)
+            return RecordDataHasCharacterWithoutByteImage(recordArea, national)
+                || MediumOutside(MediumData(recordArea.ToString(), national), items.CodeSet);
+        return LineSequentialCharacterSet.HasCharacterOutside(recordArea, national, CodeSet);
+
+        static bool MediumOutside(string medium, CodeSetConversion codeSet) =>
+            LineSequentialCharacterSet.HasCharacterOutside(codeSet.ToNative(medium), national: false, codeSet);
+    }
 
     // ── CODE-SET with no record description entry (ISO §2023:13.18.13.4 GR4) ─────────────────────────────────────
 

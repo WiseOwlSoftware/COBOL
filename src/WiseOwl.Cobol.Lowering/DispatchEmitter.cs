@@ -591,9 +591,11 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 EmitExpr Resumed() => b.Call(RuntimeRefs.ResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal)));
                 // ⛔ THE FALL-OFF IS TWO-WAY. §2023:14.6.13.1.2 GR1: a declarative does not complete normally
                 // when a RESUME / GOBACK / EXIT PROGRAM / STOP it specifies is executed "or a fatal exception occurs within
-                // the scope of the declarative". The statements unwind (a RESUME returns its action below; the others leave
-                // through the finally), so what is left to record is the fatal exception — and a RESUME that GR1 made a
-                // CONTINUE, which fell through. Both land on the activation record this declarative opens here; falling
+                // the scope of the declarative" (the last condition at COBOL-2023 only:
+                // ExceptionEngine.MarkFatalInDeclaratives). The statements unwind (a RESUME returns its action below; the others
+                // leave through the finally), so what is left to record is the fatal exception, a RESUME that
+                // §2023:14.9.33.4 GR1 made a CONTINUE, which fell through, and a RESUME that ended another declarative run
+                // during this one (the catch below). They land on the activation record this declarative opens here; falling
                 // off the end answers by what the record says. Only a DECLARATIVE id opens one: the exception-checking
                 // PERFORM's imp-2/3/4 handler ids share this invoker (ids at and above DeclCount) but are not
                 // declaratives, and §2023:14.6.13.1.2 speaks of declaratives only. A unit with no declaratives never emits it.
@@ -609,9 +611,12 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                         b.Constant(Int, DispatchResult.NotNormal), normal);
                     body.Add(b.Try(
                         b.Block(Dispatch(), b.Commented(Set(b, b.LocalAt(action), fellOff),
-                            "fell off its end: normal completion unless a fatal exception occurred within its scope (§2023:14.6.13.1.2 GR1)")),
+                            "fell off its end: normal completion unless its record says otherwise (§2023:14.6.13.1.2 GR1)")),
                         [
-                            b.Catch(RuntimeRefs.Types.ResumeSignal, signal, null, b.Block(b.Commented(Set(b, b.LocalAt(action), Resumed()), "RESUME (§2023:14.9.33) — the resume action"))),
+                            b.Catch(RuntimeRefs.Types.ResumeSignal, signal, null, b.Block(
+                                b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.MarkDeclarativesNotNormal, null, Scope())),
+                                    "a RESUME of this element was executed, so a declarative of it that this one interrupted does not complete normally either (§2023:14.6.13.1.2 GR1)"),
+                                b.Commented(Set(b, b.LocalAt(action), Resumed()), "RESUME (§2023:14.9.33) — the resume action"))),
                             // EXIT PROGRAM / GOBACK (and an automatic propagation's return) leave the declarative by the element's
                             // return signal — a completion that is not normal (§2023:14.6.13.1.2 GR1) that the §2023:14.9.40.4 GR17 question
                             // below never sees. The filter asks it on the way out and declines (CobolSort.UseProcedureExited):
