@@ -123,7 +123,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         // rule so worded asks (ASSIGN USING, FILE STATUS, the record keys) — never the class lattice, whose
         // alphanumeric answer for a strongly-typed group is §2023:15.3 AR2's reading of a function ARGUMENT.
         string? why = !codeRefMod && !ItemCategory.IsAlphanumeric(item, Edition.Edition)
-                ? $"is not an alphanumeric data item (it is {ItemCategory.Face(item)})"
+                ? $"is not an alphanumeric data item (it is {ItemCategory.Face(item, Edition.Edition)})"
             : codeRefMod && (codeSfx.RefMods > 1 || codeSfx.NonLiteral || codeSfx.BeyondHostLimit || codeSfx.Start is null)
                 ? "is reference-modified with a leftmost-position or length that is not a single integer literal, so the "
                   + "characters it occupies in every logical record (§2023:13.18.12.4 GR2) are not a fixed number"

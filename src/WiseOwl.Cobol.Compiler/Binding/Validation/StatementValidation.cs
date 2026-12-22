@@ -902,7 +902,7 @@ internal sealed class StatementValidation(DataBinder data)
               + $"group items ({EditionInfo.Designated(rule.ClauseAt(data.Edition.Edition))})"
             // The kind IS a group kind, and the rule names a narrower set: say which kind it is and which the
             // rule admits, because "shall be group items" would be a false explanation of a group's refusal.
-            : $"{rule.Verb} CORRESPONDING operand '{refText}' is {ItemCategory.Face(item)} — the operands shall "
+            : $"{rule.Verb} CORRESPONDING operand '{refText}' is {ItemCategory.Face(item, data.Edition.Edition)} — the operands shall "
               + $"be {ItemCategory.Spell(rule.Admitted)} ({EditionInfo.Designated(rule.ClauseAt(data.Edition.Edition))})");
         return false;
     }
@@ -1563,8 +1563,8 @@ internal sealed class StatementValidation(DataBinder data)
         if (badRecord is null && !badReceiver) return true;
 
         string why = badReceiver
-            ? $"identifier-1 '{ReceiverFace(receiver)}' is {ItemCategory.Face(receiver.Item)}"
-            : $"the record '{badRecord!.DisplayName}' is {ItemCategory.Face(badRecord)}";
+            ? $"identifier-1 '{ReceiverFace(receiver)}' is {ItemCategory.Face(receiver.Item, data.Edition.Edition)}"
+            : $"the record '{badRecord!.DisplayName}' is {ItemCategory.Face(badRecord, data.Edition.Edition)}";
         // The rule as the edition being compiled numbers and words it: a general rule of the file's I-O module at
         // COBOL-85, the 2023 syntax rule from 2002.
         int level = data.Edition.DialectLevel;
@@ -1735,8 +1735,8 @@ internal sealed class StatementValidation(DataBinder data)
             {
                 data.Edition.Error(DiagnosticCatalog.InitializeReplacingPointerNeedsIdentifier,
                     $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY the literal {literalText}: "
-                    + "identifier-2 shall be specified (ISO §2023:14.9.20.3 SR3 — the implicit statement for this "
-                    + "category is a SET, §2023:14.9.20.4 GR4, and no SET format admits a literal sending operand)");
+                    + $"identifier-2 shall be specified ({data.Edition.Edition.CiteRuleFrom2002("§2002:14.8.19.2 SR2", "§2023:14.9.20.3 SR3", y2014: "§2014:14.9.19.2 SR2")} — the implicit statement for this "
+                    + $"category is a SET, {data.Edition.Edition.CiteFrom2002("§2002:14.8.19.3 GR4", "§2023:14.9.20.4 GR4", y2014: "§2014:14.9.19.3 GR4")}, and no SET format admits a literal sending operand)");
                 return;   // one message per REPLACING item, naming the first offending category
             }
     }
@@ -1753,8 +1753,8 @@ internal sealed class StatementValidation(DataBinder data)
         data.Edition.Error(DiagnosticCatalog.InitializeReplacingSetCategoryMismatch,
             $"INITIALIZE REPLACING {spelled} DATA BY {senderText}, which is "
             + (senderCat is { } sc ? $"an item of category {InitializeCategories.Spelling(sc)}" : "not a data item")
-            + $": ISO §2023:14.9.20.3 SR4 requires that `SET <a {spelled} item> TO identifier-2` be valid, and "
-            + "§2023:14.9.39 admits only a sending operand of the receiver's own category");
+            + $": {data.Edition.Edition.CiteRuleFrom2002("§2002:14.8.19.2 SR3", "§2023:14.9.20.3 SR4", y2014: "§2014:14.9.19.2 SR3")} requires that `SET <a {spelled} item> TO identifier-2` be valid, and "
+            + $"{data.Edition.Edition.CiteFrom2002("§2002:14.8.35", "§2023:14.9.39", y2014: "§2014:14.9.35")} admits only a sending operand of the receiver's own category");
     }
 
     /// <summary>ISO §2023:14.9.20.3 SR5 — "The data description entry for the data item referenced by identifier-1
@@ -2543,7 +2543,7 @@ internal sealed class StatementValidation(DataBinder data)
         else if (RelationPair.Classify(left, right, data.Edition.Edition) is RelationPairShape.VariableLengthGroup)
         {
             if (VariableLengthCompatibility.PairRefusal(MoveTable16.OperandItem(left), MoveTable16.OperandItem(right), "first", "second",
-                    "may be compared only with a compatible GROUP") is { } why)
+                    "may be compared only with a compatible GROUP", data.Edition.Edition) is { } why)
                 data.Edition.Error(DiagnosticCatalog.VariableLengthGroupComparison, why);
         }
         // Every other pair is a GENERAL relation (or a boolean / Format 3 one, which the table answers "not mine"):

@@ -458,22 +458,22 @@ public static class ItemCategory
     /// <c>GROUP-USAGE NONE</c> would fall straight to <i>"not an elementary or group data item"</i>, which is false of
     /// every plain group — harmless only while no group can fail the predicate, and wrong once the
     /// strongly-typed and variable-length exclusions bite.</para></summary>
-    public static string Face(DataItem item) =>
+    public static string Face(DataItem item, EditionInfo edition) =>
         item.Pic is { } pic ? $"a category-{CategoryName(pic)} item"
         : GroupKindsOf(item) switch
         {
             GroupKinds.None => "not an elementary or group data item",
-            GroupKinds.Bit => "a bit group item (ISO §2023:13.18.29.4 GR1)",
-            GroupKinds.National => "a national group item (ISO §2023:13.18.29.4 GR2)",
+            GroupKinds.Bit => $"a bit group item ({edition.CiteRuleFrom2002("§2002:13.16.27.3 GR1", "§2023:13.18.29.4 GR1", y2014: "§2014:13.18.29.3 GR1")})",
+            GroupKinds.National => $"a national group item ({edition.CiteRuleFrom2002("§2002:13.16.27.3 GR2", "§2023:13.18.29.4 GR2", y2014: "§2014:13.18.29.3 GR2")})",
             GroupKinds.Alphanumeric => "an alphanumeric group item",
             // Strongly-typed and variable-length are the one pair §2023:13.18.29.3 SR1 does not keep apart, so the
             // face names BOTH when an item is both rather than reporting whichever arm happened to run first.
             var k => (k.HasFlag(GroupKinds.StronglyTyped)
-                        ? "a strongly-typed group item (ISO §2023:8.5.3.3)" : "")
+                        ? $"a strongly-typed group item ({edition.CiteRuleFrom2002("§2002:8.5.3.2", "§2023:8.5.3.3", y2014: "§2014:8.5.3.2")})" : "")
                    + (k == (GroupKinds.StronglyTyped | GroupKinds.VariableLength) ? " that is also " : "")
                    + (k.HasFlag(GroupKinds.VariableLength)
-                        ? "a variable-length group (ISO §2023:8.5.1.12.1)" : "")
-                   + ", which §2023:13.18.29.4 GR3 excludes from the alphanumeric group items",
+                        ? $"a variable-length group ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")})" : "")
+                   + $", which {edition.CiteFrom2002("§2002:13.16.27.3 GR3", "§2023:13.18.29.4 GR3", y2014: "§2014:13.18.29.3 GR3")} excludes from the alphanumeric group items",
         };
 
     /// <summary>⛔ THE FACE OF AN OPERAND A CATEGORY-WORDED RULE REFUSED: what the operand
@@ -481,8 +481,8 @@ public static class ItemCategory
     /// else the group description <see cref="Face(DataItem)"/> gives, which names a strongly-typed group's
     /// exclusion out loud. <c>AddressIdentifierBinder.ScreenAddressName</c> (§2023:8.4.3.12.3 SR1 / §2023:8.4.3.13.3 SR1), <c>CALL</c>'s and
     /// <c>CANCEL</c>'s identifier-1 (§2023:14.9.4.3 SR1, §2023:14.9.5.3 SR1) refuse the same shape and print the same words.</summary>
-    public static string Face(Place place) =>
-        CategoryName(place) is { } category ? $"of category {category}" : Face(place.Item);
+    public static string Face(Place place, EditionInfo edition) =>
+        CategoryName(place) is { } category ? $"of category {category}" : Face(place.Item, edition);
 }
 
 /// <summary>

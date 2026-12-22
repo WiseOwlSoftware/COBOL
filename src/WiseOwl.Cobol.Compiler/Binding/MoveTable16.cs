@@ -346,9 +346,9 @@ public static class MoveTable16
     /// <para>No edition gate is needed and none is written: a variable-length group can only be DECLARED from
     /// COBOL-2014 (the DYNAMIC LENGTH clause §2023:13.18.19 and OCCURS Format 4 §2023:13.18.38), so the rule is
     /// unreachable below 2014 by construction rather than by a predicate that could drift.</para></summary>
-    private static string? VariableLengthRefusal(DataItem? sender, DataItem? receiver) =>
+    private static string? VariableLengthRefusal(DataItem? sender, DataItem? receiver, EditionInfo edition) =>
         VariableLengthCompatibility.PairRefusal(sender, receiver, "sending", "receiving",
-            "may move only to or from a compatible GROUP");
+            "may move only to or from a compatible GROUP", edition);
 
     /// <summary>
     /// ⭐ <b>THE WHOLE OF ISO §2023:14.9.25.3's VALIDITY QUESTION FOR A DATA-ITEM SENDER AND A DATA-ITEM RECEIVER</b>,
@@ -411,7 +411,7 @@ public static class MoveTable16
                                       Table16Operand receiverPos, DataItem? receiverItem, EditionInfo edition) =>
         StrongGroupRefusal(senderItem, receiverItem, edition) is { } sr2 ? new MoveRefusal(MoveRule.StrongGroup, sr2)
         : shape is { } sr8 ? new MoveRefusal(MoveRule.SourceShape, sr8)
-        : VariableLengthRefusal(senderItem, receiverItem) is { } sr9 ? new MoveRefusal(MoveRule.VariableLength, sr9)
+        : VariableLengthRefusal(senderItem, receiverItem, edition) is { } sr9 ? new MoveRefusal(MoveRule.VariableLength, sr9)
         : MoveValidity.Table16Refusal(senderPos.Heading, receiverPos.Heading, CitationsOf(edition)) is { } sr10
             ? new MoveRefusal(MoveRule.Table16, sr10)
         : null;
