@@ -1811,6 +1811,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         to.Justified |= from.Justified;                             // JUSTIFIED (§2023:13.18.32)
         to.BlankWhenZero |= from.BlankWhenZero;                     // BLANK WHEN ZERO (§2023:13.18.8)
+        to.HasValidationClauses |= from.HasValidationClauses;       // the validation-clauses (§2023:13.16.2)
         // ⛔ BOTH ALIGNMENT CLAUSES, not just SYNCHRONIZED: §2023:13.18.57.4 GR1 excludes "alignment", and ALIGNED
         // (§2023:13.18.1) is the other clause that word names — §2023:13.18.1.3 SR1 admits it on a bit group item or an
         // elementary bit data item, i.e. exactly on a TYPEDEF member, where dropping it moved every following
@@ -3368,6 +3369,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             clauses.Invalid.AddRange(validateInvalid ?? []);
             clauses.Status.AddRange(validateStatus ?? []);
             State.Clauses.RecordValidationClauses(clauses);
+            item.HasValidationClauses = true;
         }
 
         // ANY LENGTH declaration-shape validation (ISO §2023:13.18.2; the COBOL1542 SR band — the 08xx declaration

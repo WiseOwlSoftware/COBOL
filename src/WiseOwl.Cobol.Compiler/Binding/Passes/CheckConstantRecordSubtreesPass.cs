@@ -55,8 +55,9 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
             string name = item.DisplayName;
 
             // §2023:13.16.3 SR13 ¶1 (the subordinate half). The excluded clauses are the written-clause set
-            // DataClauseKinds.ConstantRecordExcluded; the item carries a flag for each one it can hold — select-when and
-            // the validation clauses are declined facilities, refused where they are written, and never reach an item.
+            // DataClauseKinds.ConstantRecordExcluded; the item carries a flag for each one it can hold. A select-when clause is
+            // refused where it is written (§2023:13.18.51.3 SR1, level 1 only) and never reaches a subordinate item, and a level-88
+            // entry's content-validation VALUE is §2023:13.18.63.3 SR25's own refusal.
             if (subordinate && ExcludedClausesOf(item) is var excluded && excluded != DataClauseKind.None)
                 binder.Edition.Error(DiagnosticCatalog.ConstantRecordRule,
                     $"'{name}': the ANY LENGTH, BASED, BLANK WHEN ZERO, DYNAMIC LENGTH, select-when, SYNCHRONIZED, and "
@@ -99,6 +100,7 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
         if (item.IsDynamicLength) found |= DataClauseKind.DynamicLength;
         if (item.Synchronized is not null) found |= DataClauseKind.Synchronized;
         if (item.IsTypedef) found |= DataClauseKind.Typedef;
+        if (item.HasValidationClauses) found |= DataClauseKind.Validation;
         return found & DataClauseKinds.ConstantRecordExcluded;
     }
 }
