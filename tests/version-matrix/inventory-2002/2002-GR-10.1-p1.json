@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.1-p1",
+ "rule-digest": "1407752db9bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_1-p1",
+ "notes": "§2002:10.1 p1 (checked): a compilation unit is a program prototype, function prototype, outermost program, class, interface or function definition. Grammar `compilationGroup: (programUnit | classDefinition | interfaceDefinition)+` takes them. pb988_end_markers (accept 2002) MATCHes at --std 2002 with all six kinds in one group (PROTOTYPE program, PROTOTYPE function, function, programs, interface, class) and runs (NESTED, F=14, MAKE, V=5, LAST); a compiler refusing any kind would fail it. 2002-GR-10_1-p1 (second outermost program CALLed from the first) MATCHes."
+}

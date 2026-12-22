@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.5.3-8",
+ "rule-digest": "a1d29a57212d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Transfer; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#PendingReceive.Next",
+ "test-ref": "conformance:cases/A.2.5@2002-RECEIVE-STATEMENT/2002-GR-A_2_5_3-8-2",
+ "notes": "§2002:A.2.5.3 GR8: RECEIVE MESSAGE INTO a 10-position area: GR8b a message is stored left-aligned and the rest of the area is kept (12-, 3-, 10-position messages), GR8c the remainder of a longer message is a new message, GR8d an EGI-ended message gives end key 3. Output [ABCDEFGHIJ], remainder [KLCDEFGHIJ], [XYZDEFGHIJ], [0123456789], EGI-ended [XYZ3456789] end key 3. The cited case never executes RECEIVE (WS-FLAG='N'). MessageControlSession.Transfer stores left-aligned; PendingReceive.Next returns the remainder as a new message."
+}

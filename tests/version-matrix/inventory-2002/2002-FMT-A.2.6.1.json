@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-A.2.6.1",
+ "rule-digest": "b69f834ba00b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolCommunication.g4#communicationSendStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolCommunication.g4#sendAdvancingPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolCommunication.g4#sendIndicator",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-FMT-A_2_6_1-legal; conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-FMT-A_2_6_1",
+ "notes": "§2002:A.2.6.1 Formats 1 and 2. The -legal case (accept 2002, run at --std 2002, MATCH) compiles SEND FROM, WITH EMI AFTER ADVANCING 2 LINES, WITH EGI (no FROM) BEFORE ADVANCING identifier LINES and WITH ESI AFTER ADVANCING PAGE REPLACING LINE; a compiler rejecting any form fails it. The refusal case omits the underlined BEFORE/AFTER (WITH EMI ADVANCING 1 LINE): refused COBOL2269, exit 65, sidecar refuse-at 2002. The not-underlined words (WITH, ADVANCING, LINE) are optional and the grammar accepts their omission (probed, exit 0)."
+}

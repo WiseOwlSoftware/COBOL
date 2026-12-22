@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.1.1-T1.3",
+ "rule-digest": "bf1694e07144",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.EmitDebugging; src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#DebuggingLineRewriter.Rewrite",
+ "test-ref": "conformance:cases/6.1@2002-Indicators/2002-GR-6_1_1-T1_3; conformance:cases/12.2.4@2002-SOURCE-COMPUTER-PARAGRAPH/g2002_debugging_lines_are_comments",
+ "notes": "§2002:6.1.1 Table 1 row 3: D in the indicator area marks a debugging line. Case 2002-GR-6_1_1-T1_3 (accept 2002) passes at --std 2002: with WITH DEBUGGING MODE the D lines compile (WS-N is 2 and DEBUG LINE prints); had D not been a debugging indicator the line would be refused or dropped and the output would differ. §2002:6.2.7 p3 governs the comment side. Code: KindOf maps D and d to DebuggingLine; DebuggingLineRewriter decides source or comment per the mode clause. g2002_fi_debug_lines_on also passes. Without WITH DEBUGGING MODE the debugging lines are comments: g2002_debugging_lines_are_comments (accept 2002) passes (refuter w3 r-s01-s02: the T1 case alone runs only with the mode, so a compiler reading the indicator as a plain source line would pass it; the second case closes that)."
+}

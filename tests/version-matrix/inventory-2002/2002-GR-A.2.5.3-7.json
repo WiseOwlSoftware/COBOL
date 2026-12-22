@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.5.3-7",
+ "rule-digest": "983fd4ebe5f5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#Dialogue.Release",
+ "test-ref": "conformance:cases/A.2.5@2002-RECEIVE-STATEMENT/2002-GR-A_2_5_3-7-2",
+ "notes": "§2002:A.2.5.3 GR7, second sentence: no portion of a message is passed until the entire message is available, even with SEGMENT. SEND AB WITH ESI gives NO DATA on RECEIVE SEGMENT; after SEND CD WITH EMI, SEGMENT returns AB (END KEY 1) then CD (END KEY 2). The first sentence is witnessed by 2002-GR-A_1_2_3-33. Dialogue.Release keeps the message out of the store until EMI or EGI."
+}

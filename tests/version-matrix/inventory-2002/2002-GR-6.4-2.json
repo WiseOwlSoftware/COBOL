@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-2",
+ "rule-digest": "2121317b3c52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.ConvertLine",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-2",
+ "notes": "§2002:6.4 GR2: comment line (*) and blank line between the parts of DISPLAY \"A\" \"B\" are discarded; output AB / C (passes); a kept comment line would DISPLAY X. FixedFormConverter.ConvertLine discards Comment/PageEjectComment kinds; FreeFormConverter.Convert the same."
+}

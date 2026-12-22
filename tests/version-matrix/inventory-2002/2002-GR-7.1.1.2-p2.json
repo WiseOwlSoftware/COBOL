@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.1.1.2-p2",
+ "rule-digest": "bc0b1f76f404",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter",
+ "test-ref": "conformance:cases/7.1.1@2002-Text-manipulation-elements/2002-GR-7_1_1_2-p2",
+ "notes": "§2002:7.1.1.2 p2: source and library text consist of indicators, character-strings, comments and separators; a comment is not a character-string, so not a text-word. Case: TMLIB.cpy writes DISPLAY / a comment line / \"ONE\"; COPY REPLACING ==DISPLAY \"ONE\"== BY ==DISPLAY \"TWO\"== prints TWO at --std 2002 (MATCH). A compiler that kept the comment as a text-word between DISPLAY and \"ONE\" would not match and would print ONE. The scanner never yields a comment (logical conversion drops it) and COPY is read by the statement parser, not matched (see the GR3 row)."
+}

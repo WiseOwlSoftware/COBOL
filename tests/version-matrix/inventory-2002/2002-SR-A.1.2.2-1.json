@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.1.2.2-1",
+ "rule-digest": "fb01b7159dce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolCommunication.g4#communicationSection",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-1-2",
+ "notes": "§2002:A.1.2.2 SR1 (CD only in the communication section). Refusal draft: COBOL0001 at the CD line in working-storage; the control (COMMUNICATION SECTION) compiles and runs."
+}

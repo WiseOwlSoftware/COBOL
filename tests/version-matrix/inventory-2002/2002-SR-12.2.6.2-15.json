@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.2.6.2-15",
+ "rule-digest": "ac1d3c793de7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#ImplementorCodeNames",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-15-2",
+ "notes": "§2002:12.2.6.2 SR15: the implementor-specified code-name EBCDIC is accepted at 2002 and orders as EBCDIC."
+}

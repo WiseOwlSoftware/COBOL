@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-A.2.5.1",
+ "rule-digest": "1ceb4408eed5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.BindReceive",
+ "test-ref": "conformance:cases/A.2.5@2002-RECEIVE-STATEMENT/2002-FMT-A_2_5_1; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-33",
+ "notes": "§2002:A.2.5.1. 2002-FMT-A_2_5_1 passes at --std 2002 and translates MESSAGE, INTO, NO DATA, WITH DATA and END-RECEIVE together; 2002-GR-A_1_2_3-33 passes and executes both MESSAGE and SEGMENT with NO DATA. Probes (drafts fmt-*.cob): RECEIVE without MESSAGE/SEGMENT, without INTO, and WITH DATA before NO DATA are each refused COBOL5506; the all-optional forms run. The refusal side has no sidecar-backed case."
+}

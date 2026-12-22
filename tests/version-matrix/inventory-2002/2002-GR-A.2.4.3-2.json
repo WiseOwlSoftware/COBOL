@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.4.3-2",
+ "rule-digest": "0947b154f9b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Purge",
+ "test-ref": "conformance:cases/A.2.4@2002-PURGE-statement/2002-GR-A_2_4_3-2-2",
+ "notes": "§2002:A.2.4.3 GR2: PURGE affects only the run unit's incomplete message; a message ended by EMI or EGI is already stored. SEND AAAA WITH EMI, SEND BBBB WITH EGI, PURGE: both survive (count 2; RECEIVE returns AAAA END KEY 2 then BBBB END KEY 3). The cited case does not run PURGE. Purge removes only Dialogue.Sends."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-7.2.12.1",
+ "rule-digest": "a0859ad4a6da",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs#FlagDirectiveLine; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#FlagDirectiveProcessor",
+ "test-ref": "conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-onoff; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC-directive/2002-FMT-7_2_12_1; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-option-word",
+ "notes": "§2002:7.2.12.1 prints >>FLAG-NATIVE-ARITHMETIC [ON | OFF] (ON not underlined, optional). pb5600-flag-native-arithmetic-onoff passes at 2002 (ON, OFF and bare directive; output 7 then 8); 2002-FMT-7_2_12_1 (operand YES) is refused COBOL1622 at 2002 (sidecar refuse-at 2002), as is pb5600-flag-native-arithmetic-option-word (ALL). A compiler that refused the directive or accepted a word beyond ON/OFF would fail these."
+}

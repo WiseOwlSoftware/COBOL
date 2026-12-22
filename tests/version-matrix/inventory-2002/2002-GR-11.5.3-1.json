@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.5.3-1",
+ "rule-digest": "df42095203d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Expand",
+ "test-ref": "conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-GR-11_5_3-1",
+ "notes": "§2002:11.5.3 GR1 (checked). Case passes at 2002: INTERFACE-ID. SHAPE AS \"ExtShape\" is referenced in REPOSITORY under a different name, INTERFACE MYSHAPE AS \"ExtShape\", so the program works only if the literal is the externalized name of the interface. Mutation (repository literal changed to \"OtherShape\", drafts/w2s02/mut-11_5_3-1.cob) is refused (COBOL5962 names no interface), so the case reaches the rule."
+}

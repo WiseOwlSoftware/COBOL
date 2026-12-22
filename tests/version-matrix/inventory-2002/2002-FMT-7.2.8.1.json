@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-7.2.8.1",
+ "rule-digest": "b922adfaa18c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CompilerDirectiveCatalog",
+ "test-ref": "conformance:cases/7.2.8@2002-CALL-CONVENTION-DIRECTIVE/2002-FMT-7_2_8_1; conformance:cases/7.3.9-CALL-CONVENTION/pb1383-call-convention-undefined-name",
+ "notes": "§2002:7.2.8.1 prints >>CALL-CONVENTION { COBOL | call-convention-name-1 }. 2002-FMT-7_2_8_1 passes at 2002 (START/CALLD): a compiler refusing the COBOL form would fail it. Probes at 2002: bare directive, 'COBOL EXTRA' and an unknown name (MYCONV) are all refused COBOL1911. call-convention-name-1 is an implementor-defined name (§2002:8.3.1.1.2.1 'identifies an implementor-defined convention'; §2002:7.2.8.2 GR2b 'in a manner defined by the implementor'); WiseOwl defines none, so refusing other words agrees. pb1383 sidecar refuse-at includes 2002. The operand set is held in the catalog row's DirectiveOperand."
+}

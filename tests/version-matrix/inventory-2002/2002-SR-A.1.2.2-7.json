@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.1.2.2-7",
+ "rule-digest": "ca0d2e6ffd93",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-7",
+ "notes": "§2002:A.1.2.2 SR7 'The optional clauses may be written in any order.' (format 2). Case 2002-SR-A_1_2_2-7 (accept 2002) passes at --std 2002: an output CD written SYMBOLIC DESTINATION, STATUS KEY, ERROR KEY, TEXT LENGTH, DESTINATION COUNT is accepted and its record shows status, error key and destination at the positions GR16 fixes, whatever the clause order. ReadClauses applies no ordering to the output clauses."
+}

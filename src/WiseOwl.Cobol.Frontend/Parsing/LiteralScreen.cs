@@ -192,12 +192,31 @@ public static class LiteralScreen
         // The literal still has a value only when its content keeps the rules (the caller asks; nothing more is reported).
         if (gateFormats && !GateFormat(raw, edition, sink)) return CobolLiteral.SyntaxViolation(raw, edition.Year) is null;
         if (CobolLiteral.SyntaxViolation(raw, edition.Year) is not { } v) return true;
-        Error(sink, v.Rule switch
-        {
-            LiteralRule.Repertoire => DiagnosticCatalog.LiteralContentRepertoire,
-            LiteralRule.HexGrouping => DiagnosticCatalog.HexLiteralDigitGrouping,
-            _ => DiagnosticCatalog.LiteralTooLong,
-        }, $"the literal {CobolLiteral.Abbreviated(raw)} {v.Message}");
+        Error(sink, DescriptorOf(v.Rule), $"the literal {CobolLiteral.Abbreviated(raw)} {v.Message}");
+        return false;
+    }
+
+    /// <summary>The descriptor each §2023:8.3.3 rule of a literal's content is reported under — the one mapping, for a literal
+    /// token and for a literal text-word of text manipulation.</summary>
+    private static DiagnosticDescriptor DescriptorOf(LiteralRule rule) => rule switch
+    {
+        LiteralRule.Repertoire => DiagnosticCatalog.LiteralContentRepertoire,
+        LiteralRule.HexGrouping => DiagnosticCatalog.HexLiteralDigitGrouping,
+        _ => DiagnosticCatalog.LiteralTooLong,
+    };
+
+    /// <summary>Whether ONE literal text-word read by text manipulation is syntactically correct — closed
+    /// (<see cref="ReportUnterminated(string, EditionInfo, Action{DiagnosticDescriptor, string})"/>), then the first content rule
+    /// it breaks, in <see cref="CobolLiteral.SyntaxViolation"/>'s one order and under the descriptors the token screen uses.
+    /// Asked of the literals in the false path of an IF or EVALUATE directive, which the lexer never reads: "alphanumeric,
+    /// boolean, and national literals" shall be "syntactically correct in the initial source text and library text"
+    /// (§2002:7.1; §2014:7.2; §2023:7.2.1). <paramref name="report"/> is called at most once; true when the literal is
+    /// correct.</summary>
+    public static bool ReportIncorrect(string literal, EditionInfo edition, Action<DiagnosticDescriptor, string> report)
+    {
+        if (!ReportUnterminated(literal, edition, report)) return false;
+        if (CobolLiteral.SyntaxViolation(literal, edition.Year) is not { } v) return true;
+        report(DescriptorOf(v.Rule), $"the literal {CobolLiteral.Abbreviated(literal)} {v.Message}");
         return false;
     }
 

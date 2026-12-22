@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-17",
+ "rule-digest": "947599299670",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#ValidCount",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-17-2",
+ "notes": "§2002:A.1.2.3 GR17: a destination count outside 1 through the OCCURS integer is an error, status 30, and no destination receives the message; count 2 reaches both. The message control system is implementor-defined, so the program writes the definition file it needs (mcs.json in the run directory) itself; the displayed lines depend on the rule."
+}

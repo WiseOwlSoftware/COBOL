@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.1-1",
+ "rule-digest": "9d1c45dc87a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_1-1-2",
+ "notes": "§2002:7.1 GR1 (false-path SOURCE FORMAT processed). The lines after the false path are read as free form and print FREE-AFTER-FALSE-PATH. Case 2002-GR-7_1-1 shows only COPY incorporation, not this sentence."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.2.6.2-11",
+ "rule-digest": "12d33ed593df",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#FigurativeSlotOf",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-11-2",
+ "notes": "§2002:12.2.6.2 SR11: ALPHABET arm refused COBOL1906; the CLASS arm (COBOL1671) and ORDER TABLE arm (COBOL5988) refuse likewise (sr11-lit5, sr11-lit9)."
+}

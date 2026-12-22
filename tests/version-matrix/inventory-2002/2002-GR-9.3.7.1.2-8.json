@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1.2-8",
+ "rule-digest": "961fa9803995",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.OptionalMismatch",
+ "test-ref": "conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-8-2",
+ "notes": "§2002:9.3.7.1.2 GR8: refused COBOL0841 citing GR8; the reverse mismatch refuses likewise (GR8-proto-not-impl-optional)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1.2-1",
+ "rule-digest": "11e76d2641f0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.MethodConformanceMismatches; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateImplements",
+ "test-ref": "conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb1051-implements-by-reference-vs-prototype-by-value; conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-1",
+ "notes": "§2002:9.3.7.1.2 GR1 (method present in interface-1, same parameter count, consistent BY REFERENCE/BY VALUE). pb1051-implements-by-reference-vs-prototype-by-value (sidecar refuse-at includes 2002) is refused at 2002 with COBOL0841 citing §2002:9.3.7.1.2 GR1; control 2002-GR-9_3_7_1_2-1 (consistent BY VALUE, SET interface ref TO class ref, invoke) passes. My probes at 2002 also refuse a parameter-count mismatch (0 vs 1 formals, COBOL0841 GR1) and a missing method (COBOL0841, 9.3.11) (drafts/w1s06/2002-GR-9.3.7.1.2-1-count.cob, -name.cob)."
+}

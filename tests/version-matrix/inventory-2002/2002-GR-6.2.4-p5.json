@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.2.4-p5",
+ "rule-digest": "10146c578d8c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#AfterOpeningQuote",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-GR-6_2_4-p5; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed; conformance:cases/6.2.3-Floating-indicators/pb1492-continuation-other-quotation-symbol; conformance:cases/6.2.3-Floating-indicators/pb1492-continuation-no-quotation-symbol",
+ "notes": "§2002:6.2.4 p5: the continuation line is the next line that is not a comment or blank line; its first non-space character shall be the matching quotation symbol; the continuation starts after it. 2002-GR-6_2_4-p5 (a * comment line between the lines, quotation symbol at position 12, result ABCDEFGHIJKLMNOP) and pb1359_floating_continuation_fixed (floating form, comment and blank line between parts, apostrophe literal) matched at 2002. Refusal cases pb1492-continuation-other-quotation-symbol (apostrophe continuing a quotation-mark literal) and pb1492-continuation-no-quotation-symbol were each refused at 2002 with COBOL2684 (I ran both; their sidecars list 2002). AfterOpeningQuote raises COBOL2684 on a non-matching first character."
+}

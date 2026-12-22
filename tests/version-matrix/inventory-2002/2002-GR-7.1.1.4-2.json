@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.1.1.4-2",
+ "rule-digest": "43a1488e42b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWord",
+ "test-ref": "conformance:cases/7.1.1@2002-Text-manipulation-elements/2002-GR-7_1_1_4-2",
+ "notes": "§2002:7.1.1.4 GR2: a literal including its delimiters is one text-word. Case: LITS.cpy has VALUE \"HELLO\" and VALUE \"SAY HI\"; COPY REPLACING ==\"HELLO\"== BY ==\"WORLD\"== (matches the whole literal with its quotes) and ==HI== BY ==YO==; prints WORLD then SAY HI at 2002 (MATCH). HI inside the literal is not a text-word, so is not replaced. Code: TextWordScanner.TryNext reads a literal to its closing delimiter as TextWordKind.Literal."
+}

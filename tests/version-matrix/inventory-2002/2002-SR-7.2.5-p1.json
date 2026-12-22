@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-7.2.5-p1",
+ "rule-digest": "9a7294e26499",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvaluateArithmeticOperand",
+ "test-ref": "conformance:cases/7.2@2002-COMPILER-DIRECTIVES/2002-SR-7_2_5-p1; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-FMT-7_2_10_1; conformance:cases/7.2.7@2002-CONSTANT-CONDITIONAL-EXPRESSION/g2cce10_arith_standard_range; conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/g2cta01_formation_in_range",
+ "notes": "§2002:7.2.5 p1 'A compile-time arithmetic expression may be specified in the DEFINE and EVALUATE directives, in a constant conditional expression, and in a constant entry.' (cite checked). One accepted-at-2002 case per context, each run at --std 2002 and MATCH: DEFINE (2002-SR-7_2_5-p1: 2 + 3 * 4 = 14 selects FOURTEEN), EVALUATE (2002-FMT-7_2_10_1: >>EVALUATE 1 + 2 selects WHEN 2 THRU 4), constant conditional expression (g2cce10: >>IF 10^32+9-10^32 = 0), constant entry (g2cta01 C1 to C4). My own four-context draft (drafts/w2s08/2002-SR-7.2.5-p1.cob) also matches."
+}

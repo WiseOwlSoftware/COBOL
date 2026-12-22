@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.15-p4",
+ "rule-digest": "a4dd8f50577c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRecordLock.cs#FileRecordLock; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#Unlock",
+ "test-ref": "conformance:cases/14.9.27-OPEN/pb322_clauseless_reader_sees_record_lock; conformance:cases/9.1@2002-Files/2002-GR-9_1_15-p4",
+ "notes": "§2002:9.1.15 p4: pb322_clauseless_reader_sees_record_lock (MATCH at 2002): another file connector READ of a locked record gives 51, READ IGNORING LOCK returns ALPHA, a different record reads normally, and after UNLOCK the record is readable. 2002-GR-9_1_15-p4 (MATCH): the same connector re-reads its locked record (REREAD ALPHA) and REWRITEs it; a self-lockout would blank REREAD. IGNORING LOCK is an independent argument of ReadShared."
+}

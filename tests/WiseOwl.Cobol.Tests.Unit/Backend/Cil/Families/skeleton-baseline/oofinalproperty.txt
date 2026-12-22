@@ -1,7 +1,7 @@
-Cobol.oofinalproperty.FA::<__SUPER_2_FA_M1>g____MDispatch|7_0 default int32(int32, int32, boolean) @ oofinalproperty.cob (34,12)-(34,27) Member
+Cobol.oofinalproperty.FA::<__SUPER_2_FA_M1>g____MDispatch|9_0 default int32(int32, int32, boolean) @ oofinalproperty.cob (34,12)-(34,27) Member
   roslyn: [System.Console]System.Console::WriteLine default void(string) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodReturn::.ctor instance default void()
   cil:    
-Cobol.oofinalproperty.FA::<__SUPER_2_FA_M1>g____MDispatch|7_0 default int32(int32, int32, boolean) @ oofinalproperty.cob (34,12)-(34,27) String
+Cobol.oofinalproperty.FA::<__SUPER_2_FA_M1>g____MDispatch|9_0 default int32(int32, int32, boolean) @ oofinalproperty.cob (34,12)-(34,27) String
   roslyn: "FA-M1"
   cil:    
 Cobol.oofinalproperty.FA::<__SUPER_2_FA_M1>g____MDispatch|0_0 instance default int32(int32, int32, boolean) @ oofinalproperty.cob (34,12)-(34,27) Member

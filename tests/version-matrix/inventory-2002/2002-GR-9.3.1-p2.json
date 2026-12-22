@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.1-p2",
+ "rule-digest": "93e56b3bcaaa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#OoEmitter.EmitInvoke",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_1-p2",
+ "notes": "§2002:9.3.1 p2: one factory object per class (factory counter 2 after two BUMPs from distinct references) and several distinct instances (DISTINCT). Passes at 2002; a per-instance factory counter would print 1."
+}

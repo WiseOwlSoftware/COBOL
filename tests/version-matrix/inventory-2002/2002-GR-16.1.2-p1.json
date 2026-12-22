@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-16.1.2-p1",
+ "rule-digest": "c45409df5fc6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#BASE",
+ "test-ref": "conformance:cases/16.1@2002-BASE-class/2002-GR-16_1_2-p1",
+ "notes": "§2002:16.1.2 p1 and §2002:16.1.2.1 GR1 (checked): FactoryObject, an instance method, returns the factory object of the instance's class. Case: CLS has FACTORY method HELLO; INVOKE INST \"FactoryObject\" RETURNING FACT, then INVOKE FACT \"HELLO\" prints FACTORY HELLO then DONE; passes at 2002. HELLO exists only on CLS's factory, so a wrong factory fails. Code: BASE.__FactoryObject returns __FactoryOfClass, overridden per emitted class."
+}

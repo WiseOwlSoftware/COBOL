@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.15-p3",
+ "rule-digest": "3f7ea7585f13",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRecordLock.cs#FileRecordLock; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#Unlock",
+ "test-ref": "conformance:cases/14.9.27-OPEN/pb322_clauseless_reader_sees_record_lock",
+ "notes": "§2002:9.1.15 p3: under MANUAL locking the application sets a lock with a locking phrase and releases it with UNLOCK. pb322_clauseless_reader_sees_record_lock (accepted at 2002, MATCH at --std 2002): F-A READ WITH LOCK sets the lock (a second connector gets 51), UNLOCK F-A releases it (second connector then reads 00). Output changes if either the phrase or UNLOCK were ignored. The citing case 2002-GR-9_1_15-p3 passes but shows only status 00 with no second connector, so it does not witness the rule."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-A.1.2.1",
+ "rule-digest": "0dcca62439f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-FMT-A_1_2_1-2",
+ "notes": "§2002:A.1.2.1 (the CD entry formats). Each legal format is accepted and its named items behave as storage: a value moved to each data-name is displayed back; the format 2 clause form refused by A.1.2.1 is not used here."
+}

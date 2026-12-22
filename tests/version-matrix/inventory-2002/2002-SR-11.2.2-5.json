@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-11.2.2-5",
+ "rule-digest": "f539bbe59b0c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.3-CLASS-ID/pb1505-parameterized-class-inherits-final",
+ "notes": "§2002:11.2.2 SR5 (cite.py OK). pb1505-parameterized-class-inherits-final (refuse-at includes 2002) is refused at --std 2002 with COBOL2791 citing §2002:11.2.2 SR5. Plain class and second name: draft mi-second-final.cob (INHERITS FROM CB KFF, KFF IS FINAL) is refused COBOL2791 SR5 at 2002, so the overturn (second name never checked) is stale on the pinned build. The cited positive case 2002-SR-11_2_2-5 would pass without the rule and is not used."
+}

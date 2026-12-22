@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-113",
+ "rule-digest": "f728bf56e5ef",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Receive; docs/CONFORMANCE.md#2002-DOC-B.1-113",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-5",
+ "notes": "§2002:B.1 item 113 (optional, documented if provided). Entry 10/2002-DOC-B.1-113.md (and 3.3): data is not available when the designated queue holds no complete message; without NO DATA the run unit polls. Case (accept 2002) MATCH at --std 2002: leg 3 on the emptied sub-queue takes NO DATA. The waiting-without-NO-DATA clause is not shown by a case. Doc defect: 3.3 row cites it as item 116; the item is 113."
+}

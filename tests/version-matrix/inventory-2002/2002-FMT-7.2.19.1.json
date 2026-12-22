@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-7.2.19.1",
+ "rule-digest": "a2635c5b9954",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#TurnDirectiveProcessor",
+ "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/2002-FMT-7_2_19_1; conformance:cases/7.3.25-TURN/pb1365-turn-off-with-location; conformance:cases/7.3-Compiler-directives/pb1365-turn-directive-trailing-word; conformance:cases/7.3-Compiler-directives/pb1365-turn-file-name-is-directive-word",
+ "notes": "§2002:7.2.19.1 (TURN directive format): 2002-FMT-7_2_19_1 (accept 2002) shows the legal forms; the three pb1365 refusal cases (OFF WITH LOCATION, a trailing word, a file-name ON that is a 2002 compiler-directive word) are refused COBOL0718 at --std 2002 citing §2002:7.2.19.1; their refuse-at now names 2002 (adjudicator w2s10, refuter w2 r-s09-s10 UPHELD). TurnDirectiveProcessor parses the 2002 format."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-D.2.1-4",
+ "rule-digest": "3ecb35480190",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/CobolNames.cs#CobolNames.Fold; src/WiseOwl.Cobol.Runtime/CobolNames.Table.cs#CobolNames.D2002Mappings",
+ "test-ref": "conformance:cases/D.2@2002-Rules/2002-GR-D_2_1-4",
+ "notes": "§2002:D.2.1 GR4 lists the Armenian pairs (<U0531>,<U0561>) ... (<U0553>,<U0583>), applied by §2002:8.1.2.1 GR4c. The case declares ԱՐՓ (U+0531,U+0550,U+0553) and references արփ (U+0561,U+0580,U+0583); it passes at --std 2002 (EXPECT MATCH, OK) and would give COBOL1639 without the fold. Code is the 2002 table D2002Mappings applied by CobolNames.Fold."
+}

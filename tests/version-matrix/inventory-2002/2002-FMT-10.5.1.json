@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-10.5.1",
+ "rule-digest": "79a537b5f92b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#SourceUnitShape",
+ "test-ref": "conformance:cases/10.5@2002-COBOL-COMPILATION-GROUP/2002-FMT-10_5_1; conformance:cases/10.5@2002-COBOL-COMPILATION-GROUP/2002-GR-10_5_3-1; conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance; conformance:cases/10.7-End-markers/pb988_end_markers",
+ "notes": "§2002:10.5.1 general format: a compilation group is a sequence of program-prototype, function-prototype, program-definition, function-definition, class-definition, interface-definition. Run at --std 2002, all MATCH: 2002-FMT-10_5_1 (program definitions with optional IDENTIFICATION DIVISION header, nested and sibling), 2002-GR-10_5_3-1 (function prototype + function definition + program), pb894_program_prototype_2002 (program prototype), pb5580 (class definitions), pb988_end_markers (interface and class end markers). Compilation group is parsed by compilationGroup in CobolParserCore.g4; SourceUnitShape screens each unit kind's shape."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.7-3",
+ "rule-digest": "29eb3c8e0530",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PreflightNewLock",
+ "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/l1c13_run_unit_lock_max_53",
+ "notes": "§2002:9.1.12.7 GR3 (cite.py OK): '53' when the run unit already holds the maximum number of locks the implementation allows. §2002:12.3.4.8.3 GR7 (cite.py OK) has the implementor specify the maximum, documented as 255 in docs/conformance/7/DOC-A.1-154.md. l1c13_run_unit_lock_max_53 (accept 2002) MATCHES: the 256th lock request answers 53 (C18-256=53, C18-AGAIN=53) and after CLOSE the lock is granted again (AFTER-CLOSE=00). Without the rule the READ would answer 00. The cited case 2002-GR-9_1_12_7-3 shows only NO LOCK LIMIT and does not reach the rule. Code: PreflightNewLock compares the run-unit lock count with RunUnitLockMax."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.12-p1",
+ "rule-digest": "34a101300fcd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_12-p1",
+ "notes": "§2002:9.3.12 p1 (cite checked). Case runs at --std 2002 and matches its .out: GenArg EXPANDS Gen USING Arg and INVOKE GenArg \"Hello\" displays EXPANDED CLASS WORKS, so the expansion works as a plain class (it would fail if formal T were not replaced). OoExpansion substitutes the actuals for the formals and makes an ordinary class."
+}

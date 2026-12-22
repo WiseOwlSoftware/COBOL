@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-112",
+ "rule-digest": "12e04d83c34f",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-112; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Random",
+ "test-ref": "conformance:cases/B@2002-Rules/2002-DOC-B_1-112",
+ "notes": "§2002:B.1 item 112 with §2002:15.62 RV3: the subset of argument-1 that yields distinct random sequences is implementor-defined and documented (DOC-A.1-145: 0 through 65535 distinct). Seeds 0, 1, 32767 and 65535 give distinct sequences and seed 32767 repeats its sequence; RV3 requires at least 0 through 32767. No 2002 case asserts distinct seed sequences. CobolIntrinsics.Random seeds the generator."
+}

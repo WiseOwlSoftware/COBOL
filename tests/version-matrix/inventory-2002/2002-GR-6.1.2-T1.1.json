@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.1.2-T1.1",
+ "rule-digest": "7b8fafc20564",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.ReportComment",
+ "test-ref": "conformance:cases/6.1@2002-Indicators/2002-GR-6_1_2-T1_1",
+ "notes": "§2002:6.1.2 Table 1 row 1: *> is a comment line as the first character-string and an inline comment after character-strings. Case 2002-GR-6_1_2-T1_1 (accept 2002) passes at --std 2002: the line *> DISPLAY BAD is dropped and DISPLAY A *> DISPLAY B displays only A, output A then C. A compiler ignoring the indicator would print BAD or refuse the line."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-11",
+ "rule-digest": "f7c41e852878",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Send; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#PendingReceive.Next",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-11-2",
+ "notes": "§2002:A.2.6.3 GR11: an EMI with no prior ESI also ends the segment, and an EGI with no prior ESI or EMI ends the segment and message. Both are status 00, message count 1 then 2, RECEIVE SEGMENT end keys 2 then 3. The cited case never runs SEND. MessageControlSession.Send implements the implication."
+}

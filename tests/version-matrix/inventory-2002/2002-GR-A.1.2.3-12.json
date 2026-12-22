@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-12",
+ "rule-digest": "a4265b6ef46d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#Receive",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-12-2",
+ "notes": "§2002:A.1.2.3 GR12: the END KEY item takes 0, 1, 2 or 3 as a message or segment is received whole, as a non-final or final segment, or as the end of a group. The message control system is implementor-defined, so the program writes the definition file it needs (mcs.json in the run directory) itself; the displayed lines depend on the rule."
+}

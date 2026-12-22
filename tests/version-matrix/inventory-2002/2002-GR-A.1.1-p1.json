@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.1-p1",
+ "rule-digest": "eb8a41cd4efc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolCommunication.g4#communicationSection",
+ "test-ref": "conformance:cases/A.1@2002-Data-division/2002-GR-A_1_1-p1; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-FMT-A_1_2_1",
+ "notes": "§2002:A.1.1 p1: the communication section is in the data division; a CD entry is followed by none, one or more record description entries. 2002-GR-A_1_1-p1 (CD followed by one record, a subordinate item written and displayed) and 2002-FMT-A_1_2_1 (CD followed by none, its area items used) both pass at --std 2002; neither translates if the section or the CD/record sequence were not accepted. The grammar takes COMMUNICATION SECTION DOT communicationDescriptionEntry*, and BindEntry binds the records that follow."
+}

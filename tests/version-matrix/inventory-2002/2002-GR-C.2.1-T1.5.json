@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-C.2.1-T1.5",
+ "rule-digest": "959aa30e8bde",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#C2002Letters",
+ "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_5-2",
+ "notes": "§2002:C.2.1 Table 1 row 5 (Hebrew) with §2002:8.1.2.1 GR4a and GR4b: letters U+05D0-05EA, U+05F0-05F2 and the combining mark U+05B0 in a medial position are accepted in user-defined words, since the implementor's character set is Unicode. The cited case uses ASCII names. Table 1 row 5 is in C2002Letters."
+}

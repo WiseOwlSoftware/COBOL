@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-p3",
+ "rule-digest": "0d86aa8e3417",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter.NormalizeToFreeFormMapped",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-p3",
+ "notes": "§2002:6.4 p3: processing continues with the converted group: REPLACE pseudo-text split across a continuation line matches as one literal, output ABCDEFGHIJ...KMNOP (passes). Implementor-defined listing effect is documented in docs/conformance/7/DOC-A.1-117.md (listing shows physical lines before conversion; §2002:B.1 item 90). Code: LogicalLineConverter.NormalizeToFreeFormMapped."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.13-p1",
+ "rule-digest": "2c46e8680f91",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_13-p1",
+ "notes": "§2002:9.3.13 p1 (cite checked). Case passes at 2002: I-INT EXPANDS I-GEN USING BASE, class C1 IMPLEMENTS I-INT, the reference typed I-INT is invoked and SHOWN displays. The expansion acts as a non-parameterized interface (implementable, usable as a reference type)."
+}

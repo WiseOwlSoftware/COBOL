@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.5.2-2",
+ "rule-digest": "e20a2c7828ef",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvaluateArithmeticOperand; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.WithinLiteralCapacity",
+ "test-ref": "conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/2002-GR-7_2_5_2-2; conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/pb5575-ct-arith-32-digit-truncation",
+ "notes": "§2002:7.2.5.2 GR2 final result truncated to the integer part (INTEGER-PART), then an integer numeric literal (cite checked). 2002-GR-7_2_5_2-2: 7/2 gives 3 and (0-7)/2 gives -3 (rounding or floor would give 4 and -4); pb5575 K2 = 2/3*3 gives 1 (1.99..9 truncated; rounding gives 2). Both MATCH at --std 2002. Overturned point re-probed on the pinned build (drafts/w2s08/ct33.cob, ct33def.cob): a 33-digit final result (10^30 * 100) is refused (COBOL1547 constant entry, COBOL1619 DEFINE and IF). §2002:8.3.1.2.2.1 says only that the implementor 'shall allow for fixed-point numeric literals of 1 through 31 digits', so a 33-digit literal is beyond the required capacity and the refusal is implementor latitude, not a contradiction of GR2. Side finding: the message cites §2023:7.3.6.3 GR3 and §2023:8.3.3.3.2 at --std 2002 instead of the 2002 clauses."
+}

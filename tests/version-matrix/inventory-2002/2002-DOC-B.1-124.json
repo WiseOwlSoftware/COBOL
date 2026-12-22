@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-124",
+ "rule-digest": "bb7e5de7e16b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-124; src/WiseOwl.Cobol.Frontend/Common/CharacterPositions.cs#CharacterPositions",
+ "test-ref": "conformance:cases/B@2002-Rules/2002-DOC-B_1-124",
+ "notes": "§2002:B.1 item 124 with §2002:6 rule 1c: the meaning of a character position for a tab is implementor-defined and documented (DOC-A.1-157): a tab advances to the next stop 1, 9, 17, and so on. A tab after the D in column 7 of a debugging line advances to column 9, and a tab inside a literal at column 35 expands to column 41 (LENGTH 8), on the D line and on the normal line. pb1586_tab_stops_fixed_form covers fixed-form tabs but no debugging line. CharacterPositions expands the tab."
+}

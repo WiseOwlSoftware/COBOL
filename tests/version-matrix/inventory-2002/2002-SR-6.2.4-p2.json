@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.4-p2",
+ "rule-digest": "c9556eda83e8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnWordContinuation",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-p2",
+ "notes": "§2002:6.2.4 p2: a COBOL word, picture character-string or non-alphanumeric/boolean/national literal may be broken across lines, identified by a fixed continuation indicator. Case 2002-SR-6_2_4-p2 ran at 2002 and matched (1234, then 2468 from WS-TOTAL-AM|OUNT): PIC 9( | 4) picture string, numeric literal 12 | 34 and the word WS-TOTAL-AMOUNT are each rejoined. The compiler gives the archaic-feature warning COBOL0903 that the rule's NOTE calls for. Whether trailing spaces of the continued line are dropped for a non-literal is §2002:6.4 item 7b, read under its own row; the code trims them."
+}

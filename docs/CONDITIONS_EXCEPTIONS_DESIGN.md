@@ -123,7 +123,7 @@ three sources and their union), `Binding/Model/ExternalConditions.cs` (the EC-EX
 run-time bits), `Lowering/EcEmitter.cs` (guards + the generated `__EcDispatch` /
 `__IoCheckEc`), `Lowering/Verbs/CallEmitter.cs` (RAISING staging, the CALL-site propagation pickup, the EC-PROGRAM
 catch). Runtime: `Runtime/Exceptions/` — `ExceptionCatalog` (Table 13 + `DirectiveCovers`, the §2023:7.3.25.4
-GR2/GR3/GR4 expansion), `EcCheckingProfile` (an activating statement's checking state, folded at run time for a
+GR2/GR3/GR4 expansion over the target edition's own list of names, §2002:7.2.19.3 GR3), `EcCheckingProfile` (an activating statement's checking state, folded at run time for a
 run-time name — §2023:14.9.18.4 GR1b), `ExceptionState` (last-exception register +
 propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023:15.28/30/32/33), `CobolFatalException`,
 `ResumeSignal`. `CompilerDriver` hands `FrontendResult.Directives` (whose `TurnEvents` build the TurnState) to `BinderDriver.Bind`; `Lowerer.Lower` lowers the bound tree via `ProgramEmitter` and the C# printer renders it.
@@ -333,9 +333,10 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   (§2023:14.6.13.1.1 — the status records conditions that were RAISED) and runs `__EcDispatch` → RESUME → the
   §2023:14.6.13 fatal/nonfatal handling.
   - **The per-name question about a dynamic name is answered by `EcCheckingProfile`** (`Runtime/Exceptions/`):
-    the activating statement carries its element's §2023:7.3.25 directive prefix as one interned literal
-    (`+EC-USER;-EC-SIZE`), and the runtime folds it with `ExceptionCatalog.DirectiveCovers` — the GR2/GR3/GR4
-    expansion, written ONCE and shared with `TurnState`'s compile-time fold, so the two answers are equal. `TurnState.ProfileAt(line)` builds it; `EcNameSetBinder.EcWrap` stamps it on every
+    the activating statement carries its element's edition and §2023:7.3.25 directive prefix as one interned literal
+    (`2023:+EC-USER;-EC-SIZE`), and the runtime folds it with `ExceptionCatalog.DirectiveCovers` — the GR2/GR3/GR4
+    expansion, written ONCE and shared with `TurnState`'s compile-time fold, so the two answers are equal. The edition
+    travels because a hierarchy name expands to that edition's names only (§2002:7.2.19.3 GR3; kb/Work PB7675). `TurnState.ProfileAt(line)` builds it; `EcNameSetBinder.EcWrap` stamps it on every
     `IProfiledStatement` at the one `BindStatement` exit, recursing into a desugar sequence, so a new
     activating node inherits it by implementing the interface. Whether the pickup is EMITTED still gates on the
     group's EC participation (zero scaffolding); whether it RAISES gates on the profile.

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-7.2.9.1",
+ "rule-digest": "431e197bb0db",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#TrySplitDefine; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#EvaluateOperandText",
+ "test-ref": "conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/2002-FMT-7_2_9_1; conformance:cases/7.3.11-DEFINE/pb1367_define_general_format_alternatives; conformance:cases/7.3.11-DEFINE/pb5601_define_boolean_expression",
+ "notes": "§2002:7.2.9.1 prints >>DEFINE name [AS] { { arithmetic-expression-1 | literal-1 | PARAMETER } [OVERRIDE] | OFF }. The earlier defect (a boolean-expression operand B\"1100\" B-OR B\"0011\" accepted at 2002; PB5601) is fixed on the pinned build: the re-run refuses it COBOL0900 at 2002 (the boolean-expression operand is not in the 2002 format, and §2002:7.2.6 admits compile-time boolean expressions only in EVALUATE and constant conditional expressions), while a lone boolean literal B\"1100\" (a literal-1) is accepted. 2002-FMT-7_2_9_1 (arithmetic, OVERRIDE, OFF) and pb1367_define_general_format_alternatives (every alternative, AS present and omitted, PARAMETER) pass at 2002 with their .out; pb5601 sidecar refuse-at includes 2002; the malformed pb1367-define-* cases are refused COBOL2651 at 2002."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-A.2.4.1",
+ "rule-digest": "461f03f0d929",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#BindPurge",
+ "test-ref": "conformance:cases/XIV.3.4@1985-PURGE-STATEMENT/1985-FMT-XIV_3_4_2; conformance:cases/A.2.4@2002-PURGE-statement/2002-FMT-A_2_4_1",
+ "notes": "§2002:A.2.4.1 (PURGE cd-name-1): 2002-FMT-A_2_4_1 (accept 2002) is the legal form; 1985-FMT-XIV_3_4_2 (PURGE of a data item that is not a cd-name) is refused at --std 2002 with COBOL6170 and nothing 85-only (refuter w4 r-s01-s02 checked the reason); its refuse-at now names 2002. BindPurge resolves the operand as a communication description."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.5.3-10",
+ "rule-digest": "98ac5de949e9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Receive",
+ "test-ref": "conformance:cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/g2002-amc-count-of-structure",
+ "notes": "§2002:A.2.5.3 GR10. g2002-amc-count-of-structure passes at 2002: ABCDEFGHIJ into a 5-character item returns ABCDE, the ACCEPT MESSAGE COUNT between does not return the rest, the next RECEIVE returns FGHIJ before SECND. The run unit's own Dialogue.Receives holds the remainder (Receives.Find first in Receive), so another run unit is never served it; a second run unit is not driven by any case, so that half rests on the reading."
+}

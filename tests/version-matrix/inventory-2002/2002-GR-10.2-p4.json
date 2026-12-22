@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.2-p4",
+ "rule-digest": "6fbd0df97d1e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_2-p4; conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_2-p1",
+ "notes": "§2002:10.2 p4: a division ends at the next division's beginning, the source unit's end marker, or the end of the group. Cases pass at 2002: 2002-GR-10_2-p4 ends each procedure division at an END PROGRAM marker, 2002-GR-10_2-p1 ends PROG-B's procedure division at the end of the group, and the ID/ENV/DATA divisions end where the next begins (sequence ID, ENV, DATA, PROC accepted). Moderately strong witness: a compiler mishandling a division end would refuse these."
+}

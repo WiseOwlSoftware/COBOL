@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.2.4.2-1",
+ "rule-digest": "d26bb8f2ff0a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#BindPurge",
+ "test-ref": "conformance:cases/XIV.3.4@1985-PURGE-STATEMENT/1985-SR-XIV_3_4_3-1; conformance:cases/A.2.4@2002-PURGE-statement/2002-SR-A_2_4_2-1",
+ "notes": "§2002:A.2.4.2 SR1: cd-name-1 shall reference an output CD or an I-O CD. 1985-SR-XIV_3_4_3-1 (PURGE of an input CD) is refused at --std 2002 with COBOL6170 quoting §2002:A.2.4.2 SR1 (refuter w4 r-s01-s02); its refuse-at now names 2002. 2002-SR-A_2_4_2-1 (accept 2002) is the legal form. BindPurge admits the output and I-O formats only."
+}

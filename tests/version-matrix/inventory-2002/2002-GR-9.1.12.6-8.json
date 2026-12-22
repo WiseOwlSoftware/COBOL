@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.6-8",
+ "rule-digest": "a5329a57a0ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#Transition; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#WriteOpenModeGuard",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-8; conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_open_mode_48",
+ "notes": "§2002:9.1.12.6 GR8 (cite.py OK): a WRITE on a connector not open in the correct mode gets '48': a) sequential access needs extend or output, b) dynamic or random access needs I-O or output. Both cases MATCH at --std 2002. 2002-GR-9_1_12_6-8: a sequential WRITE on an input file -> 48 (a). g2_write_open_mode_48 covers every arm: sequential and relative-sequential I-O and INPUT -> 48, relative-dynamic and indexed-random INPUT -> 48 (b) while I-O and OUTPUT -> 00, so a wrong table per access mode changes the output. My draft drafts/w1s01/2002-GR-9.1.12.6-8.cob (relative file in sequential, random and dynamic access) also MATCHES. Code: OpenModeMachine.Transition picks the table by the access mode (WriteSequentialAccess or WriteRandomOrDynamicAccess); WriteOpenModeGuard passes the access mode."
+}

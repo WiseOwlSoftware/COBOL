@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.13-4",
+ "rule-digest": "614e339f77b8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#IoCheckBody; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#InvalidKey",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_13-4",
+ "notes": "§2002:9.1.13 GR4 (cite.py OK): no INVALID KEY phrase and no USE procedure: control passes to the end of the statement and NOT INVALID KEY is ignored. 2002-GR-9_1_13-4 (accept 2002) MATCHES: an absent indexed key on a random READ (23) with only NOT INVALID KEY continues to AFTER READ 23 without displaying NOT INVALID and without abnormal termination. The program is legal at 2002 (1985 required a USE procedure). Code: IoCheckBody returns normal when no declarative is selected for a non-fatal 2x status."
+}

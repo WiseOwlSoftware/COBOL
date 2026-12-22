@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A-p1",
+ "rule-digest": "92cc8d63e78d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder",
+ "test-ref": "conformance:cases/A@2002-Rules/2002-GR-A-p1-2",
+ "notes": "§2002:A p1 (the communication facility). A queue seeded by the program itself (an implementor MCS definition, written to mcs.json in the run directory) answers ACCEPT MESSAGE COUNT with 2 through both the record and the CD data items. The citing case does not reach the facility."
+}

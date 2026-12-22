@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.1.2.2-4",
+ "rule-digest": "0c3a2d437ba8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#BindEntry",
+ "test-ref": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-4; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-4",
+ "notes": "§2002:A.1.2.2 SR4 (a CD with no clause shall be followed by a level 01 entry). 1985-SR-XIV_2_2_3-4 is refused at --std 2002 with COBOL6169 citing §2002:A.1.2.2 SR4 and nothing else (refuter w3 r-s09-s10 checked the reason); its refuse-at now names 2002. 2002-SR-A_1_2_2-4 (accept 2002) is the legal form. The communication section binder enforces it."
+}

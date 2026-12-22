@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.2-p1",
+ "rule-digest": "71fab97cc5a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11@2002-Identification-division/2002-GR-11_2-p1",
+ "notes": "§2002:11.2 p1 (cite.py OK): the CLASS-ID paragraph introduces a class definition and names the class. The case defines class HELLO by CLASS-ID and the main program does INVOKE HELLO \"GREET\"; it passes at --std 2002 against its .out (HELLO FROM CLASS) and would fail if CLASS-ID did not introduce a named class. Build declares the class by its class-name; the attributes (FINAL, INHERITS, USING) are the other 11.2.2/11.2.3 rows."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-C.2.1-T1.4",
+ "rule-digest": "8c222722ab77",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#C2002Letters; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf",
+ "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_4",
+ "notes": "§2002:C.2.1 Table 1 row 4 (Armenian 0531-0556, 0561-0587). Case ran at --std 2002 and matched: data-names written with capital Armenian letters (U+0531-0533) and lowercase ones (U+0574, 0576, 0577) are accepted; a compiler lacking either range would refuse the program. §2002:8.1.2.1 GR4a: a character in Annex C is an extended letter if it exists in the implementor-defined compile-time coded character set; WiseOwl's set is Unicode, so every Table 1 character is accepted at --std 2002 (a character outside the table, U+05BE, is refused COBOL2773: probe neg-05be)."
+}

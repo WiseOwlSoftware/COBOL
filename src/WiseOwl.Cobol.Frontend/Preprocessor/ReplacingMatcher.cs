@@ -166,12 +166,15 @@ internal static class ReplacingMatcher
     /// its own line's indicator. <paramref name="edition"/> decides whether the resultant text is laid out in fixed-form
     /// lines (<see cref="EditionInfo.ReplacedTextIsLaidOutInFixedForm"/>), which is when the COBOL-85 rules of introduced
     /// lines and continued literals apply.</para>
+    /// <para><paramref name="substituted"/>, when given, names the offsets of the words step 2b of text manipulation
+    /// substituted before REPLACE runs — the FROM operands of constant entries (<see cref="ConstantEntryFromPhrase"/>):
+    /// no operand matches one, whole or partial. COPY's replacing actions run in step 2 itself and pass none.</para>
     /// <para><paramref name="onMatch"/>, when given, is told the offset in <paramref name="mapped"/> at which each match begins
     /// (the source listing's record of a changed line, DESIGN-listing.md section 4.4); a compilation without a listing passes
     /// none.</para>
     internal static MappedText ApplyReplacements(MappedText mapped, IReadOnlyList<Replacement> replacements,
         ResultRule rule, EditionInfo edition, bool firstLineIsDebugging, DiagnosticBag? diagnostics,
-        IReadOnlyDictionary<string, ReferenceFormatMap>? formats, Action<int>? onMatch = null)
+        IReadOnlyDictionary<string, ReferenceFormatMap>? formats, Action<int>? onMatch = null, Func<int, bool>? substituted = null)
     {
         bool fixedForm = edition.ReplacedTextIsLaidOutInFixedForm;
         var active = replacements.Where(r => r.From.Count > 0).ToList();   // an empty operand cannot match
@@ -243,7 +246,8 @@ internal static class ReplacingMatcher
                     if (w + from.Count > words.Count) continue;
                     bool eq = true;
                     for (int k = 0; k < from.Count; k++)
-                        if (!words[w + k].MatchesForReplacing(from[k])) { eq = false; break; }
+                        if (!words[w + k].MatchesForReplacing(from[k]) || substituted?.Invoke(words[w + k].Start) == true)
+                        { eq = false; break; }
                     if (!eq) continue;
 
                     int matchStart = words[w].Start;
@@ -312,6 +316,7 @@ internal static class ReplacingMatcher
                 // exception: partial-word-1 is not a literal (§2023:7.2.3.3 SR13 / §2023:7.2.4.3 SR7), so it holds no quotation
                 // symbol and can never reach the case-significant CONTENT of a literal text-word — a literal both
                 // begins (after an optional prefix) and ends with its quotation symbol.
+                if (substituted?.Invoke(words[w].Start) == true) continue;
                 var part = from[0].Span;
                 var word = words[w].Span;
                 bool leading = kind == ReplaceKind.Leading && CobolNames.StartsWith(word, part);

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.5.3-4",
+ "rule-digest": "21ab68ebd11a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Receive",
+ "test-ref": "conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-portion-survives; conformance:cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/g2002-amc-count-of-structure",
+ "notes": "§2002:A.2.5.3 GR4. g2002-disable-portion-survives passes at 2002: RECEIVE with both NO DATA and WITH DATA, data available, runs the WITH DATA statement and not NO DATA (output RCV HELLOWORLD...). g2002-amc-count-of-structure does the same three times. Receive returns DataAvailable true with the filled item, which the emitter turns into the WITH DATA branch."
+}

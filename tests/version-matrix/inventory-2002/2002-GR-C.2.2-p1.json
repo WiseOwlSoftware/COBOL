@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-C.2.2-p1",
+ "rule-digest": "c1f1ab6eb7e4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#C2002Additional; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf",
+ "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_2-p1",
+ "notes": "§2002:C.2.2 p1 adds hyphen-minus, underscore and middle dot (00B7) as special characters. Case ran at --std 2002 and matched: WS+U+00B7+ITEM is accepted (a compiler without 00B7 would refuse it); middle dot last is refused (COBOL2773, §2002:8.1.2.1 GR4b, per the read's probe). The row prints the underscore as 003F, but names it 'underscore, low line' (that is U+005F, and 8.3.1.1 admits the underscore); the compiler reads the name, '?' is no word character (probe neg-q: COBOL0001). A misprinted code value, not an open question."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.19.3-3",
+ "rule-digest": "b9bdd2b4e9ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.DirectiveCovers; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#TurnState",
+ "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/pb7675_turn_level2_edition_names; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/2002-GR-7_2_19_3-3",
+ "notes": "§2002:7.2.19.3 GR3: a level-2 exception-name in >>TURN enables the level-3 names under it in the 2002 table of exception-names (§2002:14.5.12.1). PB7675 (fixed on this branch): DirectiveCovers takes the edition. pb7675_turn_level2_edition_names (accept 2002 only): >>TURN EC-DATA catches EC-DATA-INCOMPATIBLE, and the float MOVE that 2023 would raise as EC-DATA-OVERFLOW raises nothing at 2002 (the run reaches DONE); the pinned pre-fix build ended with EC-DATA-OVERFLOW citing §2023."
+}

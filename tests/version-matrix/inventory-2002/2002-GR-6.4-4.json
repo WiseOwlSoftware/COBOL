@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-4",
+ "rule-digest": "01f1b4b2b883",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.ConvertLine; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-4; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "notes": "§2002:6.4 GR4: \"HELLO, \"- and \"ABC\"- discard the indicator (and what follows) and the literal continues: [HELLO, WORLD], ABCDEF (passes at 2002, fixed form); the free-form case pb1359_floating_continuation_free (accept 2002, passes) shows the same in free form with comment and blank lines between. Code: ConvertLine / Convert handle the floating indicator."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.2.7.3-15",
+ "rule-digest": "465db9f29a47",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/PropertyNames.cs#PropertyNames.DeclarePropertySpecifier; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PropertyNames.cs#PropertyNames.DeclaresPropertySpecifier",
+ "test-ref": "conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-GR-12_2_7_3-15",
+ "notes": "§2002:12.2.7.3 GR15: property-name-1 is an object property name usable throughout the scope. The case declares PROPERTY CNT in MAINPROG's REPOSITORY and uses CNT OF OBJ (read 5, write 42) and passes at 2002 (5, 42). Without the specifier (probes/gr15no.cob) the same uses are refused COBOL0843, so the output depends on the rule."
+}

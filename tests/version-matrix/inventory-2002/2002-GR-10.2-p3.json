@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.2-p3",
+ "rule-digest": "2a12dc8b2f01",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#identificationDivision; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitIdentificationDivision",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_2-p3",
+ "notes": "§2002:10.2 p3: the identification division's beginning is marked by its header or, when omitted, by an identification-division paragraph header. Case passes at 2002: the source starts at PROGRAM-ID with no IDENTIFICATION DIVISION header and runs (OK). A compiler requiring the header would refuse it (it is refused at 1985 where the header is required). Grammar makes the header optional; VersionConformancePass gates it to 2002+."
+}

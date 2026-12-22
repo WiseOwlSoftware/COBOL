@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.2.6.3-14",
+ "rule-digest": "80b68d1453ac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder.NormalizeNumericLiteral; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.Normalize",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-14",
+ "notes": "§2002:12.2.6.3 GR14a-b: under DECIMAL-POINT IS COMMA the numeric literal and the basic-format PICTURE character-string use comma as decimal separator and period as grouping. The case moves 12345,67 and 7,5 to PIC ZZ.ZZ9,99 and passes at --std 2002 (output [12.345,67] / [     7,50] needs both exchanges). Extra probes at 2002: floating-point literals 1,5E3 and 2,5E1 work under the clause (draft drafts/w1s10/2002-GR-12.2.6.3-14.cob matches), and a PICTURE ... LOCALE SIZE item written with a period is accepted under the clause (GR14 NOTE 1 / final paragraph). Code: the literal normalizer takes the comma flag; a period in a literal under the clause is refused COBOL0895."
+}

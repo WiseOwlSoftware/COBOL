@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1.2-2",
+ "rule-digest": "3027480736f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.SignatureDifference",
+ "test-ref": "conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-2-2",
+ "notes": "§2002:9.3.7.1.2 GR2 arm a refused COBOL0841; arms b (interface-name), c (class-name) and d (ACTIVE-CLASS) refuse likewise in drafts 2-b, 2-c, 2-d."
+}

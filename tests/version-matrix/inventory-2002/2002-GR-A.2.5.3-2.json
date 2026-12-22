@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.5.3-2",
+ "rule-digest": "bdfd71a58095",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Receive",
+ "test-ref": "conformance:cases/A.2.5@2002-RECEIVE-STATEMENT/2002-GR-A_2_5_3-2-2",
+ "notes": "§2002:A.2.5.3 GR2: for an input-output CD, the symbolic terminal content selects the source of the message. Terminals T1 (ONE) and T2 (TWO); with T2 named RECEIVE returns TWO, then no data. Accepted cases name only one terminal's messages. Receive uses area.SourceName for an I-O CD and TakeFromTerminal."
+}
