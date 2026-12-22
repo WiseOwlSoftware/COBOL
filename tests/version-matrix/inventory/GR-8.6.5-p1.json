@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.5-p1",
+ "rule-digest": "7f60fc1c8c0d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/PtrBindBasedAndAddressablesPass.cs#PtrBindBasedAndAddressablesPass; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#CobolPtr",
+ "test-ref": "conformance:cases/13.18.5-BASED/GR-13_18_5_4-2; conformance:cases/14.9.3-ALLOCATE/GR-14_9_3_4-10",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.6.5: a based item is not initially associated; SET ADDRESS OF and ALLOCATE associate it."
+}

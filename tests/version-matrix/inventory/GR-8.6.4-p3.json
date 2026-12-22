@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.4-p3",
+ "rule-digest": "f685fc9f2b8f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#AutomaticData",
+ "test-ref": "conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_3-p3",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.6.4 p3: a static item keeps its last content across calls (scope_8_6_3-p3). The open-connector arm matches in a probe."
+}

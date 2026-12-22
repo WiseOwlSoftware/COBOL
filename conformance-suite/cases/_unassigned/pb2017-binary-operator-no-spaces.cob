@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb2017-binary-operator-no-spaces
-      *> rules: []
+      *> rules: [SR-8.7.1-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

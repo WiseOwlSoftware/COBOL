@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.4-p1",
+ "rule-digest": "3cde3c613c2d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#AutomaticData; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation",
+ "test-ref": "conformance:cases/13.6-Local-storage-section/GR-13_6_4-1; conformance:cases/13.5-Working-storage-section/GR-13_5_4-1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.6.4 p1: the automatic, initial and static attributes (the LOCAL-STORAGE and WORKING-STORAGE cases)."
+}

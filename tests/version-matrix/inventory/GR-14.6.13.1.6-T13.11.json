@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.11",
+ "rule-digest": "f4f7288b5195",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.9.29-RAISE/pb6298_raise_fatal_unchecked_raises_no_condition",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-BOUND-REF-MOD Fatal: the program names it, the run ends abnormally with stderr naming it, and the output lacks 'HANDLED ', which a nonfatal category would reach (header [2002]; run at 2023 here: MATCH)."
+}

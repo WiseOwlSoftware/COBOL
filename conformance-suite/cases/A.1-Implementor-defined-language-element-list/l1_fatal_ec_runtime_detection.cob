@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_fatal_ec_runtime_detection
-*> rules: [DOC-A.1-69, 2014-DOC-A.1-62]
+*> rules: [DOC-A.1-69, 2014-DOC-A.1-62, GR-14.6.13.1.3-p2]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb416-initialize-target-constant-record
 *> rules: [SR-13.18.15.3-2, SR-14.9.20.3-7, 2014-GR-8.6.3-p13,
-*>    2014-SR-14.9.19.2-6]
+*>    2014-SR-14.9.19.2-6, GR-8.6.4-p13]
 *> source-format: free
 *> portable: unverified
 *>---

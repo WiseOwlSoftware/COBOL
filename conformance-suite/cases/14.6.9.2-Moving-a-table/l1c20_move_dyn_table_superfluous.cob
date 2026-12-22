@@ -2,7 +2,7 @@
       *> id: l1c20_move_dyn_table_superfluous
       *> rules: [GR-14.6.9.2-1, GR-8.5.1.12.3-p3, GR-14.6.9.2-p1,
       *>    2014-GR-8.5.1.6.3.5-p1, 2014-GR-8.5.1.9.2-p3,
-      *>    2014-GR-8.5.1.6.3.5.1-1]
+      *>    2014-GR-8.5.1.6.3.5.1-1, GR-14.6.9.1-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
