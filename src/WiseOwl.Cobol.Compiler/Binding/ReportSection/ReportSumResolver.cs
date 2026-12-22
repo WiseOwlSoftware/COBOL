@@ -181,19 +181,38 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         if (data is null) return;   // refused, and said so once
         var targetCoordinates = target.CoordinatesOf(sum.Id - target.BaseId);
         int levels = data.Extents.Count, targetLevels = targetCoordinates.Length;
+        int common = CommonRepetitions(data, target);
         foreach (var occurrence in data.Occurrences)
         {
-            // GR8 a)/b): the levels correspond "in order beginning with the lowest level of nesting" (SR4 d) — the
-            // INNERMOST levels of the two tables are the same levels — and the addend's remaining, outer levels are
-            // the ones "the total of a complete table of occurrences" is formed over. A non-repeating addend (c)
-            // is the one addend of every occurrence of the counter.
+            // GR8 a)/b), levels outermost first in both lists. The COMMON levels, clauses the addend and the subject are both subject to, are the
+            // first ones of each and one repetition of them holds both entries: the addend's occurrence and the counter's are in
+            // the same one, and no total is formed over them ("excluding any OCCURS, multiple LINE, or multiple COLUMN clauses to which
+            // the addend and the entry containing the SUM clause are both subject"). Of the levels below, the subject's correspond
+            // to the addend's INNERMOST ones ("in order beginning with the lowest level of nesting", SR4 d), and the addend's others,
+            // its highest that are not common, are the ones "the total of a complete table of occurrences" is formed over. A
+            // non-repeating addend is the one addend of every occurrence of the counter (SR4 c).
             bool corresponds = true;
-            for (int k = 0; k < targetLevels && levels > 0; k++)
+            for (int k = 0; k < common; k++)
+                corresponds &= occurrence.Coordinates[k] == targetCoordinates[k];
+            for (int k = 0; k < targetLevels - common && levels > 0; k++)
                 corresponds &= occurrence.Coordinates[levels - 1 - k] == targetCoordinates[targetLevels - 1 - k];
             if (corresponds) addend.RolledFrom.Add(occurrence);
         }
         addend.Rolled = true;
         addend.Rejected = false;
+    }
+
+    /// <summary>How many repetitions the two entries are BOTH subject to (§2023:13.18.54.4 GR8 b): the repeating entries that enclose both, which
+    /// are the first of each list. A repetition is one CLAUSE, so it is compared by the object the clause was bound to, never by its count: two
+    /// LINE clauses that each say OCCURS 2 are two repetitions. An entry's own multiple COLUMN clause is never common, since the addend and the
+    /// subject are two elementary entries. (Each family is made at its entry's first replay, where the entries of one enclosing
+    /// occurrence are bound under the same frames, so a shared clause is one object in both lists.)</summary>
+    private static int CommonRepetitions(ReportEntryFamily data, ReportEntryFamily target)
+    {
+        int common = 0;
+        while (common < data.Repetitions.Count && common < target.Repetitions.Count
+               && ReferenceEquals(data.Repetitions[common], target.Repetitions[common])) common++;
+        return common;
     }
 
     /// <summary>The rules over a WRITTEN rolled addend (see <see cref="ResolveRolledAddend"/>) — null after reporting
