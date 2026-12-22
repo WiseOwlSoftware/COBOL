@@ -819,7 +819,7 @@ public sealed class AcceptDifferentialTests
 
     // An empty DYNAMIC LENGTH item is written like one that is not empty: "the new value becomes the content of the item. The new
     // length of the dynamic-length elementary item is determined by the length of new content" (§2014:8.5.1.7.3; §2023:8.5.1.10.4).
-    // The receiving size is the maximum, 20 (docs/conformance/3/D-DL2.md), so the 80-character transfer is cut to 20 characters. The
+    // The new content is one 80-character transfer, cut to the maximum, 20 (docs/conformance/3/D-DL2.md). The
     // last sentence of §2014:14.9.1.3 GR4b ("If identifier-1 references a zero-length item, all the characters of the transferred data
     // are ignored") is for zero-length items of the other kinds.
     [Theory]
