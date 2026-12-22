@@ -154,6 +154,10 @@ internal static class ActivationClauses
     /// and the pair is admitted — which is what "the same signature" of SR20 / SR22 asks; for a
     /// data-pointer its TYPE identity. This is the SET relation's alone; the identity rules ask the TO phrase by name
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>).</summary>
+    /// <item>⛔ THE PREDEFINED NULL, WHICH IS NO DATA ITEM AND HAS NO CLASS OF ITS OWN HERE (kb/Work PB7700): it is the null object
+    /// reference opposite an object reference (SR10 to SR14 each list it among their senders) and the null address opposite any
+    /// class pointer, restricted or not (SR19, SR20 and SR22: "shall be the predefined address NULL or shall reference ..."), and
+    /// no sender of an index item, whose Formats 1 and 2 list none.</item>
     internal static bool MaySet(string setClass, ActivationDescription receiving, ActivationDescription sending)
     {
         if (!string.Equals(SetClass(sending), setClass, StringComparison.Ordinal)) return false;
@@ -163,6 +167,7 @@ internal static class ActivationClauses
                                                  || SamePointerRestriction(receiving.ContentRestriction, sending.ContentRestriction),
             ActivationCategory.DataPointer or ActivationCategory.FunctionPointer =>
                 SamePointerRestriction(receiving.ContentRestriction, sending.ContentRestriction),
+        if (sending.Shape is ActivationShape.PredefinedNull) return setClass is not ActivationCategory.Index;
             ActivationCategory.Object => ObjectReferenceSet.Refusal(ObjectOperand(sending), ObjectOperand(receiving), ObjectReferenceSet.Rules2023) is null,
             _ => true,   // index — SR2 asks only the class, which SetClass compared
         };
@@ -201,7 +206,8 @@ internal static class ActivationClauses
     /// Null when the move is valid, else the rule it breaks.</summary>
     internal static string? MoveViolation(ActivationDescription sending, ActivationDescription receiving, ConformanceClauses c)
     {
-        if (SetClass(sending) is not null)                                                                    // SR1
+        // SR1. The predefined NULL is of class object or pointer (§2023:8.4.3.7.3 SR2, §2023:8.4.3.10.1), whichever it is associated with.
+        if (SetClass(sending) is not null || sending.Shape is ActivationShape.PredefinedNull)
             return $"the sending operand is of class index, object or pointer, which no MOVE sends (ISO {c.MoveClass})";
         // "a group item of the same type": a strongly-typed one, or below COBOL-2023 a weakly-typed group of an equivalent
         // declaration (§2002:8.5.3 p6 has no STRONG conjunct), whose description carries its type identity too.
