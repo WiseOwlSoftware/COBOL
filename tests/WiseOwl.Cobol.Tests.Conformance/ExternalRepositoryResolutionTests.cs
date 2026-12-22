@@ -366,6 +366,7 @@ public sealed class ExternalRepositoryResolutionTests
     [Theory]   // REPO-8: an entry built with --repository-update off carries no signature to bind against (§2002:8.13, §2023:8.13); built with it on, the same caller binds.
     [InlineData(2002)]
     [InlineData(2014)]
+    [InlineData(2023)]
     public void AnEntryBuiltWithoutSignatures_IsRepo8(int edition)
     {
         WithDirectory("repo-8", dir =>
