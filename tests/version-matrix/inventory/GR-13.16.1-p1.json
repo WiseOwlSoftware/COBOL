@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.16.1-p1",
+ "rule-digest": "0316f1d2f4a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#IsGlobalName",
+ "test-ref": "conformance:cases/13.18.27-GLOBAL/GR-13_18_27_4-3; conformance:cases/8.4.6.2-Local-and-global-names/pb163_global_local_storage; conformance:cases/13.18.27-GLOBAL/pb4305_global_in_linkage_2002; conformance:cases/13.18.27-GLOBAL/pb5629_global_subordinate_names_told_apart_by_qualification",
+ "editions": "85,2002,2014,2023",
+ "notes": "A level-1 GLOBAL entry in working-storage is referenced by the contained program; a broken rule leaves the name unknown there. Local-storage and linkage arms: probe only, pass at 2023. §2023:13.16.1."
+}

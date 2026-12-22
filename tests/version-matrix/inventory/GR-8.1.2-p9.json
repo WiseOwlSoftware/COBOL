@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p9",
+ "rule-digest": "db1e421c7192",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-31; src/WiseOwl.Cobol.Runtime/Values/Text/NationalImage.cs#BytesPerNational",
+ "test-ref": "conformance:cases/8.1.2-Computer-s-coded-character-set/l1_usage_display_character_size; conformance:cases/8.1.2-Computer-s-coded-character-set/l1c04_national_uniform_bytes",
+ "editions": "2002,2014,2023",
+ "notes": "DOC-A.1-31: one UTF-16 BMP set for both classes, UTF-16BE national, one-byte ISO 8859-1 DISPLAY, a single encoding (no selection mechanism). Ordinals and byte sizes in the cases agree (run at 2023: MATCH). retired-witness: conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide (the case is a 2002 test whose rule ids have no 2023 band: not widened)"
+}

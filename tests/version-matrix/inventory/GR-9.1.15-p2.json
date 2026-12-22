@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.15-p2",
+ "rule-digest": "c7bdb74840d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry",
+ "test-ref": "conformance:cases/9.1.15-Sharing-mode/pb683_open_sharing_no_other; conformance:cases/12.4.5.15-SHARING/GR-12_4_5_15_3-1; conformance:cases/9.1.15-Sharing-mode/pb740_clauseless_share_2023; conformance:cases/9.1.15-Sharing-mode/pb321_default_sharing_arbitration; conformance:cases/14.9.27-OPEN/GR-14_9_27_4-23",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.1.15 p2. Arms: the OPEN SHARING phrase (pb683); the SHARING clause (12.4.5.15); neither, the documented default mode (DOC-A.1-77: pb740, pb321), arbitrated like the standard modes. Phrase overriding a clause that says otherwise is probe only (draft)."
+}

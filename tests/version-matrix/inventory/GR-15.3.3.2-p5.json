@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.2-p5",
+ "rule-digest": "fe13ec272bb5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Classify",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_time_fraction_max_digits; conformance:cases/15.3.3-Common-time-formats/GR-15_3_3_2-p5",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.3.2. Without DECIMAL-POINT IS COMMA the period is the separator (F1=[12:34:56.5]). Probe: a comma format is refused (COBOL1631) in a program without the clause, including one that follows a program that has it."
+}

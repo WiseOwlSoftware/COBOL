@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.12-p2",
+ "rule-digest": "b8a72140c7ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+ "test-ref": "conformance:cases/9.1.12-Input-output-exception-processing/pb344_use_f3_perform_preempt",
+ "editions": "2023",
+ "notes": "§2023:9.1.12 p2: a matching WHEN phrase preempts the file's declarative (Q1-WHEN, no DECL-IN); when no WHEN matches the declarative runs (Q2 DECL-IN). Accepts from 2023."
+}

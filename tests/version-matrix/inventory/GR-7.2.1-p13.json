@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.2.1-p13",
+ "rule-digest": "9770b0f781b2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages; src/WiseOwl.Cobol.Frontend/Preprocessor/CobolWordsDirectiveProcessor.cs#Process",
+ "test-ref": "conformance:cases/7.3.10-COBOL-WORDS/pb4488_cobol_words_directing_statements_precede_the_directive",
+ "editions": "2002,2014,2023",
+ "notes": "Names the result of steps 3 and 4; its content is set by GR-7.2.1-p11 and GR-7.2.1-p12. (§2023:7.2.1 \"lines constitute a structured compilation group\")"
+}
