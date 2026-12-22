@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-28",
+ "rule-digest": "77044595be95",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-28; src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#IsDirective",
+ "test-ref": "conformance:cases/7.3-Compiler-directives/w59h-imp-directive-undefined",
+ "notes": "§2014:A.1 item 28. Condition absent. The case is refused with COBOL9509 citing §2014:7.3.2 SR9."
+}

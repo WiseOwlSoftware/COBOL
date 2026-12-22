@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-6",
+ "rule-digest": "80838502a74a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderScreen.cs#CheckReturning",
+ "test-ref": "conformance:cases/14.2@2014-Procedure-division-structure/2014-SR-14_2_2-6; conformance:cases/14.2-Procedure-division-structure/pb1145-function-returning-is-a-formal; conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-6; conformance:cases/14.2-Procedure-division-structure/pb1145-method-header-redefines-formal",
+ "notes": "§2014:14.2.2 SR6. Refused: a function (pb1145-function-returning-is-a-formal), a method header (pb1145-method-header-redefines-formal), a program (the draft, COBOL2648). Accepted when the names differ: SR-14_2_2-6 and the draft's control."
+}

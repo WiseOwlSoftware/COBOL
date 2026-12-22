@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb515-value-on-index-item
-*> rules: [SR-13.16.3-10]
+*> rules: [SR-13.16.3-10, 2014-SR-13.16.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

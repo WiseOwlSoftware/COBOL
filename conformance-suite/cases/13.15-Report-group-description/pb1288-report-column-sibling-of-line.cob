@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1288-report-column-sibling-of-line
-*> rules: [SR-13.15.3-9, SR-13.18.14.3-3]
+*> rules: [SR-13.15.3-9, SR-13.18.14.3-3, 2014-SR-13.15.2-9,
+*>    2014-SR-13.18.14.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

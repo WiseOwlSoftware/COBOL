@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_18_33_3-1
-      *> rules: [SR-13.18.33.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.33.3-1, 2014-SR-13.18.33.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.33.3 SR1 (Level-number). An output test: the

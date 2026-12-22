@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1295_report_sum_groups_then_reset_rounded
-      *> rules: [FMT-13.18.54.2]
+      *> rules: [FMT-13.18.54.2, 2014-DOC-A.4.10-17,
+      *>    2014-FMT-13.18.54.1]
       *> accept: {from: 2014}
       *> requires: [A.4.11]
       *> source-format: fixed

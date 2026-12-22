@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c08_nonfatal_enabled_no_handler
-      *> rules: [GR-14.6.13.1.4-4]
-      *> accept: [2002]
+      *> rules: [GR-14.6.13.1.4-4, 2014-GR-14.6.12.1.3-p1,
+      *>    2014-GR-14.6.12.1.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.6.13.1.4 GR4 — an ENABLED nonfatal condition with no

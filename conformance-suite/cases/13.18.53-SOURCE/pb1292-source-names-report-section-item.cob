@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1292-source-names-report-section-item
-*> rules: [SR-13.18.53.3-4]
+*> rules: [SR-13.18.53.3-4, 2014-SR-13.15.2-7, 2014-SR-13.18.53.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

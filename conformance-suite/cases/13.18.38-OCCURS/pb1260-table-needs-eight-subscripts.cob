@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1260-table-needs-eight-subscripts
-      *> rules: [SR-13.18.38.3-10]
+      *> rules: [SR-13.18.38.3-10, 2014-SR-13.18.38.2-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.27",
+ "rule-digest": "760c1011c2d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#HIGH_ORDER_RIGHT",
+ "test-ref": "conformance:cases/11.9.8-FLOAT-BINARY/pb4464_method_options_float_binary; conformance:cases/4.2.10-Nonstandard-extensions/w59_float_decimal_clause_witness; conformance:cases/14.9.39-SET/pb961_signaling_nan_binary32",
+ "notes": "§2014:8.10. Not recognizing HIGH-ORDER-RIGHT would refuse the cases. Arms: FLOAT-BINARY clause: pb4464; FLOAT-DECIMAL clause: w59; USAGE clause: pb961; user-defined word elsewhere: probe only (ctx-words matches)."
+}

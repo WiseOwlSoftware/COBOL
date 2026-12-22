@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_5_4-5-2
-      *> rules: [2002-GR-8.5.4-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.5.4-5, 2014-GR-8.5.4-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.5.4 GR5 (Data description and representation). An

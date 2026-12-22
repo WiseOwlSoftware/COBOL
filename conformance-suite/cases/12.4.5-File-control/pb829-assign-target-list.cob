@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb829-assign-target-list
-*> rules: [FMT-12.4.5.1, DOC-A.1-71]
+*> rules: [FMT-12.4.5.1, DOC-A.1-71, 2014-DOC-A.1-64, 2014-FMT-12.4.4.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb110-class-ordinal-range
-*> rules: [SR-12.3.7.3-17, GR-12.3.7.4-12]
+*> rules: [SR-12.3.7.3-17, GR-12.3.7.4-12, 2014-SR-12.3.6.2-17]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.16.2-6",
+ "rule-digest": "42b5c00b5854",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#PlaceableItems",
+ "test-ref": "conformance:cases/13.18.16-CONTROL/pb205-control-operand-not-unique; conformance:cases/13.16.15@2002-CONTROL-CLAUSE/2002-SR-13_16_15_2-6; conformance:cases/13.18.16-CONTROL/pb5078-controls-one-item-twice-legal",
+ "notes": "Arms: the same data-name twice refused; two names over overlapping storage accepted as separate levels (2002-SR-13_16_15_2-6 MIN and MAJ lines); two spellings of one item accepted (pb5078-legal)."
+}

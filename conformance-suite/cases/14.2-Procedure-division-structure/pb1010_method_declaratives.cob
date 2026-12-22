@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1010_method_declaratives
-*> rules: [SR-14.2.2-10, 2002-SR-14.1.2-10]
-*> accept: [2002]
+*> rules: [SR-14.2.2-10, 2002-SR-14.1.2-10, 2014-SR-14.2.2-10]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

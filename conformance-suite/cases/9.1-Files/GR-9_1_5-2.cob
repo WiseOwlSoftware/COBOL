@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-9_1_5-2
-      *> rules: [GR-9.1.5-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-9.1.5-2, 2014-GR-9.1.5-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:9.1.5 GR2 (Files). An output test: the program must

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_formatted_date_integer_date_form
-*> rules: [AR-15.39.3-3]
-*> accept: {from: 2023}
+*> rules: [AR-15.39.3-3, 2014-GR-15.5.1-p1, 2014-RV-15.6-T22.29,
+*>    2014-FMT-15.35.1]
+*> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
 *>---

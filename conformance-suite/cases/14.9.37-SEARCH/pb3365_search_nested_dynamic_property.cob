@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3365_search_nested_dynamic_property
-*> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3, GR-14.9.37.4-1]
+*> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3, GR-14.9.37.4-1,
+*>    2014-FMT-13.18.38.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

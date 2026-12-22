@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2.2.2-1",
+ "rule-digest": "08a458b5094b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseCopyStatement; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReportPlacement; src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#FindStatementKeyword",
+ "test-ref": "conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-SR-7_1_2_2-1; conformance:cases/7.2.3-COPY/SR-7_2_3_3-1; conformance:cases/7.2.3-COPY/GR-7_2_3_4-12; conformance:cases/7.2.3-COPY/copy_nested_five_levels; conformance:cases/7.1.2.2@2002-COPY-STATEMENT/g2-copy-within-copy-refused",
+ "notes": "§2014:7.2.2.2 SR1. Mid-statement in source text (2002-SR-7_1_2_2-1, SR-7_2_3_3-1), in library text (GR-7_2_3_4-12, nested); within a COPY refused (COBOL2451 would go; COBOL2574 is a second diagnostic of that case)."
+}

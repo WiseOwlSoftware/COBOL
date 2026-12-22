@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_3_2-7
-      *> rules: [2002-SR-8.3.2-7]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.3.2-7, 2014-SR-8.3.2-7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.3.2 SR7 (Lexical elements). An output test: the program

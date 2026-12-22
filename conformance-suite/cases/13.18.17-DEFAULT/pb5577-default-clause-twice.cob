@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-default-clause-twice
-      *> rules: [FMT-13.18.17.2]
+      *> rules: [FMT-13.18.17.2, 2014-FMT-13.16.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

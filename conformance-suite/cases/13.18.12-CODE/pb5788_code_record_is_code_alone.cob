@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5788_code_record_is_code_alone
-      *> rules: [GR-13.18.12.4-2]
+      *> rules: [GR-13.18.12.4-2, 2014-DOC-A.4.10-6,
+      *>    2014-GR-13.18.12.3-2]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

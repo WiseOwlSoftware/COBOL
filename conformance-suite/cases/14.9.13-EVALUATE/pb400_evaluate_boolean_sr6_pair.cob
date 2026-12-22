@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb400_evaluate_boolean_sr6_pair
-*> rules: [SR-14.9.13.3-6, GR-14.9.13.4-3, GR-14.9.13.4-4, 2002-SR-14.8.12.2-6]
-*> accept: [2002]
+*> rules: [SR-14.9.13.3-6, GR-14.9.13.4-3, GR-14.9.13.4-4, 2002-SR-14.8.12.2-6,
+*>    2014-SR-14.9.12.2-6, 2014-GR-14.9.12.3-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.13.3 SR6 is a MIRRORED PAIR, and this exercises both arms plus the

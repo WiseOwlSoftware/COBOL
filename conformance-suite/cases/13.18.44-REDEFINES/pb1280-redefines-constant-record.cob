@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1280-redefines-constant-record
-*> rules: [SR-13.18.44.3-13]
+*> rules: [SR-13.18.44.3-13, 2014-SR-13.18.44.2-13]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_23_4-3
-      *> rules: [1985-GR-VI.6.23.4-3]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.6.23.4-3, 2014-GR-14.9.35.3-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.23.4 GR3 (THE SET STATEMENT). An output test: the

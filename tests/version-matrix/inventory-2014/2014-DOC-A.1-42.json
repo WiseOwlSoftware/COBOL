@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-42",
+ "rule-digest": "d9f177364cbc",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-42; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor",
+ "notes": "§2014:A.1 item 42. The refusal record includes 2014."
+}

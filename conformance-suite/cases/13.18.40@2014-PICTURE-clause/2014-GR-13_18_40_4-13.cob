@@ -1,0 +1,28 @@
+      *>--- conformance-case
+      *> id: 2014-GR-13_18_40_4-13
+      *> rules: [2014-GR-13.18.40.4-13]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:13.18.40.4 GR13 (PICTURE clause). An output test: the
+      *> program must translate and run at 2014 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by inventory-2014 r13 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ER13S.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           LOCALE USA IS "en-US"
+           LOCALE SUI IS "de-CH".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 U PIC +$9.99 LOCALE IS USA SIZE IS 10.
+       01 C PIC +$9.99 LOCALE IS SUI SIZE IS 10.
+       PROCEDURE DIVISION.
+           MOVE -1.5 TO U C
+           DISPLAY "U=[" U "]"
+           DISPLAY "C=[" C "]"
+           STOP RUN.

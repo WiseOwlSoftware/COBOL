@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7-T2_11
-      *> rules: [2002-GR-7-T2.11]
-      *> accept: [2002]
+      *> rules: [2002-GR-7-T2.11, 2014-SR-7.3.2-8]
+      *> accept: [2002, 2014]
       *> files: [TURNC.cpy]
       *> source-format: fixed
       *>---

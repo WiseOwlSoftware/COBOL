@@ -1,6 +1,6 @@
 ---
 title: "COBOL2686"
-description: "A line with the fixed continuation indicator (a hyphen in column 7) ends in a floating literal continuation indicator."
+description: "A line whose fixed continuation indicator (a hyphen in column 7) continues a literal ends in a floating literal continuation indicator."
 sidebar:
   order: 561
 ---
@@ -18,16 +18,17 @@ sidebar:
 - **Rule:** ISO [§2023:6.2.3.2 SR5](../../../standard/2023/clause-6/#6-2-3-2-sr5)
 - **At `--std 85`:** The floating indicators of the reference format (*&gt;, &gt;&gt;D, the floating continuation) are not in ANSI X3.23-1985, whose reference format has only the fixed indicator area, so the 1985 text has no rule of them.
 
-A line with the fixed continuation indicator (a hyphen in column 7) ends in a floating literal continuation indicator. ISO [§2023:6.2.3.2 SR5](../../../standard/2023/clause-6/#6-2-3-2-sr5): "A floating literal continuation indicator shall not be specified on a line that contains a fixed literal continuation indicator." Continue the literal with one form only.
+A line whose fixed continuation indicator (a hyphen in column 7) continues a literal ends in a floating literal continuation indicator. ISO [§2023:6.2.3.2 SR5](../../../standard/2023/clause-6/#6-2-3-2-sr5): "A floating literal continuation indicator shall not be specified on a line that contains a fixed literal continuation indicator." Continue the literal with one form only.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-A line that is a fixed continuation line (a hyphen in column 7) ends with a floating literal continuation indicator, a
-quotation symbol followed by a hyphen. [§2023:6.2.3.2 SR5](../../../standard/2023/clause-6/#6-2-3-2-sr5): "A floating
+A line whose hyphen in column 7 continues a literal ends with a floating literal continuation indicator, a quotation symbol
+followed by a hyphen. [§2023:6.2.3.2 SR5](../../../standard/2023/clause-6/#6-2-3-2-sr5): "A floating
 literal continuation indicator shall not be specified on a line that contains a fixed literal continuation indicator."
-Each line of a continued literal uses one form of continuation.
+Each line of a continued literal uses one form of continuation. A hyphen that continues something other than a literal,
+such as a COBOL word at COBOL-2002 and COBOL-2014, does not bar a floating indicator on its line.
 
 To fix it, continue the literal with the floating indicator on every line ([COBOL2687](../cobol2687/) refuses a literal
 continued in both forms), or with the fixed indicator alone. The floating indicator begins in COBOL-2002, and at

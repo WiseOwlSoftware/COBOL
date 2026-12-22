@@ -6,8 +6,9 @@
       *>    1985-SR-XIII.3.8.3-5, 1985-SR-XIII.3.8.3-6,
       *>    1985-SR-XIII.3.8.3-7, 1985-GR-XIII.3.8.4-4,
       *>    1985-GR-XIII.3.10.2-p4, 1985-GR-XIII.3.10.6-1,
-      *>    1985-GR-XIII.3.10.9-1, 1985-GR-XIII.3.10.9-2]
-      *> accept: [85]
+      *>    1985-GR-XIII.3.10.9-1, 1985-GR-XIII.3.10.9-2,
+      *>    2014-GR-13.18.35.3-7, 2014-GR-13.18.57.3-8]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1270 + PB1222 - the LEGAL side of ISO 13.18.39.3 SR5/SR6 and 13.18.35.3 SR6 c): every group on the boundary of

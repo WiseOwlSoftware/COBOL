@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb894-program-prototype-signature
-*> rules: [SR-10.6.2-2, SR-13.7.3-2]
+*> rules: [SR-10.6.2-2, SR-13.7.3-2, 2014-SR-10.6.2-2, 2014-SR-13.7.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

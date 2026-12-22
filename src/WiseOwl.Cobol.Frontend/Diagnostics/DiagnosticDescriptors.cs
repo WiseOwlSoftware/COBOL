@@ -107,6 +107,19 @@ public static class DiagnosticDescriptors
     public static readonly DiagnosticDescriptor COBOL2418 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.FigurativeSpellingNotTheKeyword.Code, "{0}");
 
+    // COBOL1719: an operator or a right parenthesis that an expression's combination table does not let follow the symbol
+    // before it (ExpressionSymbolPairs), the parse-layer twin of the cells the compiler's screen reports.
+    public static readonly DiagnosticDescriptor COBOL1719 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ExpressionFormationPair.Code, "{0}");
+
+    // COBOL1543: a condition written as a function's argument, the parse-layer twin of the argument list's other rules.
+    public static readonly DiagnosticDescriptor COBOL1543 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.FunctionKeywordOrArgumentListForm.Code, "{0}");
+
+    // COBOL1632: a function-identifier written where a receiving operand stands, the parse-layer twin.
+    public static readonly DiagnosticDescriptor COBOL1632 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.FunctionIdentifierReceiving.Code, "{0}");
+
     // COBOL2994: an inline method invocation's empty parenthesis pair — the grammar requires the
     // argument list inside the optional parentheses, and CobolErrorStrategy names the refused shape.
     public static readonly DiagnosticDescriptor COBOL2994 = new(

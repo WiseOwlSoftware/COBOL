@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_if_format1_arms
-      *> rules: [GR-14.9.19.4-1, GR-14.9.19.4-2]
+      *> rules: [GR-14.9.19.4-1, GR-14.9.19.4-2, 2014-GR-14.9.18.3-1,
+      *>    2014-GR-14.9.18.3-2, 2014-SR-14.9.18.2-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

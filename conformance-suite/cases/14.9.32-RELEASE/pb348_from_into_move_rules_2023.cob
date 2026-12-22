@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb348_from_into_move_rules_2023
       *> rules: [SR-14.9.32.3-3, GR-14.9.32.4-4, GR-14.9.34.4-5,
-      *>    GR-14.9.35.4-2, GR-14.9.35.4-7, GR-14.9.51.4-5]
-      *> accept: [85, 2002, 2023]
+      *>    GR-14.9.35.4-2, GR-14.9.35.4-7, GR-14.9.51.4-5,
+      *>    2014-GR-14.9.32.3-5]
+      *> accept: {from: 85}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4108-symbolic-literal-then-constant-ordinals
-*> rules: [SR-12.3.7.3-16, GR-12.3.7.4-11]
-*> accept: [2002]
+*> rules: [SR-12.3.7.3-16, GR-12.3.7.4-11, 2014-FMT-12.3.6.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

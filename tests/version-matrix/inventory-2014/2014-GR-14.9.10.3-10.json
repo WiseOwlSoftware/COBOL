@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.10.3-10",
+ "rule-digest": "c47a057b0e78",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_no_advancing; conformance:cases/14.9.11-DISPLAY/comp5_display_beyond_picture",
+ "notes": "§2014:14.9.10.3 GR10. Without NO ADVANCING the next display starts a new line: a compiler that did not reset would join the expected lines. Passed at 2014."
+}

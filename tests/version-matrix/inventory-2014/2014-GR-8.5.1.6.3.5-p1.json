@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.5-p1",
+ "rule-digest": "6ca322b6e697",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs#GroupMove.VariableLength; src/WiseOwl.Cobol.Runtime/Values/VarGroupConversion.cs#VarGroupConversion.Reshape",
+ "test-ref": "conformance:cases/14.6.9.2-Moving-a-table/l1c20_move_dyn_table_superfluous; conformance:cases/14.6.9.2-Moving-a-table/pb393_move_varlen_table; conformance:cases/14.6.9-Operations-on-dynamic-capacity-tables/GR-14_6_9_2-2",
+ "notes": "Under §2014:8.5.1.6.3.5 a fixed or occurs-depending partner counts as current capacity n: ignoring the DEPENDING value or fixed count would change the R2 and F lines."
+}

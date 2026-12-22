@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5166-linage-counter-visible-files-2014
-      *> rules: [SR-8.4.2.2.3-8]
+      *> rules: [SR-8.4.2.2.3-8, 2014-SR-8.4.1.1.2-8,
+      *>    2014-GR-13.18.34.3-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

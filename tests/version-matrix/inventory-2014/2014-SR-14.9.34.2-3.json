@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.34.2-3",
+ "rule-digest": "b2b8d32e23ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#OperandClassScreen; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#SubscriptNamesIndex",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/pb211-search-varying-noninteger; conformance:cases/14.9.37-SEARCH/pb211-search-varying-self-subscript; conformance:cases/14.9.37-SEARCH/l1_search_varying_integer_item; conformance:cases/14.9.37-SEARCH/l1_search_varying_index_data_item",
+ "notes": "§2014:14.9.34.2 SR3, both sentences; COBOL2325 cites the 2014 rule. A break would let the noninteger or self-subscripted VARYING operand compile. A probe at 2014 also refused K(IX + 1) and accepted a subscript by another table's index."
+}

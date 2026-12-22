@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.8-p1",
+ "rule-digest": "7780572a71d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.7.8-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.7.8-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence states the purpose of the RETRY phrase (§2014:14.7.8 p1); whether and how often access is retried is required by 2014-GR-14.7.8.2-1 to 2014-GR-14.7.8.2-4."
+}

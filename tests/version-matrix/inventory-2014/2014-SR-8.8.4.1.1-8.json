@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.1-8",
+ "rule-digest": "76537d77b65e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckGeneralRelationComparability",
+ "test-ref": "conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1468_relation_defined_pairs; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-8; conformance:cases/8.8.4.2-Simple-relation-conditions/pb1468-relation-index-pair",
+ "notes": "§2014:8.8.4.1.1 SR8, which refers to the index pairs of §2014:8.8.4.1.1.10. Index-name with index-name, literal and numeric item, and index data item with index-name: lines 08 to 12 of pb1468_relation_defined_pairs would change or be refused. Two index data items: the lines DATA-DATA-NE and DATA-DATA-EQ of GR-8_8_4_2_1-8. A pair outside the list is refused COBOL2533 (pb1468-relation-index-pair). All three run as expected at 2014."
+}

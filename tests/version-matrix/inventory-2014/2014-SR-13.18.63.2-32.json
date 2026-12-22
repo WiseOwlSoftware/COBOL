@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-32",
+ "rule-digest": "4c7995b5d542",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CheckContentEntryConnective",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-20; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-23; conformance:cases/13.18.63-VALUE/pb5577-content-entry-connective; conformance:wiseowl/cases/13.18.63-VALUE/pb563-validate-value-format5-no-connective",
+ "notes": "§2014:13.18.63.2 SR32. Arms: VALUE with IS and VALUES with ARE accepted (2002-SR-20); both words optional (GR-23, pb563); VALUE with ARE refused (pb5577-content-entry-connective, COBOL2177). Probe only: VALUES with IS refused."
+}

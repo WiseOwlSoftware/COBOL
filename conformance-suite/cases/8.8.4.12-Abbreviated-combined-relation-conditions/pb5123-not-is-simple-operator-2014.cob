@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5123-not-is-simple-operator-2014
-*> rules: [FMT-8.8.4.12.2]
+*> rules: [FMT-8.8.4.12.2, 2014-FMT-8.8.4.2.4.1]
 *> source-format: free
 *> portable: unverified
 *>---

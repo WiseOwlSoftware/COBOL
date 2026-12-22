@@ -8,7 +8,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// reference-modifier leftmost position or length (§2023:8.4.3.3.3 SR4), and the offsets and ordinals the place model
 /// computes from them. The binder builds STRUCTURE and the code generator renders it
 /// (<c>Lowering.Roslyn.PlaceTree.PositionOf</c>); no position travels between the two as C# text.
-/// <para>The node set is the set of shapes that render DIRECTLY as an ordinal. Every other arithmetic expression (a
+/// <para>The node set is the set of shapes that render DIRECTLY as an ordinal, and the expression of literals alone whose value is
+/// known (<see cref="PositionLiteralExpression"/>). Every other arithmetic expression (a
 /// function-identifier, <c>/</c>, <c>**</c>, a decimal literal, a scaled operand inside a compound) is bound by the
 /// ONE expression binder into the §2023:15.4 position temporary and is then a
 /// <see cref="PositionItemRead"/> of that temporary, so §2023:8.4.2.3.4 GR1b's integrality rule is asked once, of the
@@ -37,7 +38,29 @@ public closed record Position
         },
         PositionOffset o => o.Terms.Aggregate(o.Origin.ConstantValue,
             (sum, t) => sum is { } s && t.Index.ConstantValue is { } i ? s + (i - 1) * t.Stride : null),
+        PositionLiteralExpression e => e.Integer,
         _ => null,
+    };
+
+    /// <summary>What this position is written with when that is numeric literals alone and no exponentiation operator, whether or not its
+    /// value is known (<see cref="ConstantValue"/>); null when a term is read from storage. The question of the rules that
+    /// place a bit data item (<c>BitAlignmentRule.Admits</c>).</summary>
+    public LiteralOperands? LiteralOperands => this switch
+    {
+        PositionConstant or PositionWideConstant => Model.LiteralOperands.FixedPoint,
+        PositionGroup g => g.Inner.LiteralOperands,
+        PositionNegate n => n.Operand.LiteralOperands,
+        PositionBinary { Left.LiteralOperands: { } l, Right.LiteralOperands: { } r } => l == r ? l : Model.LiteralOperands.AnyNumeric,
+        PositionLiteralExpression e => e.Operands,
+        _ => null,
+    };
+
+    /// <summary>Whether a position of literals alone has a positive integer for its value; null when the compiler does not know.</summary>
+    public bool? IsPositiveInteger => this switch
+    {
+        PositionLiteralExpression e => e.IsPositive,
+        PositionWideConstant w => w.Value > 0,
+        _ => ConstantValue is { } value ? value > 0 : null,
     };
 
     /// <summary>True when this position evaluates to itself at any time — a non-negative integer constant, or an offset
@@ -48,6 +71,7 @@ public closed record Position
     {
         PositionConstant { Value: >= 0 } => true,
         PositionOffset { Terms.Count: 0 } o => o.Origin.IsSelfEvaluating,
+        PositionLiteralExpression e => e.Value.IsSelfEvaluating,
         _ => false,
     };
 
@@ -90,6 +114,8 @@ public closed record Position
                 return Bound(g.Inner, out bound);
             case PositionEvaluated e:
                 return Bound(e.Value, out bound);   // the value is the temporary's read; the steps do the arithmetic
+            case PositionLiteralExpression e:
+                return Bound(e.Value, out bound);
             case PositionNegate n:
                 // A negation of a value past the host's long is arithmetic the long cannot do: -long.MinValue wraps to
                 // itself, and a negated saturation names a value the program never held.
@@ -194,6 +220,25 @@ public sealed record PositionNegate(Position Operand) : Position;
 /// Rendered as a call of a generated member whose body runs the steps and returns the value
 /// (<c>Lowering.Roslyn.PlaceTree.PositionOf</c>).</summary>
 public sealed record PositionEvaluated(IReadOnlyList<Bound.BoundStatement> Steps, Position Value) : Position;
+
+/// <summary>The operands of an expression written with numeric literals alone.</summary>
+public enum LiteralOperands
+{
+    /// <summary>Every one is a fixed-point numeric literal.</summary>
+    FixedPoint,
+
+    /// <summary>At least one is a floating-point numeric literal.</summary>
+    AnyNumeric,
+}
+
+/// <summary>⛔ AN EXPRESSION OF NUMERIC LITERALS THE DIRECT WALK DOES NOT READ (a division, a decimal or floating-point literal): what it is
+/// written with, kept beside <paramref name="Value"/>, where its value is read. The value is a constant when every arithmetic mode computes
+/// the same integer, and the read of the §2023:15.4 temporary otherwise, which applies §2023:8.4.2.3.4 GR1b's integrality rule.</summary>
+/// <param name="Value">The position that is read: a <see cref="PositionConstant"/> or the temporary's read.</param>
+/// <param name="Operands">What the expression is written with.</param>
+/// <param name="Integer">Its exact value when that is an integer of the host's <c>long</c>.</param>
+/// <param name="IsPositive">Whether its exact value is a positive integer; null when the compiler does not know.</param>
+public sealed record PositionLiteralExpression(Position Value, LiteralOperands Operands, long? Integer, bool? IsPositive) : Position;
 
 /// <summary>A WRITTEN parenthesis, kept so the rendered order of evaluation is the source's.</summary>
 public sealed record PositionGroup(Position Inner) : Position;

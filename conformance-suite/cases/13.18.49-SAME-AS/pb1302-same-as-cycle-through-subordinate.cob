@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1302-same-as-cycle-through-subordinate
-*> rules: [SR-13.18.49.3-3]
+*> rules: [SR-13.18.49.3-3, 2014-SR-13.18.49.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

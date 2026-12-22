@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5311-external-reserve-differs-from-default
-      *> rules: [1985-GR-VIII.2.3.4-1]
+      *> rules: [1985-GR-VIII.2.3.4-1, 2014-GR-12.4.4.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

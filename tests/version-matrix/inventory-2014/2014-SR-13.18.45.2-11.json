@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.45.2-11",
+ "rule-digest": "5b57063e4f25",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRenamesWindowOrder",
+ "test-ref": "conformance:cases/13.18.45@2014-RENAMES-clause/2014-SR-13_18_45_2-11; conformance:cases/13.18.45-RENAMES/pb1283-renames-thru-precedes; conformance:cases/13.18.45-RENAMES/pb1283-renames-thru-subordinate; conformance:cases/13.18.45-RENAMES/pb1283-renames-thru-redefinition; conformance:cases/13.18.45-RENAMES/pb1283_renames_legal",
+ "notes": "§2014:13.18.45.2 SR11. Arms: data-name-3 starting before data-name-2 refused (pb1283-renames-thru-precedes, pb1283-renames-thru-redefinition); ending within it refused (pb1283-renames-thru-subordinate); beginning at the same position accepted (the placed program); a later start accepted (pb1283_renames_legal)."
+}

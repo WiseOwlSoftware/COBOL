@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb124-vlg-function-argument
-*> rules: [AR-15.3-14]
+*> rules: [AR-15.3-14, 2014-AR-15.3-p3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb773-sd-file-status-clause
-*> rules: [SR-12.4.5.2-13]
+*> rules: [SR-12.4.5.2-13, 2014-SR-12.4.4.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

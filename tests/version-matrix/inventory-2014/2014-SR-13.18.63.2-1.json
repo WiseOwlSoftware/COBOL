@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-1",
+ "rule-digest": "a7b57c538573",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Sr1SubjectShape; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#ScreenAssumedGroupValueSubject; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConditionNameAssociationsPass.cs#ScreenValueSubject",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb184-group-value-strong-subject; conformance:cases/13.18.63-VALUE/pb2517-group-value-in-strong-type-reference; conformance:cases/13.18.63-VALUE/pb2517-group-value-on-strong-typedef-root; conformance:cases/13.18.63-VALUE/pb2517-group-value-in-nested-type-of-strong-record; conformance:cases/13.18.63-VALUE/pb184-group-value-variable-length-subject; conformance:cases/13.18.63-VALUE/pb574-group-value-typedef-dynamic-length; conformance:cases/13.18.63-VALUE/pb7895-content-entry-of-a-strong-group; conformance:cases/13.18.63-VALUE/pb7895-content-entry-of-a-variable-length-group; conformance:cases/13.18.63-VALUE/pb7895-content-entry-brought-into-a-strong-type; conformance:cases/13.18.63-VALUE/pb7895-condition-name-brought-into-a-strong-type; conformance:cases/13.18.63-VALUE/pb7895_content_entry_of_a_group; conformance:cases/13.18.63-VALUE/pb2517_group_value_in_weak_type_ok; conformance:cases/13.18.63-VALUE/pb574_typedef_dynamic_length_composes",
+ "notes": "§2014:13.18.63.2 SR1. Arms: strongly-typed group, written, assumed and nested (COBOL1703); variable-length group, by a dynamic-capacity table and by a dynamic-length item; level 88 content-validation and condition-name entries, written or brought by TYPE (pb7895); weak and fixed groups accepted."
+}

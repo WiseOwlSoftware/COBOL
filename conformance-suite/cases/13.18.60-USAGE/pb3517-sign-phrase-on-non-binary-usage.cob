@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3517-sign-phrase-on-non-binary-usage
-      *> rules: [FMT-13.18.60.2, GR-13.18.60.4-12]
+      *> rules: [FMT-13.18.60.2, GR-13.18.60.4-12, 2014-FMT-13.18.60.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

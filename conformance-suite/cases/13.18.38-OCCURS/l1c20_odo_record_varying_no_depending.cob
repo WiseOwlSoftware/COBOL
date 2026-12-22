@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c20_odo_record_varying_no_depending
-      *> rules: [GR-13.18.38.4-9]
-      *> accept: [85, 2002]
+      *> rules: [GR-13.18.38.4-9, 2014-GR-13.18.38.3-9,
+      *>    2014-GR-13.18.43.3-13]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

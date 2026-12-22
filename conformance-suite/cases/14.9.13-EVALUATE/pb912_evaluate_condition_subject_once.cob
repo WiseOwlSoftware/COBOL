@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb912_evaluate_condition_subject_once
-*> rules: [GR-14.9.13.4-3]
-*> accept: [2002]
+*> rules: [GR-14.9.13.4-3, 2014-GR-14.9.12.3-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

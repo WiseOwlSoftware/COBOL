@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1173-sort-table-key-boolean
 *> rules: [SR-14.9.40.3-14,
-*>    2002-SR-14.8.36.2-14]
+*>    2002-SR-14.8.36.2-14, 2014-SR-14.9.36.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

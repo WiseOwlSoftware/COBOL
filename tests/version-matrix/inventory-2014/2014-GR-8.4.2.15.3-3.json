@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.15.3-3",
+ "rule-digest": "b939257bb3d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed",
+ "test-ref": "conformance:cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_f29_08; conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_06; conformance:cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_f29_07; conformance:cases/8.4.3.15-Report-counters/GR-8_4_3_15_4-3",
+ "notes": "§2014:8.4.2.15.3 GR3. INITIATE sets LINE-COUNTER to zero: g85_f29_08 and GR-8_4_3_15_4-3 (zero again after TERMINATE and INITIATE). An ordinary page advance resets it to zero: g85_f29_06 reads 7 in the page footing and 0 in the next page heading (U-PH PC  2 LC  0), and g85_f29_07 likewise; a compiler that did not reset would print the old count."
+}

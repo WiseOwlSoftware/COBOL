@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo-multi-base-super
-*> rules: [SR-8.4.3.8.3-5, 2002-SR-8.4.2.8.2-5]
+*> rules: [SR-8.4.3.8.3-5, 2002-SR-8.4.2.8.2-5, 2014-SR-8.4.2.8.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

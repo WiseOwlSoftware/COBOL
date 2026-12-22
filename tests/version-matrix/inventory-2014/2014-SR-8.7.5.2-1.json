@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.7.5.2-1",
+ "rule-digest": "cf536f66a4fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-SR-8.7.5.2-1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-SR-8.7.5.2-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence repeats the name printed in the heading of Format 1. The only format that uses the name, the abbreviated relation, admits simple-relational-operator and extended-relational-operator as alternatives in the same place with no NOT before either (§2014:8.8.4.2.4.1), so no program shows which of the two an operator is called (§2014:8.7.5.2 SR1). Which spellings exist is 2014-FMT-8.7.5.1; where they may be written in an abbreviated condition is 2014-FMT-8.8.4.2.4.1."
+}

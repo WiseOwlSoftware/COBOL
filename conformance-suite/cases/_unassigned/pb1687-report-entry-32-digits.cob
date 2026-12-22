@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1687-report-entry-32-digits
-*> rules: []
+*> rules: [2014-SR-13.18.40.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

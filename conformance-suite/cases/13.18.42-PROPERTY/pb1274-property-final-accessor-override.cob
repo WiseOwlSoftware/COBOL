@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1274-property-final-accessor-override
-*> rules: [GR-13.18.42.4-3]
+*> rules: [GR-13.18.42.4-3, 2014-GR-13.18.42.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

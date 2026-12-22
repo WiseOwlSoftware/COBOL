@@ -29,7 +29,7 @@ public sealed class ExceptionEngine
     public bool LastFatal { get; private set; }
 
     /// <summary>The file-connector key associated with the last EC-I-O exception (null for non-I-O conditions
-    /// and for an EC-I-O raised by RAISE / EXIT RAISING / GOBACK RAISING — §2023:15.28.4 RV1b).</summary>
+    /// and for an EC-I-O whose exception-name a RAISE, EXIT RAISING or GOBACK RAISING statement specifies — §2023:15.28.4 RV1b).</summary>
     public string? LastFile { get; private set; }
 
     /// <summary>The two-character I-O status associated with the last EC-I-O exception (§2023:15.28.4 RV1c).</summary>
@@ -113,25 +113,29 @@ public sealed class ExceptionEngine
         LastLocation = location;
         ExceptionObject = null;
         _propagatedObject = default;   // a NAMED raise supersedes any staged object (the slots are exclusive)
-        if (fatal) MarkDeclarativesNotNormal(null);   // §2023:14.6.13.1.2 GR1 — "a fatal exception occurs within the scope of the declarative"
+        if (fatal) MarkFatalInDeclaratives();
     }
 
     // ── The DECLARATIVE ACTIVATION RECORD (§2023:14.6.13.1.2 GR1; Task B) ──────────────────────
-    // "Normal completion of a declarative procedure": a declarative does not complete normally when a RESUME, GOBACK,
-    // EXIT PROGRAM or STOP it specifies is executed "or a fatal exception occurs within the scope of the declarative".
-    // The statements leave through their own signals; the fatal exception, and a RESUME that §2023:14.9.33.4 GR1 made a
-    // CONTINUE, leave NO trace in the control flow — they land here. The scope is DYNAMIC (a declarative may PERFORM
-    // procedures and CALL programs), so the record is run-unit state, a stack of the declaratives now executing.
+    // "Normal completion of a declarative procedure": a declarative does not complete normally when an EXIT PROGRAM, GOBACK,
+    // RESUME or STOP of its own source unit is executed during it. That is the whole of GR1 at COBOL-2002 and COBOL-2014
+    // (§2002:14.5.12.1.1 GR1, §2014:14.6.12.1.1 GR1, which also list EXIT FUNCTION and EXIT METHOD); COBOL-2023 adds "or a
+    // fatal exception occurs within the scope of the declarative". A statement that ends the declarative leaves through its
+    // own signal. What the declarative survives leaves NO trace in its control flow and lands here: the fatal exception, a
+    // RESUME that §2023:14.9.33.4 GR1 made a CONTINUE, and a RESUME that ended ANOTHER declarative run during this one. The
+    // scope is DYNAMIC (a declarative may PERFORM procedures and CALL programs), so the record is run-unit state, a stack of
+    // the declaratives now executing. The edition is each declarative's own: a run unit can mix them.
 
-    private readonly List<(object Owner, bool NotNormal)> _declaratives = [];
+    private readonly List<(object Owner, bool FatalCounts, bool NotNormal)> _declaratives = [];
 
-    /// <summary>A declarative begins executing: open its activation record. <paramref name="owner"/> is the identity of
+    /// <summary>A declarative begins executing: open its activation record, under the rule of the running element's
+    /// <see cref="Edition"/>. <paramref name="owner"/> is the identity of
     /// the invoking element's guard array (the emitted <c>__useActive</c> — per program instance), which is how "a
     /// RESUME … specified in this program" is told from one in another program of the call chain. Returns the token
     /// <see cref="LeaveDeclarative"/> and <see cref="DeclarativeNotNormal"/> take.</summary>
     public int EnterDeclarative(object owner)
     {
-        _declaratives.Add((owner, false));
+        _declaratives.Add((owner, FatalCounts: Edition >= 2023, NotNormal: false));
         IO.IoStatusTrace.Enter(_declaratives.Count, SelectedBy);
         SelectedBy = null;   // taken: a declarative this one runs was not selected by that status
         return _declaratives.Count - 1;
@@ -156,21 +160,32 @@ public sealed class ExceptionEngine
     /// <summary>How many declaratives are executing now (the I-O status trace's USE-procedure depth).</summary>
     internal int DeclarativeDepth => _declaratives.Count;
 
-    /// <summary>Did the declarative <paramref name="token"/> names fail to complete normally (§2023:14.6.13.1.2 GR1)?
+    /// <summary>Did the declarative <paramref name="token"/> names fail to complete normally (§2023:14.6.13.1.2 GR1;
+    /// §2014:14.6.12.1.1 GR1; §2002:14.5.12.1.1 GR1)?
     /// False for the −1 token of a non-declarative.</summary>
     public bool DeclarativeNotNormal(int token) =>
         token >= 0 && token < _declaratives.Count && _declaratives[token].NotNormal;
 
-    /// <summary>Mark every open declarative record of <paramref name="owner"/> — or of the whole run unit when it is
-    /// null — as not having completed normally. The fatal raise marks them ALL ("occurs within the scope of the
-    /// declarative" is dynamic, so a fatal inside a CALLed program is within its caller's declarative); a RESUME that
-    /// GR1 made a CONTINUE marks only its OWN program's, because the rule's wording is "a RESUME … specified in this
-    /// … program".</summary>
-    public void MarkDeclarativesNotNormal(object? owner)
+    /// <summary>Mark every open declarative record of <paramref name="owner"/> as not having completed normally: one of
+    /// its RESUME statements was executed, and the rule's wording is "a RESUME … that is specified in this … program", so
+    /// another program's declaratives in the call chain are not marked. The rule is the same at every edition
+    /// (§2002:14.5.12.1.1 GR1, §2014:14.6.12.1.1 GR1, §2023:14.6.13.1.2 GR1). Both arms of a RESUME ask it: the one
+    /// §2023:14.9.33.4 GR1 made a CONTINUE, where it stands, and the one that ends its declarative, in <c>__RunUse</c>'s
+    /// landing, for the declaratives of the same program that were running when that one was selected.</summary>
+    public void MarkDeclarativesNotNormal(object owner)
     {
-        for (int i = 0; i < _declaratives.Count; i++)
-            if (owner is null || ReferenceEquals(_declaratives[i].Owner, owner))
-                _declaratives[i] = (_declaratives[i].Owner, true);
+        foreach (ref var declarative in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_declaratives))
+            if (ReferenceEquals(declarative.Owner, owner)) declarative.NotNormal = true;
+    }
+
+    /// <summary>A fatal exception condition was raised: every open declarative of a COBOL-2023 element has not completed
+    /// normally (§2023:14.6.13.1.2 GR1, "a fatal exception occurs within the scope of the declarative", whose scope is
+    /// dynamic, so a fatal inside a CALLed program is within its caller's declarative). COBOL-2002 and COBOL-2014 have no such
+    /// condition: a declarative of theirs that handled the exception and ran to its end completed normally.</summary>
+    private void MarkFatalInDeclaratives()
+    {
+        foreach (ref var declarative in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_declaratives))
+            if (declarative.FatalCounts) declarative.NotNormal = true;
     }
 
     /// <summary>Record a raised EC-I-O exception condition with its file connector and I-O status
@@ -199,7 +214,15 @@ public sealed class ExceptionEngine
 
     // ── GOBACK / EXIT … RAISING propagation (§2023:14.9.18 GR / §2023:14.6.13.1.3 #6 shape) ────────────────────────────
 
-    private (string Name, bool Fatal, string? Statement, string? Location, long For)? _propagated;
+    /// <summary>The condition a <c>GOBACK / EXIT … RAISING</c> staged for its activator. <paramref name="File"/> and
+    /// <paramref name="IoStatus"/> are the file connector and I-O status an EC-I-O condition is associated with: the LAST phrase sets
+    /// "that exception condition … to exist in the activating runtime element" (§2023:14.9.18.4 GR1b3a), the one raised, whose origin
+    /// is the input-output statement, so <c>FUNCTION EXCEPTION-FILE</c> gives its status and file-name there (§2023:15.28.4 RV1c). They
+    /// are null for a condition the RAISING phrase names (RV1b) and for one of no file.</summary>
+    private readonly record struct StagedCondition(
+        string Name, bool Fatal, string? Statement, string? Location, long For, string? File = null, string? IoStatus = null);
+
+    private StagedCondition? _propagated;
 
     // ── ⛔ A STAGED CONDITION NAMES THE ACTIVATION IT WAS STAGED FOR (Arm B) ──────────────────────
     // §2023:14.9.18.4 GR1b raises the condition "in the ACTIVATING runtime element if checking for that exception
@@ -236,7 +259,7 @@ public sealed class ExceptionEngine
     /// activator's declarative; they do not pre-empt the enablement question.</para></summary>
     public void SetPropagating(string name, bool fatal, string? statement = null, string? location = null)
     {
-        _propagated = (name.ToUpperInvariant(), fatal, statement, location, StagingFor);
+        _propagated = new(name.ToUpperInvariant(), fatal, statement, location, StagingFor);
         _propagatedObject = default;   // the slots are mutually exclusive — a name supersedes a staged object
     }
 
@@ -322,10 +345,10 @@ public sealed class ExceptionEngine
             // GR1b3a's third sentence — the fatality comes from the catalog (Table 13), never a literal here.
             bool fatal = !ExceptionCatalog.TryGet(RaisingNotSpecified, out var rns)
                 || rns.IsFatal;
-            _propagated = (RaisingNotSpecified, fatal, statement, location, StagingFor);
+            _propagated = new(RaisingNotSpecified, fatal, statement, location, StagingFor);
         }
         else
-            _propagated = (n, LastFatal, LastStatement, LastLocation, StagingFor);
+            _propagated = new(n, LastFatal, LastStatement, LastLocation, StagingFor, LastFile, LastIoStatus);
         _propagatedObject = default;   // the slots are mutually exclusive
     }
 
@@ -366,7 +389,7 @@ public sealed class ExceptionEngine
     /// running now.</summary>
     public void ConvertObjectPropagationToNamed()
     {
-        _propagated = (OoException, OoExceptionFatal, null, null, _activations.CurrentActivation);
+        _propagated = new(OoException, OoExceptionFatal, null, null, _activations.CurrentActivation);
         _propagatedObject = default;
     }
 
@@ -394,7 +417,8 @@ public sealed class ExceptionEngine
         if (_propagated is not { } p || !IsForThisActivation(p.For)) return false;   // not staged for THIS activation
         _propagated = null;
         if (!EcCheckingProfile.Of(activatorChecking).Enabled(p.Name)) return false;   // GR1b — not raised here
-        Set(p.Name, p.Fatal, p.Statement, p.Location);
+        if (p is { File: { } file, IoStatus: { } ioStatus }) SetIo(p.Name, p.Fatal, file, ioStatus, p.Statement, p.Location);
+        else Set(p.Name, p.Fatal, p.Statement, p.Location);
         name = p.Name;
         fatal = p.Fatal;
         return true;
@@ -542,23 +566,36 @@ public sealed class ExceptionEngine
 
     /// <summary>True while the executing ACTIVATION is a COBOL-85 runtime element: the running activation's
     /// <see cref="ActivationContext.IsCobol85"/>, pushed with its frame by the activation boundary (<c>ProgramTable</c>) from
-    /// <see cref="ICobolProgram.IsCobol85"/>, so a CALLed element of another edition answers by its own text. It is a property of
+    /// <see cref="ICobolProgram.Edition"/>, so a CALLed element of another edition answers by its own text. It is a property of
     /// the element's EDITION, never checking state: no PUSH ALL clears it and no TURN sets it (COBOL-85 has no exception
     /// conditions), which is why it is not a <see cref="CheckingFlags"/> field. Its readers are the run-time answers that differ by
     /// edition, and only those: <see cref="ArgumentError(string)"/> (what a broken argument rule does), <see cref="RefModViolation"/>
     /// (a reference modification out of range terminates without naming an exception condition) and <see cref="EditionRule"/>
     /// (which edition's rule a run-time message cites).</summary>
+    [EditionDerived]
     public bool IsCobol85 => _activations.Running.IsCobol85;
+
+    /// <summary>The edition the executing ACTIVATION was compiled for (85, 2002, 2014 or 2023; 0 before the run unit's first
+    /// activation): <see cref="ActivationContext.Edition"/>. Every exception a COBOL program ends with states its message in it
+    /// (<see cref="CitingInForce"/>).</summary>
+    public int Edition => _activations.Running.Edition;
+
+    /// <summary>⛔ A RUN-TIME MESSAGE IN THE EXECUTING ELEMENT'S EDITION, asked by the constructors of the exceptions a run unit
+    /// can end with (<see cref="CobolFatalException"/>, <see cref="CobolImplementorFatalException"/>, <see cref="CobolCallException"/>),
+    /// so a site names the 2023 rule once and no path misses the choice: at COBOL-2002 and COBOL-2014 each citation becomes that
+    /// edition's (<see cref="IsoCitations.InForce"/>). The run-time twin of the compiler's <c>EditionInfo.CitingInForce</c>.</summary>
+    internal string CitingInForce(string message) => IsoCitations.InForce(Edition, message);
 
     /// <summary>⛔ THE RULE A RUN-TIME MESSAGE CITES, IN THE EXECUTING ELEMENT'S EDITION: <paramref name="rule1985"/>
     /// — a rule of ANSI X3.23-1985 or of its 1989 intrinsic-function amendment, printed bare in its edition form
     /// (<c>§1989:A.2.14.3 AR1</c>, <c>§1985:IV.4.3.8.4.4 GR4</c>) — when the activation is a COBOL-85 element (<see cref="IsCobol85"/>),
-    /// otherwise <paramref name="later"/> exactly as the site writes it (its <c>ISO </c> designation included). The run-time twin of
+    /// otherwise <paramref name="later"/> as the site writes it (its <c>ISO </c> designation included), a 2023 rule that
+    /// <see cref="CitingInForce"/> restates at COBOL-2002 and COBOL-2014. The run-time twin of
     /// the compiler's <c>EditionInfo.CiteRule</c>: a message the run time builds (a function body's value check, the ref-mod range
     /// test) names its rule through this, so a COBOL-85 run is never sent to a 2023 clause; a rule the COMPILER supplies to the run
     /// time (a catalog row's domain rule) is chosen by <c>EditionInfo.CiteRule</c> where it is emitted. The drift test
     /// <c>RuntimeMessageEditionDriftTests</c> refuses a breach message of a 1989 function that cites a later clause directly.</summary>
-    public string EditionRule(string rule1985, string later) => IsCobol85 ? rule1985 : later;
+    public string EditionRule(string rule1985, string later) => IsoCitations.Choose(Edition, rule1985, later);
 
     /// <summary>⛔ THE ONE ANSWER TO AN INTRINSIC ARGUMENT WHOSE VALUE BREAKS ITS FUNCTION'S ARGUMENT RULES: every
     /// run-time value check of every intrinsic function (a negative FACTORIAL argument, a date out of range, a zero divisor, an
@@ -1925,6 +1962,11 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.LastFile"/>
     public static string? LastFile => E.LastFile;
 
+    /// <summary>The file connector key the last exception condition is associated with, or the empty string when it is associated with
+    /// none: the selectors' file operand (§2023:14.9.49.4 GR3c and d, "the exception condition is associated with file-name-2").</summary>
+    [GeneratedCodeCallable]
+    public static string AssociatedFile() => E.LastFile ?? "";
+
     /// <inheritdoc cref="ExceptionEngine.LastIoStatus"/>
     public static string? LastIoStatus => E.LastIoStatus;
 
@@ -2012,7 +2054,7 @@ public static class ExceptionState
 
     /// <inheritdoc cref="ExceptionEngine.MarkDeclarativesNotNormal"/>
     [GeneratedCodeCallable]
-    public static void MarkDeclarativesNotNormal(object? owner) => E.MarkDeclarativesNotNormal(owner);
+    public static void MarkDeclarativesNotNormal(object owner) => E.MarkDeclarativesNotNormal(owner);
 
 
     /// <inheritdoc cref="ExceptionEngine.DataPtrNullChecking"/>
@@ -2594,10 +2636,18 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.IsCobol85"/>
+    [EditionDerived]
     public static bool IsCobol85 => E.IsCobol85;
+
+    /// <inheritdoc cref="ExceptionEngine.Edition"/>
+    internal static int Edition => E.Edition;
 
     /// <inheritdoc cref="ExceptionEngine.EditionRule"/>
     public static string EditionRule(string rule1985, string later) => E.EditionRule(rule1985, later);
+
+    /// <summary><see cref="ExceptionEngine.CitingInForce"/> of the run unit in progress; the message itself where there is none (a
+    /// host's own use of a runtime type), which this does not establish.</summary>
+    internal static string CitingInForce(string message) => RunUnit.TryCurrent?.Exceptions.CitingInForce(message) ?? message;
 
     /// <inheritdoc cref="ExceptionEngine.ArgumentError"/>
     public static long ArgumentError(string detail) => E.ArgumentError(detail);

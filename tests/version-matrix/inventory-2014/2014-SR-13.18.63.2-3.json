@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-3",
+ "rule-digest": "731bee4e6eb2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateNumericValue; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ScreenValueLiteral",
+ "test-ref": "conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-3; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-3; conformance:cases/VI.5.15@1985-VALUE-CLAUSE/1985-SR-VI_5_15_3-2; conformance:cases/XIII.3.22@1985-VALUE-CLAUSE/1985-SR-XIII_3_22_3-1; conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-3-2; conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-3-3; conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-3-4; conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-3-5; conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-3-legal; conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-3-legal-2",
+ "notes": "§2014:13.18.63.2 SR3. A signed literal on an unsigned item refused: data entries 2002-SR-13_16_61_2-3 and 1985-SR-VI_5_15_3-2, a report entry 1985-SR-XIII_3_22_3-1; condition-name, THROUGH, WHEN SET TO FALSE, table format and content-validation entries: the placed refusals. Signed literals on signed items accepted: the two placed programs."
+}

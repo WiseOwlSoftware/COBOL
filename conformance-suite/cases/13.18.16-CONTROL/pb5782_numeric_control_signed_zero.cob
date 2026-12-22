@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5782_numeric_control_signed_zero
-      *> rules: [GR-13.18.16.4-3]
+      *> rules: [GR-13.18.16.4-3, 2014-GR-13.18.16.3-3]
       *> accept: {from: 85}
       *> requires: [A.3-23, A.4.11]
       *> source-format: fixed

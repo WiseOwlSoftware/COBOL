@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1374_flag02_defaults
-*> rules: [FMT-7.3.14.2]
+*> rules: [FMT-7.3.14.2, 2014-FMT-7.3.11.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

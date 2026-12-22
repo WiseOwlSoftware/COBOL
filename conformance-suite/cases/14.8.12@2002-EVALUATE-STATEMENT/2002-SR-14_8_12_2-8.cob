@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_12_2-8
-      *> rules: [2002-SR-14.8.12.2-8]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.12.2-8, 2014-SR-14.9.12.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.12.2 SR8 (EVALUATE statement). An output test: the

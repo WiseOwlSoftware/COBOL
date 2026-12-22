@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4804-class-condition-evaluate-held-arithmetic-subject
-*> rules: []
+*> rules: [2014-GR-14.9.12.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

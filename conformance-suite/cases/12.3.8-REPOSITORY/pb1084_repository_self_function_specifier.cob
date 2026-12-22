@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1084_repository_self_function_specifier
-      *> rules: [SR-12.3.8.3-11, 2002-SR-12.2.7.2-11]
-      *> accept: [2002]
+      *> rules: [SR-12.3.8.3-11, 2002-SR-12.2.7.2-11,
+      *>    2014-SR-12.3.7.2-11]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.3.8.3 SR11 - a function-specifier naming the function

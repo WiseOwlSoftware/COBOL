@@ -5,7 +5,13 @@
   may RESUME, in which case the raising statement is abandoned and every receiver it had not yet stored is
   unchanged); **with checking off the content decodes DETERMINISTICALLY** — a zoned position that is not a digit
   contributes no digit and an all-non-digit image is zero, a packed nibble above 9 contributes none, a binary
-  window is read as its two's-complement value — never arbitrary content and never a trap. Only a numeric leaf
+  window is read as its two's-complement value — never arbitrary content and never a trap. **One reference is not
+  undefined: identifier-1 of a GO TO … DEPENDING.** §2023:14.9.17.4 GR2 (§2002:14.8.16.3 GR2 and §2014:14.9.16.3 GR2 the
+  same) says of content that is not numeric "If checking for EC-DATA-INCOMPATIBLE is not enabled … then no transfer
+  occurs and control passes to the next statement", so `1 `, ` 1`, `1A` and `-1` in a PIC 9(2) selector select no
+  procedure-name, whatever digits they hold. §1985:VI.6.15.4 GR3 has no such sentence and §1985:VI.6.4.7 leaves the result
+  undefined; WiseOwl COBOL takes the later editions' result there too. Pinned by `pb8100_go_to_depending_not_numeric`
+  and `pb8100_go_to_depending_not_numeric_85`. Only a numeric leaf
   whose storage is a character window (a REDEFINES view, or a leaf under a group used as a whole operand —
   §2023:14.9.25.4 GR4 fills such a group "without consideration for the individual elementary or group items") can hold such
   content at all; a native-carrier leaf can only hold digits, so `IS NUMERIC` on one is the constant true

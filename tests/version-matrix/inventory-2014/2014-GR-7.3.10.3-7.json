@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.10.3-7",
+ "rule-digest": "2b22c006b3a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CtValue.cs#RelationalEquals; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#NonNumericOperand",
+ "test-ref": "conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_alnum_equality; conformance:cases/7.3.13-EVALUATE/GR-7_3_13_4-7",
+ "notes": "§2014:7.3.10.3 GR7: alphanumeric and national operands compare by binary encoding and unequal lengths are unequal (padded and case variants not selected, A-EXACT, B-UNEQUAL-LENGTH, C-NATIONAL-EXACT)."
+}

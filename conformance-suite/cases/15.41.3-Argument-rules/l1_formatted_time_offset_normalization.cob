@@ -1,7 +1,11 @@
       *>--- conformance-case
       *> id: l1_formatted_time_offset_normalization
-      *> rules: [AR-15.41.3-6, RV-15.41.4-2, RV-15.41.4-3]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.41.3-6, RV-15.41.4-2, RV-15.41.4-3,
+      *>    2014-GR-15.3.1.2-p1, 2014-GR-15.3.1.2.1.2-p1,
+      *>    2014-GR-15.3.1.2.3-p1, 2014-GR-15.3.1.2.4-p1,
+      *>    2014-GR-15.3.1.2.4.1-p1, 2014-GR-15.5.4-p1,
+      *>    2014-RV-15.6-T22.31, 2014-FMT-15.37.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> ISO §2023:15.41.4 2)/3) — the UTC adjustment across MIDNIGHT

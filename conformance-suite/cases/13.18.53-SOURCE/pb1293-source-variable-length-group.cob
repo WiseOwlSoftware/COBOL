@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1293-source-variable-length-group
-*> rules: [SR-13.18.53.3-8]
+*> rules: [SR-13.18.53.3-8, 2014-SR-13.18.53.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

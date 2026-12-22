@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-sign-argument-class
-*> rules: [AR-15.81.3-1]
+*> rules: [AR-15.81.3-1, 2014-RV-15.6-T22.70]
 *> source-format: free
 *> portable: unverified
 *>---

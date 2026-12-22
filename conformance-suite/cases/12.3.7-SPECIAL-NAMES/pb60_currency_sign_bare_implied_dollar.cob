@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb60_currency_sign_bare_implied_dollar
-*> rules: [SR-12.3.7.3-22, SR-12.3.7.3-25, AR-15.68.3-3]
-*> accept: {from: 2023}
+*> rules: [SR-12.3.7.3-22, SR-12.3.7.3-25, AR-15.68.3-3,
+*>    2014-SR-12.3.6.2-22, 2014-SR-12.3.6.2-25]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> PB60 (AR-15.68.3-3) - the bare CURRENCY SIGN "#" clause: 12.3.7.3 r22 makes '#' both string and symbol,

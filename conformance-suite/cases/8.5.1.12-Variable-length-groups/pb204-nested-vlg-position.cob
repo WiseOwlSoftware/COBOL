@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb204-nested-vlg-position
-*> rules: [GR-8.5.1.12.1-3, SR-14.9.4.3-25]
+*> rules: [GR-8.5.1.12.1-3, SR-14.9.4.3-25, 2014-GR-8.5.1.9.1-p1,
+*>    2014-SR-14.8.1.1-p3, 2014-GR-8.5.1.9-3]
 *> source-format: free
 *> portable: unverified
 *>---

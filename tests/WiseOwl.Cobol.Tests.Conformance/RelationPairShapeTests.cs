@@ -184,5 +184,6 @@ public sealed class RelationPairShapeTests
             """, 2014);
         Assert.False(ok, "a strong-group relation over a dynamic-capacity table member is staged");
         EditionHarness.AssertHasDiagnostic(diag, "cannot yet compare element by element");
+        EditionHarness.AssertHasDiagnostic(diag, "(ISO §2014:8.8.4.1.1.9)");
     }
 }

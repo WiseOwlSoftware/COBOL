@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5301_constant_and_data_name_one_spelling
-      *> rules: [SR-8.4.2.2.1-1]
+      *> rules: [SR-8.4.2.2.1-1, 2014-SR-8.3.1.1.1-3, 2014-SR-8.4.1.1-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

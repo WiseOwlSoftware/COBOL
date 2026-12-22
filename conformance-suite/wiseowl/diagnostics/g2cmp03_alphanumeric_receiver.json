@@ -1,1 +1,1 @@
-{"refuse-at": ["2002"], "expect": "COBOL1675: the arithmetic resultant 'A1' is of category Alphanumeric"}
+{"refuse-at": ["2002", "2014"], "expect": "COBOL1675: the arithmetic resultant 'A1' is of category Alphanumeric"}

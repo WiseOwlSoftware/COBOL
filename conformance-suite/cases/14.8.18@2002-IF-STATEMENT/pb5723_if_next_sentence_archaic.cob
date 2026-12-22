@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5723_if_next_sentence_archaic
-      *> rules: [2002-FMT-14.8.18.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.8.18.1, 2014-GR-14.9.18.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.18.1 Format 2 (historic): IF condition-1 THEN

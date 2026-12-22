@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.5.3-6",
+ "rule-digest": "f4688f53852b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/CharacterClassification.cs#None",
+ "test-ref": "conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-GR-12_3_5_3-6; conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase",
+ "notes": "§2014:12.3.5.3 GR6. Without the clause: alphanumeric operands follow the current LC_CTYPE (pb64t5_case_locale_phrase PLAIN=74), national operands the coded character set under a switched locale (the placed program)."
+}

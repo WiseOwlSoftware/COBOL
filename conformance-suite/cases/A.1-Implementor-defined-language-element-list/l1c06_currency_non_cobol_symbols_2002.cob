@@ -5,13 +5,15 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> Currency symbols outside the COBOL character repertoire at
-      *> COBOL 2002, each written in its PICTURE exactly as its CURRENCY
-      *> clause gives it. 2002 leaves no equivalence between such a
-      *> symbol and another character (it has no counterpart of 2014
-      *> 12.3.6.2 SR20; kb/Work PB6130), so this test writes none; the
-      *> equivalence arms are l1c06_currency_non_cobol_symbols (2014,
-      *> 2023). DOC-A.1-44: none of these characters is prohibited.
+      *> Currency symbols beyond the basic characters at COBOL 2002,
+      *> each written in its PICTURE exactly as its CURRENCY clause
+      *> gives it: é and Ω, extended letters of Annex C, and ｅ € £ ｚ ０,
+      *> which are outside the COBOL character repertoire.
+      *> "Literal-8 may be any character from the computer's coded
+      *> character set except for the following" (§2002:12.2.6.2
+      *> SR23), and none of them is listed. DOC-A.1-44: the
+      *> implementor prohibits no further character. The case
+      *> equivalences are pb7765_currency_extended_letter_case's.
       *> Derivation: 1.5 edits as 1.50 under 9.99 and the currency
       *> STRING, as written in the clause, is inserted before it.
        IDENTIFICATION DIVISION.

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2exi07_exit_method_raising_level2_refused
-      *> rules: [2002-SR-14.8.13.2-3]
+      *> rules: [2002-SR-14.8.13.2-3, 2014-SR-14.9.13.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

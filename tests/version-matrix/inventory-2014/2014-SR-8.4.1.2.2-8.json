@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.2.2-8",
+ "rule-digest": "fa54e30d14ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ScreenReportSubscripts; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#SubscriptWordsOfReference; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#IsReportSubscriptCounter; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#CheckConditionOperands",
+ "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb1474-sum-addend-subscripted-by-sum-counter; conformance:cases/8.4.2.3-Subscripts/pb1474-source-subscripted-by-line-counter; conformance:cases/8.4.2.3-Subscripts/pb1474-source-expression-subscripted-by-page-counter; conformance:cases/8.4.2.3-Subscripts/pb1474-sum-addend-subscripted-by-line-counter; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-8; conformance:cases/8.4.2.3-Subscripts/pb1474_report_subscripts_legal",
+ "notes": "§2014:8.4.1.2.2 SR8. Arms: sum counter, LINE-COUNTER, PAGE-COUNTER as a subscript in a report-section clause refused (the three pb1474 cases, COBOL2751); ordinary subscript there accepted (pb1474_report_subscripts_legal 'LINE 01 [5051]'); PAGE-COUNTER as a subscript outside the report section accepted (2002-SR-8_4_1_2_2-8). PRESENT WHEN with a counter or sum counter subscript is refused by §2014:13.15.2 SR16 (COBOL1559), probed."
+}

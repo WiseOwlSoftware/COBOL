@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_divide_quotient_remainder_native
-      *> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7, 2014-GR-14.9.11.3-1,
+      *>    2014-GR-14.9.11.3-7]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.12.4 GR1 — "When native arithmetic is in effect, the quotient is the result of dividing

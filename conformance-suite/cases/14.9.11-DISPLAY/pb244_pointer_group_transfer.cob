@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb244_pointer_group_transfer
-*> rules: [GR-14.9.11.4-4, GR-14.9.11.4-6, DOC-A.1-217]
-*> accept: [2002]
+*> rules: [GR-14.9.11.4-4, GR-14.9.11.4-6, DOC-A.1-217, 2014-DOC-A.1-48,
+*>    2014-GR-14.9.10.3-4, 2014-GR-14.9.10.3-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3869_not_size_error_alone
-      *> rules: [GR-14.7.5-L2.3, GR-14.7.5-L3.4]
+      *> rules: [GR-14.7.5-L2.3, GR-14.7.5-L3.4, 2014-GR-14.7.4-3,
+      *>    2014-GR-14.9.11.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

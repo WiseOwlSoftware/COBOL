@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002_national_literal_forms
-      *> rules: [2002-FMT-8.3.1.2.4.1, 2002-SR-8.3.1.2.4.2-1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-8.3.1.2.4.1, 2002-SR-8.3.1.2.4.2-1,
+      *>    2014-FMT-8.3.1.2.4.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.2.4.1 - format 1 N"..." / N'...', accepted (format 2,

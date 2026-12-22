@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.12.2-1",
+ "rule-digest": "b67be3019485",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb5602-relative-key-subscripted-refused",
+ "notes": "If the check broke, RELATIVE KEY 'RK(2)' in pb5602-relative-key-subscripted-refused would be accepted."
+}

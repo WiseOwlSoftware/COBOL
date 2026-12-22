@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2563: data item 'G': the PROPERTY clause may be specified only at the elementary level"}

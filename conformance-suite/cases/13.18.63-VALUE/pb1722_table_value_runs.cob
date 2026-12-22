@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1722_table_value_runs
-*> rules: [GR-13.18.63.4-12, GR-13.18.63.4-13, GR-13.18.63.4-15]
-*> accept: [2002]
+*> rules: [GR-13.18.63.4-12, GR-13.18.63.4-13, GR-13.18.63.4-15,
+*>    2014-GR-13.18.63.3-13, 2014-GR-13.18.63.3-14]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

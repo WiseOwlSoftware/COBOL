@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb511-externalized-name-not-unique
-*> rules: [SR-13.18.22.3-2]
+*> rules: [SR-13.18.22.3-2, 2014-SR-13.18.22.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

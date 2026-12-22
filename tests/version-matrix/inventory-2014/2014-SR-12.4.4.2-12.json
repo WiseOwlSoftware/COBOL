@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.2-12",
+ "rule-digest": "ec5c374a4081",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules",
+ "test-ref": "conformance:cases/12.4.5-File-control/pb773-sd-file-status-clause; conformance:cases/12.4.5-File-control/pb773_legal_file_control_entries_85; conformance:cases/12.4.5-File-control/pb5071_sort_merge_entry_organization; conformance-test:FileControlKeyRuleSpecTests.AClauseBeyondFormat4_OnASortMergeEntry_IsRefusedByTheRuleThatFitsIt",
+ "notes": "§2014:12.4.4.2 SR12 \"Format 4 shall be specified only for a sort-merge\". Format 4 is a subset of Format 3, so the observable arm is the SD entry: a clause beyond Format 4 refused (pb773-sd-file-status-clause and FileControlKeyRuleSpecTests.AClauseBeyondFormat4_...); Format 4 accepted with ASSIGN alone (pb773_legal_file_control_entries_85) and with OPTIONAL and ORGANIZATION SEQUENTIAL (pb5071_sort_merge_entry_organization)."
+}

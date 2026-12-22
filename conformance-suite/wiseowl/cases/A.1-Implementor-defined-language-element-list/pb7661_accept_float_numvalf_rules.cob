@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7661_accept_float_numvalf_rules
-      *> rules: [DOC-A.1-1]
+      *> rules: [DOC-A.1-1, 2014-DOC-A.1-1]
       *> accept: {from: 2014}
       *> stdin: pb7661_accept_float_numvalf_rules.txt
       *> source-format: fixed

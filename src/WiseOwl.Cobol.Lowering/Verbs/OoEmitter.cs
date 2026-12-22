@@ -28,6 +28,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// <paramref name="ifaceRecords"/>): this emitter transcribes it and never encodes one.</para></summary>
 internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     ProgramEmitter program,
+    MethodResolutionTable resolution,
     IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> ifaceData,
     IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> ifaceRecords,
     IReadOnlyList<AdapterPair> adapters,
@@ -345,14 +346,14 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         EmitStmt Describe(string name, EmitExpr descriptor, string note) => b.Commented(b.Do(b.Call(RuntimeRefs.ExternalStore.Describe, null, Text(unitPath), Text(name),
             b.Convert(descriptor, RuntimeRefs.Types.ExternalDescriptor, ConversionKind.Reference), Mask())), note);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        foreach (var ext in data.Linkage.ExternalBackings)
+        foreach (var ext in ExternalRecordDescription.DescribedBy(data))
         {
-            // §2023:13.18.22.4 GR6: the ONE description of the record, the one the compile-time agreement compares too
-            // (CallExternalBacking.Descriptor); its VALUE identity is the RECORD NAME's own VALUE clause
+            // §2023:13.18.22.4 GR6: the ONE description of the record, the one the compile-time agreement compares too, each record of
+            // an external file under its own name (GR5); its VALUE identity is the RECORD NAME's own VALUE clause
             // specification, not the subordinate items' clauses.
             var d = ext.Descriptor;
             EmitExpr byteCount = d.ByteCount is { } bc ? b.New(RuntimeRefs.Nullable_1.New.On(int32), b.Constant(int32, bc)) : b.Constant(nullableInt, null);
-            body.Add(Describe(ext.ExternalName, b.New(RuntimeRefs.ExternalRecordDescriptor.New, byteCount, Text(d.ValueImage), Text(d.StrongTypeKey), b.Constant(flag, d.ConstantRecord)),
+            body.Add(Describe(ext.Name, b.New(RuntimeRefs.ExternalRecordDescriptor.New, byteCount, Text(d.ValueImage), Text(d.StrongTypeKey), b.Constant(flag, d.ConstantRecord)),
                 "§2023:14.8.4.3 / §2023:13.18.22.4 GR6"));
         }
         foreach (var f in data.Files.Declared.Where(f => f.IsExternal))
@@ -659,7 +660,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// class's instance interface (§2023:9.3.8.2.1 — the class's own and the inherited, first in <see cref="OoClassSymbol.Lineage"/>
     /// order), the factory interface every method of its factory interface, each with the signature the method's own type
     /// declares, except its return type, which is the C# return type of the method it overrides at the root of its override
-    /// chain (<see cref="OverriddenRoot"/>): C# implements an interface member through an override's overridden member, so a
+    /// chain (<see cref="OoMethodSymbol.OverriddenRoot"/>): C# implements an interface member through an override's overridden member, so a
     /// copy whose slot is another superclass's override of the same root, with its own covariant return type, implements it
     /// too. Each extends the interfaces of the carried classes it inherits from and the interfaces the class's half implements
     /// (its IMPLEMENTS, and those of every class of its lineage that is not carried: §2023:11.8.4 GR2, the conformance closure), so a
@@ -688,7 +689,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             {
                 if (!seen.Add(m.RosterKey)) continue;
                 // METHOD-ID m of its owner (§2023:9.3.8.2.1): the signature of the method's own type, its return type that of the root of its override chain
-                members.Add(OoSignatureNodes.Abstract(b, m, OverriddenRoot(m), record: null, hides: hidden.Contains(m.RosterKey)));
+                members.Add(OoSignatureNodes.Abstract(b, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.RosterKey)));
             }
             types.Add(b.Stamp(new TypeDecl(name, TypeDeclKind.Interface, Visibility.Public, [.. baseNames.Select(CarrierTypes.OfInterface)], members.ToImmutable(), [])));
         }
@@ -697,14 +698,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary><paramref name="iface"/> and every interface it inherits, directly or indirectly (§2023:11.6.4 GR2).</summary>
     private static IEnumerable<OoInterfaceSymbol> InterfaceClosure(OoInterfaceSymbol iface) => iface.Inherits.SelectMany(InterfaceClosure).Prepend(iface);
-
-    /// <summary>The method at the root of <paramref name="m"/>'s override chain: the one it overrides, through every
-    /// <see cref="OoMethodSymbol.OverrideOf"/>, that overrides nothing (<paramref name="m"/> itself when it overrides nothing).</summary>
-    internal static OoMethodSymbol OverriddenRoot(OoMethodSymbol m)
-    {
-        while (m.OverrideOf is { } overridden) m = overridden;
-        return m;
-    }
 
     /// <summary>The emit-into-a-type parameterization, realized (deep-dive Summary): ONE routine renders
     /// fields + methods + dispatch into a named type — called for the instance class and the factory class
@@ -776,6 +769,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     .Select(t => t.Method).ToHashSet()
                 : [];
             bool everyTarget = _frame is { Publishes: true };
+            // The names for which the class has several methods an invocation can bind (§2023:9.3.6), which its own type selects among.
+            var selectors = _frame is { Position: 0 } own ? own.Stack.UniversalSearches.Where(s => s.Factory == own.Factory && s.Methods.Count > 1).Select(s => s.Methods).ToList() : [];
             var slots = new EmitBuilder();
             using var slotFamily = slots.Family(EmitFamily.ObjectOrientedUnits);
             for (int i = 0; i < roster.Count; i++)
@@ -788,8 +783,10 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 }
                 string target = NamingConvention.SuperTargetName(roster[i].Owner, roster[i].ClrName);
                 classMembers.Add(EmitMethod(bound, roster[i], bound.Methods![i], fields, record: null, superTarget: target));
-                if (slot) classMembers.Add(SuperTargetSlot(slots, self, roster[i], target, methodRecords?[i]));
+                if (selectors.Find(s => ReferenceEquals(s[0], roster[i])) is { } presented) classMembers.Add(MethodSelector(slots, self, presented, methodRecords?[i]));
+                else if (slot) classMembers.Add(SuperTargetSlot(slots, self, roster[i], target, methodRecords?[i]));
             }
+            foreach (var presented in selectors.Where(s => !roster.Contains(s[0]))) classMembers.Add(MethodSelector(slots, self, presented, record: null));
             foreach (var entry in SuperEntries(slots, self)) classMembers.Add(entry);
             // the members that evaluate the clause operands' subscripts the half's code named (ClauseSubscriptMembers), once every method is emitted
             using (Ctx.Tree!.Builder.Family(EmitFamily.ObjectOrientedUnits)) classMembers.AddRange(U.ClauseSubscripts.TakeMembers(Ctx.Tree!.Builder));
@@ -933,6 +930,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var parameters = OoSignatureNodes.Parameters(checks, m, record);
             var accessor = ImmutableArray.CreateBuilder<EmitStmt>();
             // An accessor is a method activation too (§2023:14.9.23.4 GR7d) — its external-item check precedes its body.
+            if (superTarget is null) accessor.AddRange(Matched(checks, m, () => InvocationOf(checks, parameters)));
             if (MethodExternalCheck(checks, m) is { } check) accessor.Add(checks.Do(check));
             if (m.Accessor == 'G')
                 // PROPERTY GET (§2023:13.18.42.4 GR1): the subject's value
@@ -972,14 +970,19 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             EmitExpr Omitted(OoFormal f) => Parameter(3 * FormalIndex(f) + 2);
             EmitExpr Present(OoFormal f) => b.Unary(UnaryOp.Not, Omitted(f));
             EmitExpr CarrierValue(OoFormal f) => b.Call(RuntimeRefs.ManagedPointer_1.get_Value.On(OoSignatureNodes.FormalCrossingType(f.Item)), Carrier(f));
-            EmitStmt StoreCarrier(OoFormal f, EmitExpr value) => b.Do(b.Call(RuntimeRefs.ManagedPointer_1.set_Value.On(OoSignatureNodes.FormalCrossingType(f.Item)), Carrier(f), value));
+            // A variable-length group's carrier has the length the invoking element gave it, which this method's may differ from (§2023:9.3.8.2.3).
+            EmitStmt StoreCarrier(OoFormal f, EmitExpr value) => OoVarGroupCarried(f.Item) ? b.Do(b.Call(RuntimeRefs.VarGroupConversion.StoreBack, null, Carrier(f), value)) : b.Do(b.Call(RuntimeRefs.ManagedPointer_1.set_Value.On(OoSignatureNodes.FormalCrossingType(f.Item)), Carrier(f), value));
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             // ⛔ THE METHOD IS ITS OWN SOURCE ELEMENT: its declaratives, handlers,
             // automatic propagation, header RAISING census and formals are in force for its whole body, over the class half's,
             // and the end of this block restores the half's by construction (ElementEmissionScope.OfMethod).
             using var methodElement = Ctx.EnterElement(ElementEmissionScope.OfMethod(Ctx.Element, m, boundMethod, bound));
-            var methodName = b.Constant(Str, m.Name.ToUpperInvariant());
-            var className = b.Constant(Str, m.Owner.Name.ToUpperInvariant());
+            // The names as their METHOD-ID and CLASS-ID paragraphs write them: what MODULE-NAME returns, as it returns a program's
+            // PROGRAM-ID (§2023:15.65.4 RV4; docs/CONFORMANCE.md DOC-A.1-135).
+            var methodName = b.Constant(Str, m.Name);
+            var className = b.Constant(Str, m.Owner.Name);
+            // GR7b's other half first: the method the object's class binds is this one, or no method is found (§2023:9.3.6 6)).
+            if (superTarget is null) body.AddRange(Matched(b, m, () => Parameter(parameters.Length - 1)));
             // §2023:14.9.23.4 GR7b: "If the method is not found or the resources necessary to execute the
             // method are not available, the EC-OO-METHOD exception condition is set to exist, the method invocation is not
             // successful" — the resource is the stack the activation needs (ActivationStack), asked first, as GR7 b)
@@ -1306,11 +1309,11 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // A method with no statements to run has no dispatch, so its copy-out is the plain store-back here.
             activation.AddRange(copyOut);
             // RETURNING (§2023:14.9.23.4 GR8) — a Tier-B REDEFINES canonical returns its string backing, as above. A method whose C# return type is not its RETURNING item's
-            // crossing type (an interface-typed item overriding a class-typed one, OoSignatureNodes.ReturnProjection) converts at the return.
+            // crossing type (an object reference of an overriding method, OoSignatureNodes.ReturnProjection) converts at the return.
             if (m.Binding!.Returning is { } r)
             {
                 var result = MethodBoundaryValue(fields, r, "OO method RETURNING delivery");
-                var projected = OoSignatureNodes.ReturnProjection(m).Type;
+                var projected = OoSignatureNodes.ReturnProjection(m);
                 activation.Add(b.Commented(b.Return(EmitTypeText.Same(projected, OoSignatureNodes.CrossingType(r)) ? result : b.Convert(result, projected, ConversionKind.Reference)),
                     "the invocation result (§2023:14.9.23.4 GR8)"));
             }

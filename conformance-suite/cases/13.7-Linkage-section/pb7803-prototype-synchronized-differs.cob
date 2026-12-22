@@ -1,0 +1,48 @@
+      *>--- conformance-case
+      *> id: pb7803-prototype-synchronized-differs
+      *> rules: [SR-13.7.3-2, 2002-SR-13.6.2-2, 2014-SR-13.7.2-2]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> ISO SR2 of the linkage section (2002 13.6.2, 2014 13.7.2, 2023
+      *> 13.7.3): "The description of the formal parameters and the
+      *> returning item that appear in the linkage section of a
+      *> function prototype or a program prototype shall match the
+      *> description of the formal parameters and the returning item in
+      *> the corresponding function definition or program definition".
+      *> The prototype's L-A has the SYNCHRONIZED clause and the
+      *> definition's D-A does not, so the descriptions do not match.
+      *> The control is pb7803_prototype_synchronized_same.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7803P IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L-A PIC X(3) SYNC.
+       PROCEDURE DIVISION USING L-A.
+       END PROGRAM PB7803P.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7803PM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM PB7803P.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W-A PIC X(3) SYNC VALUE "ABC".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL PB7803P USING W-A
+           DISPLAY "W-A=" W-A
+           STOP RUN.
+       END PROGRAM PB7803PM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7803PD AS "PB7803P".
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 D-A PIC X(3).
+       PROCEDURE DIVISION USING D-A.
+       P-MAIN.
+           DISPLAY "D-A=" D-A
+           MOVE "XYZ" TO D-A
+           GOBACK.
+       END PROGRAM PB7803PD.

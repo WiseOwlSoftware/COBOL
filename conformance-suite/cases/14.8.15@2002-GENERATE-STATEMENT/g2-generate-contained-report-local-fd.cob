@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-generate-contained-report-local-fd
-      *> rules: [2002-SR-14.8.15.2-4]
+      *> rules: [2002-SR-14.8.15.2-4, 2014-SR-14.9.15.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

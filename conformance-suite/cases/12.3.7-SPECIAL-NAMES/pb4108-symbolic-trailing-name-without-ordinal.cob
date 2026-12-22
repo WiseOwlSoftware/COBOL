@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4108-symbolic-trailing-name-without-ordinal
-*> rules: [SR-12.3.7.3-16]
+*> rules: [SR-12.3.7.3-16, 2014-FMT-12.3.6.1]
 *> source-format: free
 *> portable: unverified
 *>---

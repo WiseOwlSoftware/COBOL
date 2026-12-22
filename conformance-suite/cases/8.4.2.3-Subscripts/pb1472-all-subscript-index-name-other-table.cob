@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1472-all-subscript-index-name-other-table
-      *> rules: [SR-8.4.2.3.3-4]
+      *> rules: [SR-8.4.2.3.3-4, 2014-SR-8.4.1.2.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2acc01_merge_giving_random
-      *> rules: [2002-SR-12.3.4.4.2-1]
+      *> rules: [2002-SR-12.3.4.4.2-1, 2014-SR-12.4.4.4.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

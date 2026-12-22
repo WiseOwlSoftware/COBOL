@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb553_table_value_signed_subscript
-*> rules: [SR-13.18.63.3-19]
-*> accept: [2002]
+*> rules: [SR-13.18.63.3-19, 2014-SR-13.18.63.2-16]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

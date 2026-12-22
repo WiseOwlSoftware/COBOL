@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_3_3_2_4-3
-      *> rules: [GR-8.3.3.2.4-3]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.3.3.2.4-3, 2014-GR-8.3.1.2.1.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.3.3.2.4 GR3 (Alphanumeric literals). An output test:

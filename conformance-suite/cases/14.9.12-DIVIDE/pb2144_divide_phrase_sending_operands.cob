@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb2144_divide_phrase_sending_operands
-      *> rules: [FMT-14.9.12.2, GR-14.9.12.4-1, GR-14.9.12.4-7, GR-14.9.12.4-2]
-      *> accept: [85, 2002]
+      *> rules: [FMT-14.9.12.2, GR-14.9.12.4-1, GR-14.9.12.4-7, GR-14.9.12.4-2,
+      *>    2014-GR-14.9.11.3-2, 2014-GR-14.9.11.3-5,
+      *>    2014-GR-14.9.11.3-6]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB2144 - the INTO and BY operand of every DIVIDE GIVING format is ONE sending

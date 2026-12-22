@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1431-linage-counter-report-source-bare
-*> rules: [SR-8.4.3.14.3-1]
+*> rules: [SR-8.4.3.14.3-1, 2014-SR-8.4.2.14.2-1, 2014-GR-13.18.34.3-7]
 *> source-format: free
 *> portable: unverified
 *>---

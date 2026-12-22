@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.2-4",
+ "rule-digest": "6ca222e2d0a1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#assignTarget; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Text",
+ "test-ref": "conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4; conformance:cases/8.3.3.2-Alphanumeric-literals/pb1078_assign_hex_and_concat_literal; conformance-test:AssignConstantNameTests.ConstantOfTheWrongShape_IsRefusedUnderSR4; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-2; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-4; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-5; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-6",
+ "notes": "§2014:12.4.4.2 SR4 \"Literal-1 shall be an alphanumeric literal and shall be\". literal-1 shall be alphanumeric, not figurative, not zero-length: ALL literal, boolean, figurative, national, numeric and zero-length each refused alone (placed, COBOL2645); hexadecimal and concatenated alphanumeric accepted (pb1078_assign_hex_and_concat_literal); a constant-name of the wrong shape (AssignConstantNameTests.ConstantOfTheWrongShape_IsRefusedUnderSR4)."
+}

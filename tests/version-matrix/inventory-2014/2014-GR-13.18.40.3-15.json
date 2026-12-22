@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.3-15",
+ "rule-digest": "05ecd6e001a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2pic01_cd_record_picture-ws; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-15",
+ "notes": "Arms: numeric-edited (REPLACING NUMERIC-EDITED replaces L4: E1=[  7.00] L4 line); not a numeric operand (ADD 1 TO the locale item refused COBOL1675). Fixed point: 7.00 has the two picture decimals."
+}

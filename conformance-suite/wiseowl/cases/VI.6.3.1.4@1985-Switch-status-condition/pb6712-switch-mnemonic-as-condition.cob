@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6712-switch-mnemonic-as-condition
-      *> rules: [1985-SR-VI.6.3.1.4-p1]
+      *> rules: [1985-SR-VI.6.3.1.4-p1, 2014-SR-8.4.3.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

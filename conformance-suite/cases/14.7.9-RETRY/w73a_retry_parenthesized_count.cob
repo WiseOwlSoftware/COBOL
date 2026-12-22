@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w73a_retry_parenthesized_count
-      *> rules: [FMT-14.7.9.2]
+      *> rules: [FMT-14.7.9.2, 2014-FMT-14.9.47.1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5577-content-entry-descending
-      *> rules: [SR-13.18.63.3-38, SR-13.18.63.3-36]
+      *> rules: [SR-13.18.63.3-38, SR-13.18.63.3-36,
+      *>    2014-SR-13.18.63.2-31]
       *> source-format: fixed
       *> portable: unverified
       *>---

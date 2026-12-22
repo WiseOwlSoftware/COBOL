@@ -30,6 +30,7 @@ if ($steps[-1].Ok) {
     }
 }
 Invoke-Step 'doc audits' { & $PY scripts/doc_audits.py --check }
+Invoke-Step 'iso rule chains' { & $PY scripts/spec/iso_rule_chains.py --check }
 Invoke-Step 'work register' { & $PY scripts/spec/work.py check }
 
 $red = @($steps | Where-Object { -not $_.Ok } | ForEach-Object Name)

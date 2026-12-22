@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-12_4_5_13_3-3
-      *> rules: [SR-12.4.5.13.3-3]
-      *> accept: {from: 2023}
+      *> rules: [SR-12.4.5.13.3-3, 2014-SR-12.4.4.12.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.13.3 SR3 (RELATIVE KEY clause). An output test:

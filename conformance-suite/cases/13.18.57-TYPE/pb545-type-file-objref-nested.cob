@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb545-type-file-objref-nested
-*> rules: [SR-13.18.57.3-8]
+*> rules: [SR-13.18.57.3-8, 2014-SR-13.18.57.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

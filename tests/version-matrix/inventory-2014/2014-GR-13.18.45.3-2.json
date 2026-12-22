@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.45.3-2",
+ "rule-digest": "ff9e5d272a83",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#PlaceForRenames; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass",
+ "test-ref": "conformance:cases/13.16.43@2002-RENAMES-CLAUSE/2002-GR-13_16_43_3-2; conformance:cases/13.16-Data-description/l1_renames_through_thru",
+ "notes": "§2014:13.18.45.3 GR2. A1 THRU G1 ends at the last elementary item of a group (ABCDEF), G1 THRU D1 starts at its first (CDEFGH), elementary ends and alphanumeric MOVE are in l1_renames_through_thru."
+}

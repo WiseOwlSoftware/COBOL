@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.5.3-3",
+ "rule-digest": "6b1257424563",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Deref; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#DataPtrNullError",
+ "test-ref": "conformance:cases/13.18.5@2014-BASED-clause/2014-GR-13_18_5_3-3; conformance:cases/13.18.5-BASED/ec_data_ptr_null; conformance:cases/13.18.5-BASED/pb7693_file_status_based_null_address",
+ "notes": "§2014:13.18.5.3 GR3. A reference to a based entry or a subordinate of it while its address is NULL raises EC-DATA-PTR-NULL: the subject referenced directly (ec_data_ptr_null) and as a FILE STATUS item (pb7693_file_status_based_null_address); the subject and a subordinate item as senders and receivers (the placed program)."
+}

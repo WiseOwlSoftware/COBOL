@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-12_4_5_2-10
-      *> rules: [SR-12.4.5.2-10]
-      *> accept: {from: 2023}
+      *> rules: [SR-12.4.5.2-10, 2014-SR-12.4.4.2-10]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.2 SR10 (File control entry). An output test: the

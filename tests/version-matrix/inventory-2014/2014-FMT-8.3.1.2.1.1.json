@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.3.1.2.1.1",
+ "rule-digest": "aa4c52be18cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#STR_BODY; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#HEX_BODY; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#nonNumericLiteral; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#GateFormat",
+ "test-ref": "conformance:cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/2002-FMT-8_3_1_2_1_1; conformance:cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002_alnum_literal_forms; conformance:cases/8.3.3.2-Alphanumeric-literals/pb1545_hex_alphanumeric_literal; conformance:cases/8.3.3.2-Alphanumeric-literals/pb425_zero_length_literal_move; conformance:cases/8.3.3.2-Alphanumeric-literals/r03_hexadecimal_national_and_boolean_literals; conformance:cases/8.3.3.2-Alphanumeric-literals/pb895_zero_length_literal; conformance:cases/8.3.3.2-Alphanumeric-literals/w73a-hex-literal-non-hex-digit; conformance:cases/8.3.3.2-Alphanumeric-literals/r03-hex-literal-digit-grouping",
+ "notes": "§2014:8.3.1.2.1.1 general format. Quotation and apostrophe delimiters with a doubled quote: g2002_alnum_literal_forms; empty literal in quotation marks: pb425_zero_length_literal_move, in apostrophes: pb895_zero_length_literal; X\"...\" and X'...': g2002_alnum_literal_forms and pb1545_hex_alphanumeric_literal; empty hexadecimal: r03_hexadecimal_national_and_boolean_literals; a character that is no hexadecimal digit refused: w73a-hex-literal-non-hex-digit (COBOL2630); wrong digit grouping: r03-hex-literal-digit-grouping (COBOL1635)."
+}

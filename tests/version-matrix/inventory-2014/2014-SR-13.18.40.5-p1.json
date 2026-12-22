@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.5-p1",
+ "rule-digest": "2b9cb6fcb3e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-SR-13.18.40.5-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-SR-13.18.40.5-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence tells the reader that an 'x' in Tables 11 and 12 is not the whole permission; each further restriction is its own rule with its own row (§2014:13.18.40.5 p1)."
+}

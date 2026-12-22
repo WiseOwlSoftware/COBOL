@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-class-boolean-on-numeric-edited
-      *> rules: [2002-SR-8.8.4.1.3.2-4]
+      *> rules: [2002-SR-8.8.4.1.3.2-4, 2014-SR-8.8.4.1.3.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

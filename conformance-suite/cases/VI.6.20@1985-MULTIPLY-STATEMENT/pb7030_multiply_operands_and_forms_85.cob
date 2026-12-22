@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb7030_multiply_operands_and_forms_85
       *> rules: [1985-SR-VI.6.20.3-1, 1985-SR-VI.6.20.3-2,
-      *>     1985-SR-VI.6.20.3-3, 1985-FMT-VI.6.20.2]
-      *> accept: [85]
+      *>     1985-SR-VI.6.20.3-3, 1985-FMT-VI.6.20.2,
+      *>    2014-FMT-14.9.25.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.20.3 SR1 - each identifier is a numeric elementary

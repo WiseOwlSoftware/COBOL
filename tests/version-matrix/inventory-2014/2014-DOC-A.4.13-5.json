@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.13-5",
+ "rule-digest": "bf5ca14188a1",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.13-5; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder",
+ "test-ref": "conformance:cases/13.18.41-PRESENT-WHEN/pb5577-validate-present-when",
+ "notes": "§2014:A.4.13 item 5. Claimed. PRESENT WHEN in validation: pb5577-validate-present-when."
+}

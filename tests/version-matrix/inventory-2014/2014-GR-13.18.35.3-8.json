@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.35.3-8",
+ "rule-digest": "b6de16b68307",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
+ "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms",
+ "notes": "Final line number is LINE-COUNTER after the last line (pb484 7); NEXT GROUP then alters it (forms: PH on line 3 instead of 2 after RH NEXT GROUP PLUS 1)."
+}

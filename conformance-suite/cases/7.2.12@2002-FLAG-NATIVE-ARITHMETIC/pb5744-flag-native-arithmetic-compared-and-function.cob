@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb5744-flag-native-arithmetic-compared-and-function
-*> rules: [2002-GR-7.2.12.3-1, 2002-GR-7.2.12.3-2, 2002-GR-7.2.12.3-3]
-*> accept: [2002]
+*> rules: [2002-GR-7.2.12.3-1, 2002-GR-7.2.12.3-2, 2002-GR-7.2.12.3-3,
+*>    2014-GR-7.3.13.3-1, 2014-GR-7.3.13.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> kb/Work PB5744. §2002:7.2.12.3 GR2 enables flagging of "any operation that uses or has the potential to use native

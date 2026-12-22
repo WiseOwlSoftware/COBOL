@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2727: class 'PB7803C2', property 'VAL' (get property method of 'PB7803C2', set property method of 'PB7803C2'): the RETURNING item of the get property method ('LK-R') and the USING parameter of the set property method ('LK-V') are groups"}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.13.3-1",
+ "rule-digest": "41ad90faaa49",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs",
+ "test-ref": "conformance:cases/14.9.14-EXIT/l1_exit_format1_common_endpoint",
+ "notes": "§2014:14.9.13.3 GR1. A bare EXIT anchors PERFORM THRU and GO TO with no effect; an extra transfer or line changes the output."
+}

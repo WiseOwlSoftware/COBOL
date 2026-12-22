@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb404-exit-program-in-global-declarative
-      *> rules: [SR-14.9.14.3-2]
+      *> rules: [SR-14.9.14.3-2, 2014-SR-14.9.13.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

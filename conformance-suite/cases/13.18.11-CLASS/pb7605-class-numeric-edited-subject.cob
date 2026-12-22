@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7605-class-numeric-edited-subject
-      *> rules: [SR-13.18.11.3-1, GR-13.18.11.4-3]
+      *> rules: [SR-13.18.11.3-1, GR-13.18.11.4-3, 2014-SR-13.18.11.2-1]
       *> accept: {from: 2014}
       *> requires: [A.4.14]
       *> source-format: fixed

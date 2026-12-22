@@ -7,7 +7,7 @@
 *>---
 *> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work PB2918 - the NATIVE statement whose expression carries a
-      *>   floating-point LITERAL evaluates on the standard-decimal
+      *>   NUMVAL value evaluates on the standard-decimal
       *>   intermediate (CONFORMANCE.md DOC-A.1-82: the lane is the
       *>   implementor's determination under 8.8.1.3, 34 significant
       *>   digits), and a 16-byte binary container operand enters that
@@ -19,11 +19,11 @@
       *>
       *>   S PIC S9(19) COMP-5 = -2**127 =
       *>   -170141183460469231731687303715884105728 (39 digits).
-      *>   S + 0.5E0: S enters as -170141183460469231731687303715884100000,
+      *>   S + FUNCTION NUMVAL ("0.5"): S enters as -170141183460469231731687303715884100000,
       *>   the sum -...099999.5 rounds away to the same 34-digit value, and
       *>   R (container -2**127 .. 2**127-1) holds it: stored, low 19 digits
       *>   -1687303715884100000.  The unrounded lift reported a size error.
-      *>   S + S * 0.5E0 = 1.5 * S = -2.55E+38 is outside every
+      *>   S + S * FUNCTION NUMVAL ("0.5") = 1.5 * S = -2.55E+38 is outside every
       *>   container: 14.7.5 case 3, size error, R unchanged.  (Before the
       *>   fix the unrounded significand wrapped and a stored value came
       *>   back with NOT ON SIZE ERROR.)
@@ -38,12 +38,12 @@
        PROCEDURE DIVISION.
        MAIN.
            MOVE X"80000000000000000000000000000000" TO GX.
-           COMPUTE R = S + 0.5E0
+           COMPUTE R = S + FUNCTION NUMVAL ("0.5")
                ON SIZE ERROR DISPLAY "S+0.5 size error"
                NOT ON SIZE ERROR DISPLAY "S+0.5 R " R
            END-COMPUTE.
            MOVE 7 TO R.
-           COMPUTE R = S + S * 0.5E0
+           COMPUTE R = S + S * FUNCTION NUMVAL ("0.5")
                ON SIZE ERROR DISPLAY "1.5S size error"
                NOT ON SIZE ERROR DISPLAY "1.5S R " R
            END-COMPUTE.

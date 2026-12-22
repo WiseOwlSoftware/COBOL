@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3212-external-fd-key-positions-differ
-      *> rules: [GR-12.4.5.3-1]
+      *> rules: [GR-12.4.5.3-1, 2014-GR-12.4.4.3-1]
       *> source-format: fixed
       *>---
       *> kb/Work PB3212 review R1-1 (b). ISO 2023 14.8.4.2: the relative

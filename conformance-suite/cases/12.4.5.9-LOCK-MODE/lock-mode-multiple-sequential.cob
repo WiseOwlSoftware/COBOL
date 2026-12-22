@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: lock-mode-multiple-sequential
-*> rules: [SR-12.4.5.9.3-2]
+*> rules: [SR-12.4.5.9.3-2, 2014-SR-12.4.4.8.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

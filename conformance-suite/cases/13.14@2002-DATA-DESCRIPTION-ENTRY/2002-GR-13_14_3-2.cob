@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_14_3-2
-      *> rules: [2002-GR-13.14.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.14.3-2, 2014-GR-13.16.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.14.3 GR2 (Data description entry). An output test: the

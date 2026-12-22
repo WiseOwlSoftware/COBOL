@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1216_recursive_initial_pointer_lifetime
-*> rules: [GR-13.18.5.4-4]
-*> accept: [2002]
+*> rules: [GR-13.18.5.4-4, 2014-GR-13.18.5.3-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1216 - pointer lifetime for RECURSIVE (static WS, per-

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-bool-condition-length-8
-*> rules: [SR-8.8.4.3.3-1]
+*> rules: [SR-8.8.4.3.3-1, 2014-SR-8.8.4.1.2.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

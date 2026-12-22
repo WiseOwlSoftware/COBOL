@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1361_directive_in_format_in_effect
-      *> rules: [GR-6.5-1, GR-7.3.24.3-4, 2002-GR-7.2.18.2-4]
-      *> accept: [2002]
+      *> rules: [GR-6.5-1, GR-7.3.24.3-4, 2002-GR-7.2.18.2-4,
+      *>    2014-GR-6.5-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

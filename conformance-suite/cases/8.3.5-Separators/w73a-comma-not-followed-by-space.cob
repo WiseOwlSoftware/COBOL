@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w73a-comma-not-followed-by-space
-      *> rules: [SR-8.3.5-2]
+      *> rules: [SR-8.3.5-2, 2014-SR-8.3.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -263,6 +263,7 @@ WRITE STATUS 48
 - [COBOL2026](../../../../reference/diagnostics/cobol2026/) (error): LINAGE-COUNTER is referenced as a receiving operand.
 - [COBOL2121](../../../../reference/diagnostics/cobol2121/) (error): An explicitly referenced procedure-name does not identify exactly one procedure.
 - [COBOL5997](../../../../reference/diagnostics/cobol5997/) (error): LINAGE-COUNTER is referenced although no file description entry contains a LINAGE clause, or unqualified although more…
+- [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 <!-- /generated:diagnostics -->
 
 ## Proven by

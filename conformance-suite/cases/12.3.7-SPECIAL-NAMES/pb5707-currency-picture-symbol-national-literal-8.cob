@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5707-currency-picture-symbol-national-literal-8
-      *> rules: [SR-12.3.7.3-26]
+      *> rules: [SR-12.3.7.3-26, 2014-SR-12.3.6.2-20]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

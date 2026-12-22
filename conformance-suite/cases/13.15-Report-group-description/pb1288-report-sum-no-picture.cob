@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1288-report-sum-no-picture
-*> rules: [SR-13.15.3-12]
+*> rules: [SR-13.15.3-12, 2014-SR-13.15.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

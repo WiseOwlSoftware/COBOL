@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: gn1-data-address-receiving-set-up-by
-      *> rules: [SR-8.4.3.11.3-5]
+      *> rules: [SR-8.4.3.11.3-5, 2014-SR-8.4.2.11.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

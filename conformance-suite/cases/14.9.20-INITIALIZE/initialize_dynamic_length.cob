@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: initialize_dynamic_length
-*> rules: [GR-14.9.20.4-7]
+*> rules: [GR-14.9.20.4-7, 2014-DOC-A.4.4-1, 2014-FMT-13.18.19.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

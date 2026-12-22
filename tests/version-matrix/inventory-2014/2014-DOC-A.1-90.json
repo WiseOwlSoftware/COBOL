@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-90",
+ "rule-digest": "e8773174688b",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-90; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#TryGet; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs",
+ "test-ref": "conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/pb1531-ec-imp-suffix-raise; conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/pb1531-ec-imp-suffix-turn; conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/pb1531-ec-imp-suffix-use; conformance:cases/A.1-Implementor-defined-language-element-list/l1_dns_a1_99_ec_imp_level2_valid",
+ "notes": "§2014:A.1 item 90. Not provided: the three refusal records include 2014 (COBOL0711); the valid-level-2 case prints EC-IMP-L2=OK."
+}

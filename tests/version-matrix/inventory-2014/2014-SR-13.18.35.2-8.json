@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.35.2-8",
+ "rule-digest": "c4ca8e9879d5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineClauses",
+ "test-ref": "conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-8-rh; conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-8-control; conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-8-pf; conformance:cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f30_05; conformance:cases/13.18.35-LINE/SR-13_18_35_3-8",
+ "notes": "§2014:13.18.35.2 SR8. NEXT PAGE is refused in a REPORT HEADING and in a PAGE FOOTING (placed cases, messages pinned) and accepted in CONTROL HEADING, CONTROL FOOTING and REPORT FOOTING (g85_f30_05, to be widened) and in DETAIL and REPORT FOOTING (SR-13_18_35_3-8, to be widened)."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_9_19_4-6
-      *> rules: [GR-14.9.19.4-6]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.19.4-6, 2014-GR-14.9.18.3-6]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.19.4 GR6 (IF statement). An output test: the program

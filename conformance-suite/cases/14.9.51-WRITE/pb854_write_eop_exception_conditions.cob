@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb854_write_eop_exception_conditions
-*> rules: [GR-14.9.51.4-27]
-*> accept: [2002]
+*> rules: [GR-14.9.51.4-27, 2014-GR-14.9.47.3-24]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        >>TURN EC-I-O-EOP EC-I-O-EOP-OVERFLOW CHECKING ON

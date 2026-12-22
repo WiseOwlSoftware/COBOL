@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb757-invoke-omitted-not-optional
-*> rules: [GR-14.2.3-3, SR-14.9.23.3-18]
+*> rules: [GR-14.2.3-3, SR-14.9.23.3-18, 2014-GR-14.2.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

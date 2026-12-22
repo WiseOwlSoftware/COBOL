@@ -241,8 +241,9 @@ internal sealed partial class ReportSectionEmitter
         // The prior-control save/compare/restore key is the item's CHARACTER IMAGE (§2023:13.18.16.4 GR3 —
         // representation-faithful for every category): read via the one boundary image read; the
         // restore decodes through StoreDisplay for a native numeric leaf (the NumericImagePlace shape),
-        // or splices the image for string-carried storage.
-        Func<EmitExpr, ImmutableArray<EmitStmt>> set = CallEmitter.CallPlaceIsString(place)
+        // or splices the image for string-carried storage. A reference-modified operand is a slice whatever carries its item (GR3,
+        // §2023:8.4.3.3.4 GR5), so its characters go back through the slice and never through the item's numeric profile.
+        Func<EmitExpr, ImmutableArray<EmitStmt>> set = place is RefModPlace || CallEmitter.CallPlaceIsString(place)
             ? v => [calls.BoundaryStore(place, v)]
             : v =>
             {
@@ -345,10 +346,13 @@ internal sealed partial class ReportSectionEmitter
     /// general rules of the ADD statement with the ON SIZE ERROR phrase or, in the case of an arithmetic expression,
     /// the COMPUTE statement with the ON SIZE ERROR phrase", and GR9 sums the addends together — so ONE addition is
     /// <c>ADD addend-1 … addend-n TO counter</c>: the addends' sum is the one initial evaluation
-    /// (<c>NumericRenderer.Fold</c>), combined with the counter's content at the WIDER of the two scales
+    /// (<c>NumericRenderer.Sum</c>), combined with the counter's content at the WIDER of the two scales
     /// and stored ONCE at the counter's scale with its capacity, its ROUNDED mode and its size-error test (the
     /// receiver's profile — GR1). The counter's content arrives as the closure's argument and the stored content is the
     /// closure's value. A null addend was refused at bind, and the closure then fails loudly rather than add nothing.
+    /// <para>The combination is the final transfer into the counter (<c>outermost</c>), so under ARITHMETIC IS STANDARD, whose techniques "used in handling … the SUM
+    /// clause" are standard arithmetic's (§2002:11.8.4.2 GR2), the standard intermediate data item is rounded to 31 digits as an ADD statement's is
+    /// (§2002:8.8.1.3.1.3 situation 3).</para>
     /// <para>⛔ A ROLLED ADDEND'S OWN VARYING COUNTERS (§2023:13.18.64.4 GR3): the SOURCE operand of the entry a rolled total (<paramref name="source"/>)
     /// adds may name a VARYING counter in scope at that entry, whose value is the entry's own occurrence's — a compose-local when the entry PRINTS. The
     /// addition runs when the entry's group is processed, so it declares the same locals for the occurrence it adds, by the ONE emission the compose uses
@@ -360,7 +364,7 @@ internal sealed partial class ReportSectionEmitter
         // The SUM clause is ONE operation of the arithmetic its addends put in force (§2002:8.8.1.3), decided at bind.
         using var arithmetic = sum.NativeArithmetic is { } native ? ctx.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;
         var rcv = new ReceiverContext(family.Scale, Real: false, sum.Rounding, Checks: SizeChecks.All,
-            IntegerDigits: Math.Max(0, (family.Register.Pic?.DigitPositions ?? 0) - family.Scale));
+            IntegerDigits: Math.Max(0, (family.Register.Pic?.DigitPositions ?? 0) - family.Scale), Rounded: sum.Rounded is not null);
         var list = addends.ToList();
         var counter = b.NewLocal("__c", Wide);
         var body = new List<EmitStmt>();
@@ -374,7 +378,7 @@ internal sealed partial class ReportSectionEmitter
             ? K.Loud(Wide, rejected)
             : addendExprs.Count == 0
                 ? Read(counter)
-                : NumericRenderer.StoreNode(num.Combine(new NumX(Read(counter), family.Scale), "+", num.Fold(addendExprs, rcv), rcv),
+                : NumericRenderer.StoreNode(num.SumInto(new NumX(Read(counter), family.Scale), "+", num.Sum(addendExprs, rcv, binaryResultants: false), rcv),
                     family.Scale, Tree.Places.Profile(family.Register), sum.Rounding, raiseOnSizeError: true);
         body.Add(b.Return(apply));
         return Closures.Lambda(b, [counter], [.. body], Apply, isStatic: false);

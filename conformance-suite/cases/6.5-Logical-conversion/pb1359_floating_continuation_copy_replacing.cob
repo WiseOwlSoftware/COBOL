@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1359_floating_continuation_copy_replacing
-      *> rules: [GR-6.5-8, SR-7.2.3.3-8]
-      *> accept: [2002]
+      *> rules: [GR-6.5-8, SR-7.2.3.3-8, 2014-GR-6.5-p1, 2014-GR-7.2-p6,
+      *>    2014-GR-6.5-8, 2014-SR-7.2.2.2-8]
+      *> accept: [2002, 2014]
       *> files: [PB1359BK.cpy]
       *> source-format: fixed
       *>---

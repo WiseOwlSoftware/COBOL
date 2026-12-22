@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-68",
+ "rule-digest": "b3c556ebe7d3",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-68; src/WiseOwl.Cobol.Runtime/IO/Sharing/RunUnitFileLock.cs#Take; src/WiseOwl.Cobol.Runtime/IO/Sharing/OfdRegionLocks.cs#Open; src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#OfSharingMode; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#TakeRunUnitFileLock; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#IsSharingRefusal; src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#IsHeldByAnother",
+ "test-ref": "unit:RunUnitFileLockDriftTests.ASecondRunUnitsOpenIsArbitratedByTable19; unit:FileLockPostureDriftTests.TheHostsShareModeSemanticsAreTheDocumentedOnes; unit:SharingFacilityEditionTests.AnOutsiderHoldingTheFile_RefusesWith30AtCobol85And61From2002",
+ "notes": "§2014:A.1 item 68. A file another process holds refuses an OPEN with 61; the host's share modes are the documented ones. The host-lock code has no arm that separates 2014 from 2023."
+}

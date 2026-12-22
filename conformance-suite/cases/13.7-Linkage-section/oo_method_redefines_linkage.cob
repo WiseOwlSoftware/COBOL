@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_method_redefines_linkage
-*> rules: [GR-13.7.4-4, 2002-GR-13.6.3-4]
-*> accept: [2002]
+*> rules: [GR-13.7.4-4, 2002-GR-13.6.3-4, 2014-GR-13.7.3-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:11.7 / §2023:13.18.44 / §2023:14.2.3 GR8 — a Tier-B REDEFINES canonical (NUM 9(4), redefined by NCHARS X(4))

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-pd-raising-other-class
-      *> rules: [2002-SR-14.1.2-7]
+      *> rules: [2002-SR-14.1.2-7, 2014-SR-14.2.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.8-p2",
+ "rule-digest": "c57fc4ae0f98",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.2.8-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.2.8-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The one sentence gives the name that other rules use for an item of category national and requires nothing; which items are of the category is carried by 2014-GR-8.5.2.8-1 to -4, and each use of the name has its own requirement (§2014:8.5.2.8 p2)."
+}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb500_format1_value_dynamic_table
-*> rules: [GR-13.18.38.4-16, GR-14.6.2.3.2-L2.6]
+*> rules: [GR-13.18.38.4-16, GR-14.6.2.3.2-L2.6, 2014-GR-13.18.63.3-9,
+*>    2014-GR-14.6.2.1.2.1-L2.5]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

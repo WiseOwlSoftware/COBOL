@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.7.3-6",
+ "rule-digest": "dfbf13c8eba6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/GR-11_7_4-6; conformance:cases/8.4.3.9-Object-property/oo_property_explicit_ref; conformance:cases/11.7-METHOD-ID/pb1449_interface_property",
+ "notes": "§2014:11.7.3 GR6. GET PROPERTY is the get method of property-name-1, in a class (oo_property_explicit_ref) and as an interface prototype (pb1449_interface_property); the value read through the property changes otherwise. The 2002 twin's pb5598 case is not used (ACTIVE-CLASS, refused at 2014)."
+}

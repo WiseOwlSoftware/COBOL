@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.18.3-7",
+ "rule-digest": "08c404699767",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs",
+ "test-ref": "conformance:cases/14.9.19-IF/l1_if_format2_arms",
+ "notes": "False without ELSE: GR7-C=0 and no GR7-T1; running the THEN changes both."
+}

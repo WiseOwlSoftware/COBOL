@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-9_3_6-L2_5
-      *> rules: [GR-9.3.6-L2.5]
-      *> accept: {from: 2023}
+      *> rules: [GR-9.3.6-L2.5, 2014-GR-9.3.6-L2.5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:9.3.6 GRL2.5 (Objects). An output test: the program must

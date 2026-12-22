@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_1-p2-falsepath-control
-      *> rules: [2002-SR-7.1-p2]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.1-p2, 2014-GR-7.2-p6]
+      *> accept: [2002, 2014]
       *> files: [FPLIB.cpy]
       *> source-format: fixed
       *>---

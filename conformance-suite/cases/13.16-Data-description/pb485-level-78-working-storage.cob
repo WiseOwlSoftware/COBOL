@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb485-level-78-working-storage
-*> rules: [SR-13.16.3-1, SR-13.18.33.3-5]
+*> rules: [SR-13.16.3-1, SR-13.18.33.3-5, 2014-SR-13.16.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

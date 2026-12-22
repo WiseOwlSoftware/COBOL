@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>What an OO source element's data binder is bound as (<c>Oo/OoDriver.ElementBinder</c>): a CLASS unit's half — the
-/// OBJECT paragraph, the FACTORY paragraph — or an INTERFACE definition. <see cref="OwnerClassName"/> is what
+/// OBJECT paragraph, the FACTORY paragraph — or an INTERFACE definition. <see cref="OwnerClass"/> is what
 /// <c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c> binds to — §2023:13.18.60.4 GR22e, the class of the object that
 /// invoked the containing method — and is null for an interface, which has no containing class.</summary>
-internal sealed record OoUnitRole(string? OwnerClassName);
+internal sealed record OoUnitRole(OoClassSymbol? OwnerClass);
 
 /// <summary>
 /// The OO half of the data binder (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), step 10 of the
@@ -48,13 +48,13 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// INVOKE BY REFERENCE (a bare object-data argument is assumed BY CONTENT instead, §2023:14.9.23.4 GR6a.2).</summary>
     public bool IsClassUnit => _role is not null;
 
-    /// <summary>The COBOL name of the class this binder's entries are written in — set once by <c>Oo/OoDriver</c>
+    /// <summary>The class this binder's entries are written in — set once by <c>Oo/OoDriver</c>
     /// for the instance and factory halves alike, null for a program/function unit and for an interface. It is what
     /// <c>USAGE OBJECT REFERENCE ACTIVE-CLASS</c> resolves to: §2023:13.18.60.4 GR22e makes the referenced object
     /// "of the same class as the object that was used to invoke the method in which this data description entry
     /// is specified", and §2023:13.18.60.3 SR16 guarantees such a containing class exists wherever the phrase is
     /// legal.</summary>
-    private string? OwnerClassName => _role?.OwnerClassName;
+    private OoClassSymbol? OwnerClass => _role?.OwnerClass;
 
     /// <summary>Every METHOD whose data this binder bound, in bind order — the roster whose procedure divisions
     /// the data-pointer pre-scan walks (a class unit's synthetic program carries no procedure division of its
@@ -202,7 +202,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // the reachable case — a method has no other sections, §2023:13.4.3 SR1 and friends being enforced by
             // OoDefinitionRules). A method PROTOTYPE of an interface definition IS a method definition (§2023:10.6.1
             // NOTE), so its linkage section is admitted — with NO containing class: the interface
-            // binder has no OwnerClassName, and the description is owner-less (ObjectRefDescriptor.ActiveClass).
+            // binder has no OwnerClass, and the description is owner-less (ObjectRefDescriptor.ActiveClass).
             if (!IsClassUnit)
             {
                 Edition.Error(DiagnosticCatalog.ObjectReferenceActiveClassPlacement, $"{entryWhere}: USAGE OBJECT "
@@ -215,7 +215,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             }
             if (BindingMethodScope is not null
                 ? section is not (EntrySection.LocalStorage or EntrySection.Linkage)
-                : OwnerClassName is null)   // object/factory data has a class; an interface has no data outside its prototypes
+                : OwnerClass is null)   // object/factory data has a class; an interface has no data outside its prototypes
             {
                 Edition.Error(DiagnosticCatalog.ObjectReferenceActiveClassPlacement, $"{entryWhere}: USAGE OBJECT "
                     + "REFERENCE ACTIVE-CLASS is written "
@@ -224,9 +224,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                     + "linkage or local-storage section of a method definition (ISO §2023:13.18.60.3 SR16)");
                 return ObjectRefDescriptor.Universal;
             }
-            var active = ObjectRefDescriptor.ActiveClass(OwnerClassName, factory);
-            return active with { Carried = OoClasses?.Names.ClassOf(active)?.IsCarried ?? false,
-                DisplayName = OwnerClassName is null ? null : OoClasses?.Names.DisplayNameOf(OwnerClassName) };
+            return OwnerClass?.ActiveClass(factory) ?? ObjectRefDescriptor.ActiveClass(containing: null, factory);
         }
 
         if (oru.className() is not { } written) return ObjectRefDescriptor.Universal;
@@ -279,7 +277,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // subordinate rules at all ("the object referenced by this data item shall implement interface-1").
             Edition.Error(interfacePhrase, $"{where} names the interface '{nameWritten}' with "
                 + (factory && only ? "the FACTORY OF and ONLY phrases" : factory ? "the FACTORY OF phrase" : "the ONLY phrase")
-                + " — those phrases belong to the object-class-name-1 alternative of the general format; the "
+                + $" — those phrases belong to the {Edition.Edition.ObjectClassName}-1 alternative of the general format; the "
                 + $"interface-name-1 alternative carries neither ({interfaceRule})");
         if (resolved.IsFormal) return ObjectRefDescriptor.FormalParameter(name, isInterface, factory, only) with { DisplayName = nameWritten };
         if (!resolved.Ok)
@@ -417,9 +415,16 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // The ANY LENGTH placement sweep, METHOD path (ISO §2023:13.18.2.3 SR2/SR3): the ONE sweep, over the method's own
         // local and linkage roots. An explicit METHOD-ID GET|SET PROPERTY (Accessor != '\0') is a property method; a
         // PROPERTY-clause-synthesized accessor clones object data, where the clause is already rejected.
-        ProcedureHeaderBinder.SweepAnyLength(Edition, m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots), m.Binding!.LinkageRoots,
-            m.Accessor != '\0' ? ProcedureHeaderOwner.PropertyMethod : ProcedureHeaderOwner.Method, header, prefix: where + ": ");
+        SweepAnyLength(m, m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots));
     }
+
+    /// <summary>The ANY LENGTH placement sweep (<see cref="ProcedureHeaderBinder.SweepAnyLength"/>) of entries of the method
+    /// <paramref name="m"/>.</summary>
+    internal void SweepAnyLength(OoMethodSymbol m, IEnumerable<DataItem> candidates) =>
+        ProcedureHeaderBinder.SweepAnyLength(Edition, candidates, m.Binding!.LinkageRoots,
+            m.Accessor != '\0' ? ProcedureHeaderOwner.PropertyMethod : ProcedureHeaderOwner.Method,
+            m.Binding!.Formals.Where(static f => !f.ByValue).Select(static f => f.Item), m.Binding!.Returning,
+            prefix: $"method '{m.DisplayName}': ");
 
     /// <summary>The GET accessor's header rule at the edition in force.</summary>
     private string GetAccessorRule => Edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR6", "§2023:11.7.3 SR6", y2014: "§2014:11.7.2 SR6");
@@ -474,29 +479,15 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         static bool IsActiveClassReference(DataItem? item) => item?.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass };
     }
 
-    /// <summary>The PROPERTY subjects <see cref="BindPropertyClauses"/> gave accessors.</summary>
-    private readonly List<DataItem> _propertySubjects = [];
-
-    /// <summary>SR3's qualification half again, over the FINISHED object (or factory) data: a TYPE or SAME AS clause gives its
-    /// subject subordinates (§2023:13.18.57.4 GR1), and only a type declaration's own are left out of the uniqueness of a name
-    /// (§2023:8.4.2.2.1 SR4), so a name that was unique among the written entries may need qualification among the described ones. Runs
-    /// after <c>BindResolve</c>, which composes them.</summary>
-    internal void CheckPropertySubjectNames(OoClassSymbol cls, bool factory)
-    {
-        var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(DataItem.SelfAndDescendantsOf).ToList();
-        foreach (var subject in _propertySubjects.Where(s => LinkageNames.NeedsQualificationAmong(s, objectItems)))
-        {
-            using var _ = Edition.At(subject);
-            Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"class '{cls.DisplayName}'{(factory ? " (FACTORY)" : "")}: property subject "
-                + $"'{subject.DisplayName}': {QualificationFault(subject, factory)}");
-        }
-    }
-
-    private static string QualificationFault(DataItem subject, bool factory) =>
-        $"the name '{subject.DisplayName}' is not unique in the {(factory ? "factory" : "object")} data, so a "
-            + "reference to it requires qualification; the PROPERTY clause may be specified only for an "
-            + "elementary item whose name does not require qualification for uniqueness of reference "
-            + "(ISO §2023:13.18.42.3 SR3)";
+    /// <summary>§2023:13.18.42.3 SR1, "The PROPERTY clause may be specified only in the working-storage section of a factory
+    /// definition or an instance definition", refused at an entry that writes the clause (<c>DataBinder.BindEntry</c>) or whose TYPE or
+    /// SAME AS clause, <paramref name="copiedBy"/>'s, brings it in (<see cref="BindPropertyClauses"/>).</summary>
+    internal void RefusePropertyPlacement(string entryWhere, string place, DataItem? copiedBy = null) =>
+        Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{entryWhere}: the PROPERTY clause "
+            + (copiedBy is null ? "is written in " : $"that the TYPE or SAME AS clause of '{copiedBy.DisplayName}' brings in stands in ") + place
+            + "; the PROPERTY clause may be specified only in the working-storage section of a factory "
+            + "definition or an instance definition ("
+            + Edition.Edition.CiteRuleFrom2002("§2002:13.16.40.2 SR1", "§2023:13.18.42.3 SR1", y2014: "§2014:13.18.42.2 SR1") + ")");
 
     /// <summary>SYNTHESIZE the accessor method symbols (D-P1 — the PINNED §2023:11.7.4 GR1a implementor naming
     /// <c>__GET_&lt;P&gt;</c>/<c>__SET_&lt;P&gt;</c>) for every OBJECT/FACTORY working-storage item that carries a
@@ -510,54 +501,70 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// two same-named items the accessor would bind whichever came first in tree order — a wrong answer, and the one
     /// SR3 exists to prevent. The §2023:13.18.42.3 screens asked here are the ones that need the finished object name
     /// space and ancestry: SR2 (subject to an OCCURS clause, by ancestry too), SR3's qualification half, SR5
-    /// (CONSTANT RECORD requires WITH NO SET) and SR6 (no ACTIVE-CLASS object reference). SR1 is <c>BindEntry</c>'s;
+    /// (CONSTANT RECORD requires WITH NO SET) and SR6 (no ACTIVE-CLASS object reference). SR1 is <c>BindEntry</c>'s of a written
+    /// clause, and is asked here of one a TYPE or SAME AS clause brings into a method's data;
     /// SR3's elementary half and §2023:13.16.3 SR21 are the clause-placement table's; SR4 (a superclass's property-name)
     /// is <c>OverrideResolver.ResolveOverrides</c>', asked once every class's accessors exist.</para>
+    /// <para>⛔ IT RUNS AFTER <c>BindResolve</c>, OVER THE COMPOSED DATA. The effect of a TYPE or SAME AS clause is "as though the data
+    /// description identified by type-name-1 [data-name-1] had been coded in place" of it (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1),
+    /// neither rule excludes the PROPERTY clause, and a group type makes its subject a group (§2023:13.18.57.4 GR2 a). So which entries
+    /// carry the clause, which of them are elementary, their usage and the names of the object data are facts of the composed forest:
+    /// a clause a copy brings in defines its property and answers to every rule here as a written one does. A group's clause was
+    /// refused by the placement table's ElementaryOnly row (<c>CheckPictureRequiredPass</c>), which clears it.</para>
     /// <para>The accessors this pass adds are what <c>OverrideResolver.ResolveOverrides</c> resolves OVERRIDE / FINAL over
     /// (§2023:13.18.42.4 GR3 — a FINAL clause's accessors are FINAL), so it runs before that pass for every class.</para></summary>
     internal void BindPropertyClauses(OoClassSymbol cls, bool factory)
     {
-        _propertySubjects.Clear();
         string where = $"class '{cls.DisplayName}'{(factory ? " (FACTORY)" : "")}";
         // The object (or factory) data — this binder's roots that are not a METHOD's (IsObjectData), in
         // working storage (SR1 has refused every other placement at BindEntry, where the clause stays recorded).
         var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(DataItem.SelfAndDescendantsOf).ToList();
+        // SR1 of a clause a TYPE or SAME AS clause brings into a method's data: the clause stands in object or factory working
+        // storage where it is written, and in the method where the copy puts it.
+        foreach (var item in Roots.Where(MethodScopedRoots.Contains).SelectMany(DataItem.SelfAndDescendantsOf))
+            if (item.Property is { PlacementRefused: false })
+                using (Edition.At(item.ReferenceSite))
+                    RefusePropertyPlacement($"data item '{item.DisplayName}'", "a method definition", copiedBy: item.ReferenceSite);
         foreach (var subject in objectItems)
         {
             if (subject.Property is not { } pc || subject.Section is not EntrySection.WorkingStorage) continue;
-            // SR3's ELEMENTARY half is the placement table's ElementaryOnly row (CheckElementaryOnlyClauses), which
-            // runs over the finished forest in BindResolve — after this pass — and reports it. A group defines no
-            // accessor meanwhile.
-            if (subject.Children.Count > 0) continue;
             using var _ = Edition.At(subject);
+            // A copy stands on the line of the entry that wrote the clause; the entry whose TYPE or SAME AS clause made it is named.
+            string copied = subject.ReferenceSite is var site && ReferenceEquals(site, subject)
+                ? "" : $" (which the TYPE or SAME AS clause of '{site.DisplayName}' describes)";
             if (subject.CobolName is not { } subjName)
             {
                 Edition.Error(DiagnosticCatalog.PropertyClauseUnnamedSubject, $"{where}: a PROPERTY clause requires a named data item "
-                    + "(ISO §2023:13.18.42 — FILLER cannot be a property subject)");
+                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.16.40.2 SR3", "§2023:13.18.42.3 SR3", y2014: "§2014:13.18.42.2 SR3")} — "
+                    + "FILLER cannot be a property subject)");
                 continue;
             }
             string? fault =
                 RecordLayout.OccursSubjectOf(subject) is { } table
                     ? (ReferenceEquals(table, subject) ? "it is" : $"it is subordinate to '{table.DisplayName}', which is")
                       + " described with an OCCURS clause; the PROPERTY clause shall not be specified for data items "
-                      + "subject to an OCCURS clause (ISO §2023:13.18.42.3 SR2)"
-                : LinkageNames.NeedsQualificationAmong(subject, objectItems) ? QualificationFault(subject, factory)
+                      + $"subject to an OCCURS clause ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.40.2 SR2", "§2023:13.18.42.3 SR2", y2014: "§2014:13.18.42.2 SR2")})"
+                // Only a type declaration's own names are left out of the uniqueness of a name (§2023:8.4.2.2.1 SR4): a copy's count.
+                : LinkageNames.NeedsQualificationAmong(subject, objectItems)
+                    ? $"the name '{subject.DisplayName}' is not unique in the {(factory ? "factory" : "object")} data, so a "
+                      + "reference to it requires qualification; the PROPERTY clause may be specified only for an "
+                      + "elementary item whose name does not require qualification for uniqueness of reference "
+                      + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.16.40.2 SR3", "§2023:13.18.42.3 SR3", y2014: "§2014:13.18.42.2 SR3")})"
                 : subject.IsWithinConstantRecord && !pc.NoSet
                     ? "it is in a CONSTANT RECORD, which cannot be stored into, and the clause does not say WITH NO "
                       + "SET; if the PROPERTY clause is specified in a data item described with the CONSTANT RECORD "
                       + "clause, or in any data item subordinate to one, the SET phrase shall be specified "
-                      + "(ISO §2023:13.18.42.3 SR5)"
+                      + $"({Edition.Edition.CiteRuleFrom2014("§2014:13.18.42.2 SR5", "§2023:13.18.42.3 SR5")})"
                 : Edition.Edition.Has(2014) && subject.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass }   // 2014 addition: §2002:13.16.40.2 has no SR6
                     ? "it is an object reference described with the ACTIVE-CLASS phrase; the PROPERTY clause shall not "
                       + "be specified for data items of usage object reference described with an ACTIVE-CLASS phrase "
-                      + "(ISO §2023:13.18.42.3 SR6)"
+                      + $"({Edition.Edition.CiteRuleFrom2014("§2014:13.18.42.2 SR6", "§2023:13.18.42.3 SR6")})"
                 : null;
             if (fault is not null)
             {
-                Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{where}: property subject '{subject.DisplayName}': {fault}");
+                Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{where}: property subject '{subject.DisplayName}'{copied}: {fault}");
                 continue;
             }
-            _propertySubjects.Add(subject);   // asked again of the finished forest (CheckPropertySubjectNames)
             data.Words.DeclareUserWord(subjName, UserWordKind.PropertyName);   // §2023:8.3.2.2 — the one declaration funnel
             // §2023:13.18.42.3 SR4 (a superclass's property-name) is asked by OverrideResolver.ResolveOverrides once EVERY roster of
             // the group is complete — asked here, it saw a base's clause accessors only when the base was bound first.
@@ -576,7 +583,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                     + $"{(factory ? "factory" : "object")} working-storage section that carries the PROPERTY clause; if "
                     + "property-name-1 is specified as a data-name in the working-storage section of the containing "
                     + "object definition, the PROPERTY clause shall not be specified in the data description entry of "
-                    + "that data-name (ISO §2023:11.7.3 SR5)");
+                    + $"that data-name ({Edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR5", "§2023:11.7.3 SR5", y2014: "§2014:11.7.2 SR5")})");
                 continue;
             }
 

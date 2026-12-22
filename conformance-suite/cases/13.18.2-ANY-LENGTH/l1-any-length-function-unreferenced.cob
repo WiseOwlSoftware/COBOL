@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-any-length-function-unreferenced
-*> rules: [SR-13.18.2.3-4]
+*> rules: [SR-13.18.2.3-4, 2014-SR-13.18.2.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

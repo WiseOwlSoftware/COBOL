@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb153-pointer-to-type-without-typedef
-      *> rules: [SR-13.18.60.3-18]
+      *> rules: [SR-13.18.60.3-18, 2014-SR-13.18.60.2-18]
       *> source-format: fixed
       *> portable: unverified
       *>---

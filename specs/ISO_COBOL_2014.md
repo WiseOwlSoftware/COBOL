@@ -38,9 +38,9 @@ manuals OI similar publications.
 
 > **About this transcription.** ISO/IEC 1989:2014 is the authoritative text; where this transcription and the
 > published standard differ, **the published standard governs**. The words, the punctuation and the spelling are
-> transcribed as printed. An evident misprint the reconciliation finds is to be corrected in place, attributed in a
-> note that quotes the printed form, and listed with its page, as the 1985 and 2023 transcriptions do; none has been
-> corrected yet, because the reconciliation against the rendered pages is still owed.
+> transcribed as printed. An evident misprint is corrected in place, attributed in a
+> note that quotes the printed form, and listed with its page, as the 1985 and 2023 transcriptions do (the
+> closing Errata section). The reconciliation against the rendered pages is still owed.
 >
 > **How it was made.** The source PDF carries a true text layer, so every page was converted from that layer with no
 > model: the headings, rules, notes, lists, tables and code come from the fonts and positions the page prints. Every
@@ -25760,11 +25760,13 @@ Table 22 — Table of functions (Continued)
 | LOCALE-COMPARE | Alph1 or<br>Anum1 or<br>Nat1,<br>Alph2 or<br>Anum2, or<br>Nat2, Loc3 | Anum | A character indicating the result of comparing argument-1 to argument-2 using an ordering defined by a locale specified in argument-3 |
 | LOCALE-DATE | Anum1 or<br>Nat1,<br>Loc2 | Anum | A character string containing a date specified by argument-1 in a format specified by argument-2 and a locale identified by argument-2 |
 | LOCALE-TIME | Anum1 or<br>Nat1,<br>Loc2 | Anum | A character string containing a time specified by argument-1 in a format specified by a locale identified by argument-2 |
-| LOCAL-TIME-FROM-SECONDS | Num1, Loc2 | Anum | A character-string containing a time specified by argument-1, in a format specified by a locale identified by argument-2 |
+| LOCALE-TIME-FROM-SECONDS | Num1, Loc2 | Anum | A character-string containing a time specified by argument-1, in a format specified by a locale identified by argument-2 |
 | LOG | Num1 | Num | Natural logarithm of argument-1 |
 | LOG10 | Num1 | Num | Logarithm to base 10 of argument-1 |
 | LOWER-CASE | Alph1 or<br>Anum1 or<br>Nat1 | Depends<br>upon<br>argument<sup>a</sup> | A character string with any uppercase letters in argument-1 set to lowercase |
 | LOWEST-ALGEBRAIC | Anum1 or<br>Int1 or<br>Nat1 or<br>Num1 | Int<br>Num | Lowest algebraic value that may be represented in argument-1. |
+
+> ⚠ **CORRECTED — see the Errata (C2).** The standard prints `LOCAL-TIME-FROM-SECONDS` in this table (page 662); the function is LOCALE-TIME-FROM-SECONDS everywhere else. Corrected to `LOCALE-TIME-FROM-SECONDS`.
 
 ## Page 663
 
@@ -26369,7 +26371,9 @@ The type of the function is numeric.
 
 2\) If standard arithmetic is in effect, the equivalent arithmetic expression is
 
-   (2 + 0.7182818284590452353602974713526).
+   (2 + 0.7182818284590452353602874713526).
+
+> ⚠ **CORRECTED — see the Errata (C1).** The standard prints `(2 + 0.7182818284590452353602974713526).` (page 683): a wrong digit in the base of natural logarithms, which rules 1 and 4 of this clause print right. Corrected to `(2 + 0.7182818284590452353602874713526).`
 
 3\) If standard-binary arithmetic is in effect, the returned value is the exact value of the arithmetic expression
 
@@ -29687,7 +29691,9 @@ The following is a list of the COBOL language elements within this International
 
 9\) The USAGE BINARY clause is dependent on the capabilities of the processor.
 
-10\) The usages BINARY-CHAR, BINARY-SHORT, BINARY-LONG, and BINARY-EXTENDED are dependent on the capabilities of the processor.
+10\) The usages BINARY-CHAR, BINARY-SHORT, BINARY-LONG, and BINARY-DOUBLE are dependent on the capabilities of the processor.
+
+> ⚠ **CORRECTED — see the Errata (C3).** The standard prints `BINARY-EXTENDED` in this item (page 782), a usage the standard does not have. Corrected to `BINARY-DOUBLE`.
 
 11\) The usages FLOAT-BINARY-32, FLOAT-BINARY-64 and FLOAT-BINARY-128 are dependent on the capabilities of the processor.
 
@@ -39211,3 +39217,46 @@ Zero-length literal\
 
 ICS 35.060 Price based on 927 pages
 
+# Errata — corrections applied to this transcription
+
+> **This section is NOT part of ISO/IEC 1989:2014.** It is supplied by the publisher of this transcription.
+
+An evident misprint of the published standard is corrected where it stands. **Every departure from the printed page is listed
+here with the printed form and the page**, so that any correction can be reversed if it later proves mistaken. The published
+standard remains authoritative: where this transcription and the published standard differ, **the published standard governs**.
+
+> **Page numbers here are PDF pages**, the `## Page N` headings of this transcription; the printed folio is 24 less.
+
+<a id="errata-c1"></a>
+
+### C1 · page 683 · 15.24.2, E function, Returned values, rule 2 · `…3602974713526` → `…3602874713526`
+
+| | |
+|---|---|
+| **Printed** | `(2 + 0.7182818284590452353602974713526).` |
+| **This transcription** | `(2 + 0.7182818284590452353602874713526).` |
+
+A wrong digit, read on the rendered page (printed folio 659). Rule 1 of the same clause prints the same expression with `8` in
+that position, and rule 4 prints the value with it.
+
+### C2 · page 662 · 15.6, Table 22, Table of functions · `LOCAL-TIME-FROM-SECONDS` → `LOCALE-TIME-FROM-SECONDS`
+
+| | |
+|---|---|
+| **Printed** | `LOCAL-TIME-FROM-SECONDS` |
+| **This transcription** | `LOCALE-TIME-FROM-SECONDS` |
+
+The table's name column drops the `E` of `LOCALE`, read on the rendered page. The clause that defines the function (15.50, its
+title and its general format), the list of intrinsic function names in 8.11, Annex D, the table of contents and the index all have
+LOCALE-TIME-FROM-SECONDS. ISO/IEC 1989:2023 repeats the misprint in its own table.
+
+### C3 · page 782 · A.3, item 10 · `BINARY-EXTENDED` → `BINARY-DOUBLE`
+
+| | |
+|---|---|
+| **Printed** | `BINARY-EXTENDED` |
+| **This transcription** | `BINARY-DOUBLE` |
+
+Read on the rendered page (printed folio 758). BINARY-EXTENDED appears nowhere else in the standard: neither the USAGE clause's
+general format nor a word list has it. 13.18.60.3 general rule 11 names the same four usages with BINARY-DOUBLE in that place, as do
+the corresponding items of ISO/IEC 1989:2002 (B.3 item 4) and ISO/IEC 1989:2023 (A.3 item 16).

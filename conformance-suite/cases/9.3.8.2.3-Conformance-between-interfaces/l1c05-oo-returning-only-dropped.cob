@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c05-oo-returning-only-dropped
-      *> rules: [GR-9.3.8.2.3-5]
+      *> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

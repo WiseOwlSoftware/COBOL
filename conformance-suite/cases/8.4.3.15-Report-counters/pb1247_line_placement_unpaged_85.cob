@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1247_line_placement_unpaged_85
       *> rules: [GR-8.4.3.15.4-4, GR-13.18.35.4-1, GR-13.18.35.4-3,
-      *>    GR-13.18.35.4-5, GR-13.18.35.4-7]
-      *> accept: [85, 2002]
+      *>    GR-13.18.35.4-5, GR-13.18.35.4-7, 2014-GR-8.4.2.15.3-4,
+      *>    2014-GR-13.18.35.3-1, 2014-GR-13.18.35.3-5,
+      *>    2014-GR-13.18.35.3-7]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1247 - run-time line placement: a relative line with an

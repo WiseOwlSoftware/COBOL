@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_read_relative_key_moved
-      *> rules: [GR-12.4.5.13.4-2, GR-14.9.30.4-25]
-      *> accept: [2002, 2023]
+      *> rules: [GR-12.4.5.13.4-2, GR-14.9.30.4-25,
+      *>    2014-GR-12.4.4.12.3-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.30.4 GR25 — "For a relative file, if the RELATIVE KEY

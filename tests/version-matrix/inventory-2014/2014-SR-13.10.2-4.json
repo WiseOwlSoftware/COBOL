@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.10.2-4",
+ "rule-digest": "1a86664389b1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#ReportConstantCycle; src/WiseOwl.Cobol.Compiler/Binding/DescriptionDemand.cs#IsDescriptionOpen; src/WiseOwl.Cobol.Compiler/Binding/DescriptionDemand.cs#IsBeingDescribed; src/WiseOwl.Cobol.Compiler/Binding/DescriptionDemand.cs#BindLaterRecords; src/WiseOwl.Cobol.Compiler/Binding/DescriptionDemand.cs#BindLaterEntriesOfOpenRecord; src/WiseOwl.Cobol.Compiler/Binding/DescriptionDemand.cs#CompletePreboundGroup; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#LengthOperandItem",
+ "test-ref": "conformance:cases/13.10@2014-Constant-entry/2014-SR-13_10_2-4; conformance:cases/13.10-Constant/pb1231-constant-length-cycle; conformance:cases/13.10-Constant/pb1941-constant-length-cycle-open-record; conformance:cases/_unassigned/pb1941-constant-length-cycle-open-entry; conformance:cases/_unassigned/pb1941-constant-length-report-cycle; conformance:cases/13.10-Constant/pb2867-constant-length-composed-cycle; conformance:cases/13.10-Constant/pb1941_constant_length_inside_open_record; conformance:cases/_unassigned/pb1941_constant_length_inside_open_entry; conformance:cases/_unassigned/pb1941_constant_length_report_ahead",
+ "notes": "§2014:13.10.2 SR4. The length operand may not depend on the constant: LENGTH OF, direct, indirect, in an open record or report (pb1231-constant-length-cycle, the pb1941 cases, pb2867-constant-length-composed-cycle); BYTE-LENGTH OF (the placed refusal). Legal forward use accepted: pb1941_constant_length_inside_open_record."
+}

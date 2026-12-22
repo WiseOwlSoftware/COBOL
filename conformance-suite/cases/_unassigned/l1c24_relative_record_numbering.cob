@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c24_relative_record_numbering
-      *> rules: [GR-12.4.5.13.4-1]
-      *> accept: [85, 2002]
+      *> rules: [GR-12.4.5.13.4-1, 2014-GR-12.4.4.12.3-1,
+      *>    2014-GR-12.4.4.12.3-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.13.4 GR1 — relative record numbers start at 1 and

@@ -11,7 +11,15 @@ order: 23
 > not — the entry's own or an enclosing entry's, or a GROUP INDICATE clause, which has "the same effect as a PRESENT
 > WHEN clause" (§2023:13.18.28.4 GR1). The standard does not require the clauses to exclude each other, and the
 > conditions of two different clauses may both hold: that is how a conforming program reaches the run-time
-> conditions above (`2002/pb1059_page_columns_width`, `2002/pb1188_report_nonfatal_raise`). (2) **The limits of a
+> conditions above (`2002/pb1059_page_columns_width`, `2002/pb1188_report_nonfatal_raise`). The lines and items compared
+> are the ones the description **defines**, in the order it defines them: every repetition of an OCCURS clause (§2023:13.18.38.4
+> GR10, "integer-2 distinct report items"), every operand of a multiple LINE clause (§2023:13.18.35.4 GR9) or COLUMN clause. So
+> after `LINE 3 OCCURS 3 TIMES STEP 2` (lines 3, 5 and 7) a `LINE 6` is out of order by SR6 a), though it falls between two
+> repetitions; the line below the last repetition is legal. Two consecutive repetitions of an entry with a STEP phrase
+> are §2023:13.18.38.3 SR26's: the lines of the later one lie beneath the earlier one, and on a line the two share no column
+> (they may interleave when their columns are relative or integer-3 leaves them apart). Different PRESENT WHEN clauses
+> excuse that pair too: §2023:13.18.41.4 GR3 takes the clauses "into account when assessing the validity of the arrangement of
+> LINE and COLUMN clauses" (`pb7850_line_groups_in_order`, `pb7850_step_keeps_repetitions_apart`). (2) **The limits of a
 > report group (GR7, GR8) that depend on the run** — whether a report heading shares its page with a page heading, whether
 > a report heading or footing stands on a page by itself, how far the OR PAGE control headings reach — are taken at the
 > WIDEST region they allow: a report heading, page heading and report footing at the HEADING integer and a body group at

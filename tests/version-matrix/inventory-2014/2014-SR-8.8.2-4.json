@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.2-4",
+ "rule-digest": "2a9c5f04081c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#MakeBoolBinary",
+ "test-ref": "conformance:cases/8.8.2-Boolean-expressions/l1c09-boolean-both-all-literals; conformance:cases/8.8-Expressions/SR-8_8_2-4",
+ "notes": "§2014:8.8.2 SR4. Both ALL refused: l1c09 (refuse-at includes 2014, COBOL1511 names the rule). One ALL operand accepted on either side: SR-8_8_2-4 lines 0011, 1111, 0000 (MATCH at 2014; widen header from 2023)."
+}

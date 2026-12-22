@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.5.2-2",
+ "rule-digest": "7c8a46d9d1de",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#invokeArgument; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#nonReceivableIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#callByReference",
+ "test-ref": "conformance:cases/8.4.3.5-Object-view/pb1551-object-view-initialize; conformance:cases/8.4.3.5-Object-view/pb1551-invoke-by-reference-view; conformance:cases/8.4.3.5-Object-view/pb1425-object-view-receiving; conformance:cases/8.4.3.5-Object-view/SR-8_4_3_5_3-2",
+ "notes": "§2014:8.4.2.5.2 SR2. An object-view as receiver refused (COBOL2871): INITIALIZE (pb1551-object-view-initialize), BY REFERENCE argument (pb1551-invoke-by-reference-view), SET (pb1425-object-view-receiving, pinned at its SET position; its RETURNING line shares the case). Sending use accepted: SR-8_4_3_5_3-2."
+}

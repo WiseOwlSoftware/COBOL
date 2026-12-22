@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.2.2-3",
+ "rule-digest": "3509352ffb92",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NumLiteral",
+ "test-ref": "conformance:cases/14.9.2@2014-ADD-statement/2014-SR-14_9_2_2-3; conformance:cases/14.9.2-ADD/pb155-add-string-literal",
+ "notes": "§2014:14.9.2.2 SR3. A nonnumeric literal-1 refused (pb155-add-string-literal); a nonnumeric literal-2 refused (this draft, COBOL0844); control with numeric literals. National, boolean, hexadecimal, ALL and constant-name literals: probe only."
+}

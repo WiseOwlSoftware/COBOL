@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.2.1-4",
+ "rule-digest": "ebd2635ef89a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.Normalize",
+ "test-ref": "conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-GR-8_3_1_2_2_1-4; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446_comma_point_literal_value_and_size",
+ "notes": "§2014:8.3.1.2.2.1. The value is the algebraic quantity (pb1446_comma_point_literal_value_and_size); the size is the number of digits, leading zeros included: the placed program moves 007 to PIC X(5) and prints [007  ]."
+}

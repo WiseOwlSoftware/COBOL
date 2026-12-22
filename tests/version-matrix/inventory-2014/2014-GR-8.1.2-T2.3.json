@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.2-T2.3",
+ "rule-digest": "56ce57a7a306",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_2-T2_3; conformance:cases/8.3.5-Separators/l1c17_separator_spaces; conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values; conformance:cases/8.8.4.2-Simple-relation-conditions/l1c32_relation_national_mixed; conformance:cases/7.3.11-DEFINE/pb1368_constant_from_compilation_variable; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "notes": "§2014:8.1.2 Table 2 row 3. Arms: ampersand, underscore, colon (T2_3); comma and semicolon (l1c17); currency sign, slant, minus, plus, period in pictures (l1c05); less-than and greater-than (l1c32); plus and asterisk in expressions (pb1368); apostrophe and quotation mark (pb1359); parentheses, equal sign and space (throughout). A program would fail to compile if the character were not admitted."
+}

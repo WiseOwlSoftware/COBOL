@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_3_1_1_1-L3_6
-      *> rules: [2002-SR-8.3.1.1.1-L3.6]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.3.1.1.1-L3.6, 2014-SR-8.3.1.1.1-L3.6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.1.1 SRL3.6 (COBOL words). An output test: the

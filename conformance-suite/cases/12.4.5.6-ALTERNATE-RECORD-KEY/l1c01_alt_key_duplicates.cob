@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c01_alt_key_duplicates
-      *> rules: [GR-12.4.5.6.4-4]
-      *> accept: [85, 2002]
+      *> rules: [GR-12.4.5.6.4-4, 2014-GR-12.4.4.5.3-4]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.6.4 GR4 — alternate key without/with DUPLICATES

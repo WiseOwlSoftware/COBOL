@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: constant-dup-mismatch
-*> rules: [SR-13.10.3-9]
+*> rules: [SR-13.10.3-9, 2014-SR-13.10.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

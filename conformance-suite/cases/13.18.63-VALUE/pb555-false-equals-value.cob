@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb555-false-equals-value
-*> rules: [SR-13.18.63.3-27]
+*> rules: [SR-13.18.63.3-27, 2014-SR-13.18.63.2-22]
 *> source-format: free
 *> portable: unverified
 *>---

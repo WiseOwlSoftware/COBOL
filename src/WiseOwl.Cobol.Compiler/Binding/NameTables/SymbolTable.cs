@@ -258,14 +258,29 @@ public sealed class SymbolTable
                 yield return word;
     }
 
+    /// <summary>⛔ THE ONE ANSWER TO "IS THIS DATA-NAME DEFINED ELSEWHERE IN THE SOURCE ELEMENT?", for the data-names a clause defines
+    /// implicitly: a VARYING clause's data-name-1 (§2023:13.18.64.3 SR2, in a report group description entry and in a data description entry)
+    /// and a CAPACITY phrase's data-name-3 (§2023:13.18.38.3 SR30). What defines <paramref name="name"/>, as the message says it, in the
+    /// source element of <paramref name="method"/> (this element when null), or null: a data item, a report section entry, or one of the
+    /// types that §2023:8.3.2.2 exception 3 lets share a data-name's word (a constant-name, record-key-name or property-name), which is a
+    /// definition of the word all the same. A word of any OTHER type is §2023:8.3.2.2's conflict, which the declaration funnel refuses
+    /// (<see cref="UserWordDeclarations.DeclareUserWord"/>), so the clause announces its data-name there too. A container's GLOBAL name is
+    /// defined in ANOTHER source element, which this element's declaration hides (§2023:8.4.6.2.1 GR3). Asked once every entry and
+    /// constant of the element is bound. The registers of the CAPACITY phrases are <see cref="CapacityRegisterNames"/>'.</summary>
+    internal string? DefinedElsewhere(OoMethodSymbol? method, string name)
+    {
+        if (DataNames.DeclaresInElement(name, method?.DataScope)) return "a data item";
+        if (method is null && Declared.IsReportSectionOnlyName(name)) return "a report group description entry";
+        var words = method is null ? _data.OwnWords : _data.Elements?.CensusOf(method);
+        return words?.DefinedBesideDataNames(name) is { } kind ? $"a {kind.Spelling(_data.Edition.Edition)}" : null;
+    }
+
     /// <summary>§2023:13.18.38.3 SR30, "Data-name-3 shall not be defined elsewhere in the source element": whether a register named
-    /// <paramref name="name"/> on <paramref name="table"/> duplicates a data-name of its source element (this element's own, or the
-    /// method's when the table is a method's) or the register of another written entry
-    /// (<see cref="CapacityRegisterNames.DuplicatesRegister"/>). A container's GLOBAL name is defined in ANOTHER source element, which
-    /// this element's declaration hides (§2023:8.4.6.2.1 GR3). A question across two classes, so the
-    /// element's table asks it.</summary>
-    internal bool DuplicatesCapacityRegister(OoMethodDataScope? method, string name, DataItem table) =>
-        DataNames.DeclaresInElement(name, method) || CapacityRegisters.DuplicatesRegister(method, name, table);
+    /// <paramref name="name"/> on <paramref name="table"/> is defined elsewhere (<see cref="DefinedElsewhere"/>, in this element or in
+    /// <paramref name="method"/> when the table is a method's) or is the register of another written entry
+    /// (<see cref="CapacityRegisterNames.DuplicatesRegister"/>).</summary>
+    internal bool DuplicatesCapacityRegister(OoMethodSymbol? method, string name, DataItem table) =>
+        DefinedElsewhere(method, name) is not null || CapacityRegisters.DuplicatesRegister(method?.DataScope, name, table);
 
     /// <summary>
     /// THE lookup from a written name to a symbol of an element's tables (docs/rearchitecture/DESIGN-listing.md section 6.7.1; an
@@ -434,12 +449,56 @@ public sealed class SymbolTable
     /// also the rule behind a TYPEDEF clone's own DEPENDING ON counter (a tree walk, so a clone's members off the name index are
     /// found). Counted like every candidate set.
     /// </summary>
-    internal NameCandidates<DataItem> IdentifyEntryClauseOperand(DataItem subject, WrittenDataName operand, Scope scope)
+    internal NameCandidates<DataItem> IdentifyEntryClauseOperand(DataItem subject, WrittenDataName operand, Scope scope) =>
+        Recorded(EntryClauseCandidates(subject, operand.Name, operand.Qualifiers, scope), operand);
+
+    /// <summary>The one walk of §2023:8.4.2.2.1 SR5 (<see cref="IdentifyEntryClauseOperand"/> states it), for a clause operand the model keeps and
+    /// for a name in a clause the procedure phase binds (<see cref="IdentifyDataName(WrittenQualifiedName, bool)"/>).</summary>
+    private NameCandidates<DataItem> EntryClauseCandidates(DataItem subject, string name, IReadOnlyList<string> qualifiers, Scope scope)
     {
         if (ClauseOperandsTakeImplicitQualifiers)
             for (DataItem? group = subject.Parent; group is not null; group = group.Parent)
-                if (SubtreeCandidates(group, operand.Name, operand.Qualifiers) is { Count: > 0 } within) return Recorded(within, operand);
-        return Recorded(DataNameCandidates(operand.Name, operand.Qualifiers, scope), operand);
+                if (SubtreeCandidates(group, name, qualifiers) is { Count: > 0 } within) return within;
+        return DataNameCandidates(name, qualifiers, scope);
+    }
+
+    /// <summary>The candidate set of data-name-1 of <paramref name="table"/>'s OCCURS ... DEPENDING ON phrase:
+    /// <see cref="IdentifyEntryClauseOperand"/>'s, or the CAPACITY register the operand names (§2023:13.18.38.4 GR15, "a numeric data
+    /// item"; the phrase only reads it, which SR32 leaves legal). The implicit qualifiers of §2023:8.4.2.2.1 SR5 reach a register as
+    /// they reach a data item, for SR30 defines it "at the same level as the entry containing the OCCURS clause".</summary>
+    internal NameCandidates<DataItem> IdentifyDependingOperand(DataItem table, WrittenDataName operand, Scope scope) =>
+        CapacityRegisterOperand(operand, scope, table) is { Count: > 0 } registers ? Recorded(registers, operand)
+            : IdentifyEntryClauseOperand(table, operand, scope);
+
+    /// <summary>⛔ THE CAPACITY REGISTERS A DATA DIVISION CLAUSE'S data-name NAMES (§2023:13.18.38.3 SR30: data-name-3 is a data-name,
+    /// implicitly defined beside its table): the registers its qualifiers reach in the nearest declaring source element, none when they
+    /// reach none or a nearer declaration of another class takes the name (<see cref="NearestCapacityRegister"/>, the procedure
+    /// division's own choice). With a <paramref name="subject"/> (the entry the clause is written in), the registers of the innermost
+    /// group superordinate to both are the set (§2023:8.4.2.2.1 SR5).</summary>
+    private NameCandidates<DataItem> CapacityRegisterOperand(WrittenDataName operand, Scope scope, DataItem? subject = null)
+    {
+        if (CapacityRegisters.CapacityRegisterNamed(NameKeys.Key(operand.Name), scope) is not { Tables: var tables }
+            || NearestCapacityRegister(tables, operand.Name, operand.Qualifiers) is not { Reached: { Count: > 0 } reached }) return default;
+        if (subject is not null)
+            for (DataItem? group = subject.Parent; group is not null; group = group.Parent)
+                if (reached.FindAll(t => OdoModel.IsWithin(t, group)) is { Count: > 0 } within) { reached = within; break; }
+        return new([.. reached.Select(static t => t.OccursSpec!.CapacityRegister!)]);
+    }
+
+    /// <summary>⛔ THE ONE CHOICE AMONG THE DYNAMIC TABLES WHOSE CAPACITY REGISTER CARRIES A WRITTEN NAME
+    /// (<see cref="CapacityRegisterNames.CapacityRegisterNamed(CobolName, Scope)"/>'s list, nearest declaring element first): the
+    /// nearest table whose register <paramref name="qualifiers"/> reach (§2023:8.4.6.2.1 GR1 applies the rules for qualification over
+    /// the whole set, then GR3 picks the nearest declaring element), or the nearest table at all when they reach none, with the tables
+    /// reached in that element. Null when a nearer declaration of the name in another class takes the reference.</summary>
+    internal (DataItem Table, List<DataItem> Reached)? NearestCapacityRegister(IReadOnlyList<DataItem> tables, string name,
+        IReadOnlyList<string> qualifiers)
+    {
+        var reached = tables.Where(t => t.OccursSpec?.CapacityRegister is { } register
+                                        && QualifierChains.QualifierChainMatches(register, qualifiers)).ToList();
+        var table = reached.Count > 0 ? reached[0] : tables[0];
+        int depth = _data.State.Forest.DeclaringDepth(table);
+        reached.RemoveAll(t => _data.State.Forest.DeclaringDepth(t) != depth);
+        return NearerNameOfAnotherClassHides(name, qualifiers, depth, NameSetClass.CapacityRegister) ? null : (table, reached);
     }
 
     /// <summary>The candidate set of a data-name an entry clause confines to ONE region (OCCURS KEY's data-name-2 to the table,
@@ -452,6 +511,19 @@ public sealed class SymbolTable
         Recorded(ClauseOperandsTakeImplicitQualifiers
             ? SubtreeCandidates(region, operand.Name, operand.Qualifiers)
             : DataNameCandidates(operand.Name, operand.Qualifiers, _data.ScopeOf(region.Root)), operand);
+
+    /// <summary>The level-number, 66 or 88, of the entry of <paramref name="region"/> the written <paramref name="operand"/> refers to
+    /// when no data item of the region's tree answers it (<see cref="IdentifyRegionOperand"/>), or null when neither kind does: a
+    /// RENAMES alias rides its record's list and a condition-name its conditional variable, so neither is a candidate of the tree.
+    /// §2023:13.18.45.3 SR5 names both among the entries data-name-2 and data-name-3 shall not refer to. The tree is walked as
+    /// <see cref="SubtreeCandidates"/> walks it, a TYPEDEF template's members being off the name index.</summary>
+    internal int? RegionEntryOffTree(DataItem region, WrittenDataName operand)
+    {
+        if (region.Renames66.Any(r => CobolNames.Same(r.CobolName, operand.Name) && QualifierChains.QualifierChainMatches(r, operand.Qualifiers)))
+            return 66;
+        return DataItem.DescendantsOf(region).Prepend(region).SelectMany(static d => d.Own88s)
+            .Any(c => CobolNames.Same(c.Name, operand.Name) && QualifierChains.ConditionQualifierChainMatches(c, operand.Qualifiers)) ? 88 : null;
+    }
 
     /// <summary>A data division clause operand's candidate set, its occurrence recorded when the set has one member: a clause operand
     /// is the reference itself (the clause binders ask no probe of it), and the position it is written at is the operand's
@@ -541,16 +613,16 @@ public sealed class SymbolTable
             foreach (var cand in candidates)
                 if (QualifierChains.QualifierChainMatches(cand, quals) && !survivors.Contains(cand))
                     survivors.Add(cand);
-            // A lapsed type-declaration member (WithLapsedTypeMembers) only ever COUNTS against a storage item the qualifiers also
-            // reach; alone it identifies nothing: a type declaration has no storage (§2023:13.18.58.4 GR2), and its members are
-            // referenced "only as subordinate items of groups defined using the type-name" (GR1), so `X OF T` naming the type itself
-            // stays an invalid reference.
-            if (survivors.TrueForAll(DataBinder.InTypeDeclaration)) return new([]);
         }
         // §2023:8.4.6.2.1 GR3 AFTER qualification (§2023:8.4.6.2.1 GR1 applies "the normal rules for qualification" over the whole set first): the
         // survivors of the nearest declaring source element, and none when a report entry of a nearer source
         // element is the referenced item.
         var tier = NearestDeclaringData(survivors, name, quals);
+        // A lapsed type-declaration member (WithLapsedTypeMembers) only ever COUNTS against a storage item of its own tier the
+        // qualifiers also reach; alone it identifies nothing: a type declaration has no storage (§2023:13.18.58.4 GR2), and its
+        // members are referenced "only as subordinate items of groups defined using the type-name" (GR1), so `X OF T` naming the
+        // type itself, or an X that this element's type declares and only a container's group stores, is an invalid reference.
+        if (tier.Count != 0 && tier.TrueForAll(DataBinder.InTypeDeclaration)) return new([]);
         // ⛔ A REPORT SECTION ENTRY OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER DECLARATION OF THE NAME: its
         // data-name is a user-defined name, so "uniqueness must then be established through qualification for each user-defined name
         // explicitly referenced" (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1) counts it, and `MOVE "Z" TO DA` over a Working-Storage
@@ -599,8 +671,8 @@ public sealed class SymbolTable
     }
 
     /// <summary>⛔ WHETHER A NAME REFERENCED IN A DATA DESCRIPTION ENTRY CLAUSE TAKES THE GROUPS ABOVE ITS SUBJECT AS IMPLICIT
-    /// QUALIFIERS: the ONE edition test of that rule, asked by <see cref="IdentifyEntryClauseOperand"/> (OCCURS ...
-    /// DEPENDING ON, SAME AS) and <see cref="IdentifyRegionOperand"/> (OCCURS KEY, RENAMES). It is ISO/IEC 1989:2002's change
+    /// QUALIFIERS: the ONE edition test of that rule, asked by <see cref="EntryClauseCandidates"/> (OCCURS ...
+    /// DEPENDING ON, SAME AS, the validation-clauses) and <see cref="IdentifyRegionOperand"/> (OCCURS KEY, RENAMES). It is ISO/IEC 1989:2002's change
     /// (§2002:F.2, item 67: "Data-names referenced in a data description entry need not be qualified when they are defined in the same
     /// group as the subject of the entry"), carried on by §2023:8.4.2.2.1 SR5. §1985:IV.4.3.8.1 SR3 has only the exception "in the case
     /// of redefinition": every other explicitly referenced name must be made unique by qualification, so below 2002 the whole scope's
@@ -618,9 +690,16 @@ public sealed class SymbolTable
     /// (the index-name's <see cref="IdentifyIndexName"/>, the condition-name's <see cref="IdentifyConditionName"/>).
     /// <paramref name="report"/> is <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s:
     /// listing step 7b records the occurrence here when it is true and the set has one member. Pure: it reports nothing.
+    /// <para>A name in a data description entry clause the procedure phase binds (<see cref="ProcedureBindState.ActiveClauseSubject"/>) takes the
+    /// groups above the clause's subject as implicit qualifiers first (<see cref="EntryClauseCandidates"/>).</para>
     /// </summary>
-    internal NameCandidates<DataItem> IdentifyDataName(WrittenQualifiedName written, bool report) =>
-        IdentifyDataName(written, _data.ActiveScope, report);
+    internal NameCandidates<DataItem> IdentifyDataName(WrittenQualifiedName written, bool report)
+    {
+        if (_data.Procedure.ActiveClauseSubject.Current is not { } subject) return IdentifyDataName(written, _data.ActiveScope, report);
+        var candidates = EntryClauseCandidates(subject, written.Name, written.QualifierWords, _data.ActiveScope);
+        if (report && candidates.Single is { } one) RecordData(one, written, report);
+        return candidates;
+    }
 
     /// <summary>
     /// ⭐ THE LOOKUP OF A DATA DIVISION CLAUSE'S WRITTEN DATA-NAME (§2023:8.4.2.2.2 Format 1; docs/rearchitecture/DESIGN-listing.md
@@ -630,15 +709,18 @@ public sealed class SymbolTable
     /// counted with the REPORT SECTION entries of that element, so the count is the caller's uniqueness verdict
     /// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, <c>DataBinder.ResolveClauseOperand</c>). A clause operand is resolved
     /// after the data division is declared, from the model, which holds no parse tree: the written words are the operand's.
-    /// Pure: it reports nothing.
+    /// A CAPACITY register is a data-name too (<see cref="CapacityRegisterOperand"/>): a clause that only reads its operand takes it, and
+    /// one that stores into it refuses it (<c>DataBinder.ResolveClauseOperand</c>). Pure: it reports nothing.
     /// </summary>
     internal NameCandidates<DataItem> IdentifyDataName(WrittenDataName operand, Scope scope) =>
-        Recorded(DataNameCandidates(operand.Name, operand.Qualifiers, scope), operand);
+        Recorded(CapacityRegisterOperand(operand, scope) is { Count: > 0 } registers ? registers
+            : DataNameCandidates(operand.Name, operand.Qualifiers, scope), operand);
 
     /// <summary>Whether a data item of <paramref name="operand"/>'s spelling is visible in <paramref name="scope"/> at all, its
     /// qualifiers not applied: the question a clause's unidentified-operand diagnostic asks to say "declared, but not under the
     /// given qualifiers" rather than "no declaration" (a declaration question: no symbol answers).</summary>
-    internal bool DeclaresDataNameSpelled(WrittenDataName operand, Scope scope) => DeclaresDataName(operand.Name, scope);
+    internal bool DeclaresDataNameSpelled(WrittenDataName operand, Scope scope) =>
+        DeclaresDataName(operand.Name, scope) || CapacityRegisters.CapacityRegisterNamed(NameKeys.Key(operand.Name), scope) is not null;
 
     /// <summary>The presence fact of the formal parameter <paramref name="written"/> spells (§2023:8.8.4.8.3 SR1: data-name-1 of an
     /// omitted-argument condition "shall be a formal parameter defined in the source element in which this condition is

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb15-formatted-date-national-result-to-an
-*> rules: []
+*> rules: [2014-RV-15.6-T22.29]
 *> source-format: free
 *> portable: unverified
 *>---

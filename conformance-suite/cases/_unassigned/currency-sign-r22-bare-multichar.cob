@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: currency-sign-r22-bare-multichar
-*> rules: []
+*> rules: [2014-SR-12.3.6.2-22]
 *> source-format: free
 *> portable: unverified
 *>---

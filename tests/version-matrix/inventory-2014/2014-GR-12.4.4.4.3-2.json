@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.4.3-2",
+ "rule-digest": "762981f4f2a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOrder",
+ "test-ref": "conformance:cases/12.4.5-File-control/l1c12_access_mode_sequential_default; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/SR-12_4_5_7_3-8",
+ "notes": "§2014:12.4.4.4.3 GR2 \"If the access mode is sequential, records in the\". a) sequential files in record order and b) relative and c) indexed files in ascending key order, by prime and alternate key (l1c12_access_mode_sequential_default); ascending order is that of the key's collating sequence under ACCESS SEQUENTIAL (SR-12_4_5_7_3-8: C B A order; a native sequence would give 21 on the second WRITE)."
+}

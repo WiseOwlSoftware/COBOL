@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: g2exi04_exit_raising_each_format
-      *> rules: [2002-SR-14.8.13.2-3, 2002-FMT-14.8.13.1, 2002-GR-14.8.13.3-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.13.2-3, 2002-FMT-14.8.13.1, 2002-GR-14.8.13.3-3,
+      *>    2014-GR-8.4.2.2.3-6, 2014-SR-8.10-p2,
+      *>    2014-GR-14.6.12.1.5-T14.81, 2014-GR-14.2.3-12,
+      *>    2014-SR-14.9.13.2-3, 2014-GR-14.9.13.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.13.3 GR3 - "If the RAISING phrase is specified, an

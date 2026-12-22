@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1415-value-all-zero-numeric
-*> rules: [SR-8.3.3.6.3-1]
+*> rules: [SR-8.3.3.6.3-1, 2014-SR-8.3.1.2.5.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

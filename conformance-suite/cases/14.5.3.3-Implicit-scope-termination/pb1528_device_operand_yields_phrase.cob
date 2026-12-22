@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1528_device_operand_yields_phrase
-      *> rules: [GR-14.5.3.3-4]
+      *> rules: [GR-14.5.3.3-4, 2014-GR-14.5.2.2-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

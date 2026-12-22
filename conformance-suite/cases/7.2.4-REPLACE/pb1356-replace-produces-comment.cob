@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1356-replace-produces-comment
-*> rules: [GR-7.2.4.4-9]
+*> rules: [GR-7.2.4.4-9, 2014-GR-7.2.3.3-9]
 *> source-format: free
 *> portable: unverified
 *>---

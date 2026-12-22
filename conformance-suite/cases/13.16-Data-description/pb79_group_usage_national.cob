@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb79_group_usage_national
 *> rules: [GR-13.16.4-2, SR-13.18.29.3-3, GR-13.18.29.4-2, AR-15.3-9,
-*>    RV-15.50.4-2, FMT-13.18.29.2]
-*> accept: {from: 2023}
+*>    RV-15.50.4-2, FMT-13.18.29.2, 2014-GR-8.5.2-p2, 2014-GR-13.16.3-2,
+*>    2014-GR-13.18.29.3-2]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

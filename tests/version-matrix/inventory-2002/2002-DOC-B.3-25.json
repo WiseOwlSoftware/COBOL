@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.3-25",
  "rule-digest": "91e8409c63f4",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-25; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.ReadPrevious; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadPrevious; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.Start",
- "test-ref": "conformance:cases/14.9.30-READ/pb344_read_previous_indexed_2002; conformance:cases/14.9.41-START/pb370_start_relative_reverse",
- "notes": "§2002:B.3 item 25; §2002:3.1.5 (claimed support is documented, absence specified). Claimed. Run at --std 2002, both outputs matched: READ PREVIOUS returns records in reverse order, and START with <, NOT GREATER and LESS OR EQUAL positions at the preceding record (LT5/NG5/LE4 read REC-4)."
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-25; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.ReadPrevious; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadPrevious; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.Start; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckReadPreviousOrganization",
+ "test-ref": "conformance:cases/14.9.30-READ/pb344_read_previous_indexed_2002; conformance:cases/14.9.41-START/pb370_start_relative_reverse; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb7783-read-previous-line-delimited-refused; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb7783_read_previous_length_prefix",
+ "notes": "§2002:B.3 item 25; §2002:3.1.5 (claimed support is documented, absence specified). Claimed. Run at --std 2002, both outputs matched: READ PREVIOUS returns records in reverse order, and START with <, NOT GREATER and LESS OR EQUAL positions at the preceding record (LT5/NG5/LE4 read REC-4). The documented exception (§2002:3.1.5, a subset): a sequential file whose records end at a line delimiter, RECORD DELIMITER IS LINE-SEQUENTIAL, is not read in reverse order, and READ PREVIOUS of it is refused, COBOL1720, by that name (kb/Work PB7783); a sequential file with the length prefix is."
 }

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.10-3",
+ "rule-digest": "408c325a6d4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_13-3; conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1468_relation_defined_pairs",
+ "notes": "§2014:8.8.4.1.1.10 GR3: same words. Arms: index data item against an index-name (GR-8_8_4_2_13-3 EQ1/NE3) and against another index data item (EQ2/NE4); pb1468 lines 11/12."
+}

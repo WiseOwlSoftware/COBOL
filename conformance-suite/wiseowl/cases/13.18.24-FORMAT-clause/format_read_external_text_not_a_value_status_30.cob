@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: format_read_external_text_not_a_value_status_30
-*> rules: [GR-13.18.24.4-9, GR-9.1.13.6-1]
+*> rules: [GR-13.18.24.4-9, GR-9.1.13.6-1, 2014-FMT-13.4.4.1]
 *> accept: {from: 2002}
 *> constructs: [format-clause-2002]
 *> source-format: free

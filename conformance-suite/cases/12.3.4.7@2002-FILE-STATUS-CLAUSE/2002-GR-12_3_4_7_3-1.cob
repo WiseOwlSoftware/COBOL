@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-12_3_4_7_3-1
-      *> rules: [2002-GR-12.3.4.7.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.3.4.7.3-1, 2014-GR-12.4.4.7.3-1,
+      *>    2014-SR-12.4.4.7.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.7.3 GR1 (FILE STATUS clause). An output test: the

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5924-division-order-85
-      *> rules: [1985-SR-IV.7.1-p3]
+      *> rules: [1985-SR-IV.7.1-p3, 2014-SR-10.3-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

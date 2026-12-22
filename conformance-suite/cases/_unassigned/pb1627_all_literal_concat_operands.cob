@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1627_all_literal_concat_operands
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-SR-8.8.3.2-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

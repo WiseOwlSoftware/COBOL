@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1118_dyn_length_agreement
-*> rules: [GR-14.6.13.2-5]
+*> rules: [GR-14.6.13.2-5, 2014-GR-14.6.12.2-5]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

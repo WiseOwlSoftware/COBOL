@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_17_3-2
-      *> rules: [2002-GR-13.16.17.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.17.3-2, 2014-GR-13.18.18.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.17.3 GR2 (DESTINATION clause). An output test: the

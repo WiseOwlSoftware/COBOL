@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1294-sum-data-name-subscripted
-*> rules: [SR-13.18.54.3-4]
+*> rules: [SR-13.18.54.3-4, 2014-SR-13.18.54.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

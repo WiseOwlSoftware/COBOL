@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2clo06_absent_optional_lock
-      *> rules: [2002-GR-14.8.6.3-6]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.6.3-6, 2014-GR-14.9.6.3-6]
+      *> accept: [2002, 2014]
       *> requires: [A.3-28]
       *> source-format: fixed
       *>---

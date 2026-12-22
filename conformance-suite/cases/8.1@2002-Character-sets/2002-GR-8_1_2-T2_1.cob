@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_1_2-T2_1
-      *> rules: [2002-GR-8.1.2-T2.1]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.1.2-T2.1, 2014-GR-8.1.2-T2.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.1.2 Table 2 row 1 (Character sets). An output test: the

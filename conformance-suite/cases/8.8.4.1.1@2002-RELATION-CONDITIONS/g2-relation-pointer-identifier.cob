@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-relation-pointer-identifier
-      *> rules: [2002-SR-8.8.4.1.1.2-2]
+      *> rules: [2002-SR-8.8.4.1.1.2-2, 2014-SR-8.8.4.1.1.2-2,
+      *>    2014-SR-8.8.4.1.1.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

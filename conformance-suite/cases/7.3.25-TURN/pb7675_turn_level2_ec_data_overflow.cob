@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7675_turn_level2_ec_data_overflow
-      *> rules: [GR-7.3.25.4-3, GR-14.9.25.4-6]
+      *> rules: [GR-7.3.25.4-3, GR-14.9.25.4-6, 2014-GR-7.3.20.3-3]
       *> accept: {from: 2014}
       *> requires: [A.3-17]
       *> source-format: fixed

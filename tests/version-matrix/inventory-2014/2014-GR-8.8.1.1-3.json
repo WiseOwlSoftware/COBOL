@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.1-3",
+ "rule-digest": "83f6f582c0c6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindChain",
+ "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158_arith_precedence_spine; conformance:cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7030_arith_order_and_pairs_85; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb3538_chained_division_standard_decimal; conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "§2014:8.8.1.1 rule 3, each level left to right. Arms: ** (pb158 R4=64); * and / (R7=1, pb7030 L1=10, L3=12); + and - (pb7030 L2 10-4-3=3; pb5575 N1 OK under standard arithmetic); standard-decimal mode (pb3538). Widen pb7030 to 2014."
+}

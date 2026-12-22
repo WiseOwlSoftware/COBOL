@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb976-class-national-alnum-literal
-*> rules: [SR-12.3.7.3-17]
+*> rules: [SR-12.3.7.3-17, 2014-SR-12.3.6.2-17]
 *> source-format: free
 *> portable: unverified
 *>---

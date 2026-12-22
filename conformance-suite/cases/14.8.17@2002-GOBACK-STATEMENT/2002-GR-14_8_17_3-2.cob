@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_17_3-2
-      *> rules: [2002-GR-14.8.17.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.17.3-2, 2014-GR-14.9.17.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.17.3 GR2 (GOBACK statement). An output test: the

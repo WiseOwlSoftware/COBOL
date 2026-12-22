@@ -2,8 +2,8 @@
       *> id: l1c11_select_clause_any_order
       *> rules: [SR-12.4.5.2-1, 1985-SR-VII.2.3.3-1,
       *>    1985-SR-VIII.2.3.3-1, 1985-SR-IX.2.3.3-1,
-      *>    1985-SR-XIII.2.3.3-1]
-      *> accept: [85, 2002]
+      *>    1985-SR-XIII.2.3.3-1, 2014-SR-12.4.4.2-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.2 SR1 — clauses after SELECT in any order

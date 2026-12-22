@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb4420-dotted-capital-i-name-is-a-word-of-its-own
-      *> rules: [GR-8.1.3.2-4, DOC-A.1-20]
+      *> rules: [GR-8.1.3.2-4, DOC-A.1-20, 2014-DOC-A.1-20,
+      *>    2014-GR-C.2-p1]
       *> accept: {from: 2002}
       *> requires: [A.4.6]
       *> source-format: fixed

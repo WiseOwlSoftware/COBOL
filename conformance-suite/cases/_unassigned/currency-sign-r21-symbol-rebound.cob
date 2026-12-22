@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: currency-sign-r21-symbol-rebound
-*> rules: []
+*> rules: [2014-SR-12.3.6.2-21]
 *> source-format: free
 *> portable: unverified
 *>---

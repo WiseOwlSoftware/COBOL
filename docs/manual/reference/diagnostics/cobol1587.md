@@ -33,6 +33,10 @@ of the table element associated with the corresponding subscript-1."
 To fix it, make the TO subscripts name an element that exists and does not come before the FROM element. To fill the
 table to its end, you may leave the TO phrase out: the clause then runs to the last occurrence
 (§2023:13.18.63.4 GR14).
+
+A table with the OCCURS DYNAMIC clause has an expected capacity, not a maximum. A TO subscript above it is accepted and
+leaves the initial capacity unchanged (§2023:13.18.63.4 GR16). Without the TO phrase the clause runs to the expected
+capacity, so a FROM subscript above it draws this message: write the TO phrase.
 <!-- /hand:cause -->
 
 ## Example

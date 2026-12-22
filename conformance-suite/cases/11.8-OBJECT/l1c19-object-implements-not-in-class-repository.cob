@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c19-object-implements-not-in-class-repository
-      *> rules: [SR-11.8.3-1]
+      *> rules: [SR-11.8.3-1, 2014-SR-11.8.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

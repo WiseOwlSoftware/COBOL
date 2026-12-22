@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb240-call-any-length-content-format2
-*> rules: [SR-14.9.4.3-11]
+*> rules: [SR-14.9.4.3-11, 2014-SR-14.9.4.2-18]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.36.3-4",
+ "rule-digest": "e70c93bd6224",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSort",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.36.3-4",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.9.36.3-4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Without DUPLICATES the order among records or elements with equal keys is undefined, so every order satisfies the row (§2014:14.9.36.3 GR4). The order with DUPLICATES is carried by 2014-GR-14.9.36.3-3."
+}

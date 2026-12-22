@@ -1,0 +1,43 @@
+      *> The library of pb7816_base_beside_imported_factoryobject.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. Q7816B.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. FactoryObject.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  F USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       PROCEDURE DIVISION RETURNING F.
+           DISPLAY "OWN-FACTORYOBJECT"
+           SET F TO NULL.
+       END METHOD FactoryObject.
+       METHOD-ID. VIASELF.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  W USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION.
+           INVOKE SELF "FactoryObject" RETURNING W
+           IF W = NULL
+               DISPLAY "SELF NULL"
+           ELSE
+               DISPLAY "SELF FACTORY"
+           END-IF.
+       END METHOD VIASELF.
+       END OBJECT.
+       END CLASS Q7816B.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. Q7816N.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       METHOD-ID. New.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  O USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       PROCEDURE DIVISION RETURNING O.
+           DISPLAY "OWN-NEW"
+           SET O TO NULL.
+       END METHOD New.
+       END FACTORY.
+       END CLASS Q7816N.

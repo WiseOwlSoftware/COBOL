@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-31",
+ "rule-digest": "58aa9e4680a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetContentBinder.cs#BindSetContent",
+ "test-ref": "conformance:cases/14.9.39-SET/pb7723_set_content_sign_of_unsigned_item; conformance:cases/14.9.39-SET/pb7723_set_content_sign_control; conformance:cases/14.9.39-SET/pb452-set-content-sign-required; conformance:cases/14.9.39-SET/pb452-set-content-numeric-edited",
+ "notes": "§2014:14.9.35.2 SR31. Numeric item required: pb452-set-content-numeric-edited; a) unsigned item with SIGN refused: pb7723 (the control still runs); b) asymmetric signed item without SIGN refused: pb452-set-content-sign-required. c) no signed usage provided has an asymmetric nearest-to-zero value (by reading)."
+}

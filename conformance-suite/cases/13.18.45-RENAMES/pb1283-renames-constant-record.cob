@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1283-renames-constant-record
-*> rules: [SR-13.18.45.3-6]
+*> rules: [SR-13.18.45.3-6, 2014-SR-13.18.45.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

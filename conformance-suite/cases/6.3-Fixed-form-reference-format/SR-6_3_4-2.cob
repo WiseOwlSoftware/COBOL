@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-6_3_4-2
-      *> rules: [SR-6.3.4-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-6.3.4-2, 2014-SR-6.3.3-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:6.3.4 SR2 (Fixed-form reference format). An output test:

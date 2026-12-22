@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb10-inspect-fn-replacing
-*> rules: [SR-8.4.3.2.3-1]
+*> rules: [SR-8.4.3.2.3-1, 2014-SR-8.4.2.2.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

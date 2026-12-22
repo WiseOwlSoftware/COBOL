@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: ca5b_prohibited_multi_receiver_size_error
-*> rules: [GR-14.9.8.4-2, FMT-14.9.8.2]
+*> rules: [GR-14.9.8.4-2, FMT-14.9.8.2, 2014-GR-14.9.7.3-2]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

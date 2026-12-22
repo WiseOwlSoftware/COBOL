@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1414_figurative_follows_program_collating_sequence_every_verb
-*> rules: [GR-8.3.3.6.4-7, SR-14.9.22.3-3]
-*> accept: {from: 2023}
+*> rules: [GR-8.3.3.6.4-7, SR-14.9.22.3-3, 2014-SR-8.3.1.2.5.2-1,
+*>    2014-GR-8.3.1.2.5.3-6]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

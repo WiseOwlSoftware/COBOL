@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb177-control-occurs-depending
-      *> rules: [SR-13.18.16.3-5]
+      *> rules: [SR-13.18.16.3-5, 2014-SR-13.18.16.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

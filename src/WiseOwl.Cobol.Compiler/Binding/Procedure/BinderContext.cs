@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// Collaborator handles register here as their batches land — exactly ONE instance each, because per-verb
 /// counters/memos are per-unit lifetime.
 /// </summary>
-internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
+internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : IOperandFacts
 {
     /// <summary>The unit's bound data model (files/reports/alphabets/options/collected facts).</summary>
     public DataBinder Data => data;
@@ -57,7 +57,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// once. Null when the arithmetic is not STANDARD: the statement carries no decision.</summary>
     public bool? NativeArithmeticOperation(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.StatementContext statement) =>
         ArithmeticIsStandard
-            ? NativeArithmeticOperations.StatementUsesNativeArithmetic(statement, d => refs.Probe(d)?.Item.OperandPic)
+            ? NativeArithmeticOperations.StatementUsesNativeArithmetic(statement, this)
             : null;
 
     /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE OPERATION: §2002:8.8.1.3 decides per operation, so an
@@ -68,9 +68,18 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// The expression binder and the intrinsic binder push it around the bind (<see cref="InOperationArithmetic"/>) and stamp it
     /// on the bound root (<c>BoundExpr.NativeArithmeticOperation</c>), which the numeric renderer pushes in turn.</summary>
     public bool? OperationArithmetic(Antlr4.Runtime.ParserRuleContext node) =>
-        ArithmeticIsStandard && NativeArithmeticOperations.IsOwnOperation(node)
-            ? NativeArithmeticOperations.UsesNativeArithmetic(node, d => refs.Probe(d)?.Item.OperandPic)
+        ArithmeticIsStandard && NativeArithmeticOperations.IsOwnOperation(node, this)
+            ? NativeArithmeticOperations.UsesNativeArithmetic(node, this)
             : null;
+
+    /// <summary>The data item a written operand denotes, asked silently: the resolver's probe for a data reference or an object property, the
+    /// statement site's for the temporary a function or a method returns.</summary>
+    DataItem? IOperandFacts.OperandItemOf(Antlr4.Runtime.ParserRuleContext operand) =>
+        (operand is WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext reference ? refs.Probe(reference)?.Item : null)
+        ?? refs.Site?.ProbeActivationResult(operand);
+
+    /// <summary>The intrinsic function a written reference names, asked silently of the statement site.</summary>
+    IntrinsicSig? IOperandFacts.IntrinsicOf(Antlr4.Runtime.ParserRuleContext reference) => refs.Site?.ProbeIntrinsic(reference);
 
     /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE REPORT SUM CLAUSE: §2002:8.8.1.3 names "the SUM clause" among the operations
     /// that use native arithmetic when an operand has a usage of binary-char … float-extended, and §2023:13.18.54.4 GR9 sums the clause's
@@ -78,13 +87,15 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
     /// the arithmetic is not STANDARD: the clause binds and renders under what is in force.</summary>
     public bool? SumClauseArithmetic(IEnumerable<Antlr4.Runtime.Tree.IParseTree> written, IEnumerable<Antlr4.Runtime.Tree.IParseTree> sources) =>
         ArithmeticIsStandard
-            ? NativeArithmeticOperations.SumClauseUsesNativeArithmetic(written, sources, d => refs.Probe(d)?.Item.OperandPic)
+            ? NativeArithmeticOperations.SumClauseUsesNativeArithmetic(written, sources, this)
             : null;
 
     /// <summary>Puts the arithmetic <see cref="OperationArithmetic"/> decided in force for the operation now binding.</summary>
     public Scoped<bool>.RestoreScope InOperationArithmetic(bool native) => data.Procedure.NativeArithmeticOperation.Push(native);
 
-    private bool ArithmeticIsStandard => data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic == ArithmeticMode.Standard;
+    /// <summary>Whether the ARITHMETIC IS STANDARD clause governs the statement now binding (§2014:8.8.1.3: "Standard arithmetic is in effect when the
+    /// ARITHMETIC IS STANDARD clause is specified in the OPTIONS paragraph"), whatever arithmetic its operands put in force for an operation.</summary>
+    public bool ArithmeticIsStandard => data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic == ArithmeticMode.Standard;
 
     /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10) — the intrinsic binder resolves a
     /// function-name synonym / removal through it. <c>Empty</c> when there is no directive.</summary>

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1586_tab_stops_fixed_form
-      *> rules: [DOC-A.1-157]
-      *> accept: [85, 2002]
+      *> rules: [DOC-A.1-157, 2014-DOC-A.1-138]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

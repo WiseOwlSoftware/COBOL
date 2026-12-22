@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5567-external-alternate-keys-duplicates-differ
-      *> rules: [1985-GR-IX.2.3.4-1]
+      *> rules: [1985-GR-IX.2.3.4-1, 2014-GR-12.4.4.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_call_unloadable_module_not_found
-*> rules: [DOC-A.1-14]
-*> accept: {from: 2023}
+*> rules: [DOC-A.1-14, 2014-DOC-A.1-14]
+*> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
 *>---

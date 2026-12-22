@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.3-p12",
+ "rule-digest": "420c9eaad34c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#ValueInitializer",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/l1_vldi_initial_program_reverts; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/pb154_cancel_initial; conformance:cases/13.18.19-DYNAMIC-LENGTH/dynamic_length_limit; conformance:cases/14.6.2.3.2-Initial-state/pb1133_recursive_container_dynamic_initial; conformance:cases/8.3.3.6-Figurative-constant-values/pb7710_all_literal_value_of_dynamic_length_item",
+ "notes": "§2014:8.6.3 p12. Persistence and reversion in an initial program: l1_vldi I and E lines; after CANCEL, capacity and zero length with no VALUE: pb154; VALUE defines the initial length: dynamic_length_limit, pb1133, ALL literal pb7710. Local-storage: probe only."
+}

@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g85_f29_08
-      *> rules: [1985-GR-XIII.4.4.4-1]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-XIII.4.4.4-1, 2014-GR-8.4.2.15.3-2,
+      *>    2014-GR-8.4.2.15.3-3, 2014-GR-13.18.54.3-2,
+      *>    2014-GR-13.18.57.3-6]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.4.4 GR1 - INITIATE performs, for each named

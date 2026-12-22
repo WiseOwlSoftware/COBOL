@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_2_10_2-1
-      *> rules: [2002-SR-8.4.2.10.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.10.2-1, 2014-SR-8.4.2.10.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.10.2 SR1 (Predefined-address). An output test: the

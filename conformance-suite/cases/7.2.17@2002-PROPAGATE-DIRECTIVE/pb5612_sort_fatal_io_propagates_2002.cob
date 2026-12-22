@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5612_sort_fatal_io_propagates_2002
-*> rules: [2002-GR-7.2.17.3-1]
-*> accept: [2002]
+*> rules: [2002-GR-7.2.17.3-1, 2014-GR-7.3.18.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-1",
+ "rule-digest": "1c045e6c963a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandSameAs; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#CloneItem",
+ "test-ref": "conformance:cases/13.18.57-TYPE/l1c34-type-same-as-subject; conformance:cases/13.18.57-TYPE/l1c34-type-same-as-ancestor; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-1",
+ "notes": "§2014:13.18.57.2 SR1. Arms: SAME AS of the subject refused; SAME AS of a group superordinate to it refused (each COBOL1557 would vanish); a conforming SAME AS accepted (SR-13_18_57_3-1)."
+}

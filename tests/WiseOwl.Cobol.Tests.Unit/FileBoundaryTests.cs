@@ -199,11 +199,14 @@ public sealed class FileBoundaryTests : IDisposable
     /// <i>"When the record that is to be released to the operating environment would reside outside the externally
     /// defined boundaries of the physical file"</i> — and a write refused because the medium is FULL is '30' (§2023:9.1.13.6
     /// item 1), in effect until the CLOSE (§2023:9.1.13.1). Neither releases the record under any key: the next OPEN reads the
-    /// earlier records by the prime key and by the alternate key alike.</summary>
+    /// earlier records by the prime key and by the alternate key alike. COBOL-2014 gives the same two values: '24' is
+    /// §2014:9.1.12.4 GR4 and '30' is §2014:9.1.12.5 GR1.</summary>
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void IndexedWrite_TheHostsRefusalIsAtTheStatement_24ForTooLarge_30ForFull(bool tooLarge)
+    [InlineData(2014, true)]
+    [InlineData(2014, false)]
+    [InlineData(2023, true)]
+    [InlineData(2023, false)]
+    public void IndexedWrite_TheHostsRefusalIsAtTheStatement_24ForTooLarge_30ForFull(int edition, bool tooLarge)
     {
         string host = Host($"ix-refuse-{tooLarge}.dat");
         int hresult = tooLarge
@@ -214,18 +217,19 @@ public sealed class FileBoundaryTests : IDisposable
             write: page => refusing && Grows(inner, page) ? HandlePageMedium.Refusal(new IOException("refused by the host", hresult)) : null);
         try
         {
-            var c = Indexed(host);
+            var c = Indexed(host, edition);
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
             Assert.Equal(FileStatusCode.Success, c.Write("K001AAAA"));
             refusing = true;
-            Assert.Equal(tooLarge ? FileStatusCode.BoundaryViolation : FileStatusCode.PermanentError, c.Write("K002BBBB"));
+            Assert.Equal(tooLarge ? "24" : "30", c.Write("K002BBBB"));
+            Assert.Equal(tooLarge ? "24" : "30", c.Status);
             refusing = false;
             // '24' is the invalid key condition and the connector goes on; '30' is a permanent error in effect.
             Assert.Equal(tooLarge ? FileStatusCode.Success : FileStatusCode.PermanentError, c.Write("K003CCCC"));
             Assert.Equal(FileStatusCode.Success, c.Close());
         }
         finally { PageMediumObserver.Value = null; }
-        var r = Indexed(host);
+        var r = Indexed(host, edition);
         Assert.Equal(FileStatusCode.Success, r.Open(FileOpenMode.Input));
         Assert.Equal(FileStatusCode.RecordNotFound, r.ReadRandom(0, "    BBBB", out _));   // not released under key 1
         Assert.Equal(FileStatusCode.RecordNotFound, r.ReadRandom(-1, "K002    ", out _));   // nor under the prime key
@@ -234,9 +238,9 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Equal("K001AAAA", first);
         Assert.Equal(FileStatusCode.Success, r.Close());
 
-        static IndexedConnector Indexed(string host)
+        static IndexedConnector Indexed(string host, int edition)
         {
-            var c = new IndexedConnector(host, 8, KeyedAccess.Dynamic, [new(0, 4)]);
+            var c = new IndexedConnector(host, 8, KeyedAccess.Dynamic, [new(0, 4)]) { Edition = edition };
             c.AddAlternateKey([new(4, 4)], duplicates: false);
             return c;
         }
@@ -306,13 +310,18 @@ public sealed class FileBoundaryTests : IDisposable
     /// because the file cannot GROW past its maximum size is '24' — <i>"An attempt is made to write outside the
     /// externally-defined boundaries of a physical relative or indexed file"</i>, §2023:9.1.13.5 GR4 — and a write the host refuses
     /// because the medium is FULL is '30' (§2023:9.1.13.6 GR1), which stays in effect until the CLOSE (§2023:9.1.13.1). Neither
-    /// releases the record, and the next OPEN reads the records the earlier statements wrote, byte for byte.</summary>
+    /// releases the record, and the next OPEN reads the records the earlier statements wrote, byte for byte. COBOL-2014
+    /// gives the same two values: '24' is §2014:9.1.12.4 GR4 and '30' is §2014:9.1.12.5 GR1.</summary>
     [Theory]
-    [InlineData(true, false)]
-    [InlineData(false, false)]
-    [InlineData(true, true)]
-    [InlineData(false, true)]
-    public void RelativeWrite_TheHostsRefusalIsAtTheStatement_24ForTooLarge_30ForFull(bool tooLarge, bool rewrite)
+    [InlineData(2014, true, false)]
+    [InlineData(2014, false, false)]
+    [InlineData(2014, true, true)]
+    [InlineData(2014, false, true)]
+    [InlineData(2023, true, false)]
+    [InlineData(2023, false, false)]
+    [InlineData(2023, true, true)]
+    [InlineData(2023, false, true)]
+    public void RelativeWrite_TheHostsRefusalIsAtTheStatement_24ForTooLarge_30ForFull(int edition, bool tooLarge, bool rewrite)
     {
         string host = Host($"refuse-{tooLarge}-{rewrite}.dat");
         int hresult = tooLarge
@@ -325,7 +334,7 @@ public sealed class FileBoundaryTests : IDisposable
             write: page => refusing && Grows(inner, page) ? HandlePageMedium.Refusal(new IOException("refused by the host", hresult)) : null);
         try
         {
-            var c = new RelativeConnector(host, 4, KeyedAccess.Random, 4);
+            var c = new RelativeConnector(host, 4, KeyedAccess.Random, 4) { Edition = edition };
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
             c.SetPendingKey(1);
             Assert.Equal(FileStatusCode.Success, c.Write("AAAA"));
@@ -339,7 +348,8 @@ public sealed class FileBoundaryTests : IDisposable
             // the record is not written or rewritten and the file is unchanged (2.2.1.9).
             c.SetPendingKey(rewrite ? 1 : 2);
             var refused = rewrite ? c.Rewrite("BBBB") : c.Write("BBBB");
-            Assert.Equal(tooLarge ? FileStatusCode.BoundaryViolation : FileStatusCode.PermanentError, refused);
+            Assert.Equal(tooLarge ? "24" : "30", refused);
+            Assert.Equal(tooLarge ? "24" : "30", c.Status);
             refusing = false;
             c.SetPendingKey(3);
             // '24' is the invalid key condition and the connector goes on; '30' is a permanent error in effect.

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.101",
+ "rule-digest": "ba396f596c8a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#Presentable; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#Accumulate; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportSumSizeError",
+ "test-ref": "conformance:cases/13.18.54-SUM/pb5643_sum_size_error_raise_time",
+ "notes": "§2014:13.18.54.3 GR3 raises EC-REPORT-SUM-SIZE at the addition; Table 14 makes it fatal. At 2014 the case prints GEN1 DONE, RAISED 1 and ends: a nonfatal condition would print GEN2 DONE, and a raise at presentation (2002) would print GEN2 DONE first. The twin's 2002 case differs at 2014 for that edition reason. The stderr text cites §2023 (DEFECTS 32)."
+}

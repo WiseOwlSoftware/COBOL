@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.34.3-2",
+ "rule-digest": "3f24b9ff4dad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#SerialScan",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/l1_search_when_comparison_rules",
+ "notes": "§2014:14.9.34.3 GR2: WHEN comparisons follow §2014:8.8.4. An alignment-sensitive or character-wise numeric compare would change which occurrence is reported."
+}

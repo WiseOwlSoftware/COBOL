@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2mrg-key-beyond-minimum-record
-      *> rules: [2002-SR-14.8.23.2-4]
+      *> rules: [2002-SR-14.8.23.2-4, 2014-SR-14.9.23.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

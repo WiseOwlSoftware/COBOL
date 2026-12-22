@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb243_display_all_literal
-      *> rules: [GR-14.9.11.4-3, 1985-GR-VI.6.10.4-3]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.11.4-3, 1985-GR-VI.6.10.4-3,
+      *>    2014-GR-14.9.10.3-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.39.2-2",
+ "rule-digest": "91c585bac0ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportPageClause",
+ "test-ref": "conformance:cases/13.18.39@2014-PAGE-clause/2014-SR-13_18_39_2-2; conformance:cases/13.18.14-COLUMN/pb1059_page_width_only; conformance:cases/13.18.39-PAGE/SR-13_18_39_3-2; conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width; conformance:cases/13.18.39@2014-PAGE-clause/2014-SR-13_18_39_2-2-2",
+ "notes": "§2014:13.18.39.2 SR2. integer-1, integer-2 or both: integer-2 alone (pb1059_page_width_only, to be widened), integer-1 alone (SR-13_18_39_3-2, to be widened), both (pb1059_page_columns_width); neither is refused, as PAGE LIMIT. (COBOL0307, after a parse error) and as PAGE HEADING 1. (COBOL5506) (placed cases)."
+}

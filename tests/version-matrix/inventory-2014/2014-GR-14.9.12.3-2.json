@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.12.3-2",
+ "rule-digest": "a8486bcd7c1d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ThroughRangeClass; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#IsCollatedThroughRange; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#BindWhenItem; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/14.8.12@2002-EVALUATE-STATEMENT/2002-GR-14_8_12_3-2; conformance:cases/13.18.63-VALUE/pb398_range_in_alphabet; conformance:cases/14.7.8-THROUGH/pb401_range_invalid_by_class",
+ "notes": "§2014:14.9.12.3 GR2. The rule points to §2014:14.7.7. Arms: numeric inclusive bounds (IN 1, IN 5, OUT 6); IN alphabet sequence (A=IN to C=OUT); inverted range and EC-RANGE-INVALID (D[...])."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.7-2",
+ "rule-digest": "52aafea5b917",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ExhaustionStatus",
+ "test-ref": "conformance:cases/14.9.30-READ/pb346_read_retry_record_conflict_2014",
+ "notes": "§2014:9.1.12.7 GR2: R2FVR and S1FVR would read 51 (or the run would hang) if a deadlock were not reported as 52. Arms: 52 on the one detected deadlock, RETRY FOREVER on a locked record (that case, random and sequential READ); the implementor's condition is stated (docs/conformance 2014-DOC-A.1-100)."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb917-data-usage-twice
-      *> rules: [FMT-13.16.2, FMT-13.18.52.2]
+      *> rules: [FMT-13.16.2, FMT-13.18.52.2, 2014-FMT-13.16.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

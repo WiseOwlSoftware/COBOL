@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.57.3-5",
+ "rule-digest": "5bf65e328209",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+ "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-groups-print-in-generate-terminate; conformance:cases/13.18.57-TYPE/GR-13_18_57_4-5",
+ "notes": "Groups appear only as INITIATE, GENERATE and TERMINATE produce them; processing at another statement reorders the printed lines."
+}

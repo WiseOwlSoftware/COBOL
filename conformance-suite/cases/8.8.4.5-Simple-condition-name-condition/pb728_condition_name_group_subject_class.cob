@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb728_condition_name_group_subject_class
-*> rules: [GR-8.8.4.5.3-2]
-*> accept: [2002, 2023]
+*> rules: [GR-8.8.4.5.3-2, 2014-GR-8.8.4.1.4.2-2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO 8.8.4.5.3 GR2 -- "The rules for comparing a conditional variable with a condition-name value are

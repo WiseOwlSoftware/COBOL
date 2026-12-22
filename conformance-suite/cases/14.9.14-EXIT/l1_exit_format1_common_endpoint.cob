@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_exit_format1_common_endpoint
-      *> rules: [GR-14.9.14.4-1]
-      *> accept: [85, 2002, 2023]
+      *> rules: [GR-14.9.14.4-1, 2014-GR-14.9.13.3-1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.14.4 GR1 — "An EXIT statement serves only to enable

@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2org01_sequential_default_and_order
-      *> rules: [2002-GR-12.3.4.9.2-2, 2002-GR-12.3.4.9.2-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.3.4.9.2-2, 2002-GR-12.3.4.9.2-5,
+      *>    2014-GR-12.4.4.9.2-1, 2014-GR-12.4.4.9.2-2,
+      *>    2014-GR-12.4.4.9.2-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

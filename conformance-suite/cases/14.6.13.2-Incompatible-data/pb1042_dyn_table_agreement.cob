@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1042_dyn_table_agreement
-*> rules: [GR-14.6.13.2-6]
+*> rules: [GR-14.6.13.2-6, 2014-GR-14.6.12.2-6]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

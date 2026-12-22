@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.11.2-1",
+ "rule-digest": "897ffb8a6a5b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressOfOperandScreen.cs#Admit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#BindDataAddressOperand",
+ "test-ref": "conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-1; conformance:cases/8.4.3.11-Data-address-identifier/pb1062-address-of-object-data; conformance:cases/8.4.3.11-Data-address-identifier/pb1019_address_of_linkage_formal; conformance:cases/8.4.3.11-Data-address-identifier/SR-8_4_3_11_3-1; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-1-2; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-1-3; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-1-4; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-1-5",
+ "notes": "§2014:8.4.2.11.2 SR1. File, working-storage, local-storage and linkage items addressed and read back: the placed output program; linkage formal: pb1019; SR-8_4_3_11_3-1. A working-storage or file-section item of an object or factory refused: the four placed refusals (COBOL2784); pb1062 holds several under one code."
+}

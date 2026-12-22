@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1557-symbolic-ordinal-too-long
-      *> rules: [SR-12.3.7.3-16]
+      *> rules: [SR-12.3.7.3-16, 2014-SR-12.3.6.2-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

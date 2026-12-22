@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb131-as-nested-scope
-*> rules: [SR-14.9.4.3-15, GR-14.9.4.4-6]
+*> rules: [SR-14.9.4.3-15, GR-14.9.4.4-6, 2014-SR-14.9.4.2-15]
 *> source-format: free
 *> portable: unverified
 *>---

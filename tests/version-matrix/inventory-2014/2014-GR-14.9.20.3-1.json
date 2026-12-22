@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.20.3-1",
+ "rule-digest": "87891f7e9b5f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#SumEntry",
+ "test-ref": "conformance:cases/14.9.20@2014-INITIATE-statement/2014-GR-14_9_20_3-1; conformance:cases/14.8.20@2002-INITIATE-STATEMENT/g2_initiate_active_state; conformance:cases/14.8.20@2002-INITIATE-STATEMENT/g2-initiate-file-mode; conformance:cases/14.9.20@2014-INITIATE-statement/2014-GR-14_9_20_3-1-2",
+ "notes": "§2014:14.9.20.3 GR1. Arms: a) sum counters set to zero (draft gr1-sum-zero: a counter altered to 90 shows 0); a) size error indicators unset (draft gr1-size-indicator: an indicator left set over TERMINATE while the entry is absent raises no EC-REPORT-SUM-SIZE after the next INITIATE, with a control cycle that does); b) LINE-COUNTER zero (g2_initiate_active_state); c) PAGE-COUNTER 1 (g2-initiate-file-mode)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.28.2-1",
+ "rule-digest": "d6996b354b57",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence",
+ "test-ref": "conformance:cases/13.18.28@2014-GROUP-INDICATE-clause/2014-SR-13_18_28_2-1; conformance:cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-not-detail; conformance:cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-no-column; conformance:cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-sum-only; conformance:cases/13.16.26@2002-GROUP-INDICATE-CLAUSE/g2-group-indicate-source-value",
+ "notes": "§2014:13.18.28.2 SR1. Accepted forms (g2-group-indicate-source-value); refused outside a detail group (pb1245-group-indicate-not-detail), without COLUMN (pb1245-group-indicate-no-column), without SOURCE or VALUE (pb1245-group-indicate-sum-only) and on a group entry (the placed program, COBOL2247, which also forbids COLUMN and SOURCE there)."
+}

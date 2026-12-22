@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1053_dynamic_members_both_sides
-*> rules: [DOC-A.1-63]
+*> rules: [DOC-A.1-63, 2014-DOC-A.1-55]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

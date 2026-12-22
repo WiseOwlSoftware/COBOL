@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: dyn_initialized
-*> rules: [GR-13.18.38.4-18, GR-14.6.2.3.2-L2.6]
+*> rules: [GR-13.18.38.4-18, GR-14.6.2.3.2-L2.6, 2014-GR-8.5.1.6.3.1-p3,
+*>    2014-GR-8.5.1.6.3.4-p1, 2014-GR-14.6.2.1.2.1-L2.5]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

@@ -516,4 +516,44 @@ public sealed class BoundaryGroupCorrespondenceTests
         CobolArgAdapt.StoreReturn(new CobolArg(CobolPassMode.Reference, cell, null), 1.5);
         Assert.Equal(1.5, cell.Value);
     }
+
+    // ---- the interface rule: every variable-length data item opposite one, and no length (§2023:9.3.8.2.3) ----------
+
+    private static ActivationDescription VarGroup(params GroupAtom[] atoms) =>
+        new() { Shape = ActivationShape.VariableLengthGroup, Atoms = atoms };
+
+    private static readonly GroupAtom DynItem = new(GroupAtomKind.DynamicLength, 0, 0);
+
+    [Fact]
+    public void AnInterfacePair_ConformsWhateverTheFixedLengths_AndADescriptionPairDoesNot()
+    {
+        var five = VarGroup(DynItem, Fx(5));
+        var nine = VarGroup(DynItem, Fx(9));
+        Assert.Null(ActivationSignature.InterfaceDifference(five, nine, ConformanceClauses.Iso2014));
+        Assert.Null(ActivationSignature.InterfaceDifference(nine, five, ConformanceClauses.Iso2023));
+        Assert.NotNull(ActivationSignature.SignatureDifference(five, nine, ConformanceClauses.Iso2023));
+    }
+
+    [Fact]
+    public void ADynamicTableOppositeAFixedOne_IsCompatible_AndNoConformingPair()
+    {
+        GroupAtom[] dynamic = [DynItem, new(GroupAtomKind.DynamicTable, 2, 2, 1, 1)];
+        GroupAtom[] one = [DynItem, new(GroupAtomKind.Table, 2, 2, 1, 1)];
+        Assert.Null(GroupCompatibility.Walk(dynamic, one));
+        foreach (var (a, b) in new[] { (dynamic, one), (one, dynamic) })
+        {
+            string? why = ActivationSignature.InterfaceDifference(VarGroup(a), VarGroup(b), ConformanceClauses.Iso2014);
+            Assert.Contains("§2014:9.3.8.1.2", why);
+            Assert.NotNull(ActivationSignature.SignatureDifference(VarGroup(a), VarGroup(b), ConformanceClauses.Iso2023));
+        }
+    }
+
+    [Fact]
+    public void TheArgumentView_KeepsTheWholeLastRun_WhichTheFormalsShapeCuts()
+    {
+        GroupAtom[] five = [DynItem, Fx(5)], nine = [DynItem, Fx(9)];
+        var argument = new CobolVarGroup("123456789", ["dyn"]);
+        Assert.Equal("123456789", VarGroupConversion.ArgumentView(argument, nine, five).Fixed);
+        Assert.Equal("12345", VarGroupConversion.Reshape(argument, nine, five).Fixed);
+    }
 }

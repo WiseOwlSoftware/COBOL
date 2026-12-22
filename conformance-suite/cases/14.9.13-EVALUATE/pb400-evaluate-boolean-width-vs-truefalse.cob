@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb400-evaluate-boolean-width-vs-truefalse
-*> rules: [SR-14.9.13.3-6, SR-14.9.13.3-10]
+*> rules: [SR-14.9.13.3-6, SR-14.9.13.3-10, 2014-SR-14.9.12.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

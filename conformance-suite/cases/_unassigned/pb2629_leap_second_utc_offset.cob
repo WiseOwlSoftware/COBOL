@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb2629_leap_second_utc_offset
-      *> rules: []
+      *> rules: [2014-GR-15.3.1.2-p1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_2_8_2-5
-      *> rules: [2002-SR-8.4.2.8.2-5]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.8.2-5, 2014-SR-8.4.2.8.2-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.8.2 SR5 (SELF and SUPER). An output test: the

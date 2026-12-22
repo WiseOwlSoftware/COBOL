@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.5.1.6.3.1-p1",
+ "rule-digest": "14e15154ab5f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/8.5.1.9-Dynamic-capacity-tables/dyn_implicit_grow",
+ "notes": "§2014:8.5.1.6.3.1 p1. A subscript not selecting the occurrence would change dyn_implicit_grow's E5=042 / E3=000 lines."
+}

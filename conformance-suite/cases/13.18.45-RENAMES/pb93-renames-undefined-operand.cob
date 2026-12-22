@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb93-renames-undefined-operand
-      *> rules: [SR-13.18.45.3-4]
+      *> rules: [SR-13.18.45.3-4, 2014-SR-13.18.45.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

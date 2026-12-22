@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.5.2-6",
+ "rule-digest": "cd9e8a84503c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#CategorySource",
+ "test-ref": "conformance:cases/12.4.4.5@2014-ALTERNATE-RECORD-KEY-clause/2014-SR-12_4_4_5_2-6; conformance-test:FileControlKeyRuleSpecTests.CollatingSequenceOf_ARecordKeyName_MustBeThisEntrys; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/SR-12_4_5_6_3-6; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_locale_key_sequence; conformance:cases/12.4.4.5@2014-ALTERNATE-RECORD-KEY-clause/2014-SR-12_4_4_5_2-6-legal",
+ "notes": "§2014:12.4.4.5.2 SR6 \"Record-key-name-1 has the class and category of data-name-2\". record-key-name of an alternate key has the class of its operands: a national one refused an alphanumeric alphabet (placed, COBOL1583), an alphanumeric one accepts it (CollatingSequenceOf_ARecordKeyName rows F-AK, SR-12_4_5_6_3-6)."
+}

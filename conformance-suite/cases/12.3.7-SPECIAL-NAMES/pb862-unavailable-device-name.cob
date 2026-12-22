@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb862-unavailable-device-name
-*> rules: [SR-12.3.7.3-8, DOC-A.1-189]
+*> rules: [SR-12.3.7.3-8, DOC-A.1-189, 2014-SR-12.3.6.2-8,
+*>    2014-DOC-A.1-169, 2014-DOC-A.1-170, 2014-FMT-12.3.6.1]
 *> source-format: free
 *> portable: unverified
 *>---

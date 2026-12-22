@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-6",
+ "rule-digest": "11bc9bbc132c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder.BindFileFormat; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitWrite",
+ "test-ref": "conformance:cases/14.9.51-WRITE/pb5579_write_file_sequential; conformance:cases/14.9.51-WRITE/pb5579_write_file_exceptions",
+ "notes": "Writing the whole record area instead of the operand length changes the 44 and 00 status lines. Arms: identifier and literal lengths: pb5579_write_file_exceptions and _sequential; function content: pb5579_write_file_sequential; function length in a variable file: probe only (F3 44, F7 00)."
+}

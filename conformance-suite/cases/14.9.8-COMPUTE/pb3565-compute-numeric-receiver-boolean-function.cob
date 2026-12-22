@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3565-compute-numeric-receiver-boolean-function
-*> rules: [SR-14.9.8.3-2]
+*> rules: [SR-14.9.8.3-2, 2014-SR-14.9.7.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

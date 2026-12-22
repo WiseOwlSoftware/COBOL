@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb1179_string_receiver_arms
 *> rules: [GR-14.9.43.4-1, GR-14.9.43.4-6, GR-14.9.43.4-7,
-*>    GR-14.9.43.4-8, GR-14.9.43.4-9]
-*> accept: {from: 2023}
+*>    GR-14.9.43.4-8, GR-14.9.43.4-9, 2014-GR-13.18.19.3-2]
+*> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.53.3-4",
+ "rule-digest": "8789b721755e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#SourceAt; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "test-ref": "conformance:cases/13.18.53@2014-SOURCE-clause/2014-GR-13_18_53_3-4; conformance:cases/13.16.51@2002-SOURCE-CLAUSE/g2src01_source_cd_compute_and_operands-ws; conformance:cases/13.16.51@2002-SOURCE-CLAUSE/g2src04_source_suppressed_before_printed",
+ "notes": "§2014:13.18.53.3 GR4. Operands are assigned to the repetitions in order, horizontally then vertically, and wrap to the first: g2src01. Suppression by OCCURS DEPENDING: g2src04. Suppression by PRESENT WHEN consumes the absent item's operand: the placed program (A, C, D printed; skipping absent items would print A, B, C)."
+}

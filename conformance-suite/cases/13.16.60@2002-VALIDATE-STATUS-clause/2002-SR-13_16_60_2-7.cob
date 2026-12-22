@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_60_2-7
-      *> rules: [2002-SR-13.16.60.2-7]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.60.2-7, 2014-SR-13.18.62.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.60.2 SR7 (VALIDATE-STATUS clause). An output test:

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1047_nearest_declaring_element
-      *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3, GR-13.18.27.4-2]
-      *> accept: [85, 2002]
+      *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3, GR-13.18.27.4-2,
+      *>    2014-GR-8.4.5.1-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.4.6.2.1 - a name duplicated across nested programs

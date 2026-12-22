@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-16",
+ "rule-digest": "546f82a9c692",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf",
+ "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-16; conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-16; conformance:cases/13.18.38-OCCURS/pb4463-odo-integer-1-not-less-than-integer-2; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/2002-SR-13_16_36_2-15; conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-16-legal",
+ "notes": "§2014:13.18.38.2 SR16. Format 2 accepts 0 (SR-13_18_38_3-16) and refuses 5 TO 3 (pb4463) and 3 TO 3 (2002-SR-13_16_36_2-15, to be widened); format 3 (report writer) refuses OCCURS 3 TO 3 (placed case, COBOL2021) and accepts 0 TO 3 (placed control)."
+}

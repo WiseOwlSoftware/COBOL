@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-11_8_2-1
-      *> rules: [2002-SR-11.8.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-11.8.2-1, 2014-SR-11.9.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.8.2 SR1 (OPTIONS paragraph). An output test: the

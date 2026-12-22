@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_4_3_1_3-11
-      *> rules: [SR-8.4.3.1.3-11]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.4.3.1.3-11, 2014-SR-8.4.2.1.2-11]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.1.3 SR11 (Identifier). An output test: the program

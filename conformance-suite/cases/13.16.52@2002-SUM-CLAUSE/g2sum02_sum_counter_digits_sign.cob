@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2sum02_sum_counter_digits_sign
-      *> rules: [2002-GR-13.16.52.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.52.3-1, 2014-GR-13.18.54.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

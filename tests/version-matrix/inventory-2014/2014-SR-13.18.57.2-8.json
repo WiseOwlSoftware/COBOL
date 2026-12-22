@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-8",
+ "rule-digest": "712b2295d5f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType",
+ "test-ref": "conformance:cases/13.18.57-TYPE/pb545-type-file-objref-nested",
+ "notes": "§2014:13.18.57.2 SR8. A file-section TYPE whose description holds an object reference in a nested item is refused (COBOL2960); accepted if the rule broke."
+}

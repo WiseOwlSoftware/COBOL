@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-13_10_4-3
-      *> rules: [GR-13.10.4-3]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.10.4-3, 2014-GR-13.10.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.10.4 GR3 (Constant entry). An output test: the program

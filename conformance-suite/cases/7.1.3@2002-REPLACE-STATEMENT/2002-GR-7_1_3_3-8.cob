@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_3_3-8
-      *> rules: [2002-GR-7.1.3.3-8]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.1.3.3-8, 2014-GR-7.2.3.3-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.1.3.3 GR8 (REPLACE statement). An output test: the

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb232-entry-convention-contained
-*> rules: [SR-11.9.7.3-1]
+*> rules: [SR-11.9.7.3-1, 2014-SR-11.9.6.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

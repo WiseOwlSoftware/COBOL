@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_3_1_1_2-p2
-      *> rules: [2002-GR-8.3.1.1.2-p2]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.3.1.1.2-p2, 2014-GR-8.3.1.1.2-p2]
+      *> accept: [2002, 2014]
       *> files: [MYTEXT.cpy]
       *> source-format: fixed
       *>---

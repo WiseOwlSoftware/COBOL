@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb495-inherited-usage-forbids-picture
-*> rules: [GR-13.18.60.4-1]
+*> rules: [GR-13.18.60.4-1, 2014-SR-13.16.2-8, 2014-GR-13.18.60.3-1]
 *> source-format: free
 *> portable: unverified
 *>---

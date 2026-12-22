@@ -25,6 +25,7 @@ order: 4
    processor-dependent language elements not supported", which the same two codes are. Pinned by
    the same witnesses as at 2023, each of which refuses at 2002 too (`a42-screen-section` and its siblings; kb/Work
    PB5581).
+   At `--std 2014` the module is Annex A.4.1 (§2014:A.4.1) and is declined the same way; section 14 lists its items.
    ⚠ Declining the module does **not** cost the user its WORDS. §2023:8.10 makes fifteen screen words
    context-sensitive and §2023:8.9 reserves none of them at any edition, so §2023:8.3.2.1 SR3 leaves each a legal
    user-defined word everywhere (`01 REVERSE-VIDEO PIC X.`); §2023:8.9 adds `COL`, `COLS`, `COLUMNS`, `CRT`,

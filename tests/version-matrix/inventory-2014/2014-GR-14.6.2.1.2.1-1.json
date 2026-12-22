@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.2.1.2.1-1",
+ "rule-digest": "c89f05de4930",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Register; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFor",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb1133_recursive_container_static_ws; conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_1-1",
+ "notes": "§2014:14.6.2.1.2.1 GR1. Arms: program (pb1133 first line G=11 from VALUE 10; an uninitialised item gives another number) and function (2002-..-1 prints F 5 then F 6 from VALUE 5). A method has no static data to show: §2014:13.4.2 SR1 keeps working-storage out of a method definition. MATCH at 2014."
+}

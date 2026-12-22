@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1407-ref-mod-leftmost-position-omitted
-*> rules: [SR-8.4.3.1.3-4, FMT-8.4.3.3.2]
+*> rules: [SR-8.4.3.1.3-4, FMT-8.4.3.3.2, 2014-SR-8.4.2.1.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

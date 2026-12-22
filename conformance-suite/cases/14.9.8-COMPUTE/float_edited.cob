@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: float_edited
-      *> rules: [GR-14.9.8.4-2]
-      *> accept: [2002]
+      *> rules: [GR-14.9.8.4-2, 2014-SR-14.9.7.2-1, 2014-GR-14.9.7.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

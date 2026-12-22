@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb524-linage-operand-not-unsigned-integer
-*> rules: [SR-13.18.34.3-2]
+*> rules: [SR-13.18.34.3-2, 2014-SR-13.18.34.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

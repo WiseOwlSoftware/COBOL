@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.2.5-p1",
+ "rule-digest": "5a154b0ac1fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Analyze",
+ "test-ref": "conformance:cases/15.3.1.2.1@2014-Common-time-formats/2014-GR-15_3_1_2_1_3-p1",
+ "notes": "§2014:15.3.1.2.5 p1. The common time ranges in offset formats: OH24, OM60, P-OH24, OH23, XOH24 and XOM60. The lines named are in this case."
+}

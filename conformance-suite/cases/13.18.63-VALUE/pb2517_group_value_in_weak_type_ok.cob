@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2517_group_value_in_weak_type_ok
-*> rules: [SR-13.18.63.3-1]
-*> accept: [2002]
+*> rules: [SR-13.18.63.3-1, 2014-SR-13.18.63.2-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

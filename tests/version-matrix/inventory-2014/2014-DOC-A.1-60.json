@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-60",
+ "rule-digest": "1b825756d8aa",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-60; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveFunction; src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryIndexCache.cs#Program",
+ "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_function_word_in_repository",
+ "notes": "§2014:A.1 item 60. The case MATCHes at 2014; a repository without the user-defined word could not resolve the function."
+}

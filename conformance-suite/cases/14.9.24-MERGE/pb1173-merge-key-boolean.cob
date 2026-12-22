@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1173-merge-key-boolean
-*> rules: [SR-14.9.24.3-4]
+*> rules: [SR-14.9.24.3-4, 2014-SR-14.9.23.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

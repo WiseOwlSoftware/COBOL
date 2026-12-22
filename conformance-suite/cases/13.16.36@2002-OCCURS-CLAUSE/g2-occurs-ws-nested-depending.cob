@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-occurs-ws-nested-depending
-      *> rules: [2002-SR-13.16.36.2-1]
+      *> rules: [2002-SR-13.16.36.2-1, 2014-SR-13.18.38.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

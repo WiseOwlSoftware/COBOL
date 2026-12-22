@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb237-repository-program-inconsistent
-*> rules: []
+*> rules: [2014-SR-12.3.7.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

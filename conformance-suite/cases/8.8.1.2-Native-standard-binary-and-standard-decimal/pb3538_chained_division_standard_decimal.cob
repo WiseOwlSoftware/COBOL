@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3538_chained_division_standard_decimal
-      *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2, GR-8.8.1.5.2-1]
+      *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2, GR-8.8.1.5.2-1,
+      *>    2014-GR-8.8.1.1-3]
       *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed

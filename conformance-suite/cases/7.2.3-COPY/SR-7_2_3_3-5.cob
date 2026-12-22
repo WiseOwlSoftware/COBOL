@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-7_2_3_3-5
-      *> rules: [SR-7.2.3.3-5]
-      *> accept: {from: 2023}
+      *> rules: [SR-7.2.3.3-5, 2014-SR-7.2.2.2-5]
+      *> accept: {from: 2014}
       *> files: [CPY5T.cpy]
       *> source-format: fixed
       *> portable: unverified

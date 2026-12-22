@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6778_report_footing_next_page_empty_page
-      *> rules: [GR-13.18.35.4-5]
+      *> rules: [GR-13.18.35.4-5, 2014-GR-13.18.39.3-4]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

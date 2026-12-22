@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-143",
+ "rule-digest": "96c343dc1240",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-143; src/WiseOwl.Cobol.Compiler/Binding/Repository/ImportedOoSymbols.cs#Interface",
+ "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2104_import_interface_and_property; conformance:cases/8.3.2.2-User-defined-words/pb974_repository_as_phrase",
+ "notes": "§2014:A.1 item 143. Both MATCH at 2014; another interface resolution changes their lines or fails the build."
+}

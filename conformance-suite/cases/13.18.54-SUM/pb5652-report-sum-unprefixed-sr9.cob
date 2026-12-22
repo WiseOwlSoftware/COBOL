@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5652-report-sum-unprefixed-sr9
-      *> rules: [SR-13.18.54.3-9]
+      *> rules: [SR-13.18.54.3-9, 2014-SR-13.18.54.2-9]
       *> source-format: fixed
       *>---
       *> kb/Work PB5652 - §2023:13.18.54.3 SR9: "Within a report description

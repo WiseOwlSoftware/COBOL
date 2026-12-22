@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1407-address-of-constant-record
-*> rules: [SR-8.4.3.11.3-3]
+*> rules: [SR-8.4.3.11.3-3, 2014-SR-8.4.2.11.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

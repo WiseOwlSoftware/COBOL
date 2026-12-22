@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.8-p2",
+ "rule-digest": "2cba5ddf1862",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer.RelationalNode; src/WiseOwl.Cobol.Runtime/Control/CollationRuntime.cs#CollationRuntime",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_8-p2; conformance:cases/8.8.4.1.1.8@2002-Comparison-of-national-operands/2002-GR-8_8_4_1_1_8_1-1",
+ "notes": "§2014:8.8.4.1.1.8. Using standard comparison under a locale sequence would print NOT LESS. Arms: locale-based when the national sequence is a locale: 8-p2; standard otherwise: 8_1-1."
+}

@@ -172,7 +172,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **40** (Annex A.3, processor-dependent): Claimed (2002 and later)
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Claimed
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -278,7 +278,7 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-54 conformance-suite test(s) name a rule of this entry in their header:
+60 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
@@ -328,6 +328,12 @@ SECOND
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb6498-perform-paragraph-of-duplicated-section-85`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb6498-reference-to-duplicated-section-name-85`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7028_uniqueness_of_reference_85`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-external-file-and-storage-record`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-external-files-in-nested-programs`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-external-files-one-record-name`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-external-record-name-in-two-programs-85`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-one-external-file-two-records`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730_external_record_name_legal`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p2`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p3`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p4`

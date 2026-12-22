@@ -1,0 +1,1 @@
+{"refuse-at": ["2014", "2023"], "expect": "COBOL1673: 'C': a format 2 PICTURE clause shall not be specified in a data item described with"}

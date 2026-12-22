@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb405_exit_paragraph_section_in_inline_perform
-*> rules: [GR-14.9.14.4-6, GR-14.9.14.4-7, 2002-GR-14.8.13.3-11, 2002-GR-14.8.13.3-12]
-*> accept: [2002]
+*> rules: [GR-14.9.14.4-6, GR-14.9.14.4-7, 2002-GR-14.8.13.3-11, 2002-GR-14.8.13.3-12,
+*>    2014-GR-14.9.13.3-11, 2014-GR-14.9.13.3-12]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB405 - EXIT PARAGRAPH and EXIT SECTION written INSIDE an inline PERFORM, at --std 2002

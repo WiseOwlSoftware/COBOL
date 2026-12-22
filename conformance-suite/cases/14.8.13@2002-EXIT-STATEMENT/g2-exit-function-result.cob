@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-exit-function-result
-      *> rules: [2002-GR-14.8.13.3-8]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.13.3-8, 2014-GR-14.9.13.3-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.13.3 GR8 - "The execution of an EXIT FUNCTION

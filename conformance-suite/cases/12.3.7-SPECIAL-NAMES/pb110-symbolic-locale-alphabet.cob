@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb110-symbolic-locale-alphabet
-*> rules: [SR-12.3.7.3-16, GR-12.3.7.4-11]
+*> rules: [SR-12.3.7.3-16, GR-12.3.7.4-11, 2014-GR-12.3.6.3-7,
+*>    2014-SR-12.3.6.2-16]
 *> source-format: free
 *> portable: unverified
 *>---

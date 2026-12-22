@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.36.3-17",
+ "rule-digest": "385b23bc37c0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#AfterUseProcedure; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#UseProcedureExited; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#TerminationLanding",
+ "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/g2-sort-use-not-normal; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-16; conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/pb8080_declarative_completion_sort",
+ "notes": "§2014:14.9.36.3 GR17. Arms: a declarative left by RESUME terminates the SORT (g2-sort-use-not-normal, 2002-GR-14_8_36_3-16); one that completes normally, a handled fatal condition included, leaves it active (pb8080)."
+}

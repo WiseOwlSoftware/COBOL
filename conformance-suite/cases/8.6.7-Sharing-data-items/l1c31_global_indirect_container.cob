@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c31_global_indirect_container
-      *> rules: [GR-8.6.7-2, 1985-GR-X.1.3.6-2]
-      *> accept: [85, 2002]
+      *> rules: [GR-8.6.7-2, 1985-GR-X.1.3.6-2, 2014-GR-8.6.6-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.6.7 GR2 — a contained program shares the GLOBAL data of

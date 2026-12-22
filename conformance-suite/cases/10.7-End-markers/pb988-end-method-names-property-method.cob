@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb988-end-method-names-property-method
-      *> rules: [SR-10.7.3-5]
+      *> rules: [SR-10.7.3-5, 2014-SR-10.7.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2500_assign_constant_name
       *> rules: [SR-13.10.3-2, GR-13.10.4-1, SR-12.4.5.2-4, SR-12.4.5.2-5,
-      *>     SR-8.3.2.1-4, DOC-A.1-71]
+      *>     SR-8.3.2.1-4, DOC-A.1-71, 2014-DOC-A.1-64]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

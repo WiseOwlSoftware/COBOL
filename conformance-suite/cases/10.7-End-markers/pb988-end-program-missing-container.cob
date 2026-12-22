@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb988-end-program-missing-container
-      *> rules: [SR-10.7.3-1]
+      *> rules: [SR-10.7.3-1, 2014-SR-10.7.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

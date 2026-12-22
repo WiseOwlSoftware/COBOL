@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.10.3-2",
+ "rule-digest": "8a1abfbe0c53",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blockContainsClause",
+ "test-ref": "conformance:cases/13.18.10-BLOCK-CONTAINS/l1c02_block_contains_forms; conformance:cases/13.16.10@2002-BLOCK-CONTAINS-clause/2002-SR-13_16_10_2-1",
+ "notes": "§2014:13.18.10.3 GR2. None of situations a) to c) arises without blocking, so RECORDS stays permitted: a compiler refusing the phrase would refuse FA and FD2 of l1c02_block_contains_forms."
+}

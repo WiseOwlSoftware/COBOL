@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-GR-7_2_12_3-2-implied-on
-*> rules: [2002-GR-7.2.12.3-2]
-*> accept: [2002]
+*> rules: [2002-GR-7.2.12.3-2, 2014-GR-7.3.13.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> §2002:7.2.12.3 GR2: with standard arithmetic in effect and ON

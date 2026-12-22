@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb883_report_sum_expression
       *> rules: [SR-13.18.54.3-1, SR-13.18.54.3-6, GR-13.18.54.4-1,
-      *>    GR-13.18.54.4-3, GR-13.18.54.4-7, GR-13.18.54.4-9]
-      *> accept: [2002]
+      *>    GR-13.18.54.4-3, GR-13.18.54.4-7, GR-13.18.54.4-9,
+      *>    2014-SR-13.18.54.2-1, 2014-GR-13.18.54.3-9,
+      *>    2014-GR-13.18.54.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

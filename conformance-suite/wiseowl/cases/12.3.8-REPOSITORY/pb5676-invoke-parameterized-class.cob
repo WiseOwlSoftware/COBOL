@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5676-invoke-parameterized-class
-      *> rules: [GR-12.3.8.4-1]
+      *> rules: [GR-12.3.8.4-1, 2014-GR-12.3.7.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

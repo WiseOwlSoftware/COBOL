@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb136_subscript_expressions
-*> rules: [GR-8.4.2.3.4-1, GR-8.8.1.2-5, FMT-8.4.2.3.2]
-*> accept: {from: 2023}
+*> rules: [GR-8.4.2.3.4-1, GR-8.8.1.2-5, FMT-8.4.2.3.2,
+*>    2014-GR-8.4.1.2.3-1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB136 - the subscript splitter and quotient evaluation. (1) The spec's own NOTE 2 form:

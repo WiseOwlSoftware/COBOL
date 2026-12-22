@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.38.3-16",
+ "rule-digest": "09b05b2dd91f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#OdoBindOccursSpec; src/WiseOwl.Cobol.Compiler/Binding/Model/OdoModel.cs#InitialCap; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable; src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-16; conformance:cases/14.9.39-SET/dyn_capacity_set",
+ "notes": "Arms: the minimum (CLAMP=[  2] after SET DOWN, initial CAP-A= 3); absent integer-4 is zero (CAP-B= 0)."
+}

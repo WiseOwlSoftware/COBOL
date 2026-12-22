@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb344_read_previous_indexed_2002
-*> rules: [GR-14.9.30.4-21]
-*> accept: [2002]
+*> rules: [GR-14.9.30.4-21, 2014-DOC-A.3-33]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.32.2-2",
+ "rule-digest": "c93749e00004",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#justifiedClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "test-ref": "conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_spellings",
+ "notes": "JUST (J1, J4) and JUSTIFIED (J2, J3) right-justify alike (§2014:13.18.32.2 SR2); if JUST were not the abbreviation the program would not compile or J1 would print left-aligned."
+}

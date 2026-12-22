@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1407_address_of_reference_modified
 *> rules: [SR-8.4.3.1.3-1, SR-8.4.3.1.3-4, SR-8.4.3.1.3-10, GR-8.4.3.1.4-1, SR-8.4.3.11.3-4,
-*>    FMT-8.4.3.11.2, 2002-SR-8.4.2.1.2-4, 2002-FMT-8.4.2.11.1, 2002-SR-8.4.2.11.2-3]
-*> accept: [2002]
+*>    FMT-8.4.3.11.2, 2002-SR-8.4.2.1.2-4, 2002-FMT-8.4.2.11.1, 2002-SR-8.4.2.11.2-3,
+*>    2014-FMT-8.4.2.1.1, 2014-SR-8.4.2.1.2-4, 2014-GR-8.4.2.1.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1407 -- ADDRESS OF a reference-modified identifier-1.

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5725-turn-exception-name-repeated
-      *> rules: [2002-SR-7.2.19.2-3]
+      *> rules: [2002-SR-7.2.19.2-3, 2014-SR-7.3.20.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

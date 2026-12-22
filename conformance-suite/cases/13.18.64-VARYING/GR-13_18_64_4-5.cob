@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-13_18_64_4-5
-      *> rules: [GR-13.18.64.4-5]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.64.4-5, 2014-GR-14.6.12.1.5-T14.102,
+      *>    2014-GR-13.18.64.3-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.64.4 GR5 (VARYING clause). An output test: the

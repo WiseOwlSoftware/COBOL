@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb501_condition_name_entry_format
-      *> rules: [GR-13.16.4-3, 1985-GR-IV.4.2.2.1.1.1-p1]
-      *> accept: [85]
+      *> rules: [GR-13.16.4-3, 1985-GR-IV.4.2.2.1.1.1-p1,
+      *>    2014-GR-13.16.3-3]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> ISO 13.16.2 format 3 - `88 condition-name-1 value-clause .` - the OVER-REJECTION guard for the entry-format

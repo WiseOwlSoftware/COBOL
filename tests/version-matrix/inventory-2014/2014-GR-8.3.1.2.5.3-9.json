@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.5.3-9",
+ "rule-digest": "53d077a096ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindSymbolic",
+ "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in; conformance:cases/8.3.3.6-Figurative-constant-values/GR-8_3_3_6_4-10",
+ "notes": "The wrong character changes MOVE-FILL=8, ALL-ZED=Z or the MY-R lines. Arms: ALL symbolic-character and repetition over a receiver. GR-8_3_3_6_4-10 is from 2023 and needs 2014 added (matches at 2014)."
+}

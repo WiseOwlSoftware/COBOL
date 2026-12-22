@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_4_5_1-2
-      *> rules: [2002-GR-8.4.5.1-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.4.5.1-2, 2014-GR-8.4.5.1-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.5.1 GR2 (Scope of names). An output test: the program

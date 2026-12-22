@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb207_group_value_area_85
-      *> rules: [GR-13.18.63.4-5, 1985-SR-II.4.2-2]
-      *> accept: [85, 2002]
+      *> rules: [GR-13.18.63.4-5, 1985-SR-II.4.2-2,
+      *>    2014-SR-13.18.63.2-12, 2014-GR-13.18.63.3-5]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB207 - the COBOL-85 EDITION LEG of the 13.18.63.4 GR5 group-VALUE area rule.

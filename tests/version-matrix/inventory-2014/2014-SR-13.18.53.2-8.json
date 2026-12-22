@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.53.2-8",
+ "rule-digest": "cc90a5a90e8d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#ReportWriterBinder.ScreenSourceIdentifier",
+ "test-ref": "conformance:cases/13.18.53@2014-SOURCE-clause/2014-SR-13_18_53_2-8; conformance:cases/13.18.53-SOURCE/pb1293-source-variable-length-group",
+ "notes": "§2014:13.18.53.2 SR8. A variable-length group as SOURCE is refused. pb1293-source-variable-length-group is also refused by the MOVE rule of SR2 under the same code, so the arm is isolated by the placed entry with no COLUMN (no receiving operand), COBOL2770."
+}

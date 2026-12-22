@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.18.3-6",
+ "rule-digest": "7129a36a9601",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.BindElement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindMoveOf",
+ "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-6-2; conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-6; conformance:cases/13.18.18-DESTINATION/pb7249-validate-destination-identified-at-store",
+ "notes": "§2014:13.18.18.3 GR6. Arms: written order of several identifier-1 (2002-GR-13_16_17_3-6-2: 2 then 020); MOVE rules per receiver (2002-GR-13_16_17_3-6: [00123], [123.00], [123  ]); each receiver identified at its own store (pb7249)."
+}

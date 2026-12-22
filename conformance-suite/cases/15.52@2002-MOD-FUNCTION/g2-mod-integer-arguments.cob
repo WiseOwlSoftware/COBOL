@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-mod-integer-arguments
-      *> rules: [2002-AR-15.52.2-1]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.52.2-1, 2014-RV-15.6-T22.54]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.52.2 AR1 - "Argument-1 and argument-2 shall be

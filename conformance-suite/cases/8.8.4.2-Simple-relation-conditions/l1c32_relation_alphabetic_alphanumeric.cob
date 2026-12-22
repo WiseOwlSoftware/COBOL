@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: l1c32_relation_alphabetic_alphanumeric
-      *> rules: [GR-8.8.4.2.1-2, GR-8.8.4.2.1-3, GR-8.8.4.2.1-7]
-      *> accept: [85, 2002]
+      *> rules: [GR-8.8.4.2.1-2, GR-8.8.4.2.1-3, GR-8.8.4.2.1-7,
+      *>    2014-SR-8.8.4.1.1-2, 2014-SR-8.8.4.1.1-3,
+      *>    2014-SR-8.8.4.1.1-7]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.8.4.2.1 2) 3) 7) — relations between alphabetic and alphanumeric operands

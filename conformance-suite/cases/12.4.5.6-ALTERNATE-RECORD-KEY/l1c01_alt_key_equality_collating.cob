@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c01_alt_key_equality_collating
-      *> rules: [GR-12.4.5.6.4-4]
-      *> accept: [2002]
+      *> rules: [GR-12.4.5.6.4-4, 2014-GR-12.4.4.5.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.3.3-7",
+ "rule-digest": "0b4b8192c45c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindAllocateInitialized; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindAllocate",
+ "test-ref": "conformance:cases/14.8.3@2002-ALLOCATE-STATEMENT/2002-GR-14_8_3_3-7; conformance:cases/14.9.3-ALLOCATE/allocate_initialized; conformance:cases/14.9.3-ALLOCATE/GR-14_9_3_4-7; conformance:cases/14.9.3-ALLOCATE/pb231_based_bit_leaf; conformance:cases/14.9.3-ALLOCATE/pb231_based_national_leaf; conformance:cases/14.9.3-ALLOCATE/pb231_based_pointer_leaf",
+ "notes": "§2014:14.9.3.3 GR7. The cases print FILLER and VALUE items, defaults and pointer, bit and national leaves; ignoring WITH FILLER, TO VALUE or THEN TO DEFAULT changes a line. Probed also: table VALUE FROM, TYPE copy, 31-digit, float, edited, elementary, OCCURS DEPENDING."
+}

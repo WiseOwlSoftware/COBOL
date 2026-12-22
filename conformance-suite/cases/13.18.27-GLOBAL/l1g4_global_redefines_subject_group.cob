@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1g4_global_redefines_subject_group
-*> rules: [GR-13.18.27.4-3, 2002-GR-13.16.25.3-3]
-*> accept: [2002]
+*> rules: [GR-13.18.27.4-3, 2002-GR-13.16.25.3-3, 2014-GR-13.18.27.3-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:13.18.27.4 GR3 — GLOBAL on a REDEFINES entry: its subject (a group) is global

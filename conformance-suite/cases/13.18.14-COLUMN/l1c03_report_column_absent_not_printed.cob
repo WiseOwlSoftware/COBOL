@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: l1c03_report_column_absent_not_printed
-      *> rules: [GR-13.18.14.4-1, GR-13.18.14.4-11]
+      *> rules: [GR-13.18.14.4-1, GR-13.18.14.4-11,
+      *>    2014-GR-13.18.14.3-1, 2014-GR-13.18.14.3-11,
+      *>    2014-SR-13.18.43.2-1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

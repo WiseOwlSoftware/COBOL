@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb550-value-in-redefining-entry
-      *> rules: [SR-13.18.44.3-9, SR-13.18.63.3-12]
+      *> rules: [SR-13.18.44.3-9, SR-13.18.63.3-12,
+      *>    2014-SR-13.18.44.2-9, 2014-SR-13.18.63.2-11]
       *> source-format: fixed
       *> portable: unverified
       *>---

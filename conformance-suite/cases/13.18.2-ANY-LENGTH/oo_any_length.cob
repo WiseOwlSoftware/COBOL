@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: oo_any_length
-*> rules: [SR-13.18.2.3-3, 2002-SR-13.16.2.2-2]
-*> accept: [2002]
+*> rules: [SR-13.18.2.3-3, 2002-SR-13.16.2.2-2, 2014-GR-13.18.2.3-1,
+*>    2014-SR-13.18.2.2-2, 2014-SR-13.18.2.2-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 1989:2023 §2023:13.18.2 ANY LENGTH — a METHOD's LINKAGE formal whose length tracks each

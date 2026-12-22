@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb393_move_varlen_group
-*> rules: [SR-14.9.25.3-9, GR-14.9.25.4-9]
+*> rules: [SR-14.9.25.3-9, GR-14.9.25.4-9, 2014-GR-14.9.24.3-9]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

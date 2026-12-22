@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.4-p2",
+ "rule-digest": "fa8fc51bd5ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.4.4-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.4.4-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence defines explicit reference (§2014:8.4.4 p2); what an explicit reference resolves to is carried by 2014-GR-8.4.4-p5."
+}

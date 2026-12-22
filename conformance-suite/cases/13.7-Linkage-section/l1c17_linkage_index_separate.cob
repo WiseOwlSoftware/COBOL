@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c17_linkage_index_separate
-      *> rules: [GR-13.7.4-2]
-      *> accept: [85, 2002]
+      *> rules: [GR-13.7.4-2, 2014-GR-13.7.3-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.7.4 GR2 — linkage correspondence; index-names separate

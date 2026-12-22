@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5.1-p3",
+ "rule-digest": "ce76ee99f651",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec",
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_away; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_even; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_prohib; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_trunc; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_pow_range; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_quiet_nan_operand_signals_nothing; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_signaling_nan_is_data_incompatible",
+ "notes": "§2014:8.8.1.5.1 p3. Results as decimal128: the pb145 rounding cases; overflow and underflow: pb145_pow_range; a quiet NaN signals nothing and a signaling NaN does: the pb7742 pair (the quiet case would raise or take SIZE ERROR)."
+}

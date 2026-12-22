@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite02-value-all-zeros-condition-name-flagged
-      *> rules: [2002-SR-8.3.1.2.5.2-1]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-8.3.1.2.5.2-1, 2014-SR-8.3.1.2.5.2-1]
+      *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: suite02-value-all-zeros-condition-name-control
       *> source-format: fixed
       *>---

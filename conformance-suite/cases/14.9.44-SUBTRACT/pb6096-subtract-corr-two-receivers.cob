@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6096-subtract-corr-two-receivers
-*> rules: [FMT-14.9.44.2, 1985-FMT-VI.6.26.2]
+*> rules: [FMT-14.9.44.2, 1985-FMT-VI.6.26.2, 2014-FMT-14.9.40.1]
 *> source-format: free
 *> portable: unverified
 *>---

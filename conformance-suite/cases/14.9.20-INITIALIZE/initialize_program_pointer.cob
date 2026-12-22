@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: initialize_program_pointer
-*> rules: [GR-14.9.20.4-4, GR-14.9.20.4-5, GR-14.9.20.4-6]
-*> accept: [2002]
+*> rules: [GR-14.9.20.4-4, GR-14.9.20.4-5, GR-14.9.20.4-6,
+*>    2014-GR-14.9.19.3-4, 2014-GR-14.9.19.3-6, 2014-FMT-14.9.19.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> INITIALIZE of a program-pointer item executes an implicit SET ... TO the predefined address NULL,

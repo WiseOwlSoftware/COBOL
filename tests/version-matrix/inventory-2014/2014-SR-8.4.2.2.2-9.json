@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.2.2-9",
+ "rule-digest": "703835812038",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfBindCall",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb757-function-omitted-not-optional; conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted; conformance:cases/8.4.3.2-Function-identifier/SR-8_4_3_2_3-9",
+ "notes": "§2014:8.4.2.2.2 SR9: OMITTED against a formal without OPTIONAL refused COBOL2238; against OPTIONAL accepted ('F(OMITTED W4)=OP'). The same pair through a function-pointer behaves alike (probe: drafts/same-008/2014-SR-8.4.2.2.2-9)."
+}

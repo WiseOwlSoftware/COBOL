@@ -179,4 +179,43 @@ public sealed record OoMethodSymbol
     /// complete; the SIGNATURE conformance (§2023:9.3.8.2) validates right after
     /// (<see cref="OoConformance.ValidateOverrideSignatures"/>).</summary>
     public OoMethodSymbol? OverrideOf { get; set; }
+
+    /// <summary>⛔ WHAT METHOD RESOLUTION DISTINGUISHES THIS METHOD BY, BESIDE ITS NAME: the clauses of its parameters and returning
+    /// item that make up the method resolution signature (§2023:9.3.5.3 items 3 to 6, §2014:9.3.5.2), as one canonical text, equal
+    /// for two methods of one name exactly when they have the same signature. Empty at COBOL-2002, whose resolution asks the name
+    /// alone (§2002:9.3.5), so that two methods of one name are the same method to it. Written by
+    /// <c>OverrideResolver.DescribeSignatures</c> once every formal is described and before any body binds; read by
+    /// <see cref="MethodRoster.Candidates"/>.</summary>
+    public string ResolutionSignature { get; internal set; } = "";
+
+    /// <summary>The kind of each parameter (<see cref="WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.KindOf"/>), where the signatures of two conforming methods of this
+    /// name can differ. The answer other than its kind is the same for every method that shares this one's CLR member. A parameter passed by value is
+    /// of class numeric, message-tag, object or pointer (§2023:14.2.2 SR2).</summary>
+    public string ParameterKinds => string.Concat(Binding!.Formals.Select(f =>
+        f.ByValue ? WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind : WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.KindOf(f.Item)));
+
+    /// <summary>Whether the method's returning item is an object reference, which another method of the name can describe by a subclass, an
+    /// implementing class or an inheriting interface (§2023:9.3.8.2.3 rule 5).</summary>
+    public bool ReturnsVaryingObject => Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference };
+
+    /// <summary>Whether another method of the name can describe the returning item otherwise, which gives it another signature (§2023:9.3.5.3 6)): an object reference
+    /// (<see cref="ReturnsVaryingObject"/>), or an alphanumeric group or the elementary item equivalent to one, as for a parameter.</summary>
+    public bool ReturningVaries => ReturnsVaryingObject
+        || Binding!.Returning is { } returning && WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.KindOf(returning) is not WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind;
+
+    /// <summary>The method at the root of this one's override chain: the one reached through every <see cref="OverrideOf"/> that overrides
+    /// nothing (this method itself when it overrides nothing). It declares the CLR member all of them share.</summary>
+    public OoMethodSymbol OverriddenRoot => OverrideOf is { } overridden ? overridden.OverriddenRoot : this;
+
+    /// <summary>Whether the method's CLR member is the runtime's of the standard class BASE: a method of BASE or of its interfaces, one that overrides it, and a method
+    /// of its name and description in a class that does not inherit BASE (<see cref="OoStandardClasses.HasRuntimeMemberShape"/>). The member takes no parameter and
+    /// returns the universal class.</summary>
+    public bool HasRuntimeMember => OverriddenRoot is { Origin: OoSymbolOrigin.Standard } || OoStandardClasses.HasRuntimeMemberShape(OverriddenRoot);
+
+    /// <summary>⛔ WHETHER THE METHOD'S CLR MEMBER TAKES THE INVOCATION (<see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>), its last parameter: exactly
+    /// when a class can have a second method of the name with another signature, so that the class of the object has a choice to
+    /// make (§2023:9.3.6). It is part of the method ABI, alike at every edition and for every method that shares the member. The runtime's member
+    /// (<see cref="HasRuntimeMember"/>) takes none: every method that conforms to one of the standard class BASE has its signature.</summary>
+    public bool TakesInvocation => !HasRuntimeMember && Binding is not null
+        && (ReturningVaries || ParameterKinds.Any(k => k is not WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind));
 }

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c11_file_section_constant_typedef
-      *> rules: [FMT-13.4.2, 2002-FMT-13.3.1]
-      *> accept: [2002]
+      *> rules: [FMT-13.4.2, 2002-FMT-13.3.1, 2014-FMT-13.2.1,
+      *>    2014-FMT-13.4.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

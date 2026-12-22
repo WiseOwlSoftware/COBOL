@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.4-p3",
+ "rule-digest": "b95b672b6b3c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.4.4-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.4.4-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence defines implicit reference (§2014:8.4.4 p3); what an implicit reference resolves to is carried by 2014-GR-8.4.4-p6."
+}

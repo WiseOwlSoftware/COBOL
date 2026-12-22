@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb876_national_value_no_editing_bwz_inert
-*> rules: [GR-13.18.63.4-7, GR-13.18.63.4-8]
-*> accept: [2002]
+*> rules: [GR-13.18.63.4-7, GR-13.18.63.4-8, 2014-SR-13.18.63.2-8,
+*>    2014-GR-13.18.63.3-7]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

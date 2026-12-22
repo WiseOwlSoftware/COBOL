@@ -227,6 +227,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-INS2** (Annex A.2, undefined): a FORMAT 3 INSPECT whose counter is in the storage of identifier-1 or of a REPLACING operand ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13) with GR19)
 - **D-INS3** (Annex A.2, undefined): an INSPECT REPLACING pattern, replacement or delimiter in the storage of identifier-1 ([§2023:14.9.22.4 GR18](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr18), Annex A.2 item 21 e))
 - **D-INS4** (Annex A.2, undefined): an INSPECT CONVERTING from-set, to-set or delimiter in the storage of identifier-1 ([§2023:14.9.22.4 GR21](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr21), Annex A.2 item 21 f))
+- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
 <!-- /generated:specifics -->
 
@@ -357,7 +358,7 @@ AC"XEYXFYZX#AB"D
 - [COBOL0846](../../../../reference/diagnostics/cobol0846/) (error): An INSPECT literal is of the wrong size: §2023:14.9.22.3 SR7 "When the CHARACTERS phrase is specified, literal-3 shall…
 - [COBOL0847](../../../../reference/diagnostics/cobol0847/) (error): An INSPECT operand violates one of the statement's operand syntax rules: a TALLYING counter shall be an elementary…
 - [COBOL1626](../../../../reference/diagnostics/cobol1626/) (error): An INSPECT, STRING or UNSTRING operand that must be a character item is not one.
-- [COBOL1632](../../../../reference/diagnostics/cobol1632/) (error): A function-identifier is written where the statement MODIFIES the operand.
+- [COBOL1632](../../../../reference/diagnostics/cobol1632/) (error): A function-identifier or an inline method invocation is written where the statement MODIFIES the operand.
 - [COBOL1639](../../../../reference/diagnostics/cobol1639/) (error): A statement or clause references a name that no declaration in the source element defines, or that the written…
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb853-report-group-entry-picture
-      *> rules: [SR-13.15.3-11]
+      *> rules: [SR-13.15.3-11, 2014-SR-13.15.2-11]
       *> source-format: fixed
       *> portable: unverified
       *>---

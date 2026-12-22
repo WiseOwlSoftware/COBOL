@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.43.3-19",
+ "rule-digest": "f903a04fd0c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort.ReleaseStatement; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.OutsideVaryingBounds",
+ "test-ref": "conformance:cases/13.18.43@2014-RECORD-clause/2014-GR-13_18_43_3-19; conformance:cases/9.1.12@2014-I-O-status/2014-GR-9_1_12_6-4; conformance:cases/13.18.43-RECORD/pb5197_record_contains_range_binds_2002; conformance:cases/13.18.43@2014-RECORD-clause/2014-GR-13_18_43_3-19-2; conformance:cases/13.18.43@2014-RECORD-clause/2014-GR-13_18_43_3-19-3",
+ "notes": "§2014:13.18.43.3 GR19. Arms: a) WRITE (pb5197_record_contains_range_binds_2002) and REWRITE (2014-GR-9_1_12_6-4) out of range, and the condition EC-I-O-LOGIC-ERROR (the first placed program); b) RELEASE below and above (the second and third placed programs)."
+}

@@ -288,9 +288,13 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             case "INTEGER-PART":                                                // §2023:15.49 INTEGER-PART — truncate to scale 0
             {
                 NumX a = Arg(ic, 0);
-                return a.U
+                NumX whole = a.U
                     ? new NumX(Body(IntrinsicBody.IntegerPartU, a.Node, Int(a.Scale)), 0, U: true)
                     : new NumX(Body(sig.Name is "INTEGER" ? IntrinsicBody.Floor : IntrinsicBody.Truncate, a.Node, Int(a.Scale)), 0);
+                // ⛔ THE RETURNED VALUE IS CONTAINED IN THE INTERMEDIATE, THE ARGUMENT IS NOT: INTEGER has no equivalent arithmetic expression
+                // (§2023:15.44.4 RV1), so its argument is taken whole, and under a standard mode the greatest integer it gives is held in the mode's
+                // intermediate (§2023:15.4.1), which rounds one of more digits than it holds. (INTEGER-PART of such an argument is RenderDec's.)
+                return num.StandardDecimal && num.LiftRounds(a.Shape) ? new NumX(num.DecOperandNode(whole), 0, Dec: true) : whole;
             }
             case "ABS":                                                         // §2023:15.7 ABS — argument's own scale
             {
@@ -492,7 +496,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             {
                 if (ic.Args[0] is not BoundStringLiteral fmt)
                     return new NumX(K.Loud(NumNodes.Long,
-                        "FUNCTION SECONDS-FROM-FORMATTED-TIME requires a literal time format (§2023:15.79.3 r1)"), 0);
+                        "FUNCTION SECONDS-FROM-FORMATTED-TIME requires a literal time format (§2023:15.79.3 AR1)"), 0);
                 int fsc = CobolDate.FormatFractionDigits(fmt.Value);       // compile-time — the ONE format analyzer
                 return new NumX(DateN(DateBody.SecondsFromFormattedTime, [Str(ic.Args[0]), Str(ic.Args[1]), Int(fsc)], LeapSecondFlag), fsc);
             }
@@ -614,7 +618,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// its result for the real argument:</para>
     /// <list type="bullet">
     ///   <item><see cref="ExactIntake.Sdidi"/> — the substitute is wrong only past binary64's RANGE, which only an
-    ///         SDIDI reaches (10^±6144, §2023:8.8.1.5.2: a floating-point literal, a product past the Int128 window);
+    ///         SDIDI reaches (10^±6144, §2023:8.8.1.5.2: a floating-point literal of a far exponent, a product past the Int128 window);
     ///         a scaled operand is inside it, where the body's bounded condition number keeps binary64's RELATIVE
     ///         error the ordinary approximation. <c>Sqrt</c> (the native arm; the standard modes are
     ///         <c>SqrtDec</c>'s) — §2023:15.84.4 RV4: the root of 10^−400 is the representable 10^−200.</item>
@@ -1394,10 +1398,15 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     private bool AnyDecRaw(BoundIntrinsicCall ic) => OperandShapes(ic).Any(x => x.Dec);
 
     /// <summary>Does lifting this call's argument into the SDIDI round it (§2023:8.8.1.5.2 GR1) under the statement's
-    /// arithmetic mode? Asked only of an <see cref="IntrinsicCarrierRules.EquivalentExpressionUnaryArms"/> member under a standard mode.</summary>
+    /// arithmetic mode? Asked only under a standard mode, of a function that takes its argument in that form: an
+    /// <see cref="IntrinsicCarrierRules.EquivalentExpressionUnaryArms"/> member, and a selection
+    /// (<see cref="IntrinsicCarrierRules.SelectionFunctions"/>), whose comparisons "are made according to the rules for simple conditions" (§2023:15.59.4 RV1) -
+    /// each operand converted to a standard-decimal intermediate data item (§2023:8.8.4.2.4), so ORD-MAX of two items that differ past
+    /// the 34th digit is 1, the leftmost - and whose returned value is held in one (§2023:15.4.1).</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question; the rendered text is discarded, so no value semantics apply.</remarks>
     private bool ArgumentRoundsAtLift(BoundIntrinsicCall ic) =>
-        num.StandardDecimal && IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(ic.Sig.Name)
+        num.StandardDecimal && !ic.ComparesStrings
+        && (IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(ic.Sig.Name) || IntrinsicCarrierRules.SelectionFunctions.Contains(ic.Sig.Name))
         && OperandShapes(ic).Any(num.LiftRounds);
 
     /// <summary>
@@ -1409,7 +1418,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <remarks>
     /// <para>Routing, in ONE line: <c>CrossAligningFunctions ∪ IntrinsicCarrierRules.StandardValueFixedByRule ∪ ReturnsExactParse ∪ ReturnsSdidiQuotient</c> route here for EVERY
     /// argument shape, and everything else routes here only when a RAW argument is Dec or float — or, for an
-    /// <see cref="IntrinsicCarrierRules.EquivalentExpressionUnaryArms"/> member, when the argument's lift would ROUND
+    /// <see cref="IntrinsicCarrierRules.EquivalentExpressionUnaryArms"/> or <see cref="IntrinsicCarrierRules.SelectionFunctions"/> member, when the argument's lift would ROUND
     /// (<see cref="ArgumentRoundsAtLift"/>). The remaining NON-aligning exact-EAE functions with an
     /// all-fixed-point list stay on the exact Int128 family, whose every EAE step is
     /// then digit-identical to the SDIDI evaluation (documented equivalence, <c>NUMERIC_DESIGN.md</c> D3;
@@ -1470,12 +1479,12 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// magnitude-only "standard numeric time form"), so a landing at max(receiver scale, 6) would truncate it and the function would stop equalling
     /// its own EAE; argument-1 keeps the NARROW intake because §2023:15.5.2 genuinely bounds the integer date form.</para>
     /// <para>⛔ UNDER NATIVE ARITHMETIC THE ARGUMENTS ENTER AS THEIR EXACT VALUES (DOC-A.1-123). The native bodies
-    /// are reached when an argument is SDIDI-carried (a floating-point literal, a power), an argument expression the exact wide lane could
+    /// are reached when an argument is SDIDI-carried (a NUMVAL value, an approximation), an argument expression the exact wide lane could
     /// not take (beside an SDIDI or binary64, or past 77 digits), a 39-digit container, or a list whose alignment may leave the carrier.
     /// There §2023:8.8.1.3 leaves the method to the implementor and §2023:15.4.1 the value ("an implementor-defined approximation of the value
     /// of that expression"), and CLAUDE.md rule 1 sends that latitude to GnuCOBOL, which evaluates from the exact arguments: each body forms
     /// the value from CobolExact intakes and rounds it ONCE (CobolIntrinsics.ExactValue.cs). The SDIDI bodies took each wide argument as its
-    /// 34-digit image and rounded every step: ORD-MAX (P - 1, P, 2.0E0) of a 39-digit P answered 1 although IF P - 1 &lt; P is true,
+    /// 34-digit image and rounded every step: ORD-MAX (P - 1, P, NUMVAL ("2")) of a 39-digit P answered 1 although IF P - 1 &lt; P is true,
     /// MOD (P, 2 ** 10) answered 0 for 999, and VARIANCE (P, P - 1) 10^10 for 0.25. Under a standard mode the SDIDI evaluation IS the
     /// value (§2023:8.8.1.5.2 GR1 rounds each operand, §2023:15.4.1 1) equates the expression), so those keep the Dec bodies.</para>
     /// <para>⛔ A SELECTION RETURNS THE SELECTED ARGUMENT'S CONTENT, WHOLE: §2023:15.59.4 RV1 "the content of the argument-1
@@ -1533,7 +1542,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// their value on the same carrier (<c>CobolIntrinsics.AbsExact</c> and its siblings), which <c>NumericRenderer</c> settles at its
     /// public entry like a nested product; SIGN's −1/0/+1 is an integer. Their value is the argument's own digits, and the expression
     /// around the call keeps its other operands exact (<c>NumericRenderer.CombineCore</c>), so a body over the argument's 34-digit
-    /// image made <c>FUNCTION INTEGER (P + 0.0E0) - P</c> of a 39-digit P the image's residue (99001 for 0). Every other function
+    /// image made <c>FUNCTION INTEGER (P + FUNCTION NUMVAL ("0")) - P</c> of a 39-digit P the image's residue (99001 for 0). Every other function
     /// with such an argument returns null here: a type-6 position took its integer already (<see cref="RawWideArg"/>), and the
     /// selection, MOD/REM and statistics bodies take it exact on the SDIDI lane (<see cref="RenderDec"/>'s native arms over
     /// <see cref="ExactValueArg"/>).
@@ -1569,7 +1578,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// expression in which a wide value met an SDIDI operand, whose scale no aligned body can know; a call with one
     /// returns its value on the SDIDI, and
     /// takes the wide argument there EXACTLY: <see cref="RenderDec"/>'s native arms over <see cref="ExactValueArgList"/>,
-    /// so ORD-MAX (P - 1, P, 2.0E0) is 2 and MOD (P, 2 ** 10) 999), and the arguments' digit bounds prove the WORK fits the wide
+    /// so ORD-MAX (P - 1, P, NUMVAL ("2")) is 2 and MOD (P, 2 ** 10) 999), and the arguments' digit bounds prove the WORK fits the wide
     /// form's 77 digits: each argument aligned to the common scale (its digits plus the scale gap), plus what the function adds to
     /// it (a digit per tenfold argument count for SUM, nine more for a table(ALL) argument, one for RANGE's difference and
     /// INTEGER's floor of a value with a fraction, two for MEDIAN's and MIDRANGE's exact halving one place further: <see cref="IntrinsicCarrierRules.WideWork"/>,
@@ -1993,7 +2002,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// locale's L1-normalized tag literal, the category's tag of the locale the statement held before the arguments were evaluated
     /// (<see cref="BoundIntrinsicCall.HeldLocale"/>), or <c>null</c> for the current-locale form.</summary>
     private EmitExpr LocaleTagArg(BoundIntrinsicCall ic) => ic.HeldLocale is { } held
-        ? LocaleB(ic.Sig.Name is "LOCALE-COMPARE" ? LocaleBody.HeldCollate : LocaleBody.HeldTime, ctx.RequiredTree("a held locale").Places.Read(held))
+        ? LocaleB(LocaleBody.HeldTag, ctx.RequiredTree("a held locale").Places.Read(held),
+            B.Constant(RuntimeRefs.Types.LocaleCategory, (int)(ic.CurrentLocaleCategory
+                ?? throw new InvalidOperationException($"FUNCTION {ic.Sig.Name} holds a locale and reads no category of it"))))
         : N.SOrNull(ic.Locale.Tag);
 
     /// <summary>LOCALE-TIME-FROM-SECONDS (§2023:15.54): the seconds argument through the ONE <see cref="SecondsArg"/> pair

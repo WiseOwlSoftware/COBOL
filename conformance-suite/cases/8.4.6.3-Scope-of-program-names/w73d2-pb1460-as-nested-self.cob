@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: w73d2-pb1460-as-nested-self
-*> rules: [SR-8.4.6.3-2]
+*> rules: [SR-8.4.6.3-2, 2014-SR-8.4.5.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_display_no_advancing
-      *> rules: [GR-14.9.11.4-9]
-      *> accept: [85, 2002, 2023]
+      *> rules: [GR-14.9.11.4-9, 2014-FMT-14.9.10.1,
+      *>    2014-GR-14.9.10.3-9, 2014-GR-14.9.10.3-10]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO 14.9.11.4 GR9 - "If the WITH NO ADVANCING phrase is

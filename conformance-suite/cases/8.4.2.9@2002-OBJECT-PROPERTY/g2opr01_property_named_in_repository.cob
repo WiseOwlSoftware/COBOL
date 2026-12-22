@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2opr01_property_named_in_repository
-      *> rules: [2002-SR-8.4.2.9.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.9.2-1, 2014-SR-8.4.2.9.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.9.2 SR1 - "Property-name-1 shall be an object

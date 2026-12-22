@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1018-occurs-key-not-within-table
-      *> rules: [SR-13.18.38.3-3]
+      *> rules: [SR-13.18.38.3-3, 2014-SR-13.18.38.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

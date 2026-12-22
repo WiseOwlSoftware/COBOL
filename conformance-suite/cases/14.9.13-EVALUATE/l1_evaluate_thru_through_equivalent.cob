@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_evaluate_thru_through_equivalent
-      *> rules: [SR-14.9.13.3-1]
-      *> accept: [85, 2002, 2023]
+      *> rules: [SR-14.9.13.3-1, 2014-SR-14.9.12.2-1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.13.3 SR1 — "The words THROUGH and THRU are

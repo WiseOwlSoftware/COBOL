@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-charnational-fraction
-*> rules: []
+*> rules: [2014-RV-15.6-T22.9]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_9_21_3-1
-      *> rules: [SR-14.9.21.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.21.3-1, 2014-SR-14.9.20.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.21.3 SR1 (INITIATE statement). An output test: the

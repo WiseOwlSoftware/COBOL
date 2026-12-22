@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-11",
+ "rule-digest": "eecdb25c1a3f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckPictureRequiredPass.cs#CheckElementaryOnlyClauses; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs#GateSynchronizedGroup",
+ "test-ref": "conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-11; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-1; conformance:cases/13.16-Data-description/pb512-justified-on-a-group; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-sync-group",
+ "notes": "§2014:13.16.2 SR11. PICTURE (2002-SR-13_16_38_2-1), JUSTIFIED (pb512-justified-on-a-group), SYNCHRONIZED (g2-dde-ws-sync-group) and BLANK WHEN ZERO (the placed refusal) only at the elementary level."
+}

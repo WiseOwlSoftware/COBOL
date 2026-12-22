@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-rgd-next-group-level-1
-      *> rules: [2002-SR-13.13.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.13.2-6, 2014-SR-13.15.2-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.13.2 SR6 - "The NEXT GROUP clause may be specified

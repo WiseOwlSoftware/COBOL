@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb871_dynamic_length_receivers
-*> rules: [GR-14.9.43.4-7, GR-14.9.48.4-11]
+*> rules: [GR-14.9.43.4-7, GR-14.9.48.4-11, 2014-GR-8.5.1.8.2-p1,
+*>    2014-GR-14.9.1.3-6]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

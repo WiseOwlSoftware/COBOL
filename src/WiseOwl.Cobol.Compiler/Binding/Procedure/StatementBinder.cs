@@ -108,10 +108,10 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// every verb that uses one sender in more than one place.</summary>
     internal SendingValueTemp SendingValue => _sendingValue ??= new SendingValueTemp(Ctx);
 
-    private ArgumentOrder? _argumentOrder;
+    private OperandOrder? _operandOrder;
     /// <summary>The ONE §2023:8.4.3.2.4 GR2 left-to-right argument order — shared by the intrinsic
     /// call and the user-defined activation.</summary>
-    internal ArgumentOrder ArgOrder => _argumentOrder ??= new ArgumentOrder(Ctx, SendingValue, Window);
+    internal OperandOrder OperandOrder => _operandOrder ??= new OperandOrder(Ctx, SendingValue, Window);
 
     private ConditionBinder? _conditionBinder;
     internal ConditionBinder Cond => _conditionBinder ??= new ConditionBinder(Ctx, this);
@@ -225,10 +225,24 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     PropertyReceiver? IStatementSite.BindPropertyObject(Core.PropertyObjectContext propertyObject,
         Core.CobolWordContext? superQualifier, bool probe) => Oo.OoBindPropertyObject(propertyObject, superQualifier, probe);
 
+    bool IStatementSite.TryBindPropertyFunction(Core.DataReferenceContext written, bool probe, out PropertyReceiver? receiver) =>
+        Oo.OoTryBindPropertyFunction(written, probe, out receiver);
+
     /// <summary>The view of a qualified data item written as one chain (<c>A OF G AS C</c>, §2023:8.4.3.1.4 GR1a before c)),
     /// bound by the OO binder like every object view.</summary>
-    Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written) =>
-        Oo.OoApplyObjectView(subject, view, written);
+    Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written, int subjectProperties) =>
+        Oo.OoApplyObjectView(subject, view, written, subjectProperties);
+
+    /// <summary>The signature probe of the binder that owns each activation.</summary>
+    DataItem? IStatementSite.ProbeActivationResult(Antlr4.Runtime.ParserRuleContext activation) => activation switch
+    {
+        Core.FunctionCallContext call => Intrinsic.SignatureOf(call)?.Returning,
+        Core.DataReferenceContext { } reference when reference.cobolWord() is { } word => Intrinsic.SignatureOf(word.Start)?.Returning,
+        Core.InlineMethodInvocationContext invocation => Oo.InvocationResultOf(invocation),
+        _ => null,
+    };
+
+    IntrinsicSig? IStatementSite.ProbeIntrinsic(Antlr4.Runtime.ParserRuleContext reference) => Intrinsic.IntrinsicReferencedBy(reference);
 
     /// <summary>The procedure phase of the data division's clause operands. The ONE guard in front of <see cref="ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
     /// clause expressions of the reports THIS unit declares, when it declares any. A program unit and a class's method
@@ -491,6 +505,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         if (Ctx.Enclosing.InBeforeReportingProcedure && _controlStoreReports == controlStoreMark
             && Rw.CheckControlDataStores(core))
             _controlStoreReports++;
+        // ISO §2023:13.7.3 SR5 and §2023:13.18.15.3 SR2 — asked HERE, of every statement, because an operand a statement stores into
+        // without writing it (a conditional variable, a FILE STATUS item) passes no verb binder's receiving resolution.
+        Expr.ScreenImplicitStores(core);
         // §1985:XIII.3.20.3 SR5, the USE half: asked HERE for the same reason, of the references each statement
         // of a USE BEFORE REPORTING procedure writes itself.
         if (Ctx.Enclosing.InBeforeReportingProcedure) Rw.CheckControlDataReferences(core);

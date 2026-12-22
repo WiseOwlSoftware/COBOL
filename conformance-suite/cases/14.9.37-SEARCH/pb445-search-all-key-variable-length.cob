@@ -15,6 +15,8 @@
 *> dynamic-length elementary item or dynamic-capacity table as a subordinate item". Rejected from 2014, the
 *> first edition in which a DYNAMIC LENGTH item (13.18.19) can be declared at all; below it the declaration
 *> is itself refused, so there is no edition at which this program is accepted.
+*> G is refused in the KEY phrase too (13.18.38.3 SR9), and the KEY phrase does name it, so the SEARCH's
+*> own message is SR12's and never SR8's "not referenced in the KEY phrase" (kb/Work PB7725).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB445SEARCHALLKEYVARIABLELENG.
        DATA DIVISION.

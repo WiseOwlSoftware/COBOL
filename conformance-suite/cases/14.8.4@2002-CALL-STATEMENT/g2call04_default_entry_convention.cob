@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2call04_default_entry_convention
-      *> rules: [2002-GR-14.8.4.3-10]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.4.3-10, 2014-GR-14.9.4.3-10]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.4.3 GR10 -- "Control is transferred to the called

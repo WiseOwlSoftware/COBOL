@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb791-currency-hexadecimal-literal-7-without-picture-symbol
-*> rules: [SR-12.3.7.3-19]
+*> rules: [SR-12.3.7.3-19, 2014-SR-12.3.6.2-19]
 *> source-format: free
 *> portable: unverified
 *>---

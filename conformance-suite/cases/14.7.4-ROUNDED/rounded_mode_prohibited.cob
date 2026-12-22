@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: rounded_mode_prohibited
-*> rules: [GR-14.7.4.3-7]
+*> rules: [GR-14.7.4.3-7, 2014-GR-14.7.3.2-7]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

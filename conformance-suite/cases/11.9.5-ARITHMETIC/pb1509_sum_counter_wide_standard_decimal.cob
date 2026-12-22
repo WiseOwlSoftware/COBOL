@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1509_sum_counter_wide_standard_decimal
-      *> rules: [GR-11.9.5.2-3]
+      *> rules: [GR-11.9.5.2-3, 2014-GR-8.8.1.5-p1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.7.3-12",
+ "rule-digest": "1b6daa12bd84",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Oo/OoDriver.cs#BindClassBody; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolveFunctions",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-GR-12_3_7_3-12; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-12; conformance:cases/8.4.3.2-Function-identifier/pb1100_class_repository_function_program",
+ "notes": "§2014:12.3.7.3 GR12 \"Within the scope of the containing environment division, a\". The user function, not the intrinsic of the same name, is activated in the unit with the paragraph (GR-12_3_8_4-12) and in a contained program; outside the scope the intrinsic is meant (the placed case prints XYZ, CBA); class methods (pb1100)."
+}

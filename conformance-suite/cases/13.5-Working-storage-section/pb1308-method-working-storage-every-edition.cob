@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1308-method-working-storage-every-edition
-*> rules: [SR-13.5.3-1]
+*> rules: [SR-13.5.3-1, 2014-SR-13.5.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

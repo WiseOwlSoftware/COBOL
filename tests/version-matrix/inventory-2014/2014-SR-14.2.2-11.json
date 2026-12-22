@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-11",
+ "rule-digest": "51870388b15e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#ScreenBody",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/l1c22-method-prototype-statement; conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-11",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. A statement in a method prototype must draw COBOL2272; the header-only prototype is accepted."
+}

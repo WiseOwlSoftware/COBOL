@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.6-2",
+ "rule-digest": "6ad5edf369fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeMachine.Transition",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-2; conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-2-2; conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status",
+ "notes": "§2014:9.1.12.6 GR2 \"A CLOSE or UNLOCK statement is attempted\". Arms: CLOSE (6-2 42, pb140 CLOSE2=42); UNLOCK (6-2-2 UNOPEN=42 and CLOSED=42)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1361-directive-after-program-text
-*> rules: [SR-7.3.3-2]
+*> rules: [SR-7.3.3-2, 2014-SR-7.3.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

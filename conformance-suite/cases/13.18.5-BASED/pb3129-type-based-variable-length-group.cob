@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3129-type-based-variable-length-group
-*> rules: [SR-13.18.5.3-2]
+*> rules: [SR-13.18.5.3-2, 2014-SR-13.18.5.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

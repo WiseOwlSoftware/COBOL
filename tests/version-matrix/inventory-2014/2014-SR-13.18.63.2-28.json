@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-28",
+ "rule-digest": "442a35379210",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ConditionOnlyPhraseOf",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb556-value-through-at-non-88; conformance:cases/13.18.63-VALUE/pb556-value-when-set-false-at-non-88; conformance:cases/13.18.63-VALUE/pb5577-value-is-invalid-at-non-88; conformance:wiseowl/cases/13.18.63-VALUE/pb556_condition_formats_stay_legal_at_88; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-21",
+ "notes": "§2014:13.18.63.2 SR28. Arms: format 3 THROUGH and WHEN SET TO FALSE and format 5 INVALID at a level other than 88 are refused (COBOL2167); both formats work at level 88."
+}

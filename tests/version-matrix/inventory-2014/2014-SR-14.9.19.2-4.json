@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.19.2-4",
+ "rule-digest": "b5e6bfaa13fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindInitializeTarget; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInitializeTargetRenames",
+ "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb416-initialize-target-renames; conformance:cases/14.9.20-INITIALIZE/pb966-initialize-level66-alias; conformance:cases/14.9.20-INITIALIZE/SR-14_9_20_3-5",
+ "notes": "Arms: RENAMES item refused (COBOL0835); a RENAMES entry beside identifier-1 accepted (SR-14_9_20_3-5)."
+}

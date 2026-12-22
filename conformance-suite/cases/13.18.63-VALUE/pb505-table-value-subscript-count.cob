@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb505-table-value-subscript-count
-*> rules: [SR-13.18.63.3-20]
+*> rules: [SR-13.18.63.3-20, 2014-SR-13.18.63.2-17]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb157-compute-all-literal
-      *> rules: [SR-14.9.8.3-3]
+      *> rules: [SR-14.9.8.3-3, 2014-SR-14.9.7.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

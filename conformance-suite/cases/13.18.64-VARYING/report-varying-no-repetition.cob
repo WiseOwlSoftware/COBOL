@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: report-varying-no-repetition
-*> rules: [SR-13.18.64.3-1]
+*> rules: [SR-13.18.64.3-1, 2014-SR-13.18.64.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

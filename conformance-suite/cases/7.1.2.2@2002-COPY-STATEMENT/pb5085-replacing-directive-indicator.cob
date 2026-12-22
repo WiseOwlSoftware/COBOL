@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5085-replacing-directive-indicator
-      *> rules: [2002-SR-7.1.2.2-10]
+      *> rules: [2002-SR-7.1.2.2-10, 2014-SR-7.2.2.2-10]
       *> files: [PB5085LD.cpy]
       *> source-format: fixed
       *> portable: unverified

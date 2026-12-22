@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.4-p1",
+ "rule-digest": "6a61c98a7142",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_1-p1; conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_1-p2",
+ "notes": "§2014:6.4 p1. Text from column 1 compiles and runs in free form; the comment and continuation exceptions are carried by their own rules. Passed at 2014."
+}

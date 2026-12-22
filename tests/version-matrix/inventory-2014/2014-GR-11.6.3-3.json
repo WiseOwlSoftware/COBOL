@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.6.3-3",
+ "rule-digest": "b24bffd42679",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Expand",
+ "test-ref": "conformance:cases/11.3-CLASS-ID/pb759_parameterized_class",
+ "notes": "§2014:11.6.3 GR3. USING makes a parameterized interface whose formal is parameter-name-1: pb759_parameterized_class (PUTTER PUT / BOX 042 disappear if the formal is not substituted)."
+}

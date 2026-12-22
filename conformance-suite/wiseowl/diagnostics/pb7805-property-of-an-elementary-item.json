@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL0843: the object-property reference 'BAL' OF 'N': 'N' is not an object reference"}

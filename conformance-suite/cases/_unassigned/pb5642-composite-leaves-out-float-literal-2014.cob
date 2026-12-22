@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5642-composite-leaves-out-float-literal-2014
-      *> rules: []
+      *> rules: [2014-SR-14.7.6-2]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

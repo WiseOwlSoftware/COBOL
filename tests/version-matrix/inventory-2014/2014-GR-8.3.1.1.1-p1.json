@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1-p1",
+ "rule-digest": "761447d79df1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.3.1.1.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.3.1.1.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says what the term user-defined word means (§2014:8.3.1.1.1 p1); what a word may be and name is required by 2014-SR-8.3.1.1-p1 and the rules of each type."
+}

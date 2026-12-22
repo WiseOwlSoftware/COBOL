@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.3.2-5",
+ "rule-digest": "a736bb72b3ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindAllocate; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongGroupType",
+ "test-ref": "conformance:cases/14.9.3-ALLOCATE/pb153-allocate-strong-group-unrestricted-returning; conformance:cases/13.18.60-USAGE/pb153_restricted_pointer",
+ "notes": "§2014:14.9.3.2 SR5. Arms: unrestricted pointer for a strong group refused (pb153-allocate-strong-group-unrestricted-returning); the restricted one accepted (pb153_restricted_pointer 'ALLOC='). Passed at 2014. A pointer restricted to another type is shown by the SR4 draft -othertype; SAME AS copy of the strong item is refused too (probe)."
+}

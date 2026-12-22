@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb179-redefines-pointer-subject
-      *> rules: [SR-13.18.44.3-12]
+      *> rules: [SR-13.18.44.3-12, 2014-SR-13.18.44.2-12]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -10,7 +10,14 @@
   the omitted-argument condition for that parameter evaluates to true in the called program", OK 11)), which
   GnuCOBOL (`tests/external/gnucobol/tests/testsuite.src/run_misc.at:4415`, `run_file.at:1217`), IBM (its BY
   REFERENCE OMITTED for callable services) and Micro Focus accept. Asked by the owner whether `--permissive` accepts
-  OMITTED there, the owner answered: "Yes, permissive accepts". An OMITTED that a BY CONTENT phrase
+  OMITTED there, the owner answered: "Yes, permissive accepts". **A function-identifier BY CONTENT** (`USING BY CONTENT FUNCTION
+  UPPER-CASE (X)`, or keyword-less after BY CONTENT) is identifier-2 by its spelling and is refused by §2023:14.9.4.3 SR3, which asks "an
+  address-identifier or a data item defined in the file, working-storage, local-storage, or linkage section" of every identifier-2 and has
+  no BY phrase as its condition, while a function-identifier "references a temporary data item" (§2023:8.4.3.2.4 GR1); §1985:X.5.2.3 SR4 forbids it in words, and
+  §2002:14.8.4.2 SR3 and §2014:14.9.4.2 SR3 read as 2023's does. Strict reports COBOL1677. `--permissive` warns and passes the value: cobc 3.2 accepts
+  the spelling under `-std=default`, `cobol2014`, `ibm` and `mf` and passes the value, and it is the expression spelling above with a function
+  alone in it. The owner's answer names expressions and OMITTED; that it covers a function alone is the implementor's reading. An inline method invocation, SELF,
+  EXCEPTION-OBJECT and a report or LINAGE counter meet SR3 no better and are refused under both modes. An OMITTED that a BY CONTENT phrase
   carries over by §2023:14.9.4.4 GR5's transitivity (`USING BY CONTENT W OMITTED`) is refused under both modes: an omitted
   argument has no BY CONTENT value, and cobc 3.2 refuses that spelling too. **At `--std 85`** there is one CALL
   format and no program-prototype CALL to point to, and each of the six spellings is a COBOL-2002 introduction (BY VALUE

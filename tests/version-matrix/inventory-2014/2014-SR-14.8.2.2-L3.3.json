@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.2-L3.3",
+ "rule-digest": "369b2b53106c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#AsIfElementaryPartners",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/w61b_pb1166_picture_identity; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L3_3-2",
+ "notes": "§2014:14.8.2.2 SRL3.3. National group matching N(5) in both directions on RETURNING accepted (w61b RN1, RN2); 6 positions against 5 refused (L3_3-2)."
+}

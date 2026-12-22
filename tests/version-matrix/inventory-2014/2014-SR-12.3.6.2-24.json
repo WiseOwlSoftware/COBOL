@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-24",
+ "rule-digest": "222ee8d0051f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#ResolveLocaleName",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1-alphabet-locale-name-undeclared; conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare",
+ "notes": "§2014:12.3.6.2 SR24: an undeclared locale-name-2 is refused COBOL1664 and a declared one sorts by it (run at 2014)."
+}

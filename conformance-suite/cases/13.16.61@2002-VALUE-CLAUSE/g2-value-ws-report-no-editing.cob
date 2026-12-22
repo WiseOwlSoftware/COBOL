@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2-value-ws-report-no-editing
-      *> rules: [2002-GR-13.16.61.3-7, 2002-GR-13.16.61.3-8, 2002-SR-13.16.61.2-8]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.61.3-7, 2002-GR-13.16.61.3-8, 2002-SR-13.16.61.2-8,
+      *>    2014-SR-13.18.63.2-8, 2014-GR-13.18.63.3-7,
+      *>    2014-GR-13.18.63.3-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb466-paragraph-name-duplicated-in-section
-*> rules: [SR-8.4.2.2.3-7]
+*> rules: [SR-8.4.2.2.3-7, 2014-SR-8.4.1.1.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

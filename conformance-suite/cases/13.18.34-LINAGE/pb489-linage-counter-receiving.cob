@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb489-linage-counter-receiving
-*> rules: [GR-13.18.34.4-7]
+*> rules: [GR-13.18.34.4-7, 2014-GR-13.18.34.3-7]
 *> source-format: free
 *> portable: unverified
 *>---

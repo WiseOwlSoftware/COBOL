@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: format_odo_count_in_local_storage_unsupported
-*> rules: [2002-GR-13.16.22.3-3]
+*> rules: [2002-GR-13.16.22.3-3, 2014-GR-13.18.24.3-3]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.3.3-1",
+ "rule-digest": "c0d462cbd5a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#CategoryOf; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#Characters",
+ "test-ref": "conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-GR-8_4_2_3_3-1; conformance:cases/8.4.3.3-Reference-modification/pb73_table16_function_type_and_boolean_view",
+ "notes": "§2014:8.4.2.3.3 GR1. Alphanumeric position (WS-A(WS-P:2) = CD) and national position (NAT CD, NAT EF: a byte-counted position would print NAT WRONG) in 2002-GR-8_4_2_3_3-1; boolean position in pb73 (IOB(B4(2:3))=2, BB4(2:2)). Both run at 2014."
+}

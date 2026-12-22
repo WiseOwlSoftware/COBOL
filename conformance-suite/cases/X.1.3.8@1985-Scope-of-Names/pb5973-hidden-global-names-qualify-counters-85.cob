@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5973-hidden-global-names-qualify-counters-85
-      *> rules: [1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-2, 1985-GR-X.1.3.8.2-3]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-2, 1985-GR-X.1.3.8.2-3,
+      *>    2014-FMT-13.4.4.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5973 review R1-1. §1985:X.1.3.8.2 GR1 (cite.py: OK):

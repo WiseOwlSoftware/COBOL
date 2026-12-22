@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-12_3_3-1
-      *> rules: [SR-12.3.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-12.3.3-1, 2014-GR-12.3.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.3.3 SR1 (Configuration section). An output test: the

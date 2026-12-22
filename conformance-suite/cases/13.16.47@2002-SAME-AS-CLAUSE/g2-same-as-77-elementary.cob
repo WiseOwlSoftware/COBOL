@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-same-as-77-elementary
-      *> rules: [2002-SR-13.16.47.2-8]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.47.2-8, 2014-SR-13.18.49.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

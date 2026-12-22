@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-16",
+ "rule-digest": "f03c35935d36",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports",
+ "test-ref": "conformance:cases/13.18.57-TYPE/l1c34_report_without_detail; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-16",
+ "notes": "A report with no DETAIL is driven by GENERATE report-name; requiring a detail group would refuse it."
+}

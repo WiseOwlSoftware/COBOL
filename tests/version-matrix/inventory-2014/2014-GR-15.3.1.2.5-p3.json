@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.2.5-p3",
+ "rule-digest": "a233788753be",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Analyze",
+ "test-ref": "conformance:cases/15.92.4-Returned-value-rules/pb255_test_formatted_datetime_bounds; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
+ "notes": "§2014:15.3.1.2.5. Arms: offset-hours above 23 rejected - OFFH=009 (value 25); 23 produced - OFF-MAX=010000+2359."
+}

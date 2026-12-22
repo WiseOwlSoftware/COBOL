@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb456-set-object-sender-numeric-receiver
-*> rules: [SR-14.9.39.3-8]
+*> rules: [SR-14.9.39.3-8, 2014-SR-14.9.35.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

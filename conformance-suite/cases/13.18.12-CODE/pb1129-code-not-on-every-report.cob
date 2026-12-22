@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1129-code-not-on-every-report
-*> rules: [SR-13.18.12.3-3]
+*> rules: [SR-13.18.12.3-3, 2014-SR-13.18.12.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

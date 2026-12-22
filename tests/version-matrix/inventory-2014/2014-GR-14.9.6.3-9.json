@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.6.3-9",
+ "rule-digest": "bcf1983b2cf3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat",
+ "test-ref": "conformance:cases/14.9.6-CLOSE/pb235_close_unit_locks; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo07_with_lock_releases_locks; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/2002-GR-14_8_6_3-9",
+ "notes": "Record lock released (B-FREED=00) and file lock released (Y-FREED=00) by CLOSE, also by CLOSE WITH LOCK (g2clo07). The 2014 rule has no APPLY COMMIT exemption. Widen to 2014: g2clo07_with_lock_releases_locks (accept [2002]); 2002-GR-14_8_6_3-9 (accept [2002])."
+}

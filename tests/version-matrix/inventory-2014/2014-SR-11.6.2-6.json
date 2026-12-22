@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.6.2-6",
+ "rule-digest": "3c54d5e7a108",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.6-INTERFACE-ID/pb1502-interface-inherits-same-name-twice; conformance:cases/11.6-INTERFACE-ID/SR-11_6_3-6",
+ "notes": "§2014:11.6.2 SR6. Arms: the same interface-name twice refused (written in two cases): pb1502-interface-inherits-same-name-twice (COBOL2791 disappears). distinct names accepted: SR-11_6_3-6."
+}

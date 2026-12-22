@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1471_sign_condition_float_partition
 *> rules: [SR-8.8.4.7.3-1, SR-8.8.4.7.3-2, GR-8.8.4.7.4-1,
-*>    GR-8.8.4.7.4-2]
+*>    GR-8.8.4.7.4-2, 2014-SR-8.8.4.1.6.2-1, 2014-GR-8.8.4.1.6.3-2,
+*>    2014-SR-8.8.4.1.6.2-L2.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

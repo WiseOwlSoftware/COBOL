@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb350-return-without-at-end
-*> rules: [FMT-14.9.34.2]
+*> rules: [FMT-14.9.34.2, 2014-SR-8.3.1.1.3.1-1]
 *> source-format: free
 *> portable: unverified
 *>---

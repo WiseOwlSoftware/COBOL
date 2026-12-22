@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2-arg-index-pointer
-      *> rules: [2002-AR-15.2-4, 2002-AR-15.2-12]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.2-4, 2002-AR-15.2-12, 2014-RV-15.6-T22.49,
+      *>    2014-RV-15.6-T22.53, 2014-RV-15.6-T22.60,
+      *>    2014-RV-15.6-T22.61, 2014-SR-13.18.60.2-10]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1283-renames-after-77
-*> rules: [GR-8.5.1.3.2-1, SR-13.18.45.3-2]
+*> rules: [GR-8.5.1.3.2-1, SR-13.18.45.3-2, 2014-SR-13.18.45.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

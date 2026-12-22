@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-17",
+ "rule-digest": "60bfc0b75e4f",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-17; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#CallEmitter",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/doc_a1_17_call_other_effects_2002",
+ "notes": "§2014:A.1 item 17. The 2002 case MATCHes at 2014; an effect of the unsuccessful CALL on its arguments or RETURNING item changes its lines."
+}

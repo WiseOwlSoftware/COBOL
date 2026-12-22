@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1047_global_constant_nearer_data_name
-      *> rules: [GR-8.4.6.2.1-3]
-      *> accept: [2002]
+      *> rules: [GR-8.4.6.2.1-3, 2014-GR-8.4.5.1.1-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.4.6.2.1 GR3b.1 across name classes - a containing

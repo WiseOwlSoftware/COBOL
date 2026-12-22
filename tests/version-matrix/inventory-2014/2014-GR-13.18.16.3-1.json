@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.16.3-1",
+ "rule-digest": "c55026a8e3c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddControl; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
+ "test-ref": "conformance:cases/13.16.15@2002-CONTROL-CLAUSE/g2ctl01_hierarchy_order_cd_control-ws",
+ "notes": "§2014:13.18.16.3 GR1. Operand order sets the hierarchy: if ignored, reports R-1 and R-2 of the case would print alike. Arms: major and minor: the case; intermediate level (three operands): probe only (draft matches)."
+}

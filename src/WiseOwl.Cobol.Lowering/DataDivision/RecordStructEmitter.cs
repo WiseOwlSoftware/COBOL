@@ -126,7 +126,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
                 else if (ReferenceEquals(cls.Canonical, root)
                          && ctx.Data.StorageTier.AddressableCellOf.TryGetValue(cls, out var cell)
                          && ctx.Data.StorageTier.StaticAddressableCells.Contains(cell))
-                    stmts.Add(b.Commented(b.Do(images.ReseedCell(cell, root, cls.Width)), $"{root.CobolName ?? "FILLER"} (ADDRESS-OF cell, §2023:14.6.2.3.2 #2)"));
+                    stmts.Add(b.Commented(b.Do(images.ReseedCell(cell, root, cls.Width)), $"{root.CobolName ?? "FILLER"} (ADDRESS-OF cell, §2023:14.6.2.3.2 GR2)"));
             }
             else if (!root.IsAliasView   // a Tier-A view has no field
                 && ctx.Data.StorageTier.StaticRootFields.Contains(root.ClrName))
@@ -140,7 +140,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         // connectors; FileRegistry.Register closes anything it displaces.
         if (ctx.Data.UnitStaticWs && ctx.Data.Files.Declared.Count > 0)
             stmts.Add(Assign("__filesRegistered", SeedNodes.BoolType, b.Constant(SeedNodes.BoolType, false),
-                "internal file connectors → no open mode via re-registration (§2023:14.6.2.3.2 #3; kb/Work PB168)"));
+                "internal file connectors → no open mode via re-registration (§2023:14.6.2.3.2 GR3; kb/Work PB168)"));
         var method = b.Stamp(new MethodDecl("__ResetStatics", [], new PrimitiveType(Primitive.Void), Nullability.Oblivious, true, Visibility.Internal, b.Block([.. stmts]), []));
         return method with { BlankLinesBefore = 1, Comments = [b.Stamp(new Comment("static WS → initial state (ISO §2023:14.6.2.3.2; §2023:14.9.5.4 GR3)", CommentPlacement.OwnLine))] };
     }

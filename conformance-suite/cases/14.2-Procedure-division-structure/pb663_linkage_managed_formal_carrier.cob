@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb663_linkage_managed_formal_carrier
-*> rules: [GR-14.2.3-9, GR-14.2.3-10]
-*> accept: [2002]
+*> rules: [GR-14.2.3-9, GR-14.2.3-10, 2014-SR-14.2.2-2,
+*>    2014-GR-14.2.3-10, 2014-GR-14.2.3-9]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> §2002:14.1.3 GR8 / GR10 + §2002:14.7.1.2.1 — a LINKAGE formal of class

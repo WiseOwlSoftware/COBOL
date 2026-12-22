@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb885-capacity-subscripted
-*> rules: [SR-13.18.38.3-31]
+*> rules: [SR-13.18.38.3-31, 2014-SR-13.18.38.2-31]
 *> source-format: free
 *> portable: unverified
 *>---

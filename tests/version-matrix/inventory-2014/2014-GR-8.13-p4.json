@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.13-p4",
+ "rule-digest": "28687e713832",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RepositoryCheck.cs#RepositoryCheck",
+ "test-ref": "conformance-test:ExternalRepositoryResolutionTests.ARebuildThatChangesTheSignature_IsRepo9_UnlessCheckingIsOff; conformance-test:ExternalRepositoryCheckTests.APrototypeThatDiffersFromAPublishedDefinition_IsFlagged; conformance-test:ExternalRepositoryCheckTests.ADefinitionThatDiffersFromAnotherOutputsEntry_IsFlagged; conformance-test:ExternalRepositoryCheckTests.ADifferentRaisingPhraseOrLocale_IsFlagged; conformance-test:ExternalRepositoryCheckTests.AClassOrInterfaceDefinitionThatDiffers_IsFlagged; unit:CliParserTests.RepositoryCheck_DefaultsToOn_SelectsOff_AndRejectsAnythingElse",
+ "notes": "§2014:8.13 p4. A definition or prototype that differs from the repository entry is COBOL5969; checking is on by default and --repository-check selects off."
+}

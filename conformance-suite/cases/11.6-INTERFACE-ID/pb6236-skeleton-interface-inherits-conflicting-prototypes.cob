@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6236-skeleton-interface-inherits-conflicting-prototypes
-      *> rules: [SR-11.6.3-5]
+      *> rules: [SR-11.6.3-5, 2014-SR-11.6.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

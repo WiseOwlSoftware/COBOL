@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c09-boolean-both-all-literals
-      *> rules: [SR-8.8.2-4]
+      *> rules: [SR-8.8.2-4, 2014-SR-8.8.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb836-strong-record-implicitly-redefined
-*> rules: [SR-13.18.57.3-4]
+*> rules: [SR-13.18.57.3-4, 2014-SR-13.18.57.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

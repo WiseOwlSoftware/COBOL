@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-copy-within-copy-refused
-      *> rules: [2002-SR-7.1.2.2-1]
+      *> rules: [2002-SR-7.1.2.2-1, 2014-SR-7.2.2.2-1]
       *> files: [G2CPA.cpy, G2CPL.cpy]
       *> source-format: fixed
       *> portable: unverified

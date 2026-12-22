@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb236-add-giving-reference-modified
-      *> rules: [SR-14.9.2.3-4]
+      *> rules: [SR-14.9.2.3-4, 2014-SR-14.9.2.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -75,12 +75,12 @@ public readonly record struct EditionInfo
     /// 2014 a character outside the edition's COBOL character repertoire is in no text-word.</summary>
     public bool TextWordsAreCobolCharacters => Year < 2014;
 
-    /// <summary>Whether the identifier operands of a COPY REPLACING phrase (text-1 and text-2) keep the subscript restriction of
-    /// §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9: "If subscripting is specified, it shall not include any arithmetic expressions as
-    /// subscripts with the exception of a single literal or identifier, or an identifier plus or minus an integer". COBOL-2023 removed the
-    /// operand form (Annex E.2), so its text holds no such rule; <c>--permissive</c> keeps accepting the removed form under the
-    /// 2014 rule, as the word operand's SR10 does.</summary>
-    public bool ReplacingIdentifierSubscriptsRestricted => Year is 2002 or 2014 || (Year == 2023 && Permissive);
+    /// <summary>Whether the identifier operands of a COPY REPLACING phrase (text-1 and text-2) keep the restrictions of
+    /// §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9: five of the identifier formats only, in the operand and inside it, intrinsic function
+    /// references only, and no arithmetic expression as a subscript "with the exception of a single literal or identifier, or an
+    /// identifier plus or minus an integer". COBOL-2023 removed the operand form (Annex E.2), so its text holds no such rule;
+    /// <c>--permissive</c> keeps accepting the removed form under the 2014 rule, as the word operand's SR10 does.</summary>
+    public bool ReplacingIdentifierFormatsRestricted => Year is 2002 or 2014 || (Year == 2023 && Permissive);
 
     /// <summary>⛔ WHETHER AN ALPHABETIC ITEM STANDS WHEREVER AN ALPHANUMERIC OPERAND DOES: COBOL-2002 says "An alphabetic
     /// data item may be specified wherever an elementary alphanumeric data item is permitted as an operand. Where an alphabetic data
@@ -115,6 +115,15 @@ public readonly record struct EditionInfo
     /// strongly-typed one. COBOL-85 has no type declarations. Read by <c>StrongTypeModel</c>'s one equivalence relation and the type
     /// identity key built from it, never per site.</summary>
     public bool TypeEquivalenceComparesStrongAndExternal => Year >= 2023;
+
+    /// <summary>⛔ WHETHER "THE SAME ... CLAUSES" INCLUDES THE ALIGNED CLAUSE (kb/Work PB7701): every rule that lists the clauses two
+    /// data descriptions shall have in common names ALIGNED from COBOL-2023 (type equivalence §2023:8.5.3.1, the method match
+    /// §2023:9.3.6, the interface conformance §2023:9.3.8.2.3 GR3 and GR6, and as "ALIGN" the BY REFERENCE argument §2023:14.8.2.3.2
+    /// and the returning item §2023:14.8.3.3). COBOL-2002 and COBOL-2014 have the clause and none of their lists names it
+    /// (§2002:8.5.3 p6, §2002:9.3.7.1.2 GR3 and GR6, §2002:14.7.1.2.1, §2002:14.7.2.2; §2014:8.5.3, §2014:9.3.6, §2014:9.3.8.1.2,
+    /// §2014:14.8.1.2.1, §2014:14.8.2.2), so two descriptions that differ only in it are the same there. Read by
+    /// <c>ActivationDescriptions</c> and <c>StrongTypeModel</c>, which build the two identities, never per site.</summary>
+    public bool ClauseIdentityComparesAligned => Year >= 2023;
 
     /// <summary>⛔ THE ONE HOME OF THE EXCESS ARM OF THE DIGIT CAPACITY: the descriptor a count of
     /// <paramref name="digits"/> digit positions earns when it passes <see cref="MaxDigits"/> — more than 31 is
@@ -175,6 +184,14 @@ public readonly record struct EditionInfo
     /// (§1985:VI.6.3.1.1) and "The logical operators must be preceded by a space and followed by a space" (§1985:VI.6.3.2); no later
     /// edition states either sentence, so there a parenthesis or an operand's edge may touch them.</summary>
     public bool ConditionOperatorsNeedSeparatorSpaces => Year < 2002;
+
+    /// <summary>What this edition's text calls the name a CLASS-ID paragraph declares: class-name in COBOL-2002 and COBOL-2014,
+    /// object-class-name in COBOL-2023 (§2002:8.3.1.1.1, §2014:8.3.1.1.1, §2023:8.3.2.2). A message that names a metavariable of a
+    /// general format or a rule (<c>object-class-name-1</c>) writes it with this word.</summary>
+    public string ObjectClassName => Choose("class-name", "object-class-name", y2002: "class-name", y2014: "class-name");
+
+    /// <summary><see cref="ObjectClassName"/> with its article.</summary>
+    public string AnObjectClassName => Choose("a class-name", "an object-class-name", y2002: "a class-name", y2014: "a class-name");
 
     /// <summary>The name of the standard this edition is, as its document is titled: what the source listing's page heading
     /// prints beside <c>--std</c> (DESIGN-listing.md section 6.1).</summary>

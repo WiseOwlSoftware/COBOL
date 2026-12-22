@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_goback_global_declarative_range
-      *> rules: [2002-GR-14.8.17.3-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.17.3-5, 2014-GR-14.9.17.3-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.17.3 GR5 - "If a GOBACK statement is executed within

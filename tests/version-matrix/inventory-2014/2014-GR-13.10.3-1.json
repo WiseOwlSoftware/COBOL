@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.10.3-1",
+ "rule-digest": "621c7d730d41",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#LiteralAliasOf; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantFrom; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantStringLiteral; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ConstantValueRawText; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ResolveSubscriptName",
+ "test-ref": "conformance:cases/13.9@2002-CONSTANT-ENTRY/2002-GR-13_9_3-1; conformance:cases/13.10-Constant/constant_entry; conformance:cases/7.3.11-DEFINE/pb1368_constant_from_compilation_variable",
+ "notes": "§2014:13.10.3 GR1. Arms: literal-1 written where the name is written (HELLO, 043); compilation-variable text (CN= CA= CE= line)."
+}

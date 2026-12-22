@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.32",
+ "rule-digest": "6e9bbaea79ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#INTERMEDIATE",
+ "test-ref": "conformance:cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/2014-GR-8_8_1_3_1_3_3-p1",
+ "notes": "§2014:8.10. Not recognizing INTERMEDIATE in OPTIONS would refuse the case. Arms: keyword in OPTIONS: 2014-GR-8_8_1_3_1_3_3-p1; user-defined word elsewhere: probe only (ctx-words matches)."
+}

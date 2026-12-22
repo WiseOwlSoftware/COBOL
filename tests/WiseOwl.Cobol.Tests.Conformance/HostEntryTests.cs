@@ -1124,6 +1124,7 @@ public sealed class HostEntryTests
     /// <summary>The host interface of docs/CONFORMANCE.md DOC-A.1-141, at COBOL-2002 (§2002:14.1.3 GR13, 2002-DOC-B.1-108) and at COBOL-2023.</summary>
     [Theory]
     [InlineData(2002)]
+    [InlineData(2014)]
     [InlineData(2023)]
     public void AHost_CallsTheGeneratedEntries_LandingExactlyAndDecodingByTheValidityRule(int edition)
     {

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-19",
+ "rule-digest": "5b9f6b594eba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "test-ref": "conformance:cases/13.16-Data-description/pb64t6-picture-locale-sign; conformance:cases/13.16-Data-description/SR-13_16_3-19",
+ "notes": "§2014:13.16.2 SR19. SIGN with a LOCALE picture refused (pb64t6 pins COBOL1674; the category rule COBOL2422 fires too, inseparably, and does not satisfy the pin); LOCALE without SIGN accepted (SR-13_16_3-19)."
+}

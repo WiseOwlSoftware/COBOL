@@ -1221,8 +1221,9 @@ reference formats, and the only place source comments are recognized. Its model:
   comment line receive the continuation and a blank line crash the origin tracking.
   The continuation RULES are checks of this state, written once for both formats: the first nonblank character of a
   continuation line is the literal's opening quotation symbol (§2023:6.2.3.2 SR6; COBOL2684), a national literal is
-  continued only by the floating form (§2023:6.3.5 SR2; 2685), a floating indicator never stands on a fixed-continuation
-  line (SR5; 2686), a literal is continued by one form only (SR4; 2687), a join never spells `==` or `::` (§2023:6.3.5 SR2; 2688,
+  continued only by the floating form (§2023:6.3.5 SR2; 2685), a floating indicator never stands on a line
+  whose hyphen continues a literal (SR5, "a fixed literal continuation indicator"; 2686; where the hyphen continues a COBOL word or
+  another character-string it may), a literal is continued by one form only (SR4; 2687), a join never spells `==` or `::` (§2023:6.3.5 SR2; 2688,
   and `*>` / `>>` keep 2496), no inline comment follows the indicator (§2023:6.3.7.3 / §2023:6.4.4.3; 2689), and a free-form
   line of a continued literal holds literal content (§2023:6.4.2; 2690). §2023:6.2.3.2 SR4's first sentence — the floating
   indicator only for an alphanumeric, boolean or national literal — has no violation to detect: the indicator is
@@ -2199,6 +2200,11 @@ join the table the same way, which is the table doing its job: a tenth format is
   same recovery serves a RESERVED word the arm names at a failed prediction (`OBJECT-COMPUTER. XYZ CHARACTER FOO IS
   X.`). A word the predicate ACCEPTS keeps its clause: `SEGMENT-LIMIT IS.` fails inside the clause and is never
   called foreign.
+- **An operator or a right parenthesis an expression's combination table does not let follow the symbol before it (hint 0d',
+  COBOL1719).** The tiers refuse most invalid pairs of §2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4 and §2023:8.8.4.11.3 Table 5, at the pair's second symbol.
+  `ExpressionSymbolPairs` reads the two tokens and names the pair and the edition's table; the word is an operator misplaced, so
+  the reserved-word report (COBOL0901) stands down. A condition written as a function's argument (COBOL1543) and the word FUNCTION
+  at a receiving operand (COBOL1632) have an arm each beside it, and the recovery takes the rest of the refused expression with it.
 - **A token of a kind the position does not take, inside a clause or statement — what the parse EXPECTS there, named
   (hint 0i, COBOL5506).** A text predicate INSIDE a clause the parse has entered refuses a
   word the expected set cannot show (`MEMORY SIZE 12 FOO`: the unit is `CHARACTERS | {memoryUnitAhead()}?
@@ -2236,7 +2242,13 @@ join the table the same way, which is the table doing its job: a tenth format is
   takes a period yields to the missing-period reading
   where a period would let the sentence or entry starting at the token follow (`01 W-X PIC X` then `05 W-Y`). The
   sentence says "expected", the parser's word: the grammar parses a superset of each format wherever a later check
-  names the departure (INSPECT tallying FIRST/TRAILING for COBOL2269). **The keywords are the compile edition's own:** the parse holds a later edition's words at every edition, so `AdmittedKinds.Refusal` takes a
+  names the departure. **The places are the compile edition's own (kb/Work PB7773):** an element that a later edition's format (or
+  none: INSPECT tallying FIRST/TRAILING, refused by COBOL2269) prints at the position is not named, although the edition may
+  reserve its word for another place (at 85 POINTER is STRING's word and no usage). `EditionPlace` lists those
+  places, each a grammar rule and token with the construct whose window prints it, and `ResimulationWalk.TakenOnlyAt`
+  gives the tokens that every configuration taking them takes at such a place: `USAGE 5` names POINTER from 2002, `OCCURS TIMES`
+  names DYNAMIC from 2014, and a missing CALL argument names OMITTED and VALUE from 2002. A construct that adds a word to an
+  existing position, where an older edition reserves that word for another place, adds its row. **The keywords are the compile edition's own:** the parse holds a later edition's words at every edition, so `AdmittedKinds.Refusal` takes a
   `theEditionPrints` test, `CobolParserCoreBase.PrintsKeyword`, and names a keyword unless a table shows a LATER
   edition introduced it (`ReservedWords.AdmitsAsKeyword`: the §2023:8.9 flags, or a §2023:8.10 row's `Introduced` edition; §2023:8.3.2.1
   1: a word not yet reserved or listed is a user-defined word) — `(1 + 2.` expects B-AND, B-OR and B-XOR from 2002 and
@@ -2322,12 +2334,19 @@ join the table the same way, which is the table doing its job: a tenth format is
   (SPECIAL-NAMES) and §2023:12.3.8.2 (REPOSITORY) print ONE separator period after the paragraph's entries — §2023:12.4.6.2 a
   second only around the APPLY COMMIT clause, a sentence of its own — and §2023:5.2.1 binds "the words, phrases, clauses,
   punctuation, and operands in each general format". The three rules keep a PUNCTUATION SUPERSET, `(entry DOT?)*`
-  written on the paragraph rule itself (SPECIAL-NAMES' periods moved up out of `specialNameEntry`), so the periods are
+  (I-O-CONTROL `DOT* (entry DOT*)*`) written on the paragraph rule itself, so the periods are
   the paragraph's own children; `Frontend/Cst/ParagraphPeriods.cs` is the one table of such paragraphs and splits a
   paragraph into its sentences, and `ClosedFormatPass` refuses a period that splits a sentence (COBOL3407, at the
-  period) and a paragraph ending without its period (COBOL3408, at the last entry), at every edition. It replaced a
-  silent "compilers commonly tolerate a period after each" acceptance no dialect register listed.
-   The
+  period) and a paragraph ending without its period (COBOL3408, at the last entry), at every edition. A period that
+  closes no entry stands for a sentence of the format left empty: the I-O-CONTROL formats bracket the clauses inside the
+  bracket that holds the period, so `I-O-CONTROL. .` is a spelling of the 2002 and 2014 formats (§2002:12.3.5.1,
+  §2014:12.4.5.1) and of 1985's (§1985:VII.2.10.2), and 2023's two groups admit one lone period each. The table says how
+  many sentences the edition's format prints (`ParagraphPeriod.SentencesIn`), `ParagraphPeriods.LonePeriods` reads the
+  lone periods, and one beyond the sentences no entry fills is COBOL3407; an APPLY COMMIT clause sharing a sentence
+  with a SAME clause at 2023 lacks its own period (COBOL3408). The 1985 SPECIAL-NAMES format has the same brackets and takes the
+  lone period; the 1985 SOURCE-COMPUTER and OBJECT-COMPUTER formats hold an unbracketed computer-name with it, so there the
+  lone period is the 2002 spelling (construct `configuration-paragraph-lone-period-2002`).
+  The
   SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs (§2023:12.3.5.2, §2023:12.3.6.2) carry the superset for the parse-time reason
   above: their second period goes only when nothing follows the header (§2023:12.3.5.3 SR1, §2023:12.3.6.3
   SR4), which `ParagraphPeriods.Sentences` reads as a paragraph with no sentence; otherwise its absence is

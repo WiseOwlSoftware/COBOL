@@ -56,7 +56,7 @@ public static partial class CobolIntrinsics
 
     private static Int128 NumvalCLocaleReject(NvParse p, string text, int digitCap) =>
         p.CapHit
-            ? DigitCapExceeded("NUMVAL-C", digitCap + 1, digitCap, "ISO §2023:15.68.3 rules 6-7")
+            ? DigitCapExceeded("NUMVAL-C", digitCap + 1, digitCap, "ISO §2023:15.68.3 AR6, AR7")
             : Exceptions.ExceptionState.ArgumentError(
                 $"NUMVAL-C argument-1 \"{text}\" is not in a format consistent with locale category LC_MONETARY "
                 + $"in the locale in use (ISO §2023:15.68.3 AR5 b; first character in error at position {p.ErrPos}; "
@@ -85,7 +85,7 @@ public static partial class CobolIntrinsics
         if (anycase)
             // r5b.3 ¶2 — the fold is "as specified in the rules for the LOWER-CASE function with LOCALE
             // locale-name-1 specified": LC_CTYPE of the SAME locale, so the §2023:8.2.1 gate covers it too.
-            lf.Require(LocaleCategory.Ctype, $"FUNCTION {fn} ANYCASE", "ISO §2023:15.68.3 AR5b.3 / §2023:15.57.4 r2");
+            lf.Require(LocaleCategory.Ctype, $"FUNCTION {fn} ANYCASE", "ISO §2023:15.68.3 AR5b.3 / §2023:15.57.4 RV2");
         var f = MonetaryFacts.Of(lf);
         var ti = anycase && lf.HasCultureData ? lf.TextInfo : null;   // ANYCASE with no culture data folds invariant
 

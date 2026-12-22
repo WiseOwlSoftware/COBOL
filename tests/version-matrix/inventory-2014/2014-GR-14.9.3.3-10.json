@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.3.3-10",
+ "rule-digest": "39f8a5f00ffc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Allocate; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Free",
+ "test-ref": "conformance:cases/14.9.3-ALLOCATE/GR-14_9_3_4-10; conformance:cases/14.9.3-ALLOCATE/allocate_initialized",
+ "notes": "§2014:14.9.3.3 GR10. Storage allocated stays readable until FREE; releasing it early changes output. Probed also across CANCEL, INITIAL and RECURSIVE callees. GR-14_9_3_4-10 needs its accept widened to 2014."
+}

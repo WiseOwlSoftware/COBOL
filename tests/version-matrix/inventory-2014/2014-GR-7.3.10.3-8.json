@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.10.3-8",
+ "rule-digest": "4e7c21eda9cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#EvaluateCceText; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateCce",
+ "test-ref": "conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_fmt2_truth; conformance:cases/7.3.13-EVALUATE/GR-7_3_13_4-8",
+ "notes": "§2014:7.3.10.3 GR8: each WHEN condition is evaluated in turn, only the first TRUE text-1 is kept (A-FIRST-TRUE-1/2; a later TRUE WHEN and WHEN OTHER are omitted). Widen GR-7_3_13_4-8 to 2014."
+}

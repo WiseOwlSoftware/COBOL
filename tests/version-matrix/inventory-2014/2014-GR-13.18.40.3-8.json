@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.3-8",
+ "rule-digest": "88ba4f79dd24",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.Analyze",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2pic01_cd_record_picture-ws; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-8",
+ "notes": "Arms: only 1s is boolean (REPLACING BOOLEAN sets B1=[010]); 1 mixed with another symbol is refused (1(3)X, COBOL1935). Refusal header needs 2014."
+}

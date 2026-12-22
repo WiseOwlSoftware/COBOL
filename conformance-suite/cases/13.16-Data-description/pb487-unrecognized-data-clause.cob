@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb487-unrecognized-data-clause
-*> rules: [FMT-13.16.2]
+*> rules: [FMT-13.16.2, 2014-FMT-13.16.1]
 *> source-format: free
 *> portable: unverified
 *>---

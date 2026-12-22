@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.43.2-6",
+ "rule-digest": "d605569effe6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#recordClause; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb721-record-varying-negative-minimum; conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record",
+ "notes": "§2014:13.18.43.2 SR6. Arms: negative integer-2 refused COBOL7737; zero accepted (FROM 0 TO 20 writes and reads a zero-length record)."
+}

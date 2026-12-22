@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb231-based-object-reference
-      *> rules: []
+      *> rules: [2014-SR-13.18.5.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

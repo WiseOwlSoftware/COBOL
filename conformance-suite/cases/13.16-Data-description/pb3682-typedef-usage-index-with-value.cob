@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3682-typedef-usage-index-with-value
-*> rules: [SR-13.16.3-10]
+*> rules: [SR-13.16.3-10, 2014-SR-13.16.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

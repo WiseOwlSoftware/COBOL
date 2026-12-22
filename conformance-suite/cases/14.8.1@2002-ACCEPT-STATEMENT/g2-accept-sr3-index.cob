@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-accept-sr3-index
-      *> rules: [2002-SR-14.8.1.2-3]
+      *> rules: [2002-SR-14.8.1.2-3, 2014-SR-14.9.1.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

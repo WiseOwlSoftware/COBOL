@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_18_5_3-1
-      *> rules: [SR-13.18.5.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.5.3-1, 2014-SR-8.10-T1.31]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.5.3 SR1 (BASED clause). An output test: the program

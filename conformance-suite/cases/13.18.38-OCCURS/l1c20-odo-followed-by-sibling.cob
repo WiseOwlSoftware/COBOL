@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c20-odo-followed-by-sibling
-      *> rules: [SR-13.18.38.3-22]
+      *> rules: [SR-13.18.38.3-22, 2014-SR-13.18.38.2-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

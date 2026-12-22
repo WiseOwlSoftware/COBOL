@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-pd-format3-oo-elements
-      *> rules: [2002-SR-14.1.2-12]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.1.2-12, 2014-SR-14.2.2-12]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.1.2 SR12 - "Format 3 may be specified in a source

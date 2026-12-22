@@ -146,7 +146,9 @@ foreach ($r in $rows) {
         $init += ', Citation = "{0}" }}' -f (Esc $r.directiveOperand.citation)
         if ($null -ne $r.directivePlacement) {
             $rule = $r.directivePlacement.rule
-            $init += ', Placement = new(DirectivePlacementRule.{0}, "{1}", "{2}")' -f ($rule.Substring(0,1).ToUpper() + $rule.Substring(1)), (Esc $r.directivePlacement.citation), (Esc $r.directivePlacement.text)
+            $init += ', Placement = new(DirectivePlacementRule.{0}, "{1}", "{2}"' -f ($rule.Substring(0,1).ToUpper() + $rule.Substring(1)), (Esc $r.directivePlacement.citation), (Esc $r.directivePlacement.text)
+            if (-not [string]::IsNullOrEmpty($r.directivePlacement.citation2014)) { $init += ', Citation2014: "{0}"' -f (Esc $r.directivePlacement.citation2014) }
+            $init += ')'
         }
         $inits.Add($init)
     }

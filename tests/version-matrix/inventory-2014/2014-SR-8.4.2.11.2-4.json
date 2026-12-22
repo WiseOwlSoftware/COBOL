@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.11.2-4",
+ "rule-digest": "aeee6725503c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressOfOperandScreen.cs#Admit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#BitStartOf; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ResolveForAddressOf",
+ "test-ref": "conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-4; conformance:cases/8.4.3.11-Data-address-identifier/pb1407-address-of-bit-alignment; conformance:cases/8.4.3.11-Data-address-identifier/pb5640-address-of-bit-refmod-data-length; conformance:cases/8.4.3.11-Data-address-identifier/SR-8_4_3_11_3-4; conformance:cases/8.4.3.11-Data-address-identifier/address_of_qualified; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-4-2; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-4-3; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-4-4; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-4-legal; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-4-legal-2",
+ "notes": "§2014:8.4.2.11.2 SR4, bit items. b) byte alignment, a) data-name subscript, exponentiation, data-name leftmost position: the four placed refusals (COBOL2786, one violation each); non-constant length: pb5640; pb1407-address-of-bit-alignment holds several under one code. Constant forms accepted: the two placed output programs, SR-8_4_3_11_3-4. The rule binds bit items only: address_of_qualified."
+}
