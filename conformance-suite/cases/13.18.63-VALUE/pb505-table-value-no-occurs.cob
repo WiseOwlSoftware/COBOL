@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb505-table-value-no-occurs
-*> rules: [SR-13.18.63.3-18]
+*> rules: [SR-13.18.63.3-18, 2014-SR-13.18.63.2-15]
 *> source-format: free
 *> portable: unverified
 *>---

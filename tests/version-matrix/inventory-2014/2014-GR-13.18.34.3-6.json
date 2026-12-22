@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.34.3-6",
+ "rule-digest": "d4b63efe16c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LinageViolationStatus",
+ "test-ref": "conformance:cases/13.16.32@2002-LINAGE-CLAUSE/2002-GR-13_16_32_3-6; conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition; conformance:cases/13.18.34-LINAGE/pb526_linage_ec_checking; conformance:cases/13.18.34-LINAGE/l1_linage_zero_margins",
+ "notes": "Reading a value at the wrong time flips the OPEN VALUE KEPT / NEW SIZE APPLIED lines of 2002-GR-13_16_32_3-6. Arms: a) literal, l1_linage_zero_margins; b1) OPEN OUTPUT and b2) ADVANCING PAGE, 2002-GR-13_16_32_3-6 (its accept list is 2002 only; it matches at 2014); b3) page overflow, and zero page size or footing with LINAGE-COUNTER held at 0, pb526_linage_ec_condition and pb526_linage_ec_checking; footing above page size from a data-name, probe only."
+}

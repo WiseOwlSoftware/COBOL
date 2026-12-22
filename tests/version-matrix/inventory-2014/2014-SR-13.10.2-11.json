@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.10.2-11",
+ "rule-digest": "e72f0b7712bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#ReportEntriesWritten; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#DeclareReportEntries; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#ReportLengthOperand; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#LengthOperandItem",
+ "test-ref": "conformance:cases/13.10@2014-Constant-entry/2014-SR-13_10_2-11; conformance:cases/13.10-Constant/pb1226-constant-length-report-group; conformance:cases/13.10-Constant/pb1226_constant_length_report_item",
+ "notes": "§2014:13.10.2 SR11. data-name-1 and data-name-2 are not report groups: LENGTH OF a report group refused (pb1226-constant-length-report-group), BYTE-LENGTH OF one refused (the placed refusal); elementary report items accepted (pb1226_constant_length_report_item)."
+}

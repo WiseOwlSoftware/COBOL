@@ -23,12 +23,13 @@ by the first record's rule (its id and clause folder), its header naming every r
 This script does the placement from the records, never by hand:
 
     python scripts/spec/place_witnesses.py --confirm DIR --state DIR --batch FILE [--summary FILE] [--cobol PATH]
-                                           [--edition 1985] [--jobs 8] [--replace | --beside]
+                                           [--edition 1985] [--jobs 8] [--replace | --beside] [--defer-current]
     python scripts/spec/place_witnesses.py --self-test
 
 A run that places a case ends with `conformance-suite/harness/bring_current.py` (scratch beside `--batch`): a placed or
 replaced case is an input of the status readings and of GnuCOBOL's measured population, recorded again there, so the
-tree it leaves passes `generate.py --check`; `clear.py` then judges each placed test's portability (kb/Work PB7511).
+tree it leaves passes `generate.py --check` (a caller that places several files passes `--defer-current` to each and
+runs `bring_current.py` once, after the last); `clear.py` then judges each placed test's portability (kb/Work PB7511).
 
 Each witness is first judged again on THIS build through the harness (`run_drafts.harness_run`, `run_drafts.judge`: the
 one judge of a draft); one that does not match is not placed. A placed witness is ONE test of the rule, in the folder
@@ -978,6 +979,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cobol", type=pathlib.Path, default=run_drafts.DEFAULT_COBOL)
     ap.add_argument("--edition", type=int, default=1985, help="the held edition whose rules the drafts witness")
     ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--defer-current", action="store_true",
+                    help="leave the suite's records to a bring_current.py run of the caller, after its last file")
     how = ap.add_mutually_exclusive_group()
     how.add_argument("--replace", action="store_true",
                      help="replace a rule's placed test that differs from the case this would write (its old files removed)")
@@ -1006,7 +1009,10 @@ def main(argv: list[str] | None = None) -> int:
           f"{summary['recorded']} recorded in {a.batch}, "
           f"{len(summary['chained'])} their chain's, skipped {len(summary['skipped'])}, undecided "
           f"{len(summary['undecided'])}, unplaced {len(summary['unplaced'])}", flush=True)
-    if summary["placed"]:
+    if summary["placed"] and a.defer_current:
+        print(f"{TOOL}: the suite's records are left out of date: run conformance-suite/harness/bring_current.py after "
+              "the last file")
+    elif summary["placed"]:
         # A placed or replaced case is an input of the status readings and of GnuCOBOL's measured population: they are
         # recorded again before anything else reads the tree (kb/Work PB7511), then each placed test waits for clear.py.
         return subprocess.run([sys.executable, str(REPO / "conformance-suite" / "harness" / "bring_current.py"),

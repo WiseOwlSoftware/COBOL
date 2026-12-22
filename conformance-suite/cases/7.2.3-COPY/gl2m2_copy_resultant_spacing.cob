@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: gl2m2_copy_resultant_spacing
-*> rules: [GR-7.2.3.4-11]
-*> accept: {from: 2023}
+*> rules: [GR-7.2.3.4-11, 2014-GR-7.2.2.3-12]
+*> accept: {from: 2014}
 *> files: [gl2m2sp.cpy]
 *> source-format: free
 *> portable: unverified

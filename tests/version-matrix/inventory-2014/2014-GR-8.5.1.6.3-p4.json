@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3-p4",
+ "rule-digest": "b10372919c90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-17; conformance:cases/8.5.1.9.6-Exceeding-capacity/ec_bound_overflow; conformance:cases/13.18.38-OCCURS/pb1264-occurs-dynamic-from-above-maximum",
+ "notes": "§2014:8.5.1.6.3 p4. Arms: TO is exceeded with a nonfatal exception and execution continues (GR-13_18_38_4-17 EC-BOUND-OVERFLOW, CAP 4; ec_bound_overflow); an implementor maximum limits capacity (pb1264, compile-time refusal above it; the run-time maximum is documented in docs/conformance/7/DOC-A.1-60.md)."
+}

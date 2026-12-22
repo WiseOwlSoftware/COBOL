@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.4.2-15",
+ "rule-digest": "6834fa624907",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
+ "test-ref": "conformance:cases/14.8.4@2002-CALL-STATEMENT/g2002-call-as-nested; conformance:cases/14.8.4@2002-CALL-STATEMENT/g2002-call-as-nested-scope; conformance:cases/14.8.4@2002-CALL-STATEMENT/g2002-call-as-nested-identifier; conformance:cases/14.9.4-CALL/pb131-as-nested-scope; conformance:cases/14.9.4-CALL/pb131-as-nested-identifier",
+ "notes": "§2014:14.9.4.2 SR15. Contained and common programs run; other names and a non-literal are refused. Widen those accepting or refusing below 2014. Probed: grandchild and own name refused."
+}

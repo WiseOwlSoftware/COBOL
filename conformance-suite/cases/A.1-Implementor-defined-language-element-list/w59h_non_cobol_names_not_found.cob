@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: w59h_non_cobol_names_not_found
 *> rules: [DOC-A.1-13, DOC-A.1-15, DOC-A.1-142, DOC-A.1-143,
-*>    DOC-A.1-217]
-*> accept: [2002]
+*>    DOC-A.1-217, 2014-DOC-A.1-13, 2014-DOC-A.1-15, 2014-DOC-A.1-123,
+*>    2014-DOC-A.1-124]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1536 Q1 / R43 item 3 - Annex A.1 items 13, 15 and 142

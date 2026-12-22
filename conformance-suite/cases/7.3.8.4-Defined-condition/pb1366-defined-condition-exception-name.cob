@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1366-defined-condition-exception-name
-*> rules: [SR-7.3.8.4.3-1]
+*> rules: [SR-7.3.8.4.3-1, 2014-SR-7.3.7.3.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

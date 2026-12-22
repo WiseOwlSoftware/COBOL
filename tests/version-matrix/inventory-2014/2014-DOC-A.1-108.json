@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-108",
+ "rule-digest": "cf74dd982a8b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-108; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#LocaleFacts; src/WiseOwl.Cobol.Runtime/Globalization/LocaleIdentification.cs#LocaleIdentification",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb2763_locale_modifier_availability; conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2014:A.1 item 108. pb2763 shows which locale names are available and pb64t1 that the categories are set apart from each other."
+}

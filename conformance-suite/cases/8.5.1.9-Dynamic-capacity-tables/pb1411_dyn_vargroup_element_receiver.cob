@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1411_dyn_vargroup_element_receiver
-*> rules: [GR-8.5.1.9.1-1, GR-8.5.1.9.1-p1]
+*> rules: [GR-8.5.1.9.1-1, GR-8.5.1.9.1-p1, 2014-GR-8.5.1.6.3-p1]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

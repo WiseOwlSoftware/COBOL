@@ -446,6 +446,7 @@ NOT BINDS FIRST: FALSE
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL1719](../../../../reference/diagnostics/cobol1719/) (error): Two adjacent symbols of an expression are a pair its combination table does not permit.
 - [COBOL2200](../../../../reference/diagnostics/cobol2200/) (error): A class condition's identifier-1 references a data item of class index, message-tag, object, or pointer, or a…
 - [COBOL2216](../../../../reference/diagnostics/cobol2216/) (error): A FARTHEST-FROM-ZERO, IN-ARITHMETIC-RANGE or NEAREST-TO-ZERO class condition references an operand whose category is…
 - [COBOL2318](../../../../reference/diagnostics/cobol2318/) (error): An operand that is not a condition is written where a conditional expression is required (IF, EVALUATE, PERFORM UNTIL…
@@ -467,7 +468,7 @@ NOT BINDS FIRST: FALSE
 ## Proven by
 
 <!-- generated:proven-by -->
-70 conformance-suite test(s) name a rule of this entry in their header:
+73 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb1034_printed_relational_operator_set`
@@ -518,6 +519,9 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-right-before-left-85`
 - `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-unbalanced-left-85`
 - `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/pb7030_complex_condition_table1_85`
+- `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/pb7804-condition-or-after-and`
+- `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/pb7804-condition-right-parenthesis-after-not`
+- `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/pb7804_condition_pairs_permitted`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_2-T1_1`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_3-L2_2`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_3-p3`

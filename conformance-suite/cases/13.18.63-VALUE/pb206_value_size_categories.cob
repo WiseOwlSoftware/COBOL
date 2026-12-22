@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: pb206_value_size_categories
-      *> rules: [SR-13.18.63.3-5, SR-13.18.63.3-10]
+      *> rules: [SR-13.18.63.3-5, SR-13.18.63.3-10,
+      *>    2014-SR-13.18.63.2-5, 2014-SR-13.18.63.2-6,
+      *>    2014-GR-13.18.63.3-5]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

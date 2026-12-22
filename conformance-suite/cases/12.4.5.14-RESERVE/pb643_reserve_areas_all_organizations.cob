@@ -2,8 +2,8 @@
       *> id: pb643_reserve_areas_all_organizations
       *> rules: [GR-12.4.5.14.3-1, 1985-GR-VII.2.9.3-1,
       *>    1985-GR-IX.2.3.4-6, 1985-SR-VIII.2.3.3-3,
-      *>    1985-SR-IX.2.3.3-3, 1985-SR-XIII.2.3.3-3]
-      *> accept: [85]
+      *>    1985-SR-IX.2.3.3-3, 1985-SR-XIII.2.3.3-3, 2014-DOC-A.1-145]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB643 - RESERVE integer-1 AREAS on every organization:

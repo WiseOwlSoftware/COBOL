@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb965-fixed-table-off-position
-*> rules: [SR-14.8.2.2-2, SR-14.8.2.2-p3]
+*> rules: [SR-14.8.2.2-2, SR-14.8.2.2-p3, 2014-GR-8.5.1.9-1]
 *> source-format: free
 *> portable: unverified
 *>---

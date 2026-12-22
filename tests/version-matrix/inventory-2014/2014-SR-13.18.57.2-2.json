@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-2",
+ "rule-digest": "a19133e409d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RefuseLevel88AfterType",
+ "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-2-2; conformance:cases/13.18.57-TYPE/pb7896-content-entry-after-type; conformance:cases/13.18.57-TYPE/pb7896_content_entry_in_the_type",
+ "notes": "§2014:13.18.57.2 SR2. Subordinate entry after TYPE refused (2002-SR2-2-2, COBOL1537). Level-88 entry after TYPE: probe only (refused COBOL1537). kb/Work PB7896: a level 88 entry that writes no condition-name is refused too."
+}

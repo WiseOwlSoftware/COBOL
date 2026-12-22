@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12-3",
+ "rule-digest": "276d3276e272",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#AtEnd",
+ "test-ref": "conformance:cases/9.1.13.4-At-end-condition-with-unsuccessful-completion/pb336_optional_absent_read_46_85; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_selection_fpi",
+ "notes": "§2014:9.1.12 GR3 \"At end. A sequential READ statement was\". A sequential READ at end is unsuccessful with 1x (g2 'OPT 10 Y' and 'DUPEND 10' would change)."
+}

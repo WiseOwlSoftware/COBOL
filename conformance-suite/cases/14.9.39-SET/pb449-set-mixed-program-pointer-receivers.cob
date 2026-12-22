@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb449-set-mixed-program-pointer-receivers
-*> rules: [SR-14.9.39.3-21]
+*> rules: [SR-14.9.39.3-21, 2014-SR-14.9.35.2-21]
 *> source-format: free
 *> portable: unverified
 *>---

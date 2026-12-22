@@ -493,7 +493,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
             b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(1, "__atEnd", flag), b.Call(RuntimeRefs.ExceptionCatalog.IsEndOfPage, null, Ec())), b.Block(ReturnNormal())),
                 "GR27 b) — the END-OF-PAGE phrase takes it"),
             SelectWarning(),
-            b.Commented(b.Return(b.Call(RuntimeRefs.DispatchResult.ForHandledWarning, null, b.Load(b.LocalAt(warning)))), "handled → §2023:14.6.13.1.4 2)/3): no NOT phrase"))));
+            b.Commented(b.Return(b.Call(RuntimeRefs.DispatchResult.ForHandledWarning, null, b.Load(b.LocalAt(warning)))), "handled → §2023:14.6.13.1.4 GR2/GR3: no NOT phrase"))));
         body.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(1, "__atEnd", flag), IoStatusClass.AtEnd(b, St())), b.Block(ReturnNormal())),
             "the statement's AT END phrase covers the family (§2023:9.1.13.1)"));
         body.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(2, "__invKey", flag), IoStatusClass.InvalidKey(b, St())), b.Block(ReturnNormal())),
@@ -558,7 +558,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
             b.Conditional(b.IsNull(stmt), b.Constant(str, ""), b.Concat(b.Constant(str, " ("), Param(6, "__stmt", str), b.Constant(str, ")"))));
         var fatal = b.ObjectInit(b.New(RuntimeRefs.CobolFatalException.New, Ec(), detail), b.PropertyInit(RuntimeRefs.CobolFatalException.Dispatched, b.Constant(flag, true)));
         body.Add(b.If(b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, En(), NotVerbRule()), Fatal()),
-            b.Block(b.Commented(b.Throw(fatal), "§2023:9.1.13.1 fatal classes; §2023:14.6.13.1.3 #5/#7 (dispatched above)"))));
+            b.Block(b.Commented(b.Throw(fatal), "§2023:9.1.13.1 fatal classes; §2023:14.6.13.1.3 GR5/#7 (dispatched above)"))));
         // Normal = a qualifying procedure ran and completed normally; NoHandler = none qualified (HookNoProcedure). The two
         // are the same to every explicit I-O statement (both fall through) but not to the SORT/MERGE implicit
         // transfers, whose rules turn on "an applicable USE procedure that completes normally" (§2023:14.9.24.4

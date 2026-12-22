@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1251-factory-linkage
-*> rules: [SR-13.7.3-1]
+*> rules: [SR-13.7.3-1, 2014-SR-13.7.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

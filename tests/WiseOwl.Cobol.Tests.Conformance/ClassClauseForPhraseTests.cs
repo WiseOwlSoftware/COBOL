@@ -55,9 +55,9 @@ public sealed class ClassClauseForPhraseTests
     /// alphabet that defines an alphanumeric / a national character set". SR17 a) implies ALPHANUMERIC when no FOR
     /// phrase is written, so the unmarked class takes the b arm.</summary>
     [Theory]
-    [InlineData("PB976B1", "CLASS C3 IS 1 THRU 5 IN NA.", "COBOL1671: CLASS C3 IN NA: alphabet-name-4 shall reference an alphabet that defines an ALPHANUMERIC character set — this alphabet is FOR NATIONAL (ISO §2023:12.3.7.3 SR17 b1)")]
-    [InlineData("PB976B1F", "CLASS C3 FOR ALPHANUMERIC IS 1 THRU 5 IN NA.", "(ISO §2023:12.3.7.3 SR17 b1)")]
-    [InlineData("PB976C1", "CLASS C2 FOR NATIONAL IS 1 THRU 5 IN AA.", "COBOL1671: CLASS C2 FOR NATIONAL IN AA: alphabet-name-4 shall reference an alphabet that defines a NATIONAL character set — this alphabet is alphanumeric (ISO §2023:12.3.7.3 SR17 c1)")]
+    [InlineData("PB976B1", "CLASS C3 IS 1 THRU 5 IN NA.", "COBOL1671: CLASS C3 IN NA: alphabet-name-4 shall reference an alphabet that defines an ALPHANUMERIC character set — this alphabet is FOR NATIONAL (ISO §2023:12.3.7.3 SR17b.1)")]
+    [InlineData("PB976B1F", "CLASS C3 FOR ALPHANUMERIC IS 1 THRU 5 IN NA.", "(ISO §2023:12.3.7.3 SR17b.1)")]
+    [InlineData("PB976C1", "CLASS C2 FOR NATIONAL IS 1 THRU 5 IN AA.", "COBOL1671: CLASS C2 FOR NATIONAL IN AA: alphabet-name-4 shall reference an alphabet that defines a NATIONAL character set — this alphabet is alphanumeric (ISO §2023:12.3.7.3 SR17c.1)")]
     public void InAlphabetOfTheOtherClass_IsSR17_1(string pid, string clause, string expected) => Rejects(pid, clause, expected);
 
     /// <summary>§2023:12.3.7.3 SR17 b) 2. / c) 2. — "Literal-5, if numeric, shall be an unsigned integer and shall have

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-group-usage-national-sign-separate
-      *> rules: [2002-SR-13.16.27.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.27.2-3, 2014-SR-13.18.29.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.27.2 SR3: "Any signed numeric data items shall be

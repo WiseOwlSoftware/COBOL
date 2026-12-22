@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pointer_arith
-*> rules: [SR-14.9.39.3-23, GR-14.9.39.4-20]
-*> accept: [2002]
+*> rules: [SR-14.9.39.3-23, GR-14.9.39.4-20, 2014-FMT-14.9.35.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.39 Format 10 (data-pointer-arithmetic) GR20: SET p UP|DOWN BY n increments/decrements the

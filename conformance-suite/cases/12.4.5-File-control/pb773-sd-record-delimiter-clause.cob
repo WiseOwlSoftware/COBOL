@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb773-sd-record-delimiter-clause
-*> rules: [SR-12.4.5.2-11]
+*> rules: [SR-12.4.5.2-11, 2014-SR-12.4.4.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_9_12_3-3
-      *> rules: [SR-14.9.12.3-3]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.12.3-3, 2014-FMT-14.9.11.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.12.3 SR3 (DIVIDE statement). An output test: the

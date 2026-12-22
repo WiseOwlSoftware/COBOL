@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.7.3-13",
+ "rule-digest": "4b7c9cd32325",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsic; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IsFunctionBearing",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-GR-12_3_7_3-13; conformance:cases/12.3.8-REPOSITORY/l1_repository_bare_intrinsic_names; conformance:cases/12.3.8-REPOSITORY/udf_keyword_omitted; conformance:cases/12.3.8-REPOSITORY/pb924_sum_function_arms_beside_report",
+ "notes": "§2014:12.3.7.3 GR13 \"Within the scope of the containing environment division, intrinsic-function-name-1\". Bare intrinsic names under ALL (udf_keyword_omitted, l1_repository_bare_intrinsic_names), a single named intrinsic (pb924), the unless clause: SUM in a report description entry is the SUM clause, not the function (pb924 line [0012]); in a contained program (the placed case prints CBA)."
+}

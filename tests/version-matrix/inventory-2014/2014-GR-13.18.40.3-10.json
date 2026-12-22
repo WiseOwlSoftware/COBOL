@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.3-10",
+ "rule-digest": "9059835391b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.Analyze; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#IsEditedCategorySymbol",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb492_national_edited_2023; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-10; conformance:cases/13.18.40-PICTURE/pb492_national_edited_2014",
+ "notes": "Arms: N with B alone (NEB), 0 alone (NE0), / alone (NESL) each take insertion; a string with no N is not national-edited (alphanumeric-edited cases of GR7)."
+}

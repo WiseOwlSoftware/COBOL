@@ -27,6 +27,13 @@ internal static class RecordFormatCitations
         return EditionInfo.Of(dialectLevel).Cite(y2002, $"ISO §2023:13.18.24.4 {rule}", y2002, $"ISO §2014:13.18.24.3 {rule}");
     }
 
+    /// <summary>A general rule of the CODE-SET clause that an item-by-item conversion stands on, <paramref name="rule"/> like <c>GR4</c>.</summary>
+    public static string CodeSetGeneral(int dialectLevel, string rule)
+    {
+        string y2002 = $"ISO §2002:13.16.13.3 {rule}";   // a COBOL-85 file has record description entries and one alphabet: its CODE-SET converts a record whole
+        return EditionInfo.Of(dialectLevel).Cite(y2002, $"ISO §2023:13.18.13.4 {rule}", y2002, $"ISO §2014:13.18.13.3 {rule}");
+    }
+
     /// <summary>A syntax rule of the SELECT WHEN clause, <paramref name="rule"/> like <c>SR3</c>.</summary>
     public static string SelectWhen(int dialectLevel, string rule)
     {

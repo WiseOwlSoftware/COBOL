@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1280_redefines_entry_rules_legal
 *> rules: [SR-8.4.2.2.1-2, SR-13.18.44.3-1, SR-13.18.44.3-2,
-*>    SR-13.18.44.3-3, SR-13.18.44.3-8, SR-13.18.44.3-15]
-*> accept: [2002]
+*>    SR-13.18.44.3-3, SR-13.18.44.3-8, SR-13.18.44.3-15,
+*>    2014-SR-8.4.1.1-2, 2014-SR-13.18.44.2-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1280 - THE LEGAL SPELLINGS NEXT TO THE REDEFINES ENTRY RULES (negatives pb1280-redefines-*).

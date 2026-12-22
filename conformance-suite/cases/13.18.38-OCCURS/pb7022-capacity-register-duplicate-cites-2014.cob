@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7022-capacity-register-duplicate-cites-2014
-*> rules: [SR-13.18.38.3-30]
+*> rules: [SR-13.18.38.3-30, 2014-SR-13.18.38.2-30]
 *> source-format: free
 *> portable: unverified
 *>---

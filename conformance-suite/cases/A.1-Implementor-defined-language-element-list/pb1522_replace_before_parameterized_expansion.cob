@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1522_replace_before_parameterized_expansion
-*> rules: [DOC-A.1-201]
-*> accept: [2002]
+*> rules: [DOC-A.1-201, 2014-DOC-A.1-183]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1522 -- the ORDER of the REPLACE statement and the expansion of a parameterized class.

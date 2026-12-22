@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb849-condition-name-entry-filler
-*> rules: [SR-13.16.3-24, FMT-13.16.2]
+*> rules: [SR-13.16.3-24, FMT-13.16.2, 2014-SR-13.16.2-24]
 *> source-format: free
 *> portable: unverified
 *>---

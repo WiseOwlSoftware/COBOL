@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: l1c01_native_ordinal_positions_wide
       *> rules: [GR-12.3.7.4-6, DOC-A.1-8, DOC-A.1-34, DOC-A.1-36,
-      *>    DOC-A.1-37, DOC-A.1-38, 2002-GR-12.2.6.3-6]
-      *> accept: [2002]
+      *>    DOC-A.1-37, DOC-A.1-38, 2002-GR-12.2.6.3-6,
+      *>    2014-GR-12.3.6.3-6, 2014-DOC-A.1-8, 2014-DOC-A.1-29,
+      *>    2014-DOC-A.1-32, 2014-DOC-A.1-34, 2014-DOC-A.1-35,
+      *>    2014-DOC-A.1-36]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

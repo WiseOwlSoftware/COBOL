@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5196-record-contains-equal-bounds-2002
-      *> rules: [SR-13.18.43.3-9]
+      *> rules: [SR-13.18.43.3-9, 2014-SR-13.18.43.2-8]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: standard-compare-unknown-ordering-name
-*> rules: [AR-15.3-12, AR-15.85.3-5]
+*> rules: [AR-15.3-12, AR-15.85.3-5, 2014-GR-12.3.6.3-17,
+*>    2014-AR-15.79.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

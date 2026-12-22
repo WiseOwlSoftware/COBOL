@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1282_redefines_in_weak_typedef_ok
-*> rules: [SR-13.18.44.3-14]
-*> accept: [2002]
+*> rules: [SR-13.18.44.3-14, 2014-SR-13.18.44.2-14]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

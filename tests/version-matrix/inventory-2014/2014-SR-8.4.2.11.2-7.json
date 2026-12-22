@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.11.2-7",
+ "rule-digest": "b8a948541039",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressOfOperandScreen.cs#Admit; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ResolveForAddressOf",
+ "test-ref": "conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-7; conformance:cases/8.4.3.11-Data-address-identifier/pb1407-address-of-dynamic-capacity; conformance:cases/8.4.3.11-Data-address-identifier/SR-8_4_3_11_3-6; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-7-2; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-7-3; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-7-4; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-7-legal",
+ "notes": "§2014:8.4.2.11.2 SR7. A dynamic-length item, its sibling, a dynamic-capacity table element and an item under the table refused: the four placed refusals (COBOL2785, one violation each); pb1407-address-of-dynamic-capacity holds them under one message. The group that contains the dynamic-length item is addressable: the placed output program."
+}

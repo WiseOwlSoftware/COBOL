@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-allocate-returning-numeric
-*> rules: [SR-14.9.3.3-3]
+*> rules: [SR-14.9.3.3-3, 2014-SR-14.9.3.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb507-blank-when-zero-binary
-*> rules: [SR-13.18.8.3-2]
+*> rules: [SR-13.18.8.3-2, 2014-SR-13.18.8.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

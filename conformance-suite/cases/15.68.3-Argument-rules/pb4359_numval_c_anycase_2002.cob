@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb4359_numval_c_anycase_2002
-*> rules: [FMT-15.68.2, FMT-15.94.2, AR-15.68.3-4, AR-15.94.3-1]
+*> rules: [FMT-15.68.2, FMT-15.94.2, AR-15.68.3-4, AR-15.94.3-1,
+*>    2014-AR-15.63.2-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb2103_structure_compared_by_definition
-      *> rules: [GR-14.8.2.3.2-L2.1]
+      *> rules: [GR-14.8.2.3.2-L2.1, 2014-GR-8.13-p1, 2014-DOC-A.1-59,
+      *>    2014-SR-12.3.7.2-14]
       *> accept: [2014]
       *> files: [pb2103_dq_callee.cbl, pb2103_dr_callee_v1.cbl, pb2103_dr_callee_v2.cbl]
       *> build: ["pb2103_dq_callee.cbl > P2103DQ", "pb2103_dr_callee_v1.cbl > P2103DR", "{self}", "pb2103_dr_callee_v2.cbl > P2103DR"]

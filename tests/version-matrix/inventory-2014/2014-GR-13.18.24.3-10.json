@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.24.3-10",
+ "rule-digest": "a59569cf354a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal",
+ "test-ref": "conformance:wiseowl/cases/13.16.22@2002-FORMAT-CLAUSE/format_external_representation",
+ "notes": "§2014:13.18.24.3 GR10. The representation is specified (docs/conformance/7/DOC-A.1-84.md; 2014 item 77, §2014:A.1); format_external_representation prints it exactly, so any change of the representation changes its line. No control information is added."
+}

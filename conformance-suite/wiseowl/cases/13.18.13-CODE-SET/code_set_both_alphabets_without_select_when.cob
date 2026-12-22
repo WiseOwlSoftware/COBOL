@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: code_set_both_alphabets_without_select_when
-*> rules: [SR-13.18.13.3-3, 2002-SR-13.16.13.2-3]
+*> rules: [SR-13.18.13.3-3, 2002-SR-13.16.13.2-3, 2014-SR-13.18.13.2-3]
 *> constructs: [select-when-clause-2002]
 *> source-format: free
 *> portable: unverified

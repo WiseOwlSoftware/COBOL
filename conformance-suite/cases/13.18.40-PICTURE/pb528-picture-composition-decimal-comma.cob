@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb528-picture-composition-decimal-comma
-*> rules: [SR-13.18.40.3-13, SR-13.18.40.3-17, SR-13.18.40.3-20]
+*> rules: [SR-13.18.40.3-13, SR-13.18.40.3-17, SR-13.18.40.3-20,
+*>    2014-SR-13.18.40.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

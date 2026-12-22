@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb459_set_index_overflow_unchanged
-      *> rules: [GR-14.9.39.4-4, DOC-A.1-128]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.39.4-4, DOC-A.1-128, 2014-GR-14.9.35.3-4,
+      *>    2014-DOC-A.1-117]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

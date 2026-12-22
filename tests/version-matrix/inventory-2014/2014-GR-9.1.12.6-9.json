@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.6-9",
+ "rule-digest": "a70f1ef9c83c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Delete; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_table20_seq_relative; conformance:cases/14.9.27-OPEN/l1_table20_indexed",
+ "notes": "§2014:9.1.12.6 GR9 \"The execution of a DELETE or REWRITE\". Arms: REWRITE and DELETE outside I-O mode (QS-I-RW=49, RS-O-D=49 and the extend-mode lines would change)."
+}

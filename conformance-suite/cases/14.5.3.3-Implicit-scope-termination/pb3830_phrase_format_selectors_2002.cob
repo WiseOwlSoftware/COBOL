@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3830_phrase_format_selectors_2002
-      *> rules: [GR-14.5.3.3-4]
+      *> rules: [GR-14.5.3.3-4, 2014-GR-14.5.2.2-4]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-39, A.4.7]
       *> source-format: fixed

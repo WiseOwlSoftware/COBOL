@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.45.2-7",
+ "rule-digest": "924572546e16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ClauseDataName",
+ "test-ref": "conformance:cases/13.18.45@2014-RENAMES-clause/2014-SR-13_18_45_2-7; conformance:cases/13.18.45-RENAMES/l1c24-renames-subscripted-operand",
+ "notes": "§2014:13.18.45.2 SR7. Arms: data-name-2 subscripted refused (l1c24-renames-subscripted-operand); data-name-3 subscripted refused (the placed program, COBOL2024). The OCCURS rule of §2014:13.18.45.2 forbids the same programs and cannot be separated."
+}

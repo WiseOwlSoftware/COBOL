@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1087-same-sort-area-without-sort-file
-*> rules: [SR-12.4.6.4.3-8]
+*> rules: [SR-12.4.6.4.3-8, 2014-SR-12.4.6.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

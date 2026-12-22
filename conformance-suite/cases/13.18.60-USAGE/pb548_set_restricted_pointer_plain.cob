@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb548_set_restricted_pointer_plain
-*> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19]
-*> accept: [2002]
+*> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19, 2014-FMT-13.18.60.1,
+*>    2014-GR-13.18.60.3-22]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB548 - the CONFORMING face of the third SET Format 7 arm: a plain pointer-item sender

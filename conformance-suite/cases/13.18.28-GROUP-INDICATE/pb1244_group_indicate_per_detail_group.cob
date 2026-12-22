@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1244_group_indicate_per_detail_group
-*> rules: [GR-13.18.28.4-1, 2002-GR-13.16.26.3-1]
-*> accept: [2002]
+*> rules: [GR-13.18.28.4-1, 2002-GR-13.16.26.3-1, 2014-GR-13.18.28.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

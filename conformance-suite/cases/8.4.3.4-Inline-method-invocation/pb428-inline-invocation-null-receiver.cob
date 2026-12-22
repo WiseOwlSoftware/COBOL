@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb428-inline-invocation-null-receiver
-*> rules: [SR-8.4.3.4.3-2, SR-14.9.25.3-3]
+*> rules: [SR-8.4.3.4.3-2, SR-14.9.25.3-3, 2014-SR-8.4.2.4.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

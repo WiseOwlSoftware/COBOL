@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c34_report_type_abbreviations
-      *> rules: [SR-13.18.57.3-9]
-      *> accept: [85, 2002]
+      *> rules: [SR-13.18.57.3-9, 2014-SR-13.18.57.2-9]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.57.3 SR9 — RH/PH/CH/DE/CF/PF/RF abbreviate the

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1507-function-without-end-marker
-*> rules: [FMT-10.6.1]
+*> rules: [FMT-10.6.1, 2014-SR-10.7.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

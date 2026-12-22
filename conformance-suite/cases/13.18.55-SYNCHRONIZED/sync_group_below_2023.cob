@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: sync_group_below_2023
-*> rules: [SR-13.18.55.3-1]
+*> rules: [SR-13.18.55.3-1, 2014-SR-13.18.55.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

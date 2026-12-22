@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1082-pcs-class-name-is-no-alphabet
-*> rules: [SR-12.3.6.3-1]
+*> rules: [SR-12.3.6.3-1, 2014-SR-12.3.5.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

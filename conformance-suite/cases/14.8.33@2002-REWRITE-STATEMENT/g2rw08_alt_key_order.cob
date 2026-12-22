@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2rw08_alt_key_order
-      *> rules: [2002-GR-14.8.33.3-23]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.33.3-23, 2014-GR-14.9.33.3-23]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.33.3 GR23 (cite.py: OK) - REWRITE of a record with

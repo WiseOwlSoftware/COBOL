@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb64t6_numvalc_locale
 *> rules: [AR-15.68.3-5, RV-15.68.4-3, AR-15.94.3-1, RV-15.94.4-1, FMT-15.94.2, 2002-RV-15.55.3-2,
-*>    2002-FMT-15.76.1]
-*> accept: [2002]
+*>    2002-FMT-15.76.1, 2014-AR-15.63.2-6, 2014-RV-15.87.3-1,
+*>    2014-RV-15.6-T22.57, 2014-DOC-A.4.8-12]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> PB64 T6 — the NUMVAL-C / TEST-NUMVAL-C LOCALE arm (ISO 15.68.3 r5, 15.68.4 r1-r3, 15.94.4; A.4.9 item

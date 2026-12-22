@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.3-2",
+ "rule-digest": "7c53726125a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandEvaluationWindow.cs#AttachPerEvaluation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4@2002-Conditional-expressions/2002-GR-8_8_4_3-2; conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/udf_per_eval; conformance:cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/g85_bf15_02; conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/pb1432_operand_eval_resume",
+ "notes": "§2014:8.8.4.3 GR2 \"Values are established for arithmetic expressions and\". Arms: arithmetic established at each test (2002-GR-8_8_4_3-2: hoisting I * 2 changes the exit count 3); arithmetic skipped when not reached (pb1432: C-T would gain DECL-ZD); function only when reached (udf_per_eval: the C3/C4 counter would move); negated condition only when needed (g85_bf15_02: L5 would print SEQ=X)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: w59h_vlg_override_signature
-*> rules: [GR-9.3.5.3-7]
+*> rules: [GR-9.3.5.3-7, 2014-GR-9.3.5.2-7]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

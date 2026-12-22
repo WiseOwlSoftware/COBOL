@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb443-search-all-condition-name-skips-preceding-key
-*> rules: [SR-14.9.37.3-11]
+*> rules: [SR-14.9.37.3-11, 2014-SR-14.9.34.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

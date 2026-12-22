@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.2.2-3",
+ "rule-digest": "450e4859c8d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#DefinitionPermitsArguments; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfBindCall; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs",
+ "test-ref": "conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/g2-function-prototype-name-sources; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/g2-function-prototype-not-in-repository",
+ "notes": "§2014:8.4.2.2.2 SR3. Arms: containing function's own name (G2FACT recursion, 'P2    120'); REPOSITORY prototype ('P1   42'); neither refused (COBOL1501)."
+}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3158_aligned_in_mid_byte_bit_group
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-GR-13.18.29.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

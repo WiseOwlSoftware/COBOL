@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1429-inline-chained-universal
-*> rules: [SR-8.4.3.4.3-2]
+*> rules: [SR-8.4.3.4.3-2, 2014-SR-8.4.2.4.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

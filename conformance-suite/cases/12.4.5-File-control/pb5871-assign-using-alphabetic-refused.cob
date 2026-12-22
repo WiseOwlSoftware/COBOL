@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5871-assign-using-alphabetic-refused
-      *> rules: [SR-12.4.5.2-7]
+      *> rules: [SR-12.4.5.2-7, 2014-SR-12.4.4.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

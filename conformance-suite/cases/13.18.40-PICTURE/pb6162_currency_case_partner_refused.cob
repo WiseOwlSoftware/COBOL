@@ -5,14 +5,13 @@
       *> portable: unverified
       *>---
       *> kb/Work PB6162. Under CURRENCY SIGN IS "é", the PICTURE
-      *> É9.99 is refused at COBOL-85 and COBOL 2002: 'É' is neither
-      *> the currency symbol nor a PICTURE symbol, because neither
-      *> edition makes it equivalent to 'é'. 1985: "All other
-      *> lowercase letters are not equivalent to their corresponding
-      *> uppercase representations" (§1985:VI.5.9.3 SR3); 2002 has no
-      *> counterpart of 2014's grant (§2014:12.3.6.2 SR20). From 2014
-      *> the implementor's equivalence (DOC-A.1-43) admits it
-      *> (l1c06_currency_non_cobol_symbols).
+      *> É9.99 is refused at COBOL-85: 'É' is neither the currency
+      *> symbol nor a PICTURE symbol, because the edition does not
+      *> make it equivalent to 'é': "All other lowercase letters are
+      *> not equivalent to their corresponding uppercase
+      *> representations" (§1985:VI.5.9.3 SR3). From 2002 both are
+      *> extended letters and one symbol
+      *> (pb7765_currency_extended_letter_case).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6162R.
        ENVIRONMENT DIVISION.

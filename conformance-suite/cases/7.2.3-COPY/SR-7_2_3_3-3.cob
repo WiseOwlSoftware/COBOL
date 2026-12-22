@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-7_2_3_3-3
-      *> rules: [SR-7.2.3.3-3]
-      *> accept: {from: 2023}
+      *> rules: [SR-7.2.3.3-3, 2014-SR-7.2.2.2-3]
+      *> accept: {from: 2014}
       *> files: [CPYONE.cpy]
       *> source-format: fixed
       *>---

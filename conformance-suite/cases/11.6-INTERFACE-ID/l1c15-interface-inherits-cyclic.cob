@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c15-interface-inherits-cyclic
-      *> rules: [SR-11.6.3-3]
+      *> rules: [SR-11.6.3-3, 2014-SR-11.6.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

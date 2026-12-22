@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-group-clause-rule`
-- **Rule:** ISO [§2023:13.15.3 SR16](../../../standard/2023/clause-13-15/#13-15-3-sr16)/SR17 / [§2023:13.18.64.3 SR1](../../../standard/2023/clause-13-18-64/#13-18-64-3-sr1)–SR3 / [§2023:13.18.54.2](../../../standard/2023/clause-13-18-54/#13-18-54-2)
+- **Rule:** ISO [§2023:13.15.3 SR16](../../../standard/2023/clause-13-15/#13-15-3-sr16)/SR17 / [§2023:13.18.64.3 SR1](../../../standard/2023/clause-13-18-64/#13-18-64-3-sr1)–SR3 / [§2023:8.4.3.15.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-15-3-sr1) / [§2023:13.18.54.2](../../../standard/2023/clause-13-18-54/#13-18-54-2)
 - **At `--std 85`:** [§1985:XIII.3.19.2](../../../standard/1985/section-xiii/#xiii-3-19-2)
 
-A report group description entry violates a PRESENT WHEN, VARYING or SUM syntax rule: a PRESENT WHEN condition shall not reference a sum counter, LINE-COUNTER, PAGE-COUNTER, or another report section data item ([§2023:13.15.3 SR16](../../../standard/2023/clause-13-15/#13-15-3-sr16)); GROUP INDICATE shall not share an entry with PRESENT WHEN ([§2023:13.15.3 SR17](../../../standard/2023/clause-13-15/#13-15-3-sr17)); a VARYING entry shall also contain an OCCURS clause or a multiple LINE or multiple COLUMN clause ([§2023:13.18.64.3 SR1](../../../standard/2023/clause-13-18-64/#13-18-64-3-sr1)); its data-name shall not be defined elsewhere in the source element (SR2) nor referenced in arithmetic-expression-1 of the same clause (SR3); and a SUM clause is written in one piece: its RESET phrase and rounded-phrase come once, after the whole repeated SUM … UPON group, so no other clause stands between two SUM groups ([§2023:13.18.54.2](../../../standard/2023/clause-13-18-54/#13-18-54-2); [§1985:XIII.3.19.2](../../../standard/1985/section-xiii/#xiii-3-19-2)). The SUM rule is the code's only case at COBOL-85.
+A report group description entry violates a PRESENT WHEN, VARYING or SUM syntax rule: a PRESENT WHEN condition shall not reference a sum counter, LINE-COUNTER, PAGE-COUNTER, or another report section data item ([§2023:13.15.3 SR16](../../../standard/2023/clause-13-15/#13-15-3-sr16)); GROUP INDICATE shall not share an entry with PRESENT WHEN ([§2023:13.15.3 SR17](../../../standard/2023/clause-13-15/#13-15-3-sr17)); a VARYING entry shall also contain an OCCURS clause or a multiple LINE or multiple COLUMN clause ([§2023:13.18.64.3 SR1](../../../standard/2023/clause-13-18-64/#13-18-64-3-sr1)); its data-name shall not be defined elsewhere in the source element (SR2) nor referenced in arithmetic-expression-1 of the same clause (SR3), and no expression of the clause references LINE-COUNTER or PAGE-COUNTER ([§2023:8.4.3.15.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-15-3-sr1)); and a SUM clause is written in one piece: its RESET phrase and rounded-phrase come once, after the whole repeated SUM … UPON group, so no other clause stands between two SUM groups ([§2023:13.18.54.2](../../../standard/2023/clause-13-18-54/#13-18-54-2); [§1985:XIII.3.19.2](../../../standard/1985/section-xiii/#xiii-3-19-2)). The SUM rule is the code's only case at COBOL-85.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -36,6 +36,9 @@ An entry of a report group description combines report writer clauses in a way t
   ([§2023:13.18.64.3 SR1](../../../standard/2023/clause-13-18-64/#13-18-64-3-sr1)), or a VARYING data-name that is
   declared elsewhere in the source element or used in its own FROM or BY expression
   ([§2023:13.18.64.3 SR2](../../../standard/2023/clause-13-18-64/#13-18-64-3-sr2), SR3).
+- a VARYING clause whose FROM or BY expression references PAGE-COUNTER or LINE-COUNTER.
+  [§2023:8.4.3.15.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-15-3-sr1): "In the report section, PAGE-COUNTER and
+  LINE-COUNTER may be referenced only in a SOURCE clause."
 - a SUM clause written in pieces, with a RESET or ROUNDED phrase or another clause between two `SUM ... UPON` groups.
   The general format ([§2023:13.18.54.2](../../../standard/2023/clause-13-18-54/#13-18-54-2);
   [§1985:XIII.3.19.2](../../../standard/1985/section-xiii/#xiii-3-19-2) at COBOL-85) writes the repeated `SUM` groups
@@ -44,7 +47,8 @@ An entry of a report group description combines report writer clauses in a way t
 
 To fix it, take the conflicting clause out. PRESENT WHEN already decides, line by line, whether the item prints, so
 GROUP INDICATE is not needed beside it. Test working-storage data in a PRESENT WHEN condition, not report data. Give a
-VARYING entry the OCCURS clause it steps through, with a counter that is declared nowhere else. Write the SUM groups
+VARYING entry the OCCURS clause it steps through, with a counter that is declared nowhere else. Start and step that counter
+from working-storage data, and print a page or line number through SOURCE. Write the SUM groups
 together and put RESET after them.
 <!-- /hand:cause -->
 

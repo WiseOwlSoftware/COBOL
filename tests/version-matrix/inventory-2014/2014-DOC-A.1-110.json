@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-110",
+ "rule-digest": "c281cef5410e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-110; src/WiseOwl.Cobol.Compiler/Binding/Model/NamingConvention.cs#GetAccessorName; src/WiseOwl.Cobol.Compiler/Binding/Model/NamingConvention.cs#SetAccessorName",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/oo_property_methods; conformance:cases/A.1-Implementor-defined-language-element-list/oo_property_ref; conformance:cases/A.1-Implementor-defined-language-element-list/pb1520_property_keyword_spelled_name",
+ "notes": "§2014:A.1 item 110. Another accessor name breaks the property reference lines."
+}

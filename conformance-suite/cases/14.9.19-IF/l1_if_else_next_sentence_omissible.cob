@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_if_else_next_sentence_omissible
-      *> rules: [SR-14.9.19.3-3]
-      *> accept: [85, 2002, 2023]
+      *> rules: [SR-14.9.19.3-3, 2014-SR-14.9.18.2-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.19.3 SR3 (FORMAT 2) — "The ELSE NEXT SENTENCE phrase

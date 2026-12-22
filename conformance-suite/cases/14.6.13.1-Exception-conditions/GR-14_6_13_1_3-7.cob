@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_6_13_1_3-7
-      *> rules: [GR-14.6.13.1.3-7]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.13.1.3-7, 2014-GR-14.6.12.1.2-4]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.6.13.1.3 GR7 (Exception conditions). An output test:

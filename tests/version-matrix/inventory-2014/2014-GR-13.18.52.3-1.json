@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.52.3-1",
+ "rule-digest": "e2f672522328",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#DescriptionInheritance.WithInheritedSign; src/WiseOwl.Cobol.Compiler/Binding/Passes/InheritSignClausesPass.cs#InheritSignClausesPass",
+ "test-ref": "conformance:cases/13.16.50@2002-SIGN-CLAUSE/2002-GR-13_16_50_3-1; conformance:cases/13.16.50@2002-SIGN-CLAUSE/2002-GR-13_16_50_3-6; conformance:cases/13.18.52-SIGN/SR-13_18_52_3-1",
+ "notes": "§2014:13.18.52.3 GR1. Dropping the group clause, or applying it to the unsigned item, changes -012005 (2002-GR-13_16_50_3-1). Arms: elementary item (2002-GR-13_16_50_3-6); each numeric item under a group (SR-13_18_52_3-1); unsigned item untouched (2002-GR-13_16_50_3-1)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.1.2-3",
+ "rule-digest": "c4be5f50238b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#qualification; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb567_condition_name_qualification; conformance:cases/8.4.2.2-Qualification/pb919_index_name_qualified; conformance:cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-3; conformance:cases/8.4.2.2-Qualification/pb466_procedure_name_uniqueness; conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_3-7; conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_3-8; conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_3-10; conformance:cases/8.4.3.15-Report-counters/FMT-8_4_3_15_2",
+ "notes": "§2014:8.4.1.1.2 SR3. IN and OF are interchangeable: data and condition names (pb567 Q3/Q4), index-names (pb919), 2002-SR-8_4_1_1_2-3, procedure names (pb466 IN, SR-8_4_2_2_3-7 OF), LINAGE-COUNTER (SR-8_4_2_2_3-8), PAGE-COUNTER (SR-8_4_2_2_3-10), LINE-COUNTER (FMT-8_4_3_15_2)."
+}

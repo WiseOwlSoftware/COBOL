@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: external_relative_key_below
-*> rules: []
+*> rules: [2014-GR-12.4.4.3-1]
 *> source-format: free
 *> portable: unverified
 *>---

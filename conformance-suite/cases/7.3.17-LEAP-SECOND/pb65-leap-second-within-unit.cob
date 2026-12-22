@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb65-leap-second-within-unit
-*> rules: [SR-7.3.17.3-1, AR-15.79.3-4, GR-7.1-T2.10]
+*> rules: [SR-7.3.17.3-1, AR-15.79.3-4, GR-7.1-T2.10, 2014-SR-7.3.2-8,
+*>    2014-SR-7.3.15.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

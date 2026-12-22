@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.10.3-4",
+ "rule-digest": "ec57d2e08f8c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blockContainsClause",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-13.18.10.3-4",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-13.18.10.3-4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule says what integer-1 and integer-2 state about the physical record (§2014:13.18.10.3 GR4). No statement returns the size and OPEN does not validate it; the order of the integers is a syntax rule of the clause and the comparison between external descriptions is 2014-GR-13.4.4.3-2."
+}

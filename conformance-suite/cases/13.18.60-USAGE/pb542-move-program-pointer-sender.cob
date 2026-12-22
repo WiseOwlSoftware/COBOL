@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb542-move-program-pointer-sender
-*> rules: [SR-13.18.60.3-8]
+*> rules: [SR-13.18.60.3-8, 2014-SR-13.18.60.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

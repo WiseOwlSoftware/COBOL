@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1002-line-beyond-page-limit
-*> rules: [SR-13.18.35.3-3]
+*> rules: [SR-13.18.35.3-3, 2014-SR-13.18.35.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

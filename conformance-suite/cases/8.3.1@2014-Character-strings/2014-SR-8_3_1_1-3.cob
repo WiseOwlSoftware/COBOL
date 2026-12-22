@@ -1,0 +1,169 @@
+      *>--- conformance-case
+      *> id: 2014-SR-8_3_1_1-3
+      *> rules: [2014-SR-8.3.1.1-3]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:8.3.1.1 SR3 (Character-strings). An output test: the
+      *> program must translate and run at 2014 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by inventory-2014 r5 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. N14ALLCS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. ARITHMETIC.
+       OBJECT-COMPUTER. YYYYMMDD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 ARITHMETIC PIC X VALUE "A".
+       01 ATTRIBUTE PIC X VALUE "A".
+       01 AUTO PIC X VALUE "A".
+       01 AUTOMATIC PIC X VALUE "A".
+       01 AWAY-FROM-ZERO PIC X VALUE "A".
+       01 BACKGROUND-COLOR PIC X VALUE "A".
+       01 BELL PIC X VALUE "A".
+       01 BINARY-ENCODING PIC X VALUE "A".
+       01 BLINK PIC X VALUE "A".
+       01 BYTE-LENGTH PIC X VALUE "A".
+       01 CAPACITY PIC X VALUE "A".
+       01 CENTER PIC X VALUE "A".
+       01 CLASSIFICATION PIC X VALUE "A".
+       01 CYCLE PIC X VALUE "A".
+       01 DECIMAL-ENCODING PIC X VALUE "A".
+       01 EOL PIC X VALUE "A".
+       01 EOS PIC X VALUE "A".
+       01 ENTRY-CONVENTION PIC X VALUE "A".
+       01 ERASE PIC X VALUE "A".
+       01 EXPANDS PIC X VALUE "A".
+       01 FLOAT-BINARY PIC X VALUE "A".
+       01 FLOAT-DECIMAL PIC X VALUE "A".
+       01 FOREGROUND-COLOR PIC X VALUE "A".
+       01 FOREVER PIC X VALUE "A".
+       01 FULL PIC X VALUE "A".
+       01 HIGH-ORDER-LEFT PIC X VALUE "A".
+       01 HIGH-ORDER-RIGHT PIC X VALUE "A".
+       01 HIGHLIGHT PIC X VALUE "A".
+       01 IGNORING PIC X VALUE "A".
+       01 IMPLEMENTS PIC X VALUE "A".
+       01 INITIALIZED PIC X VALUE "A".
+       01 INTERMEDIATE PIC X VALUE "A".
+       01 INTRINSIC PIC X VALUE "A".
+       01 LOWLIGHT PIC X VALUE "A".
+       01 MANUAL PIC X VALUE "A".
+       01 MULTIPLE PIC X VALUE "A".
+       01 NEAREST-AWAY-FROM-ZERO PIC X VALUE "A".
+       01 NEAREST-EVEN PIC X VALUE "A".
+       01 NEAREST-TOWARD-ZERO PIC X VALUE "A".
+       01 NONE PIC X VALUE "A".
+       01 NORMAL PIC X VALUE "A".
+       01 NUMBERS PIC X VALUE "A".
+       01 ONLY PIC X VALUE "A".
+       01 PARAGRAPH PIC X VALUE "A".
+       01 PREFIXED PIC X VALUE "A".
+       01 PREVIOUS PIC X VALUE "A".
+       01 PROHIBITED PIC X VALUE "A".
+       01 RECURSIVE PIC X VALUE "A".
+       01 RELATION PIC X VALUE "A".
+       01 REQUIRED PIC X VALUE "A".
+       01 REVERSE-VIDEO PIC X VALUE "A".
+       01 ROUNDING PIC X VALUE "A".
+       01 SECONDS PIC X VALUE "A".
+       01 SECURE PIC X VALUE "A".
+       01 SHORT PIC X VALUE "A".
+       01 SIGNED PIC X VALUE "A".
+       01 STANDARD-BINARY PIC X VALUE "A".
+       01 STANDARD-DECIMAL PIC X VALUE "A".
+       01 STATEMENT PIC X VALUE "A".
+       01 STEP PIC X VALUE "A".
+       01 STRONG PIC X VALUE "A".
+       01 STRUCTURE PIC X VALUE "A".
+       01 SYMBOL PIC X VALUE "A".
+       01 TOWARD-GREATER PIC X VALUE "A".
+       01 TOWARD-LESSER PIC X VALUE "A".
+       01 TRUNCATION PIC X VALUE "A".
+       01 UCS-4 PIC X VALUE "A".
+       01 UNDERLINE PIC X VALUE "A".
+       01 UNSIGNED PIC X VALUE "A".
+       01 UTF-8 PIC X VALUE "A".
+       01 UTF-16 PIC X VALUE "A".
+       01 YYYYDDD PIC X VALUE "A".
+       01 YYYYMMDD PIC X VALUE "A".
+       PROCEDURE DIVISION.
+           IF ARITHMETIC NOT = "A" DISPLAY "BAD".
+           IF ATTRIBUTE NOT = "A" DISPLAY "BAD".
+           IF AUTO NOT = "A" DISPLAY "BAD".
+           IF AUTOMATIC NOT = "A" DISPLAY "BAD".
+           IF AWAY-FROM-ZERO NOT = "A" DISPLAY "BAD".
+           IF BACKGROUND-COLOR NOT = "A" DISPLAY "BAD".
+           IF BELL NOT = "A" DISPLAY "BAD".
+           IF BINARY-ENCODING NOT = "A" DISPLAY "BAD".
+           IF BLINK NOT = "A" DISPLAY "BAD".
+           IF BYTE-LENGTH NOT = "A" DISPLAY "BAD".
+           IF CAPACITY NOT = "A" DISPLAY "BAD".
+           IF CENTER NOT = "A" DISPLAY "BAD".
+           IF CLASSIFICATION NOT = "A" DISPLAY "BAD".
+           IF CYCLE NOT = "A" DISPLAY "BAD".
+           IF DECIMAL-ENCODING NOT = "A" DISPLAY "BAD".
+           IF EOL NOT = "A" DISPLAY "BAD".
+           IF EOS NOT = "A" DISPLAY "BAD".
+           IF ENTRY-CONVENTION NOT = "A" DISPLAY "BAD".
+           IF ERASE NOT = "A" DISPLAY "BAD".
+           IF EXPANDS NOT = "A" DISPLAY "BAD".
+           IF FLOAT-BINARY NOT = "A" DISPLAY "BAD".
+           IF FLOAT-DECIMAL NOT = "A" DISPLAY "BAD".
+           IF FOREGROUND-COLOR NOT = "A" DISPLAY "BAD".
+           IF FOREVER NOT = "A" DISPLAY "BAD".
+           IF FULL NOT = "A" DISPLAY "BAD".
+           IF HIGH-ORDER-LEFT NOT = "A" DISPLAY "BAD".
+           IF HIGH-ORDER-RIGHT NOT = "A" DISPLAY "BAD".
+           IF HIGHLIGHT NOT = "A" DISPLAY "BAD".
+           IF IGNORING NOT = "A" DISPLAY "BAD".
+           IF IMPLEMENTS NOT = "A" DISPLAY "BAD".
+           IF INITIALIZED NOT = "A" DISPLAY "BAD".
+           IF INTERMEDIATE NOT = "A" DISPLAY "BAD".
+           IF INTRINSIC NOT = "A" DISPLAY "BAD".
+           IF LOWLIGHT NOT = "A" DISPLAY "BAD".
+           IF MANUAL NOT = "A" DISPLAY "BAD".
+           IF MULTIPLE NOT = "A" DISPLAY "BAD".
+           IF NEAREST-AWAY-FROM-ZERO NOT = "A" DISPLAY "BAD".
+           IF NEAREST-EVEN NOT = "A" DISPLAY "BAD".
+           IF NEAREST-TOWARD-ZERO NOT = "A" DISPLAY "BAD".
+           IF NONE NOT = "A" DISPLAY "BAD".
+           IF NORMAL NOT = "A" DISPLAY "BAD".
+           IF NUMBERS NOT = "A" DISPLAY "BAD".
+           IF ONLY NOT = "A" DISPLAY "BAD".
+           IF PARAGRAPH NOT = "A" DISPLAY "BAD".
+           IF PREFIXED NOT = "A" DISPLAY "BAD".
+           IF PREVIOUS NOT = "A" DISPLAY "BAD".
+           IF PROHIBITED NOT = "A" DISPLAY "BAD".
+           IF RECURSIVE NOT = "A" DISPLAY "BAD".
+           IF RELATION NOT = "A" DISPLAY "BAD".
+           IF REQUIRED NOT = "A" DISPLAY "BAD".
+           IF REVERSE-VIDEO NOT = "A" DISPLAY "BAD".
+           IF ROUNDING NOT = "A" DISPLAY "BAD".
+           IF SECONDS NOT = "A" DISPLAY "BAD".
+           IF SECURE NOT = "A" DISPLAY "BAD".
+           IF SHORT NOT = "A" DISPLAY "BAD".
+           IF SIGNED NOT = "A" DISPLAY "BAD".
+           IF STANDARD-BINARY NOT = "A" DISPLAY "BAD".
+           IF STANDARD-DECIMAL NOT = "A" DISPLAY "BAD".
+           IF STATEMENT NOT = "A" DISPLAY "BAD".
+           IF STEP NOT = "A" DISPLAY "BAD".
+           IF STRONG NOT = "A" DISPLAY "BAD".
+           IF STRUCTURE NOT = "A" DISPLAY "BAD".
+           IF SYMBOL NOT = "A" DISPLAY "BAD".
+           IF TOWARD-GREATER NOT = "A" DISPLAY "BAD".
+           IF TOWARD-LESSER NOT = "A" DISPLAY "BAD".
+           IF TRUNCATION NOT = "A" DISPLAY "BAD".
+           IF UCS-4 NOT = "A" DISPLAY "BAD".
+           IF UNDERLINE NOT = "A" DISPLAY "BAD".
+           IF UNSIGNED NOT = "A" DISPLAY "BAD".
+           IF UTF-8 NOT = "A" DISPLAY "BAD".
+           IF UTF-16 NOT = "A" DISPLAY "BAD".
+           IF YYYYDDD NOT = "A" DISPLAY "BAD".
+           IF YYYYMMDD NOT = "A" DISPLAY "BAD".
+           DISPLAY "OK".
+           STOP RUN.

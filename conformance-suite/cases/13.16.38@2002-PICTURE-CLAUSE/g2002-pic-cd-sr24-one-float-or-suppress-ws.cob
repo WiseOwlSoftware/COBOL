@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002-pic-cd-sr24-one-float-or-suppress-ws
-      *> rules: [2002-SR-13.16.38.2-24]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.38.2-24, 2014-SR-13.18.40.2-25]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> Derived from g2002-pic-cd-sr24-one-float-or-suppress: its

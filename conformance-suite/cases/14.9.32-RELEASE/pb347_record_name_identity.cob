@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb347_record_name_identity
       *> rules: [SR-14.9.32.3-1, SR-14.9.35.3-1, SR-14.9.51.3-1,
-      *>    SR-14.9.51.3-5, FMT-14.9.32.2]
-      *> accept: [85, 2002, 2023]
+      *>    SR-14.9.51.3-5, FMT-14.9.32.2, 2014-FMT-8.4.1.1.1]
+      *> accept: {from: 85}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---

@@ -79,14 +79,16 @@ public sealed partial class StatementBinder
         {
             run.Add(step);
             if (step is not BoundPositionValue { Temp.Item: var temp }) continue;
-            int reader = Array.FindIndex(result, p => p is PositionItemRead read && ReferenceEquals(read.Item, temp));
+            int reader = Array.FindIndex(result, p => ReadOf(p) is PositionItemRead read && ReferenceEquals(read.Item, temp));
             if (reader < 0) continue;   // an inner temporary: an argument of the position's own expression
-            result[reader] = new PositionEvaluated(run, result[reader]);
+            result[reader] = new PositionEvaluated(run, ReadOf(result[reader]));
             run = [];
         }
         if (run.Count > 0)
             throw new InvalidOperationException($"a clause operand's subscript left {run.Count} operand-evaluation step(s) that compute none of its positions");
         return result;
+
+        static Position ReadOf(Position position) => position is PositionLiteralExpression literals ? literals.Value : position;
     }
 
     /// <summary>The positions of an occurrence a contained program reads (<see cref="GlobalClauseOccurrences"/>): every one that is no constant

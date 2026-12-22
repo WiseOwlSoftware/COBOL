@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_search_all_index_and_others
-      *> rules: [GR-14.9.37.4-8]
-      *> accept: [85, 2002, 2023]
+      *> rules: [GR-14.9.37.4-8, 2014-GR-14.9.34.3-8,
+      *>    2014-GR-14.9.34.3-9]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.37.4 GR8 — "The search index is the index referenced

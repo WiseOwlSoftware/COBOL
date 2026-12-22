@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb231-external-pointer-item
-      *> rules: [SR-13.18.22.3-4]
+      *> rules: [SR-13.18.22.3-4, 2014-SR-13.18.22.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

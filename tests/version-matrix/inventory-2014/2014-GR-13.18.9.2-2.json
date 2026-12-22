@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.9.2-2",
+ "rule-digest": "7cbd072b6ca3",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.9-BLINK/a42-screen-blink",
+ "notes": "§2014:13.18.9.2 GR2 (the characters blink on screen ACCEPT and DISPLAY). BLINK exists only in screen description entries; screen handling is optional and not claimed at 2014 (docs/conformance/4/SCREEN.md, §2014:A.4.1), and a42-screen-blink is refused at 2014 with COBOL1560 naming the BLINK clause."
+}

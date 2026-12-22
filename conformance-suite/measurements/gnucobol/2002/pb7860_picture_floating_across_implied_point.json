@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: PICTURE string must contain at least one of the set A, N, U, X, Z, #, # and *; or at least two of the set +, - and the currency symbol", "cause": "unclassified"}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4610_value_size_national_edited
-      *> rules: [SR-13.18.63.3-5, SR-13.18.63.3-7]
+      *> rules: [SR-13.18.63.3-5, SR-13.18.63.3-7, 2014-SR-13.18.63.2-8]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5608-copy-pseudo-text-coded-set-character-accepted
-      *> rules: [GR-7.2.2.5-3]
+      *> rules: [GR-7.2.2.5-3, 2014-GR-7.2.1.4-3]
       *> accept: {from: 2014}
       *> files: [PB5608U.cpy]
       *> source-format: fixed

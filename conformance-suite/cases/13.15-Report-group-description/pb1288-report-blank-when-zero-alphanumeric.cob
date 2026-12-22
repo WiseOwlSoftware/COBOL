@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1288-report-blank-when-zero-alphanumeric
-*> rules: [GR-13.15.4-2]
+*> rules: [GR-13.15.4-2, 2014-GR-13.15.3-2, 2014-SR-13.18.8.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

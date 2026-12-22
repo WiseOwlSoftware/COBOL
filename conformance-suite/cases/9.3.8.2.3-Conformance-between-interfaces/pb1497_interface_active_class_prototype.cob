@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1497_interface_active_class_prototype
-*> rules: [GR-9.3.8.2.3-2, GR-9.3.8.2.3-5]
-*> accept: [2002]
+*> rules: [GR-9.3.8.2.3-2, GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1497 -- an ACTIVE-CLASS formal and an ACTIVE-CLASS

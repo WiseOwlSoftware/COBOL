@@ -1,6 +1,6 @@
 ---
 title: "COBOL6979"
-description: "§1985:VI.5.14.3 SR5: \"An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure…"
+description: "A statement or a procedure division header references an index data item where its edition does not allow one."
 sidebar:
   order: 765
 ---
@@ -15,22 +15,30 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `index-data-item-context`
-- **Rule:** [§1985:VI.5.14.3 SR5](../../../standard/1985/section-vi-5/#vi-5-14-3-sr5)
+- **Rule:** ISO [§2023:13.18.60.3 SR10](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr10)
+- **At `--std 85`:** [§1985:VI.5.14.3 SR5](../../../standard/1985/section-vi-5/#vi-5-14-3-sr5)
 
-[§1985:VI.5.14.3 SR5](../../../standard/1985/section-vi-5/#vi-5-14-3-sr5): "An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure Division header, or the USING phrase of a CALL statement." An intrinsic function argument is none of them at COBOL-85 ([§2002:13.16.58.2 SR9](../../../standard/2002/clause-13-16-58/#13-16-58-2-sr9) adds it).
+A statement or a procedure division header references an index data item where its edition does not allow one. ISO [§2023:13.18.60.3 SR10](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr10): "An index data item may be referenced explicitly only in a SEARCH or SET statement, a relation condition, an intrinsic function argument, an inline method invocation argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or INVOKE statement." So it may not be the RETURNING item of a CALL statement, a program or a function. COBOL-85's list ([§1985:VI.5.14.3 SR5](../../../standard/1985/section-vi-5/#vi-5-14-3-sr5)) has no intrinsic function argument either.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-A statement references an index data item, an item described with USAGE IS INDEX, in a place where COBOL-85 does not
-allow it, such as an argument of an intrinsic function. An index data item holds a saved index value whose form the
-implementor chooses, so COBOL-85 lets only a few statements use it.
+A statement or a procedure division header names an index data item, an item described with USAGE IS INDEX, in a place
+where the standard does not allow it. An index data item holds a saved index value whose form the implementor chooses,
+so only a few places may use it.
+
+From COBOL-2002 the refused place is the RETURNING phrase of a CALL statement, a program or a function: the standard
+lists the USING phrase alone ([§2023:13.18.60.3 SR10](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr10)). Pass
+the index data item in the USING phrase, where the called program can set it, or return the occurrence number in an
+integer item. A method may return an index data item.
+
+At COBOL-85 the refused place is an argument of an intrinsic function.
 [§1985:VI.5.14.3 SR5](../../../standard/1985/section-vi-5/#vi-5-14-3-sr5): "An index data item can be referenced
 explicitly only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure Division header, or
 the USING phrase of a CALL statement."
 
-To fix it, turn the saved value into an occurrence number first, and use that number. SET an index-name of the table
+To fix the COBOL-85 case, turn the saved value into an occurrence number first, and use that number. SET an index-name of the table
 to the index data item, then SET an integer data item to that index-name: the integer receives the occurrence number
 ([§1985:VI.6.23.4 GR3](../../../standard/1985/section-vi-6/#vi-6-23-4-gr3) c). COBOL-2002 adds intrinsic function
 arguments to the list ([§2002:13.16.58.2 SR9](../../../standard/2002/clause-13-16-58/#13-16-58-2-sr9)), but the

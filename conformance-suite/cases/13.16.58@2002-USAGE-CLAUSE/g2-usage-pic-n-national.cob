@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-usage-pic-n-national
-      *> rules: [2002-SR-13.16.58.2-19]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.58.2-19, 2014-SR-13.18.60.2-20]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.58.2 SR19 - "Only the NATIONAL phrase may be

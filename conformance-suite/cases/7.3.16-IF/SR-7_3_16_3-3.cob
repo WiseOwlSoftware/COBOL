@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-7_3_16_3-3
-      *> rules: [SR-7.3.16.3-3]
-      *> accept: {from: 2023}
+      *> rules: [SR-7.3.16.3-3, 2014-SR-7.3.14.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.3.16.3 SR3 (IF directive). An output test: the program

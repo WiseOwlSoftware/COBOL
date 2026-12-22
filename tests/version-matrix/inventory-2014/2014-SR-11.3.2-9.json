@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.3.2-9",
+ "rule-digest": "adf3844a60df",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#AddSkeleton",
+ "test-ref": "conformance:cases/11.3@2014-CLASS-ID-paragraph/2014-SR-11_3_2-9",
+ "notes": "§2014:11.3.2 SR9. A parameter-name written twice in the USING phrase of CLASS-ID is refused (the placed program, COBOL2239) and written once runs (its control)."
+}

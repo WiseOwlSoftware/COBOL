@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb994-sort-using-random-access
-      *> rules: [SR-12.4.5.5.2-1, SR-14.9.40.3-12]
+      *> rules: [SR-12.4.5.5.2-1, SR-14.9.40.3-12, 2014-SR-12.4.4.4.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

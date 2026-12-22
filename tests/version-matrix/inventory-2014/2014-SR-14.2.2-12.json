@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-12",
+ "rule-digest": "aac3f94b2af7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#methodDefinition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#procedureDivision",
+ "test-ref": "conformance:cases/14.2@2014-Procedure-division-structure/2014-SR-14_2_2-12; conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/g2-pd-format3-oo-elements; conformance:cases/14.2-Procedure-division-structure/l1c22-format3-in-program; conformance:cases/14.2-Procedure-division-structure/l1c22-format3-in-method; conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/g2-pd-format3-in-method; conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/g2-pd-format3-in-program",
+ "notes": "§2014:14.2.2 SR12. Format 3 accepted in factory, instance and interface definitions: g2-pd-format3-oo-elements. Refused in a method: l1c22-format3-in-method, g2-pd-format3-in-method. Refused in a program: l1c22-format3-in-program, g2-pd-format3-in-program. Refused in a function definition: the draft."
+}

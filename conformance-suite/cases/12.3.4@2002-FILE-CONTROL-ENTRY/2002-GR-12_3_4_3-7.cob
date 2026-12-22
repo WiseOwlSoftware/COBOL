@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-12_3_4_3-7
-      *> rules: [2002-GR-12.3.4.3-7]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.3.4.3-7, 2014-GR-12.4.4.3-7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.3 GR7 (File control entry). An output test: the

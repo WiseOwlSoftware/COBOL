@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: format_from_identifier_redefines
-*> rules: [SR-13.18.24.3-2, 2002-SR-13.16.22.2-2]
+*> rules: [SR-13.18.24.3-2, 2002-SR-13.16.22.2-2, 2014-SR-13.18.24.2-2]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified

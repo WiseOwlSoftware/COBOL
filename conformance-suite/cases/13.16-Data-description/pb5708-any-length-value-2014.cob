@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5708-any-length-value-2014
-      *> rules: [SR-13.16.3-17]
+      *> rules: [SR-13.16.3-17, 2014-FMT-13.16.1, 2014-SR-13.16.2-17]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

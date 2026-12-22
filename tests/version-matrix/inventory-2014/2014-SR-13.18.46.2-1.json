@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.46.2-1",
+ "rule-digest": "4e322e825282",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ScreenReportClauseNames",
+ "test-ref": "conformance:cases/13.18.46@2014-REPORT-clause/2014-SR-13_18_46_2-1; conformance:cases/13.18.46-REPORT/pb1285-report-clause-undefined-name; conformance:cases/13.18.46-REPORT/SR-13_18_46_3-1",
+ "notes": "§2014:13.18.46.2 SR1. Arms: an undefined report-name refused (pb1285-report-clause-undefined-name); order independence (SR-13_18_46_3-1); a report description of another source element, a containing program's GLOBAL report, refused (the placed program, COBOL2714)."
+}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2sum04_sum_absent_addend_present_when_odo
-      *> rules: [2002-GR-13.16.52.3-11, 2002-GR-13.16.52.3-8]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.52.3-11, 2002-GR-13.16.52.3-8,
+      *>    2014-GR-13.18.54.3-11]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.52.3 GR11 - "If the operand is data-name-1 and is

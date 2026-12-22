@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.45.3-9",
+ "rule-digest": "decda7a3bc5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+ "test-ref": "conformance:cases/14.9.45@2014-USE-statement/2014-GR-14_9_45_3-9; conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-9; conformance:cases/14.9.49-USE/pb5127_detail_use_computes_source_before_rolled_addition",
+ "notes": "§2014:14.9.45.3 GR9. a) after control break processing: 2002-GR-14_8_45_3-9. b) after incrementing the group's sum counters: the placed case prints TOT= 20, which the declarative cannot see if it runs first. c) before page fit and d) before LINE clauses and printable items: 2002-GR-14_8_45_3-9 (page and LINE-COUNTER) and pb5127's detail amounts."
+}

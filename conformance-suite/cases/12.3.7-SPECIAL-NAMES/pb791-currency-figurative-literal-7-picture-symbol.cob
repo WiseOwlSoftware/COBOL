@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb791-currency-figurative-literal-7-picture-symbol
-*> rules: [SR-12.3.7.3-18]
+*> rules: [SR-12.3.7.3-18, 2014-SR-12.3.6.2-18]
 *> source-format: free
 *> portable: unverified
 *>---

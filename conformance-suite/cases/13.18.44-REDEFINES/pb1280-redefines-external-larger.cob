@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1280-redefines-external-larger
-      *> rules: [SR-13.18.44.3-8]
+      *> rules: [SR-13.18.44.3-8, 2014-SR-13.18.44.2-8]
       *> source-format: fixed
       *> portable: unverified
       *>---

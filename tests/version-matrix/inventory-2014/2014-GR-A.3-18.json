@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-A.3-18",
+ "rule-digest": "337b07498f55",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-A.3-18",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-A.3-18 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The item says what a DISPLAY does on a device where positioning is not applicable (§2014:A.3 GR18). No DISPLAY reaches such a device; what the compiled DISPLAY does is carried by the DISPLAY general rules."
+}

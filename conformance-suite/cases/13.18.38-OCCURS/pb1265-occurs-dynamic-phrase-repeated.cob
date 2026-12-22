@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1265-occurs-dynamic-phrase-repeated
-*> rules: [FMT-13.18.38.2]
+*> rules: [FMT-13.18.38.2, 2014-FMT-13.18.38.1]
 *> source-format: free
 *> portable: unverified
 *>---

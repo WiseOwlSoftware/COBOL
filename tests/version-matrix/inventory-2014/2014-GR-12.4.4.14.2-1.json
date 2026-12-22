@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.14.2-1",
+ "rule-digest": "45a8feb3b438",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapSharing; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#SharingRegistration",
+ "test-ref": "conformance:cases/12.4.5.15-SHARING/pb321_table19_open_arbitration; conformance:cases/12.4.5.15-SHARING/GR-12_4_5_15_3-1; conformance:cases/14.9.27-OPEN/GR-14_9_27_4-23; conformance:cases/12.4.5.9-LOCK-MODE/l1c17_lock_mode_no_other_inert",
+ "notes": "§2014:12.4.4.14.2 GR1. Arms: the clause sets the mode (GR-3_1 OPEN2 61); the OPEN phrase overrides it (GR-14_9_27_4-23 F2 00 would be 61); it decides whether locks have effect (l1c17 NOOTHER-OK=16)."
+}

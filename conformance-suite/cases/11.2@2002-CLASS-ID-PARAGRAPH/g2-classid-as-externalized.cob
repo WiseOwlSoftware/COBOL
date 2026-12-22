@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-classid-as-externalized
-      *> rules: [2002-GR-11.2.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-11.2.3-1, 2014-GR-11.3.3-1, 2014-SR-11.3.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.2.3 GR1 - "Class-name-1 names the class declared by this

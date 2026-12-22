@@ -1,0 +1,96 @@
+      *>--- conformance-case
+      *> id: 2014-GR-7_3_18_3-2
+      *> rules: [2014-GR-7.3.18.3-2]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:7.3.18.3 GR2 (PROPAGATE directive). An output test: the
+      *> program must translate and run at 2014 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by inventory-2014 r5 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-OO-EXCEPTION CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. W73D2T4M.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS W73D2E4.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       OBJ-SEC SECTION.
+           USE AFTER EXCEPTION OBJECT W73D2E4.
+           DISPLAY "M HANDLED OBJECT".
+       NAME-SEC SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO-EXCEPTION.
+           DISPLAY "M CAUGHT " FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN SECTION.
+           CALL "W73D2T4A".
+           DISPLAY "M AFTER A".
+           CALL "W73D2T4B".
+           DISPLAY "M AFTER B".
+           STOP RUN.
+       END PROGRAM W73D2T4M.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. W73D2E4 INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS W73D2E4.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. W73D2S4 INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS W73D2E4.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W-E USAGE OBJECT REFERENCE W73D2E4.
+       PROCEDURE DIVISION.
+       METHOD-ID. WORK.
+       PROCEDURE DIVISION RAISING W73D2E4.
+       MAIN.
+           INVOKE W73D2E4 "NEW" RETURNING W-E.
+           GOBACK RAISING W-E.
+       END METHOD WORK.
+       END OBJECT.
+       END CLASS W73D2S4.
+       >>PROPAGATE ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. W73D2T4A.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS W73D2E4
+           CLASS W73D2S4.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 S USAGE OBJECT REFERENCE W73D2S4.
+       PROCEDURE DIVISION RAISING W73D2E4.
+           INVOKE W73D2S4 "NEW" RETURNING S.
+           INVOKE S "WORK".
+           DISPLAY "A AFTER INVOKE".
+           GOBACK.
+       END PROGRAM W73D2T4A.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. W73D2T4B.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS W73D2S4.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 S USAGE OBJECT REFERENCE W73D2S4.
+       PROCEDURE DIVISION.
+           INVOKE W73D2S4 "NEW" RETURNING S.
+           INVOKE S "WORK".
+           DISPLAY "B AFTER INVOKE".
+           GOBACK.
+       END PROGRAM W73D2T4B.

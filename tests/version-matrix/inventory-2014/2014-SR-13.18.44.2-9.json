@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.44.2-9",
+ "rule-digest": "b177a1a7b17f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ValuePlacement.cs",
+ "test-ref": "conformance:cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws; conformance:cases/13.18.44-REDEFINES/SR-13_18_44_3-9",
+ "notes": "§2014:13.18.44.2 SR9. Arms: VALUE on the subject refused (pb550); on a subordinate entry refused (g2-value-sr10-sub-ws, one violation); level-88 VALUE accepted (SR-3-9 output). Widen the 2002 case."
+}

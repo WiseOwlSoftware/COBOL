@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.24.3-6",
+ "rule-digest": "b7eb72245289",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#Formats; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordPlans.cs#KindOf",
+ "test-ref": "conformance:cases/13.18.24@2014-FORMAT-clause/2014-GR-13_18_24_3-6; conformance:wiseowl/cases/13.16.22@2002-FORMAT-CLAUSE/format_external_representation",
+ "notes": "§2014:13.18.24.3 GR6. NUMERIC selects binary and packed items (format_external_representation), floating-point and BINARY-LONG items, and leaves display numeric items unformatted (the placed program)."
+}

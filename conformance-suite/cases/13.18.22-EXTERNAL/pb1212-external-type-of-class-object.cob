@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1212-external-type-of-class-object
-*> rules: [SR-13.18.22.3-4]
+*> rules: [SR-13.18.22.3-4, 2014-SR-13.18.22.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c12_access_mode_sequential_default
-      *> rules: [GR-12.4.5.5.3-1, GR-12.4.5.5.3-2, FMT-12.4.5.5.1]
-      *> accept: [2002]
+      *> rules: [GR-12.4.5.5.3-1, GR-12.4.5.5.3-2, FMT-12.4.5.5.1,
+      *>    2014-GR-12.4.4.4.3-1, 2014-GR-12.4.4.4.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.5.3 GR1/GR2 — no ACCESS MODE clause assumes

@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: l1c05_coded_character_values
-      *> rules: [DOC-A.1-32, GR-8.1.2-p11, GR-8.1.2-p16, GR-8.1.2-p12]
-      *> accept: {from: 2002}
+      *> rules: [DOC-A.1-32, GR-8.1.2-p11, GR-8.1.2-p16, GR-8.1.2-p12,
+      *>    2014-GR-8.1.1-p10, 2014-GR-8.1.1-p11, 2014-GR-8.1.1-p12,
+      *>    2014-GR-8.1.1-p16, 2014-GR-8.1.2-T2.3, 2014-DOC-A.1-30]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

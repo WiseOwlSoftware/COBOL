@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb5579_relative_write_rewrite_2002
-*> rules: [2002-GR-14.8.47.3-4, 2002-GR-14.8.47.3-7, 2002-GR-14.8.33.3-19]
-*> accept: [2002]
+*> rules: [2002-GR-14.8.47.3-4, 2002-GR-14.8.47.3-7, 2002-GR-14.8.33.3-19,
+*>    2014-GR-12.4.4.8.3-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

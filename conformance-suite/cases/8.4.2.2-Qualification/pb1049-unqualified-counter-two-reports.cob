@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1049-unqualified-counter-two-reports
-*> rules: [SR-8.4.2.2.3-9, SR-8.4.2.2.3-10]
+*> rules: [SR-8.4.2.2.3-9, SR-8.4.2.2.3-10, 2014-SR-8.4.1.1.2-10,
+*>    2014-SR-8.4.2.15.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

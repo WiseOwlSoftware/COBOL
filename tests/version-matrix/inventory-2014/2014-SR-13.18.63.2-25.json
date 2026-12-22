@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-25",
+ "rule-digest": "25ad9f661845",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#LevelNumberPass",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb558-condition-name-in-report-section; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr22-f5-report",
+ "notes": "§2014:13.18.63.2 SR25. Arms: a condition-name format (pb558) and a content-validation format (g2-sr22-f5-report) in the report section, both COBOL1746 (the level-number rule §2014:13.18.33.2 SR4 carries the refusal; both cases also report the consequential report-group errors)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7470-page-footing-without-page-limit
-*> rules: [SR-13.18.57.3-12]
+*> rules: [SR-13.18.57.3-12, 2014-SR-13.18.57.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

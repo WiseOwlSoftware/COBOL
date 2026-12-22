@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-12_3_7_3-3
-      *> rules: [SR-12.3.7.3-3]
-      *> accept: {from: 2023}
+      *> rules: [SR-12.3.7.3-3, 2014-SR-12.3.6.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.3.7.3 SR3 (SPECIAL-NAMES paragraph). An output test:

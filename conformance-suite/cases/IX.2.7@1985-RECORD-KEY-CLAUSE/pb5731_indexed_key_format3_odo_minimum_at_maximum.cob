@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5731_indexed_key_format3_odo_minimum_at_maximum
-      *> rules: [1985-SR-IX.2.7.3-4]
-      *> accept: [85, 2002]
+      *> rules: [1985-SR-IX.2.7.3-4, 2014-FMT-12.4.4.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5731, review R1-1. §1985:IX.2.7.3 SR4 (cite.py OK: "where

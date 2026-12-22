@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3817-initialize-replacing-object-reference-class
-*> rules: [SR-14.9.20.3-4, GR-14.9.20.4-4, SR-14.9.39.3-12]
+*> rules: [SR-14.9.20.3-4, GR-14.9.20.4-4, SR-14.9.39.3-12,
+*>    2014-SR-14.9.19.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

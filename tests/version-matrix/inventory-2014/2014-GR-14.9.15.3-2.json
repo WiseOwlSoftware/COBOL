@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.15.3-2",
+ "rule-digest": "5c30de9c4b4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+ "test-ref": "conformance:cases/14.9.16-GENERATE/l1c12_generate_detail_and_summary; conformance:cases/14.9.16-GENERATE/FMT-14_9_16_2; conformance:cases/14.9.49-USE/pb5337_generate_report_name_runs_detail_use; conformance:cases/14.9.49-USE/pb5337_generate_report_name_several_details; conformance:cases/13.18.54-SUM/pb5337_generate_report_name_sums_detail_entry",
+ "notes": "§2014:14.9.15.3 GR2. Arms: control processing with no detail (CH1, CF, CH2 lines); SUM accumulation as for a detail GENERATE (6). The summary-report sentence is a definition."
+}

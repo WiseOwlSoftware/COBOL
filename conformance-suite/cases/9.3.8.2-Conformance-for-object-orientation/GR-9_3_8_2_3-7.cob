@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-9_3_8_2_3-7
-      *> rules: [GR-9.3.8.2.3-7]
-      *> accept: {from: 2023}
+      *> rules: [GR-9.3.8.2.3-7, 2014-GR-9.3.8.1.2-7]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:9.3.8.2.3 GR7 (Conformance for object orientation). An

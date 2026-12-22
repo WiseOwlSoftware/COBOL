@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.8.2-p2",
+ "rule-digest": "11b4b668e599",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable; src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/l1_vldi_initial_program_reverts",
+ "notes": "The S lines show a static dynamic item and table keeping length 4 and capacity 5 across CALLs, as fixed data would (§2014:8.5.1.8.2)."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_3_3_2_3-3
-      *> rules: [SR-8.3.3.2.3-3, SR-8.3.5-p1]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.3.3.2.3-3, SR-8.3.5-p1, 2014-SR-8.3.1.2.1.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.3.3.2.3 SR3 (Alphanumeric literals). An output test:

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3975_remainder_after_quotient_size_error
-      *> rules: [GR-14.9.12.4-6, GR-14.7.5-L3.4, DOC-A.1-70]
+      *> rules: [GR-14.9.12.4-6, GR-14.7.5-L3.4, DOC-A.1-70,
+      *>    2014-GR-14.9.11.3-6]
       *> accept: {from: 2002}
       *> requires: [A.3-16, A.3-22]
       *> source-format: fixed

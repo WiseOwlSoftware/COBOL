@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-11_4_3-1
-      *> rules: [SR-11.4.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-11.4.3-1, 2014-SR-11.4.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:11.4.3 SR1 (FACTORY paragraph). An output test: the

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb725_directive_facility
 *> rules: [GR-7.3.18.3-1, GR-7.3.19.4-3, DOC-A.1-117, DOC-A.1-200, 2002-FMT-7.2.15.1,
-*>    2002-GR-7.2.15.2-1, 2002-FMT-7.2.16.1, 2002-GR-7.2.16.3-3]
-*> accept: [2002]
+*>    2002-GR-7.2.15.2-1, 2002-FMT-7.2.16.1, 2002-GR-7.2.16.3-3,
+*>    2014-GR-7.3.17.3-3, 2014-GR-7.3.16.2-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

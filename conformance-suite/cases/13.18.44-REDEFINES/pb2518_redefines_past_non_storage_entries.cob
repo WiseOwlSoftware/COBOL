@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2518_redefines_past_non_storage_entries
-*> rules: [SR-13.18.44.3-10]
-*> accept: [2002]
+*> rules: [SR-13.18.44.3-10, 2014-SR-13.18.44.2-10]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

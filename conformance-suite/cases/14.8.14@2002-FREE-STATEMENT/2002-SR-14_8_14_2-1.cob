@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_14_2-1
-      *> rules: [2002-SR-14.8.14.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.14.2-1, 2014-SR-14.9.14.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.14.2 SR1 (FREE statement). An output test: the

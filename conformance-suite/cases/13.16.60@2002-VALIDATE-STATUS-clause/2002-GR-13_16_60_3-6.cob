@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_60_3-6
-      *> rules: [2002-GR-13.16.60.3-6]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.60.3-6, 2014-GR-13.18.62.3-1,
+      *>    2014-GR-13.18.62.3-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.60.3 GR6 (VALIDATE-STATUS clause). An output test:

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-15_48_2
-      *> rules: [FMT-15.48.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-15.48.2, 2014-FMT-15.44.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.48.2 (INTEGER-OF-FORMATTED-DATE function). An output

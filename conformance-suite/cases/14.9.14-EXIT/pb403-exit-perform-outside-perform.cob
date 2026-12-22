@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb403-exit-perform-outside-perform
-*> rules: [SR-14.9.14.3-8]
+*> rules: [SR-14.9.14.3-8, 2014-SR-14.9.13.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

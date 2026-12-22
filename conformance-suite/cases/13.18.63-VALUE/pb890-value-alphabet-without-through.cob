@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb890-value-alphabet-without-through
-*> rules: [SR-13.18.63.3-31, FMT-13.18.63.2]
+*> rules: [SR-13.18.63.3-31, FMT-13.18.63.2, 2014-SR-13.18.63.2-26]
 *> source-format: free
 *> portable: unverified
 *>---

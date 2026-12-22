@@ -5,19 +5,17 @@
 *> source-format: free
 *> portable: unverified
 *>---
-*> Accepted from 2002 only: X3.23-1985 Amendment 1 says of the CALL statement "Identifier-2 must not be a function-identifier."
-*> (1985 X 5.2.3 SR4; kb/Work PB5129), so at 85 each CALL below is refused (COBOL0900, call-function-identifier-argument-2002).
+*> Accepted from 2002 only: a function-identifier is an argument of the program-prototype CALL alone (14.9.4.3 SR3 asks of
+*> the other format's identifier-2 a data item of a section; X3.23-1985 Amendment 1, X 5.2.3 SR4, forbids it in words). The
+*> --permissive lane of the CALL that names no prototype is conformance-test FormatOneVendorCallPermissiveTests.
 *> kb/Work PB3969, docs/CONFORMANCE.md D-B4: A NUMERIC FUNCTION'S VALUE REACHES A FORMAL AS ITS VALUE, NOT AS THE LEADING POSITIONS OF A
-*> WIDE CONTAINER. A Format-1 CALL cannot see the formal, and ISO 14.2.3 GR9's first regime moves a BY CONTENT argument into a
-*> record the length of the argument "without conversion":
-*>   cite.py --check 14.2.3 "That argument is moved to this allocated record without conversion"
-*>   -> OK  14.2.3 9)  (General rules)
-*> but a function's returned value has no representation to move: it is "a returned value in a temporary elementary data item"
+*> WIDE CONTAINER.
+*> A function's returned value has no representation to move: it is "a returned value in a temporary elementary data item"
 *> (15.4) whose "characteristics and representation" are implementor-defined under native arithmetic:
 *>   cite.py --check 15.4.1 "When native arithmetic is in effect, the characteristics and representation of the returned value are defined by the implementor"
 *>   -> OK  15.4.1  (Numeric and integer functions)
-*> so the compiler's choice (D-B4) is that the value is the sender and the formal's description the receiver, which is what the
-*> second regime states for a numeric formal, a COMPUTE without ROUNDED:
+*> so the compiler's choice (D-B4) is that the value is the sender and the formal's description the receiver, which is what
+*> 14.2.3 GR9 states for a numeric formal, a COMPUTE without ROUNDED:
 *>   cite.py --check 14.2.3 "if the formal parameter is numeric, a COMPUTE statement without the ROUNDED phrase"
 *>   -> OK  14.2.3 9)  (General rules)
 *> Before the fix the callee's DISPLAY formal read the first positions of the value's 38-digit container: FUNCTION MAX(W 0)
@@ -45,14 +43,14 @@ WORKING-STORAGE SECTION.
 01 X3 PIC X(3) VALUE "ABC".
 PROCEDURE DIVISION.
 MAIN.
-    CALL "PB3969A" USING BY CONTENT FUNCTION MAX(W 0)
-    CALL "PB3969A" USING BY CONTENT FUNCTION INTEGER(W)
-    CALL "PB3969A" USING BY CONTENT FUNCTION MIN(N 0)
-    CALL "PB3969B" USING BY CONTENT FUNCTION MAX(W 0)
-    CALL "PB3969C" USING BY CONTENT FUNCTION MAX(W 0)
-    CALL "PB3969D" USING BY CONTENT FUNCTION INTEGER(W)
-    CALL "PB3969E" USING BY CONTENT FUNCTION LENGTH(W2)
-    CALL "PB3969E" USING BY CONTENT FUNCTION LENGTH(X3)
+    CALL "PB3969A" AS NESTED USING BY CONTENT FUNCTION MAX(W 0)
+    CALL "PB3969A" AS NESTED USING BY CONTENT FUNCTION INTEGER(W)
+    CALL "PB3969A" AS NESTED USING BY CONTENT FUNCTION MIN(N 0)
+    CALL "PB3969B" AS NESTED USING BY CONTENT FUNCTION MAX(W 0)
+    CALL "PB3969C" AS NESTED USING BY CONTENT FUNCTION MAX(W 0)
+    CALL "PB3969D" AS NESTED USING BY CONTENT FUNCTION INTEGER(W)
+    CALL "PB3969E" AS NESTED USING BY CONTENT FUNCTION LENGTH(W2)
+    CALL "PB3969E" AS NESTED USING BY CONTENT FUNCTION LENGTH(X3)
     MOVE FUNCTION INTEGER(W) TO X5
     DISPLAY "M [" X5 "]"
     STOP RUN.

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb348_from_into_move_rules_2014
-*> rules: [SR-14.9.32.3-3, GR-14.9.32.4-4]
+*> rules: [SR-14.9.32.3-3, GR-14.9.32.4-4, 2014-GR-14.9.30.3-4]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb399_evaluate_selection_set_shapes
       *> rules: [SR-14.9.13.3-2, SR-14.9.13.3-4, SR-14.9.13.3-9,
-      *>    1985-SR-VI.6.13.3-5]
-      *> accept: [85, 2002]
+      *>    1985-SR-VI.6.13.3-5, 2014-SR-14.9.12.2-2,
+      *>    2014-SR-14.9.12.2-4]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> The EVALUATE selection-set shapes ISO §2023:14.9.13.3 admits, pinned so the SR2 / SR4 / SR9 screens

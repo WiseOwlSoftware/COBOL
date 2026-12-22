@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using WiseOwl.Cobol.Runtime.Collation;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
 
@@ -246,6 +247,43 @@ public sealed class CollationEngineTests
         Less(Standard, "a-b", "a\U00000301-b");                   // …but an accent on a letter still counts at level 2
         // Non-ignorable keeps the hyphen as a low primary.
         Less(Root, "a-b", "ab");                                // the hyphen keeps its own (low) primary
+    }
+
+    /// <summary>⛔ STANDARD-COMPARE'S VARIABLES ARE THE DUCET'S (kb/Work PB7767): for every single character of
+    /// <c>data/unicode/allkeys.txt</c>, the text of that character is equal to the empty text at level 3 exactly where the DUCET marks
+    /// its elements variable (<c>*</c>) or ignorable (UTS #10 Table 12: an ignorable after a variable is dropped with it). ISO/IEC
+    /// 14651's Common Template Table gives the same characters IGNORE at its first three levels. The CLDR root's own marking,
+    /// which the locale collations use, leaves the symbols out.</summary>
+    [Fact]
+    public void TheStandardOrdering_IgnoresTheDucetsVariables_ThroughLevel3()
+    {
+        var level3 = CollationEngine.OrderingAtLevel(CollationTable.Root, 3);
+        var wrong = new List<string>();
+        int variable = 0, weighed = 0;
+        foreach (string line in File.ReadLines(TestRepo.At("data", "unicode", "allkeys.txt")))
+        {
+            int semicolon = line.IndexOf(';');
+            if (semicolon <= 0 || line[0] is '#' or '@') continue;
+            string code = line[..semicolon].Trim();
+            if (code.Contains(' ')) continue;                      // a contraction
+            int cp = Convert.ToInt32(code, 16);
+            if (cp is >= 0xD800 and <= 0xDFFF) continue;
+            bool ignored = true, afterVariable = false;
+            foreach (string element in line[(semicolon + 1)..line.IndexOf('#')].Trim().Trim('[', ']').Split("]["))
+            {
+                string[] weights = element[1..].Split('.');
+                bool noPrimary = weights[0] == "0000";
+                if (element[0] == '*') afterVariable = true;
+                else if (!(noPrimary && (afterVariable || (weights[1] == "0000" && weights[2] == "0000")))) { ignored = false; afterVariable = false; }
+            }
+            if (ignored) variable++; else weighed++;
+            if (level3.Compare(char.ConvertFromUtf32(cp), "") == 0 != ignored) wrong.Add($"U+{code} ignored={ignored}");
+        }
+        Assert.True(wrong.Count == 0, $"{wrong.Count}: {string.Join("; ", wrong.Take(20))}");
+        Assert.True(variable > 1000 && weighed > 1000, $"{variable} ignored, {weighed} weighed");
+        Same(level3, "a+b", "ab");
+        Less(level3, "a$b", "ab");                               // a currency sign weighs at level 1, below the letters
+        Less(Root, "a+b", "ab");                                 // a locale's collation weighs a symbol at level 1
     }
 
     [Fact]

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.7-2",
+ "rule-digest": "c92600c042a3",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.7-2; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder",
+ "test-ref": "conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_selects_record; conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_no_record_selected_status_45",
+ "notes": "§2014:A.4.7 item 2. Claimed: SELECT WHEN selects the record description (first case) and gives status 45 when none is selected (second case)."
+}

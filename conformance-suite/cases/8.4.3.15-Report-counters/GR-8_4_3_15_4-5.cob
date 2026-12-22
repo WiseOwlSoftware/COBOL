@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_4_3_15_4-5
-      *> rules: [GR-8.4.3.15.4-5]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.4.3.15.4-5, 2014-GR-8.4.2.15.3-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.15.4 GR5 (Report counters). An output test: the

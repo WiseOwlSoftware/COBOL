@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb957-next-group-in-page-heading
-      *> rules: [SR-13.18.37.3-4]
+      *> rules: [SR-13.18.37.3-4, 2014-SR-13.18.37.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

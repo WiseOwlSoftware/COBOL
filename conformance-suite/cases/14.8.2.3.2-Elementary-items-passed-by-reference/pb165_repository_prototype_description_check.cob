@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb165_repository_prototype_description_check
-      *> rules: [GR-14.8.2.3.2-L2.1, GR-14.8.2.3.3-L2.1, SR-14.9.4.3-25]
-      *> accept: [2002]
+      *> rules: [GR-14.8.2.3.2-L2.1, GR-14.8.2.3.3-L2.1, SR-14.9.4.3-25,
+      *>    2014-SR-14.8.1.2.1-L2.2, 2014-SR-14.8.1.2.1-L2.1,
+      *>    2014-SR-14.8.1.2.2-L2.2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB165 - a CALL whose activated program the activating

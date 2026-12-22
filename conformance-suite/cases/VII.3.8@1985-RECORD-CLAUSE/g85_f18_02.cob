@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g85_f18_02
       *> rules: [1985-GR-VII.3.8.4-5, 1985-GR-VII.3.8.4-6,
-      *>    1985-GR-VII.3.8.4-7, 1985-GR-VII.3.8.4-10]
-      *> accept: [85]
+      *>    1985-GR-VII.3.8.4-7, 1985-GR-VII.3.8.4-10,
+      *>    2014-GR-13.18.43.3-8]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

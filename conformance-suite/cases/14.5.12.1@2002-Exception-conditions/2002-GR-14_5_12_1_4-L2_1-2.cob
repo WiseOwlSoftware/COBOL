@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_12_1_4-L2_1-2
-      *> rules: [2002-GR-14.5.12.1.4-L2.1]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.5.12.1.4-L2.1, 2014-GR-14.6.12.1.4-L2.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1.4 GRL2.1 (Exception conditions). An output

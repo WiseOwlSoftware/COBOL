@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1263-occurs-key-under-nested-table
-*> rules: [SR-13.18.38.3-4]
+*> rules: [SR-13.18.38.3-4, 2014-SR-13.18.38.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.24.2-4",
+ "rule-digest": "1140b68ed0d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.E",
+ "test-ref": "conformance:cases/15.24@2014-E-function/2014-RV-15_24_2-4; conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/exp_standard_decimal_eae",
+ "notes": "§2014:15.24.2 RV4. The last nine digits of the 34-digit constant: this case; exp_standard_decimal_eae shows the leading 31 digits."
+}

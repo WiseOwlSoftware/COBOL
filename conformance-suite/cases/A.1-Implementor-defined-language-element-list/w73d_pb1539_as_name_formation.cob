@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w73d_pb1539_as_name_formation
-*> rules: [DOC-A.1-68]
-*> accept: [2002]
+*> rules: [DOC-A.1-68, 2014-DOC-A.1-61]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

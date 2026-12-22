@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_36_2-6-minimum-record
-      *> rules: [2002-SR-14.8.36.2-6]
+      *> rules: [2002-SR-14.8.36.2-6, 2014-SR-14.9.36.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

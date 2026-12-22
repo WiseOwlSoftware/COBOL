@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb416-initialize-replacing-numeric-to-alphabetic
-*> rules: [SR-14.9.20.3-4]
+*> rules: [SR-14.9.20.3-4, 2014-SR-14.9.19.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

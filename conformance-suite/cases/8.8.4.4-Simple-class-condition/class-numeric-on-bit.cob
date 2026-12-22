@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: class-numeric-on-bit
-*> rules: [SR-8.8.4.4.3-8]
+*> rules: [SR-8.8.4.4.3-8, 2014-SR-8.8.4.1.3.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

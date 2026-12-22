@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1301_strong_type_chain
-*> rules: [SR-13.18.57.3-3, SR-13.18.57.3-6]
-*> accept: [2002]
+*> rules: [SR-13.18.57.3-3, SR-13.18.57.3-6, 2014-SR-13.18.57.2-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

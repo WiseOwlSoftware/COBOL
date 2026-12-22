@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.18.3-3",
+ "rule-digest": "4ce698b13d4b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/PropagateDirectiveProcessor.cs#Process; src/WiseOwl.Cobol.Compiler/Binding/OnOffDirectiveState.cs#IsOnAt",
+ "test-ref": "conformance:cases/7.3.18@2014-PROPAGATE-directive/2014-GR-7_3_18_3-1-2",
+ "notes": "§2014:7.3.18.3 GR3. OFF disables propagation for the following elements until ON: the placed program's callee under OFF ends the run on its unhandled fatal condition ('M AFTER C' absent), after the callee under ON again has propagated."
+}

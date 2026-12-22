@@ -24,8 +24,8 @@ The data-name-3 of a CAPACITY IN phrase duplicates another data-name or capacity
 ## Cause and fix
 
 <!-- hand:cause -->
-The CAPACITY IN phrase of an OCCURS DYNAMIC table names a data item the source element already declares, or a name
-another table's CAPACITY IN phrase already uses. The phrase does not point at an existing item: it declares a new one.
+The CAPACITY IN phrase of an OCCURS DYNAMIC table names a data item or constant the source element already declares, or a
+name another table's CAPACITY IN phrase already uses. The phrase does not point at an existing item: it declares a new one.
 [§2023:13.18.38.4 GR15](../../../standard/2023/clause-13-18-38/#13-18-38-4-gr15): "Data-name-3 defines a numeric data
 item that contains the current capacity of the associated table." So the name must be new.
 [§2023:13.18.38.3 SR30](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr30): "Data-name-3 shall not be defined

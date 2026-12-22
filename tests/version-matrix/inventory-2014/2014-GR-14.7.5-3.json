@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.5-3",
+ "rule-digest": "29bcbdb1dd71",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch",
+ "test-ref": "conformance:cases/14.7.6-CORRESPONDING/l1c04_corr_arith_numeric_pairs; conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_6-3",
+ "notes": "§2014:14.7.5 GR3. Arms: ADD and SUBTRACT; non-numeric sender, non-numeric or edited receiver (C= and D= of l1c04, the Y and Z lines of GR-14_7_6-3 would change). Both passed at 2014."
+}

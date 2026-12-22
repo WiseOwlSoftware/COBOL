@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb15-trim-national-result-to-an
-*> rules: [GR-15.2-3, RV-15.96.1-T1.3]
+*> rules: [GR-15.2-3, RV-15.96.1-T1.3, 2014-RV-15.6-T22.83]
 *> source-format: free
 *> portable: unverified
 *>---

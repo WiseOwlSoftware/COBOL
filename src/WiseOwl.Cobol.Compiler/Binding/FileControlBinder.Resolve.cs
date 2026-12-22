@@ -27,7 +27,9 @@ public sealed partial class FileControlBinder
         {
             if (file.FileStatusOperand is { } sn)
             {
-                file.FileStatusItem = _host.ResolveClauseOperand(sn, "FILE STATUS", file.FileStatusAt, out _);
+                file.FileStatusItem = _host.ResolveClauseOperand(sn, "FILE STATUS", file.FileStatusAt, out _,
+                    stored: "each input-output statement stores the I-O status in the FILE STATUS item ("
+                        + Edition.Edition.CiteRuleFrom2014("§2014:12.4.4.7.3 GR1", "§2023:12.4.5.8.4 GR1") + ")");
                 if (_host.ResolveClauseOccurrence(file.FileStatusItem, SubscriptedClauseOperand.FileStatus, FileStatusWritten[file],
                         "FILE STATUS", sn, file.FileStatusAt) is { } occurrence)
                     file.FileStatusOccurrence = occurrence;
@@ -103,7 +105,9 @@ public sealed partial class FileControlBinder
             ResolveFileCollating(file);   // §2023:12.4.5.7 — per-key collating weights (needs the resolved keys)
             if (file.RelativeKeyOperand is { } rl)
             {
-                file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _);
+                file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _,
+                    stored: "a READ statement moves the relative record number to the relative key data item ("
+                        + Edition.Edition.CiteRuleFrom2014("§2014:14.9.29.3 GR23", "§2023:14.9.30.4 GR25") + ")");
                 if (_host.ResolveClauseOccurrence(file.RelativeKeyItem, SubscriptedClauseOperand.RelativeKey, RelativeKeyWritten[file],
                         "RELATIVE KEY", rl, file.RelativeKeyAt) is { } occurrence)
                     file.RelativeKeyOccurrence = occurrence;
@@ -133,7 +137,9 @@ public sealed partial class FileControlBinder
             // working-storage, local-storage or linkage section) is one of the screen's rows.
             if (file.Varying?.DependingOperand is { } vn)
             {
-                file.VaryingDependingItem = _host.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying.DependingAt, out _);
+                file.VaryingDependingItem = _host.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying.DependingAt, out _,
+                    stored: "a successful READ or RETURN statement stores the size of the record in it ("
+                        + Edition.Edition.CiteRuleFrom2014("§2014:13.18.43.3 GR15", "§2023:13.18.43.4 GR15") + ")");
                 // A written subscript names the occurrence, read at each statement that reads or sets the length
                 // (SubscriptedClauseOperand.RecordDependingOn); a table element written without one is SR5's unsubscripted reference.
                 if (file.VaryingDependingItem is { } depending)
@@ -228,7 +234,7 @@ public sealed partial class FileControlBinder
                   + "description (ISO §2023:12.4.5.8.3 SR4)"
             : VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, Edition.Edition) is { } variableShape
                 ? $"is {variableShape}; data-name-1 shall not reference a dynamic-length elementary item or a "
-                  + "variable-length group (ISO §2023:12.4.5.8.3 SR3)"
+                  + "variable-length group (ISO " + Edition.Edition.CiteFrom2014("§2014:12.4.4.7.2 SR3", "§2023:12.4.5.8.3 SR3") + ")"
             : FileStatusShapeFault(item) is { } shape
                 ? Edition.Edition.Cite(
                     $"is {shape}; data-name-1 must be defined in the Data Division as a two-character data item of the category "

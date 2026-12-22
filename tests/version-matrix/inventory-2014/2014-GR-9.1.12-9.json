@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12-9",
+ "rule-digest": "e8018b991faf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LinageViolationStatus; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#LinageValueViolation",
+ "test-ref": "conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition",
+ "notes": "§2014:9.1.12 GR9 \"Implementor-defined unsuccessful completion. The input-output statement was\". The implementor-defined condition is unsuccessful with 9x (pb526 'A-W2 FS=90' would be 00)."
+}

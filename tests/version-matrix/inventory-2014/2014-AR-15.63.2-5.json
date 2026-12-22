@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.63.2-5",
+ "rule-digest": "491a8d282acf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalCDec",
+ "test-ref": "conformance:cases/15.68.3-Argument-rules/pb33_numval_c_format_validation; conformance:cases/15.55@2002-NUMVAL-C-FUNCTION/2002-AR-15_55_2-5; conformance:cases/_unassigned/pb2507_function_result_decimal_comma",
+ "notes": "A misread format, CR/DB or separator changes a value line. Arms: two formats, mixed-case CR/DB, outer spaces: pb33 and 2002-AR-15_55_2-5; DECIMAL-POINT IS COMMA: pb2507; national argument: probe only."
+}

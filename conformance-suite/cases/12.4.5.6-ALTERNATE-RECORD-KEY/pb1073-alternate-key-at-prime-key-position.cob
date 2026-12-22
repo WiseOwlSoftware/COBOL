@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1073-alternate-key-at-prime-key-position
-*> rules: [SR-12.4.5.6.3-4]
+*> rules: [SR-12.4.5.6.3-4, 2014-SR-12.4.4.5.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

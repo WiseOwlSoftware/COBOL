@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb488-typedef-filler
-*> rules: [SR-13.16.3-15]
+*> rules: [SR-13.16.3-15, 2014-SR-13.16.2-4, 2014-SR-13.16.2-15]
 *> source-format: free
 *> portable: unverified
 *>---

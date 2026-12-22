@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.9-p1",
+ "rule-digest": "dc29ed508685",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#OoDataBinder.DescribeNamedReference",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-SR-8.4.5.9-p1",
+ "notes": "CONFORMS on the indistinguishable-consequent derivation DRV-2014-SR-8.4.5.9-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. A parameter-name is a name of a class-specifier or interface-specifier in the parameterized definition's own REPOSITORY paragraph (§2014:11.3.2 SR8), and 2014-SR-8.4.5.3-p1, with 2014-SR-8.4.5.3-p3 for interfaces, already confines such a name to the declaring source element and those nested in it; a reference outside can only be a REPOSITORY entry for a real class or interface of that name, so no program tells the two restrictions apart (§2014:8.4.5.9 p1)."
+}

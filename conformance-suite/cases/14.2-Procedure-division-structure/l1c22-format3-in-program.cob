@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c22-format3-in-program
-      *> rules: [SR-14.2.2-12]
+      *> rules: [SR-14.2.2-12, 2014-SR-14.2.2-12]
       *> source-format: fixed
       *> portable: unverified
       *>---

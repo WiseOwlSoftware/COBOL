@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-21",
+ "rule-digest": "418f10bf64c9",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-22; src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs#PhysicalFileCategory",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb141_close_forms; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo05_sequential_phrases_non_unit",
+ "notes": "§2014:14.9.47.3 GR21. No WiseOwl file connector has reels or units, so WRITE never performs the swap (kb/Work R43 item 3: a rule whose trigger needs an unsupported capability closes as not supported; re-adjudicate if reels are added). The statement is in docs/conformance/13/2014-DOC-A.3-22.md. Both cases match at 2014: CLOSE REEL or UNIT answers 07 and the same file goes on."
+}

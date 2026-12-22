@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.2.2-10",
+ "rule-digest": "afc1b6e21ae0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfActivate; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ValueArgumentClass",
+ "test-ref": "conformance:cases/8.4.2.2@2014-Function-identifier/2014-SR-8_4_2_2_2-10; conformance:cases/8.4.3.2-Function-identifier/SR-8_4_3_2_3-10; conformance:cases/8.4.3.2-Function-identifier/pb1060_address_identifier_evaluate_argument; conformance:cases/_unassigned/udf-by-value-arg-class; conformance:cases/8.4.3.2-Function-identifier/pb1418-function-by-value-index; conformance:cases/8.4.2.2@2014-Function-identifier/2014-SR-8_4_2_2_2-10-2",
+ "notes": "§2014:8.4.2.2.2 SR10, BY VALUE formal. Class numeric accepted: SR-8_4_3_2_3-10; pointer: pb1060; object: the placed output program. Alphanumeric and index refused: udf-by-value-arg-class, pb1418-function-by-value-index (COBOL1554). Activation through a function-pointer: the placed refusal (COBOL1554)."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_1_2-p2
-      *> rules: [1985-GR-VI.1.2-p2]
-      *> accept: [85]
+      *> rules: [1985-GR-VI.1.2-p2, 2014-SR-8.4.1.2.2-3]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.1.2 p2 (INTRODUCTION TO THE NUCLEUS MODULE). An output

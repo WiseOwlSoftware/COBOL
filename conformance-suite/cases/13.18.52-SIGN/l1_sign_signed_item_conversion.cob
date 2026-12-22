@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_sign_signed_item_conversion
-      *> rules: [GR-13.18.52.4-7]
+      *> rules: [GR-13.18.52.4-7, 2014-GR-13.18.52.3-6,
+      *>    2014-GR-13.18.52.3-7]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

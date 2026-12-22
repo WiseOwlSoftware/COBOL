@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb2500_locale_constant_name
       *> rules: [SR-13.10.3-2, GR-13.10.4-1, SR-12.3.7.3-10,
-      *>     GR-12.3.7.4-5, SR-8.3.2.1-4, DOC-A.1-181, GR-8.3.2.3.7-p1]
+      *>    GR-12.3.7.4-5, SR-8.3.2.1-4, DOC-A.1-181, GR-8.3.2.3.7-p1,
+      *>    2014-DOC-A.1-161]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

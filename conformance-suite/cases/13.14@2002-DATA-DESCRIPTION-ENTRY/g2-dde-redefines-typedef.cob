@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-dde-redefines-typedef
-      *> rules: [2002-SR-13.14.2-3]
+      *> rules: [2002-SR-13.14.2-3, 2014-SR-13.16.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

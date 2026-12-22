@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-14_6_2_3_2-L2_6
-      *> rules: [GR-14.6.2.3.2-L2.6, GR-14.6.2.3.2-p3]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.2.3.2-L2.6, GR-14.6.2.3.2-p3,
+      *>    2014-GR-14.6.2.1.2.1-L2.5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.6.2.3.2 GRL2.6 (Initial and last-used states of data).

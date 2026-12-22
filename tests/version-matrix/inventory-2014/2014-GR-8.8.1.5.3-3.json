@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5.3-3",
+ "rule-digest": "0ac2c8f5347e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Pow; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowMagnitude",
+ "test-ref": "conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/pb167_sdidi_exponentiation; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_pow_range",
+ "notes": "§2014:8.8.1.5.3 GR3. pb167 lines RECIP =EQ, R3GEN, R3PW7, R3FAR, R3NEAR =EQ and R3DLT = 0.0000 would change if a negative exponent were not the reciprocal of the positive power; pb145 R3OVER/R3UNDR name the condition of the inner power. MATCH at 2014."
+}

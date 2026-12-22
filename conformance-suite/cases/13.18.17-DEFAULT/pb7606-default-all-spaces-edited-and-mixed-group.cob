@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb7606-default-all-spaces-edited-and-mixed-group
       *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-4, GR-13.18.18.4-2,
-      *>    GR-13.18.18.4-3, GR-13.18.18.4-4, SR-8.10-T2.29]
+      *>    GR-13.18.18.4-3, GR-13.18.18.4-4, SR-8.10-T2.29,
+      *>    2014-GR-13.18.18.3-3, 2014-GR-13.18.18.3-4,
+      *>    2014-GR-13.18.17.3-1, 2014-GR-13.18.17.3-4]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

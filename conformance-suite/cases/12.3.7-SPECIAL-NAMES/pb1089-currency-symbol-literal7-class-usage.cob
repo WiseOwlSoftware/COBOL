@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1089-currency-symbol-literal7-class-usage
-*> rules: [SR-12.3.7.3-28]
+*> rules: [SR-12.3.7.3-28, 2014-SR-12.3.6.2-28]
 *> source-format: free
 *> portable: unverified
 *>---

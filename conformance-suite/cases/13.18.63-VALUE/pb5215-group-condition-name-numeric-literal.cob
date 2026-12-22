@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5215-group-condition-name-numeric-literal
-      *> rules: [SR-13.18.63.3-4]
+      *> rules: [SR-13.18.63.3-4, 2014-SR-13.18.63.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

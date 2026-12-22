@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_self_polymorphic
-*> rules: [GR-8.4.3.8.4-2, GR-9.3.5.2-p1]
-*> accept: [2002, 2023]
+*> rules: [GR-8.4.3.8.4-2, GR-9.3.5.2-p1, 2014-GR-8.4.2.8.3-2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO 1989:2023 §2023:8.4.3.8 / §2023:11.7 — POLYMORPHIC INVOKE SELF across inheritance. ANIMAL.DESCRIBE (inherited by

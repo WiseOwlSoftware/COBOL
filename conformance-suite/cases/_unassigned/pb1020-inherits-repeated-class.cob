@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1020-inherits-repeated-class
-*> rules: []
+*> rules: [2014-SR-11.3.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

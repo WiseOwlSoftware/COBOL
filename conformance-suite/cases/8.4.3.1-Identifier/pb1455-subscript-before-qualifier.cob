@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1455-subscript-before-qualifier
-*> rules: [SR-8.4.3.1.3-3, FMT-8.4.2.2.2]
+*> rules: [SR-8.4.3.1.3-3, FMT-8.4.2.2.2, 2014-SR-8.4.2.1.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

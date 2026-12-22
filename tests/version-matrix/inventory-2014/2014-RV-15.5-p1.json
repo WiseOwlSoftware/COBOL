@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.5-p1",
+ "rule-digest": "20b6391c81a1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/IntegerDateForm.cs#IntegerDateForm",
+ "test-ref": "conformance:cases/15.46.4-Returned-value-rule/l1_integer_date_form_returned",
+ "notes": "§2014:15.5. Arms: Gregorian leap rule, 4-year - DATE-L4; 400-year - DATE-L400=145791; 100-year exception - DATE-C100A and DATE-C100B are consecutive (1700 not leap)."
+}

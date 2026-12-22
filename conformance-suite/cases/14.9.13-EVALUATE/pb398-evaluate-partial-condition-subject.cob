@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb398-evaluate-partial-condition-subject
-*> rules: [SR-14.9.13.3-7, SR-14.9.13.3-10]
+*> rules: [SR-14.9.13.3-7, SR-14.9.13.3-10, 2014-SR-14.9.12.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

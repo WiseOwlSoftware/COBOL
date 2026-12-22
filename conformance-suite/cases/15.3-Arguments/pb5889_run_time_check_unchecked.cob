@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5889_run_time_check_unchecked
-      *> rules: [AR-15.3-6, DOC-A.1-124]
+      *> rules: [AR-15.3-6, DOC-A.1-124, 2014-DOC-A.1-113]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

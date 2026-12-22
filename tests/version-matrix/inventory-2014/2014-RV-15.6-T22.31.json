@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.31",
+ "rule-digest": "e0caa96a2924",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.FormattedTime; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_national_format",
+ "notes": "§2014:15.6 Table 22 row 31. A wrong offset adjustment changes R1-UTC-UNDER=[23:00:00Z]. Arms: value, numeric time argument-2 and offset argument-3: l1_formatted_time_offset_normalization; alphanumeric and national format literal: l1_formatted_time_national_format."
+}

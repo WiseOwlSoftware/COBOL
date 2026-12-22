@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c27-report-group-in-working-storage
-      *> rules: [SR-13.15.3-1]
+      *> rules: [SR-13.15.3-1, 2014-SR-13.15.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

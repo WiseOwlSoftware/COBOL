@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1830-report-sum-addend-index-item
-*> rules: [SR-13.18.54.3-5]
+*> rules: [SR-13.18.54.3-5, 2014-SR-13.18.54.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

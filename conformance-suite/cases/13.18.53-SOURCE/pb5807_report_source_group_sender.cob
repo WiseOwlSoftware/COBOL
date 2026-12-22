@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5807_report_source_group_sender
-      *> rules: [SR-13.18.53.3-2, GR-13.18.53.4-1]
+      *> rules: [SR-13.18.53.3-2, GR-13.18.53.4-1, 2014-SR-13.18.53.2-2,
+      *>    2014-GR-13.18.53.3-1]
       *> accept: [85, 2014, 2023]
       *> requires: [A.4.11]
       *> source-format: fixed

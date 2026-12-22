@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.2.1.2.1-L2.4",
+ "rule-digest": "39153d682b62",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#__ResetStatics; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#ActivationPointerSeeds; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#EmitCallMethod; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#PointerBackings",
+ "test-ref": "conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_1-L2_4; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/pb154_cancel_initial; conformance:cases/13.6-Local-storage-section/w67q_pb1132_ls_activation_reseed",
+ "notes": "§2014:14.6.2.1.2.1 rule 4 of the second list. Arms: working-storage based item at first activation (2002-..-L2_4 NULL) and after CANCEL (pb154 ADDR=NULL); local-storage and linkage based items at every activation (w67q second call LB NULL / KB NULL). MATCH at 2014."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-FMT-VI_6_6_2
-      *> rules: [1985-FMT-VI.6.6.2]
-      *> accept: [85]
+      *> rules: [1985-FMT-VI.6.6.2, 2014-FMT-14.9.2.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.6.2 (THE ADD STATEMENT). An output test: the program

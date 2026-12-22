@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb413_go_to_out_of_inline_perform
       *> rules: [SR-14.9.17.3-2, GR-14.9.17.4-1, 1985-SR-VI.6.15.3-4,
-      *>    1985-GR-VI.6.15.4-1]
-      *> accept: [85, 2002]
+      *>    1985-GR-VI.6.15.4-1, 2014-GR-14.9.16.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB413 - a format-1 GO TO (and the format-2 DEPENDING form) written INSIDE an inline PERFORM.

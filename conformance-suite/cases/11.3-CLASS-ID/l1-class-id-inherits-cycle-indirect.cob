@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-class-id-inherits-cycle-indirect
-*> rules: [SR-11.3.3-4]
+*> rules: [SR-11.3.3-4, 2014-SR-11.3.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

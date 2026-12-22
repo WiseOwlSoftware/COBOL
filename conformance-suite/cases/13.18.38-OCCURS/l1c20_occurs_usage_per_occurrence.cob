@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c20_occurs_usage_per_occurrence
-      *> rules: [GR-13.18.38.4-1]
+      *> rules: [GR-13.18.38.4-1, 2014-GR-13.18.38.3-1]
       *> accept: {from: 85}
       *> requires: [A.3-15, A.3-23]
       *> source-format: fixed

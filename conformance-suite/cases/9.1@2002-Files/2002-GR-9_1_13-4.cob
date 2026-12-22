@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-9_1_13-4
-      *> rules: [2002-GR-9.1.13-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-9.1.13-4, 2014-GR-9.1.13-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:9.1.13 GR4 (Files). An output test: the program must

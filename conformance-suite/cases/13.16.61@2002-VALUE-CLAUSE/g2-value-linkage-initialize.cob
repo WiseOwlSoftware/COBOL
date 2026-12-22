@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-value-linkage-initialize
-      *> rules: [2002-GR-13.16.61.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.61.3-3, 2014-GR-13.7.3-5,
+      *>    2014-GR-13.18.63.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.61.3 GR3 - "In the linkage section, VALUE clauses

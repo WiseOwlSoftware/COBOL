@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2-p8",
+ "rule-digest": "2cc75cd25acc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/l1c24_replace_source_text_is_cc_group; conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_1-p5",
+ "notes": "§2014:7.2 p8. REPLACE applies, in order, to the conditionally processed group: a false-path REPLACE is ignored (BASE-REPLACE-KEPT) and copied text is replaced (HELLO)."
+}

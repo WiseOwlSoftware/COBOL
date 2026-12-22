@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5599_directive_word_as_data_name
-      *> rules: [SR-7.3.3-7, SR-8.12-p1]
+      *> rules: [SR-7.3.3-7, SR-8.12-p1, 2014-SR-8.12-p1,
+      *>    2014-SR-7.3.2-7]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-107",
+ "rule-digest": "e021d581455e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-107; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#Determine; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SystemDefault; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Locale",
+ "test-ref": "conformance-test:DefaultLocaleDeterminationTests.TheUserAndSystemDefaults_AreDefinedByTheirEnvironmentVariables",
+ "notes": "§2014:A.1 item 107. The user and system defaults follow their environment variables, else the host's culture."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb303_as_literal_zero_length
-*> rules: [SR-11.10.3-1]
+*> rules: [SR-11.10.3-1, 2014-SR-11.10.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

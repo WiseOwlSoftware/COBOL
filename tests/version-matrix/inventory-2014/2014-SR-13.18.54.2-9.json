@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.54.2-9",
+ "rule-digest": "4d6e1819ba15",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#IsReportSumClauseKeyword; src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#TrackReportSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportSumClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ReportSumClauseWord; src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#ReportOperandFollows",
+ "test-ref": "conformance:cases/13.18.54@2014-SUM-clause/2014-SR-13_18_54_2-9; conformance:cases/13.18.54-SUM/pb924_report_sum_paren_addend; conformance:cases/12.3.8-REPOSITORY/pb924_sum_function_arms_beside_report; conformance:cases/13.18.54-SUM/pb5652-report-sum-unprefixed-sr9",
+ "notes": "§2014:13.18.54.2 SR9. SUM in a report section entry is the clause: pb924_report_sum_paren_addend and pb924_sum_function_arms_beside_report; with SUM declared in REPOSITORY (explicit): pb5652-report-sum-unprefixed-sr9. Implicitly declared by FUNCTION ALL INTRINSIC: the placed program (60, 22 and 11; SUM read as the function would change the first two)."
+}

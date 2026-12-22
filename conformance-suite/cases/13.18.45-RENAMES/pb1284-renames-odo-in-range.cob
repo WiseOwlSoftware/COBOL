@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1284-renames-odo-in-range
-*> rules: [SR-13.18.45.3-8]
+*> rules: [SR-13.18.45.3-8, 2014-SR-13.18.45.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

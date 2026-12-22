@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb829-dynamic-length-structure-limit
-*> rules: [SR-13.18.19.3-4, FMT-12.3.7.2]
+*> rules: [SR-13.18.19.3-4, FMT-12.3.7.2, 2014-SR-13.18.19.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

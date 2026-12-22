@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6744_sum_rolled_addend_other_report_native
-      *> rules: [GR-11.9.5.2-4]
+      *> rules: [GR-11.9.5.2-4, 2014-FMT-13.18.38.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

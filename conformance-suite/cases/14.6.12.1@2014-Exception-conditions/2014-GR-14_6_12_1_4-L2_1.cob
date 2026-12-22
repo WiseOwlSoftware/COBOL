@@ -1,0 +1,400 @@
+      *>--- conformance-case
+      *> id: 2014-GR-14_6_12_1_4-L2_1
+      *> rules: [2014-GR-14.6.12.1.4-L2.1, 2014-GR-14.9.13.3-3,
+      *>    2014-SR-14.9.17.2-4]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:14.6.12.1.4 GRL2.1 (Exception conditions). An output
+      *> test: the program must translate and run at 2014 and DISPLAY
+      *> exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from written and run by inventory-2014 r15 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> draft 2014-GR-14.6.12.1.4-L2.1: which raised objects match the
+      *> RAISING phrase: subclass, interface and FACTORY arms
+      *> S1 S2 S6 subclass object, S3 superclass object, S4 S5 S9 S10
+      *> interface (inherited, by inheritance, factory), S7 S8 FACTORY.
+       >>TURN EC-OO-EXCEPTION CHECKING ON
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IF1.
+       END INTERFACE IF1.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IF2 INHERITS FROM IF1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE IF1.
+       END INTERFACE IF2.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. OB INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS OB.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. OS INHERITS FROM OB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB.
+       END CLASS OS.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. OI INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE IF1.
+       IDENTIFICATION DIVISION.
+       FACTORY. IMPLEMENTS IF1.
+       END FACTORY.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS IF1.
+       END OBJECT.
+       END CLASS OI.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. OSI INHERITS FROM OI.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OI.
+       END CLASS OSI.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. OX INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE IF2.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS IF2.
+       END OBJECT.
+       END CLASS OX.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OO1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB
+           CLASS OS
+           CLASS OI
+           CLASS OSI
+           CLASS OX
+           INTERFACE IF1
+           INTERFACE IF2.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION OBJECT OB.
+       D1P.
+           DISPLAY "  HANDLED OB".
+       D2 SECTION.
+           USE AFTER EXCEPTION OBJECT IF1.
+       D2P.
+           DISPLAY "  HANDLED IF1".
+       D3 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO-EXCEPTION.
+       D3P.
+           DISPLAY "  EC-OO"
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           DISPLAY "S1"
+           CALL "S1"
+           DISPLAY "S2"
+           CALL "S2"
+           DISPLAY "S3"
+           CALL "S3"
+           DISPLAY "S4"
+           CALL "S4"
+           DISPLAY "S5"
+           CALL "S5"
+           DISPLAY "S6"
+           CALL "S6"
+           DISPLAY "S7"
+           CALL "S7"
+           DISPLAY "S8"
+           CALL "S8"
+           DISPLAY "S9"
+           CALL "S9"
+           DISPLAY "S10"
+           CALL "S10"
+           DISPLAY "END"
+           STOP RUN.
+       END PROGRAM OO1.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB
+           CLASS OS
+           CLASS OI
+           CLASS OSI
+           CLASS OX
+           INTERFACE IF1
+           INTERFACE IF2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE OS.
+       01 T USAGE OBJECT REFERENCE OS.
+       PROCEDURE DIVISION RAISING OB.
+       M1.
+           INVOKE OS "NEW" RETURNING T
+           SET O TO T
+           GOBACK RAISING O.
+       END PROGRAM S1.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S2.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB
+           CLASS OS
+           CLASS OI
+           CLASS OSI
+           CLASS OX
+           INTERFACE IF1
+           INTERFACE IF2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE OB.
+       01 T USAGE OBJECT REFERENCE OS.
+       PROCEDURE DIVISION RAISING OS.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION OBJECT OB.
+       D1P.
+           GOBACK RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           INVOKE OS "NEW" RETURNING T
+           SET O TO T
+           RAISE O.
+       END PROGRAM S2.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S3.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB
+           CLASS OS
+           CLASS OI
+           CLASS OSI
+           CLASS OX
+           INTERFACE IF1
+           INTERFACE IF2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE OB.
+       01 T USAGE OBJECT REFERENCE OB.
+       PROCEDURE DIVISION RAISING OS.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION OBJECT OB.
+       D1P.
+           GOBACK RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           INVOKE OB "NEW" RETURNING T
+           SET O TO T
+           RAISE O.
+       END PROGRAM S3.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S4.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB
+           CLASS OS
+           CLASS OI
+           CLASS OSI
+           CLASS OX
+           INTERFACE IF1
+           INTERFACE IF2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE OI.
+       01 T USAGE OBJECT REFERENCE OSI.
+       PROCEDURE DIVISION RAISING IF1.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION OBJECT OI.
+       D1P.
+           GOBACK RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           INVOKE OSI "NEW" RETURNING T
+           SET O TO T
+           RAISE O.
+       END PROGRAM S4.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S5.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB
+           CLASS OS
+           CLASS OI
+           CLASS OSI
+           CLASS OX
+           INTERFACE IF1
+           INTERFACE IF2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE OX.
+       01 T USAGE OBJECT REFERENCE OX.
+       PROCEDURE DIVISION RAISING IF1.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION OBJECT OX.
+       D1P.
+           GOBACK RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           INVOKE OX "NEW" RETURNING T
+           SET O TO T
+           RAISE O.
+       END PROGRAM S5.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S6.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB
+           CLASS OS
+           CLASS OI
+           CLASS OSI
+           CLASS OX
+           INTERFACE IF1
+           INTERFACE IF2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE.
+       01 T USAGE OBJECT REFERENCE OS.
+       PROCEDURE DIVISION RAISING OB.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION OBJECT OB.
+       D1P.
+           GOBACK RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           INVOKE OS "NEW" RETURNING T
+           SET O TO T
+           RAISE O.
+       END PROGRAM S6.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S7.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB
+           CLASS OS
+           CLASS OI
+           CLASS OSI
+           CLASS OX
+           INTERFACE IF1
+           INTERFACE IF2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE FACTORY OF OS.
+       01 T USAGE OBJECT REFERENCE OS.
+       PROCEDURE DIVISION RAISING FACTORY OF OB.
+       M1.
+           SET O TO OS
+           GOBACK RAISING O.
+       END PROGRAM S7.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S8.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB
+           CLASS OS
+           CLASS OI
+           CLASS OSI
+           CLASS OX
+           INTERFACE IF1
+           INTERFACE IF2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE FACTORY OF OS.
+       01 T USAGE OBJECT REFERENCE OS.
+       PROCEDURE DIVISION RAISING OB.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION OBJECT OB.
+       D1P.
+           GOBACK RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           SET O TO OS
+           RAISE O.
+       END PROGRAM S8.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S9.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB
+           CLASS OS
+           CLASS OI
+           CLASS OSI
+           CLASS OX
+           INTERFACE IF1
+           INTERFACE IF2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE FACTORY OF OI.
+       01 T USAGE OBJECT REFERENCE OI.
+       PROCEDURE DIVISION RAISING IF1.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION OBJECT OI.
+       D1P.
+           GOBACK RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           SET O TO OI
+           RAISE O.
+       END PROGRAM S9.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S10.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OB
+           CLASS OS
+           CLASS OI
+           CLASS OSI
+           CLASS OX
+           INTERFACE IF1
+           INTERFACE IF2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE OSI.
+       01 T USAGE OBJECT REFERENCE OSI.
+       PROCEDURE DIVISION RAISING IF1.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION OBJECT OI.
+       D1P.
+           GOBACK RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           INVOKE OSI "NEW" RETURNING T
+           SET O TO T
+           RAISE O.
+       END PROGRAM S10.

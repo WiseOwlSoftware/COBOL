@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.39.3-1",
+ "rule-digest": "1bf0dc44105d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindAlgebraicFold",
+ "test-ref": "conformance:cases/15.43.4-Returned-value-rules/pb66-algebraic-float-edited-range; conformance:cases/_unassigned/pb194_standard_mode_algebraic_range",
+ "notes": "Without the range test pb66 would compile instead of failing with COBOL1660; pb194 is the in-range control."
+}

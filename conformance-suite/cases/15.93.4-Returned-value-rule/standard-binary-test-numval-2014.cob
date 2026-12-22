@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: standard-binary-test-numval-2014
-*> rules: [RV-15.93.4-1]
+*> rules: [RV-15.93.4-1, 2014-GR-8.8.1.4.1-2, 2014-GR-8.8.1.4.1-3]
 *> source-format: free
 *> portable: unverified
 *>---

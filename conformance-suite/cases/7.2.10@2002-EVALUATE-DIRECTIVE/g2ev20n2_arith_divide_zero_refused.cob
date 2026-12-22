@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: g2ev20n2_arith_divide_zero_refused
-*> rules: [2002-SR-7.2.10.2-14]
+*> rules: [2002-SR-7.2.10.2-14, 2014-SR-7.3.10.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

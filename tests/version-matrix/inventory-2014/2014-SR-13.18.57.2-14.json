@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-14",
+ "rule-digest": "dbd0684be112",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupCensus; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports",
+ "test-ref": "conformance:cases/13.18.57-TYPE/pb1299-two-control-headings-same-control; conformance:cases/13.18.57-TYPE/pb1299-two-control-footings-same-control; conformance:cases/13.18.57-TYPE/pb1299-control-heading-final-and-omitted; conformance:cases/13.18.57-TYPE/pb1299-control-footing-final-and-omitted; conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal",
+ "notes": "Duplicate CH and CF per operand are refused, including FINAL against the omitted spelling; comparing spellings rather than controls would compile those."
+}

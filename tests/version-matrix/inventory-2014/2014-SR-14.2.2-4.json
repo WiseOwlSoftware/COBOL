@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-4",
+ "rule-digest": "2689f480bf0a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReturningClause; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindLinkage; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/l1c22_returning_three_arms",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. A permission with three arms, one output line each: program definition R1, program prototype R2, method R3 and R4."
+}

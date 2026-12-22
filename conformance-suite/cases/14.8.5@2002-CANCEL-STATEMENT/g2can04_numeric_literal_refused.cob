@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2can04_numeric_literal_refused
-      *> rules: [2002-SR-14.8.5.2-2]
+      *> rules: [2002-SR-14.8.5.2-2, 2014-SR-14.9.5.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

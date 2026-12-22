@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.2.2-3",
+ "rule-digest": "4f1a9201bce1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenSubscriptArity; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenTableSubjectArity; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenTableSubjectRightmostAll",
+ "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb877-subscript-count-mismatch; conformance:cases/8.4.2.3-Subscripts/pb1016-constant-length-subscript-count; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-3; conformance:cases/VI.1@1985-INTRODUCTION-TO-THE-NUCLEUS-MODULE/1985-GR-VI_1_2-p2; conformance:cases/_unassigned/pb1029-table-all-subscript-count",
+ "notes": "§2014:8.4.1.2.2 SR3. Arms: too many subscripts refused (pb877-subscript-count-mismatch, COBOL2097; pb1029 for ALL); too few refused (pb1016-constant-length-subscript-count, COBOL2097); seven subscripts accepted (1985-GR-VI_1_2-p2, the lines from A7 (2,2,2,2,2,2,2)); order from most to least inclusive (2002-SR-8_4_1_2_2-3 prints B3, C1: reversed order changes them). An eighth dimension cannot be declared (pb1260, a §2014:13.18.38 rule). The SR5 exceptions are SR5's rows."
+}

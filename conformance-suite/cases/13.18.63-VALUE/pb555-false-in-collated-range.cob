@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb555-false-in-collated-range
-*> rules: [SR-13.18.63.3-27, SR-13.18.63.3-32]
+*> rules: [SR-13.18.63.3-27, SR-13.18.63.3-32, 2014-SR-13.18.63.2-22]
 *> source-format: free
 *> portable: unverified
 *>---

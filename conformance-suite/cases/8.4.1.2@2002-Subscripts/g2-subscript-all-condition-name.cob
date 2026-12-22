@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-subscript-all-condition-name
-      *> rules: [2002-SR-8.4.1.2.2-7]
+      *> rules: [2002-SR-8.4.1.2.2-7, 2014-SR-8.4.1.2.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

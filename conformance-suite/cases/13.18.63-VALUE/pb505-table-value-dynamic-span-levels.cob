@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb505-table-value-dynamic-span-levels
-*> rules: [SR-13.18.63.3-23]
+*> rules: [SR-13.18.63.3-23, 2014-SR-13.18.63.2-20]
 *> source-format: free
 *> portable: unverified
 *>---

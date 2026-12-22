@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.6-6",
+ "rule-digest": "59eeaa0e8460",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.6-6; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder",
+ "test-ref": "conformance:cases/14.9.10-DELETE/pb142_retry_open_sharing",
+ "notes": "§2014:A.4.6 item 6. Claimed: the RETRY phrase on a shared OPEN; the case changes if the statement did not retry and report the conflict."
+}

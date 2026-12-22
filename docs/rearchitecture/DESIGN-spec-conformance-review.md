@@ -1978,7 +1978,11 @@ RECORDS: `--check` runs `decide` over `tests/version-matrix/lineage-reads-<year>
 `own_reads`), and every stored own verdict (a verdict, no change record) of a rule whose read decides
 `own-verdict-from-pointer` is audited, whatever its notes say. It is held to the KEPT row's test of its OWN witnesses
 (kb/Work PB5675, `Witnesses.own_problems`: each `test-ref` a conformance-suite case that runs at the edition, of the kind
-the rule needs, a diagnosis only for a diagnosed kind or with the read's licence; and it must carry one). No pointer is
+the rule needs, a diagnosis only for a diagnosed kind or with the read's licence; and it must carry one). Such a row may
+since have been decided on its own text, so it may also rest on the two other things an own verdict of an edition rests
+on (kb/Work PB7883): a host test that names the edition among those it runs at, in an `[InlineData]` row or in its method
+name (`lineage_reads.host_test_runs_at`), for a rule that only a host can observe (an exit code, a full medium, a second run
+unit, the clock); and, with no test-ref, a derivation of its own, which `audit_derivations.py --check` judges. No pointer is
 read by the audit, as none is for a KEPT row: once recorded, the row stands on its own witness at its own edition. The
 notes' opening (`lineage_reads.OWN_SOURCE`, which `own_verdict` writes) is the record's PROVENANCE, held as `next.source`
 is for a KEPT record (`own_stored_errors`): the named record holds a read of the rule, a SAME its refuter UPHELD, of a rule

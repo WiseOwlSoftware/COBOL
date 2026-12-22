@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.7.2-2",
+ "rule-digest": "aa92eb6b8d97",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CceRelation; src/WiseOwl.Cobol.Frontend/Expressions/CtValue.cs#RelationalEquals",
+ "test-ref": "conformance:cases/7.3.7@2014-Constant-conditional-expression/2014-GR-7_3_7_2-2; conformance:cases/7.2.7@2002-CONSTANT-CONDITIONAL-EXPRESSION/g2cce01_nonnumeric_relation; conformance:cases/7.3.8-Constant-conditional-expression/GR-7_3_8_3-2",
+ "notes": "§2014:7.3.7.2 GR2. Equality by binary value, case-sensitive, alphanumeric and national, unequal lengths unequal: g2cce01_nonnumeric_relation and GR-7_3_8_3-2. No collating sequence is used: the placed program's >>IF stays unequal where PROGRAM COLLATING SEQUENCE makes the run-time IF equal (RUN-EQ, CCE-NE)."
+}

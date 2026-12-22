@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1378_leap_second_between_units
-*> rules: [SR-7.3.17.3-1]
-*> accept: {from: 2023}
+*> rules: [SR-7.3.17.3-1, 2014-SR-7.3.15.2-1, 2014-GR-7.3.15.3-1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO/IEC 1989:2023 7.3.17.3 SR1 (cite.py --check 7.3.17.3 "The LEAP-SECOND directive shall not be specified within a compilation

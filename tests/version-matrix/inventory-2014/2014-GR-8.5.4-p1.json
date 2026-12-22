@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.4-p1",
+ "rule-digest": "34e8d6ca23aa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#MoveClassifier",
+ "test-ref": "conformance:cases/8.5@2014-Data-description-and-representation/2014-GR-8_5_4-p1; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-1; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-3; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-4; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-5; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item",
+ "notes": "§2014:8.5.4 p1. Item 7 (tables of capacity zero): the G7 lines; dynamic-length item and group: the D and G2 lines. The other kinds: the 2002-GR-8_5_4 cases and dynamic_length_item."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.3-2",
+ "rule-digest": "2deabd82a1c3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#ConvertLine; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-2; conformance:cases/6-Reference-format/pb1493_floating_comment_fixed; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed; conformance:cases/6@2002-Reference-format/2002-GR-6-2-2",
+ "notes": "§2014:6.3.3 item 2. Under a source and a continuation indicator: words and separators (2002-GR-6-2-2, SR-6_3_4-2), comments (pb1493 inline comment on a continuation line), floating indicators (pb1359). Any of them dropped changes the output."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb61-sr6-udf-prototype-refmod
-*> rules: []
+*> rules: [2014-SR-8.4.2.2.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

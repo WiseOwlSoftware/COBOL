@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-22",
+ "rule-digest": "305bc8f1decd",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-22",
+ "test-ref": "conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo05_sequential_phrases_non_unit",
+ "notes": "§2014:A.3 item 22. CLOSE REEL or UNIT on a non-unit file: the status 07 lines of g2clo05 change if the phrase were refused or ignored without the status."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb445-search-all-sending-uses-index
-*> rules: [SR-14.9.37.3-10]
+*> rules: [SR-14.9.37.3-10, 2014-SR-14.9.34.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

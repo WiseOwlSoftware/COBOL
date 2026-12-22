@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `replacing-operand-content`
-- **Rule:** ISO [§2023:7.2.3.3 SR6](../../../standard/2023/clause-7/#7-2-3-3-sr6) / SR9–SR13; [§2023:7.2.4.3 SR3](../../../standard/2023/clause-7/#7-2-4-3-sr3) / SR5–SR7 / SR9 / SR10
+- **Rule:** ISO [§2023:7.2.3.3 SR6](../../../standard/2023/clause-7/#7-2-3-3-sr6) / SR9–SR13; [§2023:7.2.4.3 SR3](../../../standard/2023/clause-7/#7-2-4-3-sr3) / SR5–SR7 / SR9 / SR10; [§2002:7.1.2.2 SR9](../../../standard/2002/clause-7/#7-1-2-2-sr9); [§2014:7.2.2.2 SR9](../../../standard/2014/clause-7/#7-2-2-2-sr9)
 - **At `--std 85`:** [§1985:XII.2.3 SR3](../../../standard/1985/section-xii/#xii-2-3-sr3) / [§1985:XII.3.3 SR3](../../../standard/1985/section-xii/#xii-3-3-sr3) / [§1985:XII.2.3 SR9](../../../standard/1985/section-xii/#xii-2-3-sr9) / [§1985:XII.3.3 SR7](../../../standard/1985/section-xii/#xii-3-3-sr7) / [§1985:III.2](../../../standard/1985/section-iii/#iii-2) / [§1985:XII.2.3 SR8](../../../standard/1985/section-xii/#xii-2-3-sr8) / [§1985:XII.3.3 SR6](../../../standard/1985/section-xii/#xii-3-3-sr6)
 
-A REPLACING operand of a COPY or REPLACE statement breaks an operand syntax rule: pseudo-text-1 holds no text-word other than a separator comma or semicolon; partial-word-1 is not exactly one text-word, or partial-word-2 more than one; a partial-word is an alphanumeric, boolean or national literal; a compiler directive line is written inside an operand; or a text-word is longer than 65,535 characters.
+A REPLACING operand of a COPY or REPLACE statement breaks an operand syntax rule: pseudo-text-1 holds no text-word other than a separator comma or semicolon; partial-word-1 is not exactly one text-word, or partial-word-2 more than one; a partial-word is an alphanumeric, boolean or national literal; a compiler directive line is written inside an operand; or a text-word is longer than 65,535 characters. At COBOL-2002 and COBOL-2014 also: an identifier operand of COPY holds a function reference that is not intrinsic, an identifier of a format the rule does not list, or a subscript that is an arithmetic expression.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -29,11 +29,12 @@ An operand of the REPLACING phrase of a COPY statement, or of a REPLACE statemen
 - pseudo-text-1 holds nothing but a separator comma or semicolon. [§1985:XII.3.3 SR7](../../../standard/1985/section-xii/#xii-3-3-sr7): "Pseudo-text-1 must not consist entirely of a separator comma or a separator semicolon." ([§1985:XII.2.3 SR9](../../../standard/1985/section-xii/#xii-2-3-sr9) says the same of COPY);
 - partial-word-1 of a LEADING or TRAILING phrase is not exactly one text-word, partial-word-2 is more than one ([§2023:7.2.3.3 SR11](../../../standard/2023/clause-7/#7-2-3-3-sr11), SR12), or a partial-word is a literal (SR13);
 - a compiler directive line is written inside an operand ([§2023:7.2.3.3 SR10](../../../standard/2023/clause-7/#7-2-3-3-sr10));
-- a text-word is longer than 65,535 characters ([§2023:7.2.3.3 SR9](../../../standard/2023/clause-7/#7-2-3-3-sr9)).
+- a text-word is longer than 65,535 characters ([§2023:7.2.3.3 SR9](../../../standard/2023/clause-7/#7-2-3-3-sr9));
+- at COBOL-2002 and COBOL-2014, an identifier written as an operand of COPY without `==` ([§2002:7.1.2.2 SR9](../../../standard/2002/clause-7/#7-1-2-2-sr9), [§2014:7.2.2.2 SR9](../../../standard/2014/clause-7/#7-2-2-2-sr9)) holds a reference to a function that is not an intrinsic function of the edition; an address, object or method reference (`ADDRESS OF`, `NULL`, `SELF`, `SUPER`, `EXCEPTION-OBJECT`, `AS`, `::`); or a subscript that is an arithmetic expression other than an identifier plus or minus an integer.
 
 The message names the rule. Pseudo-text-1 must hold a word to match, since separators alone match nothing.
 
-To fix it, write the text-words to be replaced in pseudo-text-1, and keep directives and over-long words out of the operands.
+To fix it, write the text-words to be replaced in pseudo-text-1, and keep directives and over-long words out of the operands. Write an operand the identifier rule refuses as pseudo-text: `==FUNCTION MYFUNC (A)==`.
 <!-- /hand:cause -->
 
 ## Example

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pointer_data
-*> rules: [SR-13.18.60.3-9, GR-13.18.60.4-23]
-*> accept: [2002]
+*> rules: [SR-13.18.60.3-9, GR-13.18.60.4-23, 2014-GR-13.18.60.3-22,
+*>    2014-SR-13.18.60.2-9]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:13.18.60.4 / §2023:8.4.3.10 / §2023:14.9.39 — COBOL-2002 POINTER data (Phase 1).

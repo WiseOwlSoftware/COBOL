@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.8.1-5",
+ "rule-digest": "1af337ed7017",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format; src/WiseOwl.Cobol.Lowering/Verbs/NumericMove.cs#TryBuild",
+ "test-ref": "conformance:cases/14.6.8-Alignment-and-transfer-of-data-into/GR-14_6_8_2-5",
+ "notes": "§2014:14.6.8.1 rule 5. Delegation to the PICTURE editing rules: decimal alignment and insertion ([ 1,234.56]), high-order truncation ([34.5]), zero fill ([001234.560]), low-order truncation ([   0.0]). MATCH at 2014."
+}

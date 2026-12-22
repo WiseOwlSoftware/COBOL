@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_9_12_4-3
-      *> rules: [GR-14.9.12.4-3]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.12.4-3, 2014-GR-14.9.11.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.12.4 GR3 (DIVIDE statement). An output test: the

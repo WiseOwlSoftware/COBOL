@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_2_3-12
-      *> rules: [2002-GR-7.1.2.3-12]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.1.2.3-12, 2014-GR-7.2.2.3-12]
+      *> accept: [2002, 2014]
       *> files: [LONGTXT.cpy]
       *> source-format: fixed
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.9.2-2",
+ "rule-digest": "a0cda151ff2c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#organizationType; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
+ "test-ref": "conformance:cases/12.3.4.9@2002-ORGANIZATION-CLAUSE/g2org01_sequential_default_and_order",
+ "notes": "§2014:12.4.4.9.2 GR2. Predecessor-successor order as written (SEQ 1 ZZZZ, SEQ 2 AAAA, SEQ 3 SAME would change under any key or sorted order)."
+}

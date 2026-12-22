@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7201_figurative_national_any_length
-*> rules: [GR-8.3.3.6.4-1, GR-8.3.3.6.4-2, GR-8.3.3.6.4-6, GR-8.3.3.6.4-7]
+*> rules: [GR-8.3.3.6.4-1, GR-8.3.3.6.4-2, GR-8.3.3.6.4-6, GR-8.3.3.6.4-7,
+*>    2014-GR-13.18.2.3-1]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

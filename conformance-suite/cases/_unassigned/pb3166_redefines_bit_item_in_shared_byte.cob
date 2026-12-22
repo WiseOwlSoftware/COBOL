@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3166_redefines_bit_item_in_shared_byte
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-SR-13.18.44.2-15, 2014-GR-13.18.44.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

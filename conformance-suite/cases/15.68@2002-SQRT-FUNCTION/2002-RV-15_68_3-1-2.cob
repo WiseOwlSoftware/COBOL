@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_68_3-1-2
-      *> rules: [2002-RV-15.68.3-1]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.68.3-1, 2014-RV-15.78.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.68.3 RV1 (SQRT function). An output test: the program

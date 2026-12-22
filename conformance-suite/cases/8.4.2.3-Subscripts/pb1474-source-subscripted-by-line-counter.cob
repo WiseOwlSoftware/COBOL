@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1474-source-subscripted-by-line-counter
-*> rules: [SR-8.4.2.3.3-8]
+*> rules: [SR-8.4.2.3.3-8, 2014-SR-8.4.1.2.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.64.2-2",
+ "rule-digest": "abf3c1e4d6da",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalFDec",
+ "test-ref": "conformance:cases/15.68.3-Argument-rules/l1_numval_family_cap_discriminators; conformance:cases/15.67.3-Argument-rules/pb33_numval_family_digit_cap; conformance:cases/15.54@2002-NUMVAL-FUNCTION/pb5718_numval_family_31_digits_standard",
+ "notes": "A cap other than 31 significand digits changes the NVF-SIG31 value and SIG34 position. Arms: native: l1_numval_family_cap_discriminators; standard arithmetic: pb5718."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.10.3-1",
+ "rule-digest": "124f5134c0cd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Flush",
+ "test-ref": "conformance:cases/7.3.10@2014-EVALUATE-directive/2014-GR-7_3_10_3-1; conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_copy_replace; conformance:cases/7.3.13-EVALUATE/GR-7_3_13_4-1; conformance:cases/7.3-Compiler-directives/GR-7_3_4-1",
+ "notes": "§2014:7.3.10.3 GR1 \"Text-1 and text-2 are not part of the EVALUATE\". REPLACE and COPY REPLACING act on text words of text-1 (l1c07_evaldir_copy_replace) and of included text-2, and an >>EVALUATE line in library text is left alone (the placed case); REPLACE in omitted text does not act (l1c07); a directive line is not text words (GR-7_3_4-1, on >>IF); EVALUATE text inclusion (GR-7_3_13_4-1)."
+}

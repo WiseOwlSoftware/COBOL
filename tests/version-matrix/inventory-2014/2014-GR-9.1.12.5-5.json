@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.5-5",
+ "rule-digest": "801d6a5e5b16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteFile; src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#PermitsWrite; src/WiseOwl.Cobol.Runtime/IO/HostFile.cs#Probe; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#PermissionDenied",
+ "test-ref": "conformance:cases/9.1.12@2014-I-O-status/2014-GR-9_1_12_5-5; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb5815_print_file_not_read_back; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb5815_print_file_open_use_declarative; unit:FileAuthorityPresenceTests.OpenAWriteMode_PresentButNotWritable_Is37; unit:FileAuthorityPresenceTests.OpenInput_PresentAndObservableButNotReadable_Is37",
+ "notes": "§2014:9.1.12.5 GR5 \"A permanent error exists because an OPEN\". a) OUTPUT on a name that takes no write operations: the placed program (OPEN OUTPUT of the current directory, 37 for sequential, relative and indexed; a connector that ignored the permission would give another status) and, for EXTEND and OUTPUT on an unwritable file, OpenAWriteMode_PresentButNotWritable_Is37 (run at 2014 once it takes an edition). b) I-O: pb5815 PA OPEN I-O 37. c) INPUT: pb5815 PA OPEN INPUT 37 and OpenInput_PresentAndObservableButNotReadable_Is37."
+}

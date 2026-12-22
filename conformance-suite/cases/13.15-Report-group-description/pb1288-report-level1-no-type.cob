@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1288-report-level1-no-type
-*> rules: [SR-13.15.3-5, SR-13.8.5-p2]
+*> rules: [SR-13.15.3-5, SR-13.8.5-p2, 2014-SR-13.15.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

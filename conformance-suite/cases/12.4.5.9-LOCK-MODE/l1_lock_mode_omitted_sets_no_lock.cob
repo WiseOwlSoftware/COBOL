@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_lock_mode_omitted_sets_no_lock
-      *> rules: [GR-12.4.5.9.4-1, 2002-GR-12.3.4.8.3-1]
-      *> accept: [2002]
+      *> rules: [GR-12.4.5.9.4-1, 2002-GR-12.3.4.8.3-1,
+      *>    2014-GR-12.4.4.8.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.9.4 GR1 a) and b) 1. — LOCK MODE omitted: a

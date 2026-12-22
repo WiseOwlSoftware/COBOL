@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: udf_returning_every_category
-*> rules: [GR-8.4.3.2.4-1]
-*> accept: [2002]
+*> rules: [GR-8.4.3.2.4-1, 2014-GR-8.4.2.2.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -9,13 +9,13 @@
       *> the temporary data item is that specified by the description in the linkage section of the item
       *> specified in the RETURNING phrase of the procedure division header of the function prototype", and
       *> 14.2.2 SR5 places no category restriction on a function's RETURNING item. So a FLOAT, a BOOLEAN, a
-      *> data-pointer, an index and every shape of group result is a legal function-identifier, read by the
+      *> data-pointer and every shape of group result is a legal function-identifier (an index data item is not:
+      *> 2002:13.16.58.2 SR9 and 2014:13.18.60.2 SR10, pb7882-function-returning-index), read by the
       *> statements that admit its class and category. Each leg fails if its RETURNING category is refused or
       *> delivered wrongly:
       *>   FLT  - FLOAT-LONG 3 / 2 = 1.5 into PIC 9(4)V99: 000150.
       *>   BOOL - PIC 1(4) holding B"1010": MOVE gives 1010; B-NOT gives 0101 (8.8.2); B-AND B"1100" gives 1000.
       *>   BIT  - PIC 1 holding B"1": a simple boolean condition (8.8.4.3) over the function is true.
-      *>   IDX  - a USAGE INDEX result set to occurrence 3 equals an index data item set to 3 (8.8.4.2.13).
       *>   PTR  - a data-pointer result is NULL for one function and not NULL for the other (8.8.4.2.16).
       *>   RED  - a group with an internal REDEFINES: 1234 read both ways.
       *>   ODO  - an OCCURS DEPENDING group of 2 occurrences moves as its current extent, 3 characters "2XY"
@@ -54,21 +54,6 @@
            MOVE B"1" TO L-R.
            GOBACK.
        END FUNCTION UEVBIT.
-       IDENTIFICATION DIVISION.
-       FUNCTION-ID. UEVIDX.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 F-TBL.
-          05 F-EL PIC 9(2) OCCURS 5 INDEXED BY F-IX.
-       LINKAGE SECTION.
-       01 L-X PIC 9(4).
-       01 L-R USAGE INDEX.
-       PROCEDURE DIVISION USING L-X RETURNING L-R.
-       P.
-           SET F-IX TO 3.
-           SET L-R TO F-IX.
-           GOBACK.
-       END FUNCTION UEVIDX.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. UEVPNUL.
        DATA DIVISION.
@@ -144,7 +129,6 @@
            FUNCTION UEVFLT
            FUNCTION UEVBOOL
            FUNCTION UEVBIT
-           FUNCTION UEVIDX
            FUNCTION UEVPNUL
            FUNCTION UEVPSET
            FUNCTION UEVRED
@@ -154,9 +138,6 @@
        WORKING-STORAGE SECTION.
        01 WS-FIX PIC 9(4)V99.
        01 WS-B PIC 1(4).
-       01 WS-TBL.
-          05 WS-EL PIC 9(2) OCCURS 5 INDEXED BY WS-IX.
-       01 WS-DI USAGE INDEX.
        01 WS-RED.
           05 WS-RA PIC X(4).
           05 WS-RB REDEFINES WS-RA PIC 9(4).
@@ -176,10 +157,6 @@
            DISPLAY "AND=" WS-B.
            IF FUNCTION UEVBIT(3) DISPLAY "BIT=TRUE"
                ELSE DISPLAY "BIT=FALSE".
-           SET WS-IX TO 3.
-           SET WS-DI TO WS-IX.
-           IF FUNCTION UEVIDX(1) = WS-DI DISPLAY "IDX=EQ"
-               ELSE DISPLAY "IDX=NE".
            IF FUNCTION UEVPNUL(1) = NULL DISPLAY "PNUL=NULL"
                ELSE DISPLAY "PNUL=SET".
            IF FUNCTION UEVPSET(1) = NULL DISPLAY "PSET=NULL"

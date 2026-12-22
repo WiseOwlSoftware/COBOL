@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.60.3-10",
+ "rule-digest": "1102ed2ef4f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StorageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ElementaryByteWidth; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs; docs/CONFORMANCE.md#DOC-A.1-215",
+ "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-GR-13_18_60_3-10; conformance:cases/13.18.38-OCCURS/l1c20_occurs_dynamic_usage_per_occurrence; conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-GR-13_16_58_3-10; conformance:cases/15.50.4-Returned-value-rules/v59_length_agrees",
+ "notes": "§2014:13.18.60.3 GR10. Minimum configuration and sufficient storage: the lengths and signed maxima of l1c20_occurs_dynamic_usage_per_occurrence, 2002-GR-13_16_58_3-10 (to widen) and v59_length_agrees. Radix 10 digit image and sign representation of USAGE PACKED-DECIMAL: the placed program (implementor image, DOC-A.1-215)."
+}

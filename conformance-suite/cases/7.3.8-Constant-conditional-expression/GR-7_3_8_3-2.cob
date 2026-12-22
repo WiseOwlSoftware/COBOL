@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-7_3_8_3-2
-      *> rules: [GR-7.3.8.3-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.3.8.3-2, 2014-GR-7.3.7.2-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.3.8.3 GR2 (Constant conditional expression). An output

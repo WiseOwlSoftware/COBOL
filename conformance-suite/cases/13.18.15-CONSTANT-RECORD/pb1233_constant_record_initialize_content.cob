@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1233_constant_record_initialize_content
-*> rules: [GR-13.18.15.4-1]
+*> rules: [GR-13.18.15.4-1, 2014-GR-13.18.15.3-1]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

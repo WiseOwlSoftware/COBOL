@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-22",
+ "rule-digest": "9bb8a18fd7e4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CheckFalseValueDistinct; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CompareConditionValues; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#NumericLiteralValue",
+ "test-ref": "conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-22; conformance:cases/13.18.63-VALUE/pb555-false-equals-value; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-19; conformance:cases/13.18.63-VALUE/pb5181-false-value-figurative-equal-2002; conformance:cases/13.18.63-VALUE/pb555-false-in-collated-range; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr19-false-nat; conformance:cases/13.18.63-VALUE/pb7980-false-31-digits-equal; conformance:cases/13.18.63-VALUE/pb7980-false-float-in-range; conformance:cases/13.18.63-VALUE/pb7980_condition_values_exact",
+ "notes": "§2014:13.18.63.2 SR22. Arms: literal-4 equal to literal-2 refused, numeric, alphanumeric and to 31 digits; equal to a later occurrence refused (the placed case); a) inside a numeric range; b) inside an alphanumeric or national range of a known sequence; a value differing in the 31st digit accepted."
+}

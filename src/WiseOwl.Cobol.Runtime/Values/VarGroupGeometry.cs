@@ -80,6 +80,12 @@ internal sealed class VarGroupGeometry
         return v.Fixed[start..Math.Min(_fixedAt[to], v.Fixed.Length)];
     }
 
+    /// <summary>Everything the carrier's fixed run holds from atom <paramref name="from"/> on: the run after the last
+    /// corresponding item, whatever its length. Two methods of one slot may describe it at different lengths (ISO
+    /// §2023:9.3.8.2.3 asks two variable-length groups only to be compatible and their variable-length items to correspond), so a
+    /// carrier that crossed such a slot has the length its sender gave it, not the one the shape states.</summary>
+    public string FixedTail(CobolVarGroup v, int from) => v.Fixed[Math.Min(_fixedAt[from], v.Fixed.Length)..];
+
     /// <summary>The character count of atoms [<paramref name="from"/>, <paramref name="to"/>) in the fixed run.</summary>
     public int FixedChars(int from, int to) => _fixedAt[to] - _fixedAt[from];
 

@@ -17,7 +17,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// entries registered after its mark, so a reference in an IF condition belongs to the IF, not to an arm that binds
 /// later.</item>
 /// <item>A SCOPE CURSOR (<see cref="Cursor{T}"/>): <see cref="OperandEvaluations"/>, entered at zero per statement, and
-/// <see cref="ActiveMethodScope"/>, entered per procedure-table entry.</item>
+/// <see cref="ActiveMethodScope"/>, entered per procedure-table entry, and <see cref="ActiveClauseSubject"/>, entered per data description
+/// entry whose clause binds.</item>
 /// </list>
 /// Each unit's <see cref="DataBinder"/> holds one, because the statement walk, the reference resolver and the binder's
 /// own name lookup all reach it through the unit's binder (a class's methods bind through their half's binder).
@@ -55,7 +56,7 @@ internal sealed class ProcedureBindState
     ///   <item>a function-bearing subscript or reference-modifier segment's §2023:15.4 temporary store
     ///         (<c>StatementBinder.BindPositionTemporary</c>);</item>
     ///   <item>a function argument's held value and its object-property GETs, placed at the argument's position by
-    ///         <c>ArgumentOrder</c> (§2023:8.4.3.2.4 GR2).</item>
+    ///         <c>OperandOrder</c> (§2023:8.4.3.2.4 GR2).</item>
     /// </list>
     /// <para>⛔ ONE QUEUE, NOT TWO, AND THAT IS A CORRECTNESS REQUIREMENT rather than tidiness: the two kinds INTERLEAVE. A
     /// function subscript inside a user-function argument — <c>FUNCTION F(W-E(FUNCTION INTEGER(3)))</c> — registers the
@@ -93,6 +94,11 @@ internal sealed class ProcedureBindState
     /// lookup made while it is entered answers from the method first (§2023:11.7.4 GR5); the storage-claim resolution
     /// (<c>PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead</c>) enters it for the one method whose names it resolves.</summary>
     public Cursor<OoMethodDataScope?> ActiveMethodScope { get; } = new(null);
+
+    /// <summary>The subject of the data description entry whose clause is CURRENTLY being bound (<see cref="DataBinder.EnterEntryClauseOf"/>); null
+    /// while a statement binds. A data-name lookup made while it is entered takes the names of the groups above the subject as implicit
+    /// qualifiers (§2023:8.4.2.2.1 SR5; <c>SymbolTable.IdentifyDataName</c>).</summary>
+    public Cursor<DataItem?> ActiveClauseSubject { get; } = new(null);
 
     /// <summary>⛔ THE ONE CLAIM A RECEIVER-PLACING BINDER MAKES: each of <paramref name="receivers"/> is a
     /// RECEIVING operand of a statement whose emitter places each receiver's accessors itself where the statement identifies

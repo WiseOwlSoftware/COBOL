@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1001-next-page-not-first-line
-*> rules: [SR-13.18.35.3-7]
+*> rules: [SR-13.18.35.3-7, 2014-SR-13.18.35.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

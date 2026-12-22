@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2sw02_select_when_storage_sections_no_effect
-      *> rules: [2002-GR-13.16.49.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.49.3-2, 2014-SR-13.18.51.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.49.3 GR2 - "SELECT WHEN clauses of record

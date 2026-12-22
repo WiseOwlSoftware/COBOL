@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2exi10_exit_function_raising_unlisted_user_refused
-      *> rules: [2002-SR-14.8.13.2-3]
+      *> rules: [2002-SR-14.8.13.2-3, 2014-SR-14.9.13.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

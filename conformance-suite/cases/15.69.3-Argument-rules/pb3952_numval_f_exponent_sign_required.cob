@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3952_numval_f_exponent_sign_required
-*> rules: [AR-15.69.3-1, RV-15.95.4-1, DOC-A.1-90]
+*> rules: [AR-15.69.3-1, RV-15.95.4-1, DOC-A.1-90, 2014-AR-15.64.2-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.13.2-6",
+ "rule-digest": "0c918c6d0e04",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/EnclosingContext.cs#RefusedRaisingLastHere; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#EcBindRaising",
+ "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2_exit_raising_last_in_declarative; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2_exit_method_ends_method; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2-exit-raising-last-program-outside-decl; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2-exit-raising-last-method-outside-decl; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2-exit-raising-last-function-outside-decl",
+ "notes": "§2014:14.9.13.2 SR6. Arms: LAST accepted in a declarative (program and method cases); refused outside one in program, method and function forms (COBOL2103)."
+}

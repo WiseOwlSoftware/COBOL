@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.13",
+ "rule-digest": "0a0f223a7e7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateOfInteger",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_12; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_17-p2-2",
+ "notes": "§2014:15.6 Table 22 row 13. A wrong day base or calendar changes 16010101 16020101 20000229. Arms: value and integer argument: T22_12; integer type: probe only."
+}

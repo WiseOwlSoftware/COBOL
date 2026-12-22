@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1-p3",
+ "rule-digest": "8312d9613d0c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordNameRules.cs#ExternalRecordNameRules.Check",
+ "test-ref": "conformance:cases/8.4.1@2002-Uniqueness-of-reference/pb7730-external-record-name-in-two-programs; conformance:cases/8.4.1@2002-Uniqueness-of-reference/pb7730-external-record-name-two-as-literals; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-external-files-one-record-name; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-external-file-and-storage-record; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-one-external-file-two-records; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730_external_record_name_legal; conformance:cases/13.18.22-EXTERNAL/pb7730_external_record_two_data_names; conformance:cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated",
+ "notes": "§2014:8.4.1 p3. An external record's name names no other external item: two programs, AS literals, two files, file and storage, two records of one file (the pb7730 refusals); legal forms stay legal (the pb7730 accept cases). Global sentence: pb5073 (COBOL6862)."
+}

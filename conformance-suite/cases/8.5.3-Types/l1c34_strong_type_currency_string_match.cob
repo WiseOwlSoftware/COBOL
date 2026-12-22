@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c34_strong_type_currency_string_match
-      *> rules: [GR-8.5.3.1-1]
-      *> accept: [2002]
+      *> rules: [GR-8.5.3.1-1, 2014-GR-8.5.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

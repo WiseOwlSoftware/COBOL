@@ -24,16 +24,16 @@
 *> A numeric function states no representation (15.2 4), 15.4.1), so the owner's determination for the literal
 *> is the one for the value: its digits, with neither sign nor decimal point. The group formals below hold one
 *> PIC X(5) item, so the record is left-aligned and space filled to the right (14.6.8.5). N = -15, M = -1.5.
-*> EXPECTED OUTPUT, derived (C: CALL ... AS NESTED, the formal known; D: a Format-1 CALL, the formal
-*> unseen by the activating element; I: the INVOKE lane):
+*> EXPECTED OUTPUT, derived (C: CALL ... AS NESTED; I: the INVOKE lane. A CALL that names no prototype takes no
+*> function-identifier, 14.9.4.3 SR3; its --permissive lane is conformance-test FormatOneVendorCallPermissiveTests):
 *>   n:1  BY CONTENT FUNCTION MIN(N 3)   -> value -15  -> [15   ]
 *>   n:2  BY CONTENT FUNCTION MIN(M 3)   -> value -1.5 -> [15   ]
 *>   n:3  BY CONTENT FUNCTION INTEGER(M) -> value -2   -> [2    ]
 *>   n:4  BY CONTENT FUNCTION MAX(N 3)   -> value 3    -> [3    ] (unsigned, the control)
 *>   n:5  BY CONTENT FUNCTION LENGTH(VG) -> value 5    -> [5    ] (VG is a variable-length group: 2 + CNT 3; the binder lowers
 *>        the call to an arithmetic sum, which is still the function-identifier's value and no arithmetic expression)
-*> for each of C, D and I. Before the fix C refused every one (COBOL1688), D showed the 38-digit zoned image of
-*> the value cell (zeros in the first five positions) and I the temporary's own signed text (-15, -1.5, -2).
+*> for each of C and I. Before the fix C refused every one (COBOL1688) and I showed the temporary's own signed text
+*> (-15, -1.5, -2).
 IDENTIFICATION DIVISION.
 CLASS-ID. PB3613K INHERITS FROM BASE.
 ENVIRONMENT DIVISION.
@@ -77,11 +77,6 @@ MAIN.
     CALL "PB3613X" AS NESTED USING BY CONTENT FUNCTION INTEGER(M)
     CALL "PB3613X" AS NESTED USING BY CONTENT FUNCTION MAX(N 3)
     CALL "PB3613X" AS NESTED USING BY CONTENT FUNCTION LENGTH(VG)
-    CALL "PB3613W" USING BY CONTENT FUNCTION MIN(N 3)
-    CALL "PB3613W" USING BY CONTENT FUNCTION MIN(M 3)
-    CALL "PB3613W" USING BY CONTENT FUNCTION INTEGER(M)
-    CALL "PB3613W" USING BY CONTENT FUNCTION MAX(N 3)
-    CALL "PB3613W" USING BY CONTENT FUNCTION LENGTH(VG)
     INVOKE PB3613K "NEW" RETURNING O
     INVOKE O "MX" USING BY CONTENT FUNCTION MIN(N 3)
     INVOKE O "MX" USING BY CONTENT FUNCTION MIN(M 3)
@@ -100,15 +95,4 @@ PROCEDURE DIVISION USING LX.
     DISPLAY "C:X [" LXA "]"
     GOBACK.
 END PROGRAM PB3613X.
-
-IDENTIFICATION DIVISION.
-PROGRAM-ID. PB3613W.
-DATA DIVISION.
-LINKAGE SECTION.
-01 LX.
-   05 LXA PIC X(5).
-PROCEDURE DIVISION USING LX.
-    DISPLAY "D:X [" LXA "]"
-    GOBACK.
-END PROGRAM PB3613W.
 END PROGRAM PB3613M.

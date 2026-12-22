@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-XII_2_3-6
-      *> rules: [1985-SR-XII.2.3-6]
+      *> rules: [1985-SR-XII.2.3-6, 2014-SR-7.2.2.2-10]
       *> files: [PB5085LB.cpy]
       *> source-format: fixed
       *> portable: unverified

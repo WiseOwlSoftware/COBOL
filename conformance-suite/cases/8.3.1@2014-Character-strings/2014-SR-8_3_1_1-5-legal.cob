@@ -1,0 +1,189 @@
+      *>--- conformance-case
+      *> id: 2014-SR-8_3_1_1-5-legal
+      *> rules: [2014-SR-8.3.1.1-5]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:8.3.1.1 SR5 (Character-strings). An output test: the
+      *> program must translate and run at 2014 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by inventory-2014 r5 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. N14ALLFN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SOURCE-COMPUTER. ABS.
+       OBJECT-COMPUTER. YEAR-TO-YYYY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 ABS PIC X VALUE "A".
+       01 ACOS PIC X VALUE "A".
+       01 ANNUITY PIC X VALUE "A".
+       01 ASIN PIC X VALUE "A".
+       01 ATAN PIC X VALUE "A".
+       01 BOOLEAN-OF-INTEGER PIC X VALUE "A".
+       01 BYTE-LENGTH PIC X VALUE "A".
+       01 CHAR PIC X VALUE "A".
+       01 CHAR-NATIONAL PIC X VALUE "A".
+       01 COMBINED-DATETIME PIC X VALUE "A".
+       01 COS PIC X VALUE "A".
+       01 CURRENT-DATE PIC X VALUE "A".
+       01 DATE-OF-INTEGER PIC X VALUE "A".
+       01 DATE-TO-YYYYMMDD PIC X VALUE "A".
+       01 DAY-OF-INTEGER PIC X VALUE "A".
+       01 DAY-TO-YYYYDDD PIC X VALUE "A".
+       01 DISPLAY-OF PIC X VALUE "A".
+       01 E PIC X VALUE "A".
+       01 EXCEPTION-FILE PIC X VALUE "A".
+       01 EXCEPTION-FILE-N PIC X VALUE "A".
+       01 EXCEPTION-LOCATION PIC X VALUE "A".
+       01 EXCEPTION-LOCATION-N PIC X VALUE "A".
+       01 EXCEPTION-STATEMENT PIC X VALUE "A".
+       01 EXCEPTION-STATUS PIC X VALUE "A".
+       01 EXP PIC X VALUE "A".
+       01 EXP10 PIC X VALUE "A".
+       01 FACTORIAL PIC X VALUE "A".
+       01 FORMATTED-CURRENT-DATE PIC X VALUE "A".
+       01 FORMATTED-DATE PIC X VALUE "A".
+       01 FORMATTED-DATETIME PIC X VALUE "A".
+       01 FORMATTED-TIME PIC X VALUE "A".
+       01 FRACTION-PART PIC X VALUE "A".
+       01 HIGHEST-ALGEBRAIC PIC X VALUE "A".
+       01 INTEGER PIC X VALUE "A".
+       01 INTEGER-OF-BOOLEAN PIC X VALUE "A".
+       01 INTEGER-OF-DATE PIC X VALUE "A".
+       01 INTEGER-OF-DAY PIC X VALUE "A".
+       01 INTEGER-OF-FORMATTED-DATE PIC X VALUE "A".
+       01 INTEGER-PART PIC X VALUE "A".
+       01 LOCALE-COMPARE PIC X VALUE "A".
+       01 LOCALE-DATE PIC X VALUE "A".
+       01 LOCALE-TIME PIC X VALUE "A".
+       01 LOCALE-TIME-FROM-SECONDS PIC X VALUE "A".
+       01 LOG PIC X VALUE "A".
+       01 LOG10 PIC X VALUE "A".
+       01 LOWER-CASE PIC X VALUE "A".
+       01 LOWEST-ALGEBRAIC PIC X VALUE "A".
+       01 MAX PIC X VALUE "A".
+       01 MEAN PIC X VALUE "A".
+       01 MEDIAN PIC X VALUE "A".
+       01 MIDRANGE PIC X VALUE "A".
+       01 MIN PIC X VALUE "A".
+       01 MOD PIC X VALUE "A".
+       01 NATIONAL-OF PIC X VALUE "A".
+       01 NUMVAL PIC X VALUE "A".
+       01 NUMVAL-C PIC X VALUE "A".
+       01 NUMVAL-F PIC X VALUE "A".
+       01 ORD PIC X VALUE "A".
+       01 ORD-MAX PIC X VALUE "A".
+       01 ORD-MIN PIC X VALUE "A".
+       01 PI PIC X VALUE "A".
+       01 PRESENT-VALUE PIC X VALUE "A".
+       01 RANGE PIC X VALUE "A".
+       01 REM PIC X VALUE "A".
+       01 REVERSE PIC X VALUE "A".
+       01 SECONDS-FROM-FORMATTED-TIME PIC X VALUE "A".
+       01 SECONDS-PAST-MIDNIGHT PIC X VALUE "A".
+       01 SIN PIC X VALUE "A".
+       01 SQRT PIC X VALUE "A".
+       01 STANDARD-COMPARE PIC X VALUE "A".
+       01 STANDARD-DEVIATION PIC X VALUE "A".
+       01 TAN PIC X VALUE "A".
+       01 TEST-DATE-YYYYMMDD PIC X VALUE "A".
+       01 TEST-DAY-YYYYDDD PIC X VALUE "A".
+       01 TEST-FORMATTED-DATETIME PIC X VALUE "A".
+       01 TEST-NUMVAL PIC X VALUE "A".
+       01 TEST-NUMVAL-C PIC X VALUE "A".
+       01 TEST-NUMVAL-F PIC X VALUE "A".
+       01 TRIM PIC X VALUE "A".
+       01 UPPER-CASE PIC X VALUE "A".
+       01 VARIANCE PIC X VALUE "A".
+       01 WHEN-COMPILED PIC X VALUE "A".
+       01 YEAR-TO-YYYY PIC X VALUE "A".
+       PROCEDURE DIVISION.
+           IF ABS NOT = "A" DISPLAY "BAD".
+           IF ACOS NOT = "A" DISPLAY "BAD".
+           IF ANNUITY NOT = "A" DISPLAY "BAD".
+           IF ASIN NOT = "A" DISPLAY "BAD".
+           IF ATAN NOT = "A" DISPLAY "BAD".
+           IF BOOLEAN-OF-INTEGER NOT = "A" DISPLAY "BAD".
+           IF BYTE-LENGTH NOT = "A" DISPLAY "BAD".
+           IF CHAR NOT = "A" DISPLAY "BAD".
+           IF CHAR-NATIONAL NOT = "A" DISPLAY "BAD".
+           IF COMBINED-DATETIME NOT = "A" DISPLAY "BAD".
+           IF COS NOT = "A" DISPLAY "BAD".
+           IF CURRENT-DATE NOT = "A" DISPLAY "BAD".
+           IF DATE-OF-INTEGER NOT = "A" DISPLAY "BAD".
+           IF DATE-TO-YYYYMMDD NOT = "A" DISPLAY "BAD".
+           IF DAY-OF-INTEGER NOT = "A" DISPLAY "BAD".
+           IF DAY-TO-YYYYDDD NOT = "A" DISPLAY "BAD".
+           IF DISPLAY-OF NOT = "A" DISPLAY "BAD".
+           IF E NOT = "A" DISPLAY "BAD".
+           IF EXCEPTION-FILE NOT = "A" DISPLAY "BAD".
+           IF EXCEPTION-FILE-N NOT = "A" DISPLAY "BAD".
+           IF EXCEPTION-LOCATION NOT = "A" DISPLAY "BAD".
+           IF EXCEPTION-LOCATION-N NOT = "A" DISPLAY "BAD".
+           IF EXCEPTION-STATEMENT NOT = "A" DISPLAY "BAD".
+           IF EXCEPTION-STATUS NOT = "A" DISPLAY "BAD".
+           IF EXP NOT = "A" DISPLAY "BAD".
+           IF EXP10 NOT = "A" DISPLAY "BAD".
+           IF FACTORIAL NOT = "A" DISPLAY "BAD".
+           IF FORMATTED-CURRENT-DATE NOT = "A" DISPLAY "BAD".
+           IF FORMATTED-DATE NOT = "A" DISPLAY "BAD".
+           IF FORMATTED-DATETIME NOT = "A" DISPLAY "BAD".
+           IF FORMATTED-TIME NOT = "A" DISPLAY "BAD".
+           IF FRACTION-PART NOT = "A" DISPLAY "BAD".
+           IF HIGHEST-ALGEBRAIC NOT = "A" DISPLAY "BAD".
+           IF INTEGER NOT = "A" DISPLAY "BAD".
+           IF INTEGER-OF-BOOLEAN NOT = "A" DISPLAY "BAD".
+           IF INTEGER-OF-DATE NOT = "A" DISPLAY "BAD".
+           IF INTEGER-OF-DAY NOT = "A" DISPLAY "BAD".
+           IF INTEGER-OF-FORMATTED-DATE NOT = "A" DISPLAY "BAD".
+           IF INTEGER-PART NOT = "A" DISPLAY "BAD".
+           IF LOCALE-COMPARE NOT = "A" DISPLAY "BAD".
+           IF LOCALE-DATE NOT = "A" DISPLAY "BAD".
+           IF LOCALE-TIME NOT = "A" DISPLAY "BAD".
+           IF LOCALE-TIME-FROM-SECONDS NOT = "A" DISPLAY "BAD".
+           IF LOG NOT = "A" DISPLAY "BAD".
+           IF LOG10 NOT = "A" DISPLAY "BAD".
+           IF LOWER-CASE NOT = "A" DISPLAY "BAD".
+           IF LOWEST-ALGEBRAIC NOT = "A" DISPLAY "BAD".
+           IF MAX NOT = "A" DISPLAY "BAD".
+           IF MEAN NOT = "A" DISPLAY "BAD".
+           IF MEDIAN NOT = "A" DISPLAY "BAD".
+           IF MIDRANGE NOT = "A" DISPLAY "BAD".
+           IF MIN NOT = "A" DISPLAY "BAD".
+           IF MOD NOT = "A" DISPLAY "BAD".
+           IF NATIONAL-OF NOT = "A" DISPLAY "BAD".
+           IF NUMVAL NOT = "A" DISPLAY "BAD".
+           IF NUMVAL-C NOT = "A" DISPLAY "BAD".
+           IF NUMVAL-F NOT = "A" DISPLAY "BAD".
+           IF ORD NOT = "A" DISPLAY "BAD".
+           IF ORD-MAX NOT = "A" DISPLAY "BAD".
+           IF ORD-MIN NOT = "A" DISPLAY "BAD".
+           IF PI NOT = "A" DISPLAY "BAD".
+           IF PRESENT-VALUE NOT = "A" DISPLAY "BAD".
+           IF RANGE NOT = "A" DISPLAY "BAD".
+           IF REM NOT = "A" DISPLAY "BAD".
+           IF REVERSE NOT = "A" DISPLAY "BAD".
+           IF SECONDS-FROM-FORMATTED-TIME NOT = "A" DISPLAY "BAD".
+           IF SECONDS-PAST-MIDNIGHT NOT = "A" DISPLAY "BAD".
+           IF SIN NOT = "A" DISPLAY "BAD".
+           IF SQRT NOT = "A" DISPLAY "BAD".
+           IF STANDARD-COMPARE NOT = "A" DISPLAY "BAD".
+           IF STANDARD-DEVIATION NOT = "A" DISPLAY "BAD".
+           IF TAN NOT = "A" DISPLAY "BAD".
+           IF TEST-DATE-YYYYMMDD NOT = "A" DISPLAY "BAD".
+           IF TEST-DAY-YYYYDDD NOT = "A" DISPLAY "BAD".
+           IF TEST-FORMATTED-DATETIME NOT = "A" DISPLAY "BAD".
+           IF TEST-NUMVAL NOT = "A" DISPLAY "BAD".
+           IF TEST-NUMVAL-C NOT = "A" DISPLAY "BAD".
+           IF TEST-NUMVAL-F NOT = "A" DISPLAY "BAD".
+           IF TRIM NOT = "A" DISPLAY "BAD".
+           IF UPPER-CASE NOT = "A" DISPLAY "BAD".
+           IF VARIANCE NOT = "A" DISPLAY "BAD".
+           IF WHEN-COMPILED NOT = "A" DISPLAY "BAD".
+           IF YEAR-TO-YYYY NOT = "A" DISPLAY "BAD".
+           DISPLAY "OK".
+           STOP RUN.

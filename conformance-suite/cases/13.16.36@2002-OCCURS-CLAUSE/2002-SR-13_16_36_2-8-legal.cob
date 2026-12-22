@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_36_2-8-legal
-      *> rules: [2002-SR-13.16.36.2-8]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.36.2-8, 2014-SR-13.18.38.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.36.2 SR8 (OCCURS clause). An output test: the

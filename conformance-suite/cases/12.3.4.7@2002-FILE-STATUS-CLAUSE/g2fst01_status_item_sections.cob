@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2fst01_status_item_sections
-      *> rules: [2002-SR-12.3.4.7.2-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-12.3.4.7.2-2, 2014-SR-12.4.4.7.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

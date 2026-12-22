@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c13_if_directive_multiline_texts
-      *> rules: [SR-7.3.16.3-6]
-      *> accept: [2002]
+      *> rules: [SR-7.3.16.3-6, 2014-SR-7.3.14.2-6, 2014-GR-7.3.14.3-2,
+      *>    2014-GR-7.3.14.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:7.3.16.3 SR6 — multi-line text-1/text-2 holding directives

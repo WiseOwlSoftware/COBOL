@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_read_into_unsuccessful
-      *> rules: [GR-14.9.30.4-4, GR-14.9.30.4-5]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.30.4-4, GR-14.9.30.4-5, 2014-GR-14.9.29.3-4]
+      *> accept: {from: 2014}
       *> requires: [A.4.12]
       *> source-format: fixed
       *>---

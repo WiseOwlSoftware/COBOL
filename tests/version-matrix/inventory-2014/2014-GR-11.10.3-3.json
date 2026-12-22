@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.10.3-3",
+ "rule-digest": "bae7ca60fec2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/l1c21_initial_program_state; conformance:cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested",
+ "notes": "§2014:11.10.3 GR3. Own data: l1c21_initial_program_state second \"E 1\"; own file connector: same line status 00 (41 if left open); contained data: second \"F 1\"; contained file connector and indirect containment: l1c15_initial_container_resets_nested PASS 2 \"E FS=00\" and \"F I= 1\"."
+}

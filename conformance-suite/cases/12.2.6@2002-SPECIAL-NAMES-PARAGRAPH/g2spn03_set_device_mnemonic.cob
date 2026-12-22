@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2spn03_set_device_mnemonic
-      *> rules: [2002-SR-12.2.6.2-7]
+      *> rules: [2002-SR-12.2.6.2-7, 2014-SR-12.3.6.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.6.3-1",
+ "rule-digest": "31118d0751ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryPublication.cs#EntryUnitsOf",
+ "test-ref": "conformance:wiseowl/cases/10.6@2014-COBOL-compilation-group/2014-GR-10_6_3-1",
+ "notes": "§2014:10.6.3 GR1. Information published by a program prototype and a function prototype compiled alone binds a caller that has only the REPOSITORY specifiers (the wiseowl case; without the build step it is refused COBOL5962)."
+}

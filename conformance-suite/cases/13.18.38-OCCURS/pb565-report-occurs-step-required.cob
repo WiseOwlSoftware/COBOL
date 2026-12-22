@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb565-report-occurs-step-required
-*> rules: [SR-13.18.38.3-16, SR-13.18.38.3-25]
+*> rules: [SR-13.18.38.3-16, SR-13.18.38.3-25, 2014-SR-13.18.38.2-25]
 *> source-format: free
 *> portable: unverified
 *>---

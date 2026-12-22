@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-function-prototype-name-sources
-      *> rules: [2002-SR-8.4.2.2.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.2.2-3, 2014-SR-8.4.2.2.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.2.2 SR3 - "Function-prototype-name-1 shall be the

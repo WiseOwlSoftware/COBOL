@@ -316,6 +316,7 @@ public render entries save and restore, so the mid-render default-receiver call 
 | `RuntimeRefs` | the typed runtime catalogue (§3) |
 | `NameAllocator` | C#-identifier generation (SSOT §2) |
 | `GroupAtomTable` | the ONE place an ISO §2023:8.5.1.12 atom array enters the emitted module: one per run unit, on `EmitContext.Atoms`; each distinct array is a `static readonly` field of the module's `__GroupAtoms` class, every use names the field, and the runtime caches its pair plans on the arrays' references |
+| `MethodResolutionTable` | the ONE place what a typed INVOKE states of itself for the class of the object to resolve (`InvocationMatch`, a runtime `MethodInvocation`) and the returning descriptions a class selects among its methods by enter the emitted module: one per run unit; each distinct value is a `static readonly` field of the module's `__MethodResolution` class (OO_DESIGN, "Method resolution") |
 
 OO orchestration is bind orchestration (`BinderDriver.Bind`); `ProgramEmitter` emits the already-bound
 class/factory/interface units.

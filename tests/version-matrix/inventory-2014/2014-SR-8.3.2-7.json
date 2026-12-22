@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.2-7",
+ "rule-digest": "64100b25e09b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#COLON; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#COLONCOLON",
+ "test-ref": "conformance:cases/8.3@2014-Lexical-elements/2014-SR-8_3_2-7; conformance:cases/8.3.5-Separators/l1c17_colon_separator; conformance:cases/8.4.2.4@2002-INLINE-METHOD-INVOCATION/2002-GR-8_4_2_4_3-1; conformance:cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-7",
+ "notes": "§2014:8.3.2 SR7. Colon as separator: l1c17_colon_separator (W-S(2:3), W-S(3:)), 2002-SR-8_3_2-7. The invocation operator is not that separator: 2002-GR-8_4_2_4_3-1. Required where the general format shows it: the placed refusal, a reference modifier without its colon (COBOL2096, read as two subscripts)."
+}

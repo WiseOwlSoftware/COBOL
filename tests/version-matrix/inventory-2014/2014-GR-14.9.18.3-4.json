@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.18.3-4",
+ "rule-digest": "a374f6986a5b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitParagraphBody; src/WiseOwl.Cobol.Lowering/EmitterState.cs#TransferOutNodes",
+ "test-ref": "conformance:cases/14.9.19-IF/pb414_next_sentence_last_sentence_inline; conformance:cases/14.9.19-IF/GR-14_9_19_4-4; conformance:cases/14.8.18@2002-IF-STATEMENT/pb5723_if_next_sentence_archaic",
+ "notes": "Arms: control leaves the sentence past the rest of it (pb414 prints only GR4-IT 1; a CONTINUE reading prints more iterations); ELSE ignored (no ELSE-TAKEN in GR-14_9_19_4-4). pb414 matched at 2014; header is 2002."
+}

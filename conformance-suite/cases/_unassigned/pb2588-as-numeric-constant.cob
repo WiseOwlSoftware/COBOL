@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2588-as-numeric-constant
-*> rules: []
+*> rules: [2014-SR-11.10.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

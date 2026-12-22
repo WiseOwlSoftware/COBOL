@@ -36,7 +36,7 @@ public sealed class SetNodesTests
                    SET IX1 TO 1.
                    SET IX1 IX2 UP BY 2.
                    SET IXD TO IX1.
-                   SET IX2 DOWN BY IXD.
+                   SET IX2 DOWN BY 1.
                    SET IX1 DOWN BY N.
                    SET IX1 TO N.
                    SET SW1 TO ON.

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb2507_function_result_decimal_comma
-      *> rules: []
+      *> rules: [2014-AR-15.63.2-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

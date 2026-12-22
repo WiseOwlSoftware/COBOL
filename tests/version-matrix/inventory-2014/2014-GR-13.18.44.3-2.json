@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.44.3-2",
+ "rule-digest": "a2e120fc819d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#PlaceForItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#BuildBackingPath",
+ "test-ref": "conformance:cases/13.18.44-REDEFINES/SR-13_18_44_3-10; conformance:cases/13.18.44-REDEFINES/SR-13_18_44_3-11",
+ "notes": "§2014:13.18.44.3 GR2. B-NUM, C-1 and C-2 read the one area, and ADD 1 TO B-NUM is read back through A-PART; a separate copy for any name would change the output."
+}

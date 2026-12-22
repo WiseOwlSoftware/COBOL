@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.2-4",
+ "rule-digest": "bb6a79f2ae93",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#LPAREN; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#RPAREN; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#PIC_STRING; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#OnDefaultLParen; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand",
+ "test-ref": "conformance:cases/8.3.5-Separators/l1c17_parentheses_balanced; conformance:cases/8.3.5-Separators/l1c17-paren-unclosed; conformance:cases/8.3.5-Separators/l1c17-paren-extra-close; conformance:cases/8.3.5-Separators/l1c17-paren-not-delimiting; conformance:cases/8.4.2.4@2002-INLINE-METHOD-INVOCATION/2002-GR-8_4_2_4_3-1; conformance:cases/15.3-Arguments/pb4635_parenthesized_boolean_argument",
+ "notes": "§2014:8.3.2 SR4. Balanced parentheses delimit subscripts, function arguments, reference modifiers, arithmetic and conditions, with the picture and pseudo-text exceptions (l1c17 balanced); method arguments (2002-GR-8_4_2_4_3-1); boolean expressions (pb4635). Unclosed, extra and non-delimiting parentheses refused (the three l1c17 refusals)."
+}

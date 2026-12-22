@@ -281,6 +281,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// (§2023:13.18.33.4 GR3) and which the READ or WRITE that follows replaces or sends anyway. Registered ONLY for such a file.</summary>
     private ImmutableArray<EmitStmt> RecordFormatRegistration(EmitBuilder b, FileModel file)
     {
+        if (file.ConvertsByStatementOperand) return OperandItemsRegistration(b, file);
         if (!file.TranslatesByRecord) return [];
         // A file with no record description entry formats each statement's INTO or FROM operand entry (§2002:13.16.22.3 GR2c): one plan for each, the statement
         // naming its own by the key of the plan (two entries formatted alike share one); with no such statement the file has no record to translate.
@@ -318,6 +319,20 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         return list.ToImmutable();
     }
 
+    /// <summary>The entries of the WRITE FROM and REWRITE FROM operands a file with a CODE-SET clause and no record description entry converts item by item
+    /// (<see cref="FileModel.ConvertsByStatementOperand"/>; ISO §2023:13.18.13.4 GR4), told to the connector beside the alphabet (<see cref="CodeSetRegistration"/>), which
+    /// converts the record of every other statement whole. None when every operand holds only items of usage display.</summary>
+    private ImmutableArray<EmitStmt> OperandItemsRegistration(EmitBuilder b, FileModel file)
+    {
+        var entries = file.StatementFormatEntries.DistinctBy(OperandEntryKey).ToList();
+        if (entries.Count == 0) return [];
+        var create = RuntimeRefs.RecordFormat.ByStatementOperand;
+        var format = b.Call(create, null, b.Constant(RuntimeRefs.Types.RecordFormatKinds, (int)RecordFormatKinds.None),
+            b.ArrayInit(Str, [.. entries.Select(e => (EmitExpr)b.Constant(Str, OperandEntryKey(e)))]),
+            b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. entries.Select(e => Plan(b, RecordPlans.Of(e), FileModel.IsNationalRecord(e), byStatement: true))]), b.Omitted(create, 3));
+        return [b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordFormat, null, Key(b, file), format))];
+    }
+
     /// <summary>The index, among the file's written record description entries, of the one a WRITE or REWRITE of record-name-1 names, or null when the
     /// statement selects its entry by the SELECT WHEN conditions: the FILE phrase's statement always does (§2023:13.18.51.4 GR2: the clauses have effect
     /// for "REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase"), and so does every statement at <c>--std 2002</c>
@@ -334,7 +349,8 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     }
 
     /// <summary>The statements a READ, WRITE or REWRITE of a file with a FORMAT clause and no record description entry makes just before it executes, naming the entry
-    /// of its INTO or FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c1, c2): the index the binder gave the operand among
+    /// of its INTO or FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c1, c2), and a WRITE or REWRITE of one with a CODE-SET clause alone, naming the FROM
+    /// operand's (§2023:13.18.13.4 GR4): the index the binder gave the operand among
     /// <see cref="FileModel.StatementFormatEntries"/>, told to the runtime as the key of its plan (<see cref="OperandEntryKey"/>); a WRITE or REWRITE whose operand holds an
     /// OCCURS DEPENDING ON table of a data item outside the entry also tells it the value, which the statement reads in the program it executes in. None for every other statement.</summary>
     /// <param name="writes">Whether the statement puts the record on the medium: a READ reads the occurrences from the length of the record.</param>
@@ -343,7 +359,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         if (statementEntry is not { } index) return [];
         var entry = file.StatementFormatEntries[index];
         EmitStmt named = b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandEntry, null, Key(b, file), b.Constant(Str, OperandEntryKey(entry))));
-        if (!writes || RecordPlans.Of(entry).OutsideCount is not { } count || places.Of(count) is not { } place) return [named];
+        if (!writes || file.ConvertsByStatementOperand || RecordPlans.Of(entry).OutsideCount is not { } count || places.Of(count) is not { } place) return [named];
         return [named, b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandOutsideCount, null, Key(b, file), new NumNodes(b).HostInt32(Places.CountRead(place))))];
     }
 

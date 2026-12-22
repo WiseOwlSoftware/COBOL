@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.3.1.3.3-p1",
+ "rule-digest": "7eda025b6ff0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#NumericRenderer.IntermediateRoundingOf",
+ "test-ref": "conformance:cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/2014-GR-8_8_1_3_1_3_3-p1; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb5575-rt-std-arith-prohibited-exact-32-digits",
+ "notes": "§2014:8.8.1.3.1.3.3 p1. An inexact quotient and a 33-digit sum raise EC-SIZE-TRUNCATION, an exact quotient does not: this case. An exact 32-digit value: pb5575-rt-std-arith-prohibited-exact-32-digits."
+}

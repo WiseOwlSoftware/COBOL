@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2tn05_with_location
-      *> rules: [2002-GR-7.2.19.3-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.2.19.3-5, 2014-RV-15.27-p1, 2014-RV-15.28-p1,
+      *>    2014-DOC-A.1-186, 2014-GR-7.3.20.3-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.19.3 GR5 - "If the LOCATION phrase is specified, all

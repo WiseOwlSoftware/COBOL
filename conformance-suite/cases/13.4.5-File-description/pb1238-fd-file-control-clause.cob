@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1238-fd-file-control-clause
-*> rules: [SR-13.4.5.3-5, FMT-13.4.5.2]
+*> rules: [SR-13.4.5.3-5, FMT-13.4.5.2, 2014-FMT-13.4.4.1]
 *> source-format: free
 *> portable: unverified
 *>---

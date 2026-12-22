@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5640-function-arg-bit-refmod-data-length
-*> rules: [2002-SR-8.4.2.2.2-12]
+*> rules: [2002-SR-8.4.2.2.2-12, 2014-SR-8.4.2.2.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

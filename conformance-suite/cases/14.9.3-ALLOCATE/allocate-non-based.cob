@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: allocate-non-based
-*> rules: [SR-14.9.3.3-1, FMT-14.9.3.2]
+*> rules: [SR-14.9.3.3-1, FMT-14.9.3.2, 2014-SR-14.9.3.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

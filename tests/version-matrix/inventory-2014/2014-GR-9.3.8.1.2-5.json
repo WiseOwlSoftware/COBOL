@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.8.1.2-5",
+ "rule-digest": "5e0403db6685",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#MethodConformanceMismatches; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectRefAssignmentMismatch; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ReturningCircularity",
+ "test-ref": "conformance:cases/9.3.8.1@2014-Conformance-for-object-orientation/2014-GR-9_3_8_1_2-5; conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-5; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-returning-only-dropped; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-returning-only-subclass; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb1498-returning-circularity-direct; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7811_interface_return_covariance; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7814_implements_by_second_superclass",
+ "notes": "§2014:9.3.8.1.2 GR5. c) class-name returning against universal: 2014-GR-9_3_8_1_2-5. a) universal and b) interface covariance: 2002-GR-9_3_7_1_2-5, pb7811_interface_return_covariance. c) ONLY and subclass: l1c05 cases; circular returning items: pb1498. The b) refusal, the c) unrelated class and FACTORY mismatch and the d) ACTIVE-CLASS refusals: probe only. retired-witness: conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb1499_interface_return_covariance (its overrides of another signature are legal at COBOL-2002 only, §2014:11.7.2 SR3; pb7811_interface_return_covariance is the same program for 2014 and 2023)"
+}

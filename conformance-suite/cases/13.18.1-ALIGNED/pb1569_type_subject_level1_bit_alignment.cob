@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1569_type_subject_level1_bit_alignment
-*> rules: [GR-13.18.1.4-1, GR-13.18.57.4-2]
-*> accept: [2002]
+*> rules: [GR-13.18.1.4-1, GR-13.18.57.4-2, 2014-GR-13.18.57.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-9",
+ "rule-digest": "03fbaf18bbbf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#Sr9ImpliedFor; src/WiseOwl.Cobol.Compiler/Binding/Passes/BindPipeline.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Passes/SynthesizeImpliedPicturesPass.cs#SynthesizeImpliedPicturesPass",
+ "test-ref": "conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-9; conformance:cases/13.16-Data-description/pb504_value_implied_picture; conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-9-2; conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-9-3; conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-9-4",
+ "notes": "§2014:13.16.2 SR9. An omitted PICTURE is implied from a VALUE literal of class alphanumeric, boolean or national (pb504_value_implied_picture, the lengths), not from a zero-length literal (the placed refusals, alphanumeric, national, boolean) and not from the table format of VALUE (the placed refusal)."
+}

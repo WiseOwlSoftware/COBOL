@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb806-else-trailing-word
 *> rules: [SR-7.3.3-3, SR-7.3.3-6, SR-7.3.16.3-3, SR-7.3.16.3-4,
-*>    FMT-7.3.16.2]
+*>    FMT-7.3.16.2, 2014-SR-7.3.2-4, 2014-SR-7.3.14.2-4,
+*>    2014-SR-7.3.14.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

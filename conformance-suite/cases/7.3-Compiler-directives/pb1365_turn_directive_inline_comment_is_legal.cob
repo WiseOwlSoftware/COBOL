@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1365_turn_directive_inline_comment_is_legal
-*> rules: [SR-7.3.3-3]
-*> accept: {from: 2023}
+*> rules: [SR-7.3.3-3, 2014-SR-7.3.2-4]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> PB1365 - ISO 7.3.3 SR3: a directive may be followed by an optional

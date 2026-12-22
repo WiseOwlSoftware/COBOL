@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.58.2-1",
+ "rule-digest": "fee38048433a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandTemplate",
+ "test-ref": "conformance:cases/13.18.58-TYPEDEF/pb153-typedef-strong-elementary; conformance:cases/13.18.58-TYPEDEF/pb1301-strong-elementary-through-type; conformance:cases/13.16.56@2002-TYPEDEF-CLAUSE/2002-SR-13_16_56_2-1; conformance:cases/13.16.56@2002-TYPEDEF-CLAUSE/2002-SR-13_16_56_2-1-legal; conformance:cases/13.18.58-TYPEDEF/SR-13_18_58_3-1",
+ "notes": "STRONG on an elementary type declaration is refused and on a group accepted; dropping the check compiles the refusal programs."
+}

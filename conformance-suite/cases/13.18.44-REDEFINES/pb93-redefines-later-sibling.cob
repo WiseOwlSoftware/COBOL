@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb93-redefines-later-sibling
-*> rules: [SR-13.18.44.3-4, SR-13.18.44.3-10]
+*> rules: [SR-13.18.44.3-4, SR-13.18.44.3-10, 2014-SR-13.18.44.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

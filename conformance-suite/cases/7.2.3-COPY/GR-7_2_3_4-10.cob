@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-7_2_3_4-10
-      *> rules: [GR-7.2.3.4-10]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.2.3.4-10, 2014-GR-7.2.2.3-11]
+      *> accept: {from: 2014}
       *> files: [CPYLIB2.cpy]
       *> source-format: fixed
       *>---

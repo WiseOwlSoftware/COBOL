@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-rem-alphanumeric-argument
-      *> rules: [2002-AR-15.64.2-1]
+      *> rules: [2002-AR-15.64.2-1, 2014-RV-15.6-T22.66]
       *> source-format: fixed
       *> portable: unverified
       *>---

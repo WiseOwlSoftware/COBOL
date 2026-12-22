@@ -236,21 +236,31 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     /// disagreeing about that on ONE file — the sequential arm answered '37' because its I-O and EXTEND streams
     /// happen to be write opens, while the relative and indexed arms only read their store and answered '00',
     /// after which READ and REWRITE both reported '00' and the loss surfaced as a '30' at CLOSE on a file that
-    /// was byte-for-byte unchanged.</para></summary>
+    /// was byte-for-byte unchanged.</para>
+    /// <para>COBOL-2014 states the same '37': §2014:9.1.12.5 GR5 a) and b).</para></summary>
     [Theory]
-    [InlineData("seq", FileOpenMode.IO)]
-    [InlineData("seq", FileOpenMode.Extend)]
-    [InlineData("seq", FileOpenMode.Output)]
-    [InlineData("rel", FileOpenMode.IO)]
-    [InlineData("rel", FileOpenMode.Extend)]
-    [InlineData("rel", FileOpenMode.Output)]
-    [InlineData("idx", FileOpenMode.IO)]
-    [InlineData("idx", FileOpenMode.Extend)]
-    [InlineData("idx", FileOpenMode.Output)]
-    public void OpenAWriteMode_PresentButNotWritable_Is37(string organization, FileOpenMode mode)
+    [InlineData(2014, "seq", FileOpenMode.IO)]
+    [InlineData(2014, "seq", FileOpenMode.Extend)]
+    [InlineData(2014, "seq", FileOpenMode.Output)]
+    [InlineData(2014, "rel", FileOpenMode.IO)]
+    [InlineData(2014, "rel", FileOpenMode.Extend)]
+    [InlineData(2014, "rel", FileOpenMode.Output)]
+    [InlineData(2014, "idx", FileOpenMode.IO)]
+    [InlineData(2014, "idx", FileOpenMode.Extend)]
+    [InlineData(2014, "idx", FileOpenMode.Output)]
+    [InlineData(2023, "seq", FileOpenMode.IO)]
+    [InlineData(2023, "seq", FileOpenMode.Extend)]
+    [InlineData(2023, "seq", FileOpenMode.Output)]
+    [InlineData(2023, "rel", FileOpenMode.IO)]
+    [InlineData(2023, "rel", FileOpenMode.Extend)]
+    [InlineData(2023, "rel", FileOpenMode.Output)]
+    [InlineData(2023, "idx", FileOpenMode.IO)]
+    [InlineData(2023, "idx", FileOpenMode.Extend)]
+    [InlineData(2023, "idx", FileOpenMode.Output)]
+    public void OpenAWriteMode_PresentButNotWritable_Is37(int edition, string organization, FileOpenMode mode)
     {
         if (NotWritable(organization) is not { } witness) { NoPrecondition(); return; }
-        var reg = Register(organization, witness, optional: false);
+        var reg = Register(organization, witness, optional: false, edition);
         reg.OpenStatic("F", mode);
         Assert.Equal("37", reg.Status("F"));
     }
@@ -353,16 +363,20 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     /// <para>⛔ ASSERTED BECAUSE IT WAS ASSUMED. <c>FileConnector.Open</c>'s GR16 comment justifies excluding
     /// INPUT from the write probe by claiming item 6 a) 3. is already answered; an exclusion resting on an
     /// unmeasured claim is how a gap ships. All three organizations were measured before the claim was
-    /// written (feedback: reachability_is_measured_not_deduced).</para></summary>
+    /// written (feedback: reachability_is_measured_not_deduced).</para>
+    /// <para>COBOL-2014 states the same '37': §2014:9.1.12.5 GR5 c).</para></summary>
     [Theory]
-    [InlineData("seq")]
-    [InlineData("rel")]
-    [InlineData("idx")]
-    public void OpenInput_PresentAndObservableButNotReadable_Is37(string organization)
+    [InlineData(2014, "seq")]
+    [InlineData(2014, "rel")]
+    [InlineData(2014, "idx")]
+    [InlineData(2023, "seq")]
+    [InlineData(2023, "rel")]
+    [InlineData(2023, "idx")]
+    public void OpenInput_PresentAndObservableButNotReadable_Is37(int edition, string organization)
     {
         if (NotReadable() is not { } witness) { NoPrecondition(); return; }
         Assert.Equal(FilePresence.Present, HostFile.Probe(witness));   // not GR3's arm: the file IS observable
-        var reg = Register(organization, witness, optional: false);
+        var reg = Register(organization, witness, optional: false, edition);
         reg.OpenStatic("F", FileOpenMode.Input);
         Assert.Equal("37", reg.Status("F"));
     }
@@ -586,14 +600,14 @@ public sealed class FileAuthorityPresenceTests : IDisposable
 
     // ── Fixtures ────────────────────────────────────────────────────────────────────────────────────────────
 
-    private static FileRegistry Register(string organization, string host, bool optional)
+    private static FileRegistry Register(string organization, string host, bool optional, int edition = 2023)
     {
         var reg = new FileRegistry();
         switch (organization)
         {
-            case "seq": reg.Register("F", host, 17, false, optional, -1, -1); break;
-            case "rel": reg.RegisterRelative("F", host, 17, optional, SeqAccess, 4, -1, -1); break;
-            case "idx": reg.RegisterIndexed("F", host, 17, optional, SeqAccess, [new(0, 4)], -1, -1); break;
+            case "seq": reg.Register("F", host, 17, false, optional, -1, -1, edition: edition); break;
+            case "rel": reg.RegisterRelative("F", host, 17, optional, SeqAccess, 4, -1, -1, edition: edition); break;
+            case "idx": reg.RegisterIndexed("F", host, 17, optional, SeqAccess, [new(0, 4)], -1, -1, edition: edition); break;
             default: throw new ArgumentOutOfRangeException(nameof(organization), organization, "seq|rel|idx");
         }
         return reg;

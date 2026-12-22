@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-12_4_5_8_2
-      *> rules: [FMT-12.4.5.8.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-12.4.5.8.2, 2014-FMT-12.4.4.7.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.8.2 (FILE STATUS clause). An output test: the

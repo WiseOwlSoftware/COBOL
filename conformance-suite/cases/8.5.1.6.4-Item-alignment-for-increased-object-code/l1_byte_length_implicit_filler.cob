@@ -3,8 +3,11 @@
 *> rules: [GR-8.5.1.6.4-1, GR-13.18.55.4-2, GR-13.18.55.4-3,
 *>    GR-13.18.55.4-9, RV-15.14.4-3, FMT-13.18.55.2, DOC-A.1-12,
 *>    DOC-A.1-195, DOC-A.1-197, GR-13.18.55.4-4, GR-13.18.55.4-5,
-*>    GR-8.1.2-p8, GR-8.5.1.6.1-p2]
-*> accept: [2002, 2023]
+*>    GR-8.1.2-p8, GR-8.5.1.6.1-p2, 2014-DOC-A.1-12, 2014-DOC-A.1-43,
+*>    2014-DOC-A.1-177, 2014-DOC-A.1-179, 2014-GR-8.5.1.5.4-1,
+*>    2014-GR-13.18.55.3-2, 2014-GR-13.18.55.3-8, 2014-GR-13.18.55.3-9,
+*>    2014-GR-13.18.55.3-1, 2014-GR-8.5.1.5.3-p4]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---
@@ -44,18 +47,11 @@
       *> §2023:15.50.4 RV5 ("The returned length shall include the number of implicit FILLER positions, if any, in
       *> argument-1") is SATISFIED by that leg, not WITNESSED by it - a distinction worth writing down, because
       *> the opposite claim is what this golden inherited before the derivation was re-run against r9.
-      *> SOURCE (c) IS EXERCISED, AT ZERO, AND THE LEG DISCRIMINATES (SBIT). It reaches "a bit data item
-      *> described with the SYNCHRONIZED clause", and there §2023:8.5.1.6.3 hands the implementor BOTH the amount and
-      *> the placement - "The implementor defines the positioning rules associated with any filler bit positions"
-      *> - because the clause's own ordinary placement rules exclude that shape by their words: "Alignment of
-      *> elementary bit data items and bit group items within a record, when neither a SYNCHRONIZED clause nor an
-      *> ALIGNED clause is specified, is at the next bit position in storage", and the paragraph below it reaches
-      *> only "all other bit data items within a record, when a SYNCHRONIZED clause is not specified".
-      *> §2023:13.18.55.4 GR10 withholds even the AUTOMATIC form from the shape - "An implementor may optionally
-      *> specify automatic alignment for any internal data representations except for bit data items and, within
-      *> a record, data items described with usage display or national" - so nothing but the implementor's own
-      *> determination decides it. WiseOwl COBOL's is ZERO filler bit positions, the bit item sitting exactly where
-      *> the same item without the clause would (Annex A.1 item 195; CONFORMANCE.md §7 item 195).
+      *> SOURCE (c) IS EXERCISED (SBIT). It reaches "a bit data item described with the SYNCHRONIZED clause", and
+      *> §2023:13.18.55.4 GR2 says what the clause requires: the item is aligned "such that no other data item occupies any of
+      *> the byte positions between the leftmost and rightmost natural boundaries delimiting this data item". The
+      *> implementor's part is the natural boundary, which is every byte (Annex A.1 items 195 and 197), so the item
+      *> shares no byte with the item before it.
       *> SO THIS GOLDEN CLOSES §2023:15.14.4 RV3 ON SOURCES (a) AND (c), and states why (b) is not closable here.
       *> BITS PER BYTE. §2023:8.1.2: "The implementor shall specify the number of bits in a byte for each supported
       *> computer." WiseOwl COBOL pins 8 (CONFORMANCE.md DOC-A.1-12; Annex A.1 item 12, "Byte (number of bits in) …
@@ -92,15 +88,12 @@
       *>         physical alignment and NO generated FILLER (CONFORMANCE.md §7 item 195). A COMP 9(4) item is
       *>         2 bytes (item 205: 3-4 digits -> 2), so the group is 1 + 2 = 3. An implementation aligning SYN
       *>         to a 2-byte boundary would answer 4, so the leg measures the determination rather than assuming it.
-      *> SBIT  - §2023:8.5.1.6.3 SOURCE (c), the one shape that clause hands to the implementor: a BIT data item
-      *>         carrying the SYNCHRONIZED clause. §2023:13.18.55.3 SR1 makes the source legal - "The SYNCHRONIZED
-      *>         clause may be specified for group and elementary items" - and no syntax rule excludes a bit item.
-      *>         SBB1 and SBB2 are two 3-bit siblings of the SAME level and only SBB2 carries the clause. Under
-      *>         the item-195 determination SBB2 sits where an unSYNCHRONIZED sibling would - the shared next bit
-      *>         position - so the group is 3+3 = 6 bits, trailing filler 2, = 8 bits = 1 byte. An implementation
-      *>         that generated source-(c) filler to byte-align SBB2 answers 8+3 = 11 bits = 2. The leg therefore
-      *>         MEASURES the determination instead of restating it, and ADJ3 above is its clause-free control
-      *>         (the same sharing, 9 bits, no SYNCHRONIZED anywhere).
+      *> SBIT  - §2023:8.5.1.6.3 SOURCE (c): a BIT data item carrying the SYNCHRONIZED clause. §2023:13.18.55.3 SR1 makes the
+      *>         source legal - "The SYNCHRONIZED clause may be specified for group and elementary items" - and no
+      *>         syntax rule excludes a bit item. SBB1 and SBB2 are two 3-bit siblings of the SAME level and only SBB2
+      *>         carries the clause. By §2023:13.18.55.4 GR2 no other data item occupies SBB2's byte, so SBB1 is bits
+      *>         1-3 of byte 1 (filler 5) and SBB2 bits 1-3 of byte 2: 2 bytes. An implementation that lets
+      *>         them share a byte answers 1. ADJ3 above is the clause-free control (the shared bytes).
       *> L77   - §2023:15.14.4 RV4, on the ONE shape §2023:8.5.1.6.3's NOTE excludes from filler entirely: "No filler is
       *>         generated at the end of a record that is entirely a bit group, at the end of a level 77 item,
       *>         or at the end of a level 1 elementary item." A level-77 PIC 1(12) USAGE BIT therefore occupies

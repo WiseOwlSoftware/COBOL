@@ -37,7 +37,7 @@ public sealed partial class DataBinder
     {
         if (table.OccursSpec is not { DependingOperand: { } operand } spec) return null;
         if (spec.Depending is { } recorded) return recorded;
-        return Symbols.IdentifyEntryClauseOperand(table, operand, ScopeOf(table.Root)).Single is { } dep
+        return Symbols.IdentifyDependingOperand(table, operand, ScopeOf(table.Root)).Single is { } dep
                && DependingAdmission.Of(table, dep, spec.DependingOccurrence).Admitted
             ? dep : null;
     }
@@ -248,7 +248,7 @@ public sealed partial class DataBinder
         if (quals.Count == 0) return name;
         using var _ = Edition.At(capRef);
         Edition.Error(DiagnosticCatalog.ClauseOperandNotADataName, $"{where}: OCCURS DYNAMIC CAPACITY IN "
-            + $"'{WrittenSource.Of(capRef)}' is qualified; data-name-3 is DEFINED by the phrase (ISO §2023:13.18.38.3 SR30), "
+            + $"'{WrittenSource.Of(capRef)}' is qualified; data-name-3 is DEFINED by the phrase ({Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30")}), "
             + "and a defining occurrence is a bare data-name whose qualification SR30 itself supplies");
         return null;
     }

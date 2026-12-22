@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-16.2.1.1-2",
+ "rule-digest": "726cc1a5aece",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#__FACTORY_BASE",
+ "test-ref": "conformance-test:StandardClassNewResourceTests.New_WithoutTheStorageForTheObject_ReturnsNull_AndRaisesEcOoResourceInTheInvoker",
+ "notes": "§2014:16.2.1.1 GR2. New without the storage for the object returns NULL and raises EC-OO-RESOURCE in the invoker."
+}

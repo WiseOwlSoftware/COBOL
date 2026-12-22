@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c11-select-not-first
-      *> rules: [SR-12.4.5.2-1]
+      *> rules: [SR-12.4.5.2-1, 2014-SR-12.4.4.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

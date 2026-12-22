@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-SR-7_1_2_2-16-2
-      *> rules: [2002-SR-7.1.2.2-16]
+      *> rules: [2002-SR-7.1.2.2-16, 2014-SR-7.2.2.2-15]
       *> files: [LIBPW.cpy]
       *> source-format: fixed
       *> portable: unverified

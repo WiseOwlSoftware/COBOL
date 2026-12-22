@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c22-method-prototype-statement
-      *> rules: [SR-14.2.2-11, GR-9.3.7-p1, GR-14.1-p3]
+      *> rules: [SR-14.2.2-11, GR-9.3.7-p1, GR-14.1-p3,
+      *>    2014-SR-10.6.2-4, 2014-SR-14.2.2-11]
       *> source-format: fixed
       *> portable: unverified
       *>---

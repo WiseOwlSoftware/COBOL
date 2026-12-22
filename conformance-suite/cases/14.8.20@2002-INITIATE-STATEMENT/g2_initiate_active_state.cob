@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2_initiate_active_state
       *> rules: [2002-SR-14.8.20.2-1, 2002-GR-14.8.20.3-2,
-      *>    2002-GR-14.8.20.3-4]
-      *> accept: [2002]
+      *>    2002-GR-14.8.20.3-4, 2014-SR-14.9.20.2-1,
+      *>    2014-GR-14.9.20.3-2, 2014-GR-14.9.20.3-4,
+      *>    2014-GR-14.9.20.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.20.2 SR1 - "Report-name-1 shall be defined by a

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_external_fd_report_agreement
-*> rules: [GR-13.4.5.4-2]
-*> accept: [2002, 2023]
+*> rules: [GR-13.4.5.4-2, 2014-GR-13.4.4.3-2]
+*> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free
 *>---

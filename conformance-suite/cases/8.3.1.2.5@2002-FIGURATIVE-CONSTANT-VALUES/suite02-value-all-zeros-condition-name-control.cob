@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite02-value-all-zeros-condition-name-control
-      *> rules: [2002-SR-8.3.1.2.5.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.3.1.2.5.2-1, 2014-SR-8.3.1.2.5.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> The control of suite02-value-all-zeros-condition-name-flagged:

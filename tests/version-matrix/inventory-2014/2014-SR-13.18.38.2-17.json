@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-17",
+ "rule-digest": "e073574b4feb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Read",
+ "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-17; conformance:cases/13.18.38-OCCURS/pb201_odo_count_carriers; conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-17-legal",
+ "notes": "§2014:13.18.38.2 SR17. data-name-1 shall describe an integer: format 2 carriers are accepted (pb201_odo_count_carriers); in a report group a PIC 9V9 counter is refused with COBOL2021 (placed case) and an integer one prints (control)."
+}

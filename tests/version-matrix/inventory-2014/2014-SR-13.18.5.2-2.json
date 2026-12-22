@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.5.2-2",
+ "rule-digest": "35dd2aaf3eb6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#DynamicLengthOrVariableLengthGroup",
+ "test-ref": "conformance:cases/13.18.5@2014-BASED-clause/2014-SR-13_18_5_2-2; conformance:cases/13.18.5-BASED/pb1213-based-variable-length-group; conformance:cases/13.18.5-BASED/pb3129-type-based-variable-length-group; conformance:cases/13.18.5-BASED/SR-13_18_5_3-2; conformance:cases/13.18.5@2014-BASED-clause/2014-SR-13_18_5_2-2-2",
+ "notes": "§2014:13.18.5.2 SR2. BASED is not written on a variable-length group (pb1213-based-variable-length-group, pb3129-type-based-variable-length-group; a dynamic-capacity table group, the second placed refusal) or a dynamic-length elementary item (the first, COBOL1563 from §2014:13.16.2 SR18, the only refusal this arm can have). Accept side: SR-13_18_5_3-2."
+}

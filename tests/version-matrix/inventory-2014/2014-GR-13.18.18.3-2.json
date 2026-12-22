@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.18.3-2",
+ "rule-digest": "ca129c19dff1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.BindElement",
+ "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-2; conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination",
+ "notes": "§2014:13.18.18.3 GR2. Arms: no default assigned with no DEFAULT clause (2002-GR-13_16_17_3-2: ABC, 42 moved); with a DEFAULT clause and valid non-space content (pb5577-validate-default-destination last line, AB moved instead of QQ)."
+}

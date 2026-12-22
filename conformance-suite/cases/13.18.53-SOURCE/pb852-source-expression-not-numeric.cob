@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb852-source-expression-not-numeric
-*> rules: [SR-13.18.53.3-3]
+*> rules: [SR-13.18.53.3-3, 2014-SR-13.18.53.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

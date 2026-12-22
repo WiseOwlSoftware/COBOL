@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.49.3-5",
+ "rule-digest": "5bd6ab75335d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAs; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#DescriptionInheritance.ApplyEffectiveSign",
+ "test-ref": "conformance:cases/13.18.49@2014-SAME-AS-clause/2014-GR-13_18_49_3-3; conformance:cases/13.18.49-SAME-AS/GR-13_18_49_4-5; conformance:cases/13.18.49-SAME-AS/w66g_pb1300_type_same_as_composition",
+ "notes": "§2014:13.18.49.3 GR5. Arms: alphanumeric (GR-13_18_49_4-5) and national (w66g_pb1300_type_same_as_composition); the SIGN of a strong type, the nearer of two nested SIGN clauses and the item's own clause (the placed program)."
+}

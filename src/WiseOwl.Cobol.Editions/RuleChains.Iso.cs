@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text;
-using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Editions;
 
@@ -12,94 +11,13 @@ namespace WiseOwl.Cobol.Editions;
 /// number there. <see cref="EditionInfo.CitingInForce"/> asks here for every diagnostic a compilation records.</summary>
 internal static partial class RuleChains
 {
-    /// <summary>A citation in the edition form, its locator and its rule (canonical or spaced: <c>SR 5</c>), as
-    /// <c>scripts/spec/citation.py</c>'s <c>PATTERN</c> and <c>RULE</c> read it.</summary>
-    [GeneratedRegex(@"§(?<edition>\d{4}):(?<locator>[A-Z0-9]+(?:\.[A-Z0-9]+)*)(?![a-z])"
-        + @"(?: (?<rule>(?<kind>SR|GR|AR|RV) ?(?:L\d+\.\d+|\d+)(?:\.?(?:[a-z]|\d+))*(?![a-z])|Format \d+|p\d+|Table (?:[A-Z]\.)?\d+(?: row \d+)?|item \S+))?", RegexOptions.CultureInvariant)]
-    private static partial Regex Citation { get; }
-
-    /// <summary>A further designator of the same clause written in the one breath (<c>SR3, SR5</c>, <c>GR6/GR7</c>, <c>SR1 and SR2</c>):
-    /// <c>citation.py</c>'s <c>_CHAIN</c>.</summary>
-    [GeneratedRegex(@"\G\s*(?:[/,;&–—-]|\band\b|\bor\b)\s*(?<rule>(?<kind>SR|GR|AR|RV) ?\d{1,3}(?:[a-z](?![a-z]))?)(?!\d|\.\d)", RegexOptions.CultureInvariant)]
-    private static partial Regex Chained { get; }
-
-    /// <summary>What a message can say in 2023's numbering outside a citation: a designator, a format or table number, an annex
-    /// item, or the edition's prose name. A message that says one is left in 2023's words whole: rewriting its citations alone
-    /// would point its bare numbers at another edition's rules.</summary>
-    [GeneratedRegex(@"\b(?:SR|GR|AR|RV) ?\d|\b[Ff]ormats? \d|\bTables? (?:[A-Z]\.)?\d|\bAnnex [A-Z]\.\d|ISO/IEC 1989:2023|\bitems? \d", RegexOptions.CultureInvariant)]
-    private static partial Regex NumberedOutsideACitation { get; }
-
-    /// <summary><paramref name="message"/> citing COBOL-<paramref name="year"/> (2002 or 2014) wherever it cites 2023: each §2023
-    /// citation rewritten to that edition's when EVERY one of them has a derived counterpart (the rule in the same words, the
-    /// clause under the same headings) and the message numbers nothing else in 2023's terms; otherwise the message unchanged,
-    /// for its site to choose its words by edition (<see cref="EditionInfo.Cite"/>).</summary>
-    internal static string InForce(int year, string message)
+    /// <summary><paramref name="message"/> citing COBOL-<paramref name="year"/> (2002 or 2014) wherever it cites 2023
+    /// (<see cref="IsoCitations.Restate"/>), or the message unchanged for its site to choose its words by edition
+    /// (<see cref="EditionInfo.Cite"/>).</summary>
+    internal static string InForce(int year, string message) => year switch
     {
-        if (!message.Contains("§2023:", StringComparison.Ordinal)) return message;
-        var (rules, clauses) = year switch
-        {
-            2002 => (Rules2002, Clauses2002),
-            2014 => (Rules2014, Clauses2014),
-            _ => throw new ArgumentOutOfRangeException(nameof(year), year, "only COBOL-2002 and COBOL-2014 read 2023's citations through the ISO chains"),
-        };
-        var rewritten = new StringBuilder(message.Length);
-        var rest = new StringBuilder(message.Length);
-        int at = 0;
-        for (var m = Citation.Match(message); m.Success; m = Citation.Match(message, at))
-        {
-            rewritten.Append(message, at, m.Index - at);
-            rest.Append(message, at, m.Index - at).Append(' ');
-            int end = m.Index + m.Length;
-            bool is2023 = m.Groups["edition"].Value == "2023";
-            var chain = new List<Group>();
-            if (m.Groups["kind"].Success)
-                for (var c = Chained.Match(message, end); c.Success && c.Groups["kind"].Value == m.Groups["kind"].Value; c = Chained.Match(message, end))
-                {
-                    chain.Add(c.Groups["rule"]);
-                    end = c.Index + c.Length;
-                }
-            if (!is2023)
-            {
-                rewritten.Append(message, m.Index, end - m.Index);
-                at = end;
-                continue;
-            }
-            // A sub-item path glued to the clause number (§2023:13.18.35.4.5b) is no citation this reads.
-            if (end + 1 < message.Length && message[end] == '.' && char.IsAsciiDigit(message[end + 1])) return message;
-            string locator = m.Groups["locator"].Value;
-            if (!m.Groups["rule"].Success)
-            {
-                if (!clauses.TryGetValue("§2023:" + locator, out var clause)) return message;
-                rewritten.Append(clause);
-                at = end;
-                continue;
-            }
-            if (!m.Groups["kind"].Success) return message;   // a Format, Table, paragraph or item number: 2023's own numbering
-            string? target = null;
-            int written = m.Groups["rule"].Index;
-            foreach (var rule in (IEnumerable<Group>)[m.Groups["rule"], .. chain])
-            {
-                if (!rules.TryGetValue($"§2023:{locator} {Canonical(rule.Value)}", out var mapped)) return message;
-                int space = mapped.IndexOf(' ', StringComparison.Ordinal);
-                string clause = mapped[..space];
-                if (target is null)
-                {
-                    target = clause;
-                    rewritten.Append(clause).Append(' ');
-                }
-                else if (target != clause) return message;   // the chain's rules lie in different clauses there
-                else rewritten.Append(message, written, rule.Index - written);
-                rewritten.Append(mapped[(space + 1)..]);
-                written = rule.Index + rule.Length;
-            }
-            at = end;
-        }
-        rewritten.Append(message, at, message.Length - at);
-        rest.Append(message, at, message.Length - at);
-        return NumberedOutsideACitation.IsMatch(rest.ToString()) ? message : rewritten.ToString();
-    }
-
-    /// <summary>A designator in its canonical spelling: no space between its kind and its number (<c>SR 5</c> is <c>SR5</c>).</summary>
-    private static string Canonical(string designator) =>
-        designator.Length > 2 && designator[2] == ' ' ? designator.Remove(2, 1) : designator;
+        2002 => IsoCitations.Restate(message, Rules2002, Clauses2002),
+        2014 => IsoCitations.Restate(message, Rules2014, Clauses2014),
+        _ => throw new ArgumentOutOfRangeException(nameof(year), year, "only COBOL-2002 and COBOL-2014 read 2023's citations through the ISO chains"),
+    };
 }

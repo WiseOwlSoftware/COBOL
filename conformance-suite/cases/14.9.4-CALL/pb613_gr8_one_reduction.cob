@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb613_gr8_one_reduction
-*> rules: [SR-14.9.4.3-17, GR-14.9.4.4-8, GR-14.9.4.4-9, GR-14.9.23.4-4, 2002-SR-14.8.4.2-15]
-*> accept: [2002]
+*> rules: [SR-14.9.4.3-17, GR-14.9.4.4-8, GR-14.9.4.4-9, GR-14.9.23.4-4, 2002-SR-14.8.4.2-15,
+*>    2014-GR-14.9.4.3-8]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

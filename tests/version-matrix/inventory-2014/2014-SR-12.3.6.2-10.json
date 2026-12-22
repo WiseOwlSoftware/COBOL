@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-10",
+ "rule-digest": "39ff50bd6b33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#OrderTableBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#LocaleBind",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2spn02-locale-literal-numeric; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2spn03-order-table-literal-numeric",
+ "notes": "§2014:12.3.6.2 SR10: numeric literal-4 and literal-9 are refused at 2014 (both run); accepting them would change the outcome."
+}

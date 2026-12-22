@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb158-stacked-bnot
-      *> rules: []
+      *> rules: [2014-SR-8.8.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

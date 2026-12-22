@@ -30,6 +30,10 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (<c>CobolParserCoreBase.PrintsKeyword</c>: not a word the §2023:8.9 table or the §2023:8.10 row's <c>Introduced</c> edition
 /// proves a LATER edition introduced); the symbols and literal categories carry no edition and are named as the parse
 /// takes them.</para>
+/// <para>⛔ AND EXCEPT FOR AN ELEMENT THE EDITION PRINTS ELSEWHERE ONLY. A word the edition reserves for another place
+/// (POINTER is STRING's word at COBOL-85, and a usage from 2002) passes the test of the word, so the place is asked too: what
+/// the position takes only at places the compile edition prints nothing at (<see cref="EditionPlace"/>) is not
+/// named.</para>
 /// <para>⛔ A NOISE WORD IS NOT AN ALTERNATIVE. ISO §2023:8.3.2.4.3: "Within each format, uppercase words that
 /// are not underlined are called optional words and may be specified at the user's option with no effect on the
 /// semantics of the format." A word after which the parse admits exactly what it admitted without the word
@@ -66,7 +70,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 internal static class AdmittedKinds
 {
     /// <summary>The refusal sentence for <paramref name="token"/>, written where the parse takes
-    /// <paramref name="admitted"/> (predicates evaluated at the token) and the text predicates refusing it tested
+    /// <paramref name="admitted"/> (predicates evaluated at the token; <paramref name="unprinted"/> are those of them for which
+    /// the compile edition prints nothing here, and they are not named) and the text predicates refusing it tested
     /// <paramref name="words"/>; null when the token is taken (the fault lies further on) or no shape applies.
     /// <paramref name="statementStart"/> is FIRST(<c>statementBlock</c>); <paramref name="theEditionPrints"/> says
     /// whether a general format of the compile edition can print a keyword, and a keyword it refuses
@@ -88,7 +93,7 @@ internal static class AdmittedKinds
     /// <c>SET IX TO</c> a ZERO written instead of <c>"A"</c> parses exactly as after <c>1 +</c>. The narrowing that once
     /// stood here (named only where the rewriter's neighbour test held) answered a defect of
     /// the rewrite, not of the name, and went with it.</para></summary>
-    public static string? Refusal(IToken token, IntervalSet admitted, IReadOnlyCollection<string> words,
+    public static string? Refusal(IToken token, IntervalSet admitted, IntervalSet unprinted, IReadOnlyCollection<string> words,
         Func<int, bool> aWordChangesNothing, IntervalSet statementStart, Func<bool> aPeriodLetsTheSentenceFollow,
         Func<string, bool> theEditionPrints, bool aUserWordIsPrinted, Func<IntervalSet?> whatTheConstructBeforeCouldTake,
         EditionInfo edition, string? statementOpenAtAPeriod, out bool anOperandIsDue)
@@ -108,7 +113,7 @@ internal static class AdmittedKinds
         // (OffendingPosition.Carried), which names the fault: COBOL2072 at the END-IF.
         if (whatTheConstructBeforeCouldTake() is { } couldTake && couldTake.Contains(token.Type))
             return null;
-        var named = Name(admitted, words, aWordChangesNothing, statementStart, theEditionPrints);
+        var named = Name(admitted, unprinted, words, aWordChangesNothing, statementStart, theEditionPrints);
         string written = Written(token);
         if (!named.Open && named.Words.Count + named.Literals.Count + named.Symbols.Count == 0)
             return null;   // nothing the position expects can be named, so nothing is said
@@ -173,20 +178,21 @@ internal static class AdmittedKinds
             // modifier and function-argument parens are the lexer's other tokens, which follow a completed word), so it is one more
             // alternative of the operand due, named with the rest, and no sign that an element before the token is complete
             // (the symbol test below): `SET I TO.`, `COMPUTE N =.` and `IF N = .` admit it and were left the bare COBOL0001.
-            bool aGroupingParenIsDue = aPeriodEndsAnOperandList && admitted.Contains(CobolLexer.LPAREN);
+            var printed = admitted.Subtract(unprinted);
+            bool aGroupingParenIsDue = aPeriodEndsAnOperandList && printed.Contains(CobolLexer.LPAREN);
             // ⛔ AN OPERAND OR A RELATIONAL OPERATOR IS DUE AFTER AND / OR. The abbreviated combined condition
             // (§2023:8.8.4.12.1: `N > 1 AND < 5`) repeats the subject, so after the connective the position takes an operand
             // AND a relational operator beside it; where the period stands there, the operator is one more alternative of what
             // is due, no sign that an element before the token is complete. After a COMPLETED operand (`IF N.`) the operators
             // are all the position takes and no word does (takesAWord is false), so the symbol test below still says nothing.
-            bool aRelationalOperatorIsDue = aPeriodEndsAnOperandList && takesAWord && !admitted.And(ParserGrammarFacts.RelationalOperators).IsNil;
-            var operandSet = aGroupingParenIsDue ? admitted.Subtract(GroupingParen) : admitted;
+            bool aRelationalOperatorIsDue = aPeriodEndsAnOperandList && takesAWord && !printed.And(ParserGrammarFacts.RelationalOperators).IsNil;
+            var operandSet = aGroupingParenIsDue ? printed.Subtract(GroupingParen) : printed;
             if (aRelationalOperatorIsDue) operandSet = operandSet.Subtract(ParserGrammarFacts.RelationalOperators);
             var operand = takesAWord
-                ? Name(operandSet.Subtract(ParserGrammarFacts.UserWordSpellings), [.. words.Where(w => !CobolKeywordTokens.TryTokenType(w, out int t)
+                ? Name(operandSet.Subtract(ParserGrammarFacts.UserWordSpellings), unprinted, [.. words.Where(w => !CobolKeywordTokens.TryTokenType(w, out int t)
                                                                                   || !ParserGrammarFacts.UserWordSpellings.Contains(t) && !ParserGrammarFacts.RelationalOperators.Contains(t))],
                     aWordChangesNothing, statementStart, theEditionPrints)
-                : aGroupingParenIsDue ? Name(operandSet, words, aWordChangesNothing, statementStart, theEditionPrints) : named;
+                : aGroupingParenIsDue ? Name(operandSet, unprinted, words, aWordChangesNothing, statementStart, theEditionPrints) : named;
             if (operand.Symbols.Count > 0) return null;
             // ⛔ NOT AFTER AN OPERAND THE PARSER HAS ALREADY LEFT. The parser exits an operand as soon as its
             // prediction allows, so after `SET ADDRESS OF X UP BY` its set holds the next receiver and TO and lacks what
@@ -236,7 +242,7 @@ internal static class AdmittedKinds
     /// </summary>
     private sealed record Named(List<string> Words, List<string> Literals, List<string> Symbols, bool Open, bool Statement);
 
-    private static Named Name(IntervalSet admitted, IReadOnlyCollection<string> words, Func<int, bool> aWordChangesNothing,
+    private static Named Name(IntervalSet admitted, IntervalSet unprinted, IReadOnlyCollection<string> words, Func<int, bool> aWordChangesNothing,
         IntervalSet statementStart, Func<string, bool> theEditionPrints)
     {
         bool statement = BeginsAStatement(admitted, words, statementStart);
@@ -247,12 +253,13 @@ internal static class AdmittedKinds
         // statement arm says "a statement" and nothing of what else the position takes.
         bool ListedByName(int type) => !(statement && statementStart.Contains(type));
         var wordNames = new SortedSet<string>(
-            words.Where(w => theEditionPrints(w) && (!CobolKeywordTokens.TryTokenType(w, out int t) || ListedByName(t))),
+            words.Where(w => theEditionPrints(w)
+                && (!CobolKeywordTokens.TryTokenType(w, out int t) || ListedByName(t) && !unprinted.Contains(t))),
             CobolNames.Comparer);
         var literals = new List<string>();
         var symbols = new List<string>();
         var rest = new IntervalSet();
-        rest.AddAll(admitted);
+        rest.AddAll(admitted.Subtract(unprinted));
         var firsts = FamilyFirsts;
         for (int f = 0; f < Families.Length; f++)
         {

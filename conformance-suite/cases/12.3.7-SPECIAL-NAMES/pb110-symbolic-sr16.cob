@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb110-symbolic-sr16
-      *> rules: [SR-12.3.7.3-16, GR-12.3.7.4-11]
+      *> rules: [SR-12.3.7.3-16, GR-12.3.7.4-11, 2014-SR-12.3.6.2-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_subtract_giving_resultant_categories
-      *> rules: [SR-14.9.44.3-4]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.44.3-4, 2014-FMT-14.9.40.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.44.3 SR4 (FORMAT 2) — "Identifier-3 shall reference

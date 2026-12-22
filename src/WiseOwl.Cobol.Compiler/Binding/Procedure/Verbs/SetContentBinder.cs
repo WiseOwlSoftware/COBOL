@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -30,7 +31,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
     /// <para>SCREENS: SR31 — FARTHEST-FROM-ZERO / NEAREST-TO-ZERO take a NUMERIC data item (§2023:8.5.2.12), which a
     /// numeric-EDITED item is not (§2023:8.5.2.13), so this is NARROWER than the intrinsics' §15.x.3 r1 →
     /// COBOL1938; SR31 a) — the SIGN phrase is required when the receiver's two farthest-from-zero magnitudes
-    /// differ → COBOL1939; SR32 — the three float words take a STANDARD floating-point usage (§2023:3.166/§2023:3.167,
+    /// differ → COBOL1939, and at COBOL-2014 is refused for an unsigned receiver (§2014:14.9.35.2 SR31a); SR32 — the three float words take a STANDARD floating-point usage (§2023:3.166/§2023:3.167,
     /// NOT COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED) → COBOL1940.</para></summary>
     internal BoundStatement BindSetContent(Core.SetContentStatementContext sc)
     {
@@ -61,14 +62,22 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                 {
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetContentNotNumeric,
                         $"SET CONTENT OF '{name}' TO {(farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO")}: "
-                        + "identifier-14 shall reference a numeric data item (ISO §2023:14.9.39.3 syntax rule 31)");
+                        + $"identifier-14 shall reference a numeric data item ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.35.2 SR31", "§2023:14.9.39.3 SR31")})");
                 }
-                // SR31 a): the receiver's positive and negative extremes differ in magnitude — the two's-
+                // §2014:14.9.35.2 SR31a: "If identifier-14 describes an unsigned numeric item, the SIGN phrase shall not be specified." COBOL-2023
+                // dropped the rule: §2023:14.9.39.3 SR31 has the two arms for a signed item only.
+                if (signWritten && !pic.Signed && !pic.IsFloat && !DialectBehaviors.IsActive(DialectBehavior.SetContentSignOfUnsignedAdmitted, ctx.Edition.DialectLevel))
+                {
+                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
+                        $"SET CONTENT OF '{name}' TO {(farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO")} SIGN {(negative ? "NEGATIVE" : "POSITIVE")}: "
+                        + "identifier-14 describes an unsigned numeric item, for which the SIGN phrase shall not be specified (ISO §2014:14.9.35.2 SR31a)");
+                }
+                // SR31 a) (§2014:14.9.35.2 SR31b): the receiver's positive and negative extremes differ in magnitude — the two's-
                 // complement containers (§2023:13.18.60.4 GR12 / DOC-A.1-208) — so "the value farthest away from zero permitted
                 // by the specifications of identifier-14" (GR32 a) does not name one value, and the SIGN phrase
                 // resolves it. Measured on the range itself, never on a usage list, so a future capacity
                 // discipline with the same asymmetry inherits the rule.
-                // ⚠ SR31 b) (the NEAREST-TO-ZERO twin) has NO violating input in this implementation and is
+                // ⚠ SR31 b) (§2014:14.9.35.2 SR31c; the NEAREST-TO-ZERO twin) has NO violating input in this implementation and is
                 // deliberately not written as a second test: the nonzero value nearest to zero is 10^(−scale)
                 // for every fixed-point description and the carrier's subnormal minimum for every float one,
                 // both of them MAGNITUDES that are identical in the two directions. It would become writable
@@ -80,7 +89,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetContentSignRequired,
                         $"SET CONTENT OF '{name}' TO FARTHEST-FROM-ZERO: this item's positive and negative "
                         + $"values farthest from zero are {range.Farthest} and {fneg}, whose absolute values "
-                        + "differ, so the SIGN phrase shall be specified (ISO §2023:14.9.39.3 syntax rule 31 a)");
+                        + $"differ, so the SIGN phrase shall be specified ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.35.2 SR31b", "§2023:14.9.39.3 SR31a")})");
                 }
                 // GR32 a / GR36 a — the extreme the receiver's own description permits, in the direction the
                 // SIGN phrase selects. An UNSIGNED receiver has no negative extreme: GR32 a still yields its
@@ -97,7 +106,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                 {
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetContentNotNumeric,
                         $"SET CONTENT OF '{name}' TO NEAREST-TO-ZERO: identifier-14 shall reference a numeric "
-                        + "data item (ISO §2023:14.9.39.3 syntax rule 31)");
+                        + $"data item ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.35.2 SR31", "§2023:14.9.39.3 SR31")})");
                 }
                 string value = inArithmeticRange ? ClampToArithmeticRange(magnitude, farthest) : magnitude;
                 // The store is BOUND here, not synthesized at emission: BoundMove classifies its per-target

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2587_content_move_leg
-      *> rules: [GR-14.2.3-9]
-      *> accept: [2002]
+      *> rules: [GR-14.2.3-9, 2014-GR-14.2.3-9]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

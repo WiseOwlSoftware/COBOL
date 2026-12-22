@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.45.2-6",
+ "rule-digest": "27d7515e69fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRenamesOperand",
+ "test-ref": "conformance:cases/13.18.45-RENAMES/pb1283-renames-constant-record",
+ "notes": "§2014:13.18.45.2 SR6. A RENAMES inside a CONSTANT RECORD is refused (COBOL2740). Both operands lie in one record, so the two operand positions cannot be separated."
+}

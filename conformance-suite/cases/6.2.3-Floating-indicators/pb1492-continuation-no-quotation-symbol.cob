@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1492-continuation-no-quotation-symbol
-      *> rules: [SR-6.2.3.2-6, SR-6.3.5-2, SR-6.3.5-p4]
+      *> rules: [SR-6.2.3.2-6, SR-6.3.5-2, SR-6.3.5-p4,
+      *>    2014-GR-6.3.4-p5, 2014-SR-6.2.2.1-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

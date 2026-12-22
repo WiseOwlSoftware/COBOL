@@ -86,7 +86,7 @@ internal static class ExternalizedName
     /// still names the paragraph the rule belongs to.</param>
     /// <param name="where">The source-shaped prefix of every message, e.g. <c>PROGRAM-ID 'X' AS "Y"</c>.</param>
     /// <param name="tag">The literal's name in its own clause — "literal-1" everywhere but the REPOSITORY
-    /// specifiers, where §2023:12.3.8.2 numbers them literal-1 … literal-5.</param>
+    /// specifiers, which each edition numbers literal-1 … literal-5 in its own order.</param>
     /// <param name="rule">The citation appended to every message, e.g. <c>ISO §2023:11.10.3 SR1</c>.</param>
     /// <param name="env">The literal environment a concatenation-expression literal folds in.</param>
     /// <param name="rejectZeroLength">False ONLY for §2023:11.3.3 SR1 (CLASS-ID), which omits the exclusion.</param>

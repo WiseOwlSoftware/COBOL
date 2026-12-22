@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1586_tab_free_form
-*> rules: [DOC-A.1-157]
-*> accept: {from: 2023}
+*> rules: [DOC-A.1-157, 2014-DOC-A.1-138]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
 *> DOC-A.1-157: in free form a TAB also advances to the next tab stop, so TAB-indented

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_16_3-17
-      *> rules: [SR-13.16.3-17]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.16.3-17, 2014-SR-13.16.2-17]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.16.3 SR17 (Data description entry). An output test:

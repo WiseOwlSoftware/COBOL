@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb183-usage-index-constant-record
-*> rules: [SR-13.18.60.3-4]
+*> rules: [SR-13.18.60.3-4, 2014-SR-13.18.60.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.19.2-2",
+ "rule-digest": "0a3560ea5346",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/InitialReferenceFormat.cs#InitialReferenceFormat; src/WiseOwl.Cobol.Compiler/CompilerDriver.cs#Options; src/WiseOwl.Cobol.Frontend/Pipeline/FrontendOptions.cs#InitialFormat",
+ "test-ref": "conformance-test:CompilationDefaultsTests.AGroupWithNoFormatStated_IsReadInFixedForm",
+ "notes": "§2014:7.3.19.2 GR2. The default reference format is fixed form: the test compiles a group with no format stated and no directive (a free default would read the sequence area as text). No suite case can reach it: every case states its format."
+}

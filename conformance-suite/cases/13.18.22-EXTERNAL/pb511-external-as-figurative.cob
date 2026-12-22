@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb511-external-as-figurative
-*> rules: [SR-13.18.22.3-3, FMT-13.16.2]
+*> rules: [SR-13.18.22.3-3, FMT-13.16.2, 2014-SR-13.18.22.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

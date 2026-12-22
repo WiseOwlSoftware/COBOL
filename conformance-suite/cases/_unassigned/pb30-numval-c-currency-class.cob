@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb30-numval-c-currency-class
-*> rules: []
+*> rules: [2014-AR-15.63.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

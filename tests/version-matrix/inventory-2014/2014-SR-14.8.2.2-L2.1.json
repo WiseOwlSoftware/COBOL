@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.2-L2.1",
+ "rule-digest": "40d110d9e58b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation; src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#SameElementaryClauses",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L2_1-2; conformance:cases/9.3.6-Method-invocation/w61b_pb1166_picture_identity",
+ "notes": "§2014:14.8.2.2 SRL2.1. Different currency strings refused (L2_1-2); the same string under different symbols accepted (w61b CUR line)."
+}

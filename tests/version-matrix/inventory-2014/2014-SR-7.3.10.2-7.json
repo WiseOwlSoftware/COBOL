@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.10.2-7",
+ "rule-digest": "ad0191e16074",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "test-ref": "conformance:cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-7; conformance:cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-7-2",
+ "notes": "§2014:7.3.10.2 SR7. >>END-EVALUATE begins on a new line and is entirely on it: after program text (COBOL2691) and split over two lines (COBOL9509), the placed refusals; their controls are the accepted side."
+}

@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-8_8_1_3_1_3-p1
-      *> rules: [2002-GR-8.8.1.3.1.3-p1]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.8.1.3.1.3-p1, 2014-GR-8.8.1.3.1.3.1-p1,
+      *>    2014-GR-8.8.1.3.1.3.4-3, 2014-GR-11.9.4.2-2,
+      *>    2014-GR-11.9.9.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.8.1.3.1.3 p1 (Standard intermediate data item). An

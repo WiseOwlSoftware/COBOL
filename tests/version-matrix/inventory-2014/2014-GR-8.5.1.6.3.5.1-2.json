@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.5.1-2",
+ "rule-digest": "da271a8eebca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs#GroupMove; src/WiseOwl.Cobol.Runtime/Values/VarGroupConversion.cs#VarGroupConversion",
+ "test-ref": "conformance:cases/14.6.9.2-Moving-a-table/pb393_move_varlen_table; conformance:cases/14.6.9.2-Moving-a-table/pb1939_dyn_numeric_element_spaces",
+ "notes": "§2014:8.5.1.6.3.5.1 GR2 (receiver not dynamic): pb393's F line shows the third element of the fixed receiver space filled; keeping old or omitted content would change it."
+}

@@ -643,13 +643,20 @@ public sealed class FileModel
 
     /// <summary>The data description entries of the READ INTO, WRITE FROM and REWRITE FROM operands of the statements that reference this file, when it has a
     /// FORMAT clause and no record description entry: the items to format are those of the operand's entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c; §2023:13.18.24.4
-    /// GR2c). One for each distinct data item, in the order the statements bind; a statement names its entry by its index.</summary>
+    /// GR2c); and those of the WRITE FROM and REWRITE FROM operands a CODE-SET alphabet converts item by item (<see cref="ConvertsByStatementOperand"/>). One for each
+    /// distinct data item, in the order the statements bind; a statement names its entry by its index.</summary>
     public IReadOnlyList<DataItem> StatementFormatEntries => _statementFormatEntries;
     private readonly List<DataItem> _statementFormatEntries = [];
 
     /// <summary>Whether the items to format are those of each statement's operand (<see cref="StatementFormatEntries"/>): a FORMAT clause with no record
     /// description entry.</summary>
     public bool FormatsByStatementOperand => HasFd && !IsSortMerge && Format is not null && !WrittenRecords.Any();
+
+    /// <summary>Whether the record a WRITE or REWRITE statement puts on the medium is converted by the description of its FROM operand: a CODE-SET clause whose alphabet
+    /// converts, no FORMAT clause and no record description entry (ISO §2023:13.18.13.4 GR4: "If there are no record description entries associated with the file, the
+    /// record description used for conversion is the description of the identifier or literal specified in the FROM phrase of a WRITE or REWRITE statement specifying
+    /// the FILE phrase"). A READ is not such a statement: its record is one alphanumeric group item (§2023:14.9.30.4 GR6), which the alphabet converts whole.</summary>
+    public bool ConvertsByStatementOperand => HasNoRecordDescriptionEntries && Format is null && CodeSetCorrespondence is not null;
 
     /// <summary>The index of <paramref name="entry"/> among <see cref="StatementFormatEntries"/>, added when this is the first statement to name it.</summary>
     public int StatementFormatEntryIndex(DataItem entry)

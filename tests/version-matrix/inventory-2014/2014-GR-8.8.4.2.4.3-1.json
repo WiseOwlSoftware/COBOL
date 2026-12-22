@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.2.4.3-1",
+ "rule-digest": "07ecdeaf32f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbrevCarry.cs#AbbrevCarry",
+ "test-ref": "conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1390_abbreviated_tail_and_or; conformance:cases/8.8.4.2.4@2002-ABBREVIATED-COMBINED-RELATION-CONDITIONS/2002-GR-8_8_4_2_4_3-1",
+ "notes": "§2014:8.8.4.2.4.3 GR1. Arms: omitted subject and operator inserted; insertion ends at a complete simple condition (pb1390 E3: a wrong insertion makes a disagreement count non-zero)."
+}

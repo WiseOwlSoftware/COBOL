@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002-condvar-program-pointer
-      *> rules: [2002-SR-13.16.58.2-10]
+      *> rules: [2002-SR-13.16.58.2-10, 2014-SR-13.18.60.2-11]
       *> source-format: fixed
       *> portable: unverified
       *>---

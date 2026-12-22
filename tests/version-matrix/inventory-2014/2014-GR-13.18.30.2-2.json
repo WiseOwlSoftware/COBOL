@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.30.2-2",
+ "rule-digest": "deeaa074ca1a",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight",
+ "notes": "§2014:13.18.30.2 GR2 This rule gives the display intensity. The HIGHLIGHT clause is part of optional screen handling (§2014:A.4.1 item 16), not claimed (docs/conformance/14/2014-DOC-A.4.1-16.md); a42-screen-highlight is refused at 2014 with COBOL1560 naming the HIGHLIGHT clause."
+}

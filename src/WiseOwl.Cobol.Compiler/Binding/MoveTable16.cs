@@ -463,7 +463,7 @@ public static class MoveTable16
     public static string? SenderClassRefusal(BoundOperand sender, EditionInfo edition, bool procedureDivisionStatement = true) =>
         Sr1ClassRefusal(edition, IntrinsicArgumentRules.ClassOf(sender),
             sender is BoundComputedOperand { Expr: BoundIntrinsicCall ic }
-                ? $"§2023:15.2 item 6 — FUNCTION {ic.Sig.Name} over index arguments is an INDEX function, of the "
+                ? $"{edition.CiteFrom2002("§2002:15.1 GR6", "§2023:15.2 item 6", y2014: "§2014:15.2 GR6")} — FUNCTION {ic.Sig.Name} over index arguments is an INDEX function, of the "
                   + "class and category index"
                 : null,
             procedureDivisionStatement);
@@ -552,7 +552,7 @@ public static class MoveTable16
     /// <summary>The rule that closes the set of contexts an index data item may be referenced in, with the contexts that edition names:
     /// §1985:VI.5.14.3 SR5, §2002:13.16.58.2 SR9 and §2014:13.18.60.2 SR10 (an intrinsic function argument and an inline method
     /// invocation argument join the list at 2002) and §2023:13.18.60.3 SR10.</summary>
-    private static string IndexExplicitReferenceRule(EditionInfo edition, bool procedureDivisionStatement) => edition.Cite(
+    internal static string IndexExplicitReferenceRule(EditionInfo edition, bool procedureDivisionStatement) => edition.Cite(
         procedureDivisionStatement
             ? "§1985:VI.5.14.3 SR5 — only a SEARCH or SET statement, a relation condition, the USING phrase of a "
                 + "Procedure Division header or the USING phrase of a CALL statement may reference an index data item"

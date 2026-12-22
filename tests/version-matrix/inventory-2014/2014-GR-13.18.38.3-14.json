@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.38.3-14",
+ "rule-digest": "2bf34cde1b94",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RefSending; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RefReceiving; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#NonfatalIfEnabled",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/l1c20_capacity_register_set_and_read; conformance:cases/13.18.38-OCCURS/dyn_capacity_bounds",
+ "notes": "Format 4 defines a dynamic-capacity table: a receiving subscript past the capacity raises the capacity (CAP1=04); a fixed table would not. The further rules of §2014:8.5.1.6.3 have their own rows."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_exit_section_in_section
-      *> rules: [2002-SR-14.8.13.2-11]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.13.2-11, 2014-SR-14.9.13.2-11]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.13.2 SR11 - "The EXIT statement with the SECTION

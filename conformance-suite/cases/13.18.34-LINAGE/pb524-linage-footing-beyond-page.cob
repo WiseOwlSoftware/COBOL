@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb524-linage-footing-beyond-page
-*> rules: [SR-13.18.34.3-3]
+*> rules: [SR-13.18.34.3-3, 2014-SR-13.18.34.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

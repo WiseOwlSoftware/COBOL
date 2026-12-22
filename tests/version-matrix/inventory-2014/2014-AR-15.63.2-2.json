@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.63.2-2",
+ "rule-digest": "0e41aa4fa8bc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalCDec",
+ "test-ref": "conformance:cases/15.55@2002-NUMVAL-C-FUNCTION/2002-AR-15_55_2-2; conformance:cases/15.68.3-Argument-rules/pb5161-numval-c-currency-content; conformance:cases/_unassigned/pb30-numval-c-currency-class",
+ "notes": "Dropping the content or class screen compiles the refusal cases. Arms: trimmed leading and trailing spaces: 2002-AR-15_55_2-2; forbidden characters: pb5161; class: pb30; national versus alphanumeric, all-space and CR/DB literals: probe only (COBOL1627)."
+}

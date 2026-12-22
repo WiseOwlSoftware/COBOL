@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.3.2-3",
+ "rule-digest": "579923cf82cd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#PtrResolvePointer",
+ "test-ref": "conformance:cases/14.9.3-ALLOCATE/l1-allocate-returning-numeric; conformance:cases/13.18.60-USAGE/l1-allocate-returning-program-pointer; conformance:cases/14.9.3-ALLOCATE/SR-14_9_3_3-3",
+ "notes": "§2014:14.9.3.2 SR3. Arms: a data-pointer accepted (SR-14_9_3_3-3 'SAME'), numeric refused (l1-allocate-returning-numeric), another pointer category refused (program-pointer case). Passed at 2014. Probes: function-pointer, object, index, group, refmod refused; strong-typedef members, SAME AS and TYPE pointers accepted."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-16",
+ "rule-digest": "a9a612d8c239",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
+ "test-ref": "conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01; conformance:cases/14.9.22-INSPECT/pb1125_inspect_printed_format_shapes",
+ "notes": "§2014:14.9.21.3 GR16. A following operand losing the phrase changes pb1125 T1 (ALL) and R2 (FIRST) and g85_bf16_01 L1/T3 (LEADING); L2 and R1 show the next phrase ending it. g85_bf16_01 matches at 2014 (accept list lacks 2014)."
+}

@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: l1c26_relational_operator_not_equal_symbol
-      *> rules: [SR-8.3.2.4.2-2, SR-8.7.5.2-11]
+      *> rules: [SR-8.3.2.4.2-2, SR-8.7.5.2-11, 2014-SR-8.3.1.1.3.1-2,
+      *>    2014-FMT-8.7.5.1, 2014-FMT-8.8.4.1.1.1,
+      *>    2014-FMT-8.8.4.2.4.1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

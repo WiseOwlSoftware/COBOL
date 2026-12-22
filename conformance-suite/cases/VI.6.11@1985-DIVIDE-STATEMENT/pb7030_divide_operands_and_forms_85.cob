@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb7030_divide_operands_and_forms_85
       *> rules: [1985-SR-VI.6.11.3-1, 1985-SR-VI.6.11.3-2,
-      *>     1985-SR-VI.6.11.3-3, 1985-FMT-VI.6.11.2]
-      *> accept: [85]
+      *>     1985-SR-VI.6.11.3-3, 1985-FMT-VI.6.11.2,
+      *>    2014-FMT-14.9.11.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.11.3 SR1 - each identifier is an elementary numeric

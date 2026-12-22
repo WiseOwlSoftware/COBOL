@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1291-sd-record-advancing
-*> rules: [SR-13.4.6.3-4]
+*> rules: [SR-13.4.6.3-4, 2014-SR-13.4.5.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_set_sr12a2_class_conformance
-      *> rules: [SR-14.9.39.3-12, 2002-SR-14.8.35.2-12]
-      *> accept: [2002]
+      *> rules: [SR-14.9.39.3-12, 2002-SR-14.8.35.2-12,
+      *>    2014-SR-14.9.35.2-12]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.39.3 SR12a.2. — SET format 5 (object-reference

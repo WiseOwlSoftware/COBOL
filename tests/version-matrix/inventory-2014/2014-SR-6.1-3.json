@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.1-3",
+ "rule-digest": "e4549e230078",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#ReferenceFormatDiagnostics.OnFreeFormLineTooLong; src/WiseOwl.Cobol.Frontend/Preprocessor/PhysicalLines.cs#Read",
+ "test-ref": "conformance:cases/6-Reference-format/pb1496_free_form_line_255; conformance:cases/6-Reference-format/pb1496-free-form-line-256; conformance:cases/6@2002-Reference-format/2002-SR-6-3-2; conformance:cases/6.5-Logical-conversion/pb1496_lone_cr_is_a_character; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "notes": "§2014:6.1 item 3. a) 255 accepted (pb1496 line_255, 2002-SR-6-3-2 output), 256 refused (COBOL2653 would go). b) LF and CR LF terminate, a lone CR is a character: the pb1496_lone_cr output changes if CR ended the line."
+}

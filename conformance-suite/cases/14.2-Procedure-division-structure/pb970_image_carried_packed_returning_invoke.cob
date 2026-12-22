@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb970_image_carried_packed_returning_invoke
-      *> rules: [GR-14.2.3-8]
-      *> accept: [2002]
+      *> rules: [GR-14.2.3-8, 2014-GR-14.2.3-11]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

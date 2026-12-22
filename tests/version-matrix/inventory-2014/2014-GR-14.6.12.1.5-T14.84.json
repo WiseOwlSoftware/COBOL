@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.84",
+ "rule-digest": "20f0dbec8959",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolIndex.cs#CobolIndex.Augment; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.9.39-SET/pb459_set_index_amount_ec; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_73-2",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 84. RANGE=EC-RANGE-INDEX would not print if the range test were lost. Arms: index driven outside the implementor range by SET (amount_ec); by PERFORM VARYING: probe only (printed DECL, AFTER); Fatal: probe only (a declarative that falls through ends the run unit)."
+}

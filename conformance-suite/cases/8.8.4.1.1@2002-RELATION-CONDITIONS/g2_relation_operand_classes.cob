@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_relation_operand_classes
-      *> rules: [2002-SR-8.8.4.1.1.2-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.8.4.1.1.2-2, 2014-SR-8.8.4.1.1.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

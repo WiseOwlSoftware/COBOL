@@ -164,8 +164,11 @@ the edition has compiler directives (`EditionInfo.HasCompilerDirectives`, from 2
   word-1 / word-2 or identifier operand is a COBOL word at every edition (§1985:XII.2.3 SR6, §2002:7.1.2.2 SR10,
   §2014:7.2.2.2 SR10) and asks the one COBOL-word character rule (`WordCharacterScreen.CheckWord`, the token walk's and
   the text-name's), and a literal is judged by none, and a COPY REPLACING
-  identifier operand keeps §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9's subscript restriction (`OperandScreen.Identifier` over
-  `ReplacingIdentifierSubscripts`), all COBOL2572. A directive line CONSUMED before the operand is read leaves only a blank
+  identifier operand keeps the restrictions of §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9 (`OperandScreen.Identifier`): five identifier
+  formats only and intrinsic function references only, in the operand and inside it (`ReplacingIdentifierFormats`, which asks
+  `IntrinsicFunctionNames`, the edition's list of names, of the word behind FUNCTION), and no arithmetic expression as a subscript
+  (`ReplacingIdentifierSubscripts`). The screen judges words: what only a declaration would show (a user-defined function written
+  without FUNCTION, an object property) is accepted. All are COBOL2572. A directive line CONSUMED before the operand is read leaves only a blank
   line, so the operand screen cannot see it; §3.2b's driver check does (§2023:7.3.3 SR8b, and names §2023:7.2.3.3 SR10 /
   §2023:7.2.4.3 SR10 when the open statement stands inside pseudo-text. The LEADING / TRAILING phrases are gated at their
   introducing edition by constructs row `replacing-partial-word-2002` — ONE check, `OperandScreen.PartialWord`, asked

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-116",
+ "rule-digest": "dc906c5e3cbb",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-116; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindSpecialNames; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#objectComputerParagraph",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb373_object_computer_name_inert",
+ "notes": "§2014:A.1 item 116. The implementor provides no configuration, so a computer-name selects none and the optional item is not provided; one that selected a configuration would change the lines of the case."
+}

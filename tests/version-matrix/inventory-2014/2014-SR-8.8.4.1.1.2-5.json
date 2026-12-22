@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.1.2-5",
+ "rule-digest": "656cca342593",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckFormat3Relation",
+ "test-ref": "conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-SR-8_8_4_1_1_2-2; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-SR-8_8_4_1_1_2-5; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_11-p2; conformance:cases/13.18.60-USAGE/pb4235_pointer_operand_screen_word; conformance:cases/13.18.60-USAGE/GR-13_18_60_4-26; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/g2-relation-pointer-identifier; conformance:cases/8.8.4.2-Simple-relation-conditions/pb399-pointer-relation-category-mix; conformance:cases/8.8.4.2-Simple-relation-conditions/w59-relation-object-vs-pointer",
+ "notes": "§2014:8.8.4.1.1.2 SR5. Pairs of data-pointers (2002-SR-8_8_4_1_1_2-5), object references (2002-GR-8_8_4_1_1_11-p2), program-pointers (pb4235) and function-pointers (GR-13_18_60_4-26) admitted. A pointer against an operand of neither class refused: g2-relation-pointer-identifier; an object reference against one: the placed refusal (COBOL0868). Unlike categories refused: pb399, w59."
+}

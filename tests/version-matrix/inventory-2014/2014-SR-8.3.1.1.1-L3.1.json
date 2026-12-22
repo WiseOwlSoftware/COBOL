@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.1-L3.1",
+ "rule-digest": "cb77acf77cbb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Configuration.cs#DataBinder.BindSpecifierExternalizedName",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-L3_1; conformance:cases/8.3.2.2-User-defined-words/pb974_repository_as_phrase; conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002",
+ "notes": "§2014:8.3.1.1.1 SR list item 1. AS in a repository paragraph entry names the externalized item: function (2002-SR-8_3_1_1_1-L3_1), class, interface and property (pb974_repository_as_phrase), program (pb894_program_prototype_2002); an ignored AS leaves the specifier unresolved."
+}

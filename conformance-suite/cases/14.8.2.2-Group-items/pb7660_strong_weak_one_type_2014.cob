@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7660_strong_weak_one_type_2014
-      *> rules: [SR-14.8.2.2-2]
+      *> rules: [SR-14.8.2.2-2, 2014-GR-8.5.3-p6]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

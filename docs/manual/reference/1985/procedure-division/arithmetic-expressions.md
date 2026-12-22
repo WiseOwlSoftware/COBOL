@@ -174,7 +174,7 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 <!-- generated:diagnostics -->
 - [COBOL0807](../../../../reference/diagnostics/cobol0807/) (error): ARITHMETIC IS STANDARD
 - [COBOL0844](../../../../reference/diagnostics/cobol0844/) (error): An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric.
-- [COBOL1719](../../../../reference/diagnostics/cobol1719/) (error): ISO §2023:8.8.1.2 Table 3, Combinations of symbols in arithmetic expressions: "The letter 'P' indicates a permissible…
+- [COBOL1719](../../../../reference/diagnostics/cobol1719/) (error): Two adjacent symbols of an expression are a pair its combination table does not permit.
 - [COBOL2993](../../../../reference/diagnostics/cobol2993/) (error): An arithmetic operator (+ - * / **), a concatenation operator (&amp;) or an invocation operator (::) is not immediately…
 - [COBOL3318](../../../../reference/diagnostics/cobol3318/) (error): The subject of a class condition is an expression or a literal.
 <!-- /generated:diagnostics -->
@@ -182,7 +182,7 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
+17 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/1985-GR-VI_6_2_2-T1_1`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/1985-GR-VI_6_2_3-5`
@@ -198,4 +198,7 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-op-unspaced-85`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-unary-paren-85`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7030_arith_order_and_pairs_85`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804-arithmetic-operator-after-operator`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804-arithmetic-right-parenthesis-after-operator`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804_arithmetic_pairs_permitted`
 <!-- /generated:proven-by -->

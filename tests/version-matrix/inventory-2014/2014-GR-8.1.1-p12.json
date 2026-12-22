@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.1-p12",
+ "rule-digest": "82d7d7d935d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FigurativeConstants.FillChar",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values",
+ "notes": "§2014:8.1.1 p12. ZERO and the '0' insertion are both 49; the stored numeric digit 0 itself is probe only (49)."
+}

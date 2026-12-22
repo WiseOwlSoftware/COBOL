@@ -195,7 +195,31 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// specified in 14.8.2, Parameters and 14.8.3, Returning items, and in 9.3.8.2.3, Conformance between interfaces." When false the
     /// binder asks none of those rules (<c>ParameterConformance</c>, <c>OoConformance</c>): the activation is bound as for any
     /// callee and the standard defines no result for a nonconforming one (docs/INTERPROGRAM_DESIGN.md D9). On by default.</summary>
-    public bool ConformanceChecking { get; init; } = true;
+    public bool ConformanceChecking { get => _conformanceChecking && _probing == 0; init => _conformanceChecking = value; }
+    private readonly bool _conformanceChecking = true;
+
+    private int _probing;
+
+    /// <summary>⛔ ASK WHETHER AN INVOCATION MATCHES A METHOD, WITHOUT SAYING ANYTHING: while the scope is open nothing is recorded
+    /// (<see cref="Muted"/>) and the conformance rules are not asked (<see cref="ConformanceChecking"/>), because method
+    /// resolution asks the match alone (§2023:9.3.6) and the conformance is asked of the method it binds. Opened by the method search
+    /// (<c>OoBinder.OoBindSearchedInvoke</c>), which then binds the selected method outside it.</summary>
+    internal ProbeScope Probing()
+    {
+        _probing++;
+        _muted++;
+        return new ProbeScope(this);
+    }
+
+    /// <summary>Closes a <see cref="Probing"/> scope.</summary>
+    internal readonly struct ProbeScope(EditionContext context) : IDisposable
+    {
+        public void Dispose()
+        {
+            context._probing--;
+            context._muted--;
+        }
+    }
 
     /// <summary>The <see cref="IDiagnosticSink.Cursor"/> — REAL here (the interface default is a no-op).</summary>
     public DiagnosticCursor Cursor { get; set; }

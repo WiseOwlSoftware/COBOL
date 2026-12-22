@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-file-collating-key-subscripted
-*> rules: [SR-12.4.5.7.3-6, FMT-12.4.5.7.2]
+*> rules: [SR-12.4.5.7.3-6, FMT-12.4.5.7.2, 2014-SR-12.4.4.6.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

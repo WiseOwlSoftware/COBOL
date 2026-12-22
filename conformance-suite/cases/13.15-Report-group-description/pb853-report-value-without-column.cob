@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb853-report-value-without-column
-*> rules: [SR-13.15.3-13]
+*> rules: [SR-13.15.3-13, 2014-SR-13.15.2-13]
 *> source-format: free
 *> portable: unverified
 *>---

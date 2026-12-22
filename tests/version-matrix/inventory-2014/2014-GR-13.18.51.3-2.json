@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.51.3-2",
+ "rule-digest": "0d8dfa9b0ded",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#RecordFormat.ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#RecordFormat.ToInternal; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistrationEmitter.RecordFormatRegistration; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistrationEmitter.NamedRecordEntry",
+ "test-ref": "conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-GR-13_18_51_3-2; conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_record_name_write_by_edition; conformance:cases/13.18.13-CODE-SET/select_when_code_set_rewrite_record_name_by_edition",
+ "notes": "§2014:13.18.51.3 GR2. Arms: the clauses in working-storage, local-storage and linkage do not take effect (the placed CODE-SET program gives 00 six times with false conditions there; g2sw02 alone cannot show it, its file having neither CODE-SET nor FORMAT); a record-name WRITE (select_when_record_name_write_by_edition) and REWRITE (select_when_code_set_rewrite_record_name_by_edition) evaluate none."
+}

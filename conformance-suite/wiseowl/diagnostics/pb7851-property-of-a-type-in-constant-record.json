@@ -1,0 +1,1 @@
+{"refuse-at": ["2014", "2023"], "expect": "COBOL2563: class 'R11PRP09C': property subject 'X' (which the TYPE or SAME AS clause of 'E' describes): it is in a CONSTANT RECORD"}

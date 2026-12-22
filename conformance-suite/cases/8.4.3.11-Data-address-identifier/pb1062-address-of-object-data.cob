@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1062-address-of-object-data
-*> rules: [SR-8.4.3.11.3-1]
+*> rules: [SR-8.4.3.11.3-1, 2014-SR-8.4.2.11.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

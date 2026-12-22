@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-configuration-section-in-method
-      *> rules: [2002-SR-12.2.2-2]
+      *> rules: [2002-SR-12.2.2-2, 2014-SR-12.3.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

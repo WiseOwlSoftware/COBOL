@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb456-set-exception-object-receiver
-*> rules: []
+*> rules: [2014-SR-14.9.35.2-8, 2014-SR-8.4.2.6.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

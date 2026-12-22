@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-2",
+ "rule-digest": "88470f620c31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#CheckEntryFormat",
+ "test-ref": "conformance:cases/13.16-Data-description/pb485-level-77-filler; conformance:cases/13.16-Data-description/pb485-level-77-unnamed; conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal",
+ "notes": "§2014:13.16.2 SR2. Level 77 written FILLER and with the name omitted refused (COBOL1747 would go); a named 77 accepted (pb1246 [Z] and [Y])."
+}

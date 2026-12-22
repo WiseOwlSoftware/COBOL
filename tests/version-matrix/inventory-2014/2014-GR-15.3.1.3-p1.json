@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.3-p1",
+ "rule-digest": "aeda33ef6117",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.Describe",
+ "test-ref": "conformance:cases/_unassigned/l1_fdt_rules_2014",
+ "notes": "§2014:15.3.1.3. Arms: basic date, T, basic time for calendar, ordinal and week dates - A3-LOCAL=19950215T123456, ORD-B, WK-B; with offset time - A4-OFFSET."
+}

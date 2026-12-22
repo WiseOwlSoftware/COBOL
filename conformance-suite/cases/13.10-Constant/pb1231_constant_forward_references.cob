@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1231_constant_forward_references
-*> rules: [SR-13.10.3-2, SR-13.10.3-4, SR-13.10.3-5]
-*> accept: [2002]
+*> rules: [SR-13.10.3-2, SR-13.10.3-4, SR-13.10.3-5, 2014-SR-13.10.2-5]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

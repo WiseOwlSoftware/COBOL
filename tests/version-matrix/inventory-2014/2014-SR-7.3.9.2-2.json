@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.9.2-2",
+ "rule-digest": "ca40457f3e2b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#AssignDefine",
+ "test-ref": "conformance:cases/7.3.9@2014-DEFINE-directive/2014-SR-7_3_9_2-2; conformance:cases/7.3.11-DEFINE/SR-7_3_11_3-2; conformance:cases/7.3.9@2014-DEFINE-directive/2014-SR-7_3_9_2-2-2; conformance:cases/7.3.9@2014-DEFINE-directive/2014-SR-7_3_9_2-2-3; conformance:cases/7.3.9@2014-DEFINE-directive/2014-SR-7_3_9_2-2-4; conformance:cases/7.3.9@2014-DEFINE-directive/2014-SR-7_3_9_2-2-legal",
+ "notes": "§2014:7.3.9.2 SR2. A redefinition without OFF or OVERRIDE gives the same value as the last DEFINE: a different value, a different category, after an OFF and a new DEFINE, and across programs of one compilation group are refused (four placed refusals, COBOL1618). Same value, same value written as an expression and redefinition after OFF are accepted: the placed control program, and SR-7_3_11_3-2."
+}

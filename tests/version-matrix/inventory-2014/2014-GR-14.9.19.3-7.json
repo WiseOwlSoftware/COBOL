@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.19.3-7",
+ "rule-digest": "78d7f71a2d4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#TableCount; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindInitializeTarget; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#OccurrenceCount",
+ "test-ref": "conformance:cases/14.9.19@2014-INITIALIZE-statement/2014-GR-14_9_19_3-7; conformance:cases/14.9.20-INITIALIZE/pb393_initialize_odo_group; conformance:cases/14.9.20-INITIALIZE/GR-14_9_20_4-8",
+ "notes": "§2014:14.9.19.3 GR7. Arms: items of a group are initialized in the order of their definition (draft: at the middle item the first is already set and the last is not); the occurrence-depending sentence (pb393_initialize_odo_group, GR-14_9_20_4-8)."
+}

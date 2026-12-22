@@ -243,11 +243,14 @@ public closed class CobolLexerBase : Lexer
         foreach (string word in InfixWords)
         {
             int i = 0;
-            while (i < word.Length && char.ToUpperInvariant((char)InputStream.LA(i + 1)) == word[i]) i++;
+            while (i < word.Length && UpperBasic(InputStream.LA(i + 1)) == word[i]) i++;
             if (i == word.Length && !IsWordCharacter(InputStream.LA(i + 1))) return true;
         }
         return false;
     }
+
+    // A keyword is spelled in basic letters alone, so only a basic letter is raised (the host's mapping would raise U+017F to S).
+    private static int UpperBasic(int c) => c is >= 'a' and <= 'z' ? c & ~0x20 : c;
 
     // A character that continues a COBOL word (§2023:8.3.2.1: basic letters and digits, extended letters, hyphen and underscore).
     private static bool IsWordCharacter(int c) =>

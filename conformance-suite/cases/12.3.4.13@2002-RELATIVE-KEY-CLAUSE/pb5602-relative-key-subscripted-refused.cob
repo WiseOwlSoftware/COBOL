@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5602-relative-key-subscripted-refused
-*> rules: [2002-SR-12.3.4.13.2-1]
+*> rules: [2002-SR-12.3.4.13.2-1, 2014-SR-12.4.4.12.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-8_4_2_3_3-1
-      *> rules: [2002-GR-8.4.2.3.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.4.2.3.3-1, 2014-GR-8.4.2.3.3-1,
+      *>    2014-SR-8.4.2.3.2-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.3.3 GR1 (Reference-modification). An output test:

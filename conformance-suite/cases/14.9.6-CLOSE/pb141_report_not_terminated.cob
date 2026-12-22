@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb141_report_not_terminated
-*> rules: [GR-14.9.6.4-5]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.6.4-5, 2014-GR-14.9.6.3-5]
+*> accept: {from: 2014}
 *> requires: [A.4.11]
 *> source-format: free
 *>---

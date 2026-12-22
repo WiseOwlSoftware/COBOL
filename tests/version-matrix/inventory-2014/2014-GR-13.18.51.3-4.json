@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.51.3-4",
+ "rule-digest": "43dd2376b308",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.ExternalRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.InternalRecord; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.RecordIdentificationFailure",
+ "test-ref": "conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-GR-13_18_51_3-1; conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_no_record_selected_status_45; conformance:cases/9.1.12@2014-I-O-status/2014-GR-9_1_12_6-5",
+ "notes": "§2014:13.18.51.3 GR4. Arms: no record selected gives status 45 on READ (select_when_no_record_selected_status_45), WRITE FILE (2014-GR-9_1_12_6-5) and REWRITE FILE (the placed program)."
+}

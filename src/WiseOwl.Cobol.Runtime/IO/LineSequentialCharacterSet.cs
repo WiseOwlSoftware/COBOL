@@ -14,9 +14,13 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// as one, U+DC80–U+DCFF, which is how such a line reports '09'). ⛔ The encoding IS part of the set, so a file
 /// with a CODE-SET clause takes the CODE-SET alphabet's set instead
 /// (§2023:13.18.13.4 GR6): under STANDARD-1, STANDARD-2 or ASCII an alphanumeric character above
-/// U+007F is outside, under EBCDIC every U+0020–U+00FF character is inside — the same membership
-/// <see cref="CodeSetConversion.Represents"/> answers for every other organization's '91'. A national record
-/// area's characters are written as UTF-16BE (§2023:13.18.60.4 GR8 / D-N1) and keep no ceiling.</para>
+/// U+007F is outside, under EBCDIC every U+0020–U+00FF character but one is inside — the membership
+/// <see cref="CodeSetConversion.Represents"/> answers for every other organization's '91', less the character written as a
+/// line delimiter. A national record area's characters are written as UTF-16BE (§2023:13.18.60.4 GR8 / D-N1) and keep no ceiling.</para>
+/// <para><b>NO MEMBER IS WRITTEN AS A LINE DELIMITER.</b> The delimiters are bytes of the medium, so with a CODE-SET clause the
+/// character that reaches the medium as LF or CR is outside the set, whatever its native code point: U+008E, which is X'0A' under
+/// CCSID 37, and a national character with X'0A' or X'0D' for either of its bytes (U+010A). A record that held one would be read
+/// back as two (§2023:9.1.7.2).</para>
 /// <para><b>WHY ONE TYPE:</b> the standard names this one set from three places and they must never disagree —
 /// §2023:14.9.30.4 GR16 (a successful READ whose record area holds one ⇒ I-O status '09', §2023:9.1.13.2 GR7),
 /// §2023:14.9.51.4 GR23 (WRITE ⇒ unsuccessful, '71') and §2023:14.9.35.4 GR17d) (REWRITE ⇒ unsuccessful, '71';
@@ -50,11 +54,17 @@ public static class LineSequentialCharacterSet
     /// — and a surrogate CODE POINT (a lone surrogate, including the U+DC80–U+DCFF escape of a byte that was not
     /// UTF-8) is not a character at all. With a CODE-SET clause an alphanumeric area is bounded by the CODE-SET
     /// alphabet's own membership (<paramref name="codeSet"/>, <see cref="CodeSetConversion.Represents"/>) and a
-    /// national one has no ceiling (see the type remarks).</summary>
+    /// national one has no ceiling, and a character of either whose image on the medium holds a line delimiter is
+    /// outside (see the type remarks).</summary>
     public static bool Contains(int codePoint, bool national, CodeSetConversion? codeSet) =>
         codePoint >= Lowest && (codeSet is null
             ? codePoint <= 0x10FFFF && codePoint is < 0xD800 or > 0xDFFF
-            : national || (codePoint <= char.MaxValue && codeSet.Represents((char)codePoint)));
+            : national
+                ? !IsDelimiterUnit((char)(codePoint >> 8)) && !IsDelimiterUnit((char)(codePoint & 0xFF))
+                : codePoint <= char.MaxValue && codeSet.Represents((char)codePoint) && !IsDelimiterUnit(codeSet.MediumUnit((char)codePoint)));
+
+    /// <summary>A byte of the medium that ends a line or is part of its end (Annex A.1 item 114).</summary>
+    private static bool IsDelimiterUnit(char unit) => unit is '\n' or '\r';
 
     /// <summary>True when the record area holds at least one character OUTSIDE the set — the single predicate
     /// behind '09' (READ), '71' (WRITE) and '71' (REWRITE).

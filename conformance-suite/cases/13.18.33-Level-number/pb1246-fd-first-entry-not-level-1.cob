@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1246-fd-first-entry-not-level-1
-*> rules: [GR-13.18.33.4-1, GR-13.11.1-p1]
+*> rules: [GR-13.18.33.4-1, GR-13.11.1-p1, 2014-GR-13.11-p1,
+*>    2014-GR-13.18.33.3-1]
 *> source-format: free
 *> portable: unverified
 *>---

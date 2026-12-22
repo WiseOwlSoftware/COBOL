@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.1-6",
+ "rule-digest": "b0a598051024",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Pow; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#ScreenRule6; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power",
+ "test-ref": "conformance:cases/8.8.1@2014-Arithmetic-expressions/2014-GR-8_8_1_1-6; conformance:cases/8.8.1@2002-Arithmetic-expressions/2002-GR-8_8_1_1-6; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb5186_negative_base_integer_exponent_2002; conformance:cases/8.8.1@2014-Arithmetic-expressions/2014-GR-8_8_1_1-6-2",
+ "notes": "§2014:8.8.1.1 GR6. a) zero base with zero or negative exponent, b) the positive root, c) a negative base with a non-integer exponent is a size error and with an integer one is not: 2002-GR-8_8_1_1-6 (native) and pb5186 (c). EC-SIZE-EXPONENTIATION is set to exist, native and standard-decimal: the two placed programs, which print the exception name for the zero-base and negative-base cases."
+}

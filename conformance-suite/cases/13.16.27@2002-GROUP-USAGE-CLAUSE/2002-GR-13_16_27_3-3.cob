@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_27_3-3
-      *> rules: [2002-GR-13.16.27.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.27.3-3, 2014-GR-13.18.29.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.27.3 GR3 (GROUP-USAGE clause). An output test: the

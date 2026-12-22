@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: based-level-05
-*> rules: [SR-13.16.3-16]
+*> rules: [SR-13.16.3-16, 2014-SR-13.16.2-16]
 *> source-format: free
 *> portable: unverified
 *>---

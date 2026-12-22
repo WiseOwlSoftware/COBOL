@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.5.1-p4",
+ "rule-digest": "701817cf1557",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs#GroupMove.VariableLength; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.Recreate",
+ "test-ref": "conformance:cases/14.6.9.2-Moving-a-table/pb1144_dyn_move_elements",
+ "notes": "Elements convert by the MOVE rules (9(4) to 99V99 and to an edited picture, §2014:8.5.1.6.3.5.1): a byte copy would change lines A1 and B2."
+}

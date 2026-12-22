@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb699-relative-key-not-unsigned-integer
-      *> rules: [SR-12.4.5.13.3-2]
+      *> rules: [SR-12.4.5.13.3-2, 2014-SR-12.4.4.12.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: recursive_ws
 *> rules: [GR-13.5.4-1, GR-14.9.5.4-1, GR-14.9.5.4-3, GR-14.9.5.4-6,
-*>    FMT-11.10.2, FMT-14.9.5.2]
-*> accept: [2002]
+*>    FMT-11.10.2, FMT-14.9.5.2, 2014-GR-13.5.3-1, 2014-GR-13.6.3-1,
+*>    2014-GR-14.9.5.3-3, 2014-GR-14.9.5.3-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 8.6.6 (:8819 a recursive program's internal data is initialized per 14.6.2; :8821

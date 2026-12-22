@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.36.2-1",
+ "rule-digest": "cb38c58a844a",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.36-LOWLIGHT/a42-screen-lowlight",
+ "notes": "Screen handling is an optional element of §2014:A.4.1 that is not claimed (docs/CONFORMANCE.md rows 2014-DOC-A.4.1-*), so it is refused at --std 2014. a42-screen-lowlight draws COBOL1560 on the LOWLIGHT clause."
+}

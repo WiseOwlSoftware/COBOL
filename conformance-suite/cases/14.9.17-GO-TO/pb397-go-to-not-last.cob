@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb397-go-to-not-last
-*> rules: [SR-14.9.17.3-2]
+*> rules: [SR-14.9.17.3-2, 2014-SR-14.9.16.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

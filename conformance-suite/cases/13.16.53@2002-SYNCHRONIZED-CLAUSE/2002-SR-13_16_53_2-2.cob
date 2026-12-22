@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_53_2-2
-      *> rules: [2002-SR-13.16.53.2-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.53.2-2, 2014-SR-13.18.55.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.53.2 SR2 (SYNCHRONIZED clause). An output test: the

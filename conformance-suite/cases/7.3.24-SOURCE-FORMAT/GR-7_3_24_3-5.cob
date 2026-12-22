@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-7_3_24_3-5
-      *> rules: [GR-7.3.24.3-5]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.3.24.3-5, 2014-GR-7.3.19.2-5]
+      *> accept: {from: 2014}
       *> files: [LIBFREE.cpy]
       *> source-format: fixed
       *>---

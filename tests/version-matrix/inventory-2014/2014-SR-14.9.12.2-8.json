@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.12.2-8",
+ "rule-digest": "b268f2ead407",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#BindWhenItem; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindPartialExpression",
+ "test-ref": "conformance:cases/14.9.13-EVALUATE/pb398_evaluate_partial_expression; conformance:cases/14.8.12@2002-EVALUATE-STATEMENT/2002-SR-14_8_12_2-8; conformance:cases/14.9.13-EVALUATE/pb398-evaluate-partial-true-subject",
+ "notes": "§2014:14.9.12.2 SR8. The subject is spliced before the partial expression (A=GT5, B=BETWEEN, D=NOTNUM change if not) and the pair is a truth test against TRUE (a written TRUE subject is refused). Passed at 2014; headers need 2014."
+}

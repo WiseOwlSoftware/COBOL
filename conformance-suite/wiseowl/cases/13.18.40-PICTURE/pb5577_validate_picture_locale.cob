@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577_validate_picture_locale
-      *> rules: [GR-13.18.40.4-19]
+      *> rules: [GR-13.18.40.4-19, 2014-GR-13.18.40.3-18]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

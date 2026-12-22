@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb153-allocate-restricted-returning-untyped
-      *> rules: [SR-14.9.3.3-4]
+      *> rules: [SR-14.9.3.3-4, 2014-SR-14.9.3.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

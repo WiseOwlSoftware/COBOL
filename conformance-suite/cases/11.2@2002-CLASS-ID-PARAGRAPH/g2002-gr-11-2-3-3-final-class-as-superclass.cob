@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002-gr-11-2-3-3-final-class-as-superclass
-      *> rules: [2002-GR-11.2.3-3]
+      *> rules: [2002-GR-11.2.3-3, 2014-SR-11.3.2-5, 2014-GR-11.3.3-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

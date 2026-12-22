@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2src01_source_cd_compute_and_operands-ws
-      *> rules: [2002-GR-13.16.51.3-2, 2002-FMT-13.16.51.1]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.51.3-2, 2002-FMT-13.16.51.1,
+      *>    2014-FMT-13.18.53.1, 2014-GR-13.18.53.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

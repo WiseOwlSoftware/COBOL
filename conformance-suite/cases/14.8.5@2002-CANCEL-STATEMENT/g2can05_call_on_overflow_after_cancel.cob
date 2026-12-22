@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2can05_call_on_overflow_after_cancel
-      *> rules: [2002-GR-14.8.5.3-6]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.5.3-6, 2014-GR-14.9.5.3-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.5.3 GR6 - "A logical relationship to a canceled

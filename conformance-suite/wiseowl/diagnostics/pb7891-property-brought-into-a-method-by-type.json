@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2563: data item 'M': the PROPERTY clause that the TYPE or SAME AS clause of 'K' brings in stands in a method definition"}

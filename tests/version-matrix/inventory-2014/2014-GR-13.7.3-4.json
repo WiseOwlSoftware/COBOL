@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.7.3-4",
+ "rule-digest": "7cb64de820dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitMethod",
+ "test-ref": "conformance:cases/12.3.8-REPOSITORY/udf_prototype; conformance:cases/13.7-Linkage-section/GR-13_7_4-4; conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/9.3.6-Method-invocation/pb1051_method_by_value_match; conformance:cases/13.7-Linkage-section/oo_method_redefines_linkage",
+ "notes": "§2014:13.7.3 GR4. Arms: function definition (GR-13_7_4-4: 12 30 / 42); method definition formals and RETURNING item (pb1051 pair, oo_method_redefines_linkage)."
+}

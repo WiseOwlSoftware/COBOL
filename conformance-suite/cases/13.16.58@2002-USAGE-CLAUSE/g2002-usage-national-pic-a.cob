@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2002-usage-national-pic-a
-      *> rules: [2002-SR-13.16.58.2-11]
+      *> rules: [2002-SR-13.16.58.2-11, 2014-SR-13.18.40.2-28,
+      *>    2014-SR-13.18.60.2-12]
       *> source-format: fixed
       *> portable: unverified
       *>---

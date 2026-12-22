@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_4_2_2_3-5
-      *> rules: [2002-GR-8.4.2.2.3-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.4.2.2.3-5, 2014-GR-8.4.2.2.3-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.2.3 GR5 (Function-identifier). An output test: the

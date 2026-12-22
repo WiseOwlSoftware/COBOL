@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_5_3_3-3
-      *> rules: [GR-14.5.3.3-3, GR-14.5.1-p5]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.5.3.3-3, GR-14.5.1-p5, 2014-GR-14.5.2.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.5.3.3 GR3 (Scope of statements). An output test: the

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb721-record-contains-negative-minimum
-*> rules: [SR-13.18.43.3-8]
+*> rules: [SR-13.18.43.3-8, 2014-SR-13.18.43.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

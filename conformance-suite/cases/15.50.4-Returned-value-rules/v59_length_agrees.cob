@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: v59_length_agrees
-*> rules: [RV-15.50.4-3]
-*> accept: [2002, 2023]
+*> rules: [RV-15.50.4-3, 2014-GR-13.18.60.3-10]
+*> accept: {from: 2002}
 *> requires: [A.3-23]
 *> source-format: free
 *> portable: unverified

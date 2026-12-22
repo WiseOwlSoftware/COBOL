@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.3.2-3",
+ "rule-digest": "6c4a56b560d5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
+ "test-ref": "conformance:cases/14.7.4-ROUNDED/rounded_modes; conformance-test:RoundedDifferentialTests.ComputeRounded_Half_Negative; conformance:cases/14.7.4-ROUNDED/pb1196_float_resultant_rounded_mode; conformance:cases/14.7.4-ROUNDED/pb3829_rounded_bounded_function_modes; conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb2638_float_edited_rounded_store",
+ "notes": "§2014:14.7.3.2 GR3. Arms: positive (rounded_modes AWAY =2.3), negative (-2.5 gives -003; pb2638 line 6), even where the nearest value is nearer (pb3829 R2 ASIN1 +1.58); float and float-edited resultants; an exact value unchanged is probe only."
+}

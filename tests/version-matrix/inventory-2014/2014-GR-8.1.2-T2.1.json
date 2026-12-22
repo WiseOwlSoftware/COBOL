@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.2-T2.1",
+ "rule-digest": "df641da994ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire",
+ "test-ref": "conformance:cases/8.1@2014-Character-sets/2014-GR-8_1_2-T2_1; conformance:cases/8.1.2@2002-COBOL-character-repertoire/pb1402_basic_letters_case_2002; conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_2-T2_1",
+ "notes": "§2014:8.1.2 Table 2 row 1. All 52 letters in words: one name written in each case and referred to in the other. Keywords in mixed case: the two 2002 cases."
+}

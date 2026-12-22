@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb489_linage_qualified_operands
-      *> rules: [GR-13.18.34.4-2, FMT-13.18.34.2]
-      *> accept: [85]
+      *> rules: [GR-13.18.34.4-2, FMT-13.18.34.2, 2014-GR-13.18.34.3-1,
+      *>    2014-GR-13.18.34.3-2, 2014-GR-13.18.34.3-4,
+      *>    2014-GR-13.18.34.3-5, 2014-SR-13.18.34.2-2]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.34.2 — the LINAGE clause's general format prints

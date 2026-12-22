@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7022-common-not-contained-cites-2014
-*> rules: [SR-11.10.3-4]
+*> rules: [SR-11.10.3-4, 2014-SR-11.10.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

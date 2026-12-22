@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.5-p1",
+ "rule-digest": "268a68ade3d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter; src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.Preprocess",
+ "test-ref": "conformance:cases/6-Reference-format/pb1359_floating_continuation_free; conformance:cases/6-Reference-format/GR-6_5-4; conformance:cases/6.5-Logical-conversion/pb1359_floating_continuation_copy_replacing; conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line; conformance:cases/6-Reference-format/pb1496_free_form_line_255",
+ "notes": "§2014:6.5 p1. Arms: conversion before replacing (copy_replacing output WORLD); continued lines joined in both formats (GR-6_5-4, pb1359 free); comment and blank lines removed (pb1359 W-B, pb1491); no length limit on the converted line (pb1491 fourth line)."
+}

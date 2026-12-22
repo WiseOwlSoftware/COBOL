@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb852-source-operand-parens
-*> rules: [SR-13.18.53.3-7]
+*> rules: [SR-13.18.53.3-7, 2014-SR-13.18.53.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

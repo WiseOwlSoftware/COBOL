@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5579-rewrite-file-no-from
-      *> rules: [SR-14.9.35.3-10, 2002-SR-14.8.33.2-10]
+      *> rules: [SR-14.9.35.3-10, 2002-SR-14.8.33.2-10,
+      *>    2014-SR-13.4.4.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

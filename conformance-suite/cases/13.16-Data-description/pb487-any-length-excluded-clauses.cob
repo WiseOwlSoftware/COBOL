@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb487-any-length-excluded-clauses
-*> rules: [SR-13.16.3-17]
+*> rules: [SR-13.16.3-17, 2014-SR-13.16.2-17]
 *> source-format: free
 *> portable: unverified
 *>---

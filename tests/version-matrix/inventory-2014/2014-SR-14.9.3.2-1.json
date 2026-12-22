@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.3.2-1",
+ "rule-digest": "13be10e6cc4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#PtrResolveBased",
+ "test-ref": "conformance:cases/14.9.3-ALLOCATE/allocate-non-based; conformance:cases/14.9.3-ALLOCATE/allocate_initialized; conformance:cases/14.9.3-ALLOCATE/pointer_alloc",
+ "notes": "§2014:14.9.3.2 SR1. Arms: a non-BASED item refused (allocate-non-based); a BASED item accepted (allocate_initialized, pointer_alloc). Passed at 2014. BASED copied by SAME AS or TYPE: probe only (draft copies). Probes: subordinate, condition-name, renames, redefinition, subscripted and refmod operands refused."
+}

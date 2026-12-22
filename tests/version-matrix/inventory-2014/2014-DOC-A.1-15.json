@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-15",
+ "rule-digest": "6a082266b92c",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-15; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProbeSiblingModule",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/w59h_non_cobol_names_not_found",
+ "notes": "§2014:A.1 item 15. Condition absent. The case MATCHes at 2014."
+}

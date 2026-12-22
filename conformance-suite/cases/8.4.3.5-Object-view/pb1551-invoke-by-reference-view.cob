@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1551-invoke-by-reference-view
-      *> rules: [SR-8.4.3.5.3-2, SR-14.9.23.3-20]
+      *> rules: [SR-8.4.3.5.3-2, SR-14.9.23.3-20, 2014-SR-8.4.2.5.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

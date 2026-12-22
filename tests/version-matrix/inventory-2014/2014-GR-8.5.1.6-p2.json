@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6-p2",
+ "rule-digest": "26da509235de",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#DataBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.6-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.1.6-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph defines the capacity, logical capacity and physical capacity of a table (§2014:8.5.1.6 p2); the content of occurrences is carried by 2014-GR-13.18.38.3-7."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.9-3",
+ "rule-digest": "c09c7451dc77",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.9-3; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder",
+ "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism; conformance:cases/_unassigned/pb1784-interface-duplicate-prototype",
+ "notes": "§2014:A.4.9 item 3. Parametric polymorphism (§2014:9.3.5.2) is not claimed: docs/conformance/5/A.4.10.md (2023 numbering and citations; 2023 A.4.10 item 3 is 2014 A.4.9 item 3) and docs/conformance/4/OO-OPTIONAL-ITEMS.md say so. At --std 2014 a second method of one name in a class (oo-parametric-polymorphism) and a second prototype in an interface (pb1784-interface-duplicate-prototype) are refused COBOL0822, whose text cites 2014; both arms run."
+}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1210_any_length_count_one_spellings
-*> rules: [SR-13.18.2.3-1, 2002-SR-13.16.2.2-4]
-*> accept: [2002]
+*> rules: [SR-13.18.2.3-1, 2002-SR-13.16.2.2-4, 2014-SR-13.18.2.2-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 13.18.2.3 SR1: "The character-string specified in that PICTURE clause shall be one instance

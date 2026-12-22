@@ -144,7 +144,7 @@ public sealed class TextStages(FrontendOptions options)
         // >>FLAG-02 / >>FLAG-14 / >>FLAG-85 / >>FLAG-NATIVE-ARITHMETIC (ISO §2023:7.3.14 / §2023:7.3.15; §2002:7.2.11 / §2002:7.2.12): collect the per-option ON/OFF toggle events on the FINAL
         // text (each event line is directly comparable to a flagged construct's token Start.Line — the >>TURN
         // anchoring discipline).
-        var flagEvents = FlagDirectiveProcessor.Process(directiveLines, diagnostics, sourcePath, lineMap, stackOps);
+        var flagEvents = FlagDirectiveProcessor.Process(directiveLines, EditionInfo.Of(options.DialectLevel), diagnostics, sourcePath, lineMap, stackOps);
 
         // >>COBOL-WORDS (ISO §2023:7.3.10): parse the per-group reserved/context/intrinsic word-table modification into
         // the CobolWordsMap (the lexer retype + composed ReservedWordSet consume it), edition-gate the

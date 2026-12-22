@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1288-report-justified-numeric
-*> rules: [GR-13.15.4-2]
+*> rules: [GR-13.15.4-2, 2014-GR-13.15.3-2]
 *> source-format: free
 *> portable: unverified
 *>---

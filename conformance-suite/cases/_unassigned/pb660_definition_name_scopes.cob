@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb660_definition_name_scopes
-      *> rules: []
-      *> accept: [2002]
+      *> rules: [2014-SR-11.10.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

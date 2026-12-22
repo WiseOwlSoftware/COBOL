@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3127-nested-any-length-clause-differs
-*> rules: []
+*> rules: [2014-SR-14.8.1.2.1-L2.2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-23",
+ "rule-digest": "f053cfd59696",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-23; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb1543_nbsp_is_a_text_word_character",
+ "notes": "§2014:A.1 item 23. pb1543 matches at 2014: NBSP is kept inside one text-word; its line changes if the character is prohibited or taken as a separator."
+}

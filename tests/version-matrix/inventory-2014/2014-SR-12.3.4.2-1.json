@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.4.2-1",
+ "rule-digest": "b2d80d921818",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#sourceComputerParagraph",
+ "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb78_object_computer_optional_name",
+ "notes": "If the second period became mandatory, the bare SOURCE-COMPUTER. header followed by OBJECT-COMPUTER in pb78_object_computer_optional_name would fail to parse."
+}

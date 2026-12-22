@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2-p2",
+ "rule-digest": "bb3b3bf00505",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#CobolLexer; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#LiteralScreen",
+ "test-ref": "conformance:cases/8.3.5-Separators/pb5160_apostrophe_quotation_symbol; conformance:cases/8.3.3.5-National-literals/l1c19_national_literal_quotes_class; conformance:cases/8.3.3.4-Boolean-literals/l1c02_boolean_literal_forms; conformance:cases/8.3.3.2-Alphanumeric-literals/pb895_zero_length_literal; conformance:cases/8.3.3.2-Alphanumeric-literals/pb425_zero_length_literal_move",
+ "notes": "§2014:8.3.1.2 p2. Arms: apostrophe and quotation mark, both in one unit (pb5160 IT'S lines); national (l1c19 Q1/Q2); boolean (l1c02 Q1/A1); contiguous delimiters give length zero: alphanumeric (pb895), boolean (l1c02 Z1-Z4), national (pb425 N- lines)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-1",
+ "rule-digest": "d32ba563bd52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFrom; src/WiseOwl.Cobol.Lowering/Verbs/InitializeEmitter.cs#EmitAction",
+ "test-ref": "conformance:cases/13.18.63-VALUE/GR-13_18_63_4-1; conformance:cases/13.7-Linkage-section/pb576_float_value_occasions; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-ws-float-table",
+ "notes": "§2014:13.18.63.3 GR1. Arms: float-short (GR-4-1, 0.1, SHORT OK), float-long (GR-4-1, pb576 0.1), float-extended (g2-float-table FX, an exact literal), formats 2 and 3 (table and FR-RANGE). A compiler refusing an inexact literal or storing a wrong value would change these lines. Probe only: an inexact literal on float-extended (EXT-OK). Format 4 has no float items."
+}

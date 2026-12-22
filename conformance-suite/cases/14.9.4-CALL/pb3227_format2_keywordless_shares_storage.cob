@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb3227_format2_keywordless_shares_storage
-*> rules: [GR-14.9.4.4-5, GR-14.9.4.4-8, GR-14.9.4.4-9, GR-14.2.3-8]
-*> accept: [2002, 2023]
+*> rules: [GR-14.9.4.4-5, GR-14.9.4.4-8, GR-14.9.4.4-9, GR-14.2.3-8,
+*>    2014-GR-14.2.3-8]
+*> accept: {from: 2002}
 *> requires: [A.3-15]
 *> source-format: free
 *>---

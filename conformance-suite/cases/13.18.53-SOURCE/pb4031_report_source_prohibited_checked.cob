@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb4031_report_source_prohibited_checked
-      *> rules: [GR-13.18.53.4-2, GR-14.7.4.3-7, GR-7.3.25.4-6, DOC-A.1-70]
+      *> rules: [GR-13.18.53.4-2, GR-14.7.4.3-7, GR-7.3.25.4-6, DOC-A.1-70,
+      *>    2014-GR-14.7.3.2-7]
       *> accept: {from: 2014}
       *> requires: [A.3-14, A.4.11, A.4.12]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c05_oo_strong_type_same_type
-      *> rules: [GR-9.3.8.2.3-7]
-      *> accept: [2002]
+      *> rules: [GR-9.3.8.2.3-7, 2014-GR-9.3.8.1.2-7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:9.3.8.2.3 GR7 — strongly-typed formal and returning

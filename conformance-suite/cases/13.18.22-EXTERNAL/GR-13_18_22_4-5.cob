@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-13_18_22_4-5
-      *> rules: [GR-13.18.22.4-5]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.22.4-5, 2014-GR-13.18.22.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.22.4 GR5 (EXTERNAL clause). An output test: the

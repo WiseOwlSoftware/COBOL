@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb451-classname-sender-only-receiver-subclass
-*> rules: [GR-13.18.60.4-22, SR-14.9.39.3-13]
+*> rules: [GR-13.18.60.4-22, SR-14.9.39.3-13, 2014-SR-14.9.35.2-13,
+*>    2014-GR-13.18.60.3-21]
 *> source-format: free
 *> portable: unverified
 *>---

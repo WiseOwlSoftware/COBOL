@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-stdcmp-argument-classes
       *> rules: [2002-AR-15.69.2-1, 2002-AR-15.69.2-2,
-      *>    2002-RV-15.69.3-3]
-      *> accept: [2002]
+      *>    2002-RV-15.69.3-3, 2014-RV-15.6-T22.73]
+      *> accept: [2002, 2014]
       *> requires: [A.3-25]
       *> source-format: fixed
       *>---

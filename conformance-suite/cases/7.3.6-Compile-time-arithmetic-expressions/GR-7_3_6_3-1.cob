@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-7_3_6_3-1
-      *> rules: [GR-7.3.6.3-1, SR-7.3.6.1-p1]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.3.6.3-1, SR-7.3.6.1-p1, 2014-GR-7.3.5.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.3.6.3 GR1 (Compile-time arithmetic expressions). An

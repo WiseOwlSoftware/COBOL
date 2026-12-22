@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_picture_abbreviation
-      *> rules: [SR-13.18.40.3-5]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.40.3-5, 2014-SR-13.18.40.2-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.40.3 SR5 PICTURE clause — "PIC is an abbreviation

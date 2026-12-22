@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_7_2-3
-      *> rules: [2002-SR-14.8.7.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.7.2-3, 2014-SR-14.9.7.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.7.2 SR3 (COMPUTE statement). An output test: the

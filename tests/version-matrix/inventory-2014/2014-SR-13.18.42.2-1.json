@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.42.2-1",
+ "rule-digest": "b67ac2161fe4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "test-ref": "conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-1; conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/g2-property-implicit-accessor-arms; conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/2002-SR-13_16_40_2-1; conformance:cases/13.18.42-PROPERTY/pb1273-property-in-method-storage",
+ "notes": "§2014:13.18.42.2 SR1. Arms: factory and instance working-storage accepted (g2-property-implicit-accessor-arms); program working-storage refused (2002-SR-13_16_40_2-1); method data refused (pb1273-property-in-method-storage); the file section of an instance definition refused (the placed program, COBOL2563)."
+}

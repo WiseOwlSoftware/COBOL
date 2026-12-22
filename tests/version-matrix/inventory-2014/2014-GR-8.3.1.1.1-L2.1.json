@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1-L2.1",
+ "rule-digest": "66f694724b83",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CallProgram; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Same",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-L2_1; conformance:cases/11.8-OBJECT/oo_interface; conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-L4_1-2; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-GR-12_2_7_3-15; conformance:cases/12.3.8-REPOSITORY/udf_prototype; conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002; conformance:cases/11.4@2002-FUNCTION-ID-paragraph/2002-GR-11_4_3-2-2",
+ "notes": "§2014:8.3.1.1.1 GR, first list item 1. Each name is referenced from another source element: outermost program-name (2002-GR-8_3_1_1_1-L2_1), class-name and interface-name (oo_interface), method-name (2002-GR-8_3_1_1_1-L4_1-2), property-name (2002-GR-12_2_7_3-15), user-function-name (udf_prototype), function-prototype-name (2002-GR-11_4_3-2-2: only the prototype's AS name links them), program-prototype-name (pb894)."
+}

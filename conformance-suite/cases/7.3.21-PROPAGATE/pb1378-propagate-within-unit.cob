@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1378-propagate-within-unit
-*> rules: [SR-7.3.21.3-1]
+*> rules: [SR-7.3.21.3-1, 2014-SR-7.3.18.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

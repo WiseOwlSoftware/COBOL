@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb499_table_value_linkage_and_file_2002
-*> rules: [GR-13.7.4-5, GR-13.18.63.4-3, GR-13.18.63.4-11]
-*> accept: [2002]
+*> rules: [GR-13.7.4-5, GR-13.18.63.4-3, GR-13.18.63.4-11,
+*>    2014-GR-13.7.3-5]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

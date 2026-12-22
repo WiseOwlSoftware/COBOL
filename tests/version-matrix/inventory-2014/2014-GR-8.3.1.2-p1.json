@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2-p1",
+ "rule-digest": "0db1ef0e0180",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#literal",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.3.1.2-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.3.1.2-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The first sentence defines literal and the second sums up what the rule of each literal assigns (§2014:8.3.1.2 p1): alphanumeric 2014-GR-8.3.1.2.1.3-2, numeric 2014-GR-8.3.1.2.2-p1, boolean 2014-GR-8.3.1.2.3.3-2, national 2014-GR-8.3.1.2.4.3-2."
+}

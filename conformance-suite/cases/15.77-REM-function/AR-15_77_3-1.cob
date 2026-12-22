@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_77_3-1
-      *> rules: [AR-15.77.3-1, RV-15.6-T21.71]
-      *> accept: [2002, 2023]
+      *> rules: [AR-15.77.3-1, RV-15.6-T21.71, 2014-RV-15.6-T22.66]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.77.3 AR1 (REM function). An output test: the program

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c26_relational_operator_spellings
       *> rules: [SR-8.7.5.2-1, SR-8.7.5.2-3, SR-8.7.5.2-5, SR-8.7.5.2-7,
-      *>    SR-8.7.5.2-8, SR-8.7.5.2-10, GR-8.7.5-p1]
-      *> accept: [85, 2002, 2023]
+      *>    SR-8.7.5.2-8, SR-8.7.5.2-10, GR-8.7.5-p1, 2014-FMT-8.7.5.1,
+      *>    2014-SR-8.7.5.2-3, 2014-SR-8.7.5.2-5, 2014-SR-8.7.5.2-7,
+      *>    2014-SR-8.7.5.2-8, 2014-SR-8.7.5.2-10]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:8.7.5.2 SR1 SR3 SR5 SR7 SR8 SR10 — relop spellings agree

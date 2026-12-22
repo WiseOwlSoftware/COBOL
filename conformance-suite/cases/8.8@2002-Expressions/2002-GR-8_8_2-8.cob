@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_8_2-8
-      *> rules: [2002-GR-8.8.2-8]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.8.2-8, 2014-GR-8.8.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.8.2 GR8 (Expressions). An output test: the program must

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: AR-15_8_3-1
       *> rules: [AR-15.8.3-1, RV-15.6-T21.2, GR-15.6-p2, GR-15.6-p7,
-      *>    RV-15.8.1-p2]
-      *> accept: {from: 2023}
+      *>    RV-15.8.1-p2, 2014-RV-15.6-T22.2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.8.3 AR1 (ACOS function). An output test: the program

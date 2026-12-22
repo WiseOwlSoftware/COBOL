@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.4.2-3",
+ "rule-digest": "10127fa11ae6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#Condition88; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#MembershipTest",
+ "test-ref": "conformance:cases/8.8.4.1.4@2002-CONDITION-NAME-CONDITION/g2_condition_name_values; conformance:cases/8.8.4.5-Simple-condition-name-condition/l1_value_values_equivalent",
+ "notes": "§2014:8.8.4.1.4.2 GR3: same words. Arms: true when any one of several values matches (M1, M3; SR17-C-IN=OK T), false when none does (M2, M4; C-OUT=OK F)."
+}

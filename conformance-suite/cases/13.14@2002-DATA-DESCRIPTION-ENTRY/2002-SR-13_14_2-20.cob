@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_14_2-20
-      *> rules: [2002-SR-13.14.2-20]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.14.2-20, 2014-SR-13.16.2-22]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.14.2 SR20 (Data description entry). An output test:

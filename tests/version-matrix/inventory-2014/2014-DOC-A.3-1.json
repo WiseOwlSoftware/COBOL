@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-1",
+ "rule-digest": "d88436fa7014",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-1; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb5613-floating-literal-wide-limits-2014; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb4975_float_edited_wide_significand_quotient; conformance:cases/14.7.4-ROUNDED/pb7712_rounded_past_the_sdidi",
+ "notes": "§2014:A.3 item 1. The condition of the item does not hold (standard floating-point usages and STANDARD-DECIMAL are provided), so the four abilities are provided. a) and b) a 36-digit significand and a 4-digit exponent in a literal are accepted: pb5613; c) a 36-digit significand in a floating-point edited PICTURE: pb4975; d) a 4-digit exponent: pb7712 (PIC +9.99E+9999). The value kept of the 35th and 36th literal digits is a matter of §2014:8.3.1.2.2.2, not of this item."
+}

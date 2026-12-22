@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: program-pointer-with-picture
-*> rules: [SR-13.16.3-8]
+*> rules: [SR-13.16.3-8, 2014-SR-13.16.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

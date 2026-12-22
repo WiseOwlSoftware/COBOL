@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.10-2",
+ "rule-digest": "c73af0e7e9a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#BinaryItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#FloatItem; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ParseUsage",
+ "test-ref": "conformance:cases/8.5.2.12-Numeric-category/w59_numeric_category_usages; conformance:cases/13.18.60@2014-USAGE-clause/2014-GR-13_18_60_3-15; conformance:cases/13.18.60-USAGE/pb174-float-decimal-encoding-nonsupport; conformance:cases/13.18.60@2014-USAGE-clause/2014-GR-13_18_60_3-17",
+ "notes": "§2014:8.5.2.10 item 2. Arms, one per usage: binary-char, -short, -long, -double, float-short, -long, -extended, float-binary-32, -64 are each an ADD operand and NUMERIC in w59 (SUM=045, nine Y; a non-numeric usage is refused as an ADD operand); float-binary-128, float-decimal-16 and -34 are declined facilities refused with COBOL1564 (docs/conformance/2/17.md, 19.md), so only the provided usages carry this rule."
+}

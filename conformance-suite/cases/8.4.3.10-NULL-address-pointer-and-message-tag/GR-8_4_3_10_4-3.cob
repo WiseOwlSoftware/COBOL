@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-8_4_3_10_4-3
-      *> rules: [GR-8.4.3.10.4-3, GR-8.8.4.2.16-p1]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.4.3.10.4-3, GR-8.8.4.2.16-p1,
+      *>    2014-GR-8.4.2.10.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.10.4 GR3 (NULL address pointer and message tag

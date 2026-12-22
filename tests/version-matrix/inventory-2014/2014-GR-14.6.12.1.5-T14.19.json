@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.19",
+ "rule-digest": "e6049ee9c0c5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#FloatOverflowError; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.9.25-MOVE/ec_data_overflow",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 19. Witness: MOVE of an out-of-range value into FLOAT-BINARY receivers sets EC-DATA-OVERFLOW (R4, R5 CAUGHT) and underflow does not (R7). Fatal category: probe only."
+}

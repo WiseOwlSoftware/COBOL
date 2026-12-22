@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_hello
-*> rules: [GR-11.7.4-4, 2002-GR-11.6.3-4]
-*> accept: [2002]
+*> rules: [GR-11.7.4-4, 2002-GR-11.6.3-4, 2014-GR-11.7.3-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 1989:2023 §2023:11.2/§2023:11.7/§2023:14.9.23 (OO COBOL, COBOL-2002) — the minimal object-oriented program:

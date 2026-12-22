@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5079-reset-own-control
-      *> rules: [SR-13.18.54.3-8]
+      *> rules: [SR-13.18.54.3-8, 2014-SR-13.18.54.2-8]
       *> source-format: fixed
       *> portable: unverified
       *>---

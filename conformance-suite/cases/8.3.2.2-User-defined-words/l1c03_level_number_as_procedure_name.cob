@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c03_level_number_as_procedure_name
-      *> rules: [SR-8.3.2.2-2]
-      *> accept: [85, 2002]
+      *> rules: [SR-8.3.2.2-2, 2014-SR-8.3.1.1.1-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.3.2.2 2) — a level-number spelled as a paragraph-name

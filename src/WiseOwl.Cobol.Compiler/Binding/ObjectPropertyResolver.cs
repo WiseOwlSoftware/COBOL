@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -104,9 +105,10 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
     {
         if (ViewSubjectChain(dref) is not { } chain) return null;
         var (subject, view) = chain;
+        int subjectProperties = data.Procedure.PropertyOps.Mark();
         var resolved = refs.ResolveImpl(subject, report);
         if (resolved.Place is not { } place || !report) return resolved;
-        if (refs.Site?.ApplyObjectView(place, view, subject) is { } viewed)
+        if (refs.Site?.ApplyObjectView(place, view, subject, subjectProperties) is { } viewed)
             return RefResolution.Resolved(viewed, "");
         return RefResolution.Refused(WrittenSource.Of(dref));
     }
@@ -198,10 +200,27 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
                 return refs.Probing || refs.Site is null ? default : (null, Refusal());
             receiver = bound;
         }
+        else if (refs.Site is { } site && site.TryBindPropertyFunction(objRef, refs.Probing, out var functionObject))
+        {
+            if (functionObject is not { } bound) return refs.Probing ? default : (null, Refusal());
+            receiver = bound;
+        }
         else
         {
             // identifier-3 by the ordinary identifier resolver: whatever it is, it shall be an object reference (SR2).
-            if (refs.Probe(objRef) is not { Item.Pic.Category: PicCategory.ObjectReference } sniff) return default;
+            if (refs.Probe(objRef) is not { Item.Pic.Category: PicCategory.ObjectReference } sniff)
+            {
+                // A declared property-name in front of a data item that is no object reference breaks SR2; any other head word
+                // is no property reference, and the caller's diagnosis of the name stands.
+                if (refs.Probing || refs.Probe(objRef) is not { Item: not null }
+                    || !ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.RepositoryProperty2002) || !data.Symbols.Properties.DeclaresPropertySpecifier(name))
+                    return default;
+                if (refs.ReportOnce(dref))
+                    data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
+                        $"the object-property reference '{name}' OF '{objWritten}': '{objWritten}' is not an object reference, and the object "
+                        + "of a property shall be one (ISO §2023:8.4.3.9.3 SR2)");
+                return (null, Refusal());
+            }
             // The roster is identifier-3's description AS RESOLVED: for a view of a qualified item (`A OF G AS C`) that
             // is the view's (§2023:8.4.3.5.4 GR1), which the probe's un-viewed item is not — the committed place carries it,
             // and a probe reads it from the view's last phrase, as for a view written alone.
@@ -289,7 +308,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         var temp = data.Temps.ForProperty(model, name);
         data.Procedure.PropertyOps.Add(new OoPendingPropertyOp(
             temp, receiver.Form, receiver.Receiver, receiver.Interface?.ClrName ?? receiver.Class!.ClrName,
-            get, set, name, objWritten, prelude, InterfaceClrName: receiver.Interface?.ClrName));
+            get, set, name, objWritten, prelude, receiver.Interface));
         return (temp, null);
     }
 

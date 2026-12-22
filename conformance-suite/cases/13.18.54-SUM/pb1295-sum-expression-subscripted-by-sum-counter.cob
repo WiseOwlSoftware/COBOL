@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1295-sum-expression-subscripted-by-sum-counter
-*> rules: [SR-13.18.54.3-6]
+*> rules: [SR-13.18.54.3-6, 2014-SR-13.18.54.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

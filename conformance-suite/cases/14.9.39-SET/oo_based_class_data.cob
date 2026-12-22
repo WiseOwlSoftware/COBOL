@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_based_class_data
-*> rules: [SR-14.9.39.3-18, 2002-SR-14.8.35.2-18]
-*> accept: [2002]
+*> rules: [SR-14.9.39.3-18, 2002-SR-14.8.35.2-18, 2014-SR-14.9.35.2-18]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB956 -- BASED data and ADDRESS OF targets in every data division a class definition has.

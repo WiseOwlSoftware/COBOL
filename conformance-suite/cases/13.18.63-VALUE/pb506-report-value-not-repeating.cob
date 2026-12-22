@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb506-report-value-not-repeating
-*> rules: [SR-13.18.63.3-35]
+*> rules: [SR-13.18.63.3-35, 2014-GR-13.15.3-3, 2014-SR-13.18.63.2-29]
 *> source-format: free
 *> portable: unverified
 *>---

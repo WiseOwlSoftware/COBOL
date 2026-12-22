@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-control-forms-cd-ws
       *> rules: [2002-FMT-13.16.15.1, 2002-SR-13.16.15.2-3,
-      *>    2002-SR-13.16.15.2-4, 2002-GR-13.16.15.3-4]
-      *> accept: [2002]
+      *>    2002-SR-13.16.15.2-4, 2002-GR-13.16.15.3-4,
+      *>    2014-GR-13.18.16.3-4, 2014-SR-13.18.16.2-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

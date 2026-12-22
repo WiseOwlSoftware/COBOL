@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.13.2-10",
+ "rule-digest": "cf15dd291e7b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/EnclosingContext.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/BinderContext.cs#EnterConstruct",
+ "test-ref": "conformance:cases/14.9.14-EXIT/pb403_exit_placement_context_2002; conformance:cases/14.9.14-EXIT/pb403-exit-perform-outside-perform",
+ "notes": "§2014:14.9.13.2 SR10. Arms: accepted in an inline PERFORM (A=, B=, C= lines); refused outside one (COBOL0827)."
+}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: AR-15_9_3-1
-      *> rules: [AR-15.9.3-1, RV-15.6-T21.3, RV-15.9.1-p1, RV-15.9.1-p2]
-      *> accept: [2002, 2023]
+      *> rules: [AR-15.9.3-1, RV-15.6-T21.3, RV-15.9.1-p1, RV-15.9.1-p2,
+      *>    2014-RV-15.6-T22.3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.9.3 AR1 (ANNUITY function). An output test: the

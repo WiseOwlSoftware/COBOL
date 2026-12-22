@@ -81,6 +81,15 @@ public sealed class SendingRefDriftTests
                 + $"SendingRef.{r} answered {r.AlphanumericChecked()}");
     }
 
+    /// <summary>§2023:14.9.17.4 GR2 states what an unchecked selector that is not numeric does ("no transfer occurs"); every other reference keeps the undefined result of
+    /// §2023:14.6.13.2 GR2 (kb/Work PB8100).</summary>
+    [Fact]
+    public void IncompatibleSelectsNothing_IsTrueForExactlyTheGoToSelector()
+    {
+        foreach (var r in All)
+            Assert.Equal(r is SendingRef.GoToSelector, r.IncompatibleSelectsNothing());
+    }
+
     /// <summary>The opposite failure to the one above: a rule that names no context at all would pass an
     /// "exempt where listed" assertion vacuously. Every reading must select a NON-EMPTY, PROPER subset —
     /// it has to raise somewhere and be exempt somewhere, or it is not the clause's list.</summary>

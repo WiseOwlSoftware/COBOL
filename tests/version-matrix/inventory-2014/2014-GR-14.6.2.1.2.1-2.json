@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.2.1.2.1-2",
+ "rule-digest": "45aee69372f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#__ResetStatics",
+ "test-ref": "conformance:cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested",
+ "notes": "§2014:14.6.2.1.2.1 GR2. Arms: program directly contained by the INITIAL program (PASS 2 'E M= 1') and indirectly contained ('F I= 1'); last-used state would print 2. MATCH at 2014."
+}

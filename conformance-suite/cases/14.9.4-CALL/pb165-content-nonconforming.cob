@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb165-content-nonconforming
-*> rules: [SR-14.9.4.3-25, GR-14.9.4.4-3]
+*> rules: [SR-14.9.4.3-25, GR-14.9.4.4-3, 2014-SR-14.9.4.2-25]
 *> source-format: free
 *> portable: unverified
 *>---

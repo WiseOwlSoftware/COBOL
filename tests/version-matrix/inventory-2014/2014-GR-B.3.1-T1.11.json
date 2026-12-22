@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-B.3.1-T1.11",
+ "rule-digest": "a76a2b40a024",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.B2014Letters",
+ "test-ref": "conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_11",
+ "notes": "§2014:B.3.1 Table 1 row 11 lists the characters and §2014:8.1.2.1 GR4 makes them extended letters of a user-defined word, allowed in every place. The program declares every code point of the row; one refused character loses the output. The words begin and end with characters of the row, so a compiler that took them for combining characters would refuse them."
+}

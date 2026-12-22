@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-171",
+ "rule-digest": "831120088dfd",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-171; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#SwitchStore; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindImplementorNameEntry",
+ "test-ref": "conformance-test:AlterSwitchesDifferentialTests.Switch_EnvironmentVariableSuppliesInitialState",
+ "notes": "§2014:A.1 item 171. The environment variable supplies the initial state of a switch, and SET changes it for the run unit."
+}

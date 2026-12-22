@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-11.9.4.1",
+ "rule-digest": "14fef08fef78",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitArithmeticMethod; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#arithmeticClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#arithmeticMethod",
+ "test-ref": "conformance:cases/11.9.5-ARITHMETIC/l1c01_arithmetic_clause_forms; conformance:cases/11.8.4@2002-ARITHMETIC-CLAUSE/g2002_arithmetic_native_standard; conformance:cases/14.9.12-DIVIDE/l1-divide-arithmetic-standard-binary; conformance:cases/11.9.5-ARITHMETIC/l1c01-arithmetic-two-alternatives; conformance:cases/11.9.5-ARITHMETIC/l1c01-arithmetic-no-alternative",
+ "notes": "All run at 2014. Arms: NATIVE and STANDARD-DECIMAL with and without IS: l1c01_arithmetic_clause_forms; STANDARD: g2002_arithmetic_native_standard; STANDARD-BINARY: processor-dependent and not claimed, refused COBOL0806 (docs/conformance section 2): l1-divide-arithmetic-standard-binary; exactly one alternative: l1c01-arithmetic-two-alternatives and -no-alternative."
+}

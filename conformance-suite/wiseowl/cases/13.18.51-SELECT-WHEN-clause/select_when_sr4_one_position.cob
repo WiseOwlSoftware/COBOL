@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: select_when_sr4_one_position
-*> rules: [SR-13.18.51.3-4, 2002-SR-13.16.49.2-4]
+*> rules: [SR-13.18.51.3-4, 2002-SR-13.16.49.2-4, 2014-SR-13.18.51.2-4]
 *> constructs: [select-when-clause-2002]
 *> source-format: free
 *> portable: unverified

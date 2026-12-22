@@ -1,6 +1,9 @@
       *>--- conformance-case
       *> id: pb1270_report_relative_first_boundaries
-      *> rules: [GR-13.18.39.4-1, GR-13.18.39.4-2, GR-13.18.39.4-4]
+      *> rules: [GR-13.18.39.4-1, GR-13.18.39.4-2, GR-13.18.39.4-4,
+      *>    2014-DOC-A.4.10-3, 2014-DOC-A.4.10-4, 2014-DOC-A.4.10-5,
+      *>    2014-DOC-A.4.10-13, 2014-DOC-A.4.10-18,
+      *>    2014-GR-13.18.35.3-5, 2014-GR-13.18.39.3-1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
