@@ -124,7 +124,7 @@ public sealed class OoSpineTests
         string e = Assert.Single(errors, x => x.Contains("COBOL1639", StringComparison.Ordinal));
         Assert.Contains("PERFORM 'PARA-C' names no procedure", e, StringComparison.Ordinal);
         Assert.Contains("METHOD-LOCAL", e, StringComparison.Ordinal);
-        Assert.Contains("§2023:3.164", e, StringComparison.Ordinal);
+        Assert.Contains("§2002:10.4", e, StringComparison.Ordinal);   // the source element, by the rule of the edition compiled at (2002)
     }
 
     // ── D8: the method-return / run-unit-stop / program-return split (§2023:14.9.18.4 GR4 / §2023:14.9.42.4 GR1) ───────────
