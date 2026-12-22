@@ -968,7 +968,7 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleMissingError(string! deta
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.MarkDeclarativesNotNormal(object? owner) -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.MarkDeclarativesNotNormal(object! owner) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OdoError(string! detail) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoArgOmittedChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoArgOmittedChecking.set -> void
@@ -3115,7 +3115,7 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleMissingError(string
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.MarkDeclarativesNotNormal(object? owner) -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.MarkDeclarativesNotNormal(object! owner) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OdoError(string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoArgOmittedChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoArgOmittedChecking.set -> void
