@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-9.1.16-p2",
+ "rule-digest": "a30cbdff58ba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation.ScreenSortMergeFile; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#SortMergeFileInIoStatement",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-SR-9_1_16-p2; conformance:cases/9.1@2002-Files/2002-SR-9_1_16-p2-legal",
+ "notes": "§2002:9.1.16 p2 with §2002:13.3.5.2 SR3: OPEN INPUT on an SD is refused at 2002 with COBOL1692 (sidecar refuse-at 2002, run EXIT 65), and the conforming control using only SORT/RELEASE/RETURN passes (AAA BBB CCC DONE). I also probed CLOSE, READ, WRITE, DELETE, START, REWRITE, UNLOCK on an SD (drafts 2002-SR-9.1.17-p2-ref-*.cob, merge SD, same code path): each COBOL1692; USE on an SD is refused COBOL0897."
+}

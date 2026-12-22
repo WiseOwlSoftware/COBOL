@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.2.1-p2",
+ "rule-digest": "60400a726d6e",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "notes": "Screen facility not claimed: §2002:B.3 item 1 makes the screen section, CURSOR/CRT STATUS and screen ACCEPT/DISPLAY processor-dependent and §2002:3.1.5 lets an implementation decline them; the pinned build refuses every screen construct at --std 2002 with COBOL1560. Row is group screen items and field order. The citing case 2002-GR-9_2_1-p2 is accept 2002 but is refused (COBOL1560, no output) at 2002."
+}

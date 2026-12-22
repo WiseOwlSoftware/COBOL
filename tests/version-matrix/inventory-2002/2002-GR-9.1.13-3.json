@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.13-3",
+ "rule-digest": "7b85b388dc3f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#IoCheckBody; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#InvalidKey",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_13-3",
+ "notes": "§2002:9.1.13 GR3 (cite.py OK): with no INVALID KEY phrase and a USE AFTER EXCEPTION procedure associated with the file connector, that procedure is executed and the NOT INVALID KEY phrase is ignored. 2002-GR-9_1_13-3 (accept 2002) MATCHES: a duplicate relative WRITE (22) with only NOT INVALID KEY runs the declarative (DECLARATIVE 22), does not run NOT INVALID KEY, and continues (AFTER WRITE). Both outputs change if the rule is broken. Code: IoCheckBody suppresses the declarative only when the statement's INVALID KEY phrase covers an invalid-key status, otherwise it dispatches the file USE tiers. The EC-I-O-INVALID-KEY USE arm without the phrase also runs (drafts/w1s01/ec-invkey.cob, W3), per §2002:9.1.12 p5."
+}

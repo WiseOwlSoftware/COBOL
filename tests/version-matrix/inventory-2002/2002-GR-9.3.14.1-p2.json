@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.14.1-p2",
+ "rule-digest": "7a838ef8bc4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.FactoryObject",
+ "test-ref": "conformance:cases/9.3.14@2002-Object-life-cycle/2002-GR-9_3_14_1-p2",
+ "notes": "§2002:9.3.14.1 p2: the factory object is destroyed after it is last referenced, so it is not destroyed and re-created between references; its factory data persists across INVOKEs. 2002-GR-9_3_14_1-p2 (accept 2002) invokes the factory three times and prints 001/002/003, which a destroy-and-recreate between references would break (refuter's reading, w1 r-s07-s08). The run unit holds one factory object per class for its life (RunUnit.FactoryObject)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.12-p3",
+ "rule-digest": "d38cc7c8ff49",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_12-p3",
+ "notes": "§2002:9.3.12 p3 (cite checked). Case passes at 2002: C1 EXPANDS CNT USING P1 and C2 EXPANDS CNT USING P2 each get their own factory data; BUMP twice on C1 and once on C2 then SHOW prints 2 and 1. A shared factory would print 3 and 3. Each expansion is its own class with its own factory singleton."
+}

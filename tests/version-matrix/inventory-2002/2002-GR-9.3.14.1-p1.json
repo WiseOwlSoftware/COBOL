@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.14.1-p1",
+ "rule-digest": "327a1081c859",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoClassMembers.cs#OoClassMembers.FactoryInstance; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.FactoryObject",
+ "test-ref": "conformance:cases/9.3.14@2002-Object-life-cycle/2002-GR-9_3_14_1-p1",
+ "notes": "§2002:9.3.14.1 p1 (cite checked). Case passes at 2002: no program creates COUNTER, yet the first INVOKE COUNTER \"BUMP\" finds factory CNT at VALUE 0 (COUNT 1) and the second sees the same factory (COUNT 2). A factory created per reference would print COUNT 1 twice. The factory accessor creates it on first reference in the run unit."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-9.3.9-p5",
+ "rule-digest": "37d71133f7b6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#OoClassTable",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-SR-9_3_9-p5",
+ "notes": "§2002:9.3.9 p5: user-defined words of an inherited class are not visible in the subclass and may be reused as any user-defined word. Cited case at --std 2002: BETA-CLS (INHERITS ALPHA-CLS) declares factory data SHARED-WORD PIC X(4) VALUE \"BETA\" although ALPHA-CLS has SHARED-WORD PIC X(5); its method displays BETA with no ambiguity or duplicate-name error. If the inherited word were visible, the reference would be ambiguous or refused."
+}
