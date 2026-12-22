@@ -36,10 +36,11 @@ from typing import Any, Callable, Generic, Iterable, TypeVar
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/
 from api_key import ApiKey, read_run_key  # noqa: E402  (THE reader of an API key file)
 
-#: The model the 1985 pilot uses: Sonnet 5.5 gets the words right but draws general formats wrongly.
-DEFAULT_MODEL = "claude-opus-5-5"
+#: The model a new run uses. An Opus: Sonnet 5.5 gets the words right but draws general formats wrongly. A run already
+#: recorded keeps the model of its state.json, so that model's prices stay in the tables below.
+DEFAULT_MODEL = "claude-opus-5-6"
 #: Standard (non-batch) US dollars per million tokens, (input, output), by model; a batch costs half.
-STANDARD_PRICE_PER_MTOK: dict[str, tuple[float, float]] = {"claude-opus-5-5": (4.0, 20.0)}
+STANDARD_PRICE_PER_MTOK: dict[str, tuple[float, float]] = {"claude-opus-5-6": (4.0, 20.0), "claude-opus-5-5": (4.0, 20.0)}
 BATCH_DISCOUNT = 0.5
 #: THE PROMPT CACHE OF A BATCH (a low cache hit rate on direct API
 #: traffic is the cost it removes). Every request of a pass shares its instructions, so they are a cached `system` block (`cached_system`). A
@@ -47,7 +48,7 @@ BATCH_DISCOUNT = 0.5
 #: costs CACHE_WRITE_MULTIPLIER times the input price, and a read CACHE_READ_MULTIPLIER[model] times it.
 CACHE_TTL = "1h"
 CACHE_WRITE_MULTIPLIER = 2.0
-CACHE_READ_MULTIPLIER: dict[str, float] = {"claude-opus-5-5": 0.05}
+CACHE_READ_MULTIPLIER: dict[str, float] = {"claude-opus-5-6": 0.05, "claude-opus-5-5": 0.05}
 #: The fewest requests that must share a block for caching it to pay: the first writes it at CACHE_WRITE_MULTIPLIER and
 #: each later one reads it, so n requests cost 2 + 0.05 (n - 1) times the input against n uncached: from 3 on (review
 #: w20261922c. A block fewer requests share is sent uncached.

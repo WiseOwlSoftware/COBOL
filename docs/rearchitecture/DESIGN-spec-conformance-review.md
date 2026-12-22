@@ -1500,7 +1500,7 @@ every newer rule is reached or NEW.
 
 ### 10.3 The Message Batches arm — `scripts/spec/audit_batch.py`
 
-The independent JUDGMENTS go to Opus 5.5 through the Message Batches API (owner decision), in passes,
+The independent JUDGMENTS go to Opus 5.6 through the Message Batches API (owner decision), in passes,
 each a DETECTION an adjudicator turns into a verdict, never a verdict itself:
 
 | pass | one request per | answer |
@@ -1617,8 +1617,8 @@ against the rule text; a MISMATCH is a defect or a suspect draft for an adjudica
   rule of that 1985 clause and kind shares (`Candidates.clause`), so the rules of one clause read it once, measured on the
   re-run at 47 % of the map pass's input. The TTL is an hour (`message_batches.CACHE_TTL`), because a batch runs for
   longer than five minutes and its cache hits are best-effort; `usd` prices the cache writes (twice the input price) and
-  reads (a twentieth on Opus 5.5) the replies report (`message_batches.usage_of`). A prefix below the model's minimum (512
-  tokens on Opus 5.5: each pass's instructions alone) caches nothing and costs nothing.
+  reads (a twentieth on Opus 5.6) the replies report (`message_batches.usage_of`). A prefix below the model's minimum (512
+  tokens on Opus 5.6: each pass's instructions alone) caches nothing and costs nothing.
 - **One citation shape**: many 1985 paragraphs a reader cites are a Function, a General Format or prose
   with no numbered rule, so an answer names its `locator` and its `rule` as two fields (`audit_batch.CITATION_FIELDS`, the
   prompt's words), read through `citation.py` and validated against the 1985 transcription. The catalog citation every
