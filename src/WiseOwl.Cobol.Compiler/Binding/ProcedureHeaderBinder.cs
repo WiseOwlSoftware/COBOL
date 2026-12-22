@@ -150,21 +150,21 @@ internal static class ProcedureHeaderBinder
             string where = $"{prefix}data item '{root.DisplayName}'";
             if (!linkageRoots.Contains(root))
                 edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may be specified only in an "
-                    + "elementary level 1 entry in the LINKAGE SECTION (ISO §2023:13.18.2.3 SR2)");
+                    + "elementary level 1 entry in the LINKAGE SECTION (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
             else if (root.IsGroup)
                 edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the subject of an ANY LENGTH clause shall be "
-                    + "ELEMENTARY — this entry has subordinate items (ISO §2023:13.18.2.3 SR2)");
+                    + "ELEMENTARY — this entry has subordinate items (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
             else if (owner == ProcedureHeaderOwner.ClassData)
                 edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may be specified only in the "
                     + "linkage section of a function, a contained program, or a method that is not a property "
-                    + "method — not in a factory or instance definition (ISO §2023:13.18.2.3 SR2)");
+                    + "method — not in a factory or instance definition (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
             else if (owner == ProcedureHeaderOwner.OutermostProgram)
                 edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may not be specified in an "
                     + "OUTERMOST program — only in a function, a contained program, or a method "
-                    + "(ISO §2023:13.18.2.3 SR2 and its NOTE)");
+                    + "(ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + " and its NOTE)");
             else if (owner == ProcedureHeaderOwner.PropertyMethod)
                 edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may not be specified in a PROPERTY "
-                    + "method (ISO §2023:13.18.2.3 SR2 — a method that is not a property method)");
+                    + "method (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + " — a method that is not a property method)");
             else
             {
                 bool formal = header.Formals.Any(f => ReferenceEquals(f.Item, root) && !f.ByValue);   // SR3a/SR4: BY REFERENCE only

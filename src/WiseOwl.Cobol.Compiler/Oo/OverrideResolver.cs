@@ -103,14 +103,17 @@ internal static class OverrideResolver
             if (!m.HasOverride)
                 edition.Removed(DiagnosticCatalog.RedefinitionWithoutOverride.Code,
                     $"class '{sym.DisplayName}': {kind}method '{m.SourceName}' redefines a method inherited from "
-                    + $"'{baseM.Owner.DisplayName}' without the OVERRIDE attribute (ISO §2023:11.7.3 SR4a — an "
-                    + "inherited method may be redefined only with OVERRIDE; add OVERRIDE to the "
-                    + "METHOD-ID paragraph)");
+                    + $"'{baseM.Owner.DisplayName}' without the OVERRIDE attribute ("
+                    + edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR4a", "§2023:11.7.3 SR4a", y2014: "§2014:11.7.2 SR4a")
+                    + " — an inherited method may be redefined only with OVERRIDE; add OVERRIDE to the METHOD-ID paragraph)");
             if (baseM.IsFinal)
                 edition.Error(DiagnosticCatalog.FinalMethodOverridden,
                     $"class '{sym.DisplayName}': {kind}method '{m.SourceName}' overrides '{baseM.Owner.DisplayName}'."
                     + $"'{baseM.SourceName}', which is declared FINAL — a FINAL method shall not be "
-                    + "overridden (ISO §2023:11.7.3 SR3 / §2023:11.7.4 GR3)");
+                    + "overridden ("
+                    + edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR3 / §2002:11.6.3 GR3", "§2023:11.7.3 SR3 / §2023:11.7.4 GR3",
+                        y2014: "§2014:11.7.2 SR3 / §2014:11.7.3 GR3")
+                    + ")");
             m.OverrideOf = baseM;
         }
     }

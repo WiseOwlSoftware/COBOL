@@ -70,7 +70,7 @@ public sealed partial class DataBinder
         if (re.externalizedNamePhrase() is { } asPhrase)
         {
             if (ExternalizedName.Screen(asPhrase, ReadConstant, Edition, DiagnosticCatalog.RepositoryProgramSpecifier,
-                    $"REPOSITORY {kind} '{name}' AS {ExternalizedName.Written(asPhrase)}", tag, "ISO §2023:12.3.8.3 SR2",
+                    $"REPOSITORY {kind} '{name}' AS {ExternalizedName.Written(asPhrase)}", tag, "ISO " + Edition.Edition.CiteFrom2002("§2002:12.2.7.2 SR2", "§2023:12.3.8.3 SR2", y2014: "§2014:12.3.7.2 SR2") + "",
                     LiteralEnv) is not { } literal) return null;
             externalized = literal;
         }
@@ -185,10 +185,10 @@ public sealed partial class DataBinder
         if (dataItems > 0 && _sharedSpellingReported.Add(dref))
         {
             string msg = $"'{WrittenSource.Of(dref)}' does not uniquely identify its item — it is the name of a constant-name "
-                + $"(ISO §2023:13.10.3 SR2) and of {(dataItems == 1 ? "a data item" : $"{dataItems} data items")} "
-                + "(§2023:8.3.2.2 exception 3 lets them share a spelling), and a constant-name cannot be qualified: \"For each non unique "
+                + $"(ISO " + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + $") and of {(dataItems == 1 ? "a data item" : $"{dataItems} data items")} "
+                + "(" + Edition.Edition.CiteFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1") + " exception 3 lets them share a spelling), and a constant-name cannot be qualified: \"For each non unique "
                 + "user-defined name that is explicitly referenced, uniqueness shall be established through a sequence of qualifiers "
-                + "that precludes any ambiguity of reference\" (ISO §2023:8.4.2.2.3 SR1; §2023:8.4.2.2.1 rule 1)";
+                + "that precludes any ambiguity of reference\" (ISO " + Edition.Edition.CiteFrom2002("§2002:8.4.1.1.2 SR1", "§2023:8.4.2.2.3 SR1", y2014: "§2014:8.4.1.1.2 SR1") + "; " + Edition.Edition.CiteFrom2002("§2002:8.4.1.1", "§2023:8.4.2.2.1", y2014: "§2014:8.4.1.1") + " rule 1)";
             if (Edition.Permissive)
                 Edition.Warning(DiagnosticCatalog.UndefinedReference, msg + "; --permissive resolves to the constant");
             else

@@ -207,11 +207,11 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // §2023:13.10.3 SR12 — "Data-name-1 and data-name-2 shall not be dynamic-length elementary items or
         // variable-length groups", through the ONE screen of that pair, so a group made variable-length by a DYNAMIC LENGTH leaf and a DYNAMIC LENGTH operand itself are both
         // refused here, never measured as a fixed part or left to the GR6 "not computable" arm.
-        if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item) is { } variableShape)
+        if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, owner.Edition.Edition) is { } variableShape)
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' "
                 + $"— the operand is {variableShape}; {operand} shall not be a dynamic-length elementary item or "
-                + "a variable-length group (ISO §2023:13.10.3 SR12)");
+                + "a variable-length group (ISO " + owner.Edition.Edition.CiteFrom2014("§2014:13.10.2 SR12", "§2023:13.10.3 SR12") + ")");
             return null;
         }
         // §2023:13.10.4 GR6 — "determined as specified in the LENGTH intrinsic function": THE §2023:15.50.4 RV1/r2/r3 fold, the

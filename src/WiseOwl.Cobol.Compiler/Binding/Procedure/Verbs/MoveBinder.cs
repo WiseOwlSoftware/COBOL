@@ -803,7 +803,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
                     ? receiverItem : MoveTable16.OperandItem(source)!;
                 ctx.Edition.Error(DiagnosticCatalog.MoveVariableLengthIncompatible,
                     $"MOVE involving the variable-length group '{vl.DisplayNameOrMember}': {refusal.Reason} — "
-                    + "ISO §2023:14.9.25.3 SR9 requires the two groups to be compatible as specified in §2023:8.5.1.12"
+                    + "ISO " + ctx.Edition.Edition.CiteFrom2014("§2014:14.9.24.2 SR9", "§2023:14.9.25.3 SR9") + " requires the two groups to be compatible as specified in " + ctx.Edition.Edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12") + ""
                     + ImplicitMovePhrase.Via(implicitOf));
                 break;
             case MoveRule.SourceShape:

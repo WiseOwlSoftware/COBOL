@@ -138,7 +138,7 @@ public static class TurnDirectiveProcessor
         // window has nothing to add there.
         bool ResolveName(string w)
         {
-            if (!ExceptionNameRule.TryGet(w, ">>TURN", out currentInfo, out var unknown))
+            if (!ExceptionNameRule.TryGet(w, ">>TURN", edition, out currentInfo, out var unknown))
             {
                 diagnostics.ReportError(unknown.Descriptor.Code, unknown.Message, loc, default);
                 return false;

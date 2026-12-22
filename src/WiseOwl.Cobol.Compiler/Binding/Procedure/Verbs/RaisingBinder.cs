@@ -232,7 +232,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
     private bool ExceptionNameWithoutKeyword(Core.DataReferenceContext written, EcRaiseSite site, DiagnosticDescriptor rule)
     {
         if (ctx.Refs.Probe(written) is not null) return false;
-        if (!ExceptionNameRule.TryGet(written.GetText(), site.Context, out var info, out _)) return false;
+        if (!ExceptionNameRule.TryGet(written.GetText(), site.Context, ctx.Edition.Edition, out var info, out _)) return false;
         string word = WrittenSource.Of(written);
         using var atWord = ctx.Edition.At(written);
         ctx.Edition.Error(rule, $"{site.Context} {word}: '{word}' is an exception-name, which the keyword EXCEPTION "

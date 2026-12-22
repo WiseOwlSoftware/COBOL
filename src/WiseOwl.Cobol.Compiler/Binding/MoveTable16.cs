@@ -426,7 +426,9 @@ public static class MoveTable16
     private static string? StrongGroupRefusal(DataItem? sender, DataItem? receiver, EditionInfo edition) =>
         receiver is not null && StrongTypeModel.IsStrongGroup(receiver)
         && (sender is null || !StrongTypeModel.SameType(sender, receiver, edition))
-            ? "the sending operand shall be a group item of the same type (ISO §2023:14.9.25.3 SR2 / §2023:8.5.3.3)"
+            ? "the sending operand shall be a group item of the same type (ISO "
+                + edition.CiteFrom2002("§2002:14.8.24.2 SR2", "§2023:14.9.25.3 SR2", y2014: "§2014:14.9.24.2 SR2") + " / "
+                + edition.CiteFrom2002("§2002:8.5.3.2", "§2023:8.5.3.3", y2014: "§2014:8.5.3.2") + ")"
             : null;
 
     /// <summary>The DATA ITEM an operand references for the item-keyed rules (SR2, SR9), or null when it is not a plain

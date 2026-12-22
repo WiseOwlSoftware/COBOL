@@ -183,8 +183,8 @@ public sealed class CompileTimeArithmeticModeTests
         Assert.Null(r);
         Assert.Contains(diag.Reports, x => x.Code == CtDiagCode.ArithmeticRule
                                            && x.Message.Contains("62 digits", StringComparison.Ordinal)
-                                           && x.Message.Contains("§2023:7.3.6.3 GR3", StringComparison.Ordinal)
-                                           && x.Message.Contains("§2023:8.3.3.3.2", StringComparison.Ordinal));
+                                           && x.Message.Contains("§2002:7.2.5.2 GR2", StringComparison.Ordinal)
+                                           && x.Message.Contains("§2002:8.3.1.2.2.1", StringComparison.Ordinal));
 
         var (r23, diag23) = Eval(expr, 2023);
         Assert.Null(r23);
@@ -244,7 +244,7 @@ public sealed class CompileTimeArithmeticModeTests
         var (r, diag) = Eval("12345678901234567890123456789012 + 1", edition);
         Assert.Null(r);
         Assert.Contains(diag.Reports, x => x.Message.Contains("32 digit positions", StringComparison.Ordinal)
-                                           && x.Message.Contains("§2023:8.3.3.3.2", StringComparison.Ordinal));
+                                           && x.Message.Contains(edition == 2002 ? "§2002:8.3.1.2.2.1" : "§2023:8.3.3.3.2", StringComparison.Ordinal));
     }
 
     /// <summary>Numeric value equality is by VALUE (§2023:7.3.11.3 SR2 redefinition / §2023:7.3.8 relation), so two carrier
