@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c27_global_report_counters
-      *> rules: [GR-13.14.4-1, GR-8.4.6.2.5-p1]
+      *> rules: [GR-13.14.4-1, GR-8.4.6.2.5-p1, GR-8.4.6.2.2-p1]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *>---

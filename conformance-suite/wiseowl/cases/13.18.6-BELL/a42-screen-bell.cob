@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: a42-screen-bell
-*> rules: [GR-13.18.6.3-1, GR-13.18.6.3-2, FMT-13.18.6.2, DOC-A.4.2-4]
+*> rules: [GR-13.18.6.3-1, GR-13.18.6.3-2, FMT-13.18.6.2, DOC-A.4.2-4,
+*>    SR-8.10-T1.11]
 *> source-format: free
 *> portable: unverified
 *>---

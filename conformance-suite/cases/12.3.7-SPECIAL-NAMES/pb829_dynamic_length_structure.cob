@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb829_dynamic_length_structure
 *> rules: [GR-12.3.7.4-18, SR-13.18.19.3-2, FMT-12.3.7.2,
-*>    GR-8.3.2.2.8-p1, GR-8.5.1.10.1-p2, GR-8.5.1.10.2-p1]
+*>    GR-8.3.2.2.8-p1, GR-8.5.1.10.1-p2, GR-8.5.1.10.2-p1,
+*>    GR-8.3.2.3.10-p1]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

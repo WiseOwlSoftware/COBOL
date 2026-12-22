@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.77",
+ "rule-digest": "afa495478020",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindAlgebraicFold",
+ "test-ref": "conformance:cases/15.83.4-Returned-value-rules/intrinsics_smallest_algebraic; conformance:cases/15.43.3-Argument-rules/pb122_smallest_algebraic_float; conformance:cases/15.6-Argument-types/smallest-algebraic-numeric-edited; conformance:cases/15.6-Argument-types/smallest-algebraic-numeric-edited-control",
+ "editions": "2023",
+ "notes": "§2023:15.6 Table 21. Numeric and integer items, numeric smallest increment. The Anum1 and Nat1 entries of the table are not admitted by the governing argument rule (§2023:15.83.3 AR1, category numeric): a numeric-edited argument is refused COBOL1516 (probe). SMALLEST-ALGEBRAIC requires category numeric (D-TABLE-21-WIDER-ARGUMENTS)."
+}

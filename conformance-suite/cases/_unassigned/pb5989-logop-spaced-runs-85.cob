@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5989-logop-spaced-runs-85
-      *> rules: []
+      *> rules: [GR-8.8.4.10.1-p1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

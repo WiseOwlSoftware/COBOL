@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb101_ec_order_not_supported
-*> rules: [GR-12.3.7.4-17, RV-15.85.4-2, DOC-A.1-42]
-*> accept: [2002]
+*> rules: [GR-12.3.7.4-17, RV-15.85.4-2, DOC-A.1-42, SR-8.10-T3.19]
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
       *> ISO 15.85.4 rule 2: "If the cultural ordering table is not available on the processor, or the specified

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.9.2-p1",
+ "rule-digest": "84fceefd687e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#FromCurrentImage; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitElementMoves",
+ "test-ref": "conformance:cases/14.6.9.2-Moving-a-table/pb393_move_varlen_table; conformance:cases/14.6.9.2-Moving-a-table/l1c20_move_dyn_table_superfluous",
+ "editions": "2014,2023",
+ "notes": "§2023:14.6.9.2: dynamic to dynamic, dynamic to fixed, fixed to dynamic (pb393 D, F, R) and dynamic to occurs-depending (l1c20 R2). 2014 headers; match at 2023 by hand."
+}

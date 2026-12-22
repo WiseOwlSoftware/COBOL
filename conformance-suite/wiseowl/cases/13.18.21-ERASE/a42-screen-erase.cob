@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: a42-screen-erase
 *> rules: [SR-13.18.21.3-1, SR-13.18.21.3-2, GR-13.18.21.4-1,
-*>    GR-13.18.21.4-2, FMT-13.18.21.2, DOC-A.4.2-12, GR-13.18.21.1-p1]
+*>    GR-13.18.21.4-2, FMT-13.18.21.2, DOC-A.4.2-12, GR-13.18.21.1-p1,
+*>    SR-8.10-T1.23, SR-8.10-T1.24, SR-8.10-T1.26]
 *> source-format: free
 *> portable: unverified
 *>---

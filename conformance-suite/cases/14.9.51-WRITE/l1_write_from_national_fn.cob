@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_write_from_national_fn
-*> rules: [SR-14.9.51.3-11]
+*> rules: [SR-14.9.51.3-11, RV-15.6-T21.91]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

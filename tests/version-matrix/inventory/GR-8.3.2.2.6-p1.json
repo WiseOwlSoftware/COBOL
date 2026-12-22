@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.6-p1",
+ "rule-digest": "52be56d30b71",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb1403_letterless_words_by_type",
+ "editions": "85,2002,2014,2023",
+ "notes": "Defines data-name; its effect is carried by the entry-name clause rule §2023:13.18.20.3 SR3 and by the reference rules of §2023:8.4.2.1. (§2023:13.18.20.3 SR3 \"either data-name-1 or FILLER shall be specified\")"
+}

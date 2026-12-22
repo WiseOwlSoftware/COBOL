@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb174-encoding-phrase-on-float-binary
-      *> rules: [GR-13.18.60.4-20]
+      *> rules: [GR-13.18.60.4-20, SR-8.10-T1.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

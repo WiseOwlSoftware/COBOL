@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c05_composite_sequence_positions
-      *> rules: [GR-8.5.1.4-1]
-      *> accept: [2002]
+      *> rules: [GR-8.5.1.4-1, GR-8.5.1.4-p1]
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---

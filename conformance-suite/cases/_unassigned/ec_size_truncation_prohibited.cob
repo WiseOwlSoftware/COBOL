@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: ec_size_truncation_prohibited
-*> rules: []
+*> rules: [SR-8.10-T3.6]
 *> accept: {from: 2023}
 *> requires: [A.3-14]
 *> source-format: free

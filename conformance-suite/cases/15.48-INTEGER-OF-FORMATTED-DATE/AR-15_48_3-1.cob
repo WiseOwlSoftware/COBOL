@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_48_3-1
       *> rules: [AR-15.48.3-1, GR-15.3.1.2-p2, GR-15.3.1.3-p1,
-      *>    GR-15.3.1.4-p2]
+      *>    GR-15.3.1.4-p2, RV-15.6-T21.42]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

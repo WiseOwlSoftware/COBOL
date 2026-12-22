@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_e_native_approximation
-*> rules: [RV-15.27.3-1, RV-15.6-T21.21]
+*> rules: [RV-15.27.3-1, RV-15.6-T21.21, RV-15.27.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

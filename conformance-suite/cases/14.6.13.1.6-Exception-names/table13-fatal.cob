@@ -1,0 +1,272 @@
+      *>--- conformance-case
+      *> id: table13-fatal
+      *> rules: [GR-14.6.13.1.6-T13.43]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.6.13.1.6. Fatal names of Table 13 raised in a unit
+      *> under PROPAGATE ON. An output test: the program must translate
+      *> and run at 2023 and DISPLAY exactly the lines its .out holds.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. T13FT.
+       >>TURN EC-ALL CHECKING ON
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-ARGUMENT.
+       D1-P.
+           DISPLAY "ARGUMENT "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D2 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-BOUND.
+       D2-P.
+           DISPLAY "BOUND "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D3 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-DATA.
+       D3-P.
+           DISPLAY "DATA "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D4 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-EXTERNAL.
+       D4-P.
+           DISPLAY "EXTERNAL "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D5 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-FLOW.
+       D5-P.
+           DISPLAY "FLOW "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D6 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-FUNCTION.
+       D6-P.
+           DISPLAY "FUNCTION "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D7 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-LOCALE.
+       D7-P.
+           DISPLAY "LOCALE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D8 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO.
+       D8-P.
+           DISPLAY "OO "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D9 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-ORDER.
+       D9-P.
+           DISPLAY "ORDER "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D10 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-PROGRAM.
+       D10-P.
+           DISPLAY "PROGRAM "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D11 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-RAISING.
+       D11-P.
+           DISPLAY "RAISING "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D12 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-RANGE.
+       D12-P.
+           DISPLAY "RANGE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D13 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-REPORT.
+       D13-P.
+           DISPLAY "REPORT "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D14 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SIZE.
+       D14-P.
+           DISPLAY "SIZE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D15 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SORT-MERGE.
+       D15-P.
+           DISPLAY "SORT-MERGE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D16 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-VALIDATE.
+       D16-P.
+           DISPLAY "VALIDATE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN SECTION.
+       M1.
+           PERFORM 67 TIMES
+               ADD 1 TO N
+               CALL "T13FTS" USING N
+           END-PERFORM.
+           DISPLAY "DONE".
+           STOP RUN.
+       END PROGRAM T13FT.
+       >>PROPAGATE ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. T13FTS.
+       >>TURN EC-ALL CHECKING ON
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 N PIC 9(3).
+       PROCEDURE DIVISION USING N.
+       M1.
+           EVALUATE N
+           WHEN 1
+               RAISE EXCEPTION EC-ARGUMENT-FUNCTION
+           WHEN 2
+               RAISE EXCEPTION EC-BOUND-ODO
+           WHEN 3
+               RAISE EXCEPTION EC-BOUND-PTR
+           WHEN 4
+               RAISE EXCEPTION EC-BOUND-REF-MOD
+           WHEN 5
+               RAISE EXCEPTION EC-BOUND-SUBSCRIPT
+           WHEN 6
+               RAISE EXCEPTION EC-BOUND-TABLE-LIMIT
+           WHEN 7
+               RAISE EXCEPTION EC-DATA-INCOMPATIBLE
+           WHEN 8
+               RAISE EXCEPTION EC-DATA-NOT-FINITE
+           WHEN 9
+               RAISE EXCEPTION EC-DATA-OVERFLOW
+           WHEN 10
+               RAISE EXCEPTION EC-DATA-PTR-NULL
+           WHEN 11
+               RAISE EXCEPTION EC-EXTERNAL-DATA-MISMATCH
+           WHEN 12
+               RAISE EXCEPTION EC-EXTERNAL-FILE-MISMATCH
+           WHEN 13
+               RAISE EXCEPTION EC-EXTERNAL-FORMAT-CONFLICT
+           WHEN 14
+               RAISE EXCEPTION EC-FLOW-APPLY-COMMIT
+           WHEN 15
+               RAISE EXCEPTION EC-FLOW-COMMIT
+           WHEN 16
+               RAISE EXCEPTION EC-FLOW-RELEASE
+           WHEN 17
+               RAISE EXCEPTION EC-FLOW-REPORT
+           WHEN 18
+               RAISE EXCEPTION EC-FLOW-RETURN
+           WHEN 19
+               RAISE EXCEPTION EC-FLOW-ROLLBACK
+           WHEN 20
+               RAISE EXCEPTION EC-FLOW-SEARCH
+           WHEN 21
+               RAISE EXCEPTION EC-FLOW-USE
+           WHEN 22
+               RAISE EXCEPTION EC-FUNCTION-ARG-OMITTED
+           WHEN 23
+               RAISE EXCEPTION EC-FUNCTION-NOT-FOUND
+           WHEN 24
+               RAISE EXCEPTION EC-FUNCTION-PTR-INVALID
+           WHEN 25
+               RAISE EXCEPTION EC-FUNCTION-PTR-NULL
+           WHEN 26
+               RAISE EXCEPTION EC-LOCALE-INCOMPATIBLE
+           WHEN 27
+               RAISE EXCEPTION EC-LOCALE-INVALID
+           WHEN 28
+               RAISE EXCEPTION EC-LOCALE-INVALID-PTR
+           WHEN 29
+               RAISE EXCEPTION EC-LOCALE-MISSING
+           WHEN 30
+               RAISE EXCEPTION EC-LOCALE-SIZE
+           WHEN 31
+               RAISE EXCEPTION EC-OO-ARG-OMITTED
+           WHEN 32
+               RAISE EXCEPTION EC-OO-CONFORMANCE
+           WHEN 33
+               RAISE EXCEPTION EC-OO-EXCEPTION
+           WHEN 34
+               RAISE EXCEPTION EC-OO-METHOD
+           WHEN 35
+               RAISE EXCEPTION EC-OO-NULL
+           WHEN 36
+               RAISE EXCEPTION EC-OO-RESOURCE
+           WHEN 37
+               RAISE EXCEPTION EC-OO-UNIVERSAL
+           WHEN 38
+               RAISE EXCEPTION EC-ORDER-NOT-SUPPORTED
+           WHEN 39
+               RAISE EXCEPTION EC-PROGRAM-ARG-MISMATCH
+           WHEN 40
+               RAISE EXCEPTION EC-PROGRAM-ARG-OMITTED
+           WHEN 41
+               RAISE EXCEPTION EC-PROGRAM-CANCEL-ACTIVE
+           WHEN 42
+               RAISE EXCEPTION EC-PROGRAM-NOT-FOUND
+           WHEN 43
+               RAISE EXCEPTION EC-PROGRAM-PTR-NULL
+           WHEN 44
+               RAISE EXCEPTION EC-PROGRAM-RECURSIVE-CALL
+           WHEN 45
+               RAISE EXCEPTION EC-PROGRAM-RESOURCES
+           WHEN 46
+               RAISE EXCEPTION EC-RAISING-NOT-SPECIFIED
+           WHEN 47
+               RAISE EXCEPTION EC-RANGE-INDEX
+           WHEN 48
+               RAISE EXCEPTION EC-RANGE-INSPECT-SIZE
+           WHEN 49
+               RAISE EXCEPTION EC-RANGE-PERFORM-VARYING
+           WHEN 50
+               RAISE EXCEPTION EC-RANGE-PTR
+           WHEN 51
+               RAISE EXCEPTION EC-REPORT-ACTIVE
+           WHEN 52
+               RAISE EXCEPTION EC-REPORT-FILE-MODE
+           WHEN 53
+               RAISE EXCEPTION EC-REPORT-INACTIVE
+           WHEN 54
+               RAISE EXCEPTION EC-REPORT-SUM-SIZE
+           WHEN 55
+               RAISE EXCEPTION EC-REPORT-VARYING
+           WHEN 56
+               RAISE EXCEPTION EC-SIZE-ADDRESS
+           WHEN 57
+               RAISE EXCEPTION EC-SIZE-EXPONENTIATION
+           WHEN 58
+               RAISE EXCEPTION EC-SIZE-OVERFLOW
+           WHEN 59
+               RAISE EXCEPTION EC-SIZE-TRUNCATION
+           WHEN 60
+               RAISE EXCEPTION EC-SIZE-UNDERFLOW
+           WHEN 61
+               RAISE EXCEPTION EC-SIZE-ZERO-DIVIDE
+           WHEN 62
+               RAISE EXCEPTION EC-SORT-MERGE-ACTIVE
+           WHEN 63
+               RAISE EXCEPTION EC-SORT-MERGE-FILE-OPEN
+           WHEN 64
+               RAISE EXCEPTION EC-SORT-MERGE-RELEASE
+           WHEN 65
+               RAISE EXCEPTION EC-SORT-MERGE-RETURN
+           WHEN 66
+               RAISE EXCEPTION EC-SORT-MERGE-SEQUENCE
+           WHEN 67
+               RAISE EXCEPTION EC-VALIDATE-VARYING
+           END-EVALUATE.
+           DISPLAY "NOT FATAL " N.
+           GOBACK.
+       END PROGRAM T13FTS.

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: exit_perform_cycle
-*> rules: [GR-14.9.14.4-5, SR-8.3.2.5-p1]
+*> rules: [GR-14.9.14.4-5, SR-8.3.2.5-p1, SR-8.10-T1.21]
 *> accept: [2002, 2023]
 *> source-format: free
 *>---

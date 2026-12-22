@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.79",
+ "rule-digest": "8209086b3cbe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "test-ref": "conformance:cases/15.85-STANDARD-COMPARE-function/AR-15_85_3-1; conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-3; conformance:cases/15.85-STANDARD-COMPARE-function/AR-15_85_3-5; conformance:cases/15.6-Argument-types/RV-15_6-T21_79-levels",
+ "editions": "2023",
+ "notes": "§2023:15.6 Table 21. Alphabetic, alphanumeric and national arguments, ordering name and level, one-character alphanumeric result."
+}

@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.10-T1.6",
  "rule-digest": "8fd79e797fd1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
+ "test-ref": "conformance:wiseowl/cases/13.18.3-AUTO/a42-screen-auto; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2023; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.10. Keyword arm: the screen description entry is the declined screen facility (A.4.2); a42-screen-auto draws COBOL1560 naming the AUTO clause, so the word is read as the keyword. User-word arm: pb301_screen_words_as_user_words_2023 declares and DISPLAYs AUTO. The other arm, \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words).",
  "restricts": "no",
  "identified-as": "other"
 }

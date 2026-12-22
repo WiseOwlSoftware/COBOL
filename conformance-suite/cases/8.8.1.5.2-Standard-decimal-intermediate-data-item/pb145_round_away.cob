@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb145_round_away
-      *> rules: [GR-8.8.1.5.2-1, GR-8.8.1.5.2-3]
+      *> rules: [GR-8.8.1.5.2-1, GR-8.8.1.5.2-3, SR-8.10-T2.13,
+      *>    SR-8.10-T2.26]
       *> accept: {from: 2023}
       *> requires: [A.3-1, A.3-3, A.3-10]
       *> source-format: fixed

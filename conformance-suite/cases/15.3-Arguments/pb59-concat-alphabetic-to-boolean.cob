@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb59-concat-alphabetic-to-boolean
-*> rules: [AR-15.3-1]
+*> rules: [AR-15.3-1, RV-15.18.1-T1.1]
 *> source-format: free
 *> portable: unverified
 *>---

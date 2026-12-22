@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-p1",
+ "rule-digest": "46ca49891223",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.9.9-CONTINUE/continue_after",
+ "editions": "2002,2014,2023",
+ "notes": "Introduces Table 13 and its columns; each row T13.n carries its own obligation (§2023:14.6.13.1.6 'a list of the exception-names and their attributes')."
+}

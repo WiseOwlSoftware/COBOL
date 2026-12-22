@@ -2,7 +2,7 @@
 *> id: oo-parametric-polymorphism
 *> rules: [GR-9.3.5.3-7, GR-9.3.6-L4.1, GR-9.3.6-L4.2, GR-9.3.6-L4.3,
 *>    GR-9.3.5.3-p2, GR-9.3.5.1-p1, DOC-A.4.10-3, GR-9.3.5.3-p1,
-*>    GR-9.3.6-p10]
+*>    GR-9.3.6-p10, SR-8.4.6.5-p2]
 *> source-format: free
 *> portable: unverified
 *>---

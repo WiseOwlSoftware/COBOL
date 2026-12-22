@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb488-cond-var-class-pointer
-*> rules: [SR-13.16.3-24, SR-13.18.60.3-11]
+*> rules: [SR-13.16.3-24, SR-13.18.60.3-11, GR-8.5.2.1-T2.9]
 *> source-format: free
 *> portable: unverified
 *>---

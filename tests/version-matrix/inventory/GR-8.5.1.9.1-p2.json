@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.9.1-p2",
+ "rule-digest": "873e18654f81",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/8.5.1.9-Dynamic-capacity-tables/dyn_nested_group_move",
+ "editions": "2014,2023",
+ "notes": "Non-contiguity and the size, location and time of allocation are implementor-defined and need no documentation (§2023:A.1 item 61, 'Dynamic-capacity table (physical allocation)'); row DOC-A.1-61 carries it. (§2023:A.1 \"Dynamic-capacity table (physical allocation). This item is required\")"
+}

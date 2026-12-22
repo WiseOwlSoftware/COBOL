@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb64t1-set-locale-duplicate-category
-*> rules: []
+*> rules: [SR-8.10-T2.20]
 *> source-format: free
 *> portable: unverified
 *>---

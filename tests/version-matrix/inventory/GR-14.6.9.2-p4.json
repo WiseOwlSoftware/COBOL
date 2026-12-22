@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.9.2-p4",
+ "rule-digest": "e2ad099078e4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitElementMoves",
+ "test-ref": "conformance:cases/14.6.9.2-Moving-a-table/pb1144_dyn_move_elements",
+ "editions": "2014,2023",
+ "notes": "§2023:14.6.9.2: corresponding elements move by the MOVE rules (decimal alignment, unsigned, editing lines). 2014 header; matches at 2023 by hand."
+}

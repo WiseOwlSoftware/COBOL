@@ -1,0 +1,220 @@
+      *>--- conformance-case
+      *> id: table13-implementor-fatal
+      *> rules: [GR-14.6.13.1.6-T13.44, GR-14.6.13.1.6-T13.55,
+      *>     GR-14.6.13.1.6-T13.58, GR-14.6.13.1.6-T13.70,
+      *>     GR-14.6.13.1.6-T13.72]
+      *> accept: {from: 2023}
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2023:14.6.13.1.6. Implementor-fatal names of Table 13. An
+      *> output test: the program must translate and run at 2023 and
+      *> DISPLAY exactly the lines its .out holds.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. T13FT.
+       >>TURN EC-ALL CHECKING ON
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-ARGUMENT.
+       D1-P.
+           DISPLAY "ARGUMENT "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D2 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-BOUND.
+       D2-P.
+           DISPLAY "BOUND "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D3 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-CONTINUE.
+       D3-P.
+           DISPLAY "CONTINUE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D4 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-DATA.
+       D4-P.
+           DISPLAY "DATA "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D5 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-EXTERNAL.
+       D5-P.
+           DISPLAY "EXTERNAL "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D6 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-FLOW.
+       D6-P.
+           DISPLAY "FLOW "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D7 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-FUNCTION.
+       D7-P.
+           DISPLAY "FUNCTION "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D8 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-I-O.
+       D8-P.
+           DISPLAY "I-O "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D9 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-LOCALE.
+       D9-P.
+           DISPLAY "LOCALE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D10 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-MCS.
+       D10-P.
+           DISPLAY "MCS "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D11 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO.
+       D11-P.
+           DISPLAY "OO "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D12 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-ORDER.
+       D12-P.
+           DISPLAY "ORDER "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D13 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OVERFLOW.
+       D13-P.
+           DISPLAY "OVERFLOW "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D14 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-PROGRAM.
+       D14-P.
+           DISPLAY "PROGRAM "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D15 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-RAISING.
+       D15-P.
+           DISPLAY "RAISING "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D16 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-RANGE.
+       D16-P.
+           DISPLAY "RANGE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D17 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-REPORT.
+       D17-P.
+           DISPLAY "REPORT "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D18 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SIZE.
+       D18-P.
+           DISPLAY "SIZE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D19 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SORT-MERGE.
+       D19-P.
+           DISPLAY "SORT-MERGE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D20 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-STORAGE.
+       D20-P.
+           DISPLAY "STORAGE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       D21 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-VALIDATE.
+       D21-P.
+           DISPLAY "VALIDATE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN SECTION.
+       M1.
+           PERFORM 25 TIMES
+               ADD 1 TO N
+               CALL "T13FTS" USING N
+           END-PERFORM.
+           DISPLAY "DONE".
+           STOP RUN.
+       END PROGRAM T13FT.
+       >>PROPAGATE ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. T13FTS.
+       >>TURN EC-ALL CHECKING ON
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 N PIC 9(3).
+       PROCEDURE DIVISION USING N.
+       M1.
+           EVALUATE N
+           WHEN 1
+               RAISE EXCEPTION EC-ARGUMENT-IMP
+           WHEN 2
+               RAISE EXCEPTION EC-BOUND-IMP
+           WHEN 3
+               RAISE EXCEPTION EC-CONTINUE-IMP
+           WHEN 4
+               RAISE EXCEPTION EC-DATA-IMP
+           WHEN 5
+               RAISE EXCEPTION EC-EXTERNAL-IMP
+           WHEN 6
+               RAISE EXCEPTION EC-FLOW-IMP
+           WHEN 7
+               RAISE EXCEPTION EC-FUNCTION-IMP
+           WHEN 8
+               RAISE EXCEPTION EC-I-O-IMP
+           WHEN 9
+               RAISE EXCEPTION EC-I-O-LINAGE
+           WHEN 10
+               RAISE EXCEPTION EC-I-O-LOGIC-ERROR
+           WHEN 11
+               RAISE EXCEPTION EC-I-O-PERMANENT-ERROR
+           WHEN 12
+               RAISE EXCEPTION EC-I-O-RECORD-CONTENT
+           WHEN 13
+               RAISE EXCEPTION EC-LOCALE-IMP
+           WHEN 14
+               RAISE EXCEPTION EC-MCS-IMP
+           WHEN 15
+               RAISE EXCEPTION EC-OO-IMP
+           WHEN 16
+               RAISE EXCEPTION EC-ORDER-IMP
+           WHEN 17
+               RAISE EXCEPTION EC-OVERFLOW-IMP
+           WHEN 18
+               RAISE EXCEPTION EC-PROGRAM-IMP
+           WHEN 19
+               RAISE EXCEPTION EC-RAISING-IMP
+           WHEN 20
+               RAISE EXCEPTION EC-RANGE-IMP
+           WHEN 21
+               RAISE EXCEPTION EC-REPORT-IMP
+           WHEN 22
+               RAISE EXCEPTION EC-SIZE-IMP
+           WHEN 23
+               RAISE EXCEPTION EC-SORT-MERGE-IMP
+           WHEN 24
+               RAISE EXCEPTION EC-STORAGE-IMP
+           WHEN 25
+               RAISE EXCEPTION EC-VALIDATE-IMP
+           END-EVALUATE.
+           DISPLAY "NOT FATAL " N.
+           GOBACK.
+       END PROGRAM T13FTS.

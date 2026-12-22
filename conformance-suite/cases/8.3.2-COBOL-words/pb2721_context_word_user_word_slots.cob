@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2721_context_word_user_word_slots
-      *> rules: [SR-8.3.2.1-3]
-      *> accept: [2002]
+      *> rules: [SR-8.3.2.1-3, SR-8.10-T1.21, SR-8.10-T2.4]
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---

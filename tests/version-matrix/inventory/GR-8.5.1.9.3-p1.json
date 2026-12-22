@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.9.3-p1",
+ "rule-digest": "393d9b06c694",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#GrowTo",
+ "test-ref": "conformance:cases/8.5.1.9-Dynamic-capacity-tables/dyn_implicit_grow; conformance:cases/8.5.1.9-Dynamic-capacity-tables/GR-8_5_1_9_1-1; conformance:cases/8.5.1.9.3-Dynamic-capacity-tables/GR-8_5_1_9_3-p1",
+ "editions": "2014,2023",
+ "notes": "A receiving subscript past capacity creates the element and intermediates (dyn_implicit_grow CAP=[  5] and E3; GR-8_5_1_9_1-1). The other receiving forms (ADD, COMPUTE, GIVING, qualified, INITIALIZE, STRING, UNSTRING, ACCEPT, reference-modified MOVE) grow too: probe only."
+}
