@@ -81,7 +81,8 @@
            MOVE "FX78B" TO WN
            SET FP TO ADDRESS OF FUNCTION WN
            MOVE FUNCTION FP () TO R
-           DISPLAY "OTHER " R
+           IF R = 7 DISPLAY "OTHER SEVEN"
+           ELSE DISPLAY "OTHER ANOTHER" END-IF
            SET FP TO NULL
            SET FP TO ADDRESS OF FUNCTION WG
            IF FP = FQ DISPLAY "NATIONAL SAME"
