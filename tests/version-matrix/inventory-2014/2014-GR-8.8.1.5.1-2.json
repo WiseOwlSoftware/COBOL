@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5.1-2",
+ "rule-digest": "2c1e93dc2e39",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Clamp",
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_pow_range; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_prohib",
+ "notes": "§2014:8.8.1.5.1 GR2. Arms: too large: OVER=EC-SIZE-OVERFLOW in pb145_pow_range; too small: UNDER=EC-SIZE-UNDERFLOW there and SUB=EC-SIZE-UNDERFLOW in pb145_round_prohib (non-exponent operations); size error condition: the ON SIZE ERROR branches that print those lines. Both MATCH at 2014."
+}

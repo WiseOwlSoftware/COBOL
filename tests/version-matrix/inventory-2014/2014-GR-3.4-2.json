@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-3.4-2",
+ "rule-digest": "cedaff74ae7b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-3.4-2",
+ "notes": "CONFORMS on the definitional derivation DRV-2014-GR-3.4-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row completes the definition of a conforming run unit and says that what violates a format or rule is undefined (§2014:3.4 GR2). It asks nothing of the implementation beyond the runtime provisions, each of which is its own rule."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.9.4.2-4",
+ "rule-digest": "1860d3883693",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#IsDecimalEngine; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#SumEntry; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StandardDecimal; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs",
+ "test-ref": "conformance:cases/11.9.4@2014-ARITHMETIC-clause/2014-GR-11_9_4_2-4; conformance:cases/14.9.8-COMPUTE/arithmetic_standard_decimal; conformance:cases/14.9.2-ADD/pb228_add_standard_decimal; conformance:cases/14.9.44-SUBTRACT/pb228_subtract_standard_decimal_order; conformance:cases/14.9.26-MULTIPLY/l1c19_multiply_standard_decimal; conformance:cases/15.4.1-Numeric-and-integer-functions/pb252_mod_rem_standard_decimal; conformance:cases/15.4.1-Numeric-and-integer-functions/pb125_factorial_standard_decimal; conformance:cases/11.9.5-ARITHMETIC/pb116_sqrt_standard_decimal",
+ "notes": "§2014:11.9.4.2 GR4. STANDARD-DECIMAL in expressions (arithmetic_standard_decimal), statements (pb228 add and subtract, l1c19 multiply), integer functions (pb252, pb125), numeric functions (pb116) and the SUM clause (the placed program); each output differs under NATIVE."
+}

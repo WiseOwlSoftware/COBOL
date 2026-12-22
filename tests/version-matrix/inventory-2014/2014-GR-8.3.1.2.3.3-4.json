@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.3.3-4",
+ "rule-digest": "845bc2953efb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BOOL_BODY; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.IsZeroLength",
+ "test-ref": "conformance:cases/8.3.1.2.3@2014-Boolean-literals/2014-GR-8_3_1_2_3_3-4; conformance:cases/8.3.3.4-Boolean-literals/l1c02_boolean_literal_forms; conformance:cases/8.3.3.2-Alphanumeric-literals/pb425_zero_length_literal_move",
+ "notes": "§2014:8.3.1.2.3.3 GR4 (and GR7 for BX). No boolean characters gives a zero-length literal: pb425_zero_length_literal_move (B\"\" moved to PIC X(3) gives spaces where B\"0\" gives 0); LENGTH(B\"\") and LENGTH(B'') are 0 in the placed program; l1c02 holds the BX forms."
+}

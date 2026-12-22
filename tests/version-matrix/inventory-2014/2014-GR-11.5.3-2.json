@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.5.3-2",
+ "rule-digest": "34f8b20eb74c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveFunction; src/WiseOwl.Cobol.Compiler/Binding/GroupRepositoryProvider.cs#FunctionsVisibleAt; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#UserFunctionSignature; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs",
+ "test-ref": "conformance:cases/11.5-FUNCTION-ID/GR-11_5_4-2; conformance:cases/11.4@2002-FUNCTION-ID-paragraph/2002-GR-11_4_3-2-2",
+ "notes": "§2014:11.5.3 GR2. Arms: function-prototype-name-1 names the prototype: GR-11_5_4-2 (FUNCTION DBL-PROTO prints 42). literal-1 externalizes the prototype: GR-11_5_4-2 (prototype AS changed to \"ZZZ\" or removed changes the output; 2002-GR-11_4_3-2-2 likewise)."
+}

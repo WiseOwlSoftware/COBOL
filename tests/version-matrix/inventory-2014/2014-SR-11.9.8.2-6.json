@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.9.8.2-6",
+ "rule-digest": "4bd95a62925e",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#DeclineFloatDecimal",
+ "test-ref": "conformance:cases/11.9.9-FLOAT-DECIMAL/pb7724_float_decimal_clause_warned; conformance:cases/A@2014-Rules/2014-DOC-A_3-15; conformance:cases/4.2.10-Nonstandard-extensions/w59_float_decimal_clause_witness",
+ "notes": "§2014:11.9.8.2 SR6 (neither endianness phrase (implementor default)) only implies a phrase for items of a standard decimal floating-point usage. The FLOAT-DECIMAL clause and FLOAT-DECIMAL-16/-34 are not claimed (§2014:A.3 item 7 and item 13; docs/conformance/13/2014-DOC-A.3-7, 2/13). At 2014 pb7724_float_decimal_clause_warned gets the COBOL2424 warning and 2014-DOC-A_3-15 the COBOL1564 refusal of the usage, so no item the rule could govern exists; w59 shows the clause is inert."
+}

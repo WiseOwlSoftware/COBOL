@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.8.2-1",
+ "rule-digest": "ffb9495415cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateRegistry.cs#Entries; src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#ExternalizedName",
+ "test-ref": "conformance:cases/7.2.8@2002-CALL-CONVENTION-DIRECTIVE/g2cc01_default_cobol_on_overflow; conformance:cases/7.3.9-CALL-CONVENTION/l1c02_call_convention_default; conformance:cases/7.3.9-CALL-CONVENTION/GR-7_3_9_3-1",
+ "notes": "§2014:7.3.8.2 GR1. With no directive the COBOL mapping applies: five spellings of one program-name reach it (g2cc01 SUB-COUNT 1,2,1,2); a literal mapping would print the OVF-BAD lines."
+}

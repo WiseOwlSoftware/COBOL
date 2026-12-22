@@ -903,7 +903,8 @@ construct) is a 2002 introduction: the construct catalogue row `repository-funct
 (COBOL0900), so a program below 2002 cannot write the declaration that §2023:8.4.3.2.3 SR2 requires before FUNCTION may
 be omitted. `KeywordOmittedFunction` is inert where the row is not available and the reserved-name arm names the
 missing edition in its COBOL1543 text; both read the row through `ConstructRegistry.IsAvailable`, never a literal
-2002. Golden `2002/pb2589_repository_function_keyword_omitted`; negative `pb2589-repository-function-at-85`.
+2002. A receiving operand is refused before it is bound (§2023:8.4.3.2.3 SR1, COBOL1632), so `ExpressionBinder.ReceivingFormBar` asks
+the same classification without its binding, `IsKeywordOmittedFunction`. Golden `2002/pb2589_repository_function_keyword_omitted`; negative `pb2589-repository-function-at-85`.
 
 **The same funnel is the one-type-per-word census (§2023:8.3.2.2).** "*Within a source element, a given
 user-defined word may be used as only one type of user-defined word*" is asked at `DeclareUserWord` too

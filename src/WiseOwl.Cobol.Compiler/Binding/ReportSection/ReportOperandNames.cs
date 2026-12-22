@@ -94,22 +94,54 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
         return null;
     }
 
+    /// <summary>The report counters (LINE-COUNTER, PAGE-COUNTER, qualified or not) that an expression of a clause other than SOURCE
+    /// references, as written: ISO §2023:8.4.3.15.3 SR1, "In the report section, PAGE-COUNTER and LINE-COUNTER may be
+    /// referenced only in a SOURCE clause". It names the two counters alone, never a sum counter or another report section name. A
+    /// counter written as a subscript of a data item is §2023:8.4.2.3.3 SR8's, which <see cref="ScreenReportSubscripts"/> says; one
+    /// written as an argument of a function-identifier without the word FUNCTION, whose list has a subscript list's shape, is this
+    /// rule's.</summary>
+    private IEnumerable<string> ReportCountersIn(Antlr4.Runtime.Tree.IParseTree node)
+    {
+        if (node is Antlr4.Runtime.Tree.ITerminalNode { Symbol.Type: Core.LINE_COUNTER or Core.PAGE_COUNTER }) return [node.GetText()];
+        var children = Enumerable.Range(0, node.ChildCount).Select(node.GetChild);
+        if (node is Core.DataReferenceContext dref)
+        {
+            if (dref.LINE_COUNTER() is not null || dref.PAGE_COUNTER() is not null) return [WrittenSource.Of(dref)];
+            if (SubscriptPartsOfReference(dref).Any()) children = children.Where(static c => c is not Core.DataReferenceSuffixContext);
+        }
+        return children.SelectMany(ReportCountersIn);
+    }
+
+    /// <summary>⛔ ISO §2023:8.4.3.15.3 SR1 in the VARYING clause, which has no sentence that admits a report counter (§2023:13.18.64.3): neither
+    /// arithmetic-expression-1 nor arithmetic-expression-2 references LINE-COUNTER or PAGE-COUNTER. Asked once per written entry.</summary>
+    internal void ScreenReportVaryingCounters(ReportModel model)
+    {
+        foreach (var ge in model.WrittenEntries)
+            foreach (var spec in ge.reportGroupBody().reportGroupClause().Select(static c => c.reportVaryingClause())
+                .OfType<Core.ReportVaryingClauseContext>().SelectMany(static vc => vc.reportVaryingSpec()))
+                foreach (string counter in spec.arithmeticExpression().SelectMany(ReportCountersIn))
+                {
+                    using var at = Edition.At(spec);
+                    Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"RD '{model.DisplayName}' entry "
+                        + $"'{ge.dataName().NameOrNull() ?? "FILLER"}' VARYING '{spec.cobolWord().GetText()}': '{counter}' is referenced in "
+                        + "the VARYING clause. In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a "
+                        + $"SOURCE clause (ISO §2023:8.4.3.15.3 SR1{Since2002})");
+                }
+    }
+
     /// <summary>The words of the SUBSCRIPTS of one written reference: every name written in
     /// its subscript lists (<c>subscriptPart</c>). The reference counts only when its base word is a data item or a
     /// report section entry — a keyword-omitted function call has the same parenthesised shape, and its arguments
     /// are not subscripts (§2023:8.4.3.2.3 SR2) — and a reference modification (<c>refModPart</c>) has none.</summary>
-    private IEnumerable<string> SubscriptWordsOfReference(Core.DataReferenceContext dref)
-    {
-        if (dref.cobolWord()?.GetText() is not { } baseWord || !(_d.Symbols.DataNames.DeclaresOwnDataName(baseWord) || IsReportSectionOnlyName(baseWord)))
-            yield break;
-        foreach (var suffix in dref.dataReferenceSuffix())
-        {
-            var parts = suffix.subscriptPart() is { } direct ? [direct]
-                : suffix.qualification()?.subscriptPart() ?? [];
-            foreach (var part in parts)
-                foreach (var word in SubscriptIdentifiers(part)) yield return word;
-        }
-    }
+    private IEnumerable<string> SubscriptWordsOfReference(Core.DataReferenceContext dref) =>
+        SubscriptPartsOfReference(dref).SelectMany(SubscriptIdentifiers);
+
+    /// <summary>The subscript lists of one written reference (<see cref="SubscriptWordsOfReference"/> says which reference has any).</summary>
+    private IEnumerable<Core.SubscriptPartContext> SubscriptPartsOfReference(Core.DataReferenceContext dref) =>
+        dref.cobolWord()?.GetText() is { } baseWord && (_d.Symbols.DataNames.DeclaresOwnDataName(baseWord) || IsReportSectionOnlyName(baseWord))
+            ? dref.dataReferenceSuffix().SelectMany(static suffix =>
+                suffix.subscriptPart() is { } direct ? [direct] : suffix.qualification()?.subscriptPart() ?? [])
+            : [];
 
     private static IEnumerable<string> SubscriptIdentifiers(Antlr4.Runtime.Tree.IParseTree node) =>
         ParseTreeWalk.SelfAndDescendants(node).OfType<Antlr4.Runtime.Tree.ITerminalNode>()

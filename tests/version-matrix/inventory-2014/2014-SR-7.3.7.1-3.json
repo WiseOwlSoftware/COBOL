@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.7.1-3",
+ "rule-digest": "fcb779e91b7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateBoolean; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvalRelationOrBoolean",
+ "test-ref": "conformance:cases/7.3.8-Constant-conditional-expression/l1c05_cce_boolean_expression; conformance:cases/7.3.8-Constant-conditional-expression/l1c05-cce-boolean-alnum-operand; conformance:cases/7.3.8-Constant-conditional-expression/l1c05-cce-boolean-numeric-operand",
+ "notes": "§2014:7.3.7.1 SR3. Arms: a boolean expression formed per 7.3.6 is accepted in a constant conditional expression and evaluated (l1c05 B1..B5); a non-boolean operand is refused (alnum, numeric: COBOL1619 would vanish)."
+}

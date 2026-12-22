@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.7.2-3",
+ "rule-digest": "4ace4416e900",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#ResolveOverrides",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/pb6235-skeleton-override-no-superclass-method; conformance:cases/11.7-METHOD-ID/pb6235-skeleton-override-final-method; conformance:cases/11.7-METHOD-ID/GR-11_7_4-2; conformance:cases/11.7-METHOD-ID/oo_override_final",
+ "notes": "§2014:11.7.2 SR3. Run at --std 2014: COBOL0838 and COBOL0839 refusals, and two legal overrides that run. Arms: no superclass method: no-superclass-method (0838); FINAL superclass method: final-method (0839); legal override: GR-11_7_4-2, oo_override_final; method only in an implemented interface, and FINAL in an indirect ancestor: probe only. The resolution signature is the name (parametric polymorphism not claimed)."
+}

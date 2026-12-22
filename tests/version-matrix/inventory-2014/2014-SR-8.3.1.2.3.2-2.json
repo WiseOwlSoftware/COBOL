@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.3.2-2",
+ "rule-digest": "91afd79ef573",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.RepertoireViolation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BOOL_BODY",
+ "test-ref": "conformance:cases/8.3.3.4-Boolean-literals/w73a-boolean-literal-non-boolean-character; conformance:cases/8.3.3.4-Boolean-literals/SR-8_3_3_4_3-2",
+ "notes": "§2014:8.3.1.2.3.2 SR2. B\"012\" is refused (COBOL2630, one violation); SR-8_3_3_4_3-2 is the accept side."
+}

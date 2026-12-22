@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2.3.2-9",
+ "rule-digest": "e82bd5cb8473",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
+ "test-ref": "conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-9; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-9-legal",
+ "notes": "§2014:7.2.3.2 SR9. A text-word in pseudo-text is 1 through 65,535 characters: exactly 65,535 is accepted (OKQ) and 65,536 refused (COBOL2572), both placed programs; 2002 limits it to 322."
+}

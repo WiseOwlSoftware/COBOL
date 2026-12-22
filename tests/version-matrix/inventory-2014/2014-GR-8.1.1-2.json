@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.1-2",
+ "rule-digest": "08a522f60bc8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.BytesPerPositionOf; src/WiseOwl.Cobol.Runtime/Values/Text/NationalImage.cs#NationalImage.BytesPerNational",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_1-2-2",
+ "notes": "CJK and ASCII national literals are 2 bytes each and PIC N(2) is 4; a variable width changes a line. Widen the header to 2014."
+}

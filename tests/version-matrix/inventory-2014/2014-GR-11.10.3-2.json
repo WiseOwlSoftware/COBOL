@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.10.3-2",
+ "rule-digest": "69dda84cdace",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramNameScope.cs#FirstVisible; src/WiseOwl.Cobol.Runtime/Control/ProgramNameScope.cs#CommonProgramReferable",
+ "test-ref": "conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/g2-program-id-common-sibling-call; conformance:cases/11.10-PROGRAM-ID/l1c21_common_program_visibility",
+ "notes": "§2014:11.10.3 GR2. g2-program-id-common-sibling-call: a sibling calls the common program (without COMMON the CALL fails EC-PROGRAM-NOT-FOUND); l1c21_common_program_visibility covers further callers."
+}

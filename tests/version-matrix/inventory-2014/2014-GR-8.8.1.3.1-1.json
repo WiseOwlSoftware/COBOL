@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.3.1-1",
+ "rule-digest": "ca894fead6bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#SidiOperand; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
+ "test-ref": "conformance:cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/2014-GR-8_8_1_3_1_3_2-p1",
+ "notes": "§2014:8.8.1.3.1 GR1. Run at --std 2014. The 31-digit operands of A + .5 and B + .5 must enter the standard intermediate item exactly: a lossy conversion changes the MOV2/MOV3 and CMP lines. A single operand with no operator (the NOTE) converts losslessly for any 2014 fixed-point operand, so it has no output of its own."
+}

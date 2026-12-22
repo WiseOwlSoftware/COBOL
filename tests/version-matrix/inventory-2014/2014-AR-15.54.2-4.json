@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.54.2-4",
+ "rule-digest": "04b9b77a25f1",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
+ "test-ref": "conformance:cases/15.3-Arguments/pb5891-standard-binary-argument; conformance:cases/14.9.12-DIVIDE/l1-divide-arithmetic-standard-binary",
+ "notes": "§2014:15.54.2 AR4 applies only when standard-binary arithmetic is in effect, which docs/conformance records as not claimed (processor-dependent, §2014:A.3 item 2). Both cases are refused COBOL0806 at 2014, so no reference is ever evaluated under that mode."
+}

@@ -15,15 +15,16 @@ using Core = CobolParserCore;
 /// is an invalid pair. Most cells are excluded STRUCTURALLY by the expression tiers, and this screen owns exactly
 /// the cells the tiers still admit.
 ///
-/// <para><b>Which cells those are was MEASURED, not deduced</b> (one probe program per cell, parsed
-/// through the real compiler). Of Table 3's thirteen invalid cells, ten are already hard parse
-/// errors: (ident,ident) <c>A B</c>, (binop,binop) <c>A + * B</c>, (binop,')') <c>(A + )</c>, (unary,binop)
-/// <c>- * A</c>, (unary,')') <c>( - )</c>, ('(',binop) <c>( * A )</c>, ('(',')') <c>( )</c>, (')' ,ident)
-/// <c>(A) B</c>, (')' ,unary) and (')','(') <c>(A) (B)</c>. Two more — (ident,'(') and its (')' ,'(') sibling —
+/// <para><b>The cells.</b> Of Table 3's thirteen invalid cells the grammar refuses ten. Six of them have an operator or a right
+/// parenthesis as their second symbol, (binop,binop) <c>A + * B</c>, (binop,')') <c>(A + )</c>, (unary,binop)
+/// <c>- * A</c>, (unary,')') <c>( - )</c>, ('(',binop) <c>( * A )</c> and ('(',')') <c>( )</c>: the syntax error is at that symbol and
+/// <see cref="ExpressionSymbolPairs"/> names the pair, with Table 4's and the conditions table's like cells. In the
+/// other four, (ident,ident) <c>A B</c>, (')',ident) <c>(A) B</c>, (')',unary) and (')','(') <c>(A) (B)</c>, the expression ends
+/// before the second symbol, and the statement's own refusal stands. (ident,'(') and its (')','(') sibling
 /// are not producible as an arithmetic PAIR at all: COBOL's own reference syntax reads a '(' after an identifier
-/// as a subscript or reference-modifier, so the juxtaposition never forms. Screening any of those twelve would be
-/// dead code. What remains is ONE cell: <b>(unary, unary)</b>. Table 4's counterparts are <b>(B-NOT, B-NOT)</b>,
-/// admitted by <c>booleanFactor</c>'s self-recursion, and the <b>boolean-shift-operator row</b> — whose only
+/// as a subscript or reference-modifier. What the grammar admits is ONE cell, <b>(unary, unary)</b>, and it is this
+/// class's. Table 4's counterparts are <b>(B-NOT, B-NOT)</b>,
+/// admitted by <c>booleanFactor</c>'s self-recursion, and the <b>boolean-shift-operator row</b>, whose only
 /// permissible second symbol is an identifier or literal (rule 5's integer operand), admitted wider by
 /// <c>booleanShiftSuffix</c>'s <c>arithmeticExpression</c> count (<see cref="ShiftCountNotSoleOperand"/>).</para>
 ///

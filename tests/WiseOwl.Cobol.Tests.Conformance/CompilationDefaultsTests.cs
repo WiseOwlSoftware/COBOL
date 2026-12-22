@@ -46,9 +46,10 @@ public sealed class CompilationDefaultsTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>§2014:7.3.19.2 GR4: the SOURCE FORMAT directive "may be specified as the first line of a compilation group" in either
-    /// format, and there it sets the format of the lines that follow. The options name no format, and the text after the directive is free
-    /// form: its statements start in column 1 to column 5, which fixed form would read as a sequence number area.</summary>
+    /// <summary>§2014:7.3.19.2 GR4: "A SOURCE FORMAT directive that is the first line of a compilation group or library text may be in
+    /// either fixed form or free form." Here it opens the group and sets the format of the lines that follow. The options name no format,
+    /// and the lines after the directive are free form: they start in column 1 to column 5, which fixed form would read as a sequence
+    /// number area.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]

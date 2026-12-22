@@ -1061,7 +1061,7 @@ writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttribute
 
 ### 6.3 The schema is what the comparators read
 Comparators (as the tree has them): `PrototypeSignatures.Same` →
-`OoConformance.SignatureDifference` + `StrongTypeModel.SameElementaryLayout` (the latter for two plain groups only);
+`OoConformance.DescriptionDifference` (`SignatureDifference` + the SYNCHRONIZED clause) + `StrongTypeModel.SameElementaryLayout` (the latter for two plain groups only);
 `OoConformance.SignatureDifference(DataItem, DataItem)` builds two run-time `ActivationDescription`s
 (`ActivationDescriptions.Of`, with the group's class table for `ObjectClasses` / `ObjectInterfaces`) and asks the
 runtime's ONE pair-mode relation, `ActivationSignature.SignatureDifference`; the description builder reads

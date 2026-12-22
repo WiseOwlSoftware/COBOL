@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-A.2-p1",
+ "rule-digest": "40e1452d6bd4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MoveBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-A.2-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-A.2-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces the list of Annex A.2; each undefined case is an item and the rule it refers to (§2014:A.2 p1)."
+}

@@ -293,7 +293,7 @@ internal static class OoClassTableBuilder
             {
                 edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
                     $"duplicate class definition '{name}' — object class definitions within a compilation group shall "
-                    + $"have unique object-class-names ({UniqueNamesRule(edition)}; class names compare case-insensitively and map to "
+                    + $"have unique {edition.Edition.ObjectClassName}s ({UniqueNamesRule(edition)}; class names compare case-insensitively and map to "
                     + "one emitted type)");
                 continue;
             }
@@ -381,7 +381,7 @@ internal static class OoClassTableBuilder
                 linkedAt.TryAdd((sym, baseSym), k + 1);
                 if (baseSym.IsFinal)
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"class '{sym.DisplayName}': INHERITS FROM '{written[k].GetText()}', which is declared FINAL; object-class-name-2 "
+                        $"class '{sym.DisplayName}': INHERITS FROM '{written[k].GetText()}', which is declared FINAL; {edition.Edition.ObjectClassName}-2 "
                         + $"shall not be the name of a class defined with the FINAL clause ({edition.Edition.CiteRule("§2023:11.3.3 SR5", "§2023:11.3.3 SR5", y2002: "§2002:11.2.2 SR5", y2014: "§2014:11.3.2 SR5")} / {edition.Edition.Cite("§2023:11.3.4 GR3", "§2023:11.3.4 GR3", y2002: "§2002:11.2.3 GR3", y2014: "§2014:11.3.3 GR3")})");
             }
         }
@@ -413,10 +413,10 @@ internal static class OoClassTableBuilder
             using var atClass = edition.At(sources.Of(sym).classIdParagraph().className(written));   // the name in the INHERITS clause
             edition.Error(DiagnosticCatalog.InheritsClauseRule, chain.Count == 1
                 ? InheritedExpansionOfItself(sym, written)
-                  ?? $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}' names the class itself; object-class-name-2 "
+                  ?? $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}' names the class itself; {edition.Edition.ObjectClassName}-2 "
                   + $"shall not be the name of the class declared by this class definition ({edition.Edition.CiteRule("§2023:11.3.3 SR3", "§2023:11.3.3 SR3", y2002: "§2002:11.2.2 SR3", y2014: "§2014:11.3.2 SR3")})"
                 : $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}', which inherits from '{sym.DisplayName}' (the chain "
-                  + $"{string.Join(" -> ", chain)}); object-class-name-2 shall not inherit from object-class-name-1 "
+                  + $"{string.Join(" -> ", chain)}); {edition.Edition.ObjectClassName}-2 shall not inherit from {edition.Edition.ObjectClassName}-1 "
                   + $"directly or indirectly ({edition.Edition.CiteRule("§2023:11.3.3 SR4", "§2023:11.3.3 SR4", y2002: "§2002:11.2.2 SR4", y2014: "§2014:11.3.2 SR4")})");
         }
         foreach (var (sym, _, _) in onCycle) sym.CutSuperclasses();
@@ -432,7 +432,7 @@ internal static class OoClassTableBuilder
             var named = definition.className(written);
             if (ObjectClassNames.NamesOneOf(named, definition.ooParameterName()) || ObjectClassNames.NamesOneOf(named, [definition.className(0)]))
                 return null;
-            string later = $", so '{sym.DisplayName}' would inherit from itself; object-class-name-2 shall not be the name of the class declared "
+            string later = $", so '{sym.DisplayName}' would inherit from itself; {edition.Edition.ObjectClassName}-2 shall not be the name of the class declared "
                 + $"by this class definition ({edition.Edition.CiteRuleFrom2002("§2002:11.2.2 SR3", "§2023:11.3.3 SR3", y2014: "§2014:11.3.2 SR3")})";
             return $"parameterized class '{skeleton.Name}': INHERITS FROM '{named.GetText()}', a class that expands '{skeleton.Name}'"
                 + edition.Edition.CiteFrom2002("; class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or "
@@ -576,7 +576,7 @@ internal static class OoClassTableBuilder
                 if (ObjectClassNames.NamesOneOf(baseCtx, [id.className(0)]))
                 {
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"parameterized class '{name}': INHERITS FROM '{baseName}' names the class itself; object-class-name-2 "
+                        $"parameterized class '{name}': INHERITS FROM '{baseName}' names the class itself; {edition.Edition.ObjectClassName}-2 "
                         + $"shall not be the name of the class declared by this class definition ({edition.Edition.CiteRule("§2023:11.3.3 SR3", "§2023:11.3.3 SR3", y2002: "§2002:11.2.2 SR3", y2014: "§2014:11.3.2 SR3")})");
                     continue;
                 }
@@ -589,7 +589,7 @@ internal static class OoClassTableBuilder
                 if (sym is not null && resolvedBase is { IsFinal: false }) sym.AddSuperclass(resolvedBase);
                 if (resolvedBase is { IsFinal: true })
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"parameterized class '{name}': INHERITS FROM '{baseName}', which is declared FINAL; object-class-name-2 "
+                        $"parameterized class '{name}': INHERITS FROM '{baseName}', which is declared FINAL; {edition.Edition.ObjectClassName}-2 "
                         + $"shall not be the name of a class defined with the FINAL clause ({edition.Edition.CiteRule("§2023:11.3.3 SR5", "§2023:11.3.3 SR5", y2002: "§2002:11.2.2 SR5", y2014: "§2014:11.3.2 SR5")} / {edition.Edition.Cite("§2023:11.3.4 GR3", "§2023:11.3.4 GR3", y2002: "§2002:11.2.3 GR3", y2014: "§2014:11.3.3 GR3")})");
             }
         }

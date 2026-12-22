@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.1.2-9",
+ "rule-digest": "e39ec9672541",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PredefinedNullRule.cs#PredefinedNullRule",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-SR-8.4.2.1.2-9",
+ "notes": "CONFORMS on the informative derivation DRV-2014-SR-8.4.2.1.2-9 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence points to the clause that defines the predefined address NULL (§2014:8.4.2.1.2 SR9); its rules are 2014-SR-8.4.2.10.2-1 and 2014-GR-8.4.2.10.3-1 to 2014-GR-8.4.2.10.3-3."
+}

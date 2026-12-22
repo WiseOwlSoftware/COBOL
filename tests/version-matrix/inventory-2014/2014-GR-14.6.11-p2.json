@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.11-p2",
+ "rule-digest": "d6db711e5685",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#AbnormalTermination",
+ "test-ref": "conformance-test:CallPropertyReceiverPartitionTests.ConditionRaisedByThePropertySet_IsNotTheCallsOnException; conformance-test:RunTimeCitationEditionTests.AMethodNotFound_CitesTheEditionsInvokeRules",
+ "notes": "§2014:14.6.11: the operating system is told of an abnormal termination. Both tests have a 2014 arm asserting exit code 1 for a fatal condition (a compiler exiting 0 fails them); FailedActivation_TakesOnException_AndRunsNoSet asserts exit 0 for a normal end at 2014. The tests were not run by this slice (they write into the tree); my probes at 2014 showed exit 1 for fatal ends."
+}

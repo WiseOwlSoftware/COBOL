@@ -203,7 +203,7 @@ public sealed partial class SpecialNamesBinder
             if (literal8.Length != 1)
             {
                 Edition.Error(DiagnosticCatalog.CurrencySignClauseForm, "CURRENCY SIGN: the PICTURE SYMBOL literal shall be a single "
-                    + "character (ISO §2023:12.3.7.3 SR26)");
+                    + $"character ({Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR22", "§2023:12.3.7.3 SR26", y2014: "§2014:12.3.6.2 SR26")})");
                 return;
             }
             // §2002:12.2.6.2 SR22: "No two occurrences of literal-8 may be the same value" — dropped from the 2014 text, whose SR21

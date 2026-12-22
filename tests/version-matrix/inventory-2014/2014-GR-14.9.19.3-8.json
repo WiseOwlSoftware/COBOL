@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.19.3-8",
+ "rule-digest": "402d9efe0a70",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Bind",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.19.3-8",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.9.19.3-8 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. When identifier-1 occupies the same storage as identifier-2 the rule declares the result undefined, so no output can be required of any compiler (§2014:14.9.19.3 GR8)."
+}

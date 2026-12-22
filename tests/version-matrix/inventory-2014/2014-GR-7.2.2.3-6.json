@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.2.3-6",
+ "rule-digest": "b40317ac7f90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ResolveOneCopy; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ExpandCopiesOneLevel; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseCopyStatement; src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#StatementCursor",
+ "test-ref": "conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-6; conformance:cases/7.2.3-COPY/GR-7_2_3_4-6; conformance:wiseowl/cases/7.2.3-COPY/pb1355_library_text_literal",
+ "notes": "§2014:7.2.2.3 GR6. Arms: the whole statement through its separator period is replaced (2002-GR-7_1_2_3-6: a period left behind would end the IF and break ELSE; GR-7_2_3_4-6 the same inside IF); literal-1 value (pb1355_library_text_literal). All pass at --std 2014."
+}

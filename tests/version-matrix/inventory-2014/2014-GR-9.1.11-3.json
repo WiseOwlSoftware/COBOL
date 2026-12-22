@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.11-3",
+ "rule-digest": "766def595830",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.ReadRecord; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.AtEnd",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_11-3; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_selection_fpi",
+ "notes": "§2014:9.1.11 GR3 \"No next or previous logical record exists\". Arms: no next record (2002-GR-9_1_11-3 EOF2 and 10; g2 DUPEND 10); no previous record (g2 PRVEND 10)."
+}

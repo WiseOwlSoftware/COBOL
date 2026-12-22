@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.11-1",
+ "rule-digest": "32644a1c831c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.Unsuccessful; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.NoValidNextRecord",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_11-1; conformance:cases/9.1.11-File-position-indicator/pb336_optional_absent_read_46; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_selection_fpi",
+ "notes": "§2014:9.1.11 GR1 \"No valid record position has been established\". One condition: after a failed READ or START the next sequential READ is 46 (pb336 REL-AFTER-START=46 and g2 'NOP 23 46' would change)."
+}

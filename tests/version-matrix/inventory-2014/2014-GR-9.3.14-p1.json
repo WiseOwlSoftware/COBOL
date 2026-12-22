@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.14-p1",
+ "rule-digest": "cf28354905a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.3.14-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-9.3.14-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The one sentence names the span from creation to destruction; when each happens is required by 2014-GR-9.3.14.1-p1 and -p2 (factory objects), 2014-GR-16.2.1.1-1 (New) and 2014-GR-9.3.14.2-p2 (instance objects) (§2014:9.3.14 p1)."
+}

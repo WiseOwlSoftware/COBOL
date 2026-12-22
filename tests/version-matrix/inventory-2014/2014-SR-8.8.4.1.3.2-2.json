@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.3.2-2",
+ "rule-digest": "db819c2d5fe2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#IsLocaleAlphabet; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#BindComparison",
+ "test-ref": "conformance:cases/8.8.4.1.3@2014-Class-condition/2014-SR-8_8_4_1_3_2-2; conformance:cases/8.8.4.4-Simple-class-condition/pb64t5-class-condition-locale-alphabet; conformance:cases/8.8.4.4-Simple-class-condition/SR-8_8_4_4_3-2; conformance:cases/8.8.4.1.3@2014-Class-condition/2014-SR-8_8_4_1_3_2-2-2",
+ "notes": "§2014:8.8.4.1.3.2 SR2. A non-locale alphabet admitted: SR-8_8_4_4_3-2. A locale alphabet refused, alphanumeric and FOR NATIONAL each alone: the two placed refusals (COBOL1669); pb64t5 holds both in one program."
+}

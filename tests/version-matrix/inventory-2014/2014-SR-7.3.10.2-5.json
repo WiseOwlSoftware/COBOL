@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.10.2-5",
+ "rule-digest": "7bce4991c192",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "test-ref": "conformance:cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-5; conformance:cases/7.3.13-EVALUATE/gl2m2_evaldir_directives_in_text; conformance:cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-5-2",
+ "notes": "§2014:7.3.10.2 SR5. >>WHEN OTHER begins on a new line and is entirely on it: WHEN and OTHER on two lines (COBOL1619) and >>WHEN OTHER after program text (COBOL2691) are the placed refusals. Accepted side: gl2m2_evaldir_directives_in_text."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.2.1-2",
+ "rule-digest": "4d3f702a3823",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs#Decode; src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#ReadSourceText",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_encoding_per_file_bom; conformance:cases/A.1-Implementor-defined-language-element-list/l1_encoding_marked_malformed_is_refused",
+ "notes": "Arms: a mixed alphanumeric/national mapping does not arise (one coded set, DOC-A.1-25); several encodings are distinguished per file by byte-order mark (per_file_bom; a malformed marked file is refused); the mark is not read as source text. Both cases already list 2014."
+}

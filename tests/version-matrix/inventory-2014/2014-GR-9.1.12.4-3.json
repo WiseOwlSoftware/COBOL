@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.4-3",
+ "rule-digest": "c3ad7e9c7625",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Start; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.StartFirstLastRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.RandomReadAbsentOptionalGuard",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb1515_io_status_07_keyed_organizations; conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_4-3-2; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb357_start_length_not_integer; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last; unit:StartUnpositionableMediumTests.Start_OnAMediumThatCannotBePositioned_Is23",
+ "notes": "§2014:9.1.12.4 GR3. a) a missing record (pb1515 R-R2=23, R-ST=23); b) an absent optional file (2002-GR-9_1_12_4-3-2 READ-RLF=23, START-RLF=23); c) an invalid key length (pb357, LEN0 and LEN5); d) no records (pb352 EF=23) and a file that cannot be positioned (Start_OnAMediumThatCannotBePositioned_Is23, to be added: no portable program can make such a file)."
+}

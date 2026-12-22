@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.19.2-4",
+ "rule-digest": "ea453b6ec6f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#FormatSegments",
+ "test-ref": "conformance:cases/7.3.19@2014-SOURCE-FORMAT-directive/2014-GR-7_3_19_2-4",
+ "notes": "§2014:7.3.19.2 GR4. A first-line directive may be in either form. As first line of a library member: the placed program copies a free-form directive member from fixed form and a fixed-form (sequence-numbered) one from free form. As first line of a compilation group: a suite case opens with its metadata block, so no case reaches that arm; it is the unit test listed in lane-r5.json under 2014-GR-7.3.19.2-2."
+}

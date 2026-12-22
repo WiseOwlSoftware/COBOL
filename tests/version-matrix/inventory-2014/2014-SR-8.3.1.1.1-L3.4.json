@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.1-L3.4",
+ "rule-digest": "a20aae4558ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Cancel",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-L3_4-2",
+ "notes": "§2014:8.3.1.1.1 SR list item 4. CANCEL \"SUBX\" of PROGRAM-ID SUBP AS \"SUBX\": CNT returns to 1; a CANCEL that did not match the externalized name prints CNT=3."
+}

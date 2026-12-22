@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.4.3-2",
+ "rule-digest": "61a8bdbe844a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/ObjectReferenceFacts.cs#ImplementsClosure",
+ "test-ref": "conformance:cases/11.4-FACTORY/pb451_set_format5_self_sender; conformance:cases/11.4-FACTORY/GR-11_4_4-2",
+ "notes": "§2014:11.4.3 GR2. Arms: a) direct IMPLEMENTS (GR-11_4_4-2, SET R TO SELF in C1 factory); b) an inherited interface (pb451: factory IMPLEMENTS PB451K, SET JR (PB451J) TO SELF; refused COBOL0867 with the clause removed); c) a subclass factory with no clause of its own (GR-11_4_4-2 in C2, pb451 in PB451Q). Widen to 2014: both."
+}

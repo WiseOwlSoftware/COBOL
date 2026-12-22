@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.12.2-1",
+ "rule-digest": "f8bc53d72aa8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#AddressIdentifierBinder.ScreenAddressName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs#BindSetFunctionAddress; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#ScreenAddressName",
+ "test-ref": "conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb452_function_address_runtime; conformance:cases/8.4.3.12-Function-address-identifier/pb1417_function_address_identifier_operands; conformance:cases/8.4.3.12-Function-address-identifier/pb452-function-address-operand; conformance:cases/8.4.3.12-Function-address-identifier/pb1417-function-address-alphabetic-operand",
+ "notes": "§2014:8.4.2.12.2 SR1. Alphanumeric accepted: pb452_function_address_runtime A-SET; national accepted: pb1417 NATGRP-OK; numeric and alphabetic refused COBOL1960, one violation each."
+}

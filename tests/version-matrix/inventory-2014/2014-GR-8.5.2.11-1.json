@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.11-1",
+ "rule-digest": "5db985f5a07a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_10-1",
+ "notes": "§2014:8.5.2.11 item 1. One arm: ZZZ9.99 is numeric-edited: MOVE to alphanumeric shows the edited text and MOVE to PIC 9(4) de-edits to 7 ([     7.00]); another category would change those lines. Widen the case header to 2014."
+}

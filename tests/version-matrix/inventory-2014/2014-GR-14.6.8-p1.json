@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.8-p1",
+ "rule-digest": "224b5ad12fe3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#ControlFlowBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.6.8-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.6.8-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces the alignment rules, saying that alignment depends on the receiving and sending operands (§2014:14.6.8 p1); 2014-GR-14.6.8.1-1 and the other alignment rules carry the results."
+}

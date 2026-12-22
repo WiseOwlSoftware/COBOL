@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.11.2-3",
+ "rule-digest": "5c4d267f7df5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressOfOperandScreen.cs#Admit",
+ "test-ref": "conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-3; conformance:cases/8.4.3.11-Data-address-identifier/pb1407-address-of-constant-record; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-3-2; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-3-legal",
+ "notes": "§2014:8.4.2.11.2 SR3. A constant record and an item subordinate to it refused: the two placed refusals (COBOL2785); pb1407 holds them under one code. Items beside a constant record accepted: the placed output program."
+}

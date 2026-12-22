@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.3.2-3",
+ "rule-digest": "56d52531c3d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#ResultLengthViolation; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#MaxPositions",
+ "test-ref": "conformance:cases/8.8.3@2014-Concatenation-expressions/2014-SR-8_8_3_2-3; conformance:cases/8.8.3-Concatenation-expressions/SR-8_8_3_2-3",
+ "notes": "§2014:8.8.3.2 SR3. A concatenation of class boolean of 8,191 positions is accepted (SR-8_8_3_2-3) and one of 8,192 is refused (the placed refusal, COBOL1545)."
+}

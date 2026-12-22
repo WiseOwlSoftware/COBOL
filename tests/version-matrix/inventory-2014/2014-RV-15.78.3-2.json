@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.78.3-2",
+ "rule-digest": "6160c742eee1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#DecArithmetic.Sqrt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SqrtDec",
+ "test-ref": "conformance:cases/15.78@2014-SQRT-function/2014-RV-15_78_3-2",
+ "notes": "§2014:15.78.3 RV2. SQRT (2) is the exact root truncated to 32 digits: the SQRT line reads 097000000 if rounded. The argument is positive, so the absolute value has no separate observable arm."
+}

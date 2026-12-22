@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1-p2",
+ "rule-digest": "6ccc5ec1c337",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameClasses.cs#NameClasses",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.3.1.1.1-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.3.1.1.1-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph enumerates the kinds of user-defined word (§2014:8.3.1.1.1 p2). Each kind is required by its own clause and one type per word by 2014-SR-8.3.1.1.1-p3, so the list states nothing a program can observe."
+}
