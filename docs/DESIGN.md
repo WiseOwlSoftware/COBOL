@@ -527,8 +527,8 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   state: it is removed in the change set that implements the rule, never left standing beside it.
 - **`ByName` becomes a MULTIMAP** (`Dictionary<string,List<DataItem>>`) — COBOL permits duplicate names disambiguated
   only by qualification; the current single-value Dictionary silently overwrites (latent wrong-item bug).
-- **SYNCHRONIZED is a no-op for in-memory typed data** (the CLR aligns a `long` naturally); honored only at the
-  byte-serialization boundary (files / REDEFINES Tier-C). **JUSTIFIED RIGHT** and **BLANK WHEN ZERO** are
+- **SYNCHRONIZED is a no-op for an item of whole bytes** (every byte is a natural boundary); a usage bit item it describes
+  has its bytes to itself (`BitLayout`, docs/conformance DOC-A.1-195). **JUSTIFIED RIGHT** and **BLANK WHEN ZERO** are
   display/store-time rules on `PicInfo`. (`DataItem` must gain `IsJustifiedRight`, `IsSynchronized`, `BlankWhenZero`,
   `RedefinesName`, `RenamesInfo`, `WidePrecision`, the 88 value-set, and figurative/ALL-pattern fields.)
 

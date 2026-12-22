@@ -241,8 +241,9 @@ internal sealed partial class ReportSectionEmitter
         // The prior-control save/compare/restore key is the item's CHARACTER IMAGE (§2023:13.18.16.4 GR3 —
         // representation-faithful for every category): read via the one boundary image read; the
         // restore decodes through StoreDisplay for a native numeric leaf (the NumericImagePlace shape),
-        // or splices the image for string-carried storage.
-        Func<EmitExpr, ImmutableArray<EmitStmt>> set = CallEmitter.CallPlaceIsString(place)
+        // or splices the image for string-carried storage. A reference-modified operand is a slice whatever carries its item (GR3,
+        // §2023:8.4.3.3.4 GR5), so its characters go back through the slice and never through the item's numeric profile.
+        Func<EmitExpr, ImmutableArray<EmitStmt>> set = place is RefModPlace || CallEmitter.CallPlaceIsString(place)
             ? v => [calls.BoundaryStore(place, v)]
             : v =>
             {
