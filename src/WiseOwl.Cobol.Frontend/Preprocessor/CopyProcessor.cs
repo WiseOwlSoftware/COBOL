@@ -133,24 +133,28 @@ public sealed class CopyProcessor(
     /// <summary>The disposition of one resolved COPY statement.</summary>
     internal enum CopyOutcome { Found, NotFound, Circular }
 
-    /// <summary>The result of resolving ONE COPY statement (non-recursive): the text to splice and, when
-    /// <see cref="CopyOutcome.Found"/>, the copybook's path (so the caller removes it from the include set after
-    /// recursing). <see cref="Text"/> is the copybook's NormalizeCopybook+ApplyReplacements text (Found) or the
-    /// comment fallback (NotFound/Circular).</summary>
-    /// <param name="Mapped">The incorporated library text with its origins (the copybook's path and physical lines,
-    /// after normalization and COPY … REPLACING); null for the not-found / circular comment lines.</param>
+    /// <summary>The result of resolving ONE COPY statement (non-recursive): when <see cref="CopyOutcome.Found"/>, the
+    /// library text and its path (so the caller removes it from the include set after recursing); otherwise
+    /// <see cref="Note"/>, the comment line that stands in the statement's place.</summary>
+    /// <param name="LibraryText">The library text in logical free form with its origins (the copybook's path and physical
+    /// lines), AS WRITTEN: its replacing action has not run (<see cref="Replace"/>); null for a statement that
+    /// brought in none.</param>
     /// <param name="TextName">The text-name or literal the statement names, or null when the statement could not be parsed.</param>
     /// <param name="LibraryName">The library-name or literal of the statement's OF / IN phrase, or null.</param>
     /// <param name="Suppress">The statement writes the SUPPRESS phrase (§2023:7.2.3.4 GR4: its library text is not listed).</param>
-    /// <param name="ReplacedLines">The physical lines of the library text where the REPLACING phrase matched; recorded only for
-    /// a compilation that produces a listing (<see cref="TextStageTrace.Records"/>), null otherwise.</param>
-    internal readonly record struct OneCopyResult(CopyOutcome Outcome, string Text, string? CopybookPath, MappedText? Mapped = null,
-        string? TextName = null, string? LibraryName = null, bool Suppress = false, IReadOnlyList<SourceOrigin>? ReplacedLines = null);
+    /// <param name="Replacements">The operands of the REPLACING phrase; empty when the statement has none.</param>
+    internal readonly record struct OneCopyResult(CopyOutcome Outcome, string Note, string? CopybookPath, MappedText? LibraryText = null,
+        string? TextName = null, string? LibraryName = null, bool Suppress = false, IReadOnlyList<Replacement>? Replacements = null)
+    {
+        /// <summary>Whether the statement's replacing action can change the library text.</summary>
+        public bool Replaces => Replacements is { Count: > 0 };
+    }
 
     /// <summary>Parse and resolve ONE COPY statement whose keyword is at <paramref name="copyIdx"/> — parse it
     /// (<see cref="ParseCopyStatement"/>, advancing <paramref name="afterCopy"/> past its separator period), find the
-    /// copybook, and return its NormalizeCopybook+ApplyReplacements text (NOT recursively expanded — the caller
-    /// recurses: <see cref="ExpandCopiesOneLevel"/> hands the text to the merged CC+COPY driver).</summary>
+    /// copybook, and return its text in logical free form with the statement's REPLACING operands (neither replaced nor
+    /// recursively expanded: <see cref="ExpandCopiesOneLevel"/> hands both to the merged CC+COPY driver, which selects the
+    /// lines of the text before it has <see cref="Replace"/> applied).</summary>
     internal OneCopyResult ResolveOneCopy(MappedText mapped, int copyIdx, HashSet<string> alreadyIncluded, bool inLibraryText,
         bool? standsInIdentificationDivision, out int afterCopy)
     {
@@ -208,7 +212,7 @@ public sealed class CopyProcessor(
 
         // Library text goes through the same §2023:6.5 logical conversion as the source text, starting in the format in
         // effect for this COPY statement (§2023:7.3.24.3 GR3) — its own >>SOURCE FORMAT directives switch it from there, and
-        // the COPY's text is unaffected after it (5), the revert). Then COPY … REPLACING (§2023:7.2.3.4 GR9).
+        // the COPY's text is unaffected after it (5), the revert).
         var copyLine = copyOrigin;   // the file and physical line the COPY word stands on
         bool? copyFixed = _referenceFormats.TryGetValue(copyLine.File, out var copyFormats) ? copyFormats.LibraryTextDefaultAt(copyLine.Line) : null;
         // The library text's bytes become characters in SourceTextDecoder (A.1 items 25 and 26): a marked
@@ -264,15 +268,18 @@ public sealed class CopyProcessor(
                 + "(" + EditionInfo.Of(dialectLevel, permissive).CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13")
                 + "). Flatten the copybook, or drop the REPLACING phrase.",
                 at, default);
-        // The source listing's record of the lines the REPLACING phrase changed (DESIGN-listing.md section 4.4): asked only of a
-        // trace that records, so a compilation without a listing builds no list and no observer.
-        List<SourceOrigin>? replacedLines = Trace.Records ? [] : null;
-        var copybookMapped = ApplyReplacements(normalizedMapped, statement.Replacements, CopyResultRule, edition,
-            TextCarrier.DebugLine.IsLine(normalized), _diagnostics, _referenceFormats,
-            replacedLines is null ? null : at => replacedLines.Add(normalizedMapped.PointAt(at).Origin));
-        return new OneCopyResult(CopyOutcome.Found, copybookMapped.Text, copybookPath, copybookMapped, libraryName, statement.LibraryName,
-            statement.Suppress, replacedLines);
+        return new OneCopyResult(CopyOutcome.Found, "", copybookPath, normalizedMapped, libraryName, statement.LibraryName,
+            statement.Suppress, statement.Replacements);
     }
+
+    /// <summary>The replacing action of the COPY statement that <paramref name="copy"/> resolved (§2023:7.2.3.4 GR9), applied to
+    /// <paramref name="libraryText"/>: the statement's library text once conditional compilation has selected its lines. The
+    /// merged driver calls it, because it alone knows them (<c>ConditionalCompilationProcessor.Run.RenderCopybook</c>).
+    /// <paramref name="onMatch"/> is told the offset in <paramref name="libraryText"/> of each match (the listing's record).
+    /// With <paramref name="report"/> false the action only answers what it does (<see cref="LineMap"/>).</summary>
+    internal MappedText Replace(in OneCopyResult copy, MappedText libraryText, bool report, Action<int>? onMatch = null)
+        => ApplyReplacements(libraryText, copy.Replacements ?? [], CopyResultRule, EditionInfo.Of(dialectLevel, permissive),
+            TextCarrier.DebugLine.IsLine(libraryText.Text), report ? _diagnostics : null, _referenceFormats, onMatch);
 
     /// <summary>The spelling the REPLACING phrase of a COPY statement gives a word of its library text, for the reader of that text to
     /// ask whether the word, once replaced, heads a comment-entry paragraph
@@ -594,8 +601,8 @@ public sealed class CopyProcessor(
             message, at, default);
 
     /// <summary>Expand every COPY statement in <paramref name="mapped"/> ONE level (no recursion into the copybook):
-    /// for each found copybook, its resolved text is handed to <paramref name="expandCopybook"/> (the merged
-    /// CC+COPY driver, which processes the copybook's own directives AND its nested COPY), and the result is
+    /// for each found copybook, the resolved statement is handed to <paramref name="expandCopybook"/> (the merged
+    /// CC+COPY driver, which processes the copybook's own directives, its nested COPY and the statement's REPLACING phrase), and the result is
     /// spliced between two framing newlines. This is the COPY half of the interleaved text-manipulation driver
     /// (ISO §2023:7.2.1) — the CC half drives, calling this only on emitting-branch text so an omitted-branch COPY is
     /// never expanded (design SSOT <c>DESIGN-cc-in-copy.md</c>).
@@ -603,7 +610,7 @@ public sealed class CopyProcessor(
     /// incorporated copybook's lines carry the copybook's, and the framing newlines belong to the COPY statement's
     /// own line — so a diagnostic or EXCEPTION-LOCATION inside copied text names the copybook file and line, and
     /// one after the COPY names the main source's own line, not the resultant ordinal.</para>
-    /// <para><paramref name="expandCopybook"/> receives the copybook, its depth, and the 0-based line piece of the
+    /// <para><paramref name="expandCopybook"/> receives the resolved statement, its library text's depth, and the 0-based line piece of the
     /// RETURNED text at which the copybook's expansion begins — the one fact the merged driver needs to place a
     /// directive met inside the copybook in the resultant line frame, and the
     /// <see cref="DivisionCursor"/> of the library text, which starts in the division the COPY statement stands in and
@@ -612,7 +619,7 @@ public sealed class CopyProcessor(
     /// method one block per directive boundary, and the division a COPY statement stands in is a fact of the text read up
     /// to it, not of the block. It is read through the end of <paramref name="mapped"/>.</para></summary>
     internal MappedText ExpandCopiesOneLevel(MappedText mapped, HashSet<string> alreadyIncluded, int depth,
-        DivisionCursor division, Func<MappedText, int, int, DivisionCursor, MappedText> expandCopybook)
+        DivisionCursor division, Func<OneCopyResult, int, int, DivisionCursor, MappedText> expandCopybook)
     {
         string text = mapped.Text;
         if (depth > MaxCopyDepth)
@@ -653,12 +660,15 @@ public sealed class CopyProcessor(
                         CopyOutcome.Found => TextInclusionOutcome.Found,
                         CopyOutcome.Circular => TextInclusionOutcome.Circular,
                         _ => TextInclusionOutcome.NotFound,
-                    }, one.Suppress, one.ReplacedLines ?? []);
+                    }, one.Suppress);
             if (one.Outcome == CopyOutcome.Found)
             {
                 w.NewLine(copyLine);
-                var library = new DivisionCursor(standsInIdentification, EditionInfo.Of(dialectLevel, permissive).HasCompilerDirectives);   // the library text starts where the COPY stands
-                var processed = expandCopybook(one.Mapped!, depth + 1, w.LineCount, library);   // CC + nested COPY on the copybook
+                DivisionCursor LibraryCursor() => new(standsInIdentification, EditionInfo.Of(dialectLevel, permissive).HasCompilerDirectives);   // the library text starts where the COPY stands
+                var library = LibraryCursor();
+                var processed = expandCopybook(one, depth + 1, w.LineCount, library);   // CC + nested COPY + REPLACING on the copybook
+                // The driver read the library text as written; the text after the COPY stands in the division the REPLACED text ends in.
+                if (one.Replaces && !library.IsRespelled) (library = LibraryCursor()).Finish(processed.Text);
                 division.Adopt(library);                                    // and the text goes on where the library text left it
                 // §1985:XII.2.4 GR9: "each text word introduced appears on a debugging line if the COPY statement begins on
                 // a debugging line" — the library text is written as debugging lines, so DebuggingLineRewriter's one decision
@@ -674,7 +684,7 @@ public sealed class CopyProcessor(
             }
             else
             {
-                w.Append(one.Text.AsSpan(), copyLine);
+                w.Append(one.Note.AsSpan(), copyLine);
                 w.NewLine(copyLine);
             }
             if (traced) Trace.EndInclusion();

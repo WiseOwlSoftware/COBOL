@@ -16,7 +16,7 @@ The current greenfield pipeline (`TextStages.Preprocess`) runs **CC (Step 2a) BE
 deliberately, so a main-source `>>IF` can gate a `COPY` statement. Consequence: a `>>DEFINE`/`>>IF`/`>>EVALUATE`
 **inside a copybook** is never processed — it survives COPY expansion and reaches the lexer as a stray token
 (**verified:** a copybook `>>IF` → `COBOL0001: unexpected '>'`). Steps 3/4 (REPLACE, COBOL-WORDS) and Step 2d
-(COPY REPLACING) are already correctly ordered — the ONLY defect is Steps 1/2.
+(COPY REPLACING) follow the selection of the lines (§3.2).
 
 ## §2 What must be preserved (verified firsthand)
 
@@ -61,10 +61,26 @@ which asks three types of its own: `CopyTextLocator` finds and reads the library
 (`FindCopybook`, `ReadLibraryText`), `ReplacingOperandReader` reads the REPLACING phrase's operands and
 `ReplacingMatcher.ApplyReplacements` applies them, the same reader and matcher the REPLACE statement
 (`ReplaceStatementProcessor`) uses. The merged driver calls a NEW `CopyProcessor` method
-that expands ONE COPY statement at a given position — parse name + REPLACING (to the terminating period, possibly
-multi-line), resolve, normalize, apply REPLACING — and returns the copybook text (NOT recursively expanded; the
-merged driver recurses so nested COPY *and* nested CC both process). `alreadyIncluded` + `depth` thread through
-for the GR12 circular / depth-20 guards.
+that resolves ONE COPY statement at a given position (`ResolveOneCopy`): parse name + REPLACING (to the terminating period,
+possibly multi-line), resolve, normalize, and return the library text AS WRITTEN with the operands (`OneCopyResult`), neither
+replaced nor recursively expanded; the merged driver recurses so nested COPY *and* nested CC both process.
+`alreadyIncluded` + `depth` thread through for the GR12 circular / depth-20 guards.
+
+**The lines are selected before REPLACING compares them.** `Run.RenderCopybook` first renders the library text (its directives
+act, the lines of each false path are omitted), then has `CopyProcessor.Replace` apply the REPLACING phrase to what is left
+(`Run.ReplaceSelected`). §2023:7.2.1 step 1 lets the lines of a false path "be omitted from the expanded compilation group",
+which is before step 2 replaces, and §2023:7.3.16.4 GR3 omits them from the resultant text; so an omitted text-word matches
+nothing, and the text-words on both sides of an omitted block are contiguous (determination D-FALSE-PATH-NOT-COMPARED).
+Three facts follow the text through the replacement:
+- *the lines the run recorded inside the library text* (the directive encounters, the compilation-variable events, the nested
+  inclusions of a refused COPY) move by `ReplacingMatcher.LineMap`, the same map REPLACE uses;
+- *the consumed directive lines and the omitted lines inside a match* keep a line of their own (`LineOrigin.StandsAlone`), so a
+  constant entry after a DEFINE that the match ran across still stands after it;
+- *the division the text goes on in* is read from the REPLACED text (`ExpandCopiesOneLevel` gives a `DivisionCursor` the
+  text the driver returned), because the replacement can write a division header.
+What is judged on the library text as written is what the text rules so: the syntax of its false paths (§3.2c), a directive
+inside a statement (§3.2b) and a COPY statement in it (§2023:7.2.3.4 GR10), a false path's included.
+At COBOL-85, which has no conditional compilation, the library text is replaced and then rendered.
 
 ### §3.2b A directive never stands inside a COPY or REPLACE statement (§2023:7.3.3 SR8b
 
@@ -95,7 +111,7 @@ to keep REPLACE off the name. `ConstantEntryFromPhrase` is the one recognizer of
 (`SubstitutedOperands`, pseudo-text skipped) and hands them to `ApplyReplacements`, where no whole or partial operand matches
 such a word. `ReplaceLineMap` replays the same pass, so the line map agrees. COPY's replacing actions are step 2c,
 interleaved with 2b in encounter order: a COPY statement is met before the library text it incorporates, so they pass no
-substituted offsets.
+substituted offsets, and a REPLACING operand can write the name a constant entry of the library text takes its value from.
 
 **The false path keeps the syntax rule.** §2023:7.2.1 requires COPY statements, compiler directives, alphanumeric, boolean and
 national literals, the fixed and floating indicators and constant entries specifying a FROM phrase to be "syntactically
@@ -237,8 +253,9 @@ rebased to the column it lands on; text a stage writes itself takes one stretch 
 - `ApplyReplaceStatements(MappedText)` / `ApplyReplacements(MappedText)`: a REPLACE statement's own lines vanish
   from the resultant text; kept text keeps its origins, a replacement's text takes ONE span at the position of the
   text it replaced (the only honest answer for synthesized text), and the text after it on the line keeps its own
-  columns. `ReplaceLineMap` is the same pass over line-index origins: where each input line lands in the
-  resultant text (the directive encounters' resultant lines);
+  columns. A line that `StandsAlone` inside a match (a consumed directive, an omitted line) is written back on its own line after
+  the replacement. `ReplacingMatcher.LineMap` is the same pass over line-index origins: where each input line lands in the
+  resultant text (the directive encounters' resultant lines), asked by COPY's REPLACING and by `ReplaceLineMap`;
 - `NistPreprocessor.Process(MappedText, testName)` (under `--nist` only, after COPY and REPLACE): every CCVS
   placeholder substitution goes through ONE loop (`RewriteMatches`) that appends the text between matches as a slice
   of the input and the substitute as text at the position of the placeholder it replaces, so a substitute longer or
