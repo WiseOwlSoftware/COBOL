@@ -179,8 +179,13 @@ public static class OoConformance
             foreach (var iface in closure)
                 foreach (var proto in table.Names.AllPrototypes(iface))
                 {
-                    var impl = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key
-                    if (impl is null)
+                    // The CLR member of the name is the first method's, whichever of the class's methods an invocation then binds (MethodInvocation).
+                    var presented = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key
+                    // Every method of the class's interface is in it (§2023:9.3.8.2.1), so the prototype has its method when one of them conforms to it: the first
+                    // in the order method resolution inspects them, and the one a diagnostic is about where none does.
+                    var impl = presented is null ? null : MethodRoster.Of(cls, factory).Candidates(proto.RosterKey) is { Count: > 1 } several
+                        ? several.FirstOrDefault(m => !Mismatches(cls, iface, m, proto).Any()) ?? presented : presented;
+                    if (impl is null || presented is null)
                     {
                         // A skeleton whose superclass is a parameter-name inherits the ACTUAL's methods, known only in an
                         // expansion (§2023:9.3.8.2.4): a prototype it does not define may be the actual's, so the missing-method
@@ -200,7 +205,7 @@ public static class OoConformance
                     // at the class that must implement the prototype, as the not-implemented one above does.
                     ParserRuleContext at = impl.Origin is OoSymbolOrigin.Source ? sources.Of(impl) : sources.Of(cls).classIdParagraph().className(0);
                     using (edition.At(at))
-                        foreach (var err in MethodConformanceMismatches(table, edition.Edition, impl, proto, $"the '{iface.DisplayName}' prototype", cls.Name, iface.Name))
+                        foreach (var err in Mismatches(cls, iface, impl, proto))
                         {
                             conforms = false;
                             edition.Error(DiagnosticCatalog.InterfaceNotImplemented, $"class '{cls.DisplayName}', method '{impl.SourceName}': {err}");
@@ -212,15 +217,18 @@ public static class OoConformance
                     // the two C# TYPES the returns project to, not about their COBOL descriptions: two ACTIVE-CLASS
                     // returns have the same description whatever classes they were written in (the pair rule is
                     // MethodConformanceMismatches's) yet project to different types (the class's own, the prototype's
-                    // owner-less CobolObject).
-                    bool covariant = impl.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } rp
+                    // owner-less CobolObject). The method's member has the type of the root of its override chain.
+                    bool covariant = presented.OverriddenRoot.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } rp
                         && proto.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } prp
                         && rp.Carrier != prp.Carrier;
                     // Two names fixed by built assemblies (OoMethodSymbol.HasFixedClrName) may differ; every other pair shares its slot's.
-                    if (covariant || impl.ClrName != proto.ClrName)
-                        adapters.Add(new AdapterPair(cls, iface, proto, impl, factory));
+                    if (covariant || presented.ClrName != proto.ClrName || presented.TakesInvocation != proto.TakesInvocation)
+                        adapters.Add(new AdapterPair(cls, iface, proto, presented, factory));
                 }
         }
+
+        IEnumerable<string> Mismatches(OoClassSymbol cls, OoInterfaceSymbol iface, OoMethodSymbol m, OoMethodSymbol proto) =>
+            MethodConformanceMismatches(table, edition.Edition, m, proto, $"the '{iface.DisplayName}' prototype", cls.Name, iface.Name);
     }
 
     /// <summary>§2023:9.3.8.2.3 GR8: "The presence or absence of the OPTIONAL phrase is the same for corresponding
