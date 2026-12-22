@@ -185,7 +185,7 @@ public sealed class CompileTimeExpressionEvaluator
                     if (acc is null)
                     {
                         _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: an intermediate result of the compile-time "
-                            + $"arithmetic expression exceeds {_arithmetic.RangeDescription}");
+                            + $"arithmetic expression is outside {_arithmetic.RangeDescription}");
                         return null;
                     }
                 }
@@ -279,7 +279,7 @@ public sealed class CompileTimeExpressionEvaluator
     {
         if (_arithmetic.Enter(value) is { } entered) return entered;
         _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the operand '{written}' of the compile-time arithmetic "
-            + $"expression exceeds {_arithmetic.RangeDescription}");
+            + $"expression is outside {_arithmetic.RangeDescription}");
         return null;
     }
 

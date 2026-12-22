@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (§2002:7.2.5.2 GR1), a 32-digit standard intermediate data item whose every result is TRUNCATED to 32 significant
 /// digits (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5) in the range 10^-999 through 10^1000 - 10^968
 /// (§2002:8.8.1.3.1.1); 2014 says "as if ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time"
-/// (§2014:7.3.5.2 GR1), the SDIDI decimal engine (34 digits, decimal128 range, §2023:8.8.1.5.2) with the standard-decimal
-/// default intermediate rounding NEAREST-AWAY-FROM-ZERO (§2023:11.9.11.2 GR3a); from 2023 the mode is the documented
+/// (§2014:7.3.5.2 GR1), the SDIDI decimal engine (34 digits, §2014:8.8.1.5) with the standard-decimal default intermediate
+/// rounding NEAREST-AWAY-FROM-ZERO (§2014:11.9.9.2 GR4a), and holds each result to the 2002 range (§2014:7.3.5.1 SR1c); from 2023 the mode is the documented
 /// System.Decimal one (§2023:7.3.6.3 GR2; docs/CONFORMANCE.md DOC-A.1-29). Every expected value below is derived from
 /// those rules by hand, then §2023:7.3.6.3 GR3 (truncate the final result to its integer part), never read off the
 /// compiler.
@@ -169,6 +169,53 @@ public sealed class CompileTimeArithmeticModeTests
             Assert.Contains(diag.Reports, x => x.Code == CtDiagCode.ArithmeticRule
                                                && x.Message.Contains("§2002:8.8.1.3.1.1", StringComparison.Ordinal));
         }
+    }
+
+    /// <summary>⛔ BOTH EDGES OF THE RANGE, AT BOTH EDITIONS THAT HAVE IT: zero, or a magnitude 10^-999 through 10^1000 - 10^968
+    /// (§2002:8.8.1.3.1.1, §2014:8.8.1.3.1.1), asked of "the value of the standard intermediate data item after each operation"
+    /// (§2002:7.2.5.1 SR1c, §2014:7.3.5.1 SR1c). 10^1000 - 10^968 is 32 nines and 968 zeros. 33 nines and 967 zeros lie above it: at 2002
+    /// the result is first truncated to 32 digits and is the bound; at 2014 it keeps 34 digits and is refused. Each expression is
+    /// multiplied by 0 at the end, so only the range can refuse it.</summary>
+    [Theory]
+    [InlineData("32 nines", 968, true, true)]
+    [InlineData("33 nines", 967, true, false)]
+    [InlineData("1", 999, true, true)]
+    [InlineData("1", 1000, false, false)]
+    [InlineData("1", 6144, false, false)]
+    [InlineData("1", 6145, false, false)]
+    [InlineData("1", -999, true, true)]
+    [InlineData("5", -1000, false, false)]
+    [InlineData("1", -6176, false, false)]
+    [InlineData("1", -6177, false, false)]
+    public void RangeEdges_AreThoseOf88131AtBothEditions(string significand, int exponent, bool legalAt2002, bool legalAt2014)
+    {
+        const string Ten30 = "1000000000000000000000000000000", Nines31 = "9999999999999999999999999999999";
+        string text = significand switch
+        {
+            "32 nines" => $"({Nines31} * 10 + 9)",
+            "33 nines" => $"({Nines31} * 100 + 99)",
+            _ => significand,
+        };
+        string op = exponent < 0 ? " / " : " * ";
+        int left = Math.Abs(exponent);
+        for (; left >= 30; left -= 30) text += op + Ten30;
+        if (left > 0) text += op + "1" + new string('0', left);
+        foreach (var (edition, legal, clause) in new[] { (2002, legalAt2002, "§2002:8.8.1.3.1.1"), (2014, legalAt2014, "§2014:8.8.1.3.1.1") })
+            foreach (string sign in new[] { "", "-1 * " })
+            {
+                var (r, diag) = Eval("0 * (" + sign + text + ")", edition);
+                if (legal)
+                {
+                    Assert.Empty(diag.Reports);
+                    Assert.Equal("0", r!.Value.Literal);
+                    continue;
+                }
+                Assert.Null(r);
+                var report = Assert.Single(diag.Reports);
+                Assert.Equal(CtDiagCode.ArithmeticRule, report.Code);
+                Assert.Contains("10^1000 - 10^968", report.Message, StringComparison.Ordinal);
+                Assert.Contains(clause, report.Message, StringComparison.Ordinal);
+            }
     }
 
     /// <summary>§2023:7.3.6.3 GR3 makes the final result "an integer numeric literal", and a fixed-point numeric literal

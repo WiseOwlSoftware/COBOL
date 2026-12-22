@@ -337,6 +337,17 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// <summary>§2002:8.8.1.3.1.1: the leading digit's exponent runs from -999 (10^-999) through 999 (9.99…E+999).</summary>
     private const int SidiMinAdjustedExp = -999, SidiMaxAdjustedExp = 999;
 
+    // §2002:8.8.1.3.1.1, §2014:8.8.1.3.1.1: the magnitudes 10^-999 and 10^1000 - 10^968 (32 nines and 968 zeros).
+    private static readonly CobolDec SidiMinMagnitude = new(1, SidiMinAdjustedExp);
+    private static readonly CobolDec SidiMaxMagnitude = new(Pow10.AsWide(SidiDigits) - 1, SidiMaxAdjustedExp + 1 - SidiDigits);
+
+    /// <summary>Whether the value lies in the range of a standard intermediate data item as it stands: zero, or a magnitude "10^-999
+    /// through 10^1000 - 10^968, inclusive" (§2002:8.8.1.3.1.1, §2014:8.8.1.3.1.1). <see cref="ToSidi"/> cuts a value to 32 digits
+    /// first, which brings one that lies between the upper bound and 10^1000 down to the bound; this question is for a value that is
+    /// not held in such an item, and answers no for it.</summary>
+    public bool IsWithinSidiRange =>
+        Sig == 0 || (Compare(Magnitude(this), SidiMinMagnitude) >= 0 && Compare(Magnitude(this), SidiMaxMagnitude) <= 0);
+
     /// <summary>⛔ THE SUBSIDIARY QUOTIENT OF DIVIDE ... GIVING ... REMAINDER ON THE SDIDI (ISO §2023:14.9.12.4 GR6c)):
     ///"a subsidiary quotient is developed that is signed and derived from the quotient by truncation of digits
     /// at the least significant end and that has the same number of digits and the same decimal point location as the
