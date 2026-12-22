@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-B.3-2",
  "rule-digest": "94ea9858fb5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#B3NotFirst; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#PositionOf; src/WiseOwl.Cobol.Frontend/Parsing/WordCharacterScreen.cs#RunOnTree",
+ "test-ref": "conformance:cases/B.3-Characters-permitted-in-user-defined-words/b3_item_2_characters; conformance:cases/B.3-Characters-permitted-in-user-defined-words/b3-item-2-character-first; unit:AnnexBCDriftTests.AnnexBList_EqualsTheSpec",
+ "editions": "2023",
+ "notes": "§2023:B.3 item 2 permits the characters anywhere but first: the program writes them inside and as the last character of its data-names; the program is refused if one is not accepted there. A row of more than 400 characters is written with the ends and middle of each range; AnnexBList_EqualsTheSpec compares every code point of the item with the table. A character of the item as the first of a word is refused (b3-item-2-character-first).",
  "restricts": "yes",
  "restricts-by": "are permitted",
  "identified-as": "syntax-rule"

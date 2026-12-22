@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-B.3-p176",
  "rule-digest": "27c9299eaab5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#B3NotFirst; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#PositionOf; src/WiseOwl.Cobol.Frontend/Parsing/WordCharacterScreen.cs#RunOnTree",
+ "test-ref": "conformance:cases/B.3-Characters-permitted-in-user-defined-words/b3_item_2_characters; unit:AnnexBCDriftTests.AnnexBList_EqualsTheSpec",
+ "editions": "2023",
+ "notes": "§2023:B.3 item 2 permits the characters anywhere but first: the program writes them inside and as the last character of its data-names; its output line \"Ethiopic\" is missing or the program is refused if one is not accepted there. A row of more than 400 characters is written with the ends and middle of each range; AnnexBList_EqualsTheSpec compares every code point of the item with the table. The refused positions are witnessed on the row of the item.",
  "restricts": "no",
  "identified-as": "other"
 }
