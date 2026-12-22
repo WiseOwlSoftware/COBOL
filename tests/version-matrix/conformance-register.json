@@ -135,7 +135,7 @@
   },
   {
    "key": "DOC-A.1-38",
-   "lead": "Not provided — and no character needs it.** Every UTF-16 BMP cha"
+   "lead": "Condition absent: the capability is not provided, and no charact"
   },
   {
    "key": "DOC-A.1-39",
@@ -407,7 +407,7 @@
   },
   {
    "key": "DOC-A.1-110",
-   "lead": "WiseOwl COBOL defines two implementor-defined I-O statuses. `'90"
+   "lead": "WiseOwl COBOL defines two implementor-defined I-O statuses at CO"
   },
   {
    "key": "DOC-A.1-111",
@@ -915,9 +915,10 @@
    "key": "2002-DOC-B.1-10",
    "section": "10",
    "shares": [
-    "DOC-A.1-10"
+    "DOC-A.1-10",
+    "DOC-A.1-73"
    ],
-   "lead": "Shared with A.1 item 10** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 10 and A.1 item 73** (§7): that determinati"
   },
   {
    "key": "2002-DOC-B.1-11",
@@ -1671,6 +1672,22 @@
     "DOC-A.1-148"
    ],
    "lead": "Shared with A.1 item 148** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2002-DOC-B.1-117",
+   "section": "10",
+   "shares": [
+    "DOC-A.1-149"
+   ],
+   "lead": "Shared with A.1 item 149** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2002-DOC-B.1-118",
+   "section": "10",
+   "shares": [
+    "DOC-A.1-150"
+   ],
+   "lead": "Shared with A.1 item 150** (§7): that determination is WiseOwl C"
   },
   {
    "key": "2002-DOC-B.1-119",
