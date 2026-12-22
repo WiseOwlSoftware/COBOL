@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5859-sr5-inspect-tallying-whole-counter
-      *> rules: [SR-14.9.22.3-5]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.22.3-5, 2014-SR-14.9.21.2-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> The control of pb5859-sr5-inspect-tallying-refmod-counter: the

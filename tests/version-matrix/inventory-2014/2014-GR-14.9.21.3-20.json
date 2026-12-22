@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-20",
+ "rule-digest": "08c20abda691",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Convert; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#InspectCharOperandOf; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#WriteGroupValue",
+ "test-ref": "conformance:cases/14.9.22-INSPECT/GR-14_9_22_4-20; conformance:cases/14.9.22-INSPECT/pb1128_inspect_identifier1_class_store",
+ "notes": "§2014:14.9.21.3 GR20. Arms: one cycle of ALL phrases (\"AB\" TO \"BA\" swaps AABB; successive passes would not); correspondence by ordinal position (\"ABC\" TO \"BCA\" line). GR-14_9_22_4-20 header needs widening from 2023."
+}

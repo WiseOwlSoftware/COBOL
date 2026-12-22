@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5612_merge_in_output_procedure_fatal_2002
-*> rules: [2002-GR-14.8.23.3-8]
-*> accept: [2002]
+*> rules: [2002-GR-14.8.23.3-8, 2014-GR-14.9.23.3-8]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb334_read_previous_sequential_2014
-*> rules: [GR-14.9.30.4-19, GR-14.9.30.4-21, 2014-GR-9.1.12.3-1]
+*> rules: [GR-14.9.30.4-19, GR-14.9.30.4-21, 2014-GR-9.1.12.3-1,
+*>    2014-GR-14.9.29.3-17]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_move_overlap_same_entry
-*> rules: [GR-14.9.25.4-10]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.25.4-10, 2014-GR-14.9.24.3-10]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO §2023:14.9.25.4 GR10 MOVE statement — "Additional rules and explanations relative to this

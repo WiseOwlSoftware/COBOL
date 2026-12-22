@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb393_move_group_to_dynlen
-*> rules: [GR-14.9.25.4-8]
+*> rules: [GR-14.9.25.4-8, 2014-GR-14.9.24.3-8]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

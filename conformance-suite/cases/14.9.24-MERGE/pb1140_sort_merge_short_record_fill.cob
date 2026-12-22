@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1140_sort_merge_short_record_fill
 *> rules: [GR-14.9.24.4-2, GR-14.9.24.4-13, GR-14.9.40.4-7,
-*>    GR-14.9.40.4-16, 2014-GR-13.18.43.3-13]
+*>    GR-14.9.40.4-16, 2014-GR-13.18.43.3-13, 2014-GR-14.9.23.3-13]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb856-inspect-operand-binary-usage
-*> rules: [SR-14.9.22.3-2]
+*> rules: [SR-14.9.22.3-2, 2014-SR-14.9.21.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

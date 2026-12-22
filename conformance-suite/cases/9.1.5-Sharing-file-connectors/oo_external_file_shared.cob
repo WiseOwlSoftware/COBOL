@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_external_file_shared
 *> rules: [GR-9.1.5-1, GR-13.18.22.4-4, GR-14.9.27.4-5, 2014-GR-9.1.5-1,
-*>    2014-GR-13.18.22.3-2]
+*>    2014-GR-13.18.22.3-2, 2014-GR-14.9.26.3-3]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

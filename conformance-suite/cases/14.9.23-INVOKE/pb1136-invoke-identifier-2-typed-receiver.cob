@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1136-invoke-identifier-2-typed-receiver
-      *> rules: [SR-14.9.23.3-7]
+      *> rules: [SR-14.9.23.3-7, 2014-SR-14.9.22.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

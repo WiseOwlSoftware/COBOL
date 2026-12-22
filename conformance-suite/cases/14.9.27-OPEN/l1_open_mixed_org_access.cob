@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_open_mixed_org_access
-      *> rules: [SR-14.9.27.3-4]
-      *> accept: [2002, 2023]
+      *> rules: [SR-14.9.27.3-4, 2014-SR-14.9.26.2-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.27.3 SR4 — "The files referenced in the OPEN

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_release_same_record_area
-      *> rules: [GR-14.9.32.4-3]
-      *> accept: [85, 2002, 2023]
+      *> rules: [GR-14.9.32.4-3, 2014-GR-14.9.30.3-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.32.4 GR3 — RELEASE under SAME RECORD AREA: the released logical record STAYS

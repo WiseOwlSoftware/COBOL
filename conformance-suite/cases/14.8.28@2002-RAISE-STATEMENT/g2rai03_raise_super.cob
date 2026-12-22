@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2rai03_raise_super
-      *> rules: [2002-SR-14.8.28.2-2]
+      *> rules: [2002-SR-14.8.28.2-2, 2014-SR-14.9.28.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

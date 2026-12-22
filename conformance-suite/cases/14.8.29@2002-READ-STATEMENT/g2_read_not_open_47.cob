@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2_read_not_open_47
-      *> rules: [2002-GR-14.8.29.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.29.3-1, 2014-GR-14.9.29.3-1,
+      *>    2014-GR-14.9.29.3-13]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

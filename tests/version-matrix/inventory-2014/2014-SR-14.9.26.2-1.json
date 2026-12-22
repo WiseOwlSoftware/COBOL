@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.26.2-1",
+ "rule-digest": "c745d4b6e59a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen",
+ "test-ref": "conformance:cases/13.16.44@2002-REPORT-CLAUSE/2002-SR-13_16_44_2-3; conformance:cases/13.18.46@2014-REPORT-clause/2014-SR-13_18_46_2-3",
+ "notes": "OPEN INPUT and OPEN I-O of a report file each refused COBOL2371 by a single-violation case (pb318-open-report-file-input holds both and proves neither alone)."
+}

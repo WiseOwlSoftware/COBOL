@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1c23_raise_identifier_sending
-*> rules: [SR-14.9.29.3-3]
-*> accept: [2002]
+*> rules: [SR-14.9.29.3-3, 2014-SR-14.9.28.2-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.29.3 SR3 — RAISE identifier-1 is a SENDING operand

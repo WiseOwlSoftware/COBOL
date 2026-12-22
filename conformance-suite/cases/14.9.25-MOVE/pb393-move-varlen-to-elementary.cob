@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb393-move-varlen-to-elementary
-*> rules: [SR-14.9.25.3-9]
+*> rules: [SR-14.9.25.3-9, 2014-SR-14.9.24.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

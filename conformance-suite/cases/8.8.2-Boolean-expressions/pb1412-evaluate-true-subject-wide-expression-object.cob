@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1412-evaluate-true-subject-wide-expression-object
-*> rules: [GR-8.8.2-8, SR-14.9.13.3-6, SR-14.9.13.3-10, FMT-14.9.13.2]
+*> rules: [GR-8.8.2-8, SR-14.9.13.3-6, SR-14.9.13.3-10, FMT-14.9.13.2,
+*>    2014-SR-14.9.12.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

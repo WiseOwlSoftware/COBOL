@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1051-by-value-literal-alphanumeric
-*> rules: [SR-14.9.23.3-16]
+*> rules: [SR-14.9.23.3-16, 2014-SR-14.9.22.2-16]
 *> source-format: free
 *> portable: unverified
 *>---

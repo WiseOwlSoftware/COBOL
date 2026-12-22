@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-invoke-returning-constant-record
-      *> rules: [SR-14.9.23.3-22]
+      *> rules: [SR-14.9.23.3-22, 2014-SR-14.9.22.2-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb881_constant_record_sending_roles
-*> rules: [SR-13.18.15.3-2, SR-14.9.22.3-8]
+*> rules: [SR-13.18.15.3-2, SR-14.9.22.3-8, 2014-SR-14.9.21.2-8]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

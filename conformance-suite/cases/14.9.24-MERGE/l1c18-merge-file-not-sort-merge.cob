@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c18-merge-file-not-sort-merge
-      *> rules: [SR-14.9.24.3-2]
+      *> rules: [SR-14.9.24.3-2, 2014-SR-14.9.23.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

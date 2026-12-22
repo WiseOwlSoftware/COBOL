@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb3233_inspect_figurative_pattern_size
       *> rules: [SR-14.9.22.3-3, SR-14.9.22.3-6, SR-14.9.22.3-9,
-      *>    2014-SR-14.9.21.2-3]
+      *>    2014-SR-14.9.21.2-3, 2014-SR-14.9.21.2-6,
+      *>    2014-SR-14.9.21.2-9]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

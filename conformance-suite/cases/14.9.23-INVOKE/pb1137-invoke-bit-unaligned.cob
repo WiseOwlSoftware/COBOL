@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1137-invoke-bit-unaligned
-*> rules: [SR-14.9.23.3-12]
+*> rules: [SR-14.9.23.3-12, 2014-SR-14.9.22.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

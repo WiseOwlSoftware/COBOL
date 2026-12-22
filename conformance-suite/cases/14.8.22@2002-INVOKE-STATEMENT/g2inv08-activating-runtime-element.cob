@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2inv08-activating-runtime-element
-      *> rules: [2002-GR-14.8.22.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.22.3-1, 2014-GR-14.9.22.3-1,
+      *>    2014-GR-14.9.22.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.22.3 GR1 - "The instance of the program, function,

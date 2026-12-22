@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-10",
+ "rule-digest": "13dd72ee0afb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#IsBareInspectOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#inspectCountPhrase",
+ "test-ref": "conformance:cases/14.9.22-INSPECT/pb1125_inspect_printed_format_shapes; conformance:cases/14.9.22-INSPECT/pb1125_inspect_tallying_next_counter_extent; conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01",
+ "notes": "§2014:14.9.21.3 GR10. ALL carries over the following operands (pb1125_inspect_printed_format_shapes T1, T2); LEADING carries over (pb1125_inspect_tallying_next_counter_extent T4); another ALL ends a LEADING carry (g85_bf16_01 L2: FOR LEADING \"A\" ALL \"B\" over AAXB counts 3)."
+}

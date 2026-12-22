@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb370_read_relative_invalid_key
-      *> rules: [GR-14.9.30.4-29]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.30.4-29, 2014-GR-14.9.29.3-27]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.30.4 GR29: "For a relative file, execution of a READ

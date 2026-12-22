@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5646-inspect-national-group-literal
-      *> rules: [SR-14.9.22.3-4]
+      *> rules: [SR-14.9.22.3-4, 2014-SR-14.9.21.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

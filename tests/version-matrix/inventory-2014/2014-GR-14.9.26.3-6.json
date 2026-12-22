@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-6",
+ "rule-digest": "fc74f501e378",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#Access; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
+ "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_table21_seq_relative; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_table21_indexed; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_not_open_connector; conformance:cases/14.9.27-OPEN/pb325-start-random-access",
+ "notes": "§2014:14.9.26.3 GR6. Every permitted cell of Table 21 succeeds and the run-time blank cells get their status for the three organizations (table21 and not-open cases); the blank START row of random access is a compile-time refusal COBOL0862 (pb325-start-random-access)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb47-evaluate-table15-invalid-combination
-*> rules: [SR-14.9.13.3-7, SR-14.9.13.3-10]
+*> rules: [SR-14.9.13.3-7, SR-14.9.13.3-10, 2014-SR-14.9.12.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

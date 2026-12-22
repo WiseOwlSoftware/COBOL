@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-24",
+ "rule-digest": "9b3918c32fa3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Fill; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#SelectSequentialRecord; src/WiseOwl.Cobol.Runtime/IO/Store/KeyOrders.cs#CompositeKeyOrder; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#DecodeFrame; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#Release",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/pb5579_indexed_write_rewrite_keys_2002; conformance:cases/9.1.13.2-Successful-completion/l1_rewrite_alt_key_order; conformance:cases/9.1.13.2-Successful-completion/l1_read_alt_dup_walk",
+ "notes": "Arms: NEXT in release order and PREVIOUS in reverse (pb5579 AK and AP lines, dup walk A and B legs); order made by WRITE and by REWRITE (l1_rewrite_alt_key_order). §2014:14.9.29.3 GR24."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb436_varying_after_from_outer
-      *> rules: [GR-14.9.28.4-13]
+      *> rules: [GR-14.9.28.4-13, 2014-GR-14.9.27.3-9]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb337-read-into-not-admissible
-*> rules: [SR-14.9.30.3-1]
+*> rules: [SR-14.9.30.3-1, 2014-SR-14.9.29.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

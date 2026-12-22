@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5386_read_into_subscript_after_read
-      *> rules: [GR-14.9.30.4-4, 2014-GR-14.9.29.3-4]
+      *> rules: [GR-14.9.30.4-4, 2014-GR-14.9.29.3-4,
+      *>    2014-SR-14.9.29.2-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

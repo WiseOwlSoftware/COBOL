@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_24_2-11
-      *> rules: [2002-SR-14.8.24.2-11]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.24.2-11, 2014-SR-14.9.24.2-13]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.24.2 SR11 (MOVE statement). An output test: the

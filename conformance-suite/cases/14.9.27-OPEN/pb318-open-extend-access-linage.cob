@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb318-open-extend-access-linage
-      *> rules: [SR-14.9.27.3-2]
+      *> rules: [SR-14.9.27.3-2, 2014-SR-14.9.26.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

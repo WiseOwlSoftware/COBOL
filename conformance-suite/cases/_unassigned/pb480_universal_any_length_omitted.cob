@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb480_universal_any_length_omitted
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-GR-14.9.22.3-7]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

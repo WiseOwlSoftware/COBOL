@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_23_2-13
-      *> rules: [2002-SR-14.8.23.2-13]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.23.2-13, 2014-SR-14.9.23.2-13]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.23.2 SR13 (MERGE statement). An output test: the

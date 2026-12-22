@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1917_merge_fixed_sd_short_record_fill
-*> rules: [GR-14.9.24.4-2, GR-14.9.24.4-7]
-*> accept: [2002]
+*> rules: [GR-14.9.24.4-2, GR-14.9.24.4-7, 2014-GR-14.9.23.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

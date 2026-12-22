@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c11_sharing_every_device_shareable
       *> rules: [GR-14.9.27.4-21, DOC-A.1-52, DOC-A.1-76,
-      *>    2014-DOC-A.1-47, 2014-DOC-A.1-69]
+      *>    2014-DOC-A.1-47, 2014-DOC-A.1-69, 2014-GR-14.9.26.3-20]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

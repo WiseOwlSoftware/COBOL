@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1-invoke-dotnet-member-typed
-      *> rules: [DOC-A.1-101, GR-14.9.23.4-2, 2014-DOC-A.1-92]
+      *> rules: [DOC-A.1-101, GR-14.9.23.4-2, 2014-DOC-A.1-92,
+      *>    2014-SR-14.9.22.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

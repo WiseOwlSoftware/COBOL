@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7992-report-varying-named-like-a-paragraph
-      *> rules: [SR-13.18.64.3-2]
+      *> rules: [SR-13.18.64.3-2, 2014-SR-13.18.64.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

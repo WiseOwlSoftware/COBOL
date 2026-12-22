@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5735-inspect-national-group-every-operand-position
-      *> rules: [SR-14.9.22.3-2]
+      *> rules: [SR-14.9.22.3-2, 2014-SR-14.9.21.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-11",
+ "rule-digest": "be5a2f3086f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OptionalAbsent; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_open_optional_input_absent",
+ "notes": "Absent OPTIONAL input file, sequential, relative and indexed: the next READ is at end (10) and START is invalid key (23)."
+}

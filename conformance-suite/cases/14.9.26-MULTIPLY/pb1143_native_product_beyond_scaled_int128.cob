@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1143_native_product_beyond_scaled_int128
 *> rules: [GR-14.9.26.4-1, GR-14.9.26.4-2, GR-14.9.26.4-4,
-*>    2014-DOC-A.1-112]
+*>    2014-DOC-A.1-112, 2014-GR-14.9.25.3-1, 2014-GR-14.9.25.3-4]
 *> accept: {from: 2014}
 *> requires: [A.3-14]
 *> source-format: free

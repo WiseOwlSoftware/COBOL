@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb994-merge-giving-indexed-first-key-descending
-      *> rules: [SR-14.9.24.3-10]
+      *> rules: [SR-14.9.24.3-10, 2014-SR-14.9.23.2-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

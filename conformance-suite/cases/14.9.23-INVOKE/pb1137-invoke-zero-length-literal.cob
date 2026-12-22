@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1137-invoke-zero-length-literal
-      *> rules: [SR-14.9.23.3-17]
+      *> rules: [SR-14.9.23.3-17, 2014-SR-14.9.22.2-17]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-15",
+ "rule-digest": "2362456ed2b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#CheckReplacingSizes; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#RangeInspectSizeError",
+ "test-ref": "conformance:cases/14.9.22-INSPECT/pb1126_inspect_size_ec",
+ "notes": "§2014:14.9.21.3 GR15. One arm: CHARACTERS with a two-character identifier-5 sets EC-RANGE-INSPECT-SIZE (pb1126 E2). Header needs 2014."
+}

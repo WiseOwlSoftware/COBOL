@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: read-auto-with-lock
-*> rules: [SR-14.9.30.3-4]
+*> rules: [SR-14.9.30.3-4, 2014-SR-14.9.29.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

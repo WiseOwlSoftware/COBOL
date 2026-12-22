@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.21.2-6",
+ "rule-digest": "97162f64a6a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInspectLiteralSizes; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#InspectLiteralSize",
+ "test-ref": "conformance:cases/14.9.21@2014-INSPECT-statement/2014-SR-14_9_21_2-6; conformance:cases/14.9.22-INSPECT/pb3233-inspect-figurative-literal1-size; conformance:cases/14.9.22-INSPECT/pb3233-inspect-symbolic-literal1-size; conformance:cases/14.9.22-INSPECT/pb3233_inspect_figurative_pattern_size",
+ "notes": "§2014:14.9.21.2 SR6. Two ordinary literals of unequal size in REPLACING are refused (literal draft, COBOL0846; equal sizes run in the control). Suite arms: a figurative or symbolic-character literal-1 opposite a longer literal refused (pb3233 cases), equal and figurative literal-3 accepted and applied (pb3233_inspect_figurative_pattern_size). Draft: refute/same-054-drafts/2014-SR-14.9.21.2-6-literal.cob."
+}
