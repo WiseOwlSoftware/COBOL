@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.3-p8",
  "rule-digest": "4f3dcf3f74d9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
- "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-AR-15_2-p5; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-all-function-and-sort",
- "notes": "§2014:15.3 p8. Arms: left-to-right order with the rightmost ALL varying fastest (MAX2=3 changes under another order); an OCCURS DEPENDING range set by its object (ODO=2); written and ALL subscripts mixed (COL, ROW). The zero-argument case is undefined by the rule: no obligation."
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicArgs",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-AR-15_2-p5; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-all-function-and-sort; conformance:cases/15.3-Arguments/pb7934_present_value_run_time_count; conformance:cases/15.3-Arguments/pb7934_present_value_dynamic_table; conformance:wiseowl/cases/15.3-Arguments/pb7934_present_value_too_few_arguments",
+ "notes": "§2014:15.3 p8. Arms: left-to-right order with the rightmost ALL varying fastest (MAX2=3 changes under another order); an OCCURS DEPENDING range set by its object (ODO=2); written and ALL subscripts mixed (COL, ROW). The zero-argument case is undefined by the rule: no obligation. kb/Work PB7934: a range that is a run-time value (OCCURS DEPENDING ON or a dynamic-capacity table) is accepted as the whole argument list of a function that takes two arguments or more, and gives as many arguments as there are elements: PRESENT-VALUE (A (ALL)) with 3 and with 2 elements. A range that gives too few is determination D-ALL-SUBSCRIPT-ARGUMENTS (docs/conformance/3)."
 }
