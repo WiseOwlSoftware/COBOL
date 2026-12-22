@@ -101,13 +101,13 @@ internal static class ProcedureHeaderBinder
             else if (header.AdmitFormal(pname, item))
             {
                 if (optional && byValue) header.OptionalNeedsByReference(pname);   // §2023:14.2.1: OPTIONAL is a BY REFERENCE word
-                if (byValue)
-                {
-                    // §2023:14.2.2 SR2: a BY VALUE formal is of class numeric, message-tag, object or pointer, the carried legs
-                    // of the §2023:14.2.3 GR10 value copy.
-                    data.Demand.CompleteDescriptionAhead(item);   // a TYPE-typed formal has no class until its subject is composed
-                    header.ByValueClass(pname, item);
-                }
+                // A formal described by a TYPE or SAME AS clause has no class, no ANY LENGTH clause and no subordinates until its
+                // subject is composed, and both questions below ask for them: a BY VALUE formal is of class numeric, message-tag,
+                // object or pointer (§2023:14.2.2 SR2, the carried legs of the §2023:14.2.3 GR10 value copy), and an elementary formal
+                // is reached through its carrier. Asked of the uncomposed entry, every such formal was an area formal, whose window is
+                // the description's own length, so one the clause made ANY LENGTH was one character long.
+                if (byValue || item.TypeRefName is not null || item.SameAs is not null) data.Demand.CompleteDescriptionAhead(item);
+                if (byValue) header.ByValueClass(pname, item);
                 formals.Add(new HeaderFormal(item, pos, byValue, optional,
                     LinkageBinder.FormalIsCarrierResident(item, linkageRoots, addressed)));
             }
