@@ -732,8 +732,9 @@ shapes is `VarGroupConversion`, the §2023:8.8.4.2.17 comparison `VarGroupCompar
 Two compatible groups of the SAME shape lay the carrier out identically; §2023:8.5.1.12 constrains only where the
 variable-length items lie, so two of DIFFERENT shapes (fixed material differing in shape or in trailing length, a
 dynamic-capacity table opposite a fixed one — §2023:8.5.1.12.3 sentence 3 — or one beyond the shorter group's end) are
-converted at the INVOKE boundary (universal and typed) by `VarGroupConversion.Reshape` (the argument's carrier in the
-formal's shape) and `VarGroupConversion.Overlay` (the formal's stores back over the argument's storage, keeping what the
+converted at the INVOKE boundary (universal and typed) by `VarGroupConversion.ArgumentView` (the argument's carrier in the
+formal's shape, its last fixed run whole: the method that runs may be an override that describes a longer or a shorter run,
+§2023:9.3.8.2.3, takes its own length of it, and stores its run back over the carrier's, `VarGroupConversion.StoreBack`) and `VarGroupConversion.Overlay` (the formal's stores back over the argument's storage, keeping what the
 formal does not reach), segment by segment of the
 correspondence the ONE §2023:8.5.1.12 walk reports (`GroupCompatibility.Walk`, the runtime walk the bind-time screens also
 ask). A receiving dynamic-capacity table recovers its capacity by dividing its component by

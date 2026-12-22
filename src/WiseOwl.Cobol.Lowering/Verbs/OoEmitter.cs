@@ -972,7 +972,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             EmitExpr Omitted(OoFormal f) => Parameter(3 * FormalIndex(f) + 2);
             EmitExpr Present(OoFormal f) => b.Unary(UnaryOp.Not, Omitted(f));
             EmitExpr CarrierValue(OoFormal f) => b.Call(RuntimeRefs.ManagedPointer_1.get_Value.On(OoSignatureNodes.FormalCrossingType(f.Item)), Carrier(f));
-            EmitStmt StoreCarrier(OoFormal f, EmitExpr value) => b.Do(b.Call(RuntimeRefs.ManagedPointer_1.set_Value.On(OoSignatureNodes.FormalCrossingType(f.Item)), Carrier(f), value));
+            // A variable-length group's carrier has the length the invoking element gave it, which this method's may differ from (§2023:9.3.8.2.3).
+            EmitStmt StoreCarrier(OoFormal f, EmitExpr value) => OoVarGroupCarried(f.Item) ? b.Do(b.Call(RuntimeRefs.VarGroupConversion.StoreBack, null, Carrier(f), value)) : b.Do(b.Call(RuntimeRefs.ManagedPointer_1.set_Value.On(OoSignatureNodes.FormalCrossingType(f.Item)), Carrier(f), value));
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             // ⛔ THE METHOD IS ITS OWN SOURCE ELEMENT: its declaratives, handlers,
             // automatic propagation, header RAISING census and formals are in force for its whole body, over the class half's,
