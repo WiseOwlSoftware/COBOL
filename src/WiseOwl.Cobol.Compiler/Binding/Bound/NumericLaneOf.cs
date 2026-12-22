@@ -3,7 +3,6 @@
 using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
@@ -152,21 +151,23 @@ internal static partial class NumericLanes
     /// counter, an extent, an error node's stand-in, and an operand that decodes as an unsigned integer.</summary>
     private static NodeLane Whole => NodeLane.Of(NumericLane.Scaled) with { Intake = IntakeCarrier.Exact(true) };
 
-    /// <summary><c>NumericRenderer.Visit(BoundNumLiteral)</c> / <c>LiteralNum</c> / <c>EmitText.UnscaledLit</c>: a floating-point literal is
-    /// an SDIDI operand (owner decision D-B), a binary64 one under a floating-point receiver where the binder gave it a binary carrier; any
-    /// other numeric literal is an exact scaled one, whose digit bound the ONE decomposition and the ONE bound reader the renderer's operand
+    /// <summary><c>NumericRenderer.Visit(BoundNumLiteral)</c> / <c>LiteralNum</c> / <c>EmitText.UnscaledLit</c>: a numeric literal of either
+    /// notation is its exact scaled value, whose digit bound the ONE decomposition and the ONE bound reader the renderer's operand
     /// uses state (<see cref="NumericLiteral.TryUnscaledParts"/>, <see cref="NumericLiteral.UnscaledDigitBound"/>: leading zeros carry no
-    /// magnitude). The intake reads the literal as written, whatever the receiver, and never as an approximation.</summary>
+    /// magnitude), and a binary64 one under a floating-point receiver where the binder gave it a binary carrier. A floating-point literal whose
+    /// exponent places it past the Int128 lane (<see cref="LiteralLeavesScaledLane"/>) is the run-time-scaled exact value, or the SDIDI its
+    /// operation converts it into under a decimal engine; the intake lowers it to the SDIDI. The intake reads the literal as written, whatever
+    /// the receiver, and never as an approximation.</summary>
     private static NodeLane LiteralLane(string text, bool floatCarrier, LaneContext ctx)
     {
         bool binary64 = floatCarrier && ctx.FloatReceiver && !ctx.DecimalEngine;
-        if (NumericLiteral.IsFloatingPointForm(text) && NumericLiteral.TryParseExact(text, out var significand, out int exp10))
-            return (binary64 ? NodeLane.Of(NumericLane.Binary64)
-                    : NodeLane.Of(NumericLane.Sdidi, precision: CobolDec.FractionDigits(new CobolDec(significand, exp10))))
-                with { Intake = new IntakeCarrier(NumericLane.Sdidi) };
         bool integral = NumericLiteral.TryGetIntegerValue(text, out _);
         if (!NumericLiteral.TryUnscaledParts(text, out string digits, out int scale))
             return NodeLane.Of(NumericLane.Binary64) with { Intake = IntakeCarrier.Exact(integral) };
+        if (LiteralLeavesScaledLane(text, scale))
+            return (binary64 ? NodeLane.Of(NumericLane.Binary64)
+                    : NodeLane.Of(ctx.DecimalEngine ? NumericLane.Sdidi : NumericLane.Exact, precision: Math.Max(0, scale)))
+                with { Intake = new IntakeCarrier(NumericLane.Sdidi) };
         int bound = NumericLiteral.UnscaledDigitBound(digits);
         return (binary64 ? NodeLane.Of(NumericLane.Binary64) : NodeLane.Of(NumericLane.Scaled, scale, bound))
             with { Intake = IntakeCarrier.Exact(integral, new IntrinsicCarrierRules.AlignedOperand(bound, scale, false)) };

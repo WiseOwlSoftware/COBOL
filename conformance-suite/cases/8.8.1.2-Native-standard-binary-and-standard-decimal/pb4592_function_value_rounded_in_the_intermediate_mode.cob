@@ -17,12 +17,12 @@
       *> (Python Decimal, ROUND_HALF_UP; the +1 or -1 beside it sits at the units and moves no digit). A tail cut at exactly 34 digits,
       *> its round digit dropped, gave ...2592. Dividing by 10 ** 58 is an exact shift of that value to a 34-digit integer, and a
       *> PIC 9(31) receiver keeps the low-order 31 digits (unchecked store, 14.7.5).
-      *>   SUMP   SUM (A*A*A, 1.0E0) / 10 ** 58             -> 3703703703703703703703703702593
-      *>   RANGEP RANGE (A*A*A, 1.0E0) / 10 ** 58           -> A**3 - 1: the same 34 digits, the same round digit: ...2593
-      *>   SUMN   SUM (-(A*A*A), -1.0E0) / 10 ** 58         -> the same magnitude, negative (away from zero): -...2593
-      *>   SUM2   SUM (A*A*A, A*A*A, 7.0E0) / 10 ** 58      -> 2 * A**3 + 7 starts 7407407407407407407407407405185 | 185: the 35th digit
+      *>   SUMP   SUM (A*A*A, FUNCTION NUMVAL ("1")) / 10 ** 58             -> 3703703703703703703703703702593
+      *>   RANGEP RANGE (A*A*A, FUNCTION NUMVAL ("1")) / 10 ** 58           -> A**3 - 1: the same 34 digits, the same round digit: ...2593
+      *>   SUMN   SUM (-(A*A*A), FUNCTION NUMVAL ("-1")) / 10 ** 58         -> the same magnitude, negative (away from zero): -...2593
+      *>   SUM2   SUM (A*A*A, A*A*A, FUNCTION NUMVAL ("7")) / 10 ** 58      -> 2 * A**3 + 7 starts 7407407407407407407407407405185 | 185: the 35th digit
       *>                                                       is 1, no round up: ...5185 (Python)
-      *>   WIDE   SUM (B*B*B, 1.0E0) / 10 ** 40, a 74-digit value on the 256-bit form, the control: ...2592592593
+      *>   WIDE   SUM (B*B*B, FUNCTION NUMVAL ("1")) / 10 ** 40, a 74-digit value on the 256-bit form, the control: ...2592592593
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4592RND.
        DATA DIVISION.
@@ -32,15 +32,15 @@
        01 R PIC 9(31).
        01 RS PIC S9(31).
        PROCEDURE DIVISION.
-           COMPUTE R = FUNCTION SUM (A * A * A, 1.0E0) / 10 ** 58
+           COMPUTE R = FUNCTION SUM (A * A * A, FUNCTION NUMVAL ("1")) / 10 ** 58
            DISPLAY "SUMP   " R
-           COMPUTE R = FUNCTION RANGE (A * A * A, 1.0E0) / 10 ** 58
+           COMPUTE R = FUNCTION RANGE (A * A * A, FUNCTION NUMVAL ("1")) / 10 ** 58
            DISPLAY "RANGEP " R
-           COMPUTE RS = FUNCTION SUM (- (A * A * A), -1.0E0) / 10 ** 58
+           COMPUTE RS = FUNCTION SUM (- (A * A * A), FUNCTION NUMVAL ("-1")) / 10 ** 58
            DISPLAY "SUMN   " RS
-           COMPUTE R = FUNCTION SUM (A * A * A, A * A * A, 7.0E0) / 10 ** 58
+           COMPUTE R = FUNCTION SUM (A * A * A, A * A * A, FUNCTION NUMVAL ("7")) / 10 ** 58
            DISPLAY "SUM2   " R
-           COMPUTE R = FUNCTION SUM (B * B * B, 1.0E0) / 10 ** 40
+           COMPUTE R = FUNCTION SUM (B * B * B, FUNCTION NUMVAL ("1")) / 10 ** 40
            DISPLAY "WIDE   " R
            STOP RUN.
        END PROGRAM PB4592RND.

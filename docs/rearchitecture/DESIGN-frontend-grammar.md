@@ -2237,7 +2237,13 @@ join the table the same way, which is the table doing its job: a tenth format is
   takes a period yields to the missing-period reading
   where a period would let the sentence or entry starting at the token follow (`01 W-X PIC X` then `05 W-Y`). The
   sentence says "expected", the parser's word: the grammar parses a superset of each format wherever a later check
-  names the departure (INSPECT tallying FIRST/TRAILING for COBOL2269). **The keywords are the compile edition's own:** the parse holds a later edition's words at every edition, so `AdmittedKinds.Refusal` takes a
+  names the departure. **The places are the compile edition's own (kb/Work PB7773):** an element that a later edition's format (or
+  none: INSPECT tallying FIRST/TRAILING, refused by COBOL2269) prints at the position is not named, although the edition may
+  reserve its word for another place (at 85 POINTER is STRING's word and no usage). `EditionPlace` lists those
+  places, each a grammar rule and token with the construct whose window prints it, and `ResimulationWalk.TakenOnlyAt`
+  gives the tokens that every configuration taking them takes at such a place: `USAGE 5` names POINTER from 2002, `OCCURS TIMES`
+  names DYNAMIC from 2014, and a missing CALL argument names OMITTED and VALUE from 2002. A construct that adds a word to an
+  existing position, where an older edition reserves that word for another place, adds its row. **The keywords are the compile edition's own:** the parse holds a later edition's words at every edition, so `AdmittedKinds.Refusal` takes a
   `theEditionPrints` test, `CobolParserCoreBase.PrintsKeyword`, and names a keyword unless a table shows a LATER
   edition introduced it (`ReservedWords.AdmitsAsKeyword`: the §2023:8.9 flags, or a §2023:8.10 row's `Introduced` edition; §2023:8.3.2.1
   1: a word not yet reserved or listed is a user-defined word) — `(1 + 2.` expects B-AND, B-OR and B-XOR from 2002 and

@@ -14,15 +14,15 @@
       *> within a single execution of the runtime element". The matrix below is that sentence run over
       *> function x argument-shape x receiver-set: each cell moves the call to two receivers and again to
       *> each receiver alone, and counts a cell BAD when they differ. The argument shapes are the ones the
-      *> carrier depends on - a floating-point item (a binary64 argument), a floating-point literal (an
-      *> SDIDI-carried argument, which takes a function with an SDIDI body OFF the float lane), a nested
+      *> carrier depends on - a floating-point item (a binary64 argument), a floating-point literal, a
+      *> NUMVAL value (an SDIDI-carried argument, which takes a function with an SDIDI body OFF the float lane), a nested
       *> function (a binary64 approximation) and an arithmetic expression around each. The receiver sets
       *> include a COMP-2 beside a fixed-point item (the intermediate must hold a 1E+30 and a 1E-20) and
       *> receivers wider than 17 digits (a binary64 intermediate would round an SDIDI value away).
       *>
       *> Expected outcomes besides the matrix (which prints BAD=0000):
-      *> VAR  VARIANCE(0.1E0 0.2E0 0.4E0) = 7/450 = 0.015555... into two PIC 9V9(25): the truncated 25 places.
-      *> ANN  ANNUITY(0.1E0 3) = 0.1 / (1 - 1.1 ** -3) = 0.1331 / 0.331 = 0.40211480362537764350453172205...
+      *> VAR  VARIANCE of NUMVAL ("0.1"), ("0.2") and ("0.4") = 7/450 = 0.015555... into two PIC 9V9(25): the truncated 25 places.
+      *> ANN  ANNUITY(NUMVAL("0.1") 3) = 0.1 / (1 - 1.1 ** -3) = 0.1331 / 0.331 = 0.40211480362537764350453172205...
       *> BIG  ABS of a COMP-2 holding 1E+30 into a COMP-2 and a PIC 9V99 leaves the COMP-2 equal to its source.
       *> TINY ABS of a COMP-2 holding 1E-20 into a COMP-2 and a PIC 9V99 leaves the COMP-2 equal to its source.
        IDENTIFICATION DIVISION.
@@ -1262,72 +1262,93 @@
                ADD 1 TO BAD
            END-IF
            ADD 1 TO CASES
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO MA0 MA1
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SA0
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO MA0 MA1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SA0
            IF MA0 NOT = SA0
                ADD 1 TO BAD
            END-IF
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SA1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SA1
            IF MA1 NOT = SA1
                ADD 1 TO BAD
            END-IF
            ADD 1 TO CASES
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO MB0 MB1
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SB0
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO MB0 MB1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SB0
            IF MB0 NOT = SB0
                ADD 1 TO BAD
            END-IF
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SB1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SB1
            IF MB1 NOT = SB1
                ADD 1 TO BAD
            END-IF
            ADD 1 TO CASES
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO MC0 MC1
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SC0
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO MC0 MC1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SC0
            IF MC0 NOT = SC0
                ADD 1 TO BAD
            END-IF
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SC1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SC1
            IF MC1 NOT = SC1
                ADD 1 TO BAD
            END-IF
            ADD 1 TO CASES
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO MD0 MD1
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SD0
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO MD0 MD1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SD0
            IF MD0 NOT = SD0
                ADD 1 TO BAD
            END-IF
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SD1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SD1
            IF MD1 NOT = SD1
                ADD 1 TO BAD
            END-IF
            ADD 1 TO CASES
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO ME0 ME1
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SE0
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO ME0 ME1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SE0
            IF ME0 NOT = SE0
                ADD 1 TO BAD
            END-IF
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SE1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SE1
            IF ME1 NOT = SE1
                ADD 1 TO BAD
            END-IF
            ADD 1 TO CASES
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO MF0 MF1
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SF0
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO MF0 MF1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SF0
            IF MF0 NOT = SF0
                ADD 1 TO BAD
            END-IF
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SF1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SF1
            IF MF1 NOT = SF1
                ADD 1 TO BAD
            END-IF
            ADD 1 TO CASES
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO MG0 MG1
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SG0
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO MG0 MG1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SG0
            IF MG0 NOT = SG0
                ADD 1 TO BAD
            END-IF
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO SG1
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO SG1
            IF MG1 NOT = SG1
                ADD 1 TO BAD
            END-IF
@@ -3609,9 +3630,10 @@
                ADD 1 TO BAD
            END-IF
            DISPLAY "CASES=" CASES " BAD=" BAD
-           MOVE FUNCTION VARIANCE(0.1E0 0.2E0 0.4E0) TO VQ1 VQ2
+           MOVE FUNCTION VARIANCE(FUNCTION NUMVAL("0.1")
+               FUNCTION NUMVAL("0.2") FUNCTION NUMVAL("0.4")) TO VQ1 VQ2
            DISPLAY "VAR=" VQ1 " " VQ2
-           MOVE FUNCTION ANNUITY(0.1E0 3) TO VQ1 VQ2
+           MOVE FUNCTION ANNUITY(FUNCTION NUMVAL("0.1") 3) TO VQ1 VQ2
            DISPLAY "ANN=" VQ1 " " VQ2
            MOVE FUNCTION ABS(F9) TO FA N1
            IF FA = F9 DISPLAY "BIG=SAME" ELSE DISPLAY "BIG=DIFFERENT".

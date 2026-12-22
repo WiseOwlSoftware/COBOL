@@ -1297,7 +1297,10 @@ numeric literal at any edition** (kb/Work PB7278): SR6 enumerates formats 1, 2 a
 numeric-edited conditional variable writes the edited image SR7 describes. §2023:13.18.63.4 GR19 and §2023:14.9.39.4
 GR6 say how a legal literal is treated and add no format to SR6's list; every earlier edition says the same without
 SR6's exception (§2014:13.18.63.2 SR4, §2002:13.16.61.2 SR4, §1985:VI.5.15.4 GR1b). The screen refuses the literal with
-COBOL1657 and no edition gate, and asks nothing more of it. Goldens `2023/pb921_numeric_edited_value_formats` (the
+COBOL1657 and no edition gate, and asks nothing more of it. **An ALL literal of more than one character over a
+numeric-edited subject is COBOL0902 from 2002** (kb/Work PB7790): §2023:8.3.3.6.3 SR3 (§2002:8.3.1.2.5.2 SR3) bars its
+association with the item, and the VALUE clause is an association, so `ValidateValueCategory` asks
+`FigurativeAssociation.GateSr3` for every format; at 85 it is the obsolete element of §1985:IV.4.2.2.2.3 SRL3.2. Goldens `2023/pb921_numeric_edited_value_formats` (the
 over-rejection guard across formats 3 and 4 plus the exempt spellings) and the negatives
 `pb7278-condition-name-numeric-literal-numeric-edited`, `pb921-report-numeric-edited-below-2023`.
 

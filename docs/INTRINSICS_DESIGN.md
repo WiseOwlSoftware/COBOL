@@ -1149,7 +1149,7 @@ bound are `Binding/ArgumentPolynomial.cs` (`Polynomial`, `PolynomialAtom`, `Exac
    it, NumericRenderer D16) the polynomial must be integer-valued (`F - F + 1` admitted, `(F - F + N * 0.1) * 10` refused); and (d) on
    the SDIDI an intermediate whose polynomial carries fraction digits fits its significant digits (`NumericLanes.SignificantDigits`:
    under a decimal engine `ArithmeticModes.IntermediateSignificantDigits`, 32 for the 2002 STANDARD and 34 for STANDARD-DECIMAL,
-   §2023:8.8.1.5.2; natively the SDIDI's 34, the lane an operation takes beside a floating-point literal, a numeric function's value or
+   §2023:8.8.1.5.2; natively the SDIDI's 34, the lane an operation takes beside a numeric function's value or
    another SDIDI value, CONFORMANCE.md A.1 item 82): its digits lie in `[-FractionDigits(P), hi)`, hi the largest monomial's magnitude
    bound plus the carry of the monomial count (`Polynomial.DigitHigh`). So `SQRT (N) - SQRT (N) + X * 10.25` over a 31-digit X is
    refused under native arithmetic too: the cancelled function's value puts the sum on the SDIDI, where `X * 10.25` needs 35 digits
@@ -1230,7 +1230,7 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
   twice. The value is the SDIDI quotient of every other lane, so `RenderWide` returns it as a Dec, not as a `NumX.Wide`.
 - **The binary64 family's ill-conditioned bodies take the wide value** (`ExactIntake.Wide`, above).
 - **Beside an SDIDI or binary64 argument the value is the SDIDI's, formed from the EXACT arguments**. A call with an
-  argument the SDIDI carries (a floating-point literal, a power) — or, for MAX, MIN, ORD-MAX, ORD-MIN and MEDIAN, a binary64 one
+  argument the SDIDI carries (a NUMVAL value, an approximation) — or, for MAX, MIN, ORD-MAX, ORD-MIN and MEDIAN, a binary64 one
   — and a call past `RenderWide`'s bound reach `RenderDec`, whose native arms take every argument as its exact value
   (`IntrinsicRenderer.ExactValueArgList` / `ExactValueArg` over `RawWideArg`; `NumericRenderer.ExactOperand`; the runtime's
   `CobolExact`) and evaluate with the `…Exact` bodies of `CobolIntrinsics.ExactValue.cs`: a selection orders the exact values
@@ -1238,12 +1238,12 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
   MEAN, MEDIAN and MIDRANGE form the value on the wide form and round it once to the SDIDI's 34 digits; MOD and REM (`ModWhole`,
   `RemWhole`) return the remainder of the exact integers whole, below the divisor's magnitude, which may pass 34 digits
   (the receiver rounds it once). The arguments
-  would enter as their round-to-odd images there, so with P = BIG * BIG * K3 `ORD-MAX (P - 1, P, 2.0E0)` was 1 while
+  would enter as their round-to-odd images there, so with P = BIG * BIG * K3 `ORD-MAX (P - 1, P, NUMVAL ("2"))` was 1 while
   `IF P - 1 < P` is true (§2023:15.71.4 RV2 ties the order to the simple-condition rules), `ORD-MIN (P, P - 1, 1.0E50)` was 1, and
   `MOD (P, 2 ** 10)` was 0 for 999. Values the wide form cannot align (an SDIDI exponent thousands of places from its neighbours) are
   evaluated on the SDIDI images, DOC-A.1-123's determination past 77 digits; the ordering never needs that. Under a standard mode
   the Dec bodies stay (§2023:8.8.1.5.2 GR1). The SDIDI is the returned-value carrier of such a call, so a value of more than 34 digits
-  (`SUM (P, 1, 2.0E0)`) is rounded there once, where GnuCOBOL keeps every digit.
+  (`SUM (P, 1, NUMVAL ("2"))`) is rounded there once, where GnuCOBOL keeps every digit.
 - **What still takes the image.** `Exp`, `Exp10`, `Sqrt` (a condition number of at most 709 cannot carry a 10^−34 relative error to
   binary64's last bit), the bounded integer positions, and every STANDARD-DECIMAL body. SUM, RANGE, MEAN, MEDIAN, MIDRANGE, MOD, REM, VARIANCE,
   STANDARD-DEVIATION and PRESENT-VALUE past the wide form are exact on the
