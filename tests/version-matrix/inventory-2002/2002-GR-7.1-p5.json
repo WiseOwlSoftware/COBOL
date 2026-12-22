@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.1-p5",
+ "rule-digest": "a23beae3609c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.Preprocess; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_1-p5",
+ "notes": "§2002:7.1 p5: processes applied in order (COPY incorporated in step 1, REPLACE step 3). Case puts REPLACE ==ZZZ== before COPY MSG whose library text holds ZZZ: HELLO is displayed only if REPLACE acts on the incorporated text; the reverse order would leave ZZZ undefined and refuse."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-7.2.11.1",
+ "rule-digest": "42cd56c401fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs#FlagDirectiveLine; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#FlagDirectiveProcessor",
+ "test-ref": "conformance:cases/7.2.11@2002-FLAG-85/pb5600-flag85-options-and-defaults; conformance:cases/7.2.11@2002-FLAG-85-directive/2002-FMT-7_2_11_1; conformance:cases/7.2.11@2002-FLAG-85/pb5600-flag85-trailing-text",
+ "notes": "§2002:7.2.11.1 prints >>FLAG-85 { ALL | one or more of CORRESPONDING, DE-EDITING, DIVIDE, FUNCTION-ARGUMENT, MOVE, NUMVAL, SET, STANDARD-1, STANDARD-2, ZERO-LENGTH } [ON | OFF]. pb5600-flag85-options-and-defaults (option list, ALL, ALL OFF, lone OFF, bare directive) and 2002-FMT-7_2_11_1 (ALL ON) pass at 2002 with their .out; a compiler refusing any spelling fails them. Probes at 2002: BOGUS, 'ALL NUMVAL', 'NUMVAL ON OFF', 'OFF ON' and a repeated option are each refused COBOL1622; pb5600-flag85-trailing-text sidecar refuse-at includes 2002."
+}

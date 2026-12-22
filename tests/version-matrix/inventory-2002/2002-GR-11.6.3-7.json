@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.6.3-7",
+ "rule-digest": "0fff51e35831",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#ScreenPropertyMethodHeader; src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#OverrideResolver",
+ "test-ref": "conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/2002-GR-11_6_3-7",
+ "notes": "§2002:11.6.3 GR7 (checked). Case passes at 2002 (042): METHOD-ID. SET PROPERTY Amount is the set method, MOVE 21 TO Amount OF OBJ runs it (stores 21*2 and the GET returns 42), which differs if the method were not the set property method. The earlier defect (the ACTIVE-CLASS USING parameter refused at 2002 with COBOL2790 citing §2023) is FIXED on the pinned build: the refuter's repro prop_active_class.cob compiled at --std 2002 with no diagnostic (exit 64 only because it is a library with no main). Code: ScreenPropertyMethodHeader sets activeClassBanned = Edition.Has(2014), so 2002 admits it, agreeing with §2002:11.6.2 SR7 (single USING, no RETURNING)."
+}

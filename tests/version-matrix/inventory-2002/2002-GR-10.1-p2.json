@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.1-p2",
+ "rule-digest": "c9afc11e1aaa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_1-p2",
+ "notes": "§2002:10.1 p2: a successfully compiled program definition yields executable code that joins a run unit as a runtime module. Case 2002-GR-10_1-p2 passes at --std 2002: MAINPROG and SUBPROG are compiled, joined, and the CALL runs SUBPROG's code (SUB RAN, MAIN GOT 15). A compiler producing no executable code for a unit would fail it. Code: compilationGroup/programUnit parse each unit and the backend emits it."
+}

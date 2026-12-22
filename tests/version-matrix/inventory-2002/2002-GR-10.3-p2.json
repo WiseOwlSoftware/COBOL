@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.3-p2",
+ "rule-digest": "ba3daf8409b6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classDefinition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#factoryParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#methodDefinition",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_3-p2-legal; conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_3-p2",
+ "notes": "§2002:10.3 p2: factory and instance definitions are directly contained in the class; methods are directly contained in a factory or instance definition. Legal case passes at 2002 (FACTORY GREET / INSTANCE GREET: a factory method and an instance method each inside its own definition). Refusal case 2002-GR-10_3-p2 (sidecar refuse-at [2002], COBOL5506) has METHOD-ID directly in the class; reproduced at 2002: error COBOL5506 unexpected 'METHOD-ID', expected END, IDENTIFICATION or OBJECT. classDefinition admits only factoryParagraph/objectParagraph, and methodDefinition* only inside them."
+}

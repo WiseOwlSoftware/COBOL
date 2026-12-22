@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.1.3.3-5",
+ "rule-digest": "7d3a7934525a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ReplaceStates; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.1.3@2002-REPLACE-STATEMENT/2002-GR-7_1_3_3-5; conformance:cases/7.1.3@2002-REPLACE-STATEMENT/suite02-replace-to-end-of-compilation-group-control; conformance:cases/7.1.3@2002-REPLACE-STATEMENT/suite02-replace-to-end-of-compilation-group-flagged",
+ "notes": "§2002:7.1.3.3 GR5 an active REPLACE remains active until made inactive, cancelled, or the end of the compilation group (cite checked). 2002-GR-7_1_3_3-5: two DISPLAYs both replaced (BBB BBB), AAA after REPLACE OFF. suite02-...-flagged (refuse-at 2002, COBOL1941 observed): the first program's REPLACE is still active in the second program of the group and turns TAG into a literal; its -control with REPLACE OFF prints MAIN. ApplyReplaceStatements ends the scope only at the edition's end (EndScope), the compilation group at 2002. Control and GR5 case MATCH at --std 2002; flagged is refused as its sidecar says."
+}

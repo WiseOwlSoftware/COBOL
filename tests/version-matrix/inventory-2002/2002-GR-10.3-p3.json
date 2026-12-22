@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.3-p3",
+ "rule-digest": "63777d240393",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_3-p3",
+ "notes": "§2002:10.3 p3: program-definitions nest directly or indirectly. Case passes at 2002: MIDP directly in OUTERP, INNERP directly in MIDP (indirectly in OUTERP), common SIBP directly in OUTERP, reached from INNERP; output OUTER START, MID START, INNER, SIB, MID END, OUTER END. nestedProgram* is recursive."
+}

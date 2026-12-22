@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.3-p1",
+ "rule-digest": "7a7651d41657",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_3-p1",
+ "notes": "§2002:10.3 p1: source units may be contained directly or indirectly. Case passes at 2002: INNPGM is inside MIDPGM inside OUTERPGM (INNPGM indirectly in OUTERPGM) and is called through the chain (OUTER, MID, INNER, OUTER END). nestedProgram is recursive (nestedProgram*)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.1-p4",
+ "rule-digest": "9121239285e0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_1-p4",
+ "notes": "§2002:10.1 p4: units in a group may be all or part of a run unit or unrelated. Case passes at 2002: MAINPROG calls SUBPROG (same run unit) while OTHERPRG, never called, compiles in the same group. compilationGroup is (programUnit|classDefinition|interfaceDefinition)+ with no relatedness requirement."
+}

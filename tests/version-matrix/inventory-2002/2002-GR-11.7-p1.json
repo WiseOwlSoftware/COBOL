@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.7-p1",
+ "rule-digest": "e3f8cf7a81b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#TryAddMethod",
+ "test-ref": "conformance:cases/11@2002-Identification-division/2002-GR-11_7-p1",
+ "notes": "§2002:11.7 p1 (checked). Case passes at 2002 (HELLO FROM INSTANCE): SAYHI is declared under OBJECT and runs on the instance OBJ made by NEW; were the OBJECT paragraph not an instance definition the method would not be an instance method of OBJ."
+}
