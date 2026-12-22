@@ -96,7 +96,7 @@ internal sealed class TypeExpansion(DataBinder data)
             && !(data.Demand.BindLaterTypeDeclaration(item, typeName) && (template = data.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause)) is not null))
         {
             data.Edition.Error(DiagnosticCatalog.TypeNameUndefined, $"TYPE '{typeName}' on '{subject}': the type-name is not defined by any "
-                + "TYPEDEF entry (ISO §2023:13.18.57 / §2023:13.18.58)");
+                + "TYPEDEF entry (ISO §2023:13.18.57 / " + data.Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + ")");
             AbandonComposition(item);
             return;
         }

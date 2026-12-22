@@ -1023,7 +1023,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 if (item.IsTypedef)   // §2023:13.18.58 SR — a TYPEDEF is a level-01 entry only, never a subordinate.
                     Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF on '{item.DisplayName}': the TYPEDEF clause "
-                        + "shall be specified only in a level-01 record-description entry (ISO §2023:13.18.58)");
+                        + "shall be specified only in a level-01 record-description entry (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + ")");
                 var parent = stack.Peek();
                 // ⛔ ONE LEVEL-NUMBER FOR ALL OF A GROUP'S IMMEDIATE MEMBERS. The pop loop above
                 // already guarantees §2023:8.5.1.3.2's "greater than"; this is the "numerically equal" half — `01 G. 05 A.
@@ -1073,7 +1073,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         if (item.Level != 1)
             Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayNameOrMember}': a type declaration shall be a "
-                + "level-01 record-description entry (ISO §2023:13.18.58 / §2023:13.16)");
+                + "level-01 record-description entry (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + " / " + Edition.Edition.CiteFrom2002("§2002:13.14", "§2023:13.16", y2014: "§2014:13.16") + ")");
         if (item.CobolName is null)
         {
             Edition.Error(DiagnosticCatalog.TypeDeclarationShape, "a TYPEDEF entry shall be named (not FILLER) — it defines a type-name "
@@ -1091,7 +1091,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // so it neither collides with nor replaces its object's of the spelling.
         if (!Symbols.Types.DeclareType(item, item.CobolName, ScopeOf(item)))
             Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"duplicate type-name '{item.DisplayName}' — a type-name shall be unique "
-                + "(ISO §2023:13.18.58)");
+                + "(ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + ")");
     }
 
     // ── FILE-CONTROL clause operands + FILE SECTION (the SELECT entry is FileControlBinder; ISO §2023:12.4.5 / §2023:13.18; DESIGN §8) ─────────────────────────────────
