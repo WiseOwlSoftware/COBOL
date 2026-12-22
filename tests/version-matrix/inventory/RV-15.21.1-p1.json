@@ -3,7 +3,7 @@
  "rule-digest": "cad6a8212c00",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CurrentDate; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Format21",
- "test-ref": "conformance:cases/15.21-CURRENT-DATE-function/rv_current_date_content",
+ "test-ref": "conformance:wiseowl/cases/15.21-CURRENT-DATE-function/rv_current_date_content",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.21.1: the DATE, TIME, DIGITS and OFFSET lines compare the returned value with ACCEPT and with the form of the offset.",
  "facility": "function:CURRENT-DATE"
