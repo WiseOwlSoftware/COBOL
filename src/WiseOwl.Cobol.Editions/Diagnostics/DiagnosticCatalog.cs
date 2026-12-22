@@ -1456,11 +1456,12 @@ public static class DiagnosticCatalog
         + "data item (§2023:13.15.3 SR16); GROUP INDICATE shall not share an entry with PRESENT WHEN (§2023:13.15.3 "
         + "SR17); a VARYING entry shall also contain an OCCURS clause or a multiple LINE or multiple COLUMN "
         + "clause (§2023:13.18.64.3 SR1); its data-name shall not be defined elsewhere in the source element (SR2) "
-        + "nor referenced in arithmetic-expression-1 of the same clause (SR3); and a SUM clause is written in one piece: "
+        + "nor referenced in arithmetic-expression-1 of the same clause (SR3), and no expression of the clause references "
+        + "LINE-COUNTER or PAGE-COUNTER (§2023:8.4.3.15.3 SR1); and a SUM clause is written in one piece: "
         + "its RESET phrase and rounded-phrase come once, after the whole repeated SUM … UPON group, so no other clause "
         + "stands between two SUM groups (§2023:13.18.54.2; §1985:XIII.3.19.2). The SUM rule is the code's only case at "
         + "COBOL-85.",
-        "ISO §2023:13.15.3 SR16/SR17 / §2023:13.18.64.3 SR1–SR3 / §2023:13.18.54.2",
+        "ISO §2023:13.15.3 SR16/SR17 / §2023:13.18.64.3 SR1–SR3 / §2023:8.4.3.15.3 SR1 / §2023:13.18.54.2",
         Rule1985: "§1985:XIII.3.19.2");
 
     // ── COBOL2021 — the report-writer OCCURS (§2023:13.18.38 format 3) syntax-rule family, one code for the
