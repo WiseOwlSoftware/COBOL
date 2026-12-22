@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-GR-14.8.29.3-20",
  "rule-digest": "46b58531e530",
- "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Category",
- "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.29.3-20",
- "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-14.8.29.3-20 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule acts only when the end of a reel/unit is recognized, or a reel/unit holds no records, before the logical end of the file. No file connector has reels or units, so that state never arises and no source text can create it (§2002:14.8.29.3 GR20)."
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-12; src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs#PhysicalFileCategory",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb141_close_forms; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo05_sequential_phrases_non_unit",
+ "notes": "§2002:14.8.29.3 GR20. No WiseOwl file connector has reels or units, so READ never performs the swap (kb/Work R43 item 3: a rule whose trigger needs an unsupported capability closes as not supported; re-adjudicate if reels are added). The statement is in docs/conformance/11/2002-DOC-B.3-12.md. Both cases match at 2002: CLOSE REEL or UNIT answers 07 and the same file goes on."
 }

@@ -5,17 +5,19 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB1122 - §2023:14.6.13.1.2 GR1: a declarative does not complete
-      *> normally when "a fatal exception occurs within the scope of the
-      *> declarative", and the MERGE whose implicit OPEN selected it is
-      *> terminated (§2023:14.9.24.4 GR12a).
+      *> kb/Work PB1122, PB8080 - which declaratives of COBOL-2002 complete
+      *> normally, seen in the MERGE whose implicit OPEN selected them: one
+      *> that does not complete normally terminates it (§2002:14.8.23.3
+      *> GR12a). This test runs at COBOL-2002. pb8080_declarative_completion_merge
+      *> runs from COBOL-2002 on and shows what COBOL-2023 changes: "or a
+      *> fatal exception occurs within the scope of the declarative"
+      *> (§2023:14.6.13.1.2 GR1), which COBOL-2002 and COBOL-2014 do not say.
       *>
       *> THE RULES.
-      *> §2023:14.6.13.1.2 GR1: "An EXIT PROGRAM, GOBACK, RESUME, or STOP
-      *>   statement that is specified in this function, method, or
-      *>   program is executed, or a fatal exception occurs within the
-      *>   scope of the declarative."
-      *>   OK  §2023:14.6.13.1.2 GR1  (Normal completion of a declarative procedure)
+      *> §2002:14.5.12.1.1 GR1: "An EXIT FUNCTION, EXIT METHOD, EXIT PROGRAM,
+      *>   GOBACK, RESUME, or STOP statement that is specified in this
+      *>   function, method, or program is executed within the scope of the
+      *>   declarative."
       *> §2023:14.9.24.4 GR12a: "If a fatal exception condition exists as a
       *>   result of this implicit OPEN statement and there is an
       *>   applicable USE procedure that completes normally, processing
@@ -42,17 +44,18 @@
       *>   L3: D-BADF falls off its end too, but on the way its checked
       *>      subscript WS-T (WS-N), WS-N = 9 over OCCURS 3, raises the
       *>      FATAL EC-BOUND-SUBSCRIPT within its scope (Table 13), which
-      *>      D-SUB handles with RESUME AT NEXT STATEMENT. A fatal
-      *>      exception occurred within D-BADF's scope, so it does NOT
-      *>      complete normally and the MERGE is terminated exactly as in
-      *>      L2: OUT-G still holds OLD.
+      *>      D-SUB handles with RESUME AT NEXT STATEMENT. That RESUME,
+      *>      specified in this program, was executed within D-BADF's
+      *>      scope, so D-BADF does NOT complete normally and the MERGE is
+      *>      terminated exactly as in L2: OUT-G still holds OLD. (The
+      *>      fatal condition itself is no reason at COBOL-2002.)
       *>   L4: the declarative D-BADG is a GLOBAL one that PERFORMs the
       *>      local declarative D-RES (§2023:14.9.49.3 SR4 allows a PERFORM
       *>      of another declarative section's procedure), whose RESUME
       *>      is executed within D-BADG's scope of execution and so is
       *>      a CONTINUE (§2023:14.9.33.4 GR1: the statement after it, L4-USE-
       *>      RES-AFTER, runs). A RESUME was nevertheless EXECUTED, so
-      *>      D-BADG does not complete normally (§2023:14.6.13.1.2 GR1) and the
+      *>      D-BADG does not complete normally (§2002:14.5.12.1.1 GR1) and the
       *>      MERGE is terminated: OUT-G still holds OLD.
       *>   OK  §2023:14.9.33.4 GR1  (General rules)
       *>   OK  §2023:14.9.49.3 SR4  (Syntax rules)

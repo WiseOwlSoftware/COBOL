@@ -377,7 +377,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
 
     /// <summary>⛔ THE REPRESENTATION OF THE SHARED CHARACTER POSITIONS. Every name of a REDEFINES class
     /// "can be used to reference that character position" (§1985:VI.5.10.4 GR2), so one typed field may serve two
-    /// members only when both read those positions the same way: the same USAGE and byte form, the same digit count, and
+    /// members only when both read those positions the same way: the same USAGE, byte form and byte order, the same digit count, and
     /// the same sign presence and placement (embedded or SEPARATE, LEADING or TRAILING). An unsigned view of a signed
     /// view's storage is NOT NUMERIC while the operational sign is present (§1985:VI.6.3.1.2), a fact only the characters
     /// carry, so a pair that differs here shares ONE CHARACTER BACKING (Tier B) and each view reads its own window.
@@ -385,8 +385,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     private static bool SameCharacterRepresentation(DataItem a, DataItem b)
     {
         if (a.Pic is not { } pa || b.Pic is not { } pb) return a.Pic is null && b.Pic is null;
-        return UsageFamilies.SameRepresentation(pa.Usage, pb.Usage) && pa.ByteForm == pb.ByteForm && pa.Digits == pb.Digits
-            && pa.Signed == pb.Signed && (!pa.Signed || pa.SignKind == pb.SignKind);
+        return PicInfo.SameStoredForm(pa, pb);
     }
 
     private static RedefinesTier ComputeTier(RedefinesClass cls, out string? reject)

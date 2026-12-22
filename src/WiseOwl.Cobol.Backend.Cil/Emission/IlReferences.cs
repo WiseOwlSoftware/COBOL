@@ -35,18 +35,24 @@ internal sealed partial class IlReferences
     private readonly string _namespace;
     private readonly Dictionary<string, IlTypeDef> _types = new(StringComparer.Ordinal);
     private readonly Dictionary<string, TypeDecl> _declarations = new(StringComparer.Ordinal);
+    private readonly Dictionary<IlTypeDef, string> _keyOf = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<(IlTypeDef, string, string), IlMethodDef> _methods = [];
     private readonly Dictionary<(IlTypeDef, string), IlFieldDef> _fields = [];
     private readonly Dictionary<string, IlType> _runtimeTypes = new(StringComparer.Ordinal);
 
     /// <summary>What each type, call target, constructor and field node of the tree names, by the node: the answer is a function of the node's value (every reference it
     /// makes is the module's interned one, and every module member is declared before a body names it), and the runtime's are shared nodes (<c>RuntimeRefs</c>) that a
-    /// program names thousands of times, whose catalogue key would otherwise be spelled again at each (kb/Work PB7254).</summary>
+    /// program names thousands of times, whose catalogue key would otherwise be spelled again at each (kb/Work PB7254). A module type's name is read in its scope, so the
+    /// answers are those of the scope in force (<see cref="Enter"/>).</summary>
     private readonly Dictionary<EmitType, IlType> _typeNodes = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<MethodTarget, IlMethod> _methodNodes = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<CtorRef, IlMethod> _ctorNodes = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<FieldRef, IlField> _fieldNodes = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<string, TypeRef> _ooHomes;
+
+    /// <summary>The key of the type whose scope the tree's type names are read in (<see cref="Enter"/>), and each name's key there.</summary>
+    private string? _scope;
+    private readonly Dictionary<string, string> _keys = new(StringComparer.Ordinal);
     private readonly IReadOnlyDictionary<string, ReferencedAssemblyCatalog> _catalogs;
     private readonly Dictionary<TypeRef, (ReferencedType Type, Dictionary<string, ReferencedMember> Members)> _foreign = [];
 
@@ -80,6 +86,7 @@ internal sealed partial class IlReferences
     public void Declare(string qualifiedName, TypeDecl declaration, IlTypeDef definition)
     {
         _types.Add(qualifiedName, definition);
+        _keyOf.Add(definition, qualifiedName);
         _declarations.Add(qualifiedName, declaration);
     }
 
@@ -90,18 +97,39 @@ internal sealed partial class IlReferences
     /// <summary>Record the field <paramref name="definition"/> of <paramref name="type"/>.</summary>
     public void Declare(IlTypeDef type, IlFieldDef definition) => _fields.Add((type, definition.Name), definition);
 
+    /// <summary>Read the tree's type names, from here on, as the code inside <paramref name="definition"/> does (<see cref="ModuleTypeKeys"/>). A type that declares no type of its own
+    /// names every type as the one it is nested in does.</summary>
+    public void Enter(TypeDecl declaration, IlTypeDef definition)
+    {
+        string? scope = declaration.Nested.IsEmpty ? ModuleTypeKeys.Enclosing(_keyOf[definition]) : _keyOf[definition];
+        if (scope == _scope) return;
+        _scope = scope;
+        _keys.Clear();
+        _typeNodes.Clear();
+        _methodNodes.Clear();
+        _ctorNodes.Clear();
+        _fieldNodes.Clear();
+    }
+
+    /// <summary>The key of the module type <paramref name="name"/> names in the scope in force.</summary>
+    private string KeyOf(string name)
+    {
+        if (!_keys.TryGetValue(name, out string? key)) _keys.Add(name, key = ModuleTypeKeys.Resolve(name, _scope, _types.ContainsKey));
+        return key;
+    }
+
     /// <summary>The declaration of the module type <paramref name="type"/>, or null when it is no type of this module.</summary>
-    public TypeDecl? DeclarationOf(EmitType type) => type is ModuleType m && _declarations.TryGetValue(m.QualifiedName, out TypeDecl? d) ? d : null;
+    public TypeDecl? DeclarationOf(EmitType type) => type is ModuleType m && _declarations.TryGetValue(KeyOf(m.QualifiedName), out TypeDecl? d) ? d : null;
 
     /// <summary>The definition of the module type <paramref name="qualifiedName"/>.</summary>
     public IlTypeDef ModuleTypeOf(string qualifiedName) =>
-        _types.TryGetValue(qualifiedName, out IlTypeDef? made) ? made
+        _types.TryGetValue(KeyOf(qualifiedName), out IlTypeDef? made) ? made
             : throw new IlModelException($"the tree names the module type {qualifiedName}, which no TypeDecl of the module declares");
 
     /// <summary>The module type <paramref name="qualifiedName"/>: this module's definition, or the reference to the object type another assembly declares
     /// (<see cref="EmitModule.OoTypes"/>).</summary>
     private IlType ModuleOrForeign(string qualifiedName) =>
-        _types.TryGetValue(qualifiedName, out IlTypeDef? made) ? made
+        _types.TryGetValue(KeyOf(qualifiedName), out IlTypeDef? made) ? made
             : _ooHomes.TryGetValue(qualifiedName, out TypeRef? home) ? SignatureReader.Type(_imports, _module, Foreign(home).Type.Text)
             : throw new IlModelException($"the tree names the module type {qualifiedName}, which no TypeDecl of the module declares and no assembly of the external repository holds");
 

@@ -5,34 +5,21 @@
       *> portable: unverified
       *>---
       *> §2002:8.5.2.6 GR2 (Class and category of data items and
-      *> literals). A refusal: the rule forbids line 24 of the program
-      *> below, and WiseOwl refuses it at 2002 with COBOL0844 there; a
-      *> compiler that accepts it fails. Placed from the audit's draft,
-      *> confirmed by scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       FUNCTION-ID. IDXF.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 T.
-          05 E PIC X OCCURS 5 INDEXED BY X.
-       LINKAGE SECTION.
-       01 R USAGE INDEX.
-       PROCEDURE DIVISION RETURNING R.
-           SET X TO 3
-           SET R TO X
-           GOBACK.
-       END FUNCTION IDXF.
+      *> literals): "An index function" is a data item of category
+      *> index. MAX of index data items is one (2002:15.47, function
+      *> type Index), so it is not a numeric operand of the arithmetic
+      *> expression (2002:8.8.1), and the compiler refuses the COMPUTE.
+      *> The function is not a user-defined one that returns an index
+      *> data item: 2002:13.16.58.2 SR9 forbids that (kb/Work PB7882).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           FUNCTION IDXF.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01 D1 USAGE INDEX.
+       01 D2 USAGE INDEX.
        01 N PIC 9(4).
        PROCEDURE DIVISION.
-           COMPUTE N = FUNCTION IDXF + 1
+           COMPUTE N = FUNCTION MAX(D1 D2) + 1
            DISPLAY N
            STOP RUN.
        END PROGRAM MAINP.

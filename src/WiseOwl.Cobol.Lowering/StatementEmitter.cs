@@ -248,11 +248,11 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     // ── DISPLAY / MOVE / arithmetic ──────────────────────────────────────────────────────────────────────────
     public Lowered Visit(BoundDisplay n) => Lowered.Through(_acceptDisplay.EmitDisplay(n));
     public Lowered Visit(BoundMove n) => Lowered.Through(_move.Emit(n));
-    public Lowered Visit(BoundAddTo n) => Lowered.Through(_arith.EmitInPlace(n.Targets, "+", n.Addends, n.SizeError));
-    public Lowered Visit(BoundAddGiving n) => Lowered.Through(_arith.EmitGiving(n.Targets, rcv => _num.Fold(n.Addends, rcv), n.SizeError));
-    public Lowered Visit(BoundSubtractFrom n) => Lowered.Through(_arith.EmitInPlace(n.Targets, "-", n.Minuends, n.SizeError));
-    public Lowered Visit(BoundSubtractGiving n) => Lowered.Through(_arith.EmitGiving(n.Targets, rcv => _num.Combine(_num.Render(n.From, rcv), "-", _num.Fold(n.Minuends, rcv), rcv), n.SizeError));
-    public Lowered Visit(BoundMultiplyBy n) => Lowered.Through(_arith.EmitInPlace(n.Targets, "*", [n.A], n.SizeError));
+    public Lowered Visit(BoundAddTo n) => Lowered.Through(_arith.EmitSumInPlace(n.Targets, "+", n.Addends, n.SizeError));
+    public Lowered Visit(BoundAddGiving n) => Lowered.Through(_arith.EmitGiving(n.Targets, (rcv, binary) => _num.Sum(n.Addends, rcv, binary), n.SizeError));
+    public Lowered Visit(BoundSubtractFrom n) => Lowered.Through(_arith.EmitSumInPlace(n.Targets, "-", n.Minuends, n.SizeError));
+    public Lowered Visit(BoundSubtractGiving n) => Lowered.Through(_arith.EmitGiving(n.Targets, (rcv, binary) => _num.Difference(n.From, n.Minuends, rcv, binary), n.SizeError));
+    public Lowered Visit(BoundMultiplyBy n) => Lowered.Through(_arith.EmitMultiplyInPlace(n.Targets, n.A, n.SizeError));
     public Lowered Visit(BoundMultiplyGiving n) => Lowered.Through(_arith.EmitMultiplyGiving(n.Targets, n.A, n.B, n.SizeError));
     public Lowered Visit(BoundDivideInto n) => Lowered.Through(_arith.EmitDivide(n.Targets, null, n.Divisor, n.SizeError));
     public Lowered Visit(BoundDivideGiving n) => Lowered.Through(_arith.EmitDivide(n.Targets, n.Dividend, n.Divisor, n.SizeError));

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.3-1",
  "rule-digest": "e5009c8788d0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Lowering/EmitterState.cs#ExplicitTransferOut",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Lowering/EmitterState.cs#ExplicitTransferOutNodes",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb1148_perform_exit_paragraph_go_to_next; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph",
- "notes": "Own verdict from the read lineage-reads-2002/x-35.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-14.6.3-1, witnessed at 2002 by the cases test-ref names. The read: The 1985 rule word for word ('for example' becomes 'such as'). 2023 says 'procedure' for 'paragraph', a widening that keeps the paragraph case. The 1985 record is KEPT to GR-14.6.3-1, and that row's three tests match at --std 2002. Cited: §2002:14.5.3 GR1."
+ "notes": "Own verdict from the read lineage-reads-2002/x-35.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-14.6.3-1, witnessed at 2002 by the cases test-ref names. The read: The 1985 rule word for word ('for example' becomes 'such as'). 2023 says 'procedure' for 'paragraph', a widening that keeps the paragraph case. The 1985 record is KEPT to GR-14.6.3-1, and that row's three tests match at --std 2002. Cited: §2002:14.5.3 GR1. retired-witness: src/WiseOwl.Cobol.Lowering/EmitterState.cs#ExplicitTransferOut (ExplicitTransferOut is now EmitterState.ExplicitTransferOutNodes (kb/Work PB7884))"
 }

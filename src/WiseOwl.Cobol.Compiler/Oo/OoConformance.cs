@@ -45,13 +45,13 @@ public static class OoConformance
             }
     }
 
-    /// <summary>⛔ THE RULES OF A CLASS WITH SEVERAL SUPERCLASSES, asked of each half (§2023:11.4) of every class
-    /// whose INHERITS clause names more than one class, once every formal has resolved. For each method-name, the methods it
+    /// <summary>⛔ THE RULES OF A CLASS THAT INHERITS SEVERAL METHODS OF ONE NAME, asked of each half (§2023:11.4) of every class
+    /// with an INHERITS clause, once every formal has resolved. For each method-name, the methods it
     /// is inherited as are the DISTINCT methods each superclass resolves it to (§2023:9.3.6 over that superclass's lineage):
     /// one method reached through two intermediate superclasses (a diamond) is one method.
     /// <list type="bullet">
     /// <item>§2023:11.3.3 SR6: "If two or more different methods with the same name are inherited, none of them may be specified
-    /// with the FINAL clause."</item>
+    /// with the FINAL clause." One superclass brings two where it declared a method of another method resolution signature than one it inherits.</item>
     /// <item>§2002:11.2.2 SR7: when no one of them conforms to all the others (the §2023:9.3.8.2.3 rule set,
     /// <see cref="MethodConformanceMismatches"/>), "a method with the same method-name shall be declared in this class". 2014
     /// and 2023 dropped the syntax rule and keep its ground, §2023:9.3.9: "The interface of a subclass shall always conform to
@@ -63,7 +63,7 @@ public static class OoConformance
     {
         foreach (var cls in table.ClassDefinitions)
         {
-            if (cls.Superclasses.Count < 2) continue;
+            if (cls.Superclasses.Count == 0) continue;
             foreach (bool factory in new[] { false, true })
             {
                 var keys = cls.Lineage().Skip(1).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey).Distinct();
@@ -71,18 +71,21 @@ public static class OoConformance
                 {
                     var inherited = cls.Superclasses.Select(s => MethodRoster.Of(s, factory).Find(key)).OfType<OoMethodSymbol>()
                         .Distinct(ReferenceEqualityComparer.Instance).Cast<OoMethodSymbol>().ToList();
-                    if (inherited.Count < 2) continue;
+                    // SR6 asks every method the class inherits: a superclass has a second one of the name where it declared one of another method resolution signature.
+                    var different = cls.Superclasses.SelectMany(s => MethodRoster.Of(s, factory).Candidates(key)).Distinct(ReferenceEqualityComparer.Instance).Cast<OoMethodSymbol>().ToList();
+                    if (different.Count < 2) continue;
                     var own = MethodRoster.Of(cls, factory).FindOwn(key);
                     using var at = edition.At(own is not null ? sources.Of(own) : sources.Of(cls).classIdParagraph().className(1));
                     string kind = factory ? "factory method" : "method";
-                    string owners = string.Join(" and ", inherited.Select(m => $"'{m.Owner.DisplayName}'.'{m.DisplayName}'"));
-                    if (inherited.Any(m => m.IsFinal))
+                    static string Named(IEnumerable<OoMethodSymbol> methods) => string.Join(" and ", methods.Select(m => $"'{m.Owner.DisplayName}'.'{m.DisplayName}'"));
+                    string owners = Named(inherited);
+                    if (different.Any(m => m.IsFinal))
                         edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                            $"class '{cls.DisplayName}' inherits the different {kind}s {owners}, one of them FINAL; if two or more different "
+                            $"class '{cls.DisplayName}' inherits the different {kind}s {Named(different)}, one of them FINAL; if two or more different "
                             + "methods with the same name are inherited, none of them may be specified with the FINAL clause ("
                             + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2014: "§2014:11.3.2 SR6"))
                             + ")");
-                    if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption
+                    if (inherited.Count < 2 || !edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption
                     if (own is null)
                     {
                         if (!inherited.Any(one => inherited.All(other => ReferenceEquals(one, other)
@@ -177,8 +180,13 @@ public static class OoConformance
             foreach (var iface in closure)
                 foreach (var proto in table.Names.AllPrototypes(iface))
                 {
-                    var impl = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key
-                    if (impl is null)
+                    // The CLR member of the name is the first method's, whichever of the class's methods an invocation then binds (MethodInvocation).
+                    var presented = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key
+                    // Every method of the class's interface is in it (§2023:9.3.8.2.1), so the prototype has its method when one of them conforms to it: the first
+                    // in the order method resolution inspects them, and the one a diagnostic is about where none does.
+                    var impl = presented is null ? null : MethodRoster.Of(cls, factory).Candidates(proto.RosterKey) is { Count: > 1 } several
+                        ? several.FirstOrDefault(m => !Mismatches(cls, iface, m, proto).Any()) ?? presented : presented;
+                    if (impl is null || presented is null)
                     {
                         // A skeleton whose superclass is a parameter-name inherits the ACTUAL's methods, known only in an
                         // expansion (§2023:9.3.8.2.4): a prototype it does not define may be the actual's, so the missing-method
@@ -198,7 +206,7 @@ public static class OoConformance
                     // at the class that must implement the prototype, as the not-implemented one above does.
                     ParserRuleContext at = impl.Origin is OoSymbolOrigin.Source ? sources.Of(impl) : sources.Of(cls).classIdParagraph().className(0);
                     using (edition.At(at))
-                        foreach (var err in MethodConformanceMismatches(table, edition.Edition, impl, proto, $"the '{iface.DisplayName}' prototype", cls.Name, iface.Name))
+                        foreach (var err in Mismatches(cls, iface, impl, proto))
                         {
                             conforms = false;
                             edition.Error(DiagnosticCatalog.InterfaceNotImplemented, $"class '{cls.DisplayName}', method '{impl.SourceName}': {err}");
@@ -210,15 +218,18 @@ public static class OoConformance
                     // the two C# TYPES the returns project to, not about their COBOL descriptions: two ACTIVE-CLASS
                     // returns have the same description whatever classes they were written in (the pair rule is
                     // MethodConformanceMismatches's) yet project to different types (the class's own, the prototype's
-                    // owner-less CobolObject).
-                    bool covariant = impl.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } rp
+                    // owner-less CobolObject). The method's member has the type of the root of its override chain.
+                    bool covariant = presented.OverriddenRoot.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } rp
                         && proto.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } prp
                         && rp.Carrier != prp.Carrier;
                     // Two names fixed by built assemblies (OoMethodSymbol.HasFixedClrName) may differ; every other pair shares its slot's.
-                    if (covariant || impl.ClrName != proto.ClrName)
-                        adapters.Add(new AdapterPair(cls, iface, proto, impl, factory));
+                    if (covariant || presented.ClrName != proto.ClrName || presented.TakesInvocation != proto.TakesInvocation)
+                        adapters.Add(new AdapterPair(cls, iface, proto, presented, factory));
                 }
         }
+
+        IEnumerable<string> Mismatches(OoClassSymbol cls, OoInterfaceSymbol iface, OoMethodSymbol m, OoMethodSymbol proto) =>
+            MethodConformanceMismatches(table, edition.Edition, m, proto, $"the '{iface.DisplayName}' prototype", cls.Name, iface.Name);
     }
 
     /// <summary>§2023:9.3.8.2.3 GR8: "The presence or absence of the OPTIONAL phrase is the same for corresponding
@@ -257,11 +268,11 @@ public static class OoConformance
     /// <param name="interface1">The name of the class or interface whose interface is interface-1 (the conforming side).</param>
     /// <param name="interface2">The name of the class or interface whose interface is interface-2.</param>
     /// <summary>A rule of the conformance between interfaces as the edition in force numbers it: §2023:9.3.8.2.3 GRn, §2002:9.3.7.1.2
-    /// GRn, §2014:9.3.8.1.2 item n (the 2014 transcription prints the list without a rule catalog), <paramref name="rule"/> being
+    /// GRn, §2014:9.3.8.1.2 GRn, <paramref name="rule"/> being
     /// the number and any sub-item letter (<c>9a</c>). Every edition from COBOL-2002 numbers the same nine conditions alike;
     /// COBOL-85 has no object orientation, so its arm is the 2023 rule.</summary>
     private static string ConformanceRule(EditionInfo edition, string rule) => edition.CiteRule(
-        $"§2023:9.3.8.2.3 GR{rule}", $"§2023:9.3.8.2.3 GR{rule}", y2002: $"§2002:9.3.7.1.2 GR{rule}", y2014: $"§2014:9.3.8.1.2 item {rule}");
+        $"§2023:9.3.8.2.3 GR{rule}", $"§2023:9.3.8.2.3 GR{rule}", y2002: $"§2002:9.3.7.1.2 GR{rule}", y2014: $"§2014:9.3.8.1.2 GR{rule}");
 
     internal static IEnumerable<string> MethodConformanceMismatches(OoClassTable table, EditionInfo edition, OoMethodSymbol m1,
         OoMethodSymbol m2, string counterpart, string interface1, string interface2)

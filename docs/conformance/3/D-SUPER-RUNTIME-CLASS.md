@@ -7,7 +7,7 @@
   at runtime, of the object on which the method is invoked", and the restricted search of GR3 is a binding of that clause, so
   the three editions are read alike. The search runs over the runtime class's lineage in the §2002:9.3.5 GRL2.2 order
   (`OoClassSymbol.Lineage`, depth-first, left to right, a class reached twice taking its first place), skipping the containing
-  class and every subclass of it (`OoClassSymbol.SuperSearchAnswer`). `object-class-name-1 OF SUPER` is GR4's search, over
+  class and every subclass of it (`OoClassSymbol.SuperSearchMethods`). `object-class-name-1 OF SUPER` is GR4's search, over
   object-class-name-1's methods only, and does not depend on the runtime class. In a lineage of single superclasses, and on a
   diamond's first arm, the answer is the containing class's superclass's method whatever the runtime class:
   `P58DD INHERITS FROM P58DB P58DC`, both inheriting P58DA, has the lineage P58DD P58DB P58DA P58DC, so P58DB's `SUPER "M"`

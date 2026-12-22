@@ -782,6 +782,24 @@ def case_12_an_own_verdict_from_a_pointer_is_written_and_audited_like_a_kept_rec
                                                                 [s], w, lin), [])
     expect("a stored own verdict of a rule that grants a form, witnessed at the edition by a diagnosis ALONE, is reported",
            any("only a diagnosis" in e for e in R.stored_errors(ED, [{**rec, "test-ref": refusal}], [s], w, lin)))
+    # kb/Work PB7883: what any own verdict of the edition may rest on. The host tests are read from the repository's own.
+    at2002 = "conformance-test:RunUnitScopeHostTests.ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData"
+    named = "conformance-test:LeapSecondReportedSecondsPinTests.ReportedSeconds_On_2002_LastTickBeforeLeapSecond_NeverExceeds59"
+    unnamed = "unit:InstanceFileFinalizerTests.AnUnreachableObjectsFile_IsClosedInItsOwnRunUnit_BeforeTheNextOpen"
+
+    def held(**fields):
+        return R.stored_errors(ED, [{**rewritten, **fields}], [s], w, lin)
+    expect.equal("a host test whose InlineData rows, or whose name, state 2002 witnesses a 2002 own verdict",
+                 (held(**{"test-ref": at2002}), held(**{"test-ref": named})), ([], []))
+    expect("a host test that states no 2002, and one that does not exist, witness none",
+           all(any("does not name 2002" in e for e in held(**{"test-ref": ref}))
+               for ref in (unnamed, "unit:NoSuchTests.NoSuchMethod")))
+    expect.equal("beside a witness of either kind it is only more evidence",
+                 (held(**{"test-ref": f"{rec['test-ref']}; {unnamed}"}), held(**{"test-ref": f"{at2002}; {unnamed}"})), ([], []))
+    expect("a case that does not run at 2002 is reported beside a host test that does (the row claims it)",
+           any("names no conformance" in e for e in held(**{"test-ref": f"{at2002}; conformance:cases/X/gone"})))
+    expect.equal("an own verdict with a derivation of its own owes no test-ref (audit_derivations.py judges it)",
+                 held(**{"test-ref": "", SCHEMA.derivation.field: f"docs/CONFORMANCE.md#DRV-{ids['ok']}"}), [])
     plan = R.widen_plan(ED, R.unwitnessed([], list(got.values()), SCHEMA), w, lin)
     expect.equal("widen plans the own verdicts blocked only by their evidence, as it plans the KEPT-refused rows",
                  sorted((r["rule-id"], r["for"]) for r in plan["rows"]),

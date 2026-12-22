@@ -290,8 +290,8 @@ public static class CobolTable
     /// COMPARISON STILL REACHES THE STATEMENT GUARD.
     /// </summary>
     /// <remarks>
-    /// <para>The sort is <c>OrderBy</c> with a <see cref="Comparison{T}"/> — stable, which is what §2023:14.9.40.4
-    /// GR19c/GR3c require of equal keys. But the framework's array sort CATCHES anything a comparer throws and
+    /// <para>The sort is an index sort with a <see cref="Comparison{T}"/>, a tie broken by the order before — stable, which is what
+    /// §2023:14.9.40.4 GR19c/GR3c require of equal keys. But the framework's array sort CATCHES anything a comparer throws and
     /// re-throws it as <see cref="InvalidOperationException"/> "Failed to compare two elements in the array",
     /// on the assumption that a throwing comparer is an inconsistent one. A COBOL comparer is not: §2023:14.9.40.4
     /// GR8 makes a key comparison follow the relation-condition rules, and §2023:14.6.13.2 GR2 makes REFERENCING a
@@ -315,16 +315,20 @@ public static class CobolTable
     [GeneratedCodeCallable]
     public static void SortInPlace<T>(Span<T> occurrences, Comparison<T> compare)
     {
-        T[] sorted;
+        T[] before = occurrences.ToArray();
+        int[] order = [.. Enumerable.Range(0, before.Length)];
         try
         {
-            sorted = [.. occurrences.ToArray().OrderBy(e => e, Comparer<T>.Create(compare))];
+            // An index sort: a tie keeps the order before (GR3 c), and an element the array sort compares with itself (its pivot)
+            // uses no key's content, so it cannot set the incompatible-data condition of a key no two elements are compared on
+            // (§2023:14.6.13.2).
+            Array.Sort(order, (x, y) => x == y ? 0 : compare(before[x], before[y]) is var c and not 0 ? c : x - y);
         }
         catch (InvalidOperationException ex) when (ex.InnerException is CobolFatalException fatal)
         {
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(fatal).Throw();
             throw;   // unreachable — Throw() does not return; present because the compiler cannot know that
         }
-        sorted.CopyTo(occurrences);
+        for (int i = 0; i < order.Length; i++) occurrences[i] = before[order[i]];
     }
 }

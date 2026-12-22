@@ -3,6 +3,6 @@
  "rule-digest": "a31e6519577b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder",
- "test-ref": "conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/g2mid01-override-same-name-superclass",
- "notes": "§2014:9.3.5.1. Binding by the declared class of the reference would print I AM X twice instead of I AM Y then I AM X."
+ "test-ref": "conformance:cases/11.7-METHOD-ID/pb7811_redefined_and_overridden_methods; conformance:cases/11.7-METHOD-ID/pb7811_redefinition_by_signature",
+ "notes": "§2014:9.3.5.1. Binding by the declared class of the reference would print I AM X twice instead of I AM Y then I AM X. retired-witness: conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/g2mid01-override-same-name-superclass (its OVERRIDE of another signature is legal at COBOL-2002 only, §2014:11.7.2 SR3)"
 }

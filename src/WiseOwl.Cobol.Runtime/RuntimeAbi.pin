@@ -7,7 +7,7 @@
 # Each raises the counters in Directory.Build.props <Version> and RuntimeAbi.cs and has the test write the hashes.
 # Two branches that both changed this file conflict in plain git (kb/Work PB5110): take main's file, re-apply this
 # branch's own bump (the commands above) and let the test measure the merged tree; never merge the hashes by hand.
-runtime-major 50
-runtime-hash 46D0DDC1E39F2E10
+runtime-major 51
+runtime-hash AE82CE26D18671D2
 call-abi 7
-boundary-hash 7E9FD9CAA8D5A7D5
+boundary-hash AEC8CB354D477964

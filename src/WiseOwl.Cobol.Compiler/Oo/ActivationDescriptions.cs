@@ -137,7 +137,7 @@ public static class ActivationDescriptions
             // §2023:8.5.2.1 Table 2's category name (match rule 3 c)'s coarse half; the PICTURE identity in
             // ElementaryClauses separates every finer distinction), in the compiler's ONE spelling.
             Category = ItemCategory.CategoryName(p),
-            // The clause identity compares representations: COMP and BINARY are one usage here (UsageFamilies.Representation).
+            // COMP and BINARY are one usage here (UsageFamilies.Representation); the phrases are the clause identity's.
             Usage = UsageFamilies.Representation(p.Usage).ToString(),
             Clauses = clauses,
             ClausePhrases = phrases,
@@ -154,6 +154,20 @@ public static class ActivationDescriptions
             BinaryWidth = MoveTable16.IsBinaryWidth(item),
         };
     }
+
+    /// <summary>One parameter's or returning item's part of a method resolution signature (§2023:9.3.5.3 6), §2014:9.3.5.2 6)): the clauses the
+    /// item is described with, as the §2023:9.3.6 match compares them. A group carries none of them, so every group of one category has
+    /// one text, whatever its size, and never the text of an elementary item; an object reference has its USAGE clause's class or
+    /// interface, FACTORY and ONLY. An item with no crossing form is told apart by its category alone. An external locale identification is written without regard to
+    /// case, because an external-locale-name and a literal value of one spelling are the same one (<see cref="LocaleIdentification.SameExternalIdentification"/>); two literal values that
+    /// differ in case alone are not, and the conformance of the two methods refuses that pair.</summary>
+    public static string SignatureOf(DataItem item, EditionInfo edition) => Of(item, classes: null, edition) switch
+    {
+        null => "?",
+        { Shape: ActivationShape.ObjectReference } o => $"object {o.ObjectKind} {o.ObjectName} {(o.Factory ? "factory" : "")} {(o.Only ? "only" : "")}",
+        var d => $"{d.Category} {d.Clauses} {d.Aligned} {(d.AnyLength ? "any" : "")} "
+            + (d.LocaleExternal is { } locale ? CobolNames.Fold(locale) : ""),
+    };
 
     /// <summary>The type identity of a WEAKLY-typed group — one described with a TYPE clause, or subordinate to one, whose type
     /// declaration is not strong (<see cref="StrongTypeModel.TypeIdentityKey(DataItem, EditionInfo)"/>), null for an untyped
@@ -178,18 +192,57 @@ public static class ActivationDescriptions
     {
         var described = Of(item, classes: null, edition);
         if (described is not { Shape: ActivationShape.AlphanumericGroup }) return described;
-        int length = described.Positions;
+        return AsElementary(item, described.Positions, ActivationShape.AsIfElementaryGroup);
+    }
+
+    /// <summary>The elementary item <c>PIC X(<paramref name="length"/>) USAGE DISPLAY</c> with none of the other clauses, which an alphanumeric group
+    /// of that length is equivalent to (§2023:9.3.8.2.3).</summary>
+    private static ActivationDescription AsElementary(DataItem item, int length, ActivationShape shape)
+    {
         var asIf = new PicInfo(PicCategory.Alphanumeric, Usage.Display, length, Digits: 0, Scale: 0, Signed: false);
         var picture = PictureClauseIdentity.Of(new string('X', length), '$', "$", decimalPointIsComma: false);
         return new ActivationDescription
         {
-            Shape = ActivationShape.AsIfElementaryGroup,
+            Shape = shape,
             Category = ActivationCategory.Alphanumeric,
             Usage = nameof(Usage.Display),
             Clauses = ClausesOf(item, asIf, picture.Key, Invariant(length)),
             ClausePhrases = PhrasesOf(item, asIf, picture.Phrases(), AlignedIdentity.Absent),
             AnyLengthClauses = ClausesAtAnyLength(item, asIf, "X"),
             Positions = length,
+        };
+    }
+
+    /// <summary>⛔ WHETHER TWO CONFORMING METHODS OF ONE NAME CAN HAVE DIFFERENT METHOD RESOLUTION SIGNATURES AT <paramref name="item"/>, a parameter or a
+    /// returning item that is no object reference, and which of the two forms it has: the one statement of it, read by the method ABI
+    /// (<see cref="OoMethodSymbol.TakesInvocation"/>) and by the match with the other form (<see cref="OfOtherKind"/>). The conformance between interfaces asks both
+    /// items for every clause the signature consists of (§2023:9.3.8.2.3 rules 3 and 6; §2023:9.3.5.3 6)) and rules 1 and 8 for the passing mode and the OPTIONAL
+    /// phrase, so one difference is left: "An alphanumeric group item that is not strongly typed is, for the purpose of conformance checking, considered to be equivalent
+    /// to an elementary alphanumeric data item of the same length". The answer is <see cref="MethodInvocation.GroupKind"/> for such a group,
+    /// <see cref="MethodInvocation.ElementaryKind"/> for an elementary item described exactly as the one it is equivalent to, and
+    /// <see cref="MethodInvocation.OnlyKind"/> for every other item. It is a fact of the method ABI, so it is the same at every edition: the newest
+    /// one's clauses are asked, which are all of them.</summary>
+    public static char KindOf(DataItem item)
+    {
+        if (Of(item, classes: null, EditionInfo.Latest) is not { } described) return MethodInvocation.OnlyKind;
+        if (described.Shape is ActivationShape.AlphanumericGroup) return MethodInvocation.GroupKind;
+        return described.Shape is ActivationShape.Elementary && !item.Justified
+            && described.Clauses == AsElementary(item, described.Positions, ActivationShape.Elementary).Clauses
+            ? MethodInvocation.ElementaryKind : MethodInvocation.OnlyKind;
+    }
+
+    /// <summary>The parameter of the other kind (<see cref="KindOf"/>) a conforming method of the name can have where <paramref name="formal"/> stands, for the
+    /// §2023:9.3.6 match of an argument with it, or null when every conforming method describes it alike.</summary>
+    public static ActivationDescription? OfOtherKind(OoFormal formal, EditionInfo edition)
+    {
+        if (formal.ByValue || Of(formal.Item, classes: null, edition) is not { } described) return null;
+        return KindOf(formal.Item) switch
+        {
+            MethodInvocation.GroupKind => With(AsElementary(formal.Item, described.Positions, ActivationShape.Elementary) with { Table16 = Table16Category.Alphanumeric },
+                formal.Optional, byValue: false),
+            MethodInvocation.ElementaryKind => With(new ActivationDescription { Shape = ActivationShape.AlphanumericGroup, Category = ActivationCategory.Alphanumeric,
+                Positions = described.Positions }, formal.Optional, byValue: false),
+            _ => null,
         };
     }
 
@@ -468,7 +521,7 @@ public static class ActivationDescriptions
         string dynamic = item.IsDynamicLength
             ? string.Create(CultureInfo.InvariantCulture, $"|DYNAMIC LENGTH {item.DynMaxSize} {DynamicLengthStructure.KeyOf(item.DynStructure)}") : "";
         return string.Create(CultureInfo.InvariantCulture,
-            $"USAGE {UsageFamilies.Representation(p.Usage)}|SIGN {(p.Signed ? "S" : "U")} {p.SignKind}|DIGITS {p.Digits}.{p.Scale}|LENGTH {length}"
+            $"USAGE {UsageSpecification.Of(p).Key}|SIGN {(p.Signed ? "S" : "U")} {p.SignKind}|DIGITS {p.Digits}.{p.Scale}|LENGTH {length}"
             + $"|{(item.BlankWhenZero ? "BLANK WHEN ZERO" : "-")}|{(item.Justified ? "JUSTIFIED" : "-")}"
             + $"{dynamic}|PICTURE {picture}{locale}");
     }
@@ -485,7 +538,7 @@ public static class ActivationDescriptions
     {
         List<string> phrases = [.. picture];
         if (item.IsAnyLength) phrases.Add("ANY LENGTH");
-        phrases.Add("USAGE " + UsageFamilies.UsageWord(p.Usage));
+        phrases.Add("USAGE " + UsageFamilies.UsageWord(p.Usage) + UsageSpecification.Of(p).PhraseWords);
         if (p.Signed && SignPhrase(p.SignKind) is { } sign) phrases.Add(sign);
         if (item.BlankWhenZero) phrases.Add("BLANK WHEN ZERO");
         if (item.Justified) phrases.Add("JUSTIFIED");

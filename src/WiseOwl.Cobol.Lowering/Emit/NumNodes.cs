@@ -280,6 +280,10 @@ internal readonly struct NumNodes(EmitBuilder b)
         b.Call(RuntimeRefs.CobolExact.PowReal, null, exact, exponent, taken, Flag(negativeBaseRealRoots));
     /// <summary><c>CobolExact.FromBinary64</c>.</summary>
     public EmitExpr ExactFromBinary64(EmitExpr real) => b.Call(RuntimeRefs.CobolExact.FromBinary64, null, real);
+    /// <summary><c>CobolExact.FromStandardFloat</c>.</summary>
+    public EmitExpr ExactFromStandardFloat(EmitExpr real) => b.Call(RuntimeRefs.CobolExact.FromStandardFloat, null, real);
+    /// <summary><c>(exact).AsSumOperand(binaryResultants)</c>.</summary>
+    public EmitExpr ExactAsSumOperand(EmitExpr exact, bool binaryResultants) => b.Call(RuntimeRefs.CobolExact.AsSumOperand, exact, Flag(binaryResultants));
     /// <summary><c>CobolExact.FromApproximation</c>.</summary>
     public EmitExpr ExactFromApproximation(EmitExpr real) => b.Call(RuntimeRefs.CobolExact.FromApproximation, null, real);
     /// <summary><c>FloatResultant.FromExact</c> / <c>FromExactOrRaise</c>: the final transfer of an exact value into a float receiver.</summary>

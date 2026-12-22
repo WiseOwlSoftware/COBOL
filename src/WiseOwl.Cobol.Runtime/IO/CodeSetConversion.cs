@@ -115,6 +115,10 @@ public sealed class CodeSetConversion
     /// assigns to this unit (U+009F under CCSID 37, DEL under ISO/IEC 646) reads back as HIGH-VALUE.</summary>
     public char HighUnit => (char)(_toNative.Length - 1);
 
+    /// <summary>The code unit a character of the set is written as (GR6 b). Asked only of a character <see cref="Represents"/>
+    /// answers true for.</summary>
+    internal char MediumUnit(char native) => native == NativeCollatingSequence.HighValue ? HighUnit : _toMedium[native];
+
     /// <summary>True when <paramref name="record"/> holds at least one character this coded character set does
     /// not represent (<see cref="Represents"/>) — GR6 b cannot replace it, so the output statement is
     /// unsuccessful. The ONE predicate behind '91' (and '71' / '09' on a line sequential file) for a file with
