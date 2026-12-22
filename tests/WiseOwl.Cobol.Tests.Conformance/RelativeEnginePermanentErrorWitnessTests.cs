@@ -147,10 +147,29 @@ public sealed class RelativeEnginePermanentErrorWitnessTests
                     READ RV.
                     DISPLAY "READ4 " FS.
                     PERFORM READ-3000.
+                    START RV KEY = RK.
+                    DISPLAY "START " FS.
+                    READ RV NEXT.
+                    DISPLAY "NEXT " FS.
+                    MOVE "CHANGED " TO RVR.
+                    REWRITE RVR.
+                    DISPLAY "REWRITE " FS.
+                    DELETE RV.
+                    DISPLAY "DELETE " FS.
+                    MOVE 3005 TO RK.
+                    WRITE RVR.
+                    DISPLAY "WRITE " FS.
+                    UNLOCK RV.
+                    DISPLAY "UNLOCK " FS.
+                    OPEN I-O RV.
+                    DISPLAY "OPEN " FS.
                     CLOSE RV.
                     DISPLAY "CLOSE " FS.
                     OPEN I-O RV.
                     PERFORM READ-3000.
+                    DISPLAY RVR.
+                    MOVE 3005 TO RK.
+                    READ RV INVALID KEY DISPLAY "NO RECORD 3005".
                     CLOSE RV.
                     STOP RUN.
                 READ-3000.
@@ -159,7 +178,8 @@ public sealed class RelativeEnginePermanentErrorWitnessTests
                     DISPLAY "READ3000 " FS.
                 """);
             Assert.True(ok, detail);
-            Assert.Equal("READ3000 00\nUSE 30\nREAD4 30\nUSE 30\nREAD3000 30\nCLOSE 00\nREAD3000 00", stdout);
+            Assert.Equal("READ3000 00\nUSE 30\nREAD4 30\nUSE 30\nREAD3000 30\nUSE 30\nSTART 30\nUSE 30\nNEXT 30\nUSE 30\nREWRITE 30\nUSE 30\nDELETE 30\n"
+                + "USE 30\nWRITE 30\nUSE 30\nUNLOCK 30\nUSE 30\nOPEN 30\nCLOSE 00\nREAD3000 00\n3000AAAA\nNO RECORD 3005", stdout);
         }
         finally { File.Delete(host); }
     }

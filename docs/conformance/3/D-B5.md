@@ -11,7 +11,10 @@
   letter) to boolean zero, then aligns with zero fill or truncation to the right (left, under JUSTIFIED). It is the
   rule the operators already apply and the rule an ACCEPT into a boolean item applies (§2023:14.9.1.4 GR1,
   `AcceptSource.DeviceBoolean`), so DISPLAY of the item and the operators over it agree for both usages (USAGE DISPLAY
-  `PIC 1` and USAGE BIT) and every other character store inherits it. GnuCOBOL 3.2 gives no precedent (probed: it
+  `PIC 1` and USAGE BIT) and every other character store inherits it. **At COBOL-2002 the MOVE checks the content first:** §2002:14.8.24.3 GR4d sets
+  EC-DATA-INCOMPATIBLE when the content of the sending operand "would result in a false value in a boolean class condition",
+  with an undefined result, so with the condition checked a MOVE of "1X2" to a boolean item raises, and unchecked it converts as
+  above. The 2014 and 2023 texts have no such rule (`DialectBehavior.MoveToBooleanContentUnchecked`). GnuCOBOL 3.2 gives no precedent (probed: it
   warns that USAGE BIT is not implemented and stores a `PIC 1(5)` item in one byte, and its USAGE DISPLAY `PIC 1` moves
   text as a number, right-aligning `"101"` as `00101` against §2023:14.6.8.6's zero fill to the right); IBM Enterprise COBOL
   has no boolean category. The paths that deposit characters into a boolean item and now convert: the elementary
