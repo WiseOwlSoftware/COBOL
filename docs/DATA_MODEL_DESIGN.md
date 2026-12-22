@@ -1792,7 +1792,8 @@ grammar (`STRONG` token + `typedefClause`; `EditionGateHints.TypedefClause` → 
 itself strongly typed) + `IsStrongGroup`/`IsStronglyTyped` + the static `SameType(a,b)` — ISO §2023:8.5.3.1 exactly:
 declaration EQUIVALENCE (same type-name, same EXTERNAL/STRONG presence, corresponding elementary items at the same
 relative position and length with the same ALIGNED / BLANK WHEN ZERO / DYNAMIC LENGTH / JUSTIFIED / PICTURE / SIGN /
-SYNCHRONIZED / USAGE clauses), plus the same relative position and length for a SUBORDINATE pair. USE gates → **1533**: `CheckStrongMove` in `BindMove` (§2023:14.9.25.3 SR2),
+SYNCHRONIZED / USAGE clauses; the lists of §2002:8.5.3 and §2014:8.5.3 have no ALIGNED, `EditionInfo.ClauseIdentityComparesAligned`),
+plus the same relative position and length for a SUBORDINATE pair. USE gates → **1533**: `CheckStrongMove` in `BindMove` (§2023:14.9.25.3 SR2),
 the strong-group same-type check in the ONE `CheckedRelational` chokepoint (§2023:8.8.4.2.3 SR1 — so it also covers
 EVALUATE/PERFORM UNTIL/SEARCH WHEN), a strong-group guard in `CheckClassConditionOperand` (§2023:8.8.4.4.3 SR1). DECL gates
 → **1532**: SR6 at clone time in `ExpandType` (level-1-or-under-strong; also catches SR7's 77→group), SR3/SR4 in a

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -11,16 +12,18 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// carried on <see cref="PicInfo.Clause"/>.</summary>
 public static class DescriptionClauses
 {
-    /// <summary>ALIGNED (§2023:13.18.1) and DYNAMIC LENGTH with its LIMIT phrase and its structure's definition (§2023:13.18.19; the name never, DESIGN-external-repository §6.4), asked of
+    /// <summary>ALIGNED (§2023:13.18.1), at an edition whose lists name it
+    /// (<see cref="EditionInfo.ClauseIdentityComparesAligned"/>), and DYNAMIC LENGTH with its LIMIT phrase and its structure's definition (§2023:13.18.19; the name never, DESIGN-external-repository §6.4), asked of
     /// both sides; null when they agree. Comparing neither would let <c>PIC 1(8) USAGE BIT ALIGNED</c> cross BY REFERENCE into
     /// <c>PIC 1(8) USAGE BIT</c>, and <c>PIC X DYNAMIC LENGTH</c> override <c>PIC X</c>. The activation and
     /// pair-mode relations read both clauses from the description's clause key (<c>ActivationDescriptions</c>), and this
     /// predicate is the §2023:8.5.3.1 profile compare's (<see cref="StrongTypeModel"/>).</summary>
     /// <param name="x">The formal parameter (or the sending returning item / one type's item).</param>
     /// <param name="y">The argument (or the receiving returning item / the other type's item).</param>
-    public static string? AlignedOrDynamicLengthMismatch(DataItem x, DataItem y)
+    /// <param name="edition">The edition whose list of clauses is asked.</param>
+    public static string? AlignedOrDynamicLengthMismatch(DataItem x, DataItem y, EditionInfo edition)
     {
-        if (x.IsAligned != y.IsAligned)
+        if (edition.ClauseIdentityComparesAligned && x.IsAligned != y.IsAligned)
             return $"ALIGNED mismatch (the clause is specified for the {(x.IsAligned ? "formal" : "argument")} only — "
                 + "the corresponding items shall have the same ALIGNED clause)";
         if (x.IsDynamicLength != y.IsDynamicLength)
