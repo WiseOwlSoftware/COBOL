@@ -155,9 +155,10 @@ invokeTarget
     : objectReference
     ;
 
+// `literal-1 | identifier-2` (§2023:14.9.23.2), identifier-2 in any identifier format.
 invokeMethodName
     : literal
-    | refDataReference1=dataReference
+    | sendingIdentifier
     ;
 
 invokeUsing

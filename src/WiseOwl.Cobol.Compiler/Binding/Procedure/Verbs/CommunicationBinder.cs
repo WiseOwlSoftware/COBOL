@@ -116,7 +116,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
                new CdRule(statement, PathRule(clause, 1, "an input CD", "INPUT"), [CommunicationFormat.Input]));
         if (ResolveCommunicationCd(word, rule) is not { } cd) return BoundRejected.Reported(ctx.Edition);
         if (key is null) return new BoundCommunicationStatement(verb, cd, CommunicationAreaOf(cd)) { Path = path };
-        var keyOperand = host.Move.SendingOperand(key.sendingOperand(), $"{statement} KEY operand");
+        var keyOperand = host.SendingId.Bind(key.sendingOperand(), $"{statement} KEY operand");
         // §1985:XIV.3.2.3 SR4 and §1985:XIV.3.3.3 SR4: "Literal-1 or the content of the data item referenced by identifier-1 must be defined as alphanumeric";
         // an alphanumeric function-identifier is an identifier there (§1985:IV.4.3.8.3.3 SR3). The phrase is 85's alone
         // (communication-key-phrase-removed-2002), so the rule has no later row.
@@ -173,19 +173,19 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     internal BoundStatement BindSend(Core.CommunicationSendStatementContext s)
     {
         var cd = ResolveCommunicationCd(s.cobolWord(), SendRule);
-        BoundOperand? text = s.sendIdentifier() is { } written ? BindSendIdentifier(written) : null;
+        BoundOperand? text = s.sendingIdentifier() is { } written ? host.SendingId.Bind(written, "SEND FROM") : null;
         // SR2 asks a CLASS (§2002:A.2.6.2 SR2), so the refined numeric-edited member is read through Table 2's class column: a display
         // numeric-edited item is class alphanumeric (§2002:8.5.2), a national one class national.
         CobolClass? sendClass = text is null ? null : IntrinsicArgumentRules.ClassOf(text) is { } sent ? IntrinsicArgumentRules.TableTwoClass(sent) : null;
         if (sendClass is not (null or CobolClass.Alphanumeric)
             && !(ctx.Edition.Edition.AlphabeticIsAlphanumeric && sendClass is CobolClass.Alphabetic))
         {
-            using var at = ctx.Edition.At(s.sendIdentifier());
+            using var at = ctx.Edition.At(s.sendingIdentifier());
             if (Prints2002)
-                ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND FROM {WrittenSource.Of(s.sendIdentifier())}: the operand is not of class alphanumeric; "
+                ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND FROM {WrittenSource.Of(s.sendingIdentifier())}: the operand is not of class alphanumeric; "
                     + $"§2002:A.2.6.2 SR2: \"Identifier-1 shall reference a data item of class alphanumeric\", and SR7 asks a function-identifier the same.");
-            else if (s.sendIdentifier().functionCall() is not null)
-                ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND FROM {WrittenSource.Of(s.sendIdentifier())}: the function is not an alphanumeric "
+            else if (s.sendingIdentifier().functionCall() is not null)
+                ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND FROM {WrittenSource.Of(s.sendingIdentifier())}: the function is not an alphanumeric "
                     + $"function; {Citation(SendFunction)}");
         }
         var indicator = SendIndicator.None;
@@ -197,12 +197,12 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
             else if (ind.EGI() is not null) indicator = SendIndicator.EndOfGroup;
             else
             {
-                indicatorItem = BindSendDataOperand(ind.sendIdentifier());
+                indicatorItem = BindSendDataOperand(ind.sendingIdentifier());
                 // "a one-character integer without an operational sign" (§1985:XIV.3.6.3 SR2): an integer has no digit position right of the point, so a trailing P
                 // makes one, and "the scaling position character P is not counted in the size of the data item" (§1985:VI.5.9.4 GR8), so PIC 9P is one character.
                 if (!IsIntegerItem(indicatorItem, static pic => pic is { Digits: 1, Signed: false }))
                     using (ctx.Edition.At(ind))
-                        ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND WITH {WrittenSource.Of(ind.sendIdentifier())}: {Citation(SendIdentifier2)}");
+                        ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND WITH {WrittenSource.Of(ind.sendingIdentifier())}: {Citation(SendIdentifier2)}");
             }
         }
         if (s.sendAdvancingPhrase() is { } advancing) ScreenSendAdvancing(advancing);
@@ -215,25 +215,16 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         };
     }
 
-    /// <summary>⛔ IDENTIFIER-1, IDENTIFIER-2 AND IDENTIFIER-3 BIND THROUGH ONE DOOR: each is an identifier, so a function-identifier (§2002:8.4.2.1.1 Format 1,
-    /// through the one function door, which also asks COBOL-85's placement rule), an inline method invocation (Format 4: "Inline method invocation
-    /// references a temporary data item returned from invocation of a method", §2002:8.4.2.4) or a data reference. The rules of each position are then asked of
-    /// the operand it binds to.</summary>
-    private BoundOperand BindSendIdentifier(Core.SendIdentifierContext identifier) =>
-        identifier.functionCall() is { } call ? host.Intrinsic.IntrinsicOperand(call)
-        : identifier.inlineMethodInvocation() is { } invocation ? host.Oo.OoInlineInvocationOperand(invocation)
-        : host.Expr.FieldOperand(identifier.dataReference());
-
     /// <summary>⛔ ONE CAUSE, ONE REPORT: identifier-2 (SEND WITH) and identifier-3 (SEND ADVANCING) whose own binding
     /// drew an error (a function-identifier at COBOL-85, refused by the function door's placement rule) come back REFUSED, so the rule
     /// of the position, a property of a DATA ITEM (SR2's one-character integer, SR3's integer), is not asked of an operand that is
     /// none. Identifier-1 (SEND FROM) keeps its own rule: §1985:XIV.3.6.3 SR6 is written about a function-identifier there ("If
     /// identifier-1 is a function-identifier, it must reference an alphanumeric function"), the statement's own rule for that
     /// operand.</summary>
-    private BoundOperand BindSendDataOperand(Core.SendIdentifierContext identifier)
+    private BoundOperand BindSendDataOperand(Core.SendingIdentifierContext identifier)
     {
         int mark = ctx.Edition.ErrorsRecorded;
-        BoundOperand operand = BindSendIdentifier(identifier);
+        BoundOperand operand = host.SendingId.Bind(identifier, "SEND");
         return ctx.Edition.ErrorsRecorded == mark || operand is BoundOperandError ? operand
             : BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"SEND operand '{WrittenSource.Of(identifier)}'");
     }
@@ -245,7 +236,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     {
         if (advancing.literal() is { } literal)
             ScreenSendAdvancingLiteral(literal);
-        if (advancing.sendIdentifier() is not { } identifier) return;
+        if (advancing.sendingIdentifier() is not { } identifier) return;
         using var at = ctx.Edition.At(identifier);
         if (identifier.dataReference() is { } operand && operand.cobolWord() is { } word && ctx.Mnemonics.TryPeek(word, out _) && !ctx.Refs.DescribesOwnItem(operand)
             && ctx.Mnemonics.TryUse(word, out var system))

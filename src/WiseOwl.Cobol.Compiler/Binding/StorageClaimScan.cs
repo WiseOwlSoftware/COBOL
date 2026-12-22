@@ -188,7 +188,7 @@ internal sealed class StorageClaimScan
         private void RecordCallArguments(Core.CallStatementContext call, Core.CallUsingPhraseContext phrase)
         {
             bool asPhrase = call.callAsPhrase() is not null;
-            AskedWord? prototypeWord = !asPhrase && call.callTarget()?.sendingOperand()?.dataReference() is { } target
+            AskedWord? prototypeWord = !asPhrase && call.callTarget()?.sendingOperand()?.sendingIdentifier()?.dataReference() is { } target
                 && CallBinder.BarePrototypeWord(target) is { } word
                     ? new AskedWord(word.GetText(), Function: false, NamesContainingProgram: PrototypeNames.NamesContainedProgramHolding(call, word.GetText()))
                     : null;

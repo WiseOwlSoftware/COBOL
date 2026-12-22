@@ -242,8 +242,9 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
     /// boolean literal are not one; a figurative constant is the string it stands for, <see cref="CodeFigurativeCharacters"/>) and decoded through the ONE literal readers
     /// (<see cref="SpecialNamesBinder.OperandLiteralClass"/> / <see cref="SpecialNamesBinder.LiteralCharsOf"/> — a §2023:8.8.3.3 concatenation folds, a
     /// hexadecimal format decodes). identifier-1 is kept as the WRITTEN reference, exactly as the SOURCE clause's
-    /// identifier operand is (<see cref="FieldReferenceSource"/>): its base item is screened post-build with SR2's shape
-    /// rules (<see cref="ResolveReportCode"/>) and its value is bound in the procedure phase. A constant-name written
+    /// identifier operand is (<see cref="FieldReferenceSource"/>): a data-name's base item is screened post-build with SR2's shape
+    /// rules (<see cref="ReportResolver.ResolveReportCode"/>), every other format's temporary item when the procedure phase binds the value
+    /// (<c>ReportWriterBinder.BindCodeIdentifier</c>). A constant-name written
     /// where identifier-1 could stand is literal-1: it "may be used anywhere that a format specifies a literal of the
     /// class and category of constant-name-1" (ISO §2023:13.10.3 SR2), "as if literal-1 … were written" (§2023:13.10.4 GR1), so
     /// it takes SR1's screen and the literal's characters.
@@ -251,7 +252,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
     private ReportCodeModel? BindCodeClause(Core.ReportCodeClauseContext cc, ReportModel model)
     {
         string where = $"RD '{model.DisplayName}': the CODE clause";
-        if (cc.literal() is { } lit)
+        if (cc.sendingOperand()?.literal() is { } lit)
         {
             // A figurative constant stands wherever a format says literal (§1985:IV.4.2.2.2.3; §2023:8.3.3.6.3 SR1), and
             // neither CODE rule bars it: it is the alphanumeric string §2023:8.3.3.6.4 GR1, GR3b and GR3c give it.
@@ -277,8 +278,9 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             string chars = _d.SpecialNames.LiteralCharsOf(lit, sr11: false);
             return Screen85CodeLiteral(chars, lit.GetText(), where) ? new ReportCodeModel { Literal = chars, Written = lit.GetText() } : null;
         }
-        var dref = cc.dataReference();
-        if (_d.Constants.ConstantOf(dref) is { } k)
+        if (cc.sendingOperand()?.sendingIdentifier() is not { } identifier) return null;   // a syntax error, reported by the parser
+        var dref = identifier.dataReference();
+        if (dref is not null && _d.Constants.ConstantOf(dref) is { } k)
         {
             if (k.Category != PicCategory.Alphanumeric)
             {
@@ -290,7 +292,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             return Screen85CodeLiteral(k.Text, WrittenSource.Of(dref), where)
                 ? new ReportCodeModel { Literal = k.Text, Written = WrittenSource.Of(dref) } : null;
         }
-        if (dref.LINE_COUNTER() is not null || dref.PAGE_COUNTER() is not null)
+        if (dref is not null && (dref.LINE_COUNTER() is not null || dref.PAGE_COUNTER() is not null))
         {
             // LINE-COUNTER / PAGE-COUNTER — the report's registers, numeric: never an alphanumeric data item.
             Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names {WrittenSource.Of(dref)}, a report "
@@ -301,14 +303,14 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         // §1985:XIII.3.6.2 prints `CODE IS literal-1` alone: the identifier-1 form is COBOL-2002's (§2023:13.18.12.2).
         if (!DialectBehaviors.IsActive(DialectBehavior.ReportCodeClauseOperand, Edition.DialectLevel))
         {
-            Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names '{WrittenSource.Of(dref)}', an identifier; "
+            Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names '{WrittenSource.Of(identifier)}', an identifier; "
                 + "the CODE clause of this dialect names a literal (CODE IS literal-1), and literal-1 must be a two-character "
                 + "nonnumeric literal (§1985:XIII.3.6.2; §1985:XIII.3.6.3 SR1)");
             return null;
         }
         // The WHOLE written reference rides on the model — a subscript and a reference modification are part of an
         // identifier (§2023:8.4.3.1.2) and bind in the procedure phase, exactly as the SOURCE clause's identifier-1 does.
-        return new ReportCodeModel { Reference = dref, Written = WrittenSource.Of(dref) };
+        return new ReportCodeModel { Identifier = identifier, Written = WrittenSource.Of(identifier) };
     }
 
     /// <summary>The characters a figurative constant written as the CODE clause's literal-1 stands for, or null after a

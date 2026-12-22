@@ -674,9 +674,7 @@ recordFromPhrase
 // VersionConformancePass.VisitWriteBeforeAfter — never on a second phrase, which no longer exists. §2023:14.9.51.3
 // SR17 then forbids PAGE with the pair (StatementValidation.CheckWriteBeforeAfterPage). A single BEFORE or a
 // single AFTER is edition-invariant (85+).
-// identifier-2 is an IDENTIFIER, so it admits §2023:8.4.3.1.2 Format 1 (a function-identifier) and Format 4 (an inline
-// method invocation), functionCall first because it is keyword-led (kb/Work PB1421's sibling sweep: the arms were
-// missing, so `AFTER ADVANCING FUNCTION INTEGER(X) LINES` was a parse error). §2023:14.9.51.3 SR14's "an integer data
+// identifier-2 is an IDENTIFIER, so it is the one sendingIdentifier. §2023:14.9.51.3 SR14's "an integer data
 // item" is then asked of the function's temporary item (§2023:8.4.3.2.4 GR1) by the ONE operand-class screen.
 // ⚠ `(LINE | LINES)?` FOLLOWS THE dataReference ARM TOO, A SUPERSET: mnemonic-name-1 also parses as a dataReference,
 // and the printed `{ mnemonic-name-1 | PAGE }` alternative carries no LINE/LINES. Only the symbol table tells the two
@@ -684,7 +682,7 @@ recordFromPhrase
 writeBeforeAfter
     : (BEFORE AFTER? | AFTER BEFORE?) ADVANCING?
       ( PAGE
-      | (functionCall | inlineMethodInvocation | refDataReference1=dataReference | integerLiteral | literal) (LINE | LINES)?
+      | (sendingIdentifier | integerLiteral | literal) (LINE | LINES)?
       )
     ;
 
@@ -943,25 +941,10 @@ stringStatement
     : STRING stringSendingPhrase+ stringIntoPhrase stringWithPointer? conditionalPhrases END_STRING?
     ;
 
-// ── The two STRING/UNSTRING SENDING-operand shapes, named ONCE each ──────────────────────────────────────
-// The general formats distinguish them, so the grammar does too rather than repeating an alternative list in
-// four productions:
-//   §2023:14.9.48.2  `UNSTRING identifier-1`               -> an IDENTIFIER only; a literal sender is not admitted.
-//   §2023:14.9.43.2  `STRING {identifier-1 | literal-1}`   -> an identifier OR a literal.
-// The sender is therefore a strict SUBSET of the operand, and strUnstrOperand says so by referencing it.
-//
-// DA4: functionCall is FIRST in the sender — §2023:8.4.3.1.2 Format 1 makes a function-identifier an IDENTIFIER, so
-// every "identifier-N" SENDING position admits one. It is keyword-led (FUNCTION …), so it can never be shadowed
-// by dataReference (ANTLR takes the first matching alternative). §2023:8.4.3.2.3 SR1 bars a function-identifier only
-// from a RECEIVING operand, which is why the INTO phrases below are untouched. A keyword-OMITTED function (a
-// repository name + parens) still parses as a dataReference and is resolved by the binder's
-// KeywordOmittedFunction path — unchanged.
-strUnstrSender
-    : functionCall | inlineMethodInvocation | refDataReference1=dataReference
-    ;
-
+// The general formats distinguish two SENDING shapes: `UNSTRING identifier-1` (§2023:14.9.48.2) is an identifier only, the one
+// sendingIdentifier; `STRING {identifier-1 | literal-1}` (§2023:14.9.43.2) and the delimiters are an identifier or a literal.
 strUnstrOperand
-    : strUnstrSender | literal | figurativeConstant
+    : sendingIdentifier | literal | figurativeConstant
     ;
 
 stringSendingPhrase
@@ -985,7 +968,7 @@ stringWithPointer
 // ==========================================
 
 unstringStatement
-    : UNSTRING strUnstrSender
+    : UNSTRING sendingIdentifier
       unstringDelimiterPhrase?
       unstringIntoPhrase
       unstringWithPointer?
@@ -1037,10 +1020,8 @@ unstringTallying
 // or replaced by literal-3 (format 2)", while GR20 makes format 4 execute AS a format 2 over the same
 // identifier-1. So Formats 2/3/4 MODIFY it and bar a function-identifier. ⛔ THE BINDER SCREENS PER FORMAT
 // (InspectBinder, COBOL1632); widening the grammar alone would ACCEPT ILLEGAL SOURCE.
-// The function-identifier is an added ALTERNATIVE beside dataReference rather than a shared operand rule, so
-// the generated .dataReference() accessor stays; unifying it is kb/Work PB2114.
 inspectStatement
-    : INSPECT BACKWARD? (functionCall | inlineMethodInvocation | refDataReference1=dataReference)
+    : INSPECT BACKWARD? sendingIdentifier
       ( inspectTallyingPhrase inspectReplacingPhrase?
       | inspectReplacingPhrase
       | inspectConvertingPhrase )

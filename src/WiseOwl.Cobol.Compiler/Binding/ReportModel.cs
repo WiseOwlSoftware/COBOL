@@ -261,14 +261,14 @@ public enum ReportEntryFormat
 /// identifier, evaluated by the engine at each body group — GR3) is set.</summary>
 public sealed class ReportCodeModel
 {
-    /// <summary>literal-1's characters, decoded (concatenation folded, hexadecimal format decoded); null for identifier-1.</summary>
-    public string? Literal { get; init; }
+    /// <summary>literal-1's characters, decoded (concatenation folded, hexadecimal format decoded), or those of a function-identifier
+    /// the binder folded; null for every other identifier-1.</summary>
+    public string? Literal { get; set; }
 
-    /// <summary>identifier-1 AS WRITTEN — base word, qualifiers, subscripts and reference modification (§2023:13.18.12.2) —
-    /// the SOURCE clause's own written-reference form; null for literal-1. The BASE item it
-    /// names is <see cref="Item"/> (the data-phase SR2 screen's subject) and the value the engine reads is
+    /// <summary>identifier-1 AS WRITTEN, in any identifier format (§2023:13.18.12.2, §2023:8.4.3.1.2); null for literal-1. The BASE item a
+    /// data-name names is <see cref="Item"/> (the data-phase SR2 screen's subject) and the value the engine reads is
     /// <see cref="Value"/> (procedure phase, the ONE sending-operand resolution).</summary>
-    public Core.DataReferenceContext? Reference { get; init; }
+    public Core.SendingIdentifierContext? Identifier { get; init; }
 
     /// <summary>The clause's operand as written, for diagnostics.</summary>
     public required string Written { get; init; }
@@ -277,8 +277,12 @@ public sealed class ReportCodeModel
     /// length, or identifier-1's (fixed: SR2 excludes every variable-length shape). 0 until resolved.</summary>
     public int Length { get; set; }
 
-    /// <summary>The resolved base item of identifier-1 (data bind); null for literal-1 or an unresolved operand.</summary>
+    /// <summary>The resolved base item of identifier-1 (data bind); null for literal-1, an identifier that names no data item of the
+    /// element (a function, an object property, a temporary item of any format) and a refused operand.</summary>
     public DataItem? Item { get; set; }
+
+    /// <summary>True once identifier-1 was refused (reported): it is neither bound nor sized.</summary>
+    public bool Refused { get; set; }
 
     /// <summary>identifier-1 as the place the engine reads at each evaluation (§2023:13.18.12.4 GR3), resolved in the
     /// procedure phase; null for literal-1 or a refused operand.</summary>
