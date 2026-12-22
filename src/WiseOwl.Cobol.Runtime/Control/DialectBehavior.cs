@@ -855,6 +855,13 @@ public enum DialectBehavior
     /// AR4e), and NUMVAL-F's AR5 is <see cref="NumvalFExponentRules"/>'s. The consumer is <c>IntrinsicRenderer</c>'s NUMVAL and
     /// TEST-NUMVAL arms.</summary>
     NumvalSpacesBeforeFirstDigitIgnored = 91,
+    /// <summary>§2002:14.8.24.3 GR4d — a MOVE to a boolean item: "If the content of the sending operand would result in a false value in
+    /// a boolean class condition, the EC-DATA-INCOMPATIBLE exception condition is set to exist and the results of the execution of
+    /// the MOVE statement are undefined", so at <c>--std 2002</c> an alphanumeric or national sender holding "1X2" raises when the
+    /// condition is checked (kb/Work PB7691). §2014:14.9.24.3 GR6 and §2023:14.9.25.4 GR6 have no boolean paragraph; only a boolean
+    /// sending item's content is checked there (§2014:14.6.12.2), and each character is converted (determination D-B5; VCR row
+    /// 7.148). The consumer is <c>ElementaryMoveConverter.CharacterStore</c>.</summary>
+    MoveToBooleanContentUnchecked = 92,
 }
 
 /// <summary>
@@ -1298,6 +1305,10 @@ public static class DialectBehaviors
             "7.147", "§2014:15.62.2 AR2", "§2002:15.54.2 AR1",
             "an embedded space before the first digit of a NUMVAL argument (after a lone decimal point, the one place the figure "
             + "does not admit a space) is ignored only from COBOL-2014; at COBOL-2002 and COBOL-85 it is a character in error"),
+        new(DialectBehavior.MoveToBooleanContentUnchecked, "move-to-boolean-content-unchecked", 2014,
+            "7.148", "§2014:14.9.24.3 GR6", "§2002:14.8.24.3 GR4d",
+            "a MOVE of characters that are not all 0 or 1 to a boolean item raises EC-DATA-INCOMPATIBLE, when checked, only at "
+            + "COBOL-2002; from COBOL-2014 the rule is gone and each character is converted"),
     ];
 
     static DialectBehaviors()

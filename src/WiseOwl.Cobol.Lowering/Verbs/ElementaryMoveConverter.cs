@@ -160,6 +160,8 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             case PicCategory.NumericEdited:
                 return Edited(target, new NumX(b.Call(RuntimeRefs.CobolNum.FromAlphanumericSending, null, chars), 0), CobolRounding.Truncation, raiseOnSizeError: false);
             case PicCategory.Boolean:   // converts, then fits (D-B5): the ONE boolean store, CobolBool.Store
+                if (!DialectBehaviors.IsActive(DialectBehavior.MoveToBooleanContentUnchecked, ctx.Data.DialectLevel))
+                    chars = b.Call(RuntimeRefs.CobolBool.MoveSending, null, chars);   // §2002:14.8.24.3 GR4d
                 return b.Call(RuntimeRefs.CobolBool.Store, null, chars, width(), b.Constant(Bool, target.Justified));
             case PicCategory.Alphanumeric or PicCategory.National:
                 return AlphanumericMove.Fit(b, chars, width(), target.Justified);

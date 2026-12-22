@@ -210,6 +210,8 @@ public sealed class RunUnitTermination2002Tests
                DATA DIVISION.
                WORKING-STORAGE SECTION.
                01  BUF PIC X(4).
+               01  Z PIC 9 VALUE 0.
+               01  R PIC 9.
                COMMUNICATION SECTION.
                CD  CIN FOR INPUT
                    SYMBOLIC QUEUE IS IN-Q
@@ -238,6 +240,7 @@ public sealed class RunUnitTermination2002Tests
                    MOVE 4 TO OUT-LEN.
                    MOVE "D2" TO OUT-D.
                    MOVE "PART" TO BUF.
+                   SEND COUT FROM BUF WITH ESI.
                    SEND COUT FROM BUF.
                    DISPLAY "A SENT " OUT-STAT.
                    STOP RUN.
@@ -270,12 +273,19 @@ public sealed class RunUnitTermination2002Tests
         """;
 
     /// <summary>§2002:14.5.10 GR2, both halves, over a STOP RUN of a compiled program. Run unit A receives four of the first message's ten characters
-    /// (end key 0: the message is still in the queue, count 2) and sends four characters with no EMI or EGI. After it ends, "remaining portions of any
+    /// (end key 0: the message is still in the queue, count 2) and sends one portion with an ESI and one with no indicator, neither ended by an EMI or EGI.
+    /// It ends by STOP RUN or, §2002:14.5.11 ("The runtime system performs all operations that are possible"), by a fatal exception. After it ends, "remaining portions of any
     /// partially-received messages are eliminated from the queue": run unit B, another process, counts one message in Q1 and receives the
     /// second message, never the rest of the first. "Any portions of messages transferred from the run unit by a SEND statement, and not terminated by an EMI
     /// or EGI, are purged": B counts none in Q2, and the message it then sends arrives there without A's portion before it.</summary>
-    [Fact]
-    public void ThePortionsOfMessagesARunUnitLeaves_AreGoneForTheNextRunUnit()
+    [Theory]
+    [InlineData("", 0)]
+    [InlineData("""
+               >>TURN EC-SIZE-ZERO-DIVIDE CHECKING ON
+                   DIVIDE 5 BY Z GIVING R.
+
+        """, 1)]
+    public void ThePortionsOfMessagesARunUnitLeaves_AreGoneForTheNextRunUnit(string fatalEnding, int expectedExit)
     {
         string dir = ScratchDirectory.Create("mcs2002");
         try
@@ -286,18 +296,19 @@ public sealed class RunUnitTermination2002Tests
                   "destinations": [ { "name": "D2", "deliverTo": "Q2" } ]
                 }
                 """);
-            Assert.Equal("A RECEIVED 00 0 HELL\nA Q1 COUNT 000002\nA SENT 00", RunUnit(dir, "TMMCSA", LeavesPortions));
+            Assert.Equal("A RECEIVED 00 0 HELL\nA Q1 COUNT 000002\nA SENT 00", RunUnit(dir, "TMMCSA",
+                LeavesPortions.Replace("           STOP RUN.", fatalEnding + "           STOP RUN.", StringComparison.Ordinal), expectedExit));
             Assert.Equal("B Q1 COUNT 000001\nB RECEIVED NEXT\nB Q2 COUNT 000000\nB RECEIVED OK", RunUnit(dir, "TMMCSB", FindsNone));
         }
         finally { ScratchDirectory.Remove(dir); }
     }
 
     /// <summary>Compile <paramref name="source"/> and run it as a process of its own over the MCS directory <paramref name="dir"/>.</summary>
-    private static string RunUnit(string dir, string name, string source)
+    private static string RunUnit(string dir, string name, string source, int expectedExit = 0)
     {
         NonCobolElement.CompileCobol(dir, name, source, Edition, InitialReferenceFormat.Fixed);
         var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, name + ".dll"), dir);
-        Assert.True(exit == 0, stderr);
+        Assert.True(exit == expectedExit, $"exit {exit}: {stderr}");
         return stdout;
     }
 }
