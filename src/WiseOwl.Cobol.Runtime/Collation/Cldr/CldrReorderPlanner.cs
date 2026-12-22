@@ -58,7 +58,7 @@ internal static class CldrReorderPlanner
         var newGroups = new ReorderGroup[groups.Length];
         int k = 0;
         foreach (int gi in order)
-            newGroups[k++] = new ReorderGroup(groups[gi].Codes, perm(mapP(groups[gi].FirstPrimary)), perm(mapP(groups[gi].LastPrimary)));
+            newGroups[k++] = groups[gi].On(x => perm(mapP(x)));
         return new CldrReorderPlan(perm, newGroups);
     }
 

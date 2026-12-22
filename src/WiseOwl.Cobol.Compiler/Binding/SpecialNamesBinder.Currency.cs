@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -272,11 +273,7 @@ public sealed partial class SpecialNamesBinder
     /// which neither meets nor makes a §2023:12.3.7.3 SR21 conflict and adds no string to §2023:15.68.3 AR3's count.</summary>
     private void RegisterCurrency(char symbol, CurrencyDefinition? definition)
     {
-        // THE KEY IS THE IMPLEMENTOR'S DETERMINATION: §2023:12.3.7.3 SR20 leaves "any equivalence between that character and any
-        // other character in the computer's compile-time coded character set" of a symbol that is not a COBOL character to
-        // the implementor, and Annex A.1 item 43 requires it documented — docs/CONFORMANCE.md DOC-A.1-43 states it: two
-        // characters are equivalent exactly when they have the same invariant-culture upper-case mapping. A COBOL character
-        // folds by §2023:8.1.3.2 GR3b, which the same mapping gives. Change the key and that row together.
+        // Two equivalent symbols have one key (§2023:12.3.7.3 SR20 and SR21).
         char key = CurrencySymbolEquivalence.Fold(symbol, Edition.DialectLevel);
         if (key == '$') Cfg.DollarSpecified = true;   // r25 — a clause named '$' as literal-8: no implied clause
         bool isBound = Cfg.DeclaredCurrencySigns.TryGetValue(key, out var bound);
@@ -345,15 +342,12 @@ public sealed partial class SpecialNamesBinder
 ///     (one list): the digits; "A, B, C, D, E, N, P, R, S, V, X, Z, or their lowercase equivalents; or the space"; and the
 ///     same special characters.</item>
 /// </list>
-/// ⛔ WHAT "THEIR LOWERCASE EQUIVALENTS" REACHES IS EACH EDITION'S OWN. Equivalence of case is, at 1985 and
-/// 2002, between COBOL basic letters only (§2002:8.1.2.1 GR3, the Annex D mapping), so a non-COBOL character is excluded by
-/// neither list there: <c>ſ</c> (U+017F), whose invariant upper case is <c>S</c>, is a legal symbol. From 2014 the implementor
-/// specifies the additional characters of the compile-time set (§2014:8.1.1) and the equivalence of a currency symbol that
-/// is not a COBOL character (§2014:12.3.6.2 SR20), so the letter test goes through the item-43 equivalence
-/// (<see cref="CurrencySymbolEquivalence.Fold"/>): a non-COBOL character whose invariant upper case is an excluded letter is excluded with
-/// it — the "additional characters prohibited" of §2023:8.1.2 that Annex A.1 item 44 requires documented
-/// (docs/CONFORMANCE.md DOC-A.1-44). <c>CurrencySymbolExclusionDriftTests</c> pins each row's letters to
-/// its rule's text.</summary>
+/// ⛔ "THEIR LOWERCASE EQUIVALENTS" ARE BASIC LETTERS: every excluded letter is a basic letter, and no edition's case mapping
+/// (Annex D of 2002, Annex C of 2014 and 2023) pairs one of them with any character but its own small letter; <c>ſ</c>
+/// (U+017F) is in no pair. No character outside the edition's COBOL character repertoire is equivalent to one of them either
+/// (<see cref="CurrencySymbolEquivalence"/>), and WiseOwl COBOL prohibits no "additional characters" (§2014:8.1.1,
+/// §2023:8.1.2; Annex A.1 item 44 of 2023; docs/CONFORMANCE.md DOC-A.1-44), so the list is all that is excluded.
+/// <c>CurrencySymbolExclusionDriftTests</c> pins each row's letters to its rule's text.</summary>
 internal sealed record CurrencySymbolExclusion(string UppercaseLetters, bool EveryLowercaseLetter, int Year, string Citation)
 {
     /// <summary>The excluded special characters, the space among them: the same set in every edition.</summary>
@@ -393,16 +387,36 @@ internal sealed record CurrencySymbolExclusion(string UppercaseLetters, bool Eve
 }
 
 /// <summary>⛔ THE CASE EQUIVALENCE OF A CURRENCY SYMBOL, HELD ONCE: the key of the unit's currency set, the fold
-/// of a PICTURE character-string and the exclusion list's letter test all ask it, so they cannot disagree. A COBOL basic
-/// letter folds by the Annex mapping at every edition (§2002:8.1.2.1 GR3). A character outside the repertoire folds by its
-/// invariant-culture upper case (the implementor's equivalence, DOC-A.1-43) from COBOL-2014, where the text lets the
-/// implementor specify the additional characters and their equivalence (§2014:12.3.6.2 SR20). Below 2014 the text grants no
-/// such equivalence, so a character outside the repertoire is equivalent to no other character and stays the symbol it was
-/// written as: <c>ſ</c> (U+017F) is no <c>S</c>, and <c>é</c> is no <c>É</c> (1985: "All other lowercase letters are not
-/// equivalent to their corresponding uppercase representations", §1985:VI.5.9.3 SR3; 2002 has no counterpart of 2014's SR20;
-/// kb/Work PB6130).</summary>
+/// of a PICTURE character-string and the exclusion list's letter test all ask it, so they cannot disagree. Two characters are
+/// equivalent exactly when they have one key.
+/// <list type="bullet">
+///   <item>A CHARACTER OF THE EDITION'S COBOL CHARACTER REPERTOIRE, a basic letter or an extended letter, folds by the
+///     edition's own case mapping and by nothing else. From 2014 the text sends it there: "In all other cases, compile-time
+///     equivalence to that currency symbol is determined as specified in" the general rules of the repertoire
+///     (§2014:12.3.6.2 SR20 over §2014:8.1.2.1 GR3 and GR4c; §2023:12.3.7.3 SR20 over §2023:8.1.3.2 GR3 and GR4b; Annex C of
+///     each). COBOL-2002 says "If the currency symbol is a lowercase letter, it is treated as its uppercase equivalent"
+///     (§2002:12.2.6.3 GR13) and "All lowercase letters in character-string-1 are equivalent to their corresponding
+///     uppercase representations" (§2002:13.16.38.2 SR3); a letter is there "A basic letter or an extended letter"
+///     (§2002:4), and the correspondence is Annex D's. So <c>é</c> is <c>É</c> at all three, and <c>ſ</c>, which no Annex
+///     maps, is only itself. The pairs of an extended letter with a basic one are not applied, as in a word
+///     (<see cref="CobolNames"/>).</item>
+///   <item>A CHARACTER OUTSIDE THE REPERTOIRE is the implementor's from 2014 (the first sentence of SR20; Annex A.1 item 43 of
+///     2023, docs/CONFORMANCE.md DOC-A.1-43, which changes with this code): it is equivalent to the other characters outside
+///     the repertoire that have the same invariant-culture upper case. It is equivalent to a letter of the repertoire only
+///     where the edition's Annex C maps that letter to it (2014's (04C0,04CF)); a wider equivalence would contradict SR20's
+///     second sentence, which settles that letter's equivalences.</item>
+///   <item>Below 2014 no rule gives a character outside the repertoire an equivalent, so it is only itself; at COBOL-85, which
+///     has no extended letters, that is every character but the basic ones (§1985:VI.5.9.3 SR3).</item>
+/// </list></summary>
 internal static class CurrencySymbolEquivalence
 {
-    internal static char Fold(char c, int dialectLevel) =>
-        dialectLevel < 2014 && !char.IsAscii(c) ? c : char.ToUpperInvariant(c);
+    internal static char Fold(char c, int dialectLevel)
+    {
+        if (char.IsAscii(c)) return char.ToUpperInvariant(c);
+        // A BMP letter's Annex mapping is a BMP letter (AnnexBCDriftTests).
+        if (!CobolCharacterRepertoire.IsOutsideRepertoire(c, dialectLevel)) return (char)CobolNames.Fold(c, dialectLevel);
+        if (dialectLevel < 2014) return c;
+        char upper = char.ToUpperInvariant(c);
+        return CobolCharacterRepertoire.IsOutsideRepertoire(upper, dialectLevel) ? upper : c;
+    }
 }

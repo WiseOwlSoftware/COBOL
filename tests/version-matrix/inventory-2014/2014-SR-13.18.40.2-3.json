@@ -3,6 +3,6 @@
  "rule-digest": "176a52ecd5fd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze",
- "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1_picture_currency_equivalent; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-3",
- "notes": "If case folding broke, the lowercase pictures would be refused or MIX=[ W12] would change. Arms: currency symbol case, l1_picture_currency_equivalent; other symbols (x, v, z) in lowercase, 2002-SR-13_16_38_2-3 (its accept list is 2002 only; it matches at 2014)."
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1_picture_currency_equivalent; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-3; conformance:cases/12.3.7-SPECIAL-NAMES/pb7765_currency_extended_letter_case; conformance:cases/12.3.7-SPECIAL-NAMES/pb7765_currency_annex_c_pairs_2014; conformance:cases/13.18.40-PICTURE/pb5647-picture-long-s-no-currency",
+ "notes": "If case folding broke, the lowercase pictures would be refused or MIX=[ W12] would change. Arms: currency symbol case, l1_picture_currency_equivalent and the pb7765 cases (extended letters); other symbols (x, v, z) in lowercase, 2002-SR-13_16_38_2-3 (its accept list is 2002 only; it matches at 2014); U+017F is no S, pb5647-picture-long-s-no-currency."
 }

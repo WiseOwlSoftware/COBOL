@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.3.6.2-20",
  "rule-digest": "08a227b5a689",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency",
- "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1_picture_currency_equivalent; conformance:cases/A.1-Implementor-defined-language-element-list/l1c06_currency_non_cobol_symbols; conformance:cases/A.1-Implementor-defined-language-element-list/l1c06-currency-non-cobol-equivalent-rebound; conformance:cases/12.3.7-SPECIAL-NAMES/pb5707-currency-picture-symbol-national-literal-8",
- "notes": "If case equivalence broke, MIX=[ W12] in l1_picture_currency_equivalent would change. Arms: implementor-defined equivalence for a non-repertoire symbol, the two l1c06 cases; repertoire equivalence, l1_picture_currency_equivalent."
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#CurrencySymbolEquivalence",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1_picture_currency_equivalent; conformance:cases/A.1-Implementor-defined-language-element-list/l1c06_currency_non_cobol_symbols; conformance:cases/A.1-Implementor-defined-language-element-list/l1c06-currency-non-cobol-equivalent-rebound; conformance:cases/12.3.7-SPECIAL-NAMES/pb5707-currency-picture-symbol-national-literal-8; conformance:cases/12.3.7-SPECIAL-NAMES/pb7765_currency_extended_letter_case; conformance:cases/12.3.7-SPECIAL-NAMES/pb7765_currency_annex_c_pairs_2014; conformance:cases/12.3.7-SPECIAL-NAMES/pb7765-currency-ohm-sign-rebound",
+ "notes": "Arms: a symbol outside the repertoire, the implementor's equivalence, the two l1c06 cases; a basic letter, MIX=[ W12] of l1_picture_currency_equivalent; an extended letter, by Annex C, the pb7765 cases, of which U+017F, U+00B5 and U+212B would change under the host's upper case (kb/Work PB7765)."
 }

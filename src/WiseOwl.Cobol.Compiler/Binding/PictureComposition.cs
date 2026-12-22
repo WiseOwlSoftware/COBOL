@@ -242,8 +242,8 @@ internal static class PictureComposition
 
         PictureShape? Fail(DiagnosticDescriptor code, string why)
         {
-            string shown = expanded.Equals(picture.ToUpperInvariant().Replace(" ", ""), StringComparison.Ordinal)
-                ? $"PICTURE {picture}" : $"PICTURE {picture} (expanded: {expanded})";
+            // Only a repetition factor makes the expansion longer to read than the string as written.
+            string shown = picture.Contains('(') ? $"PICTURE {picture} (expanded: {expanded})" : $"PICTURE {picture}";
             edition.Error(code, $"invalid {shown} — {where}: {why}");
             return null;
         }
