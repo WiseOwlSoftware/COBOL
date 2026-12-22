@@ -9091,6 +9091,15 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol7681_1",
+      "page": "docs/manual/reference/diagnostics/cobol7681.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MRGADD.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT EAST-FILE ASSIGN TO \"EAST.DAT\".\n           SELECT ADDED-FILE ASSIGN TO \"ADDED.DAT\".\n           SELECT MERGE-FILE ASSIGN TO \"MERGEWK\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  EAST-FILE.\n       01  EAST-RECORD     PIC X(5).\n       FD  ADDED-FILE.\n       01  ADDED-RECORD    PIC X(5).\n       SD  MERGE-FILE.\n       01  MERGE-RECORD    PIC X(5).\n       WORKING-STORAGE SECTION.\n       01  MERGE-END       PIC X VALUE \"N\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT EAST-FILE ADDED-FILE\n           MOVE \"BAKER\" TO EAST-RECORD\n           WRITE EAST-RECORD\n           MOVE \"ADAMS\" TO ADDED-RECORD\n           WRITE ADDED-RECORD\n           CLOSE EAST-FILE ADDED-FILE\n           MERGE MERGE-FILE ON ASCENDING KEY MERGE-RECORD\n               USING EAST-FILE ADDED-FILE\n               OUTPUT PROCEDURE IS WRITE-RESULT\n           STOP RUN.\n       WRITE-RESULT.\n           PERFORM UNTIL MERGE-END = \"Y\"\n               RETURN MERGE-FILE\n                   AT END MOVE \"Y\" TO MERGE-END\n                   NOT AT END DISPLAY MERGE-RECORD\n               END-RETURN\n           END-PERFORM.\n",
+      "expected": "ADAMS\nBAKER\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol7735_1",
       "page": "docs/manual/reference/diagnostics/cobol7735.md",
       "edition": 85,
@@ -20215,6 +20224,19 @@
       "diagnostics": [
         {
           "code": "COBOL7672",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol7681_0",
+      "page": "docs/manual/reference/diagnostics/cobol7681.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MRGREL.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT EAST-FILE ASSIGN TO \"EAST.DAT\".\n           SELECT WEST-FILE ASSIGN TO \"WEST.DAT\".\n           SELECT MERGE-FILE ASSIGN TO \"MERGEWK\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  EAST-FILE.\n       01  EAST-RECORD     PIC X(5).\n       FD  WEST-FILE.\n       01  WEST-RECORD     PIC X(5).\n       SD  MERGE-FILE.\n       01  MERGE-RECORD    PIC X(5).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MERGE MERGE-FILE ON ASCENDING KEY MERGE-RECORD\n               USING EAST-FILE WEST-FILE\n               OUTPUT PROCEDURE IS WRITE-RESULT\n           STOP RUN.\n       WRITE-RESULT.\n           MOVE \"ADAMS\" TO MERGE-RECORD\n           RELEASE MERGE-RECORD.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL7681",
           "severity": "error"
         }
       ]

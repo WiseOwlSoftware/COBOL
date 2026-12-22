@@ -1215,7 +1215,7 @@
    "shares": [
     "DOC-A.1-72"
    ],
-   "lead": "Shared with A.1 item 72** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 72** (§7): the rule stated there for a cons"
   },
   {
    "key": "2002-DOC-B.1-54",
@@ -2432,6 +2432,7 @@
   "D-B3",
   "D-B4",
   "D-B5",
+  "D-BASE-FORMAL-INTERFACES",
   "D-CALLV",
   "D-CASE-MAPPING",
   "D-CE1",

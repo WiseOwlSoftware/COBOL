@@ -811,6 +811,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL7641](cobol7641/) | error | IMPLEMENTOR-DEFINED LIMIT. |
 | [COBOL7654](cobol7654/) | error | A literal or a number is written where the computer-name of the SOURCE-COMPUTER or OBJECT-COMPUTER paragraph stands. |
 | [COBOL7672](cobol7672/) | error | A relational operator (each of its words and relation characters) or a logical operator (AND, OR, NOT) of a condition… |
+| [COBOL7681](cobol7681/) | error | A RELEASE statement names a record of a merge file: a sort-merge file that a MERGE statement names and no SORT… |
 | [COBOL7735](cobol7735/) | error | Two source elements of the compilation group describe the same external data record, and the descriptions differ in… |
 | [COBOL7736](cobol7736/) | error | The literal that names the program of a CALL or CANCEL statement is not a literal that can name one. |
 | [COBOL7737](cobol7737/) | error | An integer-n operand is written with a sign. |
