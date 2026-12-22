@@ -812,14 +812,14 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     }
 
     /// <summary>The statically known fraction-digit count of a relation operand — a numeric literal's digits
-    /// right of the decimal point, a field's declared scale (a numeric-edited comparand cannot appear in a
+    /// right of the decimal point in either notation (<c>1.0E-20</c> has twenty-one: the exponent moves the point, §2023:8.3.3.3.3 GR5), a field's declared scale (a numeric-edited comparand cannot appear in a
     /// NUMERIC relation, so the bare <c>PicInfo</c> scale suffices) — 0 when the shape carries no static scale,
     /// which is the blanket default. Feeds the OTHER side's working-scale request (RV-15.68.4-1):
     /// over-asking is safe (the Int128-headroom cap binds), under-asking makes the relation agree with a
     /// truncated value.</summary>
     private static int StaticScaleOf(BoundOperand op) => op switch
     {
-        BoundNumericLiteral nl => nl.Text.IndexOfAny(['.', ',']) is >= 0 and var dp ? nl.Text.Length - dp - 1 : 0,
+        BoundNumericLiteral nl => NumericLiteral.TryUnscaledParts(nl.Text, out _, out int scale) ? Math.Max(scale, 0) : 0,
         BoundFieldOperand f => f.Place.Item.OperandPic?.Scale ?? 0,
         _ => 0,
     };

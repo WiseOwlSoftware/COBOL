@@ -46,6 +46,8 @@ public sealed class CompileTimeArithmeticModeTests
     /// <item><c>0.0000000000000000000000000015 / 2 * 10000000000000000000000000000</c> — 1.5E-27 / 2 = 7.5E-28 is
     /// exact in the SDIDI, ×1E28 = 7.5, GR3 → 7; System.Decimal holds 28 places, so 7.5E-28 is a tie that rounds
     /// to the even digit, 8E-28, ×1E28 = 8.</item>
+    /// <item><c>.000000000000000000000000000006 * 1000000000000000 * 1000000000000000</c> — 6E-30 × 1E15 × 1E15 = 6 in the SDIDI; System.Decimal's
+    /// 28 places round the operand itself to 0 as it enters the expression.</item>
     /// </list></summary>
     [Theory]
     [InlineData("9999999999999999999999999999 * 10", 2002, "99999999999999999999999999990")]
@@ -54,6 +56,9 @@ public sealed class CompileTimeArithmeticModeTests
     [InlineData("0.0000000000000000000000000015 / 2 * 10000000000000000000000000000", 2002, "7")]
     [InlineData("0.0000000000000000000000000015 / 2 * 10000000000000000000000000000", 2014, "7")]
     [InlineData("0.0000000000000000000000000015 / 2 * 10000000000000000000000000000", 2023, "8")]
+    [InlineData(".000000000000000000000000000006 * 1000000000000000 * 1000000000000000", 2002, "6")]
+    [InlineData(".000000000000000000000000000006 * 1000000000000000 * 1000000000000000", 2014, "6")]
+    [InlineData(".000000000000000000000000000006 * 1000000000000000 * 1000000000000000", 2023, "0")]
     public void ModeDependentValues_FollowTheEditionsMode(string expr, int edition, string? expected)
     {
         var (r, diag) = Eval(expr, edition);
@@ -292,6 +297,26 @@ public sealed class CompileTimeArithmeticModeTests
         Assert.Null(r);
         Assert.Contains(diag.Reports, x => x.Message.Contains("32 digit positions", StringComparison.Ordinal)
                                            && x.Message.Contains(edition == 2002 ? "§2002:8.3.1.2.2.1" : "§2023:8.3.3.3.2", StringComparison.Ordinal));
+    }
+
+    /// <summary>A literal's carrier value is exact at every length an edition admits — 31 digits fixed-point (§2023:8.3.3.3.2), 36 in a
+    /// floating-point significand (§2023:8.3.3.3.3 SR2) — so two literals that differ in the last digit order by it, and one value written
+    /// in both notations is equal (§2023:8.3.3.3.3 GR5: the significand times ten to the exponent).</summary>
+    [Theory]
+    [InlineData("1234567890123456789012345678901", "1234567890123456789012345678902", -1)]
+    [InlineData(".1234567890123456789012345678901", ".1234567890123456789012345678902", -1)]
+    [InlineData("-.1234567890123456789012345678901", "-.1234567890123456789012345678902", 1)]
+    [InlineData(".0000000000000000000000000000001", "0", 1)]
+    [InlineData("1.00000000000000000000000000000000001E1", "1.00000000000000000000000000000000002E1", -1)]
+    [InlineData("9.99999999999999999999999999999999999E-1", "1", -1)]
+    [InlineData("5.0E1", "50", 0)]
+    [InlineData("1.0E-31", ".0000000000000000000000000000001", 0)]
+    [InlineData("0.0E0", "0", 0)]
+    public void CarrierValueOfALiteral_IsExact(string left, string right, int order)
+    {
+        Assert.True(CtNumeric.TryParseLiteral(left, out var a));
+        Assert.True(CtNumeric.TryParseLiteral(right, out var b));
+        Assert.Equal(order, Math.Sign(CobolDec.Compare(a, b)));
     }
 
     /// <summary>Numeric value equality is by VALUE (§2023:7.3.11.3 SR2 redefinition / §2023:7.3.8 relation), so two carrier
