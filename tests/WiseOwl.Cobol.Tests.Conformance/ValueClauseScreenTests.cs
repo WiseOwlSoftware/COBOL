@@ -165,9 +165,9 @@ public sealed class ValueClauseScreenTests
     public void NationalOrBooleanLiteral_OfAnotherClass_CitesTheRuleOfTheSubject(string description, string literal, string y2002, string y2014, string y2023)
     {
         string source = Prog("VCS7893", $"01 W {description} VALUE {literal}.");
-        Rejects(source, $"own category ({y2002})", 2002);
-        Rejects(source, $"own category ({y2014})", 2014);
-        Rejects(source, $"own category ({y2023})", 2023);
+        Rejects(source, $"own category (ISO {y2002})", 2002);
+        Rejects(source, $"own category (ISO {y2014})", 2014);
+        Rejects(source, $"own category (ISO {y2023})", 2023);
     }
 
     // ── §2023:13.18.63.3 SR2 / SR3 / SR4 — ALL FORMATS: format 4, the report section ────────────

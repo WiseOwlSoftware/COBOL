@@ -11,7 +11,7 @@
       *> INITIALIZE data-name-1 WITH FILLER ALL TO VALUE THEN TO
       *> DEFAULT statement were executed". §2023:14.9.20.4 GR8 gives
       *> the number of occurrences to the OCCURS clause, and
-      *> §2023:13.18.38.4 GR8 a) uses "only that part of the table area
+      *> §2023:13.18.38.4 GR8a uses "only that part of the table area
       *> that is specified by the value of the data item referenced by
       *> data-name-1 at the start of the operation".
       *> DERIVATION: N is 2, so occurrences 1 and 2 take their VALUE.

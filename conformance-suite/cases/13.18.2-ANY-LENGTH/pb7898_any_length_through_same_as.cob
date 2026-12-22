@@ -12,7 +12,7 @@
       *> data description identified by data-name-1 had been coded in
       *> place" of it, and its list of excluded clauses does not name
       *> ANY LENGTH. So B is an ANY LENGTH item, and its length "is the
-      *> length of the corresponding argument" (§2023:13.18.2.4 GR1 b).
+      *> length of the corresponding argument" (§2023:13.18.2.4 GR1b).
       *> DERIVATION: A has the 3 characters of its argument and B the 5
       *> of its own. "zyxwvut" fills the 5 of B; B (4:2) is "wv", left
       *> in the 3 of A. The RETURNING item has the length 6 of the

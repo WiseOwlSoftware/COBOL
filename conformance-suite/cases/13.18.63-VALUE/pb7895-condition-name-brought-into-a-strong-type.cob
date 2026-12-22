@@ -8,7 +8,7 @@
       *>---
       *> kb/Work PB7895. A refusal:
       *> pb7895-content-entry-brought-into-a-strong-type with a
-      *> condition-name entry. §2023:13.16.3 SR24 g) excludes it as
+      *> condition-name entry. §2023:13.16.3 SR24g excludes it as
       *> well.
       *> Control: pb7895_content_entry_of_a_group.
        IDENTIFICATION DIVISION.
