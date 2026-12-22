@@ -48,34 +48,21 @@ internal static class FalsePathSyntax
                 Parsing.LiteralScreen.ReportIncorrect(word.Value, edition,
                     (descriptor, message) => diagnostics.ReportError(descriptor.Code, message + " — " + Rule(edition),
                         omitted.LocateAt(word.Start), default));
-            else if (ConstantEntryFromPhrase.OperandIndex(words, i) is var operand and >= 0)
-                CheckFromOperand(omitted, words, operand, edition, diagnostics);
+            else if (ConstantEntryFromPhrase.At(words, i) is { } entry
+                && ConstantEntryFromPhrase.Incorrect(words, entry, textMayGoOn: false) is { } incorrect)
+                diagnostics.ReportError(DiagnosticDescriptors.COBOL0001.Code,
+                    $"the constant entry in the false path of a conditional-compilation directive is not syntactically correct: {incorrect.Complaint} "
+                    + $"({ConstantEntryFromPhrase.FormatCitation(edition)}) — " + Rule(edition),
+                    omitted.LocateAt(words[incorrect.At].Start), default);
         }
-    }
-
-    /// <summary>The FROM phrase whose operand is <c>words[operand]</c>: one COBOL word, the compilation-variable-name, then the
-    /// separator period that ends the entry. A malformed one is the parse error the same entry draws on a compiled path.</summary>
-    private static void CheckFromOperand(MappedText omitted, List<TextWord> words, int operand, EditionInfo edition,
-        DiagnosticBag diagnostics)
-    {
-        string? complaint =
-            operand >= words.Count ? "FROM is not followed by compilation-variable-name-1"
-            : words[operand].Kind != TextWordKind.CharacterString || !CobolCharacterRepertoire.IsWordShape(words[operand].Value)
-                ? $"FROM is followed by '{words[operand].Value}' where compilation-variable-name-1 is written"
-            : operand + 1 >= words.Count || !words[operand + 1].IsSeparatorPeriod
-                ? $"compilation-variable-name-1 '{words[operand].Value}' is not followed by the separator period that ends the entry"
-            : null;
-        if (complaint is null) return;
-        int at = operand < words.Count ? words[operand].Start : words[operand - 1].Start;
-        diagnostics.ReportError(DiagnosticDescriptors.COBOL0001.Code,
-            $"the constant entry in the false path of a conditional-compilation directive is not syntactically correct: {complaint} "
-            + $"({edition.Cite("§2023:13.10.2", "§2023:13.10.2", y2002: "§2002:13.9.1", y2014: "§2014:13.10.1")}) — " + Rule(edition),
-            omitted.LocateAt(at), default);
     }
 
     /// <summary>The rule that reaches the false path, in the edition's numbering.</summary>
     private static string Rule(EditionInfo edition) =>
+        InitialTextRule(edition) + ", the false path of an IF or EVALUATE directive included";
+
+    /// <summary>The rule of the elements that shall be correct as they are written, in the edition's numbering.</summary>
+    internal static string InitialTextRule(EditionInfo edition) =>
         edition.Cite("§2023:7.2.1", "§2023:7.2.1", y2002: "§2002:7.1", y2014: "§2014:7.2")
-        + ": the element shall be syntactically correct in the initial source text and library text, the false path of an IF or "
-        + "EVALUATE directive included";
+        + ": the element shall be syntactically correct in the initial source text and library text";
 }

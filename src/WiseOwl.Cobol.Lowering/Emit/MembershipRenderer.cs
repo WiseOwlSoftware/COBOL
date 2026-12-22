@@ -34,7 +34,8 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
     /// the §2023:14.7.8 GR2 EC-set; unchecked, the test is the inclusive bound pair the relation lowering produces
     /// (§2023:14.9.13.4 GR4a.5) — emitting the carrier with checking off would set a nonfatal EC no >>TURN asked
     /// for. <paramref name="weights"/> is the pad or collation.</para></summary>
-    internal static EmitExpr StringRange(EmitExpr read, MembershipOperand lo, MembershipOperand hi, bool checkInvalid, Weights weights)
+    internal static EmitExpr StringRange(EmitExpr read, MembershipOperand lo, MembershipOperand hi, bool checkInvalid, Weights weights,
+        Func<EmitExpr, EmitExpr>? atHigh = null)
     {
         var k = K;
         using var scope = k.B.Family(EmitFamily.ConditionNames);
@@ -43,7 +44,8 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
                 ? k.ThruMemberFig(read, lo.Value, hi.Value, lo.IsFigSeed, hi.IsFigSeed, weights)
                 : k.ThruMember(read, lo.Value, hi.Value, weights);
         EmitExpr Bound(MembershipOperand end) => end.IsFigSeed ? k.CompareFig(read, end.Value, false, weights) : k.Compare(read, end.Value, weights);
-        return k.B.Logical(LogicalOp.AndAlso, k.B.Binary(BinaryOp.GreaterOrEqual, Bound(lo), k.I(0)), k.B.Binary(BinaryOp.LessOrEqual, Bound(hi), k.I(0)));
+        EmitExpr high = k.B.Binary(BinaryOp.LessOrEqual, Bound(hi), k.I(0));
+        return k.B.Logical(LogicalOp.AndAlso, k.B.Binary(BinaryOp.GreaterOrEqual, Bound(lo), k.I(0)), atHigh?.Invoke(high) ?? high);
     }
 
     /// <summary>The §2023:8.8.4.5 condition-name condition: true when the conditional variable holds any of the condition-name's VALUEs.</summary>

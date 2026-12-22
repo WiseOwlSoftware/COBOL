@@ -587,7 +587,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             if (BindRangeObject(range) is not { } bound)
                 return BoundFailure.Refused<BoundConditionError>(ctx.Edition, 
                     $"EVALUATE range-expression '{WrittenSource.Of(range)}'");
-            var (lo, hi, rangeClass, collation) = bound;
+            var (lo, hi, rangeClass, collation, highMark) = bound;
             bool check = ctx.EcState.Turn.Enabled("EC-RANGE-INVALID", null, item.Start.Line);
             // §2023:14.7.8 GR2: an inverted alphanumeric/national THRU range sets the nonfatal EC-RANGE-INVALID, and
             // then "execution proceeds as if the range of values were empty". The EC is a property of the RANGE's
@@ -611,12 +611,17 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             // is §2023:14.9.13.4 GR4a 5.'s own lowering and passes through the ONE relation checkpoint.
             bool flatRange = RelationPair.Classify(left, lo, ctx.Edition.Edition) is RelationPairShape.Flat
                 && RelationPair.Classify(left, hi, ctx.Edition.Edition) is RelationPairShape.Flat;
+            // ⛔ THE RIGHT PART IS THE SECOND CONDITION OF AN AND (GR4 a) 5.), so what evaluating it activates runs only when the first
+            // relation is true (§2023:8.8.4.13 GR1, GR2). A checked range is the exception: whether it is inverted is a question about both ends
+            // (§2023:14.7.8 GR2), so both are evaluated.
             if (flatRange && (collation is not null || ecApplies))
                 return host.Window.AttachPerEvaluation(
-                    host.Cond.Relation.CheckedRangeMembership(left, lo, hi, checkInvalid: ecApplies, collation),
+                    host.Cond.Relation.CheckedRangeMembership(left, lo, hi, checkInvalid: ecApplies, collation,
+                        highSteps: ecApplies ? null : host.Window.DrainPerEvaluation(highMark)),
                     objMark);
+            var atHigh = host.Window.AttachPerEvaluation(host.Cond.Relation.CheckedRelational(left, RelationalOperator.LessOrEqual, hi), highMark);
             return host.Window.AttachPerEvaluation(new BoundLogical(LogicalOperator.And,
-                [host.Cond.Relation.CheckedRelational(left, RelationalOperator.GreaterOrEqual, lo), host.Cond.Relation.CheckedRelational(left, RelationalOperator.LessOrEqual, hi)]),
+                [host.Cond.Relation.CheckedRelational(left, RelationalOperator.GreaterOrEqual, lo), atHigh]),
                 objMark);
         }
         // boolean-expression-2 (§2023:14.9.13.4 GR4a.6): "selection-subject [NOT] = selection-object" with the object a
@@ -644,8 +649,10 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>A range-expression's two bound operands with the facts the rules below ask of the PAIR: its class and its
-    /// <c>IN alphabet-name-1</c> collating sequence (null when absent or refused).</summary>
-    private readonly record struct BoundRangeObject(BoundOperand Lo, BoundOperand Hi, CollatingClass Class, RangeCollationId? Collation);
+    /// <c>IN alphabet-name-1</c> collating sequence (null when absent or refused), and the mark past which what evaluating the
+    /// high operand activates is pending.</summary>
+    private readonly record struct BoundRangeObject(BoundOperand Lo, BoundOperand Hi, CollatingClass Class, RangeCollationId? Collation,
+        OperandEvaluationWindow.PendingMark HighMark);
 
     /// <summary>⛔ THE ONE BINDING OF A RANGE-EXPRESSION'S OPERANDS AND PHRASE — for the pair that compares against it
     /// and for the object a refused or surplus pairing binds standalone, so the range's own syntax
@@ -668,10 +675,11 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     private BoundRangeObject? BindRangeObject(Core.ValueRangeContext range)
     {
         var lo = EvaluateOperands.BindValueOperand(host, range.valueOperand(0));
+        var highMark = host.Window.Mark;
         var (hi, alphabetWord) = BindRangeHigh(range);
         if (!ScreenRangeOperands(range, lo, hi)) return null;
         var rangeClass = CollatingSelection.ThroughRangeClass(lo, hi);
-        return new BoundRangeObject(lo, hi, rangeClass, RangeAlphabet(alphabetWord, rangeClass));
+        return new BoundRangeObject(lo, hi, rangeClass, RangeAlphabet(alphabetWord, rangeClass), highMark);
     }
 
     /// <summary>The range's <c>IN alphabet-name-1</c> phrase (ISO §2023:14.9.13.2's range-expression), screened by

@@ -607,7 +607,7 @@ positions are the property's value), the SET after, and a missing GET is not ref
 store through a window once for every whole-receiver arm). The GET's PLACEMENT follows the reference's evaluation
 window exactly as a function activation's does (§2023:8.8.4.13 GR2): a reference evaluated once per
 statement is a statement-level pre-op, but one written in a per-evaluation window — a PERFORM UNTIL / VARYING
-condition, a SEARCH WHEN, an EVALUATE object, a non-first AND/OR operand, a VARYING BY / AFTER FROM operand — is
+condition, a SEARCH WHEN, an EVALUATE object, a non-first AND, OR or XOR operand, a VARYING BY / AFTER FROM operand — is
 drained by that window (`OperandEvaluationWindow.Mark` marks BOTH pending lists; `OoBinder.OoDrainPropertyGets`) and fetched at
 each evaluation, and not at all when a short-circuit never reaches it. Every such reference is sending, so the
 window never needs the GR2 SET. A RECEIVING reference identifies ONE object (§2023:14.6.4 "Item identification is the process of identifying

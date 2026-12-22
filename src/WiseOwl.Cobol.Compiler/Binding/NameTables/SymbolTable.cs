@@ -635,6 +635,30 @@ public sealed class SymbolTable
     internal NameCandidates<DataItem> IdentifyDataName(WrittenDataName operand, Scope scope) =>
         Recorded(DataNameCandidates(operand.Name, operand.Qualifiers, scope), operand);
 
+    /// <summary>
+    /// ⭐ THE LOOKUP OF A WRITTEN RECORD-KEY-NAME (§2023:8.4.2.2.2 Format 6): the keys the reference <paramref name="written"/> names
+    /// where a statement admits record-key-name-1, over every file of §2023:8.4.6.2.1 GR1's set of names (this element's own and
+    /// its containers' GLOBAL ones, §2023:8.4.6.2.4). The qualifier is applied first, then the nearest declaring source element's keys
+    /// are kept (GR3), and none when a declaration of another class of the spelling is nearer (<see cref="NearerNameOfAnotherClassHides"/>)
+    /// or the method of <paramref name="scope"/> declares it (§2023:11.7.4 GR5). Two keys of one element are both answered: the caller
+    /// counts them with the data items of the same element (<see cref="KeyNameReading"/>).
+    /// </summary>
+    internal NameCandidates<KeyNameReading> IdentifyRecordKeyName(WrittenDataName written, Scope scope)
+    {
+        var none = new NameCandidates<KeyNameReading>([]);
+        if (scope.Method is { } method && MethodTiers.Declares(method, NameKeys.Key(written.Name))) return none;
+        var named = none;
+        int nearest = int.MaxValue;
+        foreach (var file in Files.FilesInNameSet)
+        {
+            int depth = _data.State.Inherited.FileDepth(file);
+            if (depth > nearest || Files.RecordKeyNamesOf(file, written) is not { Count: > 0 } keys) continue;
+            named = depth < nearest ? keys : named.Plus(keys);
+            nearest = depth;
+        }
+        return named.Count == 0 || NearerNameOfAnotherClassHides(written.Name, written.Qualifiers, nearest, NameSetClass.RecordKeyName) ? none : named;
+    }
+
     /// <summary>Whether a data item of <paramref name="operand"/>'s spelling is visible in <paramref name="scope"/> at all, its
     /// qualifiers not applied: the question a clause's unidentified-operand diagnostic asks to say "declared, but not under the
     /// given qualifiers" rather than "no declaration" (a declaration question: no symbol answers).</summary>
