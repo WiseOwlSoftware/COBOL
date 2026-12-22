@@ -10,7 +10,7 @@
       *> a source element, a given user-defined word may be used as only
       *> one type of user-defined word". 
       *> IX is an index-name and data-name-1 of the report's VARYING
-      *> clause: COBOL2692 at the VARYING clause. The legal control is
+      *> clause: COBOL2692, at the table's entry. The legal control is
       *> pb7992_varying_name_elsewhere_and_exception_3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P7992B.
