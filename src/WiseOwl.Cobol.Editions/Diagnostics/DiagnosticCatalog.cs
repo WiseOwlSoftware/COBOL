@@ -2357,19 +2357,23 @@ public static class DiagnosticCatalog
         + "endianness-phrase, which is likewise at most one.",
         "ISO §2023:5.2.6.4 / §2023:13.18.60.2",
         No1985Rule: No1985Float);
-    // ⛔ THE EXPRESSION FORMATION TABLES. §2023:8.8.1.2 Table 3 and §2023:8.8.2 Table 4 each state which
-    // ordered pairs of adjacent symbols an expression may contain; a '—' cell is an invalid pair. Most cells are
-    // excluded structurally by the expression tiers — MEASURED, one probe per cell: ten of Table 3's thirteen are
-    // already hard parse errors and two more cannot form at all, because COBOL reads a '(' after an identifier as
-    // a subscript. The tiers admit exactly one cell from each table, and this code carries both, because they are
-    // one rule ("an invalid adjacent pair") over two tables. The arithmetic cell CANNOT be closed in the grammar:
+    // ⛔ THE EXPRESSION FORMATION TABLES. §2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4 and §2023:8.8.4.11.3 Table 5 each state which
+    // ordered pairs of adjacent symbols an expression may contain; a '—' cell is an invalid pair. This code names a pair of
+    // any of the three, whether the grammar refuses it (ExpressionSymbolPairs, over the tokens at the syntax error) or admits it
+    // (ArithmeticFormationRules, over the tree): one rule, "an invalid adjacent pair". The rules on the symbol an expression
+    // begins with (§2023:8.8.1.2 GR5, §2023:8.8.2 SR1, Table 5's first column) are named by it too.
+    // The (unary, unary) cell CANNOT be closed in the grammar:
     // §2023:8.3.3.3.2 SR2 makes an ADJACENT sign part of the numeric literal, so `- -2` is the permissible
     // (unary, literal) pair while `- - 2` is the invalid (unary, unary) one — and in the default lexer mode both
     // emit MINUS MINUS INTEGERLIT, so only the TOKEN POSITIONS separate them. A tier rejecting both would reject
     // legal source, the worse failure.
     public static readonly DiagnosticDescriptor ExpressionFormationPair = new(
         "COBOL1719", "expression-formation-pair", DiagnosticSeverity.Error,
-        "ISO §2023:8.8.1.2 Table 3, Combinations of symbols in arithmetic expressions: \"The letter 'P' indicates a "
+        "Two adjacent symbols of an expression are a pair its combination table does not permit. ISO §2023:8.8.1.2 Table 3 states the "
+        + "pairs of an arithmetic expression, §2023:8.8.2 Table 4 those of a boolean expression and §2023:8.8.4.11.3 Table 5 those of a "
+        + "condition. In all three, neither a binary operator nor a right parenthesis may follow an operator or a left "
+        + "parenthesis, and none of the three kinds of expression begins with a binary operator (§2023:8.8.1.2 GR5, §2023:8.8.2 SR1, "
+        + "Table 5). Table 3, Combinations of symbols in arithmetic expressions: \"The letter 'P' indicates a "
         + "permissible pair of symbols. The character '—' indicates an invalid pair.\" Row \"Unary + or −\" × "
         + "column \"Unary + or −\" is '—', so a unary operator may not be immediately followed by another unary "
         + "operator. §2023:8.8.2 Table 4 is the boolean counterpart: its B-NOT row × B-NOT column is likewise '—', and "
@@ -2380,8 +2384,8 @@ public static class DiagnosticCatalog
         + "pair instead. Table 4's boolean-shift row permits only an identifier or literal after B-SHIFT-L / "
         + "B-SHIFT-R / B-SHIFT-LC / B-SHIFT-RC (§2023:8.8.2 SR5: \"The second operand shall be an integer operand\"), "
         + "so a parenthesized, separately-signed or compound shift count is the same kind of invalid pair.",
-        "ISO §2023:8.8.1.2 Table 3 / §2023:8.8.2 Table 4",
-        Rule1985: "§1985:VI.6.2.3 SR3 / §1985:IV.4.2.2.2.2 SR2");
+        "ISO §2023:8.8.1.2 Table 3 / §2023:8.8.2 Table 4 / §2023:8.8.4.11.3 Table 5",
+        Rule1985: "§1985:VI.6.2.3 SR3 / §1985:VI.6.3.2.3 / §1985:IV.4.2.2.2.2 SR2");
     // ⛔ THE LEVEL-NUMBER SETS. §2023:13.18.33.3 states FOUR sets, one per DATA DIVISION section, and
     // they are NOT the same set: 77 is legal in working-storage/local-storage/linkage (SR5) and illegal in a
     // record area (SR2), and the report (SR4) and screen (SR6) arms admit no special level at all. ONE code for
@@ -2853,15 +2857,16 @@ public static class DiagnosticCatalog
     // code for the same sentence (feedback_one_rule_one_place).
     public static readonly DiagnosticDescriptor FunctionIdentifierReceiving = new(
         "COBOL1632", "function-identifier-receiving", DiagnosticSeverity.Error,
-        "A function-identifier is written where the statement MODIFIES the operand. ISO §2023:8.4.3.2.3 SR1: \"A "
-        + "function-identifier shall not be specified as a receiving operand.\" A function returns a temporary "
+        "A function-identifier or an inline method invocation is written where the statement MODIFIES the operand. ISO §2023:8.4.3.2.3 SR1: \"A "
+        + "function-identifier shall not be specified as a receiving operand.\" §2023:8.4.3.4.3 SR1 says the same of an inline method "
+        + "invocation. A function returns a temporary "
         + "value (§2023:15.4), so there is nothing for the statement to store into. THIS IS POSITION-SPECIFIC, NOT "
         + "STATEMENT-SPECIFIC: §2023:8.4.3.1.2 Format 1 makes a function-identifier an IDENTIFIER, so every "
         + "identifier-N SENDING position admits one — INSPECT identifier-1 is legal in Format 1 (TALLYING), "
         + "where §2023:14.9.22.4 GR1 treats it as sending, and barred in Formats 2/3/4 (REPLACING / "
         + "TALLYING-and-REPLACING / CONVERTING), where GR7 replaces its characters and GR20 makes format 4 "
         + "execute as a format 2 over the same identifier-1. Move the function result into a data item first.",
-        "ISO §2023:8.4.3.2.3 SR1 (with §2023:14.9.22.4 GR1/GR7/GR20 for INSPECT's per-format split)",
+        "ISO §2023:8.4.3.2.3 SR1, §2023:8.4.3.4.3 SR1 (with §2023:14.9.22.4 GR1/GR7/GR20 for INSPECT's per-format split)",
         Rule1985: "§1985:IV.4.3.8.3.3 SR3a");
     // The VALUE half. Decidable at BIND time and therefore a diagnostic rather than a run-time check:
     // §2023:15.40.3 AR1 / §2023:15.41.3 AR1 make argument-1 a LITERAL, so the format's zone is known at compile time, and the
@@ -9851,9 +9856,9 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ObjectPropertyReferenceRule = new(
         "COBOL0843", "object-property-reference-rule", DiagnosticSeverity.Error,
         "An object-property reference breaks a rule of §2023:8.4.3.9.3: SR1 \"Property-name-1 shall be an object property "
-        + "specified in the REPOSITORY paragraph\"; SR3, as a sending item, needs a get property method; SR4: \"If the object "
+        + "specified in the REPOSITORY paragraph\"; SR2: \"Identifier-1 shall be an object reference\"; SR3, as a sending item, needs a get property method; SR4: \"If the object "
         + "property is used as a receiving item, a set property method shall exist for property-name-1\".",
-        "ISO §2023:8.4.3.9.3 SR1, SR3, SR4",
+        "ISO §2023:8.4.3.9.3 SR1, SR2, SR3, SR4",
         No1985Rule: No1985Oo);
 
     /// <summary>COBOL0844 — arithmetic operand not numeric.</summary>
@@ -10068,6 +10073,16 @@ public static class DiagnosticCatalog
         + "intrinsic functions; a user-defined function is named by a REPOSITORY entry instead.",
         "ISO §2023:15.6",
         Rule1985: "§1989:A.2.4");
+
+    /// <summary>COBOL9510 — the function-name of a function-identifier is a data item that is no function-pointer
+    /// (§2023:8.4.3.2.3 SR4, from COBOL-2014).</summary>
+    public static readonly DiagnosticDescriptor FunctionPointerNameRequired = new(
+        "COBOL9510", "function-pointer-name-required", DiagnosticSeverity.Error,
+        "The name after FUNCTION is a data item that cannot be function-pointer-name-1. ISO §2023:8.4.3.2.3 SR4: \"Function-pointer-name-1 "
+        + "shall be defined as a function-pointer data item.\" The general format takes a name with no subscript, so a function-pointer "
+        + "in a table is not one either: SET a function-pointer that is not in a table to it first.",
+        "ISO §2023:8.4.3.2.3 SR4",
+        No1985Rule: "The function-pointer is COBOL-2014's: no earlier edition has function-pointer-name-1, and a name that is no function draws COBOL1501.");
 
     /// <summary>COBOL1502 — intrinsic function not yet introduced.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionNotYetIntroduced = new(

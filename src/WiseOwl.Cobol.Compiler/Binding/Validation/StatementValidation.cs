@@ -2556,8 +2556,9 @@ internal sealed class StatementValidation(DataBinder data)
             // relation on such a group is a syntax error. Every other same-type ordering is LEGAL and is compared
             // element by element (§2023:8.8.4.2.12 — RelationConditionBinder.CheckedRelational lowers it).
             else if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual) && (ContainsNonOrderableLeaf(sl) || ContainsNonOrderableLeaf(sr)))
-                data.Edition.Error(DiagnosticCatalog.StrongCompareOrdering, "a strongly-typed group containing a boolean, message-tag, object-reference, "
-                    + "or pointer element may be compared only for equality or inequality "
+                data.Edition.Error(DiagnosticCatalog.StrongCompareOrdering, "a strongly-typed group containing a "
+                    + data.Edition.Edition.Choose("boolean, pointer, or object-reference", "boolean, message-tag, object, or pointer",
+                        y2002: "boolean, pointer, or object-reference", y2014: "boolean, pointer, or object-reference") + " element may be compared only for equality or inequality "
                     + "(ISO " + data.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.1.2 SR4", "§2023:8.8.4.2.3 SR4", y2014: "§2014:8.8.4.1.1.2 SR4") + " — no ordering relation is defined for such a group)");
         }
         // ISO §2023:8.5.1.12.1: a variable-length group "may not undergo a comparison … unless the other

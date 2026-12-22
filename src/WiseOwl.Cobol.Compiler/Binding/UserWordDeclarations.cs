@@ -45,7 +45,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
         bool named = specifier != AllIntrinsics;   // SR12 (a named specifier) or SR13 (ALL)
         if (data.Symbols.Refusals.FirstRefusal(DeclarationRefusal.RepositoryIntrinsic, word))
             data.Edition.Error(DiagnosticCatalog.RepositoryIntrinsicNameAsUserWord,
-                $"{kind.Spelling()} '{word}': the intrinsic-function-name is identified in a function-specifier of the "
+                $"{kind.Spelling(data.Edition.Edition)} '{word}': the intrinsic-function-name is identified in a function-specifier of the "
                 + $"REPOSITORY paragraph (FUNCTION {specifier} INTRINSIC), so it shall not be used as a user-defined "
                 + $"word within the scope of that paragraph ({data.Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.1 SR5", "§2023:8.3.2.1 SR5", y2014: "§2014:8.3.1.1")}; {data.Edition.Edition.Cite("§2023:12.3.8.3", "§2023:12.3.8.3", y2002: "§2002:12.2.7.2", y2014: "§2014:12.3.7.2")} SR{(named ? "12" : "13")})");
         return true;
@@ -125,7 +125,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     {
         if (data.WordCensus.DeclareUnqualified(word, kind) < 2) return;
         data.Edition.Error(DiagnosticCatalog.SpecialNameDeclaredTwice,
-            $"the {kind.Spelling()} '{word}' is declared a second time in this source element — no qualifier can tell the "
+            $"the {kind.Spelling(data.Edition.Edition)} '{word}' is declared a second time in this source element — no qualifier can tell the "
             + $"two declarations apart, so no reference to it could uniquely identify one ({EditionInfo.Designated(data.Edition.Edition.Citation())})");
     }
 
@@ -156,7 +156,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     {
         if (UserWordKinds.MayBeLetterless.Contains(kind) || word.Any(CobolCharacterRepertoire.IsLetter) || !data.Symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, word)) return;
         data.Edition.Error(DiagnosticCatalog.UserWordWithoutLetter,
-            $"the {kind.Spelling()} '{word}' contains no letter — with the exception of section-names, paragraph-names "
+            $"the {kind.Spelling(data.Edition.Edition)} '{word}' contains no letter — with the exception of section-names, paragraph-names "
             + "and level-numbers, each user-defined word shall contain at least one basic letter or extended letter "
             + $"({data.Edition.Edition.CiteRule("§1985:IV.4.2.2.1.1", "§2023:8.3.2.2", y2002: "§2002:8.3.1.1.1", y2014: "§2014:8.3.1.1.1")})");
     }
