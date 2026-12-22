@@ -1600,7 +1600,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             bool truncated = line.Length > Area.MaxRecordSize;
             if (truncated)
             {
-                Area.NoteRecordRead(line[..Area.MaxRecordSize], null);   // a line carries no extent table
+                Area.NoteRecordRead(line[..Area.MaxRecordSize], null, readLength: line.Length);   // a line carries no extent table
                 image = Area.Fit(Area.CurrentRecord);
             }
             else { Area.NoteRecordRead(line, null); image = Area.Fit(line); }   // §2023:14.9.30.4 GR15 fill — national-aware
@@ -1801,9 +1801,9 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// what makes the overwrite in place exact.</summary>
     private string RewriteRecordSequential(BlockRecordCodec replaced, string image, int len, RecordExtents? extents, bool national)
     {
-        // The bytes of the record being replaced are the PHYSICAL record's (CurrentRecord), not LastReadLength, which a READ of a record
-        // longer than the RECORD VARYING maximum caps at the maximum (the delivered length).
-        if (len != Area.CurrentRecord.Length) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR16
+        // The bytes of the record being replaced are those of the record that was read (RecordReadLength), not LastReadLength, which a READ of
+        // a record longer than the RECORD VARYING maximum caps at the maximum (the delivered length).
+        if (len != Area.RecordReadLength) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR16
         if (InPlaceStream(replaced.LastBlockStart) is not { } stream) return NotRewritableInPlace();
         string record = RecordArea.FitRecord(image, len, national);
         if (RecordDataHasCharacterWithoutByteImage(record, national))

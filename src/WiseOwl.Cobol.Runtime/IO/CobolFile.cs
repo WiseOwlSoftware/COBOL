@@ -180,6 +180,12 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static int LastReadLength(string name) => _reg.LastReadLength(name);
 
+    /// <summary>The number of bytes in the record the most recent successful READ read, before a record longer than the maximum
+    /// size is truncated (ISO §2023:14.9.30.4 GR14): the size the implicit release of SORT and MERGE tests
+    /// (§2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b)).</summary>
+    [GeneratedCodeCallable]
+    public static int RecordReadLength(string name) => _reg.RecordReadLength(name);
+
     /// <summary>The record the most recent successful READ made available, at its own length — what an
     /// OUT-OF-LINE record of the area receives (docs/CONFORMANCE.md §3 D-FRA).</summary>
     [GeneratedCodeCallable]

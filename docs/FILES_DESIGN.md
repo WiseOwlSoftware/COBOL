@@ -113,7 +113,8 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   may be one elementary item of any usage — decodes its own representation from the bytes through
   `ReceivingStore.StorageArea`, the receiving inverse of `StorageImage.Of` that GR4's group MOVE into an
   elementary receiver also rides); each out-of-line record takes the CURRENT RECORD at its own length
-  (`RecordArea.CurrentRecord`, written only through `NoteRecordRead` beside `LastReadLength`; a RETURN's
+  (`RecordArea.CurrentRecord`, written only through `NoteRecordRead` and truncated there to the RECORD VARYING maximum, beside `RecordReadLength`, the size
+  of the record before that truncation, which a REWRITE and the implicit release of SORT and MERGE test; a RETURN's
   returned image is already that). A variable-length group decomposes it through its generated
   `FromContiguousImage(record, extents)` → `CobolContiguousLayout.Decompose`, the ONE split rule
   (its private `Split` walk) — by the record's own EXTENT TABLE (below) when it describes the record, otherwise
