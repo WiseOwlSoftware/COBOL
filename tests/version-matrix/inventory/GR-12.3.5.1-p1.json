@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-12.3.5.1-p1",
+ "rule-digest": "25be7d70b627",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#sourceComputerParagraph",
+ "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb5795_computer_name_spelled_as_device_name",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:12.3.5.1. The case writes SOURCE-COMPUTER with a computer-name and runs at 2023; refusing the paragraph would fail it."
+}

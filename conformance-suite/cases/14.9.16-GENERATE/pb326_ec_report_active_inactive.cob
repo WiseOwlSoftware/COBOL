@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb326_ec_report_active_inactive
 *> rules: [GR-14.9.16.4-7, GR-14.9.21.4-2, GR-14.9.21.4-4,
-*>    GR-14.9.46.4-1]
+*>    GR-14.9.46.4-1, SR-13.8.4-p2]
 *> accept: {from: 2023}
 *> requires: [A.4.11, A.4.12]
 *> source-format: free
