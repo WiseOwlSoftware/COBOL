@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -107,6 +108,36 @@ internal sealed partial class OoEmitter
     private static ImmutableArray<EmitExpr> PassThrough(EmitBuilder b, ImmutableArray<ParameterDecl> parameters) =>
         [.. parameters.Select((p, i) => (EmitExpr)b.Load(b.ParamAt(i, p.Name, p.Type)))];
 
+    /// <summary>The arguments of a call that forwards to one method: <see cref="PassThrough"/>, with no invocation, because the method is already bound.</summary>
+    private static ImmutableArray<EmitExpr> PassBound(EmitBuilder b, OoMethodSymbol m, ImmutableArray<ParameterDecl> parameters) =>
+        m.TakesInvocation ? PassThrough(b, parameters).SetItem(parameters.Length - 1, NoInvocation(b)) : PassThrough(b, parameters);
+
+    /// <summary>The invocation argument of a call whose method is already bound.</summary>
+    private static EmitExpr NoInvocation(EmitBuilder b) => b.Constant(new NullableType(RuntimeRefs.Types.MethodInvocation), null);
+
+    /// <summary>⛔ THE OBJECT'S SEARCH (§2023:9.3.6): which of <paramref name="methods"/>, the class's methods of one name in the order it inspects them, the invocation
+    /// <paramref name="invocation"/> binds, by its position. No method raises EC-OO-METHOD.</summary>
+    private Call Selected(EmitBuilder b, IReadOnlyList<OoMethodSymbol> methods, EmitExpr invocation)
+    {
+        // An ACTIVE-CLASS returning item has one description in every method of the name, so it decides nothing.
+        var returning = methods.All(m => m.ReturnsVaryingObject && m.Binding!.ReturningDescription is { ObjectKind: not ObjectReferenceKind.ActiveClass })
+            ? resolution.Returning(b, methods.Select(m => m.Binding!.ReturningDescription!)) : b.Constant(new NullableType(new ArrayType(RuntimeRefs.Types.ActivationDescription)), null);
+        return b.Call(RuntimeRefs.MethodInvocation.Select, null, invocation, b.Constant(Str, methods[0].DisplayName),
+            b.Constant(Str, string.Concat(methods.Select(m => m.ParameterKinds))), b.Constant(Int, methods.Count), returning);
+    }
+
+    /// <summary>Whether the CLR member of <paramref name="m"/> asks the invocation it is handed: a method of a class compiled for COBOL-2002 is bound by its name (§2002:9.3.5).</summary>
+    private bool AsksInvocation(OoMethodSymbol m) =>
+        m.TakesInvocation && DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, Ctx.Data.DialectLevel);
+
+    /// <summary>The first statement of a member that presents the one method <paramref name="m"/>, or none: the invocation is asked whether it matches it.</summary>
+    private ImmutableArray<EmitStmt> Matched(EmitBuilder b, OoMethodSymbol m, Func<EmitExpr> invocation) =>
+        AsksInvocation(m) ? [b.Commented(b.Do(Selected(b, [m], invocation())), "§2023:9.3.6 — the method the class of the object binds")] : [];
+
+    /// <summary>The read of the invocation parameter of a member declared with <paramref name="parameters"/>.</summary>
+    private static EmitExpr InvocationOf(EmitBuilder b, ImmutableArray<ParameterDecl> parameters) =>
+        b.Load(b.ParamAt(parameters.Length - 1, parameters[^1].Name, new NullableType(parameters[^1].Type)));
+
     /// <summary>The emitted type of <paramref name="stack"/>'s derivation that declares <paramref name="m"/>'s C# method: the runtime's <c>BASE</c> or <c>__FACTORY_BASE</c> for a
     /// method of the standard class BASE (§2023:16.2), else the type that renders its owner's definitions (<see cref="OoClassSymbol.DefinitionSite"/>).</summary>
     private static EmitType DeclaringTypeOf(OoClassSymbol stack, OoMethodSymbol m)
@@ -123,7 +154,9 @@ internal sealed partial class OoEmitter
 
     /// <summary>The slot of <paramref name="m"/>'s C# method in the type being rendered (D7's total modifier table): virtual by default (§2023:9.3.6 runtime-class dispatch); an
     /// override (<see cref="Overrides"/>) overrides the method a base call there reaches, sealed when it is FINAL and its class is not already sealed; a FINAL root method, or any
-    /// fresh slot of a FINAL class, is direct, because a virtual member of a sealed class is CS0549. COBOL never expresses hiding (§2023:11.7.3 SR4a), so the table is total.</summary>
+    /// fresh slot of a FINAL class, is direct, because a virtual member of a sealed class is CS0549. A FINAL method whose name can stand for several signatures stays
+    /// overridable: a subclass's method of another signature overrides nothing (§2023:11.7.3 SR3) and shares the CLR member, which the subclass overrides to select between them.
+    /// COBOL never expresses hiding (§2023:11.7.3 SR4a), so the table is total.</summary>
     private (MethodSlot Slot, MethodRef? Overridden) SlotOf(OoMethodSymbol m)
     {
         if (Overrides(m))
@@ -131,9 +164,9 @@ internal sealed partial class OoEmitter
             var f = _frame ?? throw new InvalidOperationException($"OoEmitter: '{m.Name}' overrides outside a class's derivation");
             var reached = f.Stack.BaseCallReach(f.Position, m.RosterKey, m.IsFactory)
                 ?? throw new InvalidOperationException($"OoEmitter: '{m.Owner.Name}'.'{m.Name}' is an override that no base call of '{f.Stack.Name}' reaches (OoClassTable binds OVERRIDE to a method below)");
-            return (m.IsFinal && !m.Owner.IsFinal ? MethodSlot.SealedOverride : MethodSlot.Override, MethodRefOf(DeclaringTypeOf(f.Stack, reached), reached.ClrName, reached));
+            return (m.IsFinal && !m.Owner.IsFinal && !m.TakesInvocation ? MethodSlot.SealedOverride : MethodSlot.Override, MethodRefOf(DeclaringTypeOf(f.Stack, reached), reached.ClrName, reached));
         }
-        return (m.IsFinal || m.Owner.IsFinal ? MethodSlot.Direct : MethodSlot.Virtual, null);
+        return (m.Owner.IsFinal || m.IsFinal && !m.TakesInvocation ? MethodSlot.Direct : MethodSlot.Virtual, null);
     }
 
     /// <summary>The value <paramref name="call"/> returns, converted to <paramref name="to"/> where the two types differ: by a cast when the source states one
@@ -179,7 +212,14 @@ internal sealed partial class OoEmitter
         {
             var parameters = OoSignatureNodes.Parameters(b, a.Proto, null);
             var (returns, nullability) = OoSignatureNodes.Return(a.Proto);
-            var call = b.Call(MethodRefOf(DeclaringTypeOf(stack, a.Impl), a.Impl.ClrName, a.Impl), b.Load(b.ThisAt(self)), PassThrough(b, parameters));
+            // a method of the standard class BASE, and a prototype of its interfaces, takes no invocation (OoMethodSymbol.TakesInvocation), and what the pair's other one is may
+            var arguments = (a.Proto.TakesInvocation, a.Impl.TakesInvocation) switch
+            {
+                (false, true) => PassThrough(b, parameters).Add(NoInvocation(b)),
+                (true, false) => PassThrough(b, parameters).RemoveAt(parameters.Length - 1),
+                _ => PassThrough(b, parameters),
+            };
+            var call = b.Call(MethodRefOf(DeclaringTypeOf(stack, a.Impl), a.Impl.ClrName, a.Impl), b.Load(b.ThisAt(self)), arguments);
             return (EmitMember)b.Stamp(new MethodDecl(a.Proto.ClrName, parameters, returns, nullability, false, Visibility.Private, ForwardingBody(b, call, returns, cast: true), [],
                 CarrierTypes.OfInterface(a.Iface.ClrName)));
         })];
@@ -189,7 +229,7 @@ internal sealed partial class OoEmitter
     /// name, which conforms to each (§2002:11.2.2 SR7 and its NOTE: B's M returns X, C's returns Y, A's override returns a Z that inherits both; §2002:11.6.2 SR9, which
     /// <c>OoConformance.ValidateMultipleInheritance</c> asks). C# gives the type one slot of that name, rooted in the method the emitted derivation reaches first, so a class
     /// interface the type lists (<see cref="ClassInterfacesListedAt"/>, with every carried class's interface it extends) whose member returns another root's type
-    /// (<see cref="OverriddenRoot"/>, as <c>EmitClassInterfaces</c> declares it) has no implicit implementation: the type would not load. Each such member is
+    /// (<see cref="OoMethodSymbol.OverriddenRoot"/>, as <c>EmitClassInterfaces</c> declares it) has no implicit implementation: the type would not load. Each such member is
     /// implemented explicitly here, with the member's own signature; its body calls the method a call on <c>this</c> names in the type
     /// (<see cref="OoClassSymbol.SelfCallReach"/>), whose dispatch runs the object's override (§2023:8.4.3.8.4 GR1), and casts the result to the member's type, which SR9's
     /// conformance makes an upcast at run time. An adapter is no COBOL method (§2023:6.2 "Anchoring").</summary>
@@ -205,7 +245,7 @@ internal sealed partial class OoEmitter
             {
                 // the interface's member of this name is the first in lineage order, as EmitClassInterfaces declares it
                 if (!declared.Add(member.RosterKey) || member.Standard is not StandardMethod.None || !seen.Add((iface, member.RosterKey))) continue;
-                var typed = OverriddenRoot(member);
+                var typed = member.OverriddenRoot;
                 if (stack.SelfCallReach(position, member.RosterKey, factory) is not { } slot || SlotRoot(stack, slot, factory) is not { Standard: StandardMethod.None } root
                     || EmitTypeText.Same(ReturnTypeOf(root), ReturnTypeOf(typed))) continue;
                 var parameters = OoSignatureNodes.Parameters(b, member, null);
@@ -239,36 +279,74 @@ internal sealed partial class OoEmitter
     }
 
     /// <summary>⛔ THE SUPER ENTRIES of the type being rendered: the virtual entry of each unqualified SUPER search of the class whose definitions it renders
-    /// (<see cref="OoClassSymbol.SuperEntries"/>), whose body reaches the method the class's superclass resolves the name to, and, in a class's own type, an override of each entry
+    /// (<see cref="OoClassSymbol.SuperEntries"/>), whose body selects among the methods the class's superclass has of the name, and, in a class's own type, an override of each entry
     /// of its lineage where the class, as the runtime class, answers §2023:8.4.3.8.4 GR3 otherwise (<see cref="OoClassSymbol.SuperEntryOverrides"/>). Each takes the signature of
-    /// the method its class's superclass resolves the name to and passes its parameters through, as a covariant adapter does.</summary>
+    /// the first method the superclass has of the name and passes its parameters through, as a covariant adapter does.</summary>
     private ImmutableArray<EmitMember> SuperEntries(EmitBuilder b, ModuleType self)
     {
         if (_frame is not { } f) return [];
         var entries = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var (key, factory) in f.Rendered.SuperEntries.Where(e => e.Factory == f.Factory))
-            if (f.Rendered.SuperEntryDefault(key, factory) is { } declared)
-                entries.Add(SuperEntry(b, self, f.Rendered, declared, declared, overridden: null));
+            if (f.Rendered.SuperEntryDefaults(key, factory) is { Count: > 0 } declared)
+                entries.Add(SuperEntry(b, self, f.Rendered, declared[0], declared, overridden: null));
         if (f.Position == 0)
             foreach (var o in f.Stack.SuperEntryOverrides.Where(o => o.Factory == f.Factory))
-                entries.Add(SuperEntry(b, self, o.Containing, o.Declared, o.Answer,
+                entries.Add(SuperEntry(b, self, o.Containing, o.Declared, o.Answers,
                     MethodRefOf(ClassNamed(DerivationTypeName(f.Stack.DefinitionSite(o.Containing).Stack, f.Stack.DefinitionSite(o.Containing).Position, o.Factory)),
                         NamingConvention.SuperEntryName(o.Containing, o.Declared.ClrName), o.Declared)));
         return entries.ToImmutable();
     }
 
     /// <summary>One SUPER entry of <paramref name="containing"/> (see <see cref="SuperEntries"/>): protected, a new virtual slot or the override of <paramref name="overridden"/>,
-    /// declared with the signature of <paramref name="declared"/>, its body the SUPER call that reaches <paramref name="reach"/>, its result cast to the entry's type where the
-    /// two differ (a method of BASE returns the runtime's type, which the entry declares).</summary>
-    private MethodDecl SuperEntry(EmitBuilder b, ModuleType self, OoClassSymbol containing, OoMethodSymbol declared, OoMethodSymbol reach, MethodRef? overridden)
+    /// declared with the signature of <paramref name="declared"/>, its body the object's search of <paramref name="methods"/> and the SUPER call that reaches the one it binds.</summary>
+    private MethodDecl SuperEntry(EmitBuilder b, ModuleType self, OoClassSymbol containing, OoMethodSymbol declared, IReadOnlyList<OoMethodSymbol> methods, MethodRef? overridden)
     {
-        var f = _frame ?? throw new InvalidOperationException($"OoEmitter: the SUPER entry of '{declared.Name}' outside a class's derivation");
         var parameters = OoSignatureNodes.Parameters(b, declared, null);
         var (returns, nullability) = OoSignatureNodes.Return(declared);
-        bool cast = reach.Standard is StandardMethod.None && !EmitTypeText.Same(ReturnTypeOf(reach), returns);
         return b.Stamp(new MethodDecl(NamingConvention.SuperEntryName(containing, declared.ClrName), parameters, returns, nullability, false, Visibility.Protected,
-                ForwardingBody(b, SuperCall(b, self, reach, MethodRefOf(DeclaringTypeOf(f.Stack, reach), reach.ClrName, reach), entry: false, PassThrough(b, parameters)), returns, cast), []))
+                SelectingBody(b, self, methods, parameters, returns), []))
             with { Slot = overridden is null ? MethodSlot.Virtual : MethodSlot.Override, Overridden = overridden };
+    }
+
+    /// <summary>The body of a member that presents <paramref name="methods"/>, the methods of one name an invocation can bind on the object in the order §2023:9.3.6 inspects them: the
+    /// object's search, then the call of the method it binds, reached without dispatch (<see cref="SuperCall"/>; the class's own method, by its SUPER target), its result cast to
+    /// the member's type where the two differ.</summary>
+    private Block SelectingBody(EmitBuilder b, ModuleType self, IReadOnlyList<OoMethodSymbol> methods, ImmutableArray<ParameterDecl> parameters, EmitType returns)
+    {
+        var f = _frame ?? throw new InvalidOperationException($"OoEmitter: the methods '{methods[0].Name}' are selected among outside a class's derivation");
+        ImmutableArray<EmitStmt> Bound(OoMethodSymbol m)
+        {
+            var type = DeclaringTypeOf(f.Stack, m);
+            var args = PassBound(b, m, parameters);
+            var call = f.Position == 0 && ReferenceEquals(m.Owner, f.Stack)
+                ? b.Call(MethodRefOf(self, NamingConvention.SuperTargetName(m.Owner, m.ClrName), m), b.Load(b.ThisAt(self)), args)
+                : SuperCall(b, self, m, MethodRefOf(type, m.ClrName, m), entry: false, args);
+            bool cast = m.Standard is StandardMethod.None && !EmitTypeText.Same(ReturnTypeOf(m), returns);
+            return EmitTypeText.Is(returns, Primitive.Void) ? [b.Do(call), b.Return(null)] : [b.Return(Returned(b, call, returns, cast))];
+        }
+        if (methods.Count == 1) return b.Block([.. Matched(b, methods[0], () => InvocationOf(b, parameters)), .. Bound(methods[0])]);
+        var bound = b.NewLocal("__bound", Int);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        body.Add(b.Commented(b.LocalDecl(bound, Selected(b, methods, InvocationOf(b, parameters))), "§2023:9.3.6 — the method the class of the object binds"));
+        for (int i = 1; i < methods.Count; i++)
+            body.Add(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(bound)), b.Constant(Int, i)), b.Block(Bound(methods[i]))));
+        body.AddRange(Bound(methods[0]));
+        return b.Block(body.ToImmutable());
+    }
+
+    /// <summary>⛔ THE CLR MEMBER OF A NAME FOR WHICH THE CLASS HAS SEVERAL METHODS (<see cref="OoClassSymbol.UniversalSearches"/>), in the class's own type: every typed invocation of the
+    /// name on an object of the class arrives here, whatever class or interface its receiver is described with and whenever that was compiled, and
+    /// the member makes §2023:9.3.6's search. It is the first method's slot when the class declares that method, whose body stands under its SUPER target, else an override of the
+    /// member the class's derivation reaches.</summary>
+    private MethodDecl MethodSelector(EmitBuilder b, ModuleType self, IReadOnlyList<OoMethodSymbol> methods, MethodRecord? record)
+    {
+        var f = _frame ?? throw new InvalidOperationException($"OoEmitter: the methods '{methods[0].Name}' are presented outside a class's derivation");
+        var first = methods[0];
+        var parameters = OoSignatureNodes.Parameters(b, first, record);
+        var (returns, nullability) = OoSignatureNodes.Return(first);
+        var (slot, overridden) = ReferenceEquals(first.Owner, f.Stack) ? SlotOf(first) : (MethodSlot.Override, MethodRefOf(DeclaringTypeOf(f.Stack, first), first.ClrName, first));
+        return OoSignatureNodes.WithRecord(b, b.Stamp(new MethodDecl(first.ClrName, parameters, returns, nullability, false, Visibility.Public, SelectingBody(b, self, methods, parameters, returns), []))
+            with { Slot = slot, Overridden = overridden, Comments = [b.Stamp(new Comment($"METHOD-ID {first.Name}: {methods.Count} methods of the name (ISO §2023:9.3.6)", CommentPlacement.OwnLine))] }, record);
     }
 
     /// <summary>The method slot of a method its type renders as a SUPER TARGET (<see cref="EmitMethod"/>): the slot's modifiers and repository record, its body a call of the
@@ -278,8 +356,9 @@ internal sealed partial class OoEmitter
         var parameters = OoSignatureNodes.Parameters(b, m, record);
         var (returns, nullability) = OoSignatureNodes.Return(m);
         var (slot, overridden) = SlotOf(m);
-        var call = b.Call(MethodRefOf(self, target, m), b.Load(b.ThisAt(self)), PassThrough(b, parameters));
-        return OoSignatureNodes.WithRecord(b, b.Stamp(new MethodDecl(m.ClrName, parameters, returns, nullability, false, Visibility.Public, ForwardingBody(b, call, returns, cast: false), []))
+        var call = b.Call(MethodRefOf(self, target, m), b.Load(b.ThisAt(self)), PassBound(b, m, parameters));
+        var body = b.Block([.. Matched(b, m, () => InvocationOf(b, parameters)), .. ForwardingBody(b, call, returns, cast: false).Statements]);
+        return OoSignatureNodes.WithRecord(b, b.Stamp(new MethodDecl(m.ClrName, parameters, returns, nullability, false, Visibility.Public, body, []))
             with { Slot = slot, Overridden = overridden, Comments = [b.Stamp(new Comment($"METHOD-ID {m.Name}: its SUPER target's body (kb/Work PB5580)", CommentPlacement.OwnLine))] }, record);
     }
 

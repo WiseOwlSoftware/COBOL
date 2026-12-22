@@ -3,7 +3,7 @@
  "rule-digest": "365ed551cd62",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#SameDescription; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.MethodSearch.cs#OoBindSearchedInvoke",
- "test-ref": "conformance:cases/9.3.6-Method-invocation/pb7810_search_two_superclasses; conformance:cases/9.3.6-Method-invocation/pb7810_search_levels_and_factory; conformance:cases/9.3.6-Method-invocation/pb7810_search_through_interface",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb7810_search_two_superclasses; conformance:cases/9.3.6-Method-invocation/pb7810_search_levels_and_factory; conformance:cases/9.3.6-Method-invocation/pb7810_search_through_interface; conformance:wiseowl/cases/9.3.6-Method-invocation/pb7812_subclass_of_another_module; conformance:wiseowl/cases/9.3.6-Method-invocation/pb7812_content_value_by_formal",
  "editions": "2002,2014,2023",
  "notes": "§2023:9.3.6 exact-match criterion, the same clauses: a PIC X(4) argument by content binds the PIC X(4) method, a group the group method, and a JUSTIFIED item matches neither exactly. The exact-match criteria decide between the methods of several inherited classes (steps 1 and 2 come before 3 and 4), beside ranking the methods of one class, which parametric polymorphism would add (COBOL0822). kb/Work PB7810. retired-witness: conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism (it shows two methods of one name in one class refused, which is not what the criterion decides between two classes)"
 }

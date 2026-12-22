@@ -46,17 +46,19 @@ internal static class BackendAnswers
             {
                 if (method.Binding is not { } binding) continue;
                 binding.RaisingObjects = Resolve(method.Raising, table);
-                // A universal dispatch case exists for a method whose emitted slot overrides nothing and that has no BY VALUE formal
-                // (§2023:9.3.6 match rule 3 a): a universal invocation passes every argument BY REFERENCE, §2023:14.9.23.3 SR6). Whether
+                // A universal dispatch case exists for a method whose emitted slot overrides nothing, and the CLR member of the name asks the
+                // returning item of each method it selects from (MethodInvocation.Select). Whether
                 // the slot overrides is a fact of the type that renders it, not of the method's OVERRIDE clause: a class of several
                 // superclasses renders a copy of each class off its emitted base's lineage, and a copy of an override
                 // stacked above nothing that declares the name renders a fresh slot. So every method that can have a case is described.
-                if (binding.Formals.Any(f => f.ByValue)) continue;
                 Describe(binding);
             }
-        // A class with several methods of one name asks each of them itself, an imported class's among them (OoClassSymbol.UniversalSearches).
-        foreach (var method in classes.SelectMany(c => c.Symbol.UniversalSearches).SelectMany(search => search.Methods))
-            if (method.Binding is { FormalDescriptions: null } binding && !binding.Formals.Any(f => f.ByValue)) Describe(binding);
+        // A class with several methods of one name asks each of them itself, an imported class's among them (OoClassSymbol.UniversalSearches), and
+        // so does each SUPER entry among the methods it searches (§2023:8.4.3.8.4 GR3).
+        foreach (var method in classes.SelectMany(c => c.Symbol.UniversalSearches.SelectMany(search => search.Methods)
+                     .Concat(c.Symbol.SuperEntries.SelectMany(e => c.Symbol.SuperEntryDefaults(e.Key, e.Factory)))
+                     .Concat(c.Symbol.SuperEntryOverrides.SelectMany(o => o.Answers))))
+            if (method.Binding is { FormalDescriptions: null } binding) Describe(binding);
         foreach (var files in units.Select(static u => u.Data.Files).Concat(classes.SelectMany(static c => new[] { c.Data.Files, c.FactoryData.Files })))
             foreach (var file in files.Declared)
                 if (file.IsExternal) file.SelectFingerprint = FileEntryIdentity.Of(file, edition);

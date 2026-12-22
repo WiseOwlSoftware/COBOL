@@ -532,10 +532,10 @@ and C# forbids the covariant interface-implementation returns that rules 5a/5c2 
 over-rejects — cured by `AdapterPairs` → explicit interface implementations
 `PROTO_RET IFACE.M(…) => (PROTO_RET)this.M(…);` as headerExtras on the instance half; the cast is what rule 5 a)
 needs when the implementation's RETURNING item is INTERFACE-typed and the prototype's universal — an interface type has
-no implicit conversion to the universal class, CS0266). The OVERRIDE of a method whose C# return type is a CLASS (the
-universal class, BASE's runtime members, or a class-name) by one whose result crosses as an INTERFACE (an interface-name
-or a carried class) has no C# covariant spelling either (CS0508), so `OoSignatureNodes.ReturnProjection` keeps the overridden
-method's projected return type and the method converts at the `return` (every
+no implicit conversion to the universal class, CS0266). An overriding method's
+member has the return type of the root of its override chain (`OoSignatureNodes.ReturnProjection`): C# has no covariant spelling for a
+result that crosses as an INTERFACE (CS0508), and a later class may add a method of the name that returns another subclass ("Method resolution"). The
+method converts at the `return`, and the adapter pair is asked of the root's type (every
 `ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance` and `pb7811_interface_return_covariance`). EMISSION: `public interface
 IFOO [: BASES]` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
 cross-unit CONTENT conversions qualify `{IFACE}._P_n`) + the prototypes' signatures through the ONE
@@ -701,28 +701,46 @@ parameter and of the returning item, §2023:9.3.5.3 6)), so a returning item of 
 there: it is declared without the phrase (SR4 a)), conforms by SR9, and is a second method of the name. COBOL-2002 relates the two by name
 (§2002:11.6.2 SR3). `OoMethodSymbol.ResolutionSignature` is the signature (`ActivationDescriptions.SignatureOf`, empty at 2002),
 `OverrideResolver.CheckSignatures` the rule: COBOL0838 for an OVERRIDE with no method of its signature, COBOL0837 for a redefinition of the same
-signature without the phrase.
+signature without the phrase, COBOL0839 for a method of the signature of an inherited FINAL one ("this method shall not be overridden", GR3; a method of
+another signature overrides nothing).
+
+**What can differ.** Two methods of one name in one lineage conform to each other (SR9), so their signatures can differ in two places only: a parameter
+that is an alphanumeric group in one and an elementary alphanumeric item in the other, which the conformance between interfaces compares by the same
+clauses, and a returning item that is an object reference (rule 5's covariance). Both kinds of parameter cross as one C# type.
 
 **One implementation.** `MethodRoster.Candidates` gives the methods an invocation can bind, in search order, less any whose signature an earlier
 one has; `MethodRoster.Resolve` states the steps. Its askers:
 
-- **A typed INVOKE, SELF, SUPER and an inline invocation** (`OoBinder.OoBindSearchedInvoke`). How the invocation meets a method is asked by binding
-  it against that method silently (`EditionContext.Probing`): `BoundInvoke.NoMatch` says none, `BoundInvokeArg.MatchesExactly` exact or not. The
-  method selected for the described class is bound. A class of the compilation an object of which the receiver may reference, and which has
-  several candidates, is resolved too (`BoundInvoke.RuntimeClasses`): where its answer is not what C# dispatch of the bound call runs, the
-  statement tests the object for it, a subclass first, and invokes its method.
+- **A typed INVOKE, SELF, SUPER, an inline invocation and an object property** (`OoBinder.OoBindSearchedInvoke`, `MethodInvocation.Select`). The compiler
+  binds the invocation against the method the described class resolves it to, which states what crosses; the class of the object, which may be compiled
+  later and elsewhere, binds the method. The invocation carries what the match rules need of it (`InvocationMatch`, `Runtime/Control/MethodInvocation.cs`):
+  for each argument whether it matches, and matches exactly, an elementary formal and a group one, and the description of its returning item. A class with
+  several methods of the name selects among them by the steps above, and one with a single method asks whether it matches.
 - **A universal INVOKE** (`OoClassTable.UniversalAnswer`, `OoUniversalDispatch.CobolInvokeMembers`). Every argument is passed by reference, so each is an
   exact match and the first method that matches is the answer. The object's class asks its candidates in order in one switch section.
 
-A lineage with one candidate, which is every lineage of a single superclass whose redefinitions are overrides, takes no search and no test.
+**Reaching the method.** C# has one member of a name and parameter types, so the methods of one name share one slot, whatever their signatures
+(`OverrideOf` is that C# relation).
 
-**Reaching the method.** `OverrideOf` stays the C# relation: a method takes the slot of the first inherited method of its name whatever its signature,
-because C# has one slot of a name and parameter types. Where the method selected is not the one in the object's slot
-(`OoClassSymbol.SelfCallReach`), the call names the method's own body, its SUPER target (`BoundInvoke.Reach`, `OoClassTable.RecordTarget`;
-Hard problems, "SUPER: the selected method's body").
+- **The member takes the invocation.** Every method whose name can have a second signature (`OoMethodSymbol.TakesInvocation`: an alphanumeric group or
+  elementary parameter, or an object reference returned) has a last parameter `MethodInvocation? __invocation = null`, at every edition, so a class of one
+  module extends a class of another. No invocation (a .NET caller, a class compiled at COBOL-2002, a call whose method is already bound) binds the first
+  method in the order of the search. A method of the standard class BASE, and one that overrides it, has the runtime's member, which takes none.
+- **A class with several candidates** renders the slot as a selecting member (`OoClassMembers.MethodSelector`): `MethodInvocation.Select` gives the position of
+  the method bound, and the member calls that method's own body, its SUPER target ("SUPER: the selected method's body" below; `OoClassTable.ResolveSuperCalls` records it). The
+  SUPER entries of a class select the same way over what each reaches. FINAL seals the slot only of a method that takes no invocation.
+- **The member's return type** is that of the root of the override chain (`OoSignatureNodes.ReturnProjection`), because a later class may add a method that
+  returns another subclass; the caller narrows the result to the class of the method it was bound to. An interface prototype of another type is
+  implemented by an adapter.
+- **A value that depends on the formal.** An argument passed by content is moved to the formal of the method bound, and a MOVE to a group differs from a MOVE to
+  an elementary item for a sender that is not alphanumeric. Such an argument crosses as both values, and `MethodInvocation.Content` takes the one of the formal's
+  kind once the method is bound.
+- **The constant part** of an invocation, and the returning descriptions a class selects by, are fields of the module's `__MethodResolution` class
+  (`MethodResolutionTable`), so an INVOKE in a loop allocates none.
 
-**Known limit** (kb/Work PB7812): a subclass compiled in a later module that adds a second candidate is not known to the typed calls of the module
-compiled before it. A universal INVOKE has no such limit, because the object's own class answers it.
+**An interface is implemented by any method of the name that conforms to the prototype** (§2023:9.3.8.2.3, "there is a method in interface-1 with the same name
+that satisfies the following conditions"): `OoConformance.ValidateImplements` asks the class's candidates in the order of the search. The interface's member is
+the slot, which selects.
 
 ### D10. Universal/dynamic INVOKE → a virtual `object? __CobolInvoke(string name, object?[] args)` on CobolObject; each class overrides with a switch over its method roster.
 
@@ -1237,12 +1255,12 @@ definitions"):
   class, even one an imported class's module emitted in a copy, reaches its body.
 - **SUPER: the runtime class.** An unqualified SUPER searches the methods of the RUNTIME class, ignoring the containing
   class and its subclasses (§2023:8.4.3.8.4 GR3; docs/conformance/3/D-SUPER-RUNTIME-CLASS.md;
-  `OoClassSymbol.SuperSearchAnswer`), where `class-name-1 OF SUPER` (GR4) does not depend on it; the bound tree keeps them
+  `OoClassSymbol.SuperSearchMethods`), where `class-name-1 OF SUPER` (GR4) does not depend on it; the bound tree keeps them
   apart (`InvokeForm.Super` and `NewSuper`, `InvokeForm.SuperOf` and `NewSuperOf`). Each class that is not FINAL declares a
   virtual SUPER ENTRY per method-name its unqualified SUPERs search for, in each half (`OoClassSymbol.SuperEntries`,
   `NamingConvention.SuperEntryName`, `protected virtual __SUPERCALL_<n>_<CLASS>_<METHOD>`, CLASS the class's
   `SuperClassKey`, as for a target), in the type that renders its
-  definitions (its own type, or a copy of it); its body reaches the method its superclass resolves the name to, and the
+  definitions (its own type, or a copy of it); its body reaches the method its superclass resolves the name to (selected by the invocation where there are several), and the
   SUPER call is `this.<entry>(…)`. Each class of the compilation, as the runtime class, overrides in its own type each
   entry of its lineage whose answer it changes from what reaches it from below (`OoClassSymbol.SuperEntryBelow`, the
   emitted base's answer or the entry's default; `SuperEntryOverrides`), reaching its answer as any SUPER does: a diamond's

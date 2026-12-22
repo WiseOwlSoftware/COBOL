@@ -71,24 +71,16 @@ public sealed record BoundInvoke(
 
     /// <inheritdoc/>
     public BoundStatement WithCheckingProfile(WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile profile)
-        => this with
-        {
-            CheckingProfile = profile,
-            RuntimeClasses = RuntimeClasses is { Count: > 0 } classes
-                ? [.. classes.Select(r => r with { Invoke = r.Invoke with { CheckingProfile = profile } })] : RuntimeClasses,
-        };
+        => this with { CheckingProfile = profile };
 
-    /// <summary>⛔ THE RUNTIME CLASSES WHOSE ANSWER DIFFERS. §2023:9.3.6 resolves a method on "the class of the actual object referenced at
-    /// runtime", and C# dispatch of the selected method's name gives that answer except where the class of the object has several
-    /// methods of the name with different signatures (<see cref="MethodRoster.Candidates"/>). Each such class of the compilation, a
-    /// subclass before its superclasses, with the invocation of the method an object of it binds; the first whose object the
-    /// receiver references runs in place of this invocation. Empty for every other INVOKE.</summary>
-    public IReadOnlyList<RuntimeClassInvoke> RuntimeClasses { get; init; } = [];
+    /// <summary>⛔ WHAT THE INVOCATION TELLS THE CLASS OF THE OBJECT, which resolves the method (§2023:9.3.6): the last argument of a method that takes it
+    /// (<see cref="OoMethodSymbol.TakesInvocation"/>). Null when the object's class is known and has one method of the name, and at COBOL-2002,
+    /// which binds by the name (§2002:9.3.5).</summary>
+    public InvocationMatch? Invocation { get; init; }
 
-    /// <summary>Set when the call names the method in a type of the receiver's class instead of dispatching on its declared type: the class
-    /// the receiver references an object of, and whether the method is reached under its SUPER target, because C# dispatch of
-    /// its name runs another method of the name there (<see cref="OoClassSymbol.SelfCallReach"/>).</summary>
-    public MethodReach? Reach { get; init; }
+    /// <summary>The first method of the name in the described class, whose CLR member the call names: <see cref="Method"/> itself unless the invocation
+    /// binds a later one of the class's methods (<see cref="MethodRoster.Candidates"/>), which the member then selects.</summary>
+    public OoMethodSymbol? Presented { get; init; }
 
     /// <summary>The class the method was resolved in (§2023:9.3.6): the receiver's class for an INVOKE through a typed object reference or a class-name, null when the method
     /// was found otherwise (SELF, SUPER, an interface's prototype, a property's accessor). Its emitted derivation names the type that declares the method's C# member
@@ -116,12 +108,11 @@ public sealed record BoundInvoke(
     public string? NoMatch => InvocationNoMatch ?? Args?.FirstOrDefault(a => a.NoMatch is not null)?.NoMatch;
 }
 
-/// <summary>One runtime class of <see cref="BoundInvoke.RuntimeClasses"/> and the invocation its objects take.</summary>
-public sealed record RuntimeClassInvoke(OoClassSymbol Class, bool Factory, BoundInvoke Invoke);
-
-/// <summary>How an INVOKE reaches its method on an object of <paramref name="Class"/> (<see cref="BoundInvoke.Reach"/>): by C# dispatch in that
-/// class's type, or by the method's SUPER target when <paramref name="Target"/> (<see cref="OoClassSymbol.SuperTargets"/>).</summary>
-public sealed record MethodReach(OoClassSymbol Class, bool Target);
+/// <summary>How an invocation meets the methods of its name that the class of its object can have, which generated code states as a
+/// <see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>: how each argument meets an <paramref name="Elementary"/> parameter and a <paramref name="Group"/> one, the
+/// <paramref name="Returning"/> item's description when it is an object reference, and why the method the compiler sees does not match
+/// (<paramref name="NoMatch"/>), null when it does.</summary>
+public sealed record InvocationMatch(string Elementary, string Group, WiseOwl.Cobol.Runtime.ActivationDescription? Returning, string? NoMatch);
 
 /// <summary>One bound INVOKE argument (deep-dive D6; §2023:14.9.23.4 GR6): the FORMAL it corresponds to
 /// positionally (its description drives the marshaling — §2023:14.8.2's strict conformance was validated at bind,
@@ -201,6 +192,16 @@ public sealed record BoundInvokeArg(
     /// <summary>Whether the argument matches its formal EXACTLY (§2023:9.3.6): every argument passed by reference or omitted, and one passed by
     /// content or by value whose description is the formal's. Read by the method search alone.</summary>
     public bool MatchesExactly { get; init; }
+
+    /// <summary>How the argument meets the parameter of a method of the name whose parameter is of the other kind (<see cref="OoMethodSymbol.ParameterKinds"/>):
+    /// an alphanumeric group for an elementary <see cref="Formal"/>, an elementary item for a group. <see cref="MethodMatch.None"/> for a formal
+    /// of one kind.</summary>
+    public MethodMatch OfOtherKind { get; init; }
+
+    /// <summary>For a BY CONTENT argument whose value differs between the two kinds of parameter, an item described as the other kind, which the value for a method of
+    /// that kind is converted to: the activating element allocates the record the method it activates describes (§2023:14.2.3 GR9), and
+    /// the class of the object selects that method. Null when the two values are the same.</summary>
+    public DataItem? ConvertedForOtherKind { get; init; }
 }
 
 /// <summary>A bound UNIVERSAL-receiver INVOKE (deep-dive D10/D-U5): there is NO formal roster at compile
