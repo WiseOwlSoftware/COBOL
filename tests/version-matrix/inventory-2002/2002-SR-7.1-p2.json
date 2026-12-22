@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-7.1-p2",
+ "rule-digest": "4dac1e6b8787",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FalsePathSyntax.cs#FalsePathSyntax; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor",
+ "test-ref": "conformance:cases/7.1@2002-Text-manipulation/2002-SR-7_1-p2-falsepath-literal-flagged; conformance:cases/7.1@2002-Text-manipulation/2002-SR-7_1-p2-falsepath-copy-flagged; conformance:cases/7.1@2002-Text-manipulation/2002-SR-7_1-p2-falsepath-constant-flagged; conformance:cases/7.1@2002-Text-manipulation/2002-SR-7_1-p2-falsepath-control",
+ "notes": "§2002:7.1 p2: text that conditional compilation omits shall still follow the reference-format and text-word rules. PB7674 (fixed on this branch): the omitted lines of a false >>IF path pass through FalsePathSyntax. The three -flagged cases (an unterminated literal COBOL5563, a malformed COPY COBOL2449, a malformed constant-entry FROM phrase) are refused at --std 2002 inside a false path; the control prints its line. The pinned pre-fix build compiled the unterminated literal with exit 0."
+}
