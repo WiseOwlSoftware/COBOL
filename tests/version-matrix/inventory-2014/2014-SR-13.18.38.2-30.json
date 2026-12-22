@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-30",
+ "rule-digest": "b5963d17200f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/DynamicResolvePass.cs#DynamicResolvePass; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#CapacityRegisterFor; src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#DeclareUserWord",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb7022-capacity-register-duplicate-cites-2014; conformance:cases/13.18.38-OCCURS/pb7861-capacity-register-named-like-a-constant; conformance:cases/13.18.38-OCCURS/pb7861-capacity-register-before-its-constant; conformance:cases/13.18.38-OCCURS/pb7861_capacity_register_hides_global_constant; conformance:cases/13.18.38-OCCURS/pb1264-capacity-register-named-like-a-file; conformance:cases/13.18.38-OCCURS/pb1264-capacity-register-named-like-a-paragraph; conformance:cases/13.18.38-OCCURS/pb1264-capacity-register-named-like-a-section; conformance:cases/14.9.39-SET/pb457_capacity_register_qualified; conformance:cases/13.18.38-OCCURS/pb7862_capacity_register_occurs_depending",
+ "notes": "§2014:13.18.38.2 SR30. Arms: the name is not defined elsewhere in the source element: a data-name (pb7022), a constant-name before or after (pb7861), a file, paragraph or section name (pb1264); a contained element may reuse its container's constant-name; qualification at the level of the OCCURS entry (pb457), and by record across two uses of one type (pb7862 occurs_depending line 2)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.53.2-7",
+ "rule-digest": "0655ec83ded2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#ScreenSourceOperandParens; src/WiseOwl.Cobol.Frontend/Expressions/SoleOperand.cs#Primary",
+ "test-ref": "conformance:cases/13.18.53@2014-SOURCE-clause/2014-SR-13_18_53_2-7; conformance:cases/13.18.53-SOURCE/pb852-source-operand-parens; conformance:cases/13.18.53-SOURCE/pb7872-source-rounded-operands-parens; conformance:cases/13.18.53-SOURCE/pb7872_source_rounded_operands_parens",
+ "notes": "§2014:13.18.53.2 SR7. Arms: a bare expression among several operands refused (pb852-source-operand-parens); a bare identifier beside a parenthesized expression refused (the placed case); rounded identifiers without parentheses refused (pb7872); all operands in parentheses accepted."
+}
