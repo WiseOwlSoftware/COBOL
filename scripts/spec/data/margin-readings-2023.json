@@ -5,33 +5,6 @@
  ],
  "readings": [
   {
-   "clause": "7.3.3",
-   "follows": "SR5",
-   "digest": "0b7f65f68e4f",
-   "order": 0,
-   "page": 84,
-   "read": "continues the rule",
-   "evidence": "the transcription's own note, printed nowhere: p84 prints rule 5 (three lines) and then rule 6 at once"
-  },
-  {
-   "clause": "8.8.1.2",
-   "follows": "GR4",
-   "digest": "c1364574abce",
-   "order": 0,
-   "page": 206,
-   "read": "continues the rule",
-   "evidence": "the transcription's own note, printed nowhere: p206 prints the last rows of Table 3 and, in the table's last cell, \"The letter 'P' indicates ...\"; then rule 5"
-  },
-  {
-   "clause": "8.8.2",
-   "follows": "SR6",
-   "digest": "c0608aa3b7e6",
-   "order": 0,
-   "page": 213,
-   "read": "continues the rule",
-   "evidence": "the transcription's own note, printed nowhere: p213 prints rule 6 and Table 4, whose two-level header the note describes"
-  },
-  {
    "clause": "12.3.8.3",
    "follows": "SR6",
    "digest": "a6fae919a1cf",
@@ -57,15 +30,6 @@
    "page": 650,
    "read": "continues the rule",
    "evidence": "corrects a measured level 0: p650 \"The letter 'Y' indicates a permissible combination.\" is the last cell of Table 15, inside its border, and the table's left edge puts it 0.3 pt from the block's margin; it is the key of the table rule 10 names (the 2002 and 2014 transcriptions hold it as the table's last row)"
-  },
-  {
-   "clause": "14.9.25.3",
-   "follows": "SR10",
-   "digest": "c0608aa3b7e6",
-   "order": 0,
-   "page": 696,
-   "read": "continues the rule",
-   "evidence": "the transcription's own note, printed nowhere: p696 prints Table 16, whose two-level header the note describes, and then the label FORMAT 2 and rule 11"
   },
   {
    "clause": "14.9.39.4",
@@ -156,15 +120,6 @@
    "page": 926,
    "read": "continues the rule",
    "evidence": "p926 the second format of rule 4 a), a display printed right of the block's margin at the top of the page after 'or' (p925)"
-  },
-  {
-   "clause": "15.69.3",
-   "follows": "AR1",
-   "digest": "4b5713db4420",
-   "order": 0,
-   "page": 928,
-   "read": "continues the rule",
-   "evidence": "the transcription's own note, printed nowhere: p928 prints the format of rule 1 and 'where' with its list, then rules 2 to 5"
   }
  ]
 }

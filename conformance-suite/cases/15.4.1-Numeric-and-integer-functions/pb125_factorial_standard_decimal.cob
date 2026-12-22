@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb125_factorial_standard_decimal
-*> rules: [RV-15.4.1-1, RV-15.4.1-L2.1]
+*> rules: [RV-15.4.1-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

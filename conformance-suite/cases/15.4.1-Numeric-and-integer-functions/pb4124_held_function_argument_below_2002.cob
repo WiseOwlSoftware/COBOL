@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4124_held_function_argument_below_2002
-*> rules: [GR-8.4.3.2.4-2, RV-15.4.1-1]
+*> rules: [GR-8.4.3.2.4-2, RV-15.4.1-p4]
 *> source-format: free
 *> portable: unverified
 *>---

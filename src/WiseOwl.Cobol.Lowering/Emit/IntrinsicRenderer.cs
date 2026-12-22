@@ -77,8 +77,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
 
         // ⛔ THE §2023:15.4.1 NATIVE LATITUDE IS WITHDRAWN WHERE THE FUNCTION DEFINITION FIXES THE VALUE (NUMVAL, NUMVAL-C) AND
         // IS RESOLVED TO THE EXACT PARSE WHERE IT LEAVES AN APPROXIMATION (NUMVAL-F, below) — SO THIS ARM
-        // RUNS BEFORE THE ARITHMETIC-MODE DISPATCH, NOT INSIDE ITS STANDARD BRANCH (rows
-        // RV-15.4.1-2 / RV-15.4.1-L2.2). §2023:15.4.1's closing sentence is a CONDITIONAL — "When a numeric or integer
+        // RUNS BEFORE THE ARITHMETIC-MODE DISPATCH, NOT INSIDE ITS STANDARD BRANCH (row
+        // RV-15.4.1-p7). §2023:15.4.1's closing sentence is a CONDITIONAL — "When a numeric or integer
         // function does not have an equivalent arithmetic expression, its returned value is implementor-defined
         // unless otherwise specified in the function definition" — and §2023:15.67.4 r1 / §2023:15.68.4 r1 are exactly such
         // a specification, stated once for every arithmetic mode with no qualification: "The returned value is the
@@ -951,7 +951,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     //   PREDICATE    rendered only to ask a question; the text is discarded, so no value semantics apply.
     //
     // ⛔ THE VOCABULARY EXISTS BECAUSE A ROW ABOUT "WHAT HAPPENS TO AN ARGUMENT" WAS VERIFIED FROM ONE OF THEM
-    // (row RV-15.4.1-2). The adjudication rested on "Arg/RawArg/DecArg is the ONE argument intake
+    // (row RV-15.4.1-p5). The adjudication rested on "Arg/RawArg/DecArg is the ONE argument intake
     // for the numeric channel", and the file carried several with different semantics — so a claim true of
     // `RawArg` (it renders an argument without redefining its value) was recorded against `Arg`, which is the one
     // intake that CAN redefine it. Reading a class name off the member is now the whole check.

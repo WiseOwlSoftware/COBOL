@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4516_function_value_lands_one_way
-*> rules: [RV-15.35.4-1, RV-15.4.1-1]
+*> rules: [RV-15.35.4-1, RV-15.4.1-p4]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

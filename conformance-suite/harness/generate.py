@@ -1699,8 +1699,8 @@ def reserved_words() -> dict[str, frozenset[str]]:
     return {e: frozenset(w["word"] for w in words if w.get(f"r{e}")) for e in editions}
 
 
-#: §2023:8.10 is a table whose first column is the word; §2023:8.11 lists one name a line; §2023:8.12 is a table of words.
-_KEYWORD_SECTIONS = (("8.10", "first cell"), ("8.11", "line"), ("8.12", "every cell"))
+#: §2023:8.10 is a table whose first column is the word; §2023:8.11 and §2023:8.12 are tables of words.
+_KEYWORD_SECTIONS = (("8.10", "first cell"), ("8.11", "every cell"), ("8.12", "every cell"))
 _KEYWORD = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$")
 
 
@@ -1713,11 +1713,8 @@ def standard_keywords(spec_text: str) -> frozenset[str]:
         if section is None:
             raise ValueError(f"specs/ISO_COBOL_2023.md has no section {number}")
         for line in section.group(0).splitlines()[1:]:
-            if shape == "line":
-                cells = [line.strip()]
-            else:
-                cells = [c.strip().strip("*") for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
-                cells = cells[:1] if shape == "first cell" else cells
+            cells = [c.strip().strip("*") for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
+            cells = cells[:1] if shape == "first cell" else cells
             words.update(c for c in cells if _KEYWORD.match(c))
     return frozenset(words)
 
