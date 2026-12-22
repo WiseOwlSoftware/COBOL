@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.2.2-T1.1",
+ "rule-digest": "f6bba13c437b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.2.2 table row 1. SR-6_3_4-1 (from 2023): lines with '*' in column 7 are not executed (X=1)."
+}

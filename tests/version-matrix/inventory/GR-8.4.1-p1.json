@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.1-p1",
+ "rule-digest": "26cd04fa2752",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_1-4",
+ "editions": "85,2002,2014,2023",
+ "notes": "Describes what a reference is; the qualification and identifier rows carry its effect. §2023:8.4.1."
+}

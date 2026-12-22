@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1402-not-an-annex-b-character
-*> rules: [GR-8.1.3.2-4, SR-B.3-1, GR-8.1.3.1-p2, 2014-GR-8.1.2.1-4]
+*> rules: [GR-8.1.3.2-4, SR-B.3-1, SR-8.1.3.1-p1, GR-8.1.3.1-p2,
+*>    2014-GR-8.1.2.1-4]
 *> source-format: free
 *> portable: unverified
 *>---

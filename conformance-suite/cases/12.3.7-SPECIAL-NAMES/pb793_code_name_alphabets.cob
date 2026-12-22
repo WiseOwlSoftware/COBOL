@@ -1,9 +1,9 @@
 *>--- conformance-case
 *> id: pb793_code_name_alphabets
 *> rules: [SR-12.3.7.3-15, GR-12.3.7.4-7, DOC-A.1-183, DOC-A.1-184,
-*>    SR-6.4.4.1-p2, SR-8.1.2-p3, GR-8.1.4-p1, 2014-GR-12.3.6.3-7,
-*>    2014-SR-12.3.6.2-15, 2014-DOC-A.1-163, 2014-DOC-A.1-164,
-*>    2014-FMT-12.3.6.1]
+*>    SR-6.4.4.1-p2, SR-8.1.2-p3, GR-8.3.2.3.3-p1, GR-8.1.4-p1,
+*>    2014-GR-12.3.6.3-7, 2014-SR-12.3.6.2-15, 2014-DOC-A.1-163,
+*>    2014-DOC-A.1-164, 2014-FMT-12.3.6.1]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

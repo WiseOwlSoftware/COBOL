@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.4.6.9-p1",
  "rule-digest": "e0f91f8c69bb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#ConstantEntryBinder.BindDeclaredConstant; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#ConstantOperandEvaluator",
+ "test-ref": "conformance:cases/13.10-Constant/pb780_constant_name_options_fill; conformance:cases/13.10-Constant/constant-from-compilation-variable",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.4.6.9 p1. A compilation variable is read by a directive and a constant entry (2002-SR-8_4_5_8-p1); one defined before a class is read by CONSTANT FROM in a later compilation unit (pb780). Use before definition is refused COBOL1619 (probed). add 2023 to 2002-SR-8_4_5_8-p1 (run at 2023: passes).",
  "restricts": "no",
  "identified-as": "other"
 }

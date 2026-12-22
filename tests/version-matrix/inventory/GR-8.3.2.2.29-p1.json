@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.29-p1",
+ "rule-digest": "4c159ae2907c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConfigurationNames.cs#ConfigurationNames.DeclareSymbolicCharacter; src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameClasses.cs#NameClasses.SymbolicCharacter",
+ "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/GR-8_3_3_6_4-10; conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.2.29. Symbolic-characters in VALUE, ALL, STRING and a relation."
+}

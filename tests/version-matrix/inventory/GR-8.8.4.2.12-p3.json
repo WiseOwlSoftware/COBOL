@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.12-p3",
+ "rule-digest": "4a9a7b822ebd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lexicographic; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#AllEqual",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/strong_group_element_order; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-12; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_12-p3",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.8.4.2.12. Strongly-typed groups compare element by element."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1246-unequal-sibling-levels
-*> rules: [GR-8.5.1.3.2-2]
+*> rules: [GR-8.5.1.3.2-2, SR-8.5.1.3.2-p2]
 *> source-format: free
 *> portable: unverified
 *>---

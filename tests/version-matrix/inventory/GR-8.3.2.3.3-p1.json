@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.3.3-p1",
+ "rule-digest": "6348416ce8d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#ImplementorCodeNames.Find; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#SpecialNamesBinder.AlphabetCodeName",
+ "test-ref": "conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic; conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.3.3: \"A code-name identifies a character code set and a collating sequence\". Both arms: the collating sequence changes the a-LT-A comparisons, and CODE-SET writes the EBCDIC bytes 194, 195, 241."
+}

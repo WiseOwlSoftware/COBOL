@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-7.2.2.4-p2",
  "rule-digest": "c8662729fdfe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands",
+ "test-ref": "conformance:cases/7.2.2.5-Text-words/pb1354_copy_header_2002; conformance:wiseowl/cases/7.2.3-COPY/pb1355_library_text_literal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:7.2.2.4: == delimits pseudo-text in REPLACE and COPY REPLACING in these cases; all MATCH at 2023; add 2023. '= =' split by a space is refused (probe).",
  "restricts": "no",
  "identified-as": "other"
 }

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: constant-from-compilation-variable
-*> rules: [SR-13.10.3-8, 2014-SR-13.10.2-8]
+*> rules: [SR-13.10.3-8, SR-8.4.6.9-p1, 2014-SR-13.10.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.10.1-p1",
+ "rule-digest": "ecec69f57e0e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString.Store",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/8.3.3.6-Figurative-constant-values/pb7201_figurative_national_dynamic_length; conformance:cases/13.18.19-DYNAMIC-LENGTH/SR-13_18_19_3-1",
+ "editions": "2014,2023",
+ "notes": "§2023:8.5.1.10.1: the length follows the content (LEN lines); alphanumeric and national. A numeric, boolean, alphabetic or edited PICTURE is COBOL1561 (§2023:13.18.19.3 SR1). LENGTH of a national dynamic item is in bytes, as §2023:15.50.4 RV6 says. Add 2023 to dynamic_length_item."
+}

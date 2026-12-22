@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4729_sum_whose_alignment_leaves_the_integer_lane
-      *> rules: [DOC-A.1-123, GR-8.8.1.2-6]
+      *> rules: [DOC-A.1-123, GR-8.8.1.2-6, GR-6.3.5-p8]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

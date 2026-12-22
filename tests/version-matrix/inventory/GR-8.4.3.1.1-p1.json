@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.3.1.1-p1",
+ "rule-digest": "67fcc61a953a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb5775-move-homonym",
+ "editions": "85,2002,2014,2023",
+ "notes": "Defines the term identifier; unique reference and the identifier formats are carried by their own rows. §2023:8.4.3.1.1."
+}

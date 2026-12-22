@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-7.2.1-p4",
  "rule-digest": "0dd9cf18f52a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/GR-7_2_4_4-9",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:7.2.1 p4. SHOW-IT stands where a statement begins until REPLACE makes it DISPLAY (GR-7_2_4_4-9). A malformed REPLACE in a false path: probe only.",
  "restricts": "no",
  "identified-as": "other"
 }

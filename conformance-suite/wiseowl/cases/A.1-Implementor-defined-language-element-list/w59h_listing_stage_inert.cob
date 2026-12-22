@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w59h_listing_stage_inert
-*> rules: [DOC-A.1-200]
-*> accept: [2002]
+*> rules: [DOC-A.1-200, GR-7.1-p6]
+*> accept: {from: 2002}
 *> files: [w59hcb.cpy]
 *> source-format: free
 *> portable: unverified

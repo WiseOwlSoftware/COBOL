@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c11_linage_counter_external_global
-      *> rules: [GR-13.4.5.4-3, 2014-GR-13.4.4.3-3, SR-8.6.3-p6]
+      *> rules: [GR-13.4.5.4-3, 2014-GR-13.4.4.3-3, SR-8.6.3-p6,
+      *>    GR-8.4.6.2.6-p1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
       *>---
