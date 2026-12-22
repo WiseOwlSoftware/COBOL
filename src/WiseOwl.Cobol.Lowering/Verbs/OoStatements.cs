@@ -269,12 +269,13 @@ internal sealed partial class OoEmitter
             // §2023:14.8.2.2's variable-length sentence at the INVOKE boundary: the carrier is the group's §2023:8.5.1.12 components, not a width-fitted image. ⛔ A FIXED-length
             // group argument is admitted too (§2023:8.5.1.12.1 "only one of the operands may be a variable-length group"): its image is a carrier in its OWN shape, reshaped into
             // the formal's by the same two-shape conversion a MOVE uses. Two variable-length groups of DIFFERENT shapes: the argument's carrier is rebuilt in the formal's.
+            // The formal is the method's the compiler sees; the one that runs may describe a longer group (§2023:9.3.8.2.3), so both keep the whole of the argument's last run.
             if (a.Source is not { } vgp) return b.Load(b.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty));
             if (FixedArgumentShapes(vgp, a.Formal) is var (argImageShape, formalShapeOfFixed))
-                return b.Call(RuntimeRefs.VarGroupConversion.FromImage, null, U.Call.BoundaryImage(vgp), AtomsNode(b, argImageShape), AtomsNode(b, formalShapeOfFixed));
+                return b.Call(RuntimeRefs.VarGroupConversion.ArgumentImageView, null, U.Call.BoundaryImage(vgp), AtomsNode(b, argImageShape), AtomsNode(b, formalShapeOfFixed));
             var carrier = places.VarGroupBoundaryImage(vgp, "INVOKE argument", byReference: a.WriteBack);
             return VarGroupShapes(vgp, a.Formal) is var (argShape, formalShape)
-                ? b.Call(RuntimeRefs.VarGroupConversion.Reshape, null, carrier, AtomsNode(b, argShape), AtomsNode(b, formalShape))
+                ? b.Call(RuntimeRefs.VarGroupConversion.ArgumentView, null, carrier, AtomsNode(b, argShape), AtomsNode(b, formalShape))
                 : carrier;
         }
         // ⛔ A VARIABLE-length group argument into a FIXED-length group formal (§2023:14.8.2.2): the formal reads the argument's carrier in its own shape, each corresponding table

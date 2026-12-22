@@ -23,7 +23,8 @@ internal sealed partial class OoEmitter
     private static readonly EmitType NullableText = new NullableType(Str);
 
     /// <summary>The class's <c>__CobolInvoke</c> override and the descriptions it reads (D10/D-U2/D-U4): a switch over the methods this type DECLARES that are NOT overrides (an
-    /// override needs no case — the BASE class's case calls <c>this.M(…)</c> and C# virtual dispatch delivers the override; 0829 guarantees identical descriptions), keyed by each
+    /// override needs no case — the BASE class's case calls <c>this.M(…)</c> and C# virtual dispatch delivers the override; COBOL0829 guarantees that its descriptions
+    /// conform, §2023:9.3.8.2.3: the same description, but for two variable-length groups, whose last run may differ in length, which the carrier crosses whole), keyed by each
     /// method's EXTERNALIZED name (<see cref="OoMethodSymbol.DispatchKey"/>), and a method that is absent or does not MATCH falls out of the switch into
     /// <c>base.__CobolInvoke</c> — the chain IS §2023:9.3.6 resolution order, and the CobolObject root raises EC-OO-METHOD (§2023:9.3.6 6); GR7 b)). Each case asks the run-time
     /// relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>) of the caller's <see cref="ActivationDescription"/>s and the
