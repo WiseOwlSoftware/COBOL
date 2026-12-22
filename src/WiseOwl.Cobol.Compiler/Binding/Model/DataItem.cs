@@ -320,8 +320,8 @@ public sealed class DataItem
     /// <summary>True once any TYPE clause in the source unit — on a storage item or on a member of another type
     /// declaration — references this TYPE DECLARATION: the antecedent of ISO §2023:8.4.2.2.1 SR4's exemption ("Any
     /// other definition of the name is subordinate to a type declaration entry for which the type-name is not
-    /// referenced in any TYPE clause in the source unit"). Written by <c>TypeExpansion.ExpandType</c>, which every TYPE
-    /// clause passes through.</summary>
+    /// referenced in any TYPE clause in the source unit"). Written by <c>ExpandTypesPass.Run</c>
+    /// of the element that declares it, from its own TYPE clauses and those of the programs it contains.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a fact about the type DECLARATION's references, never a clause of the entry")]
     public bool ReferencedByTypeClause { get; set; }

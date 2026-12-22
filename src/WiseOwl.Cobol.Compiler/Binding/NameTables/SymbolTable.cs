@@ -541,16 +541,16 @@ public sealed class SymbolTable
             foreach (var cand in candidates)
                 if (QualifierChains.QualifierChainMatches(cand, quals) && !survivors.Contains(cand))
                     survivors.Add(cand);
-            // A lapsed type-declaration member (WithLapsedTypeMembers) only ever COUNTS against a storage item the qualifiers also
-            // reach; alone it identifies nothing: a type declaration has no storage (§2023:13.18.58.4 GR2), and its members are
-            // referenced "only as subordinate items of groups defined using the type-name" (GR1), so `X OF T` naming the type itself
-            // stays an invalid reference.
-            if (survivors.TrueForAll(DataBinder.InTypeDeclaration)) return new([]);
         }
         // §2023:8.4.6.2.1 GR3 AFTER qualification (§2023:8.4.6.2.1 GR1 applies "the normal rules for qualification" over the whole set first): the
         // survivors of the nearest declaring source element, and none when a report entry of a nearer source
         // element is the referenced item.
         var tier = NearestDeclaringData(survivors, name, quals);
+        // A lapsed type-declaration member (WithLapsedTypeMembers) only ever COUNTS against a storage item of its own tier the
+        // qualifiers also reach; alone it identifies nothing: a type declaration has no storage (§2023:13.18.58.4 GR2), and its
+        // members are referenced "only as subordinate items of groups defined using the type-name" (GR1), so `X OF T` naming the
+        // type itself, or an X that this element's type declares and only a container's group stores, is an invalid reference.
+        if (tier.Count != 0 && tier.TrueForAll(DataBinder.InTypeDeclaration)) return new([]);
         // ⛔ A REPORT SECTION ENTRY OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER DECLARATION OF THE NAME: its
         // data-name is a user-defined name, so "uniqueness must then be established through qualification for each user-defined name
         // explicitly referenced" (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1) counts it, and `MOVE "Z" TO DA` over a Working-Storage

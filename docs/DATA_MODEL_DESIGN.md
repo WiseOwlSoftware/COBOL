@@ -1851,10 +1851,13 @@ leaves a recovery profile on its subject, so the §2023:13.16.3 SR8 guard does n
 §2023:13.18.22.3 SR5 (now asked over every typed entry a composed subject in an external record holds), §2023:13.16.3 SR13,
 §2023:8.5.3.1's equivalence (`StrongTypeModel.DeclaredStrong`) and §2023:13.18.58.3 SR1, which is asked when the declaration is
 COMPLETED so `01 T TYPEDEF STRONG TYPE E.` over an elementary E is refused (**1529**). §2023:8.4.2.2.1 SR4's antecedent
-is `DataItem.ReferencedByTypeClause`, recorded from every WRITTEN TYPE clause before anything expands; once set, the
+is `DataItem.ReferencedByTypeClause`, recorded from every WRITTEN TYPE clause before anything expands, those of the contained
+programs that name a GLOBAL type declaration included (read from the parse tree, since a contained program binds later); once set, the
 declaration's members join a name's storage candidates in `DataNames.TryResolve` (`TypeNames.WithLapsedTypeMembers`)
 as definitions that COUNT for uniqueness but never resolve alone, except a member the candidate is itself a copy of
-(`DataItem.ClonedFrom`), which is §2023:13.18.58.4 GR1's one-group case.
+(`DataItem.ClonedFrom`), which is §2023:13.18.58.4 GR1's one-group case. The members of a container's GLOBAL declaration are global
+names (§2023:8.4.6.2.2), so they count in a contained program too, at the container's distance (`ForestSlice.DeclaringDepth`): a nearer
+declaration of the name hides them (§2023:8.4.6.2.1 GR3).
 
 **Additional hardening (current invariants).** `ExpandType` sets `TypeName`/`StrongType` BEFORE cloning children, so a
 nested TYPE ref's SR6 ancestor walk sees the enclosing strong item (no false SR6 strong-in-strong rejection).
