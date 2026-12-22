@@ -689,8 +689,12 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             ? places.CurrentImage(p, transfer: true, NumericGroupUse) : places.SendingGroupValue(p, NumericGroupUse, transfer: true)), sending).Node);
         // ⛔ EVERY WINDOWED (StoreAsImage) numeric leaf decodes through THE ONE windowed reader, WindowedNode — float, unsigned-wide and the signed
         // Int128 lane alike. It precedes the native float arm: with the order reversed, a Tier-B float view rendered the float read of a string window.
+        // An operand of standard-decimal arithmetic is read from its own carrier: which NaN it is decides an exception (CobolFloat.SignalInvalid).
+        bool ownCarrier = pic.IsSingle && StandardDecimalOperands;
         if (p.Item.StoreAsImage)
-            return new(WindowedShape(p.Item, pic), () => WindowedNode(PlaceValue(p), p.Item, pic, sending, WindowedRead.Arithmetic).Node);
+            return new(WindowedShape(p.Item, pic), () => ownCarrier
+                ? K.FloatWidenContent(WindowedNode(PlaceValue(p), p.Item, pic, sending, WindowedRead.Content).Node)
+                : WindowedNode(PlaceValue(p), p.Item, pic, sending, WindowedRead.Arithmetic).Node);
         // A float leaf (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED, D16) enters the arithmetic pipeline as a native IEEE double — NOT truncated to (long) at scale 0.
         // The sending read is wrapped in CobolFloat.Sending (EC-DATA-NOT-FINITE for NaN/±Inf under checking, §2023:14.6.13.2 item 3) UNLESS this is an exempt
         // context (sign condition / same-usage MOVE). A frozen function value reads as itself (Approximate).
@@ -699,7 +703,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             {
                 using (K.B.Family(EmitFamily.FloatingData))
                 {
-                    var real = K.AsDouble(PlaceValue(p));
+                    var real = ownCarrier ? K.FloatWidenContent(PlaceValue(p)) : K.AsDouble(PlaceValue(p));
                     return sending.FloatChecked(pic) ? K.FloatSending(real) : real;
                 }
             });
@@ -1146,6 +1150,10 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <see cref="SidiRoundedNode"/> is the 31-digit rounding.</summary>
     internal bool StandardIntermediate => ctx.CurrentOptions.Arithmetic == ArithmeticMode.Standard;
 
+    /// <summary>Is the decimal engine in force for a mode whose operands are decimal128's, with its exception conditions
+    /// (§2014:8.8.1.5.1, §2023:8.8.1.5.2)? Not under ARITHMETIC IS STANDARD, whose intermediate is no ISO/IEC 60559 item.</summary>
+    private bool StandardDecimalOperands => StandardDecimal && !StandardIntermediate;
+
     /// <summary>The mode the decimal engine's own operations run at: the program's INTERMEDIATE ROUNDING, except under standard
     /// arithmetic, whose operation results are TRUNCATED (§2002:8.8.1.3.2) — PROHIBITED excepted, which stays PROHIBITED so an
     /// inexact result is the size error §2014:8.8.1.3.1.3.3 names.</summary>
@@ -1272,7 +1280,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     {
         { Dec: true } d => d.Node,
         { Real: true, Approximate: true } r => K.DecFromApproximation(r.Node),
-        { Real: true } r => K.DecFromBinary64(r.Node, IntermediateModeNode),   // a float ITEM: its exact value, rounded once
+        // a float ITEM: its exact value, rounded once; under STANDARD-DECIMAL a signaling NaN is the invalid operation (§2023:8.8.1.5.1)
+        { Real: true } r => K.DecFromBinary64(StandardDecimalOperands ? K.FloatSignalInvalid(r.Node) : r.Node, IntermediateModeNode),
         { Wide: true } w => K.WideToDec(w.Node, w.Scale),   // the lowering: round-to-odd, 34 digits
         { Exact: true } e => K.ExactImage(e.Node),          // the same lowering of a run-time-scaled one
         var v => K.DecFrom(v.Node, v.Scale),

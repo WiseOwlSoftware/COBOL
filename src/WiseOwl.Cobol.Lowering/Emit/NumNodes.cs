@@ -137,6 +137,12 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr DecToSidi(EmitExpr value, EmitExpr mode) => b.Call(RuntimeRefs.CobolDec.ToSidi, value, mode);
     /// <summary><c>CobolDec.ToSidiRounded(mode)</c>.</summary>
     public EmitExpr DecToSidiRounded(EmitExpr value, EmitExpr mode) => b.Call(RuntimeRefs.CobolDec.ToSidiRounded, value, mode);
+    /// <summary><c>CobolFloat.SignalInvalid(x)</c>: a floating-point operand of standard-decimal arithmetic.</summary>
+    public EmitExpr FloatSignalInvalid(EmitExpr real) => b.Call(RuntimeRefs.CobolFloat.SignalInvalid, null, real);
+
+    /// <summary><c>CobolFloat.WidenContent(x)</c>: a binary32 content as a binary64, a signaling NaN kept signaling.</summary>
+    public EmitExpr FloatWidenContent(EmitExpr single) => b.Call(RuntimeRefs.CobolFloat.WidenContent, null, single);
+
     /// <summary><c>CobolDec.FromBinary64(x, mode)</c>: a float item's value as the SDIDI (§2023:8.8.1.5.1).</summary>
     public EmitExpr DecFromBinary64(EmitExpr real, EmitExpr mode) => b.Call(RuntimeRefs.CobolDec.FromBinary64, null, real, mode);
     /// <summary><c>CobolDec.FromApproximation(x)</c>: an approximation's shortest round-trip decimal.</summary>
