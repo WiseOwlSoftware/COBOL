@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: da5_call_comp_group
-      *> rules: []
+      *> rules: [GR-10.3-p4, GR-10.3-p1]
       *> accept: {from: 2023}
       *> requires: [A.3-23]
       *> source-format: fixed

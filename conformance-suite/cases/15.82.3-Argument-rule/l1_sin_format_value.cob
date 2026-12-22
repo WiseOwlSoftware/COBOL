@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_sin_format_value
-      *> rules: [AR-15.82.3-1, RV-15.82.4-1, FMT-15.82.2]
+      *> rules: [AR-15.82.3-1, RV-15.82.4-1, FMT-15.82.2,
+      *>    RV-15.6-T21.76]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

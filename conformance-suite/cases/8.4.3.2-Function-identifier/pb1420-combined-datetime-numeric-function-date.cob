@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1420-combined-datetime-numeric-function-date
-*> rules: [SR-8.4.3.2.3-11, AR-15.17.3-1]
+*> rules: [SR-8.4.3.2.3-11, AR-15.17.3-1, RV-15.6-T21.11]
 *> source-format: free
 *> portable: unverified
 *>---

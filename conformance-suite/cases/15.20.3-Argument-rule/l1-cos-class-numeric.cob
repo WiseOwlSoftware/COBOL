@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-cos-class-numeric
-*> rules: [AR-15.20.3-1]
+*> rules: [AR-15.20.3-1, RV-15.6-T21.14]
 *> source-format: free
 *> portable: unverified
 *>---

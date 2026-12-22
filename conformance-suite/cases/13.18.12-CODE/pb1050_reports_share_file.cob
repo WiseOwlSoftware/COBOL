@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1050_reports_share_file
       *> rules: [SR-13.18.12.3-3, GR-13.18.12.4-1, GR-13.18.46.4-1,
-      *>    FMT-13.18.46.2]
-      *> accept: [85, 2002]
+      *>    FMT-13.18.46.2, GR-13.8.1-p1, GR-13.18.12.1-p1]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *>---
       *> kb/Work PB1050 - one file description entry naming SEVERAL reports (ISO 13.18.46). `REPORTS ARE R-A R-B` was

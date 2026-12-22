@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_random_unseeded_first_reference
-      *> rules: [AR-15.75.3-4]
+      *> rules: [AR-15.75.3-4, RV-15.6-T21.69]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *>---

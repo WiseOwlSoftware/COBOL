@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-annuity-frac
-*> rules: []
+*> rules: [RV-15.6-T21.3]
 *> source-format: free
 *> portable: unverified
 *>---

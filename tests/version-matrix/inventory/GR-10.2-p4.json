@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-10.2-p4",
+ "rule-digest": "9121239285e0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup",
+ "test-ref": "conformance:cases/10.6-COBOL-compilation-group/FMT-10_6_1; conformance:cases/10.2-Compilation-units/unrelated_units_in_one_group",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:10.2. Units of one group form one run unit (MAINPROG calls OTHERPROG). Unrelated units in one group: unrelated_units_in_one_group."
+}

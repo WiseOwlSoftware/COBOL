@@ -2,7 +2,7 @@
 *> id: a42-screen-required
 *> rules: [GR-13.18.47.3-1, GR-13.18.47.3-2, GR-13.18.47.3-3,
 *>    GR-13.18.47.3-4, GR-13.18.47.3-5, GR-13.18.47.3-6,
-*>    GR-13.18.47.3-7, FMT-13.18.47.2]
+*>    GR-13.18.47.3-7, FMT-13.18.47.2, DOC-A.4.2-18]
 *> source-format: free
 *> portable: unverified
 *>---

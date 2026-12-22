@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.13.1-p2",
  "rule-digest": "a3ba66cacc6d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve",
+ "test-ref": "conformance:cases/15.13.4-Returned-value-rule/pb68_boolean_function_operand_contexts; conformance:cases/14.9.8-COMPUTE/pb3565-compute-numeric-receiver-boolean-function",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.13.1. Boolean: pb68 uses the function in B-AND, B-XOR, a condition and EVALUATE; pb3565 refuses it in a numeric COMPUTE.",
  "facility": "function:BOOLEAN-OF-INTEGER"
 }

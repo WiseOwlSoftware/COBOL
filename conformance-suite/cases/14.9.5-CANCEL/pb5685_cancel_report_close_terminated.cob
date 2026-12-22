@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5685_cancel_report_close_terminated
-      *> rules: [GR-14.9.5.4-9]
+      *> rules: [GR-14.9.5.4-9, GR-9.1.15-p7]
       *> accept: [2002, 2023]
       *> requires: [A.4.7, A.4.11]
       *> source-format: fixed

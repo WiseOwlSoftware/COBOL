@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.4.5.1-p1",
+ "rule-digest": "9d983d71dd8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionEntry",
+ "test-ref": "conformance:cases/13.4.5-File-description/GR-13_4_5_4-3",
+ "editions": "85,2002,2014,2023",
+ "notes": "Says where the FD entry stands in the file section; the entry's structure is carried by FMT-13.4.5.2 and the 13.4.5.3 syntax rules. (§2023:13.4.5.3 SR1 \"File-name-1 shall be specified in a file control entry\")"
+}

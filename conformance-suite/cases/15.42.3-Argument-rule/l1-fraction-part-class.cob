@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-fraction-part-class
-*> rules: [AR-15.42.3-1]
+*> rules: [AR-15.42.3-1, RV-15.6-T21.36]
 *> source-format: free
 *> portable: unverified
 *>---

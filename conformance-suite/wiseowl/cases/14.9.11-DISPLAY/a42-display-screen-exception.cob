@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: a42-display-screen-exception
-*> rules: [FMT-14.9.11.2, GR-14.5.3.3-4]
+*> rules: [FMT-14.9.11.2, GR-14.5.3.3-4, DOC-A.4.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

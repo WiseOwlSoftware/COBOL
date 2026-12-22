@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.5.2-p1",
+ "rule-digest": "a31e6519577b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.__CobolInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/SR-11_7_3-9; conformance:cases/9.3.6-Method-invocation/oo_inherit; conformance:cases/8.4.3.8-SELF-and-SUPER/oo_self_polymorphic; conformance:cases/9.3.6-Method-invocation/pb3342_slot_named_like_its_class",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.5.2. A reference typed Animal holds a Dog and INVOKE runs the Dog method (SR-11_7_3-9 prints WOOF2; binding by declared class prints ANIM2). An interface-typed reference bound to R-Q then S-Q is pb3342."
+}

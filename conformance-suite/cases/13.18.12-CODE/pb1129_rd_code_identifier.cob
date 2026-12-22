@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1129_rd_code_identifier
 *> rules: [SR-13.18.12.3-2, GR-13.18.12.4-1, GR-13.18.12.4-3,
-*>    GR-14.9.16.4-6, FMT-13.14.2, FMT-13.18.12.2]
+*>    GR-14.9.16.4-6, FMT-13.14.2, FMT-13.18.12.2, GR-13.8.6.2.3-p1,
+*>    GR-13.14.1-p1, GR-13.18.12.1-p1, GR-13.8.6.1-p1]
 *> accept: [2002, 2023]
 *> requires: [A.4.11]
 *> source-format: free

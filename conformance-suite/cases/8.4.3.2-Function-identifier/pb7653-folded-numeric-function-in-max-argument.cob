@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7653-folded-numeric-function-in-max-argument
-      *> rules: [SR-8.4.3.2.3-11]
+      *> rules: [SR-8.4.3.2.3-11, RV-15.59.1-T1.6]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.8-1",
  "rule-digest": "3c1248edb9f1",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.8; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFormatClause; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal",
+ "test-ref": "conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_character_numeric; conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_bit; conformance:wiseowl/cases/13.18.24-FORMAT-clause/format_record_less_global_outside_count",
+ "editions": "2014,2023",
+ "notes": "Partial support, itemized in section 5, A.4.8, as §2023:4.2.7 asks. The +007 text of format_record_less_global_outside_count is the external representation; the round trips restore every selected item; a shape not provided is refused by name (COBOL7344).",
  "enumerates": "none"
 }

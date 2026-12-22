@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.2-p1",
+ "rule-digest": "909ba991943b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#OoEmitter.EmitInvoke",
+ "test-ref": "conformance:cases/13.18.42-PROPERTY/SR-13_18_42_3-6; conformance:cases/8.4.3.4-Inline-method-invocation/pb1425_computed_object_reference_operands; conformance:cases/8.4.3.5-Object-view/GR-8_4_3_5_4-6; conformance:cases/8.4.3.8-SELF-and-SUPER/GR-8_4_3_8_4-1; conformance:cases/8.4.3.7-NULL-object-reference/GR-8_4_3_7_4-1; conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_5-1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.2: implicit references from a property (CHAIN XYZ), object view (VIEW 00100; SAME in GR-8_4_3_5_4-6), inline invocation (INLINE), function (FUNC 00005), SELF and NULL; explicit USAGE OBJECT REFERENCE items (GR-14_6_13_1_5-1)."
+}

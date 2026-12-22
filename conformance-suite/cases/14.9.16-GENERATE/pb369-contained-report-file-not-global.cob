@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb369-contained-report-file-not-global
-*> rules: [SR-14.9.16.3-3]
+*> rules: [SR-14.9.16.3-3, GR-13.4.5.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

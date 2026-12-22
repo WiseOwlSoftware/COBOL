@@ -2,7 +2,7 @@
       *> id: pb3511_sort_merge_procedure_ends_at_last_paragraph
       *> rules: [GR-14.6.3-1, GR-14.9.40.4-10, GR-14.9.40.4-11,
       *>     GR-14.9.40.4-13, GR-14.9.40.4-14, GR-14.9.24.4-8,
-      *>     GR-14.9.24.4-9, GR-14.9.28.4-5]
+      *>     GR-14.9.24.4-9, GR-14.9.28.4-5, GR-14.6.3-p6]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

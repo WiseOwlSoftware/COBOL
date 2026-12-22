@@ -1,0 +1,1 @@
+{"refuse-at": ["2023"], "expect": "COBOL1627: FUNCTION CHAR argument-1 is FUNCTION ACOS, a numeric function"}

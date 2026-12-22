@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb255_test_formatted_datetime_bounds
-*> rules: [RV-15.92.4-1]
-*> accept: [2014]
+*> rules: [RV-15.92.4-1, GR-15.3.3.6.2-p4, GR-15.3.3.6.2-p3]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

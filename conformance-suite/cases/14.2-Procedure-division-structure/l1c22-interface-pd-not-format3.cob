@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c22-interface-pd-not-format3
-      *> rules: [SR-14.2.2-13]
+      *> rules: [SR-14.2.2-13, GR-14.1-p3]
       *> source-format: fixed
       *> portable: unverified
       *>---

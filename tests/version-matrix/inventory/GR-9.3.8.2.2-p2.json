@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.8.2.2-p2",
+ "rule-digest": "8e35a785f97d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateImplements",
+ "test-ref": "conformance:cases/11.6-INTERFACE-ID/GR-11_6_4-2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.8.2.2. INTERFACE-ID I1 with a prototype only, apart from any class, is implemented and invoked (M1 VIA I2)."
+}

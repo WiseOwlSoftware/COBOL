@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: a42-screen-underline
-*> rules: [GR-13.18.59.3-1, GR-13.18.59.3-2, FMT-13.18.59.2]
+*> rules: [GR-13.18.59.3-1, GR-13.18.59.3-2, FMT-13.18.59.2,
+*>    DOC-A.4.2-27]
 *> source-format: free
 *> portable: unverified
 *>---

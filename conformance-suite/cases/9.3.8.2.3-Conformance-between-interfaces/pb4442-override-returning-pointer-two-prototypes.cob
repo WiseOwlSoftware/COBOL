@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4442-override-returning-pointer-two-prototypes
-      *> rules: [GR-9.3.8.2.3-6]
+      *> rules: [GR-9.3.8.2.3-6, SR-9.3.9-p3]
       *> source-format: fixed
       *> portable: unverified
       *>---

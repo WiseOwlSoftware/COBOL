@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1502-interface-inherits-conflicting-prototypes
-*> rules: [SR-11.6.3-5]
+*> rules: [SR-11.6.3-5, DOC-A.4.10-2, GR-9.3.10-p1]
 *> source-format: free
 *> portable: unverified
 *>---

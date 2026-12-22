@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_datetime_general_formats
 *> rules: [AR-15.38.3-1, RV-15.38.4-1, AR-15.39.3-3, FMT-15.17.2,
-*>    FMT-15.38.2, FMT-15.39.2, GR-15.5.1-p1, RV-15.6-T21.32]
+*>    FMT-15.38.2, FMT-15.39.2, GR-15.5.1-p1, RV-15.6-T21.32,
+*>    RV-15.6-T21.11, RV-15.6-T21.15]
 *> accept: {from: 2023}
 *> source-format: free
 *>---
