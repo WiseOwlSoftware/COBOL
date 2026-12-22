@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.1-p5",
+ "rule-digest": "1df3b44d5218",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Run",
+ "test-ref": "unit:HostRunUnitEndingTests.StopRunAndFatalCondition_EndTheRunUnitOnly_AndReachTheHostAsOneDocumentedException",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.6.1: the implementor defines the COBOL/non-COBOL relationship; DOC-A.1-167 does and the test (a Theory with a 2023 row) drives a C# host over compiled programs."
+}

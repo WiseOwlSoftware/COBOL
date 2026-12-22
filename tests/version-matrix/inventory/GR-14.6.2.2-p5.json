@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.2.2-p5",
+ "rule-digest": "f85b6aba8ae2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.6.2.3-Initial-and-last-used-states-of/perform_controls_initial_per_activation; conformance:cases/14.6.2.3-Initial-and-last-used-states-of/perform_controls_initial_in_function_and_method; conformance:wiseowl/cases/14.6.2.2-Active-state/perform_controls_initial_per_activation; conformance:cases/14.6.2.2-Active-state/perform_controls_initial_in_function_and_method",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.2.2: each activation starts with initial PERFORM controls and its own program collating sequence, in programs, functions and methods."
+}

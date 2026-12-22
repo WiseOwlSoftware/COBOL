@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-14.5.1-p7",
  "rule-digest": "5a0fb19fee46",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#conditionalPhraseAssociates",
+ "test-ref": "conformance:cases/12.4-Input-output-section/SR-12_4_3-1; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830-size-error-binds-inward; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_association",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.5.1: two statements in NOT AT END ended by END-READ both stay in the phrase (SR-12_4_3-1, else the record prints at end too); a conditional statement in an imperative-statement position is refused (COBOL2796).",
  "restricts": "no",
  "identified-as": "other"
 }
