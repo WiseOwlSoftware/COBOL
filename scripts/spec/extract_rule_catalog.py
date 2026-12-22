@@ -522,22 +522,25 @@ def iso_units(ed: IsoEdition, lines: list[str], rules: list[dict], declared: dic
     return out
 
 
+#: The transcriber's description of a figure (`> **Figure notes (…).** …`): a blockquote the standard does not print.
+FIGURE_NOTE = re.compile(r"^>\s*\*\*Figure notes\b")
+
 #: The classes of a clause body's line that is no text of the clause (`iso_body`), each named so a measure can count it.
-ISO_NO_TEXT = ("correction note", "furniture", "heading", "group label")
+ISO_NO_TEXT = ("editorial note", "furniture", "heading", "group label")
 
 
 def iso_body(ed: IsoEdition, lines: list[str], start: int, end: int):
     """THE BODY OF AN ISO CLAUSE, ONE READING: each line of the region `start` (its heading) to `end`
     as (1-based line, text, the class of `ISO_NO_TEXT` it is, or "" for the clause's text). No text: an editorial
-    correction note and its `>` continuation (`CORRECTION_NOTE`), the edition's page furniture (a running header, a page
+    note and its `>` continuation (`CORRECTION_NOTE`, `FIGURE_NOTE`), the edition's page furniture (a running header, a page
     marker or anchor, a footer), a heading, and an in-clause group label (`GROUP_LABEL`, "FORMAT 2"). The units
     (`iso_units`) and the prose-holes measure (catalog_prose_holes) read the body here, so the two agree on its text."""
     note = False
     for i in range(start + 1, end):
         line = lines[i]
-        if CORRECTION_NOTE.match(line) or (note and line.startswith(">")):
+        if CORRECTION_NOTE.match(line) or FIGURE_NOTE.match(line) or (note and line.startswith(">")):
             note = True
-            yield i + 1, line, "correction note"
+            yield i + 1, line, "editorial note"
             continue
         note = False
         if ed.running_header.match(line) or PAGE.match(line) or PAGE_ANCHOR.match(line) or ed.furniture.match(line):

@@ -2891,7 +2891,7 @@ Step 1: An expanded compilation group is created in logical free-form reference 
 
 &nbsp;&nbsp;&nbsp;&nbsp;Lines that appear in the false path of an IF or EVALUATE directive, including library text identified in COPY statements, may be omitted from the expanded compilation group. SOURCE FORMAT directives in the false path shall be processed to correctly interpret input lines.
 
-&nbsp;&nbsp;&nbsp;&nbsp;NOTE &nbsp;&nbsp;&nbsp;Recognition of true and false paths during logical conversion is neither required nor precluded.
+   NOTE   Recognition of true and false paths during logical conversion is neither required nor precluded.
 
 &nbsp;&nbsp;&nbsp;&nbsp;The resulting lines constitute an expanded compilation group.
 
@@ -4599,22 +4599,14 @@ The following locale field names are referenced in the COBOL specification in or
 | | mon_thousands_sep | string used to group digits to the left of the decimal delimiter |
 | | mon_grouping | size of each group of digits |
 | | positive_sign | string used to indicate nonnegative valued quantities |
-
-
-| | |
-|---|---|
-| negative_sign | string used to indicate negative-valued quantities |
-| int_frac_digits | number of fractional digits (those to the right of the decimal delimiter) when using international formatting of monetary values |
-| frac_digits | number of fractional digits (those to the right of the decimal delimiter) when using local formatting of monetary values |
-| p_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a nonnegative quantity |
-| n_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a negative quantity |
-
-LC_TIME
-
-| | |
-|---|---|
-| d_fmt | date representation |
-| t_fmt | time representation |
+| | negative_sign | string used to indicate negative-valued quantities |
+| | int_frac_digits | number of fractional digits (those to the right of the decimal delimiter) when using international formatting of monetary values |
+| | frac_digits | number of fractional digits (those to the right of the decimal delimiter) when using local formatting of monetary values |
+| | p_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a nonnegative quantity |
+| | n_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a negative quantity |
+| LC_TIME | | |
+| | d_fmt | date representation |
+| | t_fmt | time representation |
 
 
 
@@ -11019,21 +11011,21 @@ The executable code resulting from compilation of a contained source unit is con
 
 A source element is a source unit excluding any contained source units.
 
-```cobol
-NOTE   In the example:
-          PROGRAM-ID.  A.
-             ...
-          PROGRAM-ID.  B.
-          ...
-             PROGRAM-ID.  C.
+   NOTE   In the example:
 
-             ...
-             END PROGRAM C.
-          END PROGRAM B.
-       END PROGRAM A.
+```cobol
+PROGRAM-ID.  A.
+  ...
+  PROGRAM-ID.  B.
+  ...
+    PROGRAM-ID.  C.
+    ...
+    END PROGRAM C.
+  END PROGRAM B.
+END PROGRAM A.
 ```
 
-Program B is directly contained in Program A; Program C is directly contained in Program B; and Program C is indirectly contained in Program A. Program C is a source element; Program B, devoid of Program C, is a source element; and Program A, devoid of programs B and C, is a source element.
+   Program B is directly contained in Program A; Program C is directly contained in Program B; and Program C is indirectly contained in Program A. Program C is a source element; Program B, devoid of Program C, is a source element; and Program A, devoid of programs B and C, is a source element.
 
 
 
@@ -34238,8 +34230,7 @@ Invoke aFactoryObject "someFactoryMethodName".
 
 
 <a id="section-annex-a"></a>
-## Annex A
-(normative)
+## Annex A (normative)
 
 ## Language element lists
 
@@ -34776,23 +34767,23 @@ The following is a list of the COBOL language elements within this Working Draft
 
 21\) INSPECT statement. The results of the execution of an INSPECT statement are undefined if:
 
-a) the CONVERTING phrase is specified and the size of the item preceding TO is not equal to the size of the item following TO;
+   a) the CONVERTING phrase is specified and the size of the item preceding TO is not equal to the size of the item following TO;
 
-b) the CHARACTERS phrase is specified and the size of the replacement item is not one character;
-
-
+   b) the CHARACTERS phrase is specified and the size of the replacement item is not one character;
 
 
 
-c) replacing-phrase is specified and CHARACTERS is not specified and the size of the replacing item is not equal to the size of the item being replaced;
 
-d) the INSPECT identifier, ALL identifier, LEADING identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the TALLYING identifier;
 
-e) the CHARACTERS BY identifier, ALL identifier, LEADING identifier, FIRST identifier, BY identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the INSPECT identifier;
+   c) replacing-phrase is specified and CHARACTERS is not specified and the size of the replacing item is not equal to the size of the item being replaced;
 
-f) the CONVERTING identifier, TO identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the INSPECT identifier.
+   d) the INSPECT identifier, ALL identifier, LEADING identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the TALLYING identifier;
 
-(14.9.22, INSPECT statement, General rules 13, 14, 15, 18, 21, and 22)
+   e) the CHARACTERS BY identifier, ALL identifier, LEADING identifier, FIRST identifier, BY identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the INSPECT identifier;
+
+   f) the CONVERTING identifier, TO identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the INSPECT identifier.
+
+   (14.9.22, INSPECT statement, General rules 13, 14, 15, 18, 21, and 22)
 
 22\) Intrinsic functions. The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the reference to the function-identifier is undefined. (15.3, Arguments)
 
@@ -34864,7 +34855,7 @@ f) the CONVERTING identifier, TO identifier, AFTER identifier, or BEFORE identif
 
    c) When the table is subordinate to one or more data description entries that contain an OCCURS clause, the evaluation of the conditions within a WHEN phrase that references a key data item subordinate to the table results in the same occurrence number for any subscripts associated with a given level of the superordinate tables.
 
-(14.9.37, SEARCH statement, General rule 6)
+   (14.9.37, SEARCH statement, General rule 6)
 
 
 
@@ -35064,9 +35055,9 @@ The following is a list of the language elements that are optional language elem
 
 This list identifies features, statements, formats (or parts of formats), clauses, or phrases that are optional. Any associated syntax rules, general rules, other rules, exception conditions, and I-O status values are also optional, even if not explicitly listed.
 
-> NOTE 1 For some optional elements, higher-level language constructs are shown to provide context. The higher-level constructs or cross-referenced topics are not optional. For example, only the lowest-level element (repetition of interface-name-2) in the following entry is optional:
->
-> CLASS-ID paragraph, INHERITS phrase, repetition of interface-name-2 (11.2)
+NOTE 1 For some optional elements, higher-level language constructs are shown to provide context. The higher-level constructs or cross-referenced topics are not optional. For example, only the lowest-level element (repetition of interface-name-2) in the following entry is optional:
+
+   CLASS-ID paragraph, INHERITS phrase, repetition of interface-name-2 (11.2)
 
 An implementor's user documentation shall identify optional language elements for which support is claimed.
 
@@ -35323,8 +35314,7 @@ NOTE The VALIDATE facility is an obsolete feature.
 
 
 <a id="section-annex-b"></a>
-## Annex B
-(normative)
+## Annex B (normative)
 
 ## Characters permitted in user-defined words
 
@@ -36192,8 +36182,7 @@ Additional medial character:
 
 
 <a id="section-annex-c"></a>
-## Annex C
-(normative)
+## Annex C (normative)
 
 ## Mapping of uppercase letters to lowercase letters in the COBOL character repertoire
 
@@ -36241,9 +36230,6 @@ NOTE    Any character listed in Annex B, Characters permitted in user-defined wo
 (0152,0153);(0154,0155);(0156,0157);(0158,0159);
 (015A,015B);(015C,015D);(015E,015F);(0160,0161);
 (0162,0163);(0164,0165);(0166,0167);(0168,0169);
-```
-
-
 (016A,016B);(016C,016D);(016E,016F);(0170,0171);
 (0172,0173);(0174,0175);(0176,0177);(0178,00FF);
 (0179,017A);(017B,017C);(017D,017E);(0181,0253);
@@ -36296,10 +36282,6 @@ NOTE    Any character listed in Annex B, Characters permitted in user-defined wo
 (0415,0435);(0416,0436);(0417,0437);(0418,0438);
 (0419,0439);(041A,043A);(041B,043B);(041C,043C);
 (041D,043D);(041E,043E);(041F,043F);(0420,0440);
-
-
-
-
 (0421,0441);(0422,0442);(0423,0443);(0424,0444);
 (0425,0445);(0426,0446);(0427,0447);(0428,0448);
 (0429,0449);(042A,044A);(042B,044B);(042C,044C);
@@ -36352,8 +36334,6 @@ NOTE    Any character listed in Annex B, Characters permitted in user-defined wo
 (1C93,10D3);(1C94,10D4);(1C95,10D5);(1C96,10D6);
 (1C97,10D7);(1C98,10D8);(1C99,10D9);(1C9A,10DA);
 (1C9B,10DB);(1C9C,10DC);(1C9D,10DD);(1C9E,10DE);
-
-
 (1C9F,10DF);(1CA0,10E0);(1CA1,10E1);(1CA2,10E2);
 (1CA3,10E3);(1CA4,10E4);(1CA5,10E5);(1CA6,10E6);
 (1CA7,10E7);(1CA8,10E8);(1CA9,10E9);(1CAA,10EA);
@@ -36406,10 +36386,6 @@ NOTE    Any character listed in Annex B, Characters permitted in user-defined wo
 (1F69,1F61);(1F6A,1F62);(1F6B,1F63);(1F6C,1F64);
 (1F6D,1F65);(1F6E,1F66);(1F6F,1F67);(1F88,1F80);
 (1F89,1F81);(1F8A,1F82);(1F8B,1F83);(1F8C,1F84);
-
-
-
-
 (1F8D,1F85);(1F8E,1F86);(1F8F,1F87);(1F98,1F90);
 (1F99,1F91);(1F9A,1F92);(1F9B,1F93);(1F9C,1F94);
 (1F9D,1F95);(1F9E,1F96);(1F9F,1F97);(1FA8,1FA0);
@@ -36462,8 +36438,6 @@ NOTE    Any character listed in Annex B, Characters permitted in user-defined wo
 (A662,A663);(A664,A665);(A666,A667);(A668,A669);
 (A66A,A66B);(A66C,A66D);(A680,A681);(A682,A683);
 (A684,A685);(A686,A687);(A688,A689);(A68A,A68B);
-
-
 (A68C,A68D);(A68E,A68F);(A690,A691);(A692,A693);
 (A694,A695);(A696,A697);(A698,A699);(A69A,A69B);
 (A722,A723);(A724,A725);(A726,A727);(A728,A729);
@@ -36516,10 +36490,6 @@ NOTE    Any character listed in Annex B, Characters permitted in user-defined wo
 (10C84,10CC4);(10C85,10CC5);(10C86,10CC6);(10C87,10CC7);
 (10C88,10CC8);(10C89,10CC9);(10C8A,10CCA);(10C8B,10CCB);
 (10C8C,10CCC);(10C8D,10CCD);(10C8E,10CCE);(10C8F,10CCF);
-
-
-
-
 (10C90,10CD0);(10C91,10CD1);(10C92,10CD2);(10C93,10CD3);
 (10C94,10CD4);(10C95,10CD5);(10C96,10CD6);(10C97,10CD7);
 (10C98,10CD8);(10C99,10CD9);(10C9A,10CDA);(10C9B,10CDB);
@@ -36554,12 +36524,12 @@ NOTE    Any character listed in Annex B, Characters permitted in user-defined wo
 (1E919,1E93B);(1E91A,1E93C);(1E91B,1E93D);(1E91C,1E93E);
 (1E91D,1E93F);(1E91E,1E940);(1E91F,1E941);(1E920,1E942);
 (1E921,1E943)
+```
 
 
 
 <a id="section-annex-d"></a>
-## Annex D
-(informative)
+## Annex D (informative)
 
 ## Concepts
 
@@ -42884,8 +42854,7 @@ The function LOWEST-ALGEBRAIC (numeric item) for an unsigned numeric item provid
 
 
 <a id="section-annex-e"></a>
-## Annex E
-(informative)
+## Annex E (informative)
 
 ## Substantive changes list
 
@@ -44064,8 +44033,7 @@ Zanabazar_Square:
 
 
 <a id="section-annex-f"></a>
-## Annex F
-(informative)
+## Annex F (informative)
 
 ## Archaic and obsolete language element lists
 
@@ -44115,8 +44083,7 @@ The following are obsolete language elements:
    Unlike other obsolete features, it is intended that interest in this facility will be reevaluated during the next revision of standard COBOL and before any final decision is made on whether or not to remove it from the next revision.
 
 
-# Annex G
-(informative)
+## Annex G (informative)
 
 <a id="section-annex-g"></a>
 ## Known errors
