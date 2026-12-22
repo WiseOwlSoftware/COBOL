@@ -42,7 +42,7 @@ public sealed class WatermarkTests
     /// lookup since listing step 6b, kb/Work PB5932) before <c>DynamicResolve</c> produced the registers trips the gate (the "read a
     /// null CapacityRegister" silent-miscompile class, now structural).</summary>
     [Fact]
-    public void CapacityRegisters_ReadBeforeOccursResolved_Trips()
+    public void CapacityRegisters_ReadBeforeTheyAreMinted_Trips()
     {
         var db = new DataBinder();
         Assert.Throws<InvalidOperationException>(() =>

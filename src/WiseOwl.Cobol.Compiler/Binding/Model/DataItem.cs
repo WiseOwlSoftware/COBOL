@@ -634,6 +634,12 @@ public sealed class DataItem
     public OccursSpec? OccursSpec { get => _occursSpec; init => _occursSpec = value; }
     private OccursSpec? _occursSpec;
 
+    /// <summary>The dynamic-capacity table whose CAPACITY register this item is (§2023:13.18.38.3 SR30), or <see langword="null"/> for
+    /// every item a data description entry describes. A register has no storage: its place is a view over the table
+    /// (<see cref="CapacityRegisterPlace"/>).</summary>
+    [DescriptionCopy(DescriptionCopyKind.None, "a register is minted per placed table, never copied")]
+    public DataItem? CapacityOf { get; init; }
+
     /// <summary>True while this item's OCCURS clause is written but its bounds are not yet evaluated: the item of a
     /// data description entry exists, linked into its record, BEFORE its table bounds are, because a bound may be a
     /// constant-name whose LENGTH OF operand is subordinate to this very entry (ISO §2023:13.10.3 SR4 —

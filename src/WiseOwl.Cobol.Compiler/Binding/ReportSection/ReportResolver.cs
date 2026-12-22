@@ -308,6 +308,12 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                             Edition.Error(DiagnosticCatalog.ReportControlOperandUnresolved, $"RD '{model.DisplayName}': CONTROL operand '{op}' does not "
                                 + $"resolve to a data item ({EditionInfo.Designated(Edition.Edition.Citation())})");
                     }
+                    // The prior control is stored in the control data item before a control footing is printed, so a CAPACITY
+                    // register, which only a SET statement may store into, is no control data item.
+                    else if (ctl.Item is { } stored && _d.StoredCapacityRegisterRefused(stored, $"RD '{model.DisplayName}': CONTROL operand '{op}'",
+                                 "a control break stores the prior value in the control data item ("
+                                 + Edition.Edition.CiteRuleFrom2014("§2014:13.18.16.3 GR4a", "§2023:13.18.16.4 GR4a") + ")"))
+                        ctl.Item = null;
                     // COBOL-2002 names an OCCURS item by its subscripted reference (§2002:8.4.1.2.2 SR5), so its SR3-equivalent
                     // is the written subscripts' own rules, asked by the one clause-operand reader, which binds a subscript of any
                     // form into the positions each GENERATE and TERMINATE identifies (ReportControlModel.Held); the later editions'
