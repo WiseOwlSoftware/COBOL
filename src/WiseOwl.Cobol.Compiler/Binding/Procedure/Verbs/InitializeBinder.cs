@@ -731,8 +731,8 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         {
             actions.Add(new InitializeErrorAction($"INITIALIZE TO VALUE of '{item.DisplayName}', whose "
                 + "table-format VALUE clause is keyed to occurrences identifier-1 does not pin at compile time "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.19.3 GR5c.1.b / §2002:14.8.19.3 GR6a3",
-                    "§2023:14.9.20.4 GR5c.1.c / §2023:14.9.20.4 GR6a3", y2014: "§2014:14.9.19.3 GR5c.1.c / §2014:14.9.19.3 GR6a3")})"));
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.19.3 GR5c.1.b / §2002:14.8.19.3 GR6a.3",
+                    "§2023:14.9.20.4 GR5c.1.c / §2023:14.9.20.4 GR6a.3", y2014: "§2014:14.9.19.3 GR5c.1.c / §2014:14.9.19.3 GR6a.3")})"));
             return;
         }
 
