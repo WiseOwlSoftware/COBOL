@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3331_locale_key_sequence_fixed_at_open
-*> rules: [GR-12.4.5.7.4-1, GR-14.9.27.4-10, GR-12.3.7.4-7]
-*> accept: [2002]
+*> rules: [GR-12.4.5.7.4-1, GR-14.9.27.4-10, GR-12.3.7.4-7, GR-8.1.5-p2]
+*> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

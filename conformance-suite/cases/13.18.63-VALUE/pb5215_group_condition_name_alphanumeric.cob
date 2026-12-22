@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5215_group_condition_name_alphanumeric
-      *> rules: [SR-13.18.63.3-4]
+      *> rules: [SR-13.18.63.3-4, GR-8.3.2.2.4-p1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

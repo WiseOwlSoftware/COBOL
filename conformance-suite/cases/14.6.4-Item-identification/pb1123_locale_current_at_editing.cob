@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1123_locale_current_at_editing
-*> rules: [GR-14.6.4-1]
-*> accept: [2014]
+*> rules: [GR-14.6.4-1, GR-8.2.1-T1.4]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

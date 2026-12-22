@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1094_dynamic_length_structure_record_image
-      *> rules: [GR-12.3.7.4-18, GR-12.3.7.4-19]
-      *> accept: [2014]
+      *> rules: [GR-12.3.7.4-18, GR-12.3.7.4-19, GR-8.3.2.2.8-p1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

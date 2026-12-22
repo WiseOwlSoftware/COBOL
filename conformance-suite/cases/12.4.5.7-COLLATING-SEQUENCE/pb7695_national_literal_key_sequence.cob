@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7695_national_literal_key_sequence
       *> rules: [GR-12.4.5.7.4-1, GR-12.4.5.7.4-3, GR-12.4.5.7.4-6,
-      *>    GR-12.4.5.12.4-1]
+      *>    GR-12.4.5.12.4-1, GR-8.1.5-p1, GR-8.1.5-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
