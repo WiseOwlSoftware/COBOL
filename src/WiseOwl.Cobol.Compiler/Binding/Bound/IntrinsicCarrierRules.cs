@@ -373,8 +373,9 @@ internal static class IntrinsicCarrierRules
     /// <para>⛔ INTEGER (<c>Floor</c>) IS DELIBERATELY ABSENT. §2023:15.44.4 RV1 gives it no equivalent arithmetic expression
     /// — "the greatest integer less than or equal to the value of argument-1" — so §2023:15.4.1 RVL2.1 does not make its
     /// argument an operand of an arithmetic expression, and the value of a data item argument is the item's own
-    /// (INTEGER-PART's EAE reaches INTEGER with an argument that is ALREADY an SDIDI, the ABS term). MAX / MIN /
-    /// ORD-MAX / ORD-MIN are absent for the same reason (§2023:15.59.4 / §2023:15.63.4 return the CONTENT of an argument).
+    /// (INTEGER-PART's EAE reaches INTEGER with an argument that is ALREADY an SDIDI, the ABS term); only the integer it returns is held in
+    /// the intermediate (§2023:15.4.1; the renderer's INTEGER arm). MAX / MIN / ORD-MAX / ORD-MIN are absent too: they have no expression, and
+    /// their argument is converted because their comparisons are (§2023:8.8.4.2.4), which <see cref="SelectionFunctions"/> says.
     /// <c>ExactCarrierBoundaryDriftTests</c> pins both facts.</para>
     /// </remarks>
     internal static readonly FrozenSet<string> EquivalentExpressionUnaryArms = new[]

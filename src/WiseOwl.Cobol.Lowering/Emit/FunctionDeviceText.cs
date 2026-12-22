@@ -119,6 +119,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// never lifted or rounded.</remarks>
     private EmitExpr ValueText(NumX x)
     {
+        if (HoldsMoreThanSdidi(x)) x = new NumX(NumericRenderer.WideOperand(x), x.Scale, Wide: true);
         if (x.Real) return K.FloatDisplay(x.Node);
         if (x.Dec) return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, x.Node, K.Flag(Comma)));
         if (x.Wide) return B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolWide_Int32_Boolean, null, x.Node, Int(x.Scale), K.Flag(Comma));
@@ -127,6 +128,11 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         if (x.U) return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, num.DecOperandNode(x), K.Flag(Comma)));
         return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_Int128_Int32_Boolean, null, K.W(x.Node), Int(x.Scale), K.Flag(Comma)));
     }
+
+    /// <summary>Is <paramref name="x"/> a fixed-point value that may have more digits than an SDIDI holds, where every digit is the value (native
+    /// arithmetic: a 16-byte binary container's 39)? The temporary takes it whole. Under a standard mode the returned value is contained in the
+    /// mode's intermediate (§2023:15.4.1), into which the operand lift rounds it.</summary>
+    private bool HoldsMoreThanSdidi(NumX x) => !num.StandardDecimal && num.LiftRounds(x.Shape) && (x.U || x.Digits > 0);
 
     /// <summary>The <c>FunctionValueField</c> a call evaluates to, as a C# expression.</summary>
     private EmitExpr CallField(BoundIntrinsicCall ic)
@@ -161,7 +167,8 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// <remarks>INTAKE(LIFTED) - an exact scaled value is lifted to the SDIDI through the one operand lift; an SDIDI and a binary64 pass
     /// through, and a value on the exact wide form SETTLES here into a temporary that keeps every digit.</remarks>
     private EmitExpr ValueField(NumX x) =>
-        x.Real ? FloatField(x)
+        HoldsMoreThanSdidi(x) ? B.Call(RuntimeRefs.FunctionValueField.OfWide, null, NumericRenderer.WideOperand(x), Int(x.Scale))
+        : x.Real ? FloatField(x)
         : x.Dec ? B.Call(RuntimeRefs.FunctionValueField.OfValue, null, x.Node)
         : x.Wide ? B.Call(RuntimeRefs.FunctionValueField.OfWide, null, x.Node, Int(x.Scale))
         : x.Exact ? B.Call(RuntimeRefs.FunctionValueField.OfExact, null, x.Node, num.IntermediateModeNode)
@@ -214,6 +221,10 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
                 NumX read = num.AsNum(a, ReceiverContext.None);
                 // The copy's length is the item's own, by the one reading the binder gives FUNCTION LENGTH(field) and BYTE-LENGTH(field):
                 // positions (§2023:15.50.4 RV2/r3) and bytes (§2023:15.14.4 RV1) differ for a usage-national item.
+                // An item of more digits than an SDIDI holds (a 16-byte binary container) is copied whole under native arithmetic, whose returned value is the
+                // argument's content; a standard mode holds it in the intermediate (§2023:15.4.1), which the lift below rounds it into.
+                if (!pic.IsFloat && HoldsMoreThanSdidi(read))
+                    return B.Call(RuntimeRefs.FunctionValueField.OfWideItem, null, NumericRenderer.WideOperand(read), Int(read.Scale), num.Context.RequiredTree("a function value field").Places.Profile(place.Item), Int(ItemLength.Positions(place.Item)), Int(place.Item.ByteWidth));
                 return pic.IsFloat
                     ? B.Call(RuntimeRefs.FunctionValueField.OfFloatItem, null, num.DecOperandNode(read), num.Context.RequiredTree("a function value field").Places.Profile(place.Item), new OperandCharacters(num).AsTransferString(a, "DISPLAY of"), Int(place.Item.ByteWidth))
                     : B.Call(RuntimeRefs.FunctionValueField.OfItem, null, num.DecOperandNode(read), num.Context.RequiredTree("a function value field").Places.Profile(place.Item), Int(ItemLength.Positions(place.Item)), Int(place.Item.ByteWidth));

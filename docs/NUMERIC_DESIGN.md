@@ -1478,10 +1478,17 @@ the SDIDI evaluation" holds only while the lift is exact. `IntrinsicRenderer.Ren
 `FUNCTION ABS(S)` with S = −2^127 in `PIC S9(19) COMP-5` is the rounded 170141183460469231731687303715884100000, a value its
 receiver holds, where the Int128 body answered the size error of |−2^127|, and `FUNCTION FRACTION-PART` of a
 `PIC S9(22)V9(9) COMP-5` holding −2^127 is −0.8841, the SDIDI's −170141183460469231731687303715.8841 less its integer part,
-where the exact body answered −0.884105728. **INTEGER (`Floor`) and the pure-selection functions (MAX, MIN, ORD-MAX, ORD-MIN)
-stay exact:** §2023:15.44.4 RV1 ("the greatest integer less than or equal to the value of argument-1") and §2023:15.59.4 RV1 /
-§2023:15.63.4 RV1 ("the content of the argument-1") give them no equivalent arithmetic expression, so their argument is a value and
-not an operand, and D3's recorded residue (an exact result past 34 digits keeps more precision) is the determination that
-covers what a temporary SDIDI would hold. Every unary exact arm is routed or named as having no expression, the
-selection arms stay out, and the intrinsic renderer asks `LiftRounds` and never restates 34.
-**Covered by** `2023/pb2965_sdidi_equivalent_expression_functions_round_wide_argument`.
+where the exact body answered −0.884105728.
+
+**THE RETURNED VALUE IS HELD IN THE MODE'S INTERMEDIATE, WHATEVER READS IT.** Under a standard mode "the returned value for numeric and
+integer functions is contained in a temporary standard data item in the intermediate form defined for the arithmetic mode in effect"
+(§2023:15.4.1, §2014:15.4.1, §2002:15.3.1), so the value is rounded where the function returns it and a MOVE, a DISPLAY, an expression and a
+relation read one value. **INTEGER (`Floor`)** has no equivalent arithmetic expression (§2023:15.44.4 RV1), so its argument is taken whole and
+the integer it gives is lifted. **MAX, MIN, ORD-MAX and ORD-MIN** compare "according to the rules for simple conditions" (§2023:15.59.4 RV1),
+which convert each operand into the intermediate (§2023:8.8.4.2.4), so `ArgumentRoundsAtLift` sends a list with such an argument to the
+SDIDI body, and two arguments that differ only past the 34th digit are equal. **HIGHEST-, LOWEST- and SMALLEST-ALGEBRAIC** are folded at bind
+time, and `ArithmeticModes.ReturnedValueText` rounds the folded text (the NOTE of §2023:15.43.1 sends a program that wants the exact extreme to
+SET). The intrinsic renderer asks `LiftRounds` and never restates 34. Under native arithmetic the value is whole on every channel:
+`FunctionValueField.OfWideItem` copies an item of 39 digits.
+**Covered by** `2023/pb2965_sdidi_equivalent_expression_functions_round_wide_argument`, `pb7753_returned_value_held_in_sdidi`,
+`pb7753_returned_value_held_in_sidi`, `pb7753_returned_value_native_whole`.
