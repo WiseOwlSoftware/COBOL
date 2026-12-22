@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2-T3.8",
+ "rule-digest": "5e3c0c652035",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfCategory",
+ "test-ref": "conformance:cases/8.5@2014-Data-description-and-representation/2014-GR-8_5_2-T3_8",
+ "notes": "§2014:8.5.2 Table. Function-pointer is class pointer: this refusal (COBOL1694); data-pointer: l1-display-pointer-operand."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.2-p2",
+ "rule-digest": "bb9c89e76fee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/EditionInfo.cs#EditionInfo.CopyNamesAreUserDefinedWords; src/WiseOwl.Cobol.Compiler/Binding/CopyNameCensus.cs#CopyNameCensus",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_2-p2",
+ "notes": "§2014:8.3.1.1.2 p2. Text-name is a system-name, so a data item may have the same word as a COPY text: 2002-GR-8_3_1_1_2-p2 prints TEXT, HELLO, 42 and would not compile if text-name were a user-defined word. The other system-name kinds are judged on their own rules."
+}
