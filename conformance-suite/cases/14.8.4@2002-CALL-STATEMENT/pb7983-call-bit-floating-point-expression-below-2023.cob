@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7983-call-bit-floating-point-expression-below-2023
-      *> rules: [2002-SR-14.8.4.2-6]
+      *> rules: [2002-SR-14.8.4.2-6, 2014-SR-14.9.4.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

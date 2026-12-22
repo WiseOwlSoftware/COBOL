@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7982_figurative_program_names_2002
       *> rules: [SR-14.9.4.3-2, SR-14.9.4.3-15,
-      *>     SR-14.9.5.3-2, SR-8.4.3.13.3-2]
+      *>     SR-14.9.5.3-2, SR-8.4.3.13.3-2,
+      *>     SR-8.3.3.6.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
