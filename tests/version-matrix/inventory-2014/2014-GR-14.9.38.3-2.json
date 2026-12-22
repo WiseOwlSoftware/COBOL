@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.38.3-2",
+ "rule-digest": "365022f65013",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#StopRun; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain",
+ "test-ref": "conformance-test:StopGobackExitCodeTests.TheStopStatement_IndicatesTheTerminationToTheOperatingSystem",
+ "notes": "§2014:14.9.38.3 GR2. STOP RUN WITH ERROR ends the process with exit status 1."
+}

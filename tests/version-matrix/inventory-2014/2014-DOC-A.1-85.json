@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-85",
+ "rule-digest": "3141348e06db",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-85; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#Display; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#SenderContext",
+ "test-ref": "conformance:cases/8.5.2.12-Numeric-category/pb1401_computed_numeric_class; conformance:cases/15.4.1-Numeric-and-integer-functions/pb251_numval_native_value_fixed; conformance:cases/15.4.1-Numeric-and-integer-functions/pb3514_function_result_device_form; conformance:cases/_unassigned/pb1007_function_temporary_character_receivers",
+ "notes": "§2014:A.1 item 85. The DISPLAY images of the temporaries change under another description. da2_function_as_text is refused at 2014 for SMALLEST-ALGEBRAIC."
+}

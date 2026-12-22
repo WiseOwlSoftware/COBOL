@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-56",
+ "rule-digest": "fcb18d14a1d1",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-56; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ScreenEntryConvention",
+ "test-ref": "conformance:cases/11.9.7-ENTRY-CONVENTION/pb232-entry-convention-name; conformance:cases/11.9.7-ENTRY-CONVENTION/pb232_entry_convention_cobol",
+ "notes": "§2014:A.1 item 56. Not provided. pb232_entry_convention_cobol MATCHes at 2014; the name case is refused with COBOL2385 citing §2014:11.9.6.3."
+}

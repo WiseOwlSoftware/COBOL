@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-53",
+ "rule-digest": "2a0cf5f08df5",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-53; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#GrowTo; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#FromCurrentImage; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#SetCapacity",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1267_dyn_initialized_seed; conformance:cases/8.5.1.9.6-Exceeding-capacity/pb1144_dyn_move_recreate; conformance:cases/_unassigned/pb2818_dyn_bit_table; conformance:cases/_unassigned/pb2964_length_bit_variable_group",
+ "notes": "§2014:A.1 item 53. All four MATCH at 2014; a different allocation or initialization changes their occurrences. The time of allocation itself is not observable."
+}

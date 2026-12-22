@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.6-7",
+ "rule-digest": "27e1a0ee0269",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.6-7; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution",
+ "test-ref": "conformance:cases/A.4@2014-Rules/2014-DOC-A_4_6-7; conformance:cases/14.9.10-DELETE/pb142_retry_conflict_class_ec; conformance:cases/9.1@2002-Files/2002-GR-9_1_12-T1_6",
+ "notes": "§2014:A.4.6 item 7. Claimed: EC-I-O-FILE-SHARING. The names are accepted in the USE statement, the RAISE statement, the TURN directive and GOBACK RAISING: the placed program. No program can write the procedure division header position, §2014:14.2.2 SR7 admitting only level-3 EC-USER names there. Conditions arising and handled in execution: 2002-GR-9_1_12-T1_6."
+}

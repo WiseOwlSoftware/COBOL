@@ -1,0 +1,68 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
+
+namespace WiseOwl.Cobol.Frontend.Parsing;
+
+/// <summary>
+/// A place of the grammar where the general formats of some editions print nothing (kb/Work PB7773). The grammar is the
+/// superset of the four editions, and an element of a later edition's format is refused below it by its own gate. A word
+/// that the edition reserves for another place passes the reservation test of <c>CobolParserCoreBase.PrintsKeyword</c>: at
+/// COBOL-85 POINTER is the word of STRING and UNSTRING, and no usage. A diagnostic that names what is expected therefore asks
+/// for the place as well as the word.
+/// </summary>
+/// <param name="Rule">The grammar rule that writes the element.</param>
+/// <param name="Token">The token of that rule, or <see cref="AnyToken"/> for everything that enters the rule.</param>
+/// <param name="Construct">The construct whose edition window says which editions print the place; null when no edition does
+/// (the grammar parses it so that a later phase can refuse it by name).</param>
+/// <param name="Under">A rule the place is written in, or <see cref="AnyRule"/> when the rule alone names the place.</param>
+internal readonly record struct EditionPlace(int Rule, int Token, string? Construct, int Under = EditionPlace.AnyRule)
+{
+    /// <summary>Every token by which the rule is entered.</summary>
+    public const int AnyToken = 0;
+
+    /// <summary>No enclosing rule is asked.</summary>
+    public const int AnyRule = -1;
+
+    /// <summary>The places whose words some edition reserves without printing them there. A place whose words are all words
+    /// the edition lacks needs no row: the reservation test leaves them out.</summary>
+    private static readonly EditionPlace[] All =
+    [
+        new(CobolParserCore.RULE_dataPointerUsage, AnyToken, Constructs.UsagePointer2002),
+        new(CobolParserCore.RULE_occursClause, CobolLexer.DYNAMIC, Constructs.OccursDynamic2014),
+        // CALL ... USING prints identifiers alone in 1985 (§1985:X.5.2.2).
+        new(CobolParserCore.RULE_callArgument, CobolLexer.OMITTED, Constructs.OmittedArguments2002),
+        new(CobolParserCore.RULE_callByReference, CobolLexer.OMITTED, Constructs.OmittedArguments2002),
+        new(CobolParserCore.RULE_callByValue, AnyToken, Constructs.CallByValue2002),
+        new(CobolParserCore.RULE_expressionArgument, AnyToken, Constructs.CallLiteralExpressionArgument2002, CobolParserCore.RULE_callArgument),
+        new(CobolParserCore.RULE_expressionArgument, AnyToken, Constructs.CallLiteralExpressionArgument2002, CobolParserCore.RULE_callByContent),
+        new(CobolParserCore.RULE_comparisonExpression, CobolLexer.OMITTED, Constructs.OmittedArguments2002),
+        new(CobolParserCore.RULE_partialExpression, AnyToken, Constructs.EvaluatePartialExpression2002),
+        // A function-name without the word FUNCTION is the REPOSITORY paragraph's permission.
+        new(CobolParserCore.RULE_reservedIntrinsicArgFn, AnyToken, Constructs.RepositoryFunction2002),
+        new(CobolParserCore.RULE_functionCall, CobolLexer.RANDOM, Constructs.RepositoryFunction2002),
+        new(CobolParserCore.RULE_setLastExceptionStatement, CobolLexer.LAST, Constructs.SetLastException2002),
+        new(CobolParserCore.RULE_setContentStatement, CobolLexer.CONTENT, Constructs.SetNumericContent2014),
+        new(CobolParserCore.RULE_setSizeStatement, CobolLexer.SIZE, Constructs.SetDynLengthSize2023),
+        new(CobolParserCore.RULE_setEntryStatement, CobolLexer.ENTRY, Constructs.SetProgramPointer2002),
+        // SET ... TO prints an index-name, an identifier or an integer in 1985 (§1985:VI.6.23.2).
+        new(CobolParserCore.RULE_primaryExpression, CobolLexer.LPAREN, Constructs.SetArithmeticExpression2002, CobolParserCore.RULE_setToSender),
+        new(CobolParserCore.RULE_primaryExpression, CobolLexer.ALL, Constructs.SetArithmeticExpression2002, CobolParserCore.RULE_setToSender),
+        new(CobolParserCore.RULE_primaryExpression, CobolParserCore.ZERO_ARITH, Constructs.SetArithmeticExpression2002, CobolParserCore.RULE_setToSender),
+        new(CobolParserCore.RULE_functionCall, CobolLexer.FUNCTION, Constructs.SetArithmeticExpression2002, CobolParserCore.RULE_setToSender),
+        new(CobolParserCore.RULE_setConditionPhrase, CobolLexer.FALSE_, Constructs.SetConditionFalse2002),
+        new(CobolParserCore.RULE_writeStatement, CobolLexer.FILE, Constructs.WriteRewriteFilePhrase2002),
+        new(CobolParserCore.RULE_rewriteStatement, CobolLexer.FILE, Constructs.WriteRewriteFilePhrase2002),
+        new(CobolParserCore.RULE_deleteFileStatement, CobolLexer.FILE, Constructs.DeleteFile2023),
+        new(CobolParserCore.RULE_useStatement, CobolLexer.FOR, Constructs.UseForDebuggingRemoved2002),
+        new(CobolParserCore.RULE_useStatement, CobolLexer.DEBUGGING, Constructs.UseForDebuggingRemoved2002),
+        // No edition's INSPECT tallies FIRST or TRAILING or replaces TRAILING; the binder refuses each by name (COBOL2269).
+        new(CobolParserCore.RULE_inspectCountPhrase, CobolLexer.FIRST, null),
+        new(CobolParserCore.RULE_inspectCountPhrase, CobolLexer.TRAILING, null),
+        new(CobolParserCore.RULE_inspectReplacingItem, CobolLexer.TRAILING, null),
+    ];
+
+    /// <summary>The places <paramref name="edition"/> prints nothing at.</summary>
+    public static EditionPlace[] LackedBy(EditionInfo edition) =>
+        [.. All.Where(p => p.Construct is null || !ConstructRegistry.IsAvailable(edition, p.Construct))];
+}

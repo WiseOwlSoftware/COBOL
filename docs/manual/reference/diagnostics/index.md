@@ -570,7 +570,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2671](cobol2671/) | warning | A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item… |
 | [COBOL2684](cobol2684/) | error | The first nonblank character of a continuation line of a literal is not the quotation symbol used in the literal's… |
 | [COBOL2685](cobol2685/) | error | A national literal is continued with the fixed continuation indicator (a hyphen in column 7). |
-| [COBOL2686](cobol2686/) | error | A line with the fixed continuation indicator (a hyphen in column 7) ends in a floating literal continuation indicator. |
+| [COBOL2686](cobol2686/) | error | A line whose fixed continuation indicator (a hyphen in column 7) continues a literal ends in a floating literal… |
 | [COBOL2687](cobol2687/) | error | A literal is continued with more than one form of continuation (the fixed indicator, a hyphen in column 7, and the… |
 | [COBOL2688](cobol2688/) | error | A continuation line completes a multiple-character separator or operator (== or ::) begun at the end of the line it… |
 | [COBOL2689](cobol2689/) | error | A line that contains a floating literal continuation indicator also holds an inline comment. |

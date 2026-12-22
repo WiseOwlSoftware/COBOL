@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.12.1",
+ "rule-digest": "b6acedac0667",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#PreviousIsFunctionName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs#BindSetFunctionAddress; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionAddressIdentifier",
+ "test-ref": "conformance:cases/8.4.3.12-Function-address-identifier/pb1416_function_address_subscripted_identifier; conformance:cases/8.4.3.12-Function-address-identifier/pb1417_function_address_identifier_operands; conformance:cases/8.4.3.12-Function-address-identifier/pb452-function-address-operand; conformance:cases/8.4.3.12-Function-address-identifier/pb1417-function-address-alphabetic-operand",
+ "notes": "§2014:8.4.2.12.1 general format. ADDRESS OF FUNCTION prototype-name and identifier-1 (subscripted, reference-modified, group, function result), OF omitted: pb1416 and pb1417; an operand of the wrong class refused (COBOL1960): pb452-function-address-operand, pb1417-function-address-alphabetic-operand."
+}

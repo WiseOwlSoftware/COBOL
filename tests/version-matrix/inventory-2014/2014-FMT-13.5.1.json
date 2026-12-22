@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.5.1",
+ "rule-digest": "76cbb1821ce2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#workingStorageSection",
+ "test-ref": "conformance:cases/13.5@2014-Working-storage-section/2014-FMT-13_5_1; conformance:cases/13.5-Working-storage-section/FMT-13_5_2; conformance:cases/12.3.7-SPECIAL-NAMES/SR-12_3_7_3-5; conformance:cases/13.18.33-Level-number/FMT-13_18_33_2; conformance:cases/13.10-Constant/SR-13_10_3-8; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-7; conformance:cases/14.9.20-INITIALIZE/GR-14_9_20_4-3; conformance:cases/8.5.1.3.2-Level-numbers/pb1246-section-first-entry-not-level-1; conformance:cases/13.5@2014-Working-storage-section/2014-FMT-13_5_1-2",
+ "notes": "§2014:13.5.1 general format. Arms by suite case: FMT-13_5_2 [77, const, type, rec, mix order]; SR-12_3_7_3-5 [empty]. Refusal cases: pb1246-section-first-entry-not-level-1 (COBOL2771). Further cases kept: FMT-13_18_33_2, SR-13_10_3-8, SR-13_18_57_3-7, GR-14_9_20_4-3. Arms by placed program: 13.5.1-fd-entry-refused (refused, COBOL0001) [a file description entry in the section]; 13.5.1-rd-entry-refused (refused, COBOL0001) [a report description entry in the section]."
+}

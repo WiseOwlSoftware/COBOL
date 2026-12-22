@@ -512,7 +512,7 @@ internal static class ParseErrorDiagnoses
         // refused by no kind: hint 14 names the missing period.
         if (!at.EntrySlotYields && !at.OpensTheNextEntry && ParserGrammarFacts.ScopeTerminator(token.Type) is null
             && at.Admitted() is { } admitted
-            && AdmittedKinds.Refusal(token, admitted.Tokens, admitted.Words, admitted.WordChangesNothing, ParserGrammarFacts.StatementBlockStart,
+            && AdmittedKinds.Refusal(token, admitted.Tokens, admitted.TakenOnlyAt(EditionPlace.LackedBy(EditionOf(recognizer))), admitted.Words, admitted.WordChangesNothing, ParserGrammarFacts.StatementBlockStart,
                    at.APeriodLetsTheSentenceFollow, theEditionPrints, constantNamesPrinted || !admitted.WordsStandForLiterals,
                    at.ClosedConstructCouldTake, EditionOf(recognizer),
                    token.Type == CobolLexer.DOT ? StatementOpenAtAPeriod(recognizer) : null, out bool anOperandIsDue) is { } kindMsg)
@@ -522,7 +522,7 @@ internal static class ParseErrorDiagnoses
         // boundary's, which admits what a sentence begins with: the statement arm of the refusal. A user-defined
         // word there may be a paragraph-name whose period is missing, which hint 14 says; it is not asked.
         else if (token.Type != CobolLexer.IDENTIFIER && at.SentenceMayBeginAt()
-                 && AdmittedKinds.Refusal(token, ParserGrammarFacts.StatementBlockStart, [], _ => false, ParserGrammarFacts.StatementBlockStart,
+                 && AdmittedKinds.Refusal(token, ParserGrammarFacts.StatementBlockStart, new(), [], _ => false, ParserGrammarFacts.StatementBlockStart,
                         () => false, theEditionPrints, aUserWordIsPrinted: true, () => null, EditionOf(recognizer), null, out _) is { } sentenceMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural, [sentenceMsg]));
     }

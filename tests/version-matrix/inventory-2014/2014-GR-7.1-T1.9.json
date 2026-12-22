@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.1-T1.9",
+ "rule-digest": "ebfa5dbca009",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.LeftDirectives; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#FlagDirectiveProcessor",
+ "test-ref": "conformance:cases/7.1@2014-General/2014-GR-7_1-T1_9-flag-85-stage; conformance-test:CompilationDefaultsTests.Flag85_ActsOnlyInTheStructuredCompilationGroup",
+ "notes": "§2014:7.1 p4. FLAG-85 acts in the compilation stage: it flags a reference that REPLACE produced and flags nothing from an omitted conditional-compilation branch."
+}

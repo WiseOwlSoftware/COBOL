@@ -168,8 +168,8 @@ public sealed class NestedQuotientPrecisionDriftTests
 
     /// <summary>⛔ PAST 77 DIGITS, AND BESIDE AN SDIDI-CARRIED OPERAND, THE NESTED QUOTIENT IS STILL THE TRUNCATED ONE.
     /// A product of two intrinsic values (39 + 39 digits) or of an intrinsic value and a 20-digit item, whose
-    /// quotient then needs 79, passes the wide form; a float literal is SDIDI-carried. Each nested quotient is
-    /// <c>CobolDec.DivTruncatedToOdd</c> at the same working scale the other lanes use — never the SDIDI's own quotient
+    /// quotient then needs 79, passes the wide form; a NUMVAL value is SDIDI-carried. Each nested quotient is
+    /// truncated (<c>CobolDecWithPrecision.DivTruncatedToOdd</c> for the SDIDI-carried one) at the same working scale the other lanes use — never the SDIDI's own quotient
     /// (<c>CobolDec.Div</c> at the INTERMEDIATE ROUNDING mode, or <c>CobolDec.DivToOdd</c> of the exact value), whose 34th
     /// digit the product above it rounded back up to 2.</summary>
     [Fact]
@@ -189,11 +189,11 @@ public sealed class NestedQuotientPrecisionDriftTests
                 COMPUTE R4 = FUNCTION INTEGER(A) * FUNCTION INTEGER(B) / B * B.
                 COMPUTE R4 = FUNCTION INTEGER(A) * Y20 / B * B.
                 COMPUTE R4 = FUNCTION INTEGER(A) * FUNCTION MOD(3 2) / B / B * B * B.
-                COMPUTE R4 = 2.0E0 / B * B.
+                COMPUTE R4 = FUNCTION NUMVAL("2.0") / B * B.
                 IF FUNCTION INTEGER(A) * FUNCTION INTEGER(B) / B * B < 2 DISPLAY "LT" END-IF.
                 STOP RUN.
             """);
-        Assert.Contains("CobolDec.DivTruncatedToOdd(", cs);
+        Assert.Contains("CobolDecWithPrecision.DivTruncatedToOdd(", cs);
         Assert.DoesNotContain("CobolDec.DivToOdd(", cs);
         Assert.DoesNotContain("CobolDec.Div(", cs);
         // The float literal's SDIDI quotient is 4 + 14 guard digits; a product of two intrinsic values whose bound passes 77 digits is
@@ -203,15 +203,14 @@ public sealed class NestedQuotientPrecisionDriftTests
             $"nested quotient scales {{{string.Join(", ", DivisionScales(cs))}}}, where the SDIDI lane owes 18 and the exact carrier the receiver's 4 and the relation's 0");
     }
 
-    /// <summary>⛔ AN SDIDI OPERAND IS NEVER GIVEN THE PRECISION 0, AND ITS PRECISION IS ITS WRITTEN SCALE.
-    /// A floating-point literal's is known at compile time: `1.0E-15` is written 0.0000000000000010,
-    /// 16 places, so its quotient's working scale is 30, and `2.50E0` has the 2 of `2.50`, so 16 (counting the value's
-    /// significant digits gave 1 and 15). A NUMVAL value's and a power's are known only at run time, so a NUMVAL quotient is
+    /// <summary>⛔ NO OPERAND IS GIVEN THE PRECISION 0, AND ITS PRECISION IS ITS WRITTEN SCALE.
+    /// A floating-point literal is the fixed-point value it writes: `1.0E-15` is 0.0000000000000010,
+    /// 16 places, so its quotient's working scale is 30, and `2.50E0` has the 2 of `2.50`, so 16. A NUMVAL value's and a power's are known only at run time, so a NUMVAL quotient is
     /// <c>CobolDecWithPrecision.DivTruncatedToOdd</c> over <c>CobolDecWithPrecision.Own</c> and an integer power's (an exact
     /// value) <c>CobolExact.DivTruncated</c>, each applying the same rule to the places the value is held at.
     /// Given 0, each of these quotients was truncated at 14 places, to zero.</summary>
     [Fact]
-    public void AnSdidiOperandsPrecision_IsItsWrittenScale_NeverZero()
+    public void AnOperandsPrecision_IsItsWrittenScale_NeverZero()
     {
         string cs = EmitCSharp("""
             IDENTIFICATION DIVISION.
@@ -224,7 +223,7 @@ public sealed class NestedQuotientPrecisionDriftTests
                 IF 10 ** -15 / 2 > 0 DISPLAY "POW" END-IF.
                 STOP RUN.
             """);
-        Assert.Contains("CobolDec.DivTruncatedToOdd(", cs);
+        Assert.Equal(2, CountOf(cs, "CobolNum.Divide("));
         Assert.Equal(1, CountOf(cs, "CobolDecWithPrecision.DivTruncatedToOdd(CobolDecWithPrecision.Own("));
         // The power's is the exact carrier's (`10 ** -15` is CobolExact.Pow, whose value carries the 15 places of its
         // reciprocal), the same rule over the same places.

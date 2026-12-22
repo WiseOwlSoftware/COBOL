@@ -3,6 +3,6 @@
  "rule-digest": "8a1d71498647",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-156; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#ExitStatus; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#ExitStatusNode",
- "test-ref": "conformance-test:StopGobackExitCodeTests.TheStatusOperandAt2002_IsMappedToTheExitCode; conformance-test:StopGobackExitCodeTests.TheStopStatementAt2002_IndicatesTheTerminationToTheOperatingSystem",
- "notes": "§2002:B.1 item 156 (§2002:14.8.38.3 GR5), shared with DOC-A.1-192: no value is refused and the operand becomes the exit code. At --std 2002: integers and an integer item as they are, \"007\" 7, \"ABEND\" 0, a display item 7, a national item 12, and 4294967296 clamped to 2147483647 (255 on a POSIX host)."
+ "test-ref": "conformance-test:StopGobackExitCodeTests.TheStatusOperand_IsMappedToTheExitCode; conformance-test:StopGobackExitCodeTests.TheStopStatement_IndicatesTheTerminationToTheOperatingSystem",
+ "notes": "§2002:B.1 item 156 (§2002:14.8.38.3 GR5), shared with DOC-A.1-192: no value is refused and the operand becomes the exit code. At --std 2002: integers and an integer item as they are, \"007\" 7, \"ABEND\" 0, a display item 7, a national item 12, and 4294967296 clamped to 2147483647 (255 on a POSIX host). retired-witness: conformance-test:StopGobackExitCodeTests.TheStatusOperandAt2002_IsMappedToTheExitCode (renamed: the test runs at more than the 2002 edition now) retired-witness: conformance-test:StopGobackExitCodeTests.TheStopStatementAt2002_IndicatesTheTerminationToTheOperatingSystem (renamed: the test runs at more than the 2002 edition now)"
 }

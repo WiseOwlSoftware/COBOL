@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.8-13",
+ "rule-digest": "92c9c503e195",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.8-13; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#LocaleFacts",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase",
+ "notes": "§2014:A.4.8 item 13. Claimed: the case-mapping functions with a LOCALE phrase."
+}

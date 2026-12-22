@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-1",
+ "rule-digest": "c55466d582d7",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-1; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DeviceFloat; src/WiseOwl.Cobol.Runtime/IO/StandardStreams.cs#StandardStreams.EnsureUtf8; src/WiseOwl.Cobol.Runtime/IO/ConsoleInputReader.cs#ConsoleInputReader; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+ "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z05; conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/2002-GR-14_8_1_3-4; conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/pb7661_accept_float_numvalf_rules; conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_pb5856; conformance:cases/14.9.1-ACCEPT/pb5856-accept-binary-packed-window",
+ "notes": "§2014:A.1 item 1. g85_z05, 2002-GR-14_8_1_3-4, pb7661 and both pb5856 cases match at 2014; another conversion changes their DISPLAY lines. pb7661 prints the 2014 NUMVAL-F values where its 2002 sibling prints zeros."
+}

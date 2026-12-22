@@ -245,8 +245,15 @@ public sealed class TextManipulationStatementTests : IDisposable
 
     /// <summary>A text-1 / text-2 identifier's subscript is a single literal or identifier or an identifier plus or
     /// minus an integer (§2002:7.1.2.2 SR9; §2014:7.2.2.2 SR9): an arithmetic expression is refused, at 2002 and at 2014; a
-    /// function-identifier's argument list and a reference modifier hold expressions and are no subscripts.</summary>
+    /// function-identifier's argument list (at any depth, FUNCTION written or omitted) and a reference modifier hold expressions and are
+    /// no subscripts.</summary>
     [Theory]
+    [InlineData(2002, "T((I * 2))", "§2002:7.1.2.2 SR9")]
+    [InlineData(2014, "T(FUNCTION MOD(T(I * 2) 3))", "§2014:7.2.2.2 SR9")]
+    [InlineData(2014, "MIN OF G(I * 2)", "§2014:7.2.2.2 SR9")]
+    [InlineData(2002, "T(FUNCTION MOD(I * 2 3))", null)]
+    [InlineData(2014, "T(FUNCTION MOD((I + 1) * 2 3))", null)]
+    [InlineData(2014, "T(MOD(I * 2 3))", null)]
     [InlineData(2002, "T(I * 2)", "§2002:7.1.2.2 SR9")]
     [InlineData(2014, "T(I * 2)", "§2014:7.2.2.2 SR9")]
     [InlineData(2002, "T(I + J)", "§2002:7.1.2.2 SR9")]
@@ -272,6 +279,39 @@ public sealed class TextManipulationStatementTests : IDisposable
         var (_, bag) = Run(" COPY bksub REPLACING " + operand + " BY T(3).\n", edition);
         if (citation is null) Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL2572");
         else Rejects(bag, "COBOL2572", citation);
+    }
+
+    /// <summary>§2002:7.1.2.2 SR9 and §2014:7.2.2.2 SR9: text-1, text-2 and every identifier inside them are of one of five formats, and
+    /// their function references are intrinsic, by the edition's own list of names (§8.11). What the words show is refused; what only a
+    /// declaration could show, one word (word-1 and word-2 are SR10's) and ==pseudo-text== are not.</summary>
+    [Theory]
+    [InlineData(2002, "FUNCTION MYUF (G)", "Function identifiers in text-1 or text-2 shall be intrinsic function references only")]
+    [InlineData(2014, "T(FUNCTION MYUF (1))", "Function identifiers in text-1 or text-2 shall be intrinsic function references only")]
+    [InlineData(2002, "FUNCTION TRIM (G)", "Function identifiers in text-1 or text-2 shall be intrinsic function references only")]
+    [InlineData(2014, "FUNCTION TRIM (G)", null)]
+    [InlineData(2014, "FUNCTION CONCAT (G G)", "Function identifiers in text-1 or text-2 shall be intrinsic function references only")]
+    [InlineData(2014, "ADDRESS OF G", "Text-1 and text-2 shall be one of the following formats of identifiers")]
+    [InlineData(2002, "FUNCTION LENGTH (ADDRESS OF G)", "The format of any identifier specified in subscripts")]
+    [InlineData(2002, "S(LENGTH (NULL): 1)", "The format of any identifier specified in subscripts")]
+    [InlineData(2014, "FUNCTION LENGTH (SELF)", "The format of any identifier specified in subscripts")]
+    [InlineData(2014, "FUNCTION LENGTH (O AS C)", "The format of any identifier specified in subscripts")]
+    [InlineData(2014, "FUNCTION LENGTH (O :: \"M\")", "The format of any identifier specified in subscripts")]
+    [InlineData(2014, "MYUF (G)", null)]
+    [InlineData(2014, "P OF X", null)]
+    [InlineData(2014, "NULL", null)]
+    [InlineData(2014, "S(1:2)", null)]
+    [InlineData(2014, "==ADDRESS OF G==", null)]
+    [InlineData(2023, "==FUNCTION MYUF (G)==", null)]
+    public void CopyReplacingIdentifier_FormatsAndFunctions_AreThoseOfSr9(int edition, string operand, string? quoted)
+    {
+        Copybook("bkfmt.cpy", " DISPLAY G.\n");
+        string citation = edition == 2002 ? "§2002:7.1.2.2 SR9" : "§2014:7.2.2.2 SR9";
+        foreach (string pair in new[] { operand + " BY ==G==", "==G== BY " + operand })
+        {
+            var (_, bag) = Run(" COPY bkfmt REPLACING " + pair + ".\n", edition);
+            if (quoted is null) Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL2572");
+            else Rejects(bag, "COBOL2572", citation + ": \"" + quoted);
+        }
     }
 
     /// <summary>Below COBOL-2014 a text-word is a sequence of contiguous COBOL characters (§1985:III.2;
