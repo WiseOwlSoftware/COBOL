@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-A.2.3.1",
+ "rule-digest": "475036962b33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#BindPath; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#BindEnable",
+ "test-ref": "conformance:cases/A.2.3@2002-ENABLE-statement/2002-FMT-A_2_3_1; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-input-queue-paths; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-input-terminal-source; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-io-terminal-path; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-output-already-and-path",
+ "notes": "§2002:A.2.3.1 prints ENABLE {INPUT [TERMINAL] | I-O TERMINAL | OUTPUT} cd-name-1 (no WITH KEY, deleted from 1985). Refusal: 2002-FMT-A_2_3_1 (ENABLE I-O CD1, sidecar refuse-at 2002) run at --std 2002 is refused COBOL5506 'expected TERMINAL'. Acceptance of every arm: the four g2002-disable-* cases execute ENABLE INPUT, INPUT TERMINAL, I-O TERMINAL and OUTPUT and pass at --std 2002; their post-ENABLE lines change if an arm is not parsed and bound. Code: BindEnable/BindPath bind the three arms from the communicationPath parse."
+}

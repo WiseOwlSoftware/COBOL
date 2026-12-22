@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-B.3-8",
+ "rule-digest": "aca94e3bfd59",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder.OrderTableBind; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/B@2002-Rules/2002-GR-B_3-8; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-17",
+ "notes": "§2002:B.3 GR8: 'The implementor is required to accept the syntax and set the EC-ORDER-NOT-SUPPORTED exception condition to exist when support is not provided' (checked). 2002-GR-B_3-8 compiles FUNCTION STANDARD-COMPARE at --std 2002 and passes (EXPECT MATCH); 2002-GR-12_2_6_3-17 compiles the ORDER TABLE clause in SPECIAL-NAMES and passes, with a COBOL1662 warning that an unknown table name sets EC-ORDER-NOT-SUPPORTED at run time (§2002:15.69.3 GR2). A compiler refusing either syntax would fail to compile both cases. OrderTableBind binds the clause; support is provided, so the exception arm is only the unknown-table-name path."
+}

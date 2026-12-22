@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.3.3-3",
+ "rule-digest": "add37d9a0367",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#SetPath; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#SetPaths",
+ "test-ref": "conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-input-terminal-source",
+ "notes": "§2002:A.2.3.3 GR3: ENABLE INPUT TERMINAL activates the paths between the source named by SYMBOLIC SOURCE and all its associated queues. g2002-disable-input-terminal-source (passes at --std 2002) disables T1 (QA 1, QB 0 after a SEND to three destinations), then ENABLE INPUT TERMINAL T1 gives status 00 and counts QA 2, QB 1: every queue of T1 reopened, T2's path untouched. A compiler ignoring the rule leaves the counts at the held values. Code: SetPath dispatches InputTerminal to SetPaths."
+}

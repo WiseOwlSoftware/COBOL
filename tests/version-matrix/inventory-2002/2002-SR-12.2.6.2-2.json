@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.2.6.2-2",
+ "rule-digest": "50450035009c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoEnvironmentRules.cs#AdmittedInSpecialNames",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-2-2",
+ "notes": "§2002:12.2.6.2 SR2: CLASS clause in OBJECT refused COBOL2644 (DECIMAL-POINT and FACTORY refuse likewise)."
+}

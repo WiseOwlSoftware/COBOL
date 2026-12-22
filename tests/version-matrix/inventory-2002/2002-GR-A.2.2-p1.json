@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.2-p1",
+ "rule-digest": "85fded1a20c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SetPath; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SetOutput",
+ "test-ref": "conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-output-already-and-path; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-input-queue-paths",
+ "notes": "§2002:A.2.2 p1: DISABLE notifies the MCS to inhibit transfer between output queues and destinations, or sources and input queues. Both cases (accept 2002, pass at --std 2002) show the effect: after DISABLE OUTPUT a SEND to D1 is held (status 10, Q1 count 000000) until ENABLE OUTPUT delivers it (000001); after DISABLE INPUT of Q1/S1 a message from D1 and D2 reaches Q1/S2 only. A compiler ignoring DISABLE would change the counts. The cited case 2002-GR-A_2_2-p1 only compiles an unexecuted DISABLE and was not used."
+}

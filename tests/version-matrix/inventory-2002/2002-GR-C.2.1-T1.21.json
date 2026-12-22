@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-C.2.1-T1.21",
+ "rule-digest": "b248c8c582bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.C2002Letters",
+ "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_21",
+ "notes": "§2002:C.2.1 Table 1 row 21; §2002:8.1.2.1 GR4a: Annex C characters present in the implementor-defined compile-time set are extended letters, and WiseOwl's set is UTF-16 (DOC-A.1-25), so the row is an obligation, not mere recommendation (audit UNDECIDED/WEAK/WRONG leads resolved by GR4a). The case, run at --std 2002 with its .out, MATCHES: it declares and displays data-names containing characters of this row, so a compiler refusing them would produce no output. Code: CobolCharacterRepertoire.C2002Letters holds every code point of the row (mechanical check of all ranges against the spec table: 0 missing, none in the other class); PositionOf(Edition2002) classes them Anywhere."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.5.3-6",
+ "rule-digest": "aad99541ba0b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Transfer",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-5; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-8; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-32",
+ "notes": "§2002:A.2.5.3 GR6. 2002-GR-A_1_2_3-5 passes: after each RECEIVE the status key and queue-level names are set; 2002-GR-A_1_2_3-8: message date and time set from each message; 2002-GR-A_1_2_3-32: text length 0005. Transfer sets path, date, time, source, length and end key on every RECEIVE and Statement sets the status key."
+}

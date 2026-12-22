@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-101",
+ "rule-digest": "5b1ee29d743b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolIndex.cs#CobolIndex.MaxIndex; docs/CONFORMANCE.md#2002-DOC-B.1-101",
+ "test-ref": "conformance:cases/14.9.39-SET/pb459_set_index_overflow_unchanged; conformance:cases/14.9.39-SET/pb459_set_index_amount_guards",
+ "notes": "§2002:13.16.36.3 GR2 (cite OK): implementor specifies the index range, at least occurrence (1-integer-2)..(2*integer-2); out of range sets EC-RANGE-INDEX and the value is undefined. Entry 10/2002-DOC-B.1-101.md states the signed 64-bit range and the 2002 SET behaviour (D-SET-INDEX-UNCHECKED). Both cases (accept 2002) MATCH at --std 2002: the 64-bit boundary refuses the 10th UP BY (BACK-TO=1) and OVERFLOW=+9223372036854775801 is a legal in-range value. The table-bounds reading of SET (PB5625) governs SET, not this item; an unchanged index is within 'undefined'."
+}

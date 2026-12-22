@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-D.2.1-3",
+ "rule-digest": "0b1574a3395c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/CobolNames.cs#CobolNames.Fold; src/WiseOwl.Cobol.Runtime/CobolNames.Table.cs#CobolNames.D2002Mappings",
+ "test-ref": "conformance:cases/D.2@2002-Rules/2002-GR-D_2_1-3",
+ "notes": "§2002:D.2.1 GR3 lists the Cyrillic pairs, e.g. (<U0416>,<U0436>) and (<U042F>,<U044F>), which §2002:8.1.2.1 GR4c applies to uppercase extended letters. The case declares ЖЯЁ and references жяё; at --std 2002 it passes (EXPECT MATCH, OK). It would fail with COBOL1639 if the Cyrillic pairs did not fold, so reaching the rule decides the output. CobolNames.Fold(cp, 2002) uses the edition's own D2002Mappings table; AnnexBCDriftTests checks every pair of the annex."
+}

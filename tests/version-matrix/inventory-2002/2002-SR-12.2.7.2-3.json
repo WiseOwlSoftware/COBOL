@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.2.7.2-3",
+ "rule-digest": "2eff1ec12bf9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion",
+ "test-ref": "conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-SR-12_2_7_2-3-2",
+ "notes": "§2002:12.2.7.2 SR3: refused COBOL2239; the control removes the USING phrase."
+}

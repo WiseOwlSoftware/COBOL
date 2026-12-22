@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.3.3-4",
+ "rule-digest": "e0457a3020d5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#SetPath; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#SetOne",
+ "test-ref": "conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-io-terminal-path",
+ "notes": "§2002:A.2.3.3 GR4: ENABLE I-O TERMINAL activates the path between the source named by SYMBOLIC TERMINAL and the program. g2002-disable-io-terminal-path (passes at --std 2002): after DISABLE the SEND is status 10, after ENABLE I-O TERMINAL (status 00) the SEND is 00; an unknown terminal is 21. Without the rule's effect the second SEND stays 10. Code: SetPath InputOutputTerminal calls SetOne, which sets endpoint.Enabled."
+}
