@@ -142,9 +142,10 @@ the edition's**: below 2023 no text states a consequence (§1985:I.1.6: undefine
 sees both descriptions, in one compilation group, at 85, 2002 and 2014, as it refuses an external file connector's disagreeing
 entries (COBOL6847); at 2023 the text specifies the outcome, EC-EXTERNAL-FORMAT-CONFLICT at the describing element's activation when
 it is enabled (§2023:14.8.4.3), so the rule stays the run time's there and a program of one compilation group reaches it
-(`conformance:ec_external_format_conflict`). From 2002 the records of an EXTERNAL file description are one external record whose
-externalized name is the file's (§2002:13.16.20.3 GR2b, GR3; the `FD::` area) and are compared like any other; at 85 their size is the
-file description entry's own rule (§1985:VII.3.8.4 GR2, COBOL6847), so they are not compared twice. Separately compiled programs at 85
+(`conformance:ec_external_format_conflict`). From 2002 each record of an EXTERNAL file description is an external record
+whose externalized name is its own data-name (§2002:13.16.20.3 GR2b, GR3), compared with the other elements' record of that name in the same file
+(`ExternalRecordDescription.DescribedBy`) and never area with area, so an element may describe some of the file's records; the size of the whole area is the
+file description entry's rule (§2002:13.3.4.3 GR2d, COBOL6847). At 85 the size of a record is the file description entry's own rule (§1985:VII.3.8.4 GR2, COBOL6847), so they are not compared twice. Separately compiled programs at 85
 are compared by nothing (docs/conformance/3/D-85-EXTERNAL-FD-AGREEMENT.md).
 
 **FORMATION is the mapping's other half, and it lives in the same place** (`WiseOwl.Cobol.Runtime.ExternalizedNames`,

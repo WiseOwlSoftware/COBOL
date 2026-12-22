@@ -30,6 +30,9 @@ has eight dimensions and a reference to one of its elements needs eight subscrip
 2." [§2023:13.18.38.3 SR10](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr10) lets one OCCURS entry be
 subordinate to another "as long as the number of subscripts required does not exceed seven".
 
+From COBOL-2002 the limit holds in a report group too, where a sum counter takes one subscript for each level of
+repetition. A LINE or COLUMN clause with several operands is such a level, as an OCCURS clause is.
+
 To fix it, remove a dimension: fold two dimensions into one (a table of 2 by 2 occurrences becomes one of 4, and the
 program computes the subscript), or split the table into two tables.
 <!-- /hand:cause -->

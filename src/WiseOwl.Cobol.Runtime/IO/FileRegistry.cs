@@ -1375,18 +1375,23 @@ public sealed class FileRegistry
     /// for the CODE-SET clause is a sequential file's too.
     /// <para>A file with no record description entry (<see cref="RecordFormat.ByStatementOperand"/>) ADDS the plans of the registering program's operands to the
     /// ones the connector holds: an EXTERNAL connector is shared by every program that describes the file (§2023:13.18.22.4 GR4a), and a statement of one of them
-    /// still names the entry of its own operand when another program registered last.</para></summary>
+    /// still names the entry of its own operand when another program registered last.</para>
+    /// <para>The operand entries of a file with a CODE-SET clause and neither a FORMAT clause nor a record description entry
+    /// (<see cref="RecordFormat.OnlyConverts"/>) are held beside <see cref="FileConnector.CodeSet"/>, which still converts the record of every READ and of
+    /// every WRITE or REWRITE that names no entry.</para></summary>
     public void RegisterRecordFormat(string name, RecordFormat format)
     {
         if (!_files.TryGetValue(name, out var c)) return;
         var sequential = c as SequentialConnector ?? throw new InvalidOperationException($"file '{name}' is not sequential: a FORMAT or SELECT WHEN record translation is the sequential file description entry's (ISO §2023:13.4.5.2)");
-        if (format.ByStatement && sequential.Format is { ByStatement: true } held) held.AdoptOperandPlans(format);
+        if (format.ByStatement && (format.OnlyConverts ? sequential.OperandItems : sequential.Format) is { ByStatement: true } held) held.AdoptOperandPlans(format);
+        else if (format.OnlyConverts) sequential.OperandItems = format;
         else sequential.Format = format;
     }
 
     /// <summary>Name the operand entry the next READ, WRITE or REWRITE of the file translates its record by: a file with a FORMAT clause and no record description
     /// entry formats each record by the data description entry of the READ's INTO operand or the WRITE's or REWRITE's FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3
-    /// GR2 c1, c2), which the program's statement tells the connector just before it executes. <paramref name="entry"/> is the key of the entry's plan
+    /// GR2 c1, c2), which the program's statement tells the connector just before it executes; and a file with a CODE-SET clause alone converts the record of a WRITE or
+    /// REWRITE by the FROM operand's (§2023:13.18.13.4 GR4). <paramref name="entry"/> is the key of the entry's plan
     /// (<see cref="RecordFormat.ByStatementOperand"/>); the statement clears it when it ends (<see cref="GovernedScope"/>).</summary>
     public void NameOperandEntry(string name, string entry)
     {
