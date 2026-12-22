@@ -186,7 +186,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionArgumentRule,
                 $"FUNCTION {name.ToUpperInvariant()} takes {fn.Formals.Count} argument(s); {operands.Count} "
                 + "given — arguments correspond positionally to the function's PROCEDURE DIVISION USING "
-                + "formals, and only trailing OPTIONAL formals may be omitted (ISO §2023:14.8.2.1)");
+                + "formals, and only trailing OPTIONAL formals may be omitted ("
+                + EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount) + ")");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} arity");
         }
 

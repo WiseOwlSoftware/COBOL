@@ -845,7 +845,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, alias.Constant is { } k
             ? $"constant-name '{alias.Word}' substitutes a literal of category {ItemCategory.CategoryName(k.Category)} and is not a numeric operand "
-                + "(ISO §2023:8.8.1.1 / §2023:13.10.3 SR2)"
+                + $"(ISO {ctx.Edition.Edition.ArithmeticCitation()} / "
+                + ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ")"
             : $"symbolic-character '{alias.Word}' is a figurative constant other than ZERO and is not a numeric operand "
                 + ctx.Edition.Edition.Cite(
                     "(§1985:VI.6.2.1 — the only figurative constant an arithmetic expression admits is ZERO (ZEROS, ZEROES))",
