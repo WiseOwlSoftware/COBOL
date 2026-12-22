@@ -50,7 +50,7 @@
            INVOKE S "WORK-A".
            DISPLAY "AFTER WORK-A".
            CALL "PB815SX3".
-           DISPLAY "AFTER PB815SX3".
+           DISPLAY "AFTER PB815S".
            INVOKE CR815 "NEW" RETURNING WI.
            RAISE WI.
            DISPLAY "AFTER RAISE".
