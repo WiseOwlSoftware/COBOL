@@ -53,22 +53,23 @@
            05 D-T PIC X OCCURS DYNAMIC CAPACITY IN D-C FROM 2 TO 4
               VALUE "a" FROM (1) TO (4).
        01 N PIC 99.
+       01 N-X REDEFINES N PIC XX.
        PROCEDURE DIVISION.
        MAIN.
            MOVE D-C TO N
-           DISPLAY "D CAPACITY " N
+           DISPLAY "D CAPACITY " N-X
            MOVE A-C TO N
-           DISPLAY "A CAPACITY " N " [" A-T(1) A-T(2) "]"
+           DISPLAY "A CAPACITY " N-X " [" A-T(1) A-T(2) "]"
            MOVE "x" TO A-T(7)
            MOVE A-C TO N
-           DISPLAY "A GROWN TO " N " [" A-T(1) A-T(2) A-T(3) A-T(4)
+           DISPLAY "A GROWN TO " N-X " [" A-T(1) A-T(2) A-T(3) A-T(4)
               A-T(5) A-T(6) A-T(7) "]"
            MOVE "z" TO A-T(1) A-T(5)
            INITIALIZE A-G ALL TO VALUE
            DISPLAY "A TO VALUE [" A-T(1) A-T(2) A-T(3) A-T(4) A-T(5)
               A-T(6) A-T(7) "]"
            MOVE B-C TO N
-           DISPLAY "B CAPACITY " N
+           DISPLAY "B CAPACITY " N-X
            MOVE "x" TO B-T(8)
            DISPLAY "B GROWN [" B-T(1) B-T(5) B-T(6) B-T(7) B-T(8) "]"
            MOVE "x" TO C-Q(1 5)
