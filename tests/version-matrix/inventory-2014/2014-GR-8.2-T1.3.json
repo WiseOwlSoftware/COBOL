@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-T1.3",
+ "rule-digest": "169141f9316c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.ToSet",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.2-T1.3",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.2-T1.3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row names what category LC_MESSAGES covers in a locale (§2014:8.2, the table's third row); COBOL does not use the category directly, and the ability to set and query it is 2014-GR-8.2-p13."
+}

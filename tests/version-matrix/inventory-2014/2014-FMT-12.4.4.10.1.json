@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-12.4.4.10.1",
+ "rule-digest": "9f043c47825d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordDelimiterClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/VII.2.8@1985-RECORD-DELIMITER/w85_pb292_record_delimiter_witness; conformance:cases/12.3.4.11@2002-RECORD-DELIMITER-clause/2002-GR-12_3_4_11_3-4; conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_implementor_names; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_word_not_a_name",
+ "notes": "§2014:12.4.4.10.1, STANDARD-1 or feature-name-1, IS optional. STANDARD-1 with and without IS: files A and C of w85_pb292 (accepted with COBOL1778). feature-name-1 with IS: its file B and pb5844 BW; without IS: pb5844 LR. A name that is neither: pb5844_rd_word_not_a_name, COBOL7598 (§2014:12.4.4.10.2 SR2). Each ran at 2014 as the cases expect; the accept and refuse-at lists still need 2014."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.3-p1",
+ "rule-digest": "81ffee323176",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.1.3-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-9.1.3-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph defines the file connector and says a file-name identifies it (§2014:9.1.3 p1); what a program sees of a connector is required by the rules of the input-output statements."
+}

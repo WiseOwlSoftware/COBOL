@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.62",
+ "rule-digest": "5788f8e9c872",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_62",
+ "notes": "§2014:14.6.12.1.5 table row EC-OO-UNIVERSAL. Raised by a failed runtime type check: the DECL line. Fatal: AFTER is not printed although the declarative ends without RESUME."
+}
