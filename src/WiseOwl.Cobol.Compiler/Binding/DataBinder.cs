@@ -1082,7 +1082,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         if (item.RedefinesTargetName is not null)
             Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayName}': the REDEFINES clause shall not be "
-                + "specified in the same data description entry as the TYPEDEF clause (ISO §2023:13.16.3 SR3)");
+                + "specified in the same data description entry as the TYPEDEF clause (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR3", "§2023:13.16.3 SR3", y2014: "§2014:13.16.2 SR3") + ")");
         // §2023:13.18.58.3 SR1 (an elementary subject shall not specify STRONG) is asked when the declaration is
         // COMPLETED (ExpandTemplate): a subject that is elementary through its own TYPE clause has no PICTURE yet
         // here.
@@ -3054,7 +3054,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (isFunctionPointer && restrictedPrototypeName is null && !usageRefused)
             Edition.Error(DiagnosticCatalog.PrototypePointerRestriction, $"{entryWhere}: USAGE FUNCTION-POINTER "
                 + "shall be followed by [TO] function-prototype-name — the operand is not bracketed in the general "
-                + "format (ISO §2023:13.18.60.2), and §2023:13.18.60.4 GR26 takes every function-pointer's signature "
+                + "format (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.58.1", "§2023:13.18.60.2", y2014: "§2014:13.18.60.1") + "), and §2023:13.18.60.4 GR26 takes every function-pointer's signature "
                 + "restriction from it");
 
         // (2) §2023:13.18.60.3 SR18 and SR19 — ONE sentence written twice, so ONE screen: "If {type-name-1 |
@@ -3170,7 +3170,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             else if (pic is not null)
                 Edition.Error(DiagnosticCatalog.GroupUsageRule, $"{entryWhere}: the GROUP-USAGE clause may be specified "
                     + "only if the subject of the entry is a group item — this entry has a PICTURE clause "
-                    + "(ISO §2023:13.18.29.3 SR1)");
+                    + "(ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + ")");
             else
                 pending = groupUsage is GroupUsage.Bit ? PicPending.BitUsage : PicPending.NationalUsage;
         }
@@ -3206,7 +3206,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // screen arm; a REPORT GROUP entry carries NO such rule (§2023:13.15.3) and the pair is legal there.
         if (pic is { LocaleEdit: not null } && ownSign is not null)
             Edition.Error(DiagnosticCatalog.SignClauseWithLocalePicture, $"{entryWhere}: the SIGN clause shall not be "
-                + "specified when the LOCALE phrase of the PICTURE clause is specified (ISO §2023:13.16.3 SR19)");
+                + "specified when the LOCALE phrase of the PICTURE clause is specified (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR17", "§2023:13.16.3 SR19", y2014: "§2014:13.16.2 SR19") + ")");
 
         // THE VALUE-CLAUSE LITERAL SCREEN — one funnel, every format (see ScreenValueLiteral). The format-2
         // (table) literals ride the SAME call from ScreenTableValueLiterals, per occurrence, and the
@@ -3237,14 +3237,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                       + "level-number is 1 (ISO §2023:13.16.3 SR6)"
                 : redefinesTargetName is not null
                     ? "REDEFINES shall not be specified in the same data description entry as the CONSTANT "
-                      + "RECORD clause (ISO §2023:13.16.3 SR3)"
+                      + "RECORD clause (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR3", "§2023:13.16.3 SR3", y2014: "§2014:13.16.2 SR3") + ")"
                 // ⛔ SR13 ¶1 over the WRITTEN clause set: an `||` chain would list five of the
                 // rule's EIGHT excluded clauses — DYNAMIC LENGTH, select-when and the validation clauses would be
                 // missing, and no amount of care would keep a hand list complete as the grammar grew.
                 : (written & DataClauseKinds.ConstantRecordExcluded) is var crBad && crBad != DataClauseKind.None
                     ? "the ANY LENGTH, BASED, BLANK WHEN ZERO, DYNAMIC LENGTH, select-when, SYNCHRONIZED, and "
                       + "TYPEDEF clauses and validation-clauses shall not be specified in the same data "
-                      + "description entry with the CONSTANT RECORD clause (ISO §2023:13.16.3 SR13); this entry also "
+                      + "description entry with the CONSTANT RECORD clause (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + "); this entry also "
                       + $"specifies {DataClauseKinds.Name(crBad)}"
                 // VCR 16 (ISO §2023:13.16.3 SR13 ¶2; Annex E.2 item 10): the "EXTERNAL CONSTANT RECORD requires a strong
                 // TYPE" requirement is a COBOL-2023 addition — below 2023 the bare external constant record (no TYPE)
@@ -3253,7 +3253,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // CheckDigitCapacity/binder-reads-edition doctrine), NOT a ConstructRegistry introduction gate.
                 : hasExternal && typeRefName is null && Edition.DialectLevel >= 2023
                     ? "a CONSTANT RECORD clause specified with the EXTERNAL clause requires a TYPE clause "
-                      + "naming a strongly typed definition (ISO §2023:13.16.3 SR13 ¶2; ≥2023)"
+                      + "naming a strongly typed definition (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + " ¶2; ≥2023)"
                 : null;
             if (crViolation is not null)
             {
@@ -3267,7 +3267,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (isConstantRecord && pic is { LocaleEdit: not null })
                 Edition.Error(DiagnosticCatalog.PictureLocaleFormat2Violation, $"{entryWhere}: a format 2 PICTURE "
                     + "clause shall not be specified in a data item described with the CONSTANT RECORD clause "
-                    + "(ISO §2023:13.18.40.3 SR32)");
+                    + "(ISO " + Edition.Edition.CiteFrom2014("§2014:13.18.40.2 SR29", "§2023:13.18.40.3 SR32") + ")");
         }
         // The EXTERNAL clause's `AS literal-1` (ISO §2023:13.18.22.2) — read by the ONE reading the file
         // description entry shares (ExternalizedName.AsLiteralOf), screened by §2023:13.18.22.3 SR3. A
@@ -3419,7 +3419,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             else if (level is not 1)
             {
                 Edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{entryWhere}: the ANY LENGTH clause may be specified only in an "
-                    + "elementary level 1 entry in the linkage section (ISO §2023:13.18.2.3 SR2)");
+                    + "elementary level 1 entry in the linkage section (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.2.2 SR1", "§2023:13.18.2.3 SR2", y2014: "§2014:13.18.2.2 SR2") + ")");
                 isAnyLength = false;
             }
         }
@@ -3873,7 +3873,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 ? $" ('{word}' is declared as a data item; a data item is not a literal.)" : "";
             Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} '{word}' is not a "
                 + $"literal — {position.Format(Edition.Edition)}, and the only "
-                + "words a literal position admits are a constant-name (ISO §2023:13.10.3 SR2) and a "
+                + "words a literal position admits are a constant-name (ISO " + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ") and a "
                 + "symbolic-character (ISO §2023:8.3.3.6.2 Format 7). '" + word + "' is neither, so the operand "
                 + $"identifies no resource ({Edition.Edition.Quoted()}). Check the spelling, or define the constant.{hint}");
             return;
@@ -3882,7 +3882,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + $"'{WrittenSource.Of(op)}' is not a literal — {position.Format(Edition.Edition)}. " + Edition.Edition.Cite(
                 "A figurative constant, the symbolic-characters among them (§1985:IV.4.2.2.2.3: \"A figurative constant may be used "
                     + "whenever 'literal' appears in a format\"), stands where a literal stands, written ",
-                "A figurative constant (ISO §2023:8.3.3.6.3 SR1), a constant-name (ISO §2023:13.10.3 SR2) "
+                "A figurative constant (ISO §2023:8.3.3.6.3 SR1), a constant-name (ISO " + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ") "
                     + "and a symbolic-character (ISO §2023:8.3.3.6.2 Format 7) stand where a literal stands, each written ",
                 y2002: "A figurative constant (ISO §2002:8.3.1.2.5.2 SR1), a constant-name (ISO §2002:13.9.2 SR2) "
                     + "and a symbolic-character (ISO §2002:8.3.1.2.5.1 Format 7) stand where a literal stands, each written ",
@@ -4597,7 +4597,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         string rule = Edition.Edition.Cite(
             "§1985:IV.4.3.8.1 SR3: \"uniqueness must then be established through qualification for each user-defined "
                 + "name explicitly referenced\"",
-            "ISO §2023:8.4.2.2.3 SR1: \"For each non unique user-defined name that is explicitly referenced, uniqueness "
+            "ISO " + Edition.Edition.CiteFrom2002("§2002:8.4.1.1.2 SR1", "§2023:8.4.2.2.3 SR1", y2014: "§2014:8.4.1.1.2 SR1") + ": \"For each non unique user-defined name that is explicitly referenced, uniqueness "
                 + "shall be established through a sequence of qualifiers that precludes any ambiguity of reference\"",
             y2002: "ISO §2002:8.4.1.1.2 SR1: \"For each nonunique user-defined name that is explicitly referenced, uniqueness "
                 + "shall be established through a sequence of qualifiers that precludes any ambiguity of reference\"",

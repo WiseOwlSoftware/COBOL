@@ -238,8 +238,8 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
         if (ctx.Data.SpecialNames.IsLocaleAlphabet(word))
         {
             ctx.Edition.Error(DiagnosticCatalog.LocaleAlphabetNotACharacterSet, $"class condition '{wordWritten}': "
-                + "alphabet-name-1 shall not reference an alphabet associated with a locale (ISO §2023:8.8.4.4.3 SR2) — "
-                + "an ALPHABET … IS LOCALE defines a collating sequence, not a coded character set (§2023:12.3.7.4 GR7 Table 6)");
+                + "alphabet-name-1 shall not reference an alphabet associated with a locale (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.3.2 SR6", "§2023:8.8.4.4.3 SR2", y2014: "§2014:8.8.4.1.3.2 SR2") + ") — "
+                + "an ALPHABET … IS LOCALE defines a collating sequence, not a coded character set (" + ctx.Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR7", "§2023:12.3.7.4 GR7", y2014: "§2014:12.3.6.3 GR7") + " Table 6)");
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"class condition '{wordWritten}'");
         }
         // A SPECIAL-NAMES user-defined class (§2023:12.3.7): membership over the expanded character set.

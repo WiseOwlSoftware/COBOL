@@ -416,7 +416,7 @@ internal sealed class StatementValidation(DataBinder data)
             + ")"
             + (isDataName
                 ? $"; '{head}' is declared as a DATA ITEM, and a procedure-name is a different class of "
-                  + "user-defined word (§2023:8.3.2.2)"
+                  + "user-defined word (" + data.Edition.Edition.CiteFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1") + ")"
                 : "")
             + (methodLocal
                 ? "; resolution inside a method is METHOD-LOCAL — a method definition begins with an "
@@ -486,7 +486,7 @@ internal sealed class StatementValidation(DataBinder data)
                     + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: the only "
                     + "qualifier a paragraph-name takes is its section-name (§1985:IV.4.3.8.1 format 2), and every candidate carries it. "
                     + "Rename one of the paragraphs or one of the sections.",
-                    "§2023:8.4.2.2.3 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    "" + data.Edition.Edition.CiteFrom2002("§2002:8.4.1.1.2 SR1", "§2023:8.4.2.2.3 SR1", y2014: "§2014:8.4.1.1.2 SR1") + " requires that \"uniqueness shall be established through a sequence of qualifiers that "
                     + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
                     + "§2023:8.4.2.2.2 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
                     + "it. Rename one of the paragraphs or one of the sections.",
@@ -2526,7 +2526,7 @@ internal sealed class StatementValidation(DataBinder data)
             if (sl is null || sr is null || !StrongTypeModel.IsStrongGroup(sl) || !StrongTypeModel.IsStrongGroup(sr)
                 || !StrongTypeModel.SameType(sl, sr, data.Edition.Edition))
                 data.Edition.Error(DiagnosticCatalog.StrongCompareMismatch, "a strongly-typed group may be compared only with a "
-                    + "strongly-typed group of the same type (ISO §2023:8.8.4.2.3 SR1 / §2023:8.5.3.3)");
+                    + "strongly-typed group of the same type (ISO " + data.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.1.2 SR1", "§2023:8.8.4.2.3 SR1", y2014: "§2014:8.8.4.1.1.2 SR1") + " / " + data.Edition.Edition.CiteFrom2002("§2002:8.5.3.2", "§2023:8.5.3.3", y2014: "§2014:8.5.3.2") + ")");
             // §2023:8.8.4.2.3 SR4: "Strongly-typed group items that contain elementary items of class boolean,
             // message-tag, object, or pointer, may be compared only for equality or inequality" — an ordering
             // relation on such a group is a syntax error. Every other same-type ordering is LEGAL and is compared
@@ -2534,7 +2534,7 @@ internal sealed class StatementValidation(DataBinder data)
             else if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual) && (ContainsNonOrderableLeaf(sl) || ContainsNonOrderableLeaf(sr)))
                 data.Edition.Error(DiagnosticCatalog.StrongCompareOrdering, "a strongly-typed group containing a boolean, message-tag, object-reference, "
                     + "or pointer element may be compared only for equality or inequality "
-                    + "(ISO §2023:8.8.4.2.3 SR4 — no ordering relation is defined for such a group)");
+                    + "(ISO " + data.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.1.2 SR4", "§2023:8.8.4.2.3 SR4", y2014: "§2014:8.8.4.1.1.2 SR4") + " — no ordering relation is defined for such a group)");
         }
         // ISO §2023:8.5.1.12.1: a variable-length group "may not undergo a comparison … unless the other
         // operand is a compatible group" — asked of the ONE pair classifier the relation's construction also asks,

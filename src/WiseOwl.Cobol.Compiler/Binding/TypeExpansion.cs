@@ -57,8 +57,8 @@ internal sealed class TypeExpansion(DataBinder data)
         {
             using var _ = data.Edition.At(template);
             data.Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{template.DisplayName}': an ELEMENTARY "
-                + "type definition shall not be specified with the STRONG phrase (ISO §2023:13.18.58.3 SR1; §2023:8.5.3.1) — "
-                + "§2023:8.5.3.3 makes group items the only kind of item that may be strongly typed");
+                + "type definition shall not be specified with the STRONG phrase (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.56.2 SR1", "§2023:13.18.58.3 SR1", y2014: "§2014:13.18.58.2 SR1") + "; §2023:8.5.3.1) — "
+                + "" + data.Edition.Edition.CiteFrom2002("§2002:8.5.3.2", "§2023:8.5.3.3", y2014: "§2014:8.5.3.2") + " makes group items the only kind of item that may be strongly typed");
         }
         // §2023:13.18.55.4 GR1 is part of the declaration's description: its group-level SYNCHRONIZED clause is "instead"
         // the clause of its subordinate elementary items, which a TYPE subject copies even though §2023:13.18.57.4 GR1
@@ -109,7 +109,7 @@ internal sealed class TypeExpansion(DataBinder data)
             data.Edition.Error(DiagnosticCatalog.TypeDeclarationSelfReference, $"TYPE '{typeName}' on '{subject}': a type declaration shall not directly "
                 + "or indirectly reference itself — 'The description of the subject of the entry, including its "
                 + "subordinate items, shall not contain a TYPE clause that directly or indirectly references this "
-                + "type definition' (ISO §2023:13.18.58.3 SR2)");
+                + "type definition' (ISO " + data.Edition.Edition.CiteFrom2014("§2014:13.18.58.2 SR2", "§2023:13.18.58.3 SR2") + ")");
             AbandonComposition(item);
             return;
         }
@@ -158,7 +158,7 @@ internal sealed class TypeExpansion(DataBinder data)
             && data.Edition.DialectLevel >= 2023)
             data.Edition.Error(DiagnosticCatalog.ConstantRecordRule, $"'{subject}': a CONSTANT RECORD clause specified "
                 + $"with the EXTERNAL clause requires a TYPE clause naming a STRONGLY typed definition — "
-                + $"'{typeName}' is a weak (non-STRONG) typedef (ISO §2023:13.16.3 SR13 ¶2; Annex E.2 item 10; ≥2023)");
+                + $"'{typeName}' is a weak (non-STRONG) typedef (ISO " + data.Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + $" ¶2; Annex E.2 item 10; ≥2023)");
 
         // The restrictions TYPE shares with SAME AS, each through the one screen both clauses read. A TYPE
         // subject that breaks one is still composed (its compile has already failed); SAME AS abandons its copy.
@@ -374,12 +374,12 @@ internal sealed class TypeExpansion(DataBinder data)
                   + "clause (ISO §2023:13.16.3 SR5)"
             : subject.IsConstantRecord
                 ? "the BASED clause shall not be specified in the same data description entry with the CONSTANT "
-                  + "RECORD clause (ISO §2023:13.16.3 SR13)"
+                  + "RECORD clause (ISO " + data.Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + ")"
             : null;
         if (rule is null) return;
         data.Edition.Error(DiagnosticCatalog.ComposedBasedPlacement, $"'{subject.DisplayName}': {via} brings "
             + "a BASED clause into this entry — the effect is as though the referenced description had been coded "
-            + $"in place (ISO §2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1) — but {rule}");
+            + $"in place (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1") + $" / §2023:13.18.49.4 GR1) — but {rule}");
         subject.IsBased = false;
     }
 
@@ -568,7 +568,7 @@ internal sealed class TypeExpansion(DataBinder data)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references the "
                 + "subject of the entry or a group item to which it is subordinate, directly or through a SAME AS "
-                + "clause in the description of data-name-1 (ISO §2023:13.18.49.3 SR3)");
+                + "clause in the description of data-name-1 (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.47.2 SR3", "§2023:13.18.49.3 SR3", y2014: "§2014:13.18.49.2 SR3") + ")");
             return false;
         }
         // The target's description is COMPLETED before it is copied (GR1 copies the whole description, and

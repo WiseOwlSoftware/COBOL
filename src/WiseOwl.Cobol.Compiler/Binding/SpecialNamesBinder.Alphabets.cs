@@ -128,7 +128,7 @@ public sealed partial class SpecialNamesBinder
                 {
                     Edition.Error(DiagnosticCatalog.RangeAlphabetClassMismatch, $"{where}: alphabet '{alphabetNameWritten}' "
                         + $"({nd.Phrase}) names a national CODED CHARACTER SET only — it defines no national "
-                        + "collating sequence (ISO §2023:12.3.7.4 GR7 Table 6; §2023:14.9.13.3 SR3)");
+                        + "collating sequence (ISO " + Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR7", "§2023:12.3.7.4 GR7", y2014: "§2014:12.3.6.3 GR7") + " Table 6; §2023:14.9.13.3 SR3)");
                     return null;
                 }
                 return RangeCollationOf(alphabetName, nd);
