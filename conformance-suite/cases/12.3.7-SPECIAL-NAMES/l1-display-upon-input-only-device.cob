@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1-display-upon-input-only-device
-*> rules: [SR-12.3.7.3-7, DOC-A.1-59, 2014-DOC-A.1-51]
+*> rules: [SR-12.3.7.3-7, DOC-A.1-59, 2014-DOC-A.1-51,
+*>    2014-SR-14.9.10.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

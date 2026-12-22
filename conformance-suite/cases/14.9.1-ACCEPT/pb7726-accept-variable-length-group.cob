@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7726-accept-variable-length-group
-      *> rules: [SR-14.9.1.3-6]
+      *> rules: [SR-14.9.1.3-6, 2014-SR-14.9.1.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

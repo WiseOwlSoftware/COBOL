@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: exit_perform_cycle
-*> rules: [GR-14.9.14.4-5]
-*> accept: [2002, 2023]
+*> rules: [GR-14.9.14.4-5, 2014-GR-14.9.13.3-10]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> CA32 (CONFORMANCE-FIX-QUEUE): EXIT PERFORM CYCLE inside an inline PERFORM VARYING passes control to

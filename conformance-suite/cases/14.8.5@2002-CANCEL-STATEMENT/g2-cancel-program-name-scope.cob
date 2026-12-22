@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-cancel-program-name-scope
       *> rules: [2002-GR-14.8.5.3-2, 2014-SR-8.4.5.2-3,
-      *>    2014-SR-8.4.5.2-1, 2014-SR-8.4.5.2-2]
+      *>    2014-SR-8.4.5.2-1, 2014-SR-8.4.5.2-2, 2014-GR-14.9.5.3-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

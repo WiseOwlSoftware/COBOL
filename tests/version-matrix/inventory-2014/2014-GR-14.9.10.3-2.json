@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.10.3-2",
+ "rule-digest": "0b0ce06c66b4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-50; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+ "test-ref": "conformance:cases/14.9.10@2014-DISPLAY-statement/2014-GR-14_9_10_3-2; conformance:cases/14.9.11-DISPLAY/l1_display_transfer_size",
+ "notes": "§2014:14.9.10.3 GR2; the documented size is unbounded (2014-DOC-A.1-50). Arms: standard output device (l1_display_transfer_size, 2,000 positions on one line; a bounded transfer would fold them); CONSOLE and SYSOUT implementor names (this draft, one 2,000-position line each). SYSERR: probe only at 2014 (a 2,000-position operand leaves standard error as one line); the unit test DisplayUponTests.Upon_EachOutputDevice_TransfersALongOperandAsOneLine compiles at 2023 only."
+}

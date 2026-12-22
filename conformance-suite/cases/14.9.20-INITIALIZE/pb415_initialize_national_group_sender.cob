@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb415_initialize_national_group_sender
-*> rules: [SR-14.9.20.3-8, GR-14.9.20.4-1, FMT-14.9.20.2]
-*> accept: [2002]
+*> rules: [SR-14.9.20.3-8, GR-14.9.20.4-1, FMT-14.9.20.2,
+*>    2014-SR-14.9.19.2-7, 2014-GR-14.9.19.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

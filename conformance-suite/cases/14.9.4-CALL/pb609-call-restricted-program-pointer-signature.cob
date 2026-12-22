@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb609-call-restricted-program-pointer-signature
-*> rules: [SR-14.9.4.3-14]
+*> rules: [SR-14.9.4.3-14, 2014-SR-14.9.4.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

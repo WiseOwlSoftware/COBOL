@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb966-add-corr-level66-alias
-      *> rules: [SR-14.9.2.3-6]
+      *> rules: [SR-14.9.2.3-6, 2014-SR-14.9.2.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

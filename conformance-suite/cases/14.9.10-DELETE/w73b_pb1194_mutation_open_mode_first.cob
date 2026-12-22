@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w73b_pb1194_mutation_open_mode_first
-      *> rules: [GR-14.9.10.4-1, GR-14.9.35.4-3, 2014-DOC-A.1-95]
+      *> rules: [GR-14.9.10.4-1, GR-14.9.35.4-3, 2014-DOC-A.1-95,
+      *>    2014-GR-14.9.9.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

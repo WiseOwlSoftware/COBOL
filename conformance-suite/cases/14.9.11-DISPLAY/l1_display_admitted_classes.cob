@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_display_admitted_classes
-*> rules: [SR-14.9.11.3-1, 2002-SR-14.8.10.2-1]
-*> accept: [2002]
+*> rules: [SR-14.9.11.3-1, 2002-SR-14.8.10.2-1, 2014-SR-14.9.10.2-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.11.3 SR1 — "Identifier-1 shall not reference a data item of class message-tag, object,

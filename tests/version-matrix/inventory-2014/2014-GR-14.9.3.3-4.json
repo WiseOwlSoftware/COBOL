@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.3.3-4",
+ "rule-digest": "2c95506613d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitAllocate",
+ "test-ref": "conformance:cases/14.9.3-ALLOCATE/allocate_initialized; conformance:cases/14.9.3-ALLOCATE/pointer_alloc; conformance:cases/14.9.3-ALLOCATE/SR-14_9_3_3-3",
+ "notes": "§2014:14.9.3.3 GR4. Arms: a) RETURNING receives the address (allocate_initialized 'W=[AB12007   ]' through SET ADDRESS OF W TO P; pointer_alloc 'B2=WORLD'); b) the based item is addressed (pointer_alloc 'B=HELLO'; SR-14_9_3_3-3 'SAME' shows both are one storage). Passed at 2014."
+}

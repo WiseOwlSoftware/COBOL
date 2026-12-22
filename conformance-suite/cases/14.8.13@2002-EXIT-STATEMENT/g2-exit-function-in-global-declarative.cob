@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-exit-function-in-global-declarative
-      *> rules: [2002-SR-14.8.13.2-2]
+      *> rules: [2002-SR-14.8.13.2-2, 2014-SR-14.9.13.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

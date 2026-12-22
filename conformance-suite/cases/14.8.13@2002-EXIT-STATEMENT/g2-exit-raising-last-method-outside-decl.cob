@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-exit-raising-last-method-outside-decl
-      *> rules: [2002-SR-14.8.13.2-6]
+      *> rules: [2002-SR-14.8.13.2-6, 2014-SR-14.9.13.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

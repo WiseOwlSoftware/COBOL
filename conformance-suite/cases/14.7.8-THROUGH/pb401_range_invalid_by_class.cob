@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb401_range_invalid_by_class
-*> rules: [GR-14.7.8-1, GR-14.7.8-2, GR-14.9.13.4-2, 2014-GR-14.7.7-2]
+*> rules: [GR-14.7.8-1, GR-14.7.8-2, GR-14.9.13.4-2, 2014-GR-14.7.7-2,
+*>    2014-GR-14.9.12.3-2]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

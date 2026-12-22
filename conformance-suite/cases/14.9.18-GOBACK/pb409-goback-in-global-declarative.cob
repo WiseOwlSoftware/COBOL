@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb409-goback-in-global-declarative
-*> rules: [SR-14.9.18.3-1]
+*> rules: [SR-14.9.18.3-1, 2014-SR-14.9.17.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

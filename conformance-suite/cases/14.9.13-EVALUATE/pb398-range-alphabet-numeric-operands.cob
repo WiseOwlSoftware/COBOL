@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb398-range-alphabet-numeric-operands
-*> rules: [SR-14.9.13.3-3]
+*> rules: [SR-14.9.13.3-3, 2014-SR-14.9.12.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

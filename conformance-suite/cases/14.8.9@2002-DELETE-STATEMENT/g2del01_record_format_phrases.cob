@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2del01_record_format_phrases
-      *> rules: [2002-FMT-14.8.9.1, 2014-FMT-12.4.4.11.1]
+      *> rules: [2002-FMT-14.8.9.1, 2014-FMT-12.4.4.11.1,
+      *>    2014-SR-14.9.9.2-1, 2014-GR-14.9.9.3-4]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

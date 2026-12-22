@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-initiate-file-mode
-      *> rules: [2002-GR-14.8.20.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.20.3-3, 2014-GR-14.9.20.3-3,
+      *>    2014-GR-14.9.20.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.20.3 GR3 - "the INITIATE statement may be executed

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.4.2-21",
+ "rule-digest": "25406eb7e09c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
+ "test-ref": "conformance:cases/14.9.4-CALL/pb133-arg-mode-value; conformance:cases/14.9.4-CALL/SR-14_9_4_3-21",
+ "notes": "§2014:14.9.4.2 SR21. BY VALUE against a BY REFERENCE formal is refused; against a BY VALUE formal it runs."
+}

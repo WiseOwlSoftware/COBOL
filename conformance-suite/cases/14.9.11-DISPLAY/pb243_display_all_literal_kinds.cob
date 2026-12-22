@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb243_display_all_literal_kinds
-      *> rules: [GR-14.9.11.4-3, 2014-DOC-A.1-48]
+      *> rules: [GR-14.9.11.4-3, 2014-DOC-A.1-48, 2014-GR-14.9.10.3-3]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

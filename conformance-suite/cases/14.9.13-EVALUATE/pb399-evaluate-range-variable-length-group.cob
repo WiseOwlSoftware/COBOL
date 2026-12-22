@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb399-evaluate-range-variable-length-group
-*> rules: [SR-14.9.13.3-9]
+*> rules: [SR-14.9.13.3-9, 2014-SR-14.9.12.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

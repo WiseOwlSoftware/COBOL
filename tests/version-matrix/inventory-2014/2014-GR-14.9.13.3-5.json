@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.13.3-5",
+ "rule-digest": "2f9acd927064",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs",
+ "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2_exit_program_main_is_continue",
+ "notes": "§2014:14.9.13.3 GR5. Arms: plain and RAISING EXIT PROGRAM in the main program act as CONTINUE with no exception."
+}

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb45_function_in_sending_operands
-*> rules: [GR-14.9.2.4-1, GR-14.9.2.4-2, GR-14.9.12.4-5, FMT-14.9.2.2, GR-14.9.12.4-2]
-*> accept: [2002, 2023]
+*> rules: [GR-14.9.2.4-1, GR-14.9.2.4-2, GR-14.9.12.4-5, FMT-14.9.2.2, GR-14.9.12.4-2,
+*>    2014-GR-14.9.11.3-2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO 8.4.3.1.2 Format 1 - A FUNCTION-IDENTIFIER IS AN IDENTIFIER, so it is

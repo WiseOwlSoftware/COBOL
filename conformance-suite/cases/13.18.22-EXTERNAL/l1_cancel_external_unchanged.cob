@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1_cancel_external_unchanged
-*> rules: [GR-13.18.22.4-1, GR-14.9.5.4-8, 2014-GR-13.18.22.3-1]
+*> rules: [GR-13.18.22.4-1, GR-14.9.5.4-8, 2014-GR-13.18.22.3-1,
+*>    2014-GR-14.9.5.3-8]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,1 +1,1 @@
-{"refuse-at": ["2002"], "expect": "COBOL1675: the arithmetic resultant 'G1' is a group item"}
+{"refuse-at": ["2002", "2014"], "expect": "COBOL1675: the arithmetic resultant 'G1' is a group item"}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb132-call-as-nested-in-function
-*> rules: [SR-14.9.4.3-13]
+*> rules: [SR-14.9.4.3-13, 2014-SR-14.9.4.2-13]
 *> source-format: free
 *> portable: unverified
 *>---

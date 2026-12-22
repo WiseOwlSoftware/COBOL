@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb133-omitted-not-optional
 *> rules: [GR-14.2.3-3, SR-14.9.4.3-24, GR-14.9.4.4-12,
-*>    2014-GR-14.2.3-3]
+*>    2014-GR-14.2.3-3, 2014-SR-14.9.4.2-24]
 *> source-format: free
 *> portable: unverified
 *>---

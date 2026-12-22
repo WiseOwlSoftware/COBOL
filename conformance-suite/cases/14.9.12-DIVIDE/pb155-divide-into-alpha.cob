@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb155-divide-into-alpha
-      *> rules: [SR-14.9.12.3-1]
+      *> rules: [SR-14.9.12.3-1, 2014-SR-14.9.11.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

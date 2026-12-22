@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-exit-method-in-program
-      *> rules: [2002-SR-14.8.13.2-8]
+      *> rules: [2002-SR-14.8.13.2-8, 2014-SR-14.9.13.2-8]
       *> source-format: fixed
       *> portable: unverified
       *>---

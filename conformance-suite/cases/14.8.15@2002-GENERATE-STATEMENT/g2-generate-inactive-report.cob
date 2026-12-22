@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-generate-inactive-report
-      *> rules: [2002-GR-14.8.15.3-7]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.15.3-7, 2014-GR-14.9.15.3-7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.15.3 GR7 - "The report associated with data-name-1

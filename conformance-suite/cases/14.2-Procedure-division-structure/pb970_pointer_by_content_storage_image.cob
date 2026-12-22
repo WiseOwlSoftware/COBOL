@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb970_pointer_by_content_storage_image
       *> rules: [GR-14.2.3-9, DOC-A.1-216, DOC-A.1-217, 2014-DOC-A.1-43,
-      *>    2014-DOC-A.1-198, 2014-FMT-14.9.35.1]
+      *>    2014-DOC-A.1-198, 2014-FMT-14.9.35.1, 2014-SR-14.9.4.2-10]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.4.2-4",
+ "rule-digest": "82d66dee59e1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
+ "test-ref": "conformance:cases/14.9.4-CALL/SR-14_9_4_3-4; conformance:cases/14.9.4-CALL/pb258_call_address_identifier_sending; conformance:cases/8.4.3.13-Program-address-identifier/pb239_call_address_identifier",
+ "notes": "§2014:14.9.4.2 SR4. BY CONTENT argument is unchanged after the callee assigns its formal, and the address-identifier arm likewise; passing by reference would change the line. SR-14_9_4_3-4 needs its accept widened."
+}

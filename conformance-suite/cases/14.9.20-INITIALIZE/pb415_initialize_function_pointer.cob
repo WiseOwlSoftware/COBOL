@@ -2,7 +2,7 @@
 *> id: pb415_initialize_function_pointer
 *> rules: [SR-14.9.20.3-3, SR-14.9.20.3-8, GR-14.9.20.4-2,
 *>    GR-14.9.20.4-4, GR-14.9.20.4-5, GR-14.9.20.4-6, FMT-14.9.20.2,
-*>    2014-GR-14.9.19.3-4, 2014-FMT-14.9.19.1]
+*>    2014-GR-14.9.19.3-4, 2014-FMT-14.9.19.1, 2014-GR-14.9.19.3-2]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

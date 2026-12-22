@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5337_generate_report_name_runs_detail_use
       *> rules: [GR-14.9.16.4-2, GR-14.9.49.4-9, 2014-DOC-A.4.10-21,
-      *>    2014-DOC-A.4.10-23]
+      *>    2014-DOC-A.4.10-23, 2014-GR-14.9.15.3-2]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

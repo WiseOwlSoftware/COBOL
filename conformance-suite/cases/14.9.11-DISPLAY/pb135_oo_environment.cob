@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb135_oo_environment
-*> rules: [SR-14.9.11.3-2, 2014-FMT-11.9.5.1]
+*> rules: [SR-14.9.11.3-2, 2014-FMT-11.9.5.1, 2014-SR-14.9.10.2-2]
 *> accept: {from: 2014}
 *> requires: [A.3-9]
 *> source-format: free

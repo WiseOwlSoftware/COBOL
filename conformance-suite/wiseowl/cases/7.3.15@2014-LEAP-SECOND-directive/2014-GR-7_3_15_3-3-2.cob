@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2014-GR-7_3_15_3-3-2
-      *> rules: [2014-GR-7.3.15.3-3]
+      *> rules: [2014-GR-7.3.15.3-3, 2014-GR-14.9.1.3-11,
+      *>    2014-GR-14.9.1.3-6]
       *> accept: [2014]
       *> source-format: fixed
       *> environment: {WISEOWL_COBOL_CLOCK: "2016-12-31T23:59:59.9999999+00:00"}

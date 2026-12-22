@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.13.3-10",
+ "rule-digest": "b826efddc21b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitPerform; src/WiseOwl.Cobol.Lowering/EmitterState.cs#F3Region",
+ "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/2002-GR-14_8_13_3-10; conformance:cases/14.9.14-EXIT/exit_perform_cycle",
+ "notes": "§2014:14.9.13.3 GR10. Arms: CYCLE reaches the point before END-PERFORM, so augment and test still run (1 3 DONE); nested: innermost only."
+}

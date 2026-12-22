@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.20.2-2",
+ "rule-digest": "721526fd0771",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#RejectContainedReportFile",
+ "test-ref": "unit:GlobalReportScopeTests.AContainedReportVerbOnAGlobalReportWhoseFileIsNotGlobal_IsRefused; conformance:cases/14.8.20@2002-INITIATE-STATEMENT/2002-SR-14_8_20_2-2",
+ "notes": "Arms: non-GLOBAL FD of a containing program's report refused (unit row INITIATE at 2014, a single COBOL2392 citing SR2); GLOBAL FD accepted (2002-SR-14_8_20_2-2). pb5080-contained-report-local-fd-2002 is not credited: it also refuses GENERATE, so it passes without the INITIATE check."
+}

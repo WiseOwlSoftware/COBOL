@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb132-call-target-category
-*> rules: [SR-14.9.4.3-1]
+*> rules: [SR-14.9.4.3-1, 2014-SR-14.9.4.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

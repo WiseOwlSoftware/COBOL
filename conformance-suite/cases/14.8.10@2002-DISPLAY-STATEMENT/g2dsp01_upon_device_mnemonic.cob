@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2dsp01_upon_device_mnemonic
       *> rules: [2002-SR-14.8.10.2-2, 2014-DOC-A.1-169,
-      *>    2014-FMT-14.9.10.1]
+      *>    2014-FMT-14.9.10.1, 2014-SR-14.9.10.2-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

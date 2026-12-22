@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.18.3-6",
+ "rule-digest": "2c8647914703",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitParagraphBody; src/WiseOwl.Cobol.Lowering/EmitterState.cs#TransferOutNodes",
+ "test-ref": "conformance:cases/14.9.19-IF/pb414_next_sentence_last_sentence_inline; conformance:cases/14.9.19-IF/GR-14_9_19_4-6",
+ "notes": "Arms: ELSE NEXT SENTENCE leaves the sentence (pb414 prints only GR6-IT 1); THEN ignored (no THEN-1 in GR-14_9_19_4-6). pb414 header needs 2014."
+}

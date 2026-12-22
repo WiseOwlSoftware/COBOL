@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: goback_raising_main
-*> rules: [GR-14.9.18.4-3]
-*> accept: [2002]
+*> rules: [GR-14.9.18.4-3, 2014-GR-14.9.17.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> §2023:14.9.18.4 GR3 (P13 review C3 fix): a GOBACK executed in a program NOT under

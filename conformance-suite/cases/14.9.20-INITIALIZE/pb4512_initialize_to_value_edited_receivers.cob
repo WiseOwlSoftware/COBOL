@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4512_initialize_to_value_edited_receivers
-*> rules: [GR-14.9.20.4-6]
-*> accept: [2002]
+*> rules: [GR-14.9.20.4-6, 2014-GR-14.9.19.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

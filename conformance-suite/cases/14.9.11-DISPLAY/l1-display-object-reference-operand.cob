@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-display-object-reference-operand
-*> rules: [SR-14.9.11.3-1]
+*> rules: [SR-14.9.11.3-1, 2014-SR-14.9.10.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

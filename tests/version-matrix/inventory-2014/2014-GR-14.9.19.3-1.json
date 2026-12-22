@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.19.3-1",
+ "rule-digest": "c9f4f6d5fe87",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindInitializeTarget; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#IsAsIfElementary",
+ "test-ref": "conformance:cases/14.9.19@2014-INITIALIZE-statement/2014-GR-14_9_19_3-1; conformance:cases/14.9.20-INITIALIZE/pb3564_initialize_with_filler_resets_implicit_filler; conformance:cases/14.9.20-INITIALIZE/GR-14_9_20_4-1; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_national_group_sender",
+ "notes": "§2014:14.9.19.3 GR1. Arms: national group as identifier-1 is a group (GR-14_9_20_4-1); national group as identifier-2 is elementary (pb415_initialize_national_group_sender); bit group as identifier-1 is a group (pb3564, implicit filler bits); bit group as identifier-2 is one elementary boolean item (draft, zero fill of the longer receiver)."
+}

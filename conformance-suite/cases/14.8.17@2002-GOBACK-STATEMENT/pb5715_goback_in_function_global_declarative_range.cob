@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5715_goback_in_function_global_declarative_range
-      *> rules: [2002-GR-14.8.17.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.17.3-3, 2014-GR-14.9.17.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.17.3 GR3 - "If a GOBACK statement is executed in a

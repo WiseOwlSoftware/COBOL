@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb238-by-value-formal-derived-literal
-*> rules: [SR-14.9.4.3-23]
+*> rules: [SR-14.9.4.3-23, 2014-SR-14.9.4.2-23]
 *> source-format: free
 *> portable: unverified
 *>---

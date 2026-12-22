@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb154_cancel_active
-      *> rules: [GR-14.9.5.4-5, DOC-A.1-18, 2014-DOC-A.1-18]
+      *> rules: [GR-14.9.5.4-5, DOC-A.1-18, 2014-DOC-A.1-18,
+      *>    2014-GR-14.9.5.3-5]
       *> accept: {from: 2002}
       *> requires: [A.4.12]
       *> source-format: fixed

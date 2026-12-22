@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb133_omitted_transitive
-*> rules: [GR-14.9.4.4-11, GR-14.9.4.4-12]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.4.4-11, GR-14.9.4.4-12, 2014-GR-14.9.4.3-12]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB133 wave C - ISO 8.8.4.8 GR1c: the omitted-argument condition is true when "the

@@ -8461,6 +8461,13 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
+   "key": "DRV-2014-GR-14.9.5.3-10",
+   "arm": "unpopulatable-antecedent",
+   "names": "CANCEL resolves only against registered WiseOwl COBOL units; no CALL-CONVENTION names a non-COBOL program",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r16.jsonl"
+  },
+  {
    "key": "DRV-2014-GR-14.9.5.3-11",
    "arm": "undefined-in-rule",
    "names": "\"the result of referencing the program-pointer in a subsequent CALL statement is undefined\"",

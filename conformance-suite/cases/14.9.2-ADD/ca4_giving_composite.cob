@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: ca4_giving_composite
 *> rules: [SR-14.9.2.3-1, SR-14.9.2.3-4, GR-14.9.2.4-2, SR-14.9.44.3-1,
-*>    2014-GR-14.9.2.3-2]
+*>    2014-GR-14.9.2.3-2, 2014-SR-14.9.2.2-4, 2014-GR-14.9.2.3-6,
+*>    2014-SR-14.9.2.2-1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb416-initialize-target-class-index
-*> rules: [SR-13.18.60.3-10, SR-14.9.20.3-1]
+*> rules: [SR-13.18.60.3-10, SR-14.9.20.3-1, 2014-SR-14.9.19.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

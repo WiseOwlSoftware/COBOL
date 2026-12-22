@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_9_3_3-2
-      *> rules: [SR-14.9.3.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.3.3-2, 2014-SR-14.9.3.2-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.3.3 SR2 (ALLOCATE statement). An output test: the

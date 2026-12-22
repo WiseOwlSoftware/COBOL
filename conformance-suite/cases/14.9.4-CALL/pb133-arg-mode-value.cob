@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb133-arg-mode-value
-*> rules: [SR-14.9.4.3-21]
+*> rules: [SR-14.9.4.3-21, 2014-SR-14.9.4.2-21]
 *> source-format: free
 *> portable: unverified
 *>---

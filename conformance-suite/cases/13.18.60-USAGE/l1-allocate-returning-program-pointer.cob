@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1-allocate-returning-program-pointer
-*> rules: [SR-13.18.60.3-8, SR-14.9.3.3-3, 2014-SR-13.18.60.2-8]
+*> rules: [SR-13.18.60.3-8, SR-14.9.3.3-3, 2014-SR-13.18.60.2-8,
+*>    2014-SR-14.9.3.2-3]
 *> source-format: free
 *> portable: unverified
 *>---
