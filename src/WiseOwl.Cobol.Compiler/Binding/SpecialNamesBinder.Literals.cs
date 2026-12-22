@@ -561,9 +561,11 @@ public sealed partial class SpecialNamesBinder
                     + "16-bit code units), so it has no position in "
                     + (through
                         ? "the run of native characters a THROUGH phrase expands "
-                          + $"(ISO §2023:12.3.7.4 {(r.RuleNumber == "SR17" ? "GR12" : "GR7 k5")}"
+                          + "(" + (r.RuleNumber == "SR17"
+                              ? Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR12", "§2023:12.3.7.4 GR12", y2014: "§2014:12.3.6.3 GR12")
+                              : Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR7k.5", "§2023:12.3.7.4 GR7k.5", y2014: "§2014:12.3.6.3 GR7k.5"))
                         : "the native character set whose characters an ALSO phrase gives one shared ordinal position "
-                          + "(ISO §2023:12.3.7.4 GR7 k6")
+                          + "(" + Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR7k.6", "§2023:12.3.7.4 GR7k.6", y2014: "§2014:12.3.6.3 GR7k.6"))
                     + "; the native set is the 65,536 UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)");
                 ok = false;
                 continue;

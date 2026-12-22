@@ -87,7 +87,10 @@ public sealed partial class SpecialNamesBinder
                 Edition.Error(DiagnosticCatalog.ClassClauseViolation, $"CLASS {name}{(national ? " FOR NATIONAL" : "")} "
                     + $"IN {inName}: alphabet-name-4 shall reference an alphabet that defines "
                     + $"{(national ? "a NATIONAL" : "an ALPHANUMERIC")} character set — this alphabet is "
-                    + $"{(inSet.National ? "FOR NATIONAL" : "alphanumeric")} (ISO §2023:12.3.7.3 SR17 {(national ? "c1" : "b1")})");
+                    + $"{(inSet.National ? "FOR NATIONAL" : "alphanumeric")} "
+                    + $"({(national
+                        ? Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR17c.1", "§2023:12.3.7.3 SR17c.1", y2014: "§2014:12.3.6.2 SR17c.1")
+                        : Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR17b.1", "§2023:12.3.7.3 SR17b.1", y2014: "§2014:12.3.6.2 SR17b.1"))})");
                 return;
             }
         }

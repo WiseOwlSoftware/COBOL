@@ -2072,3 +2072,5 @@ virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.String
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
+static WiseOwl.Cobol.Runtime.CobolEdit.FormatFloatStoreExact(WiseOwl.Cobol.Runtime.CobolExact value, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> string!
+static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloatExact(WiseOwl.Cobol.Runtime.CobolExact value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> bool

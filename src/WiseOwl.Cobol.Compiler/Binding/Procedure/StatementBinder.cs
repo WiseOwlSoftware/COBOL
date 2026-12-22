@@ -230,6 +230,15 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written) =>
         Oo.OoApplyObjectView(subject, view, written);
 
+    /// <summary>The signature probe of the binder that owns each activation.</summary>
+    DataItem? IStatementSite.ProbeActivationResult(Antlr4.Runtime.ParserRuleContext activation) => activation switch
+    {
+        Core.FunctionCallContext call => Intrinsic.SignatureOf(call)?.Returning,
+        Core.DataReferenceContext { } reference when reference.cobolWord() is { } word => Intrinsic.SignatureOf(word.Start)?.Returning,
+        Core.InlineMethodInvocationContext invocation => Oo.InvocationResultOf(invocation),
+        _ => null,
+    };
+
     /// <summary>The procedure phase of the data division's clause operands. The ONE guard in front of <see cref="ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
     /// clause expressions of the reports THIS unit declares, when it declares any. A program unit and a class's method
     /// roster both ask it, so no unit kind can forget the procedure phase of its own reports or of its DEFAULT and DESTINATION clauses.</summary>

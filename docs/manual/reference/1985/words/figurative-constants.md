@@ -174,7 +174,7 @@ ABABA
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+24 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars`
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb1415_all_zero_numeric_85`
@@ -196,6 +196,7 @@ ABABA
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/g85_bf03_01`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/g85_bf03_09`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb7028_literal_types_85`
+- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb7790_value_all_multichar_edited_85`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/pb5809_stop_symbolic_character`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/1985-GR-VI_6_3_1_1_2-1-sign-separate`
 - `conformance-suite/wiseowl/cases/8.3.3.6-Figurative-constant-values/pb732_value_symbolic_character`

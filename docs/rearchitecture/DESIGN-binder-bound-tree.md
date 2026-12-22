@@ -640,7 +640,7 @@ fixed-point window would cut a FLOAT-LONG beside a `PIC S9(3)V99` to 12 integer 
 as 0 in a FLOAT-SHORT and a FLOAT-LONG); otherwise, for an INTEGER function, the whole 38-digit carrier at scale 0 (`IntegerIntermediatePic`: a 31-digit
 integer reaches every receiver whole). The `double` is chosen for a value the
 renderer returns as a binary64 (`FunctionValueLane.ReturnsBinary64`: the §2023:15.4.1 float family and any numeric-argument
-function given a binary64 argument, under native arithmetic, unless a floating-point LITERAL argument takes a function
+function given a binary64 argument, under native arithmetic, unless an SDIDI-carried argument (a NUMVAL value) takes a function
 with an SDIDI body onto the SDIDI; the argument carriers are read by a visitor over the same generated visitor
 interfaces `NumericRenderer` implements; the rules it shares with the renderer — the cross-aligned arms, the
 value-fixed-by-definition pair, the carrier-escape bound, the native SDIDI bodies and the selection set — are `IntrinsicCarrierRules` in `compiler.bound`, and a

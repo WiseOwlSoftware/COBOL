@@ -289,6 +289,13 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         if (pic.Category is PicCategory.Numeric && isZeroWord && figOp.BeginsWithAll)
             FigurativeAssociation.GateAllZeroAsNumeric(Edition.Edition, Edition.Sink,
                 $"{where} (VALUE ALL {raw.Trim()[3..].TrimStart()})");   // the parse text glues the two words
+        // §2023:8.3.3.6.3 SR3 (§2002:8.3.1.2.5.2 SR3, §2014:8.3.1.2.5.2 SR3): an ALL literal of more than one character is not
+        // associated with a numeric-edited item, whichever format of the VALUE clause writes it. COBOL-85 admits it as obsolete. A
+        // numeric subject is not asked: no ALL literal is a numeric literal (SR2, below). A boolean literal-1 is refused by its
+        // class alone.
+        if (pic.Category is PicCategory.NumericEdited && allRaw is not null && !isBoolLit)
+            FigurativeAssociation.GateSr3(Edition.Edition, Edition.Sink, CobolLiteral.Decode(allRaw).Length, pic.Category,
+                $"{where}, literal ALL {allRaw.Trim()}");
         switch (pic.Category)
         {
             // ── The numeric literal's FORM vs the subject's (the floating-point form is ISO §2023:8.3.3.3.3):

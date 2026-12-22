@@ -21,8 +21,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// with the resolver's silent probe, and puts native arithmetic in force for a statement every operation of which is native
 /// (<see cref="OptionsModel.InForce"/>); and the expression and intrinsic binders, which ask <see cref="IsOwnOperation"/> and
 /// <see cref="UsesNativeArithmetic"/> of each operation as it binds, so an operation of a statement whose operations disagree
-/// is evaluated by its own arithmetic. Each passes how a data reference is described; neither restates the operation
-/// set.</para>
+/// is evaluated by its own arithmetic. Each passes the data item an operand denotes (<c>itemOf</c>); neither restates the
+/// operation set.</para>
+/// <para>⛔ AN OPERAND IS A DATA ITEM HOWEVER IT IS WRITTEN: a data reference or object property, a user-defined function's
+/// function-identifier, or an inline method invocation, each of which denotes a temporary data item whose "description, class, and category"
+/// are those of the item in the RETURNING phrase (§2002:8.4.2.2.3 GR1, §2014:8.4.2.2.3 GR1) or of the property.</para>
 /// </summary>
 internal static class NativeArithmeticOperations
 {
@@ -39,10 +42,12 @@ internal static class NativeArithmeticOperations
         || usage is Usage.FloatShort or Usage.FloatLong or Usage.FloatExtended
             or Usage.Float or Usage.Double;   // COMP-1 / COMP-2: this implementation's float-short / float-long (§2023:13.16.3 comment)
 
-    /// <summary>The data references an operation's own operands are — every reference under it, except the ones inside a
-    /// conditional phrase (ON SIZE ERROR …), which are the statements nested there and are flagged on their own, and the
-    /// ones in a function argument or selector that is no arithmetic operand (<see cref="IsArithmeticOperand"/>).</summary>
-    internal static IEnumerable<CobolParserCore.DataReferenceContext> OperandsOf(IParseTree operation)
+    /// <summary>The operands of an operation that denote a data item: every data reference, user-defined function-identifier and
+    /// inline method invocation under it, except the ones inside a conditional phrase (ON SIZE ERROR …), which are the statements
+    /// nested there and are flagged on their own, and the ones in a function argument or selector that is no arithmetic operand
+    /// (<see cref="IsArithmeticOperand"/>). An operand is not entered: what is written in its subscripts or its arguments is an
+    /// operand of the reference or the activation, not of this operation (<see cref="IsCoveredArithmetic"/> says the same).</summary>
+    internal static IEnumerable<ParserRuleContext> OperandsOf(IParseTree operation)
     {
         for (int i = 0; i < operation.ChildCount; i++)
         {
@@ -52,10 +57,17 @@ internal static class NativeArithmeticOperations
             if (child is CobolParserCore.ReportSumResetContext
                 || child is CobolParserCore.DataReferenceContext && operation is CobolParserCore.ReportSumGroupContext) continue;
             if (child is CobolParserCore.FunctionArgumentContext arg && !IsArithmeticOperand(arg)) continue;
-            if (child is CobolParserCore.DataReferenceContext dref) yield return dref;
-            foreach (var nested in OperandsOf(child)) yield return nested;
+            if (IsOperandReference(child)) yield return (ParserRuleContext)child;
+            else foreach (var nested in OperandsOf(child)) yield return nested;
         }
     }
+
+    /// <summary>Whether <paramref name="node"/> is an operand that denotes one data item: a data reference (an object property and a
+    /// function-identifier written without the word FUNCTION are ones to the parser), a user-defined function's
+    /// function-identifier, or an inline method invocation.</summary>
+    private static bool IsOperandReference(IParseTree node) =>
+        node is CobolParserCore.DataReferenceContext or CobolParserCore.InlineMethodInvocationContext
+        || node is CobolParserCore.FunctionCallContext call && IntrinsicOf(call) is null;
 
     // The ONE query for "is this an arithmetic operation of its own". §2002:8.8.1.3 makes an operation use
     // native arithmetic when a native-usage item "is an operand in an arithmetic expression, an arithmetic statement, the SUM
@@ -104,15 +116,15 @@ internal static class NativeArithmeticOperations
 
     /// <summary>Whether a <c>functionArgument</c> (the grammar's one operand rule for function arguments, subscripts and
     /// reference-modification positions) is an operand of arithmetic. An argument of an intrinsic function is one when the
-    /// function's argument schema makes its WRITTEN position an arithmetic operand (a user-defined function's, never typed by the catalog, is
-    /// assumed one: "has the potential", §2002:7.2.12.3 GR2); a subscript or reference-modification position is one only
-    /// when it carries an operator.</summary>
+    /// function's argument schema makes its WRITTEN position an arithmetic operand. A user-defined function's argument is passed to
+    /// the function and is an operand of no arithmetic here; a subscript or reference-modification position is one only when it
+    /// carries an operator.</summary>
     internal static bool IsArithmeticOperand(CobolParserCore.FunctionArgumentContext arg)
     {
         if (arg.fnArgPhraseWord() is not null) return false;   // LEADING, LAST, START …: a word of the function's format, no operand
         (CobolParserCore.FunctionCallContext? call, int position) = ArgumentPosition(arg);
         if (call is null) return HasOperator(arg);
-        return IntrinsicOf(call) is not { } sig || IntrinsicArgumentRules.FlagsAsArithmetic(sig, position);
+        return IntrinsicOf(call) is { } sig && IntrinsicArgumentRules.FlagsAsArithmetic(sig, position);
     }
 
     /// <summary>The function call a <c>functionArgument</c> is the Nth argument of — through its argument list, or through
@@ -156,6 +168,7 @@ internal static class NativeArithmeticOperations
             {
                 // An argument OperandsOf skips is asked by no enclosing operation, so nothing above it covers what it holds.
                 case CobolParserCore.FunctionArgumentContext arg when !IsArithmeticOperand(arg):
+                case var operand when IsOperandReference(operand) && OmittedIntrinsicOf(operand) is null:
                     return false;
                 case CobolParserCore.ArithmeticExpressionContext outer when IsOperation(outer):
                 case CobolParserCore.FunctionCallContext call when IsArithmeticFunction(call):
@@ -201,23 +214,47 @@ internal static class NativeArithmeticOperations
         _ => false,
     };
 
-    /// <summary>Whether <paramref name="operation"/>'s own operands (<see cref="OperandsOf"/>) include a native one, each
-    /// reference described by <paramref name="picOf"/>.</summary>
-    internal static bool UsesNativeArithmetic(IParseTree operation, Func<CobolParserCore.DataReferenceContext, PicInfo?> picOf)
+    /// <summary>Whether <paramref name="operation"/>'s own operands (<see cref="OperandsOf"/>) include a native one, the data item of
+    /// each given by <paramref name="itemOf"/> (null for an operand that denotes none).</summary>
+    internal static bool UsesNativeArithmetic(IParseTree operation, Func<ParserRuleContext, DataItem?> itemOf)
     {
-        foreach (var dref in OperandsOf(operation))
-            if (IsNativeOperand(picOf(dref))) return true;
+        foreach (var operand in OperandsOf(operation))
+            if (IsNativeOperand(operand, itemOf)) return true;
         return false;
     }
+
+    /// <summary>Whether one operand (<see cref="OperandsOf"/>) makes its operation use native arithmetic: by the data item it denotes, or,
+    /// for a numeric or integer intrinsic function written without the word FUNCTION, whose arguments the parser reads as subscripts,
+    /// by the arguments that are arithmetic operands of the function, as they are when the word is written.</summary>
+    internal static bool IsNativeOperand(ParserRuleContext operand, Func<ParserRuleContext, DataItem?> itemOf)
+    {
+        if (itemOf(operand) is { } item) return IsNativeOperand(item.OperandPic);
+        if (OmittedIntrinsicOf(operand) is not { } function
+            || ((CobolParserCore.DataReferenceContext)operand).dataReferenceSuffix() is not [var first, ..]
+            || first.subscriptPart()?.subscriptList() is not { } arguments)
+            return false;
+        var written = arguments.subscriptItem();
+        for (int i = 0; i < written.Length; i++)
+            if (written[i].functionArgument() is { } argument && IntrinsicArgumentRules.FlagsAsArithmetic(function, i)
+                && UsesNativeArithmetic(argument, itemOf)) return true;
+        return false;
+    }
+
+    /// <summary>The numeric or integer intrinsic function whose name heads the data reference <paramref name="node"/>, the shape its
+    /// call has when the word FUNCTION is omitted (§2002:8.4.2.2.2 SR2), or null.</summary>
+    private static IntrinsicSig? OmittedIntrinsicOf(IParseTree node) =>
+        node is CobolParserCore.DataReferenceContext reference && reference.cobolWord() is { } word
+        && IntrinsicCatalog.TryGet(word.GetText(), out var function) && function.Type is IntrinsicType.Numeric or IntrinsicType.Integer
+            ? function : null;
 
     /// <summary>Whether the SUM clause of one report entry uses native arithmetic (§2002:8.8.1.3: the clause is itself an operation,
     /// its addends summed together by §2023:13.18.54.4 GR9): true when an addend that is written in the clause
     /// (<paramref name="written"/>, each a <c>reportValueOperand</c>) or a rolled addend's source operand
-    /// (<paramref name="sources"/>, a data reference or a SOURCE expression) has an operand of a native usage.</summary>
+    /// (<paramref name="sources"/>, an identifier or a SOURCE expression) has an operand of a native usage.</summary>
     internal static bool SumClauseUsesNativeArithmetic(IEnumerable<IParseTree> written, IEnumerable<IParseTree> sources,
-        Func<CobolParserCore.DataReferenceContext, PicInfo?> picOf) =>
-        written.Any(w => UsesNativeArithmetic(w, picOf))
-        || sources.Any(s => s is CobolParserCore.DataReferenceContext d ? IsNativeOperand(picOf(d)) : UsesNativeArithmetic(s, picOf));
+        Func<ParserRuleContext, DataItem?> itemOf) =>
+        written.Any(w => UsesNativeArithmetic(w, itemOf))
+        || sources.Any(s => IsOperandReference(s) ? IsNativeOperand((ParserRuleContext)s, itemOf) : UsesNativeArithmetic(s, itemOf));
 
     /// <summary>The arithmetic statements (§2002:14.6.6): ADD, COMPUTE, DIVIDE, MULTIPLY and SUBTRACT.</summary>
     internal static bool IsArithmeticStatement(IParseTree node) =>
@@ -239,7 +276,7 @@ internal static class NativeArithmeticOperations
     /// <c>BinderContext.OperationArithmetic</c>, <c>BoundExpr.NativeArithmeticOperation</c>). The statements nested in it (an IF's
     /// branches, a conditional phrase's statements) are not its own: each is asked when it binds.</summary>
     internal static bool StatementUsesNativeArithmetic(CobolParserCore.StatementContext statement,
-        Func<CobolParserCore.DataReferenceContext, PicInfo?> picOf)
+        Func<ParserRuleContext, DataItem?> itemOf)
     {
         bool anyNative = false, anyStandard = false;
         Visit(statement);
@@ -253,7 +290,7 @@ internal static class NativeArithmeticOperations
                 if (child is CobolParserCore.StatementContext or CobolParserCore.ConditionalPhrasesContext) continue;
                 if (child is ParserRuleContext rule && IsOperationRoot(rule) && !IsCoveredArithmetic(rule))
                 {
-                    if (UsesNativeArithmetic(rule, picOf)) anyNative = true; else anyStandard = true;
+                    if (UsesNativeArithmetic(rule, itemOf)) anyNative = true; else anyStandard = true;
                     if (IsArithmeticStatement(rule)) continue;   // its expressions are its operands, covered by it
                 }
                 Visit(child);

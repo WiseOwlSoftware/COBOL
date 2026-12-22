@@ -318,8 +318,8 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
 
     /// <summary>⛔ A NUMERIC VALUE EDITED INTO A NUMERIC-EDITED RECEIVER (§2023:14.9.25.4 GR6). A FLOATING-POINT numeric-edited receiver (D21) takes the sender's
     /// EXACT form — no alignment to a mask scale (it has none) — and the transfer's mode rounds the significand to the mask's digits: TRUNCATION for a MOVE
-    /// (§2023:14.6.8.4 GR2), the clause's own for the report's rounded implicit COMPUTE. A wide value reaches it as the SDIDI (round-to-odd), which every mask of at
-    /// most 32 digit positions rounds as the exact value. A fixed-point mask takes a scaled <c>Int128</c>: a NATIVE scaled sender passes at its own scale, the
+    /// (§2023:14.6.8.4 GR2), the clause's own for the report's rounded implicit COMPUTE. A wide value reaches it with every digit (<see cref="NumericRenderer.ExactWhole"/>): a significand holds up to
+    /// 36 (§2023:13.18.40.3 SR15), past the SDIDI's 34. A fixed-point mask takes a scaled <c>Int128</c>: a NATIVE scaled sender passes at its own scale, the
     /// formatter's own alignment being the MOVE's truncation (§2023:14.6.8.2); every other carrier — a float, a STANDARD-DECIMAL intermediate, an unsigned-wide
     /// item — lands at the RECEIVER's fraction scale (<see cref="PicInfo.ReceiverScale"/>, never <c>pic.Scale</c>: a masked item's point is in the mask) through the ONE
     /// edited landing (<see cref="NumericRenderer.EditedLandingNode"/>), unchecked for a MOVE, which keeps the low-order digits past the carrier and carries an unsigned
@@ -333,7 +333,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         var pic = target.OperandPic!;
         if (pic.IsFloatEdited)
         {
-            var wide = NumericMove.RoundedWithinIntermediate(ctx, NumericRenderer.LowerWide(e), pic, rounding);
+            var wide = NumericMove.RoundedWithinIntermediate(ctx, NumericRenderer.ExactWhole(e), pic, rounding);
             return raiseOnSizeError
                 ? RaisingImage(target, image => NumericMove.TryEditedFloat(b, wide, target, rounding, FloatUnderflow.IsSizeError(ctx, pic, phrase: false), image))
                 : NumericMove.EditedFloat(b, wide, target, rounding);
