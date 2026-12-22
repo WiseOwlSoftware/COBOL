@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3511_implicit_goback_go_to_out_of_perform
-      *> rules: [GR-14.6.3-3, GR-14.9.28.4-1, GR-14.6.3-p9]
+      *> rules: [GR-14.6.3-3, GR-14.9.28.4-1, GR-14.6.3-p9,
+      *>    GR-14.6.3-p7, GR-14.6.3-p4]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *>---
