@@ -217,7 +217,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         if (item.IsGroup)
             return StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item"
                 : DataItem.HasVariableLengthSubordinate(item)
-                    ? "a variable-length group item (ISO §2023:8.5.1.12 — a dynamic-length item or a dynamic-capacity table is subordinate to it)"
+                    ? $"a variable-length group item ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12")} — a dynamic-length item or a dynamic-capacity table is subordinate to it)"
                 : null;
         // A leaf subordinate to a strongly-typed group (its own class/category still decides bullets 1–4).
         bool underStrong = StrongTypeModel.IsStronglyTyped(item);

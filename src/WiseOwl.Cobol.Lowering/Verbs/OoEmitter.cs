@@ -345,14 +345,14 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         EmitStmt Describe(string name, EmitExpr descriptor, string note) => b.Commented(b.Do(b.Call(RuntimeRefs.ExternalStore.Describe, null, Text(unitPath), Text(name),
             b.Convert(descriptor, RuntimeRefs.Types.ExternalDescriptor, ConversionKind.Reference), Mask())), note);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        foreach (var ext in data.Linkage.ExternalBackings)
+        foreach (var ext in ExternalRecordDescription.DescribedBy(data))
         {
-            // §2023:13.18.22.4 GR6: the ONE description of the record, the one the compile-time agreement compares too
-            // (CallExternalBacking.Descriptor); its VALUE identity is the RECORD NAME's own VALUE clause
+            // §2023:13.18.22.4 GR6: the ONE description of the record, the one the compile-time agreement compares too, each record of
+            // an external file under its own name (GR5); its VALUE identity is the RECORD NAME's own VALUE clause
             // specification, not the subordinate items' clauses.
             var d = ext.Descriptor;
             EmitExpr byteCount = d.ByteCount is { } bc ? b.New(RuntimeRefs.Nullable_1.New.On(int32), b.Constant(int32, bc)) : b.Constant(nullableInt, null);
-            body.Add(Describe(ext.ExternalName, b.New(RuntimeRefs.ExternalRecordDescriptor.New, byteCount, Text(d.ValueImage), Text(d.StrongTypeKey), b.Constant(flag, d.ConstantRecord)),
+            body.Add(Describe(ext.Name, b.New(RuntimeRefs.ExternalRecordDescriptor.New, byteCount, Text(d.ValueImage), Text(d.StrongTypeKey), b.Constant(flag, d.ConstantRecord)),
                 "§2023:14.8.4.3 / §2023:13.18.22.4 GR6"));
         }
         foreach (var f in data.Files.Declared.Where(f => f.IsExternal))

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 
@@ -59,7 +60,10 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
                 // every pair (§2023:14.7.4).
                 var stores = ImmutableArray.CreateBuilder<EmitStmt>();
                 foreach (var p in c.Pairs)
+                {
+                    using var arithmetic = p.NativeArithmeticOperation is { } native ? ctx.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;
                     stores.AddRange(arith.StoreInPlace(new Receiver(p.Target, c.Rounding, c.Rounded), op, num.FieldNum(p.Source), ise));
+                }
                 return stores.ToImmutable();
             });
             return [.. hoists, .. pairs];

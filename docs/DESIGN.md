@@ -1090,8 +1090,8 @@ the run-unit registry by `FileRegistryKey.ExternalFileBand` (`::EXT::`) + extern
 existing `::EXT::` key — a later describer's activation never clobbers the live connector; CANCEL's `CloseFiles`
 skips external connectors, §2023:14.9.5.4 GR8/GR9), and the record area re-bases onto ONE run-unit `ExternalStore` cell
 keyed `"FD::" + externalized-name` via the same Tier-B string-canonical machinery WS EXTERNAL 01s use
-(`LinkageBinder.cs::CallBindExternalAndGlobal`); FILE STATUS items stay per-program; the GR6 same-byte-count
-cross-describer check is §2023:14.8.4 EC-band work (documented-deferred). GLOBAL FD inheritance — **IMPLEMENTED
+(`LinkageBinder.cs::CallBindExternalAndGlobal`); FILE STATUS items stay per-program; the GR6
+cross-describer check compares each record under its own name (`ExternalRecordDescription.DescribedBy`, INTERPROGRAM_DESIGN). GLOBAL FD inheritance — **IMPLEMENTED
 (IC233A/IC234A; §2023:13.18.27.4 GR1)**: ancestors' GLOBAL FileModels merge into a contained unit's `FilesByName`
 ONLY (never `Files` — no re-registration/re-qualification/CANCEL-close; the shared FileModel reference keys the
 child's verbs to the owner's connector), the GLOBAL FD's records join `LinkageBinder.GlobalRoots` (record-names are global

@@ -480,7 +480,8 @@ public sealed partial class FileControlBinder
         // §1985:VII.3.3.3 GR5: an external connector's BLOCK CONTAINS clauses "must have the same value for integer-1 and integer-2".
         if (values.All(v => v is not null))
         {
-            string block = string.Join("..", values);
+            // The unit is part of the value for the later editions' rule, "the same minimum and maximum size of the physical record" (§2023:13.4.5.4 GR2a).
+            string block = string.Join("..", values) + (bc.RECORDS() is null ? "" : FileDescriptionIdentity.BlockInRecords);
             file.FdClauses[FdClause.Block] = new(block, block, Edition.Cursor);
         }
     }

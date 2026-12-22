@@ -239,6 +239,8 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         _ => null,
     };
 
+    IntrinsicSig? IStatementSite.ProbeIntrinsic(Antlr4.Runtime.ParserRuleContext reference) => Intrinsic.IntrinsicReferencedBy(reference);
+
     /// <summary>The procedure phase of the data division's clause operands. The ONE guard in front of <see cref="ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
     /// clause expressions of the reports THIS unit declares, when it declares any. A program unit and a class's method
     /// roster both ask it, so no unit kind can forget the procedure phase of its own reports or of its DEFAULT and DESTINATION clauses.</summary>
@@ -500,6 +502,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         if (Ctx.Enclosing.InBeforeReportingProcedure && _controlStoreReports == controlStoreMark
             && Rw.CheckControlDataStores(core))
             _controlStoreReports++;
+        // ISO §2023:13.7.3 SR5 and §2023:13.18.15.3 SR2 — asked HERE, of every statement, because an operand a statement stores into
+        // without writing it (a conditional variable, a FILE STATUS item) passes no verb binder's receiving resolution.
+        Expr.ScreenImplicitStores(core);
         // §1985:XIII.3.20.3 SR5, the USE half: asked HERE for the same reason, of the references each statement
         // of a USE BEFORE REPORTING procedure writes itself.
         if (Ctx.Enclosing.InBeforeReportingProcedure) Rw.CheckControlDataReferences(core);

@@ -211,8 +211,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     public override object? VisitFunctionCall(CobolParserCore.FunctionCallContext ctx)
     {
         NoteActivation();
-        FlagFunctionCall85(ctx);
-        FlagNativeArithmeticFunction(ctx);
+        FlagReference(ctx);
         return base.VisitChildren(ctx);
     }
 
@@ -225,6 +224,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     public override object? VisitInlineMethodInvocation(CobolParserCore.InlineMethodInvocationContext ctx)
     {
         NoteActivation();
+        FlagReference(ctx);
         return base.VisitChildren(ctx);
     }
 
@@ -233,8 +233,18 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     public override object? VisitDataReference(CobolParserCore.DataReferenceContext ctx)
     {
         if (IsActivation(ctx)) NoteActivation();
-        FlagZeroLengthReference(ctx);   // FLAG-85 k ZERO-LENGTH
+        FlagReference(ctx);
         return base.VisitChildren(ctx);
+    }
+
+    /// <summary>⛔ THE ONE DOOR FOR EVERY WRITTEN REFERENCE TO A DATA ITEM OR A FUNCTION, whichever node the parser gave it: the word
+    /// FUNCTION written, omitted (a data reference to the parser, §2002:8.4.2.2.2 SR2), or an inline method invocation. Each option
+    /// that names a function or a referenced item is asked here, of what the binder resolved the node to.</summary>
+    private void FlagReference(ParserRuleContext reference)
+    {
+        FlagFunctionReference85(reference);       // FLAG-85 g NUMVAL, e FUNCTION-ARGUMENT
+        FlagNativeArithmeticFunction(reference);  // FLAG-NATIVE-ARITHMETIC
+        FlagZeroLengthReference(reference);       // FLAG-85 k ZERO-LENGTH
     }
 
     private void NoteActivation()
@@ -490,36 +500,18 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     //    item is subordinate to it. Each operand is the data item the binder resolved it to. ──
     public override object? VisitMoveStatement(CobolParserCore.MoveStatementContext ctx)
     {
-        FlagMove85(ctx);   // FLAG-85 b CORRESPONDING, c DE-EDITING, f MOVE
-        var (send, recvs) = MoveOperands(ctx);
-        if (send is not null && _resolved.ItemOf(send) is { } sendItem)
-            foreach (var recv in recvs)
-                if (_resolved.ItemOf(recv) is { } recvItem && ReferenceEquals(sendItem, recvItem)
-                    && MoveToSameNameFlaggable(sendItem, operandsRefModified: ReferenceResolver.ReadWritten(send).IsReferenceModified || ReferenceResolver.ReadWritten(recv).IsReferenceModified))
-                {
-                    Flag(FlagOption.Flag02MoveToSameName, ctx.Start.Line,
-                        "the MOVE whose sending and receiving operands are the same data description entry");
-                    break;   // GR4 d flags the MOVE once, however many receivers share the sender's DDE
-                }
+        FlagMove85(ctx);   // FLAG-85 b CORRESPONDING, c DE-EDITING, f MOVE, k ZERO-LENGTH
+        // The pairs the binder moved, of either format; with the CORRESPONDING phrase its two groups as written are operands too.
+        // GR4 d flags the MOVE once, however many pairs share a data description entry.
+        if (_resolved.PairsOf(ctx).Any(pair => pair.Sending is BoundFieldOperand { Place: var sending }
+                && ReferenceEquals(sending.Item, pair.Receiving.Item)
+                && MoveToSameNameFlaggable(sending.Item, operandsRefModified: sending is RefModPlace || pair.Receiving is RefModPlace))
+            || ctx.dataReference() is { } from && ctx.receivingIdentifier()?.dataReference() is { } to
+                && _resolved.ItemOf(from) is { } group && ReferenceEquals(group, _resolved.ItemOf(to))
+                && MoveToSameNameFlaggable(group, operandsRefModified: false))
+            Flag(FlagOption.Flag02MoveToSameName, ctx.Start.Line,
+                "the MOVE whose sending and receiving operands are the same data description entry");
         return base.VisitChildren(ctx);
-    }
-
-    /// <summary>The MOVE's sending operand (null when it is a literal / function activation — never the same DDE as
-    /// a receiver) and its receiving operands, across BOTH forms: <c>MOVE CORRESPONDING a TO b</c> (the CORR keyword
-    /// sits on the statement) and the plain <c>MOVE a TO b…</c> (one or more receivers).</summary>
-    private static (CobolParserCore.DataReferenceContext? Send, IReadOnlyList<CobolParserCore.DataReferenceContext> Recvs)
-        MoveOperands(CobolParserCore.MoveStatementContext ctx)
-    {
-        if (ctx.CORRESPONDING() is not null || ctx.CORR() is not null)   // MOVE CORRESPONDING dref TO dref
-        {
-            return ctx.dataReference() is { } s && ctx.receivingIdentifier()?.dataReference() is { } r
-                ? (s, [r]) : (null, []);
-        }
-        var send = ctx.sendingOperand()?.dataReference();
-        // A receiver that is no data reference (SELF, NULL, a view, an address-identifier) was refused at bind and shares no data description entry with anything.
-        IReadOnlyList<CobolParserCore.DataReferenceContext> recvs = ctx.moveReceivingPhrase()?.receivingIdentifier()
-            .Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().ToList() ?? [];
-        return (send, recvs);
     }
 
     /// <summary>Whether a same-DDE MOVE operand triggers GR4 d: (1) the OPERANDS are category alphanumeric-edited (the

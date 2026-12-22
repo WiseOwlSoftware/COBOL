@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.3.1-p3",
  "rule-digest": "8530fe3cadf5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SqrtDec",
- "test-ref": "conformance:cases/15.3@2002-Intrinsic-functions/2002-RV-15_3_1-p3-2",
- "notes": "§2002:15.3.1 p3. Witness case: CONFORMS by reading and by my draft run (MATCH at --std 2002): under ARITHMETIC IS STANDARD, SQRT(2) equals the 31-digit rounding of its 32-digit truncation (1.414213562373095048801688724210) and differs from a 16-digit literal; SQRT(2)=SQRT(W) and RANDOM(5) vs RANDOM(S) give the same value. The placed case 2002-RV-15_3_1-p3 passes but shows only the same-value half (audit WEAK), not the 32-digit standard intermediate item. Place the draft in addition or instead. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SqrtDec; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#ArgumentRoundsAtLift; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#ArithmeticModes",
+ "test-ref": "conformance:cases/15.3@2002-Intrinsic-functions/2002-RV-15_3_1-p3-2; conformance:cases/15.3@2002-Intrinsic-functions/pb7753_returned_value_held_in_sidi",
+ "notes": "§2002:15.3.1 p3. Witness case: CONFORMS by reading and by my draft run (MATCH at --std 2002): under ARITHMETIC IS STANDARD, SQRT(2) equals the 31-digit rounding of its 32-digit truncation (1.414213562373095048801688724210) and differs from a 16-digit literal; SQRT(2)=SQRT(W) and RANDOM(5) vs RANDOM(S) give the same value. The placed case 2002-RV-15_3_1-p3 passes but shows only the same-value half (audit WEAK), not the 32-digit standard intermediate item. Place the draft in addition or instead. Re-run at --std 2002 with the pinned exe: matches. The code site agrees. A value of more than 32 digits is held in the standard intermediate data item whatever reads it, a MOVE or DISPLAY too: pb7753_returned_value_held_in_sidi, kb/Work PB7753."
 }
