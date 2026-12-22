@@ -215,8 +215,8 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     /// §2023:13.18.46.3 SR1 — "Each report-name-1 shall be the subject of a report description entry in the report
     /// section of the same source element" (a REPORT clause naming no RD), and §2023:13.18.46.3 SR2 — "Each report-name-1
     /// may appear in only one REPORT clause" (with §2023:13.14.3 SR1, "one and only one REPORT clause specifying
-    /// report-name-1": a name repeated inside one clause is the same violation). The RD named by NO clause is the
-    /// third arm of §2023:13.14.3 SR1 and is reported where the file is resolved.</summary>
+    /// report-name-1"). SR2 counts clauses, so a name repeated inside one clause keeps it and associates the one report with the
+    /// file. The RD named by NO clause is the third arm of §2023:13.14.3 SR1 and is reported where the file is resolved.</summary>
     private void ScreenReportClauseNames()
     {
         var firstClause = new Dictionary<ReportModel, FileModel>(ReferenceEqualityComparer.Instance);
@@ -232,12 +232,10 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                     Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.DisplayName}': the REPORT clause names "
                         + $"'{name}', which is not the subject of a report description entry in the report section: each "
                         + $"report-name-1 shall be ({Edition.Edition.CiteRuleByChain("§2023:13.18.46.3 SR1", y2002: "§2002:13.16.44.2 SR1", y2014: "§2014:13.18.46.2 SR1")})");
-                else if (firstClause.TryGetValue(named, out var first))
+                else if (!firstClause.TryAdd(named, file) && firstClause[named] is var first && !ReferenceEquals(first, file))
                     Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.DisplayName}': the REPORT clause names "
                         + $"'{name}', which is already named by the REPORT clause of file '{first.DisplayName}': each "
                         + $"report-name-1 may appear in only one REPORT clause ({Edition.Edition.CiteRule("§1985:XIII.3.3.3 SR2", "§2023:13.18.46.3 SR2; §2023:13.14.3 SR1", y2002: "§2002:13.16.44.2 SR2; §2002:13.12.2 SR1", y2014: "§2014:13.18.46.2 SR2; §2014:13.14.2 SR1")})");
-                else
-                    firstClause[named] = file;
             }
     }
 
