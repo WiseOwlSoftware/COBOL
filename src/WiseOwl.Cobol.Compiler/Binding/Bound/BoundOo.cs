@@ -112,7 +112,13 @@ public sealed record BoundInvoke(
 /// <see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>: how each argument meets an <paramref name="Elementary"/> parameter and a <paramref name="Group"/> one, the
 /// <paramref name="Returning"/> item's description when it can decide (<see cref="OoMethodSymbol.ReturningVaries"/>), and why the method the compiler sees does not match
 /// (<paramref name="NoMatch"/>), null when it does.</summary>
-public sealed record InvocationMatch(string Elementary, string Group, WiseOwl.Cobol.Runtime.ActivationDescription? Returning, string? NoMatch);
+public sealed record InvocationMatch(string Elementary, string Group, WiseOwl.Cobol.Runtime.ActivationDescription? Returning, string? NoMatch)
+{
+    /// <summary>Whether every argument matches its parameter in a method whose parameters are of <paramref name="kinds"/>
+    /// (<see cref="OoMethodSymbol.ParameterKinds"/>), the question <see cref="WiseOwl.Cobol.Runtime.MethodInvocation.Select"/> asks when the statement runs.</summary>
+    public bool MatchesParameters(string kinds) => !kinds.Where((kind, i) =>
+        (kind is WiseOwl.Cobol.Runtime.MethodInvocation.GroupKind ? Group : Elementary)[i] is WiseOwl.Cobol.Runtime.MethodInvocation.NoMatch).Any();
+}
 
 /// <summary>One bound INVOKE argument (deep-dive D6; §2023:14.9.23.4 GR6): the FORMAL it corresponds to
 /// positionally (its description drives the marshaling — §2023:14.8.2's strict conformance was validated at bind,

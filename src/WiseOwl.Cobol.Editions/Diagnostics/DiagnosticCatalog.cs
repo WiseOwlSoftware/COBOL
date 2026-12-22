@@ -9825,7 +9825,9 @@ public static class DiagnosticCatalog
     /// formal, or the reverse, which §2023:14.8.2.2 SR1 admits and match rule 3 e)'s clause identity does not. The method is
     /// located by §2023:9.3.6 at run time (§2023:14.9.23.4 GR7b), and no method of that name in the class the receiver is described with
     /// or its superclasses matches, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491), or, when a subclass
-    /// of the compilation has another method of the name that matches, unless the object is of it (kb/Work PB7810). An advisory, never a refusal:
+    /// of the compilation has another method of the name that matches, unless the object is of it (kb/Work PB7810). Through a reference described
+    /// with an interface-name it is also given for an invocation that matches the prototype and no method of a class of the compilation that implements the
+    /// interface, because the class of the object binds the method (kb/Work PB7818). An advisory, never a refusal:
     /// the source conforms and does what the standard says.</summary>
     public static readonly DiagnosticDescriptor InvokeArgumentNeverMatches = new(
         "COBOL9508", "invoke-argument-never-matches", DiagnosticSeverity.Warning,
@@ -9836,7 +9838,9 @@ public static class DiagnosticCatalog
         + "USAGE clauses\" (§2023:9.3.6 match rule 3 e)). An alphanumeric group has none of those clauses, so it never "
         + "matches an elementary formal parameter, and an elementary argument never matches a group formal parameter. The "
         + "method is located by those rules when the statement runs (§2023:14.9.23.4 GR7b), no method of that name matches, "
-        + "and the EC-OO-METHOD exception condition is set to exist each time (§2023:9.3.6 resolution step 6). Describe the "
+        + "and the EC-OO-METHOD exception condition is set to exist each time (§2023:9.3.6 resolution step 6). Through an "
+        + "object reference described with an interface-name, the class of the object locates the method, so an argument that matches the prototype "
+        + "may match no method of a class that implements the interface. Describe the "
         + "argument and the formal parameter alike (both groups, or both elementary with the same clauses), or pass the "
         + "argument BY CONTENT, whose match is a MOVE's validity (§2023:9.3.6 match rule 4 d)).",
         "ISO §2023:9.3.6; §2023:14.9.23.4 GR7b",

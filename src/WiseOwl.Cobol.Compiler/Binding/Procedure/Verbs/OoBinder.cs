@@ -111,7 +111,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                         $"the object-property reference {where} is a RECEIVING operand but the class has no "
                         + $"SET property method ({ctx.Edition.Edition.CiteRule("§2023:8.4.3.9.3 SR4", "§2023:8.4.3.9.3 SR4", y2002: "§2002:8.4.2.9.2 SR4", y2014: "§2014:8.4.2.9.2 SR4")} — WITH NO SET, or no accessor defined)");
                 else
-                    close.AddRange(IdentifiedSteps(WithAccessorInvocation(new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
+                    close.AddRange(IdentifiedSteps(WithAccessorInvocation(op, new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
                         null, op.OwnerClrNameOf(op.Set), op.Set))));
             }
@@ -157,7 +157,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     }
 
     private IReadOnlyList<BoundStatement> GetInvoke(OoPendingPropertyOp op, OoMethodSymbol get, Place? receiver) =>
-        IdentifiedSteps(WithAccessorInvocation(new BoundInvoke(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get)));
+        IdentifiedSteps(WithAccessorInvocation(op, new BoundInvoke(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get)));
 
     /// <summary>⛔ AN INVOKE'S ITEM IDENTIFICATION, ONCE, AT THE BEGINNING (ISO §2023:14.9.23.4 GR7 a: "Arithmetic-expression-1,
     /// boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item

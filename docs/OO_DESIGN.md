@@ -722,7 +722,9 @@ one has; `MethodRoster.Resolve` states the steps. Its askers:
   binds the invocation against the method the described class resolves it to, which states what crosses; the class of the object, which may be compiled
   later and elsewhere, binds the method. The invocation carries what the match rules need of it (`InvocationMatch`, `Runtime/Control/MethodInvocation.cs`):
   for each argument whether it matches, and matches exactly, an elementary formal and a group one, and the description of its returning item. A class with
-  several methods of the name selects among them by the steps above, and one with a single method asks whether it matches.
+  several methods of the name selects among them by the steps above, and one with a single method asks whether it matches. COBOL9508 is the compile-time warning on
+  each typed route: for an argument the described class's methods do not match, and, through an interface, for one that matches the prototype and no method
+  of a class of the compilation that implements the interface (`OoBinder.WarnOfImplementers`; docs/CONFORMANCE.md D-GROUP-ELEMENTARY-MATCH).
 - **A universal INVOKE** (`OoClassTable.UniversalAnswer`, `OoUniversalDispatch.CobolInvokeMembers`). Every argument is passed by reference, so each is an
   exact match and the first method that matches is the answer. The object's class asks its candidates in order in one switch section.
 
