@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb567-condition-name-misqualified
 *> rules: [SR-8.4.2.2.3-4, SR-8.4.2.2.3-5, SR-13.16.3-23,
-*>    2014-SR-8.4.1.1.2-4, 2014-SR-8.4.1.1.2-5]
+*>    2014-SR-8.4.1.1.2-4, 2014-SR-8.4.1.1.2-5, 2014-SR-8.4.3.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

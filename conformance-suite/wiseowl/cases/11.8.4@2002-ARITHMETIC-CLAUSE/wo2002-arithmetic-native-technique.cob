@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: wo2002-arithmetic-native-technique
-      *> rules: [2002-GR-11.8.4.2-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-11.8.4.2-1, 2014-GR-11.9.4.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

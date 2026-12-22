@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002-all-literal-numeric
-      *> rules: [2002-SR-8.3.1.2.5.2-2]
+      *> rules: [2002-SR-8.3.1.2.5.2-2, 2014-SR-8.3.1.2.5.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

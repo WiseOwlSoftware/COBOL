@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1616-omitted-branch-hex-odd
-      *> rules: [SR-8.3.3.2.3-6]
+      *> rules: [SR-8.3.3.2.3-6, 2014-SR-8.3.1.2.1.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

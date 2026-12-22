@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.2.3-11",
+ "rule-digest": "868f775c3b33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ResolveOneCopy",
+ "test-ref": "conformance:cases/7.1.2.3@2002-COPY-STATEMENT-GENERAL-RULES/g2-copy-replacing-over-nested-copy-refused; conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-11; conformance:cases/7.2.3-COPY/GR-7_2_3_4-10",
+ "notes": "§2014:7.2.2.3 GR11. Arms: REPLACING over library text holding COPY is COBOL1640 (both refusal cases, same diagnostic at --std 2014, message cites §2014); a literal holding the word COPY is not a COPY statement (GR-7_2_3_4-10); the same with SUPPRESS also written, probe only (COBOL1640)."
+}

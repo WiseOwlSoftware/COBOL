@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.8.2-1",
+ "rule-digest": "5082aca9004a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Lookup; src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#Resolve; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.8@2014-OBJECT-paragraph/2014-SR-11_8_2-1; conformance:cases/11.8-OBJECT/l1c19-object-implements-not-in-class-repository; conformance:cases/11.8-OBJECT/SR-11_8_3-1; conformance:cases/11.8@2014-OBJECT-paragraph/2014-SR-11_8_2-1-legal",
+ "notes": "§2014:11.8.2 SR1. IMPLEMENTS names an interface of the containing class's REPOSITORY: accepted (SR-11_8_3-1, placed control), not named refused (l1c19), a class named refused (placed, COBOL0840)."
+}

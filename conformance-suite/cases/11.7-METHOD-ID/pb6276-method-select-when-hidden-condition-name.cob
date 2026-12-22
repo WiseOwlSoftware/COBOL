@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6276-method-select-when-hidden-condition-name
-*> rules: [SR-13.18.51.3-1, GR-11.7.4-5]
+*> rules: [SR-13.18.51.3-1, GR-11.7.4-5, 2014-GR-11.7.3-5]
 *> constructs: [select-when-clause-2002]
 *> source-format: free
 *> portable: unverified

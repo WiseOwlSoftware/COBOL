@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-7_3_3-10
-      *> rules: [SR-7.3.3-10]
-      *> accept: {from: 2023}
+      *> rules: [SR-7.3.3-10, 2014-SR-7.3.2-10]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.3.3 SR10 (Compiler directives). An output test: the

@@ -109,11 +109,9 @@ public static class OoConformance
 
     /// <summary>⛔ ISO §2023:8.4.3.9.3 SR7 — THE TWO ACCESSORS OF ONE PROPERTY DESCRIBE IT THE SAME: "The
     /// data description of the item specified in the RETURNING phrase of the get property method shall be the same as
-    /// the data description of the item specified as the USING parameter of the set property method." Nothing
-    /// compared them, so a GET RETURNING PIC 9(5) with a SET USING PIC X(3) compiled and the §2023:8.4.3.9.4 temp (modelled
-    /// on the GET's item) crossed a SET formal of another description. The comparison is the ONE pair-mode identity
-    /// (<see cref="SignatureDifference"/> — the relation the override and IMPLEMENTS signatures use, §2023:9.3.8.2.3 rules 2/3
-    /// and 6), asked of each (GET, SET) pair AS THE CLASS SEES IT:
+    /// the data description of the item specified as the USING parameter of the set property method." The §2023:8.4.3.9.4
+    /// temp is modelled on the GET's item and crosses the SET's formal. The comparison is of the WHOLE descriptions
+    /// (<see cref="DescriptionDifference"/>), since the rule lists no clauses, asked of each (GET, SET) pair AS THE CLASS SEES IT:
     /// the roster lookup walks INHERITS (§2023:9.3.6), so a GET inherited from a superclass and a SET written in the
     /// subclass form a pair at the subclass, and a pair already complete in a superclass is the superclass's own.
     /// Runs AFTER every class's data has bound (the formals resolve at data-bind time). The instance and the
@@ -138,7 +136,7 @@ public static class OoConformance
                 if (roster.Find(getKey) is not { Binding.Returning: { } returning } get
                     || roster.Find(new ExternalizedMethodName(NamingConvention.SetAccessorName(prop))) is not { Binding.Formals: [{ } setFormal] } set)
                     continue;   // a missing accessor is §2023:8.4.3.9.3 SR3/SR4's, decided where the polarity is known
-                if (SignatureDifference(returning, setFormal.Item, "RETURNING item of the get property method",
+                if (DescriptionDifference(returning, setFormal.Item, "RETURNING item of the get property method",
                         "USING parameter of the set property method", edition.Edition) is not { } why) continue;
                 // The diagnostic stands at the METHOD-ID THIS class wrote, the later of the pair when it wrote both; a PROPERTY clause's
                 // generated accessor has no METHOD-ID, so a class that wrote neither as source is positioned at its own name.
@@ -487,7 +485,8 @@ public static class OoConformance
     /// asker — <see cref="MethodConformanceMismatches"/> (override, IMPLEMENTS, interface to interface) asks it through
     /// <see cref="InterfaceConformanceDifference"/>, which adds §2023:9.3.8.2.3's alphanumeric-group equivalence and its
     /// variable-length groups' rule —
-    /// <see cref="ValidatePropertyAccessorPairs"/> (§2023:8.4.3.9.3 SR7), the prototype signature comparison
+    /// <see cref="DescriptionDifference"/>, which adds the clause and the entries this does not compare, for
+    /// <see cref="ValidatePropertyAccessorPairs"/> (§2023:8.4.3.9.3 SR7) and the prototype signature comparison
     /// (<see cref="PrototypeSignatures.Same"/>: §2023:13.7.3 SR2, §2023:10.6.2 SR2 / SR3, the SET pointer pairs and the signature
     /// classes of restricted prototype pointers) and the identity conversion of a variable-length MOVE's corresponding
     /// elementary tables (<c>MoveBinder.ElementMovesOf</c>). There is no <c>DataItem</c> comparator beside it.
@@ -503,6 +502,45 @@ public static class OoConformance
         if (ActivationDescriptions.Of(second, classes: null, edition, everyClause: true) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
         return ActivationSignature.SignatureDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole);
+    }
+
+    /// <summary>⛔ ARE TWO ITEMS' WHOLE DATA DESCRIPTIONS THE SAME: the question of a rule that says "the same data
+    /// description" and lists no clauses (ISO §2023:8.4.3.9.3 SR7, a property's two accessors; §2023:13.7.3 SR2 and
+    /// §2023:10.6.2 SR2 / SR3, a prototype's items). <see cref="SignatureDifference"/> compares the clauses §2023:9.3.8.2.3 rule 3
+    /// lists, and ALIGNED. A data description also has
+    /// <list type="bullet">
+    /// <item>the SYNCHRONIZED clause: "If the data description of an item contains an operational sign and any form of the
+    /// SYNCHRONIZED clause" (§2023:13.18.55.4), and its LEFT and RIGHT phrases are two more forms of it;</item>
+    /// <item>for a group that is not a bit or national group, the subordinate entries: the SAME AS clause copies "the data
+    /// description identified by data-name-1" and with it the "subordinate elements" (§2023:13.18.49.4 GR1 / GR2 a)). They are the
+    /// same when their elementary items are, by position, length and clauses
+    /// (<see cref="StrongTypeModel.SameElementaryLayout"/>, under the reading that compares every clause at every edition).
+    /// Names are not compared, nor intermediate groups.</item>
+    /// </list>
+    /// A group whose items cannot be placed is compared by <see cref="SignatureDifference"/> alone here (the layout relation is
+    /// false of such a group even against itself). Null when the two are the same.</summary>
+    public static string? DescriptionDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
+    {
+        if (SignatureDifference(first, second, firstRole, secondRole, edition) is { } difference) return difference;
+        if (first.IsPlainGroup && second.IsPlainGroup)
+            return StrongTypeModel.SameElementaryLayout(first, second, EditionInfo.Latest)
+                   || !StrongTypeModel.SameElementaryLayout(first, first, EditionInfo.Latest)
+                   || !StrongTypeModel.SameElementaryLayout(second, second, EditionInfo.Latest)
+                ? null
+                : $"the {firstRole} ('{first.CobolName}') and the {secondRole} ('{second.CobolName}') are groups whose elementary items "
+                  + "do not have the same positions, lengths and clauses";
+        return first.Synchronized == second.Synchronized ? null
+            : $"the {firstRole} ('{first.CobolName}') is described {Spelled(first.Synchronized)} and the {secondRole} "
+              + $"('{second.CobolName}') {Spelled(second.Synchronized)}";
+
+        static string Spelled(SynchronizedPhrase? phrase) => phrase switch
+        {
+            null => "without a SYNCHRONIZED clause",
+            SynchronizedPhrase.Unqualified => "with SYNCHRONIZED",
+            SynchronizedPhrase.Left => "with SYNCHRONIZED LEFT",
+            SynchronizedPhrase.Right => "with SYNCHRONIZED RIGHT",
+            _ => throw new ArgumentOutOfRangeException(nameof(phrase), phrase, "a SYNCHRONIZED form with no spelling"),
+        };
     }
 
     /// <summary>The pair-mode relation as the conformance between two interfaces asks it (ISO §2023:9.3.8.2.3 rules 2, 3,

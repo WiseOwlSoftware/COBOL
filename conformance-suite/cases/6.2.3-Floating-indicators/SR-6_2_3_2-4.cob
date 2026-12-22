@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: SR-6_2_3_2-4
-      *> rules: [SR-6.2.3.2-4, 2014-GR-6.2.2-T1.3]
+      *> rules: [SR-6.2.3.2-4, 2014-GR-6.2.2-T1.3, 2014-SR-6.2.2.1-4]
       *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified

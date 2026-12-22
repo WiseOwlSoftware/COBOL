@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_8_4_1_1_7-2
-      *> rules: [2002-GR-8.8.4.1.1.7-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.8.4.1.1.7-2, 2014-GR-8.8.4.1.1.7-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.1.1.7 GR2 (Relation conditions). An output test:

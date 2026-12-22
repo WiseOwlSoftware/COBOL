@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c04_numeric_category_bwz
-      *> rules: [GR-8.5.2.12-1, 2014-FMT-14.9.19.1]
+      *> rules: [GR-8.5.2.12-1, 2014-FMT-14.9.19.1, 2014-GR-8.5.2.10-1,
+      *>    2014-GR-8.5.2.11-2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

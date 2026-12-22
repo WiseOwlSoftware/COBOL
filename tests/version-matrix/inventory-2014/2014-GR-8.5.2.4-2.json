@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.4-2",
+ "rule-digest": "c21fa0eb0d33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#Sr9ImpliedFor; src/WiseOwl.Cobol.Compiler/Binding/Passes/SynthesizeImpliedPicturesPass.cs#SynthesizeImpliedPicturesPass",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_4-2-2; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_5-2",
+ "notes": "§2014:8.5.2.4 GR2. VALUE B\"1011\" with no PICTURE is boolean: MOVE B\"11\" leaves 1100 (zero fill), which an alphanumeric item would not."
+}

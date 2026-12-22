@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-10_5_2-5
-      *> rules: [2002-SR-10.5.2-5]
-      *> accept: [2002]
+      *> rules: [2002-SR-10.5.2-5, 2014-SR-10.6.2-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:10.5.2 SR5 (COBOL compilation group). An output test: the

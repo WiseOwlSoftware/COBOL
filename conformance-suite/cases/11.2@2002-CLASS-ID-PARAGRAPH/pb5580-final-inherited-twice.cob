@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5580-final-inherited-twice
-      *> rules: [2002-SR-11.2.2-6, SR-11.3.3-6]
+      *> rules: [2002-SR-11.2.2-6, SR-11.3.3-6, 2014-SR-11.3.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

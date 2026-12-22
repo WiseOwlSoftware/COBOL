@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.6.3-1",
+ "rule-digest": "9b6ce15548fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine.ExceptionObject; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine.SetObject; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine.Set; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine.Clear; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeRegisters.cs#ReadRegister",
+ "test-ref": "conformance:cases/8.4.3.6-EXCEPTION-OBJECT/gl2m2_exception_object_identity; conformance:cases/8.4.2.6@2002-EXCEPTION-OBJECT/2002-GR-8_4_2_6_3-1",
+ "notes": "§2014:8.4.2.6.3 GR1. Current exception object (DECL-E, AFTER-E, DECL-F, AFTER-F) and null when none is associated (START-NULL, NAMED-NULL, OFF-NULL). Both run at 2014."
+}

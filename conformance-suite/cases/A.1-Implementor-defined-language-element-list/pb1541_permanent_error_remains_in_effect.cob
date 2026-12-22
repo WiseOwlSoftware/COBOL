@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1541_permanent_error_remains_in_effect
-*> rules: [DOC-A.1-105, 2014-DOC-A.1-96]
+*> rules: [DOC-A.1-105, 2014-DOC-A.1-96, 2014-GR-9.1.12-5]
 *> accept: {from: 2014}
 *> requires: [A.3-31, A.3-32, A.3-35, A.4.7]
 *> source-format: free

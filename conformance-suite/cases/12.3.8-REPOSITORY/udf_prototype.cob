@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: udf_prototype
-*> rules: [GR-12.3.8.4-11, GR-13.7.4-4, 2002-GR-12.2.7.3-11, 2002-GR-13.6.3-4]
-*> accept: [2002]
+*> rules: [GR-12.3.8.4-11, GR-13.7.4-4, 2002-GR-12.2.7.3-11, 2002-GR-13.6.3-4,
+*>    2014-GR-8.3.1.1.1-L2.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:11.5 Format 2 / §2023:10.6 / §2023:12.3.8 — a FUNCTION-ID … IS PROTOTYPE signature-only unit

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1430-inline-invocation-empty-arguments
-*> rules: [SR-8.4.3.1.3-5, FMT-8.4.3.4.2]
+*> rules: [SR-8.4.3.1.3-5, FMT-8.4.3.4.2, 2014-SR-8.4.2.1.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

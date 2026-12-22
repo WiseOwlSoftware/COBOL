@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.7.3.3-2",
+ "rule-digest": "71ce4f59c50b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvalDefined",
+ "test-ref": "conformance:cases/7.2.7.3@2002-DEFINED-CONDITION/g2dc01_defined_condition",
+ "notes": "§2014:7.3.7.3.3 GR2. IS NOT DEFINED is TRUE for a never-defined name, after OFF, and for a DEFINE in an omitted branch (g2dc01 N1, N3, N5); FALSE while defined (D2)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7022-end-marker-name-cites-2014
-*> rules: [SR-10.7.3-2]
+*> rules: [SR-10.7.3-2, 2014-SR-10.7.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

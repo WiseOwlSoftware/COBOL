@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.6.3-1",
+ "rule-digest": "af34fb2ba800",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#IsFormat2FloatSign; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#SignNode",
+ "test-ref": "conformance:cases/8.8.4.1.6@2002-SIGN-CONDITION/g2_sign_condition; conformance:cases/8.8.4.7-Simple-sign-condition/pb171_sign_condition_operands",
+ "notes": "§2014:8.8.4.1.6.3 GR1. Arms a) POSITIVE, b) NEGATIVE, c) ZERO each over a value above, below and equal to zero, items and arithmetic expressions, with and without NOT (g2_sign_condition rows P, N, Z, U, D, E, B, X1-X4 change if any boundary moved)."
+}

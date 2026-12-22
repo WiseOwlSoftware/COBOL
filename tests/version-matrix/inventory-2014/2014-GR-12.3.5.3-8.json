@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.5.3-8",
+ "rule-digest": "b748453c303e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/CharacterClassification.cs#Resolve; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#For; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#ObjectComputerEmit",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase; conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification; conformance:cases/8.8.4.4-Simple-class-condition/pb760_classification_national_group; conformance:cases/8.2@2002-Locales/2002-GR-8_2-T1_2-2",
+ "notes": "§2014:12.3.5.3 GR8. The classification is established at activation and not consulted at use: pb64t5_case_locale_phrase OUTER-2=74 after SET LOCALE, implicit classification PLAIN=74; a named locale uses its LC_CTYPE (pb64t5_character_classification UP-I=305) and locale-name-2 likewise (pb760 UP-NE=305). A second activation takes it again (§2014:14.6.6 GR2): 2002-GR-8_2-T1_2-2, third call UP=DOTTED."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.6-2",
+ "rule-digest": "04c8acd47f6f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#GrowTo",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_13",
+ "notes": "§2014:8.5.1.6.3.6 GR2. Run at --std 2014: SET CAP TO 3000000000 runs the EC-BOUND-TABLE-LIMIT declarative with the capacity unchanged, then terminates; a break would print AFTER. Arms: SET beyond the maximum: that case; maximum set by resources available at runtime (allocation failure, DOTNET_GCHeapHardLimit): probe only; implicit growth by a receiving subscript: probe only. The fatal message names a §2023 clause at 2014 (the run-time text defect class of DEFECTS item 32)."
+}

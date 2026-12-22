@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_5_2_3-1
-      *> rules: [GR-8.5.2.3-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.5.2.3-1, 2014-GR-8.5.2.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.5.2.3 GR1 (Class and category of data items and

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.7.2-5",
+ "rule-digest": "d7c04f4fd481",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
+ "test-ref": "conformance:cases/11.7@2014-METHOD-ID-paragraph/2014-SR-11_7_2-5; conformance:cases/11.7-METHOD-ID/pb1503-property-no-get-plus-explicit-get; conformance:cases/11.7-METHOD-ID/SR-11_7_3-5; conformance:cases/11.7@2014-METHOD-ID-paragraph/2014-SR-11_7_2-5-legal",
+ "notes": "§2014:11.7.2 SR5. An explicit GET beside a PROPERTY clause is refused (pb1503-property-no-get-plus-explicit-get) and an explicit SET (the placed program, COBOL2790); the control runs."
+}

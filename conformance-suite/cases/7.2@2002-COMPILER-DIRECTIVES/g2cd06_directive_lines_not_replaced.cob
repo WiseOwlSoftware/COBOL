@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2cd06_directive_lines_not_replaced
-      *> rules: [2002-GR-7.2.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.2.3-1, 2014-GR-7.3.3-1]
+      *> accept: [2002, 2014]
       *> files: [G2CDW.cpy, G2CDL.cpy]
       *> source-format: fixed
       *> portable: unverified

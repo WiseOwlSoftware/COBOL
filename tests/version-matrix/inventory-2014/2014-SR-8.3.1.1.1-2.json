@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.1-2",
+ "rule-digest": "d0c9c55cac8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UserWordKind.cs#UserWordKinds.MayBeOneWord; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sectionName",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-2; conformance:cases/8.3.2.2-User-defined-words/l1c03_level_number_as_procedure_name",
+ "notes": "§2014:8.3.1.1.1 SR2. Arms: level-number as paragraph-name (2002-SR-2, PARA 05 / PARA 77 lines); level-number as section-name (l1c03, '05 SECTION' and '88 SECTION': PERFORM 05 and PERFORM 88 lines)."
+}

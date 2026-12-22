@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_dns_a1_196_sync_file_record_stream
-      *> rules: [DOC-A.1-196, 2014-DOC-A.1-178]
+      *> rules: [DOC-A.1-196, 2014-DOC-A.1-178, 2014-GR-13.18.55.3-10]
       *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified

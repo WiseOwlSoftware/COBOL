@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2fni02_argument_forms_and_passing_manner
-      *> rules: [2002-SR-8.4.2.2.2-6, 2002-GR-8.4.2.2.3-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.2.2-6, 2002-GR-8.4.2.2.3-4,
+      *>    2014-GR-8.4.2.2.3-5, 2014-SR-8.4.2.2.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

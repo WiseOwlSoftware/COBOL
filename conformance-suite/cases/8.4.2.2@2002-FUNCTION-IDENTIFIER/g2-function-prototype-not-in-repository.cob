@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-function-prototype-not-in-repository
-      *> rules: [2002-SR-8.4.2.2.2-3]
+      *> rules: [2002-SR-8.4.2.2.2-3, 2014-SR-8.4.2.2.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

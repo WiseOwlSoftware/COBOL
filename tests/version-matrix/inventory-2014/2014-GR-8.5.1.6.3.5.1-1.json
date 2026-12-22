@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.5.1-1",
+ "rule-digest": "f07324f6b675",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs#VariableLength; src/WiseOwl.Cobol.Runtime/Values/VarGroupConversion.cs#ToImage",
+ "test-ref": "conformance:cases/14.6.9.2-Moving-a-table/l1c20_move_dyn_table_superfluous; conformance:cases/14.6.9-Operations-on-dynamic-capacity-tables/GR-14_6_9_2-1",
+ "notes": "§2014:8.5.1.6.3.5.1 GR1. Arms: fixed receiver and occurs-depending receiver get only their capacity (l1c20 R=[HHAAABBB], R2=[HHAAABBBOL3OL4]); no exception exists with >>TURN EC-ALL CHECKING ON (l1c20 X1 and X2 blank)."
+}

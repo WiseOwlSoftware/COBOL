@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1417_function_address_identifier_operands
-*> rules: [SR-8.4.3.12.3-1, FMT-8.4.3.12.2, 2014-FMT-8.4.2.12.1]
+*> rules: [SR-8.4.3.12.3-1, FMT-8.4.3.12.2, 2014-FMT-8.4.2.12.1,
+*>    2014-SR-8.4.2.12.2-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

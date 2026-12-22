@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c17_colon_separator
-      *> rules: [SR-8.3.5-7, 1985-SR-IV.4.2.1-7, 2014-SR-8.3.2-8]
+      *> rules: [SR-8.3.5-7, 1985-SR-IV.4.2.1-7, 2014-SR-8.3.2-7]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

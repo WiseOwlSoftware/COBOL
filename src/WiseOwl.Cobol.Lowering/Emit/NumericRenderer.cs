@@ -285,7 +285,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     /// <summary>The wide-lane spelling of an exact operand: a wide value as itself, an <c>Int128</c>-lane value lifted, an
     /// unsigned-wide one lifted by its own name (the full <c>UInt128</c> container, no Widen funnel: the wide form holds it).</summary>
-    private static EmitExpr WideOperand(NumX x)
+    internal static EmitExpr WideOperand(NumX x)
     {
         using var scope = Numeric();
         return x.Wide ? x.Node : x.U ? K.WideFromUnsigned(x.Node) : K.WideFrom(x.Node);
@@ -1164,7 +1164,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <summary>The mode the decimal engine's own operations run at: the program's INTERMEDIATE ROUNDING, except under standard
     /// arithmetic, whose operation results are TRUNCATED (§2002:8.8.1.3.2) — PROHIBITED excepted, which stays PROHIBITED so an
     /// inexact result is the size error §2014:8.8.1.3.1.3.3 names.</summary>
-    internal EmitExpr IntermediateModeNode => K.Mode(IntermediateRoundingOf(ctx.CurrentOptions));
+    internal EmitExpr IntermediateModeNode => K.Mode(ArithmeticModes.IntermediateRoundingOf(ctx.CurrentOptions));
 
     /// <summary>The arithmetic a decimal intrinsic body evaluates its equivalent arithmetic expression in, as a node: <c>DecArithmetic.Sdidi(mode)</c>, the 34-digit SDIDI (§2023:8.8.1.5.2), or under ARITHMETIC IS STANDARD
     /// <c>DecArithmetic.Standard(mode, rounding)</c>, the 32-digit standard intermediate data item (§2002:8.8.1.3), each operation at <see cref="IntermediateModeNode"/>; <c>rounding</c> is the mode
@@ -1182,14 +1182,6 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             return K.B.Call(RuntimeRefs.DecArithmetic.Standard, null, IntermediateModeNode, rounding);
         }
     }
-
-    /// <summary>⛔ THE ONE RULE OF the decimal engine's mode under the options in force, as the typed value an emit-tree node
-    /// states (<c>NumericMove</c>'s floating-point literal).</summary>
-    internal static CobolRounding IntermediateRoundingOf(OptionsModel options) =>
-        options.Arithmetic == ArithmeticMode.Standard && options.IntermediateRounding != CobolRounding.Prohibited
-            ? CobolRounding.Truncation
-            : options.IntermediateRounding;
-
 
     /// <summary>The rounding a standard intermediate data item takes where §2002:8.8.1.3.1.3 rounds it to 31 digits — "as described
     /// for the ROUNDED phrase", so NEAREST-AWAY-FROM-ZERO — or, in 2014, the INTERMEDIATE ROUNDING mode in effect

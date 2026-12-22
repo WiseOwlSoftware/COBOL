@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_1_2_2-1
-      *> rules: [2002-SR-7.1.2.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.1.2.2-1, 2014-SR-7.2.2.2-1]
+      *> accept: [2002, 2014]
       *> files: [MSG.cpy]
       *> source-format: fixed
       *>---

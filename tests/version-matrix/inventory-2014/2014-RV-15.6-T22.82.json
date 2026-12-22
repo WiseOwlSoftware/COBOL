@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.82",
+ "rule-digest": "0e3c3e260f1c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.TestNumvalF; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NvfScan",
+ "test-ref": "conformance:cases/15.95.4-Returned-value-rule/pb256_test_numval_f_spaces; conformance:cases/15.95.4-Returned-value-rule/pb7654_test_numval_f_lone_point; conformance:cases/15.95.3-Argument-rule/l1_test_numval_f_class_screen; conformance:cases/15.95.3-Argument-rule/l1-test-numval-f-numeric-item",
+ "notes": "§2014:15.6 Table 22: 0 when the argument conforms, else the position of the character in error. Arms: returns 0 across embedded spaces (pb256 EIN4 and ALLSP lines would change); returns a position (pb256 SIG1 = 3, pb7654 line B = 13); national argument (class_screen NAT OK); numeric item refused (COBOL1627). The twin's 2002 cases differ at 2014 by that edition's NUMVAL-F format."
+}

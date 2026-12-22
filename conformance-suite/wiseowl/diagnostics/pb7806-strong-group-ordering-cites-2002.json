@@ -1,0 +1,1 @@
+{"refuse-at": ["2002"], "expect": "a strongly-typed group containing a boolean, pointer, or object-reference element may be compared only for equality or inequality (ISO §2002:8.8.4.1.1.2 SR4"}

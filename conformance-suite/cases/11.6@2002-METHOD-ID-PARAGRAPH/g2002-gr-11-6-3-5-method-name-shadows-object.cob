@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002-gr-11-6-3-5-method-name-shadows-object
-      *> rules: [2002-GR-11.6.3-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-11.6.3-5, 2014-GR-11.7.3-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.6.3 GR5 - "If a given user-defined word is defined in

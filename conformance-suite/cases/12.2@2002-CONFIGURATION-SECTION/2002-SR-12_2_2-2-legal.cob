@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-12_2_2-2-legal
-      *> rules: [2002-SR-12.2.2-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-12.2.2-2, 2014-SR-12.3.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.2.2 SR2 (Configuration section). An output test: the

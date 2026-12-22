@@ -2,7 +2,7 @@
 *> id: pb480_universal_match_relations
 *> rules: [GR-9.3.6-L3.3, GR-14.9.23.4-7, 2014-GR-9.3.6-L2.6,
 *>    2014-GR-9.3.6-L3.7, 2014-SR-14.8.2.1-p1, 2014-GR-9.3.5.2-6,
-*>    2014-GR-9.3.6-L3.3]
+*>    2014-GR-9.3.6-L3.3, 2014-GR-9.3.5.2-5]
 *> accept: {from: 2014}
 *> requires: [A.4.9, A.4.12]
 *> source-format: free

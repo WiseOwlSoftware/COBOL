@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb64t5-class-condition-locale-alphabet
-*> rules: [SR-8.8.4.4.3-2, 2014-GR-12.3.6.3-7]
+*> rules: [SR-8.8.4.4.3-2, 2014-GR-12.3.6.3-7, 2014-SR-8.8.4.1.3.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -219,7 +219,9 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         {
             // The entry yielded no value, and the evaluation reported why (here, or at an entry it depends on): on the refusal
             // ledger, so a reference to the constant-name is that report's consequence (NameResolution; kb/Work PB7440).
-            if (owner.Edition.ErrorsRecorded != evaluated) owner.Edition.NoteEntryRefusalReported(d);
+            if (owner.Edition.ErrorsRecorded != evaluated
+                || ParseTreeWalk.Descendants(d.Body).OfType<Core.CobolWordContext>().Any(owner.Symbols.Constants.IsFailedConstant))
+                owner.Edition.NoteEntryRefusalReported(d);
             return;
         }
         d.Def = def;   // what the entry stands for, which the finished symbol table reads off the entry's symbol (SymbolTableFinish)

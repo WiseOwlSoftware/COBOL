@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-11_9_7_4-2
-      *> rules: [GR-11.9.7.4-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-11.9.7.4-2, 2014-GR-11.9.6.3-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:11.9.7.4 GR2 (ENTRY-CONVENTION clause). An output test:

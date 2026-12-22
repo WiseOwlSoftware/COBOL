@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_4_3_3_4-4
-      *> rules: [GR-8.4.3.3.4-4]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.4.3.3.4-4, 2014-GR-8.4.2.3.3-4]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.3.4 GR4 (Reference-modification). An output test:

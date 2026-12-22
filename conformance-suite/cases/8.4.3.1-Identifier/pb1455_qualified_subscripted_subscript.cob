@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1455_qualified_subscripted_subscript
-      *> rules: [SR-8.4.3.1.3-3, FMT-8.4.2.2.2, 2014-FMT-8.4.2.1.1]
+      *> rules: [SR-8.4.3.1.3-3, FMT-8.4.2.2.2, 2014-FMT-8.4.2.1.1,
+      *>    2014-SR-8.4.2.1.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

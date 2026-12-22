@@ -220,7 +220,7 @@ public sealed class WindowsConsoleDeviceTests
     }
 
     // The cobol command is a process entry too (StandardStreams.EnsureUtf8 from its Main): its diagnostics, with the
-    // citation's section sign and en dash, reach the console whole, and a compile leaves the console's code pages alone.
+    // citation's section sign and em dash, reach the console whole, and a compile leaves the console's code pages alone.
     [Fact]
     public void The_cobol_command_leaves_the_console_code_pages_as_it_found_them()
     {
@@ -240,7 +240,7 @@ public sealed class WindowsConsoleDeviceTests
             Assert.Equal((437, 437), probes[1]);
             Assert.Contains("COBOL0886", text);
             Assert.Contains("§", text);
-            Assert.Contains("–", text);
+            Assert.Contains("—", text);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

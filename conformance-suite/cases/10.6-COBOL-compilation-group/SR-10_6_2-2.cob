@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-10_6_2-2
-      *> rules: [SR-10.6.2-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-10.6.2-2, 2014-SR-10.6.2-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:10.6.2 SR2 (COBOL compilation group). An output test: the

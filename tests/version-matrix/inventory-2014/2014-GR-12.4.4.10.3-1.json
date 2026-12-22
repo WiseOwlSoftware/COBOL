@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.10.3-1",
+ "rule-digest": "b8b6fca57d01",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrameHead; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#ReadFrame",
+ "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness",
+ "notes": "§2014:12.4.4.10.3 GR1. A method that leaked into the record area or record size would change the LEN=3/8 and record text lines of pb292."
+}

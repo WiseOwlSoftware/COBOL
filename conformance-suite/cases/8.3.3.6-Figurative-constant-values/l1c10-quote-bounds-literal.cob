@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c10-quote-bounds-literal
-      *> rules: [GR-8.3.3.6.4-8]
+      *> rules: [GR-8.3.3.6.4-8, 2014-GR-8.3.1.2.5.3-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

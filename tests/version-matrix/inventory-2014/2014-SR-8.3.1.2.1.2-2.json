@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.1.2-2",
+ "rule-digest": "8109a72f5d6b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#STR_BODY",
+ "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/l1c01_alnum_literal_characters",
+ "notes": "§2014:8.3.1.2.1.2 SR2. Characters of the source set beyond ASCII (an accented letter, a CJK character, fullwidth quotes) are literal content with their own ordinal values; a lexer that refused or re-encoded them changes the LEN-1 and ORD lines. The UTF-8/mixed option of the NOTE is not an obligation."
+}

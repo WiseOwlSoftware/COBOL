@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: w73d2_pb1119_propagate_on
       *> rules: [GR-7.3.21.4-1, GR-7.3.21.4-2, GR-7.3.21.4-3,
-      *>    GR-14.6.13.1.3-6, 2002-GR-7.2.17.3-3]
-      *> accept: [2002]
+      *>    GR-14.6.13.1.3-6, 2002-GR-7.2.17.3-3, 2014-SR-7.3.18.2-1,
+      *>    2014-GR-7.3.18.3-1, 2014-GR-7.3.18.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1119 - >>PROPAGATE ON makes an unhandled FATAL

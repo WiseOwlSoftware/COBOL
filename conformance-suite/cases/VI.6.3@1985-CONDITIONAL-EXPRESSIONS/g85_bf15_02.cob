@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g85_bf15_02
       *> rules: [1985-GR-VI.6.3.4-1, 1985-GR-VI.6.3.4-2,
-      *>    1985-GR-VI.6.3.4-p1]
-      *> accept: [85]
+      *>    1985-GR-VI.6.3.4-p1, 2014-GR-8.8.4.3-2]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.3.4 GR1 - connected conditions of a level are

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c33_turn_within_statement
-      *> rules: [GR-7.3.25.4-5]
-      *> accept: [2002]
+      *> rules: [GR-7.3.25.4-5, 2014-GR-7.3.20.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> TURN inside a statement, in an ADD whose own ON SIZE ERROR

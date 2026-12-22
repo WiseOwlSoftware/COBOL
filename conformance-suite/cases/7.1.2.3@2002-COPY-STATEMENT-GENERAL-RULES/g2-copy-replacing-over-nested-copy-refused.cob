@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-copy-replacing-over-nested-copy-refused
-      *> rules: [2002-GR-7.1.2.3-11]
+      *> rules: [2002-GR-7.1.2.3-11, 2014-GR-7.2.2.3-11]
       *> files: [G2CBNEST.cpy, G2CBW.cpy]
       *> source-format: fixed
       *> portable: unverified

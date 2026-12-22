@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.1-3",
+ "rule-digest": "22ea2ef58ed1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/l1c32_relation_alphabetic_alphanumeric",
+ "notes": "§2014:8.8.4.1.1 SR3. Alphanumeric with alphanumeric and alphanumeric group: lines R3-1 to R3-8, true and false. MATCH at 2014; widen header."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb8-refmod-arg-permitting-function
-*> rules: [SR-8.4.3.2.3-6]
+*> rules: [SR-8.4.3.2.3-6, 2014-SR-8.4.2.2.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

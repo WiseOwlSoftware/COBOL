@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb338_read_lock_limit_position
       *> rules: [GR-9.1.13.8-4, GR-12.4.5.9.4-7, GR-14.9.30.4-18,
-      *>    DOC-A.1-155, 2014-DOC-A.1-136]
+      *>    DOC-A.1-155, 2014-DOC-A.1-136, 2014-GR-9.1.12.7-4]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed

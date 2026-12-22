@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_4_3_3_3-3
-      *> rules: [SR-8.4.3.3.3-3]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.4.3.3.3-3, 2014-SR-8.4.2.3.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.3.3 SR3 (Reference-modification). An output test:

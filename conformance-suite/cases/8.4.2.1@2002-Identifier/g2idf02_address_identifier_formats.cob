@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2idf02_address_identifier_formats
-      *> rules: [2002-SR-8.4.2.1.2-10]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.1.2-10, 2014-SR-8.4.2.1.2-10]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.1.2 SR10 - "Address-identifiers are defined by

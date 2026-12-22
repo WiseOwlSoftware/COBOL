@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.9.2-1",
+ "rule-digest": "0a8c6c278fcb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#optionsParagraph",
+ "test-ref": "conformance:cases/11.9@2014-OPTIONS-paragraph/2014-SR-11_9_2-1; conformance:cases/11.9-OPTIONS/pb1508_options_period_bracket; conformance:cases/11.8@2002-OPTIONS-paragraph/2002-SR-11_8_2-1; conformance:cases/11.9-OPTIONS/l1c20-options-clause-no-period; conformance:cases/11.9@2014-OPTIONS-paragraph/2014-SR-11_9_2-1-2",
+ "notes": "§2014:11.9.2 SR1. One separator period omitted with no clause is accepted (2002-SR-11_8_2-1), both written (pb1508_options_period_bracket). Refused: the final period omitted after a clause (l1c20-options-clause-no-period), the first omitted before a clause and both omitted with no clause (the placed programs, COBOL0307)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.3-p8",
+ "rule-digest": "7f15ea5e222f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#ControlFlowBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.6.3-p8",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.6.3-p8 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The case with no next executable statement is left undefined by the row itself, so any behavior satisfies it; the defined return of a paragraph under the control of another statement is item 1 of the same clause (§2014:14.6.3 p8)."
+}

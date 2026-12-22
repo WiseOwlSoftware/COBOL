@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL1632: 'UPPER-CASE (A)' is a function-identifier written without the word FUNCTION"}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6235-skeleton-override-no-superclass-method
-      *> rules: [SR-11.7.3-3]
+      *> rules: [SR-11.7.3-3, 2014-SR-11.7.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

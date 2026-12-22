@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_1_3_2-4
-      *> rules: [2002-SR-7.1.3.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.1.3.2-4, 2014-SR-7.2.3.2-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.1.3.2 SR4 (REPLACE statement). An output test: the

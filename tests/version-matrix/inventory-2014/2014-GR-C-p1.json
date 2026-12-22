@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-C-p1",
+ "rule-digest": "80806329ac35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolWordsRewriter.cs#CobolWordsRewriter",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-C-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-C-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says what the annex holds; the equivalence of the letters in COBOL words is §2014:8.1.2.1 and the pairs are the annex's own rows (§2014:C p1)."
+}

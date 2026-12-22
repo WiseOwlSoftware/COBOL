@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2def04_floating_literal_refused
-      *> rules: [2002-SR-7.2.9.2-3, 2014-SR-7.3.9.2-3]
+      *> rules: [2002-SR-7.2.9.2-3, 2014-SR-7.3.9.2-3, 2014-SR-7.3.2-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

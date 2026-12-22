@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.2.5-p1",
+ "rule-digest": "f289ae8a09fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder.ScreenEntryConvention",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.3.1.1.2.5-p1",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-8.3.1.1.2.5-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says what an entry-convention-name identifies (§2014:8.3.1.1.2.5 p1), and at 2014 no program can hold one: §2014:11.9.6.1 makes COBOL a keyword of the clause and entry-convention-name-1 the other alternative, the implementor's set of those names is empty (register item DOC-A.1-64, §2014:A.1 item 56) and case pb232-entry-convention-name shows the refusal at 2014; the effect of COBOL is 2014-GR-11.9.6.3-2."
+}

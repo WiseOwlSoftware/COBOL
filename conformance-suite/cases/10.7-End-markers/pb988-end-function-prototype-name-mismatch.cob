@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb988-end-function-prototype-name-mismatch
-      *> rules: [SR-10.7.3-9]
+      *> rules: [SR-10.7.3-9, 2014-SR-10.7.2-9]
       *> source-format: fixed
       *> portable: unverified
       *>---

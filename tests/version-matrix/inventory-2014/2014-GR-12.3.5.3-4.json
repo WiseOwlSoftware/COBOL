@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.5.3-4",
+ "rule-digest": "4f6ec8615492",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#configurationParagraph",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb373_object_computer_name_inert",
+ "notes": "§2014:12.3.5.3 GR4. Without the OBJECT-COMPUTER paragraph the object computer is the documented default (docs/conformance/12/2014-DOC-A.1-115): pb373 NO-PARAGRAPH=SAME."
+}

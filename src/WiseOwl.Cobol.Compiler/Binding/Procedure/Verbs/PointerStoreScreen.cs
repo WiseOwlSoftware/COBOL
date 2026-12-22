@@ -108,7 +108,8 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
                 return !PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(receiver), ctx.Symbols.Prototypes.FunctionSignatureOf(sender)) ? null
                     : $"the receiving function-pointer is restricted to function-prototype '{rp}' and the sender to "
                       + $"'{sp}', which do not have the same signature — the function-prototypes associated with "
-                      + "identifier-12 and identifier-13 shall have the same signature (ISO §2023:14.9.39.3 SR20; §2023:13.18.60.4 GR26)";
+                      + $"identifier-12 and identifier-13 shall have the same signature ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.35.2 SR20", "§2023:14.9.39.3 SR20")}; "
+                      + $"{ctx.Edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR25", "§2023:13.18.60.4 GR26")})";
             default:
                 return null;
         }

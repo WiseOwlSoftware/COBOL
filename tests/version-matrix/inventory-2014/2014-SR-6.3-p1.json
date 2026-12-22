@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3-p1",
+ "rule-digest": "8f919ca4e317",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-SR-6.3-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-SR-6.3-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row points to Figure 1 (§2014:6.3 p1); the margins and areas the figure draws are each required by 2014-SR-6.3-p2 to 2014-SR-6.3-p8."
+}

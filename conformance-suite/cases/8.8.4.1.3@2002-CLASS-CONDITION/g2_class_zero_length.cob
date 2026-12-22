@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2_class_zero_length
-      *> rules: [2002-GR-8.8.4.1.3.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.8.4.1.3.3-1, 2014-GR-8.5.4-2,
+      *>    2014-GR-8.5.4-3, 2014-GR-8.8.4.1.3.3-1,
+      *>    2014-GR-8.8.4.1.3.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2clo05_sequential_phrases_non_unit
       *> rules: [2002-SR-14.8.6.2-1, 2014-DOC-A.3-22, 2014-DOC-A.3-23,
-      *>    2014-DOC-A.3-24]
+      *>    2014-DOC-A.3-24, 2014-GR-14.9.29.3-21, 2014-GR-14.9.47.3-21]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

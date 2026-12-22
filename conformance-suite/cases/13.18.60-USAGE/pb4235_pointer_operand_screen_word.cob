@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4235_pointer_operand_screen_word
-*> rules: [FMT-13.18.60.2]
-*> accept: [2002]
+*> rules: [FMT-13.18.60.2, 2014-SR-8.8.4.1.1.2-5]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO/IEC 1989:2023 §2023:13.18.60.2 with §2023:8.10 and §2023:8.3.2.1 SR3 — a TO-less pointer operand spelled with a

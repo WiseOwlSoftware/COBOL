@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-6_5-1
-      *> rules: [GR-6.5-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-6.5-1, 2014-GR-6.5-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:6.5 GR1 (Reference format). An output test: the program

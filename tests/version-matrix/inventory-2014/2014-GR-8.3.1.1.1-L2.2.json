@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1-L2.2",
+ "rule-digest": "0586446ca54c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#ExternalStore.Cell; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Same",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-L2_2; conformance:cases/9.1-Files/GR-9_1_5-1",
+ "notes": "§2014:8.3.1.1.1 first list item 2. Arms: data-name and record-name of an EXTERNAL record (2002-L2_2: the callee shows HELLO set by the caller); file-name of an EXTERNAL file (GR-9_1_5-1: the REC-SUB1 line exists only if both programs' EXT-FILE is one connector)."
+}

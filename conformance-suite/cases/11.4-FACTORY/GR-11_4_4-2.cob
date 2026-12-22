@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-11_4_4-2
-      *> rules: [GR-11.4.4-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-11.4.4-2, 2014-GR-11.4.3-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:11.4.4 GR2 (FACTORY paragraph). An output test: the

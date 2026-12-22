@@ -2,7 +2,8 @@
       *> id: pb7751_36_digit_literal_moved_and_added
       *> rules: [SR-8.3.3.3.3-2, GR-8.3.3.3.3-5,
       *>     GR-14.6.8.2-4, GR-14.6.8.4-2, GR-14.9.2.4-4,
-      *>     GR-14.9.44.4-4, DOC-A.1-82]
+      *>     GR-14.9.44.4-4, DOC-A.1-82,
+      *>     2014-GR-8.3.1.2.2.2-5]
       *> accept: {from: 2014}
       *> requires: [A.3-1]
       *> source-format: fixed

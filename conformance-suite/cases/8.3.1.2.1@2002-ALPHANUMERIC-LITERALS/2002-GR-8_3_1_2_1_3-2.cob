@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_3_1_2_1_3-2
-      *> rules: [2002-GR-8.3.1.2.1.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.3.1.2.1.3-2, 2014-GR-8.3.1.2.1.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.2.1.3 GR2 (Alphanumeric literals). An output test:

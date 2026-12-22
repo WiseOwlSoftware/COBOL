@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2_condition_name_values
       *> rules: [2002-GR-8.8.4.1.4.2-1, 2002-GR-8.8.4.1.4.2-2,
-      *>    2002-GR-8.8.4.1.4.2-3]
-      *> accept: [2002]
+      *>    2002-GR-8.8.4.1.4.2-3, 2014-GR-8.8.4.1.1.8.1-2,
+      *>    2014-GR-8.8.4.1.4.2-2, 2014-GR-8.8.4.1.4.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

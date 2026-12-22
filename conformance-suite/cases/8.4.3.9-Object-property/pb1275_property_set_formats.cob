@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1275_property_set_formats
 *> rules: [SR-8.4.3.9.3-3, SR-8.4.3.9.3-5, SR-8.4.3.9.3-6,
-*>    GR-13.18.42.4-1, GR-13.18.42.4-2]
-*> accept: [2002]
+*>    GR-13.18.42.4-1, GR-13.18.42.4-2, 2014-SR-8.4.2.9.2-5,
+*>    2014-SR-8.4.2.9.2-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1275 -- an object property of class object or pointer

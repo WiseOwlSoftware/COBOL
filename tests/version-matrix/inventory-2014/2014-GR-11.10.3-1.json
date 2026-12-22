@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.10.3-1",
+ "rule-digest": "8ec8ee02781e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name; conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name_2014",
+ "notes": "§2014:11.10.3 GR1. pb303_as_externalized_name: CALL \"PB303CBX\" reaches PROGRAM-ID PB303CB AS \"PB303CBX\" (line CALLEE-VIA-AS-LITERAL is lost if literal-1 is not externalized) and END PROGRAM names program-name-1."
+}

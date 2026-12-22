@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2dir01_every_directive_spacing
-      *> rules: [2002-FMT-7.2.1, 2002-SR-7.2.2-5]
-      *> accept: [2002]
+      *> rules: [2002-FMT-7.2.1, 2002-SR-7.2.2-5, 2014-SR-7.3.2-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.1 - the general format of a compiler directive is

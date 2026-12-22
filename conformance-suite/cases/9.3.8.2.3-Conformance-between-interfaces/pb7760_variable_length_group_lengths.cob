@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7760_variable_length_group_lengths
       *> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-p3, GR-9.3.5.3-7,
-      *>    2014-GR-9.3.5.2-7, GR-14.2.3-8]
+      *>    2014-GR-9.3.5.2-7, GR-14.2.3-8, 2014-SR-11.7.2-9,
+      *>    2014-SR-11.8.2-2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

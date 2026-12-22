@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb549_program_address_identifier
-*> rules: [GR-8.4.3.13.4-1, GR-13.18.60.4-24, FMT-8.4.3.13.2, 2002-GR-8.4.2.12.3-1]
-*> accept: [2002]
+*> rules: [GR-8.4.3.13.4-1, GR-13.18.60.4-24, FMT-8.4.3.13.2, 2002-GR-8.4.2.12.3-1,
+*>    2014-SR-8.4.2.13.2-1, 2014-GR-8.4.2.13.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB989 - ISO 12.3.8.4 GR10 a): the details come from a program definition specified PREVIOUSLY in the

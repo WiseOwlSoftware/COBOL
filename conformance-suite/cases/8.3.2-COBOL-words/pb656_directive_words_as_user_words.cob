@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb656_directive_words_as_user_words
-      *> rules: [SR-8.3.2.1-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.3.2.1-2, 2014-SR-8.3.1.1-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

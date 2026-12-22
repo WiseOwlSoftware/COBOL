@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb859_integer_n_zero_permitted
-      *> rules: [SR-5.5-1]
-      *> accept: [85, 2002]
+      *> rules: [SR-5.5-1, 2014-SR-5.5-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:5.5 SR1 (kb/Work PB859): "When the term 'integer-n' (n = 1, 2, ...) is used in a

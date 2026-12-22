@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.8.2-3",
+ "rule-digest": "2b4e35603fda",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateRegistry.cs#DirectiveStateRegistry",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-7.3.8.2-3",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-7.3.8.2-3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is a permission (§2014:7.3.8.2 GR3): it requires nothing of a program or of the implementation. The requirements on the directive are 2014-GR-7.3.8.2-1 and 2014-GR-7.3.8.2-2."
+}

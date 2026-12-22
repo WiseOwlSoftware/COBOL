@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2.3.2-8",
+ "rule-digest": "a53b5f30d57f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating",
+ "test-ref": "conformance:cases/7.1.3@2002-REPLACE-STATEMENT/2002-SR-7_1_3_2-8; conformance:cases/6-Reference-format/pb1359_floating_continuation_free; conformance:cases/7.1.3@2002-REPLACE-STATEMENT/g2-replace-pseudo-text-continuation",
+ "notes": "§2014:7.2.3.2 SR8. Character-strings in pseudo-text-1 and pseudo-text-2 may be continued. A literal in pseudo-text-2: 2002-SR-7_1_3_2-8 (fixed), pb1359_floating_continuation_free (floating); a word continued in pseudo-text-1 and a literal in pseudo-text-2: g2-replace-pseudo-text-continuation (with the archaic warning at 2014)."
+}

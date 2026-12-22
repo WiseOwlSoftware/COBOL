@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7385-copy-numeric-literal
-      *> rules: [SR-7.2.3.3-5]
+      *> rules: [SR-7.2.3.3-5, 2014-SR-7.2.2.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

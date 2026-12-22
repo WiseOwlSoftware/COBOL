@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1371-cce-not-not
-*> rules: [SR-7.3.8.2-1, GR-7.3.8.3-1]
+*> rules: [SR-7.3.8.2-1, GR-7.3.8.3-1, 2014-GR-7.3.7.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

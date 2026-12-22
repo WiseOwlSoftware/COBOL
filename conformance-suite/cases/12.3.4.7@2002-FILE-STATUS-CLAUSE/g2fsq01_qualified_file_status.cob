@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2fsq01_qualified_file_status
-      *> rules: [2002-SR-12.3.4.7.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-12.3.4.7.2-1, 2014-FMT-12.4.4.7.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.7.2 SR1 - "Data-name-1 may be qualified."

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: w85_pb292_record_delimiter_witness
       *> rules: [1985-FMT-VII.2.8.2, 1985-GR-VII.2.8.4-2,
-      *>    1985-GR-VII.2.8.4-4, 1985-GR-VII.2.8.4-5]
-      *> accept: [85, 2002]
+      *>    1985-GR-VII.2.8.4-4, 1985-GR-VII.2.8.4-5,
+      *>    2014-FMT-12.4.4.10.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

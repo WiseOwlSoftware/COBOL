@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1019_address_of_linkage_formal
-*> rules: [SR-8.4.3.11.3-1]
-*> accept: [2002]
+*> rules: [SR-8.4.3.11.3-1, 2014-SR-8.4.2.11.2-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1019 -- ADDRESS OF a program's own LINKAGE formal.

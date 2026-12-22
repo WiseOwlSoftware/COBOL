@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-program-id-common-sibling-call
-      *> rules: [2002-SR-11.9.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-11.9.2-4, 2014-SR-11.10.2-4, 2014-GR-11.10.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.9.2 SR4 - "The COMMON clause may be specified only if

@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: 2014-DOC-A_3-15
-      *> rules: [2014-DOC-A.3-15]
+      *> rules: [2014-DOC-A.3-15, 2014-SR-11.9.8.2-1,
+      *>    2014-SR-11.9.8.2-2, 2014-SR-11.9.8.2-3, 2014-SR-11.9.8.2-4,
+      *>    2014-SR-11.9.8.2-5, 2014-SR-11.9.8.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

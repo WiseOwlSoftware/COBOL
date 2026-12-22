@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.57.3-2",
+ "rule-digest": "4a7ef5ed5084",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+ "test-ref": "conformance:cases/15.57@2014-MEDIAN-function/2014-RV-15_57_3-2; conformance:cases/15.61-MEDIAN-function/AR-15_61_3-1; conformance:cases/15.61.4-Returned-value-rules/pb4827_median_under_a_standard_mode_is_the_sdidi_mean",
+ "notes": "§2014:15.57.3 RV2. MEDIAN of four and of six unsorted values: MEDIAN4 and MEDIAN6 differ from the midrange and from the mean of the first two. AR-15_61_3-1 shows four arguments under native arithmetic."
+}

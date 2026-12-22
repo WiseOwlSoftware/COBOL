@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-XII_2_3-3
-      *> rules: [1985-SR-XII.2.3-3]
+      *> rules: [1985-SR-XII.2.3-3, 2014-SR-7.2.2.2-6]
       *> files: [CPY233.cpy]
       *> source-format: fixed
       *> portable: unverified

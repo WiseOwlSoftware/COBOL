@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2.1-T1",
+ "rule-digest": "e9ed7c493734",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#LocaleFacts",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.2.1-T1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.2.1-T1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The table lists the ISO/IEC 9945 field names with a description of each so that other clauses can cite them (§2014:8.2.1 p1); their uses are required by the rules for the LOCALE phrase of PICTURE, LOCALE-DATE, LOCALE-TIME and NUMVAL-C with LOCALE."
+}

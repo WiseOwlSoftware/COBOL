@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb764-reserved-word-as-system-name
-*> rules: [SR-8.3.2.1-1]
+*> rules: [SR-8.3.2.1-1, 2014-SR-8.3.1.1-1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_write_open_mode_48
-      *> rules: [2002-GR-14.8.47.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.47.3-1, 2014-GR-9.1.12.6-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

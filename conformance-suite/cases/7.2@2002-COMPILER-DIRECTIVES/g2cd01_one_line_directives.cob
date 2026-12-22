@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2cd01_one_line_directives
-      *> rules: [2002-SR-7.2.2-1, 2002-SR-7.2.2-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.2.2-1, 2002-SR-7.2.2-2, 2014-SR-7.3.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

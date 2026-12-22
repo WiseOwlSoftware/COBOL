@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb8-refmod-of-refmod-data
-*> rules: [SR-8.4.3.3.3-3]
+*> rules: [SR-8.4.3.3.3-3, 2014-SR-8.4.2.3.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

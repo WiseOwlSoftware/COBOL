@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w73a-period-not-followed-by-space
-      *> rules: [SR-8.3.5-3]
+      *> rules: [SR-8.3.5-3, 2014-SR-8.3.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

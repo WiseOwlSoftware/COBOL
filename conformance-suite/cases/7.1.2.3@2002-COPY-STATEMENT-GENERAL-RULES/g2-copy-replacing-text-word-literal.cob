@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-copy-replacing-text-word-literal
       *> rules: [2002-GR-7.1.2.3-8, 2002-GR-7.1.2.3-9,
-      *>     2002-GR-7.1.2.3-10, 2014-GR-7.2.2.3-10]
+      *>     2002-GR-7.1.2.3-10, 2014-GR-7.2.2.3-10, 2014-GR-7.2.2.3-8,
+      *>    2014-GR-7.2.2.3-9]
       *> accept: [2002, 2014]
       *> files: [G2CRTW.cpy]
       *> source-format: fixed

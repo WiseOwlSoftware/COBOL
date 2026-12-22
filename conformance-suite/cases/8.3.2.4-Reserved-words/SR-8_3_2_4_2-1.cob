@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_3_2_4_2-1
-      *> rules: [SR-8.3.2.4.2-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.3.2.4.2-1, 2014-SR-8.3.1.1.3.1-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.3.2.4.2 SR1 (Reserved words). An output test: the

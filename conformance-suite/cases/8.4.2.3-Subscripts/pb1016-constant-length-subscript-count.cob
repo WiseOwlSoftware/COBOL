@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1016-constant-length-subscript-count
-*> rules: [SR-8.4.2.3.3-3]
+*> rules: [SR-8.4.2.3.3-3, 2014-SR-8.4.1.2.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

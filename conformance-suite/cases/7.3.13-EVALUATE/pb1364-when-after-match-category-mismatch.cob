@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1364-when-after-match-category-mismatch
-*> rules: [SR-7.3.13.3-11]
+*> rules: [SR-7.3.13.3-11, 2014-SR-7.3.10.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

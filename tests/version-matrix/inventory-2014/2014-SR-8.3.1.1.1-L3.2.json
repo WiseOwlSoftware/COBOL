@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.1-L3.2",
+ "rule-digest": "47718974268e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#ExternalizedName.AsLiteralOf",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-L3_2; conformance:cases/8.3.2.2-User-defined-words/pb511_external_as_name",
+ "notes": "§2014:8.3.1.1.1 SR list item 2. AS in an EXTERNAL clause: working-storage items (2002-L3_2 HELLO/WORLD) and a file with its record (pb511); ignoring AS gives two items."
+}

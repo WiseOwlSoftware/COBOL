@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: class-alphabetic-on-boolean
-*> rules: [SR-8.8.4.4.3-4]
+*> rules: [SR-8.8.4.4.3-4, 2014-SR-8.8.4.1.3.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

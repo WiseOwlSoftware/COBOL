@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1454_sum_counter_group_qualifier
-      *> rules: [SR-8.4.2.2.3-2, SR-8.4.2.2.3-4, 2014-FMT-8.4.1.1.1]
+      *> rules: [SR-8.4.2.2.3-2, SR-8.4.2.2.3-4, 2014-FMT-8.4.1.1.1,
+      *>    2014-SR-8.4.1.1.2-2]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

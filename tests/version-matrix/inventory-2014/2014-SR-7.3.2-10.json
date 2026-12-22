@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.2-10",
+ "rule-digest": "a242996b78c2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateOperand",
+ "test-ref": "conformance:cases/7.3@2014-Compiler-directives/2014-SR-7_3_2-10; conformance:cases/7.3-Compiler-directives/pb807-define-directive-concatenation; conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/g2def04_floating_literal_refused; conformance:cases/7.2.7@2002-CONSTANT-CONDITIONAL-EXPRESSION/g2cce13_floating_literal_refused; conformance:cases/7.3-Compiler-directives/SR-7_3_3-10; conformance:cases/7.3@2014-Compiler-directives/2014-SR-7_3_2-10-2; conformance:cases/7.3@2014-Compiler-directives/2014-SR-7_3_2-10-3",
+ "notes": "§2014:7.3.2 SR10. No concatenation expression: pb807-define-directive-concatenation; no floating-point literal: g2def04 (DEFINE) and g2cce13 (IF); no figurative constant: the placed refusals in DEFINE, IF (ALL literal) and WHEN (COBOL1619). Legal literals are accepted: SR-7_3_3-10."
+}
