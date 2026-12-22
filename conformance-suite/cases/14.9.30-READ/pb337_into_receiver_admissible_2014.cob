@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb337_into_receiver_admissible_2014
 *> rules: [SR-14.9.30.3-1, SR-14.9.30.3-2, SR-14.9.34.3-2,
-*>    SR-14.9.34.3-3, 2014-SR-14.9.32.2-3]
+*>    SR-14.9.34.3-3, 2014-SR-14.9.32.2-3, 2014-FMT-13.2.1,
+*>    2014-FMT-13.4.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

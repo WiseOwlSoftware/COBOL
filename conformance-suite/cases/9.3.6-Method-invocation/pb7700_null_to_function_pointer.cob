@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7700_null_to_function_pointer
-*> rules: [GR-9.3.6-L3.4, GR-8.4.3.10.4-3]
+*> rules: [GR-9.3.6-L3.4, GR-8.4.3.10.4-3, 2014-GR-9.3.6-L3.4]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

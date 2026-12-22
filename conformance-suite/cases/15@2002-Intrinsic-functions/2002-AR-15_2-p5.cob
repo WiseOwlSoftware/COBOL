@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_2-p5
-      *> rules: [2002-AR-15.2-p5]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.2-p5, 2014-AR-15.3-p8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-16",
+ "rule-digest": "29f17a78bd48",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-16; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/13.18.60-USAGE/float_usage",
+ "notes": "§2014:A.3 item 16. FLOAT-SHORT, -LONG and -EXTENDED are claimed: float_usage."
+}

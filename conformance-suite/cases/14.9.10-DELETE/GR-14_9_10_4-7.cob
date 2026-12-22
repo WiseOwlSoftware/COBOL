@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_9_10_4-7
-      *> rules: [GR-14.9.10.4-7]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.10.4-7, 2014-FMT-12.4.4.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.10.4 GR7 (DELETE statement). An output test: the

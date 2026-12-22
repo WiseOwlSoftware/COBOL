@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.1.2-p3",
+ "rule-digest": "9cd1ff30211a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "test-ref": "conformance:cases/15.3.1.1@2014-Date-formats/2014-GR-15_3_1_1_2-p3",
+ "notes": "§2014:15.3.1.1.2 p3. Day of month within the month and year: the cal and calx lines (day 00 and 32, April 31, February 29 in 1900, 2000, 2023, 2024). The arm is in this case."
+}

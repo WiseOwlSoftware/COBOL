@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-2",
+ "rule-digest": "31d8d4f72473",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-2; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder",
+ "test-ref": "conformance:cases/14.9.12-DIVIDE/l1-divide-arithmetic-standard-binary",
+ "notes": "§2014:A.3 item 2. ARITHMETIC IS STANDARD-BINARY is not claimed: refused COBOL0806 at 2014."
+}

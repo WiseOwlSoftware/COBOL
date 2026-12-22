@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb917-fd-block-contains-twice
-*> rules: []
+*> rules: [2014-FMT-13.4.4.1]
 *> source-format: free
 *> portable: unverified
 *>---

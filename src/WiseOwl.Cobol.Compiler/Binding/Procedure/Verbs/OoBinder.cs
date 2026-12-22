@@ -2414,7 +2414,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return default;
         return ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses, ctx.Edition.Edition) is { } a
                && ActivationDescriptions.OfFormal(formal, host.OoClasses, ctx.Edition.Edition) is { } f
-            ? new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f))
+            ? new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, ConformanceChapter.Of(ctx.Edition.Edition)))
             : default;
     }
 

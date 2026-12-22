@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3861_set_index_to_integer_literal
-      *> rules: [FMT-14.9.39.2]
+      *> rules: [FMT-14.9.39.2, 2014-FMT-13.18.38.1, 2014-FMT-14.9.35.1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

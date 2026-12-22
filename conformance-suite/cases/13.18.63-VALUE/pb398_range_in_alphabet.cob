@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb398_range_in_alphabet
 *> rules: [GR-13.18.63.4-18, GR-14.7.8-2, SR-14.9.13.3-3,
-*>    GR-14.9.13.4-2, GR-14.9.13.4-4, DOC-A.1-203]
-*> accept: [2002]
+*>    GR-14.9.13.4-2, GR-14.9.13.4-4, DOC-A.1-203, 2014-DOC-A.1-185]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 14.9.13.2's range-expression `[ IN alphabet-name-1 ]` + 14.9.13.3 SR3 + 14.7.8 GR2, over BOTH

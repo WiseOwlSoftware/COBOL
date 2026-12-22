@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6236-skeleton-implements-missing-method
-      *> rules: [SR-11.8.3-2]
+      *> rules: [SR-11.8.3-2, 2014-GR-9.3.8.1.2-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

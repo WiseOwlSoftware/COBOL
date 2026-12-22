@@ -55,10 +55,10 @@ public sealed class ModuleStack : IActivationIdentity
     public void PushMain(string name, bool recursive, ActivationContext? context = null)
     {
         var running = context ?? Running;
-        // The run unit's edition is its main program's: the context outside every activation takes the main's
-        // COBOL-85 answer, so the run unit's epilogue, which runs after the main frame is popped (the implicit CLOSE of every open
+        // The run unit's edition is its main program's: the context outside every activation takes the
+        // main's edition, so the run unit's epilogue, which runs after the main frame is popped (the implicit CLOSE of every open
         // file, §2023:14.6.11 GR2; §1985:VI.6.24.4 GR2), cites the rules of the run unit's edition. Nothing else reads the root.
-        if (_stack.Count == 0) _root = _root with { IsCobol85 = running.IsCobol85 };
+        if (_stack.Count == 0) _root = _root with { Edition = running.Edition };
         Add(new(name, name, IsNested: false, IsMain: true, recursive, ++_lastActivation, running));
     }
 

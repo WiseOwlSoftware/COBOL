@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb134_scope_terminators
-*> rules: [FMT-14.9.1.2]
-*> accept: {from: 2023}
+*> rules: [FMT-14.9.1.2, 2014-FMT-14.9.1.1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB134 - END-ACCEPT (ISO 14.9.1.2, 2002+): the terminator token existed in the lexer and

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7730-external-record-name-in-two-programs
-      *> rules: [2002-SR-8.4.1.1-p3]
+      *> rules: [2002-SR-8.4.1.1-p3, 2014-SR-8.4.1-p3]
       *> source-format: fixed
       *>---
       *> kb/Work PB7730. §2002:8.4.1.1: "the same data-name shall not

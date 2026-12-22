@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_char_national_also_positions
 *> rules: [GR-12.3.7.4-7, RV-15.16.4-2, DOC-A.1-22, DOC-A.1-90, 2002-RV-15.14.3-2,
-*>    2014-GR-12.3.6.3-7]
+*>    2014-GR-12.3.6.3-7, 2014-DOC-A.1-22]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

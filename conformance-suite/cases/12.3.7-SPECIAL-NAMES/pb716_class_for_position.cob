@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb716_class_for_position
-*> rules: [FMT-12.3.7.2]
-*> accept: [2002]
+*> rules: [FMT-12.3.7.2, 2014-FMT-12.3.6.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB716 - the CLASS clause's FOR phrase at its PRINTED position.  ISO 12.3.7.2 (rendered from the

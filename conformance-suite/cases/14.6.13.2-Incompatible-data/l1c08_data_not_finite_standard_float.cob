@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c08_data_not_finite_standard_float
-      *> rules: [GR-14.6.13.2-3]
+      *> rules: [GR-14.6.13.2-3, 2014-FMT-13.18.60.1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

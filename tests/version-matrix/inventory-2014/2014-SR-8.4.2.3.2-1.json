@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.3.2-1",
+ "rule-digest": "662b7ac12248",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModExclusion",
+ "test-ref": "conformance:cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-1; conformance:cases/8.4.3.3-Reference-modification/pb7703-alphanumeric-edited-under-strong-type; conformance:cases/8.4.3.3-Reference-modification/pb7703-national-edited-under-strong-type; conformance:cases/8.4.3.3-Reference-modification/pb7703_strong_type_items_admitted; conformance:cases/8.4.3.3-Reference-modification/pb70-refmod-strong-group; conformance:cases/8.4.3.3-Reference-modification/pb70-refmod-leaf-under-strong-group; conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-SR-8_4_2_3_2-1; conformance:cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-1-2",
+ "notes": "§2014:8.4.2.3.2 SR1. Under a STRONG type: numeric-edited this case, alphanumeric-edited and national-edited pb7703, numeric pb70-refmod-leaf-under-strong-group; the strongly-typed group itself pb70-refmod-strong-group; a variable-length group: this row's second case; a numeric item of another usage: 2002-SR-8_4_2_3_2-1; the admitted items of a strong type run: pb7703_strong_type_items_admitted."
+}

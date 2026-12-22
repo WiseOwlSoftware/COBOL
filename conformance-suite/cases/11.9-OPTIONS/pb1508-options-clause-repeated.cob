@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1508-options-clause-repeated
-*> rules: [FMT-11.9.2]
+*> rules: [FMT-11.9.2, 2014-FMT-11.9.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_call_foreign_module_not_located_85
-      *> rules: [DOC-A.1-16]
-      *> accept: [85, 2002]
+      *> rules: [DOC-A.1-16, 2014-DOC-A.1-16]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

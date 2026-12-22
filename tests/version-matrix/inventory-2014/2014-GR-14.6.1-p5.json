@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.1-p5",
+ "rule-digest": "1df3b44d5218",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.Run",
+ "test-ref": "conformance-test:HostRunUnitEndingTests.StopRunAndFatalCondition_EndTheRunUnitOnly_AndReachTheHostAsOneDocumentedException",
+ "notes": "§2014:14.6.1 p5. The interaction with a non-COBOL host is documented (§2014:A.1 item 148): STOP RUN or a fatal condition ends the run unit only and reaches the host as one documented exception."
+}

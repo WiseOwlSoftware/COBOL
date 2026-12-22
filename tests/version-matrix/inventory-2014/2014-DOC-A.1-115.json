@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-115",
+ "rule-digest": "90f73180c04e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-115; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#ComputerNameOptional2002; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#ObjectComputerEmit",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb373_object_computer_name_inert",
+ "notes": "§2014:A.1 item 115. A second object computer would change the name-inert case."
+}

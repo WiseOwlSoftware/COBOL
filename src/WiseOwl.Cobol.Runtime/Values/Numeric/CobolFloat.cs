@@ -154,7 +154,7 @@ public static class CobolFloat
     public static double Sending(double v)
     {
         if (!double.IsFinite(v))
-            ExceptionState.FloatNotFiniteError("a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 item 3)");
+            ExceptionState.FloatNotFiniteError("a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 GR3)");
         return v;
     }
 
@@ -163,7 +163,7 @@ public static class CobolFloat
     public static float Sending(float v)
     {
         if (!float.IsFinite(v))
-            ExceptionState.FloatNotFiniteError("a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 item 3)");
+            ExceptionState.FloatNotFiniteError("a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 GR3)");
         return v;
     }
 
@@ -462,10 +462,10 @@ public static class CobolFloat
     {
         if (double.IsInfinity(r) && (taken & SizeChecks.Overflow) != 0)
             throw CobolSizeError.Overflow($"{what}: the result is farther from zero than the binary64 intermediate "
-                + "allows (ISO §2023:14.7.5 case 5; CONFORMANCE.md DOC-A.1-179)");
+                + "allows (ISO §2023:14.7.5 GR5; CONFORMANCE.md DOC-A.1-179)");
         if (r == 0 && nonzero && (taken & SizeChecks.Underflow) != 0)
             throw CobolSizeError.Underflow($"{what}: the nonzero result is nearer to zero than the binary64 intermediate "
-                + "allows (ISO §2023:14.7.5 case 5; CONFORMANCE.md DOC-A.1-179)");
+                + "allows (ISO §2023:14.7.5 GR5; CONFORMANCE.md DOC-A.1-179)");
         return r;
     }
 

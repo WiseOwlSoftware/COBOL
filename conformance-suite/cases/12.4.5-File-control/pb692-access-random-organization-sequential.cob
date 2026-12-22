@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb692-access-random-organization-sequential
-      *> rules: [SR-12.4.5.5.2-2]
+      *> rules: [SR-12.4.5.5.2-2, 2014-FMT-12.4.4.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

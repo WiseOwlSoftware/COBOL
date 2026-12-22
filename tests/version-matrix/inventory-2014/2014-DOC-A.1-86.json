@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-86",
+ "rule-digest": "a7b134e747d7",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-86; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#DecodeHex",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c12_hex_alphanumeric_every_group; conformance:cases/8.3.3.2-Alphanumeric-literals/pb2919_hex_literal_ff_is_the_storage_byte",
+ "notes": "§2014:A.1 item 86. The ORD lines of the every-group case change under another mapping."
+}

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb7742_standard_usage_nan_is_not_finite
-*> rules: [GR-14.6.13.2-3, 2014-GR-14.6.12.2-3, 2014-GR-8.8.1.5-p3]
-*> accept: { from: 2014 }
+*> rules: [GR-14.6.13.2-3, 2014-GR-14.6.12.2-3, 2014-GR-8.8.1.5-p3,
+*>    2014-GR-14.6.12.1.5-T14.18]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

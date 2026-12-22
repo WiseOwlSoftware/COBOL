@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: float_move
-      *> rules: []
-      *> accept: [2002]
+      *> rules: [2014-FMT-13.18.60.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

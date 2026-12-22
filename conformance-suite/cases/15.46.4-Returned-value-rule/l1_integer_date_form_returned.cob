@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_integer_date_form_returned
-      *> rules: [RV-15.46.4-1, RV-15.47.4-1, FMT-15.46.2]
-      *> accept: [85, 2002, 2023]
+      *> rules: [RV-15.46.4-1, RV-15.47.4-1, FMT-15.46.2,
+      *>    2014-RV-15.5-p1, 2014-GR-15.5.1-p1, 2014-RV-15.6-T22.37]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:15.46.4 RV1 / §2023:15.47.4 RV1 — INTEGER-OF-DATE and INTEGER-OF-DAY each

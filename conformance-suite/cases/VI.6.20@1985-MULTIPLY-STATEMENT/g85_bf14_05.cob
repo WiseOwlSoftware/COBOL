@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_bf14_05
-      *> rules: [1985-GR-VI.6.20.4-1, 1985-GR-VI.6.20.4-2, 1985-GR-VI.6.20.4-3]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.6.20.4-1, 1985-GR-VI.6.20.4-2, 1985-GR-VI.6.20.4-3,
+      *>    2014-FMT-14.9.25.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.20.4 GR1 - format 1: identifier-1 is stored in a

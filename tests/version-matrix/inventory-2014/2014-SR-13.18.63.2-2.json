@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-2",
+ "rule-digest": "ba6c397ee62c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory",
+ "test-ref": "conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-2; conformance:cases/13.18.63-VALUE/pb7715-float-binary-32-value-not-exact; conformance:cases/13.18.63-VALUE/pb7715-float-binary-64-value-not-exact; conformance:cases/13.18.63-VALUE/pb7715-table-value-not-exact; conformance:cases/13.18.63-VALUE/pb7715-condition-value-not-exact; conformance:cases/13.18.63-VALUE/pb7715_float_binary_value_exact; conformance:cases/13.18.63-VALUE/pb586-level88-literal-out-of-range; conformance:cases/13.18.63-VALUE/pb94-value-alphanumeric-on-numeric; conformance:cases/13.18.63-VALUE/pb3997-value-binary-usage-above-band; conformance:cases/13.18.63-VALUE/pb3997_value_binary_usage_band_edges_2002; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-2",
+ "notes": "§2014:13.18.63.2 SR2. Arms: trailing-digit truncation of a fixed-point item: this case; numeric literals only: pb94; the range of the PICTURE: 2002-SR-13_16_61_2-2 and pb586 (condition-name); the range of the USAGE: pb3997-value-binary-usage-above-band with its band edges accepted; exact representation in a standard binary usage, and noninteger literals admitted: the pb7715 cases. Truncation for float-short, float-long and float-extended is implementor-defined."
+}

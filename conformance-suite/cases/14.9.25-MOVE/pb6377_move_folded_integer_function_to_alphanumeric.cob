@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6377_move_folded_integer_function_to_alphanumeric
-*> rules: [SR-14.9.25.3-10, GR-15.2-5]
-*> accept: [2002]
+*> rules: [SR-14.9.25.3-10, GR-15.2-5, 2014-RV-15.6-T22.33]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB6377. ISO 15.43.1: "The type of this function depends upon the argument types as follows" - an

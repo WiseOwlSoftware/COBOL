@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-73",
+ "rule-digest": "f10895925899",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-73; src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs#FlagConformancePass; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs#TryParse",
+ "test-ref": "conformance:cases/7.2.11@2002-FLAG-85/2002-GR-7_2_11_3-1-numval; conformance:cases/7.2.11@2002-FLAG-85/pb5600-flag85-options-and-defaults",
+ "notes": "§2014:A.1 item 73. The determination is the edition's own. 2002-GR-7_2_11_3-1-numval warns COBOL7390 at 2014; pb5600 matches with the ALL default, two named options and OFF."
+}

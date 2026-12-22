@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3441_dynamic_national_member_record
-*> rules: [DOC-A.1-63]
+*> rules: [DOC-A.1-63, 2014-DOC-A.1-55]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

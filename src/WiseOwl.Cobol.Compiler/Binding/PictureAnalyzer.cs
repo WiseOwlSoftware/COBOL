@@ -980,19 +980,22 @@ public static class PictureAnalyzer
     /// symbols A, B, P, S, V, X, Z, CR, and DB are equivalent to their uppercase representations in a PICTURE
     /// character-string. All other lowercase letters are not equivalent to their corresponding uppercase representations."
     /// (§1985:VI.5.9.3 SR3) — so under CURRENCY SIGN IS "W" the letter w is no symbol, and the SR2 whitelist refuses it.
-    /// SR3 is about the letters of the COBOL character set; a character outside it (a currency symbol such as é) folds by
-    /// <see cref="CurrencySymbolEquivalence.Fold"/>: the invariant uppercase mapping from 2014, itself below (no equivalence of a
-    /// character outside the repertoire is granted there; docs/CONFORMANCE.md DOC-A.1-43).</summary>
+    /// SR3 is about the letters of the COBOL character set; every other character (a currency symbol such as é) folds by
+    /// <see cref="CurrencySymbolEquivalence.Fold"/>, the one case equivalence of a currency symbol. The picture symbols are
+    /// basic letters, which no character but their own small letters folds to, so <c>ſ</c> is never <c>S</c>.</summary>
     internal static string FoldPictureCase(string picture, int dialectLevel)
     {
         return string.Create(picture.Length, (picture, dialectLevel), static (span, state) =>
         {
             var (source, level) = state;
-            for (int i = 0; i < source.Length; i++)
-                span[i] = level >= 2002 || source[i] is (< 'a' or > 'z') or 'a' or 'b' or 'p' or 's' or 'v' or 'x' or 'z' or 'c' or 'r' or 'd'
-                    ? CurrencySymbolEquivalence.Fold(source[i], level) : source[i];
+            for (int i = 0; i < source.Length; i++) span[i] = FoldPictureCase(source[i], level);
         });
     }
+
+    /// <summary><see cref="FoldPictureCase(string, int)"/> of one character.</summary>
+    private static char FoldPictureCase(char c, int dialectLevel) =>
+        dialectLevel >= 2002 || c is (< 'a' or > 'z') or 'a' or 'b' or 'p' or 's' or 'v' or 'x' or 'z' or 'c' or 'r' or 'd'
+            ? CurrencySymbolEquivalence.Fold(c, dialectLevel) : c;
 
     /// <summary>SR6's integer, read ONCE: the digits of the factor with no sign, no space and no other
     /// character, denoting a value of at least one. <paramref name="closed"/> is false for a '(' the string
@@ -1095,7 +1098,7 @@ public static class PictureAnalyzer
         // not draw a second "not an allowable picture symbol" for the same fault. char1Set, by
         // contrast, holds only the character-1 that passed SR8-SR11.
         foreach (var ph0 in editing)
-            if ((ph0.Char1Text ?? "") is { Length: 1 } t0 && CobolCharacterRepertoire.IsLetter(t0[0])) char1Declared.Add(char.ToUpperInvariant(t0[0]));
+            if ((ph0.Char1Text ?? "") is { Length: 1 } t0 && CobolCharacterRepertoire.IsLetter(t0[0])) char1Declared.Add(FoldPictureCase(t0[0], edition.DialectLevel));
 
         var rules = new List<CobolEdit.EditRule>();
         bool error = false;

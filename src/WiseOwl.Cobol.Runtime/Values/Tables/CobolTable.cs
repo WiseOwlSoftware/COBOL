@@ -91,7 +91,7 @@ public static class CobolTable
     {
         string outside = highest is { } h ? $"is outside 1..{h}{(range is null ? "" : ", " + range)}" : "is not a positive integer";
         ExceptionState.SubscriptError(
-            $"{(subject is null ? "" : subject + " ")}subscript {occurrence} {outside} (ISO {(clause is null ? "" : clause + ", ")}8.4.2.3.4 GR2)");
+            $"{(subject is null ? "" : subject + " ")}subscript {occurrence} {outside} (ISO {(clause is null ? "" : clause + ", ")}§2023:8.4.2.3.4 GR2)");
     }
 
     /// <summary>The checking-off continuation of a fixed or occurs-depending table's out-of-range reference, reached
@@ -113,7 +113,7 @@ public static class CobolTable
     {
         if (depending.Value < min || depending.Value > max)
             ExceptionState.OdoError(
-                $"OCCURS DEPENDING value {depending} is outside {min}..{max}{(where is null ? "" : " " + where)} (ISO 13.18.38.4 GR7)");
+                $"OCCURS DEPENDING value {depending} is outside {min}..{max}{(where is null ? "" : " " + where)} (ISO §2023:13.18.38.4 GR7)");
     }
 
     /// <summary>An element of an OCCURS DEPENDING table, referenced where EC-BOUND-ODO checking can be enabled:

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf12_01
-      *> rules: [1985-GR-VI.5.13.4-6]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.5.13.4-6, 2014-FMT-13.16.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.13.4 GR6 - with any form of the SYNCHRONIZED clause

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7704-type-referenced-in-contained-program
-*> rules: [SR-8.4.2.2.1-4]
+*> rules: [SR-8.4.2.2.1-4, 2014-SR-8.4.1.1-4, 2014-SR-8.4.1.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---

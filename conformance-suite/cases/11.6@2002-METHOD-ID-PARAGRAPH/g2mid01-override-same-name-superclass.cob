@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2mid01-override-same-name-superclass
-      *> rules: [2002-SR-11.6.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-11.6.2-3, 2014-GR-9.3.5.1-p1, 2014-SR-9.3.9-p3,
+      *>    2014-GR-9.3.9-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.6.2 SR3 - "If the OVERRIDE phrase is specified, there

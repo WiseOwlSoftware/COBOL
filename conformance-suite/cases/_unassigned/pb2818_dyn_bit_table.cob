@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2818_dyn_bit_table
-*> rules: []
+*> rules: [2014-DOC-A.1-53]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

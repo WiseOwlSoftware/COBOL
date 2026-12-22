@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: highest_algebraic_comp5_unsigned
-*> rules: [GR-14.7.5-5, DOC-A.1-179, DOC-A.1-208]
-*> accept: {from: 2023}
+*> rules: [GR-14.7.5-5, DOC-A.1-179, DOC-A.1-208, 2014-DOC-A.1-190]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

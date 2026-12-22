@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1007_function_temporary_character_receivers
-      *> rules: []
+      *> rules: [2014-DOC-A.1-85]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

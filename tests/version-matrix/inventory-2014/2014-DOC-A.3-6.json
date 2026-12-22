@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-6",
+ "rule-digest": "61a5c2f32e22",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-6; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder",
+ "test-ref": "conformance:cases/11.9.8-FLOAT-BINARY/pb164_float_hor_image; conformance:cases/11.9.8-FLOAT-BINARY/pb4464_method_options_float_binary",
+ "notes": "§2014:A.3 item 6. The FLOAT-BINARY clause is claimed with both endianness phrases (binary128 not): pb164 reads the byte order the clause sets; pb4464 the clause in a method."
+}

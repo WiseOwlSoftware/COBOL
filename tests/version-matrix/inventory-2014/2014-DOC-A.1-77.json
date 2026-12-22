@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-77",
+ "rule-digest": "f27881472f53",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-77; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ExternalRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#InternalRecord",
+ "test-ref": "conformance:wiseowl/cases/13.16.22@2002-FORMAT-CLAUSE/format_external_representation; conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_character_numeric; conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_bit",
+ "notes": "§2014:A.1 item 77. Another external representation changes the printed record text. All three MATCH at 2014."
+}

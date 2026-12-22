@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb452-function-pointer-without-to
-*> rules: [GR-13.18.60.4-26, DOC-A.1-210]
+*> rules: [GR-13.18.60.4-26, DOC-A.1-210, 2014-FMT-13.18.60.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: pb526_linage_ec_checking
-*> rules: [GR-13.18.34.4-6, 2014-GR-13.18.34.3-6]
-*> accept: {from: 2014}
+*> rules: [GR-13.18.34.4-6, 2014-GR-13.18.34.3-6, 2002-GR-13.16.32.3-6,
+*>    2014-GR-14.6.12.1.5-T14.41, 2002-GR-14.5.12.1.5-T14.31,
+*>    2014-DOC-A.1-101]
+*> accept: {from: 2002}
 *> requires: [A.4.11, A.4.12]
 *> source-format: free
 *>---
@@ -57,6 +59,10 @@
       *>   implicit CONTINUE statement that is determined as follows:"
       *>   -> OK  §2023:14.9.33.4 GR2  (General rules)
       *> which is the same continuation §2023:13.18.34.4 GR6b 2 describes.
+      *>
+      *> COBOL-2002 and COBOL-2014 have the same rules: §2002:13.16.32.3 GR6 and §2014:13.18.34.3 GR6 set EC-I-O-LINAGE for
+      *> a page size not greater than zero, set the LINAGE-COUNTER to 0 and continue the condition at every later WRITE,
+      *> and §2002:14.5.12.1.5 Table 14 row 31 makes it fatal.
       *>
       *> EXPECTED VALUES. LPC is `LINAGE IS WS-SZ LINES` with WS-SZ = 0,
       *> so GR6 b) 1's value rule is violated at the completion of the

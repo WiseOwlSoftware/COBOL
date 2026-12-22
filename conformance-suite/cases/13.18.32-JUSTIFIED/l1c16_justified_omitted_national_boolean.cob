@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c16_justified_omitted_national_boolean
-      *> rules: [GR-13.18.32.4-3]
-      *> accept: [2002]
+      *> rules: [GR-13.18.32.4-3, 2014-GR-14.6.8.5-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.7",
+ "rule-digest": "c90ca9934a3a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/15.14-BYTE-LENGTH-function/RV-15_14_4-3; conformance:cases/_unassigned/pb61-byte-length-boolean-literal",
+ "notes": "§2014:15.6 Table 22 with §2014:15.13. Arms: length in bytes of numeric, alphanumeric, national, boolean, index, pointer, object reference and type-name arguments and the PHYSICAL keyword - pb61 CARR, BIT, TYPE and PHYS lines; literals - ZL line; boolean literal refused - pb61-byte-length-boolean-literal; alphabetic item - probe only (bytelen.cob A=03); integer type - probe only (bytelen.cob INT-OK=B)."
+}

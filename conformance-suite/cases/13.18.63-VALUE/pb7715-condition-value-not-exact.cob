@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7715-condition-value-not-exact
-      *> rules: [SR-13.18.63.3-2]
+      *> rules: [SR-13.18.63.3-2, 2014-SR-13.18.63.2-2]
       *> source-format: fixed
       *>---
       *> §2014:13.18.63.2 SR2 / §2023:13.18.63.3 SR2: "The values

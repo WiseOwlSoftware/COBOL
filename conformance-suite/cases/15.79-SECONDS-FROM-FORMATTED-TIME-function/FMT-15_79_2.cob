@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-15_79_2
-      *> rules: [FMT-15.79.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-15.79.2, 2014-RV-15.6-T22.68, 2014-FMT-15.74.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.79.2 (SECONDS-FROM-FORMATTED-TIME function). An output

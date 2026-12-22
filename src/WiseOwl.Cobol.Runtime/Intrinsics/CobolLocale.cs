@@ -93,7 +93,7 @@ public static class CobolLocale
                 int.Parse(s.AsSpan(6, 2), CultureInfo.InvariantCulture), out var date))
         {
             return ExceptionState.ArgumentErrorSpaces(
-                $"LOCALE-DATE argument-1 '{argument}' is not a valid date in CURRENT-DATE positions 1-8 form, YYYYMMDD (ISO §2023:15.52.3 r1/r2)",
+                $"LOCALE-DATE argument-1 '{argument}' is not a valid date in CURRENT-DATE positions 1-8 form, YYYYMMDD (ISO §2023:15.52.3 AR1/r2)",
                 LocaleSubstitutePositions);
         }
         var facts = Facts(localeTag, LocaleCategory.Time, "LOCALE-DATE");
@@ -113,14 +113,14 @@ public static class CobolLocale
         if (s.Length != 6 || !IsDigits(s))
         {
             return ExceptionState.ArgumentErrorSpaces(
-                $"LOCALE-TIME argument-1 '{argument}' is not a time in CURRENT-DATE positions 9-14 form, HHMMSS (ISO §2023:15.53.3 r1/r2)",
+                $"LOCALE-TIME argument-1 '{argument}' is not a time in CURRENT-DATE positions 9-14 form, HHMMSS (ISO §2023:15.53.3 AR1/r2)",
                 LocaleSubstitutePositions);
         }
         int hh = int.Parse(s.AsSpan(0, 2), CultureInfo.InvariantCulture), mm = int.Parse(s.AsSpan(2, 2), CultureInfo.InvariantCulture), ss = int.Parse(s.AsSpan(4, 2), CultureInfo.InvariantCulture);
         if (hh > 24 || mm > 59 || ss > 99)
         {
             return ExceptionState.ArgumentErrorSpaces(
-                $"LOCALE-TIME argument-1 '{argument}': hours shall be 00 through 24, minutes 00 through 59, seconds 00 through 99 (ISO §2023:15.53.3 r3)",
+                $"LOCALE-TIME argument-1 '{argument}': hours shall be 00 through 24, minutes 00 through 59, seconds 00 through 99 (ISO §2023:15.53.3 AR3)",
                 LocaleSubstitutePositions);
         }
         var facts = Facts(localeTag, LocaleCategory.Time, "LOCALE-TIME");
@@ -173,7 +173,7 @@ public static class CobolLocale
     [GeneratedCodeCallable]
     public static string UpperCase(string? s, LocaleFacts? facts)
     {
-        facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION UPPER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.97.4 r3 / §2023:12.3.6.4 GR7a");
+        facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION UPPER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.97.4 RV3 / §2023:12.3.6.4 GR7a");
         if (string.IsNullOrEmpty(s)) return CobolIntrinsics.CaseArgumentZeroLength("UPPER-CASE", "§1989:A.2.44.3 AR1", "§2023:15.97.3 AR1");
         return facts is null || !facts.HasCultureData ? s.ToUpperInvariant() : facts.TextInfo.ToUpper(s);
     }
@@ -183,7 +183,7 @@ public static class CobolLocale
     [GeneratedCodeCallable]
     public static string LowerCase(string? s, LocaleFacts? facts)
     {
-        facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION LOWER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.57.4 r3 / §2023:12.3.6.4 GR7a");
+        facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION LOWER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.57.4 RV3 / §2023:12.3.6.4 GR7a");
         return string.IsNullOrEmpty(s) ? CobolIntrinsics.CaseArgumentZeroLength("LOWER-CASE", "§1989:A.2.22.3 AR1", "§2023:15.57.3 AR1") : FoldLowerCore(s, facts);
     }
 
@@ -192,7 +192,7 @@ public static class CobolLocale
     /// §2023:15.57.3 violation, so they read this and never the function's own entry <see cref="LowerCase(string?, LocaleFacts?)"/>.</summary>
     internal static string FoldLower(string? s, LocaleFacts? facts)
     {
-        facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION LOWER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.57.4 r3 / §2023:12.3.6.4 GR7a");
+        facts = facts?.Require(LocaleCategory.Ctype, "FUNCTION LOWER-CASE under the CHARACTER CLASSIFICATION", "ISO §2023:15.57.4 RV3 / §2023:12.3.6.4 GR7a");
         return FoldLowerCore(s ?? "", facts);
     }
 
@@ -215,12 +215,12 @@ public static class CobolLocale
         string tag = localeTag ?? RunUnit.Current.Locale.Current(category);
         string rule = fn switch
         {
-            "LOCALE-COMPARE" => "ISO §2023:15.51.4 r3",
-            "LOCALE-DATE" => "ISO §2023:15.52.4 r1",
-            "LOCALE-TIME" => "ISO §2023:15.53.4 r1",
-            "LOCALE-TIME-FROM-SECONDS" => "ISO §2023:15.54.4 r1",
-            "UPPER-CASE" => "ISO §2023:15.97.4 r2",
-            "LOWER-CASE" => "ISO §2023:15.57.4 r2",
+            "LOCALE-COMPARE" => "ISO §2023:15.51.4 RV3",
+            "LOCALE-DATE" => "ISO §2023:15.52.4 RV1",
+            "LOCALE-TIME" => "ISO §2023:15.53.4 RV1",
+            "LOCALE-TIME-FROM-SECONDS" => "ISO §2023:15.54.4 RV1",
+            "UPPER-CASE" => "ISO §2023:15.97.4 RV2",
+            "LOWER-CASE" => "ISO §2023:15.57.4 RV2",
             _ => "ISO §2023:8.2.1",
         };
         return LocaleFacts.For(tag).Require(category, $"FUNCTION {fn}{(localeTag is not null ? " (locale-name-1)" : "")}", rule) ?? LocaleFacts.Root;

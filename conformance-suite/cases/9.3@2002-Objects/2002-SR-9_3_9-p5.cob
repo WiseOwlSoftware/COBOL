@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-9_3_9-p5
-      *> rules: [2002-SR-9.3.9-p5]
-      *> accept: [2002]
+      *> rules: [2002-SR-9.3.9-p5, 2014-GR-9.3.9-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:9.3.9 p5 (Objects). An output test: the program must

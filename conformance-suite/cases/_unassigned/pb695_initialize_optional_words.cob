@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb695_initialize_optional_words
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-FMT-14.9.19.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4305_relative_key_clause_alone_2002
-      *> rules: [FMT-12.4.5.13.2]
+      *> rules: [FMT-12.4.5.13.2, 2014-FMT-12.4.4.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

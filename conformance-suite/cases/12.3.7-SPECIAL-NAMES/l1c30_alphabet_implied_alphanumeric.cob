@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c30_alphabet_implied_alphanumeric
       *> rules: [SR-12.3.7.3-13, 2002-SR-12.2.6.2-13,
-      *>    2014-SR-12.3.6.2-13]
+      *>    2014-SR-12.3.6.2-13, 2014-FMT-12.3.6.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

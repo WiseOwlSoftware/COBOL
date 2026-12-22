@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-66",
+ "rule-digest": "262ff4099cc0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-66; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Associate; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#ResolveHostPath",
+ "test-ref": "conformance:cases/12.4.5-File-control/pb746_assign_using_2002; conformance:cases/12.3.4@2002-FILE-CONTROL-ENTRY/g2aql01_assign_using_qualified",
+ "notes": "§2014:A.1 item 66. USING content names the file: the pb746 lines change if the data item were not read at OPEN. pb324 and pb1097 are refused at 2014 for LINE SEQUENTIAL."
+}

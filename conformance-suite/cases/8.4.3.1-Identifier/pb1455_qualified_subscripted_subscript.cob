@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1455_qualified_subscripted_subscript
-      *> rules: [SR-8.4.3.1.3-3, FMT-8.4.2.2.2]
-      *> accept: [2002]
+      *> rules: [SR-8.4.3.1.3-3, FMT-8.4.2.2.2, 2014-FMT-8.4.2.1.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1455 (+PB1426) - the subscripts of a qualified identifier follow the WHOLE qualified name.

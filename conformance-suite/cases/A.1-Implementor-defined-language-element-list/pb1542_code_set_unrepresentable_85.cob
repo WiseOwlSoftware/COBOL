@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1542_code_set_unrepresentable_85
-      *> rules: [DOC-A.1-110, DOC-A.1-187]
-      *> accept: [85, 2002]
+      *> rules: [DOC-A.1-110, DOC-A.1-187, 2014-DOC-A.1-167]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

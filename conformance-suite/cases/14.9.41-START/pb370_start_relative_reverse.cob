@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb370_start_relative_reverse
-      *> rules: [GR-14.9.41.4-9, 2002-GR-14.8.37.3-9]
-      *> accept: [2002]
+      *> rules: [GR-14.9.41.4-9, 2002-GR-14.8.37.3-9, 2014-DOC-A.3-33]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.41.4 GR9 (RELATIVE FILES) - the START comparison is

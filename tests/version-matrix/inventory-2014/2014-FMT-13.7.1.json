@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.7.1",
+ "rule-digest": "222a6f94cd4f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#linkageSection",
+ "test-ref": "conformance:cases/13.7@2014-Linkage-section/2014-FMT-13_7_1; conformance:cases/13.7-Linkage-section/FMT-13_7_2; conformance:cases/13.7-Linkage-section/pb1252_linkage_section_four_entry_kinds; conformance:cases/8.5.1.3-Levels/GR-8_5_1_3_2-2; conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-1; conformance:cases/13.7@2014-Linkage-section/2014-FMT-13_7_1-2",
+ "notes": "§2014:13.7.1 general format. Arms by suite case: FMT-13_7_2 [77, const, type, rec, mix order]; pb1252_linkage_section_four_entry_kinds [empty]. Further cases kept: GR-8_5_1_3_2-2, SR-14_2_2-1. Arms by placed program: 13.7.1-fd-entry-refused (refused, COBOL0001) [a file description entry in the section]; 13.7.1-rd-entry-refused (refused, COBOL0001) [a report description entry in the section]."
+}

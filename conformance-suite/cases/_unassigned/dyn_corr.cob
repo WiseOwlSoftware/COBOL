@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: dyn_corr
-*> rules: []
+*> rules: [2014-GR-14.7.5-p1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

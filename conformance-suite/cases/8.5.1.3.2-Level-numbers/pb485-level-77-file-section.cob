@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb485-level-77-file-section
-*> rules: [GR-8.5.1.3.2-2, SR-13.18.33.3-2]
+*> rules: [GR-8.5.1.3.2-2, SR-13.18.33.3-2, 2014-FMT-13.2.1,
+*>    2014-FMT-13.4.1]
 *> source-format: free
 *> portable: unverified
 *>---

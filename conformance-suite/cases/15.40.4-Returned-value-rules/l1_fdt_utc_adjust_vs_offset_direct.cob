@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_fdt_utc_adjust_vs_offset_direct
-*> rules: [RV-15.40.4-2, RV-15.40.4-3]
-*> accept: {from: 2023}
+*> rules: [RV-15.40.4-2, RV-15.40.4-3, 2014-RV-15.6-T22.30]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO §2023:15.40.4 RV2 and r3 - the two ZONE rules, run over the SAME

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7701_strong_type_aligned
-*> rules: [SR-14.8.2.2-1]
+*> rules: [SR-14.8.2.2-1, 2014-GR-8.5.3-p6]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

@@ -90,7 +90,7 @@ public sealed class RandomSeedSubsetTests
             {
                 var e = Assert.Throws<CobolFatalException>(() => CobolIntrinsics.Random(seed));
                 Assert.Equal("EC-ARGUMENT-FUNCTION", e.EcName);
-                Assert.Contains("15.75.3 r2", e.Message);
+                Assert.Contains("15.75.3 AR2", e.Message);
             }
         }
         finally { ExceptionState.ArgumentFunctionChecking = saved; }

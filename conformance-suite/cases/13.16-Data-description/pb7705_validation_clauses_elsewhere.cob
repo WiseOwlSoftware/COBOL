@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7705_validation_clauses_elsewhere
-*> rules: [SR-13.16.3-13]
+*> rules: [SR-13.16.3-13, 2014-SR-13.16.2-13, 2014-FMT-13.16.1]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

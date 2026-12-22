@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5620-write-lock-after-invalid-key
-*> rules: [2002-SR-14.8.47.2-3, SR-14.9.51.3-3]
+*> rules: [2002-SR-14.8.47.2-3, SR-14.9.51.3-3, 2014-FMT-14.9.47.1]
 *> source-format: free
 *> portable: unverified
 *>---

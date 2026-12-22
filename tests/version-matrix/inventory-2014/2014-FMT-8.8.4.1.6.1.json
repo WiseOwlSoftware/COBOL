@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.8.4.1.6.1",
+ "rule-digest": "7a562a7e19ed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindSignConditionOn; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#BindComparison",
+ "test-ref": "conformance:cases/8.8.4.7-Simple-sign-condition/l1c32_sign_condition_format1; conformance:cases/8.8.4.7-Simple-sign-condition/l1c32_sign_condition_format2; conformance:cases/_unassigned/pb510-sign-condition-zeroes",
+ "notes": "§2014:8.8.4.1.6.1 general format. Format 1 with IS and NOT optional and POSITIVE, NEGATIVE, ZERO: l1c32_sign_condition_format1; format 2: l1c32_sign_condition_format2; ZEROES refused (COBOL2418): pb510-sign-condition-zeroes."
+}

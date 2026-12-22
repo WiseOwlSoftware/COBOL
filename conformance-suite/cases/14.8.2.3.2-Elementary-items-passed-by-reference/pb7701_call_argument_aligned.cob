@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7701_call_argument_aligned
-*> rules: [GR-14.8.2.3.2-L2.2]
+*> rules: [GR-14.8.2.3.2-L2.2, 2014-SR-14.8.1.2.1-L2.2]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

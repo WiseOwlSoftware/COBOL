@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-11_9_7_2
-      *> rules: [FMT-11.9.7.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-11.9.7.2, 2014-FMT-11.9.6.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:11.9.7.2 (ENTRY-CONVENTION clause). An output test: the

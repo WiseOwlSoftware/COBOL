@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb415-initialize-category-repeated-word
-      *> rules: [SR-14.9.20.3-6, FMT-14.9.20.2]
+      *> rules: [SR-14.9.20.3-6, FMT-14.9.20.2, 2014-FMT-14.9.19.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

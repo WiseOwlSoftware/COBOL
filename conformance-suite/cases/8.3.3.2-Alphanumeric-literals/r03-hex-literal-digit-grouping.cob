@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: r03-hex-literal-digit-grouping
-*> rules: [SR-8.3.3.2.3-6, DOC-A.1-9, DOC-A.1-96, DOC-A.1-98]
+*> rules: [SR-8.3.3.2.3-6, DOC-A.1-9, DOC-A.1-96, DOC-A.1-98,
+*>    2014-FMT-8.3.1.2.1.1, 2014-DOC-A.1-9, 2014-DOC-A.1-87,
+*>    2014-DOC-A.1-89]
 *> source-format: free
 *> portable: unverified
 *>---

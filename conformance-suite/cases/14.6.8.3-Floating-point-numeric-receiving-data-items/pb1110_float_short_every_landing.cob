@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1110_float_short_every_landing
-      *> rules: [GR-14.6.8.3-1, DOC-A.1-81]
-      *> accept: [2002]
+      *> rules: [GR-14.6.8.3-1, DOC-A.1-81, 2014-DOC-A.1-74]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

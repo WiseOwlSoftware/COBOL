@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c02_char_locale_tie
-      *> rules: [DOC-A.1-21]
-      *> accept: [2002]
+      *> rules: [DOC-A.1-21, 2014-DOC-A.1-21]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

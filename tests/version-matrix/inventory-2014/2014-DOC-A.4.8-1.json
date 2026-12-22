@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.8-1",
+ "rule-digest": "2d16844622cf",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.8-1; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution",
+ "test-ref": "conformance:cases/A.4@2014-Rules/2014-DOC-A_4_8-1; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_ec_order_not_supported; conformance:cases/14.6.6-Locale-identification/pb64t1_ec_locale_missing",
+ "notes": "§2014:A.4.8 item 1. Claimed: EC-LOCALE and EC-ORDER-NOT-SUPPORTED. The names are accepted in the USE statement, the RAISE statement, the TURN directive and GOBACK RAISING: the placed program. No program can write the procedure division header position, §2014:14.2.2 SR7 admitting only level-3 EC-USER names there. Conditions arising and handled in execution: pb101_ec_order_not_supported, pb64t1_ec_locale_missing."
+}

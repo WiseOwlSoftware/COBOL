@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5351_all_literal_integer_sender
-      *> rules: [GR-14.9.25.4-6]
+      *> rules: [GR-14.9.25.4-6, 2014-DOC-A.3-17]
       *> accept: [2014]
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3997_value_binary_usage_band_edges_2002
-*> rules: [SR-13.18.63.3-2]
+*> rules: [SR-13.18.63.3-2, 2014-SR-13.18.63.2-2]
 *> accept: {from: 2002}
 *> requires: [A.3-16]
 *> source-format: free

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1416_function_address_subscripted_identifier
-*> rules: [FMT-8.4.3.12.2]
+*> rules: [FMT-8.4.3.12.2, 2014-FMT-8.4.2.12.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

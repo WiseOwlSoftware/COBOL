@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb156_float_literal_exact_native
 *> rules: [SR-8.3.3.3.3-3, GR-8.3.3.3.3-5, GR-14.9.2.4-4,
-*>    GR-14.9.44.4-4, DOC-A.1-82, GR-11.9.11.2-1]
-*> accept: {from: 2023}
+*>    GR-14.9.44.4-4, DOC-A.1-82, GR-11.9.11.2-1, 2014-DOC-A.1-75]
+*> accept: {from: 2014}
 *> requires: [A.3-22]
 *> source-format: free
 *>---

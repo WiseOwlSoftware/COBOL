@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.8.4.2.4.1",
+ "rule-digest": "5ecf803f3100",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#abbreviatedRelation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#negatedAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindNegatedAbbreviatedRelation",
+ "test-ref": "conformance:cases/8.8.4.2.4@2014-Abbreviated-combined-relation-conditions/2014-FMT-8_8_4_2_4_1; conformance:cases/8.8.4.2.4@2002-ABBREVIATED-COMBINED-RELATION-CONDITIONS/2002-FMT-8_8_4_2_4_1; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1390_abbreviated_tail_and_or; conformance:cases/8.3.2.4.2-Required-words/l1c26_relational_operator_not_equal_symbol; conformance:cases/8.7.5-Relational-operators/pb1034-abbreviated-not-gteq; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb5123-not-is-simple-operator-2014",
+ "notes": "§2014:8.8.4.2.4.1 general format. AND and OR with omitted subject and operator, NOT and a simple operator: pb1390_abbreviated_tail_and_or; an extended operator before an object: l1c26; OR NOT object: the placed program; NOT before an extended operator refused: pb1034-abbreviated-not-gteq and pb5123-not-is-simple-operator-2014."
+}

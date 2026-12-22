@@ -107,16 +107,19 @@ public sealed class RunUnitTermination2002Tests
     /// <summary>§2002:14.8.38.3 GR1 (STOP RUN) and §2002:14.5.11 p1 (a fatal EC-BOUND-SUBSCRIPT, "The runtime system performs all operations that are
     /// possible"): both ends execute §2002:14.5.10 GR1's "implicit CLOSE statement without any phrases ... for each file that is in the open mode". Each program
     /// holds its file in the sharing with no other mode, so a file it left open would refuse the next run unit's OPEN with '61' (§2002:9.1.12.8 GR1a);
-    /// that OPEN is '00' and the file holds the one record written.</summary>
-    [Fact]
-    public void AStopRunAndAnAbnormalEnd_BothCloseTheOpenFile_BeforeTheNextRunUnitOpensIt()
+    /// that OPEN is '00' and the file holds the one record written. COBOL-2014 gives the abnormal end the same operations,
+    /// §2014:14.6.11 p1: "The runtime system performs all operations that are possible."</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void AStopRunAndAnAbnormalEnd_BothCloseTheOpenFile_BeforeTheNextRunUnitOpensIt(int edition)
     {
         string dir = ScratchDirectory.Create("term2002");
         try
         {
-            NonCobolElement.CompileCobol(dir, "TMSTOP", Leaver("TMSTOP", "STOP RUN."), Edition);
-            NonCobolElement.CompileCobol(dir, "TMFATAL", Leaver("TMFATAL", "MOVE \"X\" TO E (N)."), Edition);
-            NonCobolElement.CompileCobol(dir, "TMFIND", Finder, Edition);
+            NonCobolElement.CompileCobol(dir, "TMSTOP", Leaver("TMSTOP", "STOP RUN."), edition);
+            NonCobolElement.CompileCobol(dir, "TMFATAL", Leaver("TMFATAL", "MOVE \"X\" TO E (N)."), edition);
+            NonCobolElement.CompileCobol(dir, "TMFIND", Finder, edition);
             NonCobolElement.CompileCSharp(dir, "TMHOST", Host, "TMSTOP", "TMSTOP", "TMFATAL", "TMFIND");
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "TMHOST.dll"), dir);
             Assert.True(exit == 0, stderr);

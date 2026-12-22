@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c21-property-no-get-and-set
-      *> rules: [FMT-13.18.42.2]
+      *> rules: [FMT-13.18.42.2, 2014-FMT-13.16.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

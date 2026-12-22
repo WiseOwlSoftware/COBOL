@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.19.1",
+ "rule-digest": "f40ef7efb50e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dynamicLengthClause",
+ "test-ref": "conformance:cases/13.18.19@2014-DYNAMIC-LENGTH-clause/2014-FMT-13_18_19_1; conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-18; conformance:cases/14.9.20-INITIALIZE/initialize_dynamic_length; conformance:cases/13.18.19-DYNAMIC-LENGTH/pb695_dynamic_length_omitted; conformance:cases/13.18.19-DYNAMIC-LENGTH/SR-13_18_19_3-1; conformance:cases/13.18.19-DYNAMIC-LENGTH/SR-13_18_19_3-4; conformance:cases/14.9.4@2014-CALL-statement/2014-GR-14_9_4_3-3",
+ "notes": "§2014:13.18.19.1 general format. Arms by suite case: GR-12_3_7_4-18 [LEN, struct, LIMIT without IS, struct+limit]; initialize_dynamic_length [LIMIT IS]; pb695_dynamic_length_omitted [without LEN]. Further cases kept: SR-13_18_19_3-1, SR-13_18_19_3-4, 2014-GR-14_9_4_3-3. Arms by placed program: 13.18.19.1-limit-without-integer-refused (refused, COBOL0001) [LIMIT IS without integer-1]."
+}

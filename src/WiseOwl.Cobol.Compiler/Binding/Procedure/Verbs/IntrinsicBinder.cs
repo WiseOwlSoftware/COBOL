@@ -77,15 +77,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             }
             if (!ctx.Data.Words.IsRepositoryIntrinsic(fw))   // the ONE REPOSITORY membership
             {
-                // Where the REPOSITORY FUNCTION entry does not exist yet (the same the construct catalogue row KeywordOmittedFunction
-                // and the entry's own gate read) there is nothing to add: the word FUNCTION is the only form.
-                string remedy = ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)
-                    ? $"write 'FUNCTION {fn}', or add 'REPOSITORY. FUNCTION {fn} INTRINSIC.' (or FUNCTION ALL INTRINSIC)."
-                    : $"the REPOSITORY FUNCTION entry is a COBOL-2002 introduction (targeting COBOL-{ctx.Edition.DialectLevel}), "
-                      + $"so write 'FUNCTION {fn}'.";
-                ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
-                    $"'{fn}' is written without the word FUNCTION, but the REPOSITORY paragraph does not declare "
-                    + $"it. {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2 prints the word FUNCTION in every function-identifier and has no omission of it", "§2023:8.4.3.2.3 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2002:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2014:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY")} — {remedy}");
+                RefuseMissingFunctionKeyword(fn);
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {fn}");
             }
             // The parenthesis after the name is the ARGUMENT LIST (subscriptPart) unless it holds a colon, in which
@@ -160,6 +152,20 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (FunctionPrototypeWritten(written, report: false) is { } function)
             return function.Signature is { } fn && fn.Formals.Count > 0;
         return IntrinsicCatalog.TryGet(name, out var sig) && sig.PermitsArgumentsAt(ctx.Edition.Edition);
+    }
+
+    /// <summary>The refusal of a catalogued intrinsic written without the word FUNCTION that REPOSITORY does not declare
+    /// (§2023:8.4.3.2.3 SR2), for the reserved names and every other one. Where the REPOSITORY FUNCTION entry does not exist yet (the
+    /// construct catalogue row the entry's own gate reads) there is nothing to add: the word FUNCTION is the only form.</summary>
+    private void RefuseMissingFunctionKeyword(string fn)
+    {
+        string remedy = ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)
+            ? $"write 'FUNCTION {fn}', or add 'REPOSITORY. FUNCTION {fn} INTRINSIC.' (or FUNCTION ALL INTRINSIC)."
+            : $"the REPOSITORY FUNCTION entry is a COBOL-2002 introduction (targeting COBOL-{ctx.Edition.DialectLevel}), "
+              + $"so write 'FUNCTION {fn}'.";
+        ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
+            $"'{fn}' is written without the word FUNCTION, but the REPOSITORY paragraph does not declare "
+            + $"it. {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2 prints the word FUNCTION in every function-identifier and has no omission of it", "§2023:8.4.3.2.3 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2002:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2014:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY")} — {remedy}");
     }
 
     /// <summary>The SR6/SR8 verdict for a `(start:length)` group written directly after the NAME of a function
@@ -477,11 +483,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // arm below — so a mere name-collision with, say, SQRT still reports as the ordinary unresolved
             // name it is.
             if (sp is null && sig.MinArgs != 0) return null;
-            ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
-                $"'{name}' is written without the word FUNCTION, but the REPOSITORY paragraph does not declare "
-                + $"it. {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2 prints the word FUNCTION in every function-identifier and has no omission of it", "§2023:8.4.3.2.3 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2002:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2014:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY")} — "
-                + $"write 'FUNCTION {name}', or add 'REPOSITORY. FUNCTION {name} INTRINSIC.' (or FUNCTION ALL "
-                + "INTRINSIC).");
+            RefuseMissingFunctionKeyword(name);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
         if (sp is null)
@@ -1306,10 +1308,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         int mode = 0;   // 0 = both leading+trailing (r3), 1 = LEADING (r1), 2 = TRAILING (r2)
         bool sawKeyword = false, sawAll = false;
         var operands = new List<BoundOperand>();
+        const string Trim2014 = "argument-1 [LEADING|TRAILING]";   // §2014:15.89.1; argument-2 is 2023's (§2023:15.96.2)
         BoundExpr Malformed(string why)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION TRIM takes argument-1 [LEADING|TRAILING] "
-                + "[argument-2]…, in that order (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.96.2") + $") — {why}");
+            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION TRIM takes "
+                + ctx.Edition.Edition.Choose(Trim2014, "argument-1 [LEADING|TRAILING] [argument-2]…", Trim2014, Trim2014) + ", in that order (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.96.2") + $") — {why}");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION TRIM");
         }
         foreach (var a in argCtxs)
@@ -2359,13 +2362,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundFieldOperand { Place.Item.IsAnyLength: true } =>
             new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic },
         // A DYNAMIC LENGTH item's LENGTH is its CURRENT length in BYTES (ISO §2023:15.50.4 RV6 — unlike the
-        // character-position count of rules 2/3), never a compile-time fold. For a PIC X item one byte per
-        // character position, so the runtime .Length over the native string IS the answer (the ANY LENGTH
-        // channel). A PIC N (national) item is 2 bytes per position (D-N1) — the byte count is 2 × positions,
-        // and the plain .Length is the character count (half): staged loud by name until the doubling is wired
-        // (no national dynamic-length consumer in the corpus; §1.4).
-        // §2023:15.50.4 RV6 — a DYNAMIC LENGTH item's length is its current length in BYTES: a national item's is
-        // 2 × its positions (D-N1), read from the storage channel (RV-15.50.4-6).
+        // character-position count of rules 2/3), never a compile-time fold. A PIC X item has one byte per character
+        // position, so the runtime .Length over the native string is the answer (the ANY LENGTH channel); a PIC N
+        // (national) item has 2 (D-N1), read from the storage channel.
         // BYTE-LENGTH's run-time body (the renderer's ByteLength arm) counts the storage bytes already (§2023:15.14.4 RV5), so only
         // LENGTH asks the doubling.
         BoundFieldOperand { Place.Item: { IsDynamicLength: true, Pic.Usage: Usage.National } } =>
@@ -2576,10 +2575,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         if (operands.Count != 1)
         {
+            string format = IntrinsicCitations.Rule(ctx.Edition.Edition, isByte ? "§2023:15.14.2" : "§2023:15.50.2");
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid,
                 $"FUNCTION {sig.Name} takes "
                 + ctx.Edition.Edition.Choose("argument-1 (§1985:IV.4.3.8.3.3 SR1; §1989:A.2.19.1)",
-                    $"argument-1 [PHYSICAL] ({IntrinsicCitations.Rule(ctx.Edition.Edition, isByte ? "§2023:15.14.2" : "§2023:15.50.2")})")
+                    $"argument-1 [PHYSICAL] ({format})", y2002: $"argument-1 ({format})",   // the phrase is 2014's (§2002:15.39.1, §2014:15.46.1)
+                    y2014: $"argument-1 [PHYSICAL] ({format})")
                 + $"; {operands.Count} operand argument(s) given");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         }
@@ -3337,9 +3338,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // NUMVAL-C('USD1,234.56' ANYCASE) names it as argument-2 — reading it as the keyword would refuse
         // conforming source (or, before the keyword's edition gate, swallow the operand). A not-yet-introduced word
         // that NO declaration names keeps its keyword reading, so the edition gate ("requires COBOL-2002") still
-        // answers. ReservedWords.AdmitsAsKeyword is the ONE "introduced after this edition" predicate: a word an
-        // older edition reserved and this one dropped (PHYSICAL at 2023) stays the keyword in its own position even
-        // when a data item shares the spelling (pb124_keyword_positions).
+        // answers. ReservedWords.AdmitsAsKeyword is the ONE "introduced after this edition" predicate: from the
+        // edition that introduced it a word stays the keyword in its own position even when a data item shares the
+        // spelling (PHYSICAL, which no edition reserves; pb7732_length_of_item_named_physical).
         if (bareName && word is not null
             && !WiseOwl.Cobol.Editions.ReservedWords.AdmitsAsKeyword(word, ctx.Edition.Edition.Year)
             && ctx.Symbols.DeclaresDataName(word, ctx.ActiveScope))

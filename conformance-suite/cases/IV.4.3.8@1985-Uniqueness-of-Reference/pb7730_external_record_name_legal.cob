@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7730_external_record_name_legal
-      *> rules: [1985-SR-IV.4.3.8.1-p2]
-      *> accept: [85]
+      *> rules: [1985-SR-IV.4.3.8.1-p2, 2014-SR-8.4.1-p3]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7730. §1985:IV.4.3.8.1 p2: "the same data-name must

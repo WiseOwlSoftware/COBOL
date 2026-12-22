@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7701_override_aligned
-*> rules: [GR-9.3.8.2.3-3, GR-9.3.8.2.3-6]
+*> rules: [GR-9.3.8.2.3-3, GR-9.3.8.2.3-6, 2014-GR-9.3.5.2-6,
+*>    2014-GR-9.3.8.1.2-3, 2014-GR-9.3.8.1.2-6]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

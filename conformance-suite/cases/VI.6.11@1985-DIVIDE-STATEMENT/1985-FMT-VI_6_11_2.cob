@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-FMT-VI_6_11_2
-      *> rules: [1985-FMT-VI.6.11.2]
-      *> accept: [85]
+      *> rules: [1985-FMT-VI.6.11.2, 2014-FMT-14.9.11.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.11.2 (THE DIVIDE STATEMENT). An output test: the

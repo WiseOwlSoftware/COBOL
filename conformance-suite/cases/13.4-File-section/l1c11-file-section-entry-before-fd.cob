@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c11-file-section-entry-before-fd
-      *> rules: [FMT-13.4.2]
+      *> rules: [FMT-13.4.2, 2014-FMT-13.2.1, 2014-FMT-13.4.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

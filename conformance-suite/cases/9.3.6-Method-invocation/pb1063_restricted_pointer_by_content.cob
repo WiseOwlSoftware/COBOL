@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1063_restricted_pointer_by_content
-*> rules: [GR-9.3.6-L3.4]
+*> rules: [GR-9.3.6-L3.4, 2014-GR-9.3.6-L3.4]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

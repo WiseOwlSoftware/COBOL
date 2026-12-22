@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7721_national_group_by_content_not_edited
-*> rules: [GR-14.9.25.4-6, GR-14.2.3-9]
+*> rules: [GR-14.9.25.4-6, GR-14.2.3-9, 2014-GR-14.9.24.3-6]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
