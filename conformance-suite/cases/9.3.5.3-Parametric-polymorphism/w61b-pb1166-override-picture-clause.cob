@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w61b-pb1166-override-picture-clause
 *> rules: [GR-9.3.5.3-3, GR-9.3.5.3-4, GR-9.3.5.3-6, GR-9.3.8.2.3-3,
-*>    GR-9.3.8.2.3-6]
+*>    GR-9.3.8.2.3-6, SR-9.3.9-p3]
 *> source-format: free
 *> portable: unverified
 *>---
