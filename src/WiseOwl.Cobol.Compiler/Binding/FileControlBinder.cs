@@ -554,7 +554,7 @@ public sealed partial class FileControlBinder
             }
             foreach (var k in keys.Where(k => k.Key is not null).DistinctBy(k => k.Key!, ReferenceEqualityComparer.Instance))
                 if (k.Key is { } key && ItemCategory.IsAlphanumericOrNational(key.CategorySource, Edition.Edition)
-                    && SpecialNamesBinder.CollatingAlphabetFault(alphabet3, IsNationalKey(key)) is { } fault)
+                    && SpecialNamesBinder.CollatingAlphabetFault(Edition.Edition, alphabet3, IsNationalKey(key)) is { } fault)
                     Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING "
                         + $"SEQUENCE OF '{k.Operand.Written}' IS '{alphabet3.Name}' — "
                         + $"'{k.Operand.Written}' is of class "
@@ -567,11 +567,11 @@ public sealed partial class FileControlBinder
         if (_fileLevelAlphabets.TryGetValue(file, out var fileLevel) && fileLevel is var (alnum, nat))
         {
             using var _ = Edition.At(file.FileLevelCollatingAt);
-            if (alnum is not null && SpecialNamesBinder.CollatingAlphabetFault(alnum, national: false) is { } f1)
+            if (alnum is not null && SpecialNamesBinder.CollatingAlphabetFault(Edition.Edition, alnum, national: false) is { } f1)
                 Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
                     + $"'{alnum.Name}' — alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating "
                     + $"sequence; {f1} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR1", "§2023:12.4.5.7.3 SR1", y2014: "§2014:12.4.4.6.2 SR1") + $")");
-            if (nat is not null && SpecialNamesBinder.CollatingAlphabetFault(nat, national: true) is { } f2)
+            if (nat is not null && SpecialNamesBinder.CollatingAlphabetFault(Edition.Edition, nat, national: true) is { } f2)
                 Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
                     + $"'{nat.Name}' — alphabet-name-2 shall reference an alphabet that defines a national collating "
                     + $"sequence; {f2} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR2", "§2023:12.4.5.7.3 SR2", y2014: "§2014:12.4.4.6.2 SR2") + $")");

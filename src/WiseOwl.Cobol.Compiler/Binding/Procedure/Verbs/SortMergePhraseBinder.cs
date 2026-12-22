@@ -257,7 +257,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         if (natWord is not null)
         {
             var natAlphabet = ctx.Data.SpecialNames.WrittenAlphabet(natWord);
-            if (SpecialNamesBinder.CollatingAlphabetFault(natAlphabet, national: true) is { } natFault)
+            if (SpecialNamesBinder.CollatingAlphabetFault(ctx.Edition.Edition, natAlphabet, national: true) is { } natFault)
                 ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
                     natAlphabet.Name, national: true, natFault, clauses.National));
             else if (natAlphabet.National is { } def)
@@ -270,7 +270,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         var alnumAlphabet = ctx.Data.SpecialNames.WrittenAlphabet(alnumWord);
         if (alnumAlphabet.Alphanumeric is not { } alnumDef)
         {
-            if (SpecialNamesBinder.CollatingAlphabetFault(alnumAlphabet, national: false) is { } fault)
+            if (SpecialNamesBinder.CollatingAlphabetFault(ctx.Edition.Edition, alnumAlphabet, national: false) is { } fault)
                 ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
                     alnumAlphabet.Name, national: false, fault, clauses.Alphanumeric));
             // A FOR NATIONAL alphabet in the slot leaves the statement bindable (the alphanumeric keys fall to the

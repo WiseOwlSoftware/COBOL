@@ -3843,9 +3843,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} "
                 + $"'ALL {symWord.GetText()}' names no symbolic character and no constant-name — symbolic-character-1 "
-                + "shall be specified in the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph (ISO §2023:8.3.3.6.3 "
-                + "SR4), and the only other word ALL may precede is a constant-name standing for literal-1 (§2023:13.10.3 "
-                + $"SR2), so the operand identifies no resource ({EditionInfo.Designated(Edition.Edition.Citation())}).");
+                + "shall be specified in the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph ("
+                + Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.5.2 SR4", "§2023:8.3.3.6.3 SR4", y2014: "§2014:8.3.1.2.5.2 SR4")
+                + "), and the only other word ALL may precede is a constant-name standing for literal-1 ("
+                + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")
+                + $"), so the operand identifies no resource ({EditionInfo.Designated(Edition.Edition.Citation())}).");
             return;
         }
         // Signs in front of a numeric literal that do not make ONE literal (`--5`, `+-5`, `- 5`, a sign at the end
@@ -3876,7 +3878,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} '{word}' is not a "
                 + $"literal — {position.Format(Edition.Edition)}, and the only "
                 + "words a literal position admits are a constant-name (ISO " + Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ") and a "
-                + "symbolic-character (ISO §2023:8.3.3.6.2 Format 7). '" + word + "' is neither, so the operand "
+                + "symbolic-character (" + Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.5.1 Format 7", "§2023:8.3.3.6.2 Format 7", y2014: "§2014:8.3.1.2.5.1 Format 7") + "). '" + word + "' is neither, so the operand "
                 + $"identifies no resource ({Edition.Edition.Quoted()}). Check the spelling, or define the constant.{hint}");
             return;
         }

@@ -218,7 +218,7 @@ public sealed partial class DataBinder
         string name = word.GetText();
         if (Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol is { } constant) return constant;
         if (!Symbols.Constants.IsFailedConstant(word))
-            report($"{what}: {ConstantReading.NotAConstantMessage(operand, name)}");
+            report($"{what}: {ConstantReading.NotAConstantMessage(Edition.Edition, operand, name)}");
         return null;
     }
 

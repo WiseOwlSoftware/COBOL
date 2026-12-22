@@ -148,7 +148,7 @@ public sealed class ReferenceResolver
     public ProbeResult? Probe(Core.DataReferenceContext dref) =>
         ResolveImpl(dref, report: false).Place is { } p
             ? new ProbeResult(p.Item, p is RefModPlace rm ? rm.Category : p.Item.OperandPic?.Category,
-                SectionDataItem.NonSectionKind(p))
+                SectionDataItem.NonSectionKind(_data.Edition.Edition, p))
             : null;
 
     /// <summary>The <see cref="DataItem"/> a written data reference names, asked SILENTLY: the §2023:8.4.2.2

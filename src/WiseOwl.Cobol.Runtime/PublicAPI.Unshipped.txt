@@ -307,6 +307,7 @@ WiseOwl.Cobol.Runtime.ConformanceClauses.UniversalInvoke.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthGeneral.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthGroups.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthMatching.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthSignature.get -> string!
 WiseOwl.Cobol.Runtime.CorrectlyRoundedAttribute
 WiseOwl.Cobol.Runtime.CorrectlyRoundedAttribute.CorrectlyRoundedAttribute() -> void
 WiseOwl.Cobol.Runtime.DebugCause.MergeOutput = 6 -> WiseOwl.Cobol.Runtime.DebugCause

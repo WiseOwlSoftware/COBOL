@@ -244,7 +244,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.ArithmeticFormatOperand,
                     $"{verb} without GIVING: Format 1 prints receiving identifiers only ({EditionInfo.Designated(cite)}), and "
-                    + $"'{WrittenSource.Of(bad)}' is {ArithmeticOperandRole.Describe(bad)} — a sending operand belongs to "
+                    + $"'{WrittenSource.Of(bad)}' is {ArithmeticOperandRole.Describe(ctx.Edition.Edition, bad)} — a sending operand belongs to "
                     + "the GIVING form");
                 ok = false;
             }

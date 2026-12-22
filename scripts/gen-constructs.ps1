@@ -9,7 +9,7 @@
 #
 # Input:
 #   tests/version-matrix/constructs/<id>.json — the canonical rows: id / display / introducedIn / removedIn / obsoleteIn / archaicIn /
-#                                           diagnosticCode / citation / rule1985 / directiveWords (+ description / vcr / source /
+#                                           diagnosticCode / citation / citation2002 / citation2014 / rule1985 / directiveWords (+ description / vcr / source /
 #                                           status / expectDiagnostic used by the version-matrix tests, not the
 #                                           registry). directiveWords lists the ISO §2023:7.3 compiler-
 #                                           directive words the row gates; CompilerDirectiveCatalog inverts them into
@@ -113,6 +113,9 @@ foreach ($r in $rows) {
     $inits = [System.Collections.Generic.List[string]]::new()
     # The COBOL-85 rule a relaxation row's 85 program breaks: the edition gate cites it at --std 85.
     if (-not [string]::IsNullOrEmpty($r.rule1985)) { $inits.Add('Rule1985 = "{0}"' -f (Esc $r.rule1985)) }
+    # The row's citation as COBOL-2002 and COBOL-2014 read it, for a flagged element whose citation names a later rule.
+    if (-not [string]::IsNullOrEmpty($r.citation2002)) { $inits.Add('Citation2002 = "{0}"' -f (Esc $r.citation2002)) }
+    if (-not [string]::IsNullOrEmpty($r.citation2014)) { $inits.Add('Citation2014 = "{0}"' -f (Esc $r.citation2014)) }
     # The first edition whose archaic list names the construct: the gate words its COBOL0903 "archaic" from there.
     if ($null -ne $r.archaicIn) { $inits.Add('ArchaicIn = {0}' -f ([int]$r.archaicIn)) }
     # The ISO §2023:7.3 directive words this row gates.

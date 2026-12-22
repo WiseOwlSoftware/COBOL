@@ -314,7 +314,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             + $"VALUE clause assumed from the description of '{source.DisplayNameOrMember}' and is {shape}, "
             + $"composed by the TYPE clause of '{anchor.DisplayNameOrMember}' "
             + "— the subject of the entry shall not be a strongly-typed group item or a variable-length group "
-            + $"({binder.Edition.Edition.CiteRule("§2023:13.18.63.3 SR1", "§2023:13.18.63.3 SR1", y2002: "§2002:13.16.61.2 SR1", y2014: "§2014:13.18.63.2 SR1")}; §2023:13.18.58.4 GR3)");
+            + $"({binder.Edition.Edition.CiteRule("§2023:13.18.63.3 SR1", "§2023:13.18.63.3 SR1", y2002: "§2002:13.16.61.2 SR1", y2014: "§2014:13.18.63.2 SR1")}; {binder.Edition.Edition.CiteFrom2002("§2002:13.16.56.3 GR3", "§2023:13.18.58.4 GR3", y2014: "§2014:13.18.58.3 GR3")})");
     }
 
     /// <summary>Whether any ancestor of <paramref name="item"/> is itself a group-level VALUE subject — the

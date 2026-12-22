@@ -141,7 +141,9 @@ internal static class ScreenFacility
         if (clause.GetChild(0) is not ParserRuleContext inner) return;
         if (!ClauseFacts.TryGetValue(inner.RuleIndex, out var fact) || !seen.Add(inner.RuleIndex)) return;
         using var _ = edition.At(inner);
-        edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported, $"{fact.Phrase} (ISO §2023:{fact.Iso})");
+        // The clause number is the edition's: every screen clause is written under the same heading in 2002 and 2014
+        // (kb/Work PB7540), so the one-citation string carries across.
+        edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported, $"{fact.Phrase} (ISO {edition.Edition.CitingInForce($"§2023:{fact.Iso}")})");
     }
 
     /// <summary>Refuse the SPECIAL-NAMES CURSOR and CRT STATUS clauses (ISO §2023:12.3.7; Annex A.4.2 item 25). Both
@@ -168,9 +170,13 @@ internal static class ScreenFacility
     {
         using var _ = edition.At(s);
         edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported,
-            "the SCREEN target of the OPTIONS paragraph's INITIALIZE clause (ISO §2023:11.9.10) initializes the "
-            + "screen section — write LOCAL-STORAGE and/or WORKING-STORAGE, or ALL, which stays legal because "
-            + "§2023:11.9.10.4 GR1's other two targets are supported");
+            // The INITIALIZE clause of OPTIONS is COBOL-2023's: below it the edition gate beside this refusal names it, and
+            // this message cites no clause the edition in force lacks.
+            "the SCREEN target of the OPTIONS paragraph's INITIALIZE clause"
+            + Listed(edition, " (ISO §2023:11.9.10)", "", "") + " initializes the screen section — write LOCAL-STORAGE and/or "
+            + "WORKING-STORAGE, or ALL, which stays legal because "
+            + Listed(edition, "§2023:11.9.10.4 GR1's other two targets are supported", "its other two targets are supported",
+                "its other two targets are supported"));
     }
 
     /// <summary>The CRT STATUS twin of <see cref="ReportCursorClause"/> — same clause, same item 25.</summary>

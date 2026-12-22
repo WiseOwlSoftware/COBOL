@@ -1674,7 +1674,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (contentVerdict.Refusal is { } cerr)
             {
                 Err($"BY CONTENT argument '{argText}' does not conform to formal "
-                    + $"'{formal.DisplayName}': {cerr} (ISO §2023:14.8.2 via §2023:14.9.23.3 SR5c)");
+                    + $"'{formal.DisplayName}': {cerr} ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1 via §2002:14.8.22.2 SR5c",
+                        "§2023:14.8.2 via §2023:14.9.23.3 SR5c", y2014: "§2014:14.8.1 via §2014:14.9.22.2 SR5c")})");
                 return null;
             }
             // §2023:14.8.2.3.3 rule 2a is "the same as for a COMPUTE statement", and a COMPUTE takes any numeric sender
@@ -2151,7 +2152,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + "identifier-4 shall be an object reference — the sending operand of an object-reference "
                     + "SET is an object-reference data item, a function-identifier or inline method invocation of "
                     + "class object, object-class-name-1, NULL or SELF, never a literal "
-                    + $"or an arithmetic expression (ISO §2023:14.9.39.2 Format 5, {OoConformance.SetRules(ctx.Edition.Edition)} SR9)");
+                    + "or an arithmetic expression (" + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 5", "§2023:14.9.39.2 Format 5",
+                        y2014: "§2014:14.9.35.1 Format 5") + $", {OoConformance.SetRules(ctx.Edition.Edition)} SR9)");
             }
             // ⛔ A FUNCTION-IDENTIFIER OR INLINE INVOCATION IS identifier-4 TOO: §2023:8.4.3.2.1 and
             // §2023:8.4.3.4.4 GR1 make each a reference to a data item whose class and category are the result's, so a
@@ -2229,7 +2231,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     {
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
                             $"SET '{tp.Item.DisplayName}' TO {sname}: object-class-name-1 sends the FACTORY "
-                            + $"OBJECT of class '{scls?.DisplayName ?? sname}' (ISO §2023:14.9.39.4 GR10) and the receiver's "
+                            + $"OBJECT of class '{scls?.DisplayName ?? sname}' ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.3 GR9", "§2023:14.9.39.4 GR10", y2014: "§2014:14.9.35.3 GR10")}) and the receiver's "
                             + $"description puts the statement under {OoConformance.ClassNameSenderRule(rdesc.Kind, ctx.Edition.Edition)} "
                             + $"— {ferr}");
                     }

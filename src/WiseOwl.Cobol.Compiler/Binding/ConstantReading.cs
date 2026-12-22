@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
+
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>What a WORD written at a literal position stands for, under ISO §2023:13.10.3 SR2 — "Except in a compiler
@@ -23,9 +25,9 @@ internal readonly record struct ConstantReading(ConstantReadingKind Kind, Concat
     /// <summary>⛔ THE ONE "a word stands at a literal position only as a constant-name" message: every position whose literal may be a constant-name reports a word that names none in these words.</summary>
     /// <param name="operand">The standard's name for the operand ("literal-7").</param>
     /// <param name="word">The word as written.</param>
-    public static string NotAConstantMessage(string operand, string word) =>
+    public static string NotAConstantMessage(EditionInfo edition, string operand, string word) =>
         $"{operand} is a literal, and '{word}' names no constant entry — a word stands there only as a constant-name "
-        + "(ISO §2023:13.10.3 SR2: \"constant-name-1 may be used anywhere that a format specifies a literal of the class "
+        + $"({edition.CiteRuleFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")}: \"constant-name-1 may be used anywhere that a format specifies a literal of the class "
         + "and category of constant-name-1\")";
 }
 

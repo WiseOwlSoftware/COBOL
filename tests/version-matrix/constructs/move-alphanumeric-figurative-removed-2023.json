@@ -4,6 +4,8 @@
  "display": "MOVE of an alphanumeric figurative constant (HIGH-VALUE/LOW-VALUE/non-digit ALL) to a numeric or numeric-edited item",
  "diagnosticCode": "COBOL0902",
  "citation": "§1985:VI.6.19.4 GR3; §2002:14.8.24.2 SR5; §2014:14.9.24.2 SR5; §2023:14.9.25.3 SR5; §2023:E.2 item 1: permitted through COBOL-2014 and deleted by ISO/IEC 1989:2023, except an ALL literal of digits moved to an integer item; QUOTE was already obsolete in COBOL-2014 (Annex E.2 item 21); archaic in COBOL-2002 and COBOL-2014 (§2002:G.1 item 2; §2014:F.1 item 2)",
+ "citation2002": "§1985:VI.6.19.4 GR3; §2002:14.8.24.2 SR5; §2023:E.2 item 1: permitted through COBOL-2014 and deleted by ISO/IEC 1989:2023, except an ALL literal of digits moved to an integer item; archaic in COBOL-2002 (§2002:G.1 item 2)",
+ "citation2014": "§1985:VI.6.19.4 GR3; §2002:14.8.24.2 SR5; §2014:14.9.24.2 SR5; §2023:E.2 item 1: permitted through COBOL-2014 and deleted by ISO/IEC 1989:2023, except an ALL literal of digits moved to an integer item; QUOTE was already obsolete in COBOL-2014 (§2014:F.2 item 3); archaic in COBOL-2002 and COBOL-2014 (§2002:G.1 item 2; §2014:F.1 item 2)",
  "introducedIn": 85,
  "removedIn": 2023,
  "obsoleteIn": null,

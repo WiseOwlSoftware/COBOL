@@ -119,7 +119,9 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
         if (nn.predefinedNull() is not null)
         {
             PredefinedNullRule.Report(owner.Edition, $"the AS operand of {where}, which is literal-1 or an arithmetic "
-                + "expression whose operands are all literals (ISO §2023:13.10.2; §2023:13.10.3 SR7)");
+                + "expression whose operands are all literals ("
+                + owner.Edition.Edition.CiteRuleFrom2002("§2002:13.9.1", "§2023:13.10.2", y2014: "§2014:13.10.1") + "; "
+                + owner.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR7", "§2023:13.10.3 SR7", y2014: "§2014:13.10.2 SR7") + ")");
             return null;
         }
         var token = LiteralTokenValue(nn, where);
