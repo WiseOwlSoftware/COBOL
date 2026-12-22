@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.6-L2.2",
+ "rule-digest": "17b0bb3b981b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.MethodSearch.cs#OoBindSearchedInvoke; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#UniversalAnswer",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb7810_search_two_superclasses; conformance:cases/9.3.6-Method-invocation/pb7810_search_levels_and_factory; conformance:cases/9.3.6-Method-invocation/pb7810_search_through_interface; conformance:cases/9.3.6-Method-invocation/pb7810_search_returning_item",
+ "notes": "§2014:9.3.6 step 2, the inherited classes in the INHERITS order for an exact match: both INHERITS orders, a diamond, two levels, the factory half, SELF, SUPER, an inline invocation, an interface-typed receiver and a universal one bind the exact match wherever it stands (kb/Work PB7810). The steps are stated once, in MethodRoster.Resolve; the typed forms ask it at compile time for each class of the compilation the object can be of, the universal dispatch at run time."
+}

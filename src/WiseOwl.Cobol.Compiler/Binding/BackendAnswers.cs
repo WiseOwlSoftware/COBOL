@@ -52,12 +52,20 @@ internal static class BackendAnswers
                 // superclasses renders a copy of each class off its emitted base's lineage, and a copy of an override
                 // stacked above nothing that declares the name renders a fresh slot. So every method that can have a case is described.
                 if (binding.Formals.Any(f => f.ByValue)) continue;
-                binding.FormalDescriptions = [.. binding.Formals.Select(f => ActivationDescriptions.OfFormal(f, table, edition))];
-                binding.ReturningDescription = binding.Returning is { } returning ? ActivationDescriptions.Of(returning, table, edition) : null;
+                Describe(binding);
             }
+        // A class with several methods of one name asks each of them itself, an imported class's among them (OoClassSymbol.UniversalSearches).
+        foreach (var method in classes.SelectMany(c => c.Symbol.UniversalSearches).SelectMany(search => search.Methods))
+            if (method.Binding is { FormalDescriptions: null } binding && !binding.Formals.Any(f => f.ByValue)) Describe(binding);
         foreach (var files in units.Select(static u => u.Data.Files).Concat(classes.SelectMany(static c => new[] { c.Data.Files, c.FactoryData.Files })))
             foreach (var file in files.Declared)
                 if (file.IsExternal) file.SelectFingerprint = FileEntryIdentity.Of(file, edition);
+
+        void Describe(OoMethodBinding binding)
+        {
+            binding.FormalDescriptions = [.. binding.Formals.Select(f => ActivationDescriptions.OfFormal(f, table, edition))];
+            binding.ReturningDescription = binding.Returning is { } returning ? ActivationDescriptions.Of(returning, table, edition) : null;
+        }
     }
 
     /// <summary>The classes and interfaces of a RAISING phrase, each resolved by its name in the group's class table: an entry

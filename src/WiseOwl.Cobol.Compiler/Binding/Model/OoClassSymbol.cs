@@ -470,16 +470,33 @@ public sealed class OoClassSymbol
     /// §2002:9.3.5): this class being the runtime class, the first class of its <see cref="Lineage"/> that is neither
     /// <paramref name="containing"/> nor a subclass of it and defines <paramref name="key"/> in the half, or null. In a lineage of
     /// single superclasses this is the containing class's superclass's method whatever the runtime class; a lineage that reaches
-    /// another arm before it can answer otherwise.</summary>
+    /// another arm before it can answer otherwise. The entry serves the invocations that bind the containing class's superclass's
+    /// method (<see cref="SuperEntryDefault"/>), so a method of another resolution signature is passed over (§2023:9.3.6).</summary>
     public OoMethodSymbol? SuperSearchAnswer(OoClassSymbol containing, ExternalizedMethodName key, bool factory)
     {
+        string? signature = containing.SuperEntryDefault(key, factory)?.ResolutionSignature;
         foreach (var c in Lineage())
         {
             if (c.Lineage().Contains(containing, ReferenceEqualityComparer.Instance)) continue;   // the containing class or a subclass
-            if (c.OwnMethod(key, factory) is { } m) return m;
+            if (c.OwnMethod(key, factory) is { } m && (signature is null || m.ResolutionSignature == signature)) return m;
         }
         return null;
     }
+
+    /// <summary>⛔ THE NAMES THIS CLASS'S OWN UNIVERSAL DISPATCH ANSWERS: for each, the methods of the name it asks, in the order §2023:9.3.6
+    /// inspects them (<see cref="MethodRoster.Candidates"/>). Any other name is answered by the dispatch below it, the inherited class's.
+    /// Written once every body has bound, by <c>OoClassTable.ResolveSuperCalls</c>, which makes each method reachable from this class's
+    /// own type; <c>OoClassTable.UniversalAnswer</c> says which names those are.</summary>
+    public IReadOnlyList<(bool Factory, IReadOnlyList<OoMethodSymbol> Methods)> UniversalSearches => _universalSearches;
+    private readonly List<(bool Factory, IReadOnlyList<OoMethodSymbol> Methods)> _universalSearches = [];
+
+    /// <summary>Record one universal search (see <see cref="UniversalSearches"/>).</summary>
+    internal void RecordUniversalSearch(bool factory, IReadOnlyList<OoMethodSymbol> methods) => _universalSearches.Add((factory, methods));
+
+    /// <summary>The method-names of one half of this class's lineage whose answer this class can change: every name when it has several
+    /// superclasses, else the names it declares itself.</summary>
+    public IEnumerable<ExternalizedMethodName> NamesAnsweredHere(bool factory) =>
+        (_superclasses.Count > 1 ? Lineage() : [this]).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey).Distinct();
 
     /// <summary>The method THIS class's own definition declares under <paramref name="name"/> in one half (§2023:11.4), its superclasses
     /// not searched, or null: the one step every roster walk takes per class. Read through <see cref="MethodRoster"/>

@@ -100,12 +100,8 @@ internal static class OverrideResolver
                         + $" ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR3", "§2023:11.7.3 SR3", y2014: "§2014:11.7.2 SR3")})");
                 continue;
             }
-            if (!m.HasOverride)
-                edition.Removed(DiagnosticCatalog.RedefinitionWithoutOverride.Code,
-                    $"class '{sym.DisplayName}': {kind}method '{m.SourceName}' redefines a method inherited from "
-                    + $"'{baseM.Owner.DisplayName}' without the OVERRIDE attribute ("
-                    + edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR4a", "§2023:11.7.3 SR4a", y2014: "§2014:11.7.2 SR4a")
-                    + " — an inherited method may be redefined only with OVERRIDE; add OVERRIDE to the METHOD-ID paragraph)");
+            // Where the signature decides, whether this is a redefinition is asked once every formal is described (CheckSignatures).
+            if (!m.HasOverride && !ResolvesBySignature(edition)) ReportRedefinition(sym, m, baseM, edition);
             if (baseM.IsFinal)
                 edition.Error(DiagnosticCatalog.FinalMethodOverridden,
                     $"class '{sym.DisplayName}': {kind}method '{m.SourceName}' overrides '{baseM.Owner.DisplayName}'."
@@ -115,6 +111,64 @@ internal static class OverrideResolver
                         y2014: "§2014:11.7.2 SR3 / §2014:11.7.3 GR3")
                     + ")");
             m.OverrideOf = baseM;
+        }
+    }
+
+    /// <summary>COBOL0837: <paramref name="m"/> redefines the inherited method <paramref name="inherited"/> without OVERRIDE.</summary>
+    private static void ReportRedefinition(OoClassSymbol sym, OoMethodSymbol m, OoMethodSymbol inherited, EditionContext edition) =>
+        edition.Removed(DiagnosticCatalog.RedefinitionWithoutOverride.Code,
+            $"class '{sym.DisplayName}': {(m.IsFactory ? "factory " : "")}method '{m.SourceName}' redefines a method inherited from "
+            + $"'{inherited.Owner.DisplayName}' without the OVERRIDE attribute ("
+            + edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR4a", "§2023:11.7.3 SR4a", y2014: "§2014:11.7.2 SR4a")
+            + " — an inherited method may be redefined only with OVERRIDE; add OVERRIDE to the METHOD-ID paragraph)");
+
+    /// <summary>Whether the edition resolves a method by its signature (§2014:9.3.6, §2023:9.3.6) and so relates an OVERRIDE to a method of
+    /// the same signature (§2014:11.7.2 SR3, §2023:11.7.3 SR3), or by the method-name alone (§2002:9.3.5, §2002:11.6.2 SR3).</summary>
+    private static bool ResolvesBySignature(EditionContext edition) =>
+        DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, edition.DialectLevel);
+
+    /// <summary>Write the resolution signature of every method of the table's classes (<see cref="OoMethodSymbol.ResolutionSignature"/>): run by
+    /// <c>BinderDriver</c> once every restricted pointer names its prototype (a USAGE clause's TO phrase is part of the signature) and
+    /// before any signature is compared or any body binds. COBOL-2002 has none (§2002:9.3.5 asks the name alone).</summary>
+    public static void DescribeSignatures(OoClassTable table, EditionContext edition)
+    {
+        if (!ResolvesBySignature(edition)) return;
+        foreach (var cls in table.ClassDefinitions.Concat(table.CopySources).Concat(table.ImportedClasses).Append(table.StandardBase))
+            foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
+                if (m.Binding is { } binding)
+                    m.ResolutionSignature = string.Join(";", binding.Formals.Select(f => ActivationDescriptions.SignatureOf(f.Item, edition.Edition)))
+                        + (binding.Returning is { } returning ? " returning " + ActivationDescriptions.SignatureOf(returning, edition.Edition) : "");
+    }
+
+    /// <summary>⛔ OVERRIDE BY SIGNATURE, WHERE THE EDITION HAS ONE. §2023:11.7.3 SR3 (§2014:11.7.2 SR3): "If the OVERRIDE phrase is specified,
+    /// there shall be a method with the same method resolution signature as the method declared by this method definition defined in a
+    /// superclass"; SR4 a): without it, "no inherited method shall have the same method resolution signature". So a method whose
+    /// parameters or returning item are described by other clauses than those of every inherited method of its name (a returning item
+    /// of a subclass, a group opposite a <c>PIC X(n)</c>) is a method of its own: it is declared without OVERRIDE, and SR9 alone relates
+    /// it to the inherited one. A pair SR9 refuses draws that one diagnostic (<see cref="OoConformance.ValidateOverrideSignatures"/>,
+    /// which runs before this). COBOL-2002 relates the two by name (§2002:11.6.2 SR3, SR4 a)), which <see cref="ResolveOverrides"/> asks.</summary>
+    public static void CheckSignatures(OoClassTable table, SourceMap sources, EditionContext edition)
+    {
+        if (!ResolvesBySignature(edition)) return;
+        foreach (var sym in table.ClassDefinitions.Concat(table.CopySources))
+        {
+            if (sym.FormalBaseName is not null) continue;   // the superclass is each expansion's (ResolveOverrides)
+            foreach (var m in sym.Methods.Concat(sym.FactoryMethods))
+            {
+                if (m.OverrideOf is not { } inherited) continue;
+                using var atMethod = edition.At(sources.Of(m));
+                var same = sym.Lineage().Skip(1).Select(c => c.OwnMethod(m.RosterKey, m.IsFactory))
+                    .FirstOrDefault(b => b is not null && b.ResolutionSignature == m.ResolutionSignature);
+                if (!m.HasOverride && same is not null) ReportRedefinition(sym, m, same, edition);
+                if (!m.HasOverride || same is not null) continue;
+                if (OoConformance.MethodConformanceMismatches(table, edition.Edition, m, inherited, "", sym.Name, inherited.Owner.Name).Any()) continue;
+                edition.Error(DiagnosticCatalog.OverrideWithoutInheritedMethod,
+                    $"class '{sym.DisplayName}': {(m.IsFactory ? "factory " : "")}method '{m.SourceName}' specifies OVERRIDE but no superclass "
+                    + $"defines a method with the same method resolution signature: a parameter or the returning item of '{inherited.Owner.DisplayName}'."
+                    + $"'{inherited.SourceName}' is described by other clauses ("
+                    + edition.Edition.CiteRuleFrom2014("§2014:11.7.2 SR3; §2014:9.3.5.2 6)", "§2023:11.7.3 SR3; §2023:9.3.5.3 6)")
+                    + "). A method of another signature is declared without OVERRIDE, and method resolution then binds the one an invocation matches");
+            }
         }
     }
 

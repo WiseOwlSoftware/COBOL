@@ -179,4 +179,12 @@ public sealed record OoMethodSymbol
     /// complete; the SIGNATURE conformance (§2023:9.3.8.2) validates right after
     /// (<see cref="OoConformance.ValidateOverrideSignatures"/>).</summary>
     public OoMethodSymbol? OverrideOf { get; set; }
+
+    /// <summary>⛔ WHAT METHOD RESOLUTION DISTINGUISHES THIS METHOD BY, BESIDE ITS NAME: the clauses of its parameters and returning
+    /// item that make up the method resolution signature (§2023:9.3.5.3 items 3 to 6, §2014:9.3.5.2), as one canonical text, equal
+    /// for two methods of one name exactly when they have the same signature. Empty at COBOL-2002, whose resolution asks the name
+    /// alone (§2002:9.3.5), so that two methods of one name are the same method to it. Written by
+    /// <c>OverrideResolver.DescribeSignatures</c> once every formal is described and before any body binds; read by
+    /// <see cref="MethodRoster.Candidates"/>.</summary>
+    public string ResolutionSignature { get; internal set; } = "";
 }

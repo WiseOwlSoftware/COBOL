@@ -325,8 +325,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    group opposite an elementary alphanumeric item of no fewer bytes, a pair 3 e) never matches. Such a pair is legal source
    (kb/Work PB7491): it compiles with the advisory COBOL9508, and the statement raises EC-OO-METHOD in place of the
    activation (`BoundInvoke.NoMatch`; `OoEmitter.EmitInstanceInvoke` asks GR5's null test, then
-   `ActivationMatch.NoMatchingMethod`), the universal switch's answer for the same pair; method names are unique per class (D9)
-   and an override has its method's signature, so no other method could match. `--conformance-checking off`
+   `ActivationMatch.NoMatchingMethod`), the universal switch's answer for the same pair, when no other method of the name matches
+   ("Method resolution" below). `--conformance-checking off`
    (§2023:4.2.2) suppresses the refusal half alone: the match is a run-time rule, so a nonconforming invocation compiled
    with the checking off raises EC-OO-METHOD too (kb/Work PB7520). The same split covers the other match rules:
    `OoBinder.ContentArgumentVerdict` asks a BY CONTENT / BY VALUE argument's §2023:14.8.2.3.3 conformance and then rules 4 / 5
@@ -501,13 +501,13 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
 
 ### D7. Method attributes: instance methods are `virtual` by default; OVERRIDE→`override`; FINAL→`sealed override` (FINAL root → non-virtual); FACTORY methods → `virtual`/`override` members of the per-class FACTORY SINGLETON class, NEVER C# `static` (factory invocation dispatches on the runtime factory class, §2023:9.3.6, and SELF-in-factory is polymorphic, §2023:8.4.3.8.4 GR2 — statics cannot express either). Never emit C# `new`/method-hiding.
 
-**Rationale.** §2023:9.3.6 dispatch is always on the runtime class → virtual by default. §2023:11.7.3 SR4a makes redefining a base signature WITHOUT OVERRIDE a compile error, so COBOL never expresses C# hiding — the mapping stays clean and total.
+**Rationale.** §2023:9.3.6 dispatch is always on the runtime class → virtual by default. §2023:11.7.3 SR4a makes redefining a base signature WITHOUT OVERRIDE a compile error, so COBOL never expresses C# hiding. A method of the same name and another method resolution signature is legal without the phrase and takes the C# slot all the same; what an invocation runs is then "Method resolution"'s answer, not the slot's.
 
 **Rejected alternatives.** Emit non-virtual methods and only mark virtual when overridden somewhere — rejected: requires whole-program analysis to know if a class is ever subclassed and breaks separate compilation; virtual-by-default matches the spec directly.
 
 **CORRECTION (Spec corrections #4).** ABSTRACT is NOT ISO (zero occurrences in the whole spec; CLASS-ID modifiers are only AS/FINAL/INHERITS/USING, :12742-12744; method attributes only OVERRIDE and [IS] FINAL, :12798-12821). ABSTRACT (and STATIC/visibility attributes) are vendor extensions — out of the ISO surface; FACTORY methods emit as `virtual`/`override` members of the FACTORY SINGLETON class (§2023:11.4; brief D11 — NOT C# statics: SELF-in-factory dispatches on the runtime factory, SR4f/GR2), never via a method attribute. If a vendor-dialect ABSTRACT is ever wanted it is a dialect-gated extension, never default 2023 surface.
 
-**Implementation (OVERRIDE/FINAL).** The attributes are live: `METHOD-ID … [OVERRIDE] [IS FINAL]` + `CLASS-ID … [IS FINAL]` parse (spec order; the OVERRIDE token via the XOR-recipe — user word at 85, 0901 ≥2002), and STRICT §2023:11.7 is enforced at pass-1: SR4a redefinition-without-OVERRIDE = **0837** through the ONE `EditionContext.Removed` policy seam (error strict; warning + the name-match inference under `--permissive` — the documented migration leniency); SR3 OVERRIDE-without-a-base-method = **0838**; override of a FINAL method (§2023:11.7.3 SR3 second sentence, §2023:11.7.4 GR3) = **0839**; INHERITS FROM a FINAL class (§2023:11.3.3 SR5, §2023:11.3.4 GR3) is an INHERITS-clause rule = **2791** (one descriptor per rule). Both rosters (instance + factory) take identical rules. Emission is the TOTAL D7 table: override → `override` (`sealed override` when itself FINAL in a non-sealed class); FINAL root method or ANY fresh slot in a FINAL class → NON-virtual; FINAL class → `sealed` (both type halves — the generated `__Create` of a sealed factory is an `override`, never a fresh `virtual`: a `virtual` member in a `sealed` type is Roslyn **CS0549** on emitted code, the trap the table exists for, guarded by the oo_override_final golden). SR2/SR8 (no attributes in method PROTOTYPES) is enforced by the interface machinery (see below).
+**Implementation (OVERRIDE/FINAL).** The attributes are live: `METHOD-ID … [OVERRIDE] [IS FINAL]` + `CLASS-ID … [IS FINAL]` parse (spec order; the OVERRIDE token via the XOR-recipe — user word at 85, 0901 ≥2002), and STRICT §2023:11.7 is enforced at pass-1: SR4a redefinition-without-OVERRIDE = **0837** through the ONE `EditionContext.Removed` policy seam (error strict; warning + the name-match inference under `--permissive` — the documented migration leniency); SR3 OVERRIDE-without-a-base-method = **0838** (from 2014 the base method has the same signature: both rules are then asked by `OverrideResolver.CheckSignatures`, once every formal is described); override of a FINAL method (§2023:11.7.3 SR3 second sentence, §2023:11.7.4 GR3) = **0839**; INHERITS FROM a FINAL class (§2023:11.3.3 SR5, §2023:11.3.4 GR3) is an INHERITS-clause rule = **2791** (one descriptor per rule). Both rosters (instance + factory) take identical rules. Emission is the TOTAL D7 table: override → `override` (`sealed override` when itself FINAL in a non-sealed class); FINAL root method or ANY fresh slot in a FINAL class → NON-virtual; FINAL class → `sealed` (both type halves — the generated `__Create` of a sealed factory is an `override`, never a fresh `virtual`: a `virtual` member in a `sealed` type is Roslyn **CS0549** on emitted code, the trap the table exists for, guarded by the oo_override_final golden). SR2/SR8 (no attributes in method PROTOTYPES) is enforced by the interface machinery (see below).
 
 **Implementation (INTERFACE-ID / IMPLEMENTS / PROPERTY).** INTERFACE-ID (§2023:11.5/§2023:11.6) is live end-to-end.
 GRAMMAR: `interfaceDefinition` (an alternative of `compilationGroup`, superset-parsed and introduction-gated post-bind
@@ -536,7 +536,7 @@ no implicit conversion to the universal class, CS0266). The OVERRIDE of a method
 universal class, BASE's runtime members, or a class-name) by one whose result crosses as an INTERFACE (an interface-name
 or a carried class) has no C# covariant spelling either (CS0508), so `OoSignatureNodes.ReturnProjection` keeps the overridden
 method's projected return type and the method converts at the `return` (every
-`ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance`). EMISSION: `public interface
+`ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance` and `pb7811_interface_return_covariance`). EMISSION: `public interface
 IFOO [: BASES]` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
 cross-unit CONTENT conversions qualify `{IFACE}._P_n`) + the prototypes' signatures through the ONE
 `OoSignatureNodes` builder (shared with class methods and adapters — the no-drift rule); the instance base
@@ -666,6 +666,64 @@ implementing one interface, polymorphic dispatch through an interface-typed refe
 
 **Rejected alternatives.** Name-mangle each method by its full COBOL resolution signature (e.g. M__9_4) to keep distinct C# methods — rejected for v1: unidiomatic output and unneeded by the corpus; keep as the documented escape hatch if a future program needs overloading.
 
+### Method resolution: one search, asked at compile time and at run time
+
+**The algorithm** (§2014:9.3.6 and §2023:9.3.6; the 2023 text adds only the ALIGNED clause to the clauses compared). An invocation binds
+the method the class of the object at run time gives it: the factory half for a factory object, the instance half otherwise.
+
+1. The method of the name in the class of the object, when it is an exact match.
+2. Otherwise the first inherited class whose method is an exact match: each superclass in the order of the INHERITS phrase, and before the
+   next one its own superclasses, each class once (`OoClassSymbol.Lineage`).
+3. Otherwise the class of the object, when its method matches.
+4. Otherwise the first inherited class, in the same order, whose method matches.
+5. When an argument is a literal, 3 and 4 again without the no-truncation requirement.
+6. Otherwise EC-OO-METHOD.
+
+SUPER runs the same steps over a restricted set of classes (§2023:8.4.3.8.4 GR3, GR4). An interface is never searched: the object's class is.
+A match is match rules 1 to 7. An exact match adds the three criteria, and "a method invocation is considered to match exactly if all
+parameters match exactly": an argument passed by reference or omitted always does, one passed by content or by value does when it is
+described as its formal is, an alphanumeric, boolean or national literal counts as an item with no PICTURE clause (a group's description),
+and a numeric literal as an unedited DISPLAY item of its digits, sign and decimal point. The returning item takes part in the match, and in
+the exactness only between two methods of one class.
+
+COBOL-2002 asks the name alone (§2002:9.3.5): the class of the object, then the inherited classes in the same order. What the bound method's
+description refuses is then EC-OO-UNIVERSAL, not a reason to search on (§2002:14.8.22.3 GR7c). `DialectBehavior.MethodResolutionBySignatureMatch`
+is the switch.
+
+What the text leaves open: "each inherited class upward in the hierarchy of inheritance" does not say whether a superclass's own superclasses
+come before the next superclass; the depth-first reading is the documented one (docs/conformance 5/A.4.10 item 1). Two methods of one name
+in ONE class (parametric polymorphism) is the optional facility the compiler declines (COBOL0822), so the preference among them is never asked.
+The exact-match criteria are not part of that facility: they decide between classes.
+
+**When a lineage has two methods of one name.** Two superclasses that each define it, or a subclass that declares one of another method
+resolution signature. §2014:11.7.2 SR3 and §2023:11.7.3 SR3 give an OVERRIDE the signature of the method it overrides (the clauses of each
+parameter and of the returning item, §2023:9.3.5.3 6)), so a returning item of a subclass, or a group opposite a `PIC X(n)`, is not an override
+there: it is declared without the phrase (SR4 a)), conforms by SR9, and is a second method of the name. COBOL-2002 relates the two by name
+(§2002:11.6.2 SR3). `OoMethodSymbol.ResolutionSignature` is the signature (`ActivationDescriptions.SignatureOf`, empty at 2002),
+`OverrideResolver.CheckSignatures` the rule: COBOL0838 for an OVERRIDE with no method of its signature, COBOL0837 for a redefinition of the same
+signature without the phrase.
+
+**One implementation.** `MethodRoster.Candidates` gives the methods an invocation can bind, in search order, less any whose signature an earlier
+one has; `MethodRoster.Resolve` states the steps. Its askers:
+
+- **A typed INVOKE, SELF, SUPER and an inline invocation** (`OoBinder.OoBindSearchedInvoke`). How the invocation meets a method is asked by binding
+  it against that method silently (`EditionContext.Probing`): `BoundInvoke.NoMatch` says none, `BoundInvokeArg.MatchesExactly` exact or not. The
+  method selected for the described class is bound. A class of the compilation an object of which the receiver may reference, and which has
+  several candidates, is resolved too (`BoundInvoke.RuntimeClasses`): where its answer is not what C# dispatch of the bound call runs, the
+  statement tests the object for it, a subclass first, and invokes its method.
+- **A universal INVOKE** (`OoClassTable.UniversalAnswer`, `OoUniversalDispatch.CobolInvokeMembers`). Every argument is passed by reference, so each is an
+  exact match and the first method that matches is the answer. The object's class asks its candidates in order in one switch section.
+
+A lineage with one candidate, which is every lineage of a single superclass whose redefinitions are overrides, takes no search and no test.
+
+**Reaching the method.** `OverrideOf` stays the C# relation: a method takes the slot of the first inherited method of its name whatever its signature,
+because C# has one slot of a name and parameter types. Where the method selected is not the one in the object's slot
+(`OoClassSymbol.SelfCallReach`), the call names the method's own body, its SUPER target (`BoundInvoke.Reach`, `OoClassTable.RecordTarget`;
+Hard problems, "SUPER: the selected method's body").
+
+**Known limit** (kb/Work PB7812): a subclass compiled in a later module that adds a second candidate is not known to the typed calls of the module
+compiled before it. A universal INVOKE has no such limit, because the object's own class answers it.
+
 ### D10. Universal/dynamic INVOKE → a virtual `object? __CobolInvoke(string name, object?[] args)` on CobolObject; each class overrides with a switch over its method roster.
 
 **Rationale.** A method-name-in-a-data-item or a universal `object?` receiver cannot bind statically; a per-class generated switch is reflection-free and AOT/WASM-safe, and the literal-typed path stays the fast direct call.
@@ -763,10 +821,12 @@ word mapping (`CobolObject.NormalizeMethodName`) the INVOKE literal (bind time) 
 §2023:8.3.2.2 1) maps a universal method-name "to the externalized name of the method to be invoked", the same roster
 key the typed path resolves by, so `METHOD-ID M2 AS "MixedExt"` answers `"MixedExt"` and not `"M2"`.
 A UNIVERSAL reference emits as **`CobolObject?`** (CobolObject IS the
-runtime universal type, GR2b defers non-COBOL interop, no cast at dispatch sites). Roster rule: cases only
-for methods the type DECLARES that are NOT overrides (the base's case + C# virtual dispatch delivers
-overrides — proven by oo_universal_inherit's DERIVED-VOICE); an absent or non-matching name chains base — the chain IS §2023:9.3.6;
-zero non-override methods ⇒ no override emitted; BOTH type halves get switches (a universal can hold a
+runtime universal type, GR2b defers non-COBOL interop, no cast at dispatch sites). Which names a type has a
+section for is `OoClassTable.UniversalAnswer`'s: a method that overrides nothing; a name with several candidates, asked in resolution
+order ("Method resolution" above); and an override the section below would ask by another method's words, because its descriptions
+differ (COBOL-2002 overrides by name) or it does not check EC-OO-UNIVERSAL alike. Any other override is delivered by the
+inherited section and C# virtual dispatch (oo_universal_inherit's DERIVED-VOICE). An absent or non-matching name chains base;
+a type with no section ⇒ no override emitted; BOTH type halves get switches (a universal can hold a
 factory object). Box forms are CANONICAL BY DESCRIPTION (each side's storage form is computed independently
 per unit, so "box per your own storage" would desync): a string-carried item → string; a zoned numeric → the display
 IMAGE string (the FormatDisplay/StoreDisplay overload pair bridges native↔image on each side independently); another

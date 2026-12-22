@@ -1,15 +1,14 @@
       *>--- conformance-case
       *> id: g2mid01-override-same-name-superclass
-      *> rules: [2002-SR-11.6.2-3, 2014-GR-9.3.5.1-p1, 2014-SR-9.3.9-p3,
-      *>    2014-GR-9.3.9-p2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-11.6.2-3]
+      *> accept: [2002]
       *> source-format: fixed
       *>---
       *> §2002:11.6.2 SR3 - "If the OVERRIDE phrase is specified, there
       *> shall be a method with the same name as the method declared by
       *> this method definition defined in a superclass. The method in
       *> the superclass shall not be defined with the FINAL clause."
-      *> 2002 asks the NAME only (2023 asks the method resolution
+      *> 2002 asks the NAME only (2014 and 2023 ask the method resolution
       *> signature). Two legal OVERRIDEs, each naming a non-FINAL method
       *> of the direct superclass:
       *>  - G2MIDY's WHO OVERRIDE overrides G2MIDX's WHO, same interface;
