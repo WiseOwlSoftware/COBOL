@@ -352,6 +352,7 @@ WiseOwl.Cobol.Runtime.ConformanceClauses.UniversalInvoke.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthGeneral.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthGroups.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthMatching.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.MethodMatch.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthConformance.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthSignature.get -> string!
 WiseOwl.Cobol.Runtime.CorrectlyRoundedAttribute
@@ -1470,7 +1471,7 @@ readonly WiseOwl.Cobol.Runtime.VarImageMode.ByReference -> bool
 static WiseOwl.Cobol.Runtime.AcceptSource.DeviceNumeric(in WiseOwl.Cobol.Runtime.NumProfile receiver, int size, bool commaMode) -> System.Int128
 static WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeSenderOf(string? category) -> WiseOwl.Cobol.Runtime.FigurativeSender?
 static WiseOwl.Cobol.Runtime.ActivationCategory.OfFigurative(WiseOwl.Cobol.Runtime.FigurativeSender sender) -> string!
-static WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
+static WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationMatch.NoMatchingMethod(string! method, string! reason) -> void
 static WiseOwl.Cobol.Runtime.ActivationSignature.InterfaceDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
