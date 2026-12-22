@@ -1,0 +1,170 @@
+{
+ "$comment": [
+  "The 2023 paragraphs after a rule that the PDF measurement cannot place (measure_margin_levels.py: not found or ambiguous), and one it places wrongly, each read on the rendered page (scripts/render-spec-page.py --edition 2023 <page>) and recorded here by hand with its page and the evidence read there (decision PB5448 point 4), as margin-readings-2002.json records 2002's.",
+  "Keyed as the margin-level data is (clause, digest, order). 'read' is 'level 0' (a margin paragraph of the clause, a unit) or 'continues the rule' (printed at the rule's indent or deeper, or not printed as a paragraph of its own). measure_margin_levels.py --write records each in margin-levels-2023.json, and refuses a reading whose paragraph is gone or is measured."
+ ],
+ "readings": [
+  {
+   "clause": "7.3.3",
+   "follows": "SR5",
+   "digest": "0b7f65f68e4f",
+   "order": 0,
+   "page": 84,
+   "read": "continues the rule",
+   "evidence": "the transcription's own note, printed nowhere: p84 prints rule 5 (three lines) and then rule 6 at once"
+  },
+  {
+   "clause": "8.8.1.2",
+   "follows": "GR4",
+   "digest": "c1364574abce",
+   "order": 0,
+   "page": 206,
+   "read": "continues the rule",
+   "evidence": "the transcription's own note, printed nowhere: p206 prints the last rows of Table 3 and, in the table's last cell, \"The letter 'P' indicates ...\"; then rule 5"
+  },
+  {
+   "clause": "8.8.2",
+   "follows": "SR6",
+   "digest": "c0608aa3b7e6",
+   "order": 0,
+   "page": 213,
+   "read": "continues the rule",
+   "evidence": "the transcription's own note, printed nowhere: p213 prints rule 6 and Table 4, whose two-level header the note describes"
+  },
+  {
+   "clause": "12.3.8.3",
+   "follows": "SR6",
+   "digest": "a6fae919a1cf",
+   "order": 0,
+   "page": 335,
+   "read": "continues the rule",
+   "evidence": "p335 item b) of rule 6: its label prints at the rule's hanging indent, under a), its text one level deeper (the text layer gives the label a line of its own, so no line opens with it)"
+  },
+  {
+   "clause": "14.9.10.4",
+   "follows": "GR15",
+   "digest": "f1eca897be0a",
+   "order": 0,
+   "page": 637,
+   "read": "continues the rule",
+   "evidence": "p637 'When the file sharing conflict condition exists ...:' prints at rule 15's hanging indent, its items a) to c) under it; the page prints item b) \"The valu62'\", which the transcription corrects, so the opening words differ"
+  },
+  {
+   "clause": "14.9.13.3",
+   "follows": "SR10",
+   "digest": "9c25774fa7ba",
+   "order": 0,
+   "page": 650,
+   "read": "continues the rule",
+   "evidence": "corrects a measured level 0: p650 \"The letter 'Y' indicates a permissible combination.\" is the last cell of Table 15, inside its border, and the table's left edge puts it 0.3 pt from the block's margin; it is the key of the table rule 10 names (the 2002 and 2014 transcriptions hold it as the table's last row)"
+  },
+  {
+   "clause": "14.9.25.3",
+   "follows": "SR10",
+   "digest": "c0608aa3b7e6",
+   "order": 0,
+   "page": 696,
+   "read": "continues the rule",
+   "evidence": "the transcription's own note, printed nowhere: p696 prints Table 16, whose two-level header the note describes, and then the label FORMAT 2 and rule 11"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "0406c05bff7c",
+   "order": 0,
+   "page": 767,
+   "read": "continues the rule",
+   "evidence": "p767 under rule 2 a) 1. a.: '—the EC-BOUND-SUBSCRIPT ...' prints at the text of item a. (+70 pt, four levels in); the same words print one level in under rule 3 (p769)"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "2c8782f824f6",
+   "order": 0,
+   "page": 768,
+   "read": "continues the rule",
+   "evidence": "p768, first line: under rule 2 a) 1. a., at the text of item a. (+70 pt)"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "919db28dee54",
+   "order": 0,
+   "page": 768,
+   "read": "continues the rule",
+   "evidence": "p768 under rule 2 a) 1. b., at the text of item b. (+70 pt)"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "6ed0acea298c",
+   "order": 0,
+   "page": 768,
+   "read": "continues the rule",
+   "evidence": "p768 under rule 2 a) 1. b., at the text of item b. (+70 pt)"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "919db28dee54",
+   "order": 1,
+   "page": 768,
+   "read": "continues the rule",
+   "evidence": "p768 under rule 2 a) 2. a., at the text of item a. (+70 pt)"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "6ed0acea298c",
+   "order": 1,
+   "page": 768,
+   "read": "continues the rule",
+   "evidence": "p768 under rule 2 a) 2. a., at the text of item a. (+70 pt)"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "919db28dee54",
+   "order": 2,
+   "page": 768,
+   "read": "continues the rule",
+   "evidence": "p768 under rule 2 a) 3. b., at the text of item b. (+70 pt)"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "6ed0acea298c",
+   "order": 2,
+   "page": 768,
+   "read": "continues the rule",
+   "evidence": "p768 under rule 2 a) 3. b., at the text of item b. (+70 pt)"
+  },
+  {
+   "clause": "15.67.3",
+   "follows": "AR1",
+   "digest": "881144d2d1dc",
+   "order": 0,
+   "page": 923,
+   "read": "continues the rule",
+   "evidence": "p923 'or' prints at rule 1's hanging indent between its two formats, and 'where' and its list at the same indent or deeper after the second; the format between them is no text"
+  },
+  {
+   "clause": "15.68.3",
+   "follows": "AR4",
+   "digest": "0d9914f897b8",
+   "order": 0,
+   "page": 926,
+   "read": "continues the rule",
+   "evidence": "p926 the second format of rule 4 a), a display printed right of the block's margin at the top of the page after 'or' (p925)"
+  },
+  {
+   "clause": "15.69.3",
+   "follows": "AR1",
+   "digest": "4b5713db4420",
+   "order": 0,
+   "page": 928,
+   "read": "continues the rule",
+   "evidence": "the transcription's own note, printed nowhere: p928 prints the format of rule 1 and 'where' with its list, then rules 2 to 5"
+  }
+ ]
+}
