@@ -1,10 +1,12 @@
       *>--- conformance-case
       *> id: 2014-GR-11_7_3-5-legal
-      *> rules: [2014-GR-11.7.3-5]
-      *> accept: [2014]
+      *> rules: [2014-GR-11.7.3-5, GR-11.7.4-5, 2002-GR-11.6.3-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> The same rule at the other editions: 2002 11.6.3 GR5, 2023
+      *> 11.7.4 GR5.
       *> §2014:11.7.3 GR5 (METHOD-ID paragraph). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

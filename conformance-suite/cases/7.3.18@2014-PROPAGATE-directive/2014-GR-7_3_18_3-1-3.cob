@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: 2014-GR-7_3_18_3-1-3
-      *> rules: [2014-GR-7.3.18.3-1]
-      *> accept: [2014]
+      *> rules: [2014-GR-7.3.18.3-1, GR-7.3.21.4-1,
+      *>    2002-GR-7.2.17.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> The same rules at the other editions: 2002 7.2.17.3, 2023
+      *> 7.3.21.4.
       *> §2014:7.3.18.3 GR1 (PROPAGATE directive). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
