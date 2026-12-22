@@ -1300,10 +1300,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         int mode = 0;   // 0 = both leading+trailing (r3), 1 = LEADING (r1), 2 = TRAILING (r2)
         bool sawKeyword = false, sawAll = false;
         var operands = new List<BoundOperand>();
+        const string Trim2014 = "argument-1 [LEADING|TRAILING]";   // §2014:15.89.1; argument-2 is 2023's (§2023:15.96.2)
         BoundExpr Malformed(string why)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION TRIM takes argument-1 [LEADING|TRAILING] "
-                + "[argument-2]…, in that order (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.96.2") + $") — {why}");
+            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION TRIM takes "
+                + ctx.Edition.Edition.Choose(Trim2014, "argument-1 [LEADING|TRAILING] [argument-2]…", Trim2014, Trim2014) + ", in that order (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.96.2") + $") — {why}");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION TRIM");
         }
         foreach (var a in argCtxs)
@@ -2570,10 +2571,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         if (operands.Count != 1)
         {
+            string format = IntrinsicCitations.Rule(ctx.Edition.Edition, isByte ? "§2023:15.14.2" : "§2023:15.50.2");
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid,
                 $"FUNCTION {sig.Name} takes "
                 + ctx.Edition.Edition.Choose("argument-1 (§1985:IV.4.3.8.3.3 SR1; §1989:A.2.19.1)",
-                    $"argument-1 [PHYSICAL] ({IntrinsicCitations.Rule(ctx.Edition.Edition, isByte ? "§2023:15.14.2" : "§2023:15.50.2")})")
+                    $"argument-1 [PHYSICAL] ({format})", y2002: $"argument-1 ({format})",   // the phrase is 2014's (§2002:15.39.1, §2014:15.46.1)
+                    y2014: $"argument-1 [PHYSICAL] ({format})")
                 + $"; {operands.Count} operand argument(s) given");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         }
@@ -3321,9 +3324,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // NUMVAL-C('USD1,234.56' ANYCASE) names it as argument-2 — reading it as the keyword would refuse
         // conforming source (or, before the keyword's edition gate, swallow the operand). A not-yet-introduced word
         // that NO declaration names keeps its keyword reading, so the edition gate ("requires COBOL-2002") still
-        // answers. ReservedWords.AdmitsAsKeyword is the ONE "introduced after this edition" predicate: a word an
-        // older edition reserved and this one dropped (PHYSICAL at 2023) stays the keyword in its own position even
-        // when a data item shares the spelling (pb124_keyword_positions).
+        // answers. ReservedWords.AdmitsAsKeyword is the ONE "introduced after this edition" predicate: from the
+        // edition that introduced it a word stays the keyword in its own position even when a data item shares the
+        // spelling (PHYSICAL, which no edition reserves; pb7732_length_of_item_named_physical).
         if (bareName && word is not null
             && !WiseOwl.Cobol.Editions.ReservedWords.AdmitsAsKeyword(word, ctx.Edition.Edition.Year)
             && ctx.Symbols.DeclaresDataName(word, ctx.ActiveScope))
