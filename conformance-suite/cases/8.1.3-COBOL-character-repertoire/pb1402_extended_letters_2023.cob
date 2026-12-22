@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1402_extended_letters_2023
-*> rules: [GR-8.1.3.2-3, GR-8.1.3.2-4, DOC-A.1-20]
+*> rules: [GR-8.1.3.2-3, GR-8.1.3.2-4, DOC-A.1-20, GR-8.1.3.1-p2]
 *> accept: {from: 2023}
 *> requires: [A.4.6]
 *> source-format: free

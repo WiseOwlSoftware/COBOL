@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_5_3-p1-legal
-      *> rules: [2002-SR-8.4.5.3-p1]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.5.3-p1, SR-8.4.6.4-p1, SR-8.4.6.4-p5]
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> §2002:8.4.5.3 p1 (Scope of names). An output test: the program

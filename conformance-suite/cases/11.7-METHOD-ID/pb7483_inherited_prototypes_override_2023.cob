@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7483_inherited_prototypes_override_2023
-      *> rules: [SR-11.7.3-9]
+      *> rules: [SR-11.7.3-9, SR-8.4.6.4-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

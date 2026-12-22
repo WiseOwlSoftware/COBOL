@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.5-p6",
+ "rule-digest": "5f8532993638",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder; src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#NearestDeclaring",
+ "test-ref": "conformance:cases/13.18.27-GLOBAL/pb4454_contained_io_on_global_file_clause_operands; conformance:cases/13.18.27-GLOBAL/pb4454_global_file_operand_beside_intermediate_same_name",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.5: RELATIVE KEY, RECORD DEPENDING, LINAGE, FILE STATUS and SORT operands of a global file resolve in the declaring element (pb4454; resolution in the contained program stops compilation). Probed with same-named local items in the contained program, a global ODO and report CONTROL, SOURCE and SUM: the declaring element's items are used; that shadowing arm is probe only."
+}

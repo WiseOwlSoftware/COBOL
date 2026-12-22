@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb511_external_as_name
 *> rules: [SR-8.3.2.2-L3.2, GR-13.18.22.4-4, GR-13.18.22.4-5, FMT-13.4.5.2, FMT-13.16.2,
-*>    FMT-13.18.22.2, 2002-GR-13.16.20.3-3]
-*> accept: [2002]
+*>    FMT-13.18.22.2, 2002-GR-13.16.20.3-3, GR-8.3.2.2-p8]
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

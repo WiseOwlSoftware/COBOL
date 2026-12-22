@@ -2,8 +2,8 @@
 *> id: pb64t6_locale_edit_rules
 *> rules: [GR-13.18.40.4-17, GR-13.18.40.4-18, GR-13.18.40.5-9,
 *>    GR-13.18.40.5-10, GR-13.18.40.5-12, GR-13.18.40.5-13,
-*>    GR-13.18.40.5-15]
-*> accept: [2002]
+*>    GR-13.18.40.5-15, GR-8.2.1-p2, GR-8.2.2-p1, GR-8.2.2-T1]
+*> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

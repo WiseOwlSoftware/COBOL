@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb64t1_set_locale_categories
 *> rules: [GR-14.6.6-1, GR-14.6.6-3, GR-14.9.39.4-22, GR-14.9.39.4-23, GR-14.9.39.4-25,
-*>    2002-GR-14.8.35.3-19, 2002-GR-14.8.35.3-20, 2002-GR-14.8.35.3-22]
-*> accept: [2002]
+*>    2002-GR-14.8.35.3-19, 2002-GR-14.8.35.3-20, 2002-GR-14.8.35.3-22,
+*>    GR-8.2.1-p2]
+*> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

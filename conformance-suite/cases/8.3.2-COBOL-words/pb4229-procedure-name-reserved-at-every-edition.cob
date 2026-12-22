@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4229-procedure-name-reserved-at-every-edition
-      *> rules: [SR-8.3.2.1-1]
+      *> rules: [SR-8.3.2.1-1, SR-8.3.2.4.1-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---
