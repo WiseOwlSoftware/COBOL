@@ -1702,7 +1702,7 @@ def derivation_batch(a: argparse.Namespace) -> int:
         if not cells:   # a located location the read contradicts: nothing to write
             refused.append({"rule-id": d.rule_id, "slice": d.slice, "reasons": [f"{r}: {x}" for r, x in problems]})
             continue
-        entry = section / f"{conformance_source.file_name(cells[0])}.md"
+        entry = section / f"{cells[0]}.md"
         text = conformance_source.with_frontmatter({"cells": cells}, "")
         if entry.exists() and entry.read_text(encoding="utf-8") != text:
             problems.append(("register row differs", f"{entry.relative_to(repo).as_posix()} holds another determination"))

@@ -227,7 +227,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 - **NOT-EOP-FOOTING-1985** (documented non-support): 1985: a WRITE carrying only NOT END-OF-PAGE that prints into the footing area does not transfer
 - **WRITE-WITHOUT-ADVANCING** (documented non-support): a WRITE without the ADVANCING phrase is an explicit AFTER ADVANCING 1 LINE in every state &gt; of the device, and a file supports vertical positioning when its description carries a LINAGE clause or the…
-- **A.4.13** (Annex A.4, optional module): Claimed
+- **A.4.13** (Annex A.4, optional module): REWRITE FILE and WRITE FILE
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it
 - **1985-GR-VII.4.7.4-15** (a COBOL-85 rule not supported): [§1985:VII.4.7.4 GR15](../../../../standard/1985/section-vii/#vii-4-7-4-gr15)
 

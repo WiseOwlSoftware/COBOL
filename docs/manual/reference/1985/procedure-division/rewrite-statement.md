@@ -141,7 +141,7 @@ END-REWRITE ends the scope of the statement ([§1985:VII.4.5.4 GR9](../../../../
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-FIXED-REWRITE-SIZE** (determination): the size of the record a sequential REWRITE releases through a record description shorter than a Format 1 file's integer-1, per edition
-- **A.4.13** (Annex A.4, optional module): Claimed
+- **A.4.13** (Annex A.4, optional module): REWRITE FILE and WRITE FILE
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it
 - **DRV-1985-GR-III.2-p169** (signed derivation): definitional
 

@@ -10,7 +10,7 @@ and section 11 of the 2002 Annex B.3.
 for the item, whose anchor `docs/CONFORMANCE.md#<rule-id>` is computed from it (`tests/version-matrix/inventory-schema.json`,
 `kinds.DOC.anchor-template`). One row per item.
 
-⚙ **A SHARED DISPOSITION NAMES ITS SECTION 2 ROW** (`15`, or a range such as `28–30`), and says how the 2014 item differs where it
+⚙ **A SHARED DISPOSITION NAMES ITS SECTION 2 ROW** (`DOC-A.3-15`), and says how the 2014 item differs where it
 does. A row with `—` in `Shares` carries a disposition of its own: **Claimed**, **Not claimed** or **N/A**, as section 2 uses them.
 
 ⚙ `python scripts/doc_audits.py --check` (`scripts/docchecks/register.py`) holds every row to the 2014 catalog and to section

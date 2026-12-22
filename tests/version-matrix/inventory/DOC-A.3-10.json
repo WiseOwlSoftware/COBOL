@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.3-10",
  "rule-digest": "ec973d3a0f36",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-10; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#Apply",
+ "test-ref": "conformance:cases/11.9.11-INTERMEDIATE-ROUNDING/pb1510_intermediate_rounding_nearest_even_tie; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_prohib; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_away; conformance:cases/11.9.11-INTERMEDIATE-ROUNDING/pb1510_intermediate_rounding_truncation_signed_tail",
+ "editions": "2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 10. Claimed for the standard-decimal intermediate item. NEAREST-EVEN (TIE lines), PROHIBITED (EC-SIZE-TRUNCATION line) and NEAREST-AWAY-FROM-ZERO are each observable.",
  "enumerates": "none"
 }
