@@ -1668,7 +1668,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                             ? " — a reference-modified argument has no PICTURE clause (ISO "
                               + ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.3.3 GR6", "§2023:8.4.3.3.4 GR6",
                                   y2014: "§2014:8.4.2.3.3 GR6") + "), so BY "
-                              + "REFERENCE it conforms only to an alphanumeric group formal of no more bytes; pass it BY "
+                              + "REFERENCE it conforms only to an alphanumeric group formal of no more bytes, or to a bit or national group formal of the same number of positions; pass it BY "
                               + "CONTENT (ISO §2023:9.3.6 match rule 4 d)) or describe the formal as a group"
                             : ""));
                     return null;
