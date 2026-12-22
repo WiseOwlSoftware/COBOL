@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.33",
+ "rule-digest": "5e6f11f30c1a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.6.13.1.3-Fatal-exception-conditions/GR-14_6_13_1_6-T13_33",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-FLOW-GLOBAL-EXIT Fatal: GR-14_6_13_1_6-T13_33 prints 'FLOW EC-FLOW-GLOBAL-EXIT' and no 'NOT FATAL' after it (§2023:14.6.13.1.3 GR5)."
+}
