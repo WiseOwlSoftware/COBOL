@@ -10887,16 +10887,16 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL7282 — a data-name names an external record and also an item subordinate to an external record.
     /// §2023:8.4.2.1: "The same name shall not be used both as the name of an external record and as the name of any other
-    /// external data item described in the run unit." (§1985:IV.4.3.8.1 SR4 bounds it to the programs contained within or
+    /// external data item described in the run unit." (§1985:IV.4.3.8.1 p2 bounds it to the programs contained within or
     /// containing the program that describes the record.)</summary>
     public static readonly DiagnosticDescriptor ExternalRecordNameNotUnique = new(
         "COBOL7282", "external-record-name-not-unique", DiagnosticSeverity.Error,
         "A data-name is the name of an external record and also the name of another external data item. §2023:8.4.2.1: "
         + "\"The same name shall not be used both as the name of an external record and as the name of any other external data "
-        + "item described in the run unit.\" §1985:IV.4.3.8.1 SR4 limits the 1985 rule to the programs contained within or "
+        + "item described in the run unit.\" §1985:IV.4.3.8.1 p2 limits the 1985 rule to the programs contained within or "
         + "containing the program which describes that external data record. The rule is about the declarations, so an item "
         + "no statement references is refused too.",
-        "ISO §2023:8.4.2.1; §1985:IV.4.3.8.1 SR4");
+        "ISO §2023:8.4.2.1; §1985:IV.4.3.8.1 p2");
 
     /// <summary>COBOL7735 — two source elements of one compilation group describe one external record differently.
     /// §1985:X.4.5.4 GR2: "the records must define the same number of standard data format characters"; §2002:13.16.20.3 GR4 and

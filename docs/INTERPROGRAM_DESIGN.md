@@ -121,10 +121,12 @@ and two outermost programs may share the declared word under different `AS` lite
 so it lives with the group's other run-unit rules and not in the per-element GLOBAL screen (`DataBinder.ScreenGlobalNameUniqueness`,
 COBOL6862): `ExternalRecordNameRules.Check`, at the end of the group bind beside `ExternalFileConnectorRules.Check`. §2023:8.4.2.1:
 *"The same name shall not be used both as the name of an external record and as the name of any other external data item described in
-the run unit."* Two descriptions of one external record share a name (that is the EXTERNAL clause), so what it refuses is an external
-record's name reused for an item subordinate to an external record, in the same source element or another. **The reach is the
+the run unit."* What it refuses is an external record's name reused for an item subordinate to an external record or for another
+external record (a record is a data item), in the same source element or another. Two descriptions of ONE external record share a name
+(that is the EXTERNAL clause) and are legal: records of one external file connector, and working-storage records of one externalized
+name. The name is the data-name, not the externalized one, so one data-name under two `AS` literals is refused (PB7730). **The reach is the
 edition's**: below COBOL-2002 the text is *"any program contained within or containing the program which describes that external data
-record"* (§1985:IV.4.3.8.1 SR4), so only a program and its containers and containees are compared; from COBOL-2002 it is the run unit,
+record"* (§1985:IV.4.3.8.1 p2), so only a program and its containers and containees are compared; from COBOL-2002 it is the run unit,
 which a compilation group stands for, so every program, and a class's object and factory halves, are compared. Separately compiled
 programs are the run time's (`ExternalTable`).
 
