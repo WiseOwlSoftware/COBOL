@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.3-28",
  "rule-digest": "ef8bb42d6f31",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-28; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#CloseReelUnit; src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs#Table14.Cell",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb1515_io_warning_07_raises_ec",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 28; §2023:14.9.6.4 GR3, Table 14. Partial, named a standard extension: Non-unit cell e, REEL=07 line.",
  "enumerates": "none"
 }

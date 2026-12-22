@@ -15,20 +15,20 @@ public enum MessageWaitKind
     /// <summary>CONTINUE AFTER MESSAGE RECEIVED: ask once.</summary>
     MessageReceived,
 
-    /// <summary>CONTINUE AFTER n SECONDS, n already evaluated by <see cref="CobolTiming.Interval(double)"/>'s rule (whole seconds, at most <see cref="CobolTiming.MaxSeconds"/>, -1 for a value below zero); zero and a negative value ask once.</summary>
+    /// <summary>CONTINUE AFTER n SECONDS, n already evaluated by <see cref="CobolTiming.IntervalMilliseconds(double)"/>'s rule (whole milliseconds, at most <see cref="CobolTiming.MaxSeconds"/>, -1 for a value below zero); zero and a negative value ask once.</summary>
     Seconds,
 }
 
 /// <summary>How long a RECEIVE waits for a message (§2023:14.9.31.4 GR2).</summary>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
-public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds)
+public readonly record struct MessageWait(MessageWaitKind Kind, long Milliseconds)
 {
     internal static readonly MessageWait Forever = new(MessageWaitKind.Forever, 0);
     internal static readonly MessageWait Poll = new(MessageWaitKind.MessageReceived, 0);
 
     /// <summary>True when the RECEIVE asks once and never waits.</summary>
-    internal bool AsksOnce => Kind == MessageWaitKind.MessageReceived || (Kind == MessageWaitKind.Seconds && Seconds <= 0);
+    internal bool AsksOnce => Kind == MessageWaitKind.MessageReceived || (Kind == MessageWaitKind.Seconds && Milliseconds <= 0);
 }
 
 /// <summary>
@@ -83,7 +83,7 @@ public static class AsyncMessaging
     /// <summary>RECEIVE (§2023:14.9.31.4): <paramref name="capacity"/> is identifier-1's maximum length in character positions, or <see cref="UnboundedCapacity"/>.</summary>
     [GeneratedCodeCallable]
     public static MessageOutcome Receive(MessageTag from, int capacity, MessageWait wait, string checking) =>
-        Outcome(RunUnit.Current.Messaging.Receive(from, capacity, wait), checking, lessThanZero: wait.Kind == MessageWaitKind.Seconds && wait.Seconds < 0);
+        Outcome(RunUnit.Current.Messaging.Receive(from, capacity, wait), checking, lessThanZero: wait.Kind == MessageWaitKind.Seconds && wait.Milliseconds < 0);
 
     /// <summary>The slots a message carries beside its image (§2023:14.9.38.4 GR4 - "The message contains the content of" identifier-1; DOC-A.1-212; docs/rearchitecture/
     /// DESIGN-message-control.md section 4.4): one for every message tag that is not NULL in <paramref name="area"/> - an elementary message tag, or a

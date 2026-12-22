@@ -89,8 +89,7 @@ public static class ExceptionCatalog
     internal const string DataIncompatible = "EC-DATA-INCOMPATIBLE";
 
     // ⛔ THE EC-MCS NAMES THE MESSAGE CONTROL PROTOCOL SPEAKS (docs/rearchitecture/DESIGN-message-control.md design 2.4). Spelled once, here, so
-    // the runtime's frames and results name them by constant: this file is the declaration, which EcRaiseSiteRegistryDriftTests does not count as a raise
-    // site. A statement raises them only when slice S4 declares them on EcBinder's NodeKindRaises and retires their DeclinedRaiseSites rows.
+    // the runtime's frames and results name them by constant. The SEND and RECEIVE rows of StatementRaiseDeclarations.NodeKindRaises declare them.
     internal const string McsNoServer = "EC-MCS-NO-SERVER";
     internal const string McsNoRequester = "EC-MCS-NO-REQUESTER";
     internal const string McsInvalidTag = "EC-MCS-INVALID-TAG";

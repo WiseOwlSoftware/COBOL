@@ -204,7 +204,7 @@
     ],
     "standard-binary-only": {
       "verdict": "DOCUMENTED-NON-SUPPORT",
-      "decision": "kb/Work PB198 — ARITHMETIC IS STANDARD-BINARY is declined (owner protocol 2026-08-30); docs/CONFORMANCE.md §2 row 2.",
+      "decision": "kb/Work PB198 — ARITHMETIC IS STANDARD-BINARY is declined (owner protocol 2026-08-30); docs/CONFORMANCE.md DOC-A.3-2.",
       "$selector": [
         "A rule is SOLELY conditioned on standard-binary arithmetic when it names that MODE and names no other",
         "arithmetic mode. Both halves must be about the MODE, not the words:",
@@ -900,7 +900,7 @@
       "the method's removal: a witness that names a thing the code no longer holds passed because prose said so."
     ],
     "anchored-files": {
-      "docs/CONFORMANCE.md": "^(DOC-A\\.1-[0-9]+|2002-DOC-B\\.[13]-[0-9]+|2014-DOC-A\\.(?:[13]-[0-9]+|4-p3|4\\.[0-9]+-[0-9]+)|4\\.2\\.16|A\\.4(?:\\.[0-9]+)?)$"
+      "docs/CONFORMANCE.md": "^(DOC-A\\.[13]-[0-9]+|2002-DOC-B\\.[13]-[0-9]+|2014-DOC-A\\.(?:[13]-[0-9]+|4-p3|4\\.[0-9]+-[0-9]+)|4\\.2\\.16|A\\.4(?:\\.[0-9]+)?)$"
     }
   },
 

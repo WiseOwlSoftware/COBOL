@@ -459,9 +459,9 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   condition cannot outlive the operation that named it. Everything downstream is unchanged: the name is
   masked by the same per-statement `__mask` (EC-I-O-LINAGE is in `IoMaskNames`, appended — the order is
   a compile-time integer and is APPEND-ONLY), selected by the same F1/F3 tiers, and defaulted by the same
-  `IsFatalIoStatus` arm. **⚠ The other two non-status EC-I-O names, EC-I-O-EOP and EC-I-O-EOP-OVERFLOW
-  (§2023:14.9.51.4 GR27a, are still never set to exist** — they have no mask bit and no raise site; the
-  channel they would use now exists.
+  `IsFatalIoStatus` arm. The other two non-status EC-I-O names, EC-I-O-EOP and EC-I-O-EOP-OVERFLOW
+  (§2023:14.9.51.4 GR27a), take the same channel: the connector names the condition of the end-of-page arm the WRITE took
+  (`LinageControl`), and the WRITE's END-OF-PAGE phrase takes precedence over it (GR27 b to d).
 - **WITH LOCATION (§2023:15.30.3 RV1 choice):** without the LOCATION phrase this implementation saves NO location
   information — EXCEPTION-LOCATION returns one space, EXCEPTION-STATEMENT 63 spaces. With it, the bind-time
   pre-rendered "element; paragraph[ OF section]; line" string and the Table-12 statement name travel on the

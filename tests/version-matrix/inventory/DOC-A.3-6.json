@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.3-6",
  "rule-digest": "d86845f452a0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-6; src/WiseOwl.Cobol.Runtime/IO/TransactionControl.cs#TransactionControl",
+ "test-ref": "conformance:cases/14.9.36-ROLLBACK/pb3338_apply_commit_rollback",
+ "editions": "2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 6. Claimed. The AFTER ROLLBACK COUNT and RECORD 2 ABSENT lines change if commit and rollback break. What ROLLBACK does to a file opened or closed since the COMMIT is judged by the rows of §2023:14.9.36.4.",
  "enumerates": "none"
 }
