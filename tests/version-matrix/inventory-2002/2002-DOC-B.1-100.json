@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-DOC-B.1-100",
  "rule-digest": "11a13ac59484",
- "verdict": "CONFORMS",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
  "code-location": "src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#ObjectComputerEmit; docs/CONFORMANCE.md#2002-DOC-B.1-100",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb373_object_computer_name_inert",
- "notes": "§2002:B.1 item 100 (§2002:12.2.5 GR2 optional, documented if provided). docs/conformance/10/2002-DOC-B.1-100.md points to DOC-A.1-127: not provided, the name selects no configuration. pb373 (accept 2002) run at --std 2002 MATCH: output changes if a computer-name selected anything."
+ "notes": "Optional item, not provided (kb/Work PB280 Q1: an optional item whose determination is 'Not provided' is DOCUMENTED-NON-SUPPORT). §2002:12.2.5.3 GR2; the entry shares DOC-A.1-127: a computer-name selects no configuration. pb373_object_computer_name_inert at --std 2002 would print other lines if a name selected anything."
 }

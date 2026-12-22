@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-137",
  "rule-digest": "0199c4dcdf6f",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-137; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearchAll; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitAllScan",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-137; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearchAll; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#AllScan",
  "test-ref": "conformance:cases/14.9.37-SEARCH/pb447_search_all_index_stays_in_table",
- "notes": "Own verdict from the read lineage-reads-2002/u-35.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-170, witnessed at 2002 by the cases test-ref names. The read: Both SEARCH formats identical (NEXT SENTENCE in both); GR9 identical. Witness runs at 2002. Cited: §2002:B.1; §2002:14.8.34.3 GR9."
+ "notes": "Own verdict from the read lineage-reads-2002/u-35.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-170, witnessed at 2002 by the cases test-ref names. The read: Both SEARCH formats identical (NEXT SENTENCE in both); GR9 identical. Witness runs at 2002. Cited: §2002:B.1; §2002:14.8.34.3 GR9. retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitAllScan (the member the row named is not in the tree; the new code-location names the member that does the work now)"
 }
