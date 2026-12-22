@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1402_basic_letters_case_2002
-*> rules: [2002-GR-8.1.2.1-1, 2002-GR-8.1.2.1-3]
-*> accept: [2002]
+*> rules: [2002-GR-8.1.2.1-1, 2002-GR-8.1.2.1-3, 2014-GR-8.1.2-p2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> §2002:8.1.2.1 GR1 - the implementor maps the COBOL character repertoire to coded character

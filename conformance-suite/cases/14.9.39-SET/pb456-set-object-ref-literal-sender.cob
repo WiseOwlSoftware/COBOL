@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb456-set-object-ref-literal-sender
-*> rules: [SR-14.9.39.3-8, SR-14.9.39.3-9]
+*> rules: [SR-14.9.39.3-8, SR-14.9.39.3-9, 2014-SR-14.9.35.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.63.2-6",
+ "rule-digest": "1a17e064c48a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs#CobolIntrinsics.NumvalCLocaleDec",
+ "test-ref": "conformance:cases/15.68.3-Argument-rules/pb64t6_numvalc_locale; conformance:cases/15.55@2002-NUMVAL-C-FUNCTION/2002-AR-15_55_2-6",
+ "notes": "Using the non-locale monetary format changes the parenthesized negative, international currency and EC-LOCALE-MISSING lines."
+}

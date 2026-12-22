@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb145_round_trunc
-      *> rules: [GR-8.8.1.5.2-1, GR-8.8.1.5.2-3]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.8.1.5.2-1, GR-8.8.1.5.2-3, 2014-GR-8.8.1.5.1-1,
+      *>    2014-GR-11.9.9.2-4, 2014-GR-8.8.1.5-p1]
+      *> accept: {from: 2014}
       *> requires: [A.3-1, A.3-3, A.3-10]
       *> source-format: fixed
       *>---

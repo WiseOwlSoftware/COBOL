@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-set-sr12c2-self-narrowing
-      *> rules: [SR-14.9.39.3-12]
+      *> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12]
       *> source-format: fixed
       *> portable: unverified
       *>---

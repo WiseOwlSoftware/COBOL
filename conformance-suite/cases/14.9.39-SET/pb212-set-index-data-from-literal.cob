@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb212-set-index-data-from-literal
-*> rules: [SR-14.9.39.3-3]
+*> rules: [SR-14.9.39.3-3, 2014-SR-14.9.35.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

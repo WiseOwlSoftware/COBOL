@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.54.3-2",
+ "rule-digest": "ec3d675ffc23",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindAlgebraicFold",
+ "test-ref": "conformance:cases/15.58.3-Argument-rules/l1_lowest_algebraic_value_rule",
+ "notes": "Any other lowest value changes a line (S999=-999, unsigned 0)."
+}

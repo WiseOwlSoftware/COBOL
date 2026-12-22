@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: currency-sign-r23-string-digit
-*> rules: []
+*> rules: [2014-SR-12.3.6.2-23]
 *> source-format: free
 *> portable: unverified
 *>---

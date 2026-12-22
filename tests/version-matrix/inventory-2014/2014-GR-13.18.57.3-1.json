@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.57.3-1",
+ "rule-digest": "539bff3f1020",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType",
+ "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-excluded-clauses; conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-global-not-carried; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-GR-13_16_55_3-1",
+ "notes": "§2014:13.18.57.3 GR1. Description coded in place, level-number, name, GLOBAL, SELECT WHEN and TYPEDEF excluded (excluded-clauses REC/LEN/V lines; global-not-carried refusal). Alignment excluded: probe only (an ALIGNED bit type applied after a bit item packs into the same byte, G=1 against H=2)."
+}

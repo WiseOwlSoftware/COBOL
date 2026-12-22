@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_divide_quotient_remainder_standard_decimal
-*> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7]
+*> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7, 2014-GR-8.8.1.5.2-p1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

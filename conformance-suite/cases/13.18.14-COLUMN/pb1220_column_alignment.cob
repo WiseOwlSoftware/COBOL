@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb1220_column_alignment
 *> rules: [SR-13.18.14.3-9, GR-13.18.14.4-6, GR-13.18.14.4-9, FMT-13.18.14.2, 2002-FMT-13.16.14.1,
-*>    2002-GR-13.16.14.3-6, 2002-GR-13.16.14.3-9]
-*> accept: [2002]
+*>    2002-GR-13.16.14.3-6, 2002-GR-13.16.14.3-9, 2014-GR-13.18.14.3-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

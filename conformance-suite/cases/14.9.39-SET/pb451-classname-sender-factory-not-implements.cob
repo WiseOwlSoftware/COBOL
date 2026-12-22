@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb451-classname-sender-factory-not-implements
-*> rules: [SR-14.9.39.3-11]
+*> rules: [SR-14.9.39.3-11, 2014-SR-14.9.35.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

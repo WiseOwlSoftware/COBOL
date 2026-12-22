@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: a42-special-names-cursor
 *> rules: [SR-12.3.7.3-1, SR-12.3.7.3-4, SR-12.3.7.3-29, SR-12.3.7.3-30,
-*>    GR-12.3.7.4-15, GR-12.3.7.4-16, DOC-A.1-45]
+*>    GR-12.3.7.4-15, GR-12.3.7.4-16, DOC-A.1-45, 2014-SR-12.3.6.2-1,
+*>    2014-SR-12.3.6.2-4, 2014-SR-12.3.6.2-29, 2014-SR-12.3.6.2-30]
 *> source-format: free
 *> portable: unverified
 *>---

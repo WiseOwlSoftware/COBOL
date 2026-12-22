@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb252_mod_rem_standard_decimal
-*> rules: [RV-15.4.1-L2.1]
+*> rules: [RV-15.4.1-L2.1, 2014-GR-8.8.1.5-p1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

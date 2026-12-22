@@ -2,8 +2,9 @@
 *> id: intrinsics_test_validators
 *> rules: [RV-15.90.4-1, RV-15.91.4-1, RV-15.93.4-1, FMT-15.91.2, FMT-15.93.2, FMT-15.94.2,
 *>    FMT-15.90.2, 2002-FMT-15.73.1, 2002-RV-15.73.3-1, 2002-FMT-15.74.1, 2002-RV-15.74.3-1,
-*>    2002-FMT-15.75.1, 2002-FMT-15.76.1]
-*> accept: [2002]
+*>    2002-FMT-15.75.1, 2002-FMT-15.76.1, 2014-RV-15.86.3-1,
+*>    2014-RV-15.87.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:15.90 TEST-DATE-YYYYMMDD / §2023:15.91 TEST-DAY-YYYYDDD / §2023:15.93 TEST-NUMVAL / §2023:15.94 and NUMVAL-C

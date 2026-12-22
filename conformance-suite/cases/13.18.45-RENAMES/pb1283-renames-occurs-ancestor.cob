@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1283-renames-occurs-ancestor
-*> rules: [SR-13.18.45.3-3]
+*> rules: [SR-13.18.45.3-3, 2014-SR-13.18.45.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

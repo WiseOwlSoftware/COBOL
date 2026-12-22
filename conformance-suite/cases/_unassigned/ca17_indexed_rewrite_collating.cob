@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ca17_indexed_rewrite_collating
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-GR-14.9.33.3-24]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

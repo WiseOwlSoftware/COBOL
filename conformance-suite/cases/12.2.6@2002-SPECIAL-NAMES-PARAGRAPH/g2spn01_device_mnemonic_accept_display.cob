@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2spn01_device_mnemonic_accept_display
-      *> rules: [2002-SR-12.2.6.2-7]
-      *> accept: [2002]
+      *> rules: [2002-SR-12.2.6.2-7, 2014-GR-8.3.1.1.1.16-p1,
+      *>    2014-GR-8.3.1.1.2.4-p1, 2014-SR-12.3.6.2-7,
+      *>    2014-SR-12.3.6.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

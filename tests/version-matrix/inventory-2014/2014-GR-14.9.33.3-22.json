@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.33.3-22",
+ "rule-digest": "4541e90fedf4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/pb5579_indexed_write_rewrite_keys_2002; conformance:cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key",
+ "notes": "§2014:14.9.33.3 GR22 governs REWRITE on an indexed file in random or dynamic access. The connector replaces by the prime key and answers '23' when no record has it. A break would change pb5579's R1 '23' line, or which record l1c26 replaces."
+}

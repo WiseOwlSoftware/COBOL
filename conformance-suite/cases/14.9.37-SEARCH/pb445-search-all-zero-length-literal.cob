@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb445-search-all-zero-length-literal
-*> rules: [SR-14.9.37.3-13]
+*> rules: [SR-14.9.37.3-13, 2014-SR-14.9.34.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: l1c19_national_literal_quotes_class
       *> rules: [SR-8.3.3.5.3-3, GR-8.3.3.5.4-2, 2002-SR-8.3.1.2.4.2-3,
-      *>    2002-GR-8.3.1.2.4.3-2]
-      *> accept: [2002]
+      *>    2002-GR-8.3.1.2.4.3-2, 2014-SR-8.3.1.2-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

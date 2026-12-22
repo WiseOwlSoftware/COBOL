@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_search_all_duplicate_keys
-*> rules: [GR-14.9.37.4-7]
-*> accept: [2002, 2023]
+*> rules: [GR-14.9.37.4-7, 2014-GR-14.9.34.3-7]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:14.9.37.4 GR7 — "If both conditions specified in General

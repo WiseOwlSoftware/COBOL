@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: ec_bound_overflow
-*> rules: [GR-8.5.1.9.6-1, GR-13.18.38.4-17]
+*> rules: [GR-8.5.1.9.6-1, GR-13.18.38.4-17, 2014-GR-8.5.1.6.3-p4]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

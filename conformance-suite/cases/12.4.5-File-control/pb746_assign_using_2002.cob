@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb746_assign_using_2002
-*> rules: [SR-12.4.5.2-7, GR-12.4.5.3-3, GR-14.9.27.4-26, DOC-A.1-73, 2002-GR-12.3.4.3-3]
-*> accept: [2002]
+*> rules: [SR-12.4.5.2-7, GR-12.4.5.3-3, GR-14.9.27.4-26, DOC-A.1-73, 2002-GR-12.3.4.3-3,
+*>    2014-GR-14.9.26.3-26]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 1989:2023 §2023:14.9.27.4 GR26 -> §2023:12.4.5.3 GR3b at the phrase's INTRODUCING edition, 2002. The ASSIGN

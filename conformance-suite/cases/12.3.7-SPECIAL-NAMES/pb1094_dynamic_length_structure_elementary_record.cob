@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1094_dynamic_length_structure_elementary_record
-      *> rules: [GR-12.3.7.4-18, GR-12.3.7.4-19]
+      *> rules: [GR-12.3.7.4-18, GR-12.3.7.4-19, 2014-GR-12.3.6.3-18]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1145-method-header-redefines-formal
-*> rules: [SR-14.2.2-1, SR-14.2.2-5, SR-14.2.2-6]
+*> rules: [SR-14.2.2-1, SR-14.2.2-5, SR-14.2.2-6, 2014-SR-14.2.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

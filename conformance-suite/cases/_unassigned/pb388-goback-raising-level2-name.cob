@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb388-goback-raising-level2-name
-      *> rules: []
+      *> rules: [2014-SR-14.9.17.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb346_read_retry_record_conflict_2014
-*> rules: [GR-14.9.30.4-9]
+*> rules: [GR-14.9.30.4-9, 2014-GR-14.7.8.2-4]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

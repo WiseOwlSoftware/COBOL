@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb5718_numval_family_31_digits_standard
       *> rules: [2002-AR-15.54.2-1, 2002-AR-15.54.2-2, 2002-AR-15.55.2-7,
-      *>     2002-AR-15.56.2-2, 2002-RV-15.75.3-1, 2002-RV-15.76.3-1]
-      *> accept: [2002]
+      *>     2002-AR-15.56.2-2, 2002-RV-15.75.3-1, 2002-RV-15.76.3-1,
+      *>    2014-AR-15.62.2-3, 2014-AR-15.64.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5718 - under ARITHMETIC IS STANDARD the NUMVAL family

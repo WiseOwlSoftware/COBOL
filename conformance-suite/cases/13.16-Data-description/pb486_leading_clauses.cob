@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb486_leading_clauses
-*> rules: [SR-13.16.3-4, SR-13.18.44.3-1]
-*> accept: [2002]
+*> rules: [SR-13.16.3-4, SR-13.18.44.3-1, 2014-SR-13.16.2-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

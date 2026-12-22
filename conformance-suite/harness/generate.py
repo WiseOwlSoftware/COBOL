@@ -348,16 +348,16 @@ class Inputs:
             return lineage.spanned(ed, self.schema) if credited else [ed.spelling]
         return self.schema.split(self.rows[rule_id].get("editions", ""), self.schema.editions_sep)
 
-    def absent_at(self, rules: list[str], editions: Iterable[str]) -> list[tuple[str, str]]:
+    def absent_at(self, rules: list[str], editions: Iterable[str], partly: bool = False) -> list[tuple[str, str]]:
         """The (edition, rule) pairs that a test of `rules` judged at `editions` may not have. A rule of the newest edition's
         catalog exists at every one of them. An older edition's rule speaks for its own band, so a test that several editions
         print in the same words names each edition's rule: every edition has one of the test's rules, and every rule has one
-        of the test's editions."""
+        of the test's editions. In `_unassigned/` (`partly`) an edition may have none: its rule is not assigned yet."""
         judged = list(editions)
         out = []
         for e in judged:
             absent = [r for r in rules if e not in self.band(r)]
-            spoken_for = len(absent) < len(rules)
+            spoken_for = partly or len(absent) < len(rules)
             out += [(e, r) for r in absent if not (spoken_for and r in self.older and set(judged) & set(self.band(r)))]
         return out
 
@@ -1164,7 +1164,7 @@ def check_cases(reader: Reader) -> None:
                 where = f"{m.group('clause')} of {year}" if year else m.group("clause")
                 reader.refuse(rel, 1, f"filed under clause {where}, which none of its rules belongs to (move it to the "
                                       f"clause of its rules; an older edition's rule to its own clause, `<clause>@<year>`)")
-        for e, r in inputs.absent_at(known, case.accept):
+        for e, r in inputs.absent_at(known, case.accept, partly=case.folder == UNASSIGNED):
             reader.refuse(rel, 1, f"accepted at {e}, where {r} does not exist (its band is {','.join(inputs.band(r))})")
         # The construct registry: f(case, V) of VERSION_TEST_MATRIX_DESIGN.md §2.
         # The facilities it stands on (§3.5): the construct rows it declares and the facility of each rule it witnesses.
@@ -1355,13 +1355,16 @@ def _check_band_against_constructs(reader: Reader, case: Case, known: list[str],
     START FIRST/LAST on a RELATIVE file was dated 2014 and its INDEXED and SEQUENTIAL twins 2002, one registry row
     for all three). A band that begins later than EVERY construct the test names is a conservative guess nothing had
     contradicted, or a rule that really arrived later than its construct; the row's `notes` name the construct when
-    it is the second, which is the stated difference this check accepts.
+    it is the second, which is the stated difference this check accepts. An older edition's rule dates nothing: its band is
+    its own edition, whichever edition introduced what it says.
     """
     inputs = reader.inputs
     if not windows:
         return
     latest = placement.introduced(windows, inputs.facilities)
     for r in known:
+        if r in inputs.older:
+            continue
         band = inputs.band(r)
         if not band or int(band[0]) <= latest:
             continue

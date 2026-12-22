@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_3_2_2-L5_1
-      *> rules: [GR-8.3.2.2-L5.1]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.3.2.2-L5.1, 2014-GR-8.3.1.1.1-L5.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.3.2.2 GRL5.1 (COBOL words). An output test: the program

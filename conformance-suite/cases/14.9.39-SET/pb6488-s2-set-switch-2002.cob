@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6488-s2-set-switch-2002
-*> rules: [SR-14.9.39.3-6]
+*> rules: [SR-14.9.39.3-6, 2014-SR-14.9.35.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

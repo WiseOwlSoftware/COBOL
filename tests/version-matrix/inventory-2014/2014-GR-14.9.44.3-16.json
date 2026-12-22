@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-16",
+ "rule-digest": "8d46a03f89f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#StringEmitter.EmitUnstring",
+ "test-ref": "conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/2002-GR-14_8_44_3-16; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_58-2; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_58",
+ "notes": "Not raising or not branching on overflow changes the OVERFLOW and exception lines. Arms: ON OVERFLOW taken, NOT ON ignored: 2002-GR-14_8_44_3-16; condition set to exist: T14_58-2; no phrase continues: T14_58."
+}

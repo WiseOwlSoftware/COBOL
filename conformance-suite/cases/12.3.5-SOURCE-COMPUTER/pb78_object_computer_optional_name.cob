@@ -2,8 +2,8 @@
 *> id: pb78_object_computer_optional_name
 *> rules: [SR-12.3.5.3-1, SR-12.3.6.3-4, GR-12.3.6.4-2, GR-12.3.6.4-3,
 *>    GR-12.3.6.4-6, GR-12.3.6.4-9, GR-12.3.6.4-11, FMT-12.3.5.2,
-*>    FMT-12.3.6.2]
-*> accept: [2002, 2023]
+*>    FMT-12.3.6.2, 2014-SR-12.3.4.2-1, 2014-GR-12.3.5.3-9]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> PB78 - ISO 12.3.6.2: OBJECT-COMPUTER. [computer-name-1] [ | CHARACTER CLASSIFICATION ... | PROGRAM COLLATING

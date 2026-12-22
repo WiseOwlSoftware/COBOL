@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5575-integer-argument-rounded-2014
-*> rules: [RV-15.44.4-1]
+*> rules: [RV-15.44.4-1, 2014-GR-8.8.1.3.1.3.1-p1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb101_alphabet_locale_pcs
-*> rules: [GR-12.3.7.4-7, GR-14.6.6-4]
-*> accept: [2002]
+*> rules: [GR-12.3.7.4-7, GR-14.6.6-4, 2014-GR-12.3.6.3-7]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

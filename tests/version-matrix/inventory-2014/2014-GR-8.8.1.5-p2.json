@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5-p2",
+ "rule-digest": "810046506195",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.FromBinary64",
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb1606_float_item_conversion",
+ "notes": "§2014:8.8.1.5. The implementor's float conversion (exact binary value rounded to 34 digits; docs/conformance D-FLOAT-TO-SDIDI): a shortest-decimal conversion would change pb1606's digit lines."
+}

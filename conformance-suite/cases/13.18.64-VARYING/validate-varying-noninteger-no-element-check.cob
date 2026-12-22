@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: validate-varying-noninteger-no-element-check
-      *> rules: [GR-13.18.64.4-3, GR-13.18.64.4-6]
+      *> rules: [GR-13.18.64.4-3, GR-13.18.64.4-6, 2014-GR-13.18.64.3-6]
       *> accept: {from: 2002}
       *> requires: [A.4.12, A.4.14]
       *> source-format: fixed

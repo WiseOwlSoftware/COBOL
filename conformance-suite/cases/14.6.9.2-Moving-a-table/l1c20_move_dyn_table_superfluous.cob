@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c20_move_dyn_table_superfluous
-      *> rules: [GR-14.6.9.2-1]
+      *> rules: [GR-14.6.9.2-1, 2014-GR-8.5.1.6.3.5-p1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

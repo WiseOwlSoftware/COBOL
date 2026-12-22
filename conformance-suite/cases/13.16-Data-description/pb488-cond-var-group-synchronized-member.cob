@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb488-cond-var-group-synchronized-member
-*> rules: [SR-13.16.3-24]
+*> rules: [SR-13.16.3-24, 2014-SR-13.16.2-24]
 *> source-format: free
 *> portable: unverified
 *>---

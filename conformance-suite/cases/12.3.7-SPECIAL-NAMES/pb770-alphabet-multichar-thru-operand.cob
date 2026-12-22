@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb770-alphabet-multichar-thru-operand
-*> rules: [SR-12.3.7.3-14]
+*> rules: [SR-12.3.7.3-14, 2014-SR-12.3.6.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

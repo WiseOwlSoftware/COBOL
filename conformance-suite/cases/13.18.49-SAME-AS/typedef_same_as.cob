@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: typedef_same_as
-*> rules: [GR-13.18.49.4-1, FMT-13.18.49.2]
-*> accept: [2002]
+*> rules: [GR-13.18.49.4-1, FMT-13.18.49.2, 2014-GR-13.18.49.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

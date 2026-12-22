@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb459_set_index_amount_ec
-*> rules: [GR-14.9.39.4-2, GR-14.9.39.4-3, GR-14.9.39.4-4, DOC-A.1-128]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.39.4-2, GR-14.9.39.4-3, GR-14.9.39.4-4, DOC-A.1-128,
+*>    2014-GR-14.9.35.3-3]
+*> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
 *>---

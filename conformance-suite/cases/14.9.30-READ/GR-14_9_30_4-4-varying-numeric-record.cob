@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: GR-14_9_30_4-4-varying-numeric-record
-      *> rules: [GR-14.9.30.4-4]
+      *> rules: [GR-14.9.30.4-4, 2014-GR-14.9.29.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

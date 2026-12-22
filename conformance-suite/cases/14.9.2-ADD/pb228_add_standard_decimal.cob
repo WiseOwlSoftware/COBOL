@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: pb228_add_standard_decimal
-      *> rules: [GR-14.9.2.4-1, GR-14.9.2.4-2, GR-14.9.2.4-3]
+      *> rules: [GR-14.9.2.4-1, GR-14.9.2.4-2, GR-14.9.2.4-3,
+      *>    2014-GR-14.9.2.3-1, 2014-GR-8.8.1.5-p1,
+      *>    2014-GR-8.8.1.5.2-p1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

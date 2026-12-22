@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-24",
+ "rule-digest": "53e011108aad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitWrite",
+ "test-ref": "conformance:cases/14.9.51-WRITE/pb854_write_eop_exception_conditions; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-23",
+ "notes": "Setting the wrong condition or not transferring control changes the DECL-EOP, DECL-OVF and EOP COUNT lines. Arms: the two exception names: pb854; END-OF-PAGE and NOT END-OF-PAGE: 2002-GR-14_8_47_3-23."
+}

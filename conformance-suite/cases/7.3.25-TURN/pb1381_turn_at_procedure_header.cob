@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1381_turn_at_procedure_header
-*> rules: [GR-7.3.25.4-6, GR-7.3.25.4-8]
-*> accept: [2002]
+*> rules: [GR-7.3.25.4-6, GR-7.3.25.4-8, 2014-GR-7.3.20.3-5]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:7.3.25.4 GR6/GR8 - a >>TURN written between an activated

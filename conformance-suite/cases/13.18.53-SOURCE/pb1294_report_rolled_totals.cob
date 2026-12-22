@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1294_report_rolled_totals
 *> rules: [GR-13.18.53.4-3, SR-13.18.54.3-4, GR-13.18.54.4-6,
-*>    GR-13.18.54.4-7, GR-13.18.54.4-9, GR-13.18.54.4-11]
-*> accept: [2002]
+*>    GR-13.18.54.4-7, GR-13.18.54.4-9, GR-13.18.54.4-11,
+*>    2014-SR-13.18.54.2-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

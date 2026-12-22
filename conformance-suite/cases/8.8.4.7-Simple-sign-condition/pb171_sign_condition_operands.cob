@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb171_sign_condition_operands
-*> rules: [SR-8.8.4.7.3-1, GR-8.8.4.7.4-1]
-*> accept: {from: 2023}
+*> rules: [SR-8.8.4.7.3-1, GR-8.8.4.7.4-1, 2014-SR-8.8.4.1.6.2-1]
+*> accept: {from: 2014}
 *> requires: [A.3-22]
 *> source-format: free
 *>---

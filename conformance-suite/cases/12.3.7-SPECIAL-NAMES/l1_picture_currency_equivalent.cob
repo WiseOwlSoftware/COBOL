@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_picture_currency_equivalent
-      *> rules: [SR-12.3.7.3-20, SR-13.18.40.3-28]
-      *> accept: {from: 2023}
+      *> rules: [SR-12.3.7.3-20, SR-13.18.40.3-28, 2014-SR-12.3.6.2-20,
+      *>    2014-SR-13.18.40.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.40.3 SR28 PICTURE clause — "For floating insertion,

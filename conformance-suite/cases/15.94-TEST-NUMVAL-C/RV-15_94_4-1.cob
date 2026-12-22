@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: RV-15_94_4-1
-      *> rules: [RV-15.94.4-1]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.94.4-1, 2014-RV-15.87.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.94.4 RV1 (TEST-NUMVAL-C function). An output test: the

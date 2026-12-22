@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-6_1_1-p2
-      *> rules: [2002-GR-6.1.1-p2]
-      *> accept: [2002]
+      *> rules: [2002-GR-6.1.1-p2, 2014-GR-6.2.1-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:6.1.1 p2 (Indicators). An output test: the program must

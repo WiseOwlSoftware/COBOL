@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb228_add_corresponding_values
-      *> rules: [GR-14.9.2.4-3]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.2.4-3, 2014-GR-14.9.2.3-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.2.4 GR3 and GR5 - ADD CORRESPONDING under native

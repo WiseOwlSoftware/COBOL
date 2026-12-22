@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb892_operand_activation_resume
-*> rules: [GR-14.9.18.4-1, GR-14.9.33.4-2]
-*> accept: [2002]
+*> rules: [GR-14.9.18.4-1, GR-14.9.33.4-2, 2014-GR-14.9.31.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB892 - a condition a USER-DEFINED FUNCTION propagates

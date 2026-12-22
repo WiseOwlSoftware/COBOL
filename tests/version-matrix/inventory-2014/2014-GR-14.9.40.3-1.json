@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.40.3-1",
+ "rule-digest": "f064122dd6e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#ArithmeticBinder.BindSubtract",
+ "test-ref": "conformance:cases/14.9.44-SUBTRACT/l1_subtract_format1_initial_evaluation; conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/2002-GR-14_8_40_3-1; conformance:cases/14.9.44-SUBTRACT/pb228_subtract_standard_decimal_order",
+ "notes": "Re-evaluating the sum per receiver or changing the operation order changes the C and Z lines. Arms: sum once, each identifier-2: l1_subtract_format1_initial_evaluation; standard arithmetic order: 2002-GR-14_8_40_3-1; standard-decimal: pb228; standard-binary: documented non-support (COBOL0806)."
+}

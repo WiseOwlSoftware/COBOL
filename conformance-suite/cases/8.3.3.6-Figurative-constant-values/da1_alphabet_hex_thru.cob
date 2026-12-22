@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: da1_alphabet_hex_thru
-*> rules: [GR-8.3.3.6.4-7, GR-12.3.7.4-7, GR-12.3.7.4-9]
-*> accept: [2002]
+*> rules: [GR-8.3.3.6.4-7, GR-12.3.7.4-7, GR-12.3.7.4-9,
+*>    2014-GR-12.3.6.3-7, 2014-GR-12.3.6.3-9]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

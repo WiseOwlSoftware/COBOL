@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1493_floating_comment_free
-*> rules: [SR-6.2.3.2-1, GR-6.5-2, GR-6.5-3]
-*> accept: [2002]
+*> rules: [SR-6.2.3.2-1, GR-6.5-2, GR-6.5-3, 2014-GR-6.2.2-T1.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 >>SOURCE FORMAT FREE

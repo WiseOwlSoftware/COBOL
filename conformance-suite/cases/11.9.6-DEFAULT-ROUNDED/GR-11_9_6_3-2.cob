@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-11_9_6_3-2
-      *> rules: [GR-11.9.6.3-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-11.9.6.3-2, 2014-GR-11.9.5.2-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:11.9.6.3 GR2 (DEFAULT ROUNDED clause). An output test:

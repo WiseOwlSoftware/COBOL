@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-search-identifier-1-no-indexed
-      *> rules: [2002-SR-14.8.34.2-1]
+      *> rules: [2002-SR-14.8.34.2-1, 2014-SR-14.9.34.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

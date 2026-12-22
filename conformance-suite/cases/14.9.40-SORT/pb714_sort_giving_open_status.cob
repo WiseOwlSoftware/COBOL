@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb714_sort_giving_open_status
-*> rules: [GR-14.9.40.4-15]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.40.4-15, 2014-GR-14.9.36.3-15]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

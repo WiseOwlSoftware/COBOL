@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1466_numeric_class_stored_image
-*> rules: [GR-8.8.4.4.4-3]
-*> accept: [2002]
+*> rules: [GR-8.8.4.4.4-3, 2014-GR-8.8.4.1.3.3-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

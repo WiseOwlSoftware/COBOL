@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-type-global-not-carried
-      *> rules: [2002-GR-13.16.55.3-1]
+      *> rules: [2002-GR-13.16.55.3-1, 2014-GR-13.18.57.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

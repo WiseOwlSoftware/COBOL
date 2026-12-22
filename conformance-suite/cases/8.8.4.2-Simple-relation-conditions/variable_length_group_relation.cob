@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: variable_length_group_relation
-*> rules: [GR-8.8.4.2.1-13]
+*> rules: [GR-8.8.4.2.1-13, 2014-SR-8.8.4.1.1-12,
+*>    2014-GR-8.5.1.6.3.5.2-p2, 2014-GR-8.5.1.9.1-p1,
+*>    2014-GR-8.8.4.1.1.13-p1, 2014-GR-8.8.4.1.1.13-p2]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified
