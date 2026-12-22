@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.2.1-p5",
+ "rule-digest": "a23beae3609c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#Preprocess; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.3.10-COBOL-WORDS/pb4488_cobol_words_directing_statements_precede_the_directive; conformance:cases/7.2.1-General/GR-7_2_1-p5",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:7.2.1 p5. Step order: step 1 before 4 and step 3 before 4 (pb4488); COPY REPLACING feeding REPLACE, steps 1, 2 and 3 (GR-7_2_1-p5)."
+}

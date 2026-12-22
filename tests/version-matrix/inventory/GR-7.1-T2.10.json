@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.1-T2.10",
+ "rule-digest": "42ae08e09bec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#LeapSecondDirectiveProcessor",
+ "test-ref": "conformance:cases/7.1-General/GR-7_1-T2_10; conformance:cases/7.3.17-LEAP-SECOND/pb65-leap-second-within-unit",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:7.1 table. LEAP-SECOND acts in the compilation stage: in a false path it is not within the unit (T2_10); in a true path inside a unit it is refused (pb65)."
+}
