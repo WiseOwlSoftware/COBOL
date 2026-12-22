@@ -3731,13 +3731,16 @@ public static class DiagnosticCatalog
     /// SOURCE-COMPUTER paragraph says WITH DEBUGGING MODE, written between the parts of a continued literal.
     /// §2023:6.3.5 SR2 lets only comment lines and blank lines stand there; ISO 2023 has no debugging line, so the
     /// choice follows rule 1's precedence to GnuCOBOL 3.2.0, which rejects the program with -fdebugging-line
-    /// ("continuation character expected"). Without the clause the same line is a comment and the literal is joined.</summary>
+    /// ("continuation character expected"). Without the clause the same line is a comment and the literal is joined at COBOL-85; from
+    /// COBOL-2002 on it is refused there too, because the parts of a literal are joined (§2002:6.4 p1) before a debugging line has the
+    /// characteristics of a comment line (§2002:6.2.7 p3).</summary>
     public static readonly DiagnosticDescriptor DebuggingLineBetweenLiteralParts = new(
         "COBOL3473", "debugging-line-between-literal-parts", DiagnosticSeverity.Error,
-        "A debugging line (indicator D or >>D) stands between the parts of a continued literal, and under WITH DEBUGGING MODE "
-        + "it is source, not a comment. ISO §2023:6.3.5 2): \"Comment lines and blank lines may be interspersed among lines "
-        + "containing the parts of a literal\" - a source line may not. Move the debugging line out of the literal, or "
-        + "remove WITH DEBUGGING MODE so that the line is a comment.", "ISO §2023:6.3.5 2)",
+        "A debugging line (indicator D or >>D) stands between the parts of a continued literal. ISO §2023:6.3.5 2): "
+        + "\"Comment lines and blank lines may be interspersed among lines containing the parts of a literal\" - a debugging line "
+        + "may not: under WITH DEBUGGING MODE it is source, and from COBOL-2002 on the parts of a literal are joined before a "
+        + "debugging line without that clause has the characteristics of a comment line. Move the debugging line out of the "
+        + "literal.", "ISO §2023:6.3.5 2)",
         Rule1985: "§1985:IV.7.2.2");
 
     /// <summary>COBOL7060 - a debugging line that begins before the end of the program's OBJECT-COMPUTER paragraph.

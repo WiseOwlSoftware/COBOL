@@ -63,6 +63,14 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// directive is specified on ONE line, so such a line is never a join target.</summary>
     private bool _latestIsDirective;
 
+    /// <summary>The debugging lines written since the latest logical line, while its literal awaited its continuation, that COBOL-2002
+    /// lets no literal be continued past (<see cref="PassOver"/>): each line's slot, program text and place.</summary>
+    private readonly List<PassedDebuggingLine> _passedOver = [];
+
+    /// <summary>A debugging line of <see cref="_passedOver"/>: its slot in <see cref="_lines"/>, its program text, where that begins, and the
+    /// column of its indicator.</summary>
+    private readonly record struct PassedDebuggingLine(int Slot, string Carrier, string ProgramText, TextSite Site, int IndicatorColumn);
+
     /// <summary>Whether the latest logical line ended in a floating literal continuation indicator, so the next line
     /// that is not a comment or blank line is its continuation line (§2023:6.5 GR8), never a line a classifier reads.</summary>
     public bool AwaitsFloatingContinuation => _latest >= 0 && _literal.AwaitsFloating;
@@ -164,7 +172,9 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// after it still continues the literal (GnuCOBOL reads the line as a comment unless
     /// <c>-fdebugging-line</c>). It stays in the output as a logical line of its own, after the line it interrupts, and
     /// is NOTED to the gates: once the unit's WITH DEBUGGING MODE is known, a line that is source there is a source
-    /// line between the parts of a literal, which GnuCOBOL rejects and which is diagnosed (COBOL3473);</item>
+    /// line between the parts of a literal, which GnuCOBOL rejects and which is diagnosed (COBOL3473). From COBOL-2002 on the
+    /// two readings do not differ: the conversion resolves continuation before a debugging line has the characteristics of a
+    /// comment line, so the line is refused whatever the clause says (<see cref="PassOver"/>);</item>
     /// <item>any other debugging line is a new logical line and the join target from now on, so a continuation line
     /// after it continues the debugging line ("continuation of debugging lines is permitted").</item>
     /// </list></summary>
@@ -191,12 +201,76 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         var spans = site.Spans(file, carrier.Length, 0, text.Length - carrier.Length);   // the carrier is written, not read
         if (_latest >= 0 && (_literal.AwaitsFloating || _literal.InLiteral && !_literal.PendingClose))
         {
+            if (gates.ContinuationPrecedesDebuggingMode && PassOver(carrier, programText, site, indicatorColumn, text, spans)) return;
             gates.NoteDebuggingLineBetweenLiteralParts(file, site.Line, indicatorColumn);
             _lines.Add(text);
             _origins.Add(spans);
             return;
         }
         Emit(text, spans, state, isDirective: false);
+    }
+
+    /// <summary>⛔ A DEBUGGING LINE WHERE A LITERAL AWAITS ITS CONTINUATION, FROM COBOL-2002 ON. The logical conversion joins the parts of a
+    /// literal "before the application of replacing and conditional compilation actions" (§2002:6.4 p1), and a debugging line has the
+    /// characteristics of a comment line only "After all COPY and REPLACE statements have been processed" (§2002:6.2.7 p3, §2002:6.3.4 p3).
+    /// So to the conversion it is no comment line, with or without WITH DEBUGGING MODE: it is "the next line that is not a comment line or a
+    /// blank line" (§2002:6.2.4 p5), and the line after it is not the continuation line. It cannot continue the literal of a source line
+    /// either: §2002:6.4 GR5 makes it a new logical line. Hence:
+    /// <list type="bullet">
+    /// <item>a literal a floating indicator continues, on a SOURCE line: the line is refused (COBOL3473). Its text is dropped, so the one
+    /// fault is reported once, and <see cref="ResolvePassedOver"/> reads the next line that holds text;</item>
+    /// <item>a literal a floating indicator continues, on a DEBUGGING line: this line is its continuation line (§2002:6.1.2.1 SR6 is asked of
+    /// it) and joins it, so both are comment without the clause. Under the clause both are source and §2002:6.4 GR5 makes two logical
+    /// lines of them, so the line is noted and refused then;</item>
+    /// <item>a literal left open on a source line, which only a fixed continuation indicator continues: the line is refused when such a
+    /// continuation line follows it (<see cref="ContinueFixed"/>); without one the literal is not closed, which is the lexer's report.</item>
+    /// </list>
+    /// Returns false for a literal left open on a debugging line, which is read as it is below COBOL-2002. <paramref name="text"/> and
+    /// <paramref name="spans"/> are the logical line of its own the debugging line is when nothing refuses it.</summary>
+    private bool PassOver(string carrier, string programText, TextSite site, int indicatorColumn, string text, List<OriginSpan> spans)
+    {
+        bool latestIsDebugging = TextCarrier.DebugLine.IsLine(_lines[_latest]);
+        if (latestIsDebugging && !_literal.AwaitsFloating) return false;
+        var line = new PassedDebuggingLine(_lines.Count, carrier, programText, site, indicatorColumn);
+        _lines.Add(carrier);
+        _origins.Add([site.Span(file, 0, 0)]);
+        if (latestIsDebugging)
+        {
+            gates.NoteDebuggingLineBetweenLiteralParts(file, site.Line, indicatorColumn);
+            ContinueFloating(programText, FirstNonSpace(programText), site, fixedContinuation: false);
+            return true;
+        }
+        if (_literal.AwaitsFloating) gates.OnDebuggingLineBetweenLiteralParts(file, site.Line, indicatorColumn, fixedForm);
+        else
+        {
+            // Not refused yet: the line keeps its text until a fixed continuation line shows that the literal goes on past it.
+            _lines[^1] = text;
+            _origins[^1] = spans;
+        }
+        _passedOver.Add(line);
+        return true;
+    }
+
+    /// <summary>The next line that holds text after debugging lines <see cref="PassOver"/> refused where a floating indicator continues the
+    /// literal. One that begins with the literal's quotation symbol is read as its continuation, past the refused lines. Any other is no
+    /// continuation line and is not reported as one: the first refused line stands where the continuation line belongs, so it is read as
+    /// the continuation when it begins with that quotation symbol, and is reported for not doing so (COBOL2684, §2002:6.1.2.1 SR6)
+    /// when it does not.</summary>
+    private void ResolvePassedOver(char firstCharacter)
+    {
+        if (_passedOver.Count == 0 || !_literal.AwaitsFloating || firstCharacter == _literal.Quote) return;
+        foreach (var line in _passedOver.ToArray())
+        {
+            if (!_literal.AwaitsFloating) return;
+            int first = FirstNonSpace(line.ProgramText);
+            if (line.ProgramText[first] == _literal.Quote)
+                ContinueFloating(line.ProgramText, first, line.Site, fixedContinuation: false);
+            else
+            {
+                gates.OnContinuationQuote(file, line.Site.Line, line.Site.Col(first), _literal.Quote);
+                _literal = LiteralState.Outside;
+            }
+        }
     }
 
     /// <summary>ISO/IEC 1989:2002 clause 7.2.2 SR8 d): "A compiler directive may be specified anywhere in a compilation group
@@ -283,6 +357,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         // a directive is dropped below and diagnosed there.
         if (fixedContinuation && FixedFormLine.IsAreaAOffset(first) && !(_latest >= 0 && _latestIsDirective))
             gates.OnContinuationTextInAreaA(file, site.Line, site.Col(first));
+        ResolvePassedOver(text[first]);
         if (_latest >= 0 && _latestIsDirective && (fixedContinuation || _literal.AwaitsFloating))
             DropDirectiveContinuation(site, site.Col(first));
         else if (_latest >= 0 && _literal.AwaitsFloating) ContinueFloating(text, first, site, fixedContinuation);
@@ -373,6 +448,14 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             return;
         }
 
+        // The literal goes on past the debugging lines passed over since the line it was left open on: each is refused, its text dropped.
+        foreach (var passed in _passedOver)
+        {
+            gates.OnDebuggingLineBetweenLiteralParts(file, passed.Site.Line, passed.IndicatorColumn, fixedForm);
+            _lines[passed.Slot] = passed.Carrier;
+            _origins[passed.Slot] = [passed.Site.Span(file, 0, 0)];
+        }
+
         // A continued literal. §2023:6.3.5 SR2: "National literals may be continued only with a floating literal
         // continuation indicator"; §2023:6.2.3.2 SR4: one form of continuation per literal.
         if (state.Opening.IsNational) gates.OnNationalFixedContinuation(file, site.Line);
@@ -429,6 +512,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         }
         else spans.AddRange(site.Spans(file, head.Length, 0, kept.Length));
         _literal = state;
+        _passedOver.Clear();
     }
 
     /// <summary>§2023:6.5 GR3 and §2023:6.5 GR4 over a piece of program text, scanned from <paramref name="scanFrom"/> with
@@ -497,6 +581,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         _latest = _lines.Count - 1;
         _literal = state;
         _latestIsDirective = isDirective;
+        _passedOver.Clear();
     }
 
     /// <summary>The multiple-character floating indicators whose characters are never literal content (§2023:6.2.3.1): the
