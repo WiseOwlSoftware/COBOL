@@ -15,18 +15,19 @@ public static class SourceTextFindings
     /// <summary>Read <paramref name="path"/> through <paramref name="inputs"/> and report its reading into
     /// <paramref name="diagnostics"/>: a file read as ISO/IEC 8859-1 draws the warning COBOL5435 and a marked file that is not
     /// well-formed in its encoding draws the error COBOL5434, each naming the file and the byte offset, at the start of that
-    /// file. Returns null for the malformed file (its error is reported) and the text otherwise.</summary>
-    public static string? Read(CompilationInputs inputs, string path, DiagnosticBag? diagnostics)
+    /// file. Returns null for the malformed file (its error is reported) and the text otherwise. The rule a finding cites is
+    /// <paramref name="edition"/>'s; the bag's own is used when none is given.</summary>
+    public static string? Read(CompilationInputs inputs, string path, DiagnosticBag? diagnostics, Editions.EditionInfo? edition = null)
     {
         var decoded = inputs.ReadSourceText(path);
         // The location names the file; the finding is once per file per bag, so a library text copied many times is one
         // finding and not one per COPY.
         var at = new SourceLocation(path, 0, 0, 0);
-        // A speculative bag carries no edition and its findings are discarded.
-        var edition = diagnostics?.Edition ?? Editions.EditionInfo.Latest;
-        string rule = edition.CiteRuleFrom2002("§2002:8.1.2.1 GR1", "§2023:8.1.3.2 GR1", y2014: "§2014:8.1.2.1 GR1")
+        // A text stage's bag carries no edition of its own, so its caller names it.
+        var cited = edition ?? diagnostics?.Edition ?? Editions.EditionInfo.Latest;
+        string rule = cited.CiteRuleFrom2002("§2002:8.1.2.1 GR1", "§2023:8.1.3.2 GR1", y2014: "§2014:8.1.2.1 GR1")
             // The item of the implementor-defined list, under each edition's own number.
-            + $" ({edition.Choose("Annex B.1 item 23", "Annex A.1 item 25", y2002: "Annex B.1 item 23", y2014: "Annex A.1 item 25")})";
+            + $" ({cited.Choose("Annex B.1 item 23", "Annex A.1 item 25", y2002: "Annex B.1 item 23", y2014: "Annex A.1 item 25")})";
         switch (decoded.Reading)
         {
             case SourceTextReading.Malformed:

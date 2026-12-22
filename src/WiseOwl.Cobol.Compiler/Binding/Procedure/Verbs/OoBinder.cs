@@ -464,11 +464,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 {
                     (false, true) => $"{InvokeRule("SR4 f)")} — literal-1 shall be the name of a method contained in the factory "
                                      + "interface of the class containing the INVOKE statement",
-                    (false, false) => $"{InvokeRule("SR4 g)")} — literal-1 shall be the name of a method contained in the instance "
+                    (false, false) => $"{InvokeRule("SR4g")} — literal-1 shall be the name of a method contained in the instance "
                                       + "interface of the class containing the INVOKE statement",
-                    (true, true) => $"{InvokeRule("SR4 h)")} — literal-1 shall be the name of a method contained in the factory "
+                    (true, true) => $"{InvokeRule("SR4h")} — literal-1 shall be the name of a method contained in the factory "
                                     + "interface of a class inherited by the class containing the INVOKE statement",
-                    (true, false) => $"{InvokeRule("SR4 i)")} — literal-1 shall be the name of a method contained in the instance "
+                    (true, false) => $"{InvokeRule("SR4i")} — literal-1 shall be the name of a method contained in the instance "
                                      + "interface of a class inherited by the class containing the INVOKE statement",
                 };
                 if (host.OoInFactory && IsStandardNew(methodName))
@@ -1002,11 +1002,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             (false, true) => $"{InvokeRule("SR4 a)")} — literal-1 shall be the name of a method contained in the factory interface of "
                              + "that object-class-name",
-            (false, false) => $"{InvokeRule("SR4 b)")} — literal-1 shall be the name of a method contained in the instance interface "
+            (false, false) => $"{InvokeRule("SR4b")} — literal-1 shall be the name of a method contained in the instance interface "
                               + "of that object-class-name",
             (true, true) => $"{InvokeRule("SR4 c)")} — literal-1 shall be the name of a method contained in the factory interface of "
                             + "the class containing the INVOKE statement",
-            (true, false) => $"{InvokeRule("SR4 d)")} — literal-1 shall be the name of a method contained in the instance interface "
+            (true, false) => $"{InvokeRule("SR4d")} — literal-1 shall be the name of a method contained in the instance interface "
                              + "of the class containing the INVOKE statement",
         };
         if (m is null && rdesc.Factory && IsStandardNew(method))

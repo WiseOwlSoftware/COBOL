@@ -236,7 +236,7 @@ internal sealed class TypeExpansion(DataBinder data)
             DiagnosticCatalog.TypeSuperordinateUsageClause, "§2023:13.18.57.3 SR5",
             DiagnosticCatalog.TypeLevel77NotElementary, "§2023:13.18.57.3 SR7",
             DiagnosticCatalog.TypeObjectReferenceFileSection,
-            edition => edition.CiteRuleFrom2014("§2014:13.18.57.2 SR8", "§2023:13.18.57.3 SR8"));
+            edition => edition.CiteRuleFrom2002("§2002:13.16.55.2 SR8", "§2023:13.18.57.3 SR8", y2014: "§2014:13.18.57.2 SR8"));
 
         internal static readonly CompositionClause SameAs = new("SAME AS", "data-name-1",
             DiagnosticCatalog.SameAsEntryRule, "§2023:13.18.49.3 SR9",
