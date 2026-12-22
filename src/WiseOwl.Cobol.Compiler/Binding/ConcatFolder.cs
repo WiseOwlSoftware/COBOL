@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -259,7 +260,10 @@ internal static class ConcatFolder
         folded.Value.Length <= CobolLiteral.MaxPositions(dialectLevel) ? null
             : $"the concatenated {Name(folded.Category)} value is {folded.Value.Length} character positions — the "
               + $"maximum is {CobolLiteral.MaxPositionsText(dialectLevel)}{CobolLiteral.BoundProvenance(dialectLevel)} "
-              + "(ISO §2023:8.8.3.2 SR2–SR4)";
+              + "("
+              + EditionInfo.Of(dialectLevel).CiteRuleFrom2002("§2002:8.8.3.2 SR2–SR4", "§2023:8.8.3.2 SR2–SR4",
+                  y2014: "§2014:8.8.3.2 SR2–SR4")
+              + ")";
 
     /// <summary>THE ONE CHARACTER a KEYWORD figurative constant (ZERO · SPACE · QUOTE · HIGH-VALUE · LOW-VALUE ·
     /// NULL, with or without ALL) stands for in class <paramref name="cat"/> wherever its string is one character

@@ -403,7 +403,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         if (formal.Pic is { Category: PicCategory.ObjectReference } formalPic
             && arg.Place?.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } argumentPic)
             return WiseOwl.Cobol.Compiler.Oo.OoConformance.ObjectReferenceContentMismatch(host.OoClasses, formalPic, argumentPic,
-                invokedWith, WiseOwl.Cobol.Compiler.Oo.OoConformance.SetRules(ctx.Edition.Edition));
+                invokedWith, WiseOwl.Cobol.Compiler.Oo.OoConformance.SetRules(ctx.Edition.Edition),
+                WiseOwl.Cobol.Compiler.Binding.Model.ConformanceChapter.Of(ctx.Edition.Edition));
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfCallArgument(arg, programRestriction: null, host.OoClasses, ctx.Edition.Edition)
             is not { } a)
             return arg.Place is { } p ? WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(p.Item, "argument")

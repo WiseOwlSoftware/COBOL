@@ -326,8 +326,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (computedReceiver is null && atom?.dataReference() is { } cref && ctx.Refs.Probe(cref) is null
                 && host.OoClasses?.Names.Lookup(cref, cref, OoNameWant.Class) is { Class: not null } or { IsFormal: true })
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE {WrittenSource.Of(cref)} {WrittenSource.Of(mref)}: when object-class-name-1 is specified, literal-1 "
-                    + "shall be specified (ISO §2023:14.9.23.3 SR3) — identifier-2 may be specified only when identifier-1 "
+                    $"INVOKE {WrittenSource.Of(cref)} {WrittenSource.Of(mref)}: when {ClassOperand} is specified, literal-1 "
+                    + $"shall be specified (ISO {InvokeSyntaxRule("SR3")}) — identifier-2 may be specified only when identifier-1 "
                     + "is a universal object reference (SR7)");
             // a reference that did not resolve is the resolver's diagnostic, never SR7's.
             Place? urecv = computedReceiver;
@@ -364,7 +364,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid,
                 "INVOKE: literal-1 (the method name) shall be of class alphanumeric or national "
-                + "(ISO §2023:14.9.23.3 SR2)");
+                + $"(ISO {InvokeSyntaxRule("SR2")})");
         }
         if (methodName.Length == 0)
         {
@@ -460,17 +460,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             {
                 // §2023:14.9.23.3 SR4 f)–i): SELF or SUPER × a factory or an instance method — the same two facts the
                 // roster selection above used, so the printed rule is derived, never chosen per arm.
-                string selfRule = (isSuper, host.OoInFactory) switch
+                (string letter, string whose) = (isSuper, host.OoInFactory) switch
                 {
-                    (false, true) => "§2023:14.9.23.3 SR4 f) — literal-1 shall be the name of a method contained in the factory "
-                                     + "interface of the class containing the INVOKE statement",
-                    (false, false) => "§2023:14.9.23.3 SR4g — literal-1 shall be the name of a method contained in the instance "
-                                      + "interface of the class containing the INVOKE statement",
-                    (true, true) => "§2023:14.9.23.3 SR4h — literal-1 shall be the name of a method contained in the factory "
-                                    + "interface of a class inherited by the class containing the INVOKE statement",
-                    (true, false) => "§2023:14.9.23.3 SR4i — literal-1 shall be the name of a method contained in the instance "
-                                     + "interface of a class inherited by the class containing the INVOKE statement",
+                    (false, true) => ("SR4f", "factory interface of the class containing the INVOKE statement"),
+                    (false, false) => ("SR4g", "instance interface of the class containing the INVOKE statement"),
+                    (true, true) => ("SR4h", "factory interface of a class inherited by the class containing the INVOKE statement"),
+                    (true, false) => ("SR4i", "instance interface of a class inherited by the class containing the INVOKE statement"),
                 };
+                string selfRule = $"{InvokeSyntaxRule(letter)} — literal-1 shall be the name of a method contained in the {whose}";
                 if (host.OoInFactory && IsStandardNew(methodName))
                     return NewWithoutBase($"INVOKE {(isSuper ? "SUPER" : "SELF")} \"{methodName}\"", searchRoot,
                         selfRule);
@@ -803,6 +800,19 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 + " at this edition")
             : null;
 
+    /// <summary>A syntax rule of the INVOKE statement as the edition in force numbers its clause (the rules and their
+    /// sub-items are numbered alike: §2002:14.8.22.2, §2014:14.9.22.2, §2023:14.9.23.3).</summary>
+    private string InvokeSyntaxRule(string rule) =>
+        ctx.Edition.Edition.CiteFrom2002("§2002:14.8.22.2 " + rule, "§2023:14.9.23.3 " + rule, y2014: "§2014:14.9.22.2 " + rule);
+
+    /// <summary>The INVOKE general rule that locates the method, or raises EC-OO-METHOD.</summary>
+    private string InvokeResolutionRule => ctx.Edition.Edition.CiteFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b",
+        y2014: "§2014:14.9.22.3 GR7b");
+
+    /// <summary>What a rule calls the class-name operand: class-name-1 before COBOL-2023, object-class-name-1 from it.</summary>
+    private string ClassOperand => ctx.Edition.Edition.Choose("class-name-1", "object-class-name-1", y2002: "class-name-1",
+        y2014: "class-name-1");
+
     /// <summary><c>INVOKE class-name-1 "m" …</c>: §2023:14.9.23.3 SR3 — "The value of literal-1 shall be the name of a
     /// method defined in the factory interface of object-class-name-1". Resolution walks the INHERITS chain over
     /// the factory rosters (§2023:9.3.6), which is also how the standard class BASE's New is found: it is in the factory
@@ -822,11 +832,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         if (IsStandardNew(method))
             return NewWithoutBase($"INVOKE {cls.DisplayName} \"{method}\"", cls,
-                "§2023:14.9.23.3 SR3 — literal-1 shall be the name of a method defined in the factory interface of object-class-name-1");
+                $"{InvokeSyntaxRule("SR3")} — literal-1 shall be the name of a method defined in the factory interface of {ClassOperand}");
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
             $"INVOKE {cls.DisplayName} \"{method}\": class '{cls.DisplayName}' (and its inheritance chain) does not "
-            + "define a FACTORY method named '" + method + "' (ISO §2023:14.9.23.3 SR3 — literal-1 shall name "
-            + "a method of the factory interface; the runtime analog is EC-OO-METHOD, §2023:14.9.23.4 GR7b)");
+            + "define a FACTORY method named '" + method + $"' (ISO {InvokeSyntaxRule("SR3")} — literal-1 shall name "
+            + $"a method of the factory interface; the runtime analog is EC-OO-METHOD, {InvokeResolutionRule})");
     }
 
     /// <summary>True when <paramref name="method"/> names BaseFactoryInterface's New (§2023:16.2; method-names compare
@@ -960,7 +970,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
                     $"INVOKE '{recvName}' \"{method}\": interface '{recvIface.DisplayName}' (and "
                     + "its INHERITS closure) does not declare a method named '" + method + "' "
-                    + "(ISO §2023:14.9.23.3 SR4 e))");
+                    + $"(ISO {InvokeSyntaxRule("SR4e")})");
             }
             var ibound = OoBindResolvedInvoke(site, proto, InvokeForm.Instance, receiver, rdesc);
             return ibound is BoundInvoke ibi ? ibi with { OwnerClrName = recvIface.ClrName, ReceiverInterface = recvIface } : ibound;
@@ -979,17 +989,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // §2023:14.9.23.3 SR4 a)–d): the rule a typed receiver's method name answers to is chosen by its description's
         // two axes — object-class-name or ACTIVE-CLASS, with or without FACTORY — so the citation is derived from
         // the same two facts the roster lookup above used, never written per arm.
-        string typedRule = (rdesc.Kind is ObjectRefKind.ActiveClass, rdesc.Factory) switch
+        string classWord = ClassOperand[..^"-1".Length];
+        (string typedLetter, string typedWhose) = (rdesc.Kind is ObjectRefKind.ActiveClass, rdesc.Factory) switch
         {
-            (false, true) => "§2023:14.9.23.3 SR4 a) — literal-1 shall be the name of a method contained in the factory interface of "
-                             + "that object-class-name",
-            (false, false) => "§2023:14.9.23.3 SR4b — literal-1 shall be the name of a method contained in the instance interface "
-                              + "of that object-class-name",
-            (true, true) => "§2023:14.9.23.3 SR4 c) — literal-1 shall be the name of a method contained in the factory interface of "
-                            + "the class containing the INVOKE statement",
-            (true, false) => "§2023:14.9.23.3 SR4d — literal-1 shall be the name of a method contained in the instance interface "
-                             + "of the class containing the INVOKE statement",
+            (false, true) => ("SR4a", $"factory interface of that {classWord}"),
+            (false, false) => ("SR4b", $"instance interface of that {classWord}"),
+            (true, true) => ("SR4c", "factory interface of the class containing the INVOKE statement"),
+            (true, false) => ("SR4d", "instance interface of the class containing the INVOKE statement"),
         };
+        string typedRule = $"{InvokeSyntaxRule(typedLetter)} — literal-1 shall be the name of a method contained in the {typedWhose}";
         if (m is null && rdesc.Factory && IsStandardNew(method))
             return NewWithoutBase($"INVOKE '{recvName}' \"{method}\"", cls, typedRule);
         if (m is null)
@@ -1004,7 +1012,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 $"INVOKE '{recvName}' \"{method}\": class '{cls.DisplayName}' (and its inheritance "
                 + $"chain) does not define {(rdesc.Factory ? "a factory" : "an instance")} method named '"
                 + method + $"' ({EditionInfo.Designated(typedRule)}; compile-time for a typed receiver — the runtime analog is "
-                + $"EC-OO-METHOD, §2023:14.9.23.4 GR7b){hint}");
+                + $"EC-OO-METHOD, {InvokeResolutionRule}){hint}");
         }
         // A method of the standard class BASE through a typed reference: the object it runs on is described by the
         // receiver itself (its class, ONLY or not, or ACTIVE-CLASS), which is what §2023:16.2's `active-class` means for
@@ -1340,13 +1348,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (arg.ByValueWritten && !byValue)
             {
                 Err($"BY VALUE argument for formal '{formal.DisplayName}': the corresponding formal parameter is "
-                    + "BY REFERENCE (ISO §2023:14.9.23.3 SR5b)");
+                    + $"BY REFERENCE (ISO {InvokeSyntaxRule("SR5b")})");
                 return null;
             }
             if (byValue && (arg.ByReferenceWritten || arg.ByContentWritten))
             {
                 Err($"{(arg.ByReferenceWritten ? "BY REFERENCE" : "BY CONTENT")} argument for formal '{formal.DisplayName}': "
-                    + "the corresponding formal parameter is BY VALUE (ISO §2023:14.9.23.3 SR5a)");
+                    + $"the corresponding formal parameter is BY VALUE (ISO {InvokeSyntaxRule("SR5a")})");
                 return null;
             }
             byValue = true;
@@ -1630,7 +1638,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     Err($"USING argument '{argText}' does not conform to formal parameter "
                         + $"'{formal.DisplayName}' BY REFERENCE: {why}"
                         + (place is RefModPlace && !formal.IsGroup
-                            ? " — a reference-modified argument has no PICTURE clause (ISO §2023:8.4.3.3.4 GR6), so BY "
+                            ? " — a reference-modified argument has no PICTURE clause (ISO "
+                              + ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.3.3 GR6", "§2023:8.4.3.3.4 GR6",
+                                  y2014: "§2014:8.4.2.3.3 GR6") + "), so BY "
                               + "REFERENCE it conforms only to an alphanumeric group formal of no more bytes; pass it BY "
                               + "CONTENT (ISO §2023:9.3.6 match rule 4 d)) or describe the formal as a group"
                             : ""));
@@ -2350,9 +2360,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, edition.Year))
             return ArgumentVerdict.Refused(formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass2002
                 ? OoConformance.ActiveClassFormalMismatch(null, activeClass2002,
-                    argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true, setRules)
+                    argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true, setRules, clauses)
                 : WiseOwl.Cobol.Runtime.ArgumentConformance.NameBoundParameterViolation(a, f));
-        if (WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f) is { } noMatch)
+        if (WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f, clauses) is { } noMatch)
         {
             // SR5c's conformance decides legality: an elementary pair's rules are the identities the match compared, so its
             // non-match is the refusal; a pair with a group on either side takes §2023:14.8.2.2, which may admit it.
@@ -2364,7 +2374,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass)
             return ArgumentVerdict.Refused(OoConformance.ActiveClassFormalMismatch(null, activeClass,
                 argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true,
-                setRules));
+                setRules, clauses));
         return ArgumentVerdict.Refused(WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f, clauses));
     }
 
