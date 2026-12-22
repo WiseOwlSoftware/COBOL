@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.6-1",
+ "rule-digest": "a58fbbb086fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "test-ref": "conformance-test:DefaultLocaleDeterminationTests.ARunUnitOfA2002Program_StartsInTheUserDefaultLocale_ForEveryCategoryRead; conformance-test:DefaultLocaleDeterminationTests.TheUserAndSystemDefaults_AreDefinedByTheirEnvironmentVariables",
+ "notes": "§2002:14.5.6 GR1: \"At run unit activation, the user default locale becomes the current locale for the run unit for all locale categories.\" At --std 2002 a program that sets no locale runs with different user and system defaults, and again with the two exchanged: its collation, LOCALE-DATE and LOCALE-phrase currency edit follow the user default both times (LC_COLLATE, LC_TIME, LC_MONETARY). Code: LocaleState starts every category from the one user default."
+}

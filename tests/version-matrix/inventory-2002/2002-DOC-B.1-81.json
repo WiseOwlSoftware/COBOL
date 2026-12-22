@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-81",
  "rule-digest": "1f2b51f85052",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-81",
- "test-ref": "unit:PermanentErrorInEffectTests.Indexed_EveryVerbReplaysThePermanentError_AndCloseEndsIt",
- "notes": "§2002:B.1 item 81: the technique for a permanent error is documented (DOC-A.1-105, with the 2002 difference its entry states)."
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-81; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.PermanentErrorReplay",
+ "test-ref": "unit:PermanentErrorInEffectTests.Indexed_EveryVerbReplaysThePermanentError_AndCloseEndsIt; conformance-test:RelativeEnginePermanentErrorWitnessTests.APermanentErrorAt2002_StaysInEffectForAStatementItsOwnRecordWouldNotFail_UntilTheClose",
+ "notes": "§2002:B.1 item 81 (§2002:9.1.12 GR5): the technique that corrects a permanent error is documented as CLOSE (DOC-A.1-105, with the 2002 difference the 2002 entry states). The test compiles at 2002: after a host failure (30) a READ of a sound record answers 30 again and runs the USE procedure, and after CLOSE and OPEN the same READ answers 00."
 }
