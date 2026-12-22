@@ -216,10 +216,11 @@ public static class ArgumentConformance
         // Rule 2. "Additionally" b) / c): a bit group matches an elementary bit item, a national group an elementary
         // national item, of the same number of positions.
         if (argument.Shape is ActivationShape.AsIfElementaryGroup || formal.Shape is ActivationShape.AsIfElementaryGroup)
-            return ActivationClauses.AsIfElementaryPartners(argument, formal) ? null
+            // "Additionally" d): the length of an ANY LENGTH formal "is considered to match the length of the corresponding argument".
+            return ActivationClauses.AsIfElementaryPartners(argument, formal.AnyLength ? formal with { Positions = argument.Positions } : formal) ? null
                 : $"the formal parameter ({formal}) and the argument ({argument}) do not match (ISO {c.ByReference} "
                   + "\"Additionally\" b) / c))"
-                  + (argument.Positions == formal.Positions ? "" : $": {formal.Positions} and {argument.Positions} positions");
+                  + (formal.AnyLength || argument.Positions == formal.Positions ? "" : $": {formal.Positions} and {argument.Positions} positions");
         // "Additionally" d): an ANY LENGTH formal's "length is considered to match the length of the corresponding
         // argument" — the LENGTH and nothing else, so the argument is compared as if it were described with ANY LENGTH
         // and every other clause of rule 2 (JUSTIFIED, SIGN, BLANK WHEN ZERO, USAGE, …) is still compared: the reading
