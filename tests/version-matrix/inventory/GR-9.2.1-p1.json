@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.2.1-p1",
+ "rule-digest": "c781a3c99f9a",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#DiagnosticCatalog",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.2.1: the terminal screen belongs to the ACCEPT/DISPLAY screen facility, which is not claimed (docs/conformance/5/A.4.2.md); SCREEN SECTION is refused by name (COBOL1560) at 2023. The national column correspondence does not arise."
+}

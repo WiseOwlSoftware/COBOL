@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.13.1-p4",
+ "rule-digest": "c48abd4d9714",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.9.30-READ/l1_read_at_end_ec; conformance:cases/14.9.27-OPEN/pb370_open_unsuccessful_order; conformance:cases/14.9.10-DELETE/pb141_delete_file_ec; conformance:cases/14.9.10-DELETE/pb142_retry_conflict_class_ec; conformance:cases/14.9.41-START/pb870_start_first_last_relative_ecio_checked; conformance:cases/9.1.13.2-Successful-completion/pb1515_io_warning_07_raises_ec; conformance:cases/7.3.25-TURN/l1c33_turn_io_warning_explicit_only; conformance:cases/9.1-Files/files_9_1_12-T1_5; conformance:cases/9.1-Files/files_9_1_12-T1_7-2; conformance-test:LineSequentialRefusalConditionTests.TheRefusal_WithAUseProcedure_RaisesTheEditionsCondition",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.1.13.1 p4: digits 1, 2, 3, 4, 6 and the 0x warning each map to their EC-I-O name at 2023 in these cases; raising depends on checking (l1c33). Digits 5, 7 and 9 (RECORD-OPERATION, RECORD-CONTENT, IMP) are probe only."
+}

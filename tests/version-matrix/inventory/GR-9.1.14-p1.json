@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.14-p1",
+ "rule-digest": "b60cfc80e5a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedConnector",
+ "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use; conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.14 p1: WRITE, READ, REWRITE, DELETE and START each raise it (22, 23, 23, 23, 23) and the file is unchanged (the record still reads K1ONE)."
+}
