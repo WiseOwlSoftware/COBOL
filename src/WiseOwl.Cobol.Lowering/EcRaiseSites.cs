@@ -46,17 +46,20 @@ internal sealed partial class EcEmitter
     /// on and no declarative would CONTINUE the run unit while the CALL arm of the same condition terminated it.</para>
     /// <para><paramref name="ecName"/> builds the raised level-3 exception-name wherever the selection reads it; <paramref name="terminate"/> builds the statement that terminates the run unit
     /// (normally <see cref="FatalTermination"/>), or is null for a NONFATAL condition (prefer <see cref="RaiseCondition"/>, which takes the fatality from Table 13);
-    /// <paramref name="fatalWhen"/> builds an extra condition ANDed onto the fatal default, for a site whose name, and so its fatality, is chosen at run time (the GOBACK … RAISING pickup's propagated fatal flag).</para></summary>
+    /// <paramref name="fatalWhen"/> builds an extra condition ANDed onto the fatal default, for a site whose name, and so its fatality, is chosen at run time (the GOBACK … RAISING pickup's propagated fatal flag);
+    /// <paramref name="file"/> builds the key of the file connector the condition is associated with, for a site whose condition may be an EC-I-O one (the same pickup's), so a format 3
+    /// USE statement or a WHEN phrase that names the file qualifies (§2023:14.9.49.4 GR3c and d); no other site's condition has a file.</para></summary>
     /// <returns>The selection's statements; <paramref name="result"/> is the local holding its <c>DispatchResult</c>, for a site whose NOT phrase must ask whether a handler ran
     /// (<c>DispatchResult.RanAHandler</c>; §2023:14.6.13.1.4 GR3).</returns>
-    public ImmutableArray<EmitStmt> Select(Func<EmitExpr> ecName, Func<EmitStmt>? terminate, out Local result, Func<EmitExpr>? fatalWhen = null)
+    public ImmutableArray<EmitStmt> Select(Func<EmitExpr> ecName, Func<EmitStmt>? terminate, out Local result, Func<EmitExpr>? fatalWhen = null,
+        Func<EmitExpr>? file = null)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var r = b.NewLocal(ctx.Names.Next(NameStems.RaiseResult), IntT);
         result = r;
-        body.Add(b.LocalDecl(r, DispatchCall(ecName(), b.Constant(StrT, ""))));
+        body.Add(b.LocalDecl(r, DispatchCall(ecName(), file?.Invoke() ?? b.Constant(StrT, ""))));
         // The ONE landing: it unwinds by itself inside an operand-evaluation step.
         body.Add(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
         if (terminate is null)

@@ -2055,3 +2055,4 @@ static WiseOwl.Cobol.Runtime.CobolEdit.RoundWithinSdidi(WiseOwl.Cobol.Runtime.Co
 WiseOwl.Cobol.Runtime.DialectBehavior.FloatUnderflowIsSizeError = 93 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FloatUnderflowNeedsSizeErrorPhrase = 94 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.RoundedResultMayExceedSdidi = 95 -> WiseOwl.Cobol.Runtime.DialectBehavior
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.AssociatedFile() -> string!
