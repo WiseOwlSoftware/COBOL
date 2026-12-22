@@ -358,6 +358,47 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             : null;
     }
 
+    /// <summary>The function name of a data reference that is a function-identifier written without the word FUNCTION (§2023:8.4.3.2.3
+    /// SR2), or null: the diagnostic-free question a routing predicate or an argument reduction asks before anything is bound, over the
+    /// suffix shapes and the names <see cref="KeywordOmittedFunction"/> binds. A catalogued function the REPOSITORY does not
+    /// declare is not answered: that reference is the binder's to refuse.</summary>
+    internal IToken? KeywordOmittedFunctionName(Core.DataReferenceContext dref)
+    {
+        if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)
+            || dref.cobolWord() is not { } word || !FunctionSuffixes(dref, out var arguments, out var resultRefMod, out _)) return null;
+        var name = word.Start;
+        if (arguments is not null && FunctionPointerItemNamed(name, report: false) is not null) return name;
+        var functionWord = FunctionWord.OfToken(name, ctx.CobolWords);
+        if (ctx.Data.Words.IsRepositoryIntrinsic(functionWord))
+            return arguments is not null || resultRefMod is not null
+                || (ctx.Data.Words.TryIntrinsicOfThisCompilation(functionWord, out var sig) && sig.MinArgs == 0) ? name : null;
+        return FunctionPrototypeWritten(name, report: false) is not null && !ctx.Symbols.DeclaresDataName(word.GetText(), ctx.ActiveScope) ? name : null;
+    }
+
+    /// <summary>The parenthesised groups a function-identifier written without the word FUNCTION carries, which the grammar reads as a
+    /// data reference's suffixes: none (a zero-argument reference), <c>(args)</c>, <c>(start:len)</c> over a zero-argument
+    /// result, or <c>(args) (start:len)</c> (§2023:8.4.3.3.3 SR2). False for any other tail — a qualification, two argument lists, a
+    /// second reference modifier (§2023:8.4.3.3.3 SR3) — which is no function reference and stays a data reference.</summary>
+    private static bool FunctionSuffixes(Core.DataReferenceContext dref, out Core.SubscriptPartContext? arguments,
+        out Core.RefModPartContext? zeroArgumentRefMod, out Core.RefModPartContext? resultRefMod)
+    {
+        (arguments, zeroArgumentRefMod, resultRefMod) = (null, null, null);
+        var suffixes = dref.dataReferenceSuffix();
+        switch (suffixes.Length)
+        {
+            case 0: return true;
+            case 1:
+                arguments = suffixes[0].subscriptPart();
+                zeroArgumentRefMod = suffixes[0].refModPart();
+                return arguments is not null || zeroArgumentRefMod is not null;
+            case 2:
+                arguments = suffixes[0].subscriptPart();
+                resultRefMod = suffixes[1].refModPart();
+                return arguments is not null && resultRefMod is not null;
+            default: return false;
+        }
+    }
+
     /// <summary>The function-prototype-name <paramref name="written"/> names in this element (ISO §2023:8.4.6.6), through the ONE
     /// lookup (<see cref="SymbolTable.Identify{T}(WrittenWord, NameClassOf{T}, bool, NameReach)"/>, keyed by the word the
     /// &gt;&gt;COBOL-WORDS directive made of the token), or null. <paramref name="report"/> is false for a probe that only
@@ -383,7 +424,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // (VersionConformancePass ParseArm.VisitRepositoryEntry) and this route read ONE fact, not two copies of 2002.
         if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)) return null;
         if (dref.cobolWord() is not { } cw) return null;                    // special registers (LINAGE/LINE/PAGE-COUNTER) are never functions
-        var suffixes = dref.dataReferenceSuffix();
         // ⛔ ZERO SUFFIXES IS A LEGAL FORM, and requiring exactly one made every ZERO-ARGUMENT intrinsic
         // unreachable in the keyword-omitted form. §2023:15.21.2's general format is
         // `FUNCTION CURRENT-DATE` with no parentheses at all, so with the keyword omitted it is a BARE NAME —
@@ -404,29 +444,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         //   (args) (start:len)       the argument list, then a ref-mod
         // The parser tells the middle two apart by the colon (both open with the REF_LPAREN the lexer
         // gives every '(' after a name). Both ref-mods are read by the ONE RefModBinder.ReadRefMod.
-        Core.SubscriptPartContext? sp = null;
-        Core.RefModPartContext? capturedRefMod = null;   // `name (start:len)` — a zero-argument result
-        Core.RefModPartContext? tailRefMod = null;       // `name (args) (start:len)`
-        if (suffixes.Length == 1)
-        {
-            if (suffixes[0].subscriptPart() is { } only) sp = only;
-            else if (suffixes[0].refModPart() is { } rm) capturedRefMod = rm;
-            else return null;   // a qualification tail is not an argument list
-        }
-        else if (suffixes.Length == 2)
-        {
-            // Exactly `(args) (ref-mod)`. Anything else — two argument lists, a qualification, a second ref-mod
-            // (§2023:8.4.3.3.3 SR3) — is not a function reference and stays a data reference, which reports through
-            // the ordinary unresolved-name path rather than being turned into a function-arity error here.
-            if (suffixes[0].subscriptPart() is not { } argsPart
-                || suffixes[1].refModPart() is not { } tail) return null;
-            sp = argsPart;
-            tailRefMod = tail;
-        }
-        else if (suffixes.Length != 0)
-        {
-            return null;
-        }
+        if (!FunctionSuffixes(dref, out var sp, out var capturedRefMod, out var tailRefMod)) return null;
         string name = cw.GetText();
         var functionWord = FunctionWord.OfToken(cw.Start, ctx.CobolWords);   // the directive's answer, resolved once
         // §2023:8.4.3.2.3 SR2 — "if function-prototype-name-1 or function-pointer-name-1 is specified, the word FUNCTION

@@ -45,7 +45,7 @@ internal static class EvaluateOperands
         if (vo.nonNumericLiteral() is { } nn)
             return nn.predefinedNull() is not null ? EvaluateObjectOperand.Identifier : EvaluateObjectOperand.Literal;     // GR1
         if (vo.arithmeticExpression() is not { } expr) return null;
-        if (SoleOperand.DataRef(expr) is not null) return EvaluateObjectOperand.Identifier;
+        if (SoleOperand.DataRef(expr) is not null || SoleOperand.TemporaryIdentifier(expr) is not null) return EvaluateObjectOperand.Identifier;
         if (SoleOperand.NumericLiteralOrZero(expr) is not null) return EvaluateObjectOperand.Literal;   // GR1
         return EvaluateObjectOperand.ArithmeticExpression;
     }
