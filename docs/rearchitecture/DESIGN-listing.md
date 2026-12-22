@@ -1580,6 +1580,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       `DeclaresUnresolvedKeyNamed(FileModel, WrittenDataName)` replace `FileModel.RecordKeyNameCandidates` and its four comparisons;
       `ContainerLocalFileSpelled` answers APPLY COMMIT's containing-element file (§2023:12.4.6.3.3 SR1), and `FormalSpelled` the
       formal an OMITTED condition's data-name-1 spells (§2023:8.8.4.8.3 SR1), each comparison now the table's.
+      `SymbolTable.IdentifyRecordKeyName` is the lookup of a reference: the nearest source element's keys over `FileNames.FilesInNameSet`,
+      ranked with the other classes by the `NameSet` row (§2023:8.4.6.2.1 GR3).
     - *What remains of part B.* The data-entry clause operands still kept as text (OCCURS KEY, REDEFINES, RENAMES, SAME AS, a
       DYNAMIC CAPACITY IN name) and the lookups that read them (`DataBinder.QualifiedCandidates`, `EntryClauseCandidates`,
       `RegionClauseCandidates`, `SubtreeCandidates`, `QualifierWalk`; `DataNames.TryResolve`, `TryResolveUnqualified`,
