@@ -3,6 +3,6 @@
  "rule-digest": "89ad98880b79",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.StandardCompare",
- "test-ref": "conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/2002-RV-15_69_3-5-2",
+ "test-ref": "conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/2002-RV-15_69_3-5-2; conformance:cases/15.85-STANDARD-COMPARE-function/pb7767_standard_compare_symbols_level_3",
  "notes": "§2002:15.69.3 RV5: STANDARD-COMPARE orders the arguments by the ISO/IEC 14651 table, not by code points. At the base-letter level a precedes B, so (\"a\" \"B\") gives < and (\"B\" \"a\") gives >; code points give the reverse. The cited case prints ACCEPTED either way. Code: CobolIntrinsics.StandardCompare."
 }
