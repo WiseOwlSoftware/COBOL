@@ -50,6 +50,25 @@ internal static class EvaluateOperands
         return EvaluateObjectOperand.ArithmeticExpression;
     }
 
+    /// <summary>Whether evaluating a selection operand runs the program's own code, which can change the data another operand of
+    /// the statement reads: a user-defined function reference, an inline method invocation or an object property, anywhere in
+    /// the operand (a subscript or an argument included). An intrinsic function changes no data item.</summary>
+    internal static bool RunsProgramCode(BinderContext ctx, Antlr4.Runtime.Tree.IParseTree node)
+    {
+        switch (node)
+        {
+            case Core.InlineMethodInvocationContext:
+            case Core.FunctionCallContext call when call.functionName() is { } name && ctx.Symbols.Prototypes.DeclaresFunctionPrototype(name.GetText()):
+            // The word FUNCTION omitted (§2023:8.4.3.2.3 SR2); a data item of the spelling is only held needlessly.
+            case Core.DataReferenceContext bare when bare.cobolWord() is { } word && ctx.Symbols.Prototypes.DeclaresFunctionPrototype(word.GetText()):
+            case Core.DataReferenceContext dref when ctx.Refs.ObjectProperties.IsObjectPropertyReference(dref):
+                return true;
+        }
+        for (int i = 0; i < node.ChildCount; i++)
+            if (RunsProgramCode(ctx, node.GetChild(i))) return true;
+        return false;
+    }
+
     /// <summary>Bind a <c>valueOperand</c> (an arithmetic expression or a non-numeric literal) as an EVALUATE subject
     /// or object operand. §2023:14.9.13.4 GR4a.6 says the pair "is considered to be a conditional expression" of the
     /// form <c>selection-subject = selection-object</c>, so the binding IS the relation operand's, <see cref="RelationConditionBinder.ComparisonOperandOf"/>. This
