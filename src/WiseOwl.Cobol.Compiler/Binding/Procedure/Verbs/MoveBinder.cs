@@ -185,7 +185,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // shape, and it must not claim an unimplemented feature that this binder in fact implements.
         if (move.sendingOperand() is not { } send || move.moveReceivingPhrase() is not { } targets)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"MOVE '{WrittenSource.Of(move)}': Format 1 prints one sending operand and "
-                + "TO identifier-2 … (ISO §2023:14.9.25.2)");
+                + $"TO identifier-2 … ({ctx.Edition.Edition.CiteRule("§1985:VI.6.18.2", "§2023:14.9.25.2", y2002: "§2002:14.8.24.1", y2014: "§2014:14.9.24.1")})");
         BoundOperand source = SendingOperand(send, "MOVE source");
         // An INDEX-NAME sending operand (kb/Work R16): MOVE is not among §2023:13.18.38.3 SR7's five index-name
         // contexts — the same judgment the SR1 arm below applies to class-index DATA ITEMS (COBOL0809).
@@ -202,6 +202,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // evaluation is its identification bracket, run at its store, not a pre-op of the statement.
         int senderPreOpsEnd = ctx.Data.Procedure.PendingPreOps.Mark();
         List<Place> resolved = [.. targets.receivingIdentifier().Select(host.Expr.ResolveReceivingAtStore).OfType<Place>()];
+        ctx.Data.State.ResolvedOperands.RecordPairs(move, [.. resolved.Select(receiver => new OperandPair(source, receiver))]);
         return BindMoveOf(source, resolved, senderPreOpsEnd: senderPreOpsEnd);
     }
 
@@ -553,8 +554,14 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// COBOL7353). identifier-1 shall be "valid as a sending operand in a MOVE statement" (SR7 a), SR10 a)): the SR1 class
     /// check of §2023:14.9.25.3 asked of it, since no receiver exists to pair it with.</para>
     /// Null when the statement is refused (the diagnostic is reported) or the operand has no description to hold.</summary>
-    public Place? BindFilePhraseRecord(FromPhraseRules rules, FileModel file, Core.RecordFromPhraseContext? from)
+    /// <param name="rules">The statement's rules of its FROM phrase.</param>
+    /// <param name="file">The file file-name-1 names.</param>
+    /// <param name="from">The FROM phrase.</param>
+    /// <param name="sending">The operand of the FROM phrase as it is written, which a held record no longer shows (a reference-modified item's own entry); null
+    /// when it was refused.</param>
+    public Place? BindFilePhraseRecord(FromPhraseRules rules, FileModel file, Core.RecordFromPhraseContext? from, out BoundOperand? sending)
     {
+        sending = null;
         if (from?.sendingOperand() is not { } send)
         {
             ctx.Edition.Error(DiagnosticCatalog.FilePhraseRequiresFrom,
@@ -563,6 +570,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         }
         BoundOperand source = SendingOperand(send, rules.Statement);
         if (source is BoundOperandError) return null;   // already diagnosed
+        sending = source;
         if (!ScreenFromFunctionClass(source, send.functionCall(), rules, file)) return null;
         // literal-1 "shall be an alphanumeric, boolean, or national literal and shall not be a figurative constant".
         if (source is BoundNumericLiteral { FunctionValue: false } or BoundFigurative or BoundAllLiteral or BoundPredefinedNull)

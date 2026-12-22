@@ -90,5 +90,6 @@ ahead of every other unit, or compile it apart.
 
 A REPOSITORY `FUNCTION F` entry is satisfied, in order, by the function externalized `F` in the group, then in the
 repository, then by the function whose user-function-name is `F` (a definition `FUNCTION-ID. F AS "G"`), in the group
-and then in the repository. When the externalized name selects one function and a different function carries the
+and then in the repository. An entry with a literal, `FUNCTION F AS "X"`, is satisfied by the function externalized `X`
+alone; when there is none, COBOL5962 refuses it even if a function named `F` exists. When the externalized name selects one function and a different function carries the
 word, the externalized name is used and COBOL2969 names both (the conformance statement's D-R3).

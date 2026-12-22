@@ -8,7 +8,7 @@
       *> of MULTIPLY is determined by using all of the operands, and
       *> §2002:14.6.6 SR2a leaves out only an intrinsic function and the
       *> binary and floating-point usages, so a floating-point literal is
-      *> counted by the digits of its significand: W is 5 integer and 5
+      *> counted at the places of its value: W is 5 integer and 5
       *> fraction digits, the literal has 28 fraction digits, so the
       *> composite is 5 + 28 = 33 digits, over the 31 of SR2a:
       *> COBOL0805 at 2002.

@@ -144,10 +144,10 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         ByWord(userFunctionName, otherThan).Select(FunctionAnswerOf);
 
     /// <summary>True when the questions for a specifier — <paramref name="externalizedName"/> by name (D-R3 step 1) and, for a
-    /// function, <paramref name="word"/> by word (step 2) — drew a finding of their own (REPO-3, -4, -5, -7, -8, -10, -11), so
+    /// function that no literal names, <paramref name="word"/> by word (step 2; null when it was not asked) — drew a finding of their own (REPO-3, -4, -5, -7, -8, -10, -11), so
     /// the resolver reports no REPO-1 beside it.</summary>
-    public bool Refused(RepositoryFamily family, string word, string externalizedName) =>
-        RefusedByName(family, externalizedName) || (family == RepositoryFamily.Function && _refusedWords.Contains(CobolNames.Fold(word)));
+    public bool Refused(RepositoryFamily family, string? word, string externalizedName) =>
+        RefusedByName(family, externalizedName) || (family == RepositoryFamily.Function && word is not null && _refusedWords.Contains(CobolNames.Fold(word)));
 
     /// <summary>True when the by-name question for <paramref name="externalizedName"/> drew a finding of its own.</summary>
     internal bool RefusedByName(RepositoryFamily family, string externalizedName) => _refused.Contains(Key(family, externalizedName));

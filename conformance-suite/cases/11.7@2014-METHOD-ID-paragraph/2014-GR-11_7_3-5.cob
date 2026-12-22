@@ -1,9 +1,11 @@
       *>--- conformance-case
       *> id: 2014-GR-11_7_3-5
-      *> rules: [2014-GR-11.7.3-5]
+      *> rules: [2014-GR-11.7.3-5, GR-11.7.4-5, 2002-GR-11.6.3-5]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> The same rule at the other editions: 2002 11.6.3 GR5, 2023
+      *> 11.7.4 GR5.
       *> §2014:11.7.3 GR5 (METHOD-ID paragraph). A refusal: the rule
       *> forbids line 20 of the program below, and WiseOwl refuses it at
       *> 2014 with COBOL1639 there; a compiler that accepts it fails.

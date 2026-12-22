@@ -72,13 +72,7 @@ public sealed record LinkageFormal(DataItem Item, int Position, string CarrierFi
 /// and its MANAGED SLOTS, so a pointer-class member of an external record addresses the same storage every other
 /// describer does.</param>
 public sealed record CallExternalBacking(string BackingClrName, string CellClrName, string ExternalName, int Width,
-                                         DataItem Record)
-{
-    /// <summary>What this source element says of the external record, the run time's own descriptor of it
-    /// (<see cref="ExternalRecordDescription.Of"/>): the registration renders it and the group's agreement rule
-    /// compares it.</summary>
-    public ExternalRecordDescriptor Descriptor => ExternalRecordDescription.Of(this);
-}
+                                         DataItem Record);
 
 /// <summary>The kind of thing an EXTERNAL entry externalizes (ISO §2023:8.3.2.2 list item 2: "data-names, file-names, and
 /// record-names of items described with the EXTERNAL attribute"). A record is a data item, so a data-name and a
@@ -146,10 +140,10 @@ public sealed record CalleeSignature(IReadOnlyList<LinkageFormal> Formals, DataI
 /// <paramref name="ExternalizedName"/> is literal-3 when the AS phrase is present and the
 /// prototype name itself otherwise; §2023:12.3.8.4 GR10 NOTE 1 states that identity outright ("Literal-3, if specified,
 /// is the externalized name of the program prototype; otherwise, the externalized name is
-/// program-prototype-name-1"). Collected by <c>DataBinder.BindProgramSpecifier</c>; RESOLVED by
+/// program-prototype-name-1"); <paramref name="ByLiteral"/> says which. Collected by <c>DataBinder.BindProgramSpecifier</c>; RESOLVED by
 /// <c>RepositoryPrototypeBinder.ResolvePrograms</c>. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
 /// resolution (REPO-1 and the external repository's, DESIGN-external-repository §14) is reported.</summary>
-public sealed record ProgramSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
+public sealed record ProgramSpecifier(string Name, string ExternalizedName, bool ByLiteral, Antlr4.Runtime.ParserRuleContext At);
 
 /// <summary>Why a WRITTEN program-specifier registers no program prototype although it declares its word:
 /// the one fact <c>ConfigurationSlice.WhyNoPrototype</c> reads to name the right refusal. The third route — no provider answers it,
@@ -166,10 +160,11 @@ internal enum ProgramSpecifierRefusal
 
 /// <summary>One §2023:12.3.8.2 user-defined-function-specifier as WRITTEN — <c>FUNCTION function-prototype-name-1 [AS
 /// literal-5]</c>. <paramref name="ExternalizedName"/> is literal-5 when the AS phrase is present and the name itself
-/// otherwise (§2023:12.3.8.4 GR11 NOTE 2). <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
+/// otherwise (§2023:12.3.8.4 GR11 NOTE 2); <paramref name="ByLiteral"/> tells the two apart, because beside a literal the name
+/// answers none of §2023:12.3.8.3 SR10's alternatives. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
 /// resolution (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, COBOL2969) is reported. Declared by
 /// <c>DataBinder</c>'s REPOSITORY loop into the symbol table; RESOLVED by <c>RepositoryResolver.ResolveFunction</c>.</summary>
-internal sealed record FunctionSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
+internal sealed record FunctionSpecifier(string Name, string ExternalizedName, bool ByLiteral, Antlr4.Runtime.ParserRuleContext At);
 
 /// <summary>One RESOLVED program prototype, as §2023:12.3.8.4 GR10 defines it: the declared program-prototype-name, the
 /// externalized name that identifies the program to be called, and the <paramref name="Details"/> GR10 took — the
@@ -509,8 +504,8 @@ internal sealed class LinkageBinder(DataBinder data)
                 CallMakeExternal(item);
 
         // EXTERNAL FDs: the record area is run-unit storage keyed by the externalized FILE name (§2023:13.18.22.4
-        // GR4 b) / GR5 — the records of every describer alias it). The GR6 same-byte-count conformance check across
-        // describers is EC-band work (§2023:14.8.4) — ExternalStore.Describe.
+        // GR4 b) / GR5 — the records of every describer alias it). The records' own agreement across describers is asked record by
+        // record, by each record's name (ExternalRecordDescription.DescribedBy).
         // ⛔ THE WHOLE AREA, BOTH HALVES (determination D-FRA). The CHARACTER half — every record
         // with a window, already one implicit-redefinition class (LinkImplicitRecordArea) — is ONE cell keyed
         // "FD::<name>", re-based through its anchor. Each OUT-OF-LINE record (RecordLayout.IsOutOfLineRecord — a
@@ -524,7 +519,10 @@ internal sealed class LinkageBinder(DataBinder data)
         foreach (var file in data.State.Files.Declared)
             if (file is { IsExternal: true, ExternalName: not null } && file.Records.Count > 0)
             {
-                if (file.CharacterAnchor is { } anchor) CallMakeExternal(anchor, file.ExternalAreaName(anchor));
+                // The area is as large as the largest record the RECORD clause states, which every describer's clause states alike
+                // (§2023:13.4.5.4 GR2d), and not as this element's own records: an element that describes R1 of 10 bytes under
+                // RECORD VARYING FROM 1 TO 100 may create the cell another element's R2 of 100 bytes lies in.
+                if (file.CharacterAnchor is { } anchor) CallMakeExternal(anchor, file.ExternalAreaName(anchor), file.RecordClause?.Upper ?? 0);
                 foreach (var record in file.Records.Where(RecordLayout.IsOutOfLineRecord))
                     CallMakeExternal(record, file.ExternalAreaName(record));
             }
@@ -619,7 +617,10 @@ internal sealed class LinkageBinder(DataBinder data)
     /// A record with a national or pointer-class leaf cannot be carried by the shared byte cell — rejected
     /// loud, conformant-but-unimplemented. Every NUMERIC leaf rides it on its pinned byte form
     /// and every BOOLEAN leaf, USAGE BIT included, rides it on the §2023:8.5.1.6.3 packing. The population is <see cref="DataBinder.ByteWindowResidueOf"/>'s, never a second list.</summary>
-    private void CallMakeExternal(DataItem item, string? externalName = null)
+    /// <param name="item">The record.</param>
+    /// <param name="externalName">The cell's key when it is not the record's own externalized name.</param>
+    /// <param name="areaWidth">The fewest bytes the cell holds, for an external file's area; the record's own width otherwise.</param>
+    private void CallMakeExternal(DataItem item, string? externalName = null, int areaWidth = 0)
     {
         if (data.ForceStringCanonical(item, "EXTERNAL record") is not { } cls)
         {
@@ -639,7 +640,7 @@ internal sealed class LinkageBinder(DataBinder data)
         _externalBackings.Add(new CallExternalBacking(
             cls.BackingClrName, cls.BackingCellClrName,
             externalName ?? item.ExternalizedRecordName(),
-            cls.Width, item));
+            Math.Max(cls.Width, areaWidth), item));
     }
 
 

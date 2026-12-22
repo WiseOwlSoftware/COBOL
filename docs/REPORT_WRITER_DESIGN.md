@@ -226,9 +226,10 @@ off-by-one through every later counter check.
 - **A REPEATING ENTRY IS A SUBTREE REPLAY, AND THAT IS THE ONLY REPETITION MECHANISM** (§2023:13.18.38 format 3 —
   `OCCURS [ integer-1 TO ] integer-2 TIMES [ DEPENDING ON data-name-1 ] [ STEP integer-3 ]`).
   `ReportOccursOf` reads the clause and enforces its syntax rules (one bundled code, `COBOL2021`: SR1a no
-  OCCURS on an 01 entry · SR10 nesting only without DEPENDING (asked of the repetitions an OCCURS clause writes, `ReportOccursSpec.FromMultipleLine` false; a multiple LINE clause is no OCCURS clause, §2002:13.16.36.2 SR9) · SR16 bounds · SR17 integer data-name-1 · SR24
-  TO⊥DEPENDING together · SR25 STEP required over an absolute COLUMN · SR26 integer-3 ≥ the repeated item's
-  span · SR27 a DEPENDING entry is followed only by its subordinates · and the DYNAMIC/KEY/INDEXED phrases,
+  OCCURS on an 01 entry · SR10 nesting only without DEPENDING (asked of the repetitions an OCCURS clause writes, `ReportOccursSpec.FromMultipleLine` false; a multiple LINE clause is no OCCURS clause, §2002:13.16.36.2 SR9), and at most seven
+  levels of repetition, a multiple LINE and a multiple COLUMN clause counted (`ReportEntryFamily.LevelsOf`, the count of a sum counter's subscripts; COBOL2646) · SR16 bounds · SR17 integer data-name-1 · SR24
+  TO⊥DEPENDING together · SR25 STEP required over an absolute COLUMN · SR26 integer-3 keeps consecutive
+  repetitions apart, asked of the placed items by the layout screens · SR27 a DEPENDING entry is followed only by its subordinates · and the DYNAMIC/KEY/INDEXED phrases,
   which belong to formats 1, 2 and 4). `BindReportEntries` then binds the entry AND every entry subordinate
   to it once per repetition. **Replaying the subtree is what makes GR11 free** — "any PICTURE, USAGE, SIGN,
   VALUE, JUSTIFIED, BLANK WHEN ZERO, or GROUP INDICATE clauses have the same effect on each repetition as
@@ -317,8 +318,11 @@ off-by-one through every later counter check.
     COLUMN clause subordinate to it." a) ∪ b) is one subtree scan; c) and d) are NOT — c) asks about the
     entry's own clause and d) adds GR12b's "being itself subordinate to an entry with a LINE clause". Reading
     c/d as a single subtree scan refused `03 LINE PLUS 1 OCCURS 3 TIMES.` over a subordinate `05 COLUMN 1`,
-    which is GR10c and conforming source. SR26 is measured on the entry's OWN axis: the repeated item's
-    printed width horizontally, the lines one occurrence occupies vertically (`ReportEntryLineSpan`).
+    which is GR10c and conforming source.
+  - **SR26 is a rule over PLACED ITEMS, not a measured span.** The replay gives every line and every printable item the
+    repetitions it lies in (`ReportRepetition`: the repeating entry, its clause, the ordinal), and the ARRANGEMENT screens below
+    ask SR26 of the items of two consecutive repetitions where they lie. A repetition may therefore interleave with the next
+    on a line (STEP 1 over columns 1 and 10) and is refused only where the two share a column.
   - **No residue on either axis.** `COBOL0899 report-occurs-in-group` and `report-multiple-line` are
     RETIRED, never to be reallocated.
 - **A CONTROL-clause OPERAND is a written reference, and there is ONE of it** (`ReportControlRef` — name +
@@ -888,8 +892,17 @@ standard states no outcome for — is COBOL2712 (CONFORMANCE §3). The phrase ga
   judged whole unless `EachDifferentPresentWhen`, and then by the largest alone); the last two only where the report has a
   page width (none at `--std 85`). SR7 and SR8 a) hold for
   items "each subject to a different PRESENT WHEN clause": `DifferentPresentWhen` — each carries a clause (its own or an
-  ancestor entry's below the line entry, or a GROUP INDICATE) the other does not. Pairs are over WRITTEN entries
-  (`ReportFieldModel.Entry`), so a repeating entry's repetitions are never compared with each other (SR26 owns them).
+  ancestor entry's below the line entry, or a GROUP INDICATE) the other does not.
+- *ONE MODEL OF THE POSITIONS* — the rules speak of the items a description DEFINES, in the order it defines them: an OCCURS
+  clause "causes the entry to define integer-2 distinct report items" (§2023:13.18.38.4 GR10), a multiple LINE clause is
+  such an OCCURS clause (§2023:13.18.35.4 GR9) and each COLUMN operand is an item. So the line screen and the column screen walk
+  the PLACED lines and items, every repetition and every operand of them, never the written entries: `LINE 3 OCCURS 3 STEP 2` then
+  `LINE 6` is out of order (3 5 7 6). `ReportPageGeometry.RepetitionsApart` says whose a pair is: two consecutive
+  repetitions of a repeating entry that states a STEP are SR26's (COBOL2021), every other pair is §2023:13.18.35.3 SR6's or
+  §2023:13.18.14.3 SR7/SR8's. Vertically SR26 asks that the later repetition lie whole beneath the earlier one, horizontally that the
+  two share no column. Different PRESENT WHEN clauses excuse a pair from any of them (§2023:13.18.41.4 GR3). The line
+  screen compares the occurrences that decide it, the first two and the last (`InDecidingOccurrence`), so a long repetition costs
+  no more than a short one.
 - *One report group* — `ScreenReportGroupLines` (COBOL2199), per group once it is complete: §2023:13.18.35.3 SR6a (absolute
   lines in increasing order), b) (equal absolute lines overlap; a relative line of integer-2 zero is excepted by
   §2023:13.18.35.4 GR3), c) (every absolute line within `GroupLimits`, the §2023:13.18.57.4 GR7/GR8 limits) and e) (an absolute

@@ -77,7 +77,8 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
                     ? $"nonnegative and not less than the minimum capacity ({min}) defined in the corresponding OCCURS clause"
                     : "nonnegative",
                 MaxWhat: $"not greater than the expected capacity ({spec?.ExpectedMax}) defined in the corresponding OCCURS clause",
-                Operand: "integer-1", Rule: "ISO §2023:14.9.39.3 SR30");
+                Operand: "integer-1",
+                Rule: ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.35.2 SR30", "§2023:14.9.39.3 SR30"));
             if (SetLiteralAmount.Violation(integer1, bound) is { } why)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLiteralAmountOutOfRange,

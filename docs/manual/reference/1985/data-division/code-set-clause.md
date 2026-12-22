@@ -169,6 +169,7 @@ HELLO
 <!-- generated:diagnostics -->
 - [COBOL1672](../../../../reference/diagnostics/cobol1672/) (error): An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2…
 - [COBOL5985](../../../../reference/diagnostics/cobol5985/) (error): An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause.
+- [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 <!-- /generated:diagnostics -->
 
 ## Proven by

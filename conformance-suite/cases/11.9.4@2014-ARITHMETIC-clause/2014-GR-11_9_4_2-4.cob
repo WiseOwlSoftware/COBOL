@@ -1,10 +1,11 @@
       *>--- conformance-case
       *> id: 2014-GR-11_9_4_2-4
-      *> rules: [2014-GR-11.9.4.2-4]
-      *> accept: [2014]
+      *> rules: [2014-GR-11.9.4.2-4, GR-11.9.5.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> The same rule at 2023: 11.9.5.2 GR3.
       *> §2014:11.9.4.2 GR4 (ARITHMETIC clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

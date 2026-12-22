@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2790: class 'R11PRP13C': METHOD-ID GET PROPERTY X names a data-name of the object working-storage section"}

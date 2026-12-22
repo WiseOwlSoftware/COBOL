@@ -288,9 +288,13 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             case "INTEGER-PART":                                                // §2023:15.49 INTEGER-PART — truncate to scale 0
             {
                 NumX a = Arg(ic, 0);
-                return a.U
+                NumX whole = a.U
                     ? new NumX(Body(IntrinsicBody.IntegerPartU, a.Node, Int(a.Scale)), 0, U: true)
                     : new NumX(Body(sig.Name is "INTEGER" ? IntrinsicBody.Floor : IntrinsicBody.Truncate, a.Node, Int(a.Scale)), 0);
+                // ⛔ THE RETURNED VALUE IS CONTAINED IN THE INTERMEDIATE, THE ARGUMENT IS NOT: INTEGER has no equivalent arithmetic expression
+                // (§2023:15.44.4 RV1), so its argument is taken whole, and under a standard mode the greatest integer it gives is held in the mode's
+                // intermediate (§2023:15.4.1), which rounds one of more digits than it holds. (INTEGER-PART of such an argument is RenderDec's.)
+                return num.StandardDecimal && num.LiftRounds(a.Shape) ? new NumX(num.DecOperandNode(whole), 0, Dec: true) : whole;
             }
             case "ABS":                                                         // §2023:15.7 ABS — argument's own scale
             {
@@ -1394,10 +1398,15 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     private bool AnyDecRaw(BoundIntrinsicCall ic) => OperandShapes(ic).Any(x => x.Dec);
 
     /// <summary>Does lifting this call's argument into the SDIDI round it (§2023:8.8.1.5.2 GR1) under the statement's
-    /// arithmetic mode? Asked only of an <see cref="IntrinsicCarrierRules.EquivalentExpressionUnaryArms"/> member under a standard mode.</summary>
+    /// arithmetic mode? Asked only under a standard mode, of a function that takes its argument in that form: an
+    /// <see cref="IntrinsicCarrierRules.EquivalentExpressionUnaryArms"/> member, and a selection
+    /// (<see cref="IntrinsicCarrierRules.SelectionFunctions"/>), whose comparisons "are made according to the rules for simple conditions" (§2023:15.59.4 RV1) -
+    /// each operand converted to a standard-decimal intermediate data item (§2023:8.8.4.2.4), so ORD-MAX of two items that differ past
+    /// the 34th digit is 1, the leftmost - and whose returned value is held in one (§2023:15.4.1).</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question; the rendered text is discarded, so no value semantics apply.</remarks>
     private bool ArgumentRoundsAtLift(BoundIntrinsicCall ic) =>
-        num.StandardDecimal && IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(ic.Sig.Name)
+        num.StandardDecimal && !ic.ComparesStrings
+        && (IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(ic.Sig.Name) || IntrinsicCarrierRules.SelectionFunctions.Contains(ic.Sig.Name))
         && OperandShapes(ic).Any(num.LiftRounds);
 
     /// <summary>
@@ -1409,7 +1418,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <remarks>
     /// <para>Routing, in ONE line: <c>CrossAligningFunctions ∪ IntrinsicCarrierRules.StandardValueFixedByRule ∪ ReturnsExactParse ∪ ReturnsSdidiQuotient</c> route here for EVERY
     /// argument shape, and everything else routes here only when a RAW argument is Dec or float — or, for an
-    /// <see cref="IntrinsicCarrierRules.EquivalentExpressionUnaryArms"/> member, when the argument's lift would ROUND
+    /// <see cref="IntrinsicCarrierRules.EquivalentExpressionUnaryArms"/> or <see cref="IntrinsicCarrierRules.SelectionFunctions"/> member, when the argument's lift would ROUND
     /// (<see cref="ArgumentRoundsAtLift"/>). The remaining NON-aligning exact-EAE functions with an
     /// all-fixed-point list stay on the exact Int128 family, whose every EAE step is
     /// then digit-identical to the SDIDI evaluation (documented equivalence, <c>NUMERIC_DESIGN.md</c> D3;

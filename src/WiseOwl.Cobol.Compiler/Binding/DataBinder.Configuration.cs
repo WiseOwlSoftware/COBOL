@@ -46,8 +46,8 @@ public sealed partial class DataBinder
         // A rejected literal-3 registers NO prototype (a CALL through it then draws the
         // undeclared-prototype diagnostic rather than silently activating the declared word), but the word IS declared by
         // the paragraph: it is remembered apart, so that diagnostic never calls it undeclared.
-        if (BindSpecifierExternalizedName(re, "PROGRAM", name, "literal-3") is { } externalized)
-            Symbols.Prototypes.DeclareProgramSpecifier(new ProgramSpecifier(name, externalized, re));
+        if (BindSpecifierExternalizedName(re, "PROGRAM", name) is { } externalized)
+            Symbols.Prototypes.DeclareProgramSpecifier(new ProgramSpecifier(name, externalized, re.externalizedNamePhrase() is not null, re));
         else
         {
             Symbols.Prototypes.RefuseProgramSpecifier(name, ProgramSpecifierRefusal.Literal3, re);
@@ -55,8 +55,20 @@ public sealed partial class DataBinder
         }
     }
 
-    /// <summary>⛔ THE ONE SCREEN OF A REPOSITORY SPECIFIER'S <c>[ AS literal-n ]</c> — class (literal-1), interface
-    /// (literal-2), program (literal-3), property (literal-4) and user-defined function (literal-5), §2023:12.3.8.2.
+    /// <summary>The number the edition's general format gives the literal of a specifier: §2023:12.3.8.2 writes the class, interface,
+    /// program, property and function specifiers in that order; §2002:12.2.7.1 and §2014:12.3.7.1 write the function's third.</summary>
+    private string SpecifierLiteral(string kind) => kind switch
+    {
+        "CLASS" => "literal-1",
+        "INTERFACE" => "literal-2",
+        "FUNCTION" => Edition.Edition.CiteFrom2002("literal-3", "literal-5", y2014: "literal-3"),
+        "PROGRAM" => Edition.Edition.CiteFrom2002("literal-4", "literal-3", y2014: "literal-4"),
+        "PROPERTY" => Edition.Edition.CiteFrom2002("literal-5", "literal-4", y2014: "literal-5"),
+        _ => throw new InvalidOperationException($"a REPOSITORY {kind} specifier writes no AS literal"),
+    };
+
+    /// <summary>⛔ THE ONE SCREEN OF A REPOSITORY SPECIFIER'S <c>[ AS literal-n ]</c> — class, interface, program, property and
+    /// user-defined function, numbered by <see cref="SpecifierLiteral"/>.
     /// Returns the externalized name — the literal's
     /// value, or the declared name when there is no AS phrase (§2023:12.3.8.4 GR10 NOTE 1 / GR11 NOTE 2) — or null when
     /// the literal was rejected (and reported).
@@ -64,14 +76,14 @@ public sealed partial class DataBinder
     /// or national literals and shall be neither figurative constants nor zero-length literals" — the SAME sentence
     /// the identification paragraphs restate, so the ONE <c>ExternalizedName.Screen</c>. SR1 is asked
     /// of the WHOLE specification by <see cref="RepeatedRepositorySpecification"/>.</para></summary>
-    private string? BindSpecifierExternalizedName(Core.RepositoryEntryContext re, string kind, string name, string tag)
+    private string? BindSpecifierExternalizedName(Core.RepositoryEntryContext re, string kind, string name)
     {
         using var _ = Edition.At(re);   // the sink stamps every report below with THIS entry's position
         string externalized = name;
         if (re.externalizedNamePhrase() is { } asPhrase)
         {
             if (ExternalizedName.Screen(asPhrase, ReadConstant, Edition, DiagnosticCatalog.RepositoryProgramSpecifier,
-                    $"REPOSITORY {kind} '{name}' AS {ExternalizedName.Written(asPhrase)}", tag, "ISO " + Edition.Edition.CiteFrom2002("§2002:12.2.7.2 SR2", "§2023:12.3.8.3 SR2", y2014: "§2014:12.3.7.2 SR2") + "",
+                    $"REPOSITORY {kind} '{name}' AS {ExternalizedName.Written(asPhrase)}", SpecifierLiteral(kind), "ISO " + Edition.Edition.CiteFrom2002("§2002:12.2.7.2 SR2", "§2023:12.3.8.3 SR2", y2014: "§2014:12.3.7.2 SR2") + "",
                     LiteralEnv) is not { } literal) return null;
             externalized = literal;
         }
