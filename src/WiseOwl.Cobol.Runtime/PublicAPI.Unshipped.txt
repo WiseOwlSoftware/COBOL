@@ -2017,3 +2017,4 @@ WiseOwl.Cobol.Runtime.AlignedIdentity.Absent = 0 -> WiseOwl.Cobol.Runtime.Aligne
 WiseOwl.Cobol.Runtime.AlignedIdentity.NotCompared = 2 -> WiseOwl.Cobol.Runtime.AlignedIdentity
 WiseOwl.Cobol.Runtime.AlignedIdentity.Specified = 1 -> WiseOwl.Cobol.Runtime.AlignedIdentity
 WiseOwl.Cobol.Runtime.ConformanceClauses.InterfaceClauses.get -> string!
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.AssociatedFile() -> string!
