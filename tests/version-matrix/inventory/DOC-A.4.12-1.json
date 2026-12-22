@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.12-1",
  "rule-digest": "13cb97427bc4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.12; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#BindResume; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitResume",
+ "test-ref": "conformance:cases/14.9.33-RESUME/GR-14_9_33_4-1; conformance:cases/14.9.33-RESUME/pb367b_nonfatal_runtime_resume; conformance:cases/14.9.33-RESUME/pb1148_resume_at_paragraph_after_perform_exit",
+ "editions": "2014,2023",
+ "notes": "docs/CONFORMANCE.md A.4.12 claims RESUME. NEXT STATEMENT and procedure-name arms: the POST-RESUME, RESUMED-AT and NEXT-P lines change if control goes elsewhere.",
  "enumerates": "none"
 }

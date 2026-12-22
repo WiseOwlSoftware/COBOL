@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.8.6.1-p1",
+ "rule-digest": "af06a9c662f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#PageAdvance",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier; conformance:cases/13.18.16-CONTROL/GR-13_18_16_4-2; conformance:cases/13.18.16-CONTROL/pb5128_footing_page_groups_control_values",
+ "editions": "2002,2014,2023",
+ "notes": "Introduces the physical and logical subdivisions; their effect is carried by the page rules of 13.8.6.2 and the control rules of 13.8.6.3. (§2023:13.8.6.2.1 \"Each report is composed of pages of equal size\") A control break that does not fit shows headings and footings together (pb5128)."
+}

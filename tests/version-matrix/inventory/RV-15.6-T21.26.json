@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.26",
+ "rule-digest": "13fb9128adfa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Statement",
+ "test-ref": "conformance:cases/15.32.3-Returned-value-rules/l1_exception_statement_table12; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_27-p2-2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.6 Table 21. Arms: statement name - U-T=[RAISE], H-T=[GO TO], 63 characters (§2023:15.32.3); type alphanumeric - probe only."
+}

@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.7-2",
  "rule-digest": "084132649bb3",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.7; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadSetsRecordLock; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#PreflightReadLock",
+ "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1_read_lock_mode_governs; conformance:cases/9.1.15-Sharing-mode/pb683_open_sharing_read_only",
+ "editions": "2014,2023",
+ "notes": "Claimed; the 51 of the second connector is the record lock.",
  "enumerates": "none"
 }

@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.11-13",
  "rule-digest": "d331eff3c8c9",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage",
+ "test-ref": "conformance:cases/13.18.39-PAGE/GR-13_18_39_4-3",
+ "editions": "2014,2023",
+ "notes": "Claimed; the first detail stands at the HEADING line and the page advances after the last line of the limit.",
  "enumerates": "none"
 }

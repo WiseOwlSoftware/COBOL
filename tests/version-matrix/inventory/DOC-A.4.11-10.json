@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.11-10",
  "rule-digest": "58769d8b3c66",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindLinageClause",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/FMT-13_18_34_2; conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium",
+ "editions": "2014,2023",
+ "notes": "Claimed; the LC and EOP lines, and the margins on the medium.",
  "enumerates": "none"
 }

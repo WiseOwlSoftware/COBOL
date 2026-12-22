@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-9.1.20-p2",
  "rule-digest": "f46c455aad0c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureRangeRules.cs#GateReleaseOfMergeFile",
+ "test-ref": "conformance:cases/9.1@2002-Files/pb7681-release-of-merge-file-2002; conformance:cases/13.4.6-Sort-merge-file-description/pb140-close-sd; conformance:cases/14.9.51-WRITE/pb5579-write-file-sort-merge-file; conformance:cases/14.9.24-MERGE/GR-14_9_24_4-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.20: RELEASE of a merge file record is refused COBOL7681 (pb7681, refuse-at 2023); OPEN, CLOSE and WRITE on a sort-merge file are refused COBOL1692; MERGE and RETURN are accepted (GR-14_9_24_4-2).",
  "restricts": "yes",
  "restricts-by": "only statements that may",
  "identified-as": "syntax-rule"

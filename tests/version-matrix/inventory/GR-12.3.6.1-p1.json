@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-12.3.6.1-p1",
+ "rule-digest": "dfa03c9a4f38",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#objectComputerParagraph",
+ "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb5795_computer_name_spelled_as_device_name; conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-9",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:12.3.6.1. OBJECT-COMPUTER is accepted and its collating-sequence description takes effect (Q)."
+}
