@@ -32,12 +32,12 @@ Usage:
     python scripts/spec/extract_rule_catalog.py --self-test     # the ISO arm on planted text, a correction applied
 
 THE ISO EDITIONS ARE ONE EXTRACTION OVER A TABLE (kb/Work PB5256). ISO/IEC 1989:2002 and ISO/IEC 1989:2023 are built
-alike, so `extract` reads both and `ISO` holds what differs between them (`IsoEdition`: a rule-bearing annex, the
+alike, as is ISO/IEC 1989:2014, so `extract` reads them all and `ISO` holds what differs between them (`IsoEdition`: a rule-bearing annex, the
 implementor-defined list's annex, the excluded and known-empty blocks, the conventions clause, the table of contents'
 form, the row form, and whether the transcription is reconciled yet). The 1985 standard is not built like ISO's (Roman
 sections, modules, levels and level-2 boxes, two amendments), so its arm is its own reader, `rule_catalog_1985.py`,
 which shares this module's heading rules, kind table, content-keyed scan and standing lists; `--edition` takes the
-edition from spec_pdf's one table, and an edition with no arm here (2014) exits naming the table.
+edition from spec_pdf's one table.
 
 WHAT IT CANNOT READ IS A FINDING, NEVER A GUESS (the owner's rule: "If it cannot be resolved, there is a problem/bug").
 Each is a `Finding` naming its kind, clause, line and PDF page, counted by kind (`FINDING_KINDS`). A reconciled edition

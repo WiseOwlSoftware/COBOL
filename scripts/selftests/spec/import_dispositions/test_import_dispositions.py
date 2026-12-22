@@ -224,7 +224,7 @@ def case_07b_an_iso_edition_imports_by_its_bare_clause_and_its_own_ids(expect):
     out = M.decide(tree, slices, [], lambda n: f"{M.into(2002)}/{n}-refute.jsonl", row_id, None, {"2002-SR-6.1-3"})
     expect("a restates of a 2002 unit disposed not-a-rule is refused", any(
         "restates 2002-GR-8.8.1.3.1.3-p1, whose unit is not-a-rule" in f for f in out.refusals), out.refusals)
-    expect.equal("every edition whose manifest disposes units is importable", M.EDITIONS, (1985, 2002, 2023))
+    expect.equal("every edition whose manifest disposes units is importable", M.EDITIONS, (1985, 2002, 2014, 2023))
 
 
 def case_08_a_committed_record_states_the_disposition_it_upheld(expect):
@@ -319,6 +319,76 @@ def case_11_an_entry_a_rules_block_absorbs_leaves_only_by_a_skip(expect):
         except SystemExit as e:
             expect("an entry no unit has and no skip of its clause and key names is refused",
                    "8.8.2 T5.1" in str(e) and "no --skip key names" in str(e), str(e))
+
+
+def _edition(year, text, decided=None, blocks=None, rows=None, measured=None):
+    """An edition of planted clauses: `text` clause => its paragraphs, `decided` clause => label => disposition fields."""
+    import text_units as U  # noqa: PLC0415
+    units = {c: U.segment([(i, l) for i, l in enumerate("\n\n".join(ps).split("\n"), 1)]) for c, ps in text.items()}
+    entries = {c: {(u.digest, o): {"digest": u.digest, "order": o, **(decided or {}).get(c, {}).get(u.label, {"disposition": "pending"})}
+                   for u, o in U.keyed(us)} for c, us in units.items()}
+    titles = {"9": "File handling", "9.1": "Locks", "9.2": "CLOSE statement", "9.2.3": "General rules",
+              "8.1": "Locks", "8.2": "CLOSE statement", "8.2.3": "General rules", "7.7": "Waits"}
+    return M.Edition(year, units, measured or {}, blocks or {}, entries, rows or {}, titles)
+
+
+def case_12_a_disposition_is_carried_by_words_and_subject(expect):
+    held = "The lock is held until the file is closed."
+    old = _edition(2002, {"8.1": ["A lock is a hold on a record.", "A file has locks.", "A lock waits."], "7.7": ["A wait ends."]},
+                   {"8.1": {"p1": {"disposition": "GR"}, "p2": {"disposition": "restates", "rules": ["2002-GR-8.2.3-1"]},
+                            "p3": {"disposition": "restates", "rules": ["2002-GR-8.2.3-2"]}}, "7.7": {"p1": {"disposition": "GR"}}},
+                   rows={"2002-GR-8.2.3-1": {"section": "8.2.3", "kind": "GR", "text": held},
+                         "2002-GR-8.2.3-2": {"section": "8.2.3", "kind": "GR", "text": "A wait is ten seconds."}})
+    new = _edition(2014, {"9.1": ["A lock is a hold on a record.", "A file has locks.", "A lock waits.", "A lock is new.", "A wait ends."]},
+                   rows={"2014-GR-9.2.3-7": {"section": "9.2.3", "kind": "GR", "text": held},
+                         "2014-GR-9.2.3-8": {"section": "9.2.3", "kind": "GR", "text": "A wait is nine seconds."}})
+    out, left = M.carry(new, [old], lambda kind, clause, label: f"2014-{kind}-{clause}-{label}")
+    got = {e["unit"]: e for e in out["9.1"].values()}
+    expect.equal("the units of the same words and subject are carried, a restates to this edition's rule of the same words",
+                 {k: (v["disposition"], v.get("rules")) for k, v in got.items()},
+                 {"p1": ("GR", None), "p2": ("restates", ["2014-GR-9.2.3-7"])})
+    expect.equal("each names its source", {(v["same-as"]["edition"], v["same-as"]["clause"]) for v in got.values()}, {(2002, "8.1")})
+    expect("a restates whose rule has other words here is left, with the rule named",
+           len(left) == 1 and left[0].startswith("9.1 p3:") and "2002-GR-8.2.3-2" in left[0], left)
+    second = _edition(2023, {"8.1": ["A lock is a hold on a record."]}, {"8.1": {"p1": {"disposition": "SR"}}})
+    out, left = M.carry(new, [old, second], lambda kind, clause, label: f"2014-{kind}-{clause}-{label}")
+    expect("editions that dispose the same words differently carry nothing",
+           "p1" not in {e["unit"] for e in out["9.1"].values()} and any("9.1 p1: the same words are disposed differently" in f
+                                                                        for f in left), (out, left))
+    expect.equal("the argument rules of §2023:15 have the subject of an earlier edition's Arguments",
+                 M.subject({"15.3": "E function", "15.3.3": "Argument rules"}, "15.3.3"),
+                 M.subject({"15.2": "E function", "15.2.2": "Arguments"}, "15.2.2"))
+
+
+def case_13_the_blocks_are_carried_by_words_and_subject(expect):
+    def block(title, dg, **more):
+        return {"title": title, "digest": dg, "ordinals": 2, **more}
+    old = _edition(2002, {}, measured={"8.1": block("Locks", "aaa"), "7.7": block("Waits", "bbb")},
+                   blocks={"8.1": block("Locks", "aaa", disposition="rules", kind="SR"),
+                           "7.7": block("Waits", "bbb", disposition="not-rules")})
+    new = _edition(2014, {}, measured={"9.1": block("Locks", "aaa"), "9.2": block("CLOSE statement", "bbb")})
+    blocks, left = M.carry_blocks(new, [old])
+    expect.equal("a block of the same words and subject takes the disposition, the kind and the source",
+                 {k: blocks["9.1"][k] for k in ("disposition", "kind", "same-as")},
+                 {"disposition": "rules", "kind": "SR", "same-as": {"edition": 2002, "clause": "8.1", "digest": "aaa"}})
+    expect("a block of the same words under another subject is left pending",
+           blocks["9.2"]["disposition"] == "pending" and len(left) == 1 and left[0].startswith("9.2 "), (blocks["9.2"], left))
+
+
+def case_14_a_reading_waits_for_its_refuter_only_when_asked(expect):
+    tree = {"9.1": [("p1", "aaa", 0), ("p2", "bbb", 0)]}
+
+    def run(awaiting, reason="Introduces the list."):
+        slices = [("14u-01", [_r("9.1", "p1", "aaa", "GR", reason="Defines a lock."),
+                              _r("9.1", "p2", "bbb", "not-a-rule", reason=reason, **{"class": "lead-in"})], [])]
+        return M.decide(tree, slices, [], lambda n: n, lambda k, c, u: f"2014-{k}-{c}-{u}", awaiting=awaiting)
+    out = run(True)
+    expect.equal("the reading enters with its reason and no refuter file", (out.refusals, {
+        k[0]: (e["disposition"], e["why"], "refuted" in e) for k, e in out.entries["9.1"].items()}),
+        ([], {"aaa": ("GR", "Defines a lock.", False), "bbb": ("not-a-rule", "Introduces the list.", False)}))
+    expect("a reading with no reason is refused", any("a reading with no reason" in f for f in run(True, "").refusals))
+    expect("without the option, a not-a-rule with no record is refused",
+           any("no UPHELD refuter record" in f for f in run(False).refusals), run(False).refusals)
 
 
 if __name__ == "__main__":
