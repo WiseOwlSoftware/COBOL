@@ -329,9 +329,9 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         var pic = target.OperandPic!;
         if (pic.IsFloatEdited)
         {
-            var wide = NumericRenderer.LowerWide(e);
+            var wide = NumericMove.RoundedWithinIntermediate(ctx, NumericRenderer.LowerWide(e), pic, rounding);
             return raiseOnSizeError
-                ? RaisingImage(target, image => NumericMove.TryEditedFloat(b, wide, target, rounding, image))
+                ? RaisingImage(target, image => NumericMove.TryEditedFloat(b, wide, target, rounding, FloatUnderflow.IsSizeError(ctx, pic, phrase: false), image))
                 : NumericMove.EditedFloat(b, wide, target, rounding);
         }
         int ems = pic.ReceiverScale();
@@ -344,8 +344,8 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     }
 
     /// <summary>The raising image of an edited receiver (<see cref="Convert"/>'s <c>raiseOnSizeError</c>): the arm's Try format into a fresh image local, whose false
-    /// answer — a value further from zero than the item permits, or a PROHIBITED value it cannot represent exactly — throws EC-SIZE-TRUNCATION
-    /// (§2023:14.7.5 no-phrase rules 4 and 5): <c>(TryFormat(…, out var image, …) ? image : throw CobolSizeError.Truncation(detail))</c>.</summary>
+    /// answer — a value further from zero than the item permits, one nearer to zero where the edition makes that a size error with no phrase
+    /// (<see cref="FloatUnderflow"/>), or a PROHIBITED value it cannot represent exactly — throws EC-SIZE-TRUNCATION (§2023:14.7.5 no-phrase rules 4 and 5): <c>(TryFormat(…, out var image, …) ? image : throw CobolSizeError.Truncation(detail))</c>.</summary>
     private EmitExpr RaisingImage(DataItem target, Func<EmitExpr, EmitExpr> tryFormat)
     {
         var b = B;

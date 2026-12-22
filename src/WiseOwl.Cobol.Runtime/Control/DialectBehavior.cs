@@ -862,6 +862,22 @@ public enum DialectBehavior
     /// sending item's content is checked there (§2014:14.6.12.2), and each character is converted (determination D-B5; VCR row
     /// 7.148). The consumer is <c>ElementaryMoveConverter.CharacterStore</c>.</summary>
     MoveToBooleanContentUnchecked = 92,
+    /// <summary>§2014:14.7.4 GR4 and GR5 — a result "nearer to zero than permitted for the associated resultant data item" is a size
+    /// error for a floating-point numeric-edited or standard floating-point resultant, and under standard-binary or standard-decimal
+    /// arithmetic for every resultant of category numeric; §2002:14.6.4 has only the result that "exceeds the largest value", so at
+    /// <c>--std 2002</c> (and 85) the resultant takes zero and no condition exists (kb/Work PB7711; VCR row 7.149). The consumer is
+    /// <c>FloatUnderflow</c>.</summary>
+    FloatUnderflowIsSizeError = 93,
+    /// <summary>§2023:14.7.5 GR4 — an underflow is a size error for every resultant, in every mode of arithmetic, but the no-phrase
+    /// rule 5 sets EC-SIZE-TRUNCATION only while rounding is PROHIBITED, so a statement without the SIZE ERROR phrase stores zero;
+    /// §2014:14.7.4's no-phrase rules 5 and 6 set the condition for the resultants its GR4 and GR5 name (kb/Work PB7711; VCR row 7.150).
+    /// The consumer is <c>FloatUnderflow</c>.</summary>
+    FloatUnderflowNeedsSizeErrorPhrase = 94,
+    /// <summary>§2014:14.7.3.2 GR11a — under standard-decimal arithmetic a rounded value "farther from zero than is allowed for an
+    /// SBIDI or SDIDI" is EC-SIZE-OVERFLOW and the resultant is unchanged; §2023:14.7.4.3 has no such rule, so a floating-point
+    /// numeric-edited item with a four-digit exponent holds it (kb/Work PB7712; VCR row 7.151). The consumer is
+    /// <c>NumericMove.RoundedWithinIntermediate</c>.</summary>
+    RoundedResultMayExceedSdidi = 95,
 }
 
 /// <summary>
@@ -1309,6 +1325,18 @@ public static class DialectBehaviors
             "7.148", "§2014:14.9.24.3 GR6", "§2002:14.8.24.3 GR4d",
             "a MOVE of characters that are not all 0 or 1 to a boolean item raises EC-DATA-INCOMPATIBLE, when checked, only at "
             + "COBOL-2002; from COBOL-2014 the rule is gone and each character is converted"),
+        new(DialectBehavior.FloatUnderflowIsSizeError, "float-underflow-is-size-error", 2014,
+            "7.149", "§2014:14.7.4 GR4", "§2002:14.6.4",
+            "a nonzero arithmetic result that a floating-point numeric-edited or standard floating-point resultant would hold as zero "
+            + "is the size error condition from COBOL-2014; at COBOL-2002 the resultant takes zero and no condition exists"),
+        new(DialectBehavior.FloatUnderflowNeedsSizeErrorPhrase, "float-underflow-needs-size-error-phrase", 2023,
+            "7.150", "§2023:14.7.5 GR4", "§2014:14.7.4 GR4",
+            "at COBOL-2023 an underflow is a size error for every floating-point resultant of a statement with the SIZE ERROR phrase, and "
+            + "sets no condition without it; at COBOL-2014 the kind of the resultant and the mode of arithmetic decide, phrase or not"),
+        new(DialectBehavior.RoundedResultMayExceedSdidi, "rounded-result-may-exceed-sdidi", 2023,
+            "7.151", "§2023:14.7.4.3 GR4", "§2014:14.7.3.2 GR11a",
+            "under standard-decimal arithmetic a value the ROUNDED phrase rounds past the SDIDI's largest is EC-SIZE-OVERFLOW at "
+            + "COBOL-2014; COBOL-2023 has no such rule and the resultant holds it"),
     ];
 
     static DialectBehaviors()

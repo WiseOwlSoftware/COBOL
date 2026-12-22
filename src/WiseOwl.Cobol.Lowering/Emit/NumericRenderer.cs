@@ -212,7 +212,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         return !x.Wide && !x.Exact ? SidiAtTransfer(x, rcv, outermost)
             : outermost && rcv.RoundsAtItsScale ? TransferWide(x, rcv.Scale, rcv.Rounding, LandingTaken(rcv))
             : outermost && rcv.LandsAsBinary64
-                ? new NumX(K.ExactToBinary64(ExactOperandNode(x), rcv.Rounding, rcv.Single, LandingTaken(rcv)), 0, Real: true)
+                ? new NumX(K.ExactToBinary64(ExactOperandNode(x), rcv.Rounding, rcv.Single, LandingTaken(rcv), rcv.UnderflowIsSizeError), 0, Real: true)
             : LowerWide(x);
     }
 
