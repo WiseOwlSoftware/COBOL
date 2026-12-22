@@ -3,6 +3,7 @@
       *> rules: [RV-15.28.1-p1, RV-15.29.1-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO/IEC 1989:2023 15.28.1 and 15.29.1: the value is the I-O status
       *> and file-name of the file connector associated with the last
