@@ -58,6 +58,16 @@
   The binary64 intermediate a multi-receiver MOVE freezes such a value into (§2023:14.9.25.4 GR1's "temp", "an intermediate
   result item provided by the implementor") is read as the approximation it holds (`DataItem.HoldsApproximation`), so
   `MOVE FUNCTION PI TO W1 W2` edits what `MOVE FUNCTION PI TO W3` does.
-  Witnesses: `conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb1606_fixed_sender_float_edited_formal`, `conformance:cases/14.9.25-MOVE/pb370_move_function_value_digits`, `conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb1606_float_item_conversion`
+  **A NaN or an infinity.** An infinite operand is farther from zero than an SDIDI holds: the size error condition with
+  EC-SIZE-OVERFLOW (§2023:8.8.1.5.2 GR2). A quiet NaN enters as decimal128's quiet NaN (`CobolDec.NaN`): each operation over it gives
+  a quiet NaN and no exception, a floating-point resultant stores a NaN, a fixed-point or numeric-edited one stores zero
+  (DOC-A.1-70), and an equality with it is false. A signaling NaN is the 'invalid operation' state of ISO/IEC 60559, for which
+  §2023:8.8.1.5.1 (§2014:8.8.1.5) sets EC-DATA-INCOMPATIBLE (`CobolFloat.SignalInvalid`, asked where the operand is converted), and so is
+  a quiet NaN in one of the relations <, <=, > and >= (`CobolDec.CompareOrder`). That condition is fatal and is not a size error, so
+  neither SIZE ERROR phrase runs; with checking for it off the statement goes on with the quiet NaN, and the ordering relation is
+  false. A standard floating-point item's NaN or infinity meets EC-DATA-NOT-FINITE first when that is checked (D-FLOAT-EC-DATA).
+  Witnesses: `conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_signaling_nan_is_data_incompatible`,
+  `pb7742_quiet_nan_operand_signals_nothing` (same directory), `conformance:cases/14.6.13.2-Incompatible-data/pb7742_standard_usage_nan_is_not_finite`,
+  `conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb1606_fixed_sender_float_edited_formal`, `conformance:cases/14.9.25-MOVE/pb370_move_function_value_digits`, `conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb1606_float_item_conversion`
   (every position, the rounding modes, the negative and the huge),
   `_unassigned/pb3017_sdidi_divide_remainder_beyond_the_int128_carrier`, `CobolDecBinary64ConversionTests`.

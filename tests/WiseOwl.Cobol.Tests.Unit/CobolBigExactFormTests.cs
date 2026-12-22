@@ -121,7 +121,7 @@ public sealed class CobolBigExactFormTests
         Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(0.5), CobolExact.From(5, 1)));
         Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(-3.0), CobolExact.From(-3, 0)));
         Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(0.0), CobolExact.From(0, 0)));
-        Assert.Throws<CobolSizeError>(() => CobolExact.FromBinary64(double.NaN));
+        Assert.True(double.IsNaN(CobolExact.FromBinary64(double.NaN).ToDouble()));   // a NaN stays one: it is no size error
         Assert.Throws<CobolSizeError>(() => CobolExact.FromBinary64(double.PositiveInfinity));
     }
 

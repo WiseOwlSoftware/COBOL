@@ -38,6 +38,7 @@ public static class CobolValueClass
     [GeneratedCodeCallable]
     public static bool IsInArithmeticRange(CobolDec value, CobolDec farthest, CobolDec nearest)
     {
+        if (value.IsNaN) return false;
         if (value.Sig == 0) return true;
         var magnitude = value with { Sig = Int128.Abs(value.Sig) };
         return CobolDec.Compare(magnitude, farthest) <= 0 && CobolDec.Compare(magnitude, nearest) >= 0;

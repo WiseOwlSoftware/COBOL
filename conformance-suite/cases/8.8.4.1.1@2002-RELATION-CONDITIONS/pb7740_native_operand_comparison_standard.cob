@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7740_native_operand_comparison_standard
-*> rules: [2002-GR-8.8.4.1.1.3-p1]
+*> rules: [2002-GR-8.8.4.1.1.3-p1, 2014-GR-8.8.4.1.1.3-p3]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

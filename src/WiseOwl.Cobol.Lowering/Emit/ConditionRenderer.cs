@@ -501,8 +501,8 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // CobolDec.FromBinary64: its exact value, so a COMP-2 holding 0.1 is NOT equal to the literal 0.1) and a fixed operand lifts EXACTLY (CobolDec.From), preserving decimal precision that a
         // native (double)-rounded compare would lose. A native STANDARD-DECIMAL intermediate (.Dec) also lands here.
         if (l.Dec || rr.Dec || l.Real || rr.Real)
-            return nodes.Against0(r.Op, nodes.B.Call(RuntimeRefs.CobolDec.Compare, null,
-                num.SidiRoundedNode(l with { Node = num.DecOperandNode(l) }), num.SidiRoundedNode(rr with { Node = num.DecOperandNode(rr) })));   // §2002:8.8.1.3.1.3 situation 1
+            return DecRelation(r.Op, num.SidiRoundedNode(l with { Node = num.DecOperandNode(l) }),
+                num.SidiRoundedNode(rr with { Node = num.DecOperandNode(rr) }));   // §2002:8.8.1.3.1.3 situation 1
         // An UNSIGNED-WIDE operand (a 16-byte unsigned COMP-5 read or the HIGHEST-ALGEBRAIC fold literal —
         // kb/Work R10) compares by algebraic VALUE over the full [0, 2^128) range: CobolNum.CompareU's overload
         // set covers U-vs-U and either mixed order, so the comparison never narrows through the Int128 funnel
@@ -518,6 +518,17 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
             return nodes.Against0(r.Op, nodes.B.Call(RuntimeRefs.CobolNum.Compare, null, NumNodes.Shared.W(NumericRenderer.AlignNode(l, l.Scale)), nodes.I(l.Scale),
                 NumNodes.Shared.W(NumericRenderer.AlignNode(rr, rr.Scale)), nodes.I(rr.Scale)));
         return nodes.CompareValues(r.Op, NumericRenderer.AlignNode(l, s), NumericRenderer.AlignNode(rr, s));
+    }
+
+    /// <summary>The relation of two decimal intermediates: <c>CobolDec.CompareEquality</c> for = and &lt;&gt;, <c>CobolDec.CompareOrder</c>
+    /// for the four ordering operators, told the three-way result that makes this relation false when an operand is a NaN.</summary>
+    private static EmitExpr DecRelation(RelationalOperator op, EmitExpr left, EmitExpr right)
+    {
+        var nodes = K;
+        return nodes.Against0(op, op is RelationalOperator.Equal or RelationalOperator.NotEqual
+            ? nodes.B.Call(RuntimeRefs.CobolDec.CompareEquality, null, left, right)
+            : nodes.B.Call(RuntimeRefs.CobolDec.CompareOrder, null, left, right,
+                nodes.I(op is RelationalOperator.Less or RelationalOperator.LessOrEqual ? 1 : -1)));
     }
 
     /// <summary><c>CobolNum.CompareU</c> of two scaled values one of which is unsigned-wide: each operand with its own scale, the signed side typed <c>Int128</c> (a bare int literal converts
@@ -781,12 +792,12 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         else if (v.U)
             test = nodes.Against0(op, b.Call(RuntimeRefs.CobolNum.CompareU_UInt128_Int32_Int128_Int32, null, v.Node, nodes.I(0), NumNodes.Shared.W(nodes.I(0)), nodes.I(0)));
         // An SDIDI intermediate (§2023:8.8.1.5.2 — every STANDARD-DECIMAL arithmetic expression, and under native
-        // arithmetic an integer power) tests the sign of its significand: exact at every
+        // arithmetic an integer power) is compared with zero as the relation is, a NaN included (DecRelation): exact at every
         // exponent, and never a landing that could overflow (`IF 9 ** TWO + (180 - 90) IS
         // NOT POSITIVE`, NIST NC250A, must not be a Roslyn CS0019 on `CobolDec > 0`).
         // A sign test compares the item to zero: §2002:8.8.1.3.1.3 situation 1
         else if (v.Dec)
-            test = nodes.Against0(op, nodes.SignOf(nodes.Significand(num.SidiRoundedNode(v))));
+            test = DecRelation(op, num.SidiRoundedNode(v), NumNodes.Shared.DecFrom(nodes.I(0), 0));
         else
             test = nodes.CompareValues(op, v.Node, v.Node.Type switch
             {
