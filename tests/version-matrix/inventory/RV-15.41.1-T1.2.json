@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.41.1-T1.2",
  "rule-digest": "c115a81bfb33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15-Intrinsic-functions/rv_national_function_types",
+ "editions": "2014,2023",
+ "notes": "§2023:15.41.1: the case takes DISPLAY-OF of the result, which admits class national only (§2023:15.26.3 AR1).",
  "facility": "function:FORMATTED-TIME"
 }
