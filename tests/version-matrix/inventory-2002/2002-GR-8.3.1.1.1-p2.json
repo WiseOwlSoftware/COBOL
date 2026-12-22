@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1-p2",
+ "rule-digest": "05102777d8a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameClasses.cs#NameClasses",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.3.1.1.1-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.3.1.1.1-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph enumerates the kinds of user-defined word the standard uses: \"The types of user-defined words are:\" followed by their names. Each kind is required by its own clause (8.3.1.1.1.1 and following), and the one-type-per-word rule is a separate paragraph, so the list itself states nothing a program can observe (§2002:8.3.1.1.1 p2)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-9.1.17-p2",
+ "rule-digest": "f46c455aad0c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureRangeRules.cs#GateReleaseOfMergeFile",
+ "test-ref": "conformance:cases/9.1@2002-Files/pb7681-release-of-merge-file-2002; conformance:cases/9.1@2002-Files/pb7681_release_of_file_sorted_and_merged_2002; conformance:cases/9.1@2002-Files/pb7681_release_in_method_sorted_in_another_2002",
+ "notes": "§2002:9.1.17 p2: the only statements that may reference a merge file are RETURN and MERGE. A RELEASE of the record of a file a MERGE names and no SORT names is refused (COBOL7681); a file that is both sorted and merged is a sort file, and its RELEASE stands, counted over every source element that can see the description (§2002:14.8.36.3 GR9)."
+}

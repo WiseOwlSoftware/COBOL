@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-29",
+ "rule-digest": "90625a07716a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/CdActivation.cs#CdActivation",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-A.1.2.3-29",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2002-GR-A.1.2.3-29 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. General rule 29 reads \"If the MCS attempts to schedule a program lacking an INITIAL clause, the results are undefined.\" The row's own text leaves the outcome undefined, so no output a program could produce is the required one (§2002:A.1.2.3 GR29)."
+}

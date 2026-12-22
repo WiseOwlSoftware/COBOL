@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.4-p1",
+ "rule-digest": "2ddda79a1883",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "test-ref": "conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_4-p1",
+ "notes": "§2002:8.5.1.4 p1: operational signs belong to signed numeric items and literals and carry their algebraic value; editing signs appear in edited items. The case moves a signed item with a negative literal value to PIC -99 (-05), through an unsigned item (05), and tests it below zero (NEG); losing either kind of sign changes a line. MATCH at 2002."
+}

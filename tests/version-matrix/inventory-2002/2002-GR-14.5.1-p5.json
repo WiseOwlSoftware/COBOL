@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.1-p5",
+ "rule-digest": "1df3b44d5218",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.Run",
+ "test-ref": "conformance-test:HostRunUnitEndingTests.StopRunAndFatalCondition_EndTheRunUnitOnly_AndReachTheHostAsOneDocumentedException",
+ "notes": "§2002:14.5.1 p5: the implementor defines the requirements for a run unit with non-COBOL components, and DOC-A.1-167 (2002-DOC-B.1-134) defines them. The test runs a C# host over programs compiled at 2002: a STOP RUN and a fatal condition end the run unit and not the host, the implicit CLOSE is done, the status reaches the host, and the next activation is in a fresh run unit."
+}

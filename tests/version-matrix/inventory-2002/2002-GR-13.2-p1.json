@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.2-p1",
+ "rule-digest": "23649550ce49",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13_2-p1",
+ "notes": "§2002:13.2 p1: an attribute not specified takes the default and is treated as if specified. The case shows items with no USAGE clause compare equal to items written USAGE DISPLAY, with length 6 (SAME); a different implicit default would change the output. MATCH at --std 2002."
+}

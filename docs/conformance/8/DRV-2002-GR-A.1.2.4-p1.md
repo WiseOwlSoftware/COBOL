@@ -1,0 +1,3 @@
+---
+cells: ["DRV-2002-GR-A.1.2.4-p1", "informative", "explains 2002-GR-A.1.2.4-TA.1: \"indicates the possible contents of the data items\"", "Both sentences introduce Table A.1 and say how to read its X marks. Which status key value each statement can leave is the table itself, rowed and tested as 2002-GR-A.1.2.4-TA.1. §2002:A.1.2.4 p1. The independent refuter, trying to write the witness the derivation says cannot exist (A statement that leaves a status key with no X in its column violates the table row, not the legend), UPHELD it.", "claude: 2026-12-21", "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"]
+---

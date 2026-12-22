@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.13.3-2",
+ "rule-digest": "478d8f5876d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportSectionEntries",
+ "test-ref": "conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-GR-13_13_3-2-2",
+ "notes": "Conforms by observation, but the placed case 2002-GR-13_13_3-2 displays only a DONE line and never reads the report back (its header says it does), so BLANK WHEN ZERO, JUSTIFIED, edited PICTURE and USAGE are unchecked. The draft reads the print file back through a record-sequential FD one character at a time (LINE SEQUENTIAL is refused at 2002) and prints [        AB  12.50   ] and [0007    AB  12.50   ] on the pinned build. Replace the case with it; the syntax-rule half is already refused at 2002 by the pb1288 cases."
+}

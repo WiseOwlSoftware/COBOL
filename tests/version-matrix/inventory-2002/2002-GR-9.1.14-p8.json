@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.14-p8",
+ "rule-digest": "6878506bb923",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_14-p8-2",
+ "notes": "§2002:9.1.14 p8: the file lock is set when the OPEN statement completes successfully. An unsuccessful OPEN of an absent file leaves no lock, a successful one refuses the second connector (61), and CLOSE gives the lock up."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6-1",
+ "rule-digest": "d2e7c066519d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter.NormalizeToFreeFormMapped",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6-1; conformance:cases/6@2002-Reference-format/2002-GR-6-1-last-string",
+ "notes": "§2002:6 GR1: source in reference format is accepted (b), WiseOwl's lines and positions are documented (c, DOC-A.1-157), and a last character-string with no line terminator is followed by the implied separator space (d): the final period of STOP RUN ends the file and the program runs."
+}

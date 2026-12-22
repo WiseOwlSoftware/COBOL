@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.21-p1",
+ "rule-digest": "a42ce3c30b32",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_21-p1",
+ "notes": "§2002:8.3.1.1.1.21 p1: \"A program-prototype-name identifies a program prototype.\" CALL ADDONE, ADDONE named in REPOSITORY before the definition, prints 42 (run at 2002, match). With the prototype unit deleted the same program is refused (COBOL5962 and COBOL1760), so the result depends on the name identifying the prototype."
+}

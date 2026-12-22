@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.1.1.2-p1",
+ "rule-digest": "658fe368de09",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor; src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.Preprocess",
+ "test-ref": "conformance:cases/7.1.1@2002-Text-manipulation-elements/2002-GR-7_1_1_2-p1",
+ "notes": "§2002:7.1.1.2 p1: source text is the primary input and library text is secondary input as a result of COPY. The case displays one value from the source and a value and a statement that exist only in library text brought in by COPY. CopyProcessor reads library text only for a COPY statement."
+}

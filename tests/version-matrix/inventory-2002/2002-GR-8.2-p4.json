@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p4",
+ "rule-digest": "7ef0c67b70cc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.2-p4",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.2-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentences report that some environments provide, and might provide, the two locales; they define the terms and require nothing. The obligations to provide and define them are the rules of 2002-GR-8.2-p5 to p7. See §2002:8.2 p4, \"might also provide for selection of a locale\"."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.2-p3",
+ "rule-digest": "35028b033465",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-198; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames.Build",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp03_upon_switch_mnemonic; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp04_upon_feature_mnemonic; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2spn03_set_device_mnemonic",
+ "notes": "§2002:8.3.1.1.2 p3: \"Within an implementation, a given system-name shall not belong to more than one of the following types of system-names: device-name, feature-name, and switch-name.\" The sentence is about the names an implementation specifies. DOC-A.1-198 determines the three lists (items 189 to 191); no name is in two, and ImplementorNames.Build refuses a second row of one spelling. The cases use a name of each list in its own position. An ASSIGN operand is the name of a file (DOC-A.1-71), so ASSIGN TO C01 makes C01 no device-name of the implementation; DISK and PRINTER, which that position does name, are in no other list."
+}

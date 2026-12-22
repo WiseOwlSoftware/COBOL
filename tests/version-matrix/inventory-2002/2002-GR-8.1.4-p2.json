@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1.4-p2",
+ "rule-digest": "17a57428e07d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.Current; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleManager.cs#LocaleManager.CurrentLocale",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_4-p2; conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories; conformance:cases/14.6.6-Locale-identification/pb64t1_sort_locale_snapshot; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb3331_locale_key_sequence_fixed_at_open; conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/g2lc01-locale-compare; conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/2002-RV-15_69_3-5-2",
+ "notes": "§2002:8.1.4 p2: each selection route has a passing 2002 case whose output depends on the chosen ordering: alphabet in PROGRAM COLLATING SEQUENCE (GR-8_1_4-p2), locale there (set_locale_categories), SORT by locale alphabet, indexed-file key order by locale, LOCALE-COMPARE and STANDARD-COMPARE."
+}

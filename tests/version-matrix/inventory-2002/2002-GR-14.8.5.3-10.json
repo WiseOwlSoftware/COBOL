@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.5.3-10",
+ "rule-digest": "e14806eb1a02",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.5.3-10",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-14.8.5.3-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule applies only when the program to be canceled is not a COBOL program. CANCEL looks up the registered WiseOwl units without probing for other modules, and no call-convention-name other than COBOL can declare a foreign program. The implementor's documentation obligation is met by 2002-DOC-B.1-19 (shared with DOC-A.1-19, no effect). Checked §2002:14.8.5.3 GR10."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-16",
+ "rule-digest": "3763d38f1c4e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-16; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.Open; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.OpenCore",
+ "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2opn-format-io-extend-sharing",
+ "notes": "§2002:B.3 item 16; §2002:3.1.5 (claimed support is documented, absence specified). Claimed. Run at --std 2002, output matched: OPEN I-O succeeds on an indexed and a sequential file and the REWRITE under it changes the data read back (O5 CCCC BBBB 1ONE); a refused or ineffective I-O open would change the statuses and records."
+}

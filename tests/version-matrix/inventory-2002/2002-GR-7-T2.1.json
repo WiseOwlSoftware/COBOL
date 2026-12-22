@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7-T2.1",
+ "rule-digest": "29856e132bfa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CompilerDirectiveCatalog",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-7-T2.1",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-7-T2.1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row assigns CALL-CONVENTION to the compilation stage (§2002:7 Table 2 row 1). A stage is observable only through a directive whose effect depends on when it acts, as one in the false path of an >>IF would. CALL-CONVENTION COBOL sets the convention that is already in effect, and any other name is refused (COBOL1911), so acting on the directive in either stage changes no output."
+}

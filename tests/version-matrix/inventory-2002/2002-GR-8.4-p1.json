@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4-p1",
+ "rule-digest": "26cd04fa2752",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.4-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.4-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says what a reference is and lists the forms of reference the standard uses: reserved words, names, identifiers and condition-names. It requires nothing; what each form must satisfy is in 8.4.1 and 8.4.2 rows such as 2002-SR-8.4.1-p1 (§2002:8.4 p1)."
+}

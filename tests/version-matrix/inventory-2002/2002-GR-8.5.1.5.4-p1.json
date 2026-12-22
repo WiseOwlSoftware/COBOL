@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.5.4-p1",
+ "rule-digest": "2446227f6328",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.5.1.5.4-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.5.1.5.4-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row describes how computer memories are organized and says storage need not respect natural boundaries. That is background and a permission, so no behaviour of a compiler can violate it. The obligation on an implementor who does align specially is 2002-GR-8.5.1.5.4-p5. See §2002:8.5.1.5.4 p1."
+}

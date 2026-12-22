@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.9-p2",
+ "rule-digest": "02f47ab7ba6a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.5.9-p2",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2002-GR-14.5.9-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. A reference-modified item is never the same data description entry as any other, so an overlap involving one is undefined. The only consequence is an undefined result, which no program can fail on. See §2002:14.5.9 p2."
+}

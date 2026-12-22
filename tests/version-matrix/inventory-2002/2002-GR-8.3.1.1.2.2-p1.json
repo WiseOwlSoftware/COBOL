@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.2.2-p1",
+ "rule-digest": "6348416ce8d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#ImplementorCodeNames.Find; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#SpecialNamesBinder.AlphabetCodeName",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets_85; conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic",
+ "notes": "§2002:8.3.1.1.2.2 p1 (a code-name identifies a character code set and a collating sequence). Run at --std 2002: ALPHABET IS EBCDIC as the program collating sequence makes \"a\" < \"A\" and \"A\" < \"0\" (both false under ASCII), and CODE-SET with it writes the medium bytes 194 195 241 242 243, so the name selects both a sequence and a code set. Code resolves the word through ImplementorCodeNames."
+}

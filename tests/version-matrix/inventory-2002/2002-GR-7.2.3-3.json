@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.3-3",
+ "rule-digest": "d7ddcdfa8c1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CompilerDirectiveCatalog.IsDirective",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-7.2.3-3",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-7.2.3-3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule applies only \"If the implementor defines the IMP directive\" (§2002:7.2.3 GR3). This implementation defines none, which §2002:7.2.2 SR9 permits, and a >>IMP line is refused at 2002. No program can therefore reach general rules for it."
+}

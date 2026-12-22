@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1-L5.1",
+ "rule-digest": "2cd7380be8b5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Form; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder.ScreenEntryConvention",
+ "test-ref": "conformance:cases/14.8.4@2002-CALL-STATEMENT/g2call04_default_entry_convention",
+ "notes": "§2002:8.3.1.1.1 GRL5.1: a program-prototype-name written in the CALL maps the called name by the entry convention of the called program. The case CALLs G2C4S by its prototype-name alone and CALLs \"g2c4s\" AS G2C4S; both reach the callee only through the called program's convention mapping."
+}

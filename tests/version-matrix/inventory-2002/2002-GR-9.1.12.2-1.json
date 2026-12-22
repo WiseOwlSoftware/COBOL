@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.2-1",
+ "rule-digest": "7db2572e1681",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.12.2-1",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-9.1.12.2-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The value of x, its letter range and the no-duplication limit all govern an implementor-defined 0x condition. The implementor specifies that there is none (register 2002-DOC-B.1-82, DOC-A.1-106), and no statement can set such a status, so no program can reach the rule. §2002:9.1.12.2 GR1."
+}

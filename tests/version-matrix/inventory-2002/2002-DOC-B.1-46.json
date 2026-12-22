@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-46",
+ "rule-digest": "22fd03851eb1",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-46; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowStandard",
+ "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-46",
+ "notes": "Conforms: the draft passes on pin6 at 2002. No 2002 case found under ARITHMETIC IS STANDARD whose output depends on the implementor value of GR2e (non-integer exponent)."
+}

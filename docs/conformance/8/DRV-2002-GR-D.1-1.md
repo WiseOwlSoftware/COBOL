@@ -1,0 +1,3 @@
+---
+cells: ["DRV-2002-GR-D.1-1", "informative", "describes the standard's Ummmm notation for code values: \"represents a code value that identifies a letter\"", "The item defines how the annex writes a code value, and its NOTE says code values identify characters and do not require implementing ISO/IEC 10646-1. It is a reading convention; the letters are obligations only through the D.2 lists (§2002:D.1 GR1). The independent refuter, trying to write the witness the derivation says cannot exist (No behaviour of a compiler makes the meaning of a printed code value false), UPHELD it.", "claude: 2026-12-21", "tests/version-matrix/derivation-refutations/inventory-2002-r6-w4.jsonl"]
+---

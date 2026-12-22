@@ -1,0 +1,3 @@
+---
+cells: ["DRV-2002-GR-A.1.2.3-7", "undefined-in-rule", "\"the results are undefined\"", "General rule 7 reads \"If the MCS attempts to schedule a program lacking an INITIAL clause, the results are undefined.\" The row's own text leaves the outcome undefined, so no output a program could produce is the required one (§2002:A.1.2.3 GR7). The independent refuter, trying to write the witness the derivation says cannot exist (A scheduled program with no INITIAL clause: any outcome conforms), UPHELD it.", "claude: 2026-12-21", "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"]
+---

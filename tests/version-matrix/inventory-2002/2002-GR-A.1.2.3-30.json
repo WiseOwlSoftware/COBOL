@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-30",
+ "rule-digest": "990909fcbe64",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.InitialArea",
+ "test-ref": "conformance:wiseowl/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/wo2002-mcs-scheduled-terminal-locked",
+ "notes": "§2002:A.1.2.3 GR30: in a scheduled program a changed data-name-3 makes the RECEIVE unsuccessful (21, source unknown) and delivers nothing; restored it succeeds (WiseOwl's recorded choice, docs/CONFORMANCE.md 3.3)."
+}

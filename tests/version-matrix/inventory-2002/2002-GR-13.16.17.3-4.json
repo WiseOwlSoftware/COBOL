@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.17.3-4",
+ "rule-digest": "6af3bc5a5954",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.BindElement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.DefaultApplies; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.TryHoldDefault",
+ "test-ref": "conformance:cases/13.18.17-DEFAULT/pb7606-default-all-spaces-edited-and-mixed-group; conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-4",
+ "notes": "§2002:13.16.17.3 GR4: default assigned and DEFAULT NONE leaves 'the data item referenced by identifier-1' unchanged. pb7606 (E2, G6 all spaces) and the 2002 case (invalid on format ABC keeps 123, then 456 moves) MATCH at --std 2002."
+}

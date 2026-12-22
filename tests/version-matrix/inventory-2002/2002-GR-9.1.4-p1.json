@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.4-p1",
+ "rule-digest": "7658383ec6ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.Open; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeMachine.IsOpen",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_4-p1",
+ "notes": "§2002:9.1.4 p1: an open connector links the logical file to the physical file. The case opens OUTPUT, EXTEND and INPUT and reads back both records from the physical file; a broken linkage in any of those modes changes READ1/READ2. Passes on the pinned build at 2002."
+}

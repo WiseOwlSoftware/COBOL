@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-79",
+ "rule-digest": "8eb4261908ff",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-79; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IsFatalIoStatus; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#TerminateOnUncoveredFatalStatus; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_5-4; conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-8; conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_5-1",
+ "notes": "§2002:9.1.12: the implementor determines whether execution continues or ends after a fatal status. The cases (run at 2002, match) continue after 35, 48 and 38 with FILE STATUS or USE, as the entry says. The terminate arm (no FILE STATUS, no USE) was probed at 2002: exit 1, EC-I-O-PERMANENT-ERROR, I-O status 35 (drafts/w4s07/fatalstop.cob); no 2002 case holds that arm."
+}

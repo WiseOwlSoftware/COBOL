@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-81",
+ "rule-digest": "1f2b51f85052",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-81",
+ "test-ref": "unit:PermanentErrorInEffectTests.Indexed_EveryVerbReplaysThePermanentError_AndCloseEndsIt",
+ "notes": "§2002:B.1 item 81: the technique for a permanent error is documented (DOC-A.1-105, with the 2002 difference its entry states)."
+}

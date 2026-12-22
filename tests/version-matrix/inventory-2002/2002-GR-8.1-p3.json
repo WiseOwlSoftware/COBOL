@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1-p3",
+ "rule-digest": "4fce4a821a50",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#IDENTIFIER",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.1-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.1-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The three sentences say what the COBOL character repertoire is used for, that it is abstract, and where its elements are listed. None requires a behaviour; the elements and their use are required by 8.1.2. Checked at §2002:8.1 p3."
+}

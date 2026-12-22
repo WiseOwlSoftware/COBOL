@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.27-p1",
+ "rule-digest": "a5c50ee8e809",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ProcedureNames.cs#ProcedureNames.ProcedureNamed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ProcedureNames.cs#ProcedureNames.DeclareSection",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_27-p1",
+ "notes": "§2002:8.3.1.1.1.27 p1: \"A section-name identifies a section in the procedure division.\" PERFORM SEC-B, SEC-A, then P1 OF each prints B1 B2 A1 A2 B1 A1 (run at 2002, match)."
+}

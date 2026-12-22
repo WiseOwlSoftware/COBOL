@@ -1,0 +1,3 @@
+---
+cells: ["DRV-2002-GR-D-p1", "informative", "describes the standard's annex of uppercase to lowercase mappings: \"This annex shows the mapping of uppercase letters\"", "The one sentence says what the annex shows. The requirement to fold by these mappings is carried by 2002-GR-8.1.2.1-4 and the Annex D.2 item rows (§2002:D p1). The independent refuter, trying to write the witness the derivation says cannot exist (Two words differing only in the case of an extended letter treated as different: violates GR4 and the D.2 pair, not this sentence), UPHELD it.", "claude: 2026-12-21", "tests/version-matrix/derivation-refutations/inventory-2002-r6-w4.jsonl"]
+---

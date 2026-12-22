@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-D.1-1",
+ "rule-digest": "2f6138b87060",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/CobolNames.cs#CobolNames.Fold",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-D.1-1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-D.1-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The item defines how the annex writes a code value, and its NOTE says code values identify characters and do not require implementing ISO/IEC 10646-1. It is a reading convention; the letters are obligations only through the D.2 lists (§2002:D.1 GR1)."
+}

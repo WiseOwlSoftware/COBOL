@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-51",
+ "rule-digest": "e3eb0be7f81b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-51; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Store; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#ZeroDivide",
+ "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4093_truncation_not_enabled_stores_low_order_digits; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4092_size_checking_is_per_name; conformance:cases/12.3.6-OBJECT-COMPUTER/pb77_move_past_the_carrier",
+ "notes": "§2002:14.5.12.1.2 GR5 (checking not enabled: the implementor defines continuation and receivers). The three cases pass at --std 2002; execution continues and the receiver holds the low-order digits, as DOC-A.1-70 documents."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-p2",
+ "rule-digest": "fa1b0dada279",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.5.12.1.5-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.5.12.1.5-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence is the legend of one column of Table 14. A compiler cannot break a column legend; the names themselves are required by the table rows such as 2002-GR-14.5.12.1.5-T14.12. See §2002:14.5.12.1.5 p2."
+}

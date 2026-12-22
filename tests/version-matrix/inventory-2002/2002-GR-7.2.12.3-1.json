@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.12.3-1",
+ "rule-digest": "8ee767a92a4a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagNativeArithmetic",
+ "test-ref": "conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-onoff; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5744-flag-native-arithmetic-compared-and-function; unit:Flag85DirectiveTests.FlagNativeArithmetic_FlagsAnOperationUsingNativeArithmetic_UnderStandardArithmetic",
+ "notes": "§2002:7.2.12.3 GR1: COBOL7391 flags native arithmetic under ARITHMETIC IS STANDARD; the result is unchanged."
+}

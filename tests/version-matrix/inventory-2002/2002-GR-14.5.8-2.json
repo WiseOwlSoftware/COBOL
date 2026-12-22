@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.8-2",
+ "rule-digest": "c6fcf096b545",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#ScaledToSingle",
+ "test-ref": "conformance:cases/14.6.8.3-Floating-point-numeric-receiving-data-items/pb1110_float_short_every_landing",
+ "notes": "§2002:14.5.8 GR2: alignment in a floating-point receiver is the implementor's, and DOC-A.1-81 determines it (one correctly rounded conversion into the receiver's format). The case is accepted at 2002 and shows it: MOVE 1.0000000596046448 to a FLOAT-SHORT item keeps 1.00000011920928955078125, where a conversion through binary64 stores 1."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-28",
+ "rule-digest": "d237b794ae5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.InitialArea",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-28; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-28-value; conformance:wiseowl/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/wo2002-mcs-scheduled-first-receive",
+ "notes": "§2002:A.1.2.3 GR28: scheduled, data-name-3 of the INITIAL CD holds the source terminal T1; not scheduled, it is spaces whatever VALUE says."
+}

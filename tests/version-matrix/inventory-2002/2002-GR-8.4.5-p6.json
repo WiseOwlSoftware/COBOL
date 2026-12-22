@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.5-p6",
+ "rule-digest": "7aa1c49566ed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#NameResolution",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.4.5-p6",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.4.5-p6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row only lists the kinds of user-defined word and says their declaration and reference conventions are in 8.4.5.1 through 8.4.5.10. Each convention is a row of its own, for example 2002-GR-8.4.5.1-3, so nothing here can be violated apart from those (§2002:8.4.5 p6)."
+}

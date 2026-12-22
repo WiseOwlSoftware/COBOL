@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.7-p1",
+ "rule-digest": "7e719e424b49",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportDescriptionHasGroup",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13_7-p1; conformance:cases/13.2-Data-division-structure/pb1226-rd-without-report-group",
+ "notes": "§2002:13.7 p1: each report description 'begins with a report description (RD) entry and is followed by one or more report group descriptions'. The first case runs two RDs, each with its own groups (R1 LINE 5, R2 LINE 7). pb1226 gives an RD with no group and is refused at 2002 with COBOL2708."
+}

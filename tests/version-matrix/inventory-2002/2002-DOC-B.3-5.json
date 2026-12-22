@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-5",
+ "rule-digest": "edb8e7596702",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-5; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.ParseUsage",
+ "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-GR-13_16_58_3-12",
+ "notes": "§2002:B.3 item 5 (checked). Shares A.3 item 22, Claimed: FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED items compile at 2002 and values survive the widening moves (MATCH); an unprovided usage would refuse the program."
+}

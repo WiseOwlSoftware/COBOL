@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.4.1.1.6.2-p4",
+ "rule-digest": "6aaa58c0d067",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#LocaleCollation.Compare",
+ "test-ref": "conformance:wiseowl/cases/8.8.4.1.1.6@2002-Comparison-of-alphanumeric-operands/2002-GR-8_8_4_1_1_6_2-p4-2",
+ "notes": "The alphanumeric path does reach the rule: A1 (1:1) of a PIC X(2) holding a supplementary character is an unpaired surrogate (determination L6, docs/conformance/4/LOCALE.md). Draft run on the pinned build: BEFORE, DECLARATIVE, then fatal EC-LOCALE-INCOMPATIBLE (exit 1), stdout matching its .out. The cited case never reaches the rule. The source is UTF-8."
+}

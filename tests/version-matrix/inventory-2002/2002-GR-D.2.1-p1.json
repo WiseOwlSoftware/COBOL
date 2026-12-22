@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-D.2.1-p1",
+ "rule-digest": "daefaed45605",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/CobolNames.Table.cs#CobolNames.D2002Mappings",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-D.2.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-D.2.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence names DTR 14652 'tolower' as the source of the lists, and the two NOTEs, informative by ISO drafting, discuss length preservation, UnicodeData.txt for added letters and the extraction. The mappings themselves are carried by 2002-GR-D.2.1-1 and the other item rows of D.2.1 (§2002:D.2.1 p1)."
+}
