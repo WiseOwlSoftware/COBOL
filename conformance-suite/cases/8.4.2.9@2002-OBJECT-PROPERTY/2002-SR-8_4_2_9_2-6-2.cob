@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.4.2.9.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.9.2 SR6 (Object property). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

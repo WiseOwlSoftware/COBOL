@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.36.3-7, 2002-GR-8.4.1.2.3-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7522 - the subscript of the OCCURS DEPENDING ON object
       *> CNT(I) is evaluated, and range-tested (§2002:8.4.1.2.3 GR2,

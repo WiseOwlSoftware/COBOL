@@ -5,7 +5,6 @@
       *>    2002-GR-8.4.2.5.3-6, 2002-GR-8.4.2.5.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The identifier forms of pb5603-send-identifier-formats as MOVE
       *> senders, so no message control system is involved. An inline

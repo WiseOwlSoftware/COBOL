@@ -4,7 +4,6 @@
       *>     2002-SR-8.4.1.2.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7522 - at COBOL-2002 the PADDING CHARACTER
       *> data-name-1 may be a table element written with a data-name
