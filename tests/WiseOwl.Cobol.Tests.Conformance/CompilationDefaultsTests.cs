@@ -9,16 +9,19 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// Two rules of a COBOL-2002 compilation that a conformance-suite case cannot show. A case states its reference format, so it never meets the default
+/// Rules of a COBOL-2002 or COBOL-2014 compilation that a conformance-suite case cannot show. A case states its reference format, so it never meets the default
 /// one, and it shows a warning only by its presence, not by its absence.
 /// </summary>
-public sealed class CompilationDefaults2002Tests
+public sealed class CompilationDefaultsTests
 {
     /// <summary>§2002:6: "The default reference format of a compilation group is fixed-form." The options name no format and the text holds no
     /// SOURCE FORMAT directive. The lines read differently in the other format: columns 1-6 hold a sequence number, an asterisk in column 7
-    /// makes a comment of a DISPLAY, and columns 73-80 hold text that is no part of the program.</summary>
-    [Fact]
-    public void AGroupWithNoFormatStated_IsReadInFixedForm()
+    /// makes a comment of a DISPLAY, and columns 73-80 hold text that is no part of the program. COBOL-2014: §2014:6.1, "The default
+    /// reference format of a compilation group is fixed-form", and §2014:7.3.19.2 GR2 of the SOURCE FORMAT directive.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void AGroupWithNoFormatStated_IsReadInFixedForm(int edition)
     {
         const string source =
             "000100 IDENTIFICATION DIVISION.\n" +
@@ -28,12 +31,12 @@ public sealed class CompilationDefaults2002Tests
             "000500*    DISPLAY \"FREE\".\n" +
             "SEQ001     DISPLAY \"FIXED\".                                             TRAILING\n" +
             "000700     STOP RUN.\n";
-        string dir = ScratchDirectory.Create("deffmt2002");
+        string dir = ScratchDirectory.Create("deffmt");
         try
         {
             string dll = Path.Combine(dir, "DEFFMT.dll");
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-                CompiledProgramCache.StageSource(Path.Combine(dir, "DEFFMT.cob"), source), EditionInfo.Of(2002), dll));
+                CompiledProgramCache.StageSource(Path.Combine(dir, "DEFFMT.cob"), source), EditionInfo.Of(edition), dll));
             Assert.True(r.Success, string.Join("\n", r.Errors));
             var (exit, stdout, stderr) = CutRunner.RunExit(dll, dir);
             Assert.Equal("FIXED", stdout);
@@ -43,13 +46,41 @@ public sealed class CompilationDefaults2002Tests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    /// <summary>§2014:7.3.19.2 GR4: the SOURCE FORMAT directive "may be specified as the first line of a compilation group" in either
+    /// format, and there it sets the format of the lines that follow. The options name no format, and the text after the directive is free
+    /// form: its statements start in column 1 to column 5, which fixed form would read as a sequence number area.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void AFirstLineDirectiveOfAGroup_IsReadInFreeForm(int edition)
+    {
+        const string source =
+            ">>SOURCE FORMAT FREE\nIDENTIFICATION DIVISION.\nPROGRAM-ID. SF4A.\nPROCEDURE DIVISION.\n    DISPLAY \"DONE\".\n    STOP RUN.\n";
+        string dir = ScratchDirectory.Create("srcfirst");
+        try
+        {
+            string dll = Path.Combine(dir, "SF4A.dll");
+            var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
+                CompiledProgramCache.StageSource(Path.Combine(dir, "SF4A.cob"), source), EditionInfo.Of(edition), dll));
+            Assert.True(r.Success, string.Join("\n", r.Errors));
+            var (exit, stdout, stderr) = CutRunner.RunExit(dll, dir);
+            Assert.Equal("DONE", stdout);
+            Assert.Equal(0, exit);
+            Assert.Equal("", stderr);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     /// <summary>§2002:7: FLAG-85 acts in the compilation stage, on "the structured compilation group" that the text manipulation stage leaves after the
     /// "conditional compilation directives" have acted. So the directive in the path an IF directive omits flags nothing, and the same directive in
-    /// the path it includes flags the NUMVAL reference (§2002:7.2.11.3 GR1, GR4) with COBOL7390.</summary>
+    /// the path it includes flags the NUMVAL reference (§2002:7.2.11.3 GR1, GR4) with COBOL7390. §2014:7.1 Table 1 gives FLAG-85
+    /// the compilation stage in COBOL-2014 too.</summary>
     [Theory]
-    [InlineData("1 = 0", false)]
-    [InlineData("1 = 1", true)]
-    public void Flag85_ActsOnlyInTheStructuredCompilationGroup(string condition, bool flagged)
+    [InlineData(2002, "1 = 0", false)]
+    [InlineData(2002, "1 = 1", true)]
+    [InlineData(2014, "1 = 0", false)]
+    [InlineData(2014, "1 = 1", true)]
+    public void Flag85_ActsOnlyInTheStructuredCompilationGroup(int edition, string condition, bool flagged)
     {
         string source = string.Join('\n',
             $"       >>IF {condition}",
@@ -66,11 +97,11 @@ public sealed class CompilationDefaults2002Tests
             "           COMPUTE X = FUNCTION NUMVAL(Y).",
             "           STOP RUN.",
             "");
-        string dir = ScratchDirectory.Create("f85stage2002");
+        string dir = ScratchDirectory.Create("f85stage");
         try
         {
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-                CompiledProgramCache.StageSource(Path.Combine(dir, "F85STAGE.cob"), source), EditionInfo.Of(2002),
+                CompiledProgramCache.StageSource(Path.Combine(dir, "F85STAGE.cob"), source), EditionInfo.Of(edition),
                 Path.Combine(dir, "F85STAGE.dll"), SourceFormat: InitialReferenceFormat.Fixed));
             Assert.True(r.Success, string.Join("\n", r.Errors));
             Assert.Equal(flagged, r.Warnings.Any(w => w.Contains("COBOL7390", StringComparison.Ordinal)));
