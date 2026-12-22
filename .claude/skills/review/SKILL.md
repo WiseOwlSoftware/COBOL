@@ -32,7 +32,7 @@ A large target suits parallel agents, one per dimension; one reviewer covers a s
    code implement the cited ISO rule or a paraphrase of it (`python scripts/spec/cite.py --check` on every citation the
    diff adds)? Do sibling arms agree? Errors fail loudly. Comments and docs are true. Modern C#. No fixed time limit in
    a test (a stopwatch compared to a ceiling measures the host; require a work count, an observed effect or a ratio
-   instead; `NoWallClockAssertionDriftTests` enforces it). A change that reaches SORT, MERGE or file I/O tests the
+   instead). A change that reaches SORT, MERGE or file I/O tests the
    abnormal and exception paths as fully as the success path; a path with no test is a finding.
 3. **Performance.** Hot paths and allocations, data-structure fit, compile throughput, `Span<T>` where a copy is made,
    anything quadratic over the corpus or the symbol table.

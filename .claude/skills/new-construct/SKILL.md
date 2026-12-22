@@ -1,6 +1,6 @@
 ---
 name: new-construct
-description: Adding or edition-gating a COBOL construct, grammar rule, or reserved word in WiseOwl COBOL - grammar fragment placement, the version predicate, the construct catalogue row, the edition-gate test sweep, and goldens.
+description: Adding or edition-gating a COBOL construct, grammar rule, or reserved word in WiseOwl COBOL - grammar fragment placement, the version-conformance check, the construct catalogue row, the edition-gate test sweep, and goldens.
 ---
 
 > **Generic base:** `brent-tools:engineering-standards` and `brent-tools:variant-analysis`. This skill is the WiseOwl
@@ -14,9 +14,11 @@ Grammar (`.g4`) changes need no owner approval; the gate's tests are the protect
 
 `python scripts/spec/drift_rules.py <path> …` lists the drift tests that govern a file and prints their rules.
 
-Post-85 features go in a dedicated `Core/*.g4` fragment imported by the core grammar, with a minimal
-`{isXXXX()}?`-gated hook alternative in the core rule they extend. Inlining post-85 rules into the COBOL-85 core caused
-deterministic LL regressions in COBOL-85 class-condition tests in the first OO attempt.
+Post-85 features go in a dedicated `Core/*.g4` fragment imported by the core grammar, because inlining them into the
+COBOL-85 rules causes LL regressions there. The grammar is a superset: a construct parses at every edition, and
+`VersionConformancePass` decides over the bound tree whether the targeted edition has it. A parse-time edition read is
+only for §2023:8.9 word status (`EditionReadDriftTests`). The design is
+`docs/rearchitecture/DESIGN-version-conformance-pipeline.md`.
 
 **ANTLR takes the first matching alternative.** The more specific alternative goes first; better, splitting an
 over-broad rule makes the ambiguity impossible. A `statement` alternative leads with a distinct token, not
@@ -28,9 +30,6 @@ DESIGN-frontend-grammar.md section 3.17). `GrammarNameSlotDriftTests` computes t
 whose slots and labels are not one for one; a test that reads the grammar's text reads it through `GrammarSource.Read`.
 
 The shared parser regresses easily; small grammar increments make a regression easy to place.
-
-Direction of travel: the target architecture is a superset grammar with the edition predicates removed, and edition
-conformance one pass over the bound tree (`docs/rearchitecture/DESIGN-version-conformance-pipeline.md`).
 
 `src/WiseOwl.Cobol.Frontend/Generated/` is a build output, gitignored. The build regenerates it from the `.g4`, and a
 failed regeneration fails the build. `java` and `pwsh` are build prerequisites.

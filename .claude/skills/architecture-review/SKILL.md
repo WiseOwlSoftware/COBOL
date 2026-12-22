@@ -23,8 +23,6 @@ scope. When the work proves the design wrong, the design is corrected in the sam
 - A Mythos or Fable dispatch (R1's author, or a second adversarial round) needs the owner's approval for that dispatch.
   Opus suits the refuter, reviewers and extract or unify waves; Sonnet suits census re-runs, prose sweeps and
   mechanical move, rename and delete waves driven by a Roslyn rewriter or code fix.
-- R2 tooling lives in `scripts/arch/` (`r2_inputs.py` sizes a batch, `r2_collect.py` checks and collects each
-  reviewer's JSON-line records, `r2_cost.py` measures it).
 
 ## The oracle (design §4): what behavior-neutral means
 
@@ -52,12 +50,10 @@ numerics · runtime I/O · runtime control and exceptions (`ExceptionState`) · 
 Dimensions: the four of `PROMPT.md` §4 plus modern-C# conformance, each with the project review overlay
 (`.claude/skills/review`).
 
-## Known god-class candidates (R0 re-measures; the Roslyn census is the authority)
+## Known god-class candidates (measure the current files before planning a wave)
 
-`DataBinder` (8,322 lines in `DataBinder.cs`, plus `.Reports` 5,122, `.Switches` 2,146, `.Odo` and `.Linkage` partials)
-· `DiagnosticCatalog` (6,881, a data table written as code) · `ReferenceResolver` (3,074) · `IntrinsicBinder` (3,014) ·
-`VersionConformancePass` (2,643) · `ExceptionState` (2,359) · `RuntimeApi` (2,249) · `BoundTree` (2,087) · `OoEmitter`
-(1,981) · `OoBinder` (1,841) · `IntrinsicArgumentRules` (1,841).
+`DataBinder` · `DiagnosticCatalog` (a data table written as code) · `IntrinsicBinder` · `VersionConformancePass` ·
+`OoBinder` · `BoundTree` · `IntrinsicArgumentRules` · `ExceptionState`.
 
 ## Rules a restructure keeps
 
