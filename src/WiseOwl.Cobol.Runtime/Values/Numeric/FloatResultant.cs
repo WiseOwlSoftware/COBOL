@@ -213,6 +213,7 @@ public static class FloatResultant
     {
         if (v.TryApproximation(out double approximation)) return LandReal(approximation, mode, single, out outcome);
         outcome = Outcome.Exact;
+        if (v.IsNonFinite(out double nonFinite)) return nonFinite;   // transfers unchanged, as LandReal's
         if (v.IsNaN) return double.NaN;
         return v.Sign == 0 ? 0.0 : LandMagnitude(v.Sign < 0, v.BinaryMagnitude(), mode, single, out outcome);
     }

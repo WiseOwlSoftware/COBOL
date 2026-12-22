@@ -187,7 +187,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     }
 
     /// <summary>⛔ SETTLE AN EXACT INTERMEDIATE (<see cref="NumX.Wide"/>, and the run-time-scaled
-    /// <see cref="NumX.Exact"/>) — THE ONE PLACE it leaves the renderer. Every public entry (<see cref="Render"/>, <see cref="AsNum"/>, <see cref="Fold"/>,
+    /// <see cref="NumX.Exact"/>) — THE ONE PLACE it leaves the renderer. Every public entry (<see cref="Render"/>, <see cref="AsNum"/>, <see cref="SumInto(Place, string, NumX, in ReceiverContext)"/>,
     /// <see cref="Combine"/>) calls it on its result, so no consumer ever dispatches on a carrier it does not know:
     /// <list type="bullet">
     ///   <item><b>The final transfer to ONE fixed-point resultant</b> (<paramref name="outermost"/>, a receiver that is
@@ -861,30 +861,6 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     }
 
 
-    /// <summary>Left-fold a list of bound expressions with <c>+</c> (the addends of an ADD / minuends of a SUBTRACT).
-    /// <para>⛔ SAVES AND RESTORES the ambient receiver, exactly as <see cref="Render"/> and <see cref="AsNum"/> do.
-    /// It did not, and that was a real defect rather than a tidiness point: <c>_rcv</c> is a per-unit MUTABLE field,
-    /// so an ADD left its receiver LATCHED on the renderer and the next receiver-less render — a numeric FUNCTION in
-    /// a DISPLAY or a text MOVE — silently inherited it. `DISPLAY FUNCTION SQRT(2)` printed `1.414213562`, then
-    /// `1.414213562373` after an unrelated `ADD 1 TO R`, because the intrinsic's landing derives from the receiver
-    /// (<c>ReceiverContext.FloatLanding</c>; then a working scale of <c>max(Receiver.Scale, 9)</c>). A public entry that mutates ambient state must restore it or the
-    /// next caller reads someone else's context.</para></summary>
-    public NumX Fold(IReadOnlyList<BoundExpr> xs, in ReceiverContext rcv, bool keepWide = false)
-    {
-        using var scope = Numeric();
-        var saved = _rcv; bool savedOut = _outermost;
-        _rcv = rcv;
-        _outermost = false;   // an ADD/SUBTRACT operand is never a final-transfer division (its result feeds the fold)
-        try
-        {
-            if (xs.Count == 0) return new NumX(K.L(0), 0);
-            NumX acc = xs[0].Accept(this);
-            for (int i = 1; i < xs.Count; i++) acc = CombineCore(acc, "+", xs[i].Accept(this));
-            return keepWide ? acc : Settle(acc, rcv, outermost: false);
-        }
-        finally { _rcv = saved; _outermost = savedOut; }
-    }
-
     /// <summary>Combine two scaled values with a COBOL operator, tracking the result scale (ISO §2023:8.8.1). EVERY
     /// operation runs in <see cref="Int128"/> — the carrier (DESIGN §18 #4 / numeric design D1): a product
     /// of two 18-digit operands is 36 digits and an aligned sum 19+, both past the long range MID-computation even
@@ -892,7 +868,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// types; storage stays narrow (the store path truncates/rounds once, at the receiver).</summary>
     public NumX Combine(NumX a, string op, NumX b, in ReceiverContext rcv, bool outermost = false, bool keepWide = false)
     {
-        // Saves/restores the ambient receiver for the same reason Fold does — see its remark.
+        // Saves/restores the ambient receiver, as Sum does (its remark says why).
         using var scope = Numeric();
         var saved = _rcv; bool savedOut = _outermost;
         _rcv = rcv;
@@ -909,11 +885,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     {
         // ⛔ AN APPROXIMATION THE ENGINE RETURNED IS NOT A FLOAT OPERAND. D16 evaluates an
         // expression in binary64 when an operand is a floating-point DATA ITEM, a float literal carrier or a float
-        // RECEIVER — the operands §2023:14.9.2.4 GR4 and §2023:14.9.44.4 GR4 (ADD and SUBTRACT; the other statements' native
-        // rule is the implementor's, §2023:8.8.1.3) except from "enough places shall be carried so as not to lose
-        // significant digits": those with usage binary-char, binary-short, binary-long, binary-double, float-short,
-        // float-long or float-extended (§2023:14.7.7 SR2 lists them, a floating-point literal and an intrinsic function as
-        // separate bullets). A function's returned value is described with no usage at all — §2023:15.4.1 leaves "the
+        // RECEIVER, on the implementor's latitude (§2023:8.8.1.3). The sum of an ADD or SUBTRACT statement has a rule of its own
+        // and is not formed here (SumCore). §2023:14.7.7 SR2 lists the floating-point usages, a floating-point literal and an
+        // intrinsic function as separate bullets. A function's returned value is described with no usage at all — §2023:15.4.1 leaves "the
         // characteristics and representation of the returned value" to the implementor — and a non-integer native
         // power is an engine-computed approximation too (§2023:8.8.1.3: under native arithmetic the method of
         // evaluation is the implementor's). Beside operands that are NOT floats nothing licenses carrying them in
