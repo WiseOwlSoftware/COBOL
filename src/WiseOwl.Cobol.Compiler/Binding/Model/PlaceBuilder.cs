@@ -53,6 +53,9 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         gap = new(null, item);
         // A report SUM counter's register: the engine holds its value, so its place is the counter's.
         if (facts.SumCounterPlaceOf(item) is { } counter) return counter;
+        // A CAPACITY register is a view over its table's current capacity (§2023:13.18.38.4 GR15), named by a data division clause.
+        if (item.CapacityOf is { } dynamicTable)
+            return indexExprs.Count == 0 && BuildTablePath(dynamicTable) is { } tablePath ? new CapacityRegisterPlace(tablePath, item) : null;
         // A level-66 RENAMES entry (ISO §2023:13.18.45) is a data item of its own that owns no storage — its place is
         // composed from the places of the items it renames (it is built HERE, in the one builder,
         // so every caller — a reference-modified alias above all — receives it the same way).

@@ -872,15 +872,11 @@ public sealed class ReferenceResolver
             return null;
         string name = word.GetText();
         var written = ReadWritten(dref);
-        var reached = tables.Where(t => t.OccursSpec?.CapacityRegister is { } cand
-                                        && _data.Symbols.QualifierChains.QualifierChainMatches(cand, written.Qualifiers)).ToList();
-        // The nearest declaring element's reached registers (the list is in nearest-element order, §2023:8.4.6.2.1 GR3), or
-        // the nearest register at all when the qualifiers reach none, so the qualifier fault is stated about it.
-        DataItem table = reached.Count > 0 ? reached[0] : tables[0];
-        int depth = _data.State.Forest.DeclaringDepth(table);
-        reached.RemoveAll(t => _data.State.Forest.DeclaringDepth(t) != depth);
-        if (table.OccursSpec?.CapacityRegister is not { } reg
-            || _data.Symbols.NearerNameOfAnotherClassHides(name, written.Qualifiers, depth, NameSetClass.CapacityRegister)) return null;
+        // The nearest declaring element's reached registers, or the nearest register at all when the qualifiers reach none, so the
+        // qualifier fault is stated about it (the one choice, shared with the data division's clause operands).
+        if (_data.Symbols.NearestCapacityRegister(tables, name, written.Qualifiers) is not { } nearest
+            || nearest.Table.OccursSpec?.CapacityRegister is not { } reg) return null;
+        var (table, reached) = nearest;
         var place = CapacityRegisterPlaceOf(table);
         var fault =
               written.SubscriptGroup is not null                     ? CapacityRefFault.Subscripted

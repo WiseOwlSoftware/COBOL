@@ -3,9 +3,9 @@
  "rule-digest": "18ae91ec379d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportClauseNameRule; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ScreenReportClauseNames",
- "test-ref": "conformance:cases/13.14-Report-description/pb1285-report-in-two-clauses; conformance:cases/13.18.46-REPORT/SR-13_18_46_3-2",
+ "test-ref": "conformance:cases/13.14-Report-description/pb1285-report-in-two-clauses; conformance:cases/13.18.46-REPORT/SR-13_18_46_3-2; conformance:cases/13.18.46-REPORT/pb7867_report_named_twice_in_one_clause",
  "editions": "85,2002,2014,2023",
- "notes": "(kb/Work PB1285, wave 1005 A). 'Each report-name-1 may appear in only one REPORT clause' (cite.py --check 13.18.46.3 OK 2)): ScreenReportClauseNames names the first clause a repeated report-name appeared in (another FD, or the same clause written twice), COBOL2714; before this the second FD was silently ignored. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Reports.cs#ScreenReportClauseNames (kb/Work PB2357 split DataBinder.Reports.cs: the same code, unchanged, now lives in ReportSectionBinder.cs (the binder), ReportModel.cs (the model types) and ReportScope.cs (the visible-report lookups))",
+ "notes": "(kb/Work PB1285, wave 1005 A). 'Each report-name-1 may appear in only one REPORT clause' (cite.py --check 13.18.46.3 OK 2)): ScreenReportClauseNames names the first clause a repeated report-name appeared in (another FD's), COBOL2714; a name repeated inside one clause keeps the rule and is accepted (kb/Work PB7867); before this the second FD was silently ignored.",
  "restricts": "yes",
  "restricts-by": "may appear in only",
  "identified-as": "syntax-rule"

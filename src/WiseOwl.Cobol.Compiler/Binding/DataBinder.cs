@@ -1553,6 +1553,19 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + " — a report section clause is not one");
     }
 
+    /// <summary>⛔ A CAPACITY REGISTER NAMED BY A CLAUSE WHOSE OPERAND A STATEMENT STORES INTO is refused: "Data-name-3 shall not be
+    /// referenced as a receiving item, except as the operand of a variable-table format SET statement" (§2023:13.18.38.3 SR32).
+    /// <paramref name="stored"/> is the sentence that says which statement stores into <paramref name="item"/>, with its rule. True having reported;
+    /// false for every other item.</summary>
+    internal bool StoredCapacityRegisterRefused(DataItem item, string face, string stored)
+    {
+        if (item.CapacityOf is null) return false;
+        Edition.Error(DiagnosticCatalog.CapacityRegisterReceiving, $"{face}: the CAPACITY register '{item.DisplayName}' shall not be a "
+            + "receiving operand except in a SET statement ("
+            + Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR32", "§2023:13.18.38.3 SR32") + $"), and {stored}");
+        return true;
+    }
+
     /// <summary>⭐ ONE OPERAND OF A FILE'S data-name CLAUSE, RESOLVED — FILE STATUS, RELATIVE KEY,
     /// RECORD … DEPENDING ON, and each LINAGE operand. Every one of these clauses prints <i>data-name-n</i>, so
     /// every one of them means a qualified-data-name resolved by ISO §2023:8.4.2.2, and the number of survivors is the
@@ -1579,12 +1592,21 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// false with a null the caller's clause rule is to report.</param>
     /// <param name="clauseRuleReportsAbsence">A name that no data item (and no COBOL-85 sum counter) answers is left to the caller's
     /// own clause rule, unreported here; otherwise it is reported here as the §2023:8.4.2.2 unidentified reference.</param>
+    /// <param name="stored">For a clause whose operand an input-output statement stores into (FILE STATUS, RELATIVE KEY, RECORD …
+    /// DEPENDING ON), the sentence that says so with its rule (<see cref="StoredCapacityRegisterRefused"/>). Null for a clause that
+    /// only reads its operand, which a CAPACITY register may be (§2023:13.18.38.4 GR15).</param>
     internal DataItem? ResolveClauseOperand(WrittenDataName operand, string clauseFace, Editions.DiagnosticCursor at,
-                                           out bool refused, bool clauseRuleReportsAbsence = false, bool inReportSection = false)
+                                           out bool refused, bool clauseRuleReportsAbsence = false, bool inReportSection = false,
+                                           string? stored = null)
     {
         refused = false;
         var survivors = Symbols.IdentifyDataName(operand, Model.Scope.Program);
-        if (survivors.Single is { } one) return one;
+        if (survivors.Single is { } one)
+        {
+            using var _ = Edition.At(at);
+            refused = stored is not null && StoredCapacityRegisterRefused(one, $"{clauseFace} '{operand.Written}'", stored);
+            return refused ? null : one;
+        }
         var (name, quals) = operand;
         refused = true;
         if (State.Clauses.RefusedClauseOperands.Contains(name)) return null;   // already refused at capture — one fault, one verdict
@@ -3225,8 +3247,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // CONSTANT RECORD same-entry shape checks (P10 Step 15; the IsBased discipline — a violation reports and
         // clears the flag so the item binds as ordinary storage under an already-failed compile). §2023:13.16.3 SR6:
         // level-01 entries only; SR3: REDEFINES excluded; SR13: ANY LENGTH / BASED / BLANK WHEN ZERO /
-        // SYNCHRONIZED / TYPEDEF excluded same-entry (the subordinate-entry half of SR13 is CheckConstantRecordSubtrees,
-        // where the parent chain and the TYPE clones exist); SR13 ¶2: with EXTERNAL, a strongly-typed TYPE clause is required.
+        // SYNCHRONIZED / TYPEDEF excluded same-entry (the subordinate entries, and a clause a TYPE or SAME AS clause
+        // brings into this one, are CheckConstantRecordSubtrees', where the composed description exists); SR13 ¶2: with EXTERNAL, a strongly-typed TYPE clause is required.
         if (isConstantRecord)
         {
             string? crViolation =
@@ -3258,14 +3280,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 Edition.Error(DiagnosticCatalog.ConstantRecordRule, $"{entryWhere}: {crViolation}");
                 isConstantRecord = false;
             }
-            // §2023:13.18.40.3 SR32 (same-entry half): a format 2 PICTURE clause shall not be specified in a data item
-            // described with the CONSTANT RECORD clause. Its OWN rule and code (the rule lives in §2023:13.18.40.3,
-            // not §2023:13.16.3, so not ConstantRecordRule); the subordinate half checks in BindEntries, where the
-            // parent chain exists.
-            if (isConstantRecord && pic is { LocaleEdit: not null })
-                Edition.Error(DiagnosticCatalog.PictureLocaleFormat2Violation, $"{entryWhere}: a format 2 PICTURE "
-                    + "clause shall not be specified in a data item described with the CONSTANT RECORD clause "
-                    + "(ISO " + Edition.Edition.CiteFrom2014("§2014:13.18.40.2 SR29", "§2023:13.18.40.3 SR32") + ")");
         }
         // The EXTERNAL clause's `AS literal-1` (ISO §2023:13.18.22.2) — read by the ONE reading the file
         // description entry shares (ExternalizedName.AsLiteralOf), screened by §2023:13.18.22.3 SR3. A

@@ -442,7 +442,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             }
             targets.Add(p);
         }
-        var amount = host.Expr.BindIndexWindowExpr(ud.arithmeticExpression());   // SET (pointer form) is an r7 window (kb/Work R29)
+        var amount = host.Expr.BindExpr(ud.arithmeticExpression());   // arithmetic-expression-3: no index (§2023:8.8.1.1)
         return new BoundSetPointerUpDown(targets, amount, ud.DOWN() is not null);
     }
 

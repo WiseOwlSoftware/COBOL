@@ -68,10 +68,13 @@ internal enum OperandContext
     /// </remarks>
     CallByValue,
 
-    /// <summary>An arithmetic-expression position that BOTH index clauses list — the SET statement's amounts and
-    /// values: §2023:13.18.38.3 SR7 admits an INDEX-NAME here and §2023:13.18.60.3 SR10 admits an INDEX DATA ITEM here
-    /// (kb/Work R29). The §2023:8.8.1.1 class screening is otherwise identical to <see cref="Arithmetic"/>, so
-    /// <c>SET IX UP BY N</c> and <c>SET IX TO IDN</c> stay legal while <c>COMPUTE N = IX + 1</c> does not.
+    /// <summary>The sending operand of an index-assignment SET statement written as ONE data reference (§2023:14.9.39.2 Format 1,
+    /// <c>{ arithmetic-expression-1 | index-name-2 | identifier-2 }</c>): an INDEX-NAME is index-name-2 and an INDEX DATA ITEM is
+    /// identifier-2, each an alternative of its own beside the arithmetic expression, so <c>SET IX TO IDN</c> is legal. The
+    /// §2023:8.8.1.1 class screening is otherwise identical to <see cref="Arithmetic"/>.
+    /// ⚠ NO OTHER SET AMOUNT IS HERE. The formats print arithmetic-expression-2 to -5 alone, and an arithmetic expression is built from
+    /// "an identifier referencing a numeric data item" and numeric literals, so <c>SET IX UP BY IY</c>, <c>SET IX TO IY + 1</c>
+    /// and <c>SET CAP TO IX</c> break §2023:8.8.1.1 though §2023:13.18.38.3 SR7 lists the SET statement.
     /// ⚠ A RELATION OPERAND IS NOT HERE. r7's "as an operand in a relation condition" and
     /// §2023:8.8.4.2.13's "Relation tests may be made only between" an index-name and a numeric data item or numeric
     /// literal name the relation's OPERAND, which <c>RelationConditionBinder.ComparisonOperandOf</c> binds through
@@ -160,8 +163,9 @@ internal static class OperandContextRules
         // lists "a SEARCH or SET statement, a relation condition, an intrinsic function argument, …". One
         // member serving both could not say no to an index data item in a subscript or PERFORM
         // VARYING, and every such site would answer SR10's question with r7's list.
-        //   · SET (every format, incl. CAPACITY / SIZE / pointer UP BY): on BOTH. (A relation condition and SEARCH are
-        //     on both lists too, but their OPERAND is a bare name — FieldOperand — never an expression.)
+        //   · the bare sender of an index-assignment SET: on BOTH. Every other SET amount is an arithmetic expression, which
+        //     neither list opens to an index. (A relation condition and SEARCH are on both lists too, but their OPERAND is
+        //     a bare name — FieldOperand — never an expression.)
         OperandContext.ArithmeticIndexWindow => (true,      false,           true,               false),
         //   · a subscript's compound segment, PERFORM VARYING FROM/BY: on r7's list only. (The SIMPLE
         //     subscript never comes through here — ReferenceResolver screens it by the same two rules.)
@@ -1346,9 +1350,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         return bound;
     }
 
-    /// <summary>Bind an arithmetic expression at a position BOTH index clauses list — SET amounts/values — where an
-    /// index-name (§2023:13.18.38.3 SR7) and an index data item (§2023:13.18.60.3 SR10) are legal operands (kb/Work R29,
-    /// Identical to <see cref="BindExpr"/> otherwise. A relation or EVALUATE operand is not one.</summary>
+    /// <summary>Bind the bare sender of an index-assignment SET statement, where an index-name (index-name-2) and an index data item
+    /// (identifier-2) stand beside arithmetic-expression-1 (<see cref="OperandContext.ArithmeticIndexWindow"/>).
+    /// Identical to <see cref="BindExpr"/> otherwise. A sender with an operator, a sign or parentheses is arithmetic-expression-1
+    /// and binds under <see cref="BindExpr"/>, as every other amount of the SET statement does.</summary>
     public BoundExpr BindIndexWindowExpr(IParseTree node) => BindExprCore(node, OperandContext.ArithmeticIndexWindow);
 
     /// <summary>Bind an arithmetic expression at a position §2023:13.18.38.3 SR7 lists and §2023:13.18.60.3 SR10 does not —
