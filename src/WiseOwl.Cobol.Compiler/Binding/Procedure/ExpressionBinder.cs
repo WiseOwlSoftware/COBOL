@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
@@ -472,15 +473,24 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         return ClassifyBareReference(dref) switch
         {
             BareDataReference.KeywordOmittedFunction k => IntrinsicBinder.OperandOf(k.Function, functionValue: true),
-            BareDataReference.LinageCounter { File: { } lcf } => new BoundComputedOperand(new BoundLinageCounterRef(lcf)),
+            BareDataReference.LinageCounter { File: { } lcf } => new BoundComputedOperand(new BoundLinageCounterRef(lcf)) { CounterRegisterValue = true },
             BareDataReference.LinageCounter l => BoundFailure.Refused<BoundOperandError>(ctx.Edition, l.Refusal),
             // A register read inside the computed wrapper; a BoundExprError there stays loud (§1.4).
-            BareDataReference.ReportRegister rr => new BoundComputedOperand(rr.Value),
+            BareDataReference.ReportRegister rr => new BoundComputedOperand(rr.Value) { CounterRegisterValue = AlgebraicRanges.IsCounterRegister(rr.Value) },
             BareDataReference.IndexName ix => new BoundComputedOperand(new BoundIndexRef(ix.Field)),
             BareDataReference.LiteralAlias a => AliasOperand(a.Alias),
             BareDataReference.Resolved { Resolution: var r } => r.Place is { } p ? new BoundFieldOperand(p) : r.OperandError(ctx.Edition),
         };
     }
+
+    /// <summary>The operand of a SENDING reference to a counter register (LINE-COUNTER, PAGE-COUNTER, LINAGE-COUNTER), or null when
+    /// <paramref name="dref"/> references none. Each is a "temporary unsigned integer data item" (§2023:8.4.3.15.4 GR1,
+    /// §2023:8.4.3.14.4 GR1) that no program storage holds and no data description entry describes, so what a sending position reads is
+    /// the register's value: an argument position that takes the operand's storage when there is some (CALL, INVOKE) asks this first.
+    /// The place <see cref="ResolveReceiving(Core.DataReferenceContext)"/> builds for PAGE-COUNTER is a receiver's; its carrier is the runtime's own and no
+    /// description of the register a conformance rule may read.</summary>
+    internal BoundOperand? SendingRegisterOperand(Core.DataReferenceContext dref) =>
+        dref.Register() is SpecialRegister.None ? null : FieldOperand(dref);
 
     /// <summary>⛔ THE ONE CLASSIFIER OF A BARE DATA REFERENCE: the special forms a <c>dataReference</c> may
     /// denote, asked in this one precedence, else the resolved place. <see cref="FieldOperand"/> and <see cref="RefExpr"/>
@@ -904,8 +914,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// whether a null was reported or unbuilt, or reporting an "unresolvable" error of its own on top.</para>
     /// <para>⛔ A REPORT'S PAGE-COUNTER RESOLVES HERE AS IT DOES ON THE RECEIVING SIDE (the sending twin
     /// of the receiving side). §2023:8.4.3.15.3 SR1 admits it "in any context where an integer data item may appear", and the ordinary
-    /// resolver builds no place for a special register, so a position that needs the SENDING operand's Place — an
-    /// INVOKE argument passed BY CONTENT, which §2023:14.9.23.4 GR6a.2 makes of a keyword-less PAGE-COUNTER — was
+    /// resolver builds no place for a special register, so a position that needs the SENDING operand's Place was
     /// deferred as "a special register in a position that does not yet read it". The place is the one
     /// <see cref="ResolveReceiving"/> builds, through the ONE counter-to-report resolution (a null there has already
     /// reported the qualification rule, so it is a refusal, never a deferral).</para>

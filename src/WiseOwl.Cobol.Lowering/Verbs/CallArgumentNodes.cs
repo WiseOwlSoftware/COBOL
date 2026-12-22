@@ -184,9 +184,9 @@ internal sealed partial class CallEmitter
             // function's category, so it crosses exactly as a nonnumeric literal of that category does — and into a KNOWN GROUP formal as GR4's unconverted move.
             case BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } } sc:
                 return NewArg(a.Mode, Cell(Text, GroupFormal(a) is not null ? GroupMoveSender(sc) : new OperandCharacters(num).AsString(sc)));
-            // ⛔ A NUMERIC FUNCTION'S VALUE INTO A KNOWN PLAIN-GROUP FORMAL IS GR4's UNCONVERTED MOVE: the digits of its value through the one group-move sender.
-            case BoundComputedOperand { IsNumericFunctionValue: true } nf when GroupFormal(a) is not null:
-                return NewArg(a.Mode, Cell(Text, GroupMoveSender(nf)));
+            // ⛔ A NUMERIC FUNCTION'S VALUE, OR A COUNTER REGISTER'S, INTO A KNOWN PLAIN-GROUP FORMAL IS GR4's UNCONVERTED MOVE: the digits of its value through the one group-move sender.
+            case BoundComputedOperand sent when (sent.IsNumericFunctionValue || sent.CounterRegisterValue) && GroupFormal(a) is not null:
+                return NewArg(a.Mode, Cell(Text, GroupMoveSender(sent)));
             case BoundComputedOperand expr:
                 return ComputedArg(a, expr, ref approximateReal);
             // ⛔ NULL IS AN IDENTIFIER, NOT A FILL (§2023:8.4.3.1.2 Format 8, §2023:8.4.3.10.3 SR1a): it crosses in its OWN mode as the storage-free NULL carrier whose value the
