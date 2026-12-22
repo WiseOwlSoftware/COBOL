@@ -96,13 +96,14 @@ public static class FloatResultant
     /// <summary>The unchecked landing of an SDIDI <c>Sig × 10^Exp</c> (exact — its significand never exceeds 34
     /// digits, so its magnitude always fits the carrier).</summary>
     [GeneratedCodeCallable]
-    public static double FromDec(CobolDec v, CobolRounding mode, bool single) =>
+    public static double FromDec(CobolDec v, CobolRounding mode, bool single) => v.IsNaN ? double.NaN :
         Unchecked(LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
     [GeneratedCodeCallable]
     public static bool TryFromDec(CobolDec v, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
+        if (v.IsNaN) { landed = double.NaN; return true; }   // no size error: the item holds the NaN
         landed = LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o);
         return Admits(o, mode, underflowIsSizeError);
     }
@@ -116,6 +117,7 @@ public static class FloatResultant
         Unchecked(LandExactValue(v, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
+    [GeneratedCodeCallable]
     public static bool TryFromExact(CobolExact v, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
         landed = LandExactValue(v, mode, single, out Outcome o);
@@ -211,6 +213,7 @@ public static class FloatResultant
     {
         if (v.TryApproximation(out double approximation)) return LandReal(approximation, mode, single, out outcome);
         outcome = Outcome.Exact;
+        if (v.IsNaN) return double.NaN;
         return v.Sign == 0 ? 0.0 : LandMagnitude(v.Sign < 0, v.BinaryMagnitude(), mode, single, out outcome);
     }
 

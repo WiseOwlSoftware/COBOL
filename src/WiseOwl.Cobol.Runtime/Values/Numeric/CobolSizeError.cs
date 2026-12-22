@@ -70,10 +70,6 @@ public sealed class CobolSizeError : CobolFatalException
     /// §2023:8.8.1.2 rule-6 screen.</summary>
     internal static CobolSizeError Exponentiation(string detail) => new(detail, ExceptionCatalog.SizeExponentiation);
 
-    /// <summary>EC-DATA-INCOMPATIBLE: an operand the standard-decimal lane cannot take, a NaN (§2023:8.8.1.5.1), raised
-    /// as a size error so the arithmetic statement's own catch takes it.</summary>
-    internal static CobolSizeError IncompatibleData(string detail) => new(detail, ExceptionCatalog.DataIncompatible);
-
     /// <summary>A radix-point alignment to <paramref name="toScale"/> fraction digits past what the receiving item permits:
     /// §2023:14.7.5 case 3, EC-SIZE-TRUNCATION, the receiver unchanged. The ONE wording of the checked alignment of the
     /// scaled carrier, signed and unsigned (<c>CobolNum.RescaleChecked</c>, <c>CobolNum.RescaleCheckedU</c>).</summary>

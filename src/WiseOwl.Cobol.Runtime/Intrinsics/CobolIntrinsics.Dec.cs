@@ -71,7 +71,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec ModDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
-        if (b.Sig == 0) return CobolDec.From(ModZeroDivisor(), 0);
+        if (b.IsZero) return CobolDec.From(ModZeroDivisor(), 0);
         // Two EXACT integers within the Int128 carrier take the exact remainder: a native integer
         // power of up to 38 digits arrives here as an exact SDIDI (CobolDec.From keeps the significand), and the
         // SDIDI equivalent-arithmetic-expression rounds its 34-digit products — the exact remainder IS the value
@@ -90,7 +90,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec RemDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
-        if (b.Sig == 0) return CobolDec.From(RemZeroDivisor(), 0);
+        if (b.IsZero) return CobolDec.From(RemZeroDivisor(), 0);
         if (!ar.StandardIntermediate && ExactIntegers(a, b, out Int128 ia, out Int128 ib))
             return CobolDec.From(RemScaled(ia, ib), 0);   // not the 32-digit model's value, as MOD's
         return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));
@@ -106,6 +106,7 @@ public static partial class CobolIntrinsics
     private static bool TryExactInteger(CobolDec d, out Int128 v)
     {
         v = 0;
+        if (d.IsNaN) return false;
         if (d.Exp < 0)
         {
             // A negative exponent may still be an integer value (…000 significand): reduce it.
@@ -267,7 +268,7 @@ public static partial class CobolIntrinsics
         if (rate.Sig < 0 || periods.Sig <= 0)
             return CobolDec.From(AnnuityDomain(rate.ToDouble(), periods.ToDouble()), 0);
         CobolDec one = CobolDec.From(1, 0);
-        if (rate.Sig == 0) return ar.Div(one, periods);
+        if (rate.IsZero) return ar.Div(one, periods);
         CobolDec pow = ar.Pow(ar.Add(one, rate), CobolDec.Negate(periods));
         return ar.Div(rate, ar.Sub(one, pow));
     }

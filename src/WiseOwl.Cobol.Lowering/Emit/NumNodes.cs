@@ -137,6 +137,12 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr DecToSidi(EmitExpr value, EmitExpr mode) => b.Call(RuntimeRefs.CobolDec.ToSidi, value, mode);
     /// <summary><c>CobolDec.ToSidiRounded(mode)</c>.</summary>
     public EmitExpr DecToSidiRounded(EmitExpr value, EmitExpr mode) => b.Call(RuntimeRefs.CobolDec.ToSidiRounded, value, mode);
+    /// <summary><c>CobolFloat.SignalInvalid(x)</c>: a floating-point operand of standard-decimal arithmetic.</summary>
+    public EmitExpr FloatSignalInvalid(EmitExpr real) => b.Call(RuntimeRefs.CobolFloat.SignalInvalid, null, real);
+
+    /// <summary><c>CobolFloat.WidenContent(x)</c>: a binary32 content as a binary64, a signaling NaN kept signaling.</summary>
+    public EmitExpr FloatWidenContent(EmitExpr single) => b.Call(RuntimeRefs.CobolFloat.WidenContent, null, single);
+
     /// <summary><c>CobolDec.FromBinary64(x, mode)</c>: a float item's value as the SDIDI (§2023:8.8.1.5.1).</summary>
     public EmitExpr DecFromBinary64(EmitExpr real, EmitExpr mode) => b.Call(RuntimeRefs.CobolDec.FromBinary64, null, real, mode);
     /// <summary><c>CobolDec.FromApproximation(x)</c>: an approximation's shortest round-trip decimal.</summary>
@@ -283,11 +289,12 @@ internal readonly struct NumNodes(EmitBuilder b)
             : b.Call(RuntimeRefs.FloatResultant.FromExact, null, exact, Mode(mode), Flag(single));
     /// <summary>⛔ THE ONE CHOICE OF <c>FloatResultant</c> ENTRY for a value's carrier (§2023:14.7.5 case 3: the transfer of an arithmetic value into a floating-point resultant): the
     /// unchecked landing, the checked one that answers whether it fit (<c>Try…</c>), the raising one an argument crossing with no SIZE ERROR phrase takes (<c>…OrRaise</c>, rule 4),
-    /// and the value's leading arguments (a binary64, an SDIDI, an unsigned-wide or a signed scaled value and its scale). The mode and the binary32 flag follow them, and in a
+    /// and the value's leading arguments (a binary64, an exact value, an SDIDI, an unsigned-wide or a signed scaled value and its scale). The mode and the binary32 flag follow them, and in a
     /// checked entry whether an underflow is a size error (<see cref="FloatUnderflow"/>).</summary>
     public (MethodRef Store, MethodRef Try, MethodRef Raise, EmitExpr[] Leading) FloatResultantEntry(NumX value) => value switch
     {
         { Real: true } => (RuntimeRefs.FloatResultant.FromReal, RuntimeRefs.FloatResultant.TryFromReal, RuntimeRefs.FloatResultant.FromRealOrRaise, [value.Node]),
+        { Exact: true } => (RuntimeRefs.FloatResultant.FromExact, RuntimeRefs.FloatResultant.TryFromExact, RuntimeRefs.FloatResultant.FromExactOrRaise, [value.Node]),
         { Dec: true } => (RuntimeRefs.FloatResultant.FromDec, RuntimeRefs.FloatResultant.TryFromDec, RuntimeRefs.FloatResultant.FromDecOrRaise, [value.Node]),
         { U: true } => (RuntimeRefs.FloatResultant.FromUnsignedScaled, RuntimeRefs.FloatResultant.TryFromUnsignedScaled, RuntimeRefs.FloatResultant.FromUnsignedScaledOrRaise,
             [value.Node, I(value.Scale)]),

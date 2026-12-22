@@ -386,6 +386,63 @@
     "15.46"
    ],
    "why": "HIGHEST-ALGEBRAIC and LOWEST-ALGEBRAIC, §2002:15.33.3 RV1 (\"the positive algebraic value of greatest magnitude that may be represented in argument-1\") and §2002:15.46.3 RV1 (\"the lowest algebraic value\"), read from the argument's own description, with no screen of a float-edited argument against the arithmetic range, which arrives in 2014 (kb/Work PB6399, VCR row 7.142)"
+  },
+  "boolean-compute-replicates-positionless-value": {
+   "sections": [
+    "14.8.7"
+   ],
+   "why": "the COMPUTE statement, §2002:14.8.7, whose GR3 moves the value of a boolean expression to identifier-2 \"according to the rules of the MOVE statement\", so a one-position value is zero-filled at 2002, where §2014:14.9.7.3 GR3 stores it in each data item (kb/Work PB6374, VCR row 7.146)"
+  },
+  "numval-spaces-before-first-digit-ignored": {
+   "sections": [
+    "15.54",
+    "15.75"
+   ],
+   "why": "the NUMVAL function, §2002:15.54, whose AR1 figure alone says where argument-1 holds a space at 2002, with no rule on embedded spaces, where §2014:15.62.2 AR2 ignores one before the first digit; and TEST-NUMVAL, §2002:15.75, whose RV1 measures its argument against those rules (VCR row 7.147)"
+  },
+  "move-to-boolean-content-unchecked": {
+   "sections": [
+    "14.8.24"
+   ],
+   "why": "the MOVE statement, §2002:14.8.24, whose GR4d alone sets EC-DATA-INCOMPATIBLE for a sending operand that is not boolean and would be false in a boolean class condition (kb/Work PB7691, VCR row 7.148); every statement that stores by the MOVE rules sends its store through it"
+  },
+  "float-underflow-is-size-error": {
+   "sections": [
+    "14.6.4",
+    "14.6.6",
+    "14.8.2",
+    "14.8.7",
+    "14.8.11",
+    "14.8.25",
+    "14.8.40"
+   ],
+   "why": "the size error condition, §2002:14.6.4, whose cases name for a resultant only the value that \"exceeds the largest value that may be contained\", so a result nearer to zero than the resultant holds is no size error at 2002; it reaches the arithmetic statements (§2002:14.6.6) that take their SIZE ERROR rules from it: ADD §2002:14.8.2, COMPUTE §2002:14.8.7, DIVIDE §2002:14.8.11, MULTIPLY §2002:14.8.25 and SUBTRACT §2002:14.8.40 (kb/Work PB7711, VCR row 7.149)"
+  },
+  "float-underflow-needs-size-error-phrase": {
+   "sections": [
+    "14.6.4",
+    "14.6.6",
+    "14.8.2",
+    "14.8.7",
+    "14.8.11",
+    "14.8.25",
+    "14.8.40"
+   ],
+   "why": "the size error condition, §2002:14.6.4, which has no case for a result nearer to zero than the resultant holds, with a SIZE ERROR phrase or without one, where §2023:14.7.5 GR4 makes it one for every resultant and its no-phrase rule 5 names the exception only while rounding is prohibited; it reaches the arithmetic statements (§2002:14.6.6) that take their SIZE ERROR rules from it: §2002:14.8.2, §2002:14.8.7, §2002:14.8.11, §2002:14.8.25 and §2002:14.8.40 (kb/Work PB7711, VCR row 7.150)"
+  },
+  "rounded-result-may-exceed-sdidi": {
+   "sections": [
+    "8.8.1.3.1.3",
+    "14.6.3"
+   ],
+   "why": "the ROUNDED phrase, §2002:14.6.3, which states no limit on a rounded value, and the rounding rules of the standard intermediate data item, §2002:8.8.1.3.1.3, whose situation 3 lets the rounding of a move without the phrase raise the size error condition; §2014:14.7.3.2 GR11a is the rule for a value the phrase rounds past the intermediate, which §2023:14.7.4.3 drops (kb/Work PB7712, VCR row 7.151)"
+  },
+  "set-content-sign-of-unsigned-admitted": {
+   "sections": [
+    "14.8.35.1",
+    "14.8.35.2"
+   ],
+   "why": "the SET statement's general format and syntax rules, §2002:14.8.35.1 and §2002:14.8.35.2, which have twelve formats and none that sets the content of a data item, so no SIGN phrase and no rule on one, where §2014:14.9.35.2 SR31a forbids it for an unsigned item and §2023:14.9.39.3 SR31 does not (kb/Work PB7723, VCR row 7.152)"
   }
  },
  "holds": {

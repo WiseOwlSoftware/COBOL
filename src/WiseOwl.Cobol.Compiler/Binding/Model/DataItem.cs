@@ -1322,6 +1322,14 @@ public sealed class DataItem
         "a synthesized-temp discrimination (kb/Work PB1606), set on the materialized temp, not a data description clause")]
     public bool HoldsApproximation { get; internal set; }
 
+    /// <summary>⛔ THIS TEMPORARY HOLDS A VALUE THAT NATIVE ARITHMETIC PRODUCED UNDER ARITHMETIC IS STANDARD: the intermediate an
+    /// EVALUATE subject is held in for its later WHEN phrases (<c>SendingValueTemp</c>). It stands for the subject written, so a
+    /// comparison with it "proceeds by the rules of native arithmetic" (§2002:8.8.4.1.1.3, §2014:8.8.4.1.1.3), which its own
+    /// implementor-chosen description cannot say. Read by <c>NativeArithmeticOperations.IsNativeOperand</c>.</summary>
+    [DescriptionCopy(DescriptionCopyKind.None,
+        "a synthesized-temp discrimination (kb/Work PB7740), set on the materialized temp, not a data description clause")]
+    public bool HoldsNativeArithmeticValue { get; internal set; }
+
     /// <summary>True for a group item (has children, no PICTURE).
     /// <para>⛔ THIS IS THE COMPLETED FORM. Entry bind synthesizes a picture-less usage's profile onto an entry before its
     /// subordinates are parsed (<see cref="PicIsUsageSynthesized"/>), so `01 G USAGE BINARY-LONG. 05 A.` holds a PICTURE
