@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.13.2-7",
+ "rule-digest": "aac821d02822",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/EnclosingContext.cs; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#SourceElementKindOf",
+ "test-ref": "conformance:cases/14.9.14-EXIT/pb403_exit_placement_context_2002; conformance:cases/14.9.14-EXIT/pb403-exit-program-in-function",
+ "notes": "§2014:14.9.13.2 SR7. Arms: accepted in a program (SUB-BACK); refused in a function (COBOL0827); in a method: probe only (refused COBOL0827 citing SR7, draft 2014-SR-14.9.13.2-7)."
+}

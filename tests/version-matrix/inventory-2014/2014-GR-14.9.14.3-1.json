@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.14.3-1",
+ "rule-digest": "8bc1c4007618",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Free; src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs#Freed; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitFree; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#EC-STORAGE-NOT-ALLOC",
+ "test-ref": "conformance:cases/14.9.15-FREE/l1c10_free_multi_operand_arms",
+ "notes": "§2014:14.9.14.3 GR1. Arms: a) release and NULL (S1 P=NULL); b) NULL, no action (K=3); c) EC-STORAGE-NOT-ALLOC (EC1 to EC3)."
+}

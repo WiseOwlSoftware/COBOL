@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.13.3-12",
+ "rule-digest": "f4c5919c2e2d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs; src/WiseOwl.Cobol.Lowering/EmitterState.cs#TransferJump; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.9.14-EXIT/pb405_exit_paragraph_section_in_inline_perform",
+ "notes": "§2014:14.9.13.3 GR12. Arms: skips the rest of the section (no B-TAIL, no C); takes the PERFORM return (AFTER-S3, no S3-B)."
+}

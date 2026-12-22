@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.10.2-2",
+ "rule-digest": "18d941ce63a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConfigurationNames.cs#MnemonicNamed; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplayUpon",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-SR-14_8_10_2-2; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp02_upon_undeclared_mnemonic; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp03_upon_switch_mnemonic; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp04_upon_feature_mnemonic; conformance:cases/12.3.7-SPECIAL-NAMES/l1-display-upon-input-only-device; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp01_upon_device_mnemonic; conformance:cases/14.9.11-DISPLAY/pb135_oo_environment",
+ "notes": "§2014:14.9.10.2 SR2. Arms: not declared (g2dsp02, 2002-SR-14_8_10_2-2); declared but not for a device (g2dsp03 switch, g2dsp04 feature); device that cannot receive data (l1-display-upon-input-only-device, SYSIN); accepted devices CONSOLE, SYSOUT, SYSERR (g2dsp01) and a class-level mnemonic in a method (pb135). All run at 2014 with COBOL0817 or the expected output; the 2002-only headers need 2014."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.4.3-1",
+ "rule-digest": "cfb396b1a16c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/l1_call_activating_instance_per_activation; conformance:cases/8.4.6.3-Scope-of-program-names/pb133_recursive_containee; conformance:cases/8.4.3.2-Function-identifier/pb1100_class_repository_function_program",
+ "notes": "§2014:14.9.4.3 GR1. A recursive program resumes in its own activation (the per-activation lines change otherwise); a CALL from a method writes back into the method item (pb1100 C=0121). Arms: program (l1, pb133); method (pb1100); function, probe only (draft printed 2, 2). Widen l1_call_activating_instance_per_activation."
+}

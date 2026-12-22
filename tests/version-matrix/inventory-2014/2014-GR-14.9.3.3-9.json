@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.3.3-9",
+ "rule-digest": "152fdc54ef61",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitAllocate; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Allocate",
+ "test-ref": "conformance:cases/14.9.3@2014-ALLOCATE-statement/2014-GR-14_9_3_3-9; conformance:cases/14.8.3@2002-ALLOCATE-STATEMENT/g2alloc01_data_name_null_init",
+ "notes": "§2014:14.9.3.3 GR9. Data pointer, program pointer, object reference and table occurrences (g2alloc01_data_name_null_init); function-pointer (this draft)."
+}
