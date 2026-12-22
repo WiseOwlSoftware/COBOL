@@ -35,6 +35,7 @@ the rendered whole, and its findings are the sources' findings (section 9's, com
 | `9.2/`, `9.3/` | the COBOL-85 hardware components and character set | (prose only) |
 | `10/` | ISO/IEC 1989:2002 Annex B.1, the 2002 implementor-defined elements at `--std 2002` | row `2002-DOC-B.1-<item>`: `cells:` (the `Shares` cell names the §7 row a shared determination is) |
 | `11/` | ISO/IEC 1989:2002 Annex B.3, the 2002 processor-dependent elements at `--std 2002` | row `2002-DOC-B.3-<item>`: `cells:` (the `Shares` cell names the §2 row a shared disposition is) |
+| `12/` | ISO/IEC 1989:2014 Annex A.1, the 2014 implementor-defined elements at `--std 2014` | row `2014-DOC-A.1-<item>`: `cells:` (`Shares` names the §7 row or rows) |
 | `13/` | ISO/IEC 1989:2014 Annex A.3, the 2014 processor-dependent elements at `--std 2014` | row `2014-DOC-A.3-<item>`: `cells:` (`Shares` names the §2 row) |
 | `14/` | ISO/IEC 1989:2014 Annex A.4, the 2014 optional elements at `--std 2014` | row `2014-DOC-A.4.<list>-<item>`: `cells:` (`Shares` names the §5 row) |
 
