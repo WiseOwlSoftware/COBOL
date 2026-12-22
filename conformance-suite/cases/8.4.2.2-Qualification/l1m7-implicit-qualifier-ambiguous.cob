@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1m7-implicit-qualifier-ambiguous
-      *> rules: [SR-8.4.2.2.1-5]
+      *> rules: [SR-8.4.2.2.1-5, SR-8.4.2.1-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

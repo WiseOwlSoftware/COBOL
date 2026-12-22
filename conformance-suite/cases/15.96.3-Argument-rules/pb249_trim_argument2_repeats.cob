@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb249_trim_argument2_repeats
-*> rules: [AR-15.96.3-2, AR-15.96.3-3]
+*> rules: [AR-15.96.3-2, AR-15.96.3-3, RV-15.6-T21.90]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

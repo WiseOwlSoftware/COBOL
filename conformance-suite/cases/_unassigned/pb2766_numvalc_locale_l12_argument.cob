@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2766_numvalc_locale_l12_argument
-*> rules: []
-*> accept: [2002]
+*> rules: [RV-15.6-T21.88]
+*> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

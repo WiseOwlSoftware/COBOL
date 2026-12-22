@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3794_multiple_data_item_lock_on_multiple
-*> rules: [FMT-12.4.5.9.2, SR-8.3.2.1-3]
+*> rules: [FMT-12.4.5.9.2, SR-8.3.2.1-3, GR-8.10-p1, SR-8.10-T2.24]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free

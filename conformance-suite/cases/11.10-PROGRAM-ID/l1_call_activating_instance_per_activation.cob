@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_call_activating_instance_per_activation
-*> rules: [GR-11.10.4-4, GR-14.9.4.4-1]
-*> accept: [2002]
+*> rules: [GR-11.10.4-4, GR-14.9.4.4-1, SR-8.10-T3.7]
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.4.4 GR1 — "The instance of the program, function, or method that executes the CALL

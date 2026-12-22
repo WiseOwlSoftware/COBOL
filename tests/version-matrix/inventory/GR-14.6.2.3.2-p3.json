@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.2.3.2-p3",
+ "rule-digest": "42b8f1b8df43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
+ "test-ref": "conformance:cases/14.6.2.3-Initial-and-last-used-states-of/GR-14_6_2_3_2-L2_2; conformance:cases/14.6.2.3-Initial-and-last-used-states-of/GR-14_6_2_3_2-L2_5; conformance:cases/14.6.2.3-Initial-and-last-used-states-of/GR-14_6_2_3_2-L2_6; conformance:cases/14.6.2.3-Initial-and-last-used-states-of/GR-14_6_2_3_2-L2_7; conformance:cases/14.6.2.3.2-Initial-state/pb1133_recursive_container_file_section; conformance:cases/14.6.2.3.2-Initial-state/pb1134_options_initialize_index_and_national; conformance:cases/14.6.2.3.2-Initial-state/pb6261_options_initialize_redefined_figurative_value",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.2.3.2 steps: 1 fill (pb1134 index and national lines); 1 before 2 (pb6261, VALUE over the fill); 2 VALUE (L2_2 every line); 3 connectors closed (pb1133 file section); 4 screen attributes: screen module not claimed (docs/conformance SCREEN entry); 5 based null (L2_5 'INITIAL NULL'); 6 minimum capacity and INITIALIZED (L2_6); 7 dynamic length zero (L2_7 'LEN=   0'). All run at 2023."
+}

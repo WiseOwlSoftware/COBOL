@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.1-p1",
+ "rule-digest": "88af2085efe5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#Set",
+ "test-ref": "conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_5-2",
+ "editions": "2002,2014,2023",
+ "notes": "Defines 'exception condition' and 'exception object'; carried by the §2023:14.6.13.1.5 rows ('When an exception object is raised')."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_display_no_advancing
-      *> rules: [GR-14.9.11.4-9]
+      *> rules: [GR-14.9.11.4-9, GR-A.3-24]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *>---

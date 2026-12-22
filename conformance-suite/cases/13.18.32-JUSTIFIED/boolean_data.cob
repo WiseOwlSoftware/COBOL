@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: boolean_data
-*> rules: [GR-13.18.32.4-2, GR-13.18.40.4-8]
-*> accept: [2002]
+*> rules: [GR-13.18.32.4-2, GR-13.18.40.4-8, GR-14.6.8.6-p1]
+*> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

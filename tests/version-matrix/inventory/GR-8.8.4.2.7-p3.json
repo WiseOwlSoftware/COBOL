@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.7-p3",
+ "rule-digest": "67c527aabc70",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_7-1; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_7-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "Announces two cases; the effect is in §2023:8.8.4.2.7 GR1 (equal length) and GR2 (unequal length). (§2023:8.8.4.2.7 GR2)"
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.2.1-p2",
+ "rule-digest": "5b8f99e55b46",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#NearestDeclaring; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable",
+ "test-ref": "conformance:cases/8.4.6.2-Local-and-global-names/pb1047_nearest_declaring_element",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.2.1 sends the case to 8.4.6: the identically named resource of the referencing element is chosen (pb1047_nearest_declaring_element, MATCH at 2023 by probe). The procedure-name hole is recorded on GR-8.4.6.1-p1."
+}

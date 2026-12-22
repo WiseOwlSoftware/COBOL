@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb655_context_sensitive_user_words
       *> rules: [SR-8.3.2.1-3]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *>---
       *> ISO 8.3.2.1 3) - "Context-sensitive words may be used as user-defined words

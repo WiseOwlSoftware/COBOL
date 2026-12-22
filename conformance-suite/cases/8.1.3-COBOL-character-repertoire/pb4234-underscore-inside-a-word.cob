@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4234-underscore-inside-a-word
-*> rules: [GR-8.1.3.2-4]
+*> rules: [GR-8.1.3.2-4, GR-8.1.3.1-p2]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

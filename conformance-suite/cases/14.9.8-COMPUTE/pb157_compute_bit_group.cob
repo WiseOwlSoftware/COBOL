@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb157_compute_bit_group
       *> rules: [SR-14.9.8.3-2, SR-14.9.8.3-3, GR-14.9.8.4-3,
-      *>    FMT-14.9.8.2, GR-14.9.8.1-p1]
+      *>    FMT-14.9.8.2, GR-14.9.8.1-p1, SR-8.8.2-p1]
       *> accept: [2002, 2023]
       *> source-format: fixed
       *> portable: unverified

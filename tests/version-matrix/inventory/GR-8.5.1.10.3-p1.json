@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.10.3-p1",
+ "rule-digest": "76b0fc257619",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item",
+ "editions": "2014,2023",
+ "notes": "Location is implementor-defined and may change; a program cannot take the address (§2023:8.4.3.11.3 SR6 'shall not reference a dynamic-length elementary item'). The content rules are GR-8.5.1.10.4-p1 and p2. (§2023:8.4.3.11.3 SR6 \"shall not reference a dynamic-length elementary item\")"
+}

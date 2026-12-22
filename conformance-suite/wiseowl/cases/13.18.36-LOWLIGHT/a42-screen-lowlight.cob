@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: a42-screen-lowlight
 *> rules: [GR-13.18.36.3-1, GR-13.18.36.3-2, FMT-13.18.36.2,
-*>    DOC-A.4.2-17]
+*>    DOC-A.4.2-17, SR-8.10-T2.22]
 *> source-format: free
 *> portable: unverified
 *>---

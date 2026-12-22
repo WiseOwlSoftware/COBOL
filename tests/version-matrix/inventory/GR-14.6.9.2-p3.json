@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.9.2-p3",
+ "rule-digest": "6b56b41b2368",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#FromCurrentImage",
+ "test-ref": "conformance:cases/14.6.9.2-Moving-a-table/pb1939_dyn_numeric_element_spaces",
+ "editions": "2014,2023",
+ "notes": "§2023:14.6.9.2: elements up to the minimum capacity are created space filled (pb1939 line A). 2014 header; matches at 2023 by hand."
+}

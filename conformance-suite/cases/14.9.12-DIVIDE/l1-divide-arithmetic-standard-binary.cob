@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1-divide-arithmetic-standard-binary
-*> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7]
+*> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7, GR-8.8.4.2.4-p3,
+*>    SR-8.10-T3.17]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.4-p1",
+ "rule-digest": "de5fb0164455",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_4-1; conformance:cases/14.6.13.1.4-Nonfatal-exception-conditions/pb1120_handled_warning_by_when_phrase_skips_not_invalid_key; conformance:cases/14.9.10-DELETE/pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception; conformance:cases/14.9.10-DELETE/pb3237_delete_file_unhandled_warning_runs_not_on_exception; conformance:cases/14.9.29-RAISE/pb867_raise_checking_not_enabled; conformance:cases/14.6.13.1.4-Nonfatal-exception-conditions/GR-14_6_13_1_4-p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.4: conditional phrase, WHEN, USE, continue, and the unchecked arm (pb867 C1). Probe: with checking on, the phrase precedes an applicable declarative."
+}

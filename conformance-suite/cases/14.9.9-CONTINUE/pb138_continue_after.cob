@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb138_continue_after
-*> rules: [SR-14.9.9.3-1, GR-14.9.9.4-1]
+*> rules: [SR-14.9.9.3-1, GR-14.9.9.4-1, GR-14.6.13.1.6-T13.17]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

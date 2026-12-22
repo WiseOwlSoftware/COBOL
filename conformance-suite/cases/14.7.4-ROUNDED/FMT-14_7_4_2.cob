@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: FMT-14_7_4_2
-      *> rules: [FMT-14.7.4.2]
+      *> rules: [FMT-14.7.4.2, SR-8.10-T1.8, SR-8.10-T2.26,
+      *>    SR-8.10-T2.27, SR-8.10-T2.28, SR-8.10-T3.25, SR-8.10-T3.26,
+      *>    SR-8.10-T3.27]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

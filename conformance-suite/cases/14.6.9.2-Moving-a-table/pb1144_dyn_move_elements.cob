@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1144_dyn_move_elements
-*> rules: [GR-14.6.9.2-2]
-*> accept: [2014]
+*> rules: [GR-14.6.9.2-2, GR-14.6.9.2-p4]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

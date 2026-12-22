@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2-p8",
+ "rule-digest": "ffb0fb38e4a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#ExternalizedSubjects",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name; conformance:cases/8.3.2-COBOL-words/SR-8_3_2_2-L3_1; conformance:cases/8.3.2.2-User-defined-words/pb303_as_module_name_and_invoke; conformance:cases/8.3.2.2-User-defined-words/GR-8_3_2_2-p8-external-as",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.2: the AS literal is the externalized name: program (pb303, CALL \"PB303CBX\"), external data (pb511), function (L3_1), class and method (pb303_as_module_name_and_invoke). The accept-2002 cases MATCH at 2023. A literal that is not a COBOL word (\"my prog.1\") is callable and the declared word is not (probe). Mapping is documented (DOC-A.1-68). The REPOSITORY AS fallback is DEFECTS 94, a 12.3.8 rule."
+}

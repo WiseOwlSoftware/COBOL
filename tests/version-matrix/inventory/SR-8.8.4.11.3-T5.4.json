@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.8.4.11.3-T5.4",
  "rule-digest": "dc4561b24add",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#condition",
+ "test-ref": "conformance:cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5_4; conformance:cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-simple-lp; conformance:cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-lp-xor; conformance:cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-accept",
+ "editions": "85,2002,2014,2023",
+ "notes": "Table 5 row 4: the forbidden pairs are refused and the permitted pairs run.",
  "restricts": "no",
  "identified-as": "other"
 }

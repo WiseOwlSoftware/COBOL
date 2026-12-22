@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3237_delete_file_unhandled_warning_runs_not_on_exception
-*> rules: [GR-14.9.10.4-14, GR-14.6.13.1.4-4]
+*> rules: [GR-14.9.10.4-14, GR-14.6.13.1.4-4, GR-14.6.13.1.4-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-31]
 *> source-format: free

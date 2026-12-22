@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: intrinsics_convert
 *> rules: [AR-15.3-7, AR-15.19.3-5, AR-15.19.3-7, RV-15.19.4-2,
-*>    RV-15.19.4-4, RV-15.19.4-5, FMT-15.19.2, RV-15.6-T21.13]
+*>    RV-15.19.4-4, RV-15.19.4-5, FMT-15.19.2, RV-15.6-T21.13,
+*>    SR-8.10-T2.25, SR-8.10-T1.2, SR-8.10-T1.14, SR-8.10-T2.6,
+*>    RV-15.19.1-T1.2, RV-15.19.1-T1.5]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

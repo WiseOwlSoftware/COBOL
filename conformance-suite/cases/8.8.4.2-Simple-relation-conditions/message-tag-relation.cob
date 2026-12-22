@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: message-tag-relation
-*> rules: [GR-8.8.4.2.1-9, GR-8.4.3.10.4-4, FMT-8.8.4.2.2]
+*> rules: [GR-8.8.4.2.1-9, GR-8.4.3.10.4-4, FMT-8.8.4.2.2,
+*>    GR-8.8.4.2.14-p2, GR-8.8.4.2.1-p3]
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free

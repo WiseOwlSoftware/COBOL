@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3766-contained-file-status-nearer-report-entry-hides-global-data-items
-      *> rules: [GR-8.4.6.2.1-3, SR-13.8.6.2.3-1]
+      *> rules: [GR-8.4.6.2.1-3, SR-13.8.6.2.3-1, GR-8.4.5-p5]
       *> source-format: fixed
       *> portable: unverified
       *>---

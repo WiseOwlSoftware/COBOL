@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.10-T2.25",
  "rule-digest": "055fb551b747",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindConvert",
+ "test-ref": "conformance:cases/15.3-Arguments/intrinsics_convert",
+ "editions": "2023",
+ "notes": "§2023:8.10. NAT in CONVERT; the same case declares NAT as a data item.",
  "restricts": "no",
  "identified-as": "other"
 }
