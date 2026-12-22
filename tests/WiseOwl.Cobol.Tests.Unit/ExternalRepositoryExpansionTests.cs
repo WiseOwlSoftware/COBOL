@@ -231,6 +231,30 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
+    [Fact]   // §2023:9.3.12: two classes "with the same externalized object-class-name that are created by expanding the same parameterized
+             // class with the same actual parameters are the same class instance", whatever words the two groups' specifiers declare.
+    public void ASecondGroupGivingTheExpansionAnotherWord_ImportsIt()
+    {
+        WithDirectory("expansion-other-word", dir =>
+        {
+            static string Named(string client, string word) => client.Replace("HOLD-BOX EXPANDS", $"{word} AS \"Boxed\" EXPANDS").Replace("HOLD-BOX", word);
+            Assert.True(Compile(dir, "LIBX", Box + Hold()).Success);
+            Assert.True(Compile(dir, "CLIENT1", Named(Client("CLIENT1"), "HOLD-BOX")).Success);
+            string file = Path.Combine(dir, "Boxed.dll");
+            byte[] written = File.ReadAllBytes(file);
+            var r = Compile(dir, "CLIENT2", Named(Client("CLIENT2", 7), "OTHER-WORD"));
+            Assert.True(r.Success, Codes(r));
+            Assert.DoesNotContain("COBOL", Codes(r), StringComparison.Ordinal);   // no stale expansion is reported and none is replaced
+            Assert.Equal(written, File.ReadAllBytes(file));
+            foreach (var (client, shown) in new[] { ("CLIENT1", "BOX 042"), ("CLIENT2", "BOX 007") })
+            {
+                var (exit, stdout, stderr) = Run(Path.Combine(dir, client + ".dll"), dir);
+                Assert.True(exit == 0, stderr);
+                Assert.Equal(shown, stdout);
+            }
+        });
+    }
+
     [Fact]   // §2023:10.5 step (3): the skeleton's own group writes the same expansion; the assembly that holds it references the group's previous build.
     public void TheSkeletonsOwnGroup_ImportsAnExpansionThatReferencesItsPreviousBuild()
     {

@@ -49,6 +49,8 @@ internal sealed record SkeletonSource(string Name, string Identity, bool IsInter
 /// </summary>
 /// <param name="Skeleton">The skeleton it was made from.</param>
 /// <param name="Entry">The REPOSITORY entry that declares the expansion.</param>
+/// <param name="GroupName">The key the class table holds the expansion under (<c>ExpansionNames.GroupNameOf</c>): the word its entry declares when
+/// that is its externalized name, else a key of its externalized name, because the word belongs to one REPOSITORY paragraph.</param>
 /// <param name="ActualWords">The actual parameters, in USING order, as written.</param>
 /// <param name="Text">The expansion's own source text: the skeleton's tokens with the header renamed, the USING clause dropped and each
 /// formal replaced by its actual (<see cref="OoExpansion"/>), which an expansion made in an assembly of its own is compiled from.</param>
@@ -59,7 +61,7 @@ internal sealed record SkeletonSource(string Name, string Identity, bool IsInter
 /// <param name="ClientWritten">The texts of the tokens of <paramref name="Text"/> the CLIENT wrote (<see cref="ExpansionToken.ClientWritten"/>): the
 /// compilation of the expansion's own assembly lexes the text again, so its tokens carry no flag, and is handed these instead so it does not
 /// report a fault of the client's a second time, at the EXPANDS entry (<c>ClientWrittenTokens</c>).</param>
-internal sealed record ExpansionOrigin(SkeletonSource Skeleton, Core.RepositoryEntryContext Entry, IReadOnlyList<string> ActualWords, string Text,
+internal sealed record ExpansionOrigin(SkeletonSource Skeleton, Core.RepositoryEntryContext Entry, string GroupName, IReadOnlyList<string> ActualWords, string Text,
     DiagnosticRegion Region, IReadOnlySet<string> ClientWritten)
 {
     /// <summary>The compilation-variable table the expansion's constant entries read (ISO §2023:7.3.11.4 GR1: a variable is usable "in a
