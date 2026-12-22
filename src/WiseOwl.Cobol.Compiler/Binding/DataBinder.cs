@@ -480,6 +480,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal void BindDeclarations(Core.ProgramUnitContext program)
     {
         Words.DeclareCopyWords();
+        Symbols.Procedures.Headers.Read(program.procedureDivision());
 
         // Every constant entry and every data description entry's place is DECLARED before anything binds, so a
         // reference may name a constant entry that follows it — in SPECIAL-NAMES, in an earlier section, or earlier in
