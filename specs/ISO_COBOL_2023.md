@@ -34775,23 +34775,23 @@ The following is a list of the COBOL language elements within this Working Draft
 
 21\) INSPECT statement. The results of the execution of an INSPECT statement are undefined if:
 
-a) the CONVERTING phrase is specified and the size of the item preceding TO is not equal to the size of the item following TO;
+   a) the CONVERTING phrase is specified and the size of the item preceding TO is not equal to the size of the item following TO;
 
-b) the CHARACTERS phrase is specified and the size of the replacement item is not one character;
-
-
+   b) the CHARACTERS phrase is specified and the size of the replacement item is not one character;
 
 
 
-c) replacing-phrase is specified and CHARACTERS is not specified and the size of the replacing item is not equal to the size of the item being replaced;
 
-d) the INSPECT identifier, ALL identifier, LEADING identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the TALLYING identifier;
 
-e) the CHARACTERS BY identifier, ALL identifier, LEADING identifier, FIRST identifier, BY identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the INSPECT identifier;
+   c) replacing-phrase is specified and CHARACTERS is not specified and the size of the replacing item is not equal to the size of the item being replaced;
 
-f) the CONVERTING identifier, TO identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the INSPECT identifier.
+   d) the INSPECT identifier, ALL identifier, LEADING identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the TALLYING identifier;
 
-(14.9.22, INSPECT statement, General rules 13, 14, 15, 18, 21, and 22)
+   e) the CHARACTERS BY identifier, ALL identifier, LEADING identifier, FIRST identifier, BY identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the INSPECT identifier;
+
+   f) the CONVERTING identifier, TO identifier, AFTER identifier, or BEFORE identifier occupies the same storage area as the INSPECT identifier.
+
+   (14.9.22, INSPECT statement, General rules 13, 14, 15, 18, 21, and 22)
 
 22\) Intrinsic functions. The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the reference to the function-identifier is undefined. (15.3, Arguments)
 
@@ -34863,7 +34863,7 @@ f) the CONVERTING identifier, TO identifier, AFTER identifier, or BEFORE identif
 
    c) When the table is subordinate to one or more data description entries that contain an OCCURS clause, the evaluation of the conditions within a WHEN phrase that references a key data item subordinate to the table results in the same occurrence number for any subscripts associated with a given level of the superordinate tables.
 
-(14.9.37, SEARCH statement, General rule 6)
+   (14.9.37, SEARCH statement, General rule 6)
 
 
 
