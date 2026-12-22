@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7760-override-table-of-one-occurrence
-      *> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-p3]
+      *> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-p3, GR-9.3.5.3-7,
+      *>    2014-GR-9.3.5.2-7]
       *> source-format: fixed
       *>---
       *> kb/Work PB7760. §2023:9.3.8.2.3 (§2014:9.3.8.1.2 p3):

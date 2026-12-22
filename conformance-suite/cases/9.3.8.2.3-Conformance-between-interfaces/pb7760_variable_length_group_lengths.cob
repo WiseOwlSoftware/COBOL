@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7760_variable_length_group_lengths
-      *> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-p3, GR-14.2.3-8]
+      *> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-p3, GR-9.3.5.3-7,
+      *>    2014-GR-9.3.5.2-7, GR-14.2.3-8]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
@@ -26,6 +27,8 @@
       *>   positions only, the ones the argument has.
       *>   Its T of 3 over an argument of 9 sees and changes the first
       *>   three: sss456789.
+      *>   The same holds through the class, the interface and the
+      *>   universal object reference.
       *>   S becomes the method's S, and the MOVE to E(3) raises E's
       *>   capacity to 3 in the argument (§2023:8.5.1.9.3).
       *> GIVE of the override returns nine positions into a receiver of
@@ -204,6 +207,7 @@
        WORKING-STORAGE SECTION.
        01 O USAGE OBJECT REFERENCE PB60VB.
        01 I USAGE OBJECT REFERENCE PB60VI.
+       01 U USAGE OBJECT REFERENCE.
        01 G5.
           05 H PIC X(2).
           05 S PIC X DYNAMIC LENGTH.
@@ -217,6 +221,7 @@
        PROCEDURE DIVISION.
            INVOKE PB60VB "NEW" RETURNING O.
            SET I TO O.
+           SET U TO O.
            MOVE "a5" TO H OF G5.
            MOVE "dyn" TO S OF G5.
            MOVE "e1" TO E OF G5(1).
@@ -239,10 +244,19 @@
            MOVE "e2" TO E OF G9(2).
            MOVE "123456789" TO T OF G9.
            INVOKE I "TAKE" USING G9.
+           DISPLAY "  " H OF G9 "/" S OF G9 "/" E OF G9(1)
+               E OF G9(2) E OF G9(3) "/" T OF G9 "/".
+           MOVE "a9" TO H OF G9.
+           MOVE "dyn" TO S OF G9.
+           MOVE "e1" TO E OF G9(1).
+           MOVE "e2" TO E OF G9(2).
+           MOVE "123456789" TO T OF G9.
+           INVOKE U "TAKE" USING G9.
            DISPLAY "  " H OF G9 "/" S OF G9 "/" E OF G9(1)
                E OF G9(2) E OF G9(3) "/" T OF G9 "/".
            INVOKE PB60VL "NEW" RETURNING O.
            SET I TO O.
+           SET U TO O.
            MOVE "a5" TO H OF G5.
            MOVE "dyn" TO S OF G5.
            MOVE "e1" TO E OF G5(1).
@@ -265,6 +279,14 @@
            MOVE "e2" TO E OF G9(2).
            MOVE "123456789" TO T OF G9.
            INVOKE I "TAKE" USING G9.
+           DISPLAY "  " H OF G9 "/" S OF G9 "/" E OF G9(1)
+               E OF G9(2) E OF G9(3) "/" T OF G9 "/".
+           MOVE "a9" TO H OF G9.
+           MOVE "dyn" TO S OF G9.
+           MOVE "e1" TO E OF G9(1).
+           MOVE "e2" TO E OF G9(2).
+           MOVE "123456789" TO T OF G9.
+           INVOKE U "TAKE" USING G9.
            DISPLAY "  " H OF G9 "/" S OF G9 "/" E OF G9(1)
                E OF G9(2) E OF G9(3) "/" T OF G9 "/".
            INVOKE O "GIVE" RETURNING G9.
@@ -272,6 +294,7 @@
                T OF G9 "/".
            INVOKE PB60VS "NEW" RETURNING O.
            SET I TO O.
+           SET U TO O.
            MOVE "a5" TO H OF G5.
            MOVE "dyn" TO S OF G5.
            MOVE "e1" TO E OF G5(1).
@@ -294,6 +317,14 @@
            MOVE "e2" TO E OF G9(2).
            MOVE "123456789" TO T OF G9.
            INVOKE I "TAKE" USING G9.
+           DISPLAY "  " H OF G9 "/" S OF G9 "/" E OF G9(1)
+               E OF G9(2) E OF G9(3) "/" T OF G9 "/".
+           MOVE "a9" TO H OF G9.
+           MOVE "dyn" TO S OF G9.
+           MOVE "e1" TO E OF G9(1).
+           MOVE "e2" TO E OF G9(2).
+           MOVE "123456789" TO T OF G9.
+           INVOKE U "TAKE" USING G9.
            DISPLAY "  " H OF G9 "/" S OF G9 "/" E OF G9(1)
                E OF G9(2) E OF G9(3) "/" T OF G9 "/".
            STOP RUN.

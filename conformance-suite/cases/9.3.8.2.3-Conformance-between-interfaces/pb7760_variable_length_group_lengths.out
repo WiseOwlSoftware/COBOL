@@ -4,8 +4,12 @@ BASE a9/dyn/e1e2/12345/
   zz/base-s/e1e2b3/bbbbb6789/
 BASE a9/dyn/e1e2/12345/
   zz/base-s/e1e2b3/bbbbb6789/
+BASE a9/dyn/e1e2/12345/
+  zz/base-s/e1e2b3/bbbbb6789/
 LONG a5/dyn/e1e2/12345/
   zz/long-s/e1e2l3/lllll/
+LONG a9/dyn/e1e2/123456789/
+  zz/long-s/e1e2l3/lllllllll/
 LONG a9/dyn/e1e2/123456789/
   zz/long-s/e1e2l3/lllllllll/
 LONG a9/dyn/e1e2/123456789/
@@ -13,6 +17,8 @@ LONG a9/dyn/e1e2/123456789/
   rr/long/r1/123456789/
 SHORT a5/dyn/e1e2/123/
   zz/short-s/e1e2s3/sss45/
+SHORT a9/dyn/e1e2/123/
+  zz/short-s/e1e2s3/sss456789/
 SHORT a9/dyn/e1e2/123/
   zz/short-s/e1e2s3/sss456789/
 SHORT a9/dyn/e1e2/123/
