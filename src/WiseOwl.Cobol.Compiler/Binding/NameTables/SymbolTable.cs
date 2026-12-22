@@ -57,7 +57,7 @@ public sealed class SymbolTable
         Reports = new ReportNames(Entries, data.State.Reports, data.State.Require, data.Edition.DialectLevel);
         Constants = new ConstantNames(Entries, MethodTiers, () => data.Oo.CurrentMethodScope,
             d => data.Constants.BindDeclaredConstant(d, demanded: true));
-        Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope);
+        Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope, NearerNameOfAnotherClassHides);
         QualifierChains = new QualifierChains(Communication, Files);
         DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types);
         ConditionNames = new ConditionNames(Entries, MethodTiers, Types, DataNames, QualifierChains, data.ScopeOf);

@@ -32,7 +32,7 @@ internal sealed class Declarations
     /// declared NEARER hides it) wins over a constant-name, a condition-name and the type declarations (§2023:8.3.2.2 exception 3 lets a constant-name and a data-name share one word; the others are
     /// a §2023:8.3.2.2 conflict reported at the declaration). A REPORT SECTION entry is
     /// <see cref="ReportSection.ReportItemReferences.ReportEntryReferenceRefused"/>'s: its refusal is a section rule (§2023:13.8.6.2.3), not this one.
-    /// <para>⛔ A CONSTANT-NAME, AN INDEX-NAME, A FILE-NAME AND A CONDITION-NAME ARE RANKED BY THE ELEMENT THAT DECLARES
+    /// <para>⛔ A CONSTANT-NAME, AN INDEX-NAME, A FILE-NAME, A CONDITION-NAME, A TYPE-NAME, A PROCEDURE-NAME AND THE ELEMENT'S OWN NAME ARE RANKED BY THE ELEMENT THAT DECLARES
     /// THEM: ISO
     /// §2023:8.4.6.2.1 GR3a makes the declaration of the source element B the referenced item, and b) the nearest
     /// containing one otherwise, so a contained program's own level-88 RELF is what `RELF` names there, not its
@@ -60,7 +60,6 @@ internal sealed class Declarations
         if (_table.NameSet.NearestInNameSet(name, qualifiers, dataName ? NameSetClass.IndexName : NameSet.ReferenceableOtherThanData, scope)
             is { } answer) return answer;
         if (dataName) return null;
-        if (qualifiers.Count == 0 && _table.Types.TypeDeclarationNamed(NameKeys.Key(name), scope) is not null) return new(DeclarationKind.TypeName);
         // §2023:13.18.58.4 GR1: "Subordinate data description entries, condition-name entries, and RENAMES clauses are part of
         // the type declaration of that type" — a data-name or a condition-name such an entry declares.
         foreach (var declaration in _table.Types.VisibleTypeDeclarations(scope))
@@ -99,7 +98,7 @@ internal sealed class Declarations
 
     /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3a SEEN FROM A CONDITION-ONLY POSITION, FOR THE NAME CLASSES THAT ARE NOT DATA ITEMS
     /// (1, the class twin of <see cref="SymbolTable.ConditionNameHiddenByNearerDataItem"/>): the written
-    /// qualifiers reach a level-88 of the spelling, but a constant-name, index-name, file-name, report-name, cd-name or record-key-name of it
+    /// qualifiers reach a level-88 of the spelling, but a constant-name, index-name, file-name, report-name, cd-name, record-key-name, type-name or procedure-name of it, or the element's own name,
     /// declared in a NEARER source element is the referenced item (<see cref="NameSet.NearestInNameSet"/>).
     /// The declaration that hides it, or null. Pure: it reports nothing.</summary>
     public DeclarationFact? ConditionNameHiddenByNearerNonDataName(
@@ -108,8 +107,8 @@ internal sealed class Declarations
         var tier = _table.ConditionNames.ConditionTier(NameKeys.Key(name), qualifiers, scope);
         if (tier.Count == 0) return null;
         int depth = _data.State.Forest.DeclaringDepth(tier[0].Parent);
-        return depth > 0 && _table.NameSet.NearestInNameSet(name, qualifiers, NameSetClass.ConstantName | NameSetClass.IndexName
-                   | NameSetClass.FileName | NameSetClass.ReportName | NameSetClass.CdName | NameSetClass.RecordKeyName, referencedIn: null) is { } hider && hider.Depth < depth
+        return depth > 0 && _table.NameSet.NearestInNameSet(name, qualifiers,
+                   NameSet.ReferenceableOtherThanData & ~NameSetClass.ConditionName, referencedIn: null) is { } hider && hider.Depth < depth
             ? hider
             : null;
     }
@@ -132,6 +131,15 @@ internal sealed class Declarations
     public DeclarationFact? FileNameHiddenBy(string name) =>
         InheritedFile(name) is { } global
         && _table.NameSet.NearestInNameSet(name, [], NameSetClass.All & ~NameSetClass.FileName, referencedIn: null) is { } hider && hider.Depth < global.Depth
+            ? hider
+            : null;
+
+    /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3a FOR A TYPE-NAME, the type twin of <see cref="FileNameHiddenBy"/>: the declaration that hides a
+    /// containing program's GLOBAL type-name <paramref name="name"/> here, or null when no container declares it or nothing nearer
+    /// does.</summary>
+    public DeclarationFact? TypeNameHiddenBy(string name) =>
+        _table.Types.DeclaredOrInherited(NameKeys.Key(name)) is { } type && _data.State.Forest.DeclaringDepth(type) is var depth
+        && _table.NameSet.NearestInNameSet(name, [], NameSetClass.All & ~NameSetClass.TypeName, referencedIn: null) is { } hider && hider.Depth < depth
             ? hider
             : null;
 
