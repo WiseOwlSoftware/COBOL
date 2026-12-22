@@ -288,9 +288,12 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   §2014:8.8.1.3). The operation set is one rule, `NativeArithmeticOperations` (the `>>FLAG-NATIVE-ARITHMETIC` detector
 >   asks it too). The granularity is the OPERATION, as the rule speaks: an arithmetic statement is one operation, and so
 >   is each arithmetic expression or numeric or integer function no enclosing operation covers
->   (`NativeArithmeticOperations.IsOwnOperation`). Each binds under the arithmetic its own operands put in force: the
->   expression binder and `IntrinsicBinder.BindIntrinsic` ask `BinderContext.OperationArithmetic` (its references through
->   the resolver's silent probe), push the answer around the bind and stamp it on the bound root
+>   (`NativeArithmeticOperations.IsOwnOperation`). An operand is a data item however it is written: a data reference, an
+>   object property, a user-defined function's function-identifier (whose temporary the RETURNING item describes, §2014:8.4.2.2.3 GR1) or
+>   an inline method invocation, each read by `BinderContext.OperandItem`. Its subscripts and arguments are operands of the
+>   reference or the activation, not of the operation. Each binds under the arithmetic its own operands put in force: the
+>   expression binder and `IntrinsicBinder.BindIntrinsic` ask `BinderContext.OperationArithmetic` (`OmittedKeywordArithmetic` for an
+>   intrinsic written without the word FUNCTION), push the answer around the bind and stamp it on the bound root
 >   (`BoundExpr.NativeArithmeticOperation`), which `NumericRenderer` and `IntrinsicRenderer` push in turn
 >   (`EmitContext.InOperationArithmetic`). `StatementBinder.BindStatement` also decides each statement as a whole
 >   (`StatementUsesNativeArithmetic`: native when it has an operation and every one is native) and stamps it

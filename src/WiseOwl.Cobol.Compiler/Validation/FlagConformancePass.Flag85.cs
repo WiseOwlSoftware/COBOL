@@ -260,7 +260,7 @@ internal sealed partial class FlagConformancePass
     private void FlagNativeArithmetic(ParserRuleContext operation, int line)
     {
         if (!_flag.IsOnAt(line, FlagOption.FlagNativeArithmeticOperation) || !StandardArithmeticInEffect()) return;
-        if (OperandsOf(operation).Any(UsesNativeArithmetic))
+        if (UsesNativeArithmetic(operation, _resolved.OperandItemOf))
             Flag(FlagOption.FlagNativeArithmeticOperation, line, "the arithmetic operation with an operand that uses native arithmetic");
     }
 
@@ -268,9 +268,6 @@ internal sealed partial class FlagConformancePass
     /// ARITHMETIC IS STANDARD; absent or NATIVE is native arithmetic in effect (§2002:8.8.1.2), and the 2014 modes
     /// STANDARD-BINARY / STANDARD-DECIMAL use no native arithmetic (§2014:7.3.13.3 GR2).</summary>
     private bool StandardArithmeticInEffect() => _procedure?.Options.Arithmetic == ArithmeticMode.Standard;
-
-    private bool UsesNativeArithmetic(CobolParserCore.DataReferenceContext dref) =>
-        IsNativeOperand(_resolved.ItemOf(dref)?.OperandPic);
 
     /// <summary>An arithmetic expression that is not part of one of the flagged operations (a condition's, a subscript's, a
     /// function argument's …) is an arithmetic operation of its own when it is an <see cref="IsOperation"/>; only the

@@ -349,6 +349,33 @@ public sealed class Flag85DirectiveTests
     public void FlagNativeArithmetic_DoesNotFlagAnOperationWithNoNativeOperand(string operation) =>
         Assert.Equal(0, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", operation, standard: true))));
 
+    /// <summary>§2002:7.2.12.3 GR2 over an operand that is a returned value: a function-identifier references a temporary data item
+    /// with the description of the RETURNING item (§2002:8.4.2.2.3 GR1), so one of a native usage is a native operand, and a native
+    /// ARGUMENT of a function that returns a decimal item is an operand of no arithmetic here.</summary>
+    [Theory]
+    [InlineData("COMPUTE N = FUNCTION FNAT + 1.", 1)]
+    [InlineData("COMPUTE N = FNAT + 1.", 1)]
+    [InlineData("IF FUNCTION FNAT = 1 DISPLAY \"X\" END-IF.", 1)]
+    [InlineData("COMPUTE N = ABS (B1) + 1.", 1)]                          // an intrinsic written without the word FUNCTION
+    [InlineData("COMPUTE N = FUNCTION FDEC (B1) + 1.", 0)]
+    [InlineData("COMPUTE N = FDEC (B1) + 1.", 0)]
+    [InlineData("MOVE FUNCTION FNAT TO N.", 0)]
+    public void FlagNativeArithmetic_ReadsTheDescriptionOfAReturnedValue(string operation, int expected)
+    {
+        static string Function(string name, string usingPhrase, string returning) =>
+            $"       IDENTIFICATION DIVISION.\n       FUNCTION-ID. {name}.\n       DATA DIVISION.\n       LINKAGE SECTION.\n" +
+            "       01 A USAGE BINARY-LONG.\n" + $"       01 R {returning}.\n" +
+            $"       PROCEDURE DIVISION {usingPhrase}RETURNING R.\n       MAIN.\n           MOVE 1 TO R\n           GOBACK.\n" +
+            $"       END FUNCTION {name}.\n";
+        string source = Function("FNAT", "", "USAGE BINARY-LONG") + Function("FDEC", "USING A ", "PIC 99") +
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB7741T.\n       OPTIONS.\n           ARITHMETIC IS STANDARD.\n" +
+            "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n" +
+            "           FUNCTION FNAT\n           FUNCTION FDEC\n           FUNCTION ABS INTRINSIC.\n" +
+            "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 B1 USAGE BINARY-LONG VALUE 1.\n       01 N PIC 99 VALUE 0.\n" +
+            "       PROCEDURE DIVISION.\n       MAIN.\n       >>FLAG-NATIVE-ARITHMETIC ON\n           " + operation + "\n           STOP RUN.\n";
+        Assert.Equal(expected, Flags("COBOL7391", Compile(source)));
+    }
+
     [Fact]
     public void FlagNativeArithmetic_IsASeparateDirective_FromFlag85_And_NamesOnlyItsDirective()
     {
