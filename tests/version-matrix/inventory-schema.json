@@ -733,6 +733,11 @@
     ],
     "DOC": {
       "anchor-template": "docs/CONFORMANCE.md#{rule-id}",
+      "$shared-anchors": "Annex A.4 is stated by module: section 5 has one row for A.4.<m>, and A.4.1's sentence on the documentation is about that whole section.",
+      "shared-anchors": [
+        { "pattern": "DOC-(A\\.4\\.(?:[2-9]|1[0-9]))-.+", "anchor": "docs/CONFORMANCE.md#\\1" },
+        { "pattern": "DOC-A\\.4\\.1-.+", "anchor": "docs/CONFORMANCE.md#A.4" }
+      ],
       "implementation-pattern": "^src/WiseOwl\\.Cobol\\.",
       "anchor-exempt-verdicts": ["DOCUMENTED-NON-SUPPORT"]
     }
@@ -895,7 +900,7 @@
       "the method's removal: a witness that names a thing the code no longer holds passed because prose said so."
     ],
     "anchored-files": {
-      "docs/CONFORMANCE.md": "^(DOC-A\\.1-[0-9]+|2002-DOC-B\\.[13]-[0-9]+|4\\.2\\.16|A\\.4\\.[0-9]+)$"
+      "docs/CONFORMANCE.md": "^(DOC-A\\.1-[0-9]+|2002-DOC-B\\.[13]-[0-9]+|4\\.2\\.16|A\\.4(?:\\.[0-9]+)?)$"
     }
   },
 
