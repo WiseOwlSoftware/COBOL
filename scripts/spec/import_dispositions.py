@@ -459,6 +459,8 @@ def declared_with(declared: dict[str, dict], measured: dict[str, dict]) -> dict[
 
 #: The titles a clause shares with every construct's: its subject is its own title under its parent's.
 _BLOCK_TITLES = ("general", "general format", "syntax rule", "general rule", "argument", "returned value", "rule")
+#: What §2023:15 titles the two blocks the earlier editions title "Arguments" and "Returned values".
+_TITLED_ALSO = {"argument rule": "argument", "returned value rule": "returned value"}
 
 
 def subject(titles: dict[str, str], clause: str) -> tuple[str, ...]:
@@ -466,6 +468,7 @@ def subject(titles: dict[str, str], clause: str) -> tuple[str, ...]:
     has ("Syntax rules", "Arguments"), its parent's subject with it. A clause headed "General" is its parent's text."""
     from extract_rule_catalog import canonical_title  # noqa: PLC0415
     title = canonical_title(titles.get(clause, "").replace("\\", ""))
+    title = _TITLED_ALSO.get(title, title)
     parent = clause.rpartition(".")[0]
     if title not in _BLOCK_TITLES or not parent:
         return (title,)

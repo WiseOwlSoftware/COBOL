@@ -89,13 +89,15 @@ def case_04_an_unreadable_register_is_unmeasured(expect):
     expect.equal("so the edition is not complete", C.verdict(1985, parts)[0], False)
 
 
-def case_05_the_real_readers_of_a_held_and_an_unheld_edition(expect):
+def case_05_the_real_readers_of_the_held_editions(expect):
     gap = C.inventory_part(1985)
     expect("1985's inventory is measured", gap.measured and gap.data["rows"] > 0)
     parts = C.status(2014, (C.inventory_part, F.planted(0, 0, 0)[1], C.holes_part))
-    expect.equal("2014's inventory is not measured", parts[0].measured, False)
+    expect("2014's inventory is measured, a lower bound while units await their refuter", parts[0].measured
+           and parts[0].data["rows"] > 0 and parts[0].data["bound"] == C.inventory_view.pending(
+               C.inventory_schema.load_schema().edition(2014)))
     expect.equal("2014's verdict names each", C.verdict(2014, parts)[1],
-                 "=== EDITION 2014: NOT COMPLETE — inventory GAP not measured · catalog prose holes not measured ===")
+                 f"=== EDITION 2014: NOT COMPLETE — {parts[0].shown} · catalog prose holes not measured ===")
 
 
 def case_05b_a_bounded_inventory_is_never_zero(expect):
@@ -118,7 +120,6 @@ def case_05c_the_zero_cases_say_so_plainly(expect):
     expect.equal("an edition no reader reads says what the check reads",
                  C.status(2014)[2].why,
                  "this check reads only the 1985 and 2002 texts")
-    expect.equal("no inventory rows for 2014", C.status(2014)[0].why.split(";")[0], "the inventory has no 2014 rows yet")
     none = C.inventory_count([{"state": "OK"}], {})
     expect.equal("no GAP states none, not a zero count", none.lines, ("none of the 1 rule rows is in state GAP",))
 

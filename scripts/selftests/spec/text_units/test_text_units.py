@@ -644,6 +644,45 @@ def case_22_a_note_after_a_table_is_a_unit_of_its_own(expect):
            [x.label for x in _seg("The rule applies.\n\nNOTE informative.")] == ["p1"])
 
 
+def case_23_a_same_as_entry_stands_on_the_other_editions_own(expect):
+    label, kinds = str, (lambda clause: {"SR", "GR"})
+    units = {"9.9": _seg("The lock is held until the file is closed, as the rule says.")}
+    dg = units["9.9"][0].digest
+    records = _upheld({"8.8": units["9.9"]}, disposition=U.RESTATES, rules=["2002-GR-8.8.4-1"])
+
+    def run(entry=None, theirs=None, words="w1", recs=records):
+        ctx = _context(recs)
+        named = {"unit": "p1", "digest": dg, "order": 0, "disposition": U.RESTATES, "rules": ["2002-GR-8.8.4-1"], "refuted": RECORDS}
+        ctx.source = lambda y: U.Source({"8.8": {(dg, 0): {**named, **(theirs or {})}}}, {}, {"2002-GR-8.8.4-1": words}) if y == 2002 else None
+        ctx.words = {"GR-9.9.4-1": "w1", "GR-9.9.4-2": "w2"}
+        e = {"rules": ["GR-9.9.4-1"], "same-as": {"edition": 2002, "clause": "8.8", "digest": dg, "order": 0}, **(entry or {})}
+        return U.audit(units, _decided(units, U.RESTATES, **e), label, kinds, ctx)
+    expect.equal("a restates by identity stands on the other edition's UPHELD record", run(), [])
+    for what, found in (
+            ("other words", run(entry={"same-as": {"edition": 2002, "clause": "8.8", "digest": "zzz", "order": 0}})),
+            ("an edition that cannot be read", run(entry={"same-as": {"edition": 2023, "clause": "8.8", "digest": dg, "order": 0}})),
+            ("another disposition", run(theirs={"disposition": "GR"})),
+            ("a rule of other words", run(entry={"rules": ["GR-9.9.4-2"]})),
+            ("no record of its own", run(recs=[]))):
+        expect(f"and is refused on {what}", len(found) == 1, found)
+
+
+def case_24_a_reading_awaits_its_refuter_only_where_the_manifest_says_so(expect):
+    label, kinds = str, (lambda clause: {"SR", "GR"})
+    units = {"9.9": _seg("The following apply:")}
+    read = _decided(units, U.NOT_A_RULE, **{"class": "lead-in", "why": "Introduces the list."})
+    ctx = _context()
+    expect("refused while the manifest does not say its readings await a refuter",
+           any("names no refuter record" in f for f in U.audit(units, read, label, kinds, ctx)))
+    ctx.awaiting = True
+    expect.equal("it stands on the reader's reason where the manifest says so, and is counted",
+                 (U.audit(units, read, label, kinds, ctx), U.awaiting(read)), ([], 1))
+    expect("with no reason it is refused", len(U.audit(units, _decided(units, U.NOT_A_RULE, **{"class": "lead-in"}), label, kinds, ctx)) == 1)
+    prose = {"9.9": _seg("A lock shall be held.")}
+    expect("the class test still refuses a rule read as none", len(U.audit(prose, _decided(
+        prose, U.NOT_A_RULE, **{"class": "lead-in", "why": "x"}), label, kinds, ctx)) >= 1)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
