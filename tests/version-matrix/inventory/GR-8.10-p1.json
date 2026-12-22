@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.10-p1",
+ "rule-digest": "59ecd942e06c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword",
+ "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/pb3794_multiple_data_item_lock_on_multiple; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2023",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.10. Keyword where the format permits it: pb3794 LOCK ON MULTIPLE. Otherwise a user-defined word: the same program declares 01 MULTIPLE (line MULTIPLE=5); pb301 declares the screen words. Probed: ACCEPT FROM DATE YYYYMMDD beside a data item YYYYMMDD, SET index-name ATTRIBUTE BELL LC_ALL, ALLOCATE INITIALIZED CHARACTERS INITIALIZED, paragraphs CYCLE and MANUAL."
+}
