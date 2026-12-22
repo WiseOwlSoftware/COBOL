@@ -1,58 +1,58 @@
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (35,12)-(46,23) Member
-  roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.PerformFrame::.ctor instance default void() ; Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>b__5 instance default int32(string, string) ; class [System.Runtime]System.Func`3<string, string, int32>::.ctor instance default void(object, intptr) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.PerformFrame::set_Matcher instance default void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)(class [System.Runtime]System.Func`3<string, string, int32>) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::PushPerformFrame default void(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.PerformFrame)
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (35,12)-(46,23) Member
+  roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.PerformFrame::.ctor instance default void() ; Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>b__5 instance default int32(string, string) ; class [System.Runtime]System.Func`3<string, string, int32>::.ctor instance default void(object, intptr) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.PerformFrame::set_Matcher instance default void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)(class [System.Runtime]System.Func`3<string, string, int32>) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::PushPerformFrame default void(class [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.PerformFrame)
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (35,12)-(46,23) Field
-  roslyn: field Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<>9__5 : class [System.Runtime]System.Func`3<string, string, int32> ; field Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<>9__5 : class [System.Runtime]System.Func`3<string, string, int32>
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (35,12)-(46,23) Field
+  roslyn: field Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<>9__5 : class [System.Runtime]System.Func`3<string, string, int32> ; field Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<>9__5 : class [System.Runtime]System.Func`3<string, string, int32>
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (36,16)-(36,44) Member
-  roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::Set default void(string, boolean, string, string) ; Cobol.f3method.F3MCLS::<__SUPER_6_F3MCLS_DOIT>g____EcPerform|9_1 default int32(string, string) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.DispatchResult::IsTransfer default boolean(int32)
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (36,16)-(36,44) Member
+  roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::Set default void(string, boolean, string, string) ; Cobol.f3method.F3MCLS::<__SUPER_6_F3MCLS_DOIT>g____EcPerform|11_1 default int32(string, string) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.DispatchResult::IsTransfer default boolean(int32)
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (36,16)-(36,44) String
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (36,16)-(36,44) String
   roslyn: "EC-USER-DEMO" ; "EC-USER-DEMO" ; ""
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (37,16)-(37,44) Member
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (37,16)-(37,44) Member
   roslyn: [System.Runtime]System.Int128::op_Implicit default valuetype [System.Runtime]System.Int128(int64) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolNum::DisplayDecimal default string(valuetype [System.Runtime]System.Int128, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile&, boolean) ; [System.Runtime]System.Int128::op_Implicit default valuetype [System.Runtime]System.Int128(int64) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolNum::DisplayDecimal default string(valuetype [System.Runtime]System.Int128, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile&, boolean) ; [System.Runtime]System.String::Concat default string(string, string, string, string) ; [System.Console]System.Console::WriteLine default void(string)
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (37,16)-(37,44) Field
-  roslyn: field Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::N : int64 ; field Cobol.f3method.F3MCLS::_P_1 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<>4__this : class Cobol.f3method.F3MCLS ; field Cobol.f3method.F3MCLS::W : int64 ; field Cobol.f3method.F3MCLS::_P_0 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (37,16)-(37,44) Field
+  roslyn: field Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::N : int64 ; field Cobol.f3method.F3MCLS::_P_1 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<>4__this : class Cobol.f3method.F3MCLS ; field Cobol.f3method.F3MCLS::W : int64 ; field Cobol.f3method.F3MCLS::_P_0 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (37,16)-(37,44) String
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (37,16)-(37,44) String
   roslyn: "AFTER N=" ; " W="
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (35,12)-(35,19) Member
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (35,12)-(35,19) Member
   roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::PopPerformFrame default void()
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (45,16)-(45,33) Member
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (45,16)-(45,33) Member
   roslyn: [System.Console]System.Console::WriteLine default void(string)
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (45,16)-(45,33) String
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (45,16)-(45,33) String
   roslyn: "FINALLY"
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (39,16)-(39,26) Member
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (39,16)-(39,26) Member
   roslyn: [System.Runtime]System.Int128::op_Implicit default valuetype [System.Runtime]System.Int128(int64) ; [System.Runtime]System.Int128::op_Implicit default valuetype [System.Runtime]System.Int128(int64) ; [System.Runtime]System.Int128::op_Addition default valuetype [System.Runtime]System.Int128(valuetype [System.Runtime]System.Int128, valuetype [System.Runtime]System.Int128) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolNum::Store default valuetype [System.Runtime]System.Int128(valuetype [System.Runtime]System.Int128, int32, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile&, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding) ; [System.Runtime]System.Int128::op_Explicit default int64(valuetype [System.Runtime]System.Int128)
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (39,16)-(39,26) Field
-  roslyn: field Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::N : int64 ; field Cobol.f3method.F3MCLS::_P_1 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::N : int64
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (39,16)-(39,26) Field
+  roslyn: field Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::N : int64 ; field Cobol.f3method.F3MCLS::_P_1 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::N : int64
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (40,16)-(40,26) Member
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (40,16)-(40,26) Member
   roslyn: [System.Runtime]System.Int128::op_Implicit default valuetype [System.Runtime]System.Int128(int64) ; [System.Runtime]System.Int128::op_Implicit default valuetype [System.Runtime]System.Int128(int64) ; [System.Runtime]System.Int128::op_Addition default valuetype [System.Runtime]System.Int128(valuetype [System.Runtime]System.Int128, valuetype [System.Runtime]System.Int128) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolNum::Store default valuetype [System.Runtime]System.Int128(valuetype [System.Runtime]System.Int128, int32, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile&, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding) ; [System.Runtime]System.Int128::op_Explicit default int64(valuetype [System.Runtime]System.Int128)
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (40,16)-(40,26) Field
-  roslyn: field Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<>4__this : class Cobol.f3method.F3MCLS ; field Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<>4__this : class Cobol.f3method.F3MCLS ; field Cobol.f3method.F3MCLS::W : int64 ; field Cobol.f3method.F3MCLS::_P_0 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.f3method.F3MCLS::W : int64
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (40,16)-(40,26) Field
+  roslyn: field Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<>4__this : class Cobol.f3method.F3MCLS ; field Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<>4__this : class Cobol.f3method.F3MCLS ; field Cobol.f3method.F3MCLS::W : int64 ; field Cobol.f3method.F3MCLS::_P_0 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.f3method.F3MCLS::W : int64
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (41,16)-(41,43) Member
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (41,16)-(41,43) Member
   roslyn: [System.Runtime]System.Int128::op_Implicit default valuetype [System.Runtime]System.Int128(int64) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolNum::DisplayDecimal default string(valuetype [System.Runtime]System.Int128, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile&, boolean) ; [System.Runtime]System.Int128::op_Implicit default valuetype [System.Runtime]System.Int128(int64) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolNum::DisplayDecimal default string(valuetype [System.Runtime]System.Int128, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile&, boolean) ; [System.Runtime]System.String::Concat default string(string, string, string, string) ; [System.Console]System.Console::WriteLine default void(string)
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (41,16)-(41,43) Field
-  roslyn: field Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::N : int64 ; field Cobol.f3method.F3MCLS::_P_1 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<>4__this : class Cobol.f3method.F3MCLS ; field Cobol.f3method.F3MCLS::W : int64 ; field Cobol.f3method.F3MCLS::_P_0 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (41,16)-(41,43) Field
+  roslyn: field Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::N : int64 ; field Cobol.f3method.F3MCLS::_P_1 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<>4__this : class Cobol.f3method.F3MCLS ; field Cobol.f3method.F3MCLS::W : int64 ; field Cobol.f3method.F3MCLS::_P_0 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (41,16)-(41,43) String
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (41,16)-(41,43) String
   roslyn: "WHEN N=" ; " W="
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (43,16)-(43,32) Member
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (43,16)-(43,32) Member
   roslyn: [System.Console]System.Console::WriteLine default void(string) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodReturn::.ctor instance default void()
   cil:    
-Cobol.f3method.F3MCLS/<>c__DisplayClass9_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (43,16)-(43,32) String
+Cobol.f3method.F3MCLS/<>c__DisplayClass11_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ f3method.cob (43,16)-(43,32) String
   roslyn: "COMMON"
   cil:    
 Cobol.f3method.F3MCLS/<>c__DisplayClass0_0::<__SUPER_6_F3MCLS_DOIT>g____MDispatch|0_3 instance default int32(int32, int32, boolean) @ f3method.cob (35,12)-(46,23) Member
