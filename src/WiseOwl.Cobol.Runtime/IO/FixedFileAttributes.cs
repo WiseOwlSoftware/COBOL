@@ -134,8 +134,10 @@ public sealed record FixedFileAttributes(
     /// LOCALE sequence under a different locale) are NOT — which is exactly the property GR10 needs, since what
     /// the physical file's index order depends on is the weights.
     /// <para>A null sequence is the native ordinal one (§2023:12.4.5.3 GR6 — no applicable COLLATING SEQUENCE
-    /// clause), reported as <c>NATIVE</c>. A sequence that cannot be probed answers <c>UNKNOWN</c>, which
-    /// compares equal to itself and so can never manufacture a '39'.</para>
+    /// clause), reported as <c>NATIVE</c>. ⛔ NOTHING IS CAUGHT HERE: a sequence bound to a locale that is not
+    /// available sets EC-LOCALE-MISSING when it is probed (§2023:8.2.1), and the OPEN that probes it has answered that
+    /// condition before it asks (<c>FileConnector.RequireOpenSequences</c>). An identity that hid the condition would record
+    /// a key order no statement can use, and compare unequal to the same declaration opened without the checking.</para>
     /// <para>A declared sequence of a key of class national (<paramref name="national"/>) weighs the key's two-byte character
     /// positions and an alphanumeric one its bytes, so the same weights (the LOCALE sequence of one locale declared for
     /// both classes) order the two keys' images differently: the class is part of the identity. The two native
@@ -143,26 +145,18 @@ public sealed record FixedFileAttributes(
     public static string Fingerprint(CobolCollation? collation, bool national = false)
     {
         if (collation is null) return "NATIVE";
-        string prefix = national ? "NATIONAL:" : "";
-        try
+        // FNV-1a over the sequence's position count and the weight of EVERY native character — the 65,536
+        // UTF-16 code units a key compares over in memory (D-N1). A walk of only the
+        // Latin-1 block would let two sequences that differ above U+00FF (where the alphanumeric HIGH-VALUE U+FFFF
+        // and every wide character sit) share a fingerprint, so a file created under one would open '00' under
+        // the other.
+        ulong h = 14695981039346656037UL;
+        void Mix(long v)
         {
-            // FNV-1a over the sequence's position count and the weight of EVERY native character — the 65,536
-            // UTF-16 code units a key compares over in memory (D-N1). A walk of only the
-            // Latin-1 block would let two sequences that differ above U+00FF (where the alphanumeric HIGH-VALUE U+FFFF
-            // and every wide character sit) share a fingerprint, so a file created under one would open '00' under
-            // the other.
-            ulong h = 14695981039346656037UL;
-            void Mix(long v)
-            {
-                for (int b = 0; b < 8; b++) { h ^= (byte)(v >> (b * 8)); h *= 1099511628211UL; }
-            }
-            Mix(collation.PositionCount);
-            for (int c = 0; c <= char.MaxValue; c++) Mix(collation.Weight((char)c));
-            return prefix + h.ToString("x16", CultureInfo.InvariantCulture);
+            for (int b = 0; b < 8; b++) { h ^= (byte)(v >> (b * 8)); h *= 1099511628211UL; }
         }
-        catch (Exception)   // a sequence that refuses to be probed is not evidence of a conflict
-        {
-            return prefix + "UNKNOWN";
-        }
+        Mix(collation.PositionCount);
+        for (int c = 0; c <= char.MaxValue; c++) Mix(collation.Weight((char)c));
+        return (national ? "NATIONAL:" : "") + h.ToString("x16", CultureInfo.InvariantCulture);
     }
 }

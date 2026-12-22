@@ -171,6 +171,9 @@ reallocated.
    > locale-name-2`) takes the sequence of THAT locale, resolved — and
    > EC-LOCALE-MISSING if unavailable — at use. See `src/WiseOwl.Cobol.Runtime/Collation/README.md` and the design's §4.4.
 
+   > The locale conditions of an indexed file whose key sequence is locale based are the determination **D-KEY-LOCALE**
+   > (section 3).
+
    > ⚖ **A.4.9 item 11 IS IMPLEMENTED — `STANDARD-COMPARE` and the `ORDER TABLE` clause** (owner decision Q4;
    > `docs/rearchitecture/DESIGN-locale-facility.md` §4.9). The
    > conformance statement WiseOwl COBOL makes, verbatim: **"Implements collation behavior consistent with ISO/IEC
