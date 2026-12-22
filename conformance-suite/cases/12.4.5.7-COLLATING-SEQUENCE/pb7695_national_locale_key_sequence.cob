@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7695_national_locale_key_sequence
       *> rules: [GR-12.4.5.7.4-2, GR-12.4.5.7.4-3,
-      *>    GR-12.4.5.12.4-2, DOC-A.4.9-10]
+      *>    GR-12.4.5.12.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

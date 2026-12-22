@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: select_when_no_record_selected_status_45
-*> rules: [GR-13.18.51.4-4, GR-9.1.13.7-5, GR-13.18.51.4-1, DOC-A.4.8-2]
+*> rules: [GR-13.18.51.4-4, GR-9.1.13.7-5, GR-13.18.51.4-1]
 *> accept: {from: 2002}
 *> constructs: [format-clause-2002, select-when-clause-2002]
 *> requires: [A.4.8]

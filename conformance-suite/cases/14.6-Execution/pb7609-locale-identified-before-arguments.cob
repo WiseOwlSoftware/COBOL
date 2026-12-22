@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7609-locale-identified-before-arguments
-      *> rules: [GR-14.6.4-1, DOC-A.4.9-3, DOC-A.4.9-9]
+      *> rules: [GR-14.6.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

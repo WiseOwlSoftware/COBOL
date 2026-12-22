@@ -1,7 +1,6 @@
 *>--- conformance-case
 *> id: pb5579_rewrite_file
-*> rules: [FMT-14.9.35.2, SR-14.9.35.3-10, GR-14.9.35.4-9, GR-14.9.35.4-2, SR-13.4.5.3-3,
-*>    DOC-A.4.13-1]
+*> rules: [FMT-14.9.35.2, SR-14.9.35.3-10, GR-14.9.35.4-9, GR-14.9.35.4-2, SR-13.4.5.3-3]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35, A.4.13]
 *> source-format: free
