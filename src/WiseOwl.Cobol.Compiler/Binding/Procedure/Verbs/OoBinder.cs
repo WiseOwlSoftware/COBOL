@@ -607,6 +607,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             return ZeroLengthLiteralAdmitted(host.Expr.AliasOperand(alias), alias.Word, subject);
         }
+        // A function-identifier written without the word FUNCTION is one all the same (§2023:8.4.3.2.3 SR2), bound with the expressions below.
+        if (dref is not null && !explicitReference && host.Intrinsic.KeywordOmittedFunctionName(dref) is not null) dref = null;
         if (dref is not null)
         {
             bool byReference = explicitReference
@@ -1060,7 +1062,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         foreach (var a in site.Args)
         {
             if (a.Address is { } addrCtx) _ = host.AddressId.BindAddressIdentifier(addrCtx, $"{site.Verb} USING");
-            else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null)
+            else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null && host.Intrinsic.KeywordOmittedFunctionName(dref) is null)
                 _ = host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition);
         }
         if (site.ReturningRef is { } retRef) _ = host.Expr.ResolveReceiving(retRef);
@@ -1521,6 +1523,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             dref = null;
             arithCtx = null;
         }
+        // A FUNCTION-IDENTIFIER in either spelling (§2023:8.4.3.2.3 SR2): one written without the word FUNCTION arrives as the sole
+        // reference, and references a temporary item, never the declared item the arms over `dref` are about.
+        bool soleFunction = SoleOperand.FunctionCall(arithCtx) is not null;
+        if (dref is not null && !explicitReference && host.Intrinsic.KeywordOmittedFunctionName(dref) is not null) (dref, soleFunction) = (null, true);
         // ⛔ AN INLINE METHOD INVOCATION IS AN IDENTIFIER, NOT AN EXPRESSION — the SAME lesson as the
         // sole-dataReference recovery on the line above, one identifier format later.
         // §2023:8.4.3.4.1: "Inline method invocation references a temporary data item returned from invocation of
@@ -1557,9 +1563,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // working-storage, local-storage, or linkage section", so §2023:14.9.23.3 SR9 is not met and GR6 a)2 assumes it.
         string? foldedAlnum = null;
         if (dref is null && inlinePlace is null && formal.Pic?.Category is not PicCategory.Numeric
-            && arithCtx is not null && SoleOperand.FunctionCall(arithCtx) is { } soleFn)
+            && soleFunction && arithCtx is { } soleFn && host.SendingId.Temporary(soleFn) is { } fnOperand)
         {
-            var fnOperand = host.Intrinsic.IntrinsicOperand(soleFn);
             if (fnOperand is BoundOperandError) return null;                                        // reported there
             // A function the binder FOLDED to its value (FUNCTION LENGTH of a fixed-length item, …) has no
             // temporary to materialize — its value is a compile-time constant, so it crosses through the literal
@@ -1726,7 +1731,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             var expr = host.Expr.BindExpr(ax);
             // A SOLE function-identifier is a MOVE sender, not an arithmetic expression: whatever tree the
             // binder lowered it to, the description and the emitter's group arm must read it as the function value it is.
-            bool functionValue = arithCtx is not null && SoleOperand.FunctionCall(arithCtx) is not null;
+            bool functionValue = arithCtx is not null && soleFunction;
             var exprVerdict = ContentArgumentVerdict(oof, LiteralArg(new BoundComputedOperand(expr) { FunctionValue = functionValue }));
             if (exprVerdict.Refusal is { } aErr)
             {
@@ -1920,7 +1925,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 _ = host.Expr.RefuseNonReceivable(ooForm, oo);
                 return BoundRejected.Reported(ctx.Edition);
             }
-            if (a.Ref is not { } dref)
+            if (a.Ref is not { } dref || host.Intrinsic.KeywordOmittedFunctionName(dref) is not null)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
                     "INVOKE through a universal object reference: a literal or arithmetic-expression "
