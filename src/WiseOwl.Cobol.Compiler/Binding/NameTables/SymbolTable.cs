@@ -493,6 +493,19 @@ public sealed class SymbolTable
             ? SubtreeCandidates(region, operand.Name, operand.Qualifiers)
             : DataNameCandidates(operand.Name, operand.Qualifiers, _data.ScopeOf(region.Root)), operand);
 
+    /// <summary>The level-number, 66 or 88, of the entry of <paramref name="region"/> the written <paramref name="operand"/> refers to
+    /// when no data item of the region's tree answers it (<see cref="IdentifyRegionOperand"/>), or null when neither kind does: a
+    /// RENAMES alias rides its record's list and a condition-name its conditional variable, so neither is a candidate of the tree.
+    /// §2023:13.18.45.3 SR5 names both among the entries data-name-2 and data-name-3 shall not refer to. The tree is walked as
+    /// <see cref="SubtreeCandidates"/> walks it, a TYPEDEF template's members being off the name index.</summary>
+    internal int? RegionEntryOffTree(DataItem region, WrittenDataName operand)
+    {
+        if (region.Renames66.Any(r => CobolNames.Same(r.CobolName, operand.Name) && QualifierChains.QualifierChainMatches(r, operand.Qualifiers)))
+            return 66;
+        return DataItem.DescendantsOf(region).Prepend(region).SelectMany(static d => d.Own88s)
+            .Any(c => CobolNames.Same(c.Name, operand.Name) && QualifierChains.ConditionQualifierChainMatches(c, operand.Qualifiers)) ? 88 : null;
+    }
+
     /// <summary>A data division clause operand's candidate set, its occurrence recorded when the set has one member: a clause operand
     /// is the reference itself (the clause binders ask no probe of it), and the position it is written at is the operand's
     /// (<see cref="WrittenDataName.Line"/>), none for an operand no source wrote.</summary>
