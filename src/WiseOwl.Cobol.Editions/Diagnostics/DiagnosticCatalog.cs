@@ -750,13 +750,13 @@ public static class DiagnosticCatalog
     /// previous build of the output or from an entry of the same name (DESIGN-external-repository §9.2).</summary>
     public static readonly DiagnosticDescriptor RepositorySignatureDiffers = new(
         "COBOL5969", "repository-signature-differs", DiagnosticSeverity.Warning,
-        "A program or function this compilation group defines or prototypes differs in signature from the information the "
-        + "external repository holds for it: the previous build of this output, or another entry of the same name the "
-        + "compilation read. ISO §2023:8.13: \"The implementor shall provide a mechanism that allows the user to specify whether to "
+        "A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in "
+        + "signature from the information the external repository holds for it: the previous build of this output, or an entry of "
+        + "the same name in a repository directory or a referenced assembly. ISO §2023:8.13: \"The implementor shall provide a mechanism that allows the user to specify whether to "
         + "flag differences in prototypes and definitions in the compilation group from the information in the external "
         + "repository\" — WiseOwl COBOL's is --repository-check on (the default) and off. Callers compiled against that entry "
         + "are checked at run time by ISO §2023:14.9.4.4 GR3d when checking is enabled in both, and adopt the arguments "
-        + "positionally otherwise; recompile them. The same code reports a STALE EXPANSION of a parameterized class or "
+        + "positionally otherwise; recompile them, and every source unit compiled against a changed class or interface. The same code reports a STALE EXPANSION of a parameterized class or "
         + "interface (ISO §2023:9.3.12, §2023:9.3.13): the search space holds an expansion of the same name, definition and actuals "
         + "under another expansion key, because the skeleton's source or compile state, or the published surface of a class it "
         + "names, changed since it was made; it is not imported, the expansion is made again, and the message names the first "

@@ -286,6 +286,27 @@ public static class RepositoryLocator
         return name.Length > 0 && FactsOf(path) is { IsEntry: true } facts && RowOf(facts, kind, name) is { } row ? [EntryOf(facts, row)] : [];
     }
 
+    /// <summary>EVERY unit every entry of <paramref name="directory"/> publishes, one listing for them all: what a comparison of a whole
+    /// compilation group with the directory asks (DESIGN-external-repository §9.2), where one <see cref="FindAll"/> per unit would list
+    /// it again for each. In ordinal path order, then the order of each file's <c>Units</c> index; the same build twice listed once.</summary>
+    /// <param name="directory">The repository directory.</param>
+    /// <param name="excluding">A file the lookup never answers from (<see cref="Find"/>'s).</param>
+    public static IReadOnlyList<RepositoryEntry> Entries(string directory, string? excluding = null)
+    {
+        var all = new List<RepositoryEntry>();
+        var seen = new HashSet<Guid>();
+        foreach (string path in Listing(directory))
+            if (!SameFile(path, excluding) && FactsOf(path) is { IsEntry: true } facts && seen.Add(facts.Mvid))
+                all.AddRange(facts.Units.Select(row => EntryOf(facts, row)));
+        return all;
+    }
+
+    /// <summary><see cref="Entries"/> over ONE named assembly file (the compiler's <c>--reference</c>): the units it publishes.</summary>
+    /// <param name="path">The assembly file.</param>
+    /// <param name="excluding">A file the lookup never answers from (<see cref="Find"/>'s).</param>
+    public static IReadOnlyList<RepositoryEntry> EntriesInFile(string path, string? excluding = null) =>
+        !SameFile(path, excluding) && FactsOf(path) is { IsEntry: true } facts ? [.. facts.Units.Select(row => EntryOf(facts, row))] : [];
+
     /// <summary>The assemblies of <paramref name="directory"/> that REFERENCE the assembly named <paramref name="assemblyName"/>,
     /// read from each file's <c>AssemblyRef</c> table and nothing loaded (§2023:10.5's stale-expansion scan: the groups compiled against
     /// a superseded expansion), as full paths in ordinal order.</summary>

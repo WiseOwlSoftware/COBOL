@@ -92,6 +92,9 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         public IReadOnlyList<RepositoryEntry> FindAll(RepositoryUnitKind kind, string name, string? excluding) =>
             IsDirectory ? RepositoryLocator.FindAll(Path, kind, name, excluding) : RepositoryLocator.FindAllInFile(Path, kind, name);
 
+        public IReadOnlyList<RepositoryEntry> Entries(string? excluding) =>
+            IsDirectory ? RepositoryLocator.Entries(Path, excluding) : RepositoryLocator.EntriesInFile(Path, excluding);
+
         public IReadOnlyList<string> ReferencersOf(string assemblyName, string? excluding) =>
             IsDirectory ? RepositoryLocator.ReferencersOf(Path, assemblyName, excluding)
             : RepositoryLocator.ReferencesIn(Path, assemblyName) ? [Path] : [];
@@ -162,11 +165,32 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         return string.Join("; ", parts);
     }
 
-    /// <summary>Every entry the compilation opened that publishes a program or function — what §2023:9.2's check compares the
-    /// group's units against beside the previous build of the output (DESIGN-external-repository §9.2 (b): "the entries the
-    /// resolver already opened"), with the record of each unit.</summary>
-    public IEnumerable<(string Path, RepositoryRecord Record)> OpenedRecords() =>
-        _loaded.Where(e => e.Value is not null).SelectMany(e => e.Value!.Records.Values.Select(r => (e.Key.Path, r)));
+    /// <summary>The record of every entry of the search space that publishes a unit <paramref name="wanted"/> accepts, in search order
+    /// (DESIGN-external-repository §8.6), the build this compilation replaces excluded: what <c>--repository-check</c> compares the group's
+    /// units against beside that previous build (DESIGN-external-repository §9.2 (b)). A quiet look: an entry that cannot be read or carries
+    /// no signatures is no fault of a compilation that does not use it, and the same build in two places is one entry.
+    /// <para>A named place (<c>--repository</c>, <c>--reference</c>) is a repository read whatever it holds. The output directory,
+    /// which stands in when none is named, is one only when an entry there answers, so a compilation that finds none keeps an input
+    /// record that says it read no repository (DESIGN-external-repository §9.2, "Recorded inputs").</para></summary>
+    public IReadOnlyList<(string Path, RepositoryRecord Record)> Publishing(Func<RepositoryUnitRow, bool> wanted)
+    {
+        var records = new List<(string, RepositoryRecord)>();
+        var seen = new HashSet<(Guid, RepositoryUnitKind, string)>();
+        foreach (var location in _locations)
+        {
+            if (!location.IsDirectory || _space.DirectoriesNamed) Consult();
+            foreach (var entry in location.Entries(_output))
+            {
+                if (!wanted(entry.Unit)) continue;
+                Consult();
+                var (kind, name) = (entry.Unit.Kind, CobolNames.Fold(entry.Unit.ExternalizedName));
+                if (seen.Add((entry.Mvid, kind, name)) && Load(entry, report: false) is { } loaded
+                    && loaded.Records.TryGetValue((kind, name), out var record))
+                    records.Add((loaded.Entry.Path, record));
+            }
+        }
+        return records;
+    }
 
     private static (RepositoryFamily, string) Key(RepositoryFamily family, string name) => (family, CobolNames.Fold(name));
 
