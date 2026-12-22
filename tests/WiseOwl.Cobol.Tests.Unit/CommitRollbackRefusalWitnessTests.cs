@@ -150,9 +150,8 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
         MOVE "CHGD" TO W.
         """;
 
-    /// <summary>OPEN INPUT, READ record 3 (absent after a rollback) and CLOSE: a fresh connector, because the refused
-    /// statement left the file in permanent error until its CLOSE (DESIGN-runtime-library.md 2.2.1.10, "What the program is
-    /// told").</summary>
+    /// <summary>OPEN INPUT, READ record 3 (absent after a rollback) and CLOSE. No CLOSE comes before the OPEN: the file was opened since
+    /// the start of the run unit, so item 8's ROLLBACK closed it (§2023:14.9.36.4 GR3; §2023:9.1.15).</summary>
     private static string Reread(FileOrg org) =>
         $"""
         OPEN INPUT KF.
@@ -208,8 +207,6 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
             {Changes(org)}
             {verb}.
             {Note(verb, "FS", "W")}
-            CLOSE KF.
-            {Note("CLOSE", "FS")}
             {Reread(org)}
             GOBACK.
             END PROGRAM {id}.
@@ -233,12 +230,12 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
         return [.. before, .. use, $"{verb} -- INIT", .. Reopened(fs)];
     }
 
-    /// <summary>The CLOSE of the connector the refusal left in permanent error, then a fresh OPEN INPUT that finds record 3
-    /// absent: item 8's ROLLBACK (or the run unit's) removed it.</summary>
+    /// <summary>The OPEN INPUT that finds the file closed and record 3 absent: item 8's ROLLBACK closed the one and removed the
+    /// other.</summary>
     private static string[] Reopened(bool fileStatus)
     {
         string ok = fileStatus ? "00" : "--";
-        return [$"CLOSE {ok}", $"REOPEN {ok}", $"READ {(fileStatus ? "23" : "--")} ABSENT", $"CLOSE2 {ok}"];
+        return [$"REOPEN {ok}", $"READ {(fileStatus ? "23" : "--")} ABSENT", $"CLOSE2 {ok}"];
     }
 
     public static TheoryData<FileOrg, string, Cover> OwnFileCases()
@@ -370,8 +367,6 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
             {Changes(org)}
             CALL "{id}S" USING LG P.
             {Note("CALL", "FS", "W")}
-            CLOSE KF.
-            {Note("CLOSE", "FS")}
             {Reread(org)}
             GOBACK.
             {ForeignDirectives(cover)}IDENTIFICATION DIVISION.
