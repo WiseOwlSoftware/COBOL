@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.9.9.1-p1",
+ "rule-digest": "4e98a016fcab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindContinue",
+ "test-ref": "conformance:cases/14.9.9-CONTINUE/continue_after; conformance:cases/14.9.9-CONTINUE/l1_implicit_continue_zero; conformance:cases/14.9.9-CONTINUE/pb241_continue_bare_equals_after_zero",
+ "editions": "2002,2014,2023",
+ "notes": "The no-operation and the suspension are carried by 14.9.9.4; §2023:14.9.9.4 GR1 \"arithmetic-expression-1 specifies the number of seconds that execution is suspended\". The plain form is §2023:14.9.9.3 SR2."
+}

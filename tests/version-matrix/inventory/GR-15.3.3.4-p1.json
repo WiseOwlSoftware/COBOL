@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.4-p1",
+ "rule-digest": "9a1590b2b2d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Classify",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.41-FORMATTED-TIME-function/AR-15_41_3-5",
+ "editions": "2014,2023",
+ "notes": "A local time format is the common time format of 15.3.3 and nothing else; §2023:15.3.3.1 \"The basic common time format with integer seconds\"."
+}

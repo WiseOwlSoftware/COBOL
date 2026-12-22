@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: find_string_format_lattice
-*> rules: [FMT-15.37.2]
+*> rules: [FMT-15.37.2, RV-15.6-T21.31]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

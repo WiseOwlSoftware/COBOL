@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb15-concat-national-result-to-an
-*> rules: [GR-15.2-3, RV-15.18.4-2]
+*> rules: [GR-15.2-3, RV-15.18.4-2, RV-15.6-T21.12]
 *> source-format: free
 *> portable: unverified
 *>---

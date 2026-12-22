@@ -1,5 +1,10 @@
 {
  "rule-id": "GR-14.9.38.1-p1",
  "rule-digest": "c7f707943b93",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/MessagingEmitter.cs#EmitOutcome",
+ "test-ref": "conformance:cases/14.9.38-SEND/send-no-server; conformance:cases/14.9.38-SEND/send-response-no-requester; conformance-test:MessagingProcessTests.ARequestAndItsReplyCrossTwoProcesses_AndTheServerNameMatchesWithoutRegardToCase",
+ "editions": "2023",
+ "notes": "Introductory sentence of SEND; the request, tag and response are §2023:14.9.38.4 GR4, GR6 and GR7.",
  "facility": "construct:async-messaging-2023"
 }

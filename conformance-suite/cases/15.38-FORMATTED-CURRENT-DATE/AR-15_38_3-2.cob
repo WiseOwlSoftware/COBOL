@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: AR-15_38_3-2
-      *> rules: [AR-15.38.3-2]
+      *> rules: [AR-15.38.3-2, RV-15.6-T21.32]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
