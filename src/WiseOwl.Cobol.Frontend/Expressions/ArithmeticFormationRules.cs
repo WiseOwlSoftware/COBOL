@@ -61,11 +61,14 @@ public static class ArithmeticFormationRules
         + $"numeric literal ({edition.Cite("§1985:IV.4.2.2.2.2 SR2", "§2023:8.3.3.3.2 rule 2", y2002: "§2002:8.3.1.2.2.1 SR2", y2014: "§2014:8.3.1.2.2.1 item 2")}), so '- -2' is the permissible (unary, literal) pair; only a "
         + "SEPARATED second sign is a second unary operator";
 
-    /// <summary>The §2023:8.8.2 Table 4 message — the boolean counterpart of the same cell.</summary>
-    public const string StackedNotMessage =
-        "ISO §2023:8.8.2 Table 4 (combination of symbols in boolean expressions): the pair (B-NOT, B-NOT) is an "
-        + "invalid pair — B-NOT may not be immediately followed by another B-NOT. (§2023:8.8.4.11.3's Table 5 states "
-        + "the same restriction for conditions outright: \"the pair 'NOT NOT' is not permissible\".)";
+    /// <summary>The §2023:8.8.2 Table 4 message — the boolean counterpart of the same cell, as the edition numbers the
+    /// two tables (§2002 and §2014 print them as Table 5 and Table 6).</summary>
+    public static string StackedNotMessage(EditionInfo edition) =>
+        "ISO " + edition.CiteFrom2002("§2002:8.8.2 Table 5", "§2023:8.8.2 Table 4", y2014: "§2014:8.8.2 Table 5")
+        + " (combination of symbols in boolean expressions): the pair (B-NOT, B-NOT) is an "
+        + "invalid pair — B-NOT may not be immediately followed by another B-NOT. ("
+        + edition.CiteFrom2002("§2002:8.8.4.2.3's Table 6", "§2023:8.8.4.11.3's Table 5", y2014: "§2014:8.8.4.2.3's Table 6")
+        + " states the same restriction for conditions outright: \"the pair 'NOT NOT' is not permissible\".)";
 
     /// <summary>Screen every expression under <paramref name="tree"/> with a plain recursive walk. This is the
     /// convenience entry for a consumer that has no traversal of its own — the frontend's compile-time evaluator,
@@ -84,7 +87,7 @@ public static class ArithmeticFormationRules
                 report(sign, StackedUnaryMessage(edition));
                 break;
             case Core.BooleanFactorContext bf when StackedNot(bf) is { } not:
-                report(not, StackedNotMessage);
+                report(not, StackedNotMessage(edition));
                 break;
             case Core.BooleanShiftSuffixContext shift when ShiftCountNotSoleOperand(shift) is { } count:
                 report(count, ShiftCountMessage(shift));
