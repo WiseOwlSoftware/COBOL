@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb141_resume_io
-*> rules: [GR-14.9.33.4-2]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.33.4-2, 2014-DOC-A.1-200]
+*> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
 *>---

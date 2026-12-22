@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_9_39_4-27
-      *> rules: [GR-14.9.39.4-27]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.39.4-27, 2014-FMT-14.9.35.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.39.4 GR27 (SET statement). An output test: the

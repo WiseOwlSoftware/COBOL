@@ -6,8 +6,8 @@
       *>     1985-SR-VIII.4.6.3-4,
       *>     1985-GR-VIII.4.6.4-1, 1985-SR-VIII.4.7.3-1, 1985-SR-VIII.4.7.3-3,
       *>     1985-GR-VIII.4.7.4-8, 1985-SR-VIII.4.8.3-1, 1985-SR-VIII.4.9.3-3,
-      *>     1985-GR-VIII.4.9.4-6]
-      *> accept: [85]
+      *>     1985-GR-VIII.4.9.4-6, 2014-FMT-14.9.47.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VIII.1.3.5 (The Invalid Key Condition), GR2 and GRL2.2.

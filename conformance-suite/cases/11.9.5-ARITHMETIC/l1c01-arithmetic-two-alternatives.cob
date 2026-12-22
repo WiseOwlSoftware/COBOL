@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c01-arithmetic-two-alternatives
-      *> rules: [FMT-11.9.5.1]
+      *> rules: [FMT-11.9.5.1, 2014-FMT-11.9.4.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

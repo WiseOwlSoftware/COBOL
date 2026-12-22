@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5102_dynamic_at_end_implies_next
-      *> rules: [SR-14.9.30.3-9]
+      *> rules: [SR-14.9.30.3-9, 2014-FMT-12.4.4.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

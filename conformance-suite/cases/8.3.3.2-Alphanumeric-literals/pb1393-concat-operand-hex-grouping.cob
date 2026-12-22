@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1393-concat-operand-hex-grouping
-*> rules: [SR-8.3.3.2.3-6, DOC-A.1-9]
+*> rules: [SR-8.3.3.2.3-6, DOC-A.1-9, 2014-DOC-A.1-9]
 *> source-format: free
 *> portable: unverified
 *>---

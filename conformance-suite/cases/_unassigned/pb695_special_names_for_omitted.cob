@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb695_special_names_for_omitted
-*> rules: []
-*> accept: {from: 2023}
+*> rules: [2014-FMT-12.3.6.1]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

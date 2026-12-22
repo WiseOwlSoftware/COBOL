@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb712-write-after-before-below-2023
-*> rules: []
+*> rules: [2014-FMT-14.9.47.1]
 *> source-format: free
 *> portable: unverified
 *>---

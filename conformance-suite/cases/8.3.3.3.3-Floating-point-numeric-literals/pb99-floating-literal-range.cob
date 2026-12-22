@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb99-floating-literal-range
-*> rules: [SR-8.3.3.3.3-3, DOC-A.1-82]
+*> rules: [SR-8.3.3.3.3-3, DOC-A.1-82, 2014-DOC-A.1-75]
 *> source-format: free
 *> portable: unverified
 *>---

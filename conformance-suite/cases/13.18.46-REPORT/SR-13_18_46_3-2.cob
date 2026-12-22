@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_18_46_3-2
-      *> rules: [SR-13.18.46.3-2]
-      *> accept: [2002, 2023]
+      *> rules: [SR-13.18.46.3-2, 2014-FMT-8.4.1.1.1]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1276_varying_unstated_max_dynamic
-*> rules: [GR-13.18.43.4-5, GR-13.18.43.4-10]
+*> rules: [GR-13.18.43.4-5, GR-13.18.43.4-10, 2014-DOC-A.1-128]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

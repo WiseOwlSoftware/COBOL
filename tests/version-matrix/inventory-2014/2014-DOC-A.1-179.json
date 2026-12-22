@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-179",
+ "rule-digest": "c0b59d10129b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-179; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#syncClause; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Synchronized",
+ "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
+ "notes": "§2014:A.1 item 179. Slack bytes would change the SYNC line of the case."
+}

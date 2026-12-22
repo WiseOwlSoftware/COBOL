@@ -49,6 +49,11 @@ internal interface IStatementSite
     /// <summary>The object view (§2023:8.4.3.5) of an already resolved <paramref name="subject"/>, written as <paramref name="written"/>;
     /// null having reported.</summary>
     Place? ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written);
+
+    /// <summary>The RETURNING item that describes the value of the user-defined function or the method <paramref name="activation"/>
+    /// activates (a function-identifier with or without the word FUNCTION, §2023:8.4.3.2.4 GR1, or an inline method invocation,
+    /// §2023:8.4.3.4.4 GR1b), read without binding or reporting anything; null for any other operand.</summary>
+    DataItem? ProbeActivationResult(Antlr4.Runtime.ParserRuleContext activation);
 }
 
 /// <summary>The statement site's answer to <see cref="IStatementSite.MaterializeSegment"/>: the temporary, or none, and

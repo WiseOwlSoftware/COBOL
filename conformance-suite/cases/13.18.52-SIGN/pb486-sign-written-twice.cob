@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb486-sign-written-twice
-      *> rules: [FMT-13.18.52.2]
+      *> rules: [FMT-13.18.52.2, 2014-FMT-13.16.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

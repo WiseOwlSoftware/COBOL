@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb2144-subtract-from-two-giving
-      *> rules: [FMT-14.9.44.2]
+      *> rules: [FMT-14.9.44.2, 2014-FMT-14.9.40.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

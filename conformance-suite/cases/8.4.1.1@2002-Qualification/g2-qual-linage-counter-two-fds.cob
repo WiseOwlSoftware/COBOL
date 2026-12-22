@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-qual-linage-counter-two-fds
-      *> rules: [2002-SR-8.4.1.1.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.1.1.2-6, 2014-FMT-8.4.1.1.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.1.1.2 SR6 - "LINAGE-COUNTER shall be qualified if more

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1527_object_reference_group_image
-*> rules: [DOC-A.1-214]
-*> accept: [2002]
+*> rules: [DOC-A.1-214, 2014-DOC-A.1-196]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

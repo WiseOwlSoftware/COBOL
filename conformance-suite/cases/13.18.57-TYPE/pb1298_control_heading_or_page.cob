@@ -2,8 +2,8 @@
 *> id: pb1298_control_heading_or_page
 *> rules: [GR-13.18.57.4-6, GR-13.18.57.4-7, FMT-13.18.57.2,
 *>    2002-GR-13.16.55.3-6,
-*>    2002-GR-13.16.55.3-7]
-*> accept: [2002]
+*>    2002-GR-13.16.55.3-7, 2014-DOC-A.4.10-18]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

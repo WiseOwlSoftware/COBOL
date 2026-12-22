@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb452-function-address-operand
-*> rules: [SR-8.4.3.12.3-1, SR-8.4.3.12.3-2, SR-14.9.39.3-20]
+*> rules: [SR-8.4.3.12.3-1, SR-8.4.3.12.3-2, SR-14.9.39.3-20,
+*>    2014-FMT-8.4.2.12.1]
 *> source-format: free
 *> portable: unverified
 *>---

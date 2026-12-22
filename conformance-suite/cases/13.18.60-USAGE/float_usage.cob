@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: float_usage
-*> rules: [GR-13.18.60.4-13, 2014-DOC-A.3-16]
+*> rules: [GR-13.18.60.4-13, 2014-DOC-A.3-16, 2014-FMT-13.18.60.1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: g2cce10_arith_standard_range
-*> rules: [2002-SR-7.2.7.1-2]
-*> accept: [2002]
+*> rules: [2002-SR-7.2.7.1-2, 2014-SR-7.3.7.1-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> §2002:7.2.7.1 SR2 - "An arithmetic expression in a constant conditional expression shall be formed in
@@ -20,6 +20,9 @@
 *>   WHEN-99      100 / 7 = 14.285714285714285714285714285714 (32 digits); * 7 =
 *>                99.999999999999999999999999999998; integer part 99 (GR2), so the second >>WHEN is TRUE
 *>                (§2002:7.2.10.3 GR8). Rounding instead of GR2 would give 100 and WHEN-100.
+*> AT 2014 the expression is formed by §2014:7.3.5, whose results have 34 digits, rounded NEAREST-AWAY-FROM-ZERO
+*>   (§2014:7.3.5.2 GR1, §2014:11.9.9.2 GR4a): 10**32 + 9 keeps its 9 (IF-NONZERO), and 100 / 7 * 7 = 100.000...03 is 100
+*>   (WHEN-100).
 IDENTIFICATION DIVISION.
 PROGRAM-ID. G2CCE10.
 PROCEDURE DIVISION.

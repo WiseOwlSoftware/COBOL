@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.2.3-13",
+ "rule-digest": "66b76be182c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ResolveOneCopy; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ExpandCopiesOneLevel; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#AppendAsDebuggingLines",
+ "test-ref": "conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-14; conformance:cases/7.2.3-COPY/copy_nested_five_levels; conformance:cases/7.1.2.3@2002-COPY-STATEMENT-GENERAL-RULES/g2-copy-recursive-refused; conformance:cases/7.2.2@2014-COPY-statement/2014-GR-7_2_2_3-13; conformance:cases/7.2.2@2014-COPY-statement/2014-GR-7_2_2_3-13-2",
+ "notes": "§2014:7.2.2.3 GR13. Nested COPY without REPLACING, five levels: 2002-GR-7_1_2_3-14, copy_nested_five_levels. Direct self-copy refused: g2-copy-recursive-refused. Indirect self-copy (CBL3621) and a nested COPY that has REPLACING (COBOL1640): the two refusal cases."
+}

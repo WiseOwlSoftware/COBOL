@@ -25,6 +25,7 @@ internal sealed class ResolvedOperands
 {
     private readonly AppendGate? _gate;
     private readonly Dictionary<Core.DataReferenceContext, DataItem> _items = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ParserRuleContext, DataItem> _results = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Core.DataReferenceContext, Condition88> _conditions = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Core.DataReferenceContext> _indexNames = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Core.DataReferenceContext> _constants = new(ReferenceEqualityComparer.Instance);
@@ -44,6 +45,7 @@ internal sealed class ResolvedOperands
         foreach (var part in parts)
         {
             foreach (var (k, v) in part._items) union._items.TryAdd(k, v);
+            foreach (var (k, v) in part._results) union._results.TryAdd(k, v);
             foreach (var (k, v) in part._conditions) union._conditions.TryAdd(k, v);
             union._indexNames.UnionWith(part._indexNames);
             union._constants.UnionWith(part._constants);
@@ -71,6 +73,14 @@ internal sealed class ResolvedOperands
     {
         Require();
         _items.TryAdd(dref, item);
+    }
+
+    /// <summary>The temporary data item that holds the value of <paramref name="activation"/>: a user-defined function's
+    /// function-identifier, an inline method invocation or an object property (a data reference to the parser).</summary>
+    internal void RecordResult(ParserRuleContext activation, DataItem temporary)
+    {
+        Require();
+        _results.TryAdd(activation, temporary);
     }
 
     /// <summary>The level-88 condition-name <paramref name="dref"/> names (<c>ConditionBinder.ConditionOf</c>).</summary>
@@ -133,6 +143,11 @@ internal sealed class ResolvedOperands
 
     /// <summary>The data item <paramref name="dref"/> identified, or null (no data item, or never bound).</summary>
     public DataItem? ItemOf(Core.DataReferenceContext dref) => _items.GetValueOrDefault(dref);
+
+    /// <summary>The data item the operand <paramref name="operand"/> denotes: the one a reference identified, or the temporary an
+    /// activation's value was held in. Null when it denotes none or was never bound.</summary>
+    public DataItem? OperandItemOf(ParserRuleContext operand) =>
+        (operand is Core.DataReferenceContext dref ? ItemOf(dref) : null) ?? _results.GetValueOrDefault(operand);
 
     /// <summary>The condition-name <paramref name="dref"/> named, or null.</summary>
     public Condition88? ConditionOf(Core.DataReferenceContext dref) => _conditions.GetValueOrDefault(dref);

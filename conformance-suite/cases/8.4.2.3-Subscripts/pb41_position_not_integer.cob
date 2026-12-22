@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb41_position_not_integer
-*> rules: [GR-8.4.2.3.4-1, DOC-A.1-124, 2014-GR-8.4.2.3.3-5]
+*> rules: [GR-8.4.2.3.4-1, DOC-A.1-124, 2014-GR-8.4.2.3.3-5,
+*>    2014-DOC-A.1-113]
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free

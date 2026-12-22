@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-95",
+ "rule-digest": "d027bb047413",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-95; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#NoRewindPhraseEffect",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb317_open_no_rewind; conformance:cases/14.9.10-DELETE/w73b_pb1194_mutation_open_mode_first; conformance:cases/_unassigned/pb2751_keyed_write_rule_order; conformance:cases/_unassigned/pb2848_lock_ceiling_after_record_rules",
+ "notes": "§2014:A.1 item 95. The precedence lines of the cases change under another order."
+}

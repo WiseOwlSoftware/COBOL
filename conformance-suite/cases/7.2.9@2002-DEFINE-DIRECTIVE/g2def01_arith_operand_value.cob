@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: g2def01_arith_operand_value
-*> rules: [2002-SR-7.2.9.2-3, 2002-GR-7.2.9.3-6]
-*> accept: [2002]
+*> rules: [2002-SR-7.2.9.2-3, 2002-GR-7.2.9.3-6, 2014-SR-7.3.9.2-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -30,6 +30,9 @@
 *>   X7=+00016  7.5 * 2 + 0.25 * 4 = 15 + 1.
 *>   IF-X1-ZERO >>IF X1 = 0 is TRUE (§2002:7.2.13.3 GR2).
 *>   EV-X2-ONE  >>EVALUATE X2 selects >>WHEN 1 (§2002:7.2.10.3 GR4a).
+*> AT 2014 the operand is formed by §2014:7.3.5, whose results have 34 digits, rounded NEAREST-AWAY-FROM-ZERO (§2014:7.3.5.2
+*>   GR1, §2014:11.9.9.2 GR4a): X1 keeps the 9; X2 is 0.66...67 * 3 = 2.00...01, so 2; X3 is 100.00...03, so 100; IF-X1-NONZERO
+*>   and EV-X2-OTHER follow. X4 to X7 are exact and the same.
 >>DEFINE X1 AS 1000000000000000000000000000000 * 100 + 9 - 1000000000000000000000000000000 * 100
 >>DEFINE X2 AS 2 / 3 * 3
 >>DEFINE X3 AS 100 / 7 * 7

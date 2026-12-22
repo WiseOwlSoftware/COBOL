@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: a42-ec-screen-raise
 *> rules: [GR-13.18.14.4-18, GR-13.18.14.4-19, GR-13.18.35.4-14,
-*>    GR-14.9.11.4-13, GR-14.9.11.4-19, 2014-GR-14.6.12.1-p5]
+*>    GR-14.9.11.4-13, GR-14.9.11.4-19, 2014-GR-14.6.12.1-p5,
+*>    2014-DOC-A.4.1-10]
 *> source-format: free
 *> portable: unverified
 *>---

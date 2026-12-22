@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5203_add_giving_two_addends
-      *> rules: [FMT-14.9.2.2]
+      *> rules: [FMT-14.9.2.2, 2014-FMT-14.9.2.1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

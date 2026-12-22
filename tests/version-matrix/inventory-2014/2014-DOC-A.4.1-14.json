@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.1-14",
+ "rule-digest": "8433faa35332",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-14; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.25-FROM/a42-screen-from",
+ "notes": "§2014:A.4.1 item 14. Run at 2014: COBOL1560 names \"the FROM clause\"; if the compiler accepted the clause that pinned line would disappear. Screen handling is not claimed (conformance statement section 5 row A.4.2 and section 4 item 4; the 2014 list is Annex A.4.1); no 2014 register row exists, so no register anchor is owed."
+}

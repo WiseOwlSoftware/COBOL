@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.13-p3",
+ "rule-digest": "240becc69e7d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver",
+ "test-ref": "conformance-test:ExternalRepositoryResolutionTests.AnEntryBuiltWithoutSignatures_IsRepo8; unit:CliParserTests.RepositoryUpdate_DefaultsToOn_SelectsOff_AndRejectsAnythingElse",
+ "notes": "§2014:8.13 p3. With updating off no signature is stored and a use of the entry is COBOL5968; the option is on by default and --repository-update selects off."
+}

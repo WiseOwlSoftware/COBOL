@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5924-optional-sequence-legal-85
-      *> rules: [1985-SR-IV.2.1-p1]
-      *> accept: [85]
+      *> rules: [1985-SR-IV.2.1-p1, 2014-FMT-14.9.10.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

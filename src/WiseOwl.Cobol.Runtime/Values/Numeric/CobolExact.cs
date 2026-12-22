@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// that expression"). For that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and GnuCOBOL 3.2.0 evaluates these from the
 /// exact values (<c>cob_decimal</c>, an arbitrary-precision integer at a scale) at every size. The SDIDI took each wide value as its
 /// 34-digit image and rounded every step: <c>VARIANCE (P, P - 1)</c> of a 39-digit P answered 10^10 where the value is 0.25, and
-/// <c>(P*1.0E0) ** 2 / P - P</c> left the 34-digit residue of P² (99001 for 0).</para>
+/// <c>(P * FUNCTION NUMVAL ("1")) ** 2 / P - P</c> left the 34-digit residue of P² (99001 for 0).</para>
 /// <para>⛔ THREE FORMS, TRIED IN ORDER, AND THE THIRD ONLY WHERE THE FIRST FAILS (the owner's decision lifting the
 /// arbitrary-precision ban for this one fallback; DESIGN §1.2 invariant 2). The work is tried on the 256-bit form
 /// (<see cref="TryAt"/> and the <c>Try…</c> operations of <see cref="CobolWide"/>) and, where a step leaves its range, formed
@@ -233,6 +233,10 @@ public readonly struct CobolExact
 
     /// <summary>The exact magnitude's binary64-rounding questions (<see cref="FloatResultant.FromExact"/>), on the arbitrary-precision form.</summary>
     internal CobolBig.Binary64Magnitude BinaryMagnitude() => AsBig().Magnitude();
+
+    /// <summary>The value in the arbitrary-precision form, every digit of it, for a consumer that rounds it itself
+    /// (<c>CobolEdit.FormatFloatStoreExact</c>).</summary>
+    internal CobolBig EveryDigit => AsBig();
 
     /// <summary>The algebraic sign: −1, 0 or +1.</summary>
     internal int Sign => _isBig ? _big.Sign : _sdidi ? Int128.Sign(_dec.Sig) : _wide.Sign;

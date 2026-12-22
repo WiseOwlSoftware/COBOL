@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-occurs-fmt3-report
-      *> rules: [2002-FMT-13.16.36.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-13.16.36.1, 2014-DOC-A.4.10-12]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

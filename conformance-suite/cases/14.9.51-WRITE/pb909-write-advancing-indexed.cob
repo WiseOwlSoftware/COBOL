@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb909-write-advancing-indexed
-*> rules: [SR-14.9.51.3-3]
+*> rules: [SR-14.9.51.3-3, 2014-FMT-14.9.47.1]
 *> source-format: free
 *> portable: unverified
 *>---

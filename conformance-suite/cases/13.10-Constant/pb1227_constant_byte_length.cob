@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1227_constant_byte_length
-*> rules: [GR-13.10.4-3, GR-13.10.4-5, FMT-13.6.2, FMT-13.10.2, 2002-FMT-13.5.1]
-*> accept: [2002]
+*> rules: [GR-13.10.4-3, GR-13.10.4-5, FMT-13.6.2, FMT-13.10.2, 2002-FMT-13.5.1,
+*>    2014-FMT-13.2.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1227 - CONSTANT AS BYTE-LENGTH OF data-name-1 (§2002:13.9).

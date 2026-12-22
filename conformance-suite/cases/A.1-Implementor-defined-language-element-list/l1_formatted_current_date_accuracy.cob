@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_formatted_current_date_accuracy
-      *> rules: [DOC-A.1-87, 2014-RV-15.6-T22.28]
+      *> rules: [DOC-A.1-87, 2014-RV-15.6-T22.28, 2014-DOC-A.1-80]
       *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified

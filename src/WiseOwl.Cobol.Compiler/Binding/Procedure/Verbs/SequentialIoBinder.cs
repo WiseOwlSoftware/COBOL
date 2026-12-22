@@ -312,13 +312,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // §2023:12.4.5.5.2 SR2 goes unenforced at the file control entry; the phrases are forbidden either way.
         ctx.Validation.CheckReadRandomAccessPhrases(file, contention?.readAdvancingOnLock() is not null,
             atEnd is not null, notAtEnd is not null, r.readDirection()?.NEXT() is not null, previous);
-        // §2023:14.9.30.3 SR7 — "The phrase PREVIOUS shall not be specified if FILE ORGANIZATION LINE SEQUENTIAL is
-        // specified in the file control entry for file-name-1." ⛔ THIS IS SR7's ONLY POSSIBLE SITE, and it had
-        // none at all before: the rule pairs an ORGANIZATION with a READ DIRECTION, and the direction did not
-        // exist below the parse tree on the one arm every LINE SEQUENTIAL file takes. A line-sequential
-        // `READ … PREVIOUS` was accepted and read FORWARD.
-        ctx.Validation.ScreenForbiddenPhrase(previous && file.Organization == FileOrganization.LineSequential,
-            "PREVIOUS", "READ", "a file with line sequential organization", "ISO §2023:14.9.30.3 SR7");
+        // PREVIOUS on a file whose records end at a line delimiter: every such file takes this arm.
+        if (previous) ctx.Validation.CheckReadPreviousOrganization(file);
         // §2023:14.9.30.3 SR10 — the ONE check, shared with the keyed arm. A SEQUENTIAL or LINE SEQUENTIAL file is
         // never INDEXED, so the phrase is always forbidden here; the keyed arm reached only RELATIVE files,
         // which is why the diagnostic LOOKED present (the two-arm dispatch — feedback_two_arm_dispatch).

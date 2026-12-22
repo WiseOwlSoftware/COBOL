@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-combined-datetime-one-argument
-*> rules: [FMT-15.17.2]
+*> rules: [FMT-15.17.2, 2014-FMT-15.16.1]
 *> source-format: free
 *> portable: unverified
 *>---

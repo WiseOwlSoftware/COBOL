@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb5844_rd_implementor_names
       *> rules: [FMT-12.4.5.11.2, SR-12.4.5.11.3-2, GR-12.4.5.11.4-4,
-      *>    GR-12.4.5.11.4-6, DOC-A.1-150]
-      *> accept: [85, 2002, 2023]
+      *>    GR-12.4.5.11.4-6, DOC-A.1-150, 2014-DOC-A.1-131]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -214,7 +214,8 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
 /// or a function's result's).</param>
 /// <param name="Exact">True when <see cref="Expr"/> is a <c>CobolExact</c>-typed EXACT value of the NATIVE lane whose scale only
 /// the run time knows: the sum, difference or product of an exact wide intermediate and an SDIDI-carried operand
-/// (a floating-point literal, a power, a function's SDIDI value), the nested quotient of such a pair, and every sum, difference,
+/// (a function's SDIDI value, an approximation), a floating-point literal whose exponent places it past the <c>Int128</c> lane
+/// (<c>NumericLanes.LiteralLeavesScaledLane</c>), the nested quotient of such a pair, and every sum, difference,
 /// product, nested quotient and negation over one. It is exact on the 256-bit form at its run-time scale and the SDIDI past it
 /// (<c>CobolExact.Add</c>, <c>CobolExact.DivTruncated</c>). Like <see cref="Wide"/> it
 /// NEVER LEAVES <c>NumericRenderer</c> unsettled: the public entries settle it (<c>NumericRenderer.Settle</c>), a keepWide
@@ -307,11 +308,9 @@ internal static class EmitText
     /// OPERAND through this helper — the CALL argument lane and the INVOKE argument lane — would then hand a C#
     /// <c>double</c> to a <c>ManagedPointer&lt;long|Int128&gt;.Cell(…)</c>: the generated C# would not compile, so
     /// conforming source would be rejected by a RAW ROSLYN CS1503 with no COBOL diagnostic at all.</para>
-    /// <para>⛔ THIS IS NOT THE ARITHMETIC LANE. <c>NumericRenderer.LiteralNum</c> takes a canonical
-    /// floating-point literal onto the SDIDI (<c>Dec</c>) lane BEFORE it reaches here (owner decision D-B), so
-    /// the §2023:8.8.1.3 intermediate-lane determination is untouched by this rendering; only a literal that is not
-    /// canonical at all — which the binder has already diagnosed — still falls through to the <c>Real</c>
-    /// form.</para></summary>
+    /// <para>It is the arithmetic lane too: <c>NumericRenderer.LiteralNum</c> is this rendering, except for a floating-point literal whose
+    /// exponent places it past the <c>Int128</c> lane. Only a literal that is not canonical at all — which the binder has already
+    /// diagnosed — falls through to the <c>Real</c> form.</para></summary>
     public static NumX UnscaledLit(string text)
     {
         var k = NumNodes.Shared;

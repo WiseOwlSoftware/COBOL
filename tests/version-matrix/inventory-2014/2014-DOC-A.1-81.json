@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-81",
+ "rule-digest": "c7b54620a87c",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-81; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/w59h_non_cobol_function_not_found",
+ "notes": "§2014:A.1 item 81. Condition absent: the case prints FN-NOT-FOUND for a non-COBOL name at 2014."
+}

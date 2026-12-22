@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: formatted_time_seconds_channel
-*> rules: [RV-15.41.4-1, 2014-GR-15.3.1.2-p1]
+*> rules: [RV-15.41.4-1, 2014-GR-15.3.1.2-p1, 2014-FMT-15.37.1]
 *> accept: {from: 2014}
 *> requires: [A.3-3, A.3-22]
 *> source-format: free

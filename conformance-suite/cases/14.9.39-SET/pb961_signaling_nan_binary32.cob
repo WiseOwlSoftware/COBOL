@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb961_signaling_nan_binary32
 *> rules: [GR-14.9.39.4-35, DOC-A.1-176, 2014-GR-14.9.35.3-34,
-*>    2014-GR-14.9.35.3-35, 2014-SR-8.10-T1.27, 2014-GR-14.9.24.3-6]
+*>    2014-GR-14.9.35.3-35, 2014-SR-8.10-T1.27, 2014-GR-14.9.24.3-6,
+*>    2014-DOC-A.1-157]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

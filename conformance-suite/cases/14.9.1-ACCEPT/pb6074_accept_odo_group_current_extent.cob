@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6074_accept_odo_group_current_extent
-      *> rules: [GR-14.9.1.4-4, GR-13.18.38.4-8]
+      *> rules: [GR-14.9.1.4-4, GR-13.18.38.4-8, 2014-DOC-A.1-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

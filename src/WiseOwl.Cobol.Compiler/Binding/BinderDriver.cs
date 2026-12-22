@@ -534,9 +534,9 @@ internal sealed class BinderDriver
         // program-id-recursive-2002: the pass owns the edition gate (Exec Step E).
         if (initial && recursive)
             edition.Error(DiagnosticCatalog.ProgramInitialRecursiveExclusive,
-                $"program '{written}': INITIAL and RECURSIVE are mutually exclusive — §2023:11.10.2 Format 1 prints them as "
-                + "the alternatives of ONE brace (ISO §2023:11.10.2); the containment conflicts of the two attributes are "
-                + "§2023:11.10.3 SR5–6, checked above against the container chain");
+                $"program '{written}': INITIAL and RECURSIVE are mutually exclusive — the definition format of the PROGRAM-ID "
+                + "paragraph prints them as the alternatives of ONE brace "
+                + $"({edition.Edition.CiteRuleFrom2002("§2002:11.9.1", "§2023:11.10.2", y2014: "§2014:11.10.1")})");
         if (common && parent is null)
             edition.Error(DiagnosticCatalog.CommonProgramNotContained,
                 $"program '{written}': COMMON may be specified only in a CONTAINED program ("

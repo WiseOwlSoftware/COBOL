@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7030_add_size_error_forms_85
-      *> rules: [1985-FMT-VI.6.6.2]
-      *> accept: [85]
+      *> rules: [1985-FMT-VI.6.6.2, 2014-FMT-14.9.2.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.6.2 - in each of the three ADD formats the word ON

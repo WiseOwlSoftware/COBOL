@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.13-1",
+ "rule-digest": "594aff841032",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.13-1; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage",
+ "notes": "§2014:A.4.13 item 1. Claimed. VALIDATE, the format 4 entry with and without condition-name-2: pb5577-validate-content-stage."
+}

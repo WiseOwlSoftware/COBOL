@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb5900_io_status_2002_values
       *> rules: [2002-GR-14.8.47.3-10, 2002-GR-14.8.47.3-13,
-      *>    2002-GR-14.8.33.3-13, 2002-GR-14.8.33.3-14, DOC-A.1-150]
-      *> accept: [2002]
+      *>    2002-GR-14.8.33.3-13, 2002-GR-14.8.33.3-14, DOC-A.1-150,
+      *>    2014-DOC-A.1-101]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:9.1.12 lists the I-O status values of COBOL-2002 (and

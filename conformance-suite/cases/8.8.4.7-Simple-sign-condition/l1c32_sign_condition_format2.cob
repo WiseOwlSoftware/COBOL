@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1c32_sign_condition_format2
 *> rules: [SR-8.8.4.7.3-2, GR-8.8.4.7.4-2, FMT-8.8.4.7.2,
-*>    2014-GR-8.8.4.1.6.3-2]
+*>    2014-GR-8.8.4.1.6.3-2, 2014-FMT-8.8.4.1.6.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1784-interface-duplicate-prototype
-*> rules: []
+*> rules: [2014-DOC-A.4.9-3]
 *> source-format: free
 *> portable: unverified
 *>---

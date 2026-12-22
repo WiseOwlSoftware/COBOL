@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2cta06_below_range_refused
-      *> rules: [2002-SR-7.2.5.1-1]
+      *> rules: [2002-SR-7.2.5.1-1, 2014-SR-7.3.5.1-1]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -8,7 +8,7 @@
       *>   10**-999 / 10 = 10**-1000 is neither zero nor inside
       *>   the lower bound 10**-999 of §2002:8.8.1.3.1.1.
       *>   The constant entry's expression violates the rule and the
-      *>   program is refused at --std 2002 (accepted forms: g2cta01).
+      *>   program is refused at 2002 and 2014 (accepted forms: g2cta01).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CTA06.
        DATA DIVISION.
