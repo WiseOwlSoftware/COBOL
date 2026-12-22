@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.3.2.2-p3",
  "rule-digest": "19a8408ae05a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#CheckOneTypePerWord; src/WiseOwl.Cobol.Compiler/Binding/UserWordKind.cs#MayBeOneWord",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb990-alphabet-name-and-data-name; conformance:cases/8.3.2.2-User-defined-words/pb990-section-name-and-paragraph-name; conformance:cases/8.3.2-COBOL-words/SR-8_3_2_2-1; conformance:cases/8.3.2.2-User-defined-words/pb990_user_word_types_one_per_word; conformance:cases/8.3.2.2-User-defined-words/l1c03_level_number_as_procedure_name_2023",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.2 arms: two types refused COBOL2692 (pb990-*); exception 1 (SR-8_3_2_2-1), 2 (l1c03), 3 (pb990 positive). Probes: file, index, mnemonic, symbolic, type, program and paragraph names against a data-name are refused; constant-name with data-name accepted. Add 2023 to l1c03. retired-witness: conformance:cases/8.3.2.2-User-defined-words/l1c03_level_number_as_procedure_name (it accepts COBOL-85, where the rule does not exist; the 2023 twin witnesses it)",
  "restricts": "yes",
  "restricts-by": "may be used as only",
  "identified-as": "syntax-rule"
