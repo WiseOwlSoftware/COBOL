@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using System.Collections.Frozen;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
@@ -42,7 +43,7 @@ public enum UsagePhrase
 /// <param name="Rule2014">That rule as COBOL-2014 numbers it.</param>
 public sealed record UsagePhraseRule(
     UsagePhrase Phrase, FrozenSet<Usage> Admits, string Words, string AdmittedOn, DiagnosticDescriptor Refusal,
-    string Rule, string Rule2002, string Rule2014);
+    Func<EditionInfo, string> Rule);
 
 /// <summary>⛔ THE ONE TABLE OF WHICH USAGE EACH OPTIONAL USAGE-CLAUSE PHRASE MAY FOLLOW — ISO §2023:13.18.60.2's general
 /// format, read off the PRINTED page (PDF p.533 = printed folio 503): <c>BINARY-CHAR { SIGNED | UNSIGNED }</c> and
@@ -76,28 +77,27 @@ public static class UsagePhraseRules
     /// signed and unsigned ranges of those four usages and of no other.</summary>
     private static readonly UsagePhraseRule Sign = new(UsagePhrase.Sign, Every(UsageFamilies.IsFixedWidthBinary),
         "SIGNED / UNSIGNED phrase", "USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE",
-        DiagnosticCatalog.UsageSignPhraseScope, "§2023:13.18.60.4 GR12",
-        "§2002:13.16.58.3 GR11", "§2014:13.18.60.3 GR11");
+        DiagnosticCatalog.UsageSignPhraseScope,
+        edition => edition.CiteFrom2002("§2002:13.16.58.3 GR11", "§2023:13.18.60.4 GR12", y2014: "§2014:13.18.60.3 GR11"));
 
     /// <summary><c>PACKED-DECIMAL [ WITH NO SIGN ]</c>; §2023:13.18.60.4 GR11 gives the phrase its meaning.</summary>
     private static readonly UsagePhraseRule NoSign = new(UsagePhrase.NoSign, Every(static u => u is Usage.Packed),
         "WITH NO SIGN phrase", "USAGE PACKED-DECIMAL",
-        DiagnosticCatalog.UsageNoSignPhraseScope, "§2023:13.18.60.4 GR11",
-        "§2023:13.18.60.4 GR11", "§2023:13.18.60.4 GR11");
+        DiagnosticCatalog.UsageNoSignPhraseScope, _ => "§2023:13.18.60.4 GR11");
 
     /// <summary>The five standard floating-point usages; §2023:13.18.60.4 GR19c/d scope the IMPLIED phrase the same
     /// way. The implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED) are outside it.</summary>
     private static readonly UsagePhraseRule Endianness = new(UsagePhrase.Endianness, Every(UsageFamilies.IsStandardFloat),
         "endianness-phrase (HIGH-ORDER-LEFT / HIGH-ORDER-RIGHT)",
         "a standard floating-point usage — FLOAT-BINARY-32/-64/-128 or FLOAT-DECIMAL-16/-34",
-        DiagnosticCatalog.UsageEndiannessPhraseScope, "§2023:13.18.60.4 GR19c/d",
-        "§2014:13.18.60.3 GR18c/d", "§2014:13.18.60.3 GR18c/d");
+        DiagnosticCatalog.UsageEndiannessPhraseScope,
+        edition => edition.CiteFrom2014("§2014:13.18.60.3 GR18c/d", "§2023:13.18.60.4 GR19c/d"));
 
     /// <summary>Only FLOAT-DECIMAL-16/-34; §2023:13.18.60.4 GR20a says the same in prose ("any standard decimal
     /// floating-point usage").</summary>
     private static readonly UsagePhraseRule Encoding = new(UsagePhrase.Encoding, Every(UsageFamilies.IsStandardDecimalFloat),
         "encoding-phrase (BINARY-ENCODING / DECIMAL-ENCODING)",
         "a standard decimal floating-point usage — FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34",
-        DiagnosticCatalog.UsageEncodingPhraseScope, "§2023:13.18.60.4 GR20a",
-        "§2014:13.18.60.3 GR19a", "§2014:13.18.60.3 GR19a");
+        DiagnosticCatalog.UsageEncodingPhraseScope,
+        edition => edition.CiteFrom2014("§2014:13.18.60.3 GR19a", "§2023:13.18.60.4 GR20a"));
 }

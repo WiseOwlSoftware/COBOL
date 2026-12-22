@@ -271,8 +271,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                             Edition.Error(DiagnosticCatalog.ReportColumnBeyondPageWidth, $"RD '{model.DisplayName}' entry "
                                 + $"'{entryName ?? "FILLER"}': the COLUMN clause's {(relative ? "relative offset" : "column")} "
                                 + $"{column} exceeds the page width {pageWidth}"
-                                + (model.PageWidthWritten ? "" : " (assumed 999, §2023:13.18.39.4 GR5)")
-                                + " (ISO §2023:13.18.14.3 SR6)");
+                                + (model.PageWidthWritten ? "" : $" (assumed 999, {Edition.Edition.CiteFrom2002("§2002:13.16.37.3 GR5", "§2023:13.18.39.4 GR5", y2014: "§2014:13.18.39.3 GR5")})")
+                                + $" ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.14.2 SR6", "§2023:13.18.14.3 SR6", y2014: "§2014:13.18.14.2 SR6")})");
                         columns.Add(new ReportColumnSpec(relative, column, alignment));
                     }
                 }
@@ -838,7 +838,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             {
                 Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: the STEP phrase shall be specified when a "
                     + "repeating entry contains, or has subordinate to it, an absolute LINE clause "
-                    + "(ISO §2023:13.18.38.3 SR25a/SR25b) — without it every repetition would print on the "
+                    + $"({StepRule} a), b)) — without it every repetition would print on the "
                     + "same line");
                 return null;
             }
@@ -847,7 +847,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             {
                 Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: the STEP phrase shall be specified when a "
                     + "repeating entry contains an absolute COLUMN clause, or is subordinate to an entry with a "
-                    + "LINE clause and has one subordinate to it (ISO §2023:13.18.38.3 SR25c / SR25 d)) — without it "
+                    + $"LINE clause and has one subordinate to it ({StepRule} c), d)) — without it "
                     + "every repetition would print in the same column");
                 return null;
             }
@@ -895,6 +895,9 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             DependingOccurrence = dWritten is null ? ClauseOccurrence.Of(dSubscripts) : ClauseOccurrence.None,
         };
     }
+
+    /// <summary>The STEP phrase's "shall be specified" rule at the edition in force.</summary>
+    private string StepRule => Edition.Edition.CiteRuleFrom2002("§2002:13.16.36.2 SR22", "§2023:13.18.38.3 SR25", y2014: "§2014:13.18.38.2 SR25");
 
     /// <summary>The rule that a report OCCURS clause subordinate to another has no DEPENDING ON phrase, by edition: 2002's SR9 (and
     /// at COBOL-85, which has no report OCCURS, the edition gate reads 2002), 2014's §2014:13.18.38.2 SR10 and 2023's §2023:13.18.38.3 SR10 (kb/Work PB4950).</summary>

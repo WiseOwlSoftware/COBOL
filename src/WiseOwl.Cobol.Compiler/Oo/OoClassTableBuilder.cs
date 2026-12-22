@@ -263,8 +263,9 @@ internal static class OoClassTableBuilder
                     {
                         using var atPrototype = edition.At(sources.Of(own));
                         edition.Error(DiagnosticCatalog.InterfacePrototypeRedeclaresInherited,
-                            $"interface '{isym.DisplayName}', method '{own.DisplayName}': the method prototype has the same method "
-                            + $"resolution signature as one inherited from interface '{inherited.DisplayName}' (ISO §2023:11.7.3 SR4b; "
+                            $"interface '{isym.DisplayName}', method '{own.DisplayName}': the method prototype has the same "
+                            // What the rule compares: the name in COBOL-2002, the method resolution signature from 2014.
+                            + $"{edition.Edition.Choose("name", "method resolution signature", y2002: "name", y2014: "method resolution signature")} as one inherited from interface '{inherited.DisplayName}' ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR4b", "§2023:11.7.3 SR4b", y2014: "§2014:11.7.2 SR4b")}; "
                             + "OVERRIDE, the only way to redeclare an inherited method, is forbidden in a prototype by SR2)");
                         break;
                     }

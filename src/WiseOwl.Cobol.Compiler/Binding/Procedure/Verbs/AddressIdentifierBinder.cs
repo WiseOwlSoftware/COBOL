@@ -148,7 +148,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         // reader the data-reference arm uses, over the data item the identifier references (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1).
         if (((ParserRuleContext?)fai.functionCall() ?? fai.inlineMethodInvocation()) is { } idSyntax)
             return AddressNameOfIdentifier(idSyntax, $"{site} ADDRESS OF FUNCTION {WrittenSource.Of(idSyntax)}",
-                    DiagnosticCatalog.FunctionAddressOperand, "8.4.3.12.3 SR1") is { } idName
+                    DiagnosticCatalog.FunctionAddressOperand, FunctionAddressRule1) is { } idName
                 ? new FunctionAddressOperand(idName.Literal, idName.Place, null, null)
                 : null;
         var operand = fai.dataReference();
@@ -175,12 +175,13 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
             }
             ctx.Edition.Error(DiagnosticCatalog.FunctionAddressOperand,
                 $"{site} ADDRESS OF FUNCTION {wordWritten}: '{wordWritten}' is neither a function-prototype-name declared in "
-                + "the REPOSITORY paragraph (ISO §2023:8.4.3.12.3 SR2 / §2023:8.4.6.6) nor a resolvable identifier "
-                + "(§2023:8.4.3.12.3 SR1)");
+                + $"the REPOSITORY paragraph ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.12.2 SR2", "§2023:8.4.3.12.3 SR2")} / "
+                + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.4.5.5", "§2023:8.4.6.6")}) nor a resolvable identifier "
+                + $"({ctx.Edition.Edition.CiteFrom2014("§2014:8.4.2.12.2 SR1", "§2023:8.4.3.12.3 SR1")})");
             return null;
         }
         if (!ScreenAddressName(namePlace, $"{site} ADDRESS OF FUNCTION {wordWritten}", wordWritten,
-                DiagnosticCatalog.FunctionAddressOperand, "8.4.3.12.3 SR1"))
+                DiagnosticCatalog.FunctionAddressOperand, FunctionAddressRule1))
             return null;
         return new FunctionAddressOperand(null, namePlace, null, null);
     }
@@ -210,7 +211,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         //    a reference to a data item like any other, so SR1's category screen is the same one. ──
         if (((ParserRuleContext?)pai.functionCall() ?? pai.inlineMethodInvocation()) is { } idSyntax)
             return AddressNameOfIdentifier(idSyntax, $"{site} ADDRESS OF PROGRAM {WrittenSource.Of(idSyntax)}",
-                    DiagnosticCatalog.ProgramAddressOperand, "8.4.3.13.3 SR1") is { } idName
+                    DiagnosticCatalog.ProgramAddressOperand, ProgramAddressRule1) is { } idName
                 ? new BoundProgramAddress(idName.Literal, idName.Place, null)
                 : null;
 
@@ -230,7 +231,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
             if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.LiteralRefusedProgramSpecifier(word))) return null;   // reported at the specifier
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
                 $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is no program-prototype-name here — "
-                + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word)} (ISO §2023:8.4.3.13.3 SR3) — and no resolvable identifier (SR1)");
+                + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word)} ({ProgramAddressRule3}) — and no resolvable identifier (SR1)");
             return null;
         }
         // ── ARM 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a) ───────────────────────────────────────
@@ -240,14 +241,28 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
             if (nameAnswer.Outcome == RefOutcome.Deferred) { nameAnswer.PlaceOrReported(ctx.Edition); return null; }   // 0899, reported
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
                 $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is neither a program-prototype-name declared in "
-                + "the REPOSITORY paragraph (ISO §2023:8.4.3.13.3 SR3) nor a resolvable identifier (SR1)");
+                + $"the REPOSITORY paragraph ({ProgramAddressRule3}) nor a resolvable identifier (SR1)");
             return null;
         }
         if (!ScreenAddressName(namePlace, $"{site} ADDRESS OF PROGRAM {wordWritten}", wordWritten,
-                DiagnosticCatalog.ProgramAddressOperand, "8.4.3.13.3 SR1"))
+                DiagnosticCatalog.ProgramAddressOperand, ProgramAddressRule1))
             return null;
         return new BoundProgramAddress(null, namePlace, null);
     }
+
+    /// <summary>The identifier-1 rule of a function-address-identifier at the edition in force (the format is COBOL-2014's).</summary>
+    private string FunctionAddressRule1 => ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.12.2 SR1", "§2023:8.4.3.12.3 SR1");
+
+    /// <summary>The identifier-1 rule of a program-address-identifier at the edition in force.</summary>
+    private string ProgramAddressRule1 => ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.12.2 SR1", "§2023:8.4.3.13.3 SR1", y2014: "§2014:8.4.2.13.2 SR1");
+
+    /// <summary>The program-prototype-name-1 rule of a program-address-identifier at the edition in force.</summary>
+    private string ProgramAddressRule3 => ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.12.2 SR3", "§2023:8.4.3.13.3 SR3", y2014: "§2014:8.4.2.13.2 SR3");
+
+    /// <summary>The literal-1 rule of a program-address-identifier at the edition in force. COBOL-2002's words say only that
+    /// literal-1 is alphanumeric or national; that it is not zero-length is its literal's own rule (§2002:8.3.1.2.1.2 SR1).</summary>
+    private string ProgramAddressLiteralRule => ctx.Edition.Edition.CiteRuleFrom2002(
+        "§2002:8.4.2.12.2 SR2; §2002:8.3.1.2.1.2 SR1", "§2023:8.4.3.13.3 SR2", y2014: "§2014:8.4.2.13.2 SR2");
 
     /// <summary>§2023:8.4.3.13.3 SR2 over the literal arm of a program-address-identifier: "Literal-1 shall be an
     /// alphanumeric or national literal whose length is not zero." The figurative constants and the boolean
@@ -264,7 +279,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         {
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
                 $"{site} ADDRESS OF PROGRAM {literal1.Spelling}: literal-1 shall be an alphanumeric or national "
-                + "literal whose length is not zero (ISO §2023:8.4.3.13.3 SR2)");
+                + $"literal whose length is not zero ({ProgramAddressLiteralRule})");
             return null;
         }
         return name;
@@ -284,7 +299,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     {
         if (ItemCategory.IsAlphanumericOrNational(name, ctx.Edition.Edition)) return true;
         ctx.Edition.Error(code,
-            $"{prefix}: identifier-1 shall be of category alphanumeric or national (ISO §2023:{rule}) — '{word}' is {ItemCategory.Face(name)}");
+            $"{prefix}: identifier-1 shall be of category alphanumeric or national ({rule}) — '{word}' is {ItemCategory.Face(name, ctx.Edition.Edition)}");
         return false;
     }
 
@@ -317,7 +332,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         if (place is not null && ScreenAddressName(place, prefix, text, code, rule)) return (null, place);
         if (place is null)
             ctx.Edition.Error(code,
-                $"{prefix}: identifier-1 shall be of category alphanumeric or national (ISO §2023:{rule}) — '{text}' is of "
+                $"{prefix}: identifier-1 shall be of category alphanumeric or national ({rule}) — '{text}' is of "
                 + $"category {(IntrinsicResultType.OperandCategory(operand) is { } category ? ItemCategory.CategoryName(category) : "(none)")}");
         return null;
     }

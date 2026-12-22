@@ -319,13 +319,15 @@ public static class UsageFamilies
     /// §2023:13.18.60.4 GR1 in <c>UsageInheritancePass</c>), so the two spellings of one item cannot cite differently.</summary>
     public static string NoValueClauseRule(Usage u, EditionInfo edition) => u switch
     {
-        Usage.FunctionPointer or Usage.MessageTag or Usage.ObjectReference or Usage.ProgramPointer
-            => "ISO §2023:13.18.63.3 SR9; §2023:13.16.3 SR10",
+        Usage.FunctionPointer or Usage.ObjectReference or Usage.ProgramPointer
+            // COBOL-2002 and 2014 have no VALUE rule that names these usages: the data description entry's names the class.
+            => edition.CiteRuleFrom2002("§2002:13.14.2 SR10", "§2023:13.18.63.3 SR9; §2023:13.16.3 SR10", y2014: "§2014:13.16.2 SR10"),
+        Usage.MessageTag => "ISO §2023:13.18.63.3 SR9; §2023:13.16.3 SR10",
         // COBOL-85 states the index exclusion in the USAGE clause's own rules (kb/Work PB4950).
         Usage.Index => "a data item of class index — " + edition.CiteRuleByChain("§2023:13.16.3 SR10",
             y2002: "§2002:13.14.2 SR10",
             y2014: "§2014:13.16.2 SR10"),
-        _ => "a data item of class pointer — ISO §2023:13.16.3 SR10",
+        _ => "a data item of class pointer — " + edition.CiteRuleFrom2002("§2002:13.14.2 SR10", "§2023:13.16.3 SR10", y2014: "§2014:13.16.2 SR10"),
     };
 
     /// <summary>The §2023:13.18.60 USAGE keyword for a usage, for the §2023:13.18.63.3 SR14 diagnostic text — always a

@@ -77,12 +77,14 @@ internal static class VariableLengthCompatibility
     /// fixed length), and an occurs-depending group is not a variable-length group — the standard names that
     /// shape separately wherever it means it.</para></summary>
     public static string? DynamicLengthOrVariableLengthGroup(DataItem item, EditionInfo edition) =>
-        item.IsDynamicLength && !item.IsGroup
-            ? "a dynamic-length elementary item (" + edition.CiteRuleFrom2014("§2014:8.5.1.7", "§2023:8.5.1.10") + ")"
+        item.IsDynamicLength && !item.IsGroup ? $"a dynamic-length elementary item ({edition.CiteRuleFrom2014("§2014:8.5.1.7", "§2023:8.5.1.10")})"
         : IsVariableLength(item)
-            ? "a variable-length group (" + edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")
-              + " — a dynamic-length elementary item or a dynamic-capacity table is subordinate to it)"
+            ? $"a variable-length group ({GroupRule(edition)} — a dynamic-length elementary item or a dynamic-capacity "
+              + "table is subordinate to it)"
         : null;
+
+    /// <summary>The variable-length groups clause at the edition in force (the shape is COBOL-2014's).</summary>
+    private static string GroupRule(EditionInfo edition) => edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1");
 
     /// <summary>A group's §2023:8.5.1.12 atoms (<see cref="GroupAtom"/>, the runtime's model, which the ONE walk
     /// <see cref="GroupCompatibility.Walk"/> reads) with the declaring item of each — a diagnostic names it, and a
@@ -243,14 +245,14 @@ internal static class VariableLengthCompatibility
     /// so the two operations cannot read the one sentence differently.</summary>
     /// <param name="aRole">/<paramref name="bRole"/> name each operand in the reason ("sending", "receiving",
     /// "first", …); <paramref name="operation"/> completes "a variable-length group …" for this operation.</param>
-    public static string? PairRefusal(DataItem? a, DataItem? b, string aRole, string bRole, string operation)
+    public static string? PairRefusal(DataItem? a, DataItem? b, string aRole, string bRole, string operation, EditionInfo edition)
     {
         bool engaged = (a is not null && IsVariableLength(a)) || (b is not null && IsVariableLength(b));
         return !engaged ? null
             : a is null || b is null
                 ? $"the {(b is null ? bRole : aRole)} operand is not a group item: a variable-length group "
-                  + $"{operation} (ISO §2023:8.5.1.12.1)"
-                : Mismatch(a, b);
+                  + $"{operation} ({GroupRule(edition)})"
+                : Mismatch(a, b, edition);
     }
 
     /// <summary>Null when <paramref name="one"/> and <paramref name="other"/> are COMPATIBLE per §2023:8.5.1.12,
@@ -258,7 +260,7 @@ internal static class VariableLengthCompatibility
     /// "Two fixed-length groups are always compatible, unless they are strongly typed and have different type
     /// definitions" — the strong-typing half is §2023:14.8.2.2's own separate sentence and is checked by the caller,
     /// so this returns null for that pair rather than restating a rule that lives elsewhere).</summary>
-    public static string? Mismatch(DataItem one, DataItem other)
+    public static string? Mismatch(DataItem one, DataItem other, EditionInfo edition)
     {
         if (!IsVariableLength(one) && !IsVariableLength(other)) return null;
         // §2023:8.5.1.12.1: compatibility is a relation between GROUPS ("unless the other operand is a compatible
@@ -269,9 +271,9 @@ internal static class VariableLengthCompatibility
         bool oneGroup = ItemCategory.IsGroupItem(one), otherGroup = ItemCategory.IsGroupItem(other);
         if (!oneGroup || !otherGroup)
             return $"'{(oneGroup ? other : one).DisplayName}' is not a group: a variable-length group is "
-                + "compatible only with a group (ISO §2023:8.5.1.12.1)";
+                + $"compatible only with a group ({GroupRule(edition)})";
         Laid a = AtomsOf(one), b = AtomsOf(other);
-        return GroupCompatibility.Walk(a.Atoms, b.Atoms) is { } why ? Reason(why, a, b, one, other) : null;
+        return GroupCompatibility.Walk(a.Atoms, b.Atoms) is { } why ? Reason(why, a, b, one, other, edition) : null;
     }
 
     /// <summary>The CORRESPONDING TABLE PAIRS of a compatible group pair, in left-to-right order — each pair
@@ -322,8 +324,14 @@ internal static class VariableLengthCompatibility
     /// <summary>A §2023:8.5.1.12 reason (<see cref="GroupMismatch"/>) worded for a diagnostic, naming the items its atom
     /// indices denote in <paramref name="a"/> / <paramref name="b"/> (the groups <paramref name="ga"/> /
     /// <paramref name="gb"/>).</summary>
-    private static string Reason(GroupMismatch m, Laid a, Laid b, DataItem ga, DataItem gb)
+    private static string Reason(GroupMismatch m, Laid a, Laid b, DataItem ga, DataItem gb, EditionInfo edition)
     {
+        // Each reason's clauses at the edition in force: the compatibility items (a dynamic-capacity table's, a dynamic-length
+        // item's), positional correspondence, and matching.
+        string Positional(string item, string rule) =>
+            edition.CiteRuleFrom2014($"§2014:8.5.1.9 item {item}", $"§2023:8.5.1.12.1 rule {rule}") + " / "
+            + edition.CiteFrom2014("§2014:8.5.1.9.1", "§2023:8.5.1.12.2");
+        string matching = edition.CiteRuleFrom2014("§2014:8.5.1.9.2", "§2023:8.5.1.12.3");
         string? Item(bool first, int i) => (first ? a : b).Items[i].CobolName;
         string? Host(bool first) => (first ? ga : gb).CobolName;
         switch (m.Kind)
@@ -331,32 +339,32 @@ internal static class VariableLengthCompatibility
             case GroupMismatchKind.DynamicLengthUnpaired:
                 return $"the dynamic-length item '{Item(m.OnFirst, m.Atom)}' of '{Host(m.OnFirst)}' starts at "
                     + $"relative byte position {m.Position} and the other group has no dynamic-length item there "
-                    + "(ISO §2023:8.5.1.12.1 rule 3 / §2023:8.5.1.12.2)";
+                    + $"({Positional("3", "3")})";
             case GroupMismatchKind.DynamicLengthBeyondEnd:
                 return $"the dynamic-length item '{Item(m.OnFirst, m.Atom)}' of '{Host(m.OnFirst)}' lies beyond "
                     + $"the last byte of '{Host(!m.OnFirst)}', which therefore has no corresponding "
-                    + "dynamic-length item (ISO §2023:8.5.1.12.1 rule 3 / §2023:8.5.1.12.2)";
+                    + $"dynamic-length item ({Positional("3", "3")})";
             case GroupMismatchKind.DynamicTableOppositeNonTable:
                 return $"the dynamic-capacity table '{Item(m.OnFirst, m.Atom)}' of '{Host(m.OnFirst)}' occupies "
                     + $"relative byte position {m.Position} and the other group has no table there "
-                    + "(ISO §2023:8.5.1.12.1 rule 1 / §2023:8.5.1.12.2)";
+                    + $"({Positional("1", "1")})";
             case GroupMismatchKind.DynamicTableUnpaired:
                 return $"the dynamic-capacity table '{Item(m.OnFirst, m.Atom)}' of '{Host(m.OnFirst)}' occupies relative "
                     + $"byte position {m.Position} and the other group has no corresponding table there "
-                    + "(ISO §2023:8.5.1.12.1 rule 1 / §2023:8.5.1.12.2)";
+                    + $"({Positional("1", "1")})";
         }
         DataItem x = a.Items[m.Atom], y = b.Items[m.OtherAtom];
         if (m.Kind is GroupMismatchKind.ElementBytesDiffer)
             return $"corresponding tables '{x.DisplayName}' and '{y.DisplayName}' do not match: "
                 + $"their elements are {m.FirstLength} and {m.SecondLength} bytes "
-                + "(ISO §2023:8.5.1.12.3 — the byte length of their elements shall be equal)";
+                + $"({matching} — the byte length of their elements shall be equal)";
         // §2023:8.5.1.12.3 sentence 2's second conjunct — "their elements are compatible": a group element recursed into
         // the same walk (over the tables' own atoms); an elementary element opposite a group one does not.
         var inner = m.Inner!;
         string innerText = inner.Kind is GroupMismatchKind.ElementShapeDiffers
             ? $"'{(inner.OnFirst ? x : y).DisplayName}' is elementary and '{(inner.OnFirst ? y : x).DisplayName}' is a group"
-            : Reason(inner, AtomsOf(x), AtomsOf(y), x, y);
+            : Reason(inner, AtomsOf(x), AtomsOf(y), x, y, edition);
         return $"corresponding tables '{x.DisplayName}' and '{y.DisplayName}' do not match: "
-            + $"their elements are not compatible — {innerText} (ISO §2023:8.5.1.12.3)";
+            + $"their elements are not compatible — {innerText} ({matching})";
     }
 }

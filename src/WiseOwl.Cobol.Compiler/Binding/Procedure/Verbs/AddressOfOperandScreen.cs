@@ -41,6 +41,10 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class AddressOfOperandScreen(BinderContext ctx)
 {
+    /// <summary>The identifier-1 rule <paramref name="sr"/> that 2002, 2014 and 2023 number alike, at the edition in force.</summary>
+    private string Rule(string sr) => ctx.Edition.Edition.CiteRuleFrom2002(
+        $"§2002:8.4.2.11.2 {sr}", $"§2023:8.4.3.11.3 {sr}", y2014: $"§2014:8.4.2.11.2 {sr}");
+
     /// <summary>Screen the resolved operand; every violated rule is reported, and false is returned when any was.</summary>
     /// <param name="written">The reference as written, for the message text.</param>
     /// <param name="operand">What <c>ReferenceResolver.ResolveForAddressOf</c> resolved it to.</param>
@@ -55,7 +59,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         {
             Report(DiagnosticCatalog.AddressOfObjectData, text,
                 "is defined in the working-storage or file section of an object or a factory object, so it shall not "
-                + "be the identifier-1 of ADDRESS OF (ISO §2023:8.4.3.11.3 SR1)");
+                + $"be the identifier-1 of ADDRESS OF ({Rule("SR1")})");
             ok = false;
         }
 
@@ -73,7 +77,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         if (item.Pic?.Category is PicCategory.ObjectReference)
         {
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                "is an object reference, so it shall not be the identifier-1 of ADDRESS OF (ISO §2023:8.4.3.11.3 SR2)");
+                $"is an object reference, so it shall not be the identifier-1 of ADDRESS OF ({Rule("SR2")})");
             ok = false;
         }
         else if (!item.IsGroup && StrongTypeModel.StrongRoot(item) is { } strong && !ReferenceEquals(strong, item))
@@ -81,7 +85,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
                 $"is an elementary item subordinate to the strongly-typed group item '{strong.DisplayName}', so it shall "
                 + "not be the identifier-1 of ADDRESS OF — the address of the group is the restricted data-pointer "
-                + "§2023:8.4.3.11.4 GR2 defines (ISO §2023:8.4.3.11.3 SR2)");
+                + $"{ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.11.3 GR2", "§2023:8.4.3.11.4 GR2", y2014: "§2014:8.4.2.11.3 GR2")} defines ({Rule("SR2")})");
             ok = false;
         }
 
@@ -105,7 +109,8 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         {
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
                 "is described with, or is subordinate to an item described with, the CONSTANT RECORD clause, so it "
-                + "shall not be the identifier-1 of ADDRESS OF — a pointer could write the constant (ISO §2023:8.4.3.11.3 SR3)");
+                + "shall not be the identifier-1 of ADDRESS OF — a pointer could write the constant "
+                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.11.2 SR3", "§2023:8.4.3.11.3 SR3")})");
             ok = false;
         }
 

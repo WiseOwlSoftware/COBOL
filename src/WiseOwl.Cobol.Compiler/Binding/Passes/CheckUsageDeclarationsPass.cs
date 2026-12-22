@@ -307,7 +307,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
             return false;
         binder.Edition.Error(DiagnosticCatalog.BasedSubjectVariableLength, $"data item '{name}' is described with "
             + $"the BASED clause and is {shape}; the subject of a BASED entry shall not be a "
-            + "dynamic-length elementary item or a variable-length group (ISO §2023:13.18.5.3 SR2)");
+            + $"dynamic-length elementary item or a variable-length group ({binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.5.2 SR2", "§2023:13.18.5.3 SR2")})");
         // The BASED placement arms' discipline: the refusal clears the flag, so the entry binds as ordinary
         // storage under an already-failed compile and the cell classifier never adds its carriage verdict
         // ("not yet implemented") for a shape the standard forbids outright.

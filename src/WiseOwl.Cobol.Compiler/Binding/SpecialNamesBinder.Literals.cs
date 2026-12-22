@@ -60,16 +60,16 @@ public sealed partial class SpecialNamesBinder
         if (nn?.predefinedNull() is not null)
         {
             PredefinedNullRule.Report(Edition, $"{what}: {operand} — an alphanumeric or national literal "
-                + "(ISO §2023:12.3.7.3 SR10)");
+                + $"({EditionInfo.Designated(TextLiteralClassRule())})");
             return false;
         }
         if (nn?.figurativeConstant() is { } fig)
         {
             var slot = new FigurativeSlot(what, DiagnosticCatalog.SpecialNamesLiteralClass, DiagnosticCatalog.SpecialNamesLiteralEmpty,
-                $"{operand} shall be an alphanumeric or national literal", "§2023:12.3.7.3 SR10",
+                $"{operand} shall be an alphanumeric or national literal", TextLiteralClassRule(),
                 category => category is PicCategory.Alphanumeric or PicCategory.National,
                 $"{operand} shall specify neither a symbolic-character figurative constant nor a zero-length literal",
-                "§2023:12.3.7.3 SR11");
+                TextLiteralBarRule());
             if (SpecialNamesFigurative(fig, slot) is not { } figurative) return false;
             text = figurative;
             return Sr11ZeroLength(text.Length == 0);
@@ -91,7 +91,7 @@ public sealed partial class SpecialNamesBinder
         var literalClass = OperandLiteralClass(lit);
         if (literalClass is not (LiteralClass.Alphanumeric or LiteralClass.National))
         {
-            ReportClass($"{what}: {operand} shall be an alphanumeric or national literal (ISO §2023:12.3.7.3 SR10)"
+            ReportClass($"{what}: {operand} shall be an alphanumeric or national literal ({EditionInfo.Designated(TextLiteralClassRule())})"
                 + (nn?.concatenationExpression() is not null
                     ? $"; this concatenation expression is class {literalClass} (§2023:8.8.3.3 GR1/GR3)" : ""));
             return false;
@@ -104,7 +104,7 @@ public sealed partial class SpecialNamesBinder
         {
             if (!zeroLength) return true;
             ReportEmpty($"{what}: {operand} shall specify neither a "
-                + "symbolic-character figurative constant nor a zero-length literal (ISO §2023:12.3.7.3 SR11)");
+                + $"symbolic-character figurative constant nor a zero-length literal ({EditionInfo.Designated(TextLiteralBarRule())})");
             return false;
         }
 
@@ -370,6 +370,16 @@ public sealed partial class SpecialNamesBinder
         r.Citation(Edition.Edition, r.ClassItem),
         category => category == (r.National ? PicCategory.National : PicCategory.Alphanumeric),
         "an operand shall not be a symbolic-character figurative constant", SymbolicBarRule());
+
+    /// <summary>The rule that the literal of an ORDER TABLE or LOCALE clause is alphanumeric or national, at the edition
+    /// in force.</summary>
+    private string TextLiteralClassRule() => Edition.Edition.CiteFrom2002(
+        "§2002:12.2.6.2 SR10", "§2023:12.3.7.3 SR10", y2014: "§2014:12.3.6.2 SR10");
+
+    /// <summary>The rule that bars a symbolic-character figurative constant and a zero-length literal from that literal.
+    /// COBOL-2002's SR11 names the symbolic character alone; a zero-length literal is refused by its own format's rule.</summary>
+    private string TextLiteralBarRule() => Edition.Edition.CiteFrom2002(
+        "§2002:12.2.6.2 SR11; §2002:8.3.1.2.1.2 SR1", "§2023:12.3.7.3 SR11", y2014: "§2014:12.3.6.2 SR11");
 
     /// <summary>The rule that bars a zero-length literal from an ALPHABET or CLASS literal operand: SR11 of §2023:12.3.7.3; COBOL-85
     /// has no such sentence, only the length of a nonnumeric literal, "1 through 160 characters" (§1985:IV.4.2.2.2.1).</summary>

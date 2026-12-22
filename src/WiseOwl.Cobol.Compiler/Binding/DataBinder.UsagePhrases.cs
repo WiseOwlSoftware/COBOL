@@ -84,9 +84,8 @@ public sealed partial class DataBinder
             var rule = UsagePhraseRules.Of(written);
             if (rule.Admits.Contains(usage)) return true;
             Edition.Error(rule.Refusal, $"{entryWhere}: the {rule.Words} is written only with {rule.AdmittedOn}, "
-                + $"not USAGE {usageText} (ISO "
-                + Edition.Edition.CiteFrom2002("§2002:13.16.58.1", "§2023:13.18.60.2", y2014: "§2014:13.18.60.1") + " general format; "
-                + Edition.Edition.CiteFrom2002(rule.Rule2002, rule.Rule, y2014: rule.Rule2014) + ")");
+                + $"not USAGE {usageText} ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.58.1", "§2023:13.18.60.2", y2014: "§2014:13.18.60.1")} general format; "
+                + $"{rule.Rule(Edition.Edition)})");
             return false;
         }
 

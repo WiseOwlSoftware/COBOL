@@ -246,7 +246,7 @@ public sealed partial class FileControlBinder
     /// <summary>Which conjunct of §2023:12.4.5.8.3 SR2 the FILE STATUS item breaks, as the phrase the diagnostic prints;
     /// null when it satisfies all three (category, size, section) — asked in the rule's own word order.</summary>
     private string? FileStatusShapeFault(DataItem item) =>
-        !ItemCategory.IsAlphanumeric(item, Edition.Edition) ? $"{ItemCategory.Face(item)}, not of the category alphanumeric"
+        !ItemCategory.IsAlphanumeric(item, Edition.Edition) ? $"{ItemCategory.Face(item, Edition.Edition)}, not of the category alphanumeric"
         : DataItem.HasOdoOnOrBeneath(item) ? "a group whose size an OCCURS DEPENDING ON clause varies, not a two-character data item"
         : item.ByteWidth != 2 ? $"{item.ByteWidth} character position{(item.ByteWidth == 1 ? "" : "s")} long, not a two-character data item"
         : item.Section is { } s and not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage)
@@ -381,7 +381,7 @@ public sealed partial class FileControlBinder
                           + "(ISO §2023:13.18.34.3 SR1)",
                         // Not reached at 2002, which admits the subscript (SubscriptedClauseOperand.Linage).
                         y2002: LinageUnsubscripted2014(name), y2014: LinageUnsubscripted2014(name)));
-            else if (LinageOperandShapeFault(item) is { } fault)
+            else if (LinageOperandShapeFault(item, Edition.Edition) is { } fault)
                 Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,
                     $"LINAGE clause operand '{name}' is {fault}; data-name-1, data-name-2, data-name-3, and "
                     + "data-name-4 shall reference elementary unsigned numeric integer data items "
@@ -400,9 +400,9 @@ public sealed partial class FileControlBinder
     /// <summary>Which conjunct of §2023:13.18.34.3 SR2 — "elementary unsigned numeric integer" — the item breaks, as
     /// the phrase the diagnostic prints; null when it satisfies all four. Asked in the rule's own word order so
     /// the FIRST failing word is the one named.</summary>
-    private static string? LinageOperandShapeFault(DataItem item) =>
+    private static string? LinageOperandShapeFault(DataItem item, EditionInfo edition) =>
         item.IsGroup ? "a group item, not an elementary item"
-        : item.Pic is not { Category: PicCategory.Numeric } pic ? $"{ItemCategory.Face(item)}, not a numeric data item"
+        : item.Pic is not { Category: PicCategory.Numeric } pic ? $"{ItemCategory.Face(item, edition)}, not a numeric data item"
         : pic.Usage is Usage.Index ? "an index data item (class index), not a numeric data item"
         : !pic.IsIntegerDescription
             ? (pic.IsFloat ? "a floating-point numeric data item, not an integer data item"
@@ -447,7 +447,7 @@ public sealed partial class FileControlBinder
         {
             Edition.Error(DiagnosticCatalog.AssignUsingNotAlphanumeric,
                 $"file '{file.SelectName}': ASSIGN … USING '{dynName}' shall reference an alphanumeric data item "
-                + (item is null ? "and no such data item is described" : $"— '{dynName}' is {ItemCategory.Face(item)}")
+                + (item is null ? "and no such data item is described" : $"— '{dynName}' is {ItemCategory.Face(item, Edition.Edition)}")
                 + $" ({AssignUsingRule})");
             return;
         }
