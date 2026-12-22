@@ -156,7 +156,13 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         var tree = Tree;
         var b = tree.Builder;
         bool describe = DescribesOperands(c, argMismatchChecking);
-        EmitExpr? target = c.IsPointerTarget && c.DynamicName is BoundFieldOperand pf ? tree.Places.Read(pf.Place) : null;
+        EmitExpr? target = !c.IsPointerTarget ? null : c.DynamicName switch
+        {
+            BoundFieldOperand pf => tree.Places.Read(pf.Place),
+            // §2023:8.4.3.13.4 GR4's miss is the CALL's own failure (§2023:14.9.4.4 GR3a, GR3h), as an address argument's is.
+            BoundAddressOperand { Program: { } program } => ptr.ProgramAddress(program, callArgument: true),
+            _ => null,
+        };
         EmitExpr? name = target is null ? Name(c.LiteralName, c.DynamicName) : null;
         var callerPath = b.Constant(Text, ctx.Element.SelfPath);
         var args = ArgsArray(c, describe);
@@ -730,6 +736,6 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>EXIT PROGRAM [RAISING …] (ISO §2023:14.9.14 Format 2; <see cref="TerminationNodes.ExitProgram"/>).</summary>
     public ImmutableArray<EmitStmt> EmitExitProgram(BoundExitProgram ep) => TerminationNodes.ExitProgram(ctx, dispatch, ec, debug, ep);
 
-    /// <summary>A method GOBACK's RAISING phrase staged for the activator (§2023:14.9.18.4 GR1b; <see cref="TerminationNodes.RaisingStage"/>).</summary>
-    public EmitStmt RaisingStage(BoundRaising r) => TerminationNodes.RaisingStage(ctx, ec, r);
+    /// <summary>EXIT METHOD [RAISING …], and a method's GOBACK (<see cref="TerminationNodes.MethodReturn"/>).</summary>
+    public ImmutableArray<EmitStmt> EmitMethodReturn(BoundMethodReturn n) => TerminationNodes.MethodReturn(ctx, dispatch, ec, n);
 }

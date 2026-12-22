@@ -48,6 +48,13 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         BindAddressIdentifier(ai, site) as BoundOperand
         ?? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"address-identifier '{WrittenSource.Of(ai)}'");
 
+    /// <summary>⛔ THE ONE BINDER OF A <c>classObjectOrPointerIdentifier</c>: an address-identifier (§2023:8.4.3.1.2 Format 9) or
+    /// SELF / SUPER (Format 6) written where a statement's general format names a sending identifier. The operand carries its
+    /// class, and the statement's own class or usage rule admits or refuses it as it does a data item of that class.
+    /// <paramref name="site"/> names the position in a diagnostic of the identifier's own rules.</summary>
+    internal BoundOperand ClassObjectOrPointerOperand(Core.ClassObjectOrPointerIdentifierContext id, string site) =>
+        id.addressIdentifier() is { } address ? AddressIdentifierOperand(address, site) : host.Oo.OoIdentifierOperand(id.selfAndSuper());
+
     /// <summary>Resolve an <c>ADDRESS OF identifier</c> operand (ISO §2023:8.4.3.11): a BASED item's value is its
     /// implicit pointer (§2023:8.6.5); an ordinary record must have been storage-forced onto a cell by the data
     /// pass (or be an EXTERNAL record — already cell-backed). A qualified operand resolves through the ONE
@@ -190,7 +197,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     }
 
     /// <summary>The function-prototype-names in scope whose externalized name is another word, each followed by that name, as
-    /// <see cref="ExternalizedNames.OfFunctionPrototype"/> reads them (§2023:8.4.3.12.4 GR1 a). The PROGRAM-address-identifier has no
+    /// <see cref="ExternalizedNames.OfFunctionPrototype"/> reads them (§2023:8.4.3.12.4 GR1a. The PROGRAM-address-identifier has no
     /// twin: §2023:8.3.2.2 lists it among the places an externalized name is written in, and maps identifier-1's value as "a
     /// program-name for which no AS phrase is specified", never through the REPOSITORY paragraph.</summary>
     internal string[] RenamedFunctionPrototypes() =>

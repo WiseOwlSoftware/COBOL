@@ -50,7 +50,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// <summary>The subject's Table-15 COLUMN before SR6, or null when the shape cannot be named with
     /// certainty. The two subject-only forms are grammatical (TRUE/FALSE, and a written condition — condition-1
     /// per §2023:14.9.13.4 GR3e); everything else is the SHARED bare-operand classification.</summary>
-    private static EvaluateSubjectOperand? SubjectKind(Core.EvaluateSubjectContext subject, in BareOperandAnalysis bare)
+    private EvaluateSubjectOperand? SubjectKind(Core.EvaluateSubjectContext subject, in BareOperandAnalysis bare)
     {
         if (subject.booleanLiteral() is not null) return EvaluateSubjectOperand.TrueOrFalse;
         if (subject.condition() is not null) return EvaluateSubjectOperand.Condition;  // EVALUATE X > 1, NOT BW, X NUMERIC
@@ -61,7 +61,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         if (BooleanOperatorBearing(subject) is not null)
             return EvaluateOperandCombinations.AsSubjectOperand(EvaluateObjectOperand.BooleanExpression);
         if (BareOperand(subject) is not { } vo) return null;
-        return EvaluateOperands.BareOperandKind(vo, bare) is { } row ? EvaluateOperandCombinations.AsSubjectOperand(row) : null;
+        return EvaluateOperands.BareOperandKind(host, subject, vo, bare) is { } row ? EvaluateOperandCombinations.AsSubjectOperand(row) : null;
     }
 
     /// <summary>§2023:14.9.13.3 SR6e's antecedent — "the selection subject is a data item of the class boolean or
@@ -186,7 +186,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
 
         /// <summary>The subject's Table-15 COLUMN before §2023:14.9.13.3 SR6 (<see cref="SubjectKind"/>), from the
         /// statement's one bare-operand resolution.</summary>
-        public EvaluateSubjectOperand? Kind => SubjectKind(node, Bare);
+        public EvaluateSubjectOperand? Kind => owner.SubjectKind(node, Bare);
 
         /// <summary>§2023:14.9.13.3 SR6e's antecedent, "the selection subject is a data item of the class boolean or
         /// numeric" (<see cref="IsDataItemOfClassBooleanOrNumeric"/>).</summary>

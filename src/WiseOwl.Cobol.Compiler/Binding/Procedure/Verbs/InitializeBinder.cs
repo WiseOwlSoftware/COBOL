@@ -643,10 +643,11 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
                     // GR23/GR25/GR26 forbid it to hold anything but NULL or an address of its type; the implicit SET
                     // is the store GR4 describes, so §2023:14.9.39.3 SR19/SR20/SR22 hold it, and SR10/SR12 an object
                     // reference's class (PointerStoreScreen.ScreenImplicitSet).
-                    BoundFieldOperand { Place: var sp } =>
-                        host.PointerStore.ScreenImplicitSet(cur.ToPlace(), sp,
-                            $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY '{sp.Item.DisplayName}'")
-                            ? new InitializeSetFrom(cur.ToPlace(), sp) : null,
+                    // identifier-2 is a data item, or an address-identifier (§2023:8.4.3.1.2 Format 9), which SET Formats 7 and 9 print.
+                    var sender and (BoundFieldOperand or BoundAddressOperand) =>
+                        host.PointerStore.ScreenImplicitSet(cur.ToPlace(), sender,
+                            $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY {PointerStoreScreen.SenderText(sender)}")
+                            ? new InitializeSetFrom(cur.ToPlace(), sender) : null,
                     // `REPLACING … BY NULL`: GR4's SET receiving-operand TO NULL — the same
                     // action the GR6c default gives, written this time rather than implied.
                     BoundPredefinedNull => new InitializeSetNull(cur.ToPlace()),

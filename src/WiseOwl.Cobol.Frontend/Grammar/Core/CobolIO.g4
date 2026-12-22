@@ -962,7 +962,7 @@ stringStatement
 // repository name + parens) still parses as a dataReference and is resolved by the binder's
 // KeywordOmittedFunction path — unchanged.
 strUnstrSender
-    : functionCall | inlineMethodInvocation | refDataReference1=dataReference
+    : functionCall | inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference1=dataReference
     ;
 
 strUnstrOperand
@@ -1045,7 +1045,7 @@ unstringTallying
 // The function-identifier is an added ALTERNATIVE beside dataReference rather than a shared operand rule, so
 // the generated .dataReference() accessor stays; unifying it is kb/Work PB2114.
 inspectStatement
-    : INSPECT BACKWARD? (functionCall | inlineMethodInvocation | refDataReference1=dataReference)
+    : INSPECT BACKWARD? (functionCall | inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference1=dataReference)
       ( inspectTallyingPhrase inspectReplacingPhrase?
       | inspectReplacingPhrase
       | inspectConvertingPhrase )

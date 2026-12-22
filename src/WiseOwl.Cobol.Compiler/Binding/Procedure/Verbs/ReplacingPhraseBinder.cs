@@ -46,7 +46,8 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // the implicit statement a SET for exactly these five categories and no literal is a SET sending
             // operand (§2023:14.9.39).
             string senderText = WrittenSource.Of(
-                lit ?? send?.dataReference() ?? (Antlr4.Runtime.ParserRuleContext?)send?.functionCall(), "the sending operand");
+                lit ?? send?.dataReference() ?? send?.functionCall()
+                    ?? (Antlr4.Runtime.ParserRuleContext?)send?.classObjectOrPointerIdentifier(), "the sending operand");
             // NULL is identifier-2, not literal-1: SR3 is satisfied, and SR4's SET is valid for
             // every SET-form category (CheckSetFormCategoryAgreement), so only a real literal takes SR3.
             if (lit is not null && value is not BoundPredefinedNull)
@@ -83,7 +84,13 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // table gives it as the default of every one (the address NULL of §2023:8.4.3.10.4 GR1–GR4, the null object
             // reference of §2023:8.4.3.7), so `SET <an item of the category> TO NULL` is valid, which is SR4's question.
             if (value is BoundPredefinedNull) continue;
-            var senderCat = value is BoundFieldOperand { Place.Item: { } si } ? InitializeCategories.InitializeItemCategory(si) : null;
+            InitializeCategory? senderCat = value switch
+            {
+                BoundFieldOperand { Place.Item: { } si } => InitializeCategories.InitializeItemCategory(si),
+                // §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1: the unique data item of an address-identifier.
+                BoundAddressOperand address => address.Data is not null ? InitializeCategory.DataPointer : InitializeCategory.ProgramPointer,
+                _ => null,
+            };
             if (senderCat != cat)
                 ctx.Validation.CheckInitializeReplacingSetCategoryAgrees(cat, senderCat, senderText);
         }

@@ -108,7 +108,7 @@ public sealed class WrittenKindRefusalTests
         "COBOL5506: cannot parse construct near 'TO'. The word TO is not expected here: expected a user-defined word")]
     [InlineData("display-operand-before-when", 2023,
         Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N WHEN 1 DISPLAY WHEN OTHER DISPLAY \"O\" END-EVALUATE.\n           STOP RUN.\n",
-        "COBOL5506: unexpected 'WHEN'. The word WHEN is not expected here: expected a user-defined word, FUNCTION, LENGTH")]
+        "COBOL5506: unexpected 'WHEN'. The word WHEN is not expected here: expected a user-defined word, ADDRESS, FUNCTION, LENGTH")]
     // The control: a reserved word after an operand that is WHOLE (the FROM of `NUMVAL(A FROM 1)` may be followed by ')' or a
     // qualifier) is not "an operand is expected": the set holds punctuation, and nothing false is said.
     [InlineData("reserved-word-after-a-whole-argument", 2023,

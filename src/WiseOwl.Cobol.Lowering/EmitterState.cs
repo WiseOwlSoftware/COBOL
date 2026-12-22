@@ -62,7 +62,7 @@ internal sealed partial class DispatchState
     public void RestoreF3Region((F3Region Region, int Id) saved) => F3Cur = saved;
 
     /// <summary>The program class's <c>bool[]</c> field of the activated-and-not-yet-returned flag of each USE procedure (<c>DispatchEmitter.EmitUseMachinery</c>; a local of
-    /// the method in a COBOL-class method body), which <see cref="ElementEmissionScope.InGlobalDeclarativeRangeTest"/> and its tree twin (<c>TerminationNodes</c>) read.</summary>
+    /// the method in a COBOL-class method body), which <see cref="UseGuards"/> reads.</summary>
     public const string UseActiveField = "__useActive";
 
     /// <summary>The program class's <c>bool</c> field that is true during a CALL activation (declared by <c>ProgramClassEmitter</c>, whose line the traceability inventory cites as written): EXIT PROGRAM is CONTINUE otherwise
@@ -139,6 +139,12 @@ internal sealed partial class DispatchState
         MethodUse = functions;
         return new MethodUseScope(this);
     }
+
+    /// <summary>⛔ THE ONE READ OF THE ELEMENT'S USE RE-ENTRANCY GUARDS (<see cref="UseActiveField"/>): the local of an object-oriented method that selects its own USE procedures
+    /// (<see cref="MethodUseFunctions.Slot"/>), else the field of the program class <paramref name="unitClass"/>.</summary>
+    public EmitExpr UseGuards(EmitBuilder b, ModuleType unitClass) => MethodUse is { } method
+        ? b.Load(b.LocalAt(method.Slot(UseActiveField)))
+        : b.Load(b.FieldAt(b.Load(b.ThisAt(unitClass)), new FieldRef(unitClass, UseActiveField, new ArrayType(new PrimitiveType(Primitive.Boolean)), false)));
 
     private sealed class MethodUseScope(DispatchState state) : IDisposable
     {
