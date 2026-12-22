@@ -84,14 +84,19 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
                 $"FUNCTION {name.ToUpperInvariant()} is declared in the REPOSITORY paragraph but the compilation "
                 + "group contains neither a FUNCTION-ID definition specified BEFORE this source element nor a "
-                + "FUNCTION-ID … IS PROTOTYPE for it (ISO §2023:12.3.8.4 GR11 a) / b): a definition that follows this "
-                + "element is not \"specified previously\") — declare a function prototype (ISO §2023:11.5 / §2023:12.3.8.3 "
-                + "SR10) so its signature is available for a separately-compiled or later target, or place the "
+                + $"FUNCTION-ID … IS PROTOTYPE for it ({DetailsRule}: a definition that follows this "
+                + "element is not \"specified previously\") — declare a function prototype ("
+                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:11.4 / §2002:12.2.7.2 SR10", "§2023:11.5 / §2023:12.3.8.3 SR10",
+                    y2014: "§2014:11.5 / §2014:12.3.7.2 SR10") + ") so its signature is available for a separately-compiled or later target, or place the "
                 + "definition ahead of this element");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
         return UdfActivate(name, fn, argCtxs, pointer: null);
     }
+
+    /// <summary>Where the details of a function prototype come from, at the edition in force.</summary>
+    private string DetailsRule =>
+        ctx.Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.3 GR11", "§2023:12.3.8.4 GR11", y2014: "§2014:12.3.7.3 GR11") + " a) / b)";
 
     /// <summary>Bind one function-identifier written with FUNCTION-POINTER-NAME-1 (ISO §2023:8.4.3.2). §2023:8.4.3.2.4 GR4: "the function prototype specified in the TO
     /// phrase of the USAGE clause in the definition of function-pointer-name-1 is used to determine the
@@ -120,9 +125,9 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
                 $"FUNCTION {name.ToUpperInvariant()}: function-pointer '{name}' is restricted to function-prototype "
                 + $"'{proto.ToUpperInvariant()}', but the compilation group contains neither a FUNCTION-ID "
-                + "definition specified before this source element nor a FUNCTION-ID … IS PROTOTYPE for it (ISO "
-                + "§2023:12.3.8.4 GR11 a) / b)) — the prototype supplies the characteristics of the activated function "
-                + "(ISO §2023:8.4.3.2.4 GR4) and the result's description (GR1)");
+                + $"definition specified before this source element nor a FUNCTION-ID … IS PROTOTYPE for it ({DetailsRule}) — "
+                + "the prototype supplies the characteristics of the activated function "
+                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.2.3 GR4", "§2023:8.4.3.2.4 GR4")}) and the result's description (GR1)");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
         return UdfActivate(name, fn, argCtxs, new BoundFieldOperand(pointer));

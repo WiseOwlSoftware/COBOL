@@ -270,7 +270,8 @@ internal static class ExpansionPlacementPass
             edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
                 $"{RepositoryWord(symbol)} '{externalized}' EXPANDS {origin.Skeleton.Name}: the skeleton was compiled under another compile state than this "
                 + $"compilation's, so its expansion must be compiled apart under that state, in an assembly of its own; but {whyNotApart} "
-                + "(ISO §2023:9.3.12, §2023:12.3.8.4 GR5)");
+                + "(" + edition.Edition.CiteRuleFrom2002("§2002:9.3.12, §2002:12.2.7.3 GR5", "§2023:9.3.12, §2023:12.3.8.4 GR5",
+                    y2014: "§2014:9.3.12, §2014:12.3.7.3 GR5") + ")");
         }
 
         // The simple name of the assembly the class or interface a specifier names lives in, or null for a class the standard supplies: the

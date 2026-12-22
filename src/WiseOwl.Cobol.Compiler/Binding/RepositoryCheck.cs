@@ -75,8 +75,9 @@ internal static class RepositoryCheck
                     + $"{(record.Kind is RepositoryUnitKind.ProgramPrototype or RepositoryUnitKind.FunctionPrototype ? "the prototype" : "the definition")} "
                     + $"{source} records, first in {difference}: "
                     + (family is RepositoryFamily.Program or RepositoryFamily.Function
-                        ? "callers compiled against that entry are checked at run time "
-                          + "by ISO §2023:14.9.4.4 GR3d when checking is enabled in both, and adopt the arguments positionally otherwise; recompile them"
+                        ? "callers compiled against that entry are checked at run time by "
+                          + session.Edition.Edition.CiteRuleFrom2002("§2002:14.8.4.3 GR3d", "§2023:14.9.4.4 GR3d", y2014: "§2014:14.9.4.3 GR3d")
+                          + " when checking is enabled in both, and adopt the arguments positionally otherwise; recompile them"
                         : "recompile the source units compiled against that entry")
                     + " (ISO §2023:8.13; --repository-check off does not compare)");
             }
