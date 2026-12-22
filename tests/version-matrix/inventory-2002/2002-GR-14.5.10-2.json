@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageStoreState.cs#PartlyReceivedFrom; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate",
  "test-ref": "conformance-test:RunUnitTermination2002Tests.ThePortionsOfMessagesARunUnitLeaves_AreGoneForTheNextRunUnit",
- "notes": "§2002:14.5.10 GR2: the rest of a partially received message is eliminated and a portion sent and \"not terminated by an EMI or EGI\" is purged. Programs compiled at --std 2002 share one message store: the first ends its run unit with a message partly received and one partly sent, and the next run unit finds neither. Code: MessageStoreState.PartlyReceivedFrom drops the rows of an ended run unit; RunUnit.Terminate ends the session."
+ "notes": "§2002:14.5.10 GR2: the rest of a partially received message is eliminated and a portion sent and \"not terminated by an EMI or EGI\" is purged. Programs compiled at --std 2002 share one message store: the first ends its run unit with a message partly received and one partly sent, and the next run unit finds neither. Code: MessageStoreState.PartlyReceivedFrom drops the rows of an ended run unit; RunUnit.Terminate ends the session. A leaves one portion ended by an ESI and one with no indicator."
 }
