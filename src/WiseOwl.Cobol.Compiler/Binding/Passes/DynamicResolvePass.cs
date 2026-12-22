@@ -7,7 +7,8 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The DynamicResolve pass: row 19 of the per-unit resolve pipeline (OccursResolved to OccursResolved).
+/// The DynamicResolve pass: row 18 of the per-unit resolve pipeline (StrongTypeChecked to CapacityRegistersMinted). It runs before OdoResolve,
+/// whose data-name-1 may be a CAPACITY register (§2023:13.18.38.4 GR15, a numeric data item).
 /// </summary>
 internal sealed class DynamicResolvePass : IBindPass
 {
@@ -15,10 +16,10 @@ internal sealed class DynamicResolvePass : IBindPass
     public string Name => "DynamicResolve";
 
     /// <inheritdoc/>
-    public PassPhase Requires => PassPhase.OccursResolved;
+    public PassPhase Requires => PassPhase.StrongTypeChecked;
 
     /// <inheritdoc/>
-    public PassPhase Produces => PassPhase.OccursResolved;
+    public PassPhase Produces => PassPhase.CapacityRegistersMinted;
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
@@ -150,6 +151,7 @@ internal sealed class DynamicResolvePass : IBindPass
                 WrittenName = spec.CapacityNameWritten,
                 Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: false),
                 Parent = item.Parent,
+                CapacityOf = item,
                 Uid = binder.TakeUid(),
             };
             spec.CapacityRegister = reg;
@@ -157,7 +159,8 @@ internal sealed class DynamicResolvePass : IBindPass
             if (spec.CapacityName is not { } capName) continue;
 
             // SR30 — data-name-3 is implicitly defined at the OCCURS entry, so it must not also be an explicit
-            // data-name (a duplicate definition) nor the CAPACITY register of another dynamic table.
+            // data-name (a duplicate definition), a constant-name (a reference to it would substitute the literal and never reach the
+            // register) nor the CAPACITY register of another dynamic table.
             // ⛔ "ELSEWHERE IN THE SOURCE ELEMENT" IS THIS ELEMENT'S OWN NAMES: a contained
             // program inherits its containers' GLOBAL data-names and CAPACITY registers before this pass runs
             // (InheritContainerGlobalData), and those are defined in ANOTHER source element — this element's own
@@ -180,8 +183,8 @@ internal sealed class DynamicResolvePass : IBindPass
             {
                 if (rulesApply)
                     binder.Edition.Error(DiagnosticCatalog.CapacityRegisterNameDuplicated, $"CAPACITY IN '{reg.DisplayName}' on '{subject}': data-name-3 is implicitly "
-                        + "defined by the OCCURS DYNAMIC entry and shall not duplicate another data-name or "
-                        + "CAPACITY register (" + binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30") + ")");
+                        + "defined by the OCCURS DYNAMIC entry and shall not duplicate another data-name, a "
+                        + "constant-name or another CAPACITY register (" + binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30") + ")");
                 continue;
             }
             // "Defined elsewhere" is any user-defined word of ANOTHER type too (§2023:8.3.2.2: a given user-defined word "may be

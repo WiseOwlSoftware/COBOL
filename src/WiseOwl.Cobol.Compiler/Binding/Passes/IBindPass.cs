@@ -36,7 +36,10 @@ public enum PassPhase
     RedefinesClassified,
     /// <summary>Strong-type declaration rules checked (<c>CheckStrongTypeDeclarations</c>).</summary>
     StrongTypeChecked,
-    /// <summary>OCCURS DEPENDING ON + OCCURS DYNAMIC resolved (<c>OdoResolve</c>/<c>DynamicResolve</c>).</summary>
+    /// <summary>Every OCCURS DYNAMIC table's CAPACITY register minted and named (<c>DynamicResolve</c>), so a clause resolved from here
+    /// on may name one (§2023:13.18.38.3 SR30).</summary>
+    CapacityRegistersMinted,
+    /// <summary>OCCURS DEPENDING ON resolved (<c>OdoResolve</c>).</summary>
     OccursResolved,
     /// <summary>The FILE-CONTROL and I-O-CONTROL paragraphs resolved: FILE STATUS items, ASSIGN, collating sequences, keys,
     /// LINAGE, each file's RECORD clause and its records' association with the file (<c>ResolveFilesPass</c>).</summary>

@@ -76,21 +76,29 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
     /// other class (<see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>) hides an object-level register (the object's declaration is
     /// "inaccessible to this method"); a sibling method's registers are not in the scope at all. Else this element's, nearest
     /// declaring element first, read only once <c>DynamicResolvePass</c> has minted every register (the
-    /// <see cref="Passes.PassPhase.OccursResolved"/> watermark, the P6 Step-6 gate): a read before it would see a null register.</summary>
+    /// <see cref="Passes.PassPhase.CapacityRegistersMinted"/> watermark, the P6 Step-6 gate): a read before it would see a null register.</summary>
     internal CapacityRegisterCandidates? CapacityRegisterNamed(CobolName key) => CapacityRegisterNamed(key, activeScope());
 
     /// <summary>The CAPACITY register lookup in <paramref name="scope"/> (<see cref="CapacityRegisterNamed(CobolName)"/> asks it in
-    /// the binder's active scope, for <see cref="NameClasses.CapacityRegister"/>).</summary>
-    private CapacityRegisterCandidates? CapacityRegisterNamed(CobolName key, Scope scope)
+    /// the binder's active scope, for <see cref="NameClasses.CapacityRegister"/>; a data division clause's operand in the scope of its
+    /// entry).</summary>
+    internal CapacityRegisterCandidates? CapacityRegisterNamed(CobolName key, Scope scope)
     {
         switch (new TieredNames<List<DataItem>>(tiers, static (own, k) => own.CapacityRegisters.TryGetValue(k, out var mine) ? mine : null).Find(scope.Method, key))
         {
             case (NameTier.Method, { } tables): return RegistersOf(tables);
             case (NameTier.Hidden, _): return null;   // any other method-local name of the spelling wins (GR5 covers every name class)
         }
-        require(Passes.PassPhase.OccursResolved, "CapacityRegisters");
+        require(Passes.PassPhase.CapacityRegistersMinted, "CapacityRegisters");
         return _capacityRegisters.TryGetValue(key, out var registers) ? RegistersOf(registers) : null;
     }
+
+    /// <summary>The registers this element can name and a place can be built for: its own, its methods' and its containers' GLOBAL ones,
+    /// each on a table with no table ancestor (§2023:13.18.38.3 SR31 leaves the others no writable reference). The items a data
+    /// division clause may name off the forest, which the place table must hold.</summary>
+    internal IEnumerable<DataItem> ReferenceableRegisters =>
+        _capacityRegisters.Values.Concat(methodScopes().SelectMany(m => tiers.Find(m)?.CapacityRegisters.Values ?? Enumerable.Empty<List<DataItem>>()))
+            .SelectMany(static t => t).Select(static t => t.OccursSpec!.CapacityRegister!).Where(static r => r.SubscriptArity == 0);
 
     /// <summary>The declaring depth and line of the table whose named CAPACITY register of <paramref name="name"/>, minted so far, is
     /// declared in the nearest source element, or null when none is: the register arm of §1985:X.1.3.8.2's one resolver
