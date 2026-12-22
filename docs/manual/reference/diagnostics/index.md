@@ -52,7 +52,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0819](cobol0819/) | error | A MOVE statement moves between operand shapes that §2023:14.9.25.3 SR10 and its Table 16 do not permit: "For all other… |
 | [COBOL0820](cobol0820/) | error | Two class or interface definitions of the compilation group declare the same name: object class definitions within a… |
 | [COBOL0821](cobol0821/) | error | The INHERITS clause of a CLASS-ID paragraph names no class this definition may reference: object-class-name-2 shall be… |
-| [COBOL0822](cobol0822/) | error | Parametric polymorphism — two methods of one name in a factory or instance definition, or two method prototypes of one… |
+| [COBOL0822](cobol0822/) | error | Two methods of one name in a factory or instance definition, or two method prototypes of one name in an interface… |
 | [COBOL0823](cobol0823/) | error | The method name literal of an INVOKE statement is not an alphanumeric or national literal, is zero-length, or the… |
 | [COBOL0824](cobol0824/) | error | The identifier-1 of an INVOKE statement is not an object reference. |
 | [COBOL0825](cobol0825/) | error | The literal-1 of an INVOKE statement names no method of the class or interface the receiver references. |

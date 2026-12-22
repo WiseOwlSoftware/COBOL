@@ -2173,7 +2173,8 @@ internal sealed class StatementValidation(DataBinder data)
         if (file.SubjectToApplyCommit) return true;   // SR8's leading conjunct — cf. §2023:12.4.5.9.3 SR1
         if (!(effectiveSharing is SharingMode.AllOther && file.LockMode is null)) return true;
         data.Edition.Error(DiagnosticCatalog.OpenSharingAllRequiresLockMode, $"OPEN of file '{file.DisplayName}' with SHARING WITH ALL OTHER "
-            + "requires the file to have a LOCK MODE clause (ISO §2023:14.9.27.3 SR8)");
+            + "requires the file to have a LOCK MODE clause ("
+            + data.Edition.Edition.CiteRuleFrom2002("§2002:14.8.26.2 SR6", "§2023:14.9.27.3 SR8", y2014: "§2014:14.9.26.2 SR6") + ")");
         return false;
     }
 

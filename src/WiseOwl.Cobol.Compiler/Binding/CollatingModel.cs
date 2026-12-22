@@ -152,7 +152,11 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
 /// phrase without a locale-name; the SPECIAL-NAMES locale-name (§2023:12.3.7.3 SR24) whose external identification binds
 /// the sequence for <c>IS LOCALE locale-name-2</c> — its normalized tag is what the emitted carrier holds, and its
 /// availability is decided at use (EC-LOCALE-MISSING; L1 item 4).</param>
-public sealed record LocaleCollatingSpec(LocaleRef Locale)
+/// <param name="IncompatibleRule">The rule of the edition in force that sets EC-LOCALE-INCOMPATIBLE for a comparison the sequence does
+/// not order, as the run-time message prints it, or null where it is COBOL-2023's, the text the runtime's <c>LocaleCollation</c>
+/// already writes (kb/Work PB7672): chosen by the binder, which knows the edition, and handed to the carrier's constructor.</param>
+/// <param name="MissingRule">The same for EC-LOCALE-MISSING, a named locale that is not available.</param>
+public sealed record LocaleCollatingSpec(LocaleRef Locale, string? IncompatibleRule = null, string? MissingRule = null)
 {
     /// <summary>The phrase without a locale-name — the locale current at each use.</summary>
     public static LocaleCollatingSpec CurrentLocale { get; } = new(LocaleRef.Current);

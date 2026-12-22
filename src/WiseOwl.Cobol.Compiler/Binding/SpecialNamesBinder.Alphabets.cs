@@ -247,6 +247,7 @@ public sealed partial class SpecialNamesBinder
                     + " — locale-name-2 shall be a locale-name defined by the LOCALE clause");
                 if (sym is not null) locale = new LocaleCollatingSpec(new LocaleRef(sym));
             }
+            locale = locale with { IncompatibleRule = AtThisEdition(e => LocaleIncompatibleRule(e, national)), MissingRule = AtThisEdition(LocaleMissingRule) };
             if (national) _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.National, null, locale, "LOCALE"));
             else _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.Alphanumeric, null, locale, "LOCALE"));
             return;
@@ -297,6 +298,27 @@ public sealed partial class SpecialNamesBinder
         if (AlphabetLiteralPhrase(name, def, national: false) is { } table)
             _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.Alphanumeric, table, null, "literal-phrase"));
     }
+
+    /// <summary>A LOCALE sequence's run-time citation at the edition in force, or null where it is COBOL-2023's, the text the runtime's
+    /// <c>LocaleCollation</c> already writes (the CALL site's pattern, <c>CallEmitter</c>'s <c>Rule</c>): the run time has no edition of
+    /// its own, so the compiled carrier hands it the edition's rule (kb/Work PB7672).</summary>
+    private string? AtThisEdition(Func<Editions.EditionInfo, string> rule) =>
+        rule(Edition.Edition) is var here && here == rule(Editions.EditionInfo.Latest) ? null : here;
+
+    /// <summary>The rule that sets EC-LOCALE-INCOMPATIBLE for a locale-based comparison of the class a sequence is declared for:
+    /// COBOL-2002 and COBOL-2014 print it in the locale-based comparison clause of each class, alphanumeric (§2002:8.8.4.1.1.6.2,
+    /// §2014:8.8.4.1.1.6.2) and national (§2002:8.8.4.1.1.8.2, §2014:8.8.4.1.1.8.2): "If the locale does not define a collating sequence
+    /// for all characters of the operands, the EC-LOCALE-INCOMPATIBLE exception condition is set to exist"; COBOL-2023 in its one
+    /// clause, §2023:8.8.4.2.11. COBOL-85 has no locale.</summary>
+    private static string LocaleIncompatibleRule(Editions.EditionInfo edition, bool national) =>
+        edition.CiteRuleFrom2002(national ? "§2002:8.8.4.1.1.8.2" : "§2002:8.8.4.1.1.6.2", "§2023:8.8.4.2.11",
+            y2014: national ? "§2014:8.8.4.1.1.8.2" : "§2014:8.8.4.1.1.6.2");
+
+    /// <summary>The rules that set EC-LOCALE-MISSING for a named locale that is not available: "If the locale is not found during an
+    /// operation requiring a locale, the EC-LOCALE-MISSING exception condition is set to exist" (§2002:8.2, §2014:8.2, §2023:8.2.1), with the
+    /// LOCALE clause's identification of the locale (§2002:12.2.6.3 GR5, §2014:12.3.6.3 GR5, §2023:12.3.7.4 GR5).</summary>
+    private static string LocaleMissingRule(Editions.EditionInfo edition) =>
+        "ISO " + edition.CiteFrom2002("§2002:8.2 / §2002:12.2.6.3 GR5", "§2023:8.2.1 / §2023:12.3.7.4 GR5", y2014: "§2014:8.2 / §2014:12.3.6.3 GR5");
 
     /// <summary>What a bare-word alphabet definition turned out to be once <see cref="AlphabetCodeName"/> asked
     /// the implementor code-name table about it (ISO §2023:12.3.7.3 SR15).</summary>

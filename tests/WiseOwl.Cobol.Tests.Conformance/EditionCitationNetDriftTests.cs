@@ -60,4 +60,62 @@ public sealed class EditionCitationNetDriftTests
         string line = Assert.Single(result.Errors, l => l.Contains("COBOL0897", StringComparison.Ordinal));
         Assert.EndsWith(cite, line.TrimEnd(), StringComparison.Ordinal);
     }
+
+    /// <summary>⛔ TWO METHODS OF ONE NAME ARE WHAT EACH EDITION'S TEXT MAKES OF THEM (kb/Work PB7671). COBOL-2002 distinguishes methods by
+    /// name alone, so a second definition breaks its scope rule: §2002:8.4.5.4 p2, "The methods declared in a class definition shall
+    /// have unique method-names within that class definition", and p3, the same of an interface definition; it is no declined
+    /// feature there. COBOL-2014 and COBOL-2023 ask unique method resolution signatures (§2014:8.4.5.4, §2023:8.4.6.5) and make
+    /// overloading by signature the optional parametric polymorphism (§2014:A.4.9 item 3, §2023:A.4.10 item 3).</summary>
+    [Theory]
+    [InlineData("2002-SR-8_4_5_4-p2", "2002", new[] { "§2002:8.4.5.4 p2", "unique method-names" })]
+    [InlineData("2002-SR-8_4_5_4-p3", "2002", new[] { "§2002:8.4.5.4 p3", "unique method-names" })]
+    [InlineData("oo-parametric-polymorphism", "2002", new[] { "§2002:8.4.5.4 p2" })]
+    [InlineData("oo-parametric-polymorphism", "2014", new[] { "§2014:8.4.5.4", "§2014:9.3.5.2", "§2014:3.2.6; Annex A.4.9 item 3" })]
+    [InlineData("oo-parametric-polymorphism", "2023", new[] { "§2023:8.4.6.5", "§2023:9.3.5.3", "§2023:4.2.7; Annex A.4.10 item 3" })]
+    public void TwoMethodsOfOneName_CiteTheScopeRuleOfTheEdition(string id, string edition, string[] cites)
+    {
+        var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[id], edition);
+        string line = Assert.Single(result.Errors, l => l.Contains("COBOL0822", StringComparison.Ordinal));
+        foreach (var cite in cites) Assert.Contains(cite, line, StringComparison.Ordinal);
+        if (edition != "2023") Assert.DoesNotContain("§2023", line, StringComparison.Ordinal);
+        // COBOL-2002 has no optional parametric polymorphism to decline: its message names no annex.
+        if (edition == "2002") Assert.DoesNotContain("Annex", line, StringComparison.Ordinal);
+    }
+
+    /// <summary>⛔ A RULE THE EDITION PRINTS UNDER ITS OWN NUMBER IS CITED THERE (kb/Work PB7672). Each quotation checked with
+    /// <c>cite.py --check</c> in its edition: a BY VALUE argument of a user-defined function, "argument-1 shall be of class numeric,
+    /// object, or pointer" (§2002:8.4.2.2.2 SR8, §2014:8.4.2.2.2 SR10, §2023:8.4.3.2.3 SR10); an address-identifier as a receiver, "This
+    /// identifier format shall not be specified as a receiving operand" (data-address §2002:8.4.2.11.2 SR5, §2014:8.4.2.11.2 SR6,
+    /// §2023:8.4.3.11.3 SR5; function-address, a COBOL-2014 construct, §2014:8.4.2.12.2 SR3, §2023:8.4.3.12.3 SR3; program-address
+    /// §2002:8.4.2.12.2 SR4, §2014:8.4.2.13.2 SR4, §2023:8.4.3.13.3 SR4); and an OPEN that shares with all others a file with no LOCK
+    /// MODE clause, "the LOCK MODE clause shall be specified in the file control entry for file-name-1" (§2002:14.8.26.2 SR6,
+    /// §2014:14.9.26.2 SR6, §2023:14.9.27.3 SR8); and an INHERITS name no REPOSITORY entry declares, "Class-name-2 shall be the name of a
+    /// class specified in the REPOSITORY paragraph of this source element" (§2002:11.2.2 SR2, §2014:11.3.2 SR2, §2023:11.3.3 SR2).</summary>
+    [Theory]
+    [InlineData("2002-SR-8_4_2_2_2-8", "2002", "COBOL1554", "(ISO §2002:8.4.2.2.2 SR8)")]
+    [InlineData("udf-by-value-arg-class", "2002", "COBOL1554", "(ISO §2002:8.4.2.2.2 SR8)")]
+    [InlineData("udf-by-value-arg-class", "2014", "COBOL1554", "(ISO §2014:8.4.2.2.2 SR10)")]
+    [InlineData("udf-by-value-arg-class", "2023", "COBOL1554", "(ISO §2023:8.4.3.2.3 SR10)")]
+    [InlineData("gn1-data-address-receiving-initialize", "2002", "COBOL3979", "(ISO §2002:8.4.2.11.2 SR5)")]
+    [InlineData("gn1-data-address-receiving-initialize", "2014", "COBOL3979", "(ISO §2014:8.4.2.11.2 SR6)")]
+    [InlineData("gn1-data-address-receiving-initialize", "2023", "COBOL3979", "(ISO §2023:8.4.3.11.3 SR5)")]
+    [InlineData("pb1551-function-address-receiving", "2014", "COBOL3979", "(ISO §2014:8.4.2.12.2 SR3)")]
+    [InlineData("pb1551-function-address-receiving", "2023", "COBOL3979", "(ISO §2023:8.4.3.12.3 SR3)")]
+    [InlineData("l1m7-program-address-receiving", "2002", "COBOL3979", "(ISO §2002:8.4.2.12.2 SR4)")]
+    [InlineData("l1m7-program-address-receiving", "2014", "COBOL3979", "(ISO §2014:8.4.2.13.2 SR4)")]
+    [InlineData("l1m7-program-address-receiving", "2023", "COBOL3979", "(ISO §2023:8.4.3.13.3 SR4)")]
+    [InlineData("g2002_open_sharing_all_clause_no_lock_refused", "2002", "COBOL5994", "(ISO §2002:14.8.26.2 SR6)")]
+    [InlineData("g2002_open_sharing_all_phrase_no_lock_refused", "2002", "COBOL5994", "(ISO §2002:14.8.26.2 SR6)")]
+    [InlineData("g2002_open_sharing_all_clause_no_lock_refused", "2014", "COBOL5994", "(ISO §2014:14.9.26.2 SR6)")]
+    [InlineData("g2002_open_sharing_all_clause_no_lock_refused", "2023", "COBOL5994", "(ISO §2023:14.9.27.3 SR8)")]
+    [InlineData("pb1086-inherits-class-not-in-repository", "2002", "COBOL0821", "(ISO §2002:11.2.2 SR2; ISO §2002:8.4.5.3)")]
+    [InlineData("pb1086-inherits-class-not-in-repository", "2014", "COBOL0821", "(ISO §2014:11.3.2 SR2; ISO §2014:8.4.5.3)")]
+    [InlineData("pb1086-inherits-class-not-in-repository", "2023", "COBOL0821", "(ISO §2023:11.3.3 SR2; ISO §2023:8.4.6.4)")]
+    public void ARuleTheEditionNumbersItsOwnWay_IsCitedByItsNumberThere(string id, string edition, string code, string cite)
+    {
+        var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[id], edition);
+        string line = Assert.Single(result.Errors, l => l.Contains(code, StringComparison.Ordinal));
+        Assert.Contains(cite, line, StringComparison.Ordinal);
+        if (edition != "2023") Assert.DoesNotContain("§2023", line, StringComparison.Ordinal);
+    }
 }
