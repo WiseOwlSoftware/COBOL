@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.38.1-T1.2",
+ "rule-digest": "c115a81bfb33",
+ "facility": "function:FORMATTED-CURRENT-DATE"
+}

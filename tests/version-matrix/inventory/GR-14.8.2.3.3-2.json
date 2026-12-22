@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.8.2.3.3-2",
- "rule-digest": "ff36cbf9ddfb",
+ "rule-digest": "9c0e666b0824",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ActiveClassFormalMismatch; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectReferenceContentMismatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ContentConformanceReason",
  "test-ref": "conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb1112_active_class_invocation; conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb1112-active-class-content-invocation",

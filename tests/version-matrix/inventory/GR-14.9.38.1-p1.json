@@ -1,0 +1,5 @@
+{
+ "rule-id": "GR-14.9.38.1-p1",
+ "rule-digest": "c7f707943b93",
+ "facility": "construct:async-messaging-2023"
+}

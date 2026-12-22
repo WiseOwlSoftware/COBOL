@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.6.13.1.5-2",
- "rule-digest": "c8c748aabb31",
+ "rule-digest": "f2f27d4ddf28",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#SetObject; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitRaiseObject; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitObjDispatchSelector",
  "test-ref": "conformance:cases/14.6.13.1.5-Exception-objects/oo_ec_raise_object; conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_5-2",

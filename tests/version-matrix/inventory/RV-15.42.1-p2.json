@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.42.1-p2",
+ "rule-digest": "abd06ed5822c",
+ "facility": "function:FRACTION-PART"
+}

@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.43.1-T1.4",
+ "rule-digest": "16962f8bd332",
+ "facility": "function:HIGHEST-ALGEBRAIC"
+}

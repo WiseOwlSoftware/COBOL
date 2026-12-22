@@ -1,0 +1,7 @@
+{
+ "rule-id": "SR-7.2.1-p3",
+ "rule-digest": "84bf4612b88e",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

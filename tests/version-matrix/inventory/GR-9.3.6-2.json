@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-9.3.6-2",
- "rule-digest": "38b2bf09498d",
+ "rule-digest": "be0474a06736",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindClassInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindByReceiver; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInstanceInvoke",
  "test-ref": "conformance-test:OoSpineTests.Factory_DualRoster_AndDiagnosticBand; conformance:cases/9.3-Objects/GR-9_3_6-2",

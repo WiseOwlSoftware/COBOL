@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.96.1-T1.2",
+ "rule-digest": "fb02dc41ea16",
+ "facility": "function:TRIM"
+}

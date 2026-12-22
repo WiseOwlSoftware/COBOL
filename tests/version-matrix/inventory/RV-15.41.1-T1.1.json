@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.41.1-T1.1",
+ "rule-digest": "fb02dc41ea16",
+ "facility": "function:FORMATTED-TIME"
+}

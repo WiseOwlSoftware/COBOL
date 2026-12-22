@@ -1,0 +1,7 @@
+{
+ "rule-id": "SR-B.3-2",
+ "rule-digest": "94ea9858fb5a",
+ "restricts": "yes",
+ "restricts-by": "are permitted",
+ "identified-as": "syntax-rule"
+}

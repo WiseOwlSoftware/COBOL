@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.7.5-L2.3",
- "rule-digest": "3a44c103b237",
+ "rule-digest": "bb92476b9e60",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/PhraseBlocks.cs; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
  "test-ref": "conformance-test:OnSizeErrorDifferentialTests.BothPhrases_ErrorPath_RunsOnSizeErrorOnly",
