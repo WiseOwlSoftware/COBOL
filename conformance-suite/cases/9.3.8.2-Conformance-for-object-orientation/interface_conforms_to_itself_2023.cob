@@ -1,0 +1,146 @@
+*>--- conformance-case
+*> id: interface_conforms_to_itself_2023
+*> rules: [SR-14.2.2-8, SR-14.2.2-9, GR-14.2.3-12,
+*>     SR-14.9.18.3-4, GR-9.3.8.2.3-p1]
+*> accept: {from: 2023}
+*> source-format: free
+*>---
+*> §2023:9.3.8.2.3 (Conformance between interfaces): two
+*> interfaces that are of the same interface conform to each
+*> other, so an object described with the interface the RAISING
+*> phrase names is accepted. The DISPLAY lines of its .out are
+*> what the program requires.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB815MX3.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS CE815
+           CLASS CS815
+           CLASS CR815
+           INTERFACE IR815.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 S USAGE OBJECT REFERENCE CS815.
+       01 WI USAGE OBJECT REFERENCE IR815.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FAC-SEC SECTION.
+           USE AFTER EXCEPTION OBJECT CE815.
+       FAC-P.
+           DISPLAY "HANDLED CE815".
+       ACT-SEC SECTION.
+           USE AFTER EXCEPTION OBJECT CS815.
+       ACT-P.
+           DISPLAY "HANDLED CS815".
+       IF-SEC SECTION.
+           USE AFTER EXCEPTION OBJECT IR815.
+       IF-P.
+           DISPLAY "HANDLED IR815".
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-P.
+           INVOKE CS815 "NEW" RETURNING S.
+           INVOKE S "WORK-F".
+           DISPLAY "AFTER WORK-F".
+           INVOKE S "WORK-G".
+           DISPLAY "AFTER WORK-G".
+           INVOKE S "WORK-I".
+           DISPLAY "AFTER WORK-I".
+           INVOKE S "WORK-A".
+           DISPLAY "AFTER WORK-A".
+           CALL "PB815SX3".
+           DISPLAY "AFTER PB815SX3".
+           INVOKE CR815 "NEW" RETURNING WI.
+           RAISE WI.
+           DISPLAY "AFTER RAISE".
+           STOP RUN.
+       END PROGRAM PB815MX3.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB815SX3.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS CR815
+           INTERFACE IR815.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W-I USAGE OBJECT REFERENCE IR815.
+       PROCEDURE DIVISION RAISING IR815.
+       MAIN-P.
+           INVOKE CR815 "NEW" RETURNING W-I.
+           GOBACK RAISING W-I.
+       END PROGRAM PB815SX3.
+
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IR815.
+       END INTERFACE IR815.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. CE815.
+       END CLASS CE815.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. CR815 INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE IR815.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       IMPLEMENTS IR815.
+       END OBJECT.
+       END CLASS CR815.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. CS815 INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS CE815
+           CLASS CR815
+           INTERFACE IR815.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. WORK-F.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 W-F USAGE OBJECT REFERENCE FACTORY OF CE815.
+       PROCEDURE DIVISION RAISING FACTORY OF CE815.
+       MAIN.
+           SET W-F TO CE815.
+           GOBACK RAISING W-F.
+       END METHOD WORK-F.
+       METHOD-ID. WORK-G.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 W-G USAGE OBJECT REFERENCE FACTORY CE815.
+       PROCEDURE DIVISION RAISING FACTORY CE815.
+       MAIN.
+           SET W-G TO CE815.
+           GOBACK RAISING W-G.
+       END METHOD WORK-G.
+       METHOD-ID. WORK-I.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 W-I USAGE OBJECT REFERENCE IR815.
+       PROCEDURE DIVISION RAISING IR815.
+       MAIN.
+           INVOKE CR815 "NEW" RETURNING W-I.
+           GOBACK RAISING W-I.
+       END METHOD WORK-I.
+       METHOD-ID. WORK-A.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 W-A USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       PROCEDURE DIVISION RAISING CS815.
+       MAIN.
+           SET W-A TO SELF.
+           GOBACK RAISING W-A.
+       END METHOD WORK-A.
+       END OBJECT.
+       END CLASS CS815.
