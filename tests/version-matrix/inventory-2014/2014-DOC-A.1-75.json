@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-75",
+ "rule-digest": "8c9cbfef1d91",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-75; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#FromParsed",
+ "test-ref": "conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb156_float_literal_exact_native; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb99-floating-literal-range",
+ "notes": "§2014:A.1 item 75. pb156 pins the value of a floating literal; pb99 refuses one outside the range (COBOL1661)."
+}

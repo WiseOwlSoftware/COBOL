@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-123",
+ "rule-digest": "6d5030603793",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-123; src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs#EntryOfOperand",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/w59h_non_cobol_names_not_found",
+ "notes": "§2014:A.1 item 123. w59h MATCHes at 2014; a non-COBOL module that could be located would change its NULL-pointer line."
+}

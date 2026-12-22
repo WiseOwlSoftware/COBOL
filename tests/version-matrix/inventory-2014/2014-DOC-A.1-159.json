@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-159",
+ "rule-digest": "8144d35c63d4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-159; src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#IsSignCharacter; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsNumericZoned",
+ "test-ref": "conformance:cases/13.18.52-SIGN/pb803_sign_valid_set; conformance:wiseowl/cases/13.18.52-SIGN/pb803_sign_encoding_ascii; conformance:cases/13.18.52-SIGN/pb803_sign_default_representation_85",
+ "notes": "§2014:A.1 item 159. All three MATCH at 2014; another set of valid sign characters changes the NUMERIC test lines."
+}

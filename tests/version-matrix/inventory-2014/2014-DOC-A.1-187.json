@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-187",
+ "rule-digest": "bf7b040c6d1a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-187; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth",
+ "test-ref": "conformance:cases/13.18.60-USAGE/l1_usage_binary_storage; conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_05; conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_06",
+ "notes": "§2014:A.1 item 187. All three MATCH at 2014; another width or byte order changes the bytes and lengths they print."
+}

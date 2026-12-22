@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.12-2",
+ "rule-digest": "d46deef2e64e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.12-2; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindFilePhraseRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder",
+ "test-ref": "conformance:cases/14.9.51-WRITE/pb5579_write_file_sequential; conformance:cases/14.9.51-WRITE/pb5579_write_file_indexed_relative",
+ "notes": "§2014:A.4.12 item 2. Claimed. WRITE with the FILE phrase: sequential (pb5579_write_file_sequential), indexed and relative (pb5579_write_file_indexed_relative)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-22",
+ "rule-digest": "ec79d343d723",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-22; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindInitiate",
+ "test-ref": "conformance:cases/13.18.16-CONTROL/pb1187_terminate_restore_last_85; conformance:cases/13.18.16-CONTROL/pb5128_footing_page_groups_control_values",
+ "notes": "§2014:A.4.10 item 22. Claimed. INITIATE: the totals restarted and restored in pb1187 and pb5128 change."
+}

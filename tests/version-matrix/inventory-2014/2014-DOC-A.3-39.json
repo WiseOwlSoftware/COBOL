@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-39",
+ "rule-digest": "1167cc5e30e1",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-39",
+ "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism",
+ "notes": "§2014:A.3 item 39. Parametric polymorphism is not claimed (§2014:A.4.9 item 3): the second method of one name is refused with COBOL0822 at 2014."
+}

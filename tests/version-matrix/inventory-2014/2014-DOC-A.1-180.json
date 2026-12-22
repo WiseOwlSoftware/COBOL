@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-180",
+ "rule-digest": "65f516ac09c0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-180; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c32_system_name_formation; conformance:cases/A.1-Implementor-defined-language-element-list/l1c32-system-name-all-digits",
+ "notes": "§2014:A.1 item 180. The accept case matches at 2014 and the all-digits word is refused with COBOL7654. A word longer than 31 characters is refused with COBOL1567."
+}

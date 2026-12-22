@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-23",
+ "rule-digest": "b6d00e804192",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-23; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindSuppress",
+ "test-ref": "conformance:cases/13.18.28-GROUP-INDICATE/pb5246_group_indicate_suppressed_generate; conformance:cases/14.9.49-USE/pb5337_generate_report_name_runs_detail_use",
+ "notes": "§2014:A.4.10 item 23. Claimed. SUPPRESS: the groups suppressed in pb5246 and pb5337 would print."
+}

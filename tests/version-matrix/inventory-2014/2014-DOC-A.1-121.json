@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-121",
+ "rule-digest": "0809d2506130",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-121; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver; src/WiseOwl.Cobol.Compiler/ExpansionAssemblies.cs#Write; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionKey.cs#Of",
+ "test-ref": "conformance:cases/11.3-CLASS-ID/pb759_parameterized_class",
+ "notes": "§2014:A.1 item 121. The case prints wrong or no lines if the expansion were not done. The timing is not itself observable."
+}

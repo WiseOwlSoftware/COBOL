@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.1-24",
+ "rule-digest": "afda2059694f",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-24; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
+ "notes": "§2014:A.4.1 item 24. Not claimed. Arms: CURSOR clause: a42-special-names-cursor's COBOL1560 line; CRT STATUS clause: a42-special-names-crt-status's COBOL1560 line. docs/conformance/4/SCREEN.md and docs/conformance/5/A.4.2.md (2023 numbering) record screen handling as not claimed."
+}

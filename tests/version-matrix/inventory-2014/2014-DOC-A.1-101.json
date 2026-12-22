@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-101",
+ "rule-digest": "f1a1ac5b4952",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-101; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LinageViolationStatus; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#HasCharacterWithoutImage; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#LinageValueViolation",
+ "test-ref": "conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition; conformance:cases/13.18.34-LINAGE/pb526_linage_ec_checking; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_29-2; conformance:wiseowl/cases/14.8.47@2002-WRITE-STATEMENT/pb5900_io_status_2002_values",
+ "notes": "§2014:A.1 item 101. Status 90 is in pb526, 91 in 2002-GR-14_5_12_1_5-T14_29-2 and 99 in pb5900_io_status_2002_values; each matches at 2014."
+}

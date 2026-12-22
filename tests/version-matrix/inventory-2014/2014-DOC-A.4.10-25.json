@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-25",
+ "rule-digest": "304f56f06beb",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-25; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#BindRaise; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#EcBindRaising; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcNameSetBinder",
+ "test-ref": "conformance:cases/A.4@2014-Rules/2014-DOC-A_4_10-25; conformance:cases/13.18.64-VARYING/pb1305_report_varying_standard_decimal; conformance:cases/13.18.35-LINE/pb1130_report_sum_size_line_overlap; conformance:cases/13.18.54-SUM/pb5643_sum_size_error_raise_time; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_21; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_88; conformance:cases/13.7@2002-Report-section/2002-SR-13_7_3-p2; conformance:cases/A.4@2014-Rules/2014-DOC-A_4_10-25-2; conformance:cases/A.4@2014-Rules/2014-DOC-A_4_10-25-3",
+ "notes": "§2014:A.4.10 item 25. Claimed. USE and TURN for EC-REPORT and EC-FLOW-REPORT names: the report cases; RAISE, GOBACK, EXIT PROGRAM, EXIT FUNCTION and EXIT METHOD RAISING: the placed program; an EC-REPORT or EC-FLOW-REPORT name in the procedure division header is refused (COBOL0858, §2014:14.2.2 SR7): the two placed refusals."
+}

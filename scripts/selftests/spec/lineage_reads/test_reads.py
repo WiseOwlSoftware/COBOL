@@ -399,6 +399,14 @@ def case_06_the_widening_plans_and_edits_only_what_can_witness_the_rule(expect):
     R.widen_case(cob, "2002", order)
     expect("{from: 2023} plus 2002 leaves a gap at 2014, so it is a list",
            "accept: [2002, 2023]" in cob.read_text(encoding="utf-8"), cob.read_text(encoding="utf-8"))
+    # a source whose subject is its own line ends: a bare carriage return, and CR LF lines
+    raw = b"*>--- WiseOwl test\n*> accept: [2023]\n*>---\n*> one\rcomment\r\n       STOP RUN.\r\n"
+    cob.write_bytes(raw)
+    edits = R.widen_case(cob, "2002", order)
+    expect("a widened source keeps every other byte, a bare carriage return and CR LF included",
+           cob.read_bytes() == raw.replace(b"[2023]", b"[2002, 2023]"), cob.read_bytes())
+    R.revert(cob, edits)
+    expect("and so does its revert", cob.read_bytes() == raw, cob.read_bytes())
     side = d / "c.json"
     side.write_text('{"refuse-at": ["2023"], "expect": "COBOL0900"}', encoding="utf-8", newline="")
     e2 = R.widen_refusal(side, "2002", order)
