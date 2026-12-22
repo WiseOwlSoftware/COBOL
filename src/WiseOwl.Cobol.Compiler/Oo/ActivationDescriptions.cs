@@ -137,7 +137,7 @@ public static class ActivationDescriptions
             // §2023:8.5.2.1 Table 2's category name (match rule 3 c)'s coarse half; the PICTURE identity in
             // ElementaryClauses separates every finer distinction), in the compiler's ONE spelling.
             Category = ItemCategory.CategoryName(p),
-            // The clause identity compares representations: COMP and BINARY are one usage here (UsageFamilies.Representation).
+            // COMP and BINARY are one usage here (UsageFamilies.Representation); the phrases are the clause identity's.
             Usage = UsageFamilies.Representation(p.Usage).ToString(),
             Clauses = clauses,
             ClausePhrases = phrases,
@@ -468,7 +468,7 @@ public static class ActivationDescriptions
         string dynamic = item.IsDynamicLength
             ? string.Create(CultureInfo.InvariantCulture, $"|DYNAMIC LENGTH {item.DynMaxSize} {DynamicLengthStructure.KeyOf(item.DynStructure)}") : "";
         return string.Create(CultureInfo.InvariantCulture,
-            $"USAGE {UsageFamilies.Representation(p.Usage)}|SIGN {(p.Signed ? "S" : "U")} {p.SignKind}|DIGITS {p.Digits}.{p.Scale}|LENGTH {length}"
+            $"USAGE {UsageSpecification.Of(p).Key}|SIGN {(p.Signed ? "S" : "U")} {p.SignKind}|DIGITS {p.Digits}.{p.Scale}|LENGTH {length}"
             + $"|{(item.BlankWhenZero ? "BLANK WHEN ZERO" : "-")}|{(item.Justified ? "JUSTIFIED" : "-")}"
             + $"{dynamic}|PICTURE {picture}{locale}");
     }
@@ -485,7 +485,7 @@ public static class ActivationDescriptions
     {
         List<string> phrases = [.. picture];
         if (item.IsAnyLength) phrases.Add("ANY LENGTH");
-        phrases.Add("USAGE " + UsageFamilies.UsageWord(p.Usage));
+        phrases.Add("USAGE " + UsageFamilies.UsageWord(p.Usage) + UsageSpecification.Of(p).PhraseWords);
         if (p.Signed && SignPhrase(p.SignKind) is { } sign) phrases.Add(sign);
         if (item.BlankWhenZero) phrases.Add("BLANK WHEN ZERO");
         if (item.Justified) phrases.Add("JUSTIFIED");

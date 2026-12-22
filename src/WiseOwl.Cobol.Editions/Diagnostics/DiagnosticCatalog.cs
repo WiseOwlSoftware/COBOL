@@ -5073,7 +5073,9 @@ public static class DiagnosticCatalog
         + "elementary item or group item, but the same usage shall be specified in both entries.\" The comparison "
         + "is between USAGES, not words — COMP, COMPUTATIONAL and BINARY are one usage in this implementation "
         + "(§2023:13.18.60.3 SR6 makes COMP the abbreviation; §2023:13.18.60.4 GR4/GR6 leave both representations to the "
-        + "implementor), and COMP-3 and PACKED-DECIMAL are likewise one. The violation is reported against the "
+        + "implementor), and so are COMP-3 and PACKED-DECIMAL, COMP-1 and FLOAT-SHORT, and COMP-2 and FLOAT-LONG. The phrases "
+        + "of the clause that decide what the item holds are part of the usage: SIGNED or UNSIGNED, WITH NO SIGN, and "
+        + "HIGH-ORDER-LEFT or HIGH-ORDER-RIGHT, each with its default when neither word is written. The violation is reported against the "
         + "SUBORDINATE entry, against the NEAREST enclosing entry that wrote a clause, so a chain of "
         + "contradictions reports each link once.",
         "ISO §2023:13.18.60.3 SR2",
@@ -11056,14 +11058,18 @@ public static class DiagnosticCatalog
     /// contexts does not name. §1985:VI.5.14.3 SR5: "An index data item can be referenced explicitly
     /// only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure Division header, or the
     /// USING phrase of a CALL statement." COBOL-2002 adds "an intrinsic function argument" and an inline method
-    /// invocation argument (§2002:13.16.58.2 SR9, §2023:13.18.60.3 SR10), so at COBOL-85 a function argument is the
-    /// position refused.</summary>
+    /// invocation argument (§2002:13.16.58.2 SR9, §2023:13.18.60.3 SR10), so a function argument is refused at COBOL-85 alone;
+    /// the RETURNING phrase of a CALL statement and of a program's or function's procedure division header is refused from
+    /// COBOL-2002, which introduced it.</summary>
     public static readonly DiagnosticDescriptor IndexDataItemContext = new(
         "COBOL6979", "index-data-item-context", DiagnosticSeverity.Error,
-        "§1985:VI.5.14.3 SR5: \"An index data item can be referenced explicitly only in a SEARCH or SET statement, a "
-        + "relation condition, the USING phrase of a Procedure Division header, or the USING phrase of a CALL "
-        + "statement.\" An intrinsic function argument is none of them at COBOL-85 (§2002:13.16.58.2 SR9 adds it).",
-        "§1985:VI.5.14.3 SR5");
+        "A statement or a procedure division header references an index data item where its edition does not allow one. "
+        + "ISO §2023:13.18.60.3 SR10: \"An index data item may be referenced explicitly only in a SEARCH or SET statement, a "
+        + "relation condition, an intrinsic function argument, an inline method invocation argument, the USING phrase of a "
+        + "procedure division header, or the USING phrase of a CALL or INVOKE statement.\" So it may not be the RETURNING item "
+        + "of a CALL statement, a program or a function. COBOL-85's list (§1985:VI.5.14.3 SR5) has no intrinsic function argument either.",
+        "ISO §2023:13.18.60.3 SR10",
+        Rule1985: "§1985:VI.5.14.3 SR5");
 
 
     /// <summary>COBOL7342 — an FD FORMAT clause (or the data description of a WRITE / REWRITE FROM operand) breaks one of the clause's
