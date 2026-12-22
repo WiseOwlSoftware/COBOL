@@ -3,42 +3,34 @@
       *> rules: [2002-GR-8.5.2.6-2, 2014-GR-8.5.2.7-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:8.5.2.6 GR2 (Class and category of data items and
-      *> literals). An output test: the program must translate and run
-      *> at 2002 and DISPLAY exactly the lines its .out holds, the
-      *> outcome the rule requires. Placed from the audit's draft,
-      *> confirmed by scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       FUNCTION-ID. GETIX.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  F-TAB.
-           05  F-ENT PIC X OCCURS 5 TIMES INDEXED BY FX.
-       LINKAGE SECTION.
-       01  N   PIC 9.
-       01  RET USAGE INDEX.
-       PROCEDURE DIVISION USING N RETURNING RET.
-           SET FX TO N
-           SET RET TO FX
-           GOBACK.
-       END FUNCTION GETIX.
+      *> literals): "An index function" is a data item of category
+      *> index. MAX of index data items is one (2002:15.47, function
+      *> type Index), so SET takes it as an index data item, and the
+      *> index-name IX is positioned at occurrence 3, then at
+      *> occurrence 5. The function is not a user-defined one that
+      *> returns an index data item: 2002:13.16.58.2 SR9 forbids that
+      *> (kb/Work PB7882).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           FUNCTION GETIX.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  T-DATA VALUE "ABCDE".
            05  T-ENT PIC X OCCURS 5 TIMES INDEXED BY IX.
-       01  K   PIC 9 VALUE 3.
+       01  D1  USAGE INDEX.
+       01  D2  USAGE INDEX.
        PROCEDURE DIVISION.
-           SET IX TO FUNCTION GETIX(K)
+           SET IX TO 3
+           SET D1 TO IX
+           SET IX TO 2
+           SET D2 TO IX
+           SET IX TO FUNCTION MAX(D1 D2)
            DISPLAY T-ENT(IX)
-           MOVE 5 TO K
-           SET IX TO FUNCTION GETIX(K)
+           SET IX TO 5
+           SET D2 TO IX
+           SET IX TO FUNCTION MAX(D1 D2)
            DISPLAY T-ENT(IX)
            STOP RUN.
        END PROGRAM MAINP.

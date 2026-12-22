@@ -552,7 +552,7 @@ public static class MoveTable16
     /// <summary>The rule that closes the set of contexts an index data item may be referenced in, with the contexts that edition names:
     /// §1985:VI.5.14.3 SR5, §2002:13.16.58.2 SR9 and §2014:13.18.60.2 SR10 (an intrinsic function argument and an inline method
     /// invocation argument join the list at 2002) and §2023:13.18.60.3 SR10.</summary>
-    private static string IndexExplicitReferenceRule(EditionInfo edition, bool procedureDivisionStatement) => edition.Cite(
+    internal static string IndexExplicitReferenceRule(EditionInfo edition, bool procedureDivisionStatement) => edition.Cite(
         procedureDivisionStatement
             ? "§1985:VI.5.14.3 SR5 — only a SEARCH or SET statement, a relation condition, the USING phrase of a "
                 + "Procedure Division header or the USING phrase of a CALL statement may reference an index data item"
