@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-10.7.2-7",
  "rule-digest": "21f7ffc3e6c7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenProgram",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
  "test-ref": "conformance:cases/10.7-End-markers/pb988-end-function-name-mismatch; conformance:cases/10.7-End-markers/pb988_end_markers",
- "notes": "§2014:10.7.2 SR7. Arms: another function name refused (pb988-end-function-name-mismatch); the same name accepted (pb988_end_markers, F=14)."
+ "notes": "§2014:10.7.2 SR7. Arms: another function name refused (pb988-end-function-name-mismatch); the same name accepted (pb988_end_markers, F=14). retired-witness: src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenProgram (ScreenProgram is now EndMarkerPass.ScreenPrograms (kb/Work PB7884))"
 }
