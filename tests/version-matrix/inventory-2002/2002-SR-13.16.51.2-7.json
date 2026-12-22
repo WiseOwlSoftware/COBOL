@@ -1,7 +1,7 @@
 {
  "rule-id": "2002-SR-13.16.51.2-7",
  "rule-digest": "0655ec83ded2",
- "test-ref": "conformance:cases/13.18.53-SOURCE/pb852_report_source_operand_parens",
+ "test-ref": "conformance:cases/13.18.53-SOURCE/pb852_report_source_operand_parens; conformance:cases/13.18.53-SOURCE/pb7872-source-rounded-operands-parens; conformance:cases/13.18.53-SOURCE/pb7872_source_rounded_operands_parens",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

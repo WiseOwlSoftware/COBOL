@@ -208,18 +208,22 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// arithmetic-expression, each operand shall be enclosed in parentheses." ENFORCED, not assumed from the
     /// grammar's shape: operands are separated by nothing but a space, so without the parentheses the standard's
     /// own general format would not say where one operand ends. EVERY operand takes them, including the bare
-    /// identifiers.</summary>
-    internal void ScreenSourceOperandParens(Core.ReportValueOperandContext[] ops, string where)
+    /// identifiers. The ROUNDED phrase makes every operand an arithmetic-expression: "If identifier-1 is specified with the ROUNDED
+    /// phrase, it is considered to be an arithmetic-expression" (§2023:13.18.53.3 SR5), and the phrase is the clause's, after its last
+    /// operand, so <c>SOURCES ARE A B ROUNDED</c> needs the parentheses and <c>SOURCES ARE A B</c> does not.</summary>
+    internal void ScreenSourceOperandParens(Core.ReportValueOperandContext[] ops, bool rounded, string where)
     {
         if (ops.Length <= 1) return;
-        if (!ops.Any(o => SourceIdentifierOf(o) is null)) return;   // every operand is identifier-1 — SR7 is silent
+        if (!rounded && !ops.Any(o => SourceIdentifierOf(o) is null)) return;   // every operand is identifier-1 — SR7 is silent
         // "enclosed in parentheses": the operand's sole primary is `LPAREN arithmeticExpression RPAREN` (GROUPING-PAREN-ONLY:
         // a FUNCTION argument list's FNARG_LPAREN, §2023:8.4.3.2.3 SR6, belongs to `functionCall` and encloses no operand, so
         // `SOURCES ARE FUNCTION MAX(A B) (C)` leaves the first operand unparenthesized, which is what SR7 refuses).
         foreach (var o in ops.Where(o => SoleOperand.Primary(o.arithmeticExpression())?.LPAREN() is null))
             Edition.Error(DiagnosticCatalog.ReportSourceOperandParens, $"{where}: the SOURCE clause has "
-                + $"{ops.Length} operands of which at least one is an arithmetic-expression, so each operand "
-                + $"shall be enclosed in parentheses (ISO §2023:13.18.53.3 SR7); '{WrittenSource.Of(o)}' is not.");
+                + $"{ops.Length} operands of which at least one is an arithmetic-expression"
+                + (rounded ? $" (the ROUNDED phrase makes each operand one, {Edition.Edition.CiteRuleFrom2002("§2002:13.16.51.2 SR5", "§2023:13.18.53.3 SR5", y2014: "§2014:13.18.53.2 SR5")})" : "")
+                + $", so each operand shall be enclosed in parentheses ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.51.2 SR7", "§2023:13.18.53.3 SR7", y2014: "§2014:13.18.53.2 SR7")}); "
+                + $"'{WrittenSource.Of(o)}' is not.");
     }
 
     /// <summary>⛔ THE ONE FORM CLASSIFIER OF A REPORT VALUE-CLAUSE OPERAND: the bare
