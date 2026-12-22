@@ -12,10 +12,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <remarks>
 /// <para>
 /// Diagnostics carry ISO citations, so they carry non-ASCII: <c>(ISO §2023:11.10.3 SR5–6)</c> holds U+00A7 and
-/// U+2013. The CLI never set <see cref="Console.OutputEncoding"/>, while <c>ProgramTable.RunMain</c> did — one
+/// U+2014. The CLI never set <see cref="Console.OutputEncoding"/>, while <c>ProgramTable.RunMain</c> did — one
 /// rule, two places it could be written, one of them written (<c>feedback_two_arm_dispatch</c>). On a default
 /// Windows console (cp437) the section sign therefore left the process as the single byte <c>0x15</c> — a
-/// control character in UTF-8 and in every Windows ANSI code page — and the en dash was best-fitted to
+/// control character in UTF-8 and in every Windows ANSI code page — and the em dash was best-fitted to
 /// <c>-</c>. Every citation in every CI log and every redirected capture was corrupted.
 /// </para>
 /// <para>
@@ -39,8 +39,8 @@ public sealed class CliDiagnosticEncodingTests
     /// <summary>U+00A7 SECTION SIGN as UTF-8. In cp437 it is the single byte 0x15.</summary>
     private static readonly byte[] SectionSignUtf8 = [0xC2, 0xA7];
 
-    /// <summary>U+2013 EN DASH as UTF-8. Best-fitted to '-' by every single-byte code page.</summary>
-    private static readonly byte[] EnDashUtf8 = [0xE2, 0x80, 0x93];
+    /// <summary>U+2014 EM DASH as UTF-8. An OEM code page such as cp437 best-fits it to '-'.</summary>
+    private static readonly byte[] EmDashUtf8 = [0xE2, 0x80, 0x94];
 
     /// <summary>⛔ THE INVARIANT: a diagnostic's non-ASCII characters reach a redirected stream as UTF-8,
     /// whatever the console code page is.</summary>
@@ -70,8 +70,8 @@ public sealed class CliDiagnosticEncodingTests
                 "the diagnostic's section sign did not reach redirected output as UTF-8 (C2 A7). The CLI is "
                 + "writing at the OS code page again — in cp437 U+00A7 is the single byte 0x15 (PB899).\n"
                 + $"bytes: {Hex(bytes)}");
-            Assert.True(bytes.AsSpan().IndexOf(EnDashUtf8) >= 0,
-                "the diagnostic's en dash did not reach redirected output as UTF-8 (E2 80 93) — a single-byte "
+            Assert.True(bytes.AsSpan().IndexOf(EmDashUtf8) >= 0,
+                "the diagnostic's em dash did not reach redirected output as UTF-8 (E2 80 94) — an OEM "
                 + $"code page best-fits it to '-' without error, which is the silent half of PB899.\nbytes: {Hex(bytes)}");
             Assert.DoesNotContain((byte)0x15, bytes);
         }
