@@ -2010,3 +2010,10 @@ WiseOwl.Cobol.Runtime.IBaseInterface
 WiseOwl.Cobol.Runtime.IBaseInterface.__FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.ConformanceClauses.InterfaceConformance.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.InterfaceStrongTypeRule.get -> string!
+WiseOwl.Cobol.Runtime.ActivationDescription.Aligned.get -> WiseOwl.Cobol.Runtime.AlignedIdentity
+WiseOwl.Cobol.Runtime.ActivationDescription.Aligned.init -> void
+WiseOwl.Cobol.Runtime.AlignedIdentity
+WiseOwl.Cobol.Runtime.AlignedIdentity.Absent = 0 -> WiseOwl.Cobol.Runtime.AlignedIdentity
+WiseOwl.Cobol.Runtime.AlignedIdentity.NotCompared = 2 -> WiseOwl.Cobol.Runtime.AlignedIdentity
+WiseOwl.Cobol.Runtime.AlignedIdentity.Specified = 1 -> WiseOwl.Cobol.Runtime.AlignedIdentity
+WiseOwl.Cobol.Runtime.ConformanceClauses.InterfaceClauses.get -> string!

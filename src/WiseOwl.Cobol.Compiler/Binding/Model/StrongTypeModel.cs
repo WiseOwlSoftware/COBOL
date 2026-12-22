@@ -254,7 +254,7 @@ public static class StrongTypeModel
     private static string EssentialCharacteristicsKey(DataItem x, List<DataItem> open, EditionInfo edition)
     {
         string entry = string.Create(CultureInfo.InvariantCulture,
-            $"{(x.IsAligned ? "A" : "-")}{(x.BlankWhenZero ? "B" : "-")}{(x.Justified ? "J" : "-")}{SynchronizedKey(x.Synchronized)}")
+            $"{(x.IsAligned && edition.ClauseIdentityComparesAligned ? "A" : "-")}{(x.BlankWhenZero ? "B" : "-")}{(x.Justified ? "J" : "-")}{SynchronizedKey(x.Synchronized)}")
             + (x.IsDynamicLength ? string.Create(CultureInfo.InvariantCulture, $"D{x.DynMaxSize}/{DynamicLengthStructure.KeyOf(x.DynStructure)}") : "");
         if (x.Pic is not { } p) return entry;
         string locale = p.LocaleEdit is { } le
@@ -482,10 +482,11 @@ public static class StrongTypeModel
 
     /// <summary>ISO §2023:8.5.3.1 — "Each pair of corresponding elementary items shall have the same ALIGNED, BLANK
     /// WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED, and USAGE clauses". The clause's own
-    /// eight-item list, one conjunct each; the PICTURE / SIGN / USAGE trio is answered by the analyzed profile
+    /// eight-item list, one conjunct each (§2002:8.5.3 and §2014:8.5.3 list no ALIGNED,
+    /// <see cref="EditionInfo.ClauseIdentityComparesAligned"/>); the PICTURE / SIGN / USAGE trio is answered by the analyzed profile
     /// (<see cref="PicInfo"/> IS the canonical PICTURE + USAGE + SIGN analysis).</summary>
     private static bool SameEssentialCharacteristics(DataItem x, DataItem y, Comparison within) =>
-        DescriptionClauses.AlignedOrDynamicLengthMismatch(x, y) is null       // ALIGNED §2023:13.18.1; DYNAMIC LENGTH
+        DescriptionClauses.AlignedOrDynamicLengthMismatch(x, y, within.Edition) is null   // ALIGNED §2023:13.18.1 (from COBOL-2023); DYNAMIC LENGTH
                                                                               //   §2023:13.18.19 with LIMIT + structure
         && x.BlankWhenZero == y.BlankWhenZero                                 // BLANK WHEN ZERO §2023:13.18.8
         && x.Justified == y.Justified                                         // JUSTIFIED      §2023:13.18.32

@@ -324,6 +324,7 @@ internal static class PrototypeSignatures
             // by ContentRestriction, so a key never reads a stamp and no identity depends on another — and by the type
             // declaration a typed one references (PointerType, as SameDescription compares it).
             _ => (d.AnyLength ? "ANY LENGTH " : "") + d.Category + " " + d.Clauses
+                 + (d.Aligned is AlignedIdentity.Specified ? " ALIGNED" : "")
                  + (d.PointerType is { } pointerType ? " POINTER-TYPE " + pointerType : "")
                  + (d.LocaleExternal is { } locale ? (d.LocaleFromLiteral ? " LOCALE L:" + locale : " LOCALE W:" + CobolNames.Fold(locale)) : ""),
         };

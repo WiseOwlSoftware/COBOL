@@ -30,8 +30,15 @@ public static class ActivationDescriptions
     /// PICTURE-less elementary item. An object reference carries its class facts from <paramref name="classes"/>, the
     /// group's class table (<see cref="ObjectReferenceFacts.SetOperand"/>), which §2023:9.3.6 match rule 6 and the
     /// SET conformance of §2023:14.8.2.3.3 / §2023:14.8.3.3 relate at run time; with no table it carries none.</summary>
-    public static ActivationDescription? Of(DataItem item, OoClassTable? classes, EditionInfo edition)
+    /// <param name="item">The data item described.</param>
+    /// <param name="classes">The group's class table, null for a reader that asks no class fact.</param>
+    /// <param name="edition">The edition whose clause lists and type equivalence the description is compared under.</param>
+    /// <param name="everyClause">True for an asker of "the same data description" (§2023:8.4.3.9.3 SR7, §2023:13.7.3 SR2), whose rule
+    /// lists no clauses, so that ALIGNED is stated and compared at every edition; false for the rules that list the clauses, which name
+    /// it from COBOL-2023 (<see cref="EditionInfo.ClauseIdentityComparesAligned"/>).</param>
+    public static ActivationDescription? Of(DataItem item, OoClassTable? classes, EditionInfo edition, bool everyClause = false)
     {
+        var aligned = AlignedOf(item, everyClause || edition.ClauseIdentityComparesAligned);
         if (StrongTypeModel.IsStrongGroup(item))
             // §2023:8.5.2.1: "Both the class and the category of a strongly-typed group item are the type-name specified in
             // the TYPE clause" — so match rule 3 c) needs the same type-name, and §2023:14.8.2.2 / §2023:14.8.3.2's "both shall be
@@ -64,7 +71,8 @@ public static class ActivationDescriptions
                 Category = item.GroupUsage is GroupUsage.Bit ? ActivationCategory.Boolean : ActivationCategory.National,
                 Usage = item.GroupUsage is GroupUsage.Bit ? nameof(Usage.Bit) : nameof(Usage.National),
                 Clauses = ClausesOf(item, asIf, picture.Key, Invariant(asIf.Length)),
-                ClausePhrases = PhrasesOf(item, asIf, picture.Phrases()),
+                ClausePhrases = PhrasesOf(item, asIf, picture.Phrases(), aligned),
+                Aligned = aligned,
                 AnyLengthClauses = ClausesAtAnyLength(item, asIf, symbol),
                 Positions = asIf.Length,
                 Table16 = Table16Operand.Of(item).Heading,
@@ -122,7 +130,7 @@ public static class ActivationDescriptions
                 ObjectInterfaces = Folded(facts?.Interfaces),
             };
         }
-        var (clauses, phrases) = ElementaryClauses(item, edition);
+        var (clauses, phrases) = ElementaryClauses(item, edition, aligned);
         return new ActivationDescription
         {
             Shape = ActivationShape.Elementary,
@@ -133,6 +141,7 @@ public static class ActivationDescriptions
             Usage = UsageFamilies.Representation(p.Usage).ToString(),
             Clauses = clauses,
             ClausePhrases = phrases,
+            Aligned = aligned,
             ContentRestriction = ContentRestrictionOf(item, p, clauses),
             PointerType = PointerTypeOf(item, p, clauses, edition),
             AnyLength = item.IsAnyLength,
@@ -178,7 +187,7 @@ public static class ActivationDescriptions
             Category = ActivationCategory.Alphanumeric,
             Usage = nameof(Usage.Display),
             Clauses = ClausesOf(item, asIf, picture.Key, Invariant(length)),
-            ClausePhrases = PhrasesOf(item, asIf, picture.Phrases()),
+            ClausePhrases = PhrasesOf(item, asIf, picture.Phrases(), AlignedIdentity.Absent),
             AnyLengthClauses = ClausesAtAnyLength(item, asIf, "X"),
             Positions = length,
         };
@@ -393,7 +402,8 @@ public static class ActivationDescriptions
         d with { Optional = optional, ByValue = byValue };
 
     /// <summary>⛔ ISO §2023:9.3.6 match rule 3 e)'s identity of an elementary item — "the same ALIGNED, ANY LENGTH, BLANK
-    /// WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses", with 3 e) 1. (currency strings) and 2.
+    /// WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses", the ALIGNED clause apart
+    /// (<see cref="ActivationDescription.Aligned"/>, which the editions list differently), with 3 e) 1. (currency strings) and 2.
     /// (DECIMAL-POINT IS COMMA) carried by the PICTURE clause's ONE identity (<see cref="PictureClauseIdentity"/>) and
     /// 3. a. (the LOCALE phrase's SIZE) here, 3. b. (its external identification) in
     /// <see cref="ActivationDescription.LocaleExternal"/>. Every relation reads these facts here and nowhere else (the
@@ -402,7 +412,8 @@ public static class ActivationDescriptions
     /// <c>PictureClauseIdentityDriftTests.ActivationMatch_AgreesWithThePairModeRelation_OverEveryElementaryPair</c>. A
     /// class pointer's USAGE clause carries its TO phrase, by what it names: a data-pointer's type identity, a program- or
     /// function-pointer's prototype.</summary>
-    public static (string Clauses, string[] Phrases) ElementaryClauses(DataItem item, EditionInfo edition)
+    public static (string Clauses, string[] Phrases) ElementaryClauses(DataItem item, EditionInfo edition,
+        AlignedIdentity aligned = AlignedIdentity.Absent)
     {
         var p = item.Pic!;
         if (p.Category is PicCategory.Pointer)
@@ -413,12 +424,21 @@ public static class ActivationDescriptions
         if (p.Category is PicCategory.ProgramPointer or PicCategory.FunctionPointer)
             return (PrototypeSignatures.NamedRestriction(item) ?? ActivationDescription.Unrestricted,
                 [PointerPhrase(p.Usage, p.RestrictedPrototypeName is { } prototype ? "TO " + prototype : null)]);
-        string[] phrases = PhrasesOf(item, p, p.Clause?.Phrases() ?? []);
+        string[] phrases = PhrasesOf(item, p, p.Clause?.Phrases() ?? [], aligned);
         // An ANY LENGTH item's one-symbol picture has no length of its own (§2023:13.18.2.3 SR1).
         return item.IsAnyLength
             ? (ClausesAtAnyLength(item, p, p.Clause?.CharacterString ?? ""), phrases)
             : (ClausesOf(item, p, p.Clause?.Key ?? "", Invariant(p.Length)), phrases);
     }
+
+    /// <summary>The ALIGNED clause of <paramref name="item"/> as a rule compares it (kb/Work PB7701): only an item of usage bit, or a
+    /// bit group, may be described with it (§2023:13.18.1.3 SR1), so every other item is described without it, and one of usage bit
+    /// compiled where the rule does not list the clause (<paramref name="compared"/> false) is not compared by it, whichever
+    /// edition compiled the item opposite it.</summary>
+    private static AlignedIdentity AlignedOf(DataItem item, bool compared) =>
+        item.GroupUsage is not GroupUsage.Bit && item.Pic is not { Usage: Usage.Bit } ? AlignedIdentity.Absent
+        : !compared ? AlignedIdentity.NotCompared
+        : item.IsAligned ? AlignedIdentity.Specified : AlignedIdentity.Absent;
 
     private static string Invariant(int n) => n.ToString(CultureInfo.InvariantCulture);
 
@@ -450,18 +470,18 @@ public static class ActivationDescriptions
         return string.Create(CultureInfo.InvariantCulture,
             $"USAGE {UsageFamilies.Representation(p.Usage)}|SIGN {(p.Signed ? "S" : "U")} {p.SignKind}|DIGITS {p.Digits}.{p.Scale}|LENGTH {length}"
             + $"|{(item.BlankWhenZero ? "BLANK WHEN ZERO" : "-")}|{(item.Justified ? "JUSTIFIED" : "-")}"
-            + $"|{(item.IsAligned ? "ALIGNED" : "-")}{dynamic}|PICTURE {picture}{locale}");
+            + $"{dynamic}|PICTURE {picture}{locale}");
     }
 
     /// <summary>⛔ The reader's spelling of the clauses <see cref="ClausesOf"/> keys, one phrase per clause
     /// (<see cref="ActivationDescription.ClausePhrases"/>): the PICTURE clause's phrases (<paramref name="picture"/>,
     /// <see cref="PictureClauseIdentity.Phrases"/>), then ANY LENGTH, USAGE, a SIGN clause that is not the default
     /// trailing embedded sign, BLANK WHEN ZERO, JUSTIFIED, ALIGNED, DYNAMIC LENGTH and the PICTURE clause's LOCALE
-    /// phrase — every clause the key holds, so two descriptions whose keys differ name the clause they differ in. Two
+    /// phrase — every clause the key holds and an ALIGNED clause that is compared (<paramref name="aligned"/>), so two descriptions whose keys differ name the clause they differ in. Two
     /// facts are named by presence only: an EDITING phrase's rules and a LOCALE phrase's own picture, so a pair that
     /// differs only there names no clause and its refusal cites the rule alone. Built beside the key from the same
     /// item, never parsed back out of it.</summary>
-    private static string[] PhrasesOf(DataItem item, PicInfo p, IEnumerable<string> picture)
+    private static string[] PhrasesOf(DataItem item, PicInfo p, IEnumerable<string> picture, AlignedIdentity aligned)
     {
         List<string> phrases = [.. picture];
         if (item.IsAnyLength) phrases.Add("ANY LENGTH");
@@ -469,7 +489,7 @@ public static class ActivationDescriptions
         if (p.Signed && SignPhrase(p.SignKind) is { } sign) phrases.Add(sign);
         if (item.BlankWhenZero) phrases.Add("BLANK WHEN ZERO");
         if (item.Justified) phrases.Add("JUSTIFIED");
-        if (item.IsAligned) phrases.Add("ALIGNED");
+        if (aligned is AlignedIdentity.Specified) phrases.Add("ALIGNED");
         if (item.IsDynamicLength)
             phrases.Add("DYNAMIC LENGTH" + (item.DynStructure?.Name is { } structure ? " " + structure : "")
                 + (item.DynMaxSize != CobolDynString.MaxLength ? " LIMIT " + Invariant(item.DynMaxSize) : ""));
