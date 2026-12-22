@@ -220,7 +220,8 @@ the declaration) and each copy the rest: SR4 of VALIDATE-STATUS, a name outside 
 source was refused is refused without a second message.
 
 **VALIDATE-STATUS (stage five).** `ValidateBinder.ScreenStatus` asks each clause's syntax rules once per entry (SR1 by the MOVE statement's own
-screen, SR2, SR3, the ON phrase's duplicate stage; `ScreenStatusTarget` SR5 to SR8), and `ScreenStatusOperands` asks SR4 (some VALIDATE statement
+screen, SR2, SR3, the ON phrase's duplicate stage; `ScreenStatusTarget` SR5 to SR8 and, of a level 66 entry, SR4: VALIDATE may not reference one,
+§2023:14.9.50.3 SR4, and it is subordinate to nothing, §2023:8.5.1.3.2), and `ScreenStatusOperands` asks SR4 (some VALIDATE statement
 of the compilation group reaches identifier-2) once the procedure divisions are bound. Each statement binds, per entry of the operand with
 the clause, one `ValidateStatusMark` per identifier-2 that is an element of the operand (`BoundValidate.Statuses`); the emitter runs them after
 the exception conditions are raised (GR6e: the indicators are complete when stage five starts). An indicator is NotProcessed (-1), NotAnElement
