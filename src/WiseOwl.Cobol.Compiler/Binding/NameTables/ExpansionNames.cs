@@ -55,6 +55,20 @@ internal sealed class ExpansionNames
     internal OoExpansion.Skeleton? WrittenSkeleton(ParserRuleContext? word) =>
         word is null || _skeletons.Count == 0 ? null : _skeletons.GetValueOrDefault(NameKeys.Key(word.GetText()));
 
+    /// <summary>The parameterized definition a class-specifier or interface-specifier of <paramref name="word"/> names: the written one
+    /// externalized <paramref name="externalized"/> when the specifier writes that literal (§2023:12.3.8.3 SR6 a) and SR9 a) ask for
+    /// information about the literal, §2023:12.3.8.4 GR2), else the one of that name; or null.</summary>
+    internal OoExpansion.Skeleton? SpecifiedSkeleton(string word, string? externalized) =>
+        _skeletons.Count == 0 ? null
+        : externalized is null ? _skeletons.GetValueOrDefault(NameKeys.Key(word))
+        : _skeletons.Values.FirstOrDefault(s => s.Source is { } source && Runtime.ExternalizedNames.Same(source.Identity, externalized));
+
+    /// <summary>Whether a specifier of <paramref name="word"/>, writing the literal <paramref name="externalized"/> or none, names a
+    /// parameterized definition: a written one (<see cref="SpecifiedSkeleton"/>), or one an EXPANDS phrase read from the repository through
+    /// this specifier.</summary>
+    internal bool SpecifiesParameterized(string word, string? externalized) =>
+        SpecifiedSkeleton(word, externalized) is not null || (_importedSkeletons.Count != 0 && _importedSkeletons.ContainsKey(NameKeys.Key(word)));
+
     /// <summary>The written parameterized definitions, in the order declared.</summary>
     internal IEnumerable<OoExpansion.Skeleton> WrittenSkeletons => _skeletons.Values;
 

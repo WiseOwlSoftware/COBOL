@@ -671,8 +671,9 @@ public static class DiagnosticCatalog
         + "group defines, and the standard class BASE, are in it). For a program, ISO §2023:12.3.8.3 syntax rule 14 requires literal-3, or program-prototype-name-1, to be \"the name of a program "
         + "prototype specified in this compilation group\", \"the name of a program definition specified previously in this "
         + "compilation group\" or \"the name of a program for which information exists in the external repository\"; syntax "
-        + "rule 10 states the same three alternatives for a function, and a function is also reached by the user-function-name "
-        + "its definition declares (§2023:8.4.6.7, determination D-R3). A definition that FOLLOWS the paragraph is none of them. "
+        + "rule 10 states the same three alternatives for a function, of literal-5 when the specifier writes one and of the word "
+        + "otherwise, and a specifier without a literal also reaches a function by the user-function-name its definition declares "
+        + "(§2023:8.4.6.7, determination D-R3). A definition that FOLLOWS the paragraph is none of them. "
         + "WiseOwl COBOL's external repository is the compiled assemblies of the --repository directories (by default the "
         + "output directory) and the --reference files, searched in that order; the message names every place searched.",
         "ISO §2023:12.3.8.3 SR14 / SR10 / SR6",

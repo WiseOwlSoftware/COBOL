@@ -47,7 +47,7 @@ public sealed partial class DataBinder
         // undeclared-prototype diagnostic rather than silently activating the declared word), but the word IS declared by
         // the paragraph: it is remembered apart, so that diagnostic never calls it undeclared.
         if (BindSpecifierExternalizedName(re, "PROGRAM", name, "literal-3") is { } externalized)
-            Symbols.Prototypes.DeclareProgramSpecifier(new ProgramSpecifier(name, externalized, re));
+            Symbols.Prototypes.DeclareProgramSpecifier(new ProgramSpecifier(name, externalized, re.externalizedNamePhrase() is not null, re));
         else
         {
             Symbols.Prototypes.RefuseProgramSpecifier(name, ProgramSpecifierRefusal.Literal3, re);
