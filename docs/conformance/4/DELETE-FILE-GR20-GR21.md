@@ -12,3 +12,12 @@ order: 14
 > non-'0x' status: EC per §2023:9.1.13.1 set when enabled, then ON EXCEPTION as the handler, else exception
 > processing) and GR21 as the successful case (NOT ON EXCEPTION; ON EXCEPTION ignored) — the reading every
 > surveyed implementation takes. Pinned by `2023/pb141_delete_file_ec` and `2023/pb140_delete_file_gate`.
+>
+> **A successful DELETE FILE that raises EC-I-O-WARNING ('05', the file is absent; §2023:14.9.10.4 GR14).** §2023:9.1.13.1
+> says, for a status whose first digit is 0 as for every other: "If the statement is a DELETE FILE statement with the ON
+> EXCEPTION phrase specified, then the only exception processing statements to be executed are those specified within the ON
+> EXCEPTION phrase." So with an ON EXCEPTION phrase written, no USE declarative and no WHEN phrase runs; the exception
+> condition is set when its checking is enabled, and control goes to NOT ON EXCEPTION (GR21 b), the ON EXCEPTION phrase being
+> ignored. With no ON EXCEPTION phrase the declarative or WHEN phrase runs, and once it has, NOT ON EXCEPTION does not
+> (§2023:14.6.13.1.4 items 2 and 3). Pinned by `conformance:cases/9.1.13-I-O-status/GR-9_1_13_1-p5` and the
+> `pb3237_delete_file_*` cases of `conformance:cases/14.9.10-DELETE`.
