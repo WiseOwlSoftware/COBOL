@@ -1467,33 +1467,19 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// whose data-name-1 carries a <see cref="PositionEvaluated"/> position, its ancestors (a group holding it is variable-length,
     /// §2002:13.16.36.3 GR8) and its descendants (a table element is located through the count, GR7). A statement that references one
     /// evaluates operands it did not write and takes the activation site (<c>ReferenceResolver</c>'s chokepoint). Filled by the
-    /// procedure phase of the clause operands.</summary>
+    /// procedure phase of the clause operands; a containing program's table is <see cref="IsUnderContainerTableEvaluatedAtReference"/>'s.</summary>
     internal HashSet<DataItem> EvaluatedOdoItems { get; } = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>The occurs-depending table <paramref name="item"/> lies under or over (or is) when the table is described in a containing
-    /// program and its data-name-1 subscript is one the procedure phase reads (<see cref="ClauseOccurrence.ReadByProcedurePhase"/>); null
-    /// otherwise. A reference to such an item from this program is not yet built (<see cref="ReportContainedEvaluatedSubscript"/>).</summary>
-    internal DataItem? ContainerTableEvaluatedAtReference(DataItem item)
+    /// <summary>Whether <paramref name="item"/> lies under or over, or is, an occurs-depending table described in a containing program whose
+    /// data-name-1 subscript the procedure phase reads (<see cref="ClauseOccurrence.ReadByProcedurePhase"/>): a reference to it evaluates the
+    /// subscript in a member of that program's class (<see cref="GlobalClauseOccurrences"/>).</summary>
+    internal bool IsUnderContainerTableEvaluatedAtReference(DataItem item)
     {
-        if (!IsDescribedInContainer(item)) return null;
+        if (!IsDescribedInContainer(item)) return false;
         for (var n = item; n is not null; n = n.Parent)
-            if (n.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true }) return n;
-        return DataItem.SelfAndDescendantsOf(item).FirstOrDefault(d => d.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true });
+            if (n.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true }) return true;
+        return DataItem.SelfAndDescendantsOf(item).Any(d => d.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true });
     }
-
-    /// <summary>⛔ COBOL0899 FOR A CONTAINED PROGRAM'S REFERENCE TO A CONTAINER'S CLAUSE WHOSE SUBSCRIPT THE PROCEDURE PHASE READS (kb/Work
-    /// PB7670). Such a subscript (a function, a division, a power, or an item of a record held in a storage cell) is evaluated by a member of
-    /// the class of the program that declares the clause (<c>Lowering.Emit.ClauseSubscriptMembers</c>), and a contained program's class
-    /// cannot call it. <paramref name="subject"/> is the reference as written, <paramref name="what"/> the GLOBAL entry it reaches,
-    /// <paramref name="kind"/> what the containing program declares.</summary>
-    internal void ReportContainedEvaluatedSubscript(string subject, string what, string kind) =>
-        Edition.Error(DiagnosticCatalog.ReferenceShapeNotImplemented,
-            $"{subject}: {what} is GLOBAL in a containing program, and its clause subscripts an operand with a function, a division, "
-            + "a power, or an item of a record held in a storage cell; WiseOwl COBOL evaluates such a subscript in the program that declares "
-            + $"the {kind}, and not yet from a contained program (kb/Work PB7670). The reference is legal ("
-            + Edition.Edition.CiteRule("§1985:X.1.3.8.2 GR3", "§2023:8.4.2.3.2", y2002: "§2002:8.4.1.2.1", y2014: "§2014:8.4.1.2.1")
-            + "). Compute the subscript into a data item and subscript the operand with it, or make the reference in the program that "
-            + $"declares the {kind}.");
 
     /// <summary>COBOL0899 for a clause operand's subscript the compiler evaluates through a statement temporary.</summary>
     internal void ReportClauseSubscriptNeedsTemporary(string face, Core.DataReferenceContext written) =>

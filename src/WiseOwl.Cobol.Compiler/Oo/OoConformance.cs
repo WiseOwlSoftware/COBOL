@@ -173,6 +173,9 @@ public static class OoConformance
         void Check(OoClassSymbol cls, IReadOnlyList<OoInterfaceSymbol> closure, bool factory)
         {
             string side = factory ? "factory " : "";
+            // The interfaces this class's own IMPLEMENTS clause brings in: its superclasses' are implemented in their types, whose
+            // members call the object's override.
+            var listed = (factory ? cls.FactoryImplements : cls.Implements).SelectMany(i => i.InheritedClosure(includeSelf: true)).ToHashSet();
             foreach (var iface in closure)
                 foreach (var proto in table.Names.AllPrototypes(iface))
                 {
@@ -202,17 +205,20 @@ public static class OoConformance
                             conforms = false;
                             edition.Error(DiagnosticCatalog.InterfaceNotImplemented, $"class '{cls.DisplayName}', method '{impl.SourceName}': {err}");
                         }
+                    // An inherited prototype is adapted where the closure reaches the interface that declares its member.
+                    if (!conforms || table.IsSkeleton(cls)   // nothing emits a skeleton, so it has no adapter to emit
+                        || !listed.Contains(iface) || !ReferenceEquals(iface.Presenting(proto), iface)) continue;
                     // Conformant-but-covariant RETURNING: C# needs the explicit-implementation adapter — a question about
                     // the two C# TYPES the returns project to, not about their COBOL descriptions: two ACTIVE-CLASS
                     // returns have the same description whatever classes they were written in (the pair rule is
                     // MethodConformanceMismatches's) yet project to different types (the class's own, the prototype's
                     // owner-less CobolObject).
-                    if (conforms
-                        && !table.IsSkeleton(cls)   // nothing emits a skeleton, so it has no adapter to emit
-                        && impl.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } rp
+                    bool covariant = impl.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } rp
                         && proto.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } prp
-                        && rp.Carrier != prp.Carrier)
-                        adapters.Add(new AdapterPair(iface, proto, impl, factory));
+                        && rp.Carrier != prp.Carrier;
+                    // Two names fixed by built assemblies (OoMethodSymbol.HasFixedClrName) may differ; every other pair shares its slot's.
+                    if (covariant || impl.ClrName != proto.ClrName)
+                        adapters.Add(new AdapterPair(cls, iface, proto, impl, factory));
                 }
         }
     }

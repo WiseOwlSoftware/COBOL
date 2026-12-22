@@ -1120,6 +1120,119 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
+    /// <summary>§2023:16.2: BASE "shall be described with an IMPLEMENTS clause that references the interface defined here", so an
+    /// object of a class another group compiled is an object of BaseInterface in this one, through INHERITS FROM BASE (P2104Y) or
+    /// through its own IMPLEMENTS clause (P2104Z, whose superclass, compiled apart, defines a method of the name), and a library's
+    /// description naming the interface is the caller's (kb/Work PB7686).</summary>
+    [Fact]
+    public void TheInterfacesOfTheStandardClass_AreOneAcrossAssemblies()
+    {
+        WithDirectory("base-interface", dir =>
+        {
+            Assert.True(Compile(dir, "P2104Y", """
+                IDENTIFICATION DIVISION.
+                CLASS-ID. P2104Y INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE
+                    INTERFACE BaseInterface.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. MYSELF.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 R USAGE OBJECT REFERENCE BaseInterface.
+                PROCEDURE DIVISION RETURNING R.
+                    SET R TO SELF.
+                END METHOD MYSELF.
+                END OBJECT.
+                END CLASS P2104Y.
+                """) is { Success: true });
+            Assert.True(Compile(dir, "P2104X", """
+                IDENTIFICATION DIVISION.
+                CLASS-ID. P2104X.
+                FACTORY.
+                PROCEDURE DIVISION.
+                METHOD-ID. FactoryObject.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 F USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+                PROCEDURE DIVISION RETURNING F.
+                    DISPLAY "X FACTORYOBJECT"
+                    SET F TO SELF.
+                END METHOD FactoryObject.
+                END FACTORY.
+                END CLASS P2104X.
+                """) is { Success: true });
+            var r = Compile(dir, "P2104Q", """
+                IDENTIFICATION DIVISION.
+                CLASS-ID. P2104Z INHERITS FROM P2104X.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P2104X
+                    INTERFACE BaseInterface.
+                FACTORY. IMPLEMENTS BaseInterface.
+                PROCEDURE DIVISION.
+                END FACTORY.
+                END CLASS P2104Z.
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. P2104Q.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P2104Y
+                    CLASS P2104Z
+                    INTERFACE BaseInterface.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 Y USAGE OBJECT REFERENCE P2104Y.
+                01 B USAGE OBJECT REFERENCE BaseInterface.
+                01 U USAGE OBJECT REFERENCE.
+                PROCEDURE DIVISION.
+                    INVOKE P2104Y "New" RETURNING Y
+                    INVOKE Y "MYSELF" RETURNING B
+                    IF B = Y DISPLAY "SAME" END-IF
+                    INVOKE B "FactoryObject" RETURNING U
+                    IF U NOT = NULL DISPLAY "Y FACTORY" END-IF
+                    SET B TO P2104Z
+                    INVOKE B "FactoryObject" RETURNING U
+                    IF U = B DISPLAY "Z FACTORY" END-IF
+                    GOBACK.
+                END PROGRAM P2104Q.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P2104Q.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal("SAME\nY FACTORY\nX FACTORYOBJECT\nZ FACTORY", stdout.ReplaceLineEndings("\n").TrimEnd());
+        });
+    }
+
+    /// <summary>§2023:8.4.6.4: an interface-name is referenced only where the REPOSITORY paragraph declares it. The refusal names
+    /// BASE's interface and the specifier to add, as it does for the class BASE.</summary>
+    [Fact]
+    public void AStandardInterfaceNotDeclared_IsNamedAsOne()
+    {
+        WithDirectory("base-interface-undeclared", dir =>
+        {
+            var r = Compile(dir, "P2104R", """
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. P2104R.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 B USAGE OBJECT REFERENCE BaseInterface.
+                PROCEDURE DIVISION.
+                    GOBACK.
+                END PROGRAM P2104R.
+                """);
+            Assert.False(r.Success);
+            string error = Assert.Single(r.Errors);
+            Assert.Contains("COBOL0813", error, StringComparison.Ordinal);
+            Assert.Contains("add `INTERFACE BaseInterface` to the REPOSITORY paragraph", error, StringComparison.Ordinal);
+        });
+    }
+
     [Fact]   // SR16: a PROPERTY specifier needs a property of the classes and interfaces declared in its own REPOSITORY paragraph.
     public void APropertySpecifierNoClassOfItsParagraphHas_IsRepo1()
     {

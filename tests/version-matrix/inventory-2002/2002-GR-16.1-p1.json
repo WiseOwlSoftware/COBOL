@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-16.1-p1",
+ "rule-digest": "11e3e19c0c0f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoStandardClasses.cs#OoStandardClasses.BuildInterface; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#IBaseInterface; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#IBaseFactoryInterface",
+ "test-ref": "conformance:cases/16.1@2002-BASE-class/pb7686_base_interfaces; conformance:cases/16.1@2002-BASE-class/pb7686_interfaces_beside_base",
+ "notes": "§2002:16.1 p1 prints BaseFactoryInterface (New) and BaseInterface (FactoryObject) and has BASE described with an IMPLEMENTS clause that references them. kb/Work PB7686: BASE's two halves implement two built-in interfaces that a REPOSITORY interface-specifier finds. pb7686_base_interfaces names both in a program that defines neither: an object of a class that inherits BASE is SET to a BaseInterface reference and its factory object to a BaseFactoryInterface one, and FactoryObject and New run through them. pb7686_interfaces_beside_base implements and inherits BaseInterface in user definitions."
+}

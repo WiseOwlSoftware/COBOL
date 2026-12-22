@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering;
@@ -76,7 +77,7 @@ internal sealed class UnitEmitters
 
     public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
         DispatchState dispatchState, EcState ecState, OoEmitter oo,
-        Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
+        Dictionary<PositionEvaluated, MethodRef> clauseSubscriptMembers, Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
         IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
         IReadOnlyList<DataItem>? classRegisters = null)
     {
@@ -125,7 +126,7 @@ internal sealed class UnitEmitters
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
         Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
         ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
-        ClauseSubscripts = new ClauseSubscriptMembers(Ctx, Statements);   // a clause operand's evaluated subscript, a member of the class
+        ClauseSubscripts = new ClauseSubscriptMembers(Ctx, Statements, clauseSubscriptMembers);   // a clause operand's evaluated subscript, a member of the class
         if (Ctx.Tree is { } tree) tree.Places.EvaluatedPosition = ClauseSubscripts.Call;
         ClassRefs = new ProgramClassRefs(dispatchState);
         DebugRunner = new DebugRunnerEmitter(Ctx, ClassRefs);

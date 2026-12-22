@@ -74,6 +74,8 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// point" (§2023:14.9.25.4 GR6 d 3 b). The digits are those of the operand the rule treats "as if it were an unsigned
     /// integer", aligned by decimal point: <c>ALL "12"</c> into <c>PIC 9(3)V99</c> is the integer 12121 and holds 121.00.
     /// §2002:G.1 item 2 states the result: ALL "9" into <c>PIC 99V99</c> gives "99.00 and not 99.99".</item>
+    /// <item>A floating-point receiver, at every edition: its description gives no digit count, so the integer has as many digits as every integer of that length is
+    /// held exactly (<see cref="PicInfo.FloatIntegerDigits"/>; docs/conformance/3.10): <c>ALL "5"</c> into FLOAT-SHORT is 5555555.</item>
     /// </list>
     /// A numeric-edited receiver is EDITED in both (§2023:14.9.25.4 GR6), through the numeric arm that edits a numeric sender
     /// - the image of the repeated characters was never an edited value. Up to 18 digit positions fold to a native
@@ -95,7 +97,8 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         if (target.OperandPic is not { } pic || MoveClassifier.FillNumberDigits(source, target) is not { } literal) return null;
         bool level1985 = !DialectBehaviors.IsActive(DialectBehavior.FillNumberSpansReceiverDigits, ctx.Data.DialectLevel);
         bool edited = pic.Category is PicCategory.NumericEdited;
-        int width = level1985
+        int width = pic.IsFloat ? pic.FloatIntegerDigits
+            : level1985
             ? edited ? pic.Length : pic.ZonedWidth
             : pic.IsFloatEdited ? pic.FloatSignificandDigits()
             : edited ? pic.DigitPositions : pic.Digits;
@@ -370,7 +373,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         // (NumericRenderer.FloatCarrier) and re-encodes only the receiver's endianness, which is the one change GR6 c) permits.
         if (source is BoundFieldOperand { Place: var sendingPlace } && sendingPlace.Item.Pic is { IsFloat: true } sp && sp.Usage == pic.Usage)
             return StorageForm(NumericRenderer.FloatCarrier(Tree.Places, sendingPlace, SendingRef.SameUsageMove), target, receiverProfile);
-        NumX value = num.AsNum(source, ReceiverContext.None, SendingRef.MoveToNumeric);
+        NumX value = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.None, SendingRef.MoveToNumeric);
         // §2023:14.9.25.4 GR6d.4a: "If the algebraic value of the sending operand is farther from zero than is permitted by the usage specifications of the receiving
         // data item, the EC-DATA-OVERFLOW exception condition is set to exist" — a FATAL condition (Table 13), MOVE-only. THE TEST IS ON THE ALGEBRAIC VALUE, so a
         // decimal sender is handed over WHOLE (an SDIDI reaches ±9.999…E+6144 and collapses to ±Infinity in ToDouble). A non-decimal sender cannot exceed binary64

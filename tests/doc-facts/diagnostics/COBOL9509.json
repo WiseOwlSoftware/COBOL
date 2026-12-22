@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9509",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "unknown-compiler-directive",
+      "severity": "error",
+      "title": "The word after the compiler directive indicator >> is not the word of a compiler directive. A directive is \"composed of compiler-directive words, system-names, and user-defined words as specified in the syntax of each directive\", and the word IMP is reserved for an implementor-defined directive, of which WiseOwl COBOL has none.",
+      "rule": "ISO §2023:7.3.3 SR6, SR9",
+      "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
+    }
+  ]
+}

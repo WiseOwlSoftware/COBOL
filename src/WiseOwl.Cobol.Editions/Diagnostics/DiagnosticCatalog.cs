@@ -1901,6 +1901,16 @@ public static class DiagnosticCatalog
         + "violated phrase.",
         "ISO §2023:7.3.16.2 / §2023:7.3.16.3 SR7 / §2023:7.3.13.2 / §2023:7.3.13.3 SR9",
         No1985Rule: No1985Directive);
+    /// <summary>COBOL9509 — the word after the compiler directive indicator names no compiler directive: a misspelled one, or IMP,
+    /// which §2023:7.3.3 SR9 reserves for the implementor and WiseOwl COBOL defines no directive for (Annex A.1 item 30).
+    /// <c>ConditionalCompilationProcessor</c> is its only reporter, on a line of a compiled branch at an edition that has directives, and consumes the line.</summary>
+    public static readonly DiagnosticDescriptor UnknownCompilerDirective = new(
+        "COBOL9509", "unknown-compiler-directive", DiagnosticSeverity.Error,
+        "The word after the compiler directive indicator >> is not the word of a compiler directive. A directive is \"composed of "
+        + "compiler-directive words, system-names, and user-defined words as specified in the syntax of each directive\", and the "
+        + "word IMP is reserved for an implementor-defined directive, of which WiseOwl COBOL has none.",
+        "ISO §2023:7.3.3 SR6, SR9",
+        No1985Rule: No1985Directive);
     /// <summary>COBOL2650 — a compilation-variable-name is a compiler-directive word: the name of a
     /// DEFINE directive or of a defined condition. <c>CompilerDirectiveWords</c> is the one §2023:8.12 representation and
     /// the DEFINE arm of <c>ConditionalCompilationProcessor</c> and the defined-condition evaluation are its callers.</summary>
@@ -3806,14 +3816,16 @@ public static class DiagnosticCatalog
         "ISO §2023:9.1.20",
         No1985Rule: "§1985:XI.4.2.3 SR2 places a RELEASE within the range of a SORT statement's input procedure, which COBOL7081 reports");
 
-    /// <summary>COBOL7486 — at COBOL-85 an IF statement that has the END-IF phrase also has the NEXT SENTENCE phrase.
-    /// §1985:VI.6.16.3 SR3: "If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified." The rule is
-    /// 1985's alone (2002, 2014 and 2023 print none), asked by <c>VersionConformancePass.VisitIfStatement</c>.</summary>
+    /// <summary>COBOL7486 — an IF statement that has the END-IF phrase also has the NEXT SENTENCE phrase. §1985:VI.6.16.3 SR3: "If
+    /// the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified." From 2002 the general formats say it: only
+    /// Format 2 (historic) takes NEXT SENTENCE, and it has no END-IF (§2002:14.8.18.1, §2014:14.9.18.1, §2023:14.9.19.2). Asked by
+    /// <c>VersionConformancePass.VisitIfStatement</c>.</summary>
     public static readonly DiagnosticDescriptor NextSentenceWithEndIf = new(
         "COBOL7486", "next-sentence-with-end-if", DiagnosticSeverity.Error,
-        "An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase. "
-        + "\"If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified.\" (§1985:VI.6.16.3 SR3)",
-        "§1985:VI.6.16.3 SR3");
+        "An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase. Only the historic format of the IF statement "
+        + "takes NEXT SENTENCE, and it has no END-IF.",
+        "ISO §2023:14.9.19.2",
+        Rule1985: "§1985:VI.6.16.3 SR3");
 
     /// <summary>COBOL7624 — at COBOL-85 the computer-name of the SOURCE-COMPUTER or OBJECT-COMPUTER paragraph is one of this
     /// implementation's implementor-names: a row of the one registry of them, <c>ImplementorNameRegistry</c>
@@ -10124,9 +10136,10 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor PrototypeDefinitionSignatureMismatch = new(
         "COBOL1513", "prototype-definition-signature-mismatch", DiagnosticSeverity.Error,
         "A function or program prototype and its definition share an externalized name but not a signature: the USING "
-        + "formals (count, BY REFERENCE or BY VALUE, OPTIONAL, description) or the RETURNING item differ. §2023:10.6.2 requires "
-        + "the signatures of the two compilation units to be the same.",
-        "ISO §2023:10.6.2 SR2, SR3; §2023:13.7.3 SR2",
+        + "formals (count, BY REFERENCE or BY VALUE, OPTIONAL, description), the RETURNING item, the RAISING phrase, the "
+        + "DECIMAL-POINT IS COMMA clause or the currency symbols differ. §2023:10.6.2 requires the signatures of the two "
+        + "compilation units to be the same, and §2023:8.13 lists what a signature holds.",
+        "ISO §2023:10.6.2 SR2, SR3; §2023:8.13; §2023:13.7.3 SR2",
         No1985Rule: No1985Function);
 
     /// <summary>COBOL1514 — convert function rule.</summary>

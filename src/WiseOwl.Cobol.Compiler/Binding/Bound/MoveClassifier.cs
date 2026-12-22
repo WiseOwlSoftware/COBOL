@@ -363,7 +363,7 @@ public static class MoveClassifier
 
     /// <summary>⛔ THE ONE "A FILL SENDS A NUMBER" PREDICATE: a digit-only <c>ALL "literal"</c> into a numeric
     /// or numeric-edited receiver at every edition, and a figurative constant whose character is a digit
-    /// (<see cref="FillDigit"/>) into one that is not floating-point. Asked by <see cref="Kind"/>
+    /// (<see cref="FillDigit"/>) into the same receivers. Asked by <see cref="Kind"/>
     /// (<see cref="MoveKind.FillNumber"/>) and by the code generator's rendering of the number, so the bound tree and the
     /// generated code cannot disagree about which store converts.</summary>
     public static bool SendsNumber(BoundOperand source, DataItem receiver) => FillNumberDigits(source, receiver) is not null;
@@ -372,10 +372,10 @@ public static class MoveClassifier
     /// rendering read one switch): a digit-only <c>ALL "literal"</c>'s literal, or a figurative's <see cref="FillDigit"/>; null
     /// when the fill sends no number to <paramref name="receiver"/>.</summary>
     public static string? FillNumberDigits(BoundOperand source, DataItem receiver) =>
-        receiver.OperandPic is { Category: PicCategory.Numeric or PicCategory.NumericEdited } pic ? source switch
+        receiver.OperandPic is { Category: PicCategory.Numeric or PicCategory.NumericEdited } ? source switch
         {
             BoundAllLiteral { IsDigitOnly: true } all => all.Literal,
-            BoundFigurative f when !pic.IsFloat && !pic.IsFloatEdited && FillDigit(f, receiver) is { } digit => digit.ToString(),
+            BoundFigurative f when FillDigit(f, receiver) is { } digit => digit.ToString(),
             _ => null,
         } : null;
 

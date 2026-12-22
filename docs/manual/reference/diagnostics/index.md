@@ -835,3 +835,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9506](cobol9506/) | error | GENERATE report-name requires a CONTROL clause in the report description. |
 | [COBOL9507](cobol9507/) | error | GENERATE names a report group that is not a DETAIL group. |
 | [COBOL9508](cobol9508/) | warning | An argument of an INVOKE statement conforms to the formal parameter of the invoked method (§2023:14.8.2), so the… |
+| [COBOL9509](cobol9509/) | error | The word after the compiler directive indicator &gt;&gt; is not the word of a compiler directive. |

@@ -34,6 +34,7 @@ public sealed partial class StatementBinder
     {
         var data = Ctx.Data;
         int savedLine = StatementLine;
+        var global = GlobalClauseOccurrences.Of(data.State.Files.Declared, data.State.Forest.Roots).ToHashSet<ClauseOccurrence>(ReferenceEqualityComparer.Instance);
         try
         {
             foreach (var pending in data.TakeRunTimeOccurrences())
@@ -48,7 +49,11 @@ public sealed partial class StatementBinder
                 var failure = Ctx.Refs.Subscripts.ReadSubscripts(pending.Written, pending.Item, SubscriptBinder.SubscriptGroupOf(pending.Written),
                     out var positions);
                 var steps = Window.DrainPerEvaluation(mark);
-                if (failure is null) pending.Occurrence.Rebind(Evaluated(positions, steps));
+                if (failure is null)
+                {
+                    var evaluated = Evaluated(positions, steps);
+                    pending.Occurrence.Rebind(pending.Occurrence.ReadByProcedurePhase && global.Contains(pending.Occurrence) ? ByMember(evaluated) : evaluated);
+                }
                 else if (failure.Outcome == RefOutcome.Deferred) data.ReportClauseSubscriptNeedsTemporary(pending.Face, pending.Written);
                 if (pending.Occurrence is not { IsPending: false, Evaluates: true }) continue;
                 if (pending.Table is { } table) MarkEvaluatedOdo(table);
@@ -83,6 +88,12 @@ public sealed partial class StatementBinder
             throw new InvalidOperationException($"a clause operand's subscript left {run.Count} operand-evaluation step(s) that compute none of its positions");
         return result;
     }
+
+    /// <summary>The positions of an occurrence a contained program reads (<see cref="GlobalClauseOccurrences"/>): every one that is no constant
+    /// is evaluated by a member of this program's class, one with no steps too, because the storage it reads (an item of a record held in
+    /// a storage cell) is this program's.</summary>
+    private static IReadOnlyList<Position> ByMember(IReadOnlyList<Position> positions) =>
+        [.. positions.Select(p => p is PositionEvaluated || p.Int32Literal is not null ? p : new PositionEvaluated([], p))];
 
     /// <summary>The occurs-depending <paramref name="table"/>, its ancestors and its descendants (<see cref="DataBinder.EvaluatedOdoItems"/>).</summary>
     private void MarkEvaluatedOdo(DataItem table)

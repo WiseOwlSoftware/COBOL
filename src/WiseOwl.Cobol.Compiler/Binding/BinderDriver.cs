@@ -178,11 +178,9 @@ internal sealed class BinderDriver
         // prototype its TO phrase names (ISO §2023:13.18.60.4 GR25 / GR26), which
         // ResolvePointerRestrictions has just attached. A check that runs before it reads the word as WRITTEN, and refuses
         // an override, an implementation or a prototype / definition pair whose two units name ONE prototype by two words
-        // (a REPOSITORY specifier's AS phrase, §2023:12.3.8.2). Running after the DATA phase is NOT enough:
-        // CheckPrototypeSignaturePairs refused such pairs from inside the resolver's builder, after every BindUnitData. So
-        // each check is a top-level statement of Bind, after this call, and PrototypePointerTypeDriftTests pins that
-        // execution order.
-        CheckPrototypeSignaturePairs(units, session.Sources, session.Edition, session.Binders);   // §2023:10.6.2 SR2 / SR3
+        // (a REPOSITORY specifier's AS phrase, §2023:12.3.8.2). Running after the DATA phase is NOT enough, so
+        // each check is a top-level statement of Bind, after this call. CheckPrototypeSignaturePairs also reads the RAISING
+        // phrases, so it runs after the group tail, which binds the procedure divisions.
         // §2023:11.6.3 SR5's presented prototype is a RESOLUTION fact: the IMPLEMENTS check, the class bodies'
         // INVOKE binding and StorageFormPass below read it, so it resolves here, after the pointer types exist and before them all;
         // the validation after it only reports what it could not choose.
@@ -215,6 +213,8 @@ internal sealed class BinderDriver
                 pass.Run(ctx);
             foreach (var d in ctx.AllBinders()) d.State.MarkProduced(pass.Produces);
         }
+
+        CheckPrototypeSignaturePairs(units, session.Sources, edition, session.Binders);   // §2023:10.6.2 SR2 / SR3
 
         // §2023:13.18.62.3 SR4 asks every VALIDATE statement of the group (a GLOBAL entry's VALIDATE-STATUS clause may name an item only a contained
         // program validates), so it is asked once the procedure binding of every element has run.
@@ -1072,27 +1072,29 @@ internal sealed class BinderDriver
     /// <summary>§2023:10.6.2 SR2 and SR3 — the SAME sentence written once per kind: "If a compilation group contains
     /// both a program definition and a program prototype definition with the same externalized name, the
     /// signatures of these two compilation units shall be the same" (SR2), and its function twin (SR3). ONE check
-    /// for both, over the ONE signature comparison (<see cref="PrototypeSignatures.Same"/> — mode, OPTIONAL and
-    /// §2023:14.8.2's description per formal, and the returning item).</summary>
+    /// for both, over the two halves of what §2023:8.13 calls the signature: the formals and the returning item
+    /// (<see cref="PrototypeSignatures.FirstDifference"/>), and the unit's other facts (<see cref="UnitSignatureFacts"/>).</summary>
     private static void CheckPrototypeSignaturePairs(IReadOnlyList<BoundUnit> units, SourceMap sources, EditionContext edition,
         ElementBinders binders)
     {
+        bool raising = !edition.HasErrors;
         foreach (var proto in units)
         {
             if (!proto.IsPrototype) continue;
             var definition = units.FirstOrDefault(d => d is { IsPrototype: false, Parent: null }
                 && d.IsFunction == proto.IsFunction && WiseOwl.Cobol.Runtime.ExternalizedNames.Same(d.ExternalizedName, proto.ExternalizedName));
-            if (definition is null
-                || PrototypeSignatures.Same(binders.SignatureOf(proto), binders.SignatureOf(definition)))
-                continue;
+            if (definition is null) continue;
+            string? difference = PrototypeSignatures.FirstDifference(binders.SignatureOf(proto), binders.SignatureOf(definition))
+                ?? UnitSignatureFacts.FirstDifference(RepositoryCodec.SignatureFactsOf(proto, binders.Of(proto).Data),
+                    RepositoryCodec.SignatureFactsOf(definition, binders.Of(definition).Data), raising);
+            if (difference is null) continue;
             string kind = proto.IsFunction ? "function" : "program";
             using var _ = edition.At(sources.NameOf(proto));
             edition.Error(DiagnosticCatalog.PrototypeDefinitionSignatureMismatch,
                 $"{kind} prototype '{proto.Name}' and the {kind} definition '{definition.Name}' share the "
-                + $"externalized name \"{proto.ExternalizedName}\" but not a signature — the USING formals (count, "
-                + "BY REFERENCE / BY VALUE, OPTIONAL, description — a group's subordinate entries included) or the "
-                + "RETURNING item differ; the signatures of these two compilation units shall be the same (ISO "
-                + $"§2023:10.6.2 {(proto.IsFunction ? "SR3" : "SR2")}; §2023:13.7.3 SR2)");
+                + $"externalized name \"{proto.ExternalizedName}\" but not a signature: they differ first in {difference}; "
+                + "the signatures of these two compilation units shall be the same (ISO "
+                + $"§2023:10.6.2 {(proto.IsFunction ? "SR3" : "SR2")}; §2023:8.13; §2023:13.7.3 SR2)");
         }
 
     }
