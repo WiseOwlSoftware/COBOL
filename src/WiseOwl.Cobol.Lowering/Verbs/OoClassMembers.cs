@@ -120,7 +120,7 @@ internal sealed partial class OoEmitter
     private Call Selected(EmitBuilder b, IReadOnlyList<OoMethodSymbol> methods, EmitExpr invocation)
     {
         // An ACTIVE-CLASS returning item has one description in every method of the name, so it decides nothing.
-        var returning = methods.All(m => m.ReturnsVaryingObject && m.Binding!.ReturningDescription is { ObjectKind: not ObjectReferenceKind.ActiveClass })
+        var returning = methods.All(m => m.ReturningVaries && m.Binding!.ReturningDescription is { ObjectKind: not ObjectReferenceKind.ActiveClass })
             ? resolution.Returning(b, methods.Select(m => m.Binding!.ReturningDescription!)) : b.Constant(new NullableType(new ArrayType(RuntimeRefs.Types.ActivationDescription)), null);
         return b.Call(RuntimeRefs.MethodInvocation.Select, null, invocation, b.Constant(Str, methods[0].DisplayName),
             b.Constant(Str, string.Concat(methods.Select(m => m.ParameterKinds))), b.Constant(Int, methods.Count), returning);
@@ -342,6 +342,9 @@ internal sealed partial class OoEmitter
     {
         var f = _frame ?? throw new InvalidOperationException($"OoEmitter: the methods '{methods[0].Name}' are presented outside a class's derivation");
         var first = methods[0];
+        if (!first.TakesInvocation)
+            throw new InvalidOperationException($"OoEmitter: '{f.Stack.Name}' has {methods.Count} methods '{first.Name}' of different signatures, and the method ABI holds that the name can "
+                + "have one only (ActivationDescriptions.KindOf)");
         var parameters = OoSignatureNodes.Parameters(b, first, record);
         var (returns, nullability) = OoSignatureNodes.Return(first);
         var (slot, overridden) = ReferenceEquals(first.Owner, f.Stack) ? SlotOf(first) : (MethodSlot.Override, MethodRefOf(DeclaringTypeOf(f.Stack, first), first.ClrName, first));

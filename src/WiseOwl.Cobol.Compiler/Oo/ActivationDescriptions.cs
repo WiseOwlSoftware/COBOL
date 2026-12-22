@@ -158,13 +158,15 @@ public static class ActivationDescriptions
     /// <summary>One parameter's or returning item's part of a method resolution signature (§2023:9.3.5.3 6), §2014:9.3.5.2 6)): the clauses the
     /// item is described with, as the §2023:9.3.6 match compares them. A group carries none of them, so every group of one category has
     /// one text, whatever its size, and never the text of an elementary item; an object reference has its USAGE clause's class or
-    /// interface, FACTORY and ONLY. An item with no crossing form is told apart by its category alone.</summary>
+    /// interface, FACTORY and ONLY. An item with no crossing form is told apart by its category alone. An external locale identification is written without regard to
+    /// case, because an external-locale-name and a literal value of one spelling are the same one (<see cref="LocaleIdentification.SameExternalIdentification"/>); two literal values that
+    /// differ in case alone are not, and the conformance of the two methods refuses that pair.</summary>
     public static string SignatureOf(DataItem item, EditionInfo edition) => Of(item, classes: null, edition) switch
     {
         null => "?",
         { Shape: ActivationShape.ObjectReference } o => $"object {o.ObjectKind} {o.ObjectName} {(o.Factory ? "factory" : "")} {(o.Only ? "only" : "")}",
         var d => $"{d.Category} {d.Clauses} {d.Aligned} {(d.AnyLength ? "any" : "")} "
-            + (d.LocaleExternal is { } locale ? d.LocaleFromLiteral ? $"\"{locale}\"" : CobolNames.Fold(locale) : ""),
+            + (d.LocaleExternal is { } locale ? CobolNames.Fold(locale) : ""),
     };
 
     /// <summary>The type identity of a WEAKLY-typed group — one described with a TYPE clause, or subordinate to one, whose type
@@ -211,19 +213,37 @@ public static class ActivationDescriptions
         };
     }
 
-    /// <summary>⛔ THE PARAMETER OF THE OTHER KIND a conforming method of the name can have where <paramref name="formal"/> stands
-    /// (<see cref="OoMethodSymbol.ParameterKinds"/>), for the §2023:9.3.6 match of an argument with it: the elementary <c>PIC X(n)</c> item an
-    /// alphanumeric group is equivalent to (§2023:9.3.8.2.3), and an alphanumeric group for an elementary item described exactly so. Null when no conforming
-    /// method has another kind there: every other description is the same in all (rules 2 and 3).</summary>
+    /// <summary>⛔ WHETHER TWO CONFORMING METHODS OF ONE NAME CAN HAVE DIFFERENT METHOD RESOLUTION SIGNATURES AT <paramref name="item"/>, a parameter or a
+    /// returning item that is no object reference, and which of the two forms it has: the one statement of it, read by the method ABI
+    /// (<see cref="OoMethodSymbol.TakesInvocation"/>) and by the match with the other form (<see cref="OfOtherKind"/>). The conformance between interfaces asks both
+    /// items for every clause the signature consists of (§2023:9.3.8.2.3 rules 3 and 6; §2023:9.3.5.3 6)) and rules 1 and 8 for the passing mode and the OPTIONAL
+    /// phrase, so one difference is left: "An alphanumeric group item that is not strongly typed is, for the purpose of conformance checking, considered to be equivalent
+    /// to an elementary alphanumeric data item of the same length". The answer is <see cref="MethodInvocation.GroupKind"/> for such a group,
+    /// <see cref="MethodInvocation.ElementaryKind"/> for an elementary item described exactly as the one it is equivalent to, and
+    /// <see cref="MethodInvocation.OnlyKind"/> for every other item. It is a fact of the method ABI, so it is the same at every edition: the newest
+    /// one's clauses are asked, which are all of them.</summary>
+    public static char KindOf(DataItem item)
+    {
+        if (Of(item, classes: null, EditionInfo.Latest) is not { } described) return MethodInvocation.OnlyKind;
+        if (described.Shape is ActivationShape.AlphanumericGroup) return MethodInvocation.GroupKind;
+        return described.Shape is ActivationShape.Elementary && !item.Justified
+            && described.Clauses == AsElementary(item, described.Positions, ActivationShape.Elementary).Clauses
+            ? MethodInvocation.ElementaryKind : MethodInvocation.OnlyKind;
+    }
+
+    /// <summary>The parameter of the other kind (<see cref="KindOf"/>) a conforming method of the name can have where <paramref name="formal"/> stands, for the
+    /// §2023:9.3.6 match of an argument with it, or null when every conforming method describes it alike.</summary>
     public static ActivationDescription? OfOtherKind(OoFormal formal, EditionInfo edition)
     {
         if (formal.ByValue || Of(formal.Item, classes: null, edition) is not { } described) return null;
-        if (described.Shape is ActivationShape.AlphanumericGroup)
-            return With(AsElementary(formal.Item, described.Positions, ActivationShape.Elementary) with { Table16 = Table16Category.Alphanumeric }, formal.Optional, byValue: false);
-        if (described.Shape is not ActivationShape.Elementary || formal.Item.Justified
-            || described.Clauses != AsElementary(formal.Item, described.Positions, ActivationShape.Elementary).Clauses) return null;
-        return With(new ActivationDescription { Shape = ActivationShape.AlphanumericGroup, Category = ActivationCategory.Alphanumeric, Positions = described.Positions },
-            formal.Optional, byValue: false);
+        return KindOf(formal.Item) switch
+        {
+            MethodInvocation.GroupKind => With(AsElementary(formal.Item, described.Positions, ActivationShape.Elementary) with { Table16 = Table16Category.Alphanumeric },
+                formal.Optional, byValue: false),
+            MethodInvocation.ElementaryKind => With(new ActivationDescription { Shape = ActivationShape.AlphanumericGroup, Category = ActivationCategory.Alphanumeric,
+                Positions = described.Positions }, formal.Optional, byValue: false),
+            _ => null,
+        };
     }
 
     /// <summary>The description of a REFERENCE-MODIFIED argument — the unique data item ISO §2023:8.4.3.3.4 GR5 creates, which

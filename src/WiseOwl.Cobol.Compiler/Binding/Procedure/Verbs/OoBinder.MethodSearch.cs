@@ -88,7 +88,7 @@ internal sealed partial class OoBinder
         var args = invoke.Args ?? [];
         if (invoke.NoMatch is not null
             && (!_resolvedByObject || args.Any(a => a.NoMatch is not null && a.OfOtherKind is MethodMatch.None)
-                || invoke.InvocationNoMatch is not null && !(m.ReturnsVaryingObject && invoke.Returning is not null
+                || invoke.InvocationNoMatch is not null && !(m.ReturningVaries && invoke.Returning is not null
                     && ParameterConformance.ArgumentCountConforms(m.Binding!.Formals, written, f => f.Optional)))) return invoke;
         string kinds = m.ParameterKinds;
         string Met(char kind) => string.Concat(args.Select((a, i) => Verdict(kinds[i] is WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind || kinds[i] == kind
@@ -96,7 +96,7 @@ internal sealed partial class OoBinder
         return invoke with
         {
             Invocation = new(Met(WiseOwl.Cobol.Runtime.MethodInvocation.ElementaryKind), Met(WiseOwl.Cobol.Runtime.MethodInvocation.GroupKind),
-                m.ReturnsVaryingObject && invoke.Returning is { } receiving ? ActivationDescriptions.OfPlace(receiving, host.OoClasses, ctx.Edition.Edition) : null, invoke.NoMatch),
+                m.ReturningVaries && invoke.Returning is { } receiving ? ActivationDescriptions.OfPlace(receiving, host.OoClasses, ctx.Edition.Edition) : null, invoke.NoMatch),
             Args = [.. args.Select(a => a.NoMatch is null ? a : a with { NoMatch = null, Formal = a.ConvertedForOtherKind ?? a.Formal, ConvertedForOtherKind = null })],
             InvocationNoMatch = null,
         };

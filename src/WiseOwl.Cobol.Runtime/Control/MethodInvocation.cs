@@ -11,13 +11,13 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>Two methods of one name in a lineage conform to each other (§2023:11.7.3 SR9, §2023:9.3.8.2.3), so their signatures can
 /// differ in two ways only. A parameter is an alphanumeric group in one and an elementary <c>PIC X(n)</c> item of its length in the
 /// other ("considered to be equivalent to an elementary alphanumeric data item of the same length"), and
-/// <paramref name="elementary"/> and <paramref name="group"/> say how each argument meets either. A returning item is an object
+/// <paramref name="elementary"/> and <paramref name="group"/> say how each argument meets either. A returning item differs so too, or is an object
 /// reference of a subclass or an implementing class in one, and <paramref name="returning"/> describes the invocation's.</para>
 /// </summary>
 /// <param name="elementary">How each argument meets its parameter when that is an elementary item (<see cref="NoMatch"/>,
 /// <see cref="Match"/>, <see cref="Exact"/>), one character per parameter; the parameter's own answer where its kind cannot differ.</param>
 /// <param name="group">The same when the parameter is an alphanumeric group.</param>
-/// <param name="returning">The description of the invocation's returning item when it is an object reference, else null.</param>
+/// <param name="returning">The description of the invocation's returning item when the methods of the name can describe theirs differently, else null.</param>
 /// <param name="noMatch">Why the method the compiler sees does not match, when another class's method may; null when it matches.</param>
 [GeneratedCodeCallable]
 [method: GeneratedCodeCallable]
@@ -67,7 +67,8 @@ public sealed class MethodInvocation(string elementary, string group, Activation
     /// <summary>⛔ THE METHOD OF THE NAME THAT <paramref name="invocation"/> BINDS (§2023:9.3.6 steps 1 to 6): the position, in the order the classes are
     /// inspected, of the first of the <paramref name="candidates"/> methods that is an exact match, else of the first that matches; EC-OO-METHOD
     /// when none does. <paramref name="kinds"/> holds the kind of each parameter of each method, one method after another, and
-    /// <paramref name="returning"/> the description of each method's returning item when it is an object reference. The compiler asks
+    /// <paramref name="returning"/> the description of each method's returning item when the methods can describe it differently: it has to match (rules 6 and 7) and
+    /// makes no match exact, because "a method invocation is considered to match exactly if all parameters match exactly". The compiler asks
     /// the same steps of the described class (<c>MethodRoster.Resolve</c>). An invocation that states nothing (COBOL-2002 binds by
     /// name, §2002:9.3.5, and so does a .NET caller) binds the first.</summary>
     [GeneratedCodeCallable]
