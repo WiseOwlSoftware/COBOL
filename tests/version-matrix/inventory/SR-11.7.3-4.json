@@ -3,9 +3,9 @@
  "rule-digest": "9e20f6fd7c74",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoInterfaceSymbol.cs#InheritedClosure; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#CheckSignatures",
- "test-ref": "conformance:cases/11.7-METHOD-ID/pb1502-interface-prototype-redeclares-inherited; conformance:cases/11.7-METHOD-ID/pb1502-interface-prototype-contradicts-inherited; conformance:cases/11.7-METHOD-ID/SR-11_7_3-4; conformance:cases/11.7-METHOD-ID/pb7811-redefinition-same-signature; conformance:cases/11.7-METHOD-ID/pb7811_redefinition_by_signature; conformance:cases/11.7-METHOD-ID/pb7811_redefined_and_overridden_methods",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/pb1502-interface-prototype-redeclares-inherited; conformance:cases/11.7-METHOD-ID/pb1502-interface-prototype-contradicts-inherited; conformance:cases/11.7-METHOD-ID/SR-11_7_3-4; conformance:cases/11.7-METHOD-ID/pb7811-redefinition-same-signature; conformance:cases/11.7-METHOD-ID/pb7811_redefinition_by_signature; conformance:cases/11.7-METHOD-ID/pb7811_redefined_and_overridden_methods; conformance:cases/11.7-METHOD-ID/pb7817_redefinition_by_returning_kind",
  "editions": "2002,2014,2023",
- "notes": "§2023:11.7.3 SR4 a): a method of the same method resolution signature as an inherited one, without OVERRIDE, is COBOL0837; one of another signature is legal without the phrase (kb/Work PB7811). SR4 b), the interface half: a prototype whose name is one of the INHERITS closure is COBOL2761 (kb/Work PB1502); SR2 forbids OVERRIDE in a prototype.",
+ "notes": "§2023:11.7.3 SR4 a): a method of the same method resolution signature as an inherited one, without OVERRIDE, is COBOL0837; one of another signature is legal without the phrase (kb/Work PB7811). SR4 b), the interface half: a prototype whose name is one of the INHERITS closure is COBOL2761 (kb/Work PB1502); SR2 forbids OVERRIDE in a prototype. A group returning item opposite an elementary one is another signature (pb7817_redefinition_by_returning_kind, kb/Work PB7817).",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

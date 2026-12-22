@@ -110,7 +110,7 @@ public sealed record BoundInvoke(
 
 /// <summary>How an invocation meets the methods of its name that the class of its object can have, which generated code states as a
 /// <see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>: how each argument meets an <paramref name="Elementary"/> parameter and a <paramref name="Group"/> one, the
-/// <paramref name="Returning"/> item's description when it is an object reference, and why the method the compiler sees does not match
+/// <paramref name="Returning"/> item's description when it can decide (<see cref="OoMethodSymbol.ReturningVaries"/>), and why the method the compiler sees does not match
 /// (<paramref name="NoMatch"/>), null when it does.</summary>
 public sealed record InvocationMatch(string Elementary, string Group, WiseOwl.Cobol.Runtime.ActivationDescription? Returning, string? NoMatch);
 

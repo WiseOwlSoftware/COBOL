@@ -710,8 +710,10 @@ signature without the phrase, COBOL0839 for a method of the signature of an inhe
 another signature overrides nothing).
 
 **What can differ.** Two methods of one name in one lineage conform to each other (SR9), so their signatures can differ in two places only: a parameter
-that is an alphanumeric group in one and an elementary alphanumeric item in the other, which the conformance between interfaces compares by the same
-clauses, and a returning item that is an object reference (rule 5's covariance). Both kinds of parameter cross as one C# type.
+or a returning item that is an alphanumeric group in one and an elementary alphanumeric item in the other, which the conformance between interfaces compares by the same
+clauses, and a returning item that is an object reference (rule 5's covariance). Both kinds of item cross as one C# type. `ActivationDescriptions.KindOf` is the one
+statement of the first: the method ABI (`OoMethodSymbol.ParameterKinds`, `ReturningVaries`) and the match with the other kind (`OfOtherKind`) ask it, and
+`MethodSignatureKindSweepTests` holds it to the conformance rules and the signature over every pair of descriptions.
 
 **One implementation.** `MethodRoster.Candidates` gives the methods an invocation can bind, in search order, less any whose signature an earlier
 one has; `MethodRoster.Resolve` states the steps. Its askers:
@@ -728,7 +730,7 @@ one has; `MethodRoster.Resolve` states the steps. Its askers:
 (`OverrideOf` is that C# relation).
 
 - **The member takes the invocation.** Every method whose name can have a second signature (`OoMethodSymbol.TakesInvocation`: an alphanumeric group or
-  elementary parameter, or an object reference returned) has a last parameter `MethodInvocation? __invocation = null`, at every edition, so a class of one
+  elementary parameter or returning item, or an object reference returned) has a last parameter `MethodInvocation? __invocation = null`, at every edition, so a class of one
   module extends a class of another. No invocation (a .NET caller, a class compiled at COBOL-2002, a call whose method is already bound) binds the first
   method in the order of the search. A method of the standard class BASE, and one that overrides it, has the runtime's member, which takes none.
 - **A class with several candidates** renders the slot as a selecting member (`OoClassMembers.MethodSelector`): `MethodInvocation.Select` gives the position of

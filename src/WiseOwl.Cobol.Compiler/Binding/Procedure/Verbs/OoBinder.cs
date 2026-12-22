@@ -1194,7 +1194,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             string? returningNoMatch = ReturningMatchViolation(m.Binding!.Returning!, rp, invokedWith);
             if (matches && returningNoMatch is not null)
-                Unmatched(returningNoMatch, elsewhere: _resolvedByObject && m.ReturnsVaryingObject);
+                Unmatched(returningNoMatch, elsewhere: _resolvedByObject && m.ReturningVaries);
             retPlace = rp;
             // ⛔ A RETURNING ITEM THAT MATCHES BUT DOES NOT CONFORM (kb/Work PB7521) — compiled only under --conformance-checking off — has no
             // §2023:14.8.3.3 delivery: that rule's delivery is the identity of two items of one description. The relation the standard does state
