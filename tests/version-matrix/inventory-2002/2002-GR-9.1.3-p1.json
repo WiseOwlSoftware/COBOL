@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.3-p1",
+ "rule-digest": "7b373c0bf2e5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.3-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-9.1.3-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says what a file connector is: a storage area that is not visible to the user, holding the run unit's information about operations and the connection. It asks nothing of a program, and what the information determines (status, open mode, external sharing) is stated by 2002-GR-9.1.3-p2, 2002-GR-9.1.3-p3 and the statement rules. §2002:9.1.3 p1."
+}

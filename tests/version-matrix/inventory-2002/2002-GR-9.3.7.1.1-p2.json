@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1.1-p2",
+ "rule-digest": "8e35a785f97d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateImplements",
+ "test-ref": "conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_1-p2",
+ "notes": "§2002:9.3.7.1.1 p2: interfaces may be defined apart from any class by method prototypes. The case defines INTERFACE-ID GREETER with a prototype only, has a class implement it, and invokes through an interface reference (HELLO); refusing the independent definition would stop the program. Matches at --std 2002."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-136",
+ "rule-digest": "cefb3c6ed516",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-136; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
+ "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-136",
+ "notes": "§2002:12.3.6.3 GR3b with docs/conformance 2002-DOC-B.1-136: no storage of a file in a SAME SORT AREA clause is allocated to the sort. F3 shares its record area with F5 (SAME RECORD AREA), which stays open during the sort, so a sort that borrowed the area of F3 would change the record the input and output procedures read there."
+}

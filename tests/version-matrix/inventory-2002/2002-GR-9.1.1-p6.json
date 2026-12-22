@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.1-p6",
+ "rule-digest": "99e630e9444e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#CodeSetConversion.ToMedium; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#CodeSetConversion.ToNative; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal",
+ "test-ref": "conformance:cases/13.16.13@2002-CODE-SET-CLAUSE/g2cs401_selected_entry_conversion; conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic; conformance:cases/13.16.22@2002-FORMAT-CLAUSE/format_roundtrip_character_numeric_2002",
+ "notes": "§2002:9.1.1 p6: translation required by CODE-SET, and the conversion required by FORMAT, are accomplished on transfer. The first two cases write through an EBCDIC CODE-SET and read the medium without it; the third writes and reads a file with a FORMAT clause. No padding is ever necessary: WiseOwl has no blocking model and no device that uses padding (2002-DOC-B.1-106)."
+}

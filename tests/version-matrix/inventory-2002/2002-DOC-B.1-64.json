@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-64",
+ "rule-digest": "cac84db10be8",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-64; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal",
+ "test-ref": "conformance:wiseowl/cases/13.16.22@2002-FORMAT-CLAUSE/format_external_representation",
+ "notes": "§2002:13.16.22.3 GR10 (representation produced). The case passes at --std 2002 and prints the external record, so any other representation changes its output."
+}

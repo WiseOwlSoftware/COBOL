@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.1-p3",
+ "rule-digest": "25b61b958b0d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#CallBinder.BindCall; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CallProgram",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_1-p3",
+ "notes": "§2002:14.5.1 p3: parameters may be passed to an activated runtime element by its caller. The case passes two BY CONTENT and one BY REFERENCE argument; 42 and the unchanged 12 appear only if the arguments reach the called program. The binder and the run-time activation carry them."
+}

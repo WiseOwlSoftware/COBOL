@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.8.2-2",
+ "rule-digest": "37ba3e026569",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop",
+ "test-ref": "conformance:wiseowl/cases/14.6.8@2002-RETRY-phrase/2002-GR-14_6_8_2-2-2",
+ "notes": "Conforms by reading under DOC-A.1-166 (maximum meaningful value 0; the text fixes no minimum for it, and the 2023 twin GR-14.7.9.3-2 is CONFORMS on that reading). Draft MATCH on the pinned build: a conflicting OPEN with RETRY FOR 30 SECONDS returns 61 and takes under 20 s (ACCEPT FROM TIME), so a compiler that waited instead of clamping displays SLOW. It uses elapsed time with a wide margin; the holder is in the same run unit. Case 14_6_8_2-2 is no witness. DOC-A.1-166 says the value 0 is the owner's to keep or revise (an earlier round held this as an owner-question); revising it would change the expected output."
+}

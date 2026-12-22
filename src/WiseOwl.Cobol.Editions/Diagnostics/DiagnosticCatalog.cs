@@ -750,13 +750,13 @@ public static class DiagnosticCatalog
     /// previous build of the output or from an entry of the same name (DESIGN-external-repository §9.2).</summary>
     public static readonly DiagnosticDescriptor RepositorySignatureDiffers = new(
         "COBOL5969", "repository-signature-differs", DiagnosticSeverity.Warning,
-        "A program or function this compilation group defines or prototypes differs in signature from the information the "
-        + "external repository holds for it: the previous build of this output, or another entry of the same name the "
-        + "compilation read. ISO §2023:8.13: \"The implementor shall provide a mechanism that allows the user to specify whether to "
+        "A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in "
+        + "signature from the information the external repository holds for it: the previous build of this output, or an entry of "
+        + "the same name in a repository directory or a referenced assembly. ISO §2023:8.13: \"The implementor shall provide a mechanism that allows the user to specify whether to "
         + "flag differences in prototypes and definitions in the compilation group from the information in the external "
         + "repository\" — WiseOwl COBOL's is --repository-check on (the default) and off. Callers compiled against that entry "
         + "are checked at run time by ISO §2023:14.9.4.4 GR3d when checking is enabled in both, and adopt the arguments "
-        + "positionally otherwise; recompile them. The same code reports a STALE EXPANSION of a parameterized class or "
+        + "positionally otherwise; recompile them, and every source unit compiled against a changed class or interface. The same code reports a STALE EXPANSION of a parameterized class or "
         + "interface (ISO §2023:9.3.12, §2023:9.3.13): the search space holds an expansion of the same name, definition and actuals "
         + "under another expansion key, because the skeleton's source or compile state, or the published surface of a class it "
         + "names, changed since it was made; it is not imported, the expansion is made again, and the message names the first "
@@ -3731,13 +3731,16 @@ public static class DiagnosticCatalog
     /// SOURCE-COMPUTER paragraph says WITH DEBUGGING MODE, written between the parts of a continued literal.
     /// §2023:6.3.5 SR2 lets only comment lines and blank lines stand there; ISO 2023 has no debugging line, so the
     /// choice follows rule 1's precedence to GnuCOBOL 3.2.0, which rejects the program with -fdebugging-line
-    /// ("continuation character expected"). Without the clause the same line is a comment and the literal is joined.</summary>
+    /// ("continuation character expected"). Without the clause the same line is a comment and the literal is joined at COBOL-85; from
+    /// COBOL-2002 on it is refused there too, because the parts of a literal are joined (§2002:6.4 p1) before a debugging line has the
+    /// characteristics of a comment line (§2002:6.2.7 p3).</summary>
     public static readonly DiagnosticDescriptor DebuggingLineBetweenLiteralParts = new(
         "COBOL3473", "debugging-line-between-literal-parts", DiagnosticSeverity.Error,
-        "A debugging line (indicator D or >>D) stands between the parts of a continued literal, and under WITH DEBUGGING MODE "
-        + "it is source, not a comment. ISO §2023:6.3.5 2): \"Comment lines and blank lines may be interspersed among lines "
-        + "containing the parts of a literal\" - a source line may not. Move the debugging line out of the literal, or "
-        + "remove WITH DEBUGGING MODE so that the line is a comment.", "ISO §2023:6.3.5 2)",
+        "A debugging line (indicator D or >>D) stands between the parts of a continued literal. ISO §2023:6.3.5 2): "
+        + "\"Comment lines and blank lines may be interspersed among lines containing the parts of a literal\" - a debugging line "
+        + "may not: under WITH DEBUGGING MODE it is source, and from COBOL-2002 on the parts of a literal are joined before a "
+        + "debugging line without that clause has the characteristics of a comment line. Move the debugging line out of the "
+        + "literal.", "ISO §2023:6.3.5 2)",
         Rule1985: "§1985:IV.7.2.2");
 
     /// <summary>COBOL7060 - a debugging line that begins before the end of the program's OBJECT-COMPUTER paragraph.
@@ -3788,6 +3791,20 @@ public static class DiagnosticCatalog
         + "whose sort-merge file description entry contains record-name-1.\" (§1985:XI.4.2.3 SR2) \"A RETURN statement may only be used within "
         + "the range of an output procedure associated with a SORT or MERGE statement for file-name-1.\" (§1985:XI.4.3.3 SR3)",
         "§1985:XI.4.2.3 SR2; §1985:XI.4.3.3 SR3");
+
+    /// <summary>COBOL7681 — from COBOL 2002, a RELEASE statement whose record belongs to a merge file: a sort-merge file that a MERGE
+    /// statement and no SORT statement of the compilation group names. §2023:9.1.20 p2 (§2002:9.1.17 p2, §2014:9.1.17 p2): "The only
+    /// statements that may reference a merge file are the RETURN and MERGE statements." A RELEASE references the file of its record
+    /// (§2023:9.1.19 p2 lists it among the statements that may reference a sort file). A file a SORT statement also names is a sort
+    /// file too, and there the run-time EC-FLOW-RELEASE decides. Asked once the group is bound
+    /// (<c>ProcedureRangeRules.GateReleaseOfMergeFile</c>); COBOL-85 refuses the same statement by its range rule, COBOL7081.</summary>
+    public static readonly DiagnosticDescriptor ReleaseOfMergeFile = new(
+        "COBOL7681", "release-of-merge-file", DiagnosticSeverity.Error,
+        "A RELEASE statement names a record of a merge file: a sort-merge file that a MERGE statement names and no SORT statement names. "
+        + "\"The only statements that may reference a merge file are the RETURN and MERGE statements.\" (ISO §2023:9.1.20) RELEASE "
+        + "transfers records to a SORT statement; a MERGE statement takes its records from the files of its USING phrase.",
+        "ISO §2023:9.1.20",
+        No1985Rule: "§1985:XI.4.2.3 SR2 places a RELEASE within the range of a SORT statement's input procedure, which COBOL7081 reports");
 
     /// <summary>COBOL7486 — at COBOL-85 an IF statement that has the END-IF phrase also has the NEXT SENTENCE phrase.
     /// §1985:VI.6.16.3 SR3: "If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified." The rule is

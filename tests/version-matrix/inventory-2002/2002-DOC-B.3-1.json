@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-1",
+ "rule-digest": "9ce487457be2",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-1; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCursorClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCrtStatusClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportDisplayScreen",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal",
+ "notes": "§2002:B.3 item 1 with 3.1.5: the screen facility is not claimed. Each of the five elements is refused at --std 2002 (COBOL1560 for the clauses and screen section, COBOL1707 for the screen formats)."
+}

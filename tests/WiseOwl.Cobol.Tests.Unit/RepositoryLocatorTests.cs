@@ -89,6 +89,21 @@ public sealed class RepositoryLocatorTests : WiseOwlCobolTestBase
     }
 
     [Fact]
+    public void Entries_AreEveryUnitOfEveryBuild_InOrder_TheExcludedFileAndASecondCopyLeftOut()
+    {
+        string a = Put("A.dll", Module(Program("ONE"), (RepositoryUnitKind.Class, "K", "K")));
+        string b = Put("B.dll", Module(Program("ONE"), Program("TWO")));
+        Put("C.dll", File.ReadAllBytes(b));   // the same build in a second place
+        string output = Put("OUT.dll", Module(Program("THREE")));
+        File.WriteAllText(Path.Combine(TempDir, "TEXT.dll"), "not an assembly");
+        Assert.Equal([(a, RepositoryUnitKind.Program, "ONE"), (a, RepositoryUnitKind.Class, "K"), (b, RepositoryUnitKind.Program, "ONE"), (b, RepositoryUnitKind.Program, "TWO")],
+            RepositoryLocator.Entries(TempDir, excluding: output).Select(e => (e.Path, e.Unit.Kind, e.Unit.ExternalizedName)));
+        Assert.Equal(["THREE"], RepositoryLocator.EntriesInFile(output).Select(e => e.Unit.ExternalizedName));
+        Assert.Empty(RepositoryLocator.EntriesInFile(output, excluding: output));
+        Assert.Empty(RepositoryLocator.Entries(Path.Combine(TempDir, "no-such-directory")));
+    }
+
+    [Fact]
     public void AFunctionIsFoundByItsWord_TheWordRowsOfTheIndex()
     {
         string lib = Put("Fns.dll", Module((RepositoryUnitKind.Function, "EXT-NAME", "MY-WORD"), Program("MY-WORD")));

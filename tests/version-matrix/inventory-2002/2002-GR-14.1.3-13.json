@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.1.3-13",
+ "rule-digest": "fc8b5c4ef1a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs#HostEntryEmitter",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.1.3-13",
+ "notes": "CONFORMS on the indistinguishable-consequent derivation DRV-2002-GR-14.1.3-13 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row's whole consequent is that the implementor shall specify the restrictions and mechanisms for non-COBOL elements (§2002:14.1.3 GR13). Annex B.1 item 108 is the same documentation requirement and its own row, 2002-DOC-B.1-108, carries it; the register entry docs/conformance/10/2002-DOC-B.1-108.md (shared with A.1 item 141) meets it. A COBOL program cannot observe whether the specification was made."
+}

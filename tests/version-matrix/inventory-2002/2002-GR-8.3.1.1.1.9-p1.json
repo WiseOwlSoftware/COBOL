@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.9-p1",
+ "rule-digest": "6e20de58cbd7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#FileNames.DeclareFileDescriptions",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_9-p1; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/2002-GR-13_3_5_3-1",
+ "notes": "§2002:8.3.1.1.1.9 p1 checked. Both cases pass at 2002: the file-name of an FD identifies the file connector OPEN, READ and CLOSE act on (ALPHA, GAMMA, EOF), and the file-name of an SD identifies the sort-merge file SORT and RETURN work on (BYTES 4, AA, BB)."
+}

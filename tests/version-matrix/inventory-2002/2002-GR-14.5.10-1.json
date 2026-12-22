@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.10-1",
+ "rule-digest": "22ed7800a404",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseAll",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_10-1; conformance:cases/14.5@2002-Execution/2002-GR-14_5_10-1-implicit-close",
+ "notes": "§2002:14.5.10 GR1: a file left open at STOP RUN is closed implicitly; its two records are in the file after the run. By the code, CloseAll closes every open file, goes on past a failure and selects no declarative."
+}

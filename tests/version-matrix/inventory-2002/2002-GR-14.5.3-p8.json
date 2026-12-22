@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.3-p8",
+ "rule-digest": "7f15ea5e222f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.5.3-p8",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2002-GR-14.5.3-p8 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row names the two declarative situations that have no next executable statement and declares the flow of control undefined there, so no program can require a particular result (§2002:14.5.3 p8). The defined return from a performed declarative section belongs to 2002-GR-14.5.3-1."
+}

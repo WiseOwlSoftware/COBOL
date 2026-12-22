@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.3.4-p2",
+ "rule-digest": "e220a6229bc9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "test-ref": "conformance:cases/13.3@2002-FILE-SECTION/2002-GR-13_3_4-p2",
+ "notes": "§2002:13.3.4 p2: 'The file description entry also determines whether a file-name is a local name or a global name.' The case's contained INNERP opens, writes and closes the containing program's FD F1 IS GLOBAL and prints GLOBALREC1; a local file-name would be unresolvable there. BindFileSection sets IsGlobal from the FD clause. The other sentences describe what the RECORD, BLOCK, LINAGE, EXTERNAL and REPORT clauses furnish."
+}

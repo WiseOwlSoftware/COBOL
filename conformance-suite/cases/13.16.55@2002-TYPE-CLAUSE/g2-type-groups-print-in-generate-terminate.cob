@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-type-groups-print-in-generate-terminate
-      *> rules: [2002-GR-13.16.55.3-5]
+      *> rules: [2002-GR-13.16.55.3-5,
+      *>    2002-GR-13.16.55.3-6]
       *> accept: [2002]
       *> source-format: fixed
       *>---

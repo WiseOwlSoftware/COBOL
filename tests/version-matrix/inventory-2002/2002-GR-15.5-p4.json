@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-15.5-p4",
+ "rule-digest": "0d45ad942d61",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.TryGet",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-15.5-p4",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-15.5-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Both sentences explain how the arguments column of Table 22 is written: Num includes Int, and both are listed when the argument type decides the function type. The type that follows from the argument is required by each such function's own type table, not by this note on notation. Checked at §2002:15.5 p4."
+}

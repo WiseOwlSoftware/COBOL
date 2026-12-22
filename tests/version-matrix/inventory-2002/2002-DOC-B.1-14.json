@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-14",
+ "rule-digest": "9212d7aa08b9",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-14; src/WiseOwl.Cobol.Runtime/Control/ActivationStack.cs#IsAvailable; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram",
+ "test-ref": "conformance:cases/14.9.4-CALL/pb2659_call_resources_recursion",
+ "notes": "§2002:B.1 item 14 (14.8.4 GR3c), determination DOC-A.1-14: the stack the activation needs is the one resource checked. Case accepts 2002, run at --std 2002 on pin6: MATCH; a recursion past the limit takes ON EXCEPTION with EC-PROGRAM-RESOURCES and unwinds, so an unchecked stack would kill the process."
+}

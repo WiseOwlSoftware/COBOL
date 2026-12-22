@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.6.3-p3",
+ "rule-digest": "f685fc9f2b8f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#AutomaticData",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p3",
+ "notes": "§2002:8.6.3 p3: last-used state means the content is that of the last time the item was modified. The case calls a non-initial program three times and prints COUNT=1, 2, 3, each call finding the value the previous one stored. A non-initial, non-recursive program is one cached instance (ProgramTable) and only its local-storage and linkage seeds are reset (AutomaticData). Ran at --std 2002 on pin6: match."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-53",
+ "rule-digest": "3647032207a9",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-53; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#ExternalFileConnectorRules",
+ "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-53; conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-53-2; conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-53-3",
+ "notes": "§2002:B.1 item 53 with docs/conformance DOC-A.1-72: the entries of one external file connector are consistent when they name the same file, compared by the operand that names it; a device class before the literal is not compared. §2002:B.1 item 53 with docs/conformance DOC-A.1-72: two programs of one compilation group name different files for one external file connector. §2002:B.1 item 53 with docs/conformance DOC-A.1-72: two programs of one compilation group name different USING data items for one external file connector."
+}

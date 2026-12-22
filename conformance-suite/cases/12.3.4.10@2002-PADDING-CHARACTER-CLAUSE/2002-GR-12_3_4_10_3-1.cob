@@ -1,25 +1,17 @@
       *>--- conformance-case
       *> id: 2002-GR-12_3_4_10_3-1
-      *> rules: [2002-GR-12.3.4.10.3-1]
+      *> rules: [2002-GR-12.3.4.10.3-2]
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:12.3.4.10.3 GR1 (PADDING CHARACTER clause). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: GR1: during input operations, a logical
-      *> record that consists solely of padding characters shall be
-      *> ignored. GR2 lifts this when the clause is not applicable to
-      *> the device type; what the text leaves to the implementor, which
-      *> this test does not show: GR2: 'If the PADDING CHARACTER clause
-      *> is not applicable to the device type to which the file is
-      *> assigned, the creation or recognition of padding characters
-      *> shall not occur.' Whether '***' is skipped depends on the
-      *> device (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.3-9); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2002:12.3.4.10.3 GR2 (PADDING CHARACTER clause): "If the
+      *> PADDING CHARACTER clause is not applicable to the device
+      *> type to which the file is assigned, the creation or
+      *> recognition of padding characters shall not occur." The
+      *> implementation forms no blocks on any file (docs/conformance
+      *> 2002-DOC-B.3-9), so the clause has no effect and the program
+      *> reads back what it wrote. GR1 speaks of input operations; no
+      *> padding character is ever written or read.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PADCHR.
        ENVIRONMENT DIVISION.

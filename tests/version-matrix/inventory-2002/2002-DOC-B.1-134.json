@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-134",
+ "rule-digest": "d8bf28caeac5",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-134; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Begin; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallFromHost; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#EndForHost",
+ "test-ref": "conformance-test:RunUnitScopeHostTests.ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData",
+ "notes": "§2002:B.1 item 134 (14.5.1), determination DOC-A.1-167 (every edition). The test compiles at 2002, a .NET host activates the COBOL element twice and each activation is a fresh run unit (switch off, factory data reset); a shared run unit would print SW1 ON / COUNT 2. Ran with dotnet vstest on the tree's built test assembly: passed."
+}

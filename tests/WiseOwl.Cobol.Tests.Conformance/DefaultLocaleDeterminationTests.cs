@@ -27,7 +27,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// switch of current locale by a non-COBOL runtime module is utilized by COBOL." DETERMINATION: no, for every category:
 /// the run unit reads the process culture once, when it starts, and a later change of <c>CultureInfo.CurrentCulture</c>
 /// by the .NET host is not utilized, not even by <c>SET LOCALE … TO USER-DEFAULT</c>, whose user default is the one the
-/// run unit started with. The next run unit starts from the culture in effect then.</item>
+/// run unit started with. §2023:8.2.1 (cite.py OK) says a default switched by a non-COBOL module "is not utilized by COBOL unless a SET
+/// statement is executed to make it the current runtime locale": the SET is necessary, and whether the switch is recognized at all is the
+/// implementor's to specify (§2023:14.6.6 GR1; of the user-default locale by name, §2023:D.14.3.2.3 and §2002:E.13.2.1.2; all cite.py OK).
+/// The next run unit starts from the culture in effect then.</item>
 /// </list>
 /// </summary>
 public sealed class DefaultLocaleDeterminationTests
@@ -73,26 +76,31 @@ public sealed class DefaultLocaleDeterminationTests
     private static readonly string UserVariable = WiseOwl.Cobol.Runtime.LocaleState.UserDefaultVariable;
     private static readonly string SystemVariable = WiseOwl.Cobol.Runtime.LocaleState.SystemDefaultVariable;
 
-    public static TheoryData<string, string?, string?, string?, string> Environments => new()
+    /// <summary>Each environment at each edition: §2002:8.2 asks for the same two defaults (docs/CONFORMANCE.md 2002-DOC-B.1-91).</summary>
+    public static TheoryData<int, string, string?, string?, string?, string> Environments => new()
     {
         // Each default from its own variable, and the two kept apart: swapping the variables swaps the orders.
-        { "user es, system de", "es-ES", "de-DE", null, SpanishFirst },
-        { "user de, system es", "de-DE", "es-ES", null, SpanishSystem },
+        { 2002, "user es, system de", "es-ES", "de-DE", null, SpanishFirst },
+        { 2023, "user es, system de", "es-ES", "de-DE", null, SpanishFirst },
+        { 2002, "user de, system es", "de-DE", "es-ES", null, SpanishSystem },
+        { 2023, "user de, system es", "de-DE", "es-ES", null, SpanishSystem },
         // The value is trimmed and read in the item-119 notation: C is the root; a POSIX spelling names its locale.
-        { "user C, system POSIX spelling", "C", " es_ES.UTF-8 ", null, SpanishSystem },
+        { 2002, "user C, system POSIX spelling", "C", " es_ES.UTF-8 ", null, SpanishSystem },
+        { 2023, "user C, system POSIX spelling", "C", " es_ES.UTF-8 ", null, SpanishSystem },
         // Neither variable set, in an environment with no culture data: both defaults still exist, as the root.
-        { "no variables, invariant globalization", null, null, "1", RootThroughout },
+        { 2002, "no variables, invariant globalization", null, null, "1", RootThroughout },
+        { 2023, "no variables, invariant globalization", null, null, "1", RootThroughout },
     };
 
     [Theory]
     [MemberData(nameof(Environments))]
     public void TheUserAndSystemDefaults_AreDefinedByTheirEnvironmentVariables(
-        string environment, string? user, string? system, string? invariantGlobalization, string expected)
+        int edition, string environment, string? user, string? system, string? invariantGlobalization, string expected)
     {
         string dir = ScratchDirectory.Create("a118loc");
         try
         {
-            NonCobolElement.CompileCobol(dir, "A118LOC", Program);
+            NonCobolElement.CompileCobol(dir, "A118LOC", Program, edition);
             var env = new Dictionary<string, string?>
             {
                 [UserVariable] = user,
@@ -105,6 +113,82 @@ public sealed class DefaultLocaleDeterminationTests
             Assert.Equal("", stderr);
         }
         finally { ScratchDirectory.Remove(dir); }
+    }
+
+    private const string CategoriesProgram = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. A118CAT.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        OBJECT-COMPUTER. GENERIC-BOX
+            PROGRAM COLLATING SEQUENCE IS LOC.
+        SPECIAL-NAMES.
+            ALPHABET LOC IS LOCALE
+            LOCALE L-ES IS "es-ES"
+            LOCALE L-US IS "en-US".
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 NT PIC X(2) VALUE "ñu".
+        01 NZ PIC X(2) VALUE "nz".
+        01 D PIC X(8) VALUE "20021221".
+        01 M PIC $ZZ9.99 LOCALE SIZE 20.
+        01 M-ES PIC $ZZ9.99 LOCALE L-ES SIZE 20.
+        01 M-US PIC $ZZ9.99 LOCALE L-US SIZE 20.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            IF NT < NZ DISPLAY "COLLATE US" ELSE DISPLAY "COLLATE ES".
+            IF FUNCTION LOCALE-DATE(D) = FUNCTION LOCALE-DATE(D, L-ES) DISPLAY "TIME ES".
+            IF FUNCTION LOCALE-DATE(D) = FUNCTION LOCALE-DATE(D, L-US) DISPLAY "TIME US".
+            MOVE 12.5 TO M M-ES M-US.
+            IF M = M-ES DISPLAY "MONETARY ES".
+            IF M = M-US DISPLAY "MONETARY US".
+            STOP RUN.
+        """;
+
+    /// <summary>§2002:14.5.6 GR1: "At run unit activation, the user default locale becomes the current locale for the run unit for all
+    /// locale categories." A COBOL-2002 program that sets no locale is run with the user and the system default different, and then with the two exchanged.
+    /// Three categories are read here, LC_CTYPE in the next test, through what the clause says uses the current one: LC_COLLATE through the alphabet that names no locale (GR4),
+    /// LC_MONETARY through a LOCALE phrase with no locale-name (GR6) and LC_TIME through LOCALE-DATE with no locale argument (GR8). The last two are
+    /// compared with the same operation given each locale by name, so no CLDR format is written here.</summary>
+    [Theory]
+    [InlineData("es-ES", "en-US", "COLLATE ES\nTIME ES\nMONETARY ES")]
+    [InlineData("en-US", "es-ES", "COLLATE US\nTIME US\nMONETARY US")]
+    public void ARunUnitOfA2002Program_StartsInTheUserDefaultLocale_ForEveryCategoryRead(string user, string system, string expected)
+    {
+        var (ok, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRun(CategoriesProgram,
+            new Dictionary<string, string?> { [UserVariable] = user, [SystemVariable] = system });
+        Assert.True(ok, detail);
+        Assert.Equal(expected, stdout);
+    }
+
+    private const string ClassificationProgram = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. A118CTY.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        OBJECT-COMPUTER. GENERIC-BOX
+            CHARACTER CLASSIFICATION IS LOCALE.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A PIC X(1) VALUE "i".
+        PROCEDURE DIVISION.
+        MAIN-P.
+            IF FUNCTION UPPER-CASE(A) = "I" DISPLAY "CTYPE US" ELSE DISPLAY "CTYPE TR".
+            STOP RUN.
+        """;
+
+    /// <summary>§2002:14.5.6 GR1 for LC_CTYPE: CHARACTER CLASSIFICATION IS LOCALE takes the classification of the current locale
+    /// (§2002:12.2.5.3 GR5b), and UPPER-CASE its uppercase letters (§2002:15.78.3 RV2). The uppercase of "i" is "I" in English and the
+    /// dotted capital in Turkish, so the answer shows which of the two defaults the run unit started in.</summary>
+    [Theory]
+    [InlineData("tr-TR", "en-US", "CTYPE TR")]
+    [InlineData("en-US", "tr-TR", "CTYPE US")]
+    public void ARunUnitOfA2002Program_StartsInTheUserDefaultLocale_ForCharacterClassification(string user, string system, string expected)
+    {
+        var (ok, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRun(ClassificationProgram,
+            new Dictionary<string, string?> { [UserVariable] = user, [SystemVariable] = system });
+        Assert.True(ok, detail);
+        Assert.Equal(expected, stdout);
     }
 
     /// <summary>The non-COBOL element: a .NET host that sets the process culture, begins a run unit
@@ -139,13 +223,17 @@ public sealed class DefaultLocaleDeterminationTests
         }
         """;
 
-    [Fact]
-    public void AHostCultureSwitchDuringARunUnit_IsNotUtilized_ButTheNextRunUnitStartsFromIt()
+    /// <summary>One determination for both editions: §2002:8.2 on the switch (2002-DOC-B.1-93), and §2002:14.5.10 GR5, "the implementor specifies whether the locale is
+    /// reset to the locale in effect when the run unit was activated" (2002-DOC-B.1-135, DOC-A.1-168): a run unit's locale ends with it.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2023)]
+    public void AHostCultureSwitchDuringARunUnit_IsNotUtilized_ButTheNextRunUnitStartsFromIt(int edition)
     {
         string dir = ScratchDirectory.Create("a120host");
         try
         {
-            NonCobolElement.CompileCobol(dir, "A118LOC", Program);
+            NonCobolElement.CompileCobol(dir, "A118LOC", Program, edition);
             NonCobolElement.CompileCSharp(dir, "A120HOST", Host, "A118LOC", "A118LOC");
             // The defaults must come from the process culture, so neither variable may be set; the system default is
             // then the host's installed UI culture, which this test does not control, so the expected SYSTEM lines are

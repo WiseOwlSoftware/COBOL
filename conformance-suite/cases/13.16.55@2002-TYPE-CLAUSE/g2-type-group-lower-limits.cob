@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-type-group-lower-limits
-      *> rules: [2002-GR-13.16.55.3-8]
+      *> rules: [2002-GR-13.16.55.3-8,
+      *>    2002-GR-13.16.55.3-7]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

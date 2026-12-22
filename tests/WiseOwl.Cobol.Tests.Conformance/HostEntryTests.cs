@@ -1121,14 +1121,17 @@ public sealed class HostEntryTests
             File.Exists(Path.Combine(dir, name + ".runtimeconfig.json")));
     }
 
-    [Fact]
-    public void AHost_CallsTheGeneratedEntries_LandingExactlyAndDecodingByTheValidityRule()
+    /// <summary>The host interface of docs/CONFORMANCE.md DOC-A.1-141, at COBOL-2002 (§2002:14.1.3 GR13, 2002-DOC-B.1-108) and at COBOL-2023.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2023)]
+    public void AHost_CallsTheGeneratedEntries_LandingExactlyAndDecodingByTheValidityRule(int edition)
     {
         string dir = ScratchDirectory.Create("h1host");
         try
         {
-            NonCobolElement.CompileCobol(dir, "H1PROGS", Programs);
-            NonCobolElement.CompileCobol(dir, "H1FUNC", Function);
+            NonCobolElement.CompileCobol(dir, "H1PROGS", Programs, edition);
+            NonCobolElement.CompileCobol(dir, "H1FUNC", Function, edition);
             // A group with no main program is a LIBRARY (DESIGN-external-repository §7.2): no entry point and no runtime
             // configuration, loaded by the host that calls its entries; a group with one is an executable.
             Assert.Equal((false, false), Launchable(dir, "H1FUNC"));

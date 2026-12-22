@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-3.1.8-2",
+ "rule-digest": "d23c6a523b20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CompilerDriver.cs#CompilerDriver.Options.FlagExtensions",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-3.1.8-2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-3.1.8-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is the second entry of the list that says what the term 'nonstandard extensions' covers (§2002:3.1.8 GR2). It describes a kind of element an implementation may have and requires no behaviour, so no program can show it kept or broken."
+}

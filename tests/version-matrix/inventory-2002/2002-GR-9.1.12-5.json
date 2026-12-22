@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12-5",
+ "rule-digest": "fbb6797a8434",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.PermanentErrorReplay",
+ "test-ref": "conformance-test:RelativeEnginePermanentErrorWitnessTests.APermanentErrorAt2002_StaysInEffectForAStatementItsOwnRecordWouldNotFail_UntilTheClose",
+ "notes": "§2002:9.1.12 GR5: the exception procedures are executed and the permanent error \"remains in effect for all subsequent input-output operations on the file\" until an implementor-defined technique corrects it. At --std 2002 one page of a relative file is damaged: record 3000, on another page, reads 00 before the error, 30 with the USE procedure after it, and 00 again after CLOSE and OPEN (the technique, DOC-A.1-105). Code: PermanentErrorReplay repeats the status until CLOSE. The test tries every statement after the error: READ, START, READ NEXT, REWRITE, DELETE, WRITE, UNLOCK and OPEN each answer 30 with the USE procedure run, and after CLOSE and OPEN the file is unchanged."
+}

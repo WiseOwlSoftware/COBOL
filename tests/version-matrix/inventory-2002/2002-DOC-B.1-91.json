@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-91",
+ "rule-digest": "e021d581455e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-91; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#Determine",
+ "test-ref": "conformance-test:DefaultLocaleDeterminationTests.TheUserAndSystemDefaults_AreDefinedByTheirEnvironmentVariables",
+ "notes": "§2002:B.1 item 91 (§2002:8.2), shared with DOC-A.1-118: the user and system defaults come from WISEOWL_COBOL_USER_LOCALE and WISEOWL_COBOL_SYSTEM_LOCALE, and with neither set both still exist. At --std 2002 the collation of a LOCALE alphabet follows each variable after SET LOCALE TO USER-DEFAULT and SYSTEM-DEFAULT, exchanged when the variables are, and is the root with no culture data."
+}

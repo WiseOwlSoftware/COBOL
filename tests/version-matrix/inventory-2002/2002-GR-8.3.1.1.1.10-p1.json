@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.10-p1",
+ "rule-digest": "9a8cebd7c491",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_10-p1",
+ "notes": "§2002:8.3.1.1.1.10 p1: \"A function-prototype-name identifies a function prototype.\" The case names TRIPLER in REPOSITORY before the definition and prints 42; run at 2002 it matches. With the prototype unit deleted the same program is refused (COBOL5962, no function), so the result depends on the name identifying the prototype."
+}

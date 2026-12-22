@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-180",
+ "rule-digest": "830f63ad7d24",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-180; src/WiseOwl.Cobol.Runtime/Control/ProgramPointer.cs#ProgramPointer; src/WiseOwl.Cobol.Runtime/Control/PointerImage.cs#PointerImage",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/pb244_pointer_group_transfer; conformance:cases/13.18.60-USAGE/program_pointer; conformance:cases/14.9.39-SET/pb460_set_program_pointer_effect; conformance:cases/8.4.3.13-Program-address-identifier/l1c23_program_address_outermost; conformance:cases/14.2-Procedure-division-structure/pb970_pointer_by_content_storage_image; conformance:cases/A.1-Implementor-defined-language-element-list/w59h_non_cobol_names_not_found",
+ "notes": "§2002:13.16.58.3 GR16 leaves alignment, size and representation to the implementor (B.1 item 180). The determination is shared with A.1 item 217; all six cases run at --std 2002 and match: group length and placeholder (pb244), the address value and CALL through it, and a non-COBOL name never located (w59h, COBOL-only languages)."
+}

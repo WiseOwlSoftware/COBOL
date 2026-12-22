@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-B.3-7",
+ "rule-digest": "68805c3ca2ce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-B.3-7",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-B.3-7 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The item says what a DISPLAY does on a device where positioning is not applicable. DISPLAY UPON reaches only CONSOLE, SYSOUT and SYSERR, character streams on which both the line advance and WITH NO ADVANCING apply, and the screen format, the only other one that positions, is refused (COBOL1560, COBOL1707). No DISPLAY can reach a device of the kind the item describes. See §2002:B.3 item 7."
+}

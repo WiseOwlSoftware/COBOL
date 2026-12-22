@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-65",
+ "rule-digest": "8930bc45f2fd",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-65; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal",
+ "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-65",
+ "notes": "Conforms by observation: the draft passes at --std 2002 (a filler bit set before WRITE is restored as zero; a negative zero from MOVE -100 is restored positive). format_roundtrip_bit (from 2002) never sets the filler bit or a negative zero, so its output depends on neither exclusion; the unit test RecordFormatTests.Bit_FormatsEachBitOfARunAsOneCharacter is edition-free and covers the filler only."
+}

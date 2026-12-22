@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1.1-p10",
+ "rule-digest": "abb19507e534",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs#SourceTextDecoder.Decode",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.1.1-p10",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-8.1.1-p10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Every obligation here is conditional on the runtime coded character set differing from the one known at compile time, including the correspondence, which Annex B.1 item 31 makes conditional on that difference. This implementation has one set at compile time and at run time, so the condition never arises; 2002-DOC-B.1-31 records the same. The exemption of hexadecimal literals has effect only when a conversion occurs. Checked at §2002:8.1.1 p10."
+}

@@ -1,0 +1,3 @@
+---
+cells: ["DRV-2002-GR-B.1-p2", "informative", "describes the standard's layout of each list item: \"provide a paraphrase of the normative detailed specification\"", "Both sentences say how the B.1 items are written: a short header and parenthetical paraphrase pointing to the body text, with a cross-reference for each. Nothing is asked of a program or a compiler (§2002:B.1 p2). The independent refuter, trying to write the witness the derivation says cannot exist (An item without a cross-reference would be a defect of the document, not of a compiler), UPHELD it.", "claude: 2026-12-21", "tests/version-matrix/derivation-refutations/inventory-2002-r6-w4.jsonl"]
+---

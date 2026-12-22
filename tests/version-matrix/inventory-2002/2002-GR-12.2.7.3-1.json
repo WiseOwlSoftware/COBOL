@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.2.7.3-1",
+ "rule-digest": "1450d3010351",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#OoNameResolution",
+ "test-ref": "conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-GR-12_2_7_3-1",
+ "notes": "§2002:12.2.7.3 GR1: a class named in the REPOSITORY paragraph may be used by that name throughout the scope of the environment division, and the case uses one. A parameterized class that is not expanded is a skeleton and no class to refer to (§2002:9.3.12); the determination D-PARAMETERIZED-UNEXPANDED records that, the reference inside its own definition included."
+}

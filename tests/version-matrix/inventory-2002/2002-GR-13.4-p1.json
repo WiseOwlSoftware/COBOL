@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.4-p1",
+ "rule-digest": "bb9ceb59b9a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UnitStaticWs; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13_4-p1; conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/2002-GR-11_9_3-3",
+ "notes": "§2002:13.4 p1: 'Data described in the working-storage section is static or initial data.' The first case prints 1 then 2 across two CALLs (static data); the second calls an INITIAL program twice and prints SUB 1 and INNER 1 both times (initial data). Automatic or uniformly static storage changes one of the two outputs."
+}

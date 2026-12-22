@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-17",
+ "rule-digest": "341c1bc552b1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/McsStore.cs#McsStore.Transmit; src/WiseOwl.Cobol.Runtime/Communication/MessageDefinitions.cs#MessageDefinitions.Devices",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-A.2.6.3-17",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-A.2.6.3-17 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule speaks of characters 'previously ... transmitted to the same line' on a device without replacement. Each message starts a new line of an append-only device, so there are never earlier characters on that line and superimposition cannot be seen; the new-position requirement is 2002-GR-A.2.6.3-2's (§2002:A.2.6.3 GR2)."
+}

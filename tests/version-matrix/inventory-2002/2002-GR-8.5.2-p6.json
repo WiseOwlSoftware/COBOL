@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.2-p6",
+ "rule-digest": "b49f3e1ed0af",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.5.2-p6",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.5.2-p6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence, 'Use of the name of a data class or data category in the rules of COBOL refers to the category unless class is specifically indicated', says how to read the standard's other rules (§2002:8.5.2 p6). No program can violate the convention itself; a compiler that read such a name wrongly would violate the particular rule that uses the name, which has its own row."
+}

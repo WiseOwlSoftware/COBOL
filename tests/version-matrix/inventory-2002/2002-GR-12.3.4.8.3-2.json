@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.3.4.8.3-2",
+ "rule-digest": "d98a46ae707a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RecordLocksSetUnder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-12.3.4.8.3-2",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-12.3.4.8.3-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule applies only if the processor does not support record locking. The compiler has one runtime, which supports it on every host (docs/conformance 2002-DOC-B.3-28): the locks between the connectors of one run unit are kept in the in-process table PhysicalFileTable. Where a file system carries no byte-range locks (RegionLockResult.Unavailable) the locks are not published to other run units; that is a limit of the host's publication, and the processor still supports record locking. No program can therefore reach the antecedent. See §2002:12.3.4.8.3 GR2."
+}

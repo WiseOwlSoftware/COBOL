@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-16",
+ "rule-digest": "844eb2f669af",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/McsStore.cs#McsStore.Transmit; src/WiseOwl.Cobol.Runtime/Communication/MessageDefinitions.cs#MessageDefinitions.Devices",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-A.2.6.3-16",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-A.2.6.3-16 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule needs a device on which a second character can be superimposed on or replace one already at the same position. No WiseOwl device can, so neither a) nor b) can be shown; successive messages begin on new positions under 2002-GR-A.2.6.3-2 (§2002:A.2.6.3 GR2)."
+}

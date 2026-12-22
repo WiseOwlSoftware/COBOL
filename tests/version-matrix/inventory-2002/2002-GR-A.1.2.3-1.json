@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-1",
+ "rule-digest": "6597f6a920df",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Receive; src/WiseOwl.Cobol.Runtime/Communication/CommunicationArea.cs#CommunicationArea.SetReceived",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-10-2; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-11-2",
+ "notes": "§2002:A.1.2.3 GR1: the input CD information is MCS-to-program communication and does not come from the terminal as part of the message. 10-2 receives the same message WXYZ twice with a different SYMBOLIC SOURCE (spaces, then SRC1 from the MCS definitions) while the INTO area holds the message text only; 11-2 shows TEXT LENGTH counting the message text only. CD data carried in or parsed from the message would change both. Both MATCH at --std 2002; the runtime stores CD fields from the MCS apart from the text moved to INTO."
+}

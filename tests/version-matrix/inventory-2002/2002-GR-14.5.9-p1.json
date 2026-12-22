@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.9-p1",
+ "rule-digest": "bd8d8b848c34",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.5.9-p1",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2002-GR-14.5.9-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row declares overlapping results undefined for operands of different data description entries, and for one entry leaves definition to the statement's own general rules, which are those rows' obligations. No output can violate an undefined result. See §2002:14.5.9 p1."
+}

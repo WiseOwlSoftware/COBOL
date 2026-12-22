@@ -103,6 +103,87 @@ public sealed class RelativeEnginePermanentErrorWitnessTests
             "OPEN 00\nUSE 30\nREAD 30 NONE\nUSE 30\nNEXT 30 NONE\nUSE 30\nWRITE 30 NONE\nCLOSE 00", stdout);
     }
 
+    /// <summary>§2002:9.1.12 GR5: "Any specified exception procedures are executed. The permanent error condition remains in effect for all
+    /// subsequent input-output operations on the file unless an implementor-defined technique is invoked to correct the permanent error condition"
+    /// (the technique is CLOSE, docs/CONFORMANCE.md DOC-A.1-105). Only the page that carries record 4 is torn: record 3000 is read before the
+    /// error and again after the CLOSE and a new OPEN ('00'), so its '30' in between, with the USE procedure run again, is the condition in
+    /// effect and no fault of its own page.</summary>
+    [Fact]
+    public void APermanentErrorAt2002_StaysInEffectForAStatementItsOwnRecordWouldNotFail_UntilTheClose()
+    {
+        string host = FileHarness.Tmp("pb3333-torn-2002");
+        FileHarness.SeedRecords(host, FileOrg.Relative, 3000);
+        Assert.Equal(1, FileHarness.TearPagesCarrying(host, "0004AAAA"u8));
+        try
+        {
+            var (ok, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRun($"""
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. RLTORN02.
+                ENVIRONMENT DIVISION.
+                INPUT-OUTPUT SECTION.
+                FILE-CONTROL.
+                    SELECT RV ASSIGN TO "{host}"
+                        ORGANIZATION RELATIVE ACCESS DYNAMIC
+                        RELATIVE KEY RK FILE STATUS FS.
+                DATA DIVISION.
+                FILE SECTION.
+                FD RV.
+                01 RVR PIC X(8).
+                WORKING-STORAGE SECTION.
+                01 FS PIC XX VALUE "--".
+                01 RK PIC 9(4).
+                PROCEDURE DIVISION.
+                DECLARATIVES.
+                ERR-S SECTION.
+                    USE AFTER STANDARD ERROR PROCEDURE ON RV.
+                ERR-P.
+                    DISPLAY "USE " FS.
+                END DECLARATIVES.
+                MAIN-S SECTION.
+                MAIN-P.
+                    OPEN I-O RV.
+                    PERFORM READ-3000.
+                    MOVE 4 TO RK.
+                    READ RV.
+                    DISPLAY "READ4 " FS.
+                    PERFORM READ-3000.
+                    START RV KEY = RK.
+                    DISPLAY "START " FS.
+                    READ RV NEXT.
+                    DISPLAY "NEXT " FS.
+                    MOVE "CHANGED " TO RVR.
+                    REWRITE RVR.
+                    DISPLAY "REWRITE " FS.
+                    DELETE RV.
+                    DISPLAY "DELETE " FS.
+                    MOVE 3005 TO RK.
+                    WRITE RVR.
+                    DISPLAY "WRITE " FS.
+                    UNLOCK RV.
+                    DISPLAY "UNLOCK " FS.
+                    OPEN I-O RV.
+                    DISPLAY "OPEN " FS.
+                    CLOSE RV.
+                    DISPLAY "CLOSE " FS.
+                    OPEN I-O RV.
+                    PERFORM READ-3000.
+                    DISPLAY RVR.
+                    MOVE 3005 TO RK.
+                    READ RV INVALID KEY DISPLAY "NO RECORD 3005".
+                    CLOSE RV.
+                    STOP RUN.
+                READ-3000.
+                    MOVE 3000 TO RK.
+                    READ RV.
+                    DISPLAY "READ3000 " FS.
+                """);
+            Assert.True(ok, detail);
+            Assert.Equal("READ3000 00\nUSE 30\nREAD4 30\nUSE 30\nREAD3000 30\nUSE 30\nSTART 30\nUSE 30\nNEXT 30\nUSE 30\nREWRITE 30\nUSE 30\nDELETE 30\n"
+                + "USE 30\nWRITE 30\nUSE 30\nUNLOCK 30\nUSE 30\nOPEN 30\nCLOSE 00\nREAD3000 00\n3000AAAA\nNO RECORD 3005", stdout);
+        }
+        finally { File.Delete(host); }
+    }
+
     [Fact]   // A USE procedure alone (FS is then an ordinary item the I-O never stores into): the run continues.
     public void TornPage_UseWithoutFileStatus_RunsTheUseProcedure_AndContinues()
     {

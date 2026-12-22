@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1-p1",
+ "rule-digest": "a6f555506830",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ObjectRefAssignmentMismatch",
+ "test-ref": "conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1-p1-2; conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1-p1-3",
+ "notes": "§2002:9.3.7.1 p1: conformance is one-way. Object class CLS conforms to interface IFC, so SET OI TO OC is legal; IFC does not conform to CLS, so SET OC TO OI is not (§2002:14.8.35.2). §2002:9.3.7.1 p1, the legal side: an object of class CLS is used through interface IFC, which its object interface conforms to."
+}

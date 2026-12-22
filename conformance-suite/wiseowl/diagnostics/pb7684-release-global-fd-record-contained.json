@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "record-name-1 shall be the name of a logical record in a sort-merge (SD) file description entry"}

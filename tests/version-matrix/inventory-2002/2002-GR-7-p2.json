@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7-p2",
+ "rule-digest": "ca64569b4988",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-7-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-7-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces the model of a text manipulation stage followed by a compilation stage, and calls the stages logical (§2002:7 p2). Which action takes place in which stage, and in what order, is required by 2002-GR-7.2.3-2, the Table 2 rows and the rows of 7.1."
+}

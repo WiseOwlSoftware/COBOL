@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.2.6-p1",
+ "rule-digest": "ddf7df795ec6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#SpecialNamesBinder.LocaleBind; src/WiseOwl.Cobol.Runtime/Globalization/LocaleIdentification.cs#LocaleIdentification.Normalize",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb2500_locale_constant_name; conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare",
+ "notes": "§2002:8.3.1.1.2.6 p1 (an external-locale-name identifies a locale of cultural elements, provided in the operating environment). Run at --std 2002: the word ja_JP gives LOCALE-DATE the ja-JP form 2026/08/19 (the root form is 08/19/2026), and the word es_ES collates n-tilde after n (ES2=<, root >). The locale data come from the .NET runtime environment."
+}

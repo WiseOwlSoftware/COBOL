@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.10.3-1",
+ "rule-digest": "9c3c20ee949c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/DisplayNodes.cs#DisplayNodes.Build; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-GR-14_8_10_3-1",
+ "notes": "§2002:14.8.10.3 GR1. Case run at --std 2002 MATCH: operands print in the order listed (AXYZB) and a zero-length OCCURS DEPENDING group transfers nothing ([] then [PQ]); a reordering or a padded empty operand would change the output. The conversion sentence is implementor-defined and documented (2002-DOC-B.1-41). The earlier ANY LENGTH repro is not a defect: §2002:14.7.1.1 gives a BY REFERENCE variable-occurrence argument its maximum length (PB5621, PB7264 retired)."
+}

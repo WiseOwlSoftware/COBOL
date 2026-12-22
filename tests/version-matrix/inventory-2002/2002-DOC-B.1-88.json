@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-88",
+ "rule-digest": "b63d4284e93d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-88; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#EnqueueInstanceClose",
+ "test-ref": "unit:InstanceFileFinalizerTests.AnUnreachableObjectsFile_IsClosedInItsOwnRunUnit_BeforeTheNextOpen",
+ "notes": "§2002:9.3.14.2: timing and algorithm are implementor-defined (documentation not required); the entry says .NET GC reachability with finalizer close. The runtime unit test forces a collection and observes the close; the mechanism has no edition arm. Passed from the built unit assembly."
+}

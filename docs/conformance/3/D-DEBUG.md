@@ -16,9 +16,8 @@
   debugging line is part of it (§2023:6.5 GR6 joins it to its latest logical line), and the literal state it ends in is
   tracked like any source line's, so a debugging line that opens a continued literal gets that literal's continuation
   (before, the line's open literal was forgotten and its continuation line was appended as loose text).
-  **A debugging line between the parts of a continued literal** (the 1985 text is not in the repository,
-  so the choice follows rule 1's precedence: ISO 2023 has no `D` indicator, then GnuCOBOL): a debugging line is a comment
-  line unless the clause says otherwise, and "Comment lines and blank lines may be interspersed among lines containing
+  **A debugging line between the parts of a continued literal, at COBOL-85** (a choice: ISO 2023 has no `D` indicator, and
+  GnuCOBOL is followed): a debugging line is a comment line unless the clause says otherwise, and "Comment lines and blank lines may be interspersed among lines containing
   the parts of a literal" (§2023:6.3.5 SR2, `cite.py --check 6.3.5 "Comment lines and blank lines may be interspersed"` → OK),
   so when the line before it leaves a literal open — an open literal, or a floating literal continuation indicator —
   the debugging line does NOT become the latest logical line: the continuation line after it continues the literal, and
@@ -26,13 +25,33 @@
   `-fdebugging-line` as the joined literal, and rejects it with `-fdebugging-line`, "continuation character expected").
   Under WITH DEBUGGING MODE the line is source, and a source line between the parts of a literal is outside the
   continuation rule (§2023:6.3.5 SR2 lets only comment and blank lines stand there); that program is non-conforming and is
-  REJECTED (COBOL3473, an error at every edition), at the debugging line's indicator: the walk
+  REJECTED (COBOL3473), at the debugging line's indicator: the walk
   cannot tell the two modes apart, so it passes the line over as it would a comment and NOTES it to the per-compilation
   reference-format diagnostics, `DebuggingLineRewriter` names the lines it keeps as source, and the front end reports
   the ones that were noted (GnuCOBOL 3.2.0 `-fdebugging-line`: "continuation character expected"; witnesses
   `conformance:cases/_unassigned/pb2490-debugging-line-between-literal-parts-source`,
   `unit:LogicalLineBuilderTests.DebuggingLine_PassedOverInALiteral_IsDiagnosedOnlyWhenItIsSource`,
-  `unit:DebuggingLineRewriterTests.Rewrite_NamesTheDebuggingLinesThatAreSource_PerUnit`). Any other debugging line is the
+  `unit:DebuggingLineRewriterTests.Rewrite_NamesTheDebuggingLinesThatAreSource_PerUnit`).
+  **From COBOL-2002 on the line is refused with or without the clause** (COBOL3473, kb/Work PB7683), because the 2002 text orders
+  the two decisions. The logical conversion joins the parts of a literal "before the application of replacing and conditional
+  compilation actions" (§2002:6.4 p1), and only "After all COPY and REPLACE statements have been processed" does a debugging line
+  have the characteristics of a comment line (§2002:6.2.7 p3; free form §2002:6.3.4 p3). At the conversion it is therefore no
+  comment line, and it is "the next line that is not a comment line or a blank line" (§2002:6.2.4 p5): the line after it is not
+  the continuation line, and it cannot continue the literal itself, since §2002:6.4 GR5 writes it as a new logical line. The
+  walk drops the refused line's text and reads on: a next line that begins with the literal's quotation symbol continues the
+  literal past it; any other is a new logical line, never a COBOL2684, and the refused line is then read as the continuation, or
+  is itself COBOL2684 when it does not begin with that symbol (§2002:6.1.2.1 SR6). For a literal only a fixed continuation
+  indicator continues, the line is refused when such a continuation line follows it. **A literal on a DEBUGGING line that a floating
+  indicator continues** is continued by the next debugging line: both are comment without the clause; under it that second line is
+  COBOL3473, the strict reading of GR5 (GR9 would append it, and GR5, unlike GR6 and GR8, does not except a continuation line).
+  An edition that removed the debugging line keeps the 2002 reading under `--permissive`. Witnesses:
+  `conformance:cases/6.2.7@2002-DEBUGGING-LINES/pb7683-debugging-line-in-floating-continued-literal`,
+  `conformance:cases/6.2.7@2002-DEBUGGING-LINES/pb7683-debugging-line-continues-literal-mode`,
+  `conformance:cases/6.2.7@2002-DEBUGGING-LINES/pb7683-debugging-line-in-fixed-continued-literal`,
+  `conformance:cases/6.2.7@2002-DEBUGGING-LINES/pb7683_debugging_lines_continue_debugging_literal`,
+  `conformance:cases/6.1.2@2002-FLOATING-INDICATORS/pb7683-debugging-line-no-quotation-symbol`,
+  `conformance:cases/6.3.4@2002-DEBUGGING-LINES/pb7683-floating-debugging-line-in-continued-literal`.
+  Any other debugging line is the
   latest logical line, so a continuation line after it continues it ("continuation of debugging lines is permitted"); a
   debugging line of spaces is a blank line (§2023:6.5 GR2), never a join target. Witnesses:
   `conformance:cases/_unassigned/pb1914_debugging_line_between_literal_parts`, `conformance:cases/_unassigned/pb1914_debugging_line_continued_under_clause`,

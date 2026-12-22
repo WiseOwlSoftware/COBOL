@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-6",
+ "rule-digest": "91f18f4f97f9",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-6; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.ParseUsage",
+ "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-GR-13_16_58_3-10",
+ "notes": "§2002:B.3 item 6 (checked). Shares A.3 item 23, Claimed: PACKED-DECIMAL items hold +99999, -99999 and -999.99 at 2002 (MATCH)."
+}

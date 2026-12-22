@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.3-p3",
+ "rule-digest": "db5645a6a751",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-p3",
+ "notes": "§2002:14.5.3 p3: an implicit transfer of control alters the normal flow without a procedure branching statement. The case returns from PERFORM P1 (BACK follows IN P1) and then falls through P1 and P2; a compiler without the implicit return would print a different sequence."
+}

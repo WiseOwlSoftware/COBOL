@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2002-cd-typedef-no-storage
-      *> rules: [2002-GR-13.16.56.3-2]
+      *> rules: [2002-GR-13.16.56.3-2,
+      *>    2002-FMT-13.16.56.1]
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

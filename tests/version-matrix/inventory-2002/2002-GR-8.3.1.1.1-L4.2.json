@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1-L4.2",
+ "rule-digest": "f6faedf733f4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CompilerDirectiveCatalog.CheckOperand",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.3.1.1.1-L4.2",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-8.3.1.1.1-L4.2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule applies only when call-convention-name-1 is specified in an applicable directive, and the names are the implementor's. This implementation defines none and refuses every other word (checked at --std 2002), so no source unit can reach the arm; the COBOL arm is 2002-GR-8.3.1.1.1-L4.1. See §2002:8.3.1.1.1 GRL4.2, \"that method-name is treated as a literal that maps\"."
+}

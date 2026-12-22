@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.47.3-15",
+ "rule-digest": "add7784f6013",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop",
+ "test-ref": "unit:RunUnitProcessBoundaryTests.AWriteRetryOfA2002Program_WaitsForTheOtherRunUnitsRecord_AndIsStatus51WhenItOutlasts",
+ "notes": "§2002:14.8.47.3 GR15: RETRY controls WRITE \"for the case where resources needed to write a record are locked by another run unit\". Two processes: the holder has an uncommitted record at the end of the shared file. The program compiled at --std 2002 gets 51 from WRITE and from WRITE RETRY 2 TIMES, and WRITE RETRY FOREVER is 00 after the holder commits; the file then has each record once. Code: WriteShared makes its attempts through FileRegistry.RetryLoop, the one implementation of §2002:14.6.8.2."
+}

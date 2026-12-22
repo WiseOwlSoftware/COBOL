@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.12",
+ "rule-digest": "dd0ec822b268",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte.ImageByte; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb547_redefines_national_view_of_wide_character",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 12 (NF). pb547 (accept from 2002, ran MATCH at 2002): a character with no one-byte image read through a national view sets EC-DATA-CONVERSION (shown by EXCEPTION-STATUS) and execution continues, so the name, its non-fatal category and the incomplete-correspondence meaning are all in the output."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.38.3-3",
+ "rule-digest": "d630e8b4ccd9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#StopRun; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#SetExitStatus; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#SetExitStatus",
+ "test-ref": "conformance-test:StopGobackExitCodeTests.TheStopStatementAt2002_IndicatesTheTerminationToTheOperatingSystem",
+ "notes": "§2002:14.8.38.3 GR3: NORMAL indicates \"a normal termination of the run unit\". At --std 2002 STOP RUN WITH NORMAL ends the process with exit code 0, where WITH ERROR in the same theory ends it with 1. Code: TerminationNodes.StopRun and RunUnit.SetExitStatus."
+}

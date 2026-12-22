@@ -145,6 +145,7 @@ internal sealed class OoDriver(BindSession session)
             data.Oo.BindMethodData(m, session.Sources.Of(m));
         data.Oo.BindPropertyClauses(cls.Symbol, factory: false);
         data.BindResolve(synthetic);
+        data.Oo.CheckPropertySubjectNames(cls.Symbol, factory: false);
         // The class's symbolic-characters an OBJECT data-name of the spelling hides (§2023:8.4.6.1).
         InheritStep.DropShadowed(data);
         session.Binders.AddObject(cls, data);
@@ -164,6 +165,7 @@ internal sealed class OoDriver(BindSession session)
             fdata.Oo.BindMethodData(m, session.Sources.Of(m));
         fdata.Oo.BindPropertyClauses(cls.Symbol, factory: true);
         fdata.BindResolve(fsynthetic);
+        fdata.Oo.CheckPropertySubjectNames(cls.Symbol, factory: true);
         InheritStep.DropShadowed(fdata);   // …and a FACTORY data-name, likewise
         session.Binders.AddFactory(cls, fdata);
     }

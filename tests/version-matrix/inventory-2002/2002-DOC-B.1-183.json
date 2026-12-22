@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-183",
+ "rule-digest": "f9deb98fcded",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-183; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FeatureAdvancing; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2002_feature_mnemonic_send_and_write; conformance:cases/12.3.7-SPECIAL-NAMES/pb862-write-advancing-device-mnemonic",
+ "notes": "§2002:14.8.47.2 SR16: mnemonic-name-1 is associated with a feature-name specified by the implementor. At --std 2002 WRITE AFTER ADVANCING a C01 mnemonic compiles and runs (WRITE-OK), and a device-name's mnemonic is refused with COBOL2243; both run on the pinned build."
+}

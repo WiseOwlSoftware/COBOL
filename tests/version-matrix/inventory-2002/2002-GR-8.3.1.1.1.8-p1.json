@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.8-p1",
+ "rule-digest": "7f08fe46608b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#DataNames.DeclareDataName",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_8-p1",
+ "notes": "§2002:8.3.1.1.1.8 p1 checked. Case passes at 2002: data-names identify elementary items, a level 77 item and a record (DISPLAY WS-REC prints ABC42, then XYZ07 after moves to its subordinate items); resolving a name to another item changes the lines."
+}

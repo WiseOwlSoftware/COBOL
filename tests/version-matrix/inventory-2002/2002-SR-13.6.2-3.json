@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.6.2-3",
+ "rule-digest": "fca0fd0ad2fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ParameterConformance; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfActivate",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb1418-function-arg-picture-mismatch; conformance:cases/13.6@2002-LINKAGE-SECTION/2002-SR-13_6_2-3",
+ "notes": "§2002:13.6.2 SR3: linkage descriptions of parameters follow the rules of 14.7. pb1418 passes a PIC X(4) argument by reference to a linkage formal PIC 9(4) and is refused at 2002 with COBOL2470 citing §2002:14.7.1.2.1 rule 2 (refuse-at includes 2002). The positive case with conforming linkage descriptions runs and matches."
+}

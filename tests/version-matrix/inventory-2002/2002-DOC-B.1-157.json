@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-157",
+ "rule-digest": "f57b9e6f62e5",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-157; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#ExitStatus; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#StopRun",
+ "test-ref": "conformance-test:StopGobackExitCodeTests.NoMechanismAt2002_IndicatesErrorTermination_ForAStopWithNeitherPhrase",
+ "notes": "§2002:B.1 item 157 (§2002:14.8.38.3 GR4), optional, shared with DOC-A.1-193: no mechanism for error termination is provided. At --std 2002 a STOP RUN with neither phrase exits 0 after a size error, and RETURN-CODE is not defined (COBOL1639)."
+}

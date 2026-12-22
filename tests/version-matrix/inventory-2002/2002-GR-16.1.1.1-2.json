@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-16.1.1.1-2",
+ "rule-digest": "726cc1a5aece",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#__FACTORY_BASE",
+ "test-ref": "conformance-test:StandardClassNewResource2002Tests.New_WithoutTheStorageForTheObject_ReturnsNull_AndRaisesEcOoResourceInTheInvoker",
+ "notes": "§2002:16.1.1.1 GR2: with no resources for the object the reference \"is set to NULL, and the EC-OO-RESOURCE exception condition is set to exist and is propagated back to the runtime element that invoked the New method\". At --std 2002, under a managed heap limit the object cannot fit in, the invoker's EC-OO-RESOURCE declarative runs and the reference is NULL; without the limit the object is created. Code: the New method of BASE catches the allocation failure."
+}

@@ -662,7 +662,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL3318](cobol3318/) | error | The subject of a class condition is an expression or a literal. |
 | [COBOL3407](cobol3407/) | error | A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph. |
 | [COBOL3408](cobol3408/) | error | An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries ends without… |
-| [COBOL3473](cobol3473/) | error | A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal, and under WITH DEBUGGING MODE it… |
+| [COBOL3473](cobol3473/) | error | A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal. |
 | [COBOL3710](cobol3710/) | error | NOT is written before ANY, TRUE or FALSE in an EVALUATE selection object. |
 | [COBOL3734](cobol3734/) | error | COBOL-85 fixed-form reference format places a division, section or paragraph header, a level indicator, level-number 01… |
 | [COBOL3735](cobol3735/) | error | COBOL-85 fixed-form reference format reserves area A (character positions 8-11) for division, section and paragraph… |
@@ -705,7 +705,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL5966](cobol5966/) | error | A repository entry describes a formal parameter, returning item, type declaration or referenced prototype that cannot… |
 | [COBOL5967](cobol5967/) | error | A repository entry was written for another repository schema, compiled against another major version of the WiseOwl… |
 | [COBOL5968](cobol5968/) | error | A REPOSITORY specifier resolves to an assembly compiled with --repository-update off, which carries the names of its… |
-| [COBOL5969](cobol5969/) | warning | A program or function this compilation group defines or prototypes differs in signature from the information the… |
+| [COBOL5969](cobol5969/) | warning | A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in… |
 | [COBOL5970](cobol5970/) | error | A --repository directory does not exist or cannot be listed, or a --reference file does not exist. |
 | [COBOL5971](cobol5971/) | error | A repository entry describes an object reference to a class or an interface, by its externalized name, that no class or… |
 | [COBOL5972](cobol5972/) | warning | The previous build of this compilation's output was written for another repository schema, runtime major version or… |
@@ -811,6 +811,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL7641](cobol7641/) | error | IMPLEMENTOR-DEFINED LIMIT. |
 | [COBOL7654](cobol7654/) | error | A literal or a number is written where the computer-name of the SOURCE-COMPUTER or OBJECT-COMPUTER paragraph stands. |
 | [COBOL7672](cobol7672/) | error | A relational operator (each of its words and relation characters) or a logical operator (AND, OR, NOT) of a condition… |
+| [COBOL7681](cobol7681/) | error | A RELEASE statement names a record of a merge file: a sort-merge file that a MERGE statement names and no SORT… |
 | [COBOL7735](cobol7735/) | error | Two source elements of the compilation group describe the same external data record, and the descriptions differ in… |
 | [COBOL7736](cobol7736/) | error | The literal that names the program of a CALL or CANCEL statement is not a literal that can name one. |
 | [COBOL7737](cobol7737/) | error | An integer-n operand is written with a sign. |

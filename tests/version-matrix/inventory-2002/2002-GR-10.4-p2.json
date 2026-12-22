@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.4-p2",
+ "rule-digest": "d97c254149f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.CollectUnits",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-10.4-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-10.4-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence defines the term runtime element for the rules that use it (§2002:10.4 p2). It states no action of a compiler or a program; activation of the compiled code is required by the CALL, function and method invocation rules."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.4.1-p2",
+ "rule-digest": "5c8de2187f66",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrase",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.4.1-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.4.1-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence only tells the reader where the standard lists the conditional phrases (§2002:14.4.1 p2). Which phrase a statement may take is set by its general format, and the classification of a statement written with one is 2002-GR-14.4-p5."
+}
