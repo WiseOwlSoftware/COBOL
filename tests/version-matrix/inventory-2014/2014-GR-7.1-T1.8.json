@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.1-T1.8",
+ "rule-digest": "5b490b03ab26",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#FlagDirectiveProcessor.Process",
+ "test-ref": "conformance:cases/7.1@2014-General/2014-GR-7_1-T1_8-flag-02-stage",
+ "notes": "§2014:7.1 Table 1 row 8. FLAG-02 flags a MOVE that only the REPLACE statement produces, so it acts on the text the manipulation stage has made."
+}
