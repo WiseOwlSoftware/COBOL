@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.5.1.3.2-p2",
  "rule-digest": "70677f1751fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.ScreenImmediateMemberLevel; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.BindEntries",
+ "test-ref": "conformance:cases/13.18.33-Level-number/SR-13_18_33_3-3; conformance:cases/8.5.1.3.2-Level-numbers/pb1246-unequal-sibling-levels",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.5.1.3.2 p2. A group ends at a level <= its own; unequal immediate subordinates are refused COBOL2771. add 2023 to 2002-SR-8_5_1_2_1-p2, 2002-SR-8_5_1_2_1-p2-legal (run at 2023: passes).",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

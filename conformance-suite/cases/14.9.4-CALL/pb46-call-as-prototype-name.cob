@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb46-call-as-prototype-name
-*> rules: [SR-14.9.4.3-16, FMT-14.9.4.2]
+*> rules: [SR-14.9.4.3-16, FMT-14.9.4.2, SR-8.4.6.8-p1]
 *> source-format: free
 *> portable: unverified
 *>---

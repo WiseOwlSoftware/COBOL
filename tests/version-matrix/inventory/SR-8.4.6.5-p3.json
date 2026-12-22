@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.4.6.5-p3",
  "rule-digest": "51ab5e9f9b9c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder",
+ "test-ref": "conformance:cases/_unassigned/pb1784-interface-duplicate-prototype; conformance:cases/11.7-METHOD-ID/pb1502-interface-prototype-redeclares-inherited",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.4.6.5 p3. Two prototypes of one name in an interface are refused COBOL0822. Parametric polymorphism (§2023:9.3.5.3, optional) is not claimed (docs/conformance/5/A.4.10.md), so the signature is the name. The inheriting-interface sentence is subject to 11.7 and judged there. add 2023 to 2002-SR-8_4_5_4-p3, 2002-SR-8_4_5_4-p3-legal (run at 2023: passes).",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

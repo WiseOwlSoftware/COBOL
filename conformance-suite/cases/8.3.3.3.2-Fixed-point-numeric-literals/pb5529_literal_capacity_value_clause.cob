@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5529_literal_capacity_value_clause
-      *> rules: [GR-8.3.3.3.2-4]
+      *> rules: [GR-8.3.3.3.2-4, SR-8.3.3.3.2-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

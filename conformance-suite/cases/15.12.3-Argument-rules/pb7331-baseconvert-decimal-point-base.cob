@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7331-baseconvert-decimal-point-base
-*> rules: [AR-15.12.3-1]
+*> rules: [AR-15.12.3-1, SR-8.3.3.3.2-p2]
 *> source-format: free
 *> portable: unverified
 *>---

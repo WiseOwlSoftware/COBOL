@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1502-interface-prototype-redeclares-inherited
-*> rules: [SR-11.7.3-4]
+*> rules: [SR-11.7.3-4, SR-8.4.6.5-p3]
 *> source-format: free
 *> portable: unverified
 *>---

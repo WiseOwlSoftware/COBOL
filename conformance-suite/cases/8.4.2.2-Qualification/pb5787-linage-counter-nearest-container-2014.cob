@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5787-linage-counter-nearest-container-2014
-      *> rules: [SR-8.4.2.2.3-8]
+      *> rules: [SR-8.4.2.2.3-8, GR-8.4.6.2.6-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

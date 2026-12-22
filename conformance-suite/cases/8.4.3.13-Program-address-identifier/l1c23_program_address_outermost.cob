@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1c23_program_address_outermost
-*> rules: [GR-8.4.3.13.4-2, DOC-A.1-217]
-*> accept: [2002]
+*> rules: [GR-8.4.3.13.4-2, DOC-A.1-217, SR-8.4.6.3-p1]
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
       *> ISO §2023:8.4.3.13.4 GR2 — ADDRESS OF PROGRAM names the OUTERMOST program by its EXTERNALIZED name
