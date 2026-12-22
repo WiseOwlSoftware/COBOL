@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-A.1-p1",
+ "rule-digest": "3abfede60a1e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-1",
+ "test-ref": "conformance-test:AcceptDifferentialTests.Device_FloatReceiver_ReadsTheDisplayImage",
+ "editions": "2002,2014,2023",
+ "notes": "Terms of the list; the documentation obligation is carried by the DOC-A.1-n rows, item by item (§2023:A.1)."
+}

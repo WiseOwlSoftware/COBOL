@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.19.1-T1.1",
  "rule-digest": "bba4c6dc6df6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindConvert",
+ "test-ref": "conformance:cases/15.19-CONVERT-function/RV-15_19_4-1",
+ "editions": "2023",
+ "notes": "§2023:15.19.1 table: ANUM alone is alphanumeric. The case moves CONVERT(.. NATIONAL ANUM) to PIC X; a national result is refused there (COBOL0819, probed).",
  "facility": "function:CONVERT"
 }

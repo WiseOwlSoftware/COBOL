@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-A.2-p1",
+ "rule-digest": "22b052922a63",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Sending",
+ "test-ref": "conformance:cases/14.6.13.2-Incompatible-data/w70c_pb1117_item_identification_incompatible",
+ "editions": "2023",
+ "notes": "Introduces the list of undefined elements; each effect is carried by the rows of the body rule the item references."
+}
