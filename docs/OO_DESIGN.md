@@ -699,7 +699,7 @@ prescribes:
   one (a `9V99` into an `X(4)`) is not bound. A method that does not match is NOT bound: its case `break`s out of the switch into
   `base.__CobolInvoke`, the search continues up the INHERITS chain (§2023:9.3.6 2)/4)), and the CobolObject root sets
   EC-OO-METHOD (§2023:9.3.6 6)) — a declarative on EC-OO-METHOD selects it. The standard class BASE's New and FactoryObject
-  match the same way (`StandardMethodCrossing.Matches`).
+  match the same way (`StandardMethodCrossing.Binds`).
   **At `--std 2002` there is no match (`DialectBehavior.MethodResolutionBySignatureMatch`, VCR 7.134).**
   §2002:9.3.5 binds "a method with the method-name specified in the invocation" found in the class, and only a name found
   nowhere sets EC-OO-METHOD (§2002:14.8.22.3 GR7b), so the case does not `break` for a mismatch: the argument count, the
@@ -708,7 +708,13 @@ prescribes:
   conformance of §2002:14.7.1.1 and §2002:14.7.1.2.1 with the OPTIONAL and BY VALUE rules of §2002:14.8.22.2 SR17 and SR5a),
   and the typed lane asks the same relation at compile time (`OoBinder.ByReferenceArgumentReason`, §2002:14.8.22.2 SR5c). An
   alphanumeric ELEMENTARY formal opposite a larger alphanumeric group (§2002:14.7.1.1) is carried by
-  `UniversalGroupCarrier.FixedImage` like a smaller group formal.
+  `UniversalGroupCarrier.FixedImage` like a smaller group formal. The standard class BASE's New and FactoryObject, which the
+  runtime implements, take the same edition from the object they are invoked on: both halves of every emitted class override
+  `CobolObject.__Edition` with their compile's edition, and `StandardMethodCrossing.Binds` binds by name below 2014, stopping a
+  §2002:14.7.1 / §2002:14.7.2 / §2002:14.7.2.2 violation as EC-OO-UNIVERSAL (checked) or with no condition (unchecked), so
+  `INVOKE aFactoryObject "New" RETURNING typed` (the NOTE under §2002:16.1.2.1 GR1) runs New with checking off (kb/Work PB7676).
+  A plain BASE object or BASE's own factory, of no compiled class, answers 2023. The root's EC-OO-METHOD message cites
+  §2002:9.3.5 GRL2.2 below 2014.
 - **GR7 c) — the bound method's conformance: `ArgumentConformance.ParameterViolation` / `ReturningConformance.ReturningViolation`.** An ANY
   LENGTH formal or returning item ("neither a formal parameter nor the returning item in the invoked method shall be
   described with the ANY LENGTH clause"), §2023:14.8.2.2 SR1 (a formal group no larger than the argument), the

@@ -1,25 +1,25 @@
-Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (36,12)-(36,30) Member
+Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (36,12)-(36,30) Member
   roslyn: [System.Console]System.Console::WriteLine default void(string)
   cil:    
-Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (36,12)-(36,30) String
+Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (36,12)-(36,30) String
   roslyn: "OVERFLOW"
   cil:    
-Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (40,12)-(40,52) Member
-  roslyn: [System.Runtime]System.String::ToCharArray instance default char[]() ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolStringOps::StringTransfer default void(char[], string, string, int64&, boolean&) ; [System.Runtime]System.String::.ctor instance default void(char[]) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::Set default void(string, boolean, string, string) ; Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::<__SUPER_7_MUSECLS_DOIT>g____EcDispatch|1 instance default int32(string, string) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.DispatchResult::IsTransfer default boolean(int32)
+Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (40,12)-(40,52) Member
+  roslyn: [System.Runtime]System.String::ToCharArray instance default char[]() ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolStringOps::StringTransfer default void(char[], string, string, int64&, boolean&) ; [System.Runtime]System.String::.ctor instance default void(char[]) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.ExceptionState::Set default void(string, boolean, string, string) ; Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::<__SUPER_7_MUSECLS_DOIT>g____EcDispatch|1 instance default int32(string, string) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.DispatchResult::IsTransfer default boolean(int32)
   cil:    
-Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (40,12)-(40,52) Field
-  roslyn: field Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::T : string ; field Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::T : string
+Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (40,12)-(40,52) Field
+  roslyn: field Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::T : string ; field Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::T : string
   cil:    
-Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (40,12)-(40,52) String
+Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (40,12)-(40,52) String
   roslyn: "ABCDEF" ; "EC-OVERFLOW-STRING" ; "EC-OVERFLOW-STRING" ; ""
   cil:    
-Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (41,12)-(41,26) Member
+Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (41,12)-(41,26) Member
   roslyn: [System.Runtime]System.String::Concat default string(string, string) ; [System.Console]System.Console::WriteLine default void(string) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodReturn::.ctor instance default void()
   cil:    
-Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (41,12)-(41,26) Field
-  roslyn: field Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::T : string
+Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (41,12)-(41,26) Field
+  roslyn: field Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::T : string
   cil:    
-Cobol.methoduse.MUSECLS/<>c__DisplayClass5_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (41,12)-(41,26) String
+Cobol.methoduse.MUSECLS/<>c__DisplayClass7_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|3 instance default int32(int32, int32, boolean) @ methoduse.cob (41,12)-(41,26) String
   roslyn: "T="
   cil:    
 Cobol.methoduse.MUSECLS/<>c__DisplayClass0_0::<__SUPER_7_MUSECLS_DOIT>g____MDispatch|0_3 instance default int32(int32, int32, boolean) @ methoduse.cob (36,12)-(36,30) Member

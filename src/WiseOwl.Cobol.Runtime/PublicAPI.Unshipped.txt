@@ -1993,3 +1993,4 @@ WiseOwl.Cobol.Runtime.IO.CobolReport.Terminate(System.Func<int, int>? beforeRepo
 const WiseOwl.Cobol.Runtime.NativeCollatingSequence.Positions = 65536 -> int
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Char(long n, int positions) -> string!
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalSpacesBeforeFirstDigitIgnored = 91 -> WiseOwl.Cobol.Runtime.DialectBehavior
+virtual WiseOwl.Cobol.Runtime.CobolObject.__Edition.get -> int

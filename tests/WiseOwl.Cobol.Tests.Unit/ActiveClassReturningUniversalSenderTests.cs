@@ -3,7 +3,6 @@
 
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -99,23 +98,6 @@ public sealed class ActiveClassReturningUniversalSenderTests
         });
     }
 
-    /// <summary>Every standard-class method that stores a RETURNING box asks the check first: a third such method would
-    /// otherwise deliver its ACTIVE-CLASS item without it (the emitted cases are asked by
-    /// <c>OoEmitter.CobolInvokeCase</c> for each ACTIVE-CLASS returning item).</summary>
-    [Fact]
-    public void EveryStandardMethodThatStoresAReturningBox_AsksTheCheckFirst()
-    {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Control", "BASE.cs"));
-        int stores = 0;
-        for (int at = source.IndexOf("returning!.Value =", StringComparison.Ordinal); at >= 0;
-             at = source.IndexOf("returning!.Value =", at + 1, StringComparison.Ordinal))
-        {
-            stores++;
-            int check = source.LastIndexOf("CheckActiveClassReturning(", at, StringComparison.Ordinal);
-            int arm = source.LastIndexOf("StandardMethodCrossing.Matches(", at, StringComparison.Ordinal);
-            Assert.True(check > arm && arm >= 0,
-                "a BASE method stores its RETURNING box without CheckActiveClassReturning after its match (§2023:14.8.3.3 rule 2 b) 4.; kb/Work PB2985)");
-        }
-        Assert.Equal(2, stores);   // FactoryObject and New (§2023:16.2)
-    }
+    // That the standard class's New and FactoryObject ask the check before they run, at every edition, is
+    // StandardMethodBindingByEditionTests.AtEveryEdition_BothStandardMethods_AskTheActiveClassConformanceBeforeTheyRun.
 }
