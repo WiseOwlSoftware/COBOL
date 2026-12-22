@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `usage-no-sign-phrase-scope`
 - **Rule:** ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) / [§2023:13.18.60.4 GR11](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr11)
-- **At `--std 85`:** The WITH NO SIGN phrase of the USAGE clause is not in ANSI X3.23-1985, whose USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL with no sign phrase ([§1985:VI.5.14.2](../../../standard/1985/section-vi-5/#vi-5-14-2)), so there is no 1985 rule about the usages it may follow (the phrase begins in COBOL-2023).
+- **At `--std 85`:** [§1985:VI.5.14.2](../../../standard/1985/section-vi-5/#vi-5-14-2)
 
 ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) general format: the WITH NO SIGN phrase is printed only on the PACKED-DECIMAL line of the figure, `PACKED-DECIMAL [ WITH NO SIGN ]`. [§2023:13.18.60.4](../../../standard/2023/clause-13-18-60/#13-18-60-4) general rule 11 gives it its meaning there alone: "If the WITH NO SIGN phrase is specified the representation of the data item in the storage of the computer reserves no storage for representing any sign value."
 <!-- /generated:summary -->
