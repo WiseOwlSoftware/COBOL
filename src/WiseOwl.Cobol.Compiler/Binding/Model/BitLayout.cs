@@ -562,6 +562,21 @@ internal static class BitLayout
         return -1;
     }
 
+    /// <summary>The start bit of <paramref name="item"/> within its level-01 record: the §2023:8.5.1.6.3 placement
+    /// (<see cref="StartBitWithin"/>) summed over its parent chain, with every OCCURS level at its FIRST occurrence; null when a
+    /// link of the chain is unmodelled. A redefining item starts where its target does (§2023:13.18.44.4 GR1).</summary>
+    public static long? StartBitInRecord(DataItem item)
+    {
+        long bit = 0;
+        for (var d = item; d.Parent is { } parent; d = parent)
+        {
+            int within = StartBitWithin(parent, d);
+            if (within < 0) return null;
+            bit += within;
+        }
+        return bit;
+    }
+
     /// <summary>⛔ EVERY DIRECT CHILD'S start bit RELATIVE to <paramref name="group"/>, in <c>group.Children</c>
     /// order, from <see cref="Walk"/> — the one §2023:8.5.1.6.3 placement. A redefining child's entry is its target's
     /// (§2023:13.18.44.4 GR1); -1 marks an unresolvable overlay chain, exactly as <see cref="StartBitWithin"/> reports
