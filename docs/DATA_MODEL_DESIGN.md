@@ -99,7 +99,7 @@ to the A⊑B⊑C⊑D lattice (join = max tier). The one-canonical-backing model 
 while staying coherent, and confines bytes to genuine mixed-USAGE puns only.
 
 == 9. CLAUSES: SYNCHRONIZED / JUSTIFIED / BLANK WHEN ZERO ==
-  • SYNCHRONIZED: alignment is a BYTE-LAYOUT concept. In a typed-native model there are no byte boundaries to align to (a `long` field is naturally aligned by the CLR). DECISION: SYNC is a NO-OP for in-memory typed data; it only matters at the file/byte serialization boundary (G6), where the record-image builder honors it. Capture IsSynchronized for that future use. (Rationale: the only observable effect of SYNC absent byte access is on REDEFINES-overlay size, which is already the G6 byte path.)
+  • SYNCHRONIZED: alignment is a BYTE-LAYOUT concept. In a typed-native model there are no byte boundaries to align to (a `long` field is naturally aligned by the CLR). DECISION: every byte is a natural boundary, so SYNC is a NO-OP for an item of whole bytes, in memory and in the record image. A USAGE BIT item takes bytes of its own (§2023:13.18.55.4 GR2): `BitLayout` places it and its unused bits, which are stored filler (docs/conformance DOC-A.1-195).
   • JUSTIFIED RIGHT: already threaded — CobolString.Store(value,width,justifiedRight) pads/truncates on the left. `DataItem.Justified` carries the flag; the Place's WriteStmt for an alphanumeric receiver passes it.
   • BLANK WHEN ZERO: a STORE-time rule (ISO §2023:13.18.8.4 GR1) — "the content of the data item is set to all spaces when the item is a receiving operand and THE VALUE BEING STORED is zero". DECISION: a property of the item's rendering, applied in the ONE numeric-edited formatter (`CobolEdit.Render`, and `CobolLocaleEdit.Format` for PICTURE format 2), and applied to THE STORED VALUE — the aligned, truncated digit positions, NOT the sending value. §2023:14.9.25.4 GR6d sends the store to §2023:14.6.8 and §2023:14.6.8.2 GR5 gives a numeric-edited receiver "further alignment, zero fill or truncation", so `MOVE 0.4 TO PIC 9(3) BLANK WHEN ZERO` and `MOVE 100 TO PIC 99 BLANK WHEN ZERO` both store zero and both blank. ⛔ The guard therefore sits AFTER the mask rescale, never before it: a guard on the raw sending pair blanks for the arithmetic arms (whose emitters hand the formatter a value already at the resultant's scale) and not for MOVE, on identical items. GR3 is the same rule read backwards — an all-spaces BLANK WHEN ZERO item that is a SENDER has the value zero whenever the object of the operation is a numeric or numeric-edited data item, which reaches the de-editing MOVE and the relation condition alike. Capture BlankWhenZero on PicInfo.
 
@@ -409,7 +409,7 @@ content-validation half is answered by the same conjunction: a content-validatio
 
 **Rejected alternatives.** (a) **Separate independent typed fields** — rejected: two independent fields cannot stay coherent under a cross-type pun, reproducing the silent-stale-read the no-byte-substrate model exists to prevent — even a loud cross-type-read guard only *detects* it, it does not make the program correct. (b) Global `byte[]` for all REDEFINES — rejected: the abolished substrate. (c) `[StructLayout(Explicit)]`/`[FieldOffset]` overlay — rejected: cannot overlay a `string` on a `long`, which is the dominant pun.
 
-### D6. SYNCHRONIZED is a no-op for in-memory typed data; honored only at the file/byte-serialization boundary (G6). BLANK WHEN ZERO and JUSTIFIED are display/store-time rules on PicInfo.
+### D6. SYNCHRONIZED is a no-op for an item of whole bytes; a bit item it describes has its bytes to itself (`BitLayout`). BLANK WHEN ZERO and JUSTIFIED are display/store-time rules on PicInfo.
 
 **Rationale.** Alignment has no meaning without byte addresses (the CLR aligns a `long` naturally); its only observable effect is on overlay/serialization size, which is already the byte path. BLANK-WHEN-ZERO/JUSTIFIED are pure value-rendering rules.
 
@@ -2729,7 +2729,7 @@ editions that have it, rejected-with-the-right-diagnostic below its intro editio
 - §2023:13.18.38 OCCURS clause; GR8 (occurs-depending whole-group extent: with data-name-1 OUTSIDE the group the CURRENT count is used for both directions (GR8a), with it INSIDE the group sending uses the current count and receiving uses the MAX length (GR8b)); INDEXED BY index-names are distinct entities
 - §2023:13.18.44 REDEFINES — same storage area; (file-record implicit redefinition)
 - §2023:13.18.45 RENAMES (level 66) — alternative grouping over a contiguous run
-- §2023:13.18.55 SYNCHRONIZED — natural-boundary alignment (a byte-layout concern; no-op for typed in-memory data)
+- §2023:13.18.55 SYNCHRONIZED — natural-boundary alignment (every byte is a boundary: no-op but for usage bit)
 - §2023:13.18.32 JUSTIFIED — right-justification for alphanumeric/alphabetic receivers only
 - §2023:13.18.8 BLANK WHEN ZERO — all spaces when THE STORED value is zero (GR1), and an all-spaces image de-edits to zero when it is sent to a numeric or numeric-edited receiver (GR3; a relation condition still compares its characters, §2023:8.8.4.2.1 NOTE)
 - §2023:13.18.63 / §2023:14.9.4 VALUE clause and initial state — default initial values; table initialization; figurative constants

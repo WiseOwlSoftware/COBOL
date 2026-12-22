@@ -37,6 +37,17 @@ internal static class BitLayout
     /// leaf, or a GROUP-USAGE BIT group (§2023:13.18.29.4 GR1a — "a bit group and also a bit data item"; D20).</summary>
     public static bool IsBitItem(DataItem item) => IsBitLeaf(item) || item.GroupUsage is GroupUsage.Bit;
 
+    /// <summary>⛔ A SYNCHRONIZED BIT ITEM HAS ITS BYTES TO ITSELF (§2023:13.18.55.4 GR2): it is aligned "such that no other data item
+    /// occupies any of the byte positions between the leftmost and rightmost natural boundaries delimiting this data item", and "the
+    /// unused bytes or portions thereof shall not be used for any other data item". Every byte is a natural boundary (docs/conformance
+    /// DOC-A.1-197), so the item begins at the first bit of a byte (<see cref="KeepsPosition"/>), the item after it begins at the next
+    /// byte (<see cref="SharesByteWith"/>, <see cref="Walk"/>), and each occurrence of a table does the same (GR8a;
+    /// <see cref="HoldsByteStart"/>). GR2a counts the unused bits in "the size of any alphanumeric group item, bit group item, …" that
+    /// contains the item, and GR6 leaves the size of the item itself alone. ALIGNED (§2023:13.18.1.4 GR1) places the item's first bit and
+    /// says nothing of the positions after its last. A SYNCHRONIZED clause on a group is its elementary items' (GR1), so the leaf alone
+    /// carries it.</summary>
+    private static bool IsSynchronizedBit(DataItem item) => IsBitLeaf(item) && item.Synchronized is not null;
+
     /// <summary>
     /// ⛔ THE ONE PLACEMENT PREDICATE: does <paramref name="c"/> continue its predecessor's byte, or start a new
     /// one? True is §2023:8.5.1.6.3's ONLY byte-sharing case; false is "the first bit position of the first available
@@ -69,6 +80,7 @@ internal static class BitLayout
     /// </summary>
     public static bool SharesByteWith(DataItem? prev, DataItem c) =>
         prev is not null && !prev.IsDynamicTable                // §2023:8.5.1.9.1 — a dynamic-capacity table is out of line (above)
+        && !IsSynchronizedBit(prev)                              // §2023:13.18.55.4 GR2 — its byte is its own
         && KeepsPosition(c)
         && IsBitItem(prev)                                       // §2023:8.5.1.6.3 rules 1 and 2 — both sides bit items…
         && prev.Level == c.Level;                                // …"of the same level"
@@ -78,7 +90,7 @@ internal static class BitLayout
     /// predecessor is the group's own start: §2023:8.5.1.6.3 — "the alignment of the start of a group item and the
     /// alignment of the first item within that group, when the first item is a bit data item, are at the same bit
     /// position in storage" — so a first bit child begins wherever the group begins (mid-byte for a bit group that
-    /// shares its predecessor's byte), unless it is ALIGNED (§2023:13.18.1.4 GR1), a group-typed TYPE
+    /// shares its predecessor's byte), unless it is ALIGNED (§2023:13.18.1.4 GR1), SYNCHRONIZED (§2023:13.18.55.4 GR2), a group-typed TYPE
     /// subject (§2023:13.18.57.4 GR2d) or a dynamic-capacity table (§2023:8.5.1.9.1 SR3).
     /// <para>⛔ The same sentence binds the OTHER direction: a bit group whose first item begins on a
     /// byte boundary begins on that boundary too, so a group keeps its position only when its first item does. Asking
@@ -92,6 +104,7 @@ internal static class BitLayout
         !c.IsDynamicTable                                       // §2023:8.5.1.9.1 — a dynamic-capacity table is out of line
         && !c.IsAligned                                         // §2023:13.18.1.4 GR1 — an ALIGNED subject never shares
         && !c.AlignedAsLevelOne                                 // §2023:13.18.57.4 GR2d — nor does a group-typed subject
+        && !IsSynchronizedBit(c)                                // §2023:13.18.55.4 GR2 — nor a synchronized one
         && IsBitItem(c)
         && (c.IsElementary || c.Children.Count == 0 || KeepsPosition(c.Children[0]));   // §2023:8.5.1.6.3 — a group begins where its first item does
 
@@ -200,8 +213,9 @@ internal static class BitLayout
     /// <summary>The filler bits that pad the LAST occurrence of <paramref name="table"/> to its
     /// <see cref="StrideBits"/> and are not part of its <see cref="TableBits"/> extent: zero unless the table's
     /// occurrences stride whole bytes (an ALIGNED table or member, §2023:13.18.1.4 GR2). The amount an OCCURS DEPENDING extent counted as <c>fixed + count × stride</c> must
-    /// give back once at least one occurrence exists.</summary>
-    public static int TrailingFillerBits(DataItem table) => StrideBits(table) - WidthBits(table);
+    /// give back once at least one occurrence exists. Zero for a SYNCHRONIZED table: the unused bits of its last occurrence
+    /// are part of the size of the group that contains it (§2023:13.18.55.4 GR2a), as <see cref="Walk"/> counts them.</summary>
+    public static int TrailingFillerBits(DataItem table) => IsSynchronizedBit(table) ? 0 : StrideBits(table) - WidthBits(table);
 
     /// <summary>⛔ THE CHARACTER POSITIONS A §2023:8.5.1.6.3 RUN OCCUPIES in its group's image — its members' bits packed
     /// back to back and rounded up to a byte, because whatever follows the run is "at the first bit position of the
@@ -235,7 +249,8 @@ internal static class BitLayout
     /// <list type="bullet">
     ///   <item><see cref="BitFillerKind.RunTail"/> — the positions after the LAST member of a run, up to the byte the next
     ///     item (or the end of the record) starts on. Present only where the group has something to measure them against:
-    ///     a bit group's own extent is exact (its NOTE), so no tail follows its LAST run. For a run that holds an OCCURS
+    ///     a bit group's own extent is exact (its NOTE), so no tail follows its LAST run, unless that run is a SYNCHRONIZED item, whose
+    ///     unused bits the group's size includes (§2023:13.18.55.4 GR2a). For a run that holds an OCCURS
     ///     DEPENDING table it is the tail of the run at its MAXIMUM count: the stored field holds the positions beyond the
     ///     maximum extent, which no occurrence owns, and a receiving store moves it with the characters it lies in at every
     ///     count (<c>OdoTail.KeepUnused</c>). At a smaller count the bits that complete the current extent's last character
@@ -305,15 +320,15 @@ internal static class BitLayout
             int tail;
             if (bitOwner)
             {
-                // A bit group's extent is exact: the tail is the gap to the NEXT run's first position, and the last run has none.
+                // The tail is the gap to the NEXT run's first position. After the last run it is the gap to the end of the group, whose
+                // extent is exact: none, but for a SYNCHRONIZED item, whose unused bits that extent includes (§2023:13.18.55.4 GR2a).
                 int last = i;
                 for (int j = i; j < children.Count; j++)
                     if (ReferenceEquals(children[j], run[^1])) { last = j; break; }
                 int next = last + 1;
                 while (next < children.Count && children[next].RedefinesTargetName is not null) next++;
-                if (next >= children.Count) continue;
                 int end = RecordLayout.ItemSize(starts![last] + RunBitsAt(children[last], (phase + starts[last]) % BitsPerCharacter));
-                tail = starts[next] - end;
+                tail = (next < children.Count ? starts[next] : ExtentBits(owner)) - end;
             }
             else tail = RoundUpToByte(runBits) - runBits;
             if (tail > 0) found.Add(new(BitFillerKind.RunTail, run[0], at + runBits, runBits, tail));
@@ -439,7 +454,8 @@ internal static class BitLayout
 
     /// <summary>True when WHERE IN A BYTE an occurrence of <paramref name="item"/> begins changes its layout: the item,
     /// or a member of it at any depth, is placed at "the first bit position of the first available byte"
-    /// (§2023:8.5.1.6.3): an ALIGNED subject (§2023:13.18.1.4 GR1), a group-typed TYPE subject (§2023:13.18.57.4 GR2d), a group
+    /// (§2023:8.5.1.6.3): an ALIGNED subject (§2023:13.18.1.4 GR1), a SYNCHRONIZED one (§2023:13.18.55.4 GR2), a group-typed TYPE
+    /// subject (§2023:13.18.57.4 GR2d), a group
     /// whose first item is one (<see cref="KeepsPosition"/>), or a member that does not share its predecessor's byte.
     /// Such an occurrence is a whole number of bytes from its first bit to the same bit of the next one
     /// (<see cref="StrideBits"/>), so every occurrence begins at the same phase as the first and lays out as the first
@@ -450,6 +466,7 @@ internal static class BitLayout
     private static bool HoldsByteStart(DataItem item)
     {
         if (item.IsAligned || item.AlignedAsLevelOne) return true;   // §2023:13.18.1.4 GR1 / GR2; §2023:13.18.57.4 GR2d
+        if (IsSynchronizedBit(item)) return true;                    // §2023:13.18.55.4 GR8a — each occurrence
         if (!IsBitItem(item) || item.IsElementary) return false;
         DataItem? prev = null;
         foreach (var c in item.StorageChildren)                         // a redefiner overlays its target, places nothing (§2023:13.18.44)
@@ -618,6 +635,7 @@ internal static class BitLayout
             if (!Continues(prev, c)) cursor = RoundUpToByte(cursor);   // rules 2 and 3 — same advance, different reasons
             if (starts is not null) starts[i] = cursor - phase;
             cursor = RecordLayout.Plus(cursor, RunBitsAt(c, (int)(cursor % BitsPerCharacter)));   // width, or the whole-byte stride × (n−1) + width (GR2)
+            if (IsSynchronizedBit(c)) cursor = RoundUpToByte(cursor);   // the rest of its byte is no other item's (§2023:13.18.55.4 GR2)
             prev = c;
         }
         if (starts is null) return cursor - phase;
