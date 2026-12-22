@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7201_figurative_national_dynamic_length
-*> rules: [GR-8.3.3.6.4-1, GR-8.3.3.6.4-3, GR-8.3.3.6.4-6, GR-8.3.3.6.4-7]
+*> rules: [GR-8.3.3.6.4-1, GR-8.3.3.6.4-3, GR-8.3.3.6.4-6, GR-8.3.3.6.4-7,
+*>    GR-8.5.1.10.1-p1]
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free

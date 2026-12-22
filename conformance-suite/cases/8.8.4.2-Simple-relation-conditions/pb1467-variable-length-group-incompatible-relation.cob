@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1467-variable-length-group-incompatible-relation
-*> rules: [GR-8.8.4.2.1-13]
+*> rules: [GR-8.8.4.2.1-13, GR-8.5.1.12.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---

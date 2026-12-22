@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c06_dyn_table_unlimited_capacity
-      *> rules: [GR-8.5.1.9.1-2]
-      *> accept: [2014]
+      *> rules: [GR-8.5.1.9.1-2, GR-8.5.1.9.1-p1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

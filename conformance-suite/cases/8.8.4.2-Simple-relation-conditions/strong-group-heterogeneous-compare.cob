@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: strong-group-heterogeneous-compare
-*> rules: [SR-8.8.4.2.3-1]
+*> rules: [SR-8.8.4.2.3-1, GR-8.5.2.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

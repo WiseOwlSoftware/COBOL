@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1267_dyn_initialized_seed
-*> rules: [GR-13.18.38.4-14, GR-13.18.38.4-18, DOC-A.1-61]
-*> accept: [2014]
+*> rules: [GR-13.18.38.4-14, GR-13.18.38.4-18, DOC-A.1-61,
+*>    GR-8.5.1.9.5-p1]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

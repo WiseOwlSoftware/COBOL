@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1264-occurs-dynamic-from-above-maximum
-*> rules: [SR-13.18.38.3-28, SR-13.18.38.3-29]
+*> rules: [SR-13.18.38.3-28, SR-13.18.38.3-29, GR-8.5.1.9.1-p4]
 *> source-format: free
 *> portable: unverified
 *>---
