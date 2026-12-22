@@ -329,16 +329,18 @@ public sealed class LogicalLineBuilderTests
         Assert.DoesNotContain(bag.Diagnostics, x => x.Code == "COBOL5770");
     }
 
-    [Fact] // the floating spelling: passed over between the parts of a continued literal, and diagnosed (COBOL3473)
-           // at the INDICATOR's column when the unit's mode makes it source - column 1 here, not the fixed indicator column 7
+    [Fact] // the floating spelling between the parts of a continued literal is refused (COBOL3473) by the conversion itself, with or
+           // without WITH DEBUGGING MODE (§2002:6.4 p1, §2002:6.3.4 p3), at the INDICATOR's column - column 1 here, not the fixed
+           // indicator column 7 - and the literal is read past it, so the one fault is one error
     public void FloatingDebuggingIndicator_BetweenLiteralParts_IsDiagnosedAtItsOwnColumn()
     {
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(2002, permissive: false, bag);
         var m = LogicalLineConverter.NormalizeToFreeFormMapped("MOVE \"AB\"-\n>>D DISPLAY \"X\".\n    \"CD\" TO V.\n", gates, "t.cob", false, out _, false);
-        Assert.Equal("MOVE \"ABCD\" TO V.", m.Text.Split('\n')[0]);                 // the debugging line was passed over: the literal is joined
-        gates.OnSourceDebuggingLines([m.Lines[1].Origin]);
-        var d = Assert.Single(bag.Diagnostics, x => x.Code == "COBOL3473");
+        Assert.Equal("MOVE \"ABCD\" TO V.", m.Text.Split('\n')[0]);
+        gates.OnSourceDebuggingLines([m.Lines[1].Origin]);                          // the mode adds no second report
+        var d = Assert.Single(bag.Diagnostics, x => x.IsError);
+        Assert.Equal("COBOL3473", d.Code);
         Assert.Equal((1, 0), (d.Location!.Value.Line, d.Location!.Value.Column));
     }
 
@@ -518,16 +520,52 @@ public sealed class LogicalLineBuilderTests
         Assert.DoesNotContain(bag.Diagnostics, d => d.IsError);
     }
 
-    [Fact] // the same when the literal was continued by a FLOATING indicator (§2023:6.5 GR8): the next line that is not a comment
-           // or blank line is its continuation, and a comment-like debugging line is not it
-    public void DebuggingLine_AfterAFloatingContinuationIndicator_LeavesTheContinuationToTheLiteral()
+    [Theory] // the line after a floating literal continuation indicator that is no comment or blank line is the continuation line
+             // (§2002:6.2.4 p5), and a debugging line is neither when the parts are joined (§2002:6.4 p1): the errors stand at the debugging line
+             // (physical line 2), and the line after it, when it does not begin with the quotation symbol, is a new logical line
+    [InlineData("    DISPLAY \"X\".", "    \"CD\".", "    DISPLAY \"ABCD\".", null, "COBOL3473")]
+    [InlineData("    \"CD\"", "    STOP RUN.", "    DISPLAY \"ABCD\"", "    STOP RUN.", "COBOL3473")]
+    [InlineData("    DISPLAY \"X\".", "    STOP RUN.", "    DISPLAY \"AB", "    STOP RUN.", "COBOL3473 COBOL2684")]
+    public void DebuggingLine_AfterAFloatingContinuationIndicator_IsRefusedAtItsOwnLine(string debugging, string next, string literalLine,
+        string? nextLine, string codes)
     {
-        string src = "000100     DISPLAY \"AB\"-\n000200D    DISPLAY \"X\".\n000300     \"CD\".\n";
+        string src = $"000100     DISPLAY \"AB\"-\n000200D{debugging}\n000300 {next}\n";
         var (m, bag) = Normalize(src, InitialReferenceFormat.Fixed, 2002);
         string[] lines = m.Text.Split('\n');
-        Assert.Equal("    DISPLAY \"ABCD\".", lines[0]);
-        Assert.Equal(Carrier + "    DISPLAY \"X\".", lines[1]);
+        Assert.Equal(literalLine, lines[0]);
+        Assert.Equal(Carrier, lines[1]);
+        if (nextLine is not null) Assert.Equal(nextLine, lines[2]);
+        var errors = bag.Diagnostics.Where(d => d.IsError).ToList();
+        Assert.Equal(codes.Split(' '), errors.Select(d => d.Code));
+        Assert.All(errors, d => Assert.Equal(1, d.Location!.Value.Line));   // 0-based: line 2
+    }
+
+    [Theory] // a literal left open for the fixed continuation indicator: the debugging line is refused when the literal goes on past it,
+             // and is a line of its own when nothing continues the literal (which the lexer then reports as not closed)
+    [InlineData("-    \"TAIL\" TO V.", true)]
+    [InlineData("     STOP RUN.", false)]
+    public void DebuggingLine_AfterAnOpenLiteral_IsRefusedWhenAContinuationLineFollows(string next, bool refused)
+    {
+        string src = ToMarginR("000100", " ", "    MOVE \"", 'A') + "\n000200D    DISPLAY \"X\".\n000300" + next + "\n";
+        var (m, bag) = Normalize(src, InitialReferenceFormat.Fixed, 2002);
+        Assert.Equal(refused ? Carrier : Carrier + "    DISPLAY \"X\".", m.Text.Split('\n')[1]);
+        Assert.Equal(refused ? ["COBOL3473"] : [], bag.Diagnostics.Where(d => d.IsError).Select(d => d.Code));
+    }
+
+    [Theory] // the literal of a DEBUGGING line that a floating indicator continues is continued by the next debugging line, so the line
+             // after them is a new logical line; both lines are comment without WITH DEBUGGING MODE and refused with it (§2002:6.4 GR5)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DebuggingLine_ContinuesTheLiteralOfADebuggingLine(bool isSource)
+    {
+        var bag = new DiagnosticBag();
+        var gates = new ReferenceFormatDiagnostics(2002, permissive: false, bag);
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(
+            "000100D    DISPLAY \"AB\"-\n000200D    \"CD\".\n000300     STOP RUN.\n", gates, "t.cob", true, out _, false);
+        Assert.Equal([Carrier + "    DISPLAY \"ABCD\".", Carrier, "    STOP RUN."], m.Text.Split('\n').Take(3));
         Assert.DoesNotContain(bag.Diagnostics, d => d.IsError);
+        gates.OnSourceDebuggingLines(isSource ? m.Lines.Take(2).Select(l => l.Origin) : []);
+        Assert.Equal(isSource ? ["COBOL3473"] : [], bag.Diagnostics.Where(d => d.IsError).Select(d => d.Code));
     }
 
     [Fact] // a literal left open BY the debugging line itself is that line's: its continuation line continues it ("continuation

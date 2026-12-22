@@ -4,6 +4,7 @@ using System.Text;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -142,6 +143,27 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
             "a compiler directive shall not be specified on a debugging line (ISO/IEC 1989:2002 clause 7.2.2 SR8 d)",
             At(file, line, column), default);
     }
+
+    /// <summary>Whether the edition resolves the continuation of a literal before a debugging line can have the characteristics of a
+    /// comment line: COBOL-2002's logical conversion (§2002:6.4 p1; §2002:6.2.7 p3), and the later editions, which have the conversion and
+    /// no debugging line. COBOL-85 has no logical conversion.</summary>
+    [EditionDerived]
+    public bool ContinuationPrecedesDebuggingMode => dialectLevel >= 2002;
+
+    /// <summary>COBOL3473 where <see cref="ContinuationPrecedesDebuggingMode"/>: a debugging line between the parts of a continued literal,
+    /// refused whatever its unit's WITH DEBUGGING MODE says, at its indicator.</summary>
+    public void OnDebuggingLineBetweenLiteralParts(string file, int line, int indicatorColumn, bool fixedForm)
+        => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.DebuggingLineBetweenLiteralParts.Code,
+            "a debugging line (indicator D or >>D) shall not stand between the parts of a continued literal, with or without WITH "
+            + "DEBUGGING MODE: only comment lines and blank lines may ("
+            + (fixedForm ? Edition.CiteRuleFrom2002("§2002:6.2.4 p8", "§2023:6.3.5 2)", y2014: "§2014:6.3.4 item 2")
+                : Edition.CiteRuleFrom2002("§2002:6.3.1 p4", "§2023:6.4.2", y2014: "§2014:6.4.1"))
+            + Edition.CiteFrom2002(
+                "), and the parts of a literal are joined (ISO §2002:6.4 p1) before a debugging line has the characteristics of a comment line "
+                    + (fixedForm ? "(ISO §2002:6.2.7 p3)" : "(ISO §2002:6.3.4 p3)"),
+                ")", y2014: ")")
+            + ". Write the debugging line before the literal or after it",
+            At(file, line, indicatorColumn), default);
 
     /// <summary>A debugging line written between the parts of a continued literal, passed over by the logical conversion
     /// as it would a comment line. Whether it is one is decided later, per source unit, by
