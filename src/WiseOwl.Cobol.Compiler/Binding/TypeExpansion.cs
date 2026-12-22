@@ -556,7 +556,7 @@ internal sealed class TypeExpansion(DataBinder data)
 
         // §2023:13.18.49.3 SR2: the entry shall not be immediately followed by a subordinate data description entry
         // or level-88 entry — the copied description IS the subject's whole shape.
-        if (item.Children.Count > 0 || item.Own88s.Count > 0)
+        if (item.Children.Count > 0 || item.Own88s.Count > 0 || item.Validation is { ContentEntries.Count: > 0 })
         {
             data.Edition.Error(DiagnosticCatalog.SameAsEntryRule, $"'{subject}': a data description entry that "
                 + "specifies the SAME AS clause shall not be immediately followed by a subordinate data "
