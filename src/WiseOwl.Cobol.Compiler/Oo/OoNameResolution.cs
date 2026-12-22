@@ -69,7 +69,7 @@ internal static class OoNameResolution
             // The standard class is reached exactly like a written one — through a REPOSITORY class-specifier
             // (§2023:12.3.8.3 SR6: name the missing entry, which is the whole fix.
             OoNameUnresolved.StandardClassNotDeclared =>
-                $"{where} '{nameWritten}': '{nameWritten}' is the standard class BASE (ISO §2023:16.1), but {notDeclared} — "
+                $"{where} '{nameWritten}': '{nameWritten}' is the standard class BASE ({EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:16.1", "§2023:16.1", y2014: "§2014:16.1"))}), but {notDeclared} — "
                 + $"add `CLASS {nameWritten}` to the REPOSITORY paragraph",
             OoNameUnresolved.DefinedNotDeclared =>
                 $"{where} '{nameWritten}': {kind} of that name is defined in this compilation group, but {notDeclared}",

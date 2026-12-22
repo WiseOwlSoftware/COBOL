@@ -224,7 +224,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             // error here named a capability gap where the source was simply wrong.
             if (operand is BoundOperandError failed) return BoundFailure.Carry<BoundExprError>(failed.Feature, failed.IsUnbuilt);
             var formal = fn.Formals[i];
-            // §2023:8.4.3.2.3 SR10: when the formal corresponding to argument-1 is specified with a BY VALUE phrase,
+            // §2023:8.4.3.2.3 SR10 (§2002:8.4.2.2.2 SR8, §2014:8.4.2.2.2 SR10): when the formal corresponding to argument-1 is specified with a BY VALUE phrase,
             // argument-1 shall be of class numeric, object, or pointer. Checked HERE (the one place the
             // formal↔argument pairing exists); the header side's SR2 already restricted the FORMAL. The class is
             // the ONE answer CALL's §2023:14.9.4.3 SR22 screen asks (ParameterConformance.ValueArgumentClass) — the item's
@@ -237,7 +237,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.ByValueArgumentClass,
                     $"FUNCTION {name.ToUpperInvariant()} argument {i + 1} is of class "
                     + $"{IntrinsicArgumentRules.ClassNameOf(operand, cls)}; an argument passed to a BY VALUE formal parameter "
-                    + "shall be of class numeric, object, or pointer (ISO §2023:8.4.3.2.3 SR10)");
+                    + "shall be of class numeric, object, or pointer ("
+                    + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR8", "§2023:8.4.3.2.3 SR10", y2014: "§2014:8.4.2.2.2 SR10") + ")");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} argument {i + 1} BY VALUE class");
             }
             // Every argument FORM §2023:8.4.3.2.3 SR8 names has an arm in UdfArg, so an operand it has no arm for is a bound
