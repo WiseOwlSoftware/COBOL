@@ -33,7 +33,7 @@ public sealed class CompileStateDriftTests
             { SignEncoding = SignEncoding.Ascii, NumericDisplay = NumericDisplayForm.Digits, FlagExtensions = true };
         var words = new CobolWordsMap([new CobolWordsOp(CobolWordsAction.Equate, "DISPLAY", "SHOW", default),
             new CobolWordsOp(CobolWordsAction.Reserve, null, "FIDDLE", default)]);
-        var inputs = new CompileInputs(edition, words, TurnState.Empty,
+        var inputs = new CompileInputs(edition, words, TurnState.None(edition.DialectLevel),
             Propagate: OnOffDirectiveState.Build([new OnOffDirectiveEvent(3, true)]),
             RefModZeroLength: OnOffDirectiveState.Build([new OnOffDirectiveEvent(4, false)]),
             LeapSecond: OnOffDirectiveState.Build([new OnOffDirectiveEvent(5, true)]), Variables: DirectiveTimeline<CompilationVariableEvent>.Empty);
