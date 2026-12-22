@@ -19,6 +19,9 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder host, ConditionBinder cond)
 {
+    /// <summary>What a sign condition's operand shall be (§2014:8.8.4.1.6.2 SR1, §2023:8.8.4.7.3 SR1; the 2002 clause prints the format alone).</summary>
+    private const string SignOperandWords = "a sign condition's operand shall be \"any single numeric data item described with a usage "
+        + "other than a standard floating-point usage, or any form of arithmetic expression\"";
 
     internal BoundCondition BindComparison(Core.ComparisonExpressionContext cmp, AbbrevCarry carry)
     {
@@ -59,9 +62,11 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 carry.Reset();
                 ctx.Edition.Error(DiagnosticCatalog.OperandIsNotACondition,
                     $"'{WrittenSource.Of(signAddr)}' is an address-identifier — a data item of class pointer "
-                    + "(ISO §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1) — and a sign condition's operand shall be \"any single "
-                    + "numeric data item described with a usage other than a standard floating-point usage, or any "
-                    + "form of arithmetic expression\" (ISO §2023:8.8.4.7.3 SR1)");
+                    + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.11.3 GR1 / §2002:8.4.2.12.3 GR1",
+                        "§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1", y2014: "§2014:8.4.2.11.3 GR1 / §2014:8.4.2.13.3 GR1")}) — and "
+                    + ctx.Edition.Edition.CiteFrom2002(
+                        "a sign condition is written on an arithmetic expression (ISO §2002:8.8.4.1.6.1)",
+                        SignOperandWords + " (ISO §2023:8.8.4.7.3 SR1)", y2014: SignOperandWords + " (ISO §2014:8.8.4.1.6.2 SR1)"));
                 return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"sign condition over '{WrittenSource.Of(signAddr)}'");
             }
             var written = cond.BindSignConditionOn(cmp.POSITIVE() is not null ? 'P' : cmp.NEGATIVE() is not null ? 'N' : 'Z',
@@ -155,7 +160,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             if (_strongGroups.Lower(lp, rp, op, out string? unbuilt) is { } elementOrder) return elementOrder;
             ctx.Edition.Error(DiagnosticCatalog.StrongGroupComparisonMember, $"the comparison of the strongly-typed "
                 + $"groups '{lp.Item.DisplayName}' and '{rp.Item.DisplayName}' reaches {unbuilt}, which this "
-                + "implementation cannot yet compare element by element (ISO §2023:8.8.4.2.12)");
+                + "implementation cannot yet compare element by element "
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.9", "§2023:8.8.4.2.12", y2014: "§2014:8.8.4.1.1.9")})");
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"strongly-typed group comparison over {unbuilt}");
         }
         return new BoundRelational(left, op, right);
