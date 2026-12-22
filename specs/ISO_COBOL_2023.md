@@ -2891,7 +2891,7 @@ Step 1: An expanded compilation group is created in logical free-form reference 
 
 &nbsp;&nbsp;&nbsp;&nbsp;Lines that appear in the false path of an IF or EVALUATE directive, including library text identified in COPY statements, may be omitted from the expanded compilation group. SOURCE FORMAT directives in the false path shall be processed to correctly interpret input lines.
 
-&nbsp;&nbsp;&nbsp;&nbsp;NOTE &nbsp;&nbsp;&nbsp;Recognition of true and false paths during logical conversion is neither required nor precluded.
+   NOTE   Recognition of true and false paths during logical conversion is neither required nor precluded.
 
 &nbsp;&nbsp;&nbsp;&nbsp;The resulting lines constitute an expanded compilation group.
 
@@ -4599,22 +4599,14 @@ The following locale field names are referenced in the COBOL specification in or
 | | mon_thousands_sep | string used to group digits to the left of the decimal delimiter |
 | | mon_grouping | size of each group of digits |
 | | positive_sign | string used to indicate nonnegative valued quantities |
-
-
-| | |
-|---|---|
-| negative_sign | string used to indicate negative-valued quantities |
-| int_frac_digits | number of fractional digits (those to the right of the decimal delimiter) when using international formatting of monetary values |
-| frac_digits | number of fractional digits (those to the right of the decimal delimiter) when using local formatting of monetary values |
-| p_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a nonnegative quantity |
-| n_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a negative quantity |
-
-LC_TIME
-
-| | |
-|---|---|
-| d_fmt | date representation |
-| t_fmt | time representation |
+| | negative_sign | string used to indicate negative-valued quantities |
+| | int_frac_digits | number of fractional digits (those to the right of the decimal delimiter) when using international formatting of monetary values |
+| | frac_digits | number of fractional digits (those to the right of the decimal delimiter) when using local formatting of monetary values |
+| | p_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a nonnegative quantity |
+| | n_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a negative quantity |
+| LC_TIME | | |
+| | d_fmt | date representation |
+| | t_fmt | time representation |
 
 
 
