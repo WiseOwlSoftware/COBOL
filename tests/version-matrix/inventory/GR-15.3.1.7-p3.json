@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.1.7-p3",
+ "rule-digest": "85c03039fba2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#LongIsoYear; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form; unit:CobolDateIntegerDateRangeTests.GenuinelyInvalidData_StillReportsItsErrorPosition; unit:CobolDateIntegerDateRangeTests.TheIntegerWeekArithmetic_AgreesWithISOWeek_ExhaustivelyForOneYear",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.1.7. Arms: 53 in a common year with Sunday 4 January (2009W531 valid); 53 in a leap year (2020 sweep); 52 otherwise (9999W531 and 1601W531 rejected at position 7). A probe over every year 1601..9999 agrees with the rule as worded: 1491 long years, no mismatch."
+}

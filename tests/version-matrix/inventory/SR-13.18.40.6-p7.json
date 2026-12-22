@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-13.18.40.6-p7",
  "rule-digest": "c51043c8368b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb66_float_edited_picture; conformance:cases/13.18.40-PICTURE/pb66-float-edited-picture-symbols",
+ "editions": "2002,2014,2023",
+ "notes": "E2 +9(3).9(2)E+999 carries a leading sign and the exponent sign: the two parts are judged separately, else it is refused. The refusal case holds the significand side. §2023:13.18.40.6.",
  "restricts": "no",
  "identified-as": "other"
 }

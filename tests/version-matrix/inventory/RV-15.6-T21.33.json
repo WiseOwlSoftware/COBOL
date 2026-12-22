@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.33",
+ "rule-digest": "9657f9717685",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "test-ref": "conformance:cases/15.39.3-Argument-rules/l1_formatted_date_integer_date_form; conformance:cases/15.39.3-Argument-rules/pb15_result_type_follows_argument",
+ "editions": "2023",
+ "notes": "§2023:15.6 Table 21. Integer date argument; FMTDATE-N and FMTDATE-X follow the format's class."
+}

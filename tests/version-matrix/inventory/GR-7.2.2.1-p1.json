@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.2.2.1-p1",
+ "rule-digest": "063124ada9ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.Display.cs#ApplyDisplay; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate",
+ "test-ref": "conformance:cases/7.3.7-Compile-time-boolean-expressions/boolean_expression_formation",
+ "editions": "2002,2014,2023",
+ "notes": "A cross-reference giving undefined Clause 7 terms their Clause 8 meaning; its effect is carried by the Clause 8 rules the directive rows use, e.g. §2023:7.3.7.2 SR1 (boolean expressions per 8.8.2). (§2023:7.3.7.2 SR1 \"shall be formed in accordance with\")"
+}

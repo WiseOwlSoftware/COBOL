@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.5.3-p2",
+ "rule-digest": "74c0e860469d",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#DiagnosticCatalog",
+ "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.5.3 p2: the optional feature is not claimed (A.4.10 item 3); a second method of one name is refused COBOL0822 at 2002, 2014 and 2023, so the implementor's resolution is the method name alone (register row 45)."
+}

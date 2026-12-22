@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.3.3-p1",
+ "rule-digest": "69f45843e573",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#KindOf",
+ "test-ref": "conformance:cases/6.3.4-Program-text-area/pb1494-indicator-not-fixed; conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.3: column 7 alone decides the line type: SR-6_3_4-1 (* and / lines do not execute), pb1494 (unlisted indicator refused)."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.1-p1",
+ "rule-digest": "f43f7aebae04",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/InheritedGlobals.cs#InheritedGlobals; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal",
+ "test-ref": "conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_7-2; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_6-2",
+ "editions": "2002,2014,2023",
+ "notes": "Says contained source units may reference some resources of the containing unit; the global-name rules of §2023:8.4.6 carry which. (§2023:8.6.1 'these contained source units may reference some of the resources')"
+}

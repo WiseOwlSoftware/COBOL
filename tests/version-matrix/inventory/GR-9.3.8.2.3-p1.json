@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.8.2.3-p1",
+ "rule-digest": "6636febfd9e1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#InterfaceConformsTo",
+ "test-ref": "conformance:cases/9.3.8.2-Conformance-for-object-orientation/interface_conforms_to_itself_2023",
+ "editions": "2002,2014,2023",
+ "notes": "WORK-I and PB815S raise an identifier of IR815 under RAISING IR815; a relation that is not reflexive draws COBOL4211. Header accept [2002]; passes at 2023 (run here). §2023:9.3.8.2.3. retired-witness: conformance:cases/14.2-Procedure-division-structure/pb815_raising_factory_interface (the 2002-catalog case cannot accept 2023; a 2023 copy witnesses the rule)"
+}
