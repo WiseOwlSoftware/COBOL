@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.36.2-2, 2002-GR-13.16.36.3-13]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7522 - the clause's subscript is written as a
       *> division, V * 2 / 2, where the source test writes V. A

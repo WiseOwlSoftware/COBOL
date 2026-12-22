@@ -3,7 +3,6 @@
       *> rules: [2002-SR-6.2.7-p2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.2.7: "A debugging line is permitted anywhere in a
       *> compilation unit after the SOURCE-COMPUTER paragraph." The

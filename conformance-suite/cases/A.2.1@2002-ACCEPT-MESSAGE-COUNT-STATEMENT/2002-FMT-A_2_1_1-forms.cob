@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:A.2.1.1: ACCEPT cd-name-1 MESSAGE COUNT, the word MESSAGE
       *> optional. Both spellings are compiled against an input CD and

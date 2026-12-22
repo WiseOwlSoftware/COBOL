@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: NATIONAL COLLATING SEQUENCE is not implemented [-Wpending]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: NATIONAL COLLATING SEQUENCE is not implemented [-Wpending]", "cause": "non-portable-test"}

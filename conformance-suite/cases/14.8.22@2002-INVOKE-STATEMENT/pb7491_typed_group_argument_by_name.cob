@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB7491 at COBOL-2002: an INVOKE through an object reference described with a class-name binds its
       *> method by the NAME. 9.3.5: "1) if a method with the method-name specified in the invocation is defined in the

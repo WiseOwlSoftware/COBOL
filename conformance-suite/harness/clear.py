@@ -95,7 +95,11 @@ def clear(files: list[Path], suite: Path, check: Callable[[], str],
         p.write_bytes(strip_mark(orig[p].decode("utf-8")).encode("utf-8"))
     while True:
         out = check()
-        found = refusals(out)
+        # A cleared test whose recorded verdict the baseline lacks is reported against its baseline file as an out-of-date
+        # record, not a refusal of the test (measurements.unbaselined_verdicts): `measurements.py record` (bring_current.py)
+        # writes a cleared test's verdict into the baseline, and it can only do so once the test is cleared, so the check
+        # must not hold the clearing back for it.
+        found = [r for r in refusals(out) if not r[0].startswith("baselines/")]
         if not found:
             return [p for p in files if cleared[p]], reasons
         if measure is not None and (owed := status_owed(found) - measured):
