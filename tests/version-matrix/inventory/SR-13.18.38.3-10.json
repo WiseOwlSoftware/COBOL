@@ -2,10 +2,10 @@
  "rule-id": "SR-13.18.38.3-10",
  "rule-digest": "b8d43362dc39",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass",
- "test-ref": "conformance:cases/13.18.38-OCCURS/pb1260-table-needs-eight-subscripts; conformance:cases/13.18.38-OCCURS/pb1260_seven_nested_tables_are_legal",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ScreenSubscriptsRequired",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1260-table-needs-eight-subscripts; conformance:cases/13.18.38-OCCURS/pb1260_seven_nested_tables_are_legal; conformance:cases/13.18.38-OCCURS/pb7846-report-occurs-eight-levels; conformance:cases/13.18.38-OCCURS/pb7846-report-sum-counter-eight-subscripts; conformance:cases/13.18.38-OCCURS/pb7846-report-multiple-column-eighth-level; conformance:cases/13.18.38-OCCURS/pb7846-report-multiple-line-first-level; conformance:cases/13.18.38-OCCURS/pb7846_report_seven_levels_are_legal",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1260: an OCCURS entry that would need eight subscripts is COBOL2646; seven nested tables compile and run. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#OdoResolve (the pass body moved from the DataBinder partial to its own IBindPass class under Binding/Passes (kb/Work PB2352, PB2353, PB2354))",
+ "notes": "kb/Work PB1260: an OCCURS entry that would need eight subscripts is COBOL2646; seven nested tables compile and run. The rule covers a report group (FORMATS 1 AND 3): a report item within eight levels of repetition, multiple LINE and multiple COLUMN clauses counted, is refused COBOL2646, and seven levels are accepted with seven subscripts on a sum counter (kb/Work PB7846). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#OdoResolve (the pass body moved from the DataBinder partial to its own IBindPass class under Binding/Passes (kb/Work PB2352, PB2353, PB2354))",
  "restricts": "yes",
  "restricts-by": "as long as the number of subscripts required does not exceed",
  "identified-as": "syntax-rule"

@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -25,9 +24,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// Separately compiled programs are always the run time's: at COBOL-85 none compares them (docs/conformance/3/
 /// D-85-EXTERNAL-FD-AGREEMENT.md).</para>
 /// <para>⛔ THE RECORDS OF AN EXTERNAL FILE DESCRIPTION. From COBOL-2002 they are external records "subject to the following
-/// rules" (§2002:13.16.20.3 GR2b, §2014:13.18.22.3 GR2b), and the name externalized for them is the FILE's (GR3), so their one
-/// shared record area (the <c>FD::</c> backings, <see cref="LinkageBinder.ExternalBackings"/>) is one external data record
-/// compared like any other, as the run time compares it at 2023. At COBOL-85 the file description entry's own rule governs
+/// rules" (§2002:13.16.20.3 GR2b, §2014:13.18.22.3 GR2b), and the name externalized for each is its own data-name (GR3), so each is
+/// compared with the other elements' record of that name in the same file, as the run time compares it at 2023
+/// (<see cref="ExternalRecordDescription.DescribedBy"/>). At COBOL-85 the file description entry's own rule governs
 /// the size of an external file's records, "all record description entries associated with this file connector must be the
 /// same length" (§1985:VII.3.8.4 GR2, asked by <see cref="ExternalFileConnectorRules"/>, COBOL6847), so they are not
 /// compared again here.</para>
@@ -46,29 +45,27 @@ internal static class ExternalRecordDescriptionRules
     {
         if (edition.DialectLevel >= 2023) return;   // the run time's EC-EXTERNAL-FORMAT-CONFLICT (§2023:14.8.4.3), above
         // Each external record of every element, by its externalized name, in the run-unit store's own comparison.
-        Dictionary<string, (string Describer, CallExternalBacking Backing)>? first = null;
+        Dictionary<string, (string Describer, ExternalRecordDescriptor Descriptor)>? first = null;
         foreach (var e in elements)
         {
             // The names this element has already described: its own repeat is COBOL2159's, never compared (above).
             var describedHere = new HashSet<string>(ExternalizedNames.Comparer);
-            foreach (var backing in e.Data.Linkage.ExternalBackings)
+            foreach (var record in ExternalRecordDescription.DescribedBy(e.Data))
             {
-                bool fileArea = backing.ExternalName.StartsWith(FileRegistryKey.ExternalRecordAreaPrefix, StringComparison.Ordinal);
-                if (fileArea && edition.DialectLevel < 2002) continue;   // §1985:VII.3.8.4 GR2's, above
-                if (!describedHere.Add(backing.ExternalName) || Model.DataItem.HasRefusedDescription(backing.Record)) continue;
+                if (edition.DialectLevel < 2002 && record.Record.RecordOfFile is not null) continue;   // §1985:VII.3.8.4 GR2's, above
+                if (!describedHere.Add(record.Name) || Model.DataItem.HasRefusedDescription(record.Record)) continue;
                 string describer = e.Unit is { } u ? $"program '{u.WrittenName}'" : "a class";
-                first ??= new Dictionary<string, (string, CallExternalBacking)>(ExternalizedNames.Comparer);
-                if (!first.TryGetValue(backing.ExternalName, out var earlier))
+                first ??= new Dictionary<string, (string, ExternalRecordDescriptor)>(ExternalizedNames.Comparer);
+                if (!first.TryGetValue(record.Name, out var earlier))
                 {
-                    first[backing.ExternalName] = (describer, backing);
+                    first[record.Name] = (describer, record.Descriptor);
                     continue;
                 }
-                string? differs = Difference(earlier.Backing, backing, edition);
+                string? differs = Difference(earlier.Descriptor, record.Descriptor, edition);
                 if (differs is null) continue;
-                using var _ = edition.At(backing.Record.DeclaredAt);
+                using var _ = edition.At(record.Record.DeclaredAt);
                 edition.Error(DiagnosticCatalog.ExternalRecordDescriptionDisagreement,
-                    (fileArea ? $"the records of external file '{backing.ExternalName[FileRegistryKey.ExternalRecordAreaPrefix.Length..]}'" : $"external record '{backing.Record.DisplayName}'")
-                    + $": this description and the one in {earlier.Describer} describe the same "
+                    $"{record.Spelling}: this description and the one in {earlier.Describer} describe the same "
                     + $"external data record and differ in {differs} — "
                     + edition.Edition.Cite(
                         "the records must define the same number of standard data format characters",
@@ -83,17 +80,16 @@ internal static class ExternalRecordDescriptionRules
         }
     }
 
-    /// <summary>What the edition's rule compares and <paramref name="backing"/>'s description does not share with
-    /// <paramref name="first"/>'s, or null when they agree: the one agreement rule of the run time
+    /// <summary>What the edition's rule compares and the description <paramref name="b"/> does not share with
+    /// <paramref name="a"/>, or null when they agree: the one agreement rule of the run time
     /// (<see cref="ExternalRecordDescriptor.Disagreement"/>) over the facts the edition's text names. COBOL-85
     /// compares the size alone: its EXTERNAL record writes no VALUE clause (§1985:X.4.5.3 SR3); COBOL-2002 and COBOL-2014 add the
     /// VALUE clause specification (§2002:13.16.20.3 GR4). The size of a variable-length record is not its description's
     /// (<see cref="ExternalRecordDescription.DefinesItsSize"/>, a null <see cref="ExternalRecordDescriptor.ByteCount"/>), so the
     /// rule does not compare it: a description of its dynamic-capacity table that disagrees is EC-DATA-INCOMPATIBLE at run time
     /// (§2014:14.6.12.2 item 6, the suite's pb1042_dyn_table_agreement).</summary>
-    private static string? Difference(CallExternalBacking first, CallExternalBacking backing, EditionContext edition)
+    private static string? Difference(ExternalRecordDescriptor a, ExternalRecordDescriptor b, EditionContext edition)
     {
-        ExternalRecordDescriptor a = ExternalRecordDescription.Of(first), b = ExternalRecordDescription.Of(backing);
         var compared = edition.DialectLevel >= 2002 ? ExternalRecordFacts.Size | ExternalRecordFacts.ValueClause : ExternalRecordFacts.Size;
         return a.Disagreement(b, compared) switch
         {

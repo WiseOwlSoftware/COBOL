@@ -226,7 +226,8 @@ off-by-one through every later counter check.
 - **A REPEATING ENTRY IS A SUBTREE REPLAY, AND THAT IS THE ONLY REPETITION MECHANISM** (§2023:13.18.38 format 3 —
   `OCCURS [ integer-1 TO ] integer-2 TIMES [ DEPENDING ON data-name-1 ] [ STEP integer-3 ]`).
   `ReportOccursOf` reads the clause and enforces its syntax rules (one bundled code, `COBOL2021`: SR1a no
-  OCCURS on an 01 entry · SR10 nesting only without DEPENDING (asked of the repetitions an OCCURS clause writes, `ReportOccursSpec.FromMultipleLine` false; a multiple LINE clause is no OCCURS clause, §2002:13.16.36.2 SR9) · SR16 bounds · SR17 integer data-name-1 · SR24
+  OCCURS on an 01 entry · SR10 nesting only without DEPENDING (asked of the repetitions an OCCURS clause writes, `ReportOccursSpec.FromMultipleLine` false; a multiple LINE clause is no OCCURS clause, §2002:13.16.36.2 SR9), and at most seven
+  levels of repetition, a multiple LINE and a multiple COLUMN clause counted (`ReportEntryFamily.LevelsOf`, the count of a sum counter's subscripts; COBOL2646) · SR16 bounds · SR17 integer data-name-1 · SR24
   TO⊥DEPENDING together · SR25 STEP required over an absolute COLUMN · SR26 integer-3 keeps consecutive
   repetitions apart, asked of the placed items by the layout screens · SR27 a DEPENDING entry is followed only by its subordinates · and the DYNAMIC/KEY/INDEXED phrases,
   which belong to formats 1, 2 and 4). `BindReportEntries` then binds the entry AND every entry subordinate

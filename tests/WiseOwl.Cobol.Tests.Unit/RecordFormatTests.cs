@@ -276,6 +276,28 @@ public sealed class RecordFormatTests
     }
 
     [Fact]
+    public void ByStatementOperand_WithNoFormatKind_ConvertsTheDisplayItemsOfTheNamedOperandAndNoOther()
+    {
+        // §2023:13.18.13.4 GR4: with no record description entry the FROM operand's description says what the alphabet converts, "each data item described with usage
+        // display", and its NOTE: "There is no conversion of data items described with other usages unless a FORMAT clause applies".
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        var ebcdic = new CodeSetConversion(Encoding.GetEncoding(37).GetChars([.. Enumerable.Range(0, 256).Select(b => (byte)b)]));
+        var mixed = new RecordPlan(5, new RecordStep(RecordStepKind.Display, 0, 1), new RecordStep(RecordStepKind.Raw, 1, 4));
+        var national = new RecordPlan(4, new RecordStep(RecordStepKind.Raw, 0, 4));
+        var entries = RecordFormat.ByStatementOperand(RecordFormatKinds.None, ["mixed", "national"], [mixed, national]);
+        Assert.True(entries.OnlyConverts);
+
+        // EBCDIC 'B' = C2; the four bytes CD23 of the binary item stay, and the fill past the operand is the medium's space, 40.
+        Assert.Equal("\u00C2CD23", entries.ItemsToMedium("mixed", "BCD23", national: false, ebcdic));
+        Assert.Equal("\u00C2CD23\u0040\u0040", entries.ItemsToMedium("mixed", "BCD23  ", national: false, ebcdic));
+        Assert.Equal("\u00C2CD", entries.ItemsToMedium("mixed", "BCD", national: false, ebcdic));   // the record is shorter than the operand
+        Assert.Equal("\0x\0 ", entries.ItemsToMedium("national", "\0x\0 ", national: true, ebcdic));
+
+        Assert.False(entries.ItemsHoldCharacterWithoutImage("mixed", "BCD23", national: false, ebcdic));
+        Assert.True(entries.ItemsHoldCharacterWithoutImage("mixed", "\u0391CD23", national: false, ebcdic));
+    }
+
+    [Fact]
     public void ByStatementOperand_OutsideCountNamedByTheStatement_IsTheCountOfOccurrencesAWriteSends()
     {
         // §2002:13.16.36.3 GR7, GR9: an OCCURS DEPENDING ON table whose data item is outside the entry has as many occurrences as that item's value. The plan of an operand
