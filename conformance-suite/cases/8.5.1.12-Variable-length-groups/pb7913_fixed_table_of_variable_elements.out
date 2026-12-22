@@ -1,0 +1,13 @@
+1 0000000002 a[first]b[2nd]zz
+2 EQUAL
+3 NOT
+4 a[x]b[2nd]zz
+5 LESS
+6 EQUAL
+7 a[x] []zz
+8 EQUAL
+9 0000000002 p[pp]q[qqq]
+10 EQUAL
+11 GREATER
+12 s[pp]q[qqq] []
+13 u[pp]q[qqq]
