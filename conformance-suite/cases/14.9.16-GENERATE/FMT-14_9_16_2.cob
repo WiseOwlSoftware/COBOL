@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: FMT-14_9_16_2
-      *> rules: [FMT-14.9.16.2]
+      *> rules: [FMT-14.9.16.2, DOC-A.4.11-21]
       *> accept: [2002, 2023]
       *> requires: [A.4.11]
       *> source-format: fixed

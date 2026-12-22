@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb367b_nonfatal_runtime_dispatch
-*> rules: [GR-14.9.49.4-3, DOC-A.4.4-1]
+*> rules: [GR-14.9.49.4-3, DOC-A.4.4-1, DOC-A.4.9-10]
 *> accept: {from: 2023}
 *> requires: [A.4.4, A.4.5, A.4.9]
 *> source-format: free

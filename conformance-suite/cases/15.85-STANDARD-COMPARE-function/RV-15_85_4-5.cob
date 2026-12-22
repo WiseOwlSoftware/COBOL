@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: RV-15_85_4-5
-      *> rules: [RV-15.85.4-5]
+      *> rules: [RV-15.85.4-5, DOC-A.4.9-11]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
