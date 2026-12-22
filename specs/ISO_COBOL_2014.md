@@ -3939,9 +3939,7 @@ A locale provides a specification of cultural elements for use at runtime. Cultu
 | LC_MONETARY | Monetary formatting |
 | LC_NUMERIC | Numeric formatting |
 | LC_TIME | Date and time formats |
-| LC_ALL | Locale-categories LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, |
-
-LC_NUMERIC, and LC_TIME, and any other categories included in the locale.
+| LC_ALL | Locale-categories LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, LC_NUMERIC, and LC_TIME, and any other categories included in the locale. |
 
 Locale category names, the details of locale-categories, and locale field names are specified in ISO/IEC 9945:2009, clause 7, Locale. The format and implementation of locales may differ from those specifications provided that logically-equivalent functionality is supported.
 
@@ -3977,35 +3975,23 @@ The set of cultural elements constituting LC_ALL may include categories and cult
 
 The following locale field names are referenced in the COBOL specification in order to clarify processing:
 
-Category Field name Description
-
-LC_MONETARY
-
-| int_curr_symbol | international currency symbol |
-|---|---|
-| currency_symbol | local currency symbol |
-
-   mon_decimal_point decimal delimiter
-
-   mon_thousands_sep string used to group digits to the left of the decimal delimiter
-
-| mon_grouping | size of each group of digits |
-|---|---|
-| positive_sign | string used to indicate nonnegative valued quantities |
-| negative_sign | string used to indicate negative-valued quantities |
-| int_frac_digits | number of fractional digits to the right of the decimal delimiter |
-| frac_digits | number of fractional digits to the right of the decimal delimiter |
-| p_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for |
-
-a nonnegative quantity
-
-   n_cs_precedes indicator of whether the currency symbol precedes or succeeds the value for a negative quantity
-
-LC_TIME
-
-| d_fmt | date representation |
-|---|---|
-| t_fmt | time representation |
+| Category | Field name | Description |
+|---|---|---|
+| LC_MONETARY |  |  |
+|  | int_curr_symbol | international currency symbol |
+|  | currency_symbol | local currency symbol |
+|  | mon_decimal_point | decimal delimiter |
+|  | mon_thousands_sep | string used to group digits to the left of the decimal delimiter |
+|  | mon_grouping | size of each group of digits |
+|  | positive_sign | string used to indicate nonnegative valued quantities |
+|  | negative_sign | string used to indicate negative-valued quantities |
+|  | int_frac_digits | number of fractional digits to the right of the decimal delimiter |
+|  | frac_digits | number of fractional digits to the right of the decimal delimiter |
+|  | p_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a nonnegative quantity |
+|  | n_cs_precedes | indicator of whether the currency symbol precedes or succeeds the value for a negative quantity |
+| LC_TIME |  |  |
+|  | d_fmt | date representation |
+|  | t_fmt | time representation |
 
 ## Page 100
 
