@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1127_inspect_constant_name_operands
-*> rules: [SR-14.9.22.3-3, SR-14.9.22.3-6, SR-14.9.22.3-9]
-*> accept: {from: 2023}
+*> rules: [SR-14.9.22.3-3, SR-14.9.22.3-6, SR-14.9.22.3-9,
+*>    2014-GR-14.9.21.3-4]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> PB1127 - ISO 13.10.3 SR2: "constant-name-1 may be used anywhere that a format specifies a literal"

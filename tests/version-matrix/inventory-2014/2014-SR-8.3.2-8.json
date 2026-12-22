@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.2-8",
+ "rule-digest": "d3c877c93087",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#WS; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#PIC_STRING; src/WiseOwl.Cobol.Frontend/Parsing/PictureSeparatorPeriodRule.cs#PictureSeparatorPeriodRule; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Parsing/PictureSeparatorPeriodRule.cs#PictureSeparatorPeriodRule.SpacesThenPeriod; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#SeparatorRule",
+ "test-ref": "conformance:cases/8.3-Lexical-elements/SR-8_3_5-8; conformance:cases/8.3.5-Separators/pb1353-pseudo-text-delimiter-glued; conformance:cases/13.18.40-PICTURE/suite02-picture-period-space-separator-refused; conformance:cases/8@2002-Language-fundamentals/2002-GR-8_1-p3; conformance:cases/8.3.5-Separators/l1c17_colon_separator",
+ "notes": "§2014:8.3.2 SR8. Optional space before period and parentheses: SR-8_3_5-8. b) a space before a closing quote is literal content: its LENGTH line. c) an opening pseudo-text delimiter needs a space: pb1353 COBOL2573. d) no space before the period after a PICTURE ending in comma or period: suite02 refusal. Space before comma and semicolon: 2002-GR-8_1-p3; before colon: l1c17_colon_separator. a) reference-format rules belong to clause 6."
+}

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb230_incompatible_sending_sweep
-*> rules: [GR-14.6.13.2-2, GR-14.9.2.4-6, GR-14.9.8.4-1, GR-14.9.12.4-3]
-*> accept: [2002]
+*> rules: [GR-14.6.13.2-2, GR-14.9.2.4-6, GR-14.9.8.4-1, GR-14.9.12.4-3,
+*>    2014-GR-14.9.7.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

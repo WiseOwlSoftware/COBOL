@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-8_4_3_3_2
-      *> rules: [FMT-8.4.3.3.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-8.4.3.3.2, 2014-GR-8.4.2.3.3-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.3.2 (Reference-modification). An output test: the

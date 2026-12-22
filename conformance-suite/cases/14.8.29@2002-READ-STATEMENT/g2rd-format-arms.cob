@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2rd-format-arms
-      *> rules: [2002-FMT-14.8.29.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.8.29.1, 2014-GR-14.9.29.3-20]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.29.1 (general format) - the READ arms the other

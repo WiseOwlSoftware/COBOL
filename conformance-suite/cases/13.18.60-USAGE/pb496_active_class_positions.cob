@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb496_active_class_positions
-*> rules: [SR-13.18.60.3-16, GR-13.18.60.4-22, SR-14.9.39.3-14]
-*> accept: [2002]
+*> rules: [SR-13.18.60.3-16, GR-13.18.60.4-22, SR-14.9.39.3-14,
+*>    2014-SR-14.9.35.2-14]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:13.18.60.3 SR16 — "The ACTIVE-CLASS phrase may be specified only in a factory

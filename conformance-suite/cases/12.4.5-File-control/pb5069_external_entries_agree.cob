@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5069_external_entries_agree
-      *> rules: [GR-12.4.5.3-1]
+      *> rules: [GR-12.4.5.3-1, 2014-GR-12.4.4.3-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

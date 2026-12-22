@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb451-active-class-factory-receiver-in-instance-method
-*> rules: [GR-13.18.60.4-22, SR-14.9.39.3-14]
+*> rules: [GR-13.18.60.4-22, SR-14.9.39.3-14, 2014-SR-14.9.35.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

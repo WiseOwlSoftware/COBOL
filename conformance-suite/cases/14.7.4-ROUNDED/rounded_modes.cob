@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: rounded_modes
 *> rules: [GR-14.7.4.3-10, GR-14.9.8.4-1, GR-14.9.8.4-2, FMT-14.7.4.2,
-*>    2014-SR-8.10-T1.5]
+*>    2014-SR-8.10-T1.5, 2014-GR-14.9.7.3-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

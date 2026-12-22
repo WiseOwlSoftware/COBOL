@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb571-class-condition-index-operand
-*> rules: [SR-8.8.4.4.3-1, GR-13.18.60.4-10]
+*> rules: [SR-8.8.4.4.3-1, GR-13.18.60.4-10, 2014-SR-8.8.4.1.3.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

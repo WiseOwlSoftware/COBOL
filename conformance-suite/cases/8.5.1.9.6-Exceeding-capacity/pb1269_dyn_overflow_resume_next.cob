@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1269_dyn_overflow_resume_next
-*> rules: [GR-8.5.1.9.6-1, GR-13.18.38.4-14, GR-13.18.38.4-17]
+*> rules: [GR-8.5.1.9.6-1, GR-13.18.38.4-14, GR-13.18.38.4-17,
+*>    2014-GR-8.5.1.6.3.6-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

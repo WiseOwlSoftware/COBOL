@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_set_self_interface
-*> rules: [SR-14.9.39.3-10]
-*> accept: [2002]
+*> rules: [SR-14.9.39.3-10, 2014-SR-14.9.35.2-10]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.39.3 SR10d.2: SET … TO SELF into a receiver described with an interface-name is legal

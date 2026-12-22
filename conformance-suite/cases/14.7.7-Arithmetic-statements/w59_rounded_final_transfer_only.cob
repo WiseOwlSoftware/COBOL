@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: w59_rounded_final_transfer_only
-*> rules: [GR-14.7.7-3, 2014-GR-14.7.6-3]
+*> rules: [GR-14.7.7-3, 2014-GR-14.7.6-3, 2014-GR-14.9.7.3-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

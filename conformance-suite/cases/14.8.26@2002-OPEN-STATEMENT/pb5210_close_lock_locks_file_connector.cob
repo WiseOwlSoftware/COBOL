@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5210_close_lock_locks_file_connector
-      *> rules: [2002-GR-14.8.26.3-24]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.26.3-24, 2014-GR-14.9.6.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

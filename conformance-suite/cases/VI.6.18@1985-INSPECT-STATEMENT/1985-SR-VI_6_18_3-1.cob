@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_6_18_3-1
-      *> rules: [1985-SR-VI.6.18.3-1]
-      *> accept: [85, 2002]
+      *> rules: [1985-SR-VI.6.18.3-1, 2014-GR-14.9.21.3-4]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.18.3 SR1: "Identifier-1 must reference either a

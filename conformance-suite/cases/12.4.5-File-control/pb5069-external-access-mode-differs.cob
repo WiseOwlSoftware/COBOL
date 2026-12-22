@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5069-external-access-mode-differs
-      *> rules: [GR-12.4.5.3-1]
+      *> rules: [GR-12.4.5.3-1, 2014-GR-12.4.4.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

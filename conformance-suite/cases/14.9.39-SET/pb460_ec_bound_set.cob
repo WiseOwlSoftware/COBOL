@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb460_ec_bound_set
-*> rules: [GR-14.9.39.4-30]
+*> rules: [GR-14.9.39.4-30, 2014-GR-8.5.1.6.3.6-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

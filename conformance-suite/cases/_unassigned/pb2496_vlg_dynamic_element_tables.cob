@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb2496_vlg_dynamic_element_tables
-*> rules: []
+*> rules: [2014-GR-8.5.1.8.1-p1, 2014-GR-8.5.1.9.2-p3,
+*>    2014-GR-8.5.1.6.3.5.2-p1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

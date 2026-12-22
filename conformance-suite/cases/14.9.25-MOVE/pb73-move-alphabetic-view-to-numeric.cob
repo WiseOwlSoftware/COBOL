@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb73-move-alphabetic-view-to-numeric
-*> rules: [SR-14.9.25.3-10]
+*> rules: [SR-14.9.25.3-10, 2014-SR-14.9.24.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

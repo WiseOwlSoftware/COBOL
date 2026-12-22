@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2clo08_lock_status_open_mode
       *> rules: [2002-FMT-14.8.6.1, 2002-GR-14.8.6.3-3,
-      *>    2002-GR-14.8.6.3-4, 2002-GR-14.8.6.3-8]
-      *> accept: [2002]
+      *>    2002-GR-14.8.6.3-4, 2002-GR-14.8.6.3-8, 2014-GR-14.9.6.3-3]
+      *> accept: [2002, 2014]
       *> requires: [A.3-28]
       *> source-format: fixed
       *>---

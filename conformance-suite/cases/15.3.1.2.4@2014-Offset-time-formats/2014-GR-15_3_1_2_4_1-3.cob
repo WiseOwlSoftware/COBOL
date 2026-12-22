@@ -1,0 +1,32 @@
+      *>--- conformance-case
+      *> id: 2014-GR-15_3_1_2_4_1-3
+      *> rules: [2014-GR-15.3.1.2.4.1-3]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:15.3.1.2.4.1 GR3 (Offset time formats). An output test:
+      *> the program must translate and run at 2014 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by inventory-2014 repair-r1 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OFF0.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 R PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN.
+           MOVE FUNCTION TEST-FORMATTED-DATETIME("hhmmss+hhmm"
+               "12345600000") TO R
+           DISPLAY "ZERO-SIGN-0000=" R
+           MOVE FUNCTION TEST-FORMATTED-DATETIME("hhmmss+hhmm"
+               "12345600100") TO R
+           DISPLAY "ZERO-SIGN-0100=" R
+           MOVE FUNCTION TEST-FORMATTED-DATETIME("hhmmss+hhmm"
+               "12345600001") TO R
+           DISPLAY "ZERO-SIGN-0001=" R
+           MOVE FUNCTION TEST-FORMATTED-DATETIME("hh:mm:ss+hh:mm"
+               "12:34:56000:00") TO R
+           DISPLAY "EXT-ZERO-SIGN=" R
+           STOP RUN.

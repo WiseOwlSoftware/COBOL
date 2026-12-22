@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb393_move_varlen_table
 *> rules: [GR-14.6.9.2-2, GR-14.9.25.4-9, 2014-GR-8.5.1.6.3.5.1-2,
-*>    2014-GR-14.9.24.3-9, 2014-GR-8.5.1.6.3.5-p1, 2014-GR-8.5.1.9.1-p2]
+*>    2014-GR-14.9.24.3-9, 2014-GR-8.5.1.6.3.5-p1, 2014-GR-8.5.1.9.1-p2,
+*>    2014-GR-8.5.1.6.3.5.3-p1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

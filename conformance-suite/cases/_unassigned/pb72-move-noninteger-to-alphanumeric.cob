@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb72-move-noninteger-to-alphanumeric
-*> rules: []
+*> rules: [2014-SR-14.9.24.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

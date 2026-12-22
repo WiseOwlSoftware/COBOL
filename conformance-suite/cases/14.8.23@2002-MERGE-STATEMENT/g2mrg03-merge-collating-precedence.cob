@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2mrg03-merge-collating-precedence
-      *> rules: [2002-GR-14.8.23.3-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.23.3-5, 2014-GR-12.3.5.3-13]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

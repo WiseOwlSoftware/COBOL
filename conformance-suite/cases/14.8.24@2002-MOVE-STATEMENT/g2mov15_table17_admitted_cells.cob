@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2mov15_table17_admitted_cells
-      *> rules: [2002-SR-14.8.24.2-8]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.24.2-8, 2014-SR-14.9.24.2-10]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.24.2 SR8 - a sender of usage binary-char,

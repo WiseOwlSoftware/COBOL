@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5.1-p2",
+ "rule-digest": "8d69f9be7f14",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec",
+ "test-ref": "conformance:cases/8.8.1.5@2014-Standard-decimal-arithmetic/2014-GR-8_8_1_5_1-p2",
+ "notes": "§2014:8.8.1.5.1 p2. Largest finite value, a subnormal product and a subnormal difference carried exactly: this case."
+}

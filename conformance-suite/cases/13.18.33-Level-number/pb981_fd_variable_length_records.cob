@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb981_fd_variable_length_records
-*> rules: [GR-13.18.33.4-3, GR-13.18.43.4-5, GR-13.18.43.4-13]
+*> rules: [GR-13.18.33.4-3, GR-13.18.43.4-5, GR-13.18.43.4-13,
+*>    2014-GR-13.18.43.3-5]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified
