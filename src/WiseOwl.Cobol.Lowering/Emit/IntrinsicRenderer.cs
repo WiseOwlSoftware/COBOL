@@ -1821,13 +1821,6 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// a question it was never asked is the half of a double defence that rots first.</para></summary>
     
 
-    /// <summary>The NUMVAL-F exponent rules' named arguments (<see cref="DialectBehavior.NumvalFExponentRules"/>): the width, "n is
-    /// one, two, or three digits representing the exponent" at 2002 (§2002:15.56.2 AR1), four from 2014 (§2014:15.64.2 AR1); and
-    /// the embedded spaces §2014:15.64.2 AR5 ignores from 2014 (inside `n`, and after a lone decimal point before the first digit),
-    /// which at 2002, whose figure alone admits spaces, are characters in error.
-    /// Omitted at the runtime's own defaults (the 2014 rules), so every later edition's call stays byte-stable.</summary>
-    
-
     /// <summary>TEST-NUMVAL-F's magnitude leg named argument (§2014:15.88.3 RV1 NOTE 6), from the one table
     /// <see cref="ArithmeticModes.NumvalFCapacityExponent"/>; omitted where the mode and edition state no such leg.</summary>
     

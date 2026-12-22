@@ -22,6 +22,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal static class AcceptNodes
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Single = new(Primitive.Single);
     private static readonly PrimitiveType Double = new(Primitive.Double);
 
@@ -33,7 +34,7 @@ internal static class AcceptNodes
         var tree = ctx.RequiredTree("ACCEPT FROM a device");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Accept);
-        return Device(b, tree.Places, target, form, comma);
+        return Device(b, tree.Places, target, form, comma, NumvalFArgumentRules.Of(ctx.Data.DialectLevel));
     }
 
     /// <summary>The clock reading of <paramref name="a"/> stored into its conceptual item (§2023:14.9.1.4 GR7 to GR12), or false when the item is one the tree cannot state.</summary>
@@ -46,8 +47,8 @@ internal static class AcceptNodes
     }
 
     /// <summary>The statement of Format 1 (GR1 to GR5): <c>AcceptSource.Device(n)</c> returns exactly n characters, aligned left, space-padded and the excess ignored, so each receiver
-    /// shape stores it whole.</summary>
-    private static EmitStmt Device(EmitBuilder b, PlaceTree places, Place target, NumericDisplayForm form, bool comma)
+    /// shape stores it whole. A floating-point receiver reads its record by <paramref name="numvalF"/>, the edition's NUMVAL-F argument rules.</summary>
+    private static EmitStmt Device(EmitBuilder b, PlaceTree places, Place target, NumericDisplayForm form, bool comma, NumvalFArgumentRules numvalF)
     {
         var item = target.Item;
         // A reference-modified receiver: the slice's evaluated length IS the transfer size, and the splice left-justifies and space-fills into the slice (§2023:8.4.3.3.4 GR6),
@@ -82,7 +83,9 @@ internal static class AcceptNodes
             {
                 // GR1 leaves the conversion to the implementor and SR1 does not exclude a float receiver: the device record read as the inverse of the DISPLAY image
                 // (AcceptSource.DeviceFloat), in the receiver's own format; it is no MOVE, so no EC-DATA-OVERFLOW. A windowed receiver re-encodes its IEEE window bytes.
-                var real = b.Call(RuntimeRefs.AcceptSource.DeviceFloat, null, b.Constant(Bool, fpic.IsSingle));
+                // The image is the NUMVAL-F argument format of the edition in effect, the rules FUNCTION NUMVAL-F takes (§2002:15.56.2 AR1, §2014:15.64.2 AR1 and AR5).
+                var real = b.Call(RuntimeRefs.AcceptSource.DeviceFloat, null, b.Constant(Bool, fpic.IsSingle),
+                    b.Constant(Int, numvalF.ExponentDigits), b.Constant(Bool, numvalF.EmbeddedSpacesIgnored));
                 var value = fpic.IsSingle ? b.Convert(real, Single, ConversionKind.NumericNarrowUnchecked) : b.Convert(real, Double, ConversionKind.Identity);
                 return places.WriteCarrier(target, value);
             }
