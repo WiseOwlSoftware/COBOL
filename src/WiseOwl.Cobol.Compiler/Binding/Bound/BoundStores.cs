@@ -113,6 +113,20 @@ public static class BoundStores
         Func<FileModel, FileConnectorStore, IEnumerable<Place>> connector) =>
         s.Accept(new StoreKindVisitor(matches, StoreView.Storage, crossingsStore: false, connector: connector)) is not StoreKind.None;
 
+    /// <summary>Ask <paramref name="seen"/> of every place <paramref name="s"/> ITSELF (never a statement nested in it, which is asked at
+    /// its own position) stores through, whether the statement writes the operand or refers to it implicitly: "An operand is a receiving
+    /// operand if its contents may be changed by the execution of the statement. Operands may be referenced either explicitly or
+    /// implicitly by a statement" (§2023:14.6.7). The fourth client: the items no statement may store into, a function's formal
+    /// parameters (§2023:13.7.3 SR5) and the content of a CONSTANT RECORD (§2023:13.18.15.3 SR2; <c>ExpressionBinder.ScreenImplicitStores</c>). A BY REFERENCE argument counts, since
+    /// identifier-2 of a CALL "is a receiving operand" (§2023:14.9.4.3 SR5); a store through a file connector counts
+    /// (<paramref name="connector"/>), and so does the prior control GENERATE or TERMINATE stores into a control data item
+    /// (<paramref name="controls"/>); the storage view is asked, so a CORRESPONDING statement or an INITIALIZE answers
+    /// for the items it stores. The survey answers no to every arm, so no arm stops at the first store.</summary>
+    internal static void SurveyOwnStores(BoundStatement s, Action<Place> seen,
+        Func<FileModel, FileConnectorStore, IEnumerable<Place>> connector, Func<ReportModel, IEnumerable<Place>> controls) =>
+        s.Accept(new StoreKindVisitor(p => { seen(p); return false; }, StoreView.Storage, crossingsStore: true, direct: true,
+            connector: connector, controls: controls));
+
     /// <summary>The place through which <paramref name="s"/> ITSELF — never a statement nested in it — stores into
     /// <paramref name="item"/>, or null when it does not. The third client (X3.23-1985 USE FOR DEBUGGING general rule 6 c, which
     /// runs a debugging section "immediately after the execution of any other COBOL statement that explicitly references and causes the
@@ -200,7 +214,8 @@ public static class BoundStores
     /// stores into selected items of the operand it names answers for the operand or for those items.</summary>
     private sealed class StoreKindVisitor(Func<Place, bool> matches, StoreView view, bool crossingsStore, bool direct = false,
         Func<FileModel, FileConnectorStore, IEnumerable<Place>>? connector = null,
-        Func<SetIndexTarget, bool>? matchesIndex = null) : IBoundStatementVisitor<StoreKind>
+        Func<SetIndexTarget, bool>? matchesIndex = null,
+        Func<ReportModel, IEnumerable<Place>>? controls = null) : IBoundStatementVisitor<StoreKind>
     {
         /// <summary>The first <see cref="Place"/> a matching store went through, or null (<see cref="DirectStoreOf"/> reads it).</summary>
         public Place? FirstHit { get; private set; }
@@ -250,6 +265,12 @@ public static class BoundStores
         /// <summary>The FILE STATUS item of each of <paramref name="files"/>: the I-O status is set by CLOSE, DELETE, OPEN, READ,
         /// REWRITE, START, UNLOCK and WRITE (§2023:9.1.13.1), and the item is updated with it (§2023:12.4.5.8.4 GR1).</summary>
         private bool StatusHit(IEnumerable<FileModel> files) => connector is not null && files.Any(f => ConnectorHit(f, FileConnectorStore.Status));
+
+        /// <summary>The control data items of each of <paramref name="reports"/>, which a control break swaps for their prior controls while
+        /// the control footings are printed (<c>PlaceBuilder.ControlStores</c>). Only <see cref="SurveyOwnStores"/> passes a
+        /// <c>controls</c>: <see cref="StoresInto"/> asks of a USE BEFORE REPORTING procedure, where neither statement may
+        /// be written (§2023:14.9.49.3 SR10), and the other queries ask of operands the statement writes.</summary>
+        private bool ControlHit(IReadOnlyList<ReportModel> reports) => controls is not null && reports.Any(r => controls(r).Any(Hit));
 
         /// <summary>What a READ stores through the connector of <paramref name="file"/>, on both organizations' arms: the record
         /// area (§2023:14.9.30.4 GR13), the FILE STATUS item (every input-output statement, §2023:9.1.13.1) and the DEPENDING ON item
@@ -309,9 +330,9 @@ public static class BoundStores
         public StoreKind Visit(BoundOpen n) => StatusHit(n.Files.Select(f => f.File)) ? StoreKind.Write : StoreKind.None;
         public StoreKind Visit(BoundClose n) => StatusHit(n.Files.Select(f => f.File)) ? StoreKind.Write : StoreKind.None;
         public StoreKind Visit(BoundInitiate n) => StoreKind.None;
-        public StoreKind Visit(BoundGenerate n) => StoreKind.None;
+        public StoreKind Visit(BoundGenerate n) => ControlHit([n.Report]) ? StoreKind.ReadWrite : StoreKind.None;
         public StoreKind Visit(BoundSuppress n) => StoreKind.None;
-        public StoreKind Visit(BoundTerminate n) => StoreKind.None;
+        public StoreKind Visit(BoundTerminate n) => ControlHit(n.Reports) ? StoreKind.ReadWrite : StoreKind.None;
         public StoreKind Visit(BoundRaise n) => StoreKind.None;
         public StoreKind Visit(BoundResume n) => StoreKind.None;
         public StoreKind Visit(BoundSetLastException n) => StoreKind.None;
@@ -393,9 +414,12 @@ public static class BoundStores
             (view is StoreView.Operands ? Hit(n.Written) : n.Receivers().Any(matches)) ? StoreKind.Write : StoreKind.None;
 
         // VALIDATE stores nothing into its operand (§2023:14.9.50.4 GR5: the content of an invalid item does not change); stage two stores into each
-        // DESTINATION clause's identifier-1 (§2002:13.16.17.3 GR6). The default temporaries are the compiler's, never a program's item.
+        // DESTINATION clause's identifier-1 (§2002:13.16.17.3 GR6), and stage five into the subject of each entry whose VALIDATE-STATUS clause
+        // names an element of the operand: the clause's move (§2023:13.18.62.4 GR4) or the implicit INITIALIZE (GR6), both of the one subject.
+        // The default temporaries are the compiler's, never a program's item.
         public StoreKind Visit(BoundValidate n) =>
-            n.Elements().Any(e => (e.FromActual ?? []).Any(m => m.Targets.Any(Hit))) ? StoreKind.Write : StoreKind.None;
+            n.Elements().Any(e => (e.FromActual ?? []).Any(m => m.Targets.Any(Hit)))
+            || n.Statuses.Any(entry => entry.Clauses.Any(c => c.Move.Targets.Any(Hit))) ? StoreKind.Write : StoreKind.None;
 
         // ── SET family ──────────────────────────────────────────────────────────────────────────────────
         public StoreKind Visit(BoundSetConditions n) => n.Sets.Any(x => Hit(x.Parent)) ? StoreKind.Write : StoreKind.None;
