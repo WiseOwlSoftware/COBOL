@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-p5",
+ "rule-digest": "8e44e4d96da6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfItem; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve",
+ "test-ref": "conformance:cases/15.6-Summary-of-functions/strong_group_of_national_is_alphanumeric",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.6: a strongly typed group is an alphanumeric argument, and the function is then of type alphanumeric even when every member is national (strong_group_of_national_is_alphanumeric)."
+}

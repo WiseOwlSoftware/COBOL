@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-typedef-name-no-storage
-      *> rules: [GR-13.18.58.4-2]
+      *> rules: [GR-13.18.58.4-2, GR-13.11.1-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

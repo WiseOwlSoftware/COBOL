@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.2-p1",
+ "rule-digest": "79dff041fc06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Tokenize",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization; conformance:cases/A.1-Implementor-defined-language-element-list/l1_time_fraction_max_digits; conformance:cases/15.40.3-Argument-rules/l1_fdt_offset_omitted_is_zero; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_national_format; conformance:cases/15.3.2-Time-formats/all_time_formats",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.2. Local, UTC and offset formats in basic and extended, integer and fractional: T-B, T-EF, T-UTC, T-OFF, OMIT-OFF, F1/B9, UTC-E, OFF-E. All twelve formats: all_time_formats."
+}

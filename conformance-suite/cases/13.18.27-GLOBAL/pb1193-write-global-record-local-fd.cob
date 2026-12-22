@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1193-write-global-record-local-fd
-      *> rules: [SR-13.18.27.3-3, SR-14.9.51.3-21]
+      *> rules: [SR-13.18.27.3-3, SR-14.9.51.3-21, GR-13.4.5.1-p2]
       *> source-format: fixed
       *> portable: unverified
       *>---

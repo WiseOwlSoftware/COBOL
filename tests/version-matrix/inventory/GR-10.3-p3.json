@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-10.3-p3",
+ "rule-digest": "2a12dc8b2f01",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#identificationDivision",
+ "test-ref": "conformance:cases/10.6-COBOL-compilation-group/FMT-10_6_1; conformance:cases/11.3-CLASS-ID/pb1086_inherited_factory_data_is_distinct; conformance:cases/10.3-Source-units/units_without_identification_division_header",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:10.3: the identification division header is optional for programs (FMT-10_6_1), factory and method definitions (pb1086), and function, interface and class units (units_without_identification_division_header)."
+}

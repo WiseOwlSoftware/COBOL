@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-time-fraction-past-max
-*> rules: []
+*> rules: [GR-15.3.3.2-p3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb15_result_type_follows_argument
 *> rules: [AR-15.39.3-1, RV-15.39.4-1, AR-15.96.3-3, RV-15.96.4-3,
-*>    FMT-15.87.2, AR-15.96.3-1, RV-15.6-T21.12, RV-15.6-T21.33]
+*>    FMT-15.87.2, AR-15.96.3-1, RV-15.6-T21.12, RV-15.6-T21.33,
+*>    GR-15.6-p4, RV-15.96.1-T1.3]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.97.1-T1.3",
  "rule-digest": "c115a81bfb33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/15.97-UPPER-CASE-function/functions_of_national_argument_are_national",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.97.1: a national argument-1 gives a national function (functions_of_national_argument_are_national).",
  "facility": "function:UPPER-CASE"
 }

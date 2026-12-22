@@ -1,5 +1,10 @@
 {
  "rule-id": "AR-15.3-p1",
  "rule-digest": "f2f6afda6763",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "test-ref": "conformance:cases/15.3-Arguments/pb58_argument_predicates_legal; conformance:cases/14.6-Execution/GR-14_6_4-2; conformance:cases/8.4.2.3-Subscripts/pb62_all_subscript_runtime_ranges; conformance:cases/15.89-TAN/l1-tan-two-arguments",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.3. Arms: order determines interpretation (pb58 MOD= for MOD(7 2); GR-14_6_4-2 MOD(17 5)); variable number (pb62 MIXED=39 over two ALL tables).",
  "sets-exception": "no"
 }

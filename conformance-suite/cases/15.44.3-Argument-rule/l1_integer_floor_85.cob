@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: l1_integer_floor_85
       *> rules: [AR-15.44.3-1, RV-15.44.4-1, RV-15.49.4-1, FMT-15.44.2,
-      *>    FMT-15.49.2]
-      *> accept: [85, 2002]
+      *>    FMT-15.49.2, GR-15.6-p4]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.44.4 RV1 — FUNCTION INTEGER returns "the greatest integer less than or equal to the value of

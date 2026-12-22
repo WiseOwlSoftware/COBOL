@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7269-group-formal-shorter
-      *> rules: [GR-9.3.8.2.3-3]
+      *> rules: [GR-9.3.8.2.3-3, GR-9.3.7-p1, GR-9.3.8.2.3-p3,
+      *>    GR-9.3.8.1-p1]
       *> source-format: fixed
       *>---
       *> ISO §2023:9.3.8.2.3 (§2002:9.3.7.1.2): "An alphanumeric group

@@ -1,0 +1,16 @@
+TEST-DATE          3
+TEST-DAY           2
+TEST-FDT           6
+TEST-NV            3
+TEST-NV-C          3
+TEST-NV-F          1
+YEAR               5
+DATE-OF-INT      101
+FACTORIAL          4
+FIND-STRING        3
+INT-OF-DAY        32
+INT-OF-FD         32
+ORD                1
+ORD-MAX            2
+ORD-MIN            3
+SIGN               1

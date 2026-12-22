@@ -1,0 +1,4 @@
+UPPER-CASE [ AB]
+TRIM       [aB ]
+LOWER-CASE [ ab]
+REVERSE    [Ba ]

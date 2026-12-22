@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2087_invoke_area_strong_recursion
-*> rules: []
-*> accept: [2002]
+*> rules: [GR-9.3.4-p1]
+*> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

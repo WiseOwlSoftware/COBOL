@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5108_function_placement_85_legal
-      *> rules: [GR-15.2-1, GR-15.2-4]
+      *> rules: [GR-15.2-1, GR-15.2-4, RV-15.97.1-T1.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

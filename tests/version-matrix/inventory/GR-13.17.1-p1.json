@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.17.1-p1",
+ "rule-digest": "81aa4e356d37",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:13.17.1. Screen description entries belong to the unclaimed screen facility (docs/conformance/5/A.4.2.md); refused at 2023 with COBOL1560."
+}

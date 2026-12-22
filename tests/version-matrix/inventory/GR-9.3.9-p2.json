@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.9-p2",
+ "rule-digest": "85b259f6a785",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#OoClassTable",
+ "test-ref": "conformance:cases/9.3.9-Class-inheritance/inherited_data_per_instance_and_factory; conformance:cases/9.3.9-Class-inheritance/inherited_data_name_not_visible; conformance:cases/11.3-CLASS-ID/pb1086_inherited_factory_data_is_distinct; conformance:cases/11.3-CLASS-ID/pb1086_inherited_factory_file_is_distinct; conformance:cases/11.7-METHOD-ID/GR-11_7_4-2; conformance:cases/13.18.42-PROPERTY/SR-13_18_42_3-4",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.9: instance and factory copies are distinct and initialized, object and factory files are inherited per class, own data is added, two superclasses both contribute (inherited_data_per_instance_and_factory, pb1086), methods stand in place of inherited ones (GR-11_7_4-2), and an inherited data-name is not visible, COBOL1639."
+}

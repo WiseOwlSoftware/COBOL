@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3342_slot_named_like_its_class
-      *> rules: [GR-9.3.6-1, SR-11.7.3-3]
+      *> rules: [GR-9.3.6-1, SR-11.7.3-3, GR-9.3.5.2-p1,
+      *>    GR-9.3.8.2.2-p1, GR-10.3-p1, GR-10.4-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

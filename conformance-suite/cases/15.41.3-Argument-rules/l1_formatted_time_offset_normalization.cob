@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: l1_formatted_time_offset_normalization
-      *> rules: [AR-15.41.3-6, RV-15.41.4-2, RV-15.41.4-3]
+      *> rules: [AR-15.41.3-6, RV-15.41.4-2, RV-15.41.4-3, GR-15.3.2-p1,
+      *>    GR-15.3.3.2-p1, GR-15.3.3.5-p1, GR-15.3.3.6-p1,
+      *>    GR-15.3.3.6.1-p1, GR-15.5.5-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
