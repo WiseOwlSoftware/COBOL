@@ -352,6 +352,7 @@ WiseOwl.Cobol.Runtime.ConformanceClauses.UniversalInvoke.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthGeneral.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthGroups.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthMatching.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthConformance.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthSignature.get -> string!
 WiseOwl.Cobol.Runtime.CorrectlyRoundedAttribute
 WiseOwl.Cobol.Runtime.CorrectlyRoundedAttribute.CorrectlyRoundedAttribute() -> void
@@ -1472,6 +1473,7 @@ static WiseOwl.Cobol.Runtime.ActivationCategory.OfFigurative(WiseOwl.Cobol.Runti
 static WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
 static WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationMatch.NoMatchingMethod(string! method, string! reason) -> void
+static WiseOwl.Cobol.Runtime.ActivationSignature.InterfaceDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
 static WiseOwl.Cobol.Runtime.ActivationSignature.SignatureDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
 static WiseOwl.Cobol.Runtime.ArgumentConformance.ActiveClassFormalViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.ArgumentConformance.CallArgumentViolation(WiseOwl.Cobol.Runtime.CobolPassMode mode, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, bool specifiedProgram, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
@@ -2016,10 +2018,13 @@ static WiseOwl.Cobol.Runtime.UniversalGroupCarrier.WriteBackVariable(object? box
 static WiseOwl.Cobol.Runtime.VarComponent.implicit operator WiseOwl.Cobol.Runtime.VarComponent(string! content) -> WiseOwl.Cobol.Runtime.VarComponent
 static WiseOwl.Cobol.Runtime.VarComponent.operator !=(WiseOwl.Cobol.Runtime.VarComponent left, WiseOwl.Cobol.Runtime.VarComponent right) -> bool
 static WiseOwl.Cobol.Runtime.VarComponent.operator ==(WiseOwl.Cobol.Runtime.VarComponent left, WiseOwl.Cobol.Runtime.VarComponent right) -> bool
+static WiseOwl.Cobol.Runtime.VarGroupConversion.ArgumentImageView(string! image, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, WiseOwl.Cobol.Runtime.GroupAtom![]! to) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+static WiseOwl.Cobol.Runtime.VarGroupConversion.ArgumentView(WiseOwl.Cobol.Runtime.CobolVarGroup! v, WiseOwl.Cobol.Runtime.GroupAtom![]! from, WiseOwl.Cobol.Runtime.GroupAtom![]! to) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 static WiseOwl.Cobol.Runtime.VarGroupConversion.FromImage(string! image, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, WiseOwl.Cobol.Runtime.GroupAtom![]! to) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 static WiseOwl.Cobol.Runtime.VarGroupConversion.OverlaidImage(string! current, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, WiseOwl.Cobol.Runtime.CobolVarGroup! view, WiseOwl.Cobol.Runtime.GroupAtom![]! viewShape) -> string!
 static WiseOwl.Cobol.Runtime.VarGroupConversion.Overlay(WiseOwl.Cobol.Runtime.CobolVarGroup! current, WiseOwl.Cobol.Runtime.CobolVarGroup! view, WiseOwl.Cobol.Runtime.GroupAtom![]! currentShape, WiseOwl.Cobol.Runtime.GroupAtom![]! viewShape, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 static WiseOwl.Cobol.Runtime.VarGroupConversion.OverlayImage(WiseOwl.Cobol.Runtime.CobolVarGroup! current, WiseOwl.Cobol.Runtime.GroupAtom![]! currentShape, string! image, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+static WiseOwl.Cobol.Runtime.VarGroupConversion.StoreBack(WiseOwl.Cobol.Runtime.ManagedPointer<WiseOwl.Cobol.Runtime.CobolVarGroup!>! carrier, WiseOwl.Cobol.Runtime.CobolVarGroup! view) -> void
 static WiseOwl.Cobol.Runtime.VarGroupConversion.ToImage(WiseOwl.Cobol.Runtime.CobolVarGroup! v, WiseOwl.Cobol.Runtime.GroupAtom![]! from, WiseOwl.Cobol.Runtime.GroupAtom![]! imageShape, int width) -> string!
 static WiseOwl.Cobol.Runtime.VarGroupRunCodec.RunOf(string! window, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable) -> string!
 static WiseOwl.Cobol.Runtime.VarGroupRunCodec.WindowOf(string! run, string! window, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable) -> string!
