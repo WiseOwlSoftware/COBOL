@@ -475,8 +475,9 @@ EFFORT = {"route": "high", "map": "medium", "verify": "high", "claims": "medium"
           "adjudicate": "high",
           "refute": "high", "recheck": "max", "misprints": "medium"}
 #: The most output tokens one reply may spend, thinking included: the recheck thinks at the highest effort over whole
-#: clauses, and a reply cut off at the limit is no answer.
-MAX_OUTPUT_TOKENS = {**dict.fromkeys(EFFORT, 8000), "recheck": 64000}
+#: clauses, and a reply cut off at the limit is no answer. The other passes' longest reply on Opus 5.5 was 7,056 tokens
+#: (review), and an effort level is a different amount of thinking on another model, so their limit leaves twice that.
+MAX_OUTPUT_TOKENS = {**dict.fromkeys(EFFORT, 16000), "recheck": 64000}
 ROUTED = "ROUTED"
 #: The most 2023 clauses one route answer may name: a 1985 clause spread over more than this is no single feature.
 MAX_ROUTES = 8
