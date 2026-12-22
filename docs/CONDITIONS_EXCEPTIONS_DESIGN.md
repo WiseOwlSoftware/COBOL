@@ -286,7 +286,10 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   `InvalidOperationException` — so the fatal EC never matched the statement guard and the run unit died
   unhandled instead of running the program's own USE declarative. `CobolTable.SortInPlace` undoes that wrapper with
   `ExceptionDispatchInfo` at the ONE place a COBOL comparer meets the framework, covering any future comparer
-  raise by construction. Measured, not deduced (the sweep golden's L12); with checking OFF the flag test short-circuits before the O(digits) scan and the decode stays the
+  raise by construction. **The keys of a file SORT and a MERGE are the same rule with another shape** (§2023:14.9.40.4 GR8, §2023:14.9.24.4 GR3;
+  D-SORT-KEY-CONTENT): their records can meet while a RELEASE or a RETURN is the statement executing, with its own checking, so no comparison raises
+  there. `SortKeyCheck` takes the SORT's or MERGE's checking when it begins, `SortKeyColumns.Compare` notes the first invalid key it uses (rule 2's, and
+  rule 3's for a standard floating-point key), and `SortWork.Sequence` raises once, in the SORT or MERGE, before a record is returned. Measured, not deduced (the sweep golden's L12); with checking OFF the flag test short-circuits before the O(digits) scan and the decode stays the
   tolerant deterministic one the standard's "undefined" permits, byte-identical to a pre-slice build.
   **`CobolNum.IsNumericImage` is the ONE §2023:8.8.4.4.4 GR3n.1 predicate** — keyed on the item's `NumericByteForm`
   (zoned digits + declared sign presentation for n)1.a; valid BCD nibbles + a sign nibble for packed, and the
