@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-3",
+ "rule-digest": "026b3ac9a17d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetIndexBinder.cs#ScreenIndexAssignmentReceiver",
+ "test-ref": "conformance:cases/14.9.39-SET/pb212-set-index-data-from-literal; conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens; conformance:cases/14.9.39-SET/SR-14_9_39_3-3",
+ "notes": "§2014:14.9.35.2 SR3: an arithmetic-expression sender for a class-index receiver is COBOL2326 at 2014 (literal; a probe also refused a numeric identifier and N + 1)."
+}

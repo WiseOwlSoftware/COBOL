@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.43.2-7",
+ "rule-digest": "bffc3b77d912",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#recordClause; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb721-record-contains-negative-minimum; conformance:cases/13.18.43-RECORD/pb5196_record_contains_zero_minimum_2002",
+ "notes": "§2014:13.18.43.2 SR7. Arms: negative integer-4 refused COBOL7737; zero accepted (RECORD CONTAINS 0 TO n output)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.19.2-2",
+ "rule-digest": "477b8cc45578",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Produce; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit",
+ "test-ref": "conformance-test:DynamicLengthTests.StructureName_Declared_Accepted_Undeclared_Rejected2258; conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure; conformance:cases/13.18.19-DYNAMIC-LENGTH/SR-13_18_19_3-2",
+ "notes": "§2014:13.18.19.2 SR2. Arms: undeclared name refused and declared name accepted (the unit test, compiled at 2014); a containing source element's declaration (pb829_dynamic_length_structure). An unresolved or wrongly refused name would change each."
+}

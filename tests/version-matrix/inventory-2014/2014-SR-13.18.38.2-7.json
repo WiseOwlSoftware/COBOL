@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-7",
+ "rule-digest": "fec60590b72b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-7; conformance:cases/8.4.2.3-Subscripts/index_name_r7_windows; conformance:cases/13.18.38-OCCURS/display-index-name; conformance:cases/13.18.38-OCCURS/pb1266-index-name-in-add-and-call; conformance:cases/14.9.25-MOVE/move-index-name; conformance:cases/_unassigned/pb2018-index-name-in-relation-expression",
+ "notes": "Each context accepted: subscript, PERFORM VARYING, SEARCH VARYING, SET, relation condition (SR-13_18_38_3-7 output would change). Elsewhere refused with COBOL1637 (DISPLAY, ADD, CALL, MOVE, arithmetic inside a relation)."
+}

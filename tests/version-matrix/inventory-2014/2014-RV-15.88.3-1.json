@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.88.3-1",
+ "rule-digest": "00cfbd57f330",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.TestNumvalF",
+ "test-ref": "conformance:cases/15.95.4-Returned-value-rule/pb256_test_numval_f_spaces; conformance:cases/15.95.4-Returned-value-rule/pb4096_test_numval_f_exponent_char_in_error; conformance:cases/15.95.4-Returned-value-rule/pb5719_test_numval_f_standard_capacity_2014; conformance:cases/15.95.4-Returned-value-rule/pb121_test_numval_f_capacity; conformance:cases/15.68.3-Argument-rules/l1_numval_family_cap_discriminators",
+ "notes": "§2014:15.88.3 RV1. Arms: a) 0 (pb4096 L8); b) first error position with spaces (pb256 SIG1, SIG2), five-digit exponent (pb5719), 32nd significand digit (l1 NVF-SIG34), standard-decimal capacity (pb121 OVER line); c) LENGTH+1 (pb256 ALLSP); zero-length (probe only: 1). The case pb121_test_numval_f_positions expects 7 for \"1E+9999\" (a 2023 expectation); at 2014 the four-digit exponent is valid and the answer is 0, which follows §2014:15.64.2."
+}

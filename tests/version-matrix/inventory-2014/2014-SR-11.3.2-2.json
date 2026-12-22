@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.3.2-2",
+ "rule-digest": "445d99c180fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.3@2014-CLASS-ID-paragraph/2014-SR-11_3_2-2; conformance:cases/11.3-CLASS-ID/pb1086-inherits-class-not-in-repository; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance",
+ "notes": "§2014:11.3.2 SR2. A superclass not in the REPOSITORY paragraph is refused (pb1086-inherits-class-not-in-repository), also when it is the second name of INHERITS (the placed program, COBOL0821); named superclasses are accepted (pb5580_multiple_inheritance)."
+}

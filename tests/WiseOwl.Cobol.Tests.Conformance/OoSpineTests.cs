@@ -124,7 +124,7 @@ public sealed class OoSpineTests
         string e = Assert.Single(errors, x => x.Contains("COBOL1639", StringComparison.Ordinal));
         Assert.Contains("PERFORM 'PARA-C' names no procedure", e, StringComparison.Ordinal);
         Assert.Contains("METHOD-LOCAL", e, StringComparison.Ordinal);
-        Assert.Contains("§2023:3.164", e, StringComparison.Ordinal);
+        Assert.Contains("§2002:10.4", e, StringComparison.Ordinal);   // the source element, by the rule of the edition compiled at (2002)
     }
 
     // ── D8: the method-return / run-unit-stop / program-return split (§2023:14.9.18.4 GR4 / §2023:14.9.42.4 GR1) ───────────
@@ -2606,28 +2606,33 @@ public sealed class OoSpineTests
         Assert.True(ok, "conforming universal crossings must run: " + detail);
     }
 
-    [Fact]
-    public void Universal_ArityMismatch_NoMatch_EcOoMethod()
+    [Theory]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void Universal_ArityMismatch_NoMatch_EcOoMethod(int edition)
     {
-        // §2023:9.3.6 match rule 1 (an equal number of parameters) is a condition of resolution.
+        // §2023:9.3.6 match rule 1 (an equal number of parameters) is a condition of resolution, and §2014:9.3.6 states
+        // the same rule.
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUV12", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "BUMP".
-        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name
+        """), edition);   // the signature match of §2014 and §2023; COBOL-2002 binds by name
         Assert.False(ok);
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);
     }
 
-    [Fact]
-    public void Universal_ReturningPresenceMismatch_NoMatch_EcOoMethod()
+    [Theory]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void Universal_ReturningPresenceMismatch_NoMatch_EcOoMethod(int edition)
     {
         // BUMP declares no RETURNING — §2023:9.3.6 match rule 1: "if there is a returning item in the invocation there shall be
-        // a returning item in the invoked method", so BUMP is not bound.
+        // a returning item in the invoked method", so BUMP is not bound. §2014:9.3.6 match rule 1 has the same sentence.
         var (ok, _, detail) = CompileAndRun(UnivHazard("OOUV13", """
             INVOKE CUH4A "NEW" RETURNING U.
             INVOKE U "BUMP" USING N4 RETURNING N8.
-        """), 2023);   // §2023:9.3.6's signature match; COBOL-2002 binds by name
+        """), edition);   // the signature match of §2014 and §2023; COBOL-2002 binds by name
         Assert.False(ok);
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.DoesNotContain("EC-OO-UNIVERSAL", detail);

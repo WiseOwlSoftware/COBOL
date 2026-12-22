@@ -45,14 +45,14 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     /// ALREADY bound (classifying it bound it, once), so it must not be bound again: an index function is
     /// identifier-2's value as it stands, and any other identifier is arithmetic-expression-1 and takes the SAME
     /// §2023:8.8.1.1 numeric-class screen the expression spine applies to it — <see cref="ExpressionBinder.ScreenIdentifierOperand"/>,
-    /// the half <c>BindIdentifierOperand</c> shares. Everything else (a data reference, a literal, an expression) binds
-    /// as an r7 window, as before (kb/Work R29).</summary>
+    /// the half <c>BindIdentifierOperand</c> shares. A bare data reference may be index-name-2 or identifier-2; everything else (a
+    /// literal, a compound or parenthesized expression) is arithmetic-expression-1, which admits no index (§2023:8.8.1.1).</summary>
     private BoundExpr FormatOneValueOf(SetSender sender, Core.ArithmeticExpressionContext amount) =>
         sender is { Bound: { } bound, Syntax: { } syntax }
             ? sender.IdentifierClass is CobolClass.Index
                 ? bound
                 : host.Expr.ScreenIdentifierOperand(bound, syntax, OperandContext.ArithmeticIndexWindow)
-            : host.Expr.BindIndexWindowExpr(amount);   // SET is an r7 window (kb/Work R29)
+            : sender.Ref is not null ? host.Expr.BindIndexWindowExpr(amount) : host.Expr.BindExpr(amount);
 
     /// <summary>Format 1's sending brace, <c>{ arithmetic-expression-1 | index-name-2 | identifier-2 }</c> (ISO
     /// §2023:14.9.39.2, the rendered figure: three alternatives, one required).</summary>
@@ -187,7 +187,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
             if (host.Expr.SetTargetOf(dref) is not { } t) return new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");
             targets.Add(t);
         }
-        return new BoundSetUpDown(targets, host.Expr.BindIndexWindowExpr(amount), down);
+        return new BoundSetUpDown(targets, host.Expr.BindExpr(amount), down);   // arithmetic-expression-2: no index (§2023:8.8.1.1)
     }
 
     /// <summary>⛔ THE X3.23-1985 SENDING OPERANDS OF FORMATS 1 AND 2. §1985:VI.6.23.2 prints Format 1's
@@ -197,8 +197,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     /// ("Integer-1 and integer-2 may be signed. Integer-1 must be positive."), with §1985:III.2's "neither signed nor zero
     /// unless explicitly allowed". ISO/IEC 1989:2002 prints arithmetic-expression-1 and arithmetic-expression-2 in those
     /// positions (14.8.35.1), so any other operand, a non-integer literal or item, a zero or negative integer-1, an
-    /// expression, is the 2002 form: row <c>set-arithmetic-expression-2002</c>, or <c>set-up-down-index-amount-2002</c> for an
-    /// index-name or index data item as Format 2's amount, asked once per statement, after the
+    /// expression, is the 2002 form: row <c>set-arithmetic-expression-2002</c>, asked once per statement, after the
     /// format is selected (a statement no format admits is refused already).</summary>
     internal void GateCobol85IndexAmount(Core.ArithmeticExpressionContext amount, bool upDown)
     {
@@ -213,20 +212,14 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
     /// <see cref="GateCobol85IndexAmount"/> names — an integer literal with the sign its position admits, or a data reference to
     /// an elementary numeric integer, and, for Format 1's sender only, an index-name (index-name-2) or an index data item
     /// (identifier-2, §1985:VI.6.23.3 SR2) (an item the reference does not resolve, or one of another class, is refused by its own rule and is not asked here) — or null when it is
-    /// one. An index-name or index data item as Format 2's amount has a row of its own (<see cref="Constructs.SetUpDownIndexAmount2002"/>),
-    /// so the refusal names the operand it refuses and not the three forms
-    /// (<see cref="Constructs.SetArithmeticExpression2002"/>) it is not.</summary>
+    /// one. An index-name or index data item as Format 2's amount is no operand of any edition (§1985:VI.6.23.3 SR3, "Identifier-3 must
+    /// reference an elementary numeric integer"; §2002:8.8.1), so the expression binder refuses it and no edition row does.</summary>
     private string? Cobol85AmountRefusal(Core.ArithmeticExpressionContext amount, bool upDown)
     {
         if (SoleOperand.Unary(amount) is not { } unary) return Constructs.SetArithmeticExpression2002;
         if (unary.primaryExpression()?.dataReference() is not { } dref)
             return Cobol85OperandForms.IsInteger(unary, upDown ? Cobol85IntegerSign.Any : Cobol85IntegerSign.Positive)
                 ? null : Constructs.SetArithmeticExpression2002;
-        // §1985:VI.6.23.3 SR3 — "Identifier-3 must reference an elementary numeric integer": an index-name and an index
-        // data item are neither. Format 1's sender admits an index-name (the index-name-2 brace) and an index data
-        // item (identifier-2, SR2), so only the UP/DOWN amount asks.
-        if (upDown && fmt.KindOf(dref) is SetOperandKind.IndexName or SetOperandKind.IndexDataItem)
-            return Constructs.SetUpDownIndexAmount2002;
         return ctx.Refs.ProbeDeclaration(dref) is not { Pic: { Category: PicCategory.Numeric, Scale: > 0 } }
             ? null : Constructs.SetArithmeticExpression2002;
     }

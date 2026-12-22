@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.10.3-4",
+ "rule-digest": "569ad22be938",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#ImageCapable; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#TransferImageCapable; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsString; src/WiseOwl.Cobol.Lowering/Emit/FieldCharacters.cs#Of; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Lowering/DataDivision/SeedNodes.cs#SlotPlaceholder",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_transfer_size; conformance:cases/14.9.11-DISPLAY/pb148_display_forms; conformance:cases/14.9.11-DISPLAY/pb244_pointer_group_transfer",
+ "notes": "§2014:14.9.10.3 GR4. Every device takes any size, so each item is transferred whole (l1_display_transfer_size: a truncated or folded 2,000-position line would differ; pb244 for a group with pointer leaves)."
+}

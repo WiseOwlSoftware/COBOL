@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.11.3-2",
+ "rule-digest": "a2bc5bbc299f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindDivide",
+ "test-ref": "conformance:cases/14.9.12-DIVIDE/pb2144_divide_phrase_sending_operands; conformance:cases/14.9.2-ADD/pb45_function_in_sending_operands",
+ "notes": "§2014:14.9.11.3 GR2. Arms: INTO and BY roles (pb2144: 7 INTO 23 and 23 BY 7 both print 3 2; a swap changes them); identifier content (Y INTO X, X BY Y); literal values. Matched at 2014; headers need 2014."
+}

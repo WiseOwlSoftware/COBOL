@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.1.2-1",
+ "rule-digest": "d54c75396dcb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#inlineMethodInvocation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.SubscriptSegments.cs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryExpression; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectReferenceAtom",
+ "test-ref": "conformance:cases/8.4.2.1@2002-Identifier/2002-SR-8_4_2_1_2-1; conformance:cases/8.4.3.1-Identifier/SR-8_4_3_1_3-1; conformance:cases/8.4.3.1-Identifier/pb1455_qualified_subscripted_subscript; conformance:cases/8.4.3.1-Identifier/pb428_inline_method_invocation",
+ "notes": "§2014:8.4.2.1.2 SR1. Arms: identifier nested in a subscript, reference modifier and function argument (2002-SR-8_4_2_1_2-1: GHI, NO, CBA, MN change if recursion breaks); in an inline-invocation argument (pb428 '9=ACCOUNT'); qualified subscripted subscript (pb1455_qualified_subscripted_subscript)."
+}

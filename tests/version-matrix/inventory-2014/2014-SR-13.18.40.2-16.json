@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-16",
+ "rule-digest": "a547e9acd8b8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-15; conformance:cases/13.18.40-PICTURE/pb528_picture_composition_legal_85",
+ "notes": "§2014:13.18.40.2 SR16. Arms: V before the first P (VPP99) and after the last (99PPV) accepted; PP9V9 refused."
+}

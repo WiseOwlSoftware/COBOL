@@ -95,6 +95,9 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
                 }
                 foreach (var rec in file.WrittenRecords) CheckCodeSetRecordItem(binder, rec, wantNational);
             }
+            // The SIGN clause's rule has no such antecedent: it binds "any signed numeric data description entries associated with that
+            // file description entry" (§2023:13.18.52.3 SR3), SELECT WHEN clauses or none.
+            else foreach (var rec in file.WrittenRecords) CheckSelectedRecordSigns(binder, rec);
             if (binder.Edition.DialectLevel < 2002) CheckCodeSetReportItems(binder, file, wantNational);
         }
     }
@@ -129,6 +132,23 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
     {
         foreach (var child in it.Children) CheckCodeSetRecordItem(binder, child, wantNational);
         CheckCodeSetItem(binder, it, wantNational, report: false);
+    }
+
+    /// <summary>§2023:13.18.52.3 SR3 alone, over one record description entry of a file whose entries have SELECT WHEN clauses: every signed item
+    /// "shall be described with the SIGN IS SEPARATE clause". A signed item is one "whose picture character-string contains the symbol 'S'"
+    /// (§2023:13.18.52.4 GR7). The rule says "any", so a signed item of another usage breaks it too: SR2 permits a SIGN clause for usage display
+    /// and national only, so no such item can be described as SR3 asks.</summary>
+    private static void CheckSelectedRecordSigns(DataBinder binder, DataItem it)
+    {
+        foreach (var child in it.Children) CheckSelectedRecordSigns(binder, child);
+        if (!CheckSignClausesPass.IsSignedNumericEntry(it) || it.Pic is not { HasSeparateSign: false } pic) return;
+        using var _ = binder.Edition.At(it);
+        var edition = binder.Edition.Edition;
+        string usage = pic.Usage is Usage.Display or Usage.National ? ""
+            : $"; its usage is {UsageFamilies.UsageWord(pic.Usage)}, and the SIGN clause is for usage display and national only "
+                + $"({edition.CiteRuleFrom2002("§2002:13.16.50.2 SR2", "§2023:13.18.52.3 SR2", y2014: "§2014:13.18.52.2 SR2")})";
+        binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET: the signed numeric record item '{it.DisplayName}' shall be described with the "
+            + $"SIGN IS SEPARATE clause ({edition.CiteRuleFrom2002("§2002:13.16.50.2 SR3", "§2023:13.18.52.3 SR3", y2014: "§2014:13.18.52.2 SR3")}){usage}");
     }
 
     /// <summary>The screen of ONE item. Elementary items only — both sentences say "all elementary data items" — and the sign

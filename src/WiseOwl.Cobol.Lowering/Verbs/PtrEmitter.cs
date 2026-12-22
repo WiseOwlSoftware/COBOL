@@ -337,7 +337,8 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     }
 
     /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c> (§2023:14.9.39.2 Format 8 with the address-identifier of
-    /// §2023:8.4.3.12): the function is located ONCE through <c>ProgramRegistry.FunctionAddressOf</c> (§2023:8.4.3.12.4 GR1 and GR2, the externalized function-name), screened, and
+    /// §2023:8.4.3.12): the function is located ONCE through <c>ProgramRegistry.FunctionAddressOf</c> (§2023:8.4.3.12.4 GR1 and GR2, the externalized function-name,
+    /// which for identifier-1's content is the one the REPOSITORY paragraph gives the function-prototype-name it holds), screened, and
     /// stored into each receiver. The <see cref="EmitSetEntry"/> twin, with a SECOND screen:
     /// <list type="number">
     /// <item>§2023:8.4.3.12.4 GR4: not locatable, EC-FUNCTION-NOT-FOUND is set to exist and "the value of the address-identifier is the predefined address NULL". The value is
@@ -357,7 +358,11 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var name = b.NewLocal(NameStems.FunctionPointerName.At(id), Text);
         var notFound = b.NewLocal(NameStems.FunctionPointerNotFound.At(id), Bool);
         var located = b.NewLocal(NameStems.FunctionPointerAddress.At(id), RuntimeRefs.Types.FunctionPointer);
-        body.Add(b.LocalDecl(name, UnitName(s.NameLiteral, s.NamePlace)));
+        var unitName = UnitName(s.NameLiteral, s.NamePlace);
+        if (s.Prototypes.Count > 0)   // GR1 a: the content is a function-prototype-name, to which the REPOSITORY gives another externalized name
+            unitName = b.Call(RuntimeRefs.ExternalizedNames.OfFunctionPrototype, null, unitName,
+                b.ArrayInit(Text, [.. s.Prototypes.Select(n => (EmitExpr)b.Constant(Text, n))]));
+        body.Add(b.LocalDecl(name, unitName));
         body.Add(b.LocalDecl(notFound));
         body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.FunctionAddressOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
             "ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)"));

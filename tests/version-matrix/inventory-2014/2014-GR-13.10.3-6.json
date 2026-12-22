@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.10.3-6",
+ "rule-digest": "0acc482b85e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemLength.cs#Positions; src/WiseOwl.Cobol.Compiler/Binding/DescriptionDemand.cs#CompleteDescriptionAhead; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#BindConstantLength",
+ "test-ref": "conformance:cases/13.10-Constant/GR-13_10_4-6; conformance:cases/13.10-Constant/pb1213_varlen_neighbours; conformance:cases/13.10-Constant/pb2465_constant_length_completed_description",
+ "notes": "§2014:13.10.3 GR6. Arms: LENGTH function value in alphanumeric, national and boolean positions (pb1213 K= line); occurs-depending maximum (GR-13_10_4-6 prints 16)."
+}

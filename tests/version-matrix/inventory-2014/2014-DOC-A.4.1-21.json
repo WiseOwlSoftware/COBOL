@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.1-21",
+ "rule-digest": "19a7e1bf4258",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-21; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
+ "notes": "§2014:A.4.1 item 21. Not claimed. Screen ACCEPT, screen DISPLAY and CRT status are refused; binding them as the device formats would remove the COBOL1707 lines of the accept and display cases. docs/conformance/4/SCREEN.md and docs/conformance/5/A.4.2.md (2023 numbering) record screen handling as not claimed."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-16",
+ "rule-digest": "76be22568bf2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#valueClauseTablePhrase; src/WiseOwl.Cobol.Compiler/Binding/SignedIntegerLiteral.cs#SignedIntegerLiteral",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr15-decimal-ws; conformance:cases/13.18.63-VALUE/pb553_table_value_signed_subscript; conformance:cases/13.18.63-VALUE/pb553-value-subscript-sign-not-adjacent",
+ "notes": "§2014:13.18.63.2 SR16. Arms: a noninteger subscript-1 is refused (g2-sr15-decimal-ws, COBOL5506); signed integer literals accepted (pb553). Probe only: a noninteger subscript-2 (COBOL5506) and a data-name subscript (COBOL1547; the suite's case writes a CD entry)."
+}

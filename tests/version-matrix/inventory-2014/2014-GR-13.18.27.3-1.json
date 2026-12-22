@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.27.3-1",
+ "rule-digest": "e93e0cf67501",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#GlobalBridgesOf",
+ "test-ref": "conformance:cases/13.16.25@2002-GLOBAL-CLAUSE/2002-GR-13_16_25_3-1; conformance:cases/13.18.27-GLOBAL/pb1045_global_constant_beside_class; conformance:cases/13.18.27-GLOBAL/SR-13_18_27_3-3; conformance:cases/13.18.27-GLOBAL/pb369_global_report_use_selection",
+ "notes": "§2014:13.18.27.3 GR1. Arms: data-name, subordinate data-name and condition-name, 2002-GR-13_16_25_3-1 (FLD and FLD-OK would be undefined in the contained program); constant-name, pb1045_global_constant_beside_class (NESTED 7); file-name, SR-13_18_27_3-3; report-name, pb369_global_report_use_selection. Screen-names belong to the unclaimed screen module."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.5.3-2",
+ "rule-digest": "c9c6817cd5ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#computerName",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb373_object_computer_name_inert; conformance:cases/12.3.5-SOURCE-COMPUTER/pb5795_computer_name_spelled_as_device_name; conformance:cases/12.3.5-SOURCE-COMPUTER/pb3370_computer_paragraph_second_period",
+ "notes": "§2014:12.3.5.3 GR2. computer-name-1 identifies no configuration (docs/conformance/12/2014-DOC-A.1-116): pb373 prints OTHER-NAME=SAME for two different names (a name that selected a configuration would fail it); pb5795 and pb3370 accept arbitrary names."
+}

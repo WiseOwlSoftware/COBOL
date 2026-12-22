@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.3.3-1",
+ "rule-digest": "d2e59f859279",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.Decode",
+ "test-ref": "conformance:cases/8.3.3.4-Boolean-literals/l1c02_boolean_literal_forms; conformance:cases/8.3.1.2.3@2002-BOOLEAN-LITERALS/2002-GR-8_3_1_2_3_3-1",
+ "notes": "§2014:8.3.1.2.3.3 GR1. l1c02 covers B\", B', BX\" and BX': a delimiter or prefix kept in the value changes Q1, A1, QX, AX."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-16",
+ "rule-digest": "db2d00ce3d9d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindSymbolic; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#CodedCharacterSetOf; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CharAt",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb110-symbolic-sr16; conformance:cases/12.3.7-SPECIAL-NAMES/pb110-symbolic-locale-alphabet; conformance:cases/12.3.7-SPECIAL-NAMES/pb1557-symbolic-ordinal-too-long; conformance:cases/12.3.7-SPECIAL-NAMES/pb4108-symbolic-clause-count-mismatch; conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in",
+ "notes": "§2014:12.3.6.2 SR16: the refusals and the positive program behave as expected at 2014 (run). Probed also a), e1/f1 class mismatch and e2/f2 range, each refused under its sub-rule."
+}

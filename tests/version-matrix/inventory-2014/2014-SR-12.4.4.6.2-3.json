@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.6.2-3",
+ "rule-digest": "b07fa82a1c3a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating",
+ "test-ref": "conformance:cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-SR-12_4_4_6_2-3; conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/g2col02_two_file_level_clauses; conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/g2col01_one_file_level_clause",
+ "notes": "§2014:12.4.4.6.2 SR3 \"Only one file-level format COLLATING SEQUENCE clause may be\". One file-level COLLATING SEQUENCE clause: two clauses of one class refused (g2col02_two_file_level_clauses), one FOR ALPHANUMERIC and one FOR NATIONAL refused (placed, COBOL1582); one clause accepted (g2col01_one_file_level_clause)."
+}

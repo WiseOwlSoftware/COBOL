@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.60.3-17",
+ "rule-digest": "9147c9e8d14f",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-GR-13_18_60_3-17",
+ "notes": "§2014:13.18.60.3 GR17. FLOAT-DECIMAL-34 is documented non-support, refused COBOL1564; the control uses a supported float usage."
+}

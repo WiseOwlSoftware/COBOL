@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.14.3-1",
+ "rule-digest": "a789812ee06e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#ReportColumnSpec; src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#ReportFieldModel; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/l1c03_report_column_absent_not_printed; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/g2col01_multiple_column",
+ "notes": "Arms: an entry without COLUMN is not printed (l1c03_absent: the hidden SOURCE would show in line 1); a clause defines one item, or several for a multiple clause (g2col01 line 1)."
+}

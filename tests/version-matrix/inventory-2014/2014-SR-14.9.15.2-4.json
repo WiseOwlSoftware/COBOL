@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.15.2-4",
+ "rule-digest": "721526fd0771",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#RejectContainedReportFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate",
+ "test-ref": "conformance:cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-contained-report-global-fd; conformance:cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-contained-report-local-fd; conformance:cases/14.9.16-GENERATE/SR-14_9_16_3-4",
+ "notes": "§2014:14.9.15.2 SR4. Arms: GLOBAL FD accepted; local FD refused (COBOL2392)."
+}

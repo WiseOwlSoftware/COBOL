@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-7",
+ "rule-digest": "568dbaa2bd8f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RaisingPhrase.cs#Partition",
+ "test-ref": "conformance:cases/14.2@2014-Procedure-division-structure/2014-SR-14_2_2-7; conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-7; conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/g2-pd-raising-ec-user; conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/g2-pd-raising-other-class; conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/g2-pd-raising-ec-user-level2; conformance:cases/A.4@2014-Rules/2014-DOC-A_4_10-25-2",
+ "notes": "§2014:14.2.2 SR7. Level-3 EC-USER accepted: g2-pd-raising-ec-user, SR-14_2_2-7. Level-3 of another class refused: g2-pd-raising-other-class, 2014-DOC-A_4_10-25-2. Level-2 EC-USER refused: g2-pd-raising-ec-user-level2. Level-1 EC-ALL refused and a name in a method header refused: the two drafts."
+}

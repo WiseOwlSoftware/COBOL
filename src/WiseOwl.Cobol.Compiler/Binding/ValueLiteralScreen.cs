@@ -32,6 +32,20 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     private string BooleanValueRule => Edition.Edition.CiteRuleFrom2002(
         "§2002:13.16.61.2 SR6", "§2023:13.18.63.3 SR10", y2014: "§2014:13.18.63.2 SR6");
 
+    /// <summary>The rule that says which class of literal a subject takes that is neither national nor boolean, asked when a national or
+    /// boolean literal is written for one: SR2 of a numeric subject; SR4 of an alphabetic, alphanumeric or alphanumeric-edited one; and of
+    /// a numeric-edited one, §2023:13.18.63.3 SR6 and SR7, which COBOL-2023 added: in 2002 and 2014 such an item is of the class its usage
+    /// gives it, so SR4 or, with usage national, SR5 speaks of it.</summary>
+    private string SubjectLiteralRule(PicInfo pic) => pic.Category switch
+    {
+        PicCategory.Numeric => Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR2", "§2023:13.18.63.3 SR2", y2014: "§2014:13.18.63.2 SR2"),
+        PicCategory.NumericEdited when pic.Usage is Usage.National =>
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR5", "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7", y2014: "§2014:13.18.63.2 SR5"),
+        PicCategory.NumericEdited =>
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR4", "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7", y2014: "§2014:13.18.63.2 SR4"),
+        _ => Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR4", "§2023:13.18.63.3 SR4", y2014: "§2014:13.18.63.2 SR4"),
+    };
+
     /// <summary>How a VALUE operand's text reads as a numeric literal (optional sign, digits, one decimal point —
     /// ISO §2023:8.3.3.3.2 fixed-point; the floating-point form's significand likewise, §2023:8.3.3.3.3: the exponent cannot
     /// make a zero significand nonzero): <see cref="NumericLiteralMagnitude.NotNumeric"/> for a quoted, national,
@@ -289,6 +303,13 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         if (pic.Category is PicCategory.Numeric && isZeroWord && figOp.BeginsWithAll)
             FigurativeAssociation.GateAllZeroAsNumeric(Edition.Edition, Edition.Sink,
                 $"{where} (VALUE ALL {raw.Trim()[3..].TrimStart()})");   // the parse text glues the two words
+        // §2023:8.3.3.6.3 SR3 (§2002:8.3.1.2.5.2 SR3, §2014:8.3.1.2.5.2 SR3): an ALL literal of more than one character is not
+        // associated with a numeric-edited item, whichever format of the VALUE clause writes it. COBOL-85 admits it as obsolete. A
+        // numeric subject is not asked: no ALL literal is a numeric literal (SR2, below). A boolean literal-1 is refused by its
+        // class alone.
+        if (pic.Category is PicCategory.NumericEdited && allRaw is not null && !isBoolLit)
+            FigurativeAssociation.GateSr3(Edition.Edition, Edition.Sink, CobolLiteral.Decode(allRaw).Length, pic.Category,
+                $"{where}, literal ALL {allRaw.Trim()}");
         switch (pic.Category)
         {
             // ── The numeric literal's FORM vs the subject's (the floating-point form is ISO §2023:8.3.3.3.3):
@@ -310,9 +331,20 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 && SpecialNamesBinder.FloatingFormIssue(raw, Edition.Edition.Year) is NumericLiteral.FloatingLiteralIssue.None
                 && !NumericLiteral.FitsBinaryFloat(raw, pic.IsSingle):
                 Edition.Error(DiagnosticCatalog.FloatingLiteral, $"{where}: the VALUE literal {raw} lies outside the range of the "
-                    + $"item's {(pic.IsSingle ? "binary32 (FLOAT-SHORT / FLOAT-BINARY-32)" : "binary64 (FLOAT-LONG / FLOAT-BINARY-64)")} "
+                    + $"item's {(pic.IsSingle ? "binary32" : "binary64")} ({UsageFamilies.UsageWord(pic.Usage)}) "
                     + "usage — a numeric VALUE shall be a permissible value within the range the USAGE indicates (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.61.2 SR2", "§2023:13.18.63.3 SR2", y2014: "§2014:13.18.63.2 SR2") + "; "
                     + "the exponent range is implementor-defined, " + Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 item 3") + ")");
+                return raw;
+            //    SR2's second sentence — "The values specified shall be representable exactly in the subject of the entry, without truncation of
+            //    leading or trailing nonzero digits" — with exception b) for "a standard binary floating-point usage and the value is a noninteger
+            //    literal". ⛔ THE TERM IS THE LITERAL'S FORM: "An integer literal is a fixed-point numeric literal that contains no decimal point"
+            //    (§2023:8.3.3.3.2), so 16777217 is refused in a FLOAT-BINARY-32 item, which holds 24 significant bits, while 16777217.0 and
+            //    1.6777217E+7 are rounded. The other binary usages (FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED) are exception a), implementor-defined.
+            case PicCategory.Numeric when isNumeric && !isFloatLit && UsageFamilies.IsStandardBinaryFloat(pic.Usage)
+                && !NumericLiteral.IntegerIsExactInBinaryFloat(raw, pic.IsSingle):
+                Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: the VALUE literal {raw} is not representable exactly in the item's "
+                    + $"{(pic.IsSingle ? "FLOAT-BINARY-32 usage (24" : "FLOAT-BINARY-64 usage (53")} significant bits) — an integer literal shall not lose a nonzero "
+                    + "digit; only a noninteger literal may be rounded (ISO " + Edition.Edition.CiteFrom2014("§2014:13.18.63.2 SR2", "§2023:13.18.63.3 SR2") + ")");
                 return raw;
             //    §2023:13.18.63.3 SR6 — a numeric-edited subject's numeric literal shall be of ITS form: "literals for
             //    fixed-point formats shall be specified as fixed-point, while literals for floating-point formats
@@ -379,7 +411,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                     when isBoolLit || isNatLit && pic.Category is not PicCategory.NumericEdited:
                 Edition.Error(isNatLit ? DiagnosticCatalog.ValueNationalLiteralRule : DiagnosticCatalog.ValueBooleanLiteralRule,
                     $"{where}: a {(isNatLit ? "national (N\"…\")" : "boolean (B\"…\")")} "
-                    + $"literal may seed only a data item of its own category ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR5", "§2023:13.18.63.3 SR5", y2002: "§2002:13.16.61.2 SR5", y2014: "§2014:13.18.63.2 SR5")}/SR10)");
+                    + $"literal may seed only a data item of its own category ({SubjectLiteralRule(pic)})");
                 break;
             // ── §2023:13.18.63.3 SR2: a NUMERIC subject takes numeric literals (and figurative ZERO) only.
             //    A digits-only alphanumeric literal (or a digits-only ALL "literal" repeated to the digit width) is
@@ -550,8 +582,10 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             : pic.HoldsSign;
         if (signedLiteral && !signBearing)
         {
+            // The numeric-edited data item with a representation of a sign is COBOL-2023's addition: the earlier texts admit a signed
+            // numeric data item alone.
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: a signed numeric literal in the VALUE clause "
-                + $"requires a signed numeric or sign-bearing numeric-edited subject ('{raw.Trim()}'; {Edition.Edition.CiteRule("§1985:VI.5.15.3 SR2", "§2023:13.18.63.3 SR3",
+                + $"requires a signed numeric {Edition.Edition.Cite("", "or sign-bearing numeric-edited ", y2002: "", y2014: "")}subject ('{raw.Trim()}'; {Edition.Edition.CiteRule("§1985:VI.5.15.3 SR2", "§2023:13.18.63.3 SR3",
                     y2002: "§2002:13.16.61.2 SR3",
                     y2014: "§2014:13.18.63.2 SR3")})");
             return;

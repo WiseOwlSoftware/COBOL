@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.6-2",
+ "rule-digest": "2d4c9052439d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_6-2; conformance:cases/8.6.7-Sharing-data-items/l1c31_global_indirect_container",
+ "notes": "§2014:8.6.6 item 2. Arms: directly contained program (MIDDLE uses OUTER's GLOBAL items) and indirectly contained (INNER): the 2002 case prints 101, WORLD, 111; the containing program sees the stores. Widen to 2014."
+}

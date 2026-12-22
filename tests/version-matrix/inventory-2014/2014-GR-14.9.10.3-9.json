@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.10.3-9",
+ "rule-digest": "c1d627153dfb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_no_advancing",
+ "notes": "§2014:14.9.10.3 GR9. Arms: no reset after the last operand (three displays land as ABCDEF); position after the last character including pad (<X(4)> line); phrase without WITH. The non-character-positioning and overprinting sentences do not arise on standard output."
+}

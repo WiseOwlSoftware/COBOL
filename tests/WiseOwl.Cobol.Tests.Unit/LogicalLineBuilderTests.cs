@@ -144,6 +144,23 @@ public sealed class LogicalLineBuilderTests
         Assert.Contains("COBOL2686", Codes(bag));
     }
 
+    /// <summary>§2023:6.2.3.2 SR5 bars the floating indicator with "a fixed LITERAL continuation indicator" (kb/Work PB7780). A hyphen that
+    /// continues a COBOL word, a separator, or the text after a literal that closed at margin R continues no literal
+    /// (§2023:6.5 GR6b "otherwise"), so a literal written on its line may end in the floating indicator.</summary>
+    [Theory]
+    [InlineData("           DIS", "      -    PLAY \"CD\"-", "           DISPLAY \"CDEF\"")]
+    [InlineData("           DISPLAY (", "      -    \"CD\"-", "           DISPLAY (\"CDEF\"")]
+    [InlineData("           DISPLAY \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"", "      -    & \"CD\"-", "           DISPLAY \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"& \"CDEF\"")]
+    public void FloatingIndicator_WhereTheHyphenContinuesNoLiteral_IsAccepted(string first, string second, string joined)
+    {
+        foreach (int std in new[] { 2002, 2014 })
+        {
+            var (m, bag) = Normalize(first + "\n" + second + "\n           \"EF\"\n", InitialReferenceFormat.Fixed, std);
+            Assert.DoesNotContain("COBOL2686", Codes(bag));
+            Assert.Equal(joined.Trim(), m.Text.Split('\n')[0].Trim());
+        }
+    }
+
     [Fact] // §2023:6.2.3.2 SR4: one form of continuation per literal — either order.
     public void LiteralContinuedWithBothForms_IsDiagnosed()
     {

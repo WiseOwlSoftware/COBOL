@@ -1413,7 +1413,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     where `ActivateDebugRegisters` makes it; `TypeNames.cs` owns the element's, the containers' GLOBAL and each method's
     type-names with the §2023:8.4.2.2.1 SR4 lapsed members (`WithLapsedTypeMembers`, `WithLapsedTypeConditions`,
     `WithLapsedTypeIndexes`, private now); `CapacityRegisterNames.cs` owns the registers (§2023:13.18.38.3 SR30), their one
-    insert, SR30's duplicate test and the one lookup behind the `OccursResolved` watermark; `IndexNames.cs` owns the
+    insert, SR30's duplicate test and the one lookup behind the `CapacityRegistersMinted` watermark; `IndexNames.cs` owns the
     index-name namespaces (`IndexNameTable`, which was the model's `IndexNameRegistry`). `NameClass` gains `DebugRegister`, `TypeName`
     and `CapacityRegister`, and every written name of the four classes is `Identify`. The corrections the code proved:
     - *The progress table's first row is several classes (correction).* It moved the data, condition, index, capacity, type and

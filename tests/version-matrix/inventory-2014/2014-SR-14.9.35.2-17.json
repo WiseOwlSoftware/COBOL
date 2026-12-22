@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-17",
+ "rule-digest": "80622d9410b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetFormatSelection.cs#SelectForTo; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#PtrResolvePointer; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindSetAddress; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs#BindSetPointer",
+ "test-ref": "conformance:cases/14.9.39-SET/pb456-set-pointer-sender-numeric-receiver; conformance:cases/14.9.39-SET/pb456-set-pointer-sender-not-a-pointer; conformance:cases/14.9.39-SET/pb450-set-format7-second-receiver-not-pointer; conformance:cases/14.9.39-SET/pb450_set_format7_receiving_list",
+ "notes": "§2014:14.9.35.2 SR17, both sentences and every receiver in the list: a non-pointer receiver or sender is COBOL0869 at 2014."
+}

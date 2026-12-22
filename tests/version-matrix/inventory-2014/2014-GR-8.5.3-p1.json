@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.3-p1",
+ "rule-digest": "361533ceefb4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandType",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p1; conformance:cases/13.18.63-VALUE/pb574_typedef_dynamic_length_composes",
+ "notes": "The TYPE item takes PICTURE, JUSTIFIED and DYNAMIC LENGTH from the template (§2014:8.5.3): dropping one changes \" A\" or the lengths."
+}

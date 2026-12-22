@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-138",
+ "rule-digest": "bb7e5de7e16b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-138; src/WiseOwl.Cobol.Frontend/Preprocessor/PhysicalLines.cs#Read; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb1586_tab_stops_fixed_form; conformance:cases/A.1-Implementor-defined-language-element-list/pb1586_tab_in_literal; conformance:cases/A.1-Implementor-defined-language-element-list/pb1586_tab_free_form; conformance:cases/6-Reference-format/pb1496_free_form_line_255; conformance:cases/6-Reference-format/pb1496-free-form-line-256",
+ "notes": "§2014:A.1 item 138. Another tab rule or line limit changes the pb1586 lines or lifts COBOL2653. All run at 2014."
+}

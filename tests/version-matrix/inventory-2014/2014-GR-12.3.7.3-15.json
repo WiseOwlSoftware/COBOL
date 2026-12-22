@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.7.3-15",
+ "rule-digest": "465db9f29a47",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-GR-12_3_7_3-15; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-GR-12_2_7_3-15; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-15",
+ "notes": "§2014:12.3.7.3 GR15 \"Property-name-1 is the name of an object property that\". The property is usable in the declaring unit (2002-GR-12_2_7_3-15, GR-12_3_8_4-15) and in a contained program with no specifier of its own (placed, prints 7)."
+}

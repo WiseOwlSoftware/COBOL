@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.7.3-1",
+ "rule-digest": "a5c38c27f2fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#IsParameterized; src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#Resolve",
+ "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb5676-invoke-parameterized-class; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-1",
+ "notes": "If a parameterized class name were usable outside REPOSITORY, pb5676-invoke-parameterized-class would compile; GR-12_3_8_4-1 covers use of an ordinary class-name throughout the scope."
+}

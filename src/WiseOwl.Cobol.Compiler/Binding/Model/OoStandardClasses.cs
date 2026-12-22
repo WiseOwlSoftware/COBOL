@@ -56,8 +56,7 @@ public static class OoStandardClasses
     /// <summary>The runtime member that implements New: the virtual <c>__New()</c> of <c>__FACTORY_BASE</c>, which
     /// creates through the covariant <c>__Create</c> every BASE-derived factory class overrides (OO deep-dive D4). It is
     /// NOT the uppercase method-name: a COBOL <c>METHOD-ID. NEW OVERRIDE.</c> in a BASE subclass adopts it as a C#
-    /// <c>override</c> (the override takes its base slot's ClrName, <c>OverrideResolver.ResolveOverrides</c>), while a factory
-    /// method NEW in a class outside BASE's hierarchy is an ordinary method emitted under its own name.</summary>
+    /// <c>override</c>, and a factory method NEW of a class outside BASE's hierarchy takes the name too (<see cref="RuntimeMemberName"/>).</summary>
     public const string NewClrName = "__New";
 
     /// <summary>The runtime member that implements FactoryObject: the virtual <c>__FactoryObject()</c> of
@@ -66,6 +65,20 @@ public static class OoStandardClasses
     /// for the reason <see cref="NewClrName"/> is not: a class named FactoryObject may override it, and a C# member may not
     /// be named like its enclosing type (CS0542), so the slot's name is one no class-name spells.</summary>
     public const string FactoryObjectClrName = "__FactoryObject";
+
+    /// <summary>⛔ THE RUNTIME MEMBER A METHOD-NAME OF BASE TAKES IN EVERY CLASS: the name of the C# member of <paramref name="m"/>, a class's method, when BASE has a method
+    /// of that name in the same half, else null. A class that inherits BASE and, beside it, a class that is no subclass of BASE and defines the name has both methods
+    /// (§2023:9.3.9), in one C# slot, which is the runtime's; so the class that defines the name writes that member whether or not such a class is in its module.</summary>
+    public static string? RuntimeMemberName(OoMethodSymbol m) =>
+        m.Owner is null ? null
+        : m.IsFactory ? m.RosterKey == new ExternalizedMethodName(NewMethodName) ? NewClrName : null
+        : m.RosterKey == new ExternalizedMethodName(FactoryObjectMethodName) ? FactoryObjectClrName : null;
+
+    /// <summary>Whether <paramref name="m"/>'s C# member has the runtime member's shape too, no parameter and the universal class returned: a method of the name described as
+    /// BASE's is (§2023:16.2: no parameter, an ACTIVE-CLASS returning item, FACTORY OF for FactoryObject). A method of the name described otherwise does not conform to BASE's (§2023:9.3.8.2.3
+    /// rules 1, 4 and 5), so no class inherits both (COBOL2791) and its member meets the runtime's nowhere.</summary>
+    public static bool HasRuntimeMemberShape(OoMethodSymbol m) =>
+        RuntimeMemberName(m) is not null && m.Binding is { Formals.Count: 0, Returning.Pic.ObjectRef: { IsActiveClass: true } described } && described.Factory != m.IsFactory;
 
     /// <summary>The interface-name of BASE's factory interface, as §2023:16.2 prints it.</summary>
     public const string BaseFactoryInterfaceName = "BaseFactoryInterface";

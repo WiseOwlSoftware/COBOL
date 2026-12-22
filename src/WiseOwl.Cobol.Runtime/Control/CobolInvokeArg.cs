@@ -88,10 +88,10 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 /// positions and keeps the tail;</item>
 /// <item>§2023:8.5.1.12's fixed / variable-length pair: one side crosses as the variable-length carrier
 /// (<see cref="CobolVarGroup"/>), the other as a fixed record image, converted over the pair's two shapes
-/// (<see cref="VarGroupConversion.FromImage"/>, <see cref="VarGroupConversion.ToImage"/>, <see cref="VarGroupConversion.OverlayImage"/>,
+/// (<see cref="VarGroupConversion.ArgumentImageView"/>, <see cref="VarGroupConversion.ToImage"/>, <see cref="VarGroupConversion.OverlayImage"/>,
 /// <see cref="VarGroupConversion.OverlaidImage"/>) exactly as the CALL boundary converts them;</item>
 /// <item>two variable-length groups of different shapes (§2023:8.5.1.12.1 constrains only where their variable-length items
-/// lie): the argument's carrier is rebuilt in the formal's shape (<see cref="VarGroupConversion.Reshape"/>) and the formal's
+/// lie): the argument's carrier is rebuilt in the formal's shape (<see cref="VarGroupConversion.ArgumentView"/>) and the formal's
 /// stores are overlaid back onto it (<see cref="VarGroupConversion.Overlay"/>).</item>
 /// </list>
 /// The caller's box is always in the ARGUMENT's own form, so a caller needs nothing of the method it reaches.
@@ -122,13 +122,15 @@ public static class UniversalGroupCarrier
         return image.Length >= current.Length ? image[..current.Length] : image + current[image.Length..];
     }
 
-    /// <summary>The variable-length carrier a VARIABLE-length group formal sees of the argument box.</summary>
+    /// <summary>The variable-length carrier a VARIABLE-length group formal sees of the argument box, with the whole of the
+    /// argument's last run: <paramref name="formal"/> is the method's whose dispatch case bound the invocation, and an override of
+    /// it may describe a longer group (<see cref="VarGroupConversion.ArgumentView"/>).</summary>
     [GeneratedCodeCallable]
     public static CobolVarGroup VariableCarrier(object? box, ActivationDescription argument,
         ActivationDescription formal) =>
         box is CobolVarGroup v
-            ? VarGroupConversion.Reshape(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal))
-            : VarGroupConversion.FromImage((string)box!, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal));
+            ? VarGroupConversion.ArgumentView(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal))
+            : VarGroupConversion.ArgumentImageView((string)box!, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal));
 
     /// <summary>The argument box after the VARIABLE-length group formal's carrier <paramref name="carrier"/> is stored
     /// back: a variable-length argument takes the carrier, a fixed one the record image it rebuilds.

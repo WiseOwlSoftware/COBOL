@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.6-1",
+ "rule-digest": "8ea08b64ff47",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Cell; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#ExternalBackings",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_6-1; conformance:cases/8.4.3.2-Function-identifier/pb1418_function_argument_manner; conformance:cases/8.4.3.2-Function-identifier/pb1932_property_argument_order",
+ "notes": "§2014:8.6.6 GR1. Any runtime element that describes the external record reaches it: a program (2002-GR-8_6_6-1), a function (pb1418, X=42) and a method through object data (pb1932: its lines 2= and 3= fail with a separate copy). Factory data: probe only."
+}

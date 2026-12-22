@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.10.3-3",
+ "rule-digest": "e5da82759d61",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness",
+ "notes": "The STANDARD-1 phrase is not claimed (docs/conformance/2/26.md): a reel-device phrase, accepted inert with the COBOL1778 warning rather than refused; pb292_record_delimiter_witness matches at 2014. The ISO 1001 framing is therefore not provided."
+}

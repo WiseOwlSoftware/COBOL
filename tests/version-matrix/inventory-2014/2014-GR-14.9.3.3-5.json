@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.3.3-5",
+ "rule-digest": "7634811320c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Allocate; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#StorageNotAvail",
+ "test-ref": "unit:AllocateStorageNotAvailableTests.Allocate_WithoutTheStorage_SetsEveryAddressToNull_AndRaisesEcStorageNotAvail",
+ "notes": "§2014:14.9.3.3 GR5. Arms, in the host test at 2014 under a limited heap: a) data-name-2 is set to NULL; b) the based item's address is set to NULL, with and without RETURNING; c) EC-STORAGE-NOT-AVAIL exists, raised under checking and the run goes on; with checking off the addresses are NULL; the control with storage available."
+}

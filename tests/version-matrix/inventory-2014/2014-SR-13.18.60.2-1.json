@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.60.2-1",
+ "rule-digest": "e160040dabd2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#LevelNumberRules.BodyForm; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb488-usage-clause-on-level-88; conformance:cases/13.18.60-USAGE/pb488-usage-clause-on-level-66; conformance:cases/13.18.60-USAGE/SR-13_18_60_3-1",
+ "notes": "USAGE on level 66 and 88 is refused; admitting either compiles its refusal program."
+}

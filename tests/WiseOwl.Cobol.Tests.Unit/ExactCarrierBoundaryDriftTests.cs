@@ -47,7 +47,7 @@ public sealed class ExactCarrierBoundaryDriftTests
         var e = Assert.Throws<CobolSizeError>(() => AtBoundary(which));
         Assert.Equal("EC-SIZE-OVERFLOW", e.EcName);
         Assert.Contains("outside the Int128 carrier's range", e.Message);
-        Assert.Contains("§2023:14.7.5 rule 5", e.Message);
+        Assert.Contains("§2023:14.7.5 GR5", e.Message);
     }
 
     private static Int128 AtBoundary(string which) => which switch
@@ -111,14 +111,15 @@ public sealed class ExactCarrierBoundaryDriftTests
         }
     }
 
-    /// <summary>The selection arms stay OUT of the set for the reason MAX / MIN left the cross-aligned set: the
-    /// returned value is the CONTENT of an argument (§2023:15.59.4 RV1, §2023:15.63.4 RV1), not an expression over it.</summary>
+    /// <summary>The selection arms stay OUT of the set of equivalent expressions for the reason MAX / MIN left the cross-aligned set: the
+    /// returned value is the CONTENT of an argument (§2023:15.59.4 RV1, §2023:15.63.4 RV1), not an expression over it. A standard mode
+    /// converts their arguments for the comparison (§2023:8.8.4.2.4), through <c>SelectionFunctions</c>.</summary>
     [Fact]
     public void ThePureSelectionArms_AreNotRoutedByTheirArgumentLift()
     {
         foreach (string sel in new[] { "MAX", "MIN", "ORD-MAX", "ORD-MIN", "INTEGER" })
             Assert.False(IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(sel),
                 $"{sel} returns a value defined without an equivalent arithmetic expression (§2023:15.59.4 r1, §2023:15.63.4 r1, "
-                + "§2023:15.71.4 r1, §2023:15.72.4 r1, §2023:15.44.4 r1), so its argument is not an SDIDI operand and is not rounded (kb/Work PB2965)");
+                + "§2023:15.71.4 r1, §2023:15.72.4 r1, §2023:15.44.4 r1), so it is no member of the set of equivalent expressions (kb/Work PB2965)");
     }
 }

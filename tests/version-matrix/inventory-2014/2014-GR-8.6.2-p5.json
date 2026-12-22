@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.2-p5",
+ "rule-digest": "fff1c71fabc6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRules.cs#ClausePlacementRules.Rules",
+ "test-ref": "conformance:cases/8.6@2014-Scope-and-life-cycle-of-data/2014-GR-8_6_2-p5; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p5",
+ "notes": "§2014:8.6.2 p5. EXTERNAL refused outside working-storage: linkage, this case (COBOL2404); local-storage: 2002-GR-8_6_2-p5; screen and report sections: probe only."
+}

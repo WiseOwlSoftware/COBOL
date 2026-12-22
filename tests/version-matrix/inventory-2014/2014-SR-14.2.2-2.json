@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-2",
+ "rule-digest": "6427895f0504",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderScreen.cs#ByValueClass; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData",
+ "test-ref": "conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/14.2-Procedure-division-structure/pb663_linkage_managed_formal_carrier; conformance:cases/14.2-Procedure-division-structure/by-value-formal-class; conformance:cases/14.2-Procedure-division-structure/pb3222-by-value-formal-index; conformance:cases/14.2-Procedure-division-structure/pb1051-method-by-value-formal-alphanumeric; conformance:cases/14.2-Procedure-division-structure/pb3222-by-value-formal-type-numeric",
+ "notes": "2014 names class numeric, object or pointer (message-tag is 2023 only) and the diagnostic says so at 2014. Arms: numeric (pb1051), pointer and object (pb663), typed numeric; refusals alphanumeric, index, method header (COBOL1553)."
+}

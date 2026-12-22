@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.13.2-1",
+ "rule-digest": "f8bc53d72aa8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#AddressIdentifierBinder.ScreenAddressName; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsAlphanumericOrNational; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#BindProgramAddress; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#ScreenAddressName",
+ "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/pb549_program_address_identifier; conformance:cases/8.4.3.13-Program-address-identifier/pb1452_program_address_identifier_operands; conformance:cases/8.4.3.13-Program-address-identifier/pb549-program-address-operand-shape; conformance:cases/8.4.3.13-Program-address-identifier/pb850-set-program-address-alphanumeric-edited; conformance:cases/8.4.3.13-Program-address-identifier/pb1452-program-address-alphabetic-operand",
+ "notes": "§2014:8.4.2.13.2 SR1. Alphanumeric accepted: pb549 third SUB; national accepted: pb1452 2=NATGRP; numeric, alphanumeric-edited and alphabetic refused COBOL2157, one violation each."
+}

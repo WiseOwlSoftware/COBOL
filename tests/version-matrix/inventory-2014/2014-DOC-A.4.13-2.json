@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.13-2",
+ "rule-digest": "4b5e33746f25",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.13-2; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder",
+ "test-ref": "conformance:cases/13.18.17-DEFAULT/pb7235-default-names-earlier-element; conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination",
+ "notes": "§2014:A.4.13 item 2. Claimed. DEFAULT clause: the values it supplies in pb7235 and pb5577-validate-default-destination change."
+}

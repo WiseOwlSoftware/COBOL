@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.55.3-9",
+ "rule-digest": "7bf7e96ed688",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-195",
+ "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_sync_occurs_and_no_auto_align; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
+ "notes": "§2014:13.18.55.3 GR9. No automatic alignment is provided: AUTO=4, AUTO8=10, REC=3 (display) and ADJ3=2 (bit) would change if any were applied."
+}

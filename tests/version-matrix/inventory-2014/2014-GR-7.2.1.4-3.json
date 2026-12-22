@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.1.4-3",
+ "rule-digest": "964bb152fb4b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#EndsCharacterString",
+ "test-ref": "conformance:cases/7.2.2.5-Text-words/pb1350_text_words_85; conformance:cases/7.2.2.5-Text-words/pb5608-copy-pseudo-text-coded-set-character-accepted",
+ "notes": "§2014:7.2.1.4 GR3. Any other character sequence bounded by separators is one text-word: pb1350 [   12] line would change if ==ZZ9== matched inside Z,ZZ9. A character outside the repertoire forms a text-word: pb5608-copy-pseudo-text-coded-set-character-accepted prints Z. The permission to prohibit such characters is not exercised here."
+}

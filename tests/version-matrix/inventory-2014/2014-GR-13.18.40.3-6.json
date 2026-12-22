@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.3-6",
+ "rule-digest": "ec2d490af8c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.Analyze; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2-pic38-cd-categories-locale-ws",
+ "notes": "Arms: at least one X (A9X, 9XX); two different symbols without X (A9): line GR6 AN=[12 ] A9=[7 ] NX=[12 ] would right-justify with zero fill if numeric."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.1.3-6",
+ "rule-digest": "1d03f5bb312b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept",
+ "test-ref": "conformance:cases/14.9.1@2014-ACCEPT-statement/2014-GR-14_9_1_3-6; conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/g2acp01_chronological_items; conformance:cases/14.9.1-ACCEPT/GR-14_9_1_4-6; conformance:wiseowl/cases/7.3.15@2014-LEAP-SECOND-directive/2014-GR-7_3_15_3-3; conformance:wiseowl/cases/7.3.15@2014-LEAP-SECOND-directive/2014-GR-7_3_15_3-3-2; conformance:cases/14.9.43-STRING/pb871_dynamic_length_receivers",
+ "notes": "§2014:14.9.1.3 GR6. MOVE rules into alphanumeric and numeric receivers (g2acp01_chronological_items; GR-14_9_1_4-6), into edited, national, signed and decimal receivers (this draft: EDITED, NATIONAL, SIGNED, DECIMAL lines), into a dynamic-length receiver (pb871_dynamic_length_receivers). Current TIME: the draft's TIME IS NOW line and 2014-GR-7_3_15_3-3 and -3-3-2 with a pinned clock. That the conceptual items are not described in the source has no observable."
+}

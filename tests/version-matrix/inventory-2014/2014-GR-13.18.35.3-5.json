@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.35.3-5",
+ "rule-digest": "8d7c40e355c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting",
+ "test-ref": "conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_01; conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_04; conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries; conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85; conformance:cases/8.4.3.15-Report-counters/pb1001_line_next_page",
+ "notes": "a) absolute and NEXT PAGE footing: pb1001 RF6 on a new page. b1 RH: pb1270_report_relative_first_boundaries LINE 02 [RH]. b2 without RH: g85_bf36_01 R-G LINE 3 [PHG] (HEADING 3); after RH: pb957 forms PH on line 3. b3: pb1270R D1 on FIRST DETAIL 5, else forms B08. b4: forms PF on line 17. b5 with PF: g85_bf36_04 R-S LINE 24; without: R-T LINE 22. c) pb1247 RHEAD line 3. PRESENT WHEN choice of first line: pb1001 DE-P p05/P06. All match at 2014; the two g85 cases need widening."
+}

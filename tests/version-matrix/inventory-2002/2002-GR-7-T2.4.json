@@ -3,6 +3,6 @@
  "rule-digest": "ebfa5dbca009",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.LeftDirectives; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#FlagDirectiveProcessor",
- "test-ref": "conformance-test:CompilationDefaults2002Tests.Flag85_ActsOnlyInTheStructuredCompilationGroup",
- "notes": "§2002:7 Table 2 row 4 puts FLAG-85 in the compilation stage, which works on \"the structured compilation group\" (§2002:7 p4), what the conditional directives leave. At --std 2002 a FLAG-85 ALL ON in the omitted path of an IF directive flags nothing, and the same directive in the included path flags the NUMVAL reference (COBOL7390). Code: FlagDirectiveProcessor reads the directives TextStages.LeftDirectives left in the text."
+ "test-ref": "conformance-test:CompilationDefaultsTests.Flag85_ActsOnlyInTheStructuredCompilationGroup",
+ "notes": "§2002:7 Table 2 row 4 puts FLAG-85 in the compilation stage, which works on \"the structured compilation group\" (§2002:7 p4), what the conditional directives leave. At --std 2002 a FLAG-85 ALL ON in the omitted path of an IF directive flags nothing, and the same directive in the included path flags the NUMVAL reference (COBOL7390). Code: FlagDirectiveProcessor reads the directives TextStages.LeftDirectives left in the text. retired-witness: conformance-test:CompilationDefaults2002Tests.Flag85_ActsOnlyInTheStructuredCompilationGroup (renamed: the test runs at more than the 2002 edition now)"
 }

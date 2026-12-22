@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.3.1-p1",
+ "rule-digest": "23edb7b8cf99",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#NumericRenderer",
+ "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_1-p1",
+ "notes": "§2014:8.8.1.3.1. A standard intermediate item with a signed zero would print -0.0 on the MULZ, DIVZ or NEGZ lines. Arms: numeric, signed, unique value zero: this case; abstract decimal floating form and internal representation: implementor's, no separate observation."
+}

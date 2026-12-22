@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-43",
+ "rule-digest": "ac4305287372",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-43; src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte.ImageByte",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb547_redefines_national_view_of_wide_character; conformance:cases/A.1-Implementor-defined-language-element-list/pb547_redefines_binary_and_bit_views_of_wide_character; conformance:cases/13.18.60-USAGE/l1_usage_binary_storage; conformance:cases/13.18.60-USAGE/l1_usage_computational_identity; conformance:cases/A.1-Implementor-defined-language-element-list/l1_usage_fixed_width_lengths; conformance:cases/13.18.60-USAGE/pb174_float_item_endianness_default; conformance:cases/13.18.60-USAGE/pb164_index_group_image; conformance:cases/13.18.60-USAGE/pb496_object_reference_storage; conformance:cases/14.2-Procedure-division-structure/pb970_pointer_by_content_storage_image; conformance:cases/8.1.2-Computer-s-coded-character-set/l1_usage_display_character_size; conformance:cases/8.1.2-Computer-s-coded-character-set/l1c04_national_uniform_bytes; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
+ "notes": "§2014:A.1 item 43. The cases reach the binary, packed, floating, index, pointer, object-reference, bit, DISPLAY and national representations; each matches at 2014 and changes under another representation."
+}

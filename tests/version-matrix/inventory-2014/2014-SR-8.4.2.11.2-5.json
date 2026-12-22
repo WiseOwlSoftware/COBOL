@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.11.2-5",
+ "rule-digest": "8cda0d5c24b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressOfOperandScreen.cs#Admit",
+ "test-ref": "conformance:cases/8.4.2.11@2002-Data-address-identifier/pb5705-address-of-strong-group-own-type; conformance:cases/8.4.2.11@2002-Data-address-identifier/pb5705-address-of-strong-subgroup-no-type",
+ "notes": "§2014:8.4.2.11.2 SR5: below 2023 the screen refuses a strongly-typed group entry without its own TYPE clause. A break would accept the subgroup case (COBOL2785 at 2014) or refuse the control that prints S-SET and G-SET."
+}

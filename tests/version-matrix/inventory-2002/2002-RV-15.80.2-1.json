@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-RV-15.80.2-1",
  "rule-digest": "fb664ef36a2c",
- "verdict": "CONFORMS",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Format21",
- "test-ref": "conformance:cases/15.80@2002-WHEN-COMPILED-function/2002-RV-15_80_2-1",
- "notes": "§2002:15.80.2 RV1: WHEN-COMPILED has the CURRENT-DATE layout of 21 characters. The case checks digit positions 1-16 and 18-21, month, day, hour, minute and second ranges, a sign in position 17 with an offset within range, and that the date is not after the run date. The runtime always supplies the UTC offset, so position 17 is + or -, never 0 (the 0 form is still accepted by the test). The cited case shows only length and a numeric date part. Code: CobolDate.Format21."
+ "test-ref": "conformance:cases/15.80@2002-WHEN-COMPILED-function/2002-RV-15_80_2-1; unit:CurrentDateOffsetDeterminationTests.WhenCompiled_AndCurrentDate_AgreeOnPositions17To21_UnderOneClock; unit:CurrentDateOffsetDeterminationTests.Format21_EveryPosition_PinnedToSpec",
+ "notes": "§2002:15.80.2 RV1 prints offset hours \"in the range 00 through 13\" under + and 00 through 12 under -. The determination D-UTC-OFFSET (docs/conformance/3/D-UTC-OFFSET.md, which states it for 2002) reports the true offset outside them: a compile whose clock is at +14:00 gives +1400. Every other position, and an offset inside the ranges, is as the table states: the case checks digit positions 1-16 and 18-21, the month, day, hour, minute and second ranges, a sign in position 17, and that the date is not after the run date. The run time always has the UTC offset, so position 17 is + or -, never 0. Code: CobolDate.Format21."
 }

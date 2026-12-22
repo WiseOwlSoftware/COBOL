@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.9-p3",
+ "rule-digest": "06dfdd504885",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#GroupCompatibility.Walk",
+ "test-ref": "conformance:cases/8.5.1.9@2014-Variable-length-groups/2014-GR-8_5_1_9_2-p1",
+ "notes": "§2014:8.5.1.9 p3. REDEFINES subtree ignored: this case (with it counted the items would not line up and the MOVE be refused)."
+}

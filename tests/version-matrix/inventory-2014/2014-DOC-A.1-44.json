@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-44",
+ "rule-digest": "26831f2c88ac",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-44; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#DeclineFloatDecimal; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ParseUsage",
+ "test-ref": "conformance:cases/4.2.10-Nonstandard-extensions/w59_float_decimal_clause_witness; conformance:cases/13.18.60-USAGE/pb174-float-decimal-encoding-nonsupport; conformance:cases/11.9.9-FLOAT-DECIMAL/pb7724_float_decimal_clause_warned",
+ "notes": "§2014:A.1 item 44. §2014:A.3 items 7 and 13 are not claimed, so no default encoding arises (A.1 preamble: not required when the feature is not implemented). At 2014: FLOAT-DECIMAL-16 is refused (COBOL1564, pb174 case) and the OPTIONS clause warns COBOL2424 (w59, pb7724). Section 7 carries no row for the 2023 twin of this item, so Shares is a dash."
+}

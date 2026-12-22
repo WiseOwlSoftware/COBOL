@@ -477,7 +477,10 @@ public static class DiagnosticCatalog
         + "syntax rule 6: \"None of the phrases ADVANCING, AT END, NEXT, NOT AT END, or PREVIOUS shall be "
         + "specified if ACCESS MODE RANDOM is specified in the file control entry for file-name-1.\" "
         + "ISO §2023:14.9.30.3 syntax rule 7: \"The phrase PREVIOUS shall not be specified if FILE ORGANIZATION "
-        + "LINE SEQUENTIAL is specified in the file control entry for file-name-1.\" And the READ general "
+        + "LINE SEQUENTIAL is specified in the file control entry for file-name-1.\" COBOL-2002 and COBOL-2014 have no "
+        + "line sequential file; there READ PREVIOUS of a file with RECORD DELIMITER IS LINE-SEQUENTIAL is a limit of this "
+        + "implementation (the conformance statement, section 7, DOC-A.1-150; the phrase is processor-dependent, §2002:B.3 item 25 and "
+        + "§2014:A.3 item 33). And the READ general "
         + "format itself: §2023:14.9.30.2 Format 1 has no INVALID KEY bracket, and §2023:14.9.30.4 GR19: \"An implicit or "
         + "explicit NEXT phrase or a PREVIOUS phrase results in a sequential read: otherwise, the read is a "
         + "random read and the rules for format 2 apply.\" makes a READ that binds sequential a Format-1 read, so "
@@ -567,7 +570,9 @@ public static class DiagnosticCatalog
         + "names the three), and otherwise the literal categories expected (SET W-N TO \"A\" writes an alphanumeric "
         + "literal where §2023:14.9.39.2 Format 1 prints integer-1 as its one literal). What is expected is what the "
         + "compiler's parse takes, which is a superset of the general format wherever a later check names the departure "
-        + "better (INSPECT's tallying phrase is parsed with FIRST and TRAILING so COBOL2269 can refuse them by name). "
+        + "better, except for an element that the targeted edition prints nowhere at that position: INSPECT's tallying "
+        + "phrase is parsed with FIRST and TRAILING so COBOL2269 can refuse them by name, and the message names neither; "
+        + "at COBOL-85 POINTER is a word of STRING and UNSTRING and no usage, so the list of usages leaves it out. "
         + "A keyword is named only if the targeted edition has it: a word the §2023:8.9 table shows a LATER edition "
         + "introduced is a user-defined word at this one (§2023:8.3.2.1 1: \"Reserved words shall not be used as "
         + "user-defined words or system-names\"), so the boolean operators B-AND, B-OR and B-XOR are named from COBOL-2002 "
@@ -666,8 +671,9 @@ public static class DiagnosticCatalog
         + "group defines, and the standard class BASE, are in it). For a program, ISO §2023:12.3.8.3 syntax rule 14 requires literal-3, or program-prototype-name-1, to be \"the name of a program "
         + "prototype specified in this compilation group\", \"the name of a program definition specified previously in this "
         + "compilation group\" or \"the name of a program for which information exists in the external repository\"; syntax "
-        + "rule 10 states the same three alternatives for a function, and a function is also reached by the user-function-name "
-        + "its definition declares (§2023:8.4.6.7, determination D-R3). A definition that FOLLOWS the paragraph is none of them. "
+        + "rule 10 states the same three alternatives for a function, of literal-5 when the specifier writes one and of the word "
+        + "otherwise, and a specifier without a literal also reaches a function by the user-function-name its definition declares "
+        + "(§2023:8.4.6.7, determination D-R3). A definition that FOLLOWS the paragraph is none of them. "
         + "WiseOwl COBOL's external repository is the compiled assemblies of the --repository directories (by default the "
         + "output directory) and the --reference files, searched in that order; the message names every place searched.",
         "ISO §2023:12.3.8.3 SR14 / SR10 / SR6",
@@ -997,6 +1003,9 @@ public static class DiagnosticCatalog
         "COBOL1677", "call-operand-section", DiagnosticSeverity.Error,
         "A CALL operand shall reference a data item defined in the file, working-storage, local-storage, or "
         + "linkage section — ISO §2023:14.9.4.3 syntax rule 3 for an argument, rule 7 for the RETURNING item. A "
+        + "function-identifier, an inline method invocation, SELF, EXCEPTION-OBJECT and a report or LINAGE counter reference no such "
+        + "item, BY CONTENT or BY REFERENCE, in a CALL that names no program prototype (rule 3 has no BY phrase as its condition); "
+        + "the program-prototype CALL passes their value BY CONTENT. A "
         + "SCREEN SECTION entry is not such an item (and the SCREEN SECTION is an unsupported optional "
         + "facility — COBOL1560). At COBOL-85 the rule is §1985:X.5.2.3 SR3 (File, Working-Storage, "
         + "Communication or Linkage Section), which refuses the DEBUG-ITEM register's subordinates alike.",
@@ -1009,6 +1018,14 @@ public static class DiagnosticCatalog
         + "Object data is shared state; only BY CONTENT or BY VALUE may carry it out of a method's CALL.",
         "ISO §2023:14.9.4.3 SR3",
         No1985Rule: No1985Oo);
+    public static readonly DiagnosticDescriptor CallContentPhraseOmitted = new(
+        "COBOL9511", "call-content-phrase-omitted", DiagnosticSeverity.Error,
+        "ISO §2023:14.9.4.3 syntax rule 20 (the program-prototype CALL): \"BY CONTENT shall not be omitted when identifier-4 is an "
+        + "identifier that is permitted as a receiving operand, except that BY CONTENT may be omitted when identifier-4 is an object "
+        + "property.\" PAGE-COUNTER, a sum counter, and the working-storage and file data of a factory or an instance object may receive "
+        + "a value but cannot be passed BY REFERENCE, so the statement has to say BY CONTENT.",
+        "ISO §2023:14.9.4.3 SR20",
+        No1985Rule: "The program-prototype CALL, and BY CONTENT assumed for an argument without a phrase, are not in ANSI X3.23-1985, whose CALL passes an argument BY REFERENCE until BY CONTENT is written, so the 1985 text has no rule of the omitted phrase.");
     public static readonly DiagnosticDescriptor CallByReferenceOperandKind = new(
         "COBOL1679", "call-by-reference-operand-kind", DiagnosticSeverity.Error,
         "ISO §2023:14.9.4.3 syntax rule 10 (Format 1): \"If the BY REFERENCE phrase is specified or implied for "
@@ -1039,8 +1056,8 @@ public static class DiagnosticCatalog
         "COBOL7736", "call-program-name-literal", DiagnosticSeverity.Error,
         "The literal that names the program of a CALL or CANCEL statement is not a literal that can name one. ISO §2023:14.9.4.3 "
         + "SR2 and §2023:14.9.5.3 SR2: literal-1 \"shall be an alphanumeric or national literal\" whose length is not zero; "
-        + "COBOL-85 asks a nonnumeric literal (§1985:X.5.2.3 SR1, §1985:X.5.3.3 SR1). A numeric, boolean or figurative "
-        + "literal, or a zero-length one, names no program.",
+        + "COBOL-85 asks a nonnumeric literal (§1985:X.5.2.3 SR1, §1985:X.5.3.3 SR1). A numeric or boolean literal, "
+        + "or a zero-length one, names no program.",
         "ISO §2023:14.9.4.3 SR2 / §2023:14.9.5.3 SR2",
         Rule1985: "§1985:X.5.2.3 SR1 / §1985:X.5.3.3 SR1");
     public static readonly DiagnosticDescriptor CallAsNestedContext = new(
@@ -1453,11 +1470,12 @@ public static class DiagnosticCatalog
         + "data item (§2023:13.15.3 SR16); GROUP INDICATE shall not share an entry with PRESENT WHEN (§2023:13.15.3 "
         + "SR17); a VARYING entry shall also contain an OCCURS clause or a multiple LINE or multiple COLUMN "
         + "clause (§2023:13.18.64.3 SR1); its data-name shall not be defined elsewhere in the source element (SR2) "
-        + "nor referenced in arithmetic-expression-1 of the same clause (SR3); and a SUM clause is written in one piece: "
+        + "nor referenced in arithmetic-expression-1 of the same clause (SR3), and no expression of the clause references "
+        + "LINE-COUNTER or PAGE-COUNTER (§2023:8.4.3.15.3 SR1); and a SUM clause is written in one piece: "
         + "its RESET phrase and rounded-phrase come once, after the whole repeated SUM … UPON group, so no other clause "
         + "stands between two SUM groups (§2023:13.18.54.2; §1985:XIII.3.19.2). The SUM rule is the code's only case at "
         + "COBOL-85.",
-        "ISO §2023:13.15.3 SR16/SR17 / §2023:13.18.64.3 SR1–SR3 / §2023:13.18.54.2",
+        "ISO §2023:13.15.3 SR16/SR17 / §2023:13.18.64.3 SR1–SR3 / §2023:8.4.3.15.3 SR1 / §2023:13.18.54.2",
         Rule1985: "§1985:XIII.3.19.2");
 
     // ── COBOL2021 — the report-writer OCCURS (§2023:13.18.38 format 3) syntax-rule family, one code for the
@@ -2311,10 +2329,7 @@ public static class DiagnosticCatalog
         + "usages (\"The usages binary-char, binary-short, binary-long, and binary-double define integer numeric "
         + "data items\"). A sign on any other usage is the PICTURE's (symbol S) or the SIGN clause's.",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR12",
-        No1985Rule: "The SIGNED and UNSIGNED phrases of the USAGE clause, which belong to the fixed-width binary usages BINARY- "
-            + "CHAR, BINARY-SHORT, BINARY-LONG and BINARY-DOUBLE, are not in ANSI X3.23-1985, whose USAGE clause names "
-            + "BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL only (§1985:VI.5.14.2), so there is no 1985 "
-            + "rule to cite (the phrases begin in COBOL-2002).");
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageNoSignPhraseScope = new(
         "COBOL1565", "usage-no-sign-phrase-scope", DiagnosticSeverity.Error,
         "ISO §2023:13.18.60.2 general format: the WITH NO SIGN phrase is printed only on the PACKED-DECIMAL line of the "
@@ -2322,9 +2337,7 @@ public static class DiagnosticCatalog
         + "alone: \"If the WITH NO SIGN phrase is specified the representation of the data item in the storage of "
         + "the computer reserves no storage for representing any sign value.\"",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR11",
-        No1985Rule: "The WITH NO SIGN phrase of the USAGE clause is not in ANSI X3.23-1985, whose USAGE clause names BINARY, "
-            + "COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL with no sign phrase (§1985:VI.5.14.2), so there is no "
-            + "1985 rule about the usages it may follow (the phrase begins in COBOL-2023).");
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageEndiannessPhraseScope = new(
         "COBOL1716", "usage-endianness-phrase-scope", DiagnosticSeverity.Error,
         "ISO §2023:13.18.60.2 general format: the endianness-phrase is written only with the standard floating-point "
@@ -2336,7 +2349,7 @@ public static class DiagnosticCatalog
         + "-EXTENDED) are outside both — GR13/GR21 leave their representation to the implementor, and WiseOwl COBOL "
         + "pins them big-endian (Annex A.1 item 48).",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR19c-d",
-        No1985Rule: No1985Binary);
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageEncodingPhraseScope = new(
         "COBOL1717", "usage-encoding-phrase-scope", DiagnosticSeverity.Error,
         "ISO §2023:13.18.60.2 general format: the encoding-phrase is written only with the standard DECIMAL "
@@ -2346,7 +2359,7 @@ public static class DiagnosticCatalog
         + "described with any standard decimal floating-point usage is the binary encoding as specified in "
         + "ISO/IEC 60559:2020, 3.5.\"",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR20",
-        No1985Rule: No1985Binary);
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageFloatFormatPhraseRepeated = new(
         "COBOL1718", "usage-float-format-phrase-repeated", DiagnosticSeverity.Error,
         "ISO §2023:5.2.6.4, Choice indicators: \"When enclosed by brackets, zero or more of the alternatives "
@@ -2358,19 +2371,23 @@ public static class DiagnosticCatalog
         + "endianness-phrase, which is likewise at most one.",
         "ISO §2023:5.2.6.4 / §2023:13.18.60.2",
         No1985Rule: No1985Float);
-    // ⛔ THE EXPRESSION FORMATION TABLES. §2023:8.8.1.2 Table 3 and §2023:8.8.2 Table 4 each state which
-    // ordered pairs of adjacent symbols an expression may contain; a '—' cell is an invalid pair. Most cells are
-    // excluded structurally by the expression tiers — MEASURED, one probe per cell: ten of Table 3's thirteen are
-    // already hard parse errors and two more cannot form at all, because COBOL reads a '(' after an identifier as
-    // a subscript. The tiers admit exactly one cell from each table, and this code carries both, because they are
-    // one rule ("an invalid adjacent pair") over two tables. The arithmetic cell CANNOT be closed in the grammar:
+    // ⛔ THE EXPRESSION FORMATION TABLES. §2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4 and §2023:8.8.4.11.3 Table 5 each state which
+    // ordered pairs of adjacent symbols an expression may contain; a '—' cell is an invalid pair. This code names a pair of
+    // any of the three, whether the grammar refuses it (ExpressionSymbolPairs, over the tokens at the syntax error) or admits it
+    // (ArithmeticFormationRules, over the tree): one rule, "an invalid adjacent pair". The rules on the symbol an expression
+    // begins with (§2023:8.8.1.2 GR5, §2023:8.8.2 SR1, Table 5's first column) are named by it too.
+    // The (unary, unary) cell CANNOT be closed in the grammar:
     // §2023:8.3.3.3.2 SR2 makes an ADJACENT sign part of the numeric literal, so `- -2` is the permissible
     // (unary, literal) pair while `- - 2` is the invalid (unary, unary) one — and in the default lexer mode both
     // emit MINUS MINUS INTEGERLIT, so only the TOKEN POSITIONS separate them. A tier rejecting both would reject
     // legal source, the worse failure.
     public static readonly DiagnosticDescriptor ExpressionFormationPair = new(
         "COBOL1719", "expression-formation-pair", DiagnosticSeverity.Error,
-        "ISO §2023:8.8.1.2 Table 3, Combinations of symbols in arithmetic expressions: \"The letter 'P' indicates a "
+        "Two adjacent symbols of an expression are a pair its combination table does not permit. ISO §2023:8.8.1.2 Table 3 states the "
+        + "pairs of an arithmetic expression, §2023:8.8.2 Table 4 those of a boolean expression and §2023:8.8.4.11.3 Table 5 those of a "
+        + "condition. In all three, neither a binary operator nor a right parenthesis may follow an operator or a left "
+        + "parenthesis, and none of the three kinds of expression begins with a binary operator (§2023:8.8.1.2 GR5, §2023:8.8.2 SR1, "
+        + "Table 5). Table 3, Combinations of symbols in arithmetic expressions: \"The letter 'P' indicates a "
         + "permissible pair of symbols. The character '—' indicates an invalid pair.\" Row \"Unary + or −\" × "
         + "column \"Unary + or −\" is '—', so a unary operator may not be immediately followed by another unary "
         + "operator. §2023:8.8.2 Table 4 is the boolean counterpart: its B-NOT row × B-NOT column is likewise '—', and "
@@ -2381,8 +2398,8 @@ public static class DiagnosticCatalog
         + "pair instead. Table 4's boolean-shift row permits only an identifier or literal after B-SHIFT-L / "
         + "B-SHIFT-R / B-SHIFT-LC / B-SHIFT-RC (§2023:8.8.2 SR5: \"The second operand shall be an integer operand\"), "
         + "so a parenthesized, separately-signed or compound shift count is the same kind of invalid pair.",
-        "ISO §2023:8.8.1.2 Table 3 / §2023:8.8.2 Table 4",
-        Rule1985: "§1985:VI.6.2.3 SR3 / §1985:IV.4.2.2.2.2 SR2");
+        "ISO §2023:8.8.1.2 Table 3 / §2023:8.8.2 Table 4 / §2023:8.8.4.11.3 Table 5",
+        Rule1985: "§1985:VI.6.2.3 SR3 / §1985:VI.6.3.2.3 / §1985:IV.4.2.2.2.2 SR2");
     // ⛔ THE LEVEL-NUMBER SETS. §2023:13.18.33.3 states FOUR sets, one per DATA DIVISION section, and
     // they are NOT the same set: 77 is legal in working-storage/local-storage/linkage (SR5) and illegal in a
     // record area (SR2), and the report (SR4) and screen (SR6) arms admit no special level at all. ONE code for
@@ -2662,7 +2679,8 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ValueNumericOutOfRange = new(
         "COBOL1625", "value-numeric-out-of-range", DiagnosticSeverity.Error,
         "A fixed-point numeric VALUE literal is not a permissible value in the range the PICTURE indicates: it is "
-        + "not representable in the subject without truncation of a leading or trailing nonzero digit (SR2), or a "
+        + "not representable in the subject without truncation of a leading or trailing nonzero digit (SR2; an integer "
+        + "literal in a FLOAT-BINARY-32 or FLOAT-BINARY-64 item included), or a "
         + "signed literal (written with a '+' or a '-') seeds an unsigned subject (SR3). A syntax-rule violation, rejected at bind time rather "
         + "than silently mis-stored as an out-of-range native value.",
         "ISO §2023:13.18.63.3 SR2/SR3",
@@ -2762,8 +2780,8 @@ public static class DiagnosticCatalog
         Rule1985: "§1985:X.5.1 GR4");
     /// <summary>COBOL2747 — a formal parameter of a FUNCTION is used as a receiving operand. ISO
     /// §2023:13.7.3 SR5: "A formal parameter of a function shall not be used as a receiving operand." The prohibition is
-    /// over the operand ROLE, so it is one arm of <c>ExpressionBinder.ReceivingPlaceBar</c> and every statement's
-    /// receiver inherits it. The parameter is barred in any reference form (whole, or a reference-modified part); an
+    /// over the operand ROLE, so it is one arm of <c>ExpressionBinder.ReceivingItemBar</c>, asked of every receiver a
+    /// statement writes and of every one it refers to implicitly. The parameter is barred in any reference form (whole, or a reference-modified part); an
     /// item subordinate to a group parameter is not "a formal parameter" (the same clause's SR4 b) says "subordinate to"
     /// when it means it), and the function's RETURNING item stays a legal receiver.</summary>
     public static readonly DiagnosticDescriptor FunctionFormalReceiving = new(
@@ -2771,8 +2789,10 @@ public static class DiagnosticCatalog
         "A formal parameter of a FUNCTION is written where the statement MODIFIES the operand. ISO §2023:13.7.3 SR5: \"A "
         + "formal parameter of a function shall not be used as a receiving operand.\" The prohibition covers the "
         + "parameter in any reference form (whole, or a reference-modified part) and every statement's receiving "
-        + "position (MOVE, arithmetic, STRING INTO, READ INTO, SET, INITIALIZE, a BY REFERENCE argument …). Compute "
-        + "into the RETURNING item, or into a WORKING-STORAGE copy of the parameter.",
+        + "position (MOVE, arithmetic, STRING INTO, READ INTO, SET, INITIALIZE, a BY REFERENCE argument …), a position the "
+        + "statement does not write included: the conditional variable of SET condition-name, the FILE STATUS, RELATIVE KEY "
+        + "or RECORD … DEPENDING ON item an input-output statement stores into, the subject of a VALIDATE-STATUS clause, a "
+        + "control data item of a report with a control footing. Compute into the RETURNING item, or into a WORKING-STORAGE copy of the parameter.",
         "ISO §2023:13.7.3 SR5",
         No1985Rule: No1985Function);
     /// <summary>ISO §2023:14.9.4.3 SR23 — literal-2 shall be a NUMERIC literal when it, or its corresponding
@@ -2853,15 +2873,16 @@ public static class DiagnosticCatalog
     // code for the same sentence (feedback_one_rule_one_place).
     public static readonly DiagnosticDescriptor FunctionIdentifierReceiving = new(
         "COBOL1632", "function-identifier-receiving", DiagnosticSeverity.Error,
-        "A function-identifier is written where the statement MODIFIES the operand. ISO §2023:8.4.3.2.3 SR1: \"A "
-        + "function-identifier shall not be specified as a receiving operand.\" A function returns a temporary "
+        "A function-identifier or an inline method invocation is written where the statement MODIFIES the operand. ISO §2023:8.4.3.2.3 SR1: \"A "
+        + "function-identifier shall not be specified as a receiving operand.\" §2023:8.4.3.4.3 SR1 says the same of an inline method "
+        + "invocation. A function returns a temporary "
         + "value (§2023:15.4), so there is nothing for the statement to store into. THIS IS POSITION-SPECIFIC, NOT "
         + "STATEMENT-SPECIFIC: §2023:8.4.3.1.2 Format 1 makes a function-identifier an IDENTIFIER, so every "
         + "identifier-N SENDING position admits one — INSPECT identifier-1 is legal in Format 1 (TALLYING), "
         + "where §2023:14.9.22.4 GR1 treats it as sending, and barred in Formats 2/3/4 (REPLACING / "
         + "TALLYING-and-REPLACING / CONVERTING), where GR7 replaces its characters and GR20 makes format 4 "
         + "execute as a format 2 over the same identifier-1. Move the function result into a data item first.",
-        "ISO §2023:8.4.3.2.3 SR1 (with §2023:14.9.22.4 GR1/GR7/GR20 for INSPECT's per-format split)",
+        "ISO §2023:8.4.3.2.3 SR1, §2023:8.4.3.4.3 SR1 (with §2023:14.9.22.4 GR1/GR7/GR20 for INSPECT's per-format split)",
         Rule1985: "§1985:IV.4.3.8.3.3 SR3a");
     // The VALUE half. Decidable at BIND time and therefore a diagnostic rather than a run-time check:
     // §2023:15.40.3 AR1 / §2023:15.41.3 AR1 make argument-1 a LITERAL, so the format's zone is known at compile time, and the
@@ -3674,12 +3695,12 @@ public static class DiagnosticCatalog
         + "with the quotation symbol.", "ISO §2023:6.3.5 2)",
         No1985Rule: No1985National);
 
-    /// <summary>COBOL2686 — a floating literal continuation indicator on a line that holds the fixed continuation
-    /// indicator. §2023:6.2.3.2 SR5.</summary>
+    /// <summary>COBOL2686 — a floating literal continuation indicator on a line whose fixed continuation indicator
+    /// continues a literal. §2023:6.2.3.2 SR5.</summary>
     public static readonly DiagnosticDescriptor FloatingContinuationOnFixedContinuation = new(
         "COBOL2686", "floating-continuation-on-fixed-continuation", DiagnosticSeverity.Error,
-        "A line with the fixed continuation indicator (a hyphen in column 7) ends in a floating literal continuation "
-        + "indicator. ISO §2023:6.2.3.2 SR5: \"A floating literal continuation indicator shall not be specified on a line "
+        "A line whose fixed continuation indicator (a hyphen in column 7) continues a literal ends in a floating literal "
+        + "continuation indicator. ISO §2023:6.2.3.2 SR5: \"A floating literal continuation indicator shall not be specified on a line "
         + "that contains a fixed literal continuation indicator.\" Continue the literal with one form only.",
         "ISO §2023:6.2.3.2 SR5",
         No1985Rule: No1985Floating);
@@ -3988,6 +4009,8 @@ public static class DiagnosticCatalog
     /// <summary>COBOL2572 — a COPY REPLACING or REPLACE operand whose CONTENT breaks the operand syntax rules.
     /// The rules are written twice, word for word — §2023:7.2.3.3 SR6/SR9/SR10/SR11/SR12/SR13 (COPY) and
     /// §2023:7.2.4.3 SR3/SR9/SR10/SR5/SR6/SR7 (REPLACE) — and checked by ONE screen (ReplacingOperandReader.ScreenOperandPair).
+    /// The identifier operands of COPY that COBOL-2002 and COBOL-2014 admit have §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9 besides
+    /// (OperandScreen.Identifier); COBOL-2023 has no such operand.
     /// Before, an empty or comma-only pseudo-text-1 was silently dropped, a multi-word partial-word used only its first
     /// word, and a literal partial-word, a directive line inside pseudo-text or an over-long text-word compiled.</summary>
     public static readonly DiagnosticDescriptor ReplacingOperandContent = new(
@@ -3995,8 +4018,10 @@ public static class DiagnosticCatalog
         "A REPLACING operand of a COPY or REPLACE statement breaks an operand syntax rule: pseudo-text-1 holds no "
         + "text-word other than a separator comma or semicolon; partial-word-1 is not exactly one text-word, or "
         + "partial-word-2 more than one; a partial-word is an alphanumeric, boolean or national literal; a compiler "
-        + "directive line is written inside an operand; or a text-word is longer than 65,535 characters.",
-        "ISO §2023:7.2.3.3 SR6 / SR9–SR13; §2023:7.2.4.3 SR3 / SR5–SR7 / SR9 / SR10",
+        + "directive line is written inside an operand; or a text-word is longer than 65,535 characters. At COBOL-2002 and "
+        + "COBOL-2014 also: an identifier operand of COPY holds a function reference that is not intrinsic, an identifier of a "
+        + "format the rule does not list, or a subscript that is an arithmetic expression.",
+        "ISO §2023:7.2.3.3 SR6 / SR9–SR13; §2023:7.2.4.3 SR3 / SR5–SR7 / SR9 / SR10; §2002:7.1.2.2 SR9; §2014:7.2.2.2 SR9",
         Rule1985: "§1985:XII.2.3 SR3 / §1985:XII.3.3 SR3 / §1985:XII.2.3 SR9 / §1985:XII.3.3 SR7 / §1985:III.2 / §1985:XII.2.3 SR8 / §1985:XII.3.3 SR6");
 
     /// <summary>COBOL2573 — a pseudo-text delimiter that is not separated as §2023:8.3.5 SR6 requires:
@@ -5062,7 +5087,9 @@ public static class DiagnosticCatalog
         + "elementary item or group item, but the same usage shall be specified in both entries.\" The comparison "
         + "is between USAGES, not words — COMP, COMPUTATIONAL and BINARY are one usage in this implementation "
         + "(§2023:13.18.60.3 SR6 makes COMP the abbreviation; §2023:13.18.60.4 GR4/GR6 leave both representations to the "
-        + "implementor), and COMP-3 and PACKED-DECIMAL are likewise one. The violation is reported against the "
+        + "implementor), and so are COMP-3 and PACKED-DECIMAL, COMP-1 and FLOAT-SHORT, and COMP-2 and FLOAT-LONG. The phrases "
+        + "of the clause that decide what the item holds are part of the usage: SIGNED or UNSIGNED, WITH NO SIGN, and "
+        + "HIGH-ORDER-LEFT or HIGH-ORDER-RIGHT, each with its default when neither word is written. The violation is reported against the "
         + "SUBORDINATE entry, against the NEAREST enclosing entry that wrote a clause, so a chain of "
         + "contradictions reports each link once.",
         "ISO §2023:13.18.60.3 SR2",
@@ -7453,7 +7480,8 @@ public static class DiagnosticCatalog
     /// general format does not end — refused by name in ClosedFormatPass through ParagraphPeriods.</summary>
     public static readonly DiagnosticDescriptor ParagraphInteriorPeriod = new(
         "COBOL3407", "paragraph-interior-period", DiagnosticSeverity.Error,
-        "A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph. "
+        "A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or "
+        + "an I-O-CONTROL paragraph has one more than its format prints. "
         + "Each of these general formats prints ONE separator period after the paragraph's entries (ISO §2023:12.3.7.2, "
         + "§2023:12.3.8.2; §2023:12.4.6.2 prints a second one only around the APPLY COMMIT clause, which is a sentence of its "
         + "own), and §2023:5.2.1 binds the punctuation a format prints. Delete the period and keep the one after the last "
@@ -7467,7 +7495,8 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ParagraphPeriodMissing = new(
         "COBOL3408", "paragraph-period-missing", DiagnosticSeverity.Error,
         "An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries "
-        + "ends without the separator period its general format prints after the last entry (ISO §2023:12.4.6.2, "
+        + "ends without the separator period its general format prints after the last entry, or an APPLY COMMIT clause and a SAME "
+        + "clause share a sentence though the format prints a period in each one's group (ISO §2023:12.4.6.2, "
         + "§2023:12.3.7.2, §2023:12.3.8.2, §2023:12.3.5.2, §2023:12.3.6.2; §2023:5.2.1). The SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs "
         + "may omit that second period only when nothing follows the paragraph header (§2023:12.3.5.3 SR1, §2023:12.3.6.3 SR4). "
         + "Write the period after the last entry.",
@@ -7941,7 +7970,12 @@ public static class DiagnosticCatalog
         + "can be declared. See the conformance statement, section 2 row 13.",
         "ISO §2023:4.2.6 ¶3 / Annex A.3 items 13 and 19 / §2023:11.9.9", RecognizedNotImplemented,
         Annex: DeclinedAnnex.A3,
-        No1985Rule: No1985Float);
+        No1985Rule: No1985Float,
+        Title2014: "The FLOAT-DECIMAL clause of the OPTIONS paragraph (ISO §2014:11.9.8) is a processor-dependent element "
+            + "(§2014:3.2.5; §2014:A.3 item 7) that is not supported: it sets the default encoding and endianness of the "
+            + "standard decimal floating-point usages, and FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are not provided "
+            + "(§2014:A.3 item 13). The clause is accepted and has no effect, because no data item it could apply to "
+            + "can be declared. See the conformance statement, section 2 row 13.");
 
     /// <summary>A general format that prints ONE figurative spelling as a KEYWORD was written with a sibling
     /// spelling — <c>BLANK WHEN ZEROS</c>, <c>IF X IS ZEROES</c>, <c>INITIALIZE ALL TO BINARY ZERO</c>. ZERO,
@@ -8666,8 +8700,8 @@ public static class DiagnosticCatalog
     /// definition") and p3 (the same of an interface definition), a plain syntax error; from COBOL-2014 the scope rule asks
     /// unique method resolution signatures (§2014:8.4.5.4, §2023:8.4.6.5), and two methods of one name distinguished by their
     /// signatures are parametric polymorphism (§2014:9.3.5.2, §2023:9.3.5.3), an OPTIONAL element (§2014:A.4.9 item 3,
-    /// §2023:A.4.10 item 3) this implementation does not claim (docs/CONFORMANCE.md §5, row A.4.10): the implemented method
-    /// resolution signature is the method NAME alone, so a second definition of a name is refused through
+    /// §2023:A.4.10 item 3) this implementation does not claim (docs/CONFORMANCE.md §5, row A.4.10): a definition has one method of a
+    /// name, so a second definition of a name is refused through
     /// <c>EditionContext.Declined</c>, which reads <see cref="DiagnosticDescriptor.Title2002"/> at COBOL-2002 (kb/Work PB7671).</summary>
     public static readonly DiagnosticDescriptor ParametricPolymorphismDeclined = new(
         "COBOL0822", "parametric-polymorphism-declined", DiagnosticSeverity.Error,
@@ -8676,7 +8710,7 @@ public static class DiagnosticCatalog
         + "definition shall have unique method resolution signatures within that object class definition\"), and methods "
         + "of one name distinguished by their method resolution signatures are parametric polymorphism (§2023:9.3.5.3, "
         + "method overloading), an OPTIONAL element (§2023:4.2.7; Annex A.4.10 item 3) whose support WiseOwl COBOL does "
-        + "not claim: the method resolution signature is the method name alone, so a method-name is defined once per "
+        + "not claim, so a method-name is defined once per "
         + "definition. See the conformance statement, section 5.",
         "ISO §2023:8.4.6.5 / §2023:4.2.7 / Annex A.4.10 item 3 / §2023:9.3.5.3 / §2002:8.4.5.4", DeclinedOptionalElement, Annex: DeclinedAnnex.A4,
         No1985Rule: No1985Oo,
@@ -8689,8 +8723,8 @@ public static class DiagnosticCatalog
             + "interface: methods of the same method resolution signature break §2014:8.4.5.4 (\"The methods declared in a class "
             + "definition shall have unique method resolution signatures within that class definition\"), and methods of one "
             + "name distinguished by their method resolution signatures are parametric polymorphism (§2014:9.3.5.2, method "
-            + "overloading), an OPTIONAL element (§2014:3.2.6; Annex A.4.9 item 3) whose support WiseOwl COBOL does not claim: "
-            + "the method resolution signature is the method name alone, so a method-name is defined once per definition. "
+            + "overloading), an OPTIONAL element (§2014:3.2.6; Annex A.4.9 item 3) whose support WiseOwl COBOL does not claim, "
+            + "so a method-name is defined once per definition. "
             + "See the conformance statement, section 5.");
 
     /// <summary>COBOL4212 — a method prototype (an interface's METHOD-ID) carries the OVERRIDE phrase (§2023:11.7.3 SR2)
@@ -9802,8 +9836,11 @@ public static class DiagnosticCatalog
     /// the method's formal parameters (§2023:14.9.23.3 SR5c, so the source is legal) but whose BY REFERENCE argument does not
     /// MATCH its formal parameter under §2023:9.3.6 match rule 3 — an alphanumeric group passed to an elementary alphanumeric
     /// formal, or the reverse, which §2023:14.8.2.2 SR1 admits and match rule 3 e)'s clause identity does not. The method is
-    /// located by §2023:9.3.6 at run time (§2023:14.9.23.4 GR7b), every method of that name has the formal parameters the
-    /// compiler sees, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491). An advisory, never a refusal:
+    /// located by §2023:9.3.6 at run time (§2023:14.9.23.4 GR7b), and no method of that name in the class the receiver is described with
+    /// or its superclasses matches, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491), or, when a subclass
+    /// of the compilation has another method of the name that matches, unless the object is of it (kb/Work PB7810). Through a reference described
+    /// with an interface-name it is also given for an invocation that matches the prototype and no method of a class of the compilation that implements the
+    /// interface, because the class of the object binds the method (kb/Work PB7818). An advisory, never a refusal:
     /// the source conforms and does what the standard says.</summary>
     public static readonly DiagnosticDescriptor InvokeArgumentNeverMatches = new(
         "COBOL9508", "invoke-argument-never-matches", DiagnosticSeverity.Warning,
@@ -9814,7 +9851,9 @@ public static class DiagnosticCatalog
         + "USAGE clauses\" (§2023:9.3.6 match rule 3 e)). An alphanumeric group has none of those clauses, so it never "
         + "matches an elementary formal parameter, and an elementary argument never matches a group formal parameter. The "
         + "method is located by those rules when the statement runs (§2023:14.9.23.4 GR7b), no method of that name matches, "
-        + "and the EC-OO-METHOD exception condition is set to exist each time (§2023:9.3.6 resolution step 6). Describe the "
+        + "and the EC-OO-METHOD exception condition is set to exist each time (§2023:9.3.6 resolution step 6). Through an "
+        + "object reference described with an interface-name, the class of the object locates the method, so an argument that matches the prototype "
+        + "may match no method of a class that implements the interface. Describe the "
         + "argument and the formal parameter alike (both groups, or both elementary with the same clauses), or pass the "
         + "argument BY CONTENT, whose match is a MOVE's validity (§2023:9.3.6 match rule 4 d)).",
         "ISO §2023:9.3.6; §2023:14.9.23.4 GR7b",
@@ -9840,9 +9879,9 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ObjectPropertyReferenceRule = new(
         "COBOL0843", "object-property-reference-rule", DiagnosticSeverity.Error,
         "An object-property reference breaks a rule of §2023:8.4.3.9.3: SR1 \"Property-name-1 shall be an object property "
-        + "specified in the REPOSITORY paragraph\"; SR3, as a sending item, needs a get property method; SR4: \"If the object "
+        + "specified in the REPOSITORY paragraph\"; SR2: \"Identifier-1 shall be an object reference\"; SR3, as a sending item, needs a get property method; SR4: \"If the object "
         + "property is used as a receiving item, a set property method shall exist for property-name-1\".",
-        "ISO §2023:8.4.3.9.3 SR1, SR3, SR4",
+        "ISO §2023:8.4.3.9.3 SR1, SR2, SR3, SR4",
         No1985Rule: No1985Oo);
 
     /// <summary>COBOL0844 — arithmetic operand not numeric.</summary>
@@ -9851,9 +9890,11 @@ public static class DiagnosticCatalog
         "An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric. §2023:8.8.1.1: "
         + "\"An arithmetic expression may be an identifier referencing a numeric data item, a numeric literal, the "
         + "figurative constant ZERO (ZEROS, ZEROES)\"; a concatenation expression, an alphanumeric, national or boolean "
-        + "literal, an object reference or any other figurative constant is not one.",
-        "ISO §2023:8.8.1.1",
-        Rule1985: "§1985:VI.6.2.1");
+        + "literal, an object reference or any other figurative constant is not one. An operand of ADD, SUBTRACT, MULTIPLY or "
+        + "DIVIDE is refused by the statement's own rules, which require numeric data items and numeric literals.",
+        "ISO §2023:8.8.1.1 / §2023:14.9.2.3 / §2023:14.9.12.3 / §2023:14.9.26.3 / §2023:14.9.44.3",
+        Rule1985: "§1985:VI.6.2.1 / §1985:VI.6.6.3 SR1 / §1985:VI.6.6.3 SR2 / §1985:VI.6.11.3 SR1 / §1985:VI.6.11.3 SR2 / "
+        + "§1985:VI.6.20.3 SR1 / §1985:VI.6.20.3 SR2 / §1985:VI.6.26.3 SR1 / §1985:VI.6.26.3 SR2");
 
     /// <summary>COBOL5995 — boolean relation form.</summary>
     public static readonly DiagnosticDescriptor BooleanRelationForm = new(
@@ -10057,6 +10098,16 @@ public static class DiagnosticCatalog
         + "intrinsic functions; a user-defined function is named by a REPOSITORY entry instead.",
         "ISO §2023:15.6",
         Rule1985: "§1989:A.2.4");
+
+    /// <summary>COBOL9510 — the function-name of a function-identifier is a data item that is no function-pointer
+    /// (§2023:8.4.3.2.3 SR4, from COBOL-2014).</summary>
+    public static readonly DiagnosticDescriptor FunctionPointerNameRequired = new(
+        "COBOL9510", "function-pointer-name-required", DiagnosticSeverity.Error,
+        "The name after FUNCTION is a data item that cannot be function-pointer-name-1. ISO §2023:8.4.3.2.3 SR4: \"Function-pointer-name-1 "
+        + "shall be defined as a function-pointer data item.\" The general format takes a name with no subscript, so a function-pointer "
+        + "in a table is not one either: SET a function-pointer that is not in a table to it first.",
+        "ISO §2023:8.4.3.2.3 SR4",
+        No1985Rule: "The function-pointer is COBOL-2014's: no earlier edition has function-pointer-name-1, and a name that is no function draws COBOL1501.");
 
     /// <summary>COBOL1502 — intrinsic function not yet introduced.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionNotYetIntroduced = new(
@@ -10825,8 +10876,10 @@ public static class DiagnosticCatalog
         + "organization, access mode, COLLATING SEQUENCE clauses, record keys, sharing mode and lock mode. COBOL-85 and "
         + "COBOL-2002 state the same rule and add the PADDING CHARACTER clause (§1985:VII.2.7.4 GR6, §2002:12.3.4.3 GR1h). "
         + "WiseOwl COBOL's consistency rule for the implementor-defined operands (ASSIGN, RECORD DELIMITER) is the same "
-        + "specification as written. Write the clause the same way in every program that describes the file.",
-        "ISO §2023:12.4.5.3 GR1; §2002:12.3.4.3 GR1; §1985:VII.2.3.4 GR1; §1985:VII.2.4.3 GR3; §1985:VII.2.7.4 GR6; "
+        + "specification as written. The file description entries agree too: from COBOL-2002 every entry writes the BLOCK CONTAINS, CODE-SET, "
+        + "LINAGE and REPORT clauses if any does, with the same specification, and \"All file description entries shall have the same smallest and "
+        + "largest record size\" (§2023:13.4.5.4 GR2); at COBOL-85 each clause states its own rule. Write the clause the same way in every program that describes the file.",
+        "ISO §2023:12.4.5.3 GR1; §2023:13.4.5.4 GR2; §2002:12.3.4.3 GR1; §1985:VII.2.3.4 GR1; §1985:VII.2.4.3 GR3; §1985:VII.2.7.4 GR6; "
         + "§1985:VIII.2.3.4 GR1; §1985:IX.2.3.4 GR1; §1985:IX.2.5.4 GR5");
 
     /// <summary>COBOL6848 — the operand of a PADDING CHARACTER clause breaks the clause's syntax rules:
@@ -10887,16 +10940,16 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL7282 — a data-name names an external record and also an item subordinate to an external record.
     /// §2023:8.4.2.1: "The same name shall not be used both as the name of an external record and as the name of any other
-    /// external data item described in the run unit." (§1985:IV.4.3.8.1 SR4 bounds it to the programs contained within or
+    /// external data item described in the run unit." (§1985:IV.4.3.8.1 p2 bounds it to the programs contained within or
     /// containing the program that describes the record.)</summary>
     public static readonly DiagnosticDescriptor ExternalRecordNameNotUnique = new(
         "COBOL7282", "external-record-name-not-unique", DiagnosticSeverity.Error,
         "A data-name is the name of an external record and also the name of another external data item. §2023:8.4.2.1: "
         + "\"The same name shall not be used both as the name of an external record and as the name of any other external data "
-        + "item described in the run unit.\" §1985:IV.4.3.8.1 SR4 limits the 1985 rule to the programs contained within or "
+        + "item described in the run unit.\" §1985:IV.4.3.8.1 p2 limits the 1985 rule to the programs contained within or "
         + "containing the program which describes that external data record. The rule is about the declarations, so an item "
         + "no statement references is refused too.",
-        "ISO §2023:8.4.2.1; §1985:IV.4.3.8.1 SR4");
+        "ISO §2023:8.4.2.1; §1985:IV.4.3.8.1 p2");
 
     /// <summary>COBOL7735 — two source elements of one compilation group describe one external record differently.
     /// §1985:X.4.5.4 GR2: "the records must define the same number of standard data format characters"; §2002:13.16.20.3 GR4 and
@@ -10909,8 +10962,8 @@ public static class DiagnosticCatalog
         + "programs describe the same external data record, each record-name of the associated record description entries must be "
         + "the same and the records must define the same number of standard data format characters.\" §2002:13.16.20.3 GR4 and "
         + "§2014:13.18.22.3 GR4 add that \"the VALUE clause specification, if any, for each record name of the associated record "
-        + "description entries shall be identical\", and from COBOL-2002 the records of an external file description are one such "
-        + "record, whose externalized name is the file's (§2002:13.16.20.3 GR2b, GR3); at COBOL-85 their size is the file "
+        + "description entries shall be identical\", and from COBOL-2002 each record of an external file description is such a "
+        + "record, whose externalized name is its own data-name (§2002:13.16.20.3 GR2b, GR3); at COBOL-85 their size is the file "
         + "description entry's rule, COBOL6847 (§1985:VII.3.8.4 GR2). A complete REDEFINES of the record need not agree. At COBOL-2023 the same rule "
         + "(§2023:13.18.22.4 GR6) is checked at run time, EC-EXTERNAL-FORMAT-CONFLICT (§2023:14.8.4.3), and is not reported here.",
         "ISO §2002:13.16.20.3 GR4; ISO §2014:13.18.22.3 GR4",
@@ -11028,14 +11081,18 @@ public static class DiagnosticCatalog
     /// contexts does not name. §1985:VI.5.14.3 SR5: "An index data item can be referenced explicitly
     /// only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure Division header, or the
     /// USING phrase of a CALL statement." COBOL-2002 adds "an intrinsic function argument" and an inline method
-    /// invocation argument (§2002:13.16.58.2 SR9, §2023:13.18.60.3 SR10), so at COBOL-85 a function argument is the
-    /// position refused.</summary>
+    /// invocation argument (§2002:13.16.58.2 SR9, §2023:13.18.60.3 SR10), so a function argument is refused at COBOL-85 alone;
+    /// the RETURNING phrase of a CALL statement and of a program's or function's procedure division header is refused from
+    /// COBOL-2002, which introduced it.</summary>
     public static readonly DiagnosticDescriptor IndexDataItemContext = new(
         "COBOL6979", "index-data-item-context", DiagnosticSeverity.Error,
-        "§1985:VI.5.14.3 SR5: \"An index data item can be referenced explicitly only in a SEARCH or SET statement, a "
-        + "relation condition, the USING phrase of a Procedure Division header, or the USING phrase of a CALL "
-        + "statement.\" An intrinsic function argument is none of them at COBOL-85 (§2002:13.16.58.2 SR9 adds it).",
-        "§1985:VI.5.14.3 SR5");
+        "A statement or a procedure division header references an index data item where its edition does not allow one. "
+        + "ISO §2023:13.18.60.3 SR10: \"An index data item may be referenced explicitly only in a SEARCH or SET statement, a "
+        + "relation condition, an intrinsic function argument, an inline method invocation argument, the USING phrase of a "
+        + "procedure division header, or the USING phrase of a CALL or INVOKE statement.\" So it may not be the RETURNING item "
+        + "of a CALL statement, a program or a function. COBOL-85's list (§1985:VI.5.14.3 SR5) has no intrinsic function argument either.",
+        "ISO §2023:13.18.60.3 SR10",
+        Rule1985: "§1985:VI.5.14.3 SR5");
 
 
     /// <summary>COBOL7342 — an FD FORMAT clause (or the data description of a WRITE / REWRITE FROM operand) breaks one of the clause's
@@ -11083,7 +11140,8 @@ public static class DiagnosticCatalog
         "A FORMAT clause (or the SELECT WHEN clauses of a CODE-SET file) is written over a record this implementation does not translate: "
         + "a record description entry holding a dynamic-length item or a dynamic-capacity table, whose items have no fixed place in the record, "
         + "or a table whose size depends on a data item (OCCURS DEPENDING ON) that the translation cannot read, or a file description entry with no record description entry, whose items would be those "
-        + "of the READ INTO or WRITE FROM operand (§2023:13.18.24.4 GR2c). The message names which part of the record has no layout.",
+        + "of the READ INTO or WRITE FROM operand (§2023:13.18.24.4 GR2c). A file with a CODE-SET clause and no record description entry converts the record of a WRITE or REWRITE "
+        + "by the FROM operand (§2023:13.18.13.4 GR4), so an operand with an item of a usage other than display that holds a dynamic-length item or a dynamic-capacity table is refused too. The message names which part of the record has no layout.",
         "ISO §2023:13.18.24.4 GR3, GR2 c; ISO/IEC 1989:2002 §13.16.22.3",
         No1985Rule: No1985RecordFormat);
 

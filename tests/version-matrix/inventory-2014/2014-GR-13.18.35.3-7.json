@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.35.3-7",
+ "rule-digest": "80cfb9903bd4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#SubsequentTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine",
+ "test-ref": "conformance:cases/13.18.35-LINE/GR-13_18_35_4-7; conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/13.18.35-LINE/pb1270_report_page_region_boundaries; conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85; conformance:cases/8.4.3.15-Report-counters/pb1001_line_next_page",
+ "notes": "a) absolute subsequent line: GR-13_18_35_4-7 shows 9 (a relative reading gives 13) and pb1270 D9 on line 9. b) relative: pb484 MORE on line 4, pb1247 LINE PLUS 0 overprint. Counter set per line: pb1247 LC 4. Blank unoccupied lines: pb484 lines 5 and 6."
+}

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -11,37 +12,84 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// entry describing a data item.</summary>
 internal readonly record struct ConditionAssociation(string Name, DataItem? Variable, DiagnosticCursor At);
 
-/// <summary>The validation clauses one data description entry wrote and the content-validation entries that follow it (the VALIDATE
-/// facility, docs/rearchitecture/DESIGN-validate-facility.md section 6): DEFAULT and DESTINATION (§2002:13.16.16, §2002:13.16.17; stages one
-/// and two, S2), CLASS (§2002:13.16.11) and the level-88 entries written in the content-validation format (§2002:13.16.61 format 5; both
-/// stage three, S3), INVALID, PRESENT WHEN and VARYING (S4) and VALIDATE-STATUS (§2002:13.16.60; stage five, S5), captured at bind time as written: their operands are identifiers, literals, class words and conditions the PROCEDURE
-/// phase resolves (<c>ValidateBinder.ScreenClauses</c>, before any statement binds), as a report SOURCE clause's are. A clause the entry did
-/// not write is null; <see cref="ContentEntries"/> is empty when no format-4 entry (§2002:13.14.1) follows it.</summary>
-internal sealed record ValidationClauses(DataItem Item, CobolParserCore.ValidateDefaultClauseContext? Default,
-    CobolParserCore.ValidateDestinationClauseContext? Destination, CobolParserCore.ValidateClassClauseContext? Class)
+/// <summary>The validation clauses that describe one data item and the content-validation entries that follow its entry (the VALIDATE
+/// facility, docs/rearchitecture/DESIGN-validate-facility.md section 6): the validation-clauses group of §2023:13.16.2 (§2002:13.14.1), captured
+/// at bind time as written: their operands are identifiers, literals, class words and conditions the PROCEDURE phase resolves
+/// (<c>ValidateBinder.ScreenClauses</c>, before any statement binds), as a report SOURCE clause's are.
+/// <para>⛔ ONE LIST, <see cref="Written"/>. A clause of the group is an element of it and every named clause below is a reading of it, so the
+/// TYPE and SAME AS copies (<see cref="Compose"/>; §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 exclude none of the group) carry the list
+/// whole, and a clause the group gains is carried without being named here.</para></summary>
+internal sealed class ValidationClauses(DataItem item, IReadOnlyList<ParserRuleContext> written)
 {
+    /// <summary>The subject the clauses describe.</summary>
+    internal DataItem Item { get; } = item;
+
+    /// <summary>Every clause of the validation-clauses group that describes <see cref="Item"/>, in the order written.</summary>
+    internal IReadOnlyList<ParserRuleContext> Written { get; } = written;
+
+    /// <summary>How many of the entry's own clauses precede its TYPE clause: where the clauses of type-name-1's description stand, "coded in
+    /// place of the TYPE clause" (§2023:13.18.57.4 GR1). The order is observable: stage five applies an entry's VALIDATE-STATUS clauses "in
+    /// the order in which they are specified" (§2023:13.18.62.4 GR5).</summary>
+    internal int BeforeTypeClause { get; init; }
+
+    /// <summary>The clauses a TYPE or SAME AS clause copied these from; null for the clauses of an entry that copied none.</summary>
+    internal ValidationClauses? CopiedFrom { get; private init; }
+
+    /// <summary>Whether <paramref name="clause"/> came with a copied description rather than from the subject's own entry.</summary>
+    internal bool IsCopied(ParserRuleContext clause) => CopiedFrom?.Written.Contains(clause) ?? false;
+
+    /// <summary>DEFAULT (§2002:13.16.16), stage one; null when no DEFAULT clause describes the item.</summary>
+    internal CobolParserCore.ValidateDefaultClauseContext? Default => Once<CobolParserCore.ValidateDefaultClauseContext>();
+
+    /// <summary>DESTINATION (§2002:13.16.17), stage two.</summary>
+    internal CobolParserCore.ValidateDestinationClauseContext? Destination => Once<CobolParserCore.ValidateDestinationClauseContext>();
+
+    /// <summary>CLASS (§2002:13.16.11), stage three.</summary>
+    internal CobolParserCore.ValidateClassClauseContext? Class => Once<CobolParserCore.ValidateClassClauseContext>();
+
+    /// <summary>The INVALID clauses, in the order written (§2002:13.16.29; the validation-clauses group repeats the clause, and
+    /// §2002:14.8.46.3 GR6d joins several by OR).</summary>
+    internal IReadOnlyList<CobolParserCore.ValidateInvalidClauseContext> Invalid => [.. Written.OfType<CobolParserCore.ValidateInvalidClauseContext>()];
+
+    /// <summary>The PRESENT WHEN clause, format 2 (§2002:13.16.39; §2023:13.18.41): the VALIDATE statement processes the subject of the entry and
+    /// its subordinates only where its condition-2 is true (GR5).</summary>
+    internal CobolParserCore.ValidatePresentWhenClauseContext? PresentWhen => Once<CobolParserCore.ValidatePresentWhenClauseContext>();
+
+    /// <summary>The VARYING clause (§2002:13.16.62; §2023:13.18.64): the counters a VALIDATE statement establishes for each occurrence of the
+    /// subject at each stage (GR3), which the clauses of the entry and of its subordinates may read (SR2).</summary>
+    internal CobolParserCore.ValidateVaryingClauseContext? Varying => Once<CobolParserCore.ValidateVaryingClauseContext>();
+
+    /// <summary>The VALIDATE-STATUS clauses (§2002:13.16.60; §2023:13.18.62), in the order written: stage five of a VALIDATE statement applies
+    /// them in that order until one takes effect (§2023:13.18.62.4 GR5).</summary>
+    internal IReadOnlyList<CobolParserCore.ValidateStatusClauseContext> Status => [.. Written.OfType<CobolParserCore.ValidateStatusClauseContext>()];
+
     /// <summary>The content-validation entries whose conditional variable is <see cref="Item"/>, in the order written (§2002:13.16.61.3 GR23
     /// and GR24 take the union of each kind's sets).</summary>
     internal List<ContentValidationEntry> ContentEntries { get; } = [];
 
-    /// <summary>The condition-1 of each INVALID clause the entry wrote, in the order written (§2002:13.16.29; the validation-clauses group repeats
-    /// the clause, and §2002:14.8.46.3 GR6d joins several by OR). Empty when the entry wrote none.</summary>
-    internal List<CobolParserCore.ConditionContext> Invalid { get; } = [];
+    /// <summary>The one clause of kind <typeparamref name="T"/>: the general format brackets it once (§2002:13.14.1; §2023:13.16.2), so the first
+    /// written is the entry's, and <c>ClosedFormatPass</c> refuses a second.</summary>
+    private T? Once<T>() where T : ParserRuleContext => Written.OfType<T>().FirstOrDefault();
 
-    /// <summary>The condition-2 of the entry's PRESENT WHEN clause, format 2 (§2002:13.16.39; §2023:13.18.41): the VALIDATE statement processes the
-    /// subject of the entry and its subordinates only where it is true (GR5). Null when the entry wrote none; the validation-clauses group brackets the
-    /// clause once (§2023:13.16.2).</summary>
-    internal CobolParserCore.ConditionContext? PresentWhen { get; init; }
+    /// <summary>Whether the validation-clauses group repeats the clause: INVALID and VALIDATE-STATUS each have an ellipsis there (§2023:13.16.2).</summary>
+    private static bool Repeats(ParserRuleContext clause) =>
+        clause is CobolParserCore.ValidateInvalidClauseContext or CobolParserCore.ValidateStatusClauseContext;
 
-    /// <summary>The entry's VARYING clause (§2002:13.16.62; §2023:13.18.64): the counters a VALIDATE statement establishes for each occurrence of the
-    /// subject at each stage (GR3), which the clauses of the entry and of its subordinates may read (SR2). Null when the entry wrote none; the
-    /// validation-clauses group brackets the clause once (§2023:13.16.2).</summary>
-    internal CobolParserCore.ValidateVaryingClauseContext? Varying { get; init; }
+    /// <summary>The clause of the subject's own that the copied description writes too and the general format has once, or null. The composed entry
+    /// may not hold both: the rule that lets the subject's own clause win is stated for VALUE and BASED alone (§2023:13.18.57.4 GR3 and GR4).</summary>
+    internal ParserRuleContext? ConflictWith(ValidationClauses copied) =>
+        Written.FirstOrDefault(own => !Repeats(own) && copied.Written.Any(c => c.GetType() == own.GetType()));
 
-    /// <summary>The entry's VALIDATE-STATUS clauses (§2002:13.16.60; §2023:13.18.62), in the order written: stage five of a VALIDATE statement applies
-    /// them in that order until one takes effect (§2023:13.18.62.4 GR5). Empty when the entry wrote none; the validation-clauses group repeats the
-    /// clause (§2023:13.16.2).</summary>
-    internal List<CobolParserCore.ValidateStatusClauseContext> Status { get; } = [];
+    /// <summary>The clauses of <paramref name="subject"/> once a TYPE or SAME AS clause has coded <paramref name="copied"/>'s description in its
+    /// place: the subject's own (<paramref name="own"/>, which §2023:13.16.3 SR14 admits beside TYPE; SR12 admits none beside SAME AS), with the
+    /// copied ones standing where the TYPE clause stands. The content-validation entries are level-88 entries, copied with the condition-names
+    /// (<c>TypeExpansion.CloneConditions</c>).</summary>
+    internal static ValidationClauses Compose(DataItem subject, ValidationClauses? own, ValidationClauses copied)
+    {
+        int at = own?.BeforeTypeClause ?? 0;
+        return new ValidationClauses(subject, own is null ? copied.Written : [.. own.Written.Take(at), .. copied.Written, .. own.Written.Skip(at)])
+            { CopiedFrom = copied };
+    }
 }
 
 /// <summary>One level-88 entry written in the content-validation format (§2002:13.14.1 format 4; §2002:13.16.61 format 5): its value set as the
@@ -75,7 +123,6 @@ public sealed class ClauseFacts
     private readonly HashSet<string> _refusedClauseOperands = new(StringComparer.Ordinal);
     private readonly List<ConditionAssociation> _conditionAssociations = [];
     private readonly Dictionary<DataItem, ValidationClauses> _validationClauses = new(ReferenceEqualityComparer.Instance);
-    private readonly List<ValidationClauses> _validationClauseOrder = [];
 
     /// <summary>The data description entries whose OWN source wrote a SIGN clause — the subjects §2023:13.18.52.3 SR1/SR2 speak
     /// about (a copy through a TYPE clause or a GR5-assumed ancestor clause is not one, so it is screened once where it is
@@ -111,25 +158,31 @@ public sealed class ClauseFacts
     internal void RecordRefusedClauseOperand(string written) => _refusedClauseOperands.Add(written);
     internal void RecordConditionAssociation(ConditionAssociation association) => _conditionAssociations.Add(association);
 
-    /// <summary>The entries that wrote a validation clause or are followed by a content-validation entry, in definition order
-    /// (<see cref="ValidationClauses"/>): filled at entry bind, read by the procedure phase, which screens every one once
-    /// (<c>ValidateBinder.ScreenClauses</c>) and by each VALIDATE statement whose operand holds the entry.</summary>
-    internal IReadOnlyList<ValidationClauses> ValidationClauseEntries => _validationClauseOrder;
+    /// <summary>The data items validation clauses describe or content-validation entries follow, in data-division order
+    /// (<see cref="ValidationClauses"/>): read by the procedure phase, which screens every one once (<c>ValidateBinder.ScreenClauses</c>), and by
+    /// each VALIDATE statement whose operand holds the item. An item a TYPE or SAME AS clause copied stands where that clause does, its
+    /// description being "coded in place" (§2023:13.18.57.4 GR1), so stage five reaches it there, "in the order in which their data description
+    /// entries are specified in the data division" (§2002:14.8.46.3 GR6e).</summary>
+    internal IReadOnlyList<ValidationClauses> ValidationClauseEntries { get; private set; } = [];
 
-    /// <summary>The validation clauses <paramref name="item"/>'s entry wrote and the content-validation entries that follow it, or null.</summary>
+    /// <summary>The same facts of the TYPE DECLARATIONS' entries, which describe no storage (§2023:13.18.58.4 GR2): no VALIDATE statement reaches
+    /// one, and what its own text decides is screened once, where it is written.</summary>
+    internal IReadOnlyList<ValidationClauses> ValidationClauseDeclarations { get; private set; } = [];
+
+    /// <summary>The validation clauses that describe <paramref name="item"/>, an entry of this source element, or null.</summary>
     internal ValidationClauses? ValidationClausesOf(DataItem item) => _validationClauses.GetValueOrDefault(item);
 
-    internal void RecordValidationClauses(ValidationClauses clauses)
+    /// <summary>Settle both lists from the composed forest, once every TYPE and SAME AS clause is expanded (<c>ExpandTypesPass</c>).</summary>
+    internal void SettleValidationClauses(IEnumerable<DataItem> composedForest)
     {
-        _validationClauses[clauses.Item] = clauses;
-        _validationClauseOrder.Add(clauses);
-    }
-
-    /// <summary>Record a content-validation entry on its conditional variable <paramref name="variable"/>. The variable's own entry is bound
-    /// before it (a level-88 entry follows the entry it is associated with), so its clauses are recorded already or not at all.</summary>
-    internal void RecordContentEntry(DataItem variable, ContentValidationEntry entry)
-    {
-        if (ValidationClausesOf(variable) is not { } clauses) RecordValidationClauses(clauses = new ValidationClauses(variable, null, null, null));
-        clauses.ContentEntries.Add(entry);
+        List<ValidationClauses> entries = [], declarations = [];
+        foreach (var item in composedForest)
+            if (item.Validation is { } clauses)
+            {
+                (DataBinder.InTypeDeclaration(item) ? declarations : entries).Add(clauses);
+                _validationClauses.Add(item, clauses);
+            }
+        ValidationClauseEntries = entries;
+        ValidationClauseDeclarations = declarations;
     }
 }

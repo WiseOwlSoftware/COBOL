@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.3.3-8",
+ "rule-digest": "1f8e2d01edf4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#PtrBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.3.3-8",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.9.3.3-8 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Without INITIALIZED, ALLOCATE with arithmetic-expression-1 leaves the content undefined, so any content conforms (§2014:14.9.3.3 GR8). The address and the INITIALIZED content are other rules of the clause."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.20.2-1",
+ "rule-digest": "1e6262d913b9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindInitiate",
+ "test-ref": "conformance:cases/14.9.21-INITIATE/SR-14_9_21_3-1; conformance:cases/14.8.20@2002-INITIATE-STATEMENT/g2-initiate-not-a-report; conformance:cases/14.8.20@2002-INITIATE-STATEMENT/g2_initiate_active_state",
+ "notes": "Arms: an RD name is accepted; a non-report name is refused (g2-initiate-not-a-report, COBOL1757, run at 2014; header refuse-at 2002 only)."
+}

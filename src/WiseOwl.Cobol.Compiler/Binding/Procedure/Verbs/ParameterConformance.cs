@@ -100,6 +100,21 @@ internal enum BitAlignmentStatement
 /// <param name="WholeRefMod">The length of a reference modification shall be a literal too.</param>
 internal readonly record struct BitAlignmentRule(string Clause, string AlignmentClause, bool WholeRefMod)
 {
+    /// <summary>What a subscript or a leftmost position shall be, for a message.</summary>
+    internal string Positions => WholeRefMod
+        ? "shall consist of only fixed-point numeric literals or arithmetic expressions of such literals without exponentiation"
+        : "shall consist of only fixed-point numeric literals or arithmetic expressions of numeric literals without exponentiation "
+            + "whose result is a positive integer";
+
+    /// <summary>Whether the rule admits <paramref name="position"/>, one it covers. The whole form asks "only fixed-point numeric literals or
+    /// arithmetic expressions in which all operands are fixed-point numeric literals and the exponentiation operator is not
+    /// specified" (§2014:14.9.4.2 SR6), and so admits an expression whose value is no integer, which is the subscript's own rule to judge.
+    /// The narrowed form of COBOL-2023 asks "only fixed-point numeric literals or arithmetic expressions whose result is a positive integer,
+    /// in which all operands are numeric literals and in which the exponentiation operator is not specified" (§2023:14.9.4.3 SR6).</summary>
+    internal bool Admits(Position position) => position.LiteralOperands is { } operands
+        && (WholeRefMod ? operands == LiteralOperands.FixedPoint
+            : position is PositionConstant or PositionWideConstant || position.IsPositiveInteger != false);
+
     /// <summary>The rule <paramref name="statement"/> states in the edition of <paramref name="year"/> (a bit item exists
     /// from COBOL 2002; 1985 reads the 2002 form).</summary>
     internal static BitAlignmentRule For(BitAlignmentStatement statement, int year)
@@ -310,19 +325,23 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// latitude — "the same length"), §2023:14.8.3.3's elementary identity and its "Additionally" 4) / 5) ANY LENGTH
     /// rules.</item>
     /// </list>
+    /// ⛔ THE RECEIVING ITEM IS THE PLACE THE STATEMENT NAMES, never the item it windows (kb/Work PB8110): a reference-modified
+    /// receiver is the unique data item §2023:8.4.3.3.4 GR5 creates, of its own length and with no PICTURE clause, so it takes a
+    /// group of its length (§2023:14.8.3.2; a bit or national group, "Additionally" 2) / 3)) and no other elementary item
+    /// (docs/conformance D-RM1), and a level-66 alias has the renamed item's description (§2023:13.18.45.4 GR1).
     /// A function-identifier asks nothing: its result temporary IS a clone of the RETURNING item (§2023:8.4.3.2.4 GR1), so
     /// the pair conforms by construction. Null when conformant, or when <see cref="ChecksConformance"/> is off.</summary>
-    internal string? ReturningConformanceReason(DataItem activated, DataItem receiving,
+    internal string? ReturningConformanceReason(DataItem activated, Place receiving,
         ObjectRefDescriptor? invokedWith = null) =>
         ChecksConformance ? ReturningConformanceViolation(activated, receiving, invokedWith) : null;
 
     /// <summary>The §2023:14.8.3 relation <see cref="ReturningConformanceReason"/> reports, asked whatever the §2023:4.2.2 suboption says:
     /// what the activation's delivery depends on (an INVOKE whose returning items match under §2023:9.3.6 rule 7 but do not conform
     /// delivers by that rule's MOVE, kb/Work PB7521), not a diagnostic. Null when conformant.</summary>
-    internal string? ReturningConformanceViolation(DataItem activated, DataItem receiving, ObjectRefDescriptor? invokedWith = null)
+    internal string? ReturningConformanceViolation(DataItem activated, Place receiving, ObjectRefDescriptor? invokedWith = null)
     {
         if (activated.Pic is { Category: PicCategory.ObjectReference } sendPic
-            && receiving.Pic is { Category: PicCategory.ObjectReference } recvPic)
+            && receiving.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } recvPic)
             return host.OoClasses is { } classes
                 ? WiseOwl.Cobol.Compiler.Oo.OoConformance.ObjectRefAssignmentMismatch(classes,
                     WiseOwl.Cobol.Compiler.Oo.OoConformance.ReturningSender(
@@ -337,9 +356,15 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         // groups, §2023:14.8.3.3's elementary identity and its "Additionally" 4) / 5) ANY LENGTH rules.
         if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(activated, host.OoClasses, ctx.Edition.Edition) is not { } sending)
             return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(activated, "returning item");
-        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.Of(receiving, host.OoClasses, ctx.Edition.Edition) is not { } receivingItem)
-            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(receiving, "receiving item");
-        return ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses);
+        if (WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.OfPlace(receiving, host.OoClasses, ctx.Edition.Edition) is not { } receivingItem)
+            return WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.NoDescriptionReason(receiving.Item, "receiving item");
+        if (ReturningConformance.CallReturningViolation(receivingItem, sending, Clauses) is not { } why) return null;
+        return receiving is RefModPlace && !activated.IsGroup
+            ? $"{why} — a reference-modified item has no PICTURE clause ("
+              + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.3.3 GR6", "§2023:8.4.3.3.4 GR6", y2014: "§2014:8.4.2.3.3 GR6")
+              + "), so it receives only a group item of its length; receive the result in an item described as the returning item is "
+              + "and MOVE it, or describe the returning item as a group"
+            : why;
     }
 
     /// <summary>The CALL lane's twin of <see cref="CheckArgument"/>'s carrier residue for the RETURNING item:
@@ -484,8 +509,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// <summary>The byte-boundary proof a bit data item passed BY REFERENCE owes — §2023:14.9.4.3 SR6/SR8 (CALL),
     /// §2023:14.9.23.3 SR12 (INVOKE) and
     /// §2023:8.4.3.2.3 SR14 (function), which state the SAME two requirements: the item is "aligned on a byte
-    /// boundary", and its subscripting and reference-modification leftmost position consist of only numeric
-    /// literals or all-literal arithmetic expressions without exponentiation. The referenced occurrence's start
+    /// boundary", and its subscripting and reference-modification leftmost position consist of only what
+    /// <see cref="BitAlignmentRule.Admits"/> admits: numeric literals, or arithmetic expressions of literals without exponentiation. The referenced occurrence's start
     /// bit is computed from the §2023:8.5.1.6.3 cursor walk (<see cref="BitLayout.StartBitWithin"/>) plus each table
     /// subscript times its element stride, plus a ref-mod's leftmost boolean position; a non-literal subscript is
     /// itself the violation. An operand shape the walk cannot model (an unmodelled overlay, an exotic carrier) is
@@ -499,19 +524,18 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     internal void ScreenBitAlignment(Place p, DiagnosticDescriptor code, string subject, BitAlignmentStatement statement)
     {
         var rule = BitAlignmentRule.For(statement, ctx.Edition.Edition.Year);
-        var start = BitStartOf(p, rule.WholeRefMod);
+        var start = BitStartOf(p, rule);
         switch (start.Fault)
         {
             case BitStartFault.NonLiteralRefMod:
                 ctx.Edition.Error(code,
                     $"{subject} '{p.Item.DisplayName}': a bit item's reference-modification "
                     + (rule.WholeRefMod ? "leftmost position and length" : "leftmost position")
-                    + $" shall consist of only fixed-point numeric literals ({EditionInfo.Designated(rule.Clause)})");
+                    + $" {rule.Positions} ({EditionInfo.Designated(rule.Clause)})");
                 return;
             case BitStartFault.NonLiteralSubscript:
                 ctx.Edition.Error(code,
-                    $"{subject} '{p.Item.DisplayName}': a bit item's subscripts shall consist of only fixed-point numeric "
-                    + $"literals or all-literal arithmetic expressions without exponentiation ({EditionInfo.Designated(rule.Clause)})");
+                    $"{subject} '{p.Item.DisplayName}': a bit item's subscripts {rule.Positions} ({EditionInfo.Designated(rule.Clause)})");
                 return;
         }
         if (start.Bits is { } bits && bits % BitLayout.BitsPerCharacter != 0)
@@ -520,20 +544,20 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
                 + $"reference shall be aligned on a byte boundary ({EditionInfo.Designated(rule.Clause)} / {rule.AlignmentClause})");
     }
 
-    /// <summary>Why <see cref="BitStartOf"/> could not give a start bit: the operand is not statically placed.</summary>
+    /// <summary>Why <see cref="BitStartOf"/> refuses the operand: a position the rule does not admit (<see cref="BitAlignmentRule.Admits"/>).</summary>
     internal enum BitStartFault
     {
         /// <summary>No fault: <see cref="BitStart.Bits"/> is the start bit, or null for a shape the walk cannot model.</summary>
         None,
-        /// <summary>A reference-modification leftmost position that is not a fixed-point numeric literal expression.</summary>
+        /// <summary>A reference-modification leftmost position, or a length, the rule does not admit.</summary>
         NonLiteralRefMod,
-        /// <summary>A subscript that is not a fixed-point numeric literal expression.</summary>
+        /// <summary>A subscript the rule does not admit.</summary>
         NonLiteralSubscript,
     }
 
     /// <summary>The static start of a bit item: <paramref name="Bits"/> from the start of its level-01 record, or null
-    /// when the chain is an unmodelled one (never rejected); <paramref name="Fault"/> when the position is not
-    /// compile-time knowable.</summary>
+    /// when the chain is an unmodelled one or an admitted position has no integer value (never rejected); <paramref name="Fault"/>
+    /// when the rule does not admit a position.</summary>
     internal readonly record struct BitStart(long? Bits, BitStartFault Fault);
 
     /// <summary>⛔ THE ONE STATIC-START WALK OF A BIT ITEM (§2023:8.5.1.6.3 cursor walk), shared by every rule that wants a
@@ -542,20 +566,19 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// <see cref="ScreenBitAlignment"/>) and the data-address-identifier §2023:8.4.3.11.3 SR4. It reports
     /// nothing; each rule words its own diagnostic.</summary>
     /// <param name="p">The operand as resolved.</param>
-    /// <param name="wholeRefMod">The rule asks the LENGTH of a reference modification to be a literal too (<see
-    /// cref="BitAlignmentRule.WholeRefMod"/>), not the leftmost position alone.</param>
-    internal static BitStart BitStartOf(Place p, bool wholeRefMod)
+    /// <param name="rule">The rule asked: which positions it admits, and whether the LENGTH of a reference modification is one of
+    /// them (<see cref="BitAlignmentRule.WholeRefMod"/>) or the leftmost position alone.</param>
+    internal static BitStart BitStartOf(Place p, BitAlignmentRule rule)
     {
-        long extra = 0;
+        long? extra = 0;
         Place core = p;
         while (core is PlaceDecorator dec)
         {
             if (core is RefModPlace rm)
             {
-                if (rm.Start.ConstantValue is not { } s0
-                    || (wholeRefMod && rm.Length is { ConstantValue: null }))
+                if (!rule.Admits(rm.Start) || (rule.WholeRefMod && rm.Length is { } length && !rule.Admits(length)))
                     return new BitStart(null, BitStartFault.NonLiteralRefMod);
-                extra += s0 - 1;
+                extra += rm.Start.ConstantValue - 1;
             }
             core = dec.Inner;
         }
@@ -571,10 +594,10 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         // occurrence's start. A BASED class's runtime displacement is whole bytes and cannot move the answer.
         if (core is RedefViewPlace { Bit: { } bw, ViewItem.Class: { } viewCls })
         {
-            if (bw.ClassRelative.ConstantValue is not { } rel) return new BitStart(null, BitStartFault.NonLiteralSubscript);
-            return RecordBitOffset(viewCls.Canonical) is not { } canon
-                ? new BitStart(null, BitStartFault.None)   // an unmodelled chain — never reject
-                : new BitStart(canon + rel + extra, BitStartFault.None);
+            if (bw.ClassRelative is PositionOffset { Terms: var terms } ? !terms.All(t => rule.Admits(t.Index)) : bw.ClassRelative.ConstantValue is null)
+                return new BitStart(null, BitStartFault.NonLiteralSubscript);
+            // an unmodelled chain has no start bit — never reject
+            return new BitStart(BitLayout.StartBitInRecord(viewCls.Canonical) + bw.ClassRelative.ConstantValue + extra, BitStartFault.None);
         }
         AccessPath? path = core switch { MemberPlace mp => mp.Path, DynTablePlace dp => dp.Path, _ => null };
         if (path is null) return new BitStart(null, BitStartFault.None);
@@ -586,7 +609,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             if (seg is FixedTableSegment ft) subs.Enqueue(ft.OneBasedIndex);
             else if (seg is DynTableSegment dt) subs.Enqueue(dt.OneBasedIndex);
         }
-        long bit = 0;
+        long? bit = 0;
         for (int i = 0; i < chain.Count; i++)
         {
             if (i > 0)
@@ -598,27 +621,13 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             bool tabled = chain[i].Occurs is not null || chain[i].IsDynamicTable || chain[i].OccursSpec is not null;
             if (tabled && subs.Count > 0)
             {
-                if (subs.Dequeue().ConstantValue is not { } k) return new BitStart(null, BitStartFault.NonLiteralSubscript);
-                bit = RecordLayout.Plus(bit, RecordLayout.Product(k - 1, BitLayout.StrideBits(chain[i])));   // a SUBSCRIPT stride — ALIGNED strides whole bytes (§2023:13.18.1.4 GR2)
+                var subscript = subs.Dequeue();
+                if (!rule.Admits(subscript)) return new BitStart(null, BitStartFault.NonLiteralSubscript);
+                bit = bit is { } at && subscript.ConstantValue is { } k
+                    ? RecordLayout.Plus(at, RecordLayout.Product(k - 1, BitLayout.StrideBits(chain[i])))   // a SUBSCRIPT stride — ALIGNED strides whole bytes (§2023:13.18.1.4 GR2)
+                    : null;
             }
         }
         return new BitStart(bit + extra, BitStartFault.None);
-    }
-
-    /// <summary>The start bit of <paramref name="item"/> within its level-01 record — the §2023:8.5.1.6.3 cursor walk
-    /// (<see cref="BitLayout.StartBitWithin"/>) summed over its parent chain, with every OCCURS level at its
-    /// FIRST occurrence; null when a link of the chain is unmodelled. Used for a REDEFINES class's canonical,
-    /// whose ancestors carry no OCCURS: a class whose backing sits inside a table has no place
-    /// the resolver can build.</summary>
-    private static long? RecordBitOffset(DataItem item)
-    {
-        long bit = 0;
-        for (var d = item; d.Parent is { } parent; d = parent)
-        {
-            int within = BitLayout.StartBitWithin(parent, d);
-            if (within < 0) return null;
-            bit += within;
-        }
-        return bit;
     }
 }

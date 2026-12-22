@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// <summary>
 /// The compile-time NUMERIC VALUE CARRIER: every numeric compile-time value — a numeric literal, a
 /// compilation-variable or constant-name value, an intermediate or final result of a §2023:7.3.6 compile-time arithmetic
-/// expression — is a <see cref="CobolDec"/>, an exact significand × 10^exponent with the SDIDI's 34-digit precision
-/// and decimal128 range (ISO §2023:8.8.1.5.2). The carrier is NOT an arithmetic mode: it holds every valid fixed-point
-/// literal (at most 31 digits, §2023:8.3.3.3.2) exactly, and every value either mode of <see cref="CompileTimeArithmetic"/>
+/// expression — is a <see cref="CobolDec"/>, an exact significand × 10^exponent within the decimal128 range
+/// (ISO §2023:8.8.1.5.2). The carrier is NOT an arithmetic mode: it holds every valid literal (at most 31 digits fixed-point,
+/// §2023:8.3.3.3.2, and 36 in a floating-point significand, §2023:8.3.3.3.3 SR2) exactly, and every value either mode of <see cref="CompileTimeArithmetic"/>
 /// produces, so a single literal (§2023:7.3.11.4 GR5 — "treated as a literal, not as an arithmetic-expression") keeps its
 /// value whatever the edition's arithmetic mode is, and only a value that ENTERS an arithmetic expression meets the
 /// mode's own range (<see cref="CompileTimeArithmetic.Enter"/>).
@@ -20,19 +20,20 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// </summary>
 public static class CtNumeric
 {
-    /// <summary>The carrier value of a canonical (dot-decimal) numeric literal of either form, through the ONE exact
-    /// literal parser (<see cref="NumericLiteral.TryParseExact"/>) and the SDIDI's one rounding funnel. Exact for
-    /// every significand of at most 34 digits — every fixed-point literal; only a 35- or 36-digit floating-point
-    /// significand (§2023:8.3.3.3.3) rounds, and such a literal reaches the carrier only as a constant entry's sole
-    /// operand, whose value is carried by its TEXT. False when the text is not a numeric literal or its value lies
-    /// outside the decimal128 range (§2023:8.8.1.5.2 GR2).</summary>
+    /// <summary>⛔ THE ONE compile-time value of a canonical (dot-decimal) numeric literal of either form, through the ONE literal
+    /// parser (<see cref="NumericLiteral.TryParseExact"/>): EXACT for every literal the editions admit, the 31 digits of a fixed-point one
+    /// (§2023:8.3.3.3.2) and the 36 of a floating-point significand (§2023:8.3.3.3.3 SR2) alike, so a rule that compares literals
+    /// compares their values. A value that enters an arithmetic expression is rounded there, by the edition's mode
+    /// (<see cref="CompileTimeArithmetic.Enter"/>), never here. False when the text is not a numeric literal or its value lies
+    /// outside the decimal128 range (§2023:8.8.1.5.2 GR2), which the SDIDI's rounding funnel answers.</summary>
     public static bool TryParseLiteral(string canonicalText, out CobolDec value)
     {
         value = default;
         if (!NumericLiteral.TryParseExact(canonicalText, out var sig, out int exp10)) return false;
         try
         {
-            value = CobolDec.FromParsed(sig, exp10, CobolRounding.NearestEven);
+            CobolDec.FromParsed(sig, exp10, CobolRounding.NearestEven);
+            value = CobolDec.From(sig, -exp10);
             return true;
         }
         catch (CobolSizeError)

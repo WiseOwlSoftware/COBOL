@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.4.4.2-1",
+ "rule-digest": "0cda1e9f25c3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "test-ref": "conformance:cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-1; conformance:cases/13.4.5-File-description/w73b-pb1237-fd-sd-without-select",
+ "notes": "§2014:13.4.4.2 SR1. An FD whose file-name has no file control entry is refused (the placed refusal, FD alone; w73b-pb1237-fd-sd-without-select holds an FD and an SD violation under one code)."
+}

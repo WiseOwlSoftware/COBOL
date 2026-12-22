@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-1",
+ "rule-digest": "48ea7f940950",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.8.21@2002-INSPECT-STATEMENT/g2-inspect-length-and-scan",
+ "notes": "§2014:14.9.21.3 GR1. The S1 leg (group holding its own DEPENDING ON item, format 3) prints [5BBBBB] instead of [5BBAAA] if the maximum receiving length were used."
+}

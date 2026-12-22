@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.3.2-1",
+ "rule-digest": "fda715f89870",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Fold; src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Classify",
+ "test-ref": "conformance:cases/8.8.3@2014-Concatenation-expressions/2014-SR-8_8_3_2-1; conformance:cases/_unassigned/pb1627_all_literal_concat_operands; conformance:cases/8.8.3-Concatenation-expressions/concat_class_mismatch; conformance:cases/8.8.3-Concatenation-expressions/pb1406_concat_word_operands; conformance:cases/8.8.3-Concatenation-expressions/literal_concat; conformance:cases/8.8.3@2014-Concatenation-expressions/2014-SR-8_8_3_2-1-2",
+ "notes": "§2014:8.8.3.2 SR1. Operands of one class (alphanumeric, boolean, national) accepted: literal_concat. Mixed classes refused: concat_class_mismatch and the placed boolean-with-alphanumeric refusal (COBOL1540). Neither literal a figurative constant beginning with ALL: the placed refusal (COBOL1541); ALL applied to a whole concatenation is accepted: pb1627 (T4). Figurative operands without ALL: pb1406."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.6.3-2",
+ "rule-digest": "877a056e5d09",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#SignNode; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#IsFormat2FloatSign",
+ "test-ref": "conformance:cases/8.8.4.7-Simple-sign-condition/pb1471_sign_condition_float_partition; conformance:cases/8.8.4.7-Simple-sign-condition/l1c32_sign_condition_format2",
+ "notes": "§2014:8.8.4.1.6.3 GR2: POSITIVE and NEGATIVE read the sign of the content (negative zero, NaN) and ZERO ignores it. A numeric-value test would change those lines."
+}

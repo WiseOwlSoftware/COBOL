@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.49.2-3",
+ "rule-digest": "0c1bcac74fa2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandSameAsEntry",
+ "test-ref": "conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/2002-SR-13_16_47_2-3; conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/g2-same-as-cycle-subject; conformance:cases/13.18.49-SAME-AS/pb1302-same-as-cycle-through-subordinate; conformance:cases/13.18.49-SAME-AS/SR-13_18_49_3-3",
+ "notes": "§2014:13.18.49.2 SR3. Reference to a containing group, mutual reference to the subject, and an indirect one through a subordinate entry are each refused (COBOL1557); an acyclic group copy is accepted."
+}

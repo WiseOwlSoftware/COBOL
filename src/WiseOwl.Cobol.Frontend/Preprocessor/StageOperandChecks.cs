@@ -36,8 +36,8 @@ public static class StageOperandChecks
     {
         [nameof(TurnDirectiveProcessor)] = (_, operand, dialectLevel, bag, loc) =>
             TurnDirectiveProcessor.CheckOperand(operand, dialectLevel, bag, loc),
-        [nameof(FlagDirectiveProcessor)] = (word, operand, _, bag, loc) =>
-            FlagDirectiveProcessor.CheckOperand(word, operand, bag, loc),
+        [nameof(FlagDirectiveProcessor)] = (word, operand, dialectLevel, bag, loc) =>
+            FlagDirectiveProcessor.CheckOperand(word, operand, EditionInfo.Of(dialectLevel), bag, loc),
         [nameof(CobolWordsDirectiveProcessor)] = (_, operand, _, bag, loc) =>
             CobolWordsDirectiveProcessor.CheckOperand(operand, bag, loc),
     };

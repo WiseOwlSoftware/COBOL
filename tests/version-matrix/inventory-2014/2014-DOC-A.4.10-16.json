@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-16",
+ "rule-digest": "ce8245dfb43f",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-16; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSourceOperand",
+ "test-ref": "conformance:cases/13.18.53-SOURCE/pb1294_report_rolled_unprintable_source; conformance:cases/13.18.53-SOURCE/pb1294_report_rolled_totals; conformance:cases/13.18.53-SOURCE/pb852_report_source_expression; conformance:cases/13.18.54-SUM/pb1294_report_rolled_repeating",
+ "notes": "§2014:A.4.10 item 16. Claimed. SOURCE clause: identifiers (pb1294 cases), arithmetic expression and ROUNDED (pb852) and several operands (pb1294_report_rolled_repeating)."
+}

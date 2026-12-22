@@ -27,7 +27,7 @@ using Core = CobolParserCore;
 /// Argument evaluation order (§2023:8.4.3.2.4 GR2 — left to right, nested function-identifiers allowed): a nested
 /// call registers while its consumer's arguments bind, so it precedes the consumer in the sequence, and an
 /// EARLIER argument that only reads state is stored into an intermediate result item before a later argument's
-/// activation can change it (<see cref="ArgumentOrder"/>). A hoist is EXACT only where the reference is unconditionally
+/// activation can change it (<see cref="OperandOrder"/>). A hoist is EXACT only where the reference is unconditionally
 /// evaluated exactly once per statement execution; every conditionally- or repeatedly-evaluated CONDITION
 /// window (a PERFORM UNTIL/VARYING UNTIL condition, a SEARCH WHEN, an EVALUATE object term, a non-first
 /// AND/OR operand) instead drains its suffix into a per-evaluation <see cref="BoundUdfEvaluated"/> wrapper
@@ -84,14 +84,19 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
                 $"FUNCTION {name.ToUpperInvariant()} is declared in the REPOSITORY paragraph but the compilation "
                 + "group contains neither a FUNCTION-ID definition specified BEFORE this source element nor a "
-                + "FUNCTION-ID … IS PROTOTYPE for it (ISO §2023:12.3.8.4 GR11 a) / b): a definition that follows this "
-                + "element is not \"specified previously\") — declare a function prototype (ISO §2023:11.5 / §2023:12.3.8.3 "
-                + "SR10) so its signature is available for a separately-compiled or later target, or place the "
+                + $"FUNCTION-ID … IS PROTOTYPE for it ({FunctionDetailsRule}: a definition that follows this "
+                + "element is not \"specified previously\") — declare a function prototype "
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:11.4 / §2002:12.2.7.2 SR10", "§2023:11.5 / §2023:12.3.8.3 SR10",
+                    y2014: "§2014:11.5 / §2014:12.3.7.2 SR10")}) so its signature is available for a separately-compiled or later target, or place the "
                 + "definition ahead of this element");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
         return UdfActivate(name, fn, argCtxs, pointer: null);
     }
+
+    /// <summary>The rule that says where a function's details come from: a definition specified previously, then a prototype.</summary>
+    private string FunctionDetailsRule => ctx.Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.3 GR11a / §2002:12.2.7.3 GR11b",
+        "§2023:12.3.8.4 GR11a / §2023:12.3.8.4 GR11b", y2014: "§2014:12.3.7.3 GR11a / §2014:12.3.7.3 GR11b");
 
     /// <summary>Bind one function-identifier written with FUNCTION-POINTER-NAME-1 (ISO §2023:8.4.3.2). §2023:8.4.3.2.4 GR4: "the function prototype specified in the TO
     /// phrase of the USAGE clause in the definition of function-pointer-name-1 is used to determine the
@@ -120,9 +125,9 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
                 $"FUNCTION {name.ToUpperInvariant()}: function-pointer '{name}' is restricted to function-prototype "
                 + $"'{proto.ToUpperInvariant()}', but the compilation group contains neither a FUNCTION-ID "
-                + "definition specified before this source element nor a FUNCTION-ID … IS PROTOTYPE for it (ISO "
-                + "§2023:12.3.8.4 GR11 a) / b)) — the prototype supplies the characteristics of the activated function "
-                + "(ISO §2023:8.4.3.2.4 GR4) and the result's description (GR1)");
+                + $"definition specified before this source element nor a FUNCTION-ID … IS PROTOTYPE for it ({FunctionDetailsRule}) "
+                + "— the prototype supplies the characteristics of the activated function "
+                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.2.3 GR4", "§2023:8.4.3.2.4 GR4")}) and the result's description");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
         return UdfActivate(name, fn, argCtxs, new BoundFieldOperand(pointer));
@@ -150,10 +155,10 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} RETURNING");
         }
 
-        // ⛔ THE RESULT TEMPORARY HAS NO CATEGORY RESTRICTION (§2023:8.4.3.2.4 GR1 — the temp's "description, class, and
-        // category" ARE the RETURNING item's; §2023:14.2.2 SR5 places NO category restriction on a function's RETURNING
-        // item). Every category the data model can describe — fixed-point and floating-point
-        // numeric, alphanumeric/alphabetic, numeric-edited, national, boolean, index, data pointer, object
+        // ⛔ THE RESULT TEMPORARY HAS NO CATEGORY RESTRICTION OF ITS OWN (§2023:8.4.3.2.4 GR1 — the temp's "description, class,
+        // and category" ARE the RETURNING item's). The one category a function cannot return, index (§2023:13.18.60.3 SR10), is
+        // refused at the function's own header (ProcedureHeaderScreen.ReturningIndexItem), not here. Every category the data model can describe — fixed-point and floating-point
+        // numeric, alphanumeric/alphabetic, numeric-edited, national, boolean, data pointer, object
         // reference, and a group of any shape (character image, binary / packed / float leaves, strongly typed,
         // internal REDEFINES, variable length) — is carried: the temp clones the full description, every operand
         // chokepoint maps the read to a BoundFieldOperand (category drives MOVE Table-16 legality, relation class
@@ -171,8 +176,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.4.3.2.3 SR9 below where the formal is known.
         // ⛔ §2023:8.4.3.2.4 GR2 — the arguments evaluate "individually in the order specified in the list of arguments, from
         // left to right": the window records each operand and the pre-ops it registered, and Freeze below stores an
-        // earlier argument's value before a later argument's activation can change it (ArgumentOrder).
-        using var order = host.ArgOrder.Open();
+        // earlier argument's value before a later argument's activation can change it (OperandOrder).
+        using var order = host.OperandOrder.Open();
         var operands = new List<BoundOperand?>();
         foreach (var a in argCtxs)
             operands.Add(a.OMITTED() is not null ? null : host.Intrinsic.BindArgOperand(a, activationArgument: true));

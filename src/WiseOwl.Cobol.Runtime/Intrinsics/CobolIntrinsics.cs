@@ -62,7 +62,7 @@ public static partial class CobolIntrinsics
     {
         if (fractional)
             Exceptions.ExceptionState.ArgumentError(
-                $"the intrinsic integer argument {shown()} is not an integer ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3 type 6")} — an integer "
+                $"the intrinsic integer argument {shown()} is not an integer ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3 AR6")} — an integer "
                 + "argument shall have an integral value; DOC-A.1-124)");
     }
 
@@ -183,7 +183,7 @@ public static partial class CobolIntrinsics
     /// which will always result in an integer value must be specified") at COBOL-85, §2023:15.3 AR6 and AR14 after it.</summary>
     private static void NotAnIntegerArgument(string function, int argument, string value) =>
         Exceptions.ExceptionState.ArgumentError($"FUNCTION {function} argument-{argument} is {value}, which is not an integer"
-            + $" ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3 AR6, AR14")})");
+            + $" ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3 AR6")})");
 
     /// <summary>The scaled-operand intake for a BOUNDED (<c>long</c>) integer argument — <see cref="IntegerArg(Int128)"/>
     /// behind the §2023:15.3 type-6 integrality test. Scale 0 needs no test and takes <see cref="IntegerArg(Int128)"/> itself.</summary>

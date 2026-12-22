@@ -233,7 +233,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
         }
         string advisory = Assert.Single(advisories);
         Assert.Contains("EC-OO-METHOD", advisory);
-        Assert.Contains("match rule 3 e))", advisory);
+        Assert.Contains("§2023:9.3.6 GRL3.3e)", advisory);
     }
 
     /// <summary>The refusal names the clause that differs, never the length §2023:14.8.2.3.2 "Additionally" d) relaxes
@@ -242,7 +242,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     public void AnAnyLengthFormalsRefusal_NamesTheClauseThatDiffers_NotTheLength()
     {
         string error = Assert.Single(TypedLaneErrors("       01 LF PIC X ANY LENGTH.", "J"));
-        string difference = error[error.IndexOf("match rule 3 e)):", StringComparison.Ordinal)..];
+        string difference = error[error.IndexOf("§2023:9.3.6 GRL3.3e):", StringComparison.Ordinal)..];
         Assert.Contains("the argument is described with JUSTIFIED and the formal parameter is not", difference);
         Assert.DoesNotContain("PICTURE", difference);
     }

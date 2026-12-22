@@ -33,7 +33,7 @@ public static class ActivationSignature
     /// usage, and its <see cref="ActivationDescription.Clauses"/> carry that picture (<c>ActivationDescriptions.Of</c>).</item>
     /// <item>An alphanumeric group carries none of rule 3's clauses, and an elementary item carries its PICTURE clause, so
     /// a group is never the same description as an elementary item, whatever their lengths; two groups are the same
-    /// description at the same length, as pair mode compared them before it asked this relation. The conformance between
+    /// description at the same length. The conformance between
     /// two interfaces states otherwise ("An alphanumeric group item that is not strongly typed is, for the purpose of
     /// conformance checking, considered to be equivalent to an elementary alphanumeric data item of the same length",
     /// §2023:9.3.8.2.3), so its askers describe such a group as that elementary item before they ask this relation
@@ -41,7 +41,8 @@ public static class ActivationSignature
     /// <item>A variable-length group's matching information is part of the method resolution signature (§2023:9.3.5.3 GR7:
     /// "If the parameter is a variable-length group, sufficient information to determine if this group would match the
     /// group is specified in the invoke statement"), so it is never the same description as a fixed-length group, and two
-    /// are the same when compatible (§2023:8.5.1.12) at the same collapsed length.</item>
+    /// are the same when compatible (§2023:8.5.1.12), with every variable-length item opposite a variable-length item, at the same
+    /// collapsed length. The conformance between two interfaces asks no length (<see cref="InterfaceDifference"/>).</item>
     /// <item>A restricted class pointer's USAGE clause carries its TO phrase, which rules 3 and 6 ("the same … USAGE
     /// clauses") compare by the prototype or type it NAMES (<see cref="ActivationDescription.Clauses"/>) — the reading the
     /// group-member arm (rule 7, §2023:8.5.3.1) and the activation rules take (docs/CONFORMANCE.md D-RP1), so an override
@@ -83,7 +84,7 @@ public static class ActivationSignature
             if (first.Shape is not ActivationShape.VariableLengthGroup || second.Shape is not ActivationShape.VariableLengthGroup)
                 return $"{Both()}: one is a variable-length group and the other is not, and a variable-length group's "
                     + $"matching information is part of the method resolution signature (ISO {clauses.VariableLengthSignature})";
-            if (ActivationClauses.VariableLengthViolation(first, second, firstRole, secondRole, clauses) is { } vlWhy) return vlWhy;
+            if (VariableLengthDifference(first, second, clauses, firstRole, secondRole) is { } vlWhy) return vlWhy;
             int firstLength = ActivationClauses.AtomsOf(first).Sum(a => a.Chars),
                 secondLength = ActivationClauses.AtomsOf(second).Sum(a => a.Chars);
             return firstLength == secondLength ? null
@@ -94,18 +95,50 @@ public static class ActivationSignature
             return first.Shape is ActivationShape.AlphanumericGroup && second.Shape is ActivationShape.AlphanumericGroup
                 ? first.Positions == second.Positions ? null
                     : $"{Both()} are groups of different lengths"
-                : $"{Both()}: a group carries none of the ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, "
-                  + "PICTURE, SIGN and USAGE clauses an elementary item is described with, so the two are not described "
+                : $"{Both()}: a group carries none of the {clauses.InterfaceClauses} "
+                  + "clauses an elementary item is described with, so the two are not described "
                   + $"the same (ISO {clauses.InterfaceConformance} rules 3 / 6)";
         // Rules 3 / 6 ask "the same ... USAGE clauses", and a class pointer's USAGE clause carries its TO phrase, compared
         // by what it NAMES (Clauses) as the activation rules' clause identity compares it (§2023:9.3.6 3 e, §2023:14.8.3.3),
         // for every asker, the prototype signature graph included.
         return first.AnyLength == second.AnyLength && ActivationClauses.SameElementaryClauses(first, second)
             ? null
-            : $"{Both()} are not described with the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, "
-              + $"PICTURE, SIGN and USAGE clauses (ISO {clauses.InterfaceConformance} rules 3 / 6)"
+            : $"{Both()} are not described with the same {Listed(first, second, clauses)} "
+              + $"clauses (ISO {clauses.InterfaceConformance} rules 3 / 6)"
               + ActivationClauses.ClauseDifference(first, second, clauses, firstRole, secondRole);
     }
+
+    /// <summary>⛔ DO TWO INTERFACES' CORRESPONDING ITEMS CONFORM (ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 and its two closing paragraphs;
+    /// §2014:9.3.8.1.2, §2002:9.3.7.1.2)? <see cref="SignatureDifference"/>, but for two variable-length groups, whose own paragraph
+    /// states the whole rule: "Variable-length groups conform if they are compatible groups, and all variable-length data items
+    /// correspond to variable-length data items". It asks no length, where the paragraph before it asks an alphanumeric group "of
+    /// the same length", and §2023:8.5.1.12.2 defines compatibility for "groups of unequal lengths", so two groups whose fixed
+    /// material after the last variable-length item differs in length conform; the parameter rules ask the same of an argument
+    /// (§2023:14.8.2.2: "shall be compatible"). The descriptions are the compiler's <c>OfInterfaceConformance</c>. Null when the two
+    /// conform.</summary>
+    public static string? InterfaceDifference(ActivationDescription first, ActivationDescription second,
+        ConformanceClauses clauses, string firstRole = "item", string secondRole = "corresponding item") =>
+        first.Shape is ActivationShape.VariableLengthGroup && second.Shape is ActivationShape.VariableLengthGroup
+            ? VariableLengthDifference(first, second, clauses, firstRole, secondRole)
+            : SignatureDifference(first, second, clauses, firstRole, secondRole);
+
+    /// <summary>The variable-length groups' sentence of §2023:9.3.8.2.3 over two such groups: compatible, and every variable-length item
+    /// opposite a variable-length item (<see cref="GroupCompatibility.UnpairedTable"/>). Null when it holds.</summary>
+    private static string? VariableLengthDifference(ActivationDescription first, ActivationDescription second,
+        ConformanceClauses clauses, string firstRole, string secondRole) =>
+        ActivationClauses.VariableLengthViolation(first, second, firstRole, secondRole, clauses)
+        ?? (GroupCompatibility.UnpairedTable(ActivationClauses.AtomsOf(first), ActivationClauses.AtomsOf(second)) is { } table
+            ? $"the dynamic-capacity table at relative byte position {table.Position} of the {(table.OnFirst ? firstRole : secondRole)} "
+              + $"({(table.OnFirst ? first : second)}) corresponds to no variable-length data item of the "
+              + $"{(table.OnFirst ? secondRole : firstRole)} ({(table.OnFirst ? second : first)}), and all variable-length data items "
+              + $"shall correspond to variable-length data items (ISO {clauses.VariableLengthConformance})"
+            : null);
+
+    /// <summary>The clauses the relation compared: the edition's list, and ALIGNED before it when both descriptions state the clause and
+    /// the list lacks it (an asker of "the same data description", whose rule lists none).</summary>
+    private static string Listed(ActivationDescription first, ActivationDescription second, ConformanceClauses clauses) =>
+        (first.Aligned != second.Aligned && first.Aligned is not AlignedIdentity.NotCompared && second.Aligned is not AlignedIdentity.NotCompared
+         && !clauses.InterfaceClauses.StartsWith("ALIGNED", StringComparison.Ordinal) ? "ALIGNED, " : "") + clauses.InterfaceClauses;
 
     /// <summary>True when the identity of two object-reference descriptions differs between the expansions of the
     /// skeleton being bound as itself (ISO §2023:9.3.8.2.4): one names a parameter-name, the two do not name one

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-22",
+ "rule-digest": "1a8ab7414a38",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass",
+ "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-22; conformance:cases/13.18.38-OCCURS/l1c20-odo-followed-by-sibling",
+ "notes": "§2014:13.18.38.2 SR22. An occurs-depending entry may be followed only by its subordinates within its record: a follower at the table's own level (l1c20-odo-followed-by-sibling) and at an outer level (placed case, COBOL0856) is refused; the control without the follower runs."
+}

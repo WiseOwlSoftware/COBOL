@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.4-8",
+ "rule-digest": "d3c1bfefaa53",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Clamp; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#CobolSizeError",
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_pow_range",
+ "notes": "§2014:14.7.4 GR8. Without the range check the UNDER=, OVER= and SATOVR= lines of pb145 would vanish. Arms: overflow and underflow of the SDIDI under a SIZE ERROR phrase: pb145."
+}

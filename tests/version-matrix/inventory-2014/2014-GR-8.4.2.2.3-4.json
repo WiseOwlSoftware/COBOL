@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.2.3-4",
+ "rule-digest": "a36f0de18693",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfBindPointerCall",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/GR-8_4_3_2_4-4; conformance:cases/8.4.3.2-Function-identifier/pb847_function_pointer_call",
+ "notes": "§2014:8.4.2.2.3 GR4. The TO prototype gives the parameters and returning description (DISPLAY FP(NUM) prints 0200 from PIC 9(4); FZ() takes no argument)."
+}

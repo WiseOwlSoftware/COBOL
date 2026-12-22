@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.20.3-3",
+ "rule-digest": "a43bbf5551f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenModeIfOpen; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportFileModeError; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeIfOpen",
+ "test-ref": "conformance:cases/14.8.20@2002-INITIATE-STATEMENT/g2-initiate-file-mode",
+ "notes": "Arms: a connector that is not open sets EC-REPORT-FILE-MODE and takes no action (PC1=7, TERMINATE inactive); OUTPUT and EXTEND permitted (PC2=1, PC3=1). Input and I-O modes are unreachable: OPEN with INPUT or I-O of a report file is forbidden (§2014:14.9.26.2)."
+}

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -30,15 +31,29 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// a leaf operand via <see cref="BindBoolOperandValue"/>; B-NOT with the ALL-fold (§2023:8.3.3.6.4 — ALL is
     /// positionless, so flip the pattern); a binary op via <see cref="MakeBoolBinary"/> (rule 4 — not both operands
     /// ALL); and a shift via <see cref="BindBoolShiftSuffix"/> (rule 5).</summary>
-    internal BoundBoolExpr BindBoolExpr(Core.BooleanExpressionContext ctx) =>
-        BooleanExpressionResolver.Resolve<BoundBoolExpr>(
+    internal BoundBoolExpr BindBoolExpr(Core.BooleanExpressionContext ctx)
+    {
+        // The operands and the shift counts are evaluated left to right (§2023:14.6.4 GR7), whatever order the operations take them in: they are
+        // bound first, as written, and the resolver combines them (OperandOrder.Sequence).
+        var order = host.OperandOrder.Operands();
+        var leaves = new Dictionary<Core.ValueOperandContext, BoundBoolExpr>();
+        var counts = new Dictionary<Core.BooleanShiftSuffixContext, BoundExpr>();
+        void Bind(Antlr4.Runtime.Tree.IParseTree node)
+        {
+            if (node is Core.ValueOperandContext leaf) leaves[leaf] = order.Boolean(() => BindBoolOperandValue(leaf));
+            else if (node is Core.BooleanShiftSuffixContext shift) counts[shift] = order.Expr(() => host.Expr.BindExpr(shift.arithmeticExpression()));
+            else for (int i = 0; i < node.ChildCount; i++) Bind(node.GetChild(i));
+        }
+        Bind(ctx);
+        return BooleanExpressionResolver.Resolve<BoundBoolExpr>(
             ctx,
-            leaf: BindBoolOperandValue,
+            leaf: leaf => order.Of(leaves[leaf]),
             // The fold CLEARS IsAllLiteral: `B-NOT ALL B"1"` does not "consist solely of the ALL literal"
             // and is not itself the first operand rule 5 names.
             not: inner => inner is BoundBoolAll all ? new BoundBoolAll(FlipBits(all.Bits)) : new BoundBoolNot(inner),
             binary: MakeBoolBinary,
-            shift: BindBoolShiftSuffix);
+            shift: (operand, suffix) => BindBoolShiftSuffix(operand, suffix, counts[suffix], order.Of(counts[suffix])));
+    }
 
     /// <summary>Apply one boolean shift suffix (<c>(B-SHIFT-L|R|LC|RC) integer</c>) to <paramref name="operand"/>
     /// (ISO §2023:8.8.2 GR8, COBOL-2023). Rule 5 has two halves: the first operand shall not be the figurative ALL
@@ -49,7 +64,9 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// is <see cref="ArithmeticFormationRules.ShiftCountNotSoleOperand"/>'s, reported by ExpressionFormationPass
     /// (COBOL1719); a malformed count is not asked the integer question too, so it draws one diagnostic. The 2023
     /// introduction is gated in the VersionConformancePass parse arm, so there is no binder-side edition gate here.</summary>
-    private BoundBoolExpr BindBoolShiftSuffix(BoundBoolExpr operand, Core.BooleanShiftSuffixContext suf)
+    /// <param name="count">The second operand as written, which the rules are asked of.</param>
+    /// <param name="heldCount">The second operand as the shift reads it (<see cref="OperandOrder.Sequence.Of{T}"/>).</param>
+    private BoundBoolExpr BindBoolShiftSuffix(BoundBoolExpr operand, Core.BooleanShiftSuffixContext suf, BoundExpr count, BoundExpr heldCount)
     {
         var kind = suf.B_SHIFT_LC() is not null ? BoolShiftKind.LeftCircular
                  : suf.B_SHIFT_RC() is not null ? BoolShiftKind.RightCircular
@@ -58,7 +75,6 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         if (operand is BoundBoolAll { IsAllLiteral: true })   // NOT figurative ZERO — a disjoint §2023:8.8.2 operand
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "the first operand of a boolean shift operation shall not be the "
                 + "figurative constant ALL literal (ISO §2023:8.8.2 SR5)");
-        var count = host.Expr.BindExpr(suf.arithmeticExpression());
         if (count is not BoundExprError && ArithmeticFormationRules.ShiftCountNotSoleOperand(suf) is null
             && !IntrinsicResultType.IsIntegerOperand(count))
             ctx.Edition.Error(DiagnosticCatalog.BooleanShiftCountNotInteger, $"the second operand of a boolean shift operation shall be an integer "
@@ -66,7 +82,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
                 + "is an integer literal (no decimal point, §2023:8.3.3.3.2), an integer data item, or an integer-type "
                 + "function (ISO §2023:5.5 2); a numeric function is not one even when its value is integral, "
                 + "§2023:8.4.3.2.3 SR11)");
-        return new BoundBoolShift(operand, kind, count);
+        return new BoundBoolShift(operand, kind, heldCount);
     }
 
     /// <summary>Rule 4 (§2023:8.8.2 :9364): both operands of a binary boolean op shall not both be ALL "literal".</summary>
@@ -150,6 +166,8 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             if (alias?.Constant is { Category: PicCategory.Boolean } boolConstant) return new BoundBoolLiteral(boolConstant.Text);
             if (alias is null)
             {
+                // A function-identifier written without the word FUNCTION (§2023:8.4.3.2.3 SR2).
+                if (host.Intrinsic.KeywordOmittedFunction(dref) is { } keywordOmitted) return BooleanFunctionOperand(keywordOmitted, dref);
                 // The resolver's own answer when it built no place — never the 1511 default below,
                 // which would tell a user whose name was undefined (already COBOL1639) that it was "not a boolean operand".
                 if (host.Expr.ResolveSending(dref) is var r && r.Place is not { } p) return r.BoolError(ctx.Edition);
@@ -168,21 +186,24 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         // data item": a function-identifier IS an identifier (§2023:8.4.3.1.2) referencing a temporary data item
         // (§2023:8.4.3.2.4 GR1) whose category is the function's type (§2023:15.13.1 BOOLEAN-OF-INTEGER); it
         // must not fall to the 1511 default below, "not a valid boolean operand", on legal source.
-        if (SoleOperand.FunctionCall(expr) is { } fc)
-        {
-            var bound = host.Intrinsic.BindIntrinsic(fc);
-            if (bound is BoundIntrinsicCall { ResultCategory: PicCategory.Boolean } bic) return new BoundBoolCall(bic);
-            // A USER-DEFINED function is the same identifier: §2023:8.4.3.2.4 GR1 gives its temporary the description,
-            // class and category of the RETURNING item, so a boolean RETURNING item is a boolean data item here
-            // exactly as a declared one is.
-            if (bound is BoundNumRef { Place: var resultTemp } && resultTemp.Item.OperandPic?.Category is PicCategory.Boolean)
-                return new BoundBoolRef(resultTemp);
-            if (bound is BoundExprError err) return BoundFailure.Carry<BoundBoolError>(err.Feature, err.IsUnbuilt);   // already loud
-            ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"operand '{WrittenSource.Of(fc)}' in a boolean expression is not a "
-                + "boolean function — its result is not class boolean (ISO §2023:8.8.2 — boolean operands only)");
-            return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"non-boolean function operand '{WrittenSource.Of(fc)}'");
-        }
+        if (SoleOperand.FunctionCall(expr) is { } fc) return BooleanFunctionOperand(host.Intrinsic.BindIntrinsic(fc), fc);
         return null;
+    }
+
+    /// <summary>The boolean operand a bound function-identifier is, whichever way it was written: a function whose result is not class
+    /// boolean is COBOL1511.</summary>
+    private BoundBoolExpr BooleanFunctionOperand(BoundExpr bound, ParserRuleContext written)
+    {
+        if (bound is BoundIntrinsicCall { ResultCategory: PicCategory.Boolean } bic) return new BoundBoolCall(bic);
+        // A USER-DEFINED function is the same identifier: §2023:8.4.3.2.4 GR1 gives its temporary the description,
+        // class and category of the RETURNING item, so a boolean RETURNING item is a boolean data item here
+        // exactly as a declared one is.
+        if (bound is BoundNumRef { Place: var resultTemp } && resultTemp.Item.OperandPic?.Category is PicCategory.Boolean)
+            return new BoundBoolRef(resultTemp);
+        if (bound is BoundExprError err) return BoundFailure.Carry<BoundBoolError>(err.Feature, err.IsUnbuilt);   // already loud
+        ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"operand '{WrittenSource.Of(written)}' in a boolean expression is not a "
+            + "boolean function — its result is not class boolean (ISO §2023:8.8.2 — boolean operands only)");
+        return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"non-boolean function operand '{WrittenSource.Of(written)}'");
     }
 
     /// <summary>True when a <c>comparisonOperand</c> / <c>valueOperand</c> is a BOOLEAN-valued operand — a
@@ -219,6 +240,8 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         if (SoleOperand.Unparenthesized(whole) is not { } sole) return false;
         if (SoleOperand.DataRef(sole) is { } kref && host.Expr.LiteralAliasOf(kref) is { } kalias)
             return kalias.Constant is { Category: PicCategory.Boolean };
+        if (SoleOperand.DataRef(sole) is { } omitted && host.Intrinsic.IsKeywordOmittedFunction(omitted))
+            return IsBooleanFunction(omitted.cobolWord().Start);   // §2023:8.4.3.2.3 SR2
         if (SoleOperand.DataRef(sole) is { } dref
             && ctx.Refs.Probe(dref) is { } p)   // Probe — a predicate is diagnostic-free (R30)
             // ProbeResult.OperandCategory IS the one category reader for a probed reference: §2023:8.4.3.3.4 GR6 for a ref-modified reference, else DataItem.OperandPic, so a bit group
@@ -229,7 +252,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             return p.OperandCategory is PicCategory.Boolean;
         // A sole FUNCTION-keyword reference whose result is boolean, through the enclosing parentheses like the arms
         // above (§2023:8.8.2: "a boolean expression enclosed in parentheses").
-        return SoleOperand.FunctionCall(sole) is { } sfc && IsBooleanFunction(sfc);
+        return SoleOperand.FunctionCall(sole)?.functionName() is { } fn && IsBooleanFunction(fn.Start);
     }
 
     /// <summary>True when a function-identifier's result is boolean, asked diagnostic-free in the bind path's own
@@ -242,12 +265,12 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// directive removed as null, so a boolean user function named by an UNDEFINE'd word would bind as a function but not
     /// be routed as a boolean operand (`IF FUNCTION SUM(3)` refused as "a function reference" while the relation form
     /// compiled); and looking the written text up in the catalog misses a SUBSTITUTE'd name.
-    /// <c>IntrinsicBinder.SignatureOf(FunctionCallContext)</c> and <see cref="FunctionWord.Canonical"/> are the
+    /// <c>IntrinsicBinder.SignatureOf(IToken)</c> and <see cref="FunctionWord.Canonical"/> are the
     /// bind path's own readings.</para></summary>
-    private bool IsBooleanFunction(Core.FunctionCallContext sfc) =>
-        host.Intrinsic.SignatureOf(sfc)?.Returning is { } returning
+    private bool IsBooleanFunction(IToken written) =>
+        host.Intrinsic.SignatureOf(written)?.Returning is { } returning
             ? returning.OperandPic?.Category is PicCategory.Boolean
-            : sfc.functionName() is { } fn && FunctionWord.OfToken(fn.Start, ctx.CobolWords).Canonical is { } canonical
+            : FunctionWord.OfToken(written, ctx.CobolWords).Canonical is { } canonical
               && IntrinsicCatalog.TryGet(canonical, out var sig) && sig.Type == IntrinsicType.Boolean;
 
     // ⚠ THREE LENGTH QUESTIONS RIDE THIS NODE SHAPE, AND THEY ARE THREE DIFFERENT RULES — do not fold them.
@@ -324,9 +347,10 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         // 14h.4b. A B-op-free relation operand rides its own channel here regardless.
         if (opCtx is not null && be.Length >= 2)
         {
-            BoundOperand left = BindBoolOrValueOperand(be[0]);
+            var order = host.OperandOrder.Operands();   // §2023:14.6.4 GR7
+            BoundOperand left = order.Operand(() => BindBoolOrValueOperand(be[0]));
             RelationalOperator op = RelationalOperators.Of(opCtx);
-            BoundOperand right = BindBoolOrValueOperand(be[1]);
+            BoundOperand right = order.Operand(() => BindBoolOrValueOperand(be[1]));
             // A relation of boolean expressions is a boolean relation (§2023:8.8.4.2.2 Format 2): no abbreviation follows
             // it (§2023:8.8.4.12.3 SR1). The carry holds no subject — the relation is not one an
             // abbreviation may insert from — and says why, so the refusal names the rule.
@@ -334,7 +358,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             // ⛔ The Format 2 rules themselves (equality only; a boolean operand against a boolean operand or ZERO) are the ONE
             // relation checkpoint's, StatementValidation.CheckRelationalOperands (COBOL5995), which RelationConditionBinder.WrittenRelational reaches:
             // written here too they drew a second diagnostic for one fault.
-            return cond.Relation.WrittenRelational(left, op, right);
+            return cond.Relation.WrittenRelational(cond.Relation.HeldBefore(order, left), op, right);
         }
         // A bare boolean expression ⇒ a simple boolean condition (§2023:8.8.4.3).
         if (HasBoolOp(be[0])) return BindSimpleBooleanCondition(BindBoolExpr(be[0]));

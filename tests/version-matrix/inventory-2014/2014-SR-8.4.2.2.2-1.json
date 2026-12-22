@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.2.2-1",
+ "rule-digest": "77b9dde860c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#inspectStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#addToPhrase",
+ "test-ref": "conformance:cases/8.4.2.2@2014-Function-identifier/2014-SR-8_4_2_2_2-1; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-SR-8_4_2_2_2-1; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-SR-8_4_2_2_2-1-legal; conformance:cases/8.4.3.2-Function-identifier/pb10-inspect-fn-replacing; conformance:cases/8.4.3.2-Function-identifier/SR-8_4_3_2_3-1",
+ "notes": "§2014:8.4.2.2.2 SR1. MOVE ... TO FUNCTION refused: 2002-SR-8_4_2_2_2-1 (COBOL1632), control 2002-SR-8_4_2_2_2-1-legal. A receiver written without the word FUNCTION: the placed refusal (COBOL1632). INSPECT REPLACING on a function-identifier: pb10-inspect-fn-replacing. Sending use: SR-8_4_3_2_3-1."
+}

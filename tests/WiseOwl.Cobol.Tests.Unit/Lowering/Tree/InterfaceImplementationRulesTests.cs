@@ -42,19 +42,19 @@ public sealed class InterfaceImplementationRulesTests
     }
 
     private static PropertyDecl ExplicitProperty(EmitBuilder b, RuntimeType via, string name, EmitType type, Visibility visibility = Visibility.Private) =>
-        b.Stamp(new PropertyDecl(name, type, Nullability.Oblivious, false, visibility, b.Block(b.Return(b.Constant(type, false))), via));
+        b.Stamp(new PropertyDecl(name, type, Nullability.Oblivious, false, visibility, b.Block(b.Return(b.Constant(type, type == Int ? 7 : false))), via));
 
     private static MethodDecl Call(EmitBuilder b, Visibility visibility = Visibility.Public) =>
         MethodOf(b, "Call", VoidT, visibility: visibility, parameters: [ParamOf(b, "args", ArgArray), ParamOf(b, "returning", ArgOrNone)]);
 
     /// <summary>The program class every program has: the three abstract members of ICobolProgram (Call public, Activate and CloseFiles), the explicit ones the emitter writes
-    /// (<c>Activate</c>, <c>IsCobol85</c>, <c>NonfatalDispatch</c>) and a readonly field with an initializer.</summary>
+    /// (<c>Activate</c>, <c>Edition</c>, <c>NonfatalDispatch</c>) and a readonly field with an initializer.</summary>
     private static TypeDecl ProgramClass(EmitBuilder b, ImmutableArray<MethodDecl>? methods = null, ImmutableArray<PropertyDecl>? properties = null, ImmutableArray<FieldDecl>? fields = null,
         ImmutableArray<EmitType>? interfaces = null) =>
         TypeOf(b, "Prog", interfaces: interfaces ?? [Program],
             fields: fields ?? [b.Stamp(new FieldDecl("__limit", Int, Nullability.Oblivious, false, true, Visibility.Private, [], K(b, 7)))],
             methods: methods ?? [Call(b), Explicit(b, Program, "Activate"), MethodOf(b, "CloseFiles"), Explicit(b, Selector, "NonfatalDispatch", Int, [ParamOf(b, "ec", Str)])],
-            properties: properties ?? [ExplicitProperty(b, Program, "IsCobol85", Bool)]);
+            properties: properties ?? [ExplicitProperty(b, Program, "Edition", Int)]);
 
     private static EmitModule Sound() => Module(b => [ProgramClass(b)]);
 
@@ -107,7 +107,7 @@ public sealed class InterfaceImplementationRulesTests
         string text = CSharpPrinter.Print(module);
         Assert.Contains("void ICobolProgram.Activate()", text);
         Assert.Contains("int global::WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector.NonfatalDispatch(string ec)", text);
-        Assert.Contains("bool ICobolProgram.IsCobol85", text);
+        Assert.Contains("int ICobolProgram.Edition", text);
         Assert.Contains("private readonly int __limit = 7;", text);
         Assert.Empty(CSharpErrors(text));
     }
@@ -178,7 +178,7 @@ public sealed class InterfaceImplementationRulesTests
     {
         var program = RuntimeInterfaceMembers.Declared(Program.Type)!.Value;
         Assert.Equal(["Activate", "Call", "CloseFiles"], program.Where(m => m.IsAbstract).Select(m => m.Name).OrderBy(n => n, StringComparer.Ordinal));
-        Assert.Contains(program, m => m.Name == "IsCobol85" && m.IsProperty && !m.IsAbstract);
+        Assert.Contains(program, m => m.Name == "Edition" && m.IsProperty && !m.IsAbstract);
         Assert.Equal(["NonfatalDispatch"], RuntimeInterfaceMembers.Declared(Selector.Type)!.Value.Select(m => m.Name));
         Assert.Contains("WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector", RuntimeInterfaceMembers.Bases(Program.Type)!.Value);
     }

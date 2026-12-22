@@ -38,6 +38,8 @@ internal sealed class SortWork : IDisposable
     private readonly CobolSort.Key[] _keys;
     private readonly CobolCollation? _collation;
     private readonly CobolCollation? _national;
+    /// <summary>The statement's incompatible-data check of its keys (§2023:14.6.13.2 GR2, GR3), null when it makes none.</summary>
+    private readonly SortKeyCheck? _check;
     /// <summary>What one record's decoded keys cost (<see cref="SortKeyColumns.ResidentBytesPerRecord"/>).</summary>
     private readonly long _keyBytes;
     private readonly SortLayouts _layouts = new();
@@ -73,13 +75,14 @@ internal sealed class SortWork : IDisposable
     private SortMergeCursor? _output;
     private bool _sequenced;
 
-    /// <summary>A new, empty store for a statement with these keys and GR5 sequences (the §2023:14.6.6 GR5 snapshots).</summary>
-    public SortWork(SortMemory memory, CobolSort.Key[] keys, CobolCollation? collation, CobolCollation? national)
+    /// <summary>A new, empty store for a statement with these keys, GR5 sequences (the §2023:14.6.6 GR5 snapshots) and key check.</summary>
+    public SortWork(SortMemory memory, CobolSort.Key[] keys, CobolCollation? collation, CobolCollation? national, SortKeyCheck? check)
     {
         _memory = memory;
         _keys = keys;
         _collation = collation;
         _national = national;
+        _check = check;
         _keyBytes = SortKeyColumns.ResidentBytesPerRecord(keys, collation, national);
     }
 
@@ -119,13 +122,23 @@ internal sealed class SortWork : IDisposable
     }
 
     /// <summary>The sequence phase (§2023:14.9.40.4 GR9b for a SORT, the merge operation of §2023:14.9.24.4 for a MERGE): from
-    /// here on <see cref="Next"/> returns the records in key order.</summary>
-    public void Sequence()
+    /// here on <see cref="Next"/> returns the records in key order. An invalid key the statement's comparisons used sets its
+    /// condition to exist here (<see cref="SortKeyCheck"/>), <paramref name="name"/> naming the sort-merge file. The merge of
+    /// several runs compares as it is read, so a checked statement reads it through once first and starts again: a RETURN of
+    /// the output procedure, which executes with its own checking, meets no comparison the statement has not made.</summary>
+    public void Sequence(string name)
     {
         if (_sequenced) return;
         _sequenced = true;
         if (_streams.Count == 0) SequenceSort();
         else SequenceMerge();
+        if (_check is null) return;
+        if (_output!.Compares)
+        {
+            while (_output.Next(out _)) { }
+            _output.Restart();
+        }
+        _check.RaiseIfReferenced(name);
     }
 
     /// <summary>The first record of each MERGE stream that is out of KEY order, as (stream ordinal, record number in the
@@ -207,10 +220,11 @@ internal sealed class SortWork : IDisposable
         var order = new int[n];
         for (int i = 0; i < n; i++) order[i] = i;
         if (n < 2) return order;
-        var columns = new SortKeyColumns(_keys, _collation, _national, n);
+        var columns = new SortKeyColumns(_keys, _collation, _national, n, _check);
         for (int i = 0; i < n; i++) columns.Set(i, _chunk[i]);
         Array.Sort(order, (x, y) =>
         {
+            if (x == y) return 0;   // the array sort may meet its pivot; that uses no key's content (§2023:14.6.13.2)
             int c = columns.Compare(x, y);
             return c != 0 ? c : x - y;   // tie → release order: the stable sort
         });
@@ -247,7 +261,7 @@ internal sealed class SortWork : IDisposable
     private SortRunFile MergeInto(SortRunFile[] inputs)
     {
         var output = NewRun();
-        var cursor = new SortMergeCursor([.. inputs.Select(SortRun.OnDisk)], _keys, _collation, _national);
+        var cursor = new SortMergeCursor([.. inputs.Select(SortRun.OnDisk)], _keys, _collation, _national, _check);
         while (cursor.Next(out StoredFrame frame)) output.Append(frame);
         foreach (var input in inputs) Close(input);
         return output;
@@ -278,7 +292,7 @@ internal sealed class SortWork : IDisposable
         var stream = _streams[^1];
         stream.Count++;
         if (!ExceptionState.SortMergeSequenceChecking || stream.FirstOutOfOrder is not null) return;
-        _orderCheck ??= new SortKeyColumns(_keys, _collation, _national, 2);
+        _orderCheck ??= new SortKeyColumns(_keys, _collation, _national, 2, check: null);   // GR6's test, not the merge's ordering
         int slot = _orderPrev == 0 ? 1 : 0;
         _orderCheck.Set(slot, frame);
         if (_orderPrev >= 0 && _orderCheck.Compare(_orderPrev, slot) > 0) stream.FirstOutOfOrder = stream.Count;
@@ -292,14 +306,14 @@ internal sealed class SortWork : IDisposable
     {
         if (_runs.Count == 0)
         {
-            _output = new SortMergeCursor([SortRun.InMemory(_chunk, SortedOrder(), 0, _chunk.Count)], _keys, _collation, _national);
+            _output = new SortMergeCursor([SortRun.InMemory(_chunk, SortedOrder(), 0, _chunk.Count)], _keys, _collation, _national, _check);
             return;
         }
         Seal();
         while (_runs.Count > _memory.FanIn) MergeLastRuns(_memory.FanIn, _runs[^1].Level + 1);
         var runs = _runs.Select(r => SortRun.OnDisk(r.Run)).ToArray();
         _runs.Clear();   // the cursor reads them now; _files still owns them
-        _output = new SortMergeCursor(runs, _keys, _collation, _national);
+        _output = new SortMergeCursor(runs, _keys, _collation, _national, _check);
     }
 
     /// <summary>MERGE: the streams merged from memory when nothing was written; else every stream's run on disk, merged
@@ -312,7 +326,7 @@ internal sealed class SortWork : IDisposable
             for (int s = 0; s < _streams.Count; s++)
                 slices[s] = SortRun.InMemory(_chunk, null, _streams[s].ChunkStart,
                     s + 1 < _streams.Count ? _streams[s + 1].ChunkStart : _chunk.Count);
-            _output = new SortMergeCursor(slices, _keys, _collation, _national);
+            _output = new SortMergeCursor(slices, _keys, _collation, _national, _check);
             return;
         }
         Seal();
@@ -329,7 +343,7 @@ internal sealed class SortWork : IDisposable
             runs.RemoveRange(first, _memory.FanIn);
             runs.Add(merged);
         }
-        _output = new SortMergeCursor([.. runs.Select(SortRun.OnDisk)], _keys, _collation, _national);
+        _output = new SortMergeCursor([.. runs.Select(SortRun.OnDisk)], _keys, _collation, _national, _check);
     }
 
     /// <summary>A new temporary run, registered in <see cref="_files"/> before its first record is written.</summary>
@@ -419,14 +433,17 @@ internal sealed class SortMergeCursor
     private readonly StoredFrame[] _head;
     private readonly bool[] _live;
 
-    public SortMergeCursor(SortRun[] runs, CobolSort.Key[] keys, CobolCollation? collation, CobolCollation? national)
+    public SortMergeCursor(SortRun[] runs, CobolSort.Key[] keys, CobolCollation? collation, CobolCollation? national, SortKeyCheck? check)
     {
         _runs = runs;
         _head = new StoredFrame[runs.Length];
         _live = new bool[runs.Length];
-        if (runs.Length > 1) _heads = new SortKeyColumns(keys, collation, national, runs.Length);
+        if (runs.Length > 1) _heads = new SortKeyColumns(keys, collation, national, runs.Length, check);
         Prime();
     }
+
+    /// <summary>More than one run: reading compares their heads.</summary>
+    public bool Compares => _heads is not null;
 
     /// <summary>Start again at every run's first record.</summary>
     public void Restart()

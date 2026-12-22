@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.5.3-1",
+ "rule-digest": "5d88c01b9978",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UnitStaticWs; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs; src/WiseOwl.Cobol.Compiler/Binding/Passes/RouteStaticUnitStoragePass.cs#RouteStaticUnitStoragePass; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#AnchorOf; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs",
+ "test-ref": "conformance:cases/13.4@2002-WORKING-STORAGE-SECTION/2002-GR-13_4_3-1; conformance:cases/13.5-Working-storage-section/recursive_ws; conformance:cases/13.5-Working-storage-section/GR-13_5_4-1",
+ "notes": "§2014:13.5.3 GR1. Arms: function, factory, object (2002-GR-13_4_3-1 counters persist); program without the initial attribute (recursive_ws WS=1,2,3)."
+}

@@ -170,6 +170,16 @@
       "changedIn": 2014
     },
     {
+      "id": "float-underflow-is-size-error",
+      "vcrRow": "7.149",
+      "changedIn": 2014
+    },
+    {
+      "id": "float-underflow-needs-size-error-phrase",
+      "vcrRow": "7.150",
+      "changedIn": 2023
+    },
+    {
       "id": "floating-literal-wide-limits",
       "vcrRow": "7.132",
       "changedIn": 2014
@@ -410,6 +420,11 @@
       "changedIn": 2002
     },
     {
+      "id": "rounded-result-may-exceed-sdidi",
+      "vcrRow": "7.151",
+      "changedIn": 2023
+    },
+    {
       "id": "saved-next-group-forces-page-advance",
       "vcrRow": "7.82",
       "changedIn": 2002
@@ -428,6 +443,11 @@
       "id": "select-when-only-for-file-phrase-statements",
       "vcrRow": "7.78",
       "changedIn": 2014
+    },
+    {
+      "id": "set-content-sign-of-unsigned-admitted",
+      "vcrRow": "7.152",
+      "changedIn": 2023
     },
     {
       "id": "set-index-outside-table-stored",

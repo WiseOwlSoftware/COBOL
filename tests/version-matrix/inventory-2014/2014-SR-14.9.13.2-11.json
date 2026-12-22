@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.13.2-11",
+ "rule-digest": "7573c12eddc2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindExit",
+ "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2_exit_section_in_section; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2-exit-section-outside-section",
+ "notes": "§2014:14.9.13.2 SR11. Arms: accepted in a section; refused outside any section (COBOL0827)."
+}

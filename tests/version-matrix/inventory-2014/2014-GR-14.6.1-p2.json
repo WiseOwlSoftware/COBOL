@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.1-p2",
+ "rule-digest": "950202a6418f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#ControlFlowBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.6.1-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.6.1-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence names what compilation produces and does not say how it is packaged; what a program or a .NET host can see, the activation of the elements a module holds, is given by the CALL, INVOKE and function rules (§2014:14.6.1 p2)."
+}

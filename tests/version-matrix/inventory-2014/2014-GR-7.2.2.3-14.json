@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.2.3-14",
+ "rule-digest": "0de6c4933fda",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ReplacingMatcher; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#HoldsComment; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ForbiddenIn; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+ "test-ref": "conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-15-copy-introduced; conformance:cases/7.1.2.3@2002-COPY-STATEMENT-GENERAL-RULES/2002-GR-7_1_2_3-15-comment-introduced; conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-15; conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-15-copy-control; conformance:cases/7.2.2@2014-COPY-statement/2014-GR-7_2_2_3-14",
+ "notes": "§2014:7.2.2.3 GR14. The replaced text introduces no COPY statement (2002-GR-7_1_2_3-15-copy-introduced), no comment (2002-GR-7_1_2_3-15-comment-introduced) and no SOURCE FORMAT directive (the refusal case), all COBOL2574. A literal holding those characters is allowed: 2002-GR-7_1_2_3-15 and -15-copy-control. No program can observe a blank line introduced into text after logical conversion."
+}

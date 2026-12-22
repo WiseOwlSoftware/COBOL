@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-10",
+ "rule-digest": "b8d43362dc39",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ScreenSubscriptsRequired",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1260-table-needs-eight-subscripts; conformance:cases/13.18.38-OCCURS/pb1260_seven_nested_tables_are_legal; conformance:cases/13.18.38-OCCURS/pb7846-report-occurs-eight-levels; conformance:cases/13.18.38-OCCURS/pb7846-report-multiple-line-first-level; conformance:cases/13.18.38-OCCURS/pb7846-report-multiple-column-eighth-level; conformance:cases/13.18.38-OCCURS/pb7846-report-sum-counter-eight-subscripts; conformance:cases/13.18.38-OCCURS/pb7846_report_seven_levels_are_legal",
+ "notes": "§2014:13.18.38.2 SR10 (formats 1 and 3). Arms: format 1, eight nested tables refused and seven accepted (pb1260); report repetition of eight by OCCURS, multiple LINE, multiple COLUMN and on a sum counter refused, seven accepted (pb7846, COBOL2646)."
+}

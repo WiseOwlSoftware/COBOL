@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.2.3-1",
+ "rule-digest": "ebfb152b6fbe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/l1c22_pd_exec_order_sections; conformance:cases/14.2-Procedure-division-structure/l1c22_pd_exec_order_nosections; conformance:cases/14.2-Procedure-division-structure/GR-14_2_3-1",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. Starting in declaratives or reordering would print DECL or permute the lines."
+}

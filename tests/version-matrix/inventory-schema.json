@@ -879,7 +879,7 @@
       "document's own section keys rather than from one section's needs: §7's Annex A.1 rows are keyed by the",
       "inventory rule-id `DOC-A.1-<n>`; §1 is the §4.2.16 conformance summary, which RV-15.31.3-2 legitimately",
       "anchors as '4.2.16'; §5's Annex A.4 rows are keyed 'A.4.<n>'; §10's and §11's 2002 Annex B.1 and B.3 rows are",
-      "keyed by the 2002 inventory rule-id `2002-DOC-B.1-<n>` and `2002-DOC-B.3-<n>`. ⚠ §2's Annex A.3 rows are keyed by a BARE",
+      "keyed by the 2002 inventory rule-id `2002-DOC-B.1-<n>` and `2002-DOC-B.3-<n>`, and §12's to §14's 2014 rows the same way (`2014-DOC-A.1-<n>`). ⚠ §2's Annex A.3 rows are keyed by a BARE",
       "NUMBER and therefore have NO anchor space — anchoring one would reproduce the '#7' defect exactly, and the",
       "answer when a row needs it is to re-key §2 the way §7 was re-keyed, not to widen this pattern. §3 and §4 are",
       "prose lists with no keys at all."
@@ -895,7 +895,7 @@
       "the method's removal: a witness that names a thing the code no longer holds passed because prose said so."
     ],
     "anchored-files": {
-      "docs/CONFORMANCE.md": "^(DOC-A\\.1-[0-9]+|2002-DOC-B\\.[13]-[0-9]+|4\\.2\\.16|A\\.4\\.[0-9]+)$"
+      "docs/CONFORMANCE.md": "^(DOC-A\\.1-[0-9]+|2002-DOC-B\\.[13]-[0-9]+|2014-DOC-A\\.(?:[13]-[0-9]+|4-p3|4\\.[0-9]+-[0-9]+)|4\\.2\\.16|A\\.4\\.[0-9]+)$"
     }
   },
 
@@ -1052,7 +1052,8 @@
       "claude: 2026-11-16": "kb/Work PB5822 — the first derivations on chained rows: the 1985 rows a registrar recorded under PB5822, each argued one on the UPHELD record of an independent cobol-refuter pass (tests/version-matrix/derivation-refutations/pb5822-1985-kept.jsonl), signed by the Mythos lane session (Claude Mythos 5.2)",
       "claude: 2026-11-21": "kb/Work PB6003 — the first derivations from the 1985 reads (kb/Work PB5453): each read's proposed arm attacked by the fleet's derivation refuter, written by audit_batch.py derivation-batch only on an UPHELD record (tests/version-matrix/derivation-refutations/lineage-reads-1985-<slice>.jsonl, generated from the tracked read record), signed by the import landing's implementer session (Claude Opus 5.5); and kb/Work PB6012 — the eleven presentation rows of the s-99 read, read under the `informative` arm (tests/version-matrix/lineage-reads-1985/s-100.json, superseding s-99) and each UPHELD by its derivation refuter, signed by the PB5453 rows session (w20262131i, Claude Opus 5.5)",
       "claude: 2026-12-14": "kb/Work PB7188 — 1985-GR-XIV.2.2.4-18, the user's responsibility for a valid destination count: closed on the indistinguishable-consequent arm naming GR17, on the UPHELD record of an independent cobol-refuter pass (tests/version-matrix/derivation-refutations/pb7185-1985-xiv-2-2-4-18.jsonl), signed by the PB7185 implementer session (Claude Opus 5.5)",
-      "claude: 2026-12-21": "kb/Work PB7680 — the first derivations of the 2002 edition: the rows the 2002 inventory rounds found to state no obligation a program can observe, each arm proposed by an adjudicator and attacked by an independent cobol-refuter that tried to write the witness (tests/version-matrix/derivation-refutations/inventory-2002-r6-w<N>.jsonl), signed by the inventory-2002 round 6 lead (Claude Opus 5.6)"
+      "claude: 2026-12-21": "kb/Work PB7680 — the first derivations of the 2002 edition: the rows the 2002 inventory rounds found to state no obligation a program can observe, each arm proposed by an adjudicator and attacked by an independent cobol-refuter that tried to write the witness (tests/version-matrix/derivation-refutations/inventory-2002-r6-w<N>.jsonl), signed by the inventory-2002 round 6 lead (Claude Opus 5.6)",
+      "claude: 2026-12-22": "kb/Work PB7774 — the first derivations of the 2014 edition: the rows the 2014 verdict rounds found to state no obligation a program can observe, each arm proposed by an adjudicator and attacked by an independent cobol-refuter that tried to write the witness (tests/version-matrix/derivation-refutations/inventory-2014-r<N>.jsonl), signed by the verdicts-2014 lead (Claude Opus 5.6)"
     },
     "undefined-list": "tests/version-matrix/annex-a2-undefined.json",
     "$refusals": [

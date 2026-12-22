@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.7.2-4",
+ "rule-digest": "7f6ce99f7ac7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Validate",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-4; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-4-2; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-4-3",
+ "notes": "§2014:12.3.7.2 SR4 \"Class-name-2, class-name-3, and interface-name-1 shall be defined in the\". Each of the three names SR4 requires to be specified in the REPOSITORY paragraph is refused when its specifier is removed (placed, COBOL2240, one each); accepted with them (pb759_parameterized_class and the controls)."
+}

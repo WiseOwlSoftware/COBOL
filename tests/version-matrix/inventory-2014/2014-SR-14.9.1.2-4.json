@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.1.2-4",
+ "rule-digest": "669f1f797768",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
+ "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
+ "notes": "The rule governs screen-name-1 of the screen format, part of the optional screen handling (§2014:A.4.1), which docs/conformance/4/SCREEN.md declines at 2014: the format 3 ACCEPT is refused COBOL1707 (§2014:A.4)."
+}

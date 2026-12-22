@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.2.3-9",
+ "rule-digest": "c16327bf9978",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#MatchesForReplacing; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+ "test-ref": "conformance:cases/7.1.2.3@2002-COPY-STATEMENT-GENERAL-RULES/g2-copy-replacing-text-word-literal; conformance:cases/7.1.2.2@2002-COPY-STATEMENT/g2-copy-replacing-word-operands",
+ "notes": "§2014:7.2.2.3 GR9. Arms: text-1 matched as a text-word sequence (T(1) matches T (1): [cba...] changes); literal-3 as one text-word (\"L1\" does not match \"l1\": R1l1 changes); word-1 as a whole word (XXW does not match XXW-2: [x2] changes). All pass at --std 2014."
+}

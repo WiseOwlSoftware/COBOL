@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.3.3-3",
+ "rule-digest": "14d60a206be5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.Decode",
+ "test-ref": "conformance:cases/8.3.3.4-Boolean-literals/l1c02_boolean_literal_forms; conformance:cases/8.3.3.4-Boolean-literals/GR-8_3_3_4_4-3",
+ "notes": "§2014:8.3.1.2.3.3 GR3. The value is the written sequence (l1c02 Q1=0101, A1=0110, both quotation forms); a reordered or padded value changes them."
+}

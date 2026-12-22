@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.6-2",
+ "rule-digest": "7cf20267c0c0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#ClassificationPrologue; src/WiseOwl.Cobol.Runtime/Globalization/CharacterClassification.cs#Resolve; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#Require; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#ObjectComputerEmit",
+ "test-ref": "conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification; conformance:cases/12.3.6-OBJECT-COMPUTER/pb111_class_object_computer; conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase",
+ "notes": "§2014:14.6.6 rule 2. Arms: class test, UPPER-CASE and LOWER-CASE under a tr-TR classification (pb64t5 lines change under the coded set); resolved at a method activation (pb111 CLS-UP); fixed at the element's activation (pb64t5_case_locale_phrase OUTER-2=00074 after a SET, INNER=00305). MATCH at 2014."
+}

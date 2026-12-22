@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.11.3-3",
+ "rule-digest": "c146543671fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap",
+ "test-ref": "conformance:cases/14.9.12-DIVIDE/GR-14_9_12_4-3; conformance:cases/14.6.13.2-Incompatible-data/pb230_incompatible_sending_sweep",
+ "notes": "§2014:14.9.11.3 GR3. A pointer to four facilities: incompatible data (pb230 line L5 DIVIDE), ROUNDED (7 against 6) and SIZE ERROR (SE1, NSE3) in GR-14_9_12_4-3, arithmetic statement storage through the same cases. Matched at 2014; GR-14_9_12_4-3 header starts at 2023 and needs 2014."
+}

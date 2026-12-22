@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.3-9",
+ "rule-digest": "86d972914848",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsSortMerge; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitAssociation",
+ "test-ref": "conformance:cases/12.4.5-File-control/GR-12_4_5_3-9; conformance:cases/12.3.4@2002-FILE-CONTROL-ENTRY/2002-GR-12_3_4_3-9; conformance:wiseowl/cases/12.4.5-File-control/pb742_legal_entry_formats_85",
+ "notes": "§2014:12.4.4.3 GR9. A Format 4 entry's file sorts (S=1 AAA, S=2 BBB); without a sort-merge connector the SORT fails."
+}

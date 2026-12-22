@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.42.3-3",
+ "rule-digest": "59f5fa2483b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#OoDataBinder.BindPropertyClauses; src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#OverrideResolver.ResolveOverrides",
+ "test-ref": "conformance:cases/13.18.42@2014-PROPERTY-clause/2014-GR-13_18_42_3-3; conformance:cases/13.18.42-PROPERTY/pb1274-property-final-accessor-override; conformance:cases/13.18.42-PROPERTY/pb1274_property_accessor_override",
+ "notes": "§2014:13.18.42.3 GR3. Arms: the implicit GET accessor carries FINAL (pb1274-property-final-accessor-override); a property without FINAL may be overridden (pb1274_property_accessor_override); the implicit SET accessor carries FINAL (the placed program, COBOL0839)."
+}

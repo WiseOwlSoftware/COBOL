@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.1-1",
+ "rule-digest": "be8f0b019fe4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UserWordKind.cs#UserWordKinds.MayBeOneWord",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-1; conformance:cases/7.3.11-DEFINE/pb1368_constant_from_compilation_variable",
+ "notes": "§2014:8.3.1.1.1 SR1. Arms: compilation-variable-name equal to a data-name (2002-SR-1 prints DEFINED then DATA; a one-type refusal would stop the compile); equal to a constant-name (pb1368 'J=42 CQ=7'; a FROM that read the constant CQ would print J=7)."
+}

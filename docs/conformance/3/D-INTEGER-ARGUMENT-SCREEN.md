@@ -1,6 +1,6 @@
 - **D-INTEGER-ARGUMENT-SCREEN — an intrinsic function's integer argument: what the compiler refuses, accepts, and checks at run time
   (kb/Work PB5889).** This entry speaks for every edition. The rule is on the program: "An arithmetic
-  expression that will always result in an integer value or an integer data item shall be specified" (`§2023:15.3 AR6`; at
+  expression that will always result in an integer value or an integer data item shall be specified" (`§2023:15.3 AR6`, `§2014:15.3 AR5`; at
   COBOL-85 `§1989:A.2.2 AR4`, "An arithmetic expression which will always result in an integer value must be specified"). A form
   that always results in an integer is conforming source, so the compiler must accept it (`§2023:4.2.2` "An implementation shall
   accept the syntax and provide the functionality for all standard language elements"; `§1985:I.1.5.2` "must fully support all the
@@ -16,8 +16,8 @@
   is evaluated. A value of a FUNCTION is never taken as a counterexample, because the compiler does not model a function's range
   (`FUNCTION FACTORIAL (N + 2) / 2` is never odd), so `S2 - FUNCTION MAX (S2)`, `FUNCTION MEAN (N, N) + 1`, `FUNCTION ORD (A) / 2`
   and a quotient by a function are undecided. **The run-time check:** from COBOL-2002 a value that is not an integer is an incorrect
-  argument, EC-ARGUMENT-FUNCTION (`§2023:15.3 AR14`, "the EC-ARGUMENT-FUNCTION exception condition is set to exist"), under the
-  edition's checking rules; with checking off the truncated integer is the result (A.1 item 124). COBOL-85 has no exception
+  argument, EC-ARGUMENT-FUNCTION (`§2023:15.3 AR14`, "the EC-ARGUMENT-FUNCTION exception condition is set to exist"; `§2014:15.3 p5`), under the
+  edition's checking rules; with checking off the truncated integer is the result (A.1 item 124; `§2014:A.1 item 83`). COBOL-85 has no exception
   conditions; the Correction Amendment's clarification of the intrinsic function module "allows an implementation of amended third
   Standard COBOL to terminate processing" when an argument's value does not comply (`§1993:p.B-46`), so at `--std 85` the run unit
   is terminated with a message naming the function, the argument and the value. GnuCOBOL 3.2 accepts all four probe forms and

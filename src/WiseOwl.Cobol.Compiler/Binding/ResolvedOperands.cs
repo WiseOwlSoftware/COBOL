@@ -21,10 +21,13 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// identification is the same however often a statement binder asks it (a probe and the commit that follows it, a
 /// format sniff and the bind) — the first answer stands.</para>
 /// </summary>
-internal sealed class ResolvedOperands
+internal sealed class ResolvedOperands : IOperandFacts
 {
     private readonly AppendGate? _gate;
     private readonly Dictionary<Core.DataReferenceContext, DataItem> _items = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ParserRuleContext, DataItem> _results = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ParserRuleContext, IntrinsicReference> _intrinsics = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ParserRuleContext, IReadOnlyList<OperandPair>> _pairs = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Core.DataReferenceContext, Condition88> _conditions = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Core.DataReferenceContext> _indexNames = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Core.DataReferenceContext> _constants = new(ReferenceEqualityComparer.Instance);
@@ -44,6 +47,9 @@ internal sealed class ResolvedOperands
         foreach (var part in parts)
         {
             foreach (var (k, v) in part._items) union._items.TryAdd(k, v);
+            foreach (var (k, v) in part._results) union._results.TryAdd(k, v);
+            foreach (var (k, v) in part._intrinsics) union._intrinsics.TryAdd(k, v);
+            foreach (var (k, v) in part._pairs) union._pairs.TryAdd(k, v);
             foreach (var (k, v) in part._conditions) union._conditions.TryAdd(k, v);
             union._indexNames.UnionWith(part._indexNames);
             union._constants.UnionWith(part._constants);
@@ -71,6 +77,31 @@ internal sealed class ResolvedOperands
     {
         Require();
         _items.TryAdd(dref, item);
+    }
+
+    /// <summary>The temporary data item that holds the value of <paramref name="activation"/>: a user-defined function's
+    /// function-identifier, an inline method invocation or an object property (a data reference to the parser).</summary>
+    internal void RecordResult(ParserRuleContext activation, DataItem temporary)
+    {
+        Require();
+        _results.TryAdd(activation, temporary);
+    }
+
+    /// <summary>The intrinsic function <paramref name="reference"/> references, the word FUNCTION written or omitted, and its value
+    /// (<c>IntrinsicBinder</c>).</summary>
+    internal void RecordIntrinsic(ParserRuleContext reference, IntrinsicReference function)
+    {
+        Require();
+        _intrinsics.TryAdd(reference, function);
+    }
+
+    /// <summary>The sending and receiving operands of <paramref name="statement"/> pair by pair: every receiver of a MOVE with its sender,
+    /// or the corresponding items of a statement with the CORRESPONDING phrase, whose results "are the same as if" each pair were
+    /// written in a separate statement (§2014:14.9.24.3 GR11).</summary>
+    internal void RecordPairs(ParserRuleContext statement, IReadOnlyList<OperandPair> pairs)
+    {
+        Require();
+        _pairs.TryAdd(statement, pairs);
     }
 
     /// <summary>The level-88 condition-name <paramref name="dref"/> names (<c>ConditionBinder.ConditionOf</c>).</summary>
@@ -134,6 +165,21 @@ internal sealed class ResolvedOperands
     /// <summary>The data item <paramref name="dref"/> identified, or null (no data item, or never bound).</summary>
     public DataItem? ItemOf(Core.DataReferenceContext dref) => _items.GetValueOrDefault(dref);
 
+    /// <summary>The data item the operand <paramref name="operand"/> denotes: the one a reference identified, or the temporary an
+    /// activation's value was held in. Null when it denotes none or was never bound.</summary>
+    public DataItem? OperandItemOf(ParserRuleContext operand) =>
+        (operand is Core.DataReferenceContext dref ? ItemOf(dref) : null) ?? _results.GetValueOrDefault(operand);
+
+    /// <summary>The intrinsic function the reference <paramref name="reference"/> references and its value, or null.</summary>
+    public IntrinsicReference? IntrinsicReferenceOf(ParserRuleContext reference) =>
+        _intrinsics.TryGetValue(reference, out var function) ? function : null;
+
+    /// <summary>The function of <see cref="IntrinsicReferenceOf"/>.</summary>
+    public IntrinsicSig? IntrinsicOf(ParserRuleContext reference) => IntrinsicReferenceOf(reference)?.Function;
+
+    /// <summary>The operand pairs of a MOVE statement or of a statement with the CORRESPONDING phrase; empty for any other.</summary>
+    public IReadOnlyList<OperandPair> PairsOf(ParserRuleContext statement) => _pairs.GetValueOrDefault(statement) ?? [];
+
     /// <summary>The condition-name <paramref name="dref"/> named, or null.</summary>
     public Condition88? ConditionOf(Core.DataReferenceContext dref) => _conditions.GetValueOrDefault(dref);
 
@@ -157,6 +203,12 @@ internal sealed class ResolvedOperands
     /// <summary>The procedure state of the source element <paramref name="element"/> defines, or null.</summary>
     public ProcedureElement? ElementOf(ParserRuleContext element) => _elements.GetValueOrDefault(element);
 }
+
+/// <summary>A bound reference to an intrinsic function: the function, and its value as the operand it is.</summary>
+internal readonly record struct IntrinsicReference(IntrinsicSig Function, BoundOperand Value);
+
+/// <summary>One sending operand and one receiving operand of a statement.</summary>
+internal readonly record struct OperandPair(BoundOperand Sending, Place Receiving);
 
 /// <summary>A source element's effective procedure state, as its procedure binder bound it: the files its
 /// statements reach (its own and its containers', <see cref="FileNames.FilesOfContainingChain"/>; a method's are its FACTORY

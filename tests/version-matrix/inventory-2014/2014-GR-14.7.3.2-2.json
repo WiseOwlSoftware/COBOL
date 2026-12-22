@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.3.2-2",
+ "rule-digest": "cca3f08dae45",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
+ "test-ref": "conformance:cases/_unassigned/pb647_float_landing_mode_2014; conformance:cases/14.7.4-ROUNDED/pb1196_float_resultant_rounded_mode; conformance-test:RoundedDifferentialTests.Compute_NoRounded_Truncates",
+ "notes": "§2014:14.7.3.2 GR2. Arms: no ROUNDED truncates a fixed-point resultant (unit test, compiles at 2014) and a float one (pb1196 F1 = 0.1); it truncates even under DEFAULT ROUNDED MODE IS TOWARD-GREATER (pb647 A1=1.732050807)."
+}

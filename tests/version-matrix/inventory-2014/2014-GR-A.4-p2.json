@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-A.4-p2",
+ "rule-digest": "3155b0eada70",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-A.4-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-A.4-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph says how far optionality reaches (§2014:A.4 p2); what a program can see is required by the statement of optionality and by the rows of each listed element."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.7.3-5",
+ "rule-digest": "ba59c67754d1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Validate; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#SubstitutedTokens",
+ "test-ref": "conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/12.3.8-REPOSITORY/pb759-expands-parameter-count",
+ "notes": "If parameter substitution broke, the pb759_parameterized_class output would change; a count mismatch is pb759-expands-parameter-count."
+}

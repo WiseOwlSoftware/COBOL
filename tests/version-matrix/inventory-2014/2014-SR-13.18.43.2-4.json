@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.43.2-4",
+ "rule-digest": "c9cd847797bc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#RecordClauseRules.Screen",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb721-record-varying-inverted-range; conformance:cases/13.18.43-RECORD/pb721-record-varying-equal-bounds; conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record",
+ "notes": "§2014:13.18.43.2 SR4. Arms: integer-3 less than integer-2 refused; equal refused COBOL2009 (equal-bounds would be accepted by a >= test); greater accepted (zero-length record output)."
+}

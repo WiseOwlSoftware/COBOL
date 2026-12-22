@@ -57,7 +57,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
             ReportSubjectNotIdentifier();
             return;
         }
-        if (ClassConditionModel.Sr1Refusal(op) is { } why)
+        if (ClassConditionModel.Sr1Refusal(op, ctx.Edition.Edition) is { } why)
         {
             ctx.Edition.Error(DiagnosticCatalog.ClassConditionOperandClass,
                 "a class condition's identifier-1 " + ctx.Edition.Edition.Cite(

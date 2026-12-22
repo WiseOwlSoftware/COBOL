@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.8.2-1",
+ "rule-digest": "d2d8daaa6227",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckClauseSubjectsPass.cs#CheckClauseSubjectsPass; src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#BlankWhenZeroViolation",
+ "test-ref": "conformance:cases/13.18.8@2014-BLANK-WHEN-ZERO-clause/2014-SR-13_18_8_2-1; conformance:cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/1985-SR-VI_5_4_3-1; conformance:cases/13.18.8-BLANK-WHEN-ZERO/SR-13_18_8_3-1; conformance:cases/13.16.8@2002-BLANK-WHEN-ZERO-CLAUSE/2002-SR-13_16_8_2-1; conformance:cases/13.15-Report-group-description/pb1288-report-blank-when-zero-alphanumeric",
+ "notes": "§2014:13.18.8.2 SR1. Numeric-edited and unsigned numeric accepted (SR-13_18_8_3-1); signed item refused (2002-SR-13_16_8_2-1); other category refused in a data description entry (1985-SR-VI_5_4_3-1, COBOL2405) and in a report entry (pb1288-report-blank-when-zero-alphanumeric); group item refused, not elementary (the placed program, COBOL2403)."
+}

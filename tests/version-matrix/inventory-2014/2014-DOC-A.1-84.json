@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-84",
+ "rule-digest": "fbf40cc0eabf",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-84; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-exception",
+ "notes": "§2014:A.1 item 84. Function keys belong to screen handling (§2014:9.2.2; §2014:A.4.1 items 21 and 24), not claimed. Witness: COBOL1560 and COBOL1707 at 2014."
+}

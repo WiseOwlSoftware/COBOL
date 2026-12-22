@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.58.2-2",
+ "rule-digest": "d1b79bfdcce7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ExpandTypesPass.cs#ExpandTypesPass; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandTemplate; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType",
+ "test-ref": "conformance:cases/13.18.58@2014-TYPEDEF-clause/2014-SR-13_18_58_2-2; conformance:cases/13.18.58-TYPEDEF/pb1302-recursive-typedef-unreferenced",
+ "notes": "§2014:13.18.58.2 SR2. A type that reaches itself through a subordinate: pb1302-recursive-typedef-unreferenced. A type that references itself directly: the placed program."
+}

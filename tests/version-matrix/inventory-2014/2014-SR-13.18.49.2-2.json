@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.49.2-2",
+ "rule-digest": "fd19da5e2ff2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandSameAsEntry",
+ "test-ref": "conformance:cases/13.18.49-SAME-AS/l1c27-same-as-followed-by-subordinate; conformance:cases/13.18.49-SAME-AS/l1c27-same-as-followed-by-88; conformance:cases/13.18.49-SAME-AS/SR-13_18_49_3-2",
+ "notes": "§2014:13.18.49.2 SR2. A subordinate entry and a level 88 entry after SAME AS are each refused (COBOL1555); a sibling after it is accepted."
+}

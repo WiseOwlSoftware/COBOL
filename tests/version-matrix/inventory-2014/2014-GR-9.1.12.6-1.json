@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.6-1",
+ "rule-digest": "6b103171f9f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#Transition; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RefusedAsAlreadyOpen",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-1",
+ "notes": "§2014:9.1.12.6 GR1 \"An OPEN statement is attempted for a\". OPEN of an open connector is 41 (the 41 line would be 00)."
+}

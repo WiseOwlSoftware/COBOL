@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.19.2-7",
+ "rule-digest": "2e514b9c5b9c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#SenderFor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Bind",
+ "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb415_initialize_replacing_set_form; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_national_group_sender; conformance:cases/14.9.11-DISPLAY/initialize_phrases",
+ "notes": "Arms: literal-1 is moved from (initialize_phrases); identifier-2 is moved from (national_group_sender, reversing the direction changes N1); without REPLACING the sender comes from the general rules (initialize_phrases)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.8-9",
+ "rule-digest": "8fc10d2d7734",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.8-9; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#LocaleFacts",
+ "test-ref": "conformance:cases/14.9.39-SET/pb64t1_save_restore_locale; conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions",
+ "notes": "§2014:A.4.8 item 9. Claimed: SET that saves and restores the locale; the lines after the restore change if it did not."
+}

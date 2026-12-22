@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-11.9.7.1",
+ "rule-digest": "645237f14c8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#floatBinaryClause; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder.Apply",
+ "test-ref": "conformance:cases/11.9.7@2014-FLOAT-BINARY-clause/2014-FMT-11_9_7_1; conformance:cases/11.9.8-FLOAT-BINARY/pb4464_method_options_float_binary; conformance:cases/11.9.8-FLOAT-BINARY/pb164_float_hor_image; conformance:cases/_unassigned/l1_float_binary_default_endianness; conformance:cases/13.18.60-USAGE/pb174_float_item_endianness; conformance:cases/11.9.7@2014-FLOAT-BINARY-clause/2014-FMT-11_9_7_1-2; conformance:cases/11.9.7@2014-FLOAT-BINARY-clause/2014-FMT-11_9_7_1-3",
+ "notes": "§2014:11.9.7.1 general format. Arms by suite case: pb4464_method_options_float_binary [LEFT, RIGHT]. Further cases kept: pb164_float_hor_image, l1_float_binary_default_endianness, pb174_float_item_endianness. Arms by placed program: 11.9.7.1-optional-words [DEFAULT and IS both omitted; DEFAULT without IS; IS without DEFAULT]; 11.9.7.1-both-refused (refused, COBOL0001) [both words of the choice]; 11.9.7.1-none-refused (refused, COBOL5506) [no word of the choice]."
+}

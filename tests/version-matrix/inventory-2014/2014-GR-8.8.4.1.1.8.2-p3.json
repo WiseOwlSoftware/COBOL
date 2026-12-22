@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.8.2-p3",
+ "rule-digest": "6aaa58c0d067",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#LocaleCollation.Compare",
+ "test-ref": "conformance:wiseowl/cases/8.8.4.1.1.8@2002-Comparison-of-national-operands/2002-GR-8_8_4_1_1_8_2-p3-2",
+ "notes": "§2014:8.8.4.1.1.8.2 p3: run at 2014 the case prints BEFORE, DECLARATIVE and ends fatally with EC-LOCALE-INCOMPATIBLE (exit 1); if the condition were not set it would print LESS or NOT LESS and AFTER. One arm."
+}

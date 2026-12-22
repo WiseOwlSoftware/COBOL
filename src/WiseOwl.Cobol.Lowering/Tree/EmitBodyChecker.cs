@@ -33,7 +33,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         }
     }
 
-    private readonly Dictionary<string, TypeDecl> _types;
+    private readonly DeclaredTypes _types;
     private readonly IReadOnlySet<string> _ooTypes;                   // the object types the module does not declare (EmitModule.OoTypes): references a null test may test (B9)
     private readonly List<EmitTreeFinding> _findings;
     private readonly string _where;
@@ -82,10 +82,10 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private EmitExpr? _throwSite;                                       // the throw expression that stands where C# admits one (a conditional's arm, the right of ??)
     private EmitExpr? _target;                                          // the value now checked at a typed target, the one place an implicit conversion may stand (B2)
 
-    public EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, IReadOnlySet<string>? ooTypes = null)
+    public EmitBodyChecker(DeclaredTypes types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, IReadOnlySet<string>? ooTypes = null)
         : this(types, findings, where, selfType, method, isLambda: false, method?.Parameters ?? [], method?.Return, [], ooTypes: ooTypes) { }
 
-    private EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, bool isLambda,
+    private EmitBodyChecker(DeclaredTypes types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, bool isLambda,
         ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, ImmutableArray<Local>> environments, string? lambdaReturn = null,
         IReadOnlySet<string>? ooTypes = null, List<Dictionary<int, LocalFunctionInfo>>? functionScopes = null, LocalFunctionInfo? inFunction = null,
         HashSet<int>? capturable = null, ImmutableArray<ParameterDecl> enclosingParameters = default, DeclarationSpaces? spaces = null, int enclosingBodySpace = -1)
@@ -679,7 +679,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (_method is null || _method.IsStatic || _selfType is null) Report(n, "this is used where there is no instance");
         else if (_inFunction is not null && _types.TryGetValue(_selfType, out var self) && self.Kind == TypeDeclKind.RecordStruct)
             Report(n, $"B15: the local function '{_inFunction.Decl.Function.Name}' uses this of the record struct {_selfType}");
-        else Same(n, n.SelfType, new ModuleType(_selfType), "this");
+        else if (n.SelfType is not ModuleType named || _types.KeyOf(named.QualifiedName) != _selfType) Same(n, n.SelfType, new ModuleType(_selfType), "this");
         return n.Type;
     }
 
@@ -1437,7 +1437,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     /// readonly field C# and the CLI allow (CS0191; ECMA-335 II.16.1.2, <c>initonly</c>). A lambda inside the constructor is another method, and may not.</summary>
     private bool OwnConstructorStore(FieldPlace field) =>
         _method is { Name: ConstructorDecl.MetadataName } && !_isLambda && !field.Field.IsStatic && field.Instance is Load { Place: ThisPlace }
-        && field.Field.DeclaringType is ModuleType m && m.QualifiedName == _selfType;
+        && field.Field.DeclaringType is ModuleType m && _types.KeyOf(m.QualifiedName) == _selfType;
 
     /// <summary>A field reference into a module type names a declared field of its type and staticness, never a constant (a use of a constant is the
     /// <see cref="Constant"/>: a literal field has no storage, ECMA-335 II.16.1.2), and writes no readonly field outside a constructor of its type through <c>this</c>.</summary>

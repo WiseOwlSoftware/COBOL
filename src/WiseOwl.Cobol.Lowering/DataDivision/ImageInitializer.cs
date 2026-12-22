@@ -180,6 +180,13 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     private static IEnumerable<CellSeed> CellScopeSeeds(DataItem scope, bool useValues, Subscripts subs, int? firstOrdinal = null)
     {
         int ordinal = firstOrdinal ?? (scope.IsDynamicTable ? 0 : scope.ClassDynOrdinal);
+        // A record that IS a dynamic-length item (`01 X PIC X DYNAMIC LENGTH`) is the one component of its own cell; the walk below
+        // answers for what a scope CONTAINS, so its VALUE was lost whenever the item was given a cell (a BY REFERENCE argument).
+        if (DynSlotWindow.CarriedBySlot(scope))
+        {
+            if (useValues && scope.RawValue is not null) yield return new CellSeed(ordinal, scope, false, subs);
+            yield break;
+        }
         foreach (var (c, _, fixedSubs) in CellComponents.Of(scope))
         {
             int k = ordinal++;
@@ -408,9 +415,9 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         if (m.Occurs is not { } occ || occ <= 0) return OneBitCarrierOf(b, m, useValues, subs);
         // ⛔ THE OCCURRENCES SIT ONE STRIDE APART (§2023:13.18.1.4 GR2) — the compile-time twin of
         // BitImageCodec.BitCarrierOf: every occurrence is padded to its stride and the last one's padding cut off again, which is
-        // BitLayout.TableBits. A table whose layout does not depend on where in a byte it begins (no ALIGNED subject
+        // BitLayout.TableBits. A table whose layout does not depend on where in a byte it begins (no ALIGNED or SYNCHRONIZED subject
         // or member, nothing that starts a byte) has stride = width and needs neither.
-        int filler = BitLayout.TrailingFillerBits(m);
+        int filler = BitLayout.StrideBits(m) - BitLayout.WidthBits(m);
         if (filler == 0)
             return OccurrenceRunEmit.Image(b, OccurrenceRunsOf(m, useValues, subs, occ), o => OneBitCarrierOf(b, m, useValues, subs.With(o)));
         var padding = SeedNodes.Text(b, new string('0', filler));

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.7.2-1",
+ "rule-digest": "5d1317b12203",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#BindComparison",
+ "test-ref": "conformance:cases/8.8.4.1.7@2014-Omitted-argument-condition/2014-SR-8_8_4_1_7_2-1; conformance:cases/8.8.4.1.7@2002-OMITTED-ARGUMENT-CONDITION/2002-SR-8_8_4_1_7_2-1; conformance:cases/8.8.4.8-Simple-omitted-argument-condition/pb133-omitted-cond-not-formal; conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted; conformance:cases/8.8.4.1.7@2014-Omitted-argument-condition/2014-SR-8_8_4_1_7_2-1-2",
+ "notes": "§2014:8.8.4.1.7.2 SR1. A formal parameter of a program, function or method admitted: 2002-SR-8_8_4_1_7_2-1, pb757. A linkage item that is no formal refused: pb133. In a method, an item that is not its formal, and in a nested program, a formal of the containing program: the two placed refusals (COBOL1686)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-9",
+ "rule-digest": "9f070c3060e2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckValuePlacementPass.cs#ScreenConditions",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb551-condition-name-under-constant-record; conformance:cases/13.18.63-VALUE/pb5577-content-entry-under-constant-record; conformance:cases/13.18.63-VALUE/pb551_constant_record_value_content; conformance:cases/13.18.63-VALUE/pb7891-condition-of-a-type-in-constant-record; conformance:cases/13.18.63-VALUE/pb7891-condition-of-same-as-in-constant-record; conformance:cases/13.18.63-VALUE/pb7891_type_in_constant_record",
+ "notes": "§2014:13.18.63.2 SR9. Arms: formats 3 and 5 under CONSTANT RECORD refused (COBOL2406), written or brought by TYPE and SAME AS; format 1 stays legal. A report group entry takes no CONSTANT RECORD clause (format 4)."
+}

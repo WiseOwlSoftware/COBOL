@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.13-10",
+ "rule-digest": "edf7a46f8c2a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.13-10; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#EcBinder",
+ "test-ref": "conformance:cases/A.4@2014-Rules/2014-DOC-A_4_13-10; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_119-2; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_120; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_121-2; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_123-2; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_124",
+ "notes": "§2014:A.4.13 item 10. Claimed. USE and TURN for EC-VALIDATE names: the five cases kept; RAISE, GOBACK RAISING and the EXIT RAISING forms: the placed program. A level-2 name is refused in RAISE, EXIT and GOBACK (COBOL0710) and an EC-VALIDATE name in the procedure division header (COBOL0858, §2014:14.2.2 SR7): probe only."
+}

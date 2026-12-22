@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-C.1-1",
+ "rule-digest": "3b0179c6fd08",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/CobolNames.cs#CobolNames.Fold",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-C.1-1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-C.1-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The item defines how the annex writes a code value (§2014:C.1 GR1); it is a reading convention, the mapping itself being carried by the lists of the annex."
+}

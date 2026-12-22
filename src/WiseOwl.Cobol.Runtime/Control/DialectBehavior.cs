@@ -592,8 +592,8 @@ public enum DialectBehavior
     /// condition is set to exist" (a GOBACK in a function or method operates as that EXIT, §2002:14.8.17.3 GR3 and GR4). §2023:14.9.14.4
     /// states no such rule — GR3 imports only GOBACK's GR3 and GR4, not GR6 — so from 2023 the condition is never set
     /// (docs/conformance/3/D-GLOBAL-EXIT.md). Both editions are QUOTED. The consumer is <c>StatementRaiseDeclarations.NodeKindRaises</c>, which
-    /// declares the raise only while this behaviour is inactive, so <c>CallEmitter.EmitExitProgram</c> and <c>EmitGoback</c>
-    /// write the check only at 2002 and 2014 (VCR row 7.118).</summary>
+    /// declares the raise only while this behaviour is inactive, so <c>TerminationNodes</c>
+    /// writes the check only at 2002 and 2014 (VCR row 7.118).</summary>
     FlowGlobalExitIsNeverSet = 62,
     /// <summary>§2014:13.18.40.3 GR12 — a floating-point numeric-edited PICTURE's exponent "shall be '+9', '+99', '+999', '+9999',
     /// or '+9(n)' where n = 1, 2, 3, or 4", and its significand carries 1 through 36 digit positions (§2014:13.18.40.2 SR12;
@@ -721,8 +721,10 @@ public enum DialectBehavior
     /// the method-name specified in the invocation is defined in the class of the object, that method is bound" (§2002:9.3.5),
     /// and only a name found nowhere sets EC-OO-METHOD (§2002:14.8.22.3 GR7b); the bound method's formal parameters then owe
     /// §2002:14.7 conformance (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL; §2002:14.8.22.2 SR5c: refused at compile time for a
-    /// typed receiver). The consumers are <c>OoEmitter.CobolInvokeCase</c> (the universal dispatch) and
-    /// <c>OoBinder.ByReferenceArgumentVerdict</c> (the typed lane).</summary>
+    /// typed receiver). An OVERRIDE is related to its
+    /// method the same way: by its method resolution signature (§2014:11.7.2 SR3, §2023:11.7.3 SR3) or by name (§2002:11.6.2 SR3). The consumers
+    /// are <c>OoEmitter.CobolInvokeCase</c> (the universal dispatch), <c>OoBinder.ByReferenceArgumentVerdict</c> (the typed lane) and
+    /// <c>OverrideResolver.DescribeSignatures</c> / <c>CheckSignatures</c>.</summary>
     MethodResolutionBySignatureMatch = 78,
     /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING
     /// phrase of the procedure division header on "the presence or absence of the FACTORY phrase" (§2023:14.9.14.3 SR5c and
@@ -862,6 +864,26 @@ public enum DialectBehavior
     /// sending item's content is checked there (§2014:14.6.12.2), and each character is converted (determination D-B5; VCR row
     /// 7.148). The consumer is <c>ElementaryMoveConverter.CharacterStore</c>.</summary>
     MoveToBooleanContentUnchecked = 92,
+    /// <summary>§2014:14.7.4 GR4 and GR5 — a result "nearer to zero than permitted for the associated resultant data item" is a size
+    /// error for a floating-point numeric-edited or standard floating-point resultant, and under standard-binary or standard-decimal
+    /// arithmetic for every resultant of category numeric; §2002:14.6.4 has only the result that "exceeds the largest value", so at
+    /// <c>--std 2002</c> (and 85) the resultant takes zero and no condition exists (kb/Work PB7711; VCR row 7.149). The consumer is
+    /// <c>FloatUnderflow</c>.</summary>
+    FloatUnderflowIsSizeError = 93,
+    /// <summary>§2023:14.7.5 GR4 — an underflow is a size error for every resultant, in every mode of arithmetic, but the no-phrase
+    /// rule 5 sets EC-SIZE-TRUNCATION only while rounding is PROHIBITED, so a statement without the SIZE ERROR phrase stores zero;
+    /// §2014:14.7.4's no-phrase rules 5 and 6 set the condition for the resultants its GR4 and GR5 name (kb/Work PB7711; VCR row 7.150).
+    /// The consumer is <c>FloatUnderflow</c>.</summary>
+    FloatUnderflowNeedsSizeErrorPhrase = 94,
+    /// <summary>§2014:14.7.3.2 GR11a — under standard-decimal arithmetic a rounded value "farther from zero than is allowed for an
+    /// SBIDI or SDIDI" is EC-SIZE-OVERFLOW and the resultant is unchanged; §2023:14.7.4.3 has no such rule, so a floating-point
+    /// numeric-edited item with a four-digit exponent holds it (kb/Work PB7712; VCR row 7.151). The consumer is
+    /// <c>NumericMove.RoundedWithinIntermediate</c>.</summary>
+    RoundedResultMayExceedSdidi = 95,
+    /// <summary>§2014:14.9.35.2 SR31a — SET CONTENT OF ... TO FARTHEST-FROM-ZERO or NEAREST-TO-ZERO: "If identifier-14 describes an unsigned
+    /// numeric item, the SIGN phrase shall not be specified", so <c>--std 2014</c> refuses the phrase there. §2023:14.9.39.3 SR31 keeps only
+    /// the two arms for a signed item, so from 2023 the phrase is admitted (VCR row 7.152). The consumer is <c>SetContentBinder.BindSetContent</c>.</summary>
+    SetContentSignOfUnsignedAdmitted = 96,
 }
 
 /// <summary>
@@ -1309,6 +1331,22 @@ public static class DialectBehaviors
             "7.148", "§2014:14.9.24.3 GR6", "§2002:14.8.24.3 GR4d",
             "a MOVE of characters that are not all 0 or 1 to a boolean item raises EC-DATA-INCOMPATIBLE, when checked, only at "
             + "COBOL-2002; from COBOL-2014 the rule is gone and each character is converted"),
+        new(DialectBehavior.FloatUnderflowIsSizeError, "float-underflow-is-size-error", 2014,
+            "7.149", "§2014:14.7.4 GR4", "§2002:14.6.4",
+            "a nonzero arithmetic result that a floating-point numeric-edited or standard floating-point resultant would hold as zero "
+            + "is the size error condition from COBOL-2014; at COBOL-2002 the resultant takes zero and no condition exists"),
+        new(DialectBehavior.FloatUnderflowNeedsSizeErrorPhrase, "float-underflow-needs-size-error-phrase", 2023,
+            "7.150", "§2023:14.7.5 GR4", "§2014:14.7.4 GR4",
+            "at COBOL-2023 an underflow is a size error for every floating-point resultant of a statement with the SIZE ERROR phrase, and "
+            + "sets no condition without it; at COBOL-2014 the kind of the resultant and the mode of arithmetic decide, phrase or not"),
+        new(DialectBehavior.RoundedResultMayExceedSdidi, "rounded-result-may-exceed-sdidi", 2023,
+            "7.151", "§2023:14.7.4.3 GR4", "§2014:14.7.3.2 GR11a",
+            "under standard-decimal arithmetic a value the ROUNDED phrase rounds past the SDIDI's largest is EC-SIZE-OVERFLOW at "
+            + "COBOL-2014; COBOL-2023 has no such rule and the resultant holds it"),
+        new(DialectBehavior.SetContentSignOfUnsignedAdmitted, "set-content-sign-of-unsigned-admitted", 2023,
+            "7.152", "§2023:14.9.39.3 SR31", "§2014:14.9.35.2 SR31a",
+            "the SIGN phrase of SET CONTENT TO FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is admitted for an unsigned item only from "
+            + "COBOL-2023; COBOL-2014 forbids it"),
     ];
 
     static DialectBehaviors()

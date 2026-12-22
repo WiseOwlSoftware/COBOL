@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.62.3-8",
+ "rule-digest": "b8cc69fe63fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindStatuses",
+ "test-ref": "conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-GR-13_18_62_3-8; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-8; conformance:cases/13.18.62-VALIDATE-STATUS/SR-13_18_62_3-7",
+ "notes": "§2014:13.18.62.3 GR8. One OCCURS level per occurrence: 2002-GR-13_16_60_3-8 and SR-13_18_62_3-7. Two nested OCCURS clauses: the placed program (KEKEKK)."
+}

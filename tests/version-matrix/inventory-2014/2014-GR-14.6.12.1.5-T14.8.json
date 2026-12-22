@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.8",
+ "rule-digest": "cebdcccccd19",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RaiseImplicitOverflow; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/8.5.1.9.6-Exceeding-capacity/ec_bound_overflow",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 8. Witness: exceeding the expected capacity sets EC-BOUND-OVERFLOW (S2=) and the run goes on (nonfatal); no raise would empty S2 and a fatal category would stop the program."
+}

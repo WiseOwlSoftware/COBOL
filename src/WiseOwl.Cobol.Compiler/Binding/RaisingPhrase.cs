@@ -85,7 +85,7 @@ internal static class RaisingPhrase
                 // printed on the object-class-name-1 line only.
                 if (factory)
                     edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, $"{where} FACTORY OF {up}: '{up}' is an interface, and the "
-                        + $"FACTORY phrase belongs to the object-class-name-1 alternative only ({GeneralFormat(edition.Edition)} general "
+                        + $"FACTORY phrase belongs to the {edition.Edition.ObjectClassName}-1 alternative only ({GeneralFormat(edition.Edition)} general "
                         + $"format; {Sr8(edition.Edition)})");
                 else
                     targets.Add(new RaisingTarget(RaisingTargetKind.Interface, up, false));

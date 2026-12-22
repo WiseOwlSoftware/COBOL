@@ -83,6 +83,14 @@ public sealed partial class DataBinder
         {
             var rule = UsagePhraseRules.Of(written);
             if (rule.Admits.Contains(usage)) return true;
+            // An edition older than the phrase prints it on no usage, so its message sends the program to none (kb/Work PB7772).
+            if (!ConstructRegistry.IsAvailable(Edition.Edition, rule.Construct))
+            {
+                Edition.Error(rule.Refusal, $"{entryWhere}: the USAGE clause of COBOL-{Edition.DialectLevel} has no {rule.Words} "
+                    + $"({Edition.Edition.CiteRule("§1985:VI.5.14.2", "§2023:13.18.60.2", y2002: "§2002:13.16.58.1", y2014: "§2014:13.18.60.1")} general format); "
+                    + $"it is a COBOL-{ConstructRegistry.Row(rule.Construct).IntroducedIn} introduction");
+                return false;
+            }
             Edition.Error(rule.Refusal, $"{entryWhere}: the {rule.Words} is written only with {rule.AdmittedOn}, "
                 + $"not USAGE {usageText} ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.58.1", "§2023:13.18.60.2", y2014: "§2014:13.18.60.1")} general format; "
                 + $"{rule.Rule(Edition.Edition)})");

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.23.3-10",
+ "rule-digest": "f340dcc8dc80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.23.3-10",
+ "notes": "CONFORMS on the definitional derivation DRV-2014-GR-14.9.23.3-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The words that no statement may be executed manipulating the files restrict the user's output procedure and name no outcome or exception (§2014:14.9.23.3 GR10). A program that breaks the restriction has undefined results (§2014:3.4 GR2), so no implementation behaviour is required."
+}

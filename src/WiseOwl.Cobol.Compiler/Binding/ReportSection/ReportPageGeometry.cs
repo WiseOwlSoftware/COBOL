@@ -107,6 +107,37 @@ internal static class ReportPageGeometry
         return true;
     }
 
+    /// <summary>⛔ THE ONE ANSWER TO "WHICH REPETITION TELLS THESE TWO ITEMS APART": the occurrences of the outermost repeating
+    /// entry that holds both of them at different occurrences, or null when they lie in the same occurrence of every repeating
+    /// entry they share (or share none). A repeating entry "define[s] integer-2 distinct report items" (ISO §2023:13.18.38.4
+    /// GR10), so every layout rule compares the ITEMS of the expanded description, and this says whose rule a pair is: two
+    /// consecutive repetitions of a STEP'd entry are the STEP rule's (§2023:13.18.38.3 SR26), any other pair the LINE or COLUMN
+    /// clause's own (§2023:13.18.35.3 SR6, §2023:13.18.14.3 SR7 and SR8).</summary>
+    internal static (ReportRepetition First, ReportRepetition Second)? RepetitionsApart(
+        IReadOnlyList<ReportRepetition> a, IReadOnlyList<ReportRepetition> b)
+    {
+        for (int k = 0; k < Math.Min(a.Count, b.Count) && ReferenceEquals(a[k].Entry, b[k].Entry); k++)
+            if (a[k].Ordinal != b[k].Ordinal) return (a[k], b[k]);
+        return null;
+    }
+
+    /// <summary>True when the two occurrences are consecutive repetitions an integer-3 sets apart, the subject of
+    /// §2023:13.18.38.3 SR26. Without a STEP phrase the relative LINE or COLUMN numbers set them apart (§2023:13.18.38.4 GR12) and
+    /// nothing can overlap.</summary>
+    internal static bool StepSetsApart((ReportRepetition First, ReportRepetition Second) apart) =>
+        apart.First.Spec.Step is not null && apart.Second.Ordinal == apart.First.Ordinal + 1;
+
+    /// <summary>True when the item stands in the first, the second or the last occurrence of every repeating entry around it.
+    /// Repetitions are evenly spaced and only descend, so these decide every line rule for all of them: the first against the
+    /// second for integer-3, and the last of an entry against the lines described after it. A repeating entry of thousands of
+    /// lines is then compared in the same time as one of three.</summary>
+    internal static bool InDecidingOccurrence(IReadOnlyList<ReportRepetition> repetitions)
+    {
+        foreach (var r in repetitions)
+            if (r.Ordinal > 1 && r.Ordinal != r.Spec.Max - 1) return false;
+        return true;
+    }
+
     /// <summary>The MINIMUM LAST LINE NUMBER of a report group (ISO §2023:13.18.37.3 SR6a/SR6c/SR7): the placement of
     /// §2023:13.18.35.4 GR5/GR7 and §2023:13.18.38.4 GR12c/GR12d walked over the group's UNCONDITIONAL lines only, each line
     /// placed by <see cref="ReportLinePlacement"/>, the arithmetic the run-time engine places the same lines by —
@@ -118,24 +149,35 @@ internal static class ReportPageGeometry
     /// heading (§2023:13.18.57.4 GR7d.2), and at COBOL-85 the report heading before the page heading and the page
     /// footing before the report footing (<see cref="Cobol85FinalLineCounter"/>); with no walked line the seed is
     /// the answer.</summary>
-    internal static int? MinimumLastLine(ReportGroupModel g, ReportModel model, Func<ReportLineModel, bool>? present = null, int? seed = null)
+    internal static int? MinimumLastLine(ReportGroupModel g, ReportModel model, Func<ReportLineModel, bool>? present = null, int? seed = null) =>
+        LinePlacements(g, model, present ?? (l => l.PresentWhenCtxs.Count == 0 && l.RepetitionGuards.Count == 0), seed) is [.., var last]
+            ? (int)last.At : seed;
+
+    /// <summary>⛔ THE ONE NOMINAL VERTICAL WALK OF A REPORT GROUP, the twin of <see cref="NominalPlacements"/>: each line of
+    /// <paramref name="g"/> that <paramref name="present"/> names, with the page line it is placed on
+    /// (<see cref="MinimumLastLine"/> says by which arithmetic and what <paramref name="seed"/> is). The line-set screen asks
+    /// it with every line present, where only the distances between lines are read.</summary>
+    internal static List<(ReportLineModel Line, long At)> LinePlacements(ReportGroupModel g, ReportModel model,
+        Func<ReportLineModel, bool> present, int? seed = null)
     {
+        var placements = new List<(ReportLineModel Line, long At)>();
         long? pos = null;
         var anchors = new Dictionary<int, long>();
         var regions = new ReportPageRegions(model.Paged, model.Heading, model.FirstDetail, model.Footing);
         var groupKind = g.Kind.ToRuntime();
         foreach (var l in g.Lines)
         {
-            if (present is null ? l.PresentWhenCtxs.Count > 0 || l.RepetitionGuards.Count > 0 : !present(l)) continue;   // may be absent
+            if (!present(l)) continue;
             var kind = l.Kind.ToRuntime();
             long target = pos is null
                 ? ReportLinePlacement.FirstLine(groupKind, kind, l.Value, l.RelativeBase, l.NextPage, regions, seed)
                 : ReportLinePlacement.SubsequentLine(kind, l.Value, l.RelativeBase, pos.Value, anchors.GetValueOrDefault(l.Anchor));
             if (l.Anchor != 0 && (kind != ReportLineKind.Step || !anchors.ContainsKey(l.Anchor)))
                 anchors[l.Anchor] = ReportLinePlacement.AnchorSeed(kind, l.Value, target);
+            placements.Add((l, target));
             pos = target;
         }
-        return pos is { } last ? (int)last : seed;
+        return placements;
     }
 
     /// <summary>THE lower limit a heading or footing of relative lines is held to, with the words of the rule that sets it —

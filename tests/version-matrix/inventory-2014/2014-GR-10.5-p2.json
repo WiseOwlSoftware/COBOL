@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.5-p2",
+ "rule-digest": "d97c254149f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoDriver.cs#OoDriver",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-10.5-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-10.5-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence defines the term; activation of the compiled code is required by the CALL, function and method invocation rules (§2014:10.5 p2)."
+}

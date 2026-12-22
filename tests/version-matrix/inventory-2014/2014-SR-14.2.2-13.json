@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-13",
+ "rule-digest": "25de5e1a2963",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/l1c22-object-pd-not-format3; conformance:cases/14.2-Procedure-division-structure/l1c22-factory-pd-not-format3; conformance:cases/14.2-Procedure-division-structure/l1c22-interface-pd-not-format3; conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-13",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. One refusal per element kind (instance, factory, interface) and the accepted object-oriented form."
+}

@@ -155,6 +155,16 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                 + $"not a data item, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
         else if (nonData is { } declared)
             msg = $"'{text}' {declared.DeclaredAs(text, spelled, data.Edition.Edition)}, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
+        // ⛔ NOR IS A PROPERTY-NAME THE REPOSITORY PARAGRAPH DECLARES: it is referenced with the object that has the property.
+        else if (ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.RepositoryProperty2002)
+                 && data.Symbols.Properties.DeclaresPropertySpecifier(name)
+                 && data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 })
+            msg = $"'{text}' identifies no data item: '{spelled}' is a property-name the REPOSITORY paragraph declares, and "
+                + (qualifiers.Count == 0
+                    ? $"an object property is written '{spelled} OF' its object or class ("
+                      + data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.9.1", "§2023:8.4.3.9.2", y2014: "§2014:8.4.2.9.1") + ")."
+                    : $"no object or class that '{string.Join(" OF ", spelledQualifiers)}' names has that property ("
+                      + data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.9.2 SR3, SR4", "§2023:8.4.3.9.3 SR3, SR4", y2014: "§2014:8.4.2.9.2 SR3, SR4") + ").");
         else if (data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 } counts)
             msg = $"'{text}' is not defined — no declaration in this source element gives the name '{spelled}', so "
                 + $"the statement's reference identifies no resource ({data.Edition.Edition.Quoted()}). Check the spelling, or declare the item.";
@@ -347,7 +357,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         if (!refs.Probing)
             data.Edition.Warning(DiagnosticCatalog.UndefinedReference,
                 $"'{written.Name}' is declared {candidates.Count} times and referenced without qualification — "
-                + "ISO §2023:8.4.2.2.1 requires qualification when spellings collide; --permissive resolves to "
+                + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.1", "§2023:8.4.2.2.1", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")
+                + " requires qualification when spellings collide; --permissive resolves to "
                 + "the first declaration");
         return first;
     }
@@ -448,9 +459,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         {
             if (report)
                 data.Edition.Error(DiagnosticCatalog.UndefinedReference, $"'{written}' is not defined — '{name}' is "
-                    + "an index-name, but no table that declares it is named by the written qualifiers (ISO §2023:8.4.2.2.3 "
-                    + "SR6: \"The qualification of an index-name may include the name of the table with which the "
-                    + "index-name is associated, as well as any name by which that table may be qualified.\")");
+                    + "an index-name, but no table that declares it is named by the written qualifiers ("
+                    + data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.2.3 SR6", y2002: "§2002:8.4.1.1.1 Format 3", y2014: "§2014:8.4.1.1.2 SR6") + ")");
             return new IndexRef(IndexRefOutcome.Failed, null);
         }
         if (data.UniqueOrReportAmbiguous(cands, "the index-name reference", written, out _, report) is not { } first)

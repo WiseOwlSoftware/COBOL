@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-34",
+ "rule-digest": "d9ab8b7a4b9d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#ResolveLocaleName",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-31",
+ "notes": "An undeclared OTHER-LOC beside a declared MY-LOC is refused COBOL1664 (one violation); accepting an undeclared name would compile it. Declared names run in pb5650 and pb64t6 cases. Header needs refuse-at 2014."
+}

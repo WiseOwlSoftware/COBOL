@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-3",
+ "rule-digest": "98760a624803",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DeclaresStrongType; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckStrongTypeDeclarationsPass.cs#CheckStrongTypeDeclarationsPass; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType",
+ "test-ref": "conformance:cases/13.18.57-TYPE/pb1304-typedef-strong-renames; conformance:cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-strong-subgroup; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-3",
+ "notes": "§2014:13.18.57.2 SR3. A part renamed by a level 66 inside the type declaration refused: pb1304-typedef-strong-renames. A level 66 outside the declaration that starts at a whole nested strongly-typed item refused: g2-renames-strong-subgroup (COBOL5992). Renaming items that are not strongly typed accepted: SR-13_18_57_3-3 (to widen)."
+}

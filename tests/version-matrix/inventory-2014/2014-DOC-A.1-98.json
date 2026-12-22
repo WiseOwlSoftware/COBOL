@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-98",
+ "rule-digest": "a1dddaf79ded",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-98; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#HighestRelativeRecordNumber; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/Store/PagedFile.cs#Reserve; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#Change; src/WiseOwl.Cobol.Runtime/IO/Store/PagedFile.cs#FormatPages; src/WiseOwl.Cobol.Runtime/IO/Store/HandlePageMedium.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#RecordWriteFailed; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#Failed; src/WiseOwl.Cobol.Runtime/IO/Store/PageIo.cs#TryWrite; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#BoundaryViolation; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#IsFileSizeLimit",
+ "test-ref": "unit:FileBoundaryTests.RelativeWrite_BoundaryIsTheHosts_AndTheKeyRangeIs34; unit:FileBoundaryTests.IndexedWrite_TheHostsRefusalIsAtTheStatement_24ForTooLarge_30ForFull; conformance:cases/14.9.51-WRITE/pb5125_relative_write_key_range",
+ "notes": "§2014:A.1 item 98. RelativeWrite_BoundaryIsTheHosts(2014) is pinned at 2014 and passed from the pinned build; pb5125 MATCH at 2014 for the key range."
+}

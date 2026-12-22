@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-16",
+ "rule-digest": "829ae45693f2",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-16; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProbeSiblingModule",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_call_foreign_module_not_located; conformance:cases/A.1-Implementor-defined-language-element-list/l1_call_foreign_module_not_located_85; conformance:cases/7.3.9-CALL-CONVENTION/pb1383-call-convention-undefined-name",
+ "notes": "§2014:A.1 item 16. Both CALL cases MATCH at 2014; a foreign assembly that were loaded changes their lines. pb1383 is refused with COBOL1911."
+}

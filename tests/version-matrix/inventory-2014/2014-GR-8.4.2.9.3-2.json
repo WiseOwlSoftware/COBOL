@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.9.3-2",
+ "rule-digest": "5619c4046135",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoWrapPropertyOps; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidatePropertyAccessorPairs; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty",
+ "test-ref": "conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/2002-GR-8_4_2_9_3-2; conformance:cases/8.4.3.9-Object-property/pb1448_group_valued_property; conformance:cases/8.4.3.9-Object-property/GR-8_4_3_9_4-2; conformance:cases/8.4.3.9-Object-property/pb7818_property_through_interface",
+ "notes": "§2014:8.4.2.9.3 GR2. 2002-GR-8_4_2_9_3-2: the set method runs once per MOVE with 123 narrowed to the PIC 9(2) using parameter (VAL= 23 CNT= 1). The get method is not run for a receiving-only use: pb1448 prints SET-CALLED 456XYZ with no GET-CALLED before it. Through an interface the set method of the object's class is the one that matches or not (kb/Work PB7818)."
+}

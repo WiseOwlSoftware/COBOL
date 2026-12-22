@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.2.1.2-p4",
+ "rule-digest": "cf7bed5424a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.IsCommonTime",
+ "test-ref": "conformance:cases/15.3.1.2.1@2014-Common-time-formats/2014-GR-15_3_1_2_1_2-p4; conformance:cases/15.3.1.2.1@2014-Common-time-formats/2014-GR-15_3_1_2_1_2-p4-2",
+ "notes": "§2014:15.3.1.2.1.2 p4. Arms: FORMATTED-TIME, FORMATTED-DATETIME, FORMATTED-CURRENT-DATE, SECONDS-FROM-FORMATTED-TIME and TEST-FORMATTED-DATETIME take the comma, a period in the data is an error, and a contained program inherits the clause: this case; a format written with a period is refused: this row's refusal case."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.8.2-6",
+ "rule-digest": "01b8d874f7d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.8.2-6",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.1.8.2-6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is one item of the list of moments at which the resources of a variable-length data item may be freed automatically (§2014:8.5.1.8.2 GR6). It is a permission, the actual time being left to the implementor (§2014:8.5.1.8.2 p4), and it requires no result: persistence is carried by 2014-GR-8.5.1.8.2-p2, and what a later growth holds is carried by the implicit initialization rules (§2014:8.5.1.6.3.4)."
+}

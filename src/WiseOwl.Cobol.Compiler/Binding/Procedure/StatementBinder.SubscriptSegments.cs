@@ -93,6 +93,7 @@ public sealed partial class StatementBinder
         // r7 window; a ref-mod bound is not, so `W(IX:2)` is refused. §2023:8.4.3.3.3
         // SR4 makes both ref-mod bounds plain arithmetic expressions, so they bind under Arithmetic, where the
         // r7 screen fires.
+        int properties = data.Procedure.PropertyOps.Mark();
         var value = position == SegmentPosition.Subscript
             ? Expr.BindIndexNameWindowExpr(expr)   // a SUBSCRIPT: r7 yes, SR10 no (R29)
             : Expr.BindExpr(expr);             // a ref-mod bound is NOT (§2023:8.4.3.3.3 SR4)
@@ -110,6 +111,7 @@ public sealed partial class StatementBinder
         var temp = data.Temps.Create(model, "__SUBEXPR-", "__subexpr", $"L{line}");
         if (Ctx.Refs.Places.ResolveItem(temp) is not { } place) return default;
 
+        data.Procedure.PendingPreOps.AddRange(Oo.OoDrainPropertyGets(properties));   // a property the position names has its value before the store
         data.Procedure.PendingPreOps.Add(new BoundPositionValue(value, place, RefMod: position == SegmentPosition.RefMod));
         return new SegmentValue(temp, Unbuilt: false);
     }

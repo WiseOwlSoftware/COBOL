@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.24.3-7",
+ "rule-digest": "a7f8ee0c9ae9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#Formats",
+ "test-ref": "conformance:cases/13.18.24@2014-FORMAT-clause/2014-GR-13_18_24_3-7",
+ "notes": "§2014:13.18.24.3 GR7. An item no phrase selects is written as is: the placed program shows the record lengths and reads the binary, packed, bit and zoned items back without FORMAT."
+}

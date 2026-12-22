@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-p7",
+ "rule-digest": "6aae470ac9a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "test-ref": "conformance:cases/15.61.4-Returned-value-rules/pb4827_even_median_through_a_dynamic_capacity_table_all_lands_by_the_binary64",
+ "notes": "§2014:15.3 p7. After SET CAP TO 3 (was 4), M1 EQ becomes M1 NE if ALL ranged past the current capacity."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.4-p2",
+ "rule-digest": "9a9b93aa225c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitRaiseObject; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#ObjectDispatch",
+ "test-ref": "conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_5-2; conformance:cases/14.9.29-RAISE/GR-14_9_29_4-2",
+ "notes": "§2014:14.6.12.1.4 p2. Arms: declarative runs and execution resumes after RAISE (GR-14_6_13_1_5-2 BEFORE, DECLARATIVE, AFTER); with no declarative execution goes on as RAISE says (GR-14_9_29_4-2 BEFORE, AFTER, SAME)."
+}

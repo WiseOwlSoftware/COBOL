@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.79.2-5",
+ "rule-digest": "8cadfb54d035",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.StandardCompare; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleCollationResolver.cs#LocaleCollationResolver.IsDefaultOrderingTableName",
+ "test-ref": "conformance:cases/15.85-STANDARD-COMPARE-function/AR-15_85_3-5; conformance:cases/15.3-Arguments/standard-compare-unknown-ordering-name; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
+ "notes": "Comparing by code units instead of the default table would reverse \"a\" versus \"B\". Arms: default table: AR-15_85_3-5; ordering-name must be declared: standard-compare-unknown-ordering-name; declared table used: pb101; the name ISO14651_2010_TABLE1 resolves: probe only."
+}

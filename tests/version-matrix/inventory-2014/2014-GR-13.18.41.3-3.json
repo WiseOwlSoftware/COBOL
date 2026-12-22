@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.41.3-3",
+ "rule-digest": "3b9874a29e9a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportColumnArrangement",
+ "test-ref": "conformance:cases/13.18.41@2014-PRESENT-WHEN-clause/2014-GR-13_18_41_3-3; conformance:cases/8.4.3.15-Report-counters/pb1001_line_next_page; conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-3-2; conformance:cases/13.15-Report-group-description/pb1222_report_arrangement_present_when; conformance:cases/13.18.35-LINE/pb1222-relative-tail-past-lower-limit; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-GR-13_16_33_3-4-2; conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width; conformance:cases/13.18.41@2014-PRESENT-WHEN-clause/2014-GR-13_18_41_3-3-2",
+ "notes": "§2014:13.18.41.3 GR3. Arms: a) first-line positioning ignores an absent leading LINE (pb1001_line_next_page); b) and e) absolute line and item overlap allowed (2002-GR-13_16_39_3-3-2); c) trailing relative lines past the lower limit (pb1222_report_arrangement_present_when, refusal pb1222-relative-tail-past-lower-limit); d) absent lines not counted in the page fit (2002-GR-13_16_33_3-4-2); f) trailing relative items past the page width (accepted form pb1059_page_columns_width; the absent item at run time, the first placed program); g) an absent SUM is not reset (2002-GR-13_16_39_3-3) and not printed (the second placed program)."
+}

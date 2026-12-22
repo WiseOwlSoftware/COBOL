@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.14.3-11",
+ "rule-digest": "c2e28e827b18",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NewLine; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#Compose",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/l1c03_report_column_absent_not_printed",
+ "notes": "Arms: a LINE entry with no subordinate (line 2) and one whose only subordinate is not printable (line 3) are blank lines; dropping either moves THREE off line 4."
+}

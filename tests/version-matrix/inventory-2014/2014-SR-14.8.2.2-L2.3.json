@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.2-L2.3",
+ "rule-digest": "37b79cbed312",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation; src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#SameElementaryClauses",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L2_3-2; conformance:cases/9.3.6-Method-invocation/w61b_pb1166_picture_identity",
+ "notes": "§2014:14.8.2.2 SRL2.3. DECIMAL-POINT IS COMMA on one side only refused (L2_3-2, picture with a comma); on both accepted (w61b DPC line)."
+}
