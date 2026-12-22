@@ -12,9 +12,10 @@
       *> FOOTING 10. A USE BEFORE REPORTING procedure runs just before
       *> its group is produced (§1985:XIII.4.9.4 GR4) and shows the
       *> report's PAGE-COUNTER and LINE-COUNTER.
-      *> AT 2002 RA'S LAST PAGE FOOTING READS LC 5. DE-B prints at line
+      *> FROM 2002 RA'S LAST PAGE FOOTING READS LC 5. DE-B prints at line
       *> 5 of page 3; its NEXT GROUP 5 is not below LINE-COUNTER, so 5 is
-      *> saved and LINE-COUNTER set to FOOTING (§2002:13.16.35.3 GR4a),
+      *> saved and LINE-COUNTER set to FOOTING (§2002:13.16.35.3 GR4a,
+      *> §2014:13.18.37.3 GR4a),
       *> but the clause "will have no effect at all if a TERMINATE is
       *> next executed for the report": LINE-COUNTER goes back to 5,
       *> where DE-B's own line left it, or the footing integer would
