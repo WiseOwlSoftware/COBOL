@@ -1,0 +1,5 @@
+       01 A1 PIC X(3) VALUE
+       >>DEFINE K AS 7 OVERRIDE
+           "abc". 01 C1 CONSTANT FROM K.
+       >>DEFINE K AS 9 OVERRIDE
+       01 C2 CONSTANT FROM K.
