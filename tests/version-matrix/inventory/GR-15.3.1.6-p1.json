@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.1.6-p1",
+ "rule-digest": "6edebbefc392",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Tokenize; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.3.1.6-Week-date-formats/week_date_letter_and_day_bounds",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.1.6. WK-B=1874W425 carries the uppercase W. A lowercase w in the data is rejected (week_date_letter_and_day_bounds)."
+}
