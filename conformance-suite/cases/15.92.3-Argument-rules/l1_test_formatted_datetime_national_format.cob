@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_test_formatted_datetime_national_format
-      *> rules: [AR-15.92.3-1]
+      *> rules: [AR-15.92.3-1, RV-15.6-T21.86]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

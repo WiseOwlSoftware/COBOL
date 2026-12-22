@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb124_keyword_positions
-*> rules: [AR-15.3-7, FMT-15.50.2, FMT-15.96.2]
+*> rules: [AR-15.3-7, FMT-15.50.2, FMT-15.96.2, RV-15.6-T21.81]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb172_sole_function_operand
-*> rules: []
+*> rules: [RV-15.6-T21.51]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
