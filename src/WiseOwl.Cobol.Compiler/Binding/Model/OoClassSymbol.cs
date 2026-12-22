@@ -61,7 +61,11 @@ public sealed class OoClassSymbol
     /// lookup resolves by. A diagnostic prints <see cref="DisplayName"/>.</summary>
     public string Name { get; }
 
-    /// <summary><see cref="Name"/> as the declaring token wrote it (<c>CobolWordRule.WrittenSpelling</c>) for a definition of this group; null
+    /// <summary>The word the definition declares, in the edition's spelling, which its repository record names it by: <see cref="Name"/>,
+    /// except for an expansion the table holds under a key of its externalized name (<c>ExpansionNames.GroupNameOf</c>).</summary>
+    public string DeclaredName { get => field ?? Name; init; }
+
+    /// <summary><see cref="DeclaredName"/> as the declaring token wrote it (<c>CobolWordRule.WrittenSpelling</c>) for a definition of this group; null
     /// for a standard or imported class, which no word of this group declares.</summary>
     public string? WrittenName { get; init; }
 
@@ -73,9 +77,9 @@ public sealed class OoClassSymbol
     /// specified, is the name of the class that is externalized to the operating environment"), from the
     /// CLASS-ID <c>AS literal-1</c>; else <see cref="Name"/>. An object-class-name is only ever referenced
     /// by a user-defined WORD (§2023:8.4.6.4 — the containing definition or a REPOSITORY entry), so nothing
-    /// in COBOL resolves against this, and <see cref="ClrName"/> deliberately does NOT derive from it: the
-    /// emitted type name is a WIRE CONTRACT with <c>PicInfo.Carrier</c>, which maps a declared
-    /// object-class-name to a C# type with no access to this table.</summary>
+    /// in COBOL resolves against this, and a written class's <see cref="ClrName"/> does NOT derive from it: a description
+    /// with no type name of its own is typed by the class's word (<see cref="ObjectRefDescriptor.ClrTypeName"/>). An expansion's does,
+    /// because its externalized name is its identity (§2023:9.3.12), and its descriptions carry it (<see cref="DescribedClrName"/>).</summary>
     public string ExternalizedName { get; init; }
 
     /// <summary>The repository record an IMPORTED class was decoded from (null for a class of this group and for the standard class):
@@ -373,6 +377,11 @@ public sealed class OoClassSymbol
         ? [new(ClrName, StandardClass.Base), new(FactoryClrName, StandardClass.BaseFactory)]
         : [new(ClrName), new(FactoryClrName)];
 
+    /// <summary>The CLR type name an object-reference description of this class carries (<see cref="ObjectRefDescriptor.ClrName"/>): null
+    /// for a class of the group whose type name is the one its table name gives, which an expansion's need not be.</summary>
+    internal string? DescribedClrName => Origin is OoSymbolOrigin.Imported
+        || Origin is OoSymbolOrigin.Source && CopyOf is null && ClrName != DataItem.WordIdentifier(Name) ? ClrName : null;
+
     /// <summary>⛔ THE description of a reference to this class — <c>USAGE OBJECT REFERENCE [FACTORY OF] class-name [ONLY]</c>
     /// (§2023:13.18.60.4 GR22 d)) — with the class's identity, its CLR name when it is imported, whether it is carried and
     /// whether it is the standard class BASE (§2023:16.1), whose types are the runtime's: every reader of the description
@@ -381,7 +390,7 @@ public sealed class OoClassSymbol
     /// sends are each described here, so none names BASE as a module type (kb/Work PB7270).</summary>
     public ObjectRefDescriptor Described(bool factory, bool only) =>
         ObjectRefDescriptor.ObjectClass(Name, factory, only)
-            .Resolved(ExternalizedName, Origin is OoSymbolOrigin.Imported ? ClrName : null)
+            .Resolved(ExternalizedName, DescribedClrName)
             with { Carried = IsCarried, Standard = Origin is OoSymbolOrigin.Standard, DisplayName = DisplayName };
 
     /// <summary>⛔ THE description <c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c> has where it is written in this class (§2023:13.18.60.4 GR22 e)), which SELF
@@ -392,7 +401,7 @@ public sealed class OoClassSymbol
         var described = CopyOf ?? this;
         return ObjectRefDescriptor.ActiveClass(described.Name, factory) with
         {
-            ClrName = described.Origin is OoSymbolOrigin.Imported ? described.ClrName : null, Carried = described.IsCarried, DisplayName = DisplayName,
+            ClrName = described.DescribedClrName, Carried = described.IsCarried, DisplayName = DisplayName,
         };
     }
 
