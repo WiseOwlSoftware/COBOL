@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Frontend.Common;
 
@@ -1475,9 +1476,20 @@ public sealed record BoundDisplay(IReadOnlyList<BoundOperand> Operands, bool NoA
 /// the statement the programmer actually WROTE instead of a MOVE they never typed.
 /// <para><paramref name="Cite"/> is the clause that imports the MOVE statement's rules into the phrase — ISO
 /// §2023:14.9.32.4 GR4a for RELEASE, §2023:14.9.51.4 GR5a for WRITE, §2023:14.9.30.4 GR4b for READ INTO, and so on. It is
-/// carried, not re-derived, because the diagnostic has to name the rule that made the phrase a MOVE.</para></summary>
+/// carried, not re-derived, because the diagnostic has to name the rule that made the phrase a MOVE.</para>
+/// <para><see cref="Cite2002"/> and <see cref="Cite2014"/> are that clause in the 2002 and the 2014 text, written only where
+/// the message record's automatic rewrite (<see cref="EditionInfo.CitingInForce"/>) has no counterpart to give.</para></summary>
 public sealed record ImplicitMovePhrase(string Statement, string Cite)
 {
+    /// <summary>The COBOL-2002 clause; null where <see cref="Cite"/> serves (see the type's remarks).</summary>
+    public string? Cite2002 { get; init; }
+
+    /// <summary>The COBOL-2014 clause; null where <see cref="Cite"/> serves (see the type's remarks).</summary>
+    public string? Cite2014 { get; init; }
+
+    /// <summary>The clause that imports the MOVE rules, in the edition in force.</summary>
+    public string CiteIn(EditionInfo edition) => edition.Cite(Cite, Cite, y2002: Cite2002, y2014: Cite2014);
+
     /// <summary>True when the owning statement's OWN rule asks the §2023:14.9.25.3 validity question for this move, in
     /// its own framing, so <c>MoveBinder.BindMoveOf</c> must not ask it again per receiver. Two statements:
     /// INITIALIZE — §2023:14.9.20.3 SR4 asks it once per REPLACING category (a hypothetical MOVE into "an item of the
@@ -1497,19 +1509,28 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     /// <summary>INITIALIZE's implicit elementary MOVE — ISO §2023:14.9.20.4 GR4, "Otherwise, the implicit statement is:
     /// MOVE sending-operand TO receiving-operand."</summary>
     public static readonly ImplicitMovePhrase Initialize =
-        new("INITIALIZE", "ISO §2023:14.9.20.4 GR4") { ValidityAskedByStatement = true, ReceiverIdentifiedFirst = true };
+        new("INITIALIZE", "ISO §2023:14.9.20.4 GR4")
+        {
+            Cite2002 = "ISO §2002:14.8.19.3 GR4", Cite2014 = "ISO §2014:14.9.19.3 GR4",
+            ValidityAskedByStatement = true, ReceiverIdentifiedFirst = true,
+        };
 
     /// <summary>MOVE CORRESPONDING's per-pair move — ISO §2023:14.9.25.4 GR11, "The results are the same as if the user
     /// had referred to each pair of corresponding identifiers in separate MOVE statements." The pair was selected
     /// by §2023:14.7.6 GR2's own MOVE-validity filter, so the screens pass by construction and are asked anyway.</summary>
     public static readonly ImplicitMovePhrase MoveCorresponding =
-        new("MOVE CORRESPONDING", "ISO §2023:14.9.25.4 GR11");
+        new("MOVE CORRESPONDING", "ISO §2023:14.9.25.4 GR11")
+        { Cite2002 = "ISO §2002:14.8.24.3 GR6", Cite2014 = "ISO §2014:14.9.24.3 GR11" };
 
     /// <summary>GOBACK RETURNING's move into the procedure-division RETURNING item — an implementor extension to
     /// §2023:14.9.18 (the ISO general format has no RETURNING phrase); ISO §2023:14.9.18.4 GR2 makes that item's value "the
     /// result of the program activation", and the extension fills it by the MOVE rules.</summary>
     public static readonly ImplicitMovePhrase GobackReturning =
-        new("GOBACK RETURNING", "ISO §2023:14.9.18.4 GR2 (implementor extension)");
+        new("GOBACK RETURNING", "ISO §2023:14.9.18.4 GR2 (implementor extension)")
+        {
+            Cite2002 = "ISO §2002:14.8.13.3 GR6, through §2002:14.8.17.3 GR1 (implementor extension)",
+            Cite2014 = "ISO §2014:14.9.13.3 GR6, through §2014:14.9.17.3 GR1 (implementor extension)",
+        };
 
     /// <summary>The DEFAULT clause's establishment of a default value at the VALIDATE statement's stage one: §2002:13.16.16.2 SR2,
     /// "Literal-1 or the data item referenced by identifier-1 shall be valid as a sending operand for a MOVE statement specifying the subject of
@@ -1564,24 +1585,25 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     /// statement". The element pair is screened like any other MOVE: §2023:14.6.9.2 names the MOVE
     /// statement's rules, and no statement rule asks the pair's validity on its behalf.</summary>
     public static readonly ImplicitMovePhrase TableElement =
-        new("a corresponding table element of a variable-length group", "ISO §2023:14.6.9.2");
+        new("a corresponding table element of a variable-length group", "ISO §2023:14.6.9.2")
+        { Cite2014 = "ISO §2014:8.5.1.6.3.5.1" };
 
     /// <summary>How ONE receiver of this move names itself in a diagnostic. The name is nullable because a
     /// receiver may be FILLER or an unnamed record area.</summary>
-    public string Where(string? receiver) =>
-        $"the implicit MOVE of {Statement} to {receiver ?? "the receiving item"} ({Cite})";
+    public string Where(EditionInfo edition, string? receiver) =>
+        $"the implicit MOVE of {Statement} to {receiver ?? "the receiving item"} ({CiteIn(edition)})";
 
     /// <summary>The where-string for a move that may or may not be implicit — the explicit MOVE statement's own
     /// shape when <paramref name="phrase"/> is null. ONE spelling for both, so a screen written for the explicit
     /// statement reports correctly from an implicit phrase without an arm of its own.</summary>
-    public static string WhereOf(ImplicitMovePhrase? phrase, string? receiver) =>
-        phrase?.Where(receiver) ?? $"MOVE TO {receiver}";
+    public static string WhereOf(EditionInfo edition, ImplicitMovePhrase? phrase, string? receiver) =>
+        phrase?.Where(edition, receiver) ?? $"MOVE TO {receiver}";
 
     /// <summary>The trailing clause a MOVE diagnostic ADDS when its message already names the receiver its own
     /// way — empty for the explicit MOVE statement. The second of this type's two renderings, and both live
     /// here so a screen cannot invent a third spelling of "the programmer did not write MOVE".</summary>
-    public static string Via(ImplicitMovePhrase? phrase) =>
-        phrase is null ? "" : $" — the implicit MOVE of {phrase.Statement} ({phrase.Cite})";
+    public static string Via(EditionInfo edition, ImplicitMovePhrase? phrase) =>
+        phrase is null ? "" : $" — the implicit MOVE of {phrase.Statement} ({phrase.CiteIn(edition)})";
 
 }
 

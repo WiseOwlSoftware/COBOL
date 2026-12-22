@@ -59,7 +59,7 @@ public sealed class CopyProcessor(
             + "COBOL-2023 (Annex E.2 item 1 bullet 4) — use ==pseudo-text==; first use at line " + line, loc, default);
     }
 
-    // One report per compilation for the archaic identifier operand (text-1 / text-2, §2002:7.1.2.2 SR9).
+    // One report per compilation for the archaic identifier operand (text-1 / text-2, §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9).
     private bool _identifierOperandFlagged;
 
     /// <summary>The archaic identifier operand of COPY REPLACING: "Text-1 and text-2 are archaic features and their use should
@@ -74,10 +74,13 @@ public sealed class CopyProcessor(
             || ConstructRegistry.VerdictAt(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyReplacingIdentifierArchaic2002)
                 is not { Availability: ConstructAvailability.Archaic } verdict) return;
         _identifierOperandFlagged = true;
+        var edition = EditionInfo.Of(dialectLevel, permissive);
         var loc = mapped.LocateAt(pos);
         _diagnostics.Report(verdict, "an identifier as a COPY REPLACING operand (text-1 or text-2: qualified, subscripted, "
-            + "reference-modified or a function-identifier) is archaic (§2002:7.1.2.2 SR9; §2002:G.1 item 5; §2014:F.1 item 5) — "
-            + "write it as ==pseudo-text==; first use at line " + (loc.Line + 1), loc, default);
+            + "reference-modified or a function-identifier) is archaic ("
+            + edition.CiteFrom2002("§2002:7.1.2.2 SR9; §2002:G.1 item 5", "§2014:7.2.2.2 SR9; §2014:F.1 item 5",
+                y2014: "§2014:7.2.2.2 SR9; §2014:F.1 item 5")
+            + ") — write it as ==pseudo-text==; first use at line " + (loc.Line + 1), loc, default);
     }
 
     /// <summary>Maximum COPY nesting depth to prevent infinite recursion.</summary>

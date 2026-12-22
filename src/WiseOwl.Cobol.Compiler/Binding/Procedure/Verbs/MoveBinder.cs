@@ -371,7 +371,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             return new TableElementMove(target, v, s?.Count, r?.Count, null,
                 $"the element moves of the corresponding tables '{sSite.Table.DisplayName}' and "
                 + $"'{rSite.Table.DisplayName}' of a variable-length group MOVE: a table reached through a storage "
-                + "form whose element places this implementation does not build (ISO §2023:14.6.9.2)");
+                + $"form whose element places this implementation does not build ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.5.1.6.3.5.1", "§2023:14.6.9.2")})");
         var elementMove = BindMoveOf(new BoundFieldOperand(sReach.Element), [rReach.Element], ImplicitMovePhrase.TableElement);
         return new TableElementMove(target, v, sReach.Count, rReach.Count, elementMove, null);
     }
@@ -604,7 +604,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         if (held is null)
             ctx.Edition.Error(DiagnosticCatalog.FilePhraseOperand,
                 $"{rules.Statement} {WrittenSource.Of(send)}: this operand has no description the implicit record can take "
-                + "(§2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9)");
+                + $"({ctx.Edition.Edition.CiteFrom2002("§2002:14.8.47.3 GR5, §2002:14.8.33.3 GR8", "§2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9", y2014: "§2014:14.9.47.3 GR6, §2014:14.9.33.3 GR8")})");
         return held;
     }
 
@@ -690,12 +690,12 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
                 + (source is BoundFieldOperand sIdx
                     // A compiler temporary is named by what it is ("MOVE __INV-TEMP-200002" would name no source).
                     ? $" — MOVE {(SectionDataItem.IsCompilerTemporary(sIdx.Place.Item) ? SectionDataItem.TemporaryPhrase : sIdx.Place.Item.DisplayName)}"
-                      + ImplicitMovePhrase.Via(implicitOf)
-                    : ImplicitMovePhrase.Via(implicitOf)));
+                      + ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)
+                    : ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)));
         foreach (var t in targets)
             if (MoveTable16.ReceiverClassRefusal(t, ctx.Edition.Edition) is { } recvRefusal)
                 ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed,
-                    $"{recvRefusal} — {ImplicitMovePhrase.WhereOf(implicitOf, t.Item.CobolName)}");
+                    $"{recvRefusal} — {ImplicitMovePhrase.WhereOf(ctx.Edition.Edition, implicitOf, t.Item.CobolName)}");
 
         // (The §2023:14.9.25.3 SR5 EDITION gates — MoveAllDigitIntegerObsolete2023 / MoveQuoteNumericObsolete2014 /
         // MoveAlphanumericFigurativeRemoved2023 — live in the post-bind VersionConformancePass,
@@ -789,13 +789,13 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
                                   bool receiverIsView, DataItem? receiverItem, string? receiverName,
                                   ImplicitMovePhrase? implicitOf)
     {
-        string where = ImplicitMovePhrase.WhereOf(implicitOf, receiverName);
+        string where = ImplicitMovePhrase.WhereOf(ctx.Edition.Edition, implicitOf, receiverName);
         switch (refusal.Rule)
         {
             case MoveRule.StrongGroup:
                 // StrongGroup is keyed on a strongly-typed group RECEIVER, which is always a plain data item.
                 ctx.Edition.Error(DiagnosticCatalog.StrongMoveMismatch, "MOVE to strongly-typed group "
-                    + $"'{receiverItem!.DisplayNameOrMember}': {refusal.Reason}{ImplicitMovePhrase.Via(implicitOf)}");
+                    + $"'{receiverItem!.DisplayNameOrMember}': {refusal.Reason}{ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)}");
                 break;
             case MoveRule.VariableLength:
                 // Name the operand that IS the variable-length group — the receiver when it is one.
@@ -804,7 +804,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
                 ctx.Edition.Error(DiagnosticCatalog.MoveVariableLengthIncompatible,
                     $"MOVE involving the variable-length group '{vl.DisplayNameOrMember}': {refusal.Reason} — "
                     + "ISO " + ctx.Edition.Edition.CiteFrom2014("§2014:14.9.24.2 SR9", "§2023:14.9.25.3 SR9") + " requires the two groups to be compatible as specified in " + ctx.Edition.Edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12") + ""
-                    + ImplicitMovePhrase.Via(implicitOf));
+                    + ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf));
                 break;
             case MoveRule.SourceShape:
                 ctx.Edition.Error(DiagnosticCatalog.MoveShapeInvalid, $"{where}: {refusal.Reason}");

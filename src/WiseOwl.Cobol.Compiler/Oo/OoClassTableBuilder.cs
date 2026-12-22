@@ -286,7 +286,7 @@ internal static class OoClassTableBuilder
             {
                 edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
                     $"'{name}' is defined as both a class and an interface — two kinds of entity cannot share one "
-                    + "externalized name (ISO §2023:8.3.2.2)");
+                    + $"externalized name ({edition.Edition.CiteRuleFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1")})");
                 continue;
             }
             if (!table.Names.TryDeclareClass(sym, id.className(0).Start) || !usedCsNames.Add(csName))
@@ -608,9 +608,9 @@ internal static class OoClassTableBuilder
         foreach (var sym in table.ClassDefinitions)
         {
             CaptureImplements(sources.Of(sym).objectParagraph()?.implementsClause(), sym.Implements,
-                "OBJECT", "ISO §2023:11.8.3 SR1");
+                "OBJECT", edition.Edition.CiteRuleFrom2002("§2002:11.7.2 SR1", "§2023:11.8.3 SR1", y2014: "§2014:11.8.2 SR1"));
             CaptureImplements(sources.Of(sym).factoryParagraph()?.implementsClause(), sym.FactoryImplements,
-                "FACTORY", "ISO §2023:11.4.3 SR1");
+                "FACTORY", edition.Edition.CiteRuleFrom2002("§2002:11.3.2 SR1", "§2023:11.4.3 SR1", y2014: "§2014:11.4.2 SR1"));
 
             void CaptureImplements(Core.ImplementsClauseContext? impl, List<OoInterfaceSymbol> into,
                 string where, string citation)

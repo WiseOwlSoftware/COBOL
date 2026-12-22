@@ -472,7 +472,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     internal bool ScreenSection(Place p, WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext written,
         DiagnosticDescriptor code, string subject, StorageSectionRule rule, bool addressAdmitted)
     {
-        if (SectionDataItem.NonSectionKind(p) is not { } kind || ctx.Refs.ObjectProperties.IsObjectPropertyReference(written))
+        if (SectionDataItem.NonSectionKind(ctx.Edition.Edition, p) is not { } kind || ctx.Refs.ObjectProperties.IsObjectPropertyReference(written))
             return true;
         ctx.Edition.Error(code,
             $"{subject} '{WrittenSource.Of(written)}' references {kind}; {EditionInfo.Designated(rule.Clause)} requires "

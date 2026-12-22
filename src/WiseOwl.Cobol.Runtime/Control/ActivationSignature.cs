@@ -82,7 +82,7 @@ public static class ActivationSignature
         {
             if (first.Shape is not ActivationShape.VariableLengthGroup || second.Shape is not ActivationShape.VariableLengthGroup)
                 return $"{Both()}: one is a variable-length group and the other is not, and a variable-length group's "
-                    + "matching information is part of the method resolution signature (ISO §2023:9.3.5.3 GR7)";
+                    + $"matching information is part of the method resolution signature (ISO {clauses.VariableLengthSignature})";
             if (ActivationClauses.VariableLengthViolation(first, second, firstRole, secondRole, clauses) is { } vlWhy) return vlWhy;
             int firstLength = ActivationClauses.AtomsOf(first).Sum(a => a.Chars),
                 secondLength = ActivationClauses.AtomsOf(second).Sum(a => a.Chars);

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -158,7 +159,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // §2023:13.18.45.3 SR8 — WHAT THE RANGE MAY HOLD, asked before either form binds: a
         // refused range never reaches the no-THRU forwarding or the tiler, which would otherwise model the
         // alias as a fixed window over storage that has no fixed extent.
-        if (RenamesRangeFault(root, info.From, info.Thru) is { } rangeFault)
+        if (RenamesRangeFault(binder.Edition.Edition, root, info.From, info.Thru) is { } rangeFault)
         {
             using var __s = binder.Edition.At(ren);
             binder.Edition.Error(DiagnosticCatalog.RenamesRangeContent,
@@ -244,7 +245,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// The class arm reads §2023:13.18.60.3 SR14's phrase reader, whose five phrases are exactly the usages of classes
     /// object (OBJECT REFERENCE), message-tag (MESSAGE-TAG) and pointer (POINTER, PROGRAM-POINTER,
     /// FUNCTION-POINTER).</para></summary>
-    private static string? RenamesRangeFault(DataItem record, DataItem from, DataItem? thru)
+    private static string? RenamesRangeFault(EditionInfo edition, DataItem record, DataItem from, DataItem? thru)
     {
         var ordered = DataItem.SelfAndDescendantsOf(record).ToList();
         int first = ordered.IndexOf(from);
@@ -260,7 +261,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
             if (VariableLengthCompatibility.IsVariableLengthDataItem(d))
                 return $"{name} is a variable-length data item — "
                     + (d.IsDynamicTable ? "a dynamic-capacity table" : "a dynamic-length elementary item")
-                    + " (ISO §2023:8.5.1.11.1)";
+                    + $" ({edition.CiteRuleFrom2014("§2014:8.5.1.8", "§2023:8.5.1.11.1")})";
             if (d.OccursSpec is { DependingOperand: not null })
                 return $"{name} is an occurs-depending table";
             if (!d.IsGroup
@@ -332,7 +333,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         if (target.IsConstantRecord)
             binder.Edition.Error(DiagnosticCatalog.RedefinesEntryRule,
                 $"'{name}' REDEFINES '{tname}': the data description entry for data-name-2 shall not contain the "
-                + "CONSTANT RECORD clause (ISO §2023:13.18.44.3 SR13)");
+                + $"CONSTANT RECORD clause ({binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.44.2 SR13", "§2023:13.18.44.3 SR13")})");
 
         // SR8 — "The storage area required for the subject of the entry shall not be larger than the storage area
         // required for the data item referenced by data-name-2, unless the data item referenced by data-name-2 has been

@@ -542,9 +542,9 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         if (!ReferenceEquals(outside, operand))
             return $"is a strongly-typed group item holding '{outside.DisplayNameOrMember}' of USAGE {usage}, "
                 + requirement + ", and a strongly-typed group's usage is that of the elementary items it is made of "
-                + "(§2023:8.5.2.1 gives only an alphanumeric group the usage of display)";
+                + $"({edition.CiteFrom2002("§2002:8.5.2", "§2023:8.5.2.1", y2014: "§2014:8.5.2")} gives only an alphanumeric group the usage of display)";
         return outside.IsGroup
-            ? $"is a bit group item, an elementary item of USAGE {usage} (ISO §2023:13.18.29.4 GR1), " + requirement
+            ? $"is a bit group item, an elementary item of USAGE {usage} ({edition.CiteRuleFrom2002("§2002:13.16.27.3 GR1", "§2023:13.18.29.4 GR1", y2014: "§2014:13.18.29.3 GR1")}), " + requirement
             : $"is an elementary item of USAGE {usage}, " + requirement;
     }
 
@@ -649,7 +649,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // national only, so it offends by construction (it compiled and aborted at run time when it held a
         // pointer leaf, and quietly examined the image of one that did not).
         null when StrongTypeModel.IsStrongGroup(place.Item) =>
-            $"'{StrongTypeModel.TypeAnchor(place.Item)?.TypeName ?? place.Item.DisplayName}' — the type-name of a strongly-typed group item (§2023:8.5.2.1)",
+            $"'{StrongTypeModel.TypeAnchor(place.Item)?.TypeName ?? place.Item.DisplayName}' — the type-name of a strongly-typed group item ({ctx.Edition.Edition.CiteFrom2002("§2002:8.5.2", "§2023:8.5.2.1", y2014: "§2014:8.5.2")})",
         null => place.Item.GroupUsage is GroupUsage.Bit ? "boolean (a bit group, §2023:13.18.29.4 GR1a)" : null,
         // Every other category offends, named in §2023:8.5.2.1 Table 2's words through the ONE spelling.
         _ => ItemCategory.IsAlphanumericOrNational(place, ctx.Edition.Edition) ? null : ItemCategory.CategoryName(place),

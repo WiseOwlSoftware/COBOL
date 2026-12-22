@@ -1161,12 +1161,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// it resolved identifier-1 with the plain resolver:
     /// a verb whose receiver bypasses <c>ResolveReceiving</c> bypasses this rule AND the others that live beside it, so
     /// the repair is always the routing.</para></summary>
-    private static string? ConstantStoreProhibition(Place place, string what)
+    private string? ConstantStoreProhibition(Place place, string what)
     {
         if (!place.Item.IsWithinConstantRecord) return null;
         DataItem root = place.Item.Root;
         return $"{what} names a data item of the CONSTANT RECORD '{root.DisplayNameOrMember}' — the content "
-            + "of a structured constant cannot be modified (ISO §2023:13.18.15.3 SR2)";
+            + $"of a structured constant cannot be modified ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.15.2 SR2", "§2023:13.18.15.3 SR2")})";
     }
 
     /// <summary>The arithmetic RESULTANT category screen: every arithmetic statement's syntax
@@ -1416,8 +1416,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             // never numeric, so it is not an arithmetic operand (§2023:8.8.1.1): the same 0844 posture as a bare
             // national/boolean literal in a numeric context.
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, "a concatenation expression is not a numeric operand "
-                + "(ISO §2023:8.8.3.2 SR1 — class alphanumeric/boolean/national; §2023:8.8.1.1 — arithmetic operands "
-                + "shall be numeric)" + where);
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.8.3.2 SR1", "§2023:8.8.3.2 SR1", y2014: "§2014:8.8.3.2 SR1")} "
+                + "— class alphanumeric/boolean/national; "
+                + $"{EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"concatenation expression '{text}' in a numeric context");
         }
         if (nn.figurativeConstant() is { } fig)
