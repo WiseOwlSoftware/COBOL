@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.38.5-p6",
  "rule-digest": "1790ab3c3e28",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#DecimalPointPosition",
- "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p6; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p1",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#DecimalPointPosition; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#MarkFloating",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p6; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p1; conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point",
  "notes": "§2002:13.16.38.5 p6: for P, floating cs, Z/* and floating +/-, 'The rightmost column and the lowermost row for these symbols represent their use to the right of the decimal point position' (leftmost and uppermost: the left). Precedence chooses the left or right role from the one decimal-point position (DecimalPointPosition), and the P role from leading or trailing P. Case p6 MATCHES at --std 2002 with ZZ.ZZ (Z right of '.': the Z*L row's '.' column is blank, so the right role is required), VPP9 and 9PP (both P roles), and ---.-- (floating '-' right of the point). p1 ($$$9.99-) MATCHES for floating cs left of the point."
 }
