@@ -508,9 +508,9 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                         + "(ISO §2002:14.8.30.2 SR1)",
                     y2014: "record-name-1 \"shall be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
                         + "(ISO §2014:14.9.30.2 SR1)"),
-                "ISO §2023:13.18.27.3 SR3 — \"If the GLOBAL clause is not specified in the file description entry of a "
-                + "containing program, the file shall not be referenced directly or indirectly by any input-output "
-                + "statements in any contained program\"", out var file))
+                // A GLOBAL record of a containing program's SD: §2023:13.18.27.3 SR3 forbids a contained program's INPUT-OUTPUT
+                // statements only, RELEASE is none (InputOutputStatementForms), and an SD takes no GLOBAL clause (§2023:13.4.6.2).
+                containedRule: null, out var file))
             return BoundRejected.Reported(ctx.Edition);
         if (!ctx.Validation.CheckReleaseRecord(file, WrittenSource.Of(rn))) return BoundRejected.Reported(ctx.Edition);
         // RELEASE ... FROM is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.32.4 GR4a), so
