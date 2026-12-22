@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.7.1-T1.1",
+ "rule-digest": "76f1f9f390a4",
+ "facility": "function:ABS"
+}

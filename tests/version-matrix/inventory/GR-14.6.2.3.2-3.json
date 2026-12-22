@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.6.2.3.2-3",
- "rule-digest": "3b39619d4886",
+ "rule-digest": "3fec00e63cc4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#AnchorOf; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
  "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade; conformance:cases/11.10-PROGRAM-ID/pb1133_recursive_container_static_ws; conformance:cases/14.6.2.3.2-Initial-state/pb1133_recursive_container_file_section",

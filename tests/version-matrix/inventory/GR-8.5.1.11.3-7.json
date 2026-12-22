@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.5.1.11.3-7",
- "rule-digest": "560e1b5ee751",
+ "rule-digest": "cdb7caf55ae3",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#Store; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#FromCurrentImage",
  "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/l1_vldi_reduce_regrow",

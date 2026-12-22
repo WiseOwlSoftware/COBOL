@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.29.1-p1",
+ "rule-digest": "ad38e5237394",
+ "facility": "function:EXCEPTION-FILE-N"
+}

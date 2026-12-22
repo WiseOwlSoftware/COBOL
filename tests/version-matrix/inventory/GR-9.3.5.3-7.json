@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-9.3.5.3-7",
- "rule-digest": "630a7c4c8c27",
+ "rule-digest": "8bafde49e8f9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#SignatureDifference; src/WiseOwl.Cobol.Runtime/Control/ActivationSignature.cs#SignatureDifference; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
  "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism; conformance:cases/9.3.5.3-Parametric-polymorphism/w59h_vlg_override_signature; conformance:cases/9.3.5.3-Parametric-polymorphism/w59h-vlg-override-fixed-group",

@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.54.1-p2",
+ "rule-digest": "4a0a0c66f970",
+ "facility": "function:LOCALE-TIME-FROM-SECONDS"
+}

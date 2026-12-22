@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.19.1-T1.4",
+ "rule-digest": "07e7034fcd6e",
+ "facility": "function:CONVERT"
+}

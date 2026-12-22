@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.13.1-p2",
+ "rule-digest": "a3ba66cacc6d",
+ "facility": "function:BOOLEAN-OF-INTEGER"
+}

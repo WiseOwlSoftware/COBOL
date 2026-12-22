@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-9.3.6-L4.3",
- "rule-digest": "365ed551cd62",
+ "rule-digest": "802c39ca81c4",
  "verdict": "DOCUMENTED-NON-SUPPORT",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
  "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism",

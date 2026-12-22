@@ -1,6 +1,6 @@
 {
  "rule-id": "RV-15.4.1-2",
- "rule-digest": "146f444d9f0b",
+ "rule-digest": "f29e0bf75ba0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Pow; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowCore; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power",
  "test-ref": "conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/exp_standard_decimal_eae; conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/pb167_sdidi_exponentiation",

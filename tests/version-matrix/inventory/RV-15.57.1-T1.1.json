@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.57.1-T1.1",
+ "rule-digest": "df9d289e3a05",
+ "facility": "function:LOWER-CASE"
+}

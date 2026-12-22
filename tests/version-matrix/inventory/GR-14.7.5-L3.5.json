@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.7.5-L3.5",
- "rule-digest": "f29bb968fb64",
+ "rule-digest": "3c5bfd8214a1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#ProhibitedInexact",
  "test-ref": "conformance:cases/14.7.4-ROUNDED/pb1196_float_resultant_rounded_mode; conformance:cases/14.7.4-ROUNDED/pb3990_prohibited_unchecked_keeps_the_resultant",

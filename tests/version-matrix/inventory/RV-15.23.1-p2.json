@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.23.1-p2",
+ "rule-digest": "2cddacd77171",
+ "facility": "function:DATE-TO-YYYYMMDD"
+}

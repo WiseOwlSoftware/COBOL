@@ -1,0 +1,7 @@
+{
+ "rule-id": "SR-13.18.40.6-p10",
+ "rule-digest": "c4bcc560fbca",
+ "restricts": "yes",
+ "restricts-by": "an 'x' at an intersection indicates that",
+ "identified-as": "syntax-rule"
+}

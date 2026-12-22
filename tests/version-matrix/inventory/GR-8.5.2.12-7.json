@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.5.2.12-7",
- "rule-digest": "09138c2d6cea",
+ "rule-digest": "3412f332469a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#OfFunctionReturnedValue; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolValueClass.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand; src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs#RenderClass; src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs#RenderComputedNumericClass",
  "test-ref": "conformance:cases/8.5.2.12-Numeric-category/pb1401_computed_numeric_class; conformance:cases/8.5.2.12-Numeric-category/pb1401_computed_numeric_numeric; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_12-7",

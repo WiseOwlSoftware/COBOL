@@ -1,0 +1,5 @@
+{
+ "rule-id": "RV-15.18.1-T1.4",
+ "rule-digest": "e71d1a34c71f",
+ "facility": "function:CONCAT"
+}
