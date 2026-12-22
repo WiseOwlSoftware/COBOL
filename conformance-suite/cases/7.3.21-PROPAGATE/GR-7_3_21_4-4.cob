@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-7_3_21_4-4
-      *> rules: [GR-7.3.21.4-4, 2014-GR-7.3.18.3-4]
-      *> accept: {from: 2014}
+      *> rules: [GR-7.3.21.4-4, 2014-GR-7.3.18.3-4,
+      *>    2002-GR-7.2.17.3-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:7.3.21.4 GR4 (PROPAGATE directive). An output test: the

@@ -1650,16 +1650,20 @@ internal sealed class StatementValidation(DataBinder data)
                 // E-form's characters here rejected legal `ADD 1.5E+3 TO <PIC 9(28)>`. The exclusion is
                 // COBOL-2014's (§2014:14.7.6 rule 2, a floating-point literal among the operands rule 2b leaves out; the
                 // 2014 Annex lists it as the change from the previous standard): §2002:14.6.6 SR2 excludes only intrinsic
-                // functions and the binary and floating-point usages, so at COBOL-2002 a floating-point literal counts,
-                // by the digits of its significand.
+                // functions and the binary and floating-point usages, so at COBOL-2002 a floating-point literal counts.
+                // ⛔ AT ITS VALUE'S POSITIONS: the operands are superimposed "aligned on their decimal points", and the literal's value is
+                // its significand times the power of ten (§2002:8.3.1.2.2.2 rule 5), so the exponent moves the point: 1.0E-100 has
+                // 101 fraction positions, and a 31-digit significand times 10 ** 30 is a 31-digit integer.
                 case BoundNumLiteral lit when data.Edition.DialectLevel < 2014
                                               || !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(lit.Text):
-                    // The significand's written digits and scale, from the one numeric-literal split.
+                    // The significand's written digits, and their scale moved by the exponent, from the one numeric-literal split.
                     // A bound numeric literal's text is canonical (ExpressionBinder.CheckLiteral, the folds' FormatFunctionText),
                     // so one that does not split is a binder defect, reported here rather than left out of the composite.
                     if (!WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParse(lit.Text, out var parts))
                         throw new InvalidOperationException($"bound numeric literal '{lit.Text}' is not a canonical numeric literal");
-                    Shape(parts.Digits.Length, parts.Scale);
+                    int exponent = 0;
+                    if (parts.IsFloating && !parts.TryExponent(out exponent)) break;   // a literal its own form rule refused
+                    Shape(parts.Digits.Length, parts.Scale - exponent);
                     break;
             }
         }

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb4111_variance_family_exact_native
-      *> rules: [RV-15.98.4-1, RV-15.86.4-1, RV-15.74.4-1, DOC-A.1-123,
-      *>    2014-GR-11.9.4.2-1]
+      *> rules: [GR-11.9.5.2-1,
+      *>    RV-15.98.4-1, RV-15.86.4-1, RV-15.74.4-1, DOC-A.1-123,
+      *>     2014-GR-11.9.4.2-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -202,6 +202,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // evaluation is its identification bracket, run at its store, not a pre-op of the statement.
         int senderPreOpsEnd = ctx.Data.Procedure.PendingPreOps.Mark();
         List<Place> resolved = [.. targets.receivingIdentifier().Select(host.Expr.ResolveReceivingAtStore).OfType<Place>()];
+        ctx.Data.State.ResolvedOperands.RecordPairs(move, [.. resolved.Select(receiver => new OperandPair(source, receiver))]);
         return BindMoveOf(source, resolved, senderPreOpsEnd: senderPreOpsEnd);
     }
 
