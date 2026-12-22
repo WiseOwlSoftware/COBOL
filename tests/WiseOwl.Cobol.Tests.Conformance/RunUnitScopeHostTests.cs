@@ -117,14 +117,18 @@ public sealed class RunUnitScopeHostTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    [Fact]
-    public void ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData() =>
+    /// <summary>The rules are the same at each edition that has classes: §2002:14.5.1 and §2014:14.6.1 p1 call the run
+    /// unit an independent entity in the words of §2023:14.6.1.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData(int edition) =>
         Assert.Equal(
             "RUN 1\n" +
             "SW1 OFF\n" +
             "COUNT 1\n" +
             "RUN 2\n" +
             "SW1 OFF\n" +
-            "COUNT 1", RunTwice("RUSCOPE", Program, 2002));
-
+            "COUNT 1", RunTwice("RUSCOPE", Program, edition));
 }
