@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.3.1-p7",
  "rule-digest": "86a2b94b0060",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.Indicator",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1; conformance:cases/6.3.4-Program-text-area/pb1494-indicator-not-fixed",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.1 p7. Position 7 is the indicator: SR-6_3_4-1 comment lines; pb1494 refuses 'X' there (COBOL2616).",
  "restricts": "no",
  "identified-as": "other"
 }

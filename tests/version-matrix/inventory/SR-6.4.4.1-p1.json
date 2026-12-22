@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.4.4.1-p1",
  "rule-digest": "b08d75e778a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.4.4.1 p1. Inline comments holding a quotation symbol and text run to the end of the line (pb1493 free).",
  "restricts": "no",
  "identified-as": "other"
 }
