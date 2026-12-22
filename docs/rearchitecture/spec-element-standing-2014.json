@@ -1,0 +1,41 @@
+{
+  "$comment": [
+    "THE 2014 LANGUAGE ELEMENT STANDINGS, held once as data (DESIGN-spec-conformance-review.md section 10.2): the archaic",
+    "language elements of §2014:F.1, which §2014:3.2.11 defines, and the obsolete language elements of §2014:F.2, which",
+    "§2014:3.2.12 defines. The shape is the 1985 file's (spec-element-standing-1985.json, whose comment states each key). A",
+    "section is the element's SPECIFICATION; OWN or SHARED is derived from its heading (element_standing.own). Continuation",
+    "of COBOL words (F.1 entry 1) is specified in the prose of §2014:6.3.4. `remarks` names the sections whose standing",
+    "sentence is not an element's specification. extract_rule_catalog.py applies the lists (each rule's `status`) and",
+    "records any disagreement as a finding."
+  ],
+  "lists": [
+    {
+      "standing": "archaic",
+      "list": "F.1",
+      "remarks": {
+        "why": "none: every archaic-element sentence of the text is in a section an entry names",
+        "sections": []
+      },
+      "entries": [
+        {"n": 1, "terms": ["Continuation of COBOL words", "continuation of COBOL words"], "sections": ["6.3.4"]},
+        {"n": 2, "terms": ["figurative constants that are not numeric"], "sections": ["14.9.24"]},
+        {"n": 3, "terms": ["NEXT SENTENCE"], "sections": ["14.9.18", "14.9.34"]},
+        {"n": 4, "terms": ["ON OVERFLOW"], "sections": ["14.9.4"]},
+        {"n": 5, "terms": ["text-1", "text-2", "Text-1", "Text-2"], "sections": ["7.2.2"]}
+      ]
+    },
+    {
+      "standing": "obsolete",
+      "list": "F.2",
+      "remarks": {
+        "why": "Annex D's informative concepts; and the FLAG-NATIVE-ARITHMETIC directive (7.3.13), whose NOTE, informative text, calls it obsolete and which F.2 does not list",
+        "sections": ["7.3.13", "D.17", "D.17.1"]
+      },
+      "entries": [
+        {"n": 1, "terms": ["FLAG-85"], "sections": ["7.3.12"]},
+        {"n": 2, "terms": ["Standard arithmetic", "standard arithmetic"], "sections": ["8.8.1.3", "11.9.4"]},
+        {"n": 3, "terms": ["QUOTE or QUOTES"], "sections": ["14.9.24"]}
+      ]
+    }
+  ]
+}

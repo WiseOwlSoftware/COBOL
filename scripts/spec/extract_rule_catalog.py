@@ -366,13 +366,13 @@ def ordinal_shape(body: list[str], ordinal: re.Pattern[str] = ORDINAL) -> dict |
 #: `§1985:VI.6.4.2`, since the base text and Amendment 1 both have an `A.2.1`) ⇒ its measured shape, its `disposition`
 #: (`rules` with its `kind`, `not-rules` with `why`, or `pending`, never a decision) and the reason.
 UNHARVESTED_OF = {year: REPO / "docs" / "rearchitecture" / f"spec-unharvested-rule-blocks{'' if year == 2023 else f'-{year}'}.json"
-                  for year in (1985, 2002, 2023)}
+                  for year in (1985, 2002, 2014, 2023)}
 #: THE STANDING LISTS of an edition, held once as data (element_standing.py): each catalog rule's
 #: `status` is read from them, by the one call every arm makes (`element_standing.apply`). 1985's is the obsolete list
-#: of §1985:C.1; 2002's are the archaic list of §2002:G.1 and the obsolete list of §2002:G.2; 2023's are the archaic
+#: of §1985:C.1; 2002's are the archaic list of §2002:G.1 and the obsolete list of §2002:G.2; 2014's those of §2014:F.1 and §2014:F.2; 2023's are the archaic
 #: list of §2023:F.1 and the obsolete list of §2023:F.2.
 STANDING_OF = {edition: REPO / "docs" / "rearchitecture" / f"spec-element-standing-{edition}.json"
-               for edition in (1985, 2002, 2023)}
+               for edition in (1985, 2002, 2014, 2023)}
 
 
 def catalog_path(year: int) -> pathlib.Path:
@@ -756,6 +756,24 @@ ISO: dict[int, IsoEdition] = {
         conventions=frozenset({"5.2.1", "5.2.2", "5.2.3", "5.2.4"}),
         toc=toc_pattern("dotted"), toc_lists="clauses", edition_rows=True,
         normative_annexes="ABCD", margins_measured=True),
+    2014: IsoEdition(
+        year=2014, rule_annexes="", doc_list="A.1",
+        excluded_blocks={
+            "5.3": "'Rules' defines the rule taxonomy itself (§2014:5.3: \"Except for intrinsic functions, rules are "
+                   "categorized as syntax rules and general rules\"; §2014:5.3.1 to 5.3.4 define each kind in prose) and "
+                   "carries no numbered rule; it is the clause that types §2014:13.18.40.4 and 13.18.40.5, which is why "
+                   "KINDS types them.",
+        },
+        known_empty_blocks={
+            "15.4": "its numbered rules live in the SUB-CLAUSE §2014:15.4.1 'Numeric and integer functions', whose prose "
+                    "heading KINDS does not recognise; this heading resolves to RV and yields nothing of its own.",
+            "13.18.40.5": "the PICTURE precedence rules are unnumbered prose and Table 11 and Table 12: typed SR by "
+                          "§2014:5.3.1 (\"The rules of the PICTURE clause specified in 13.18.40.5, Precedence rules, are "
+                          "syntax rules\") so the heading resolves, with no row.",
+        },
+        conventions=frozenset({"5.3.1", "5.3.2", "5.3.3", "5.3.4"}),
+        toc=toc_pattern("dotted"), toc_lists="clauses", edition_rows=True,
+        normative_annexes="ABC", margins_measured=True),
 }
 
 
