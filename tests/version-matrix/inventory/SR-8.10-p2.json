@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.10-p2",
  "rule-digest": "d8d39afa21dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/14.6.13.1.3-Fatal-exception-conditions/f3_perform_handler_turn_off_all; conformance:cases/14.2-Procedure-division-structure/GR-14_2_3-12; conformance:cases/14.9.14-EXIT/l1_exit_raising_ecuser_listed; conformance:cases/12.4.5.8-FILE-STATUS/pb749_sort_implicit_statement_status; conformance:cases/8.10-Context-sensitive-words/SR-8_10-p2; conformance:cases/8.10-Context-sensitive-words/SR-8_10-p2-all-exception-names",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.10. RAISE, PERFORM WHEN, TURN: f3_perform_handler_turn_off_all. GOBACK RAISING: GR-14_2_3-12. EXIT PROGRAM RAISING: l1_exit_raising_ecuser_listed. USE and TURN: pb749. An exception-name used as a data-name: probe only.",
  "restricts": "yes",
  "restricts-by": "may appear only",
  "identified-as": "syntax-rule"

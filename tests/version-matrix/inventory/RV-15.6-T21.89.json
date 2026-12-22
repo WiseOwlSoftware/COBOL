@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.89",
+ "rule-digest": "3b9a70529150",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "test-ref": "conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_leg_c_and_national",
+ "editions": "2023",
+ "notes": "§2023:15.6 Table 21. Alphanumeric and national argument, integer 0 or error position (NFB line)."
+}

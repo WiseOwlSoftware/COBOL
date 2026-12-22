@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.1-p1",
+ "rule-digest": "8ceed8cb6cd8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit",
+ "editions": "85,2002,2014,2023",
+ "notes": "Describes the run unit and its modules; the effect is carried by the switch, external-data and termination rows (§2023:14.6.11, §2023:14.6.12)."
+}

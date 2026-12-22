@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.1-p3",
+ "rule-digest": "fe030ffad326",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#Set",
+ "test-ref": "conformance:cases/14.9.39-SET/GR-14_9_39_4-28; conformance:cases/A.1-Implementor-defined-language-element-list/doc_a1_17_call_other_effects; conformance:cases/7.3.25-TURN/exception_statement_ambient",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.1: level-3 name ('STATUS SET'), SET to none ('STATUS CLEARED'), exception object, run-unit scope (doc_a1_17), associated statement and location (exception_statement_ambient)."
+}

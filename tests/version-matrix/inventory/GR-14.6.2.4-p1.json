@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.2.4-p1",
+ "rule-digest": "ed6e8726eb28",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#ValueInitializer",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/GR-11_7_4-5; conformance:cases/14.6.2.4-Object-initial-state/GR-14_6_2_4-p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.2.4: object data VALUE ('OBJECT' line). OPTIONS fill, dynamic-table minimum capacity, dynamic length zero and object file connector closed: probe only. Screen attributes not claimed."
+}

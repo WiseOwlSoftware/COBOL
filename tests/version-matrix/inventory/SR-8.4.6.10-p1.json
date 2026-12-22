@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.4.6.10-p1",
  "rule-digest": "dc29ed508685",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#DeclareParameterNames; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs",
+ "test-ref": "conformance:cases/8.4.6.10-Scope-of-parameter-names/SR-8_4_6_10-p1; conformance:cases/8.4.6.5-Scope-of-method-names/SR-8_4_6-parameterized-class",
+ "editions": "2002,2014,2023",
+ "notes": "A reference outside the parameterized definition is refused (COBOL0813); inside it is accepted.",
  "restricts": "yes",
  "restricts-by": "may be referenced only",
  "identified-as": "syntax-rule"

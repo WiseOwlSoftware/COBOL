@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.3-p4",
+ "rule-digest": "ee25ca6b5de8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.6.3: EXIT PROGRAM in the main program transfers nothing ('AFTER-EXIT' line); in a called program it returns ('SUBP-NOT' absent)."
+}

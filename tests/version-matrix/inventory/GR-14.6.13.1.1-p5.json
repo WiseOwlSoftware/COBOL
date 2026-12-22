@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.1-p5",
+ "rule-digest": "3740906ff11b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#Set; docs/conformance/3/D-LAST-EXCEPTION-NEWEST.md",
+ "test-ref": "conformance:wiseowl/cases/14.6.13.1.1-Exception-status/GR-14_6_13_1_1-p5; conformance:cases/14.9.29-RAISE/pb867_raise_checking_not_enabled",
+ "editions": "2002,2014,2023",
+ "notes": "The last exception status names the last level-3 condition raised, also inside a declarative or WHEN phrase (D-LAST-EXCEPTION-NEWEST)."
+}

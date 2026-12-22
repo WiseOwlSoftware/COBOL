@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.1-p1",
+ "rule-digest": "910f3ceb3dc4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-46; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageForm.cs#StorageForm; src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte",
+ "test-ref": "conformance:cases/13.18.60-USAGE/l1_usage_binary_storage; conformance:cases/A.1-Implementor-defined-language-element-list/l1_usage_packed_decimal_storage; conformance:cases/A.1-Implementor-defined-language-element-list/stepd_mixed_usage_redefines",
+ "editions": "2002,2014,2023",
+ "notes": "The clauses select the representation and DOC-A.1-46 specifies each one. Arms: clauses determine representation (the byte and length lines of l1_usage_binary_storage, l1_usage_packed_decimal_storage, stepd_mixed_usage_redefines); complete specification (DOC-A.1-46). Probe: BYTE-LENGTH of DISPLAY, BINARY, PACKED, NATIONAL, BINARY-CHAR, FLOAT-LONG, INDEX, POINTER, BIT and big-endian bytes of a BINARY item agree with the statement."
+}
