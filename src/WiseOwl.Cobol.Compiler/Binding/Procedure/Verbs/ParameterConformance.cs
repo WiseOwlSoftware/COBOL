@@ -572,7 +572,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         if (core is RedefViewPlace { Bit: { } bw, ViewItem.Class: { } viewCls })
         {
             if (bw.ClassRelative.ConstantValue is not { } rel) return new BitStart(null, BitStartFault.NonLiteralSubscript);
-            return RecordBitOffset(viewCls.Canonical) is not { } canon
+            return BitLayout.StartBitInRecord(viewCls.Canonical) is not { } canon
                 ? new BitStart(null, BitStartFault.None)   // an unmodelled chain — never reject
                 : new BitStart(canon + rel + extra, BitStartFault.None);
         }
@@ -603,22 +603,5 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             }
         }
         return new BitStart(bit + extra, BitStartFault.None);
-    }
-
-    /// <summary>The start bit of <paramref name="item"/> within its level-01 record — the §2023:8.5.1.6.3 cursor walk
-    /// (<see cref="BitLayout.StartBitWithin"/>) summed over its parent chain, with every OCCURS level at its
-    /// FIRST occurrence; null when a link of the chain is unmodelled. Used for a REDEFINES class's canonical,
-    /// whose ancestors carry no OCCURS: a class whose backing sits inside a table has no place
-    /// the resolver can build.</summary>
-    private static long? RecordBitOffset(DataItem item)
-    {
-        long bit = 0;
-        for (var d = item; d.Parent is { } parent; d = parent)
-        {
-            int within = BitLayout.StartBitWithin(parent, d);
-            if (within < 0) return null;
-            bit += within;
-        }
-        return bit;
     }
 }

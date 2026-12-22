@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// item, it is treated as though it had instead been separately specified for each of the subordinate elementary items
 /// for which this clause is permitted." — and the COBOL-2023 edition gate that comes with it (§2023:E.3.2 item 6).
 ///
-/// <para><b>Why the flag is copied down.</b> The clause changes no offset here (the one-byte natural
-/// boundary, docs/CONFORMANCE.md DOC-A.1-195/197), so the LAYOUT half of GR1 holds by itself. The rules that ask
-/// whether an elementary item is "described with" the clause do not: the §2023:8.5.3.1 type-equivalence comparison
+/// <para><b>Why the flag is copied down.</b> The layout of a bit item reads it (<see cref="BitLayout"/>, GR2; an item of whole
+/// bytes is laid out alike with and without the clause, docs/CONFORMANCE.md DOC-A.1-195/197), and so do the rules that ask
+/// whether an elementary item is "described with" the clause: the §2023:8.5.3.1 type-equivalence comparison
 /// (<see cref="StrongTypeModel"/>) compares each pair of corresponding elementary items' SYNCHRONIZED clauses, and with
 /// the flag left on the group entry <c>01 TC TYPEDEF STRONG SYNC. 05 X1 PIC X. …</c> and the same declaration written
 /// with SYNC on each leaf were two different types, so a legal CALL was refused COBOL1688. So each elementary item

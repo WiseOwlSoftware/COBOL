@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-177",
  "rule-digest": "11924c368671",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-177; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits",
- "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler; conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02; conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_02",
- "notes": "§2014:A.1 item 177. An implicit FILLER changes the lengths the cases print."
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-177; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#IsSynchronizedBit",
+ "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler; conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02; conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_02; conformance:cases/13.18.55-SYNCHRONIZED/pb7874_sync_bit_item_own_bytes",
+ "notes": "kb/Work PB7874: a USAGE BIT item described with SYNCHRONIZED shares no byte with another item, its unused bits are part of the size of the group that contains it, and each occurrence of a table is placed so (BitLayout.IsSynchronizedBit); items of whole bytes are laid out as without the clause. §2014:A.1 item 177. An implicit FILLER changes the lengths the cases print."
 }
