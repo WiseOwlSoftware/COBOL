@@ -1,0 +1,230 @@
+{
+ "$comment": [
+  "Written by scripts/spec/measure_sublist_levels.py --write; never edit by hand (kb/Work PB55).",
+  "Every catalog sub-list (an L<sublist>.<n> row family) MEASURED on the printed PDF at its rule",
+  "block's own margin: a peer list with its own lead-in, whose items are rules. extract_rule_catalog.py --check fails on a sub-list this file does not record."
+ ],
+ "sublists": [
+  {
+   "key": "8.3.1.1.1|program names of outermost programs class names function prototype names interface names method name",
+   "row-at-measure": "2014-GR-8.3.1.1.1-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 101,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "8.3.1.1.1|in the as phrase in a repository paragraph entry",
+   "row-at-measure": "2014-SR-8.3.1.1.1-L3.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 102,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "8.3.1.1.1|when the cobol call convention is implied or cobol is specified in a call convention compiler direct",
+   "row-at-measure": "2014-GR-8.3.1.1.1-L4.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 102,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "8.3.1.1.1|if the call statement cancel statement or program address identifier specifies a program prototype n",
+   "row-at-measure": "2014-GR-8.3.1.1.1-L5.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 102,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "8.8.4.1.6.2|data name 1 shall be the name of a single data item in the data division described with a standard f",
+   "row-at-measure": "2014-SR-8.8.4.1.6.2-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 186,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "9.1.13|if the i o status indicates an unsuccessful completion that is not an invalid key condition control ",
+   "row-at-measure": "2014-GR-9.1.13-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 209,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "9.2.3|successful completion with normal termination crt status 0000 the input statement was successfully e",
+   "row-at-measure": "2014-GR-9.2.3-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 212,
+     "x0": 56.69,
+     "level": 0
+    },
+    {
+     "pdf_page": 212,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "9.3.6|if a method with the method name specified in the invocation is defined in the class of the object a",
+   "row-at-measure": "2014-GR-9.3.6-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 216,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "9.3.6|the number of invocation parameters shall be equal to the number of parameters defined in the invoke",
+   "row-at-measure": "2014-GR-9.3.6-L3.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 217,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "9.3.6|the parameter or returning item in the invocation and the corresponding parameter or returning item ",
+   "row-at-measure": "2014-GR-9.3.6-L4.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 219,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.6.2.1.2.1|the internal data described in the working storage section and local storage section is initialized ",
+   "row-at-measure": "2014-GR-14.6.2.1.2.1-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 457,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.6.12.1.4|if the exception object is neither of the following a an object whose class is specified or whose cl",
+   "row-at-measure": "2014-GR-14.6.12.1.4-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 465,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.7.4|if the size error condition occurred during the arithmetic operations specified by the arithmetic st",
+   "row-at-measure": "2014-GR-14.7.4-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 473,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.7.4|if the rules for evaluation of exponentiation are violated the ec size exponentiation exception cond",
+   "row-at-measure": "2014-GR-14.7.4-L3.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 474,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.8.1.2.1|if the activated element is a program for which there is no program specifier in the repository para",
+   "row-at-measure": "2014-SR-14.8.1.2.1-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 479,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.8.1.2.2|if the activated element is a program for which there is no program specifier in the repository para",
+   "row-at-measure": "2014-SR-14.8.1.2.2-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 481,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.8.2.2|currency symbols match if and only if the corresponding currency strings are the same",
+   "row-at-measure": "2014-SR-14.8.2.2-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 482,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.8.2.2|locale specifications in the picture clauses match if and only if both specify the same size phrase ",
+   "row-at-measure": "2014-SR-14.8.2.2-L3.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 482,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  }
+ ]
+}

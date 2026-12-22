@@ -1,0 +1,17 @@
+{
+ "$comment": [
+  "The 2014 paragraphs after a rule that the PDF measurement cannot place (measure_margin_levels.py: not found or ambiguous), each read on the rendered page (scripts/render-spec-page.py --edition 2014 <page>) and recorded here by hand with its page and the evidence read there (decision PB5448 point 4), as margin-readings-2002.json records 2002's.",
+  "Keyed as the margin-level data is (clause, digest, order). 'read' is 'level 0' (a margin paragraph of the clause, a unit) or 'continues the rule' (printed at the rule's indent or deeper, or not printed as a paragraph of its own). measure_margin_levels.py --write records each in margin-levels-2014.json, and refuses a reading whose paragraph is gone or is measured."
+ ],
+ "readings": [
+  {
+   "clause": "12.3.6.3",
+   "follows": "GR7",
+   "digest": "0662112b7a72",
+   "order": 0,
+   "page": 261,
+   "read": "continues the rule",
+   "evidence": "p261 the paragraph 'Table 7, Relationship of alphabet-name ...' prints at rule 7's hanging indent (+18 pt, three lines); its opening words are also Table 7's caption below it (+33.5 pt, centred), so the two lines match it equally well"
+  }
+ ]
+}
