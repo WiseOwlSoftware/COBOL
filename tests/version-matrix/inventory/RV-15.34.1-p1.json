@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.34.1-p1",
  "rule-digest": "ee32324845dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Exp",
+ "test-ref": "conformance:cases/15.34-EXP/AR-15_34_3-1; conformance:cases/15.34-EXP/l1_exp_signed_float_literal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.34.1 p1: the windows for e, e**2 and e**-1.5 fail for any other value.",
  "facility": "function:EXP"
 }
