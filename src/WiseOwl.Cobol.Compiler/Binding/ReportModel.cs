@@ -978,9 +978,16 @@ public closed class ReportEntryFamily
     /// <summary>The occurrence count of each level, outermost first: each of <see cref="Repetitions"/>' integer-2,
     /// then <see cref="Columns"/> when it is a level. Empty for a non-repeating entry: one occurrence. Derived, so the
     /// levels, a sum register's synthetic OCCURS chain and the occurrence arithmetic read one answer.</summary>
-    public IReadOnlyList<int> Extents =>
-        _extents ??= [.. Repetitions.Select(r => r.Max), .. Columns > 1 ? [Columns] : (int[])[]];
+    public IReadOnlyList<int> Extents => _extents ??= LevelsOf(Repetitions, Columns);
     private IReadOnlyList<int>? _extents;
+
+    /// <summary>⛔ THE ONE COUNT OF A REPORT ITEM'S LEVELS: the occurrence count of each, outermost first, for an entry within
+    /// <paramref name="repetitions"/> (its own included) whose COLUMN clause has <paramref name="columns"/> operands. Its length is the number of subscripts a
+    /// reference to the item writes (§2023:8.4.2.3.3 SR3) and the number §2023:13.18.38.3 SR10 limits (<see cref="SubscriptLimit"/>). A multiple LINE clause and a
+    /// multiple COLUMN clause are levels: each is "functionally equivalent" to a clause with a single operand "together with a simple OCCURS clause"
+    /// (§2023:13.18.35.4 GR9, §2023:13.18.14.4 GR12).</summary>
+    public static IReadOnlyList<int> LevelsOf(IEnumerable<ReportOccursSpec> repetitions, int columns) =>
+        [.. repetitions.Select(r => r.Max), .. columns > 1 ? [columns] : (int[])[]];
 
     /// <summary>How many occurrences the entry has — the product of <see cref="Extents"/> (1 for none).</summary>
     public int Count => Extents.Aggregate(1, (n, e) => n * e);

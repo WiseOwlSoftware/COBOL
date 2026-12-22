@@ -48,18 +48,12 @@ internal sealed class OdoResolvePass : IBindPass
         foreach (var table in binder.CompositionForest())
         {
             // The ONE arity walk (DataItem.SubscriptArity — SubscriptAdmissionDriftTests pins that it is written nowhere else).
-            if (!table.IsTable || table.SubscriptArity != 8) continue;
-            if (table.ClonedFrom is { SubscriptArity: 8 }) continue;
+            if (!table.IsTable || !SubscriptLimit.FirstBeyond(table.SubscriptArity)) continue;
+            if (table.ClonedFrom is { } source && SubscriptLimit.FirstBeyond(source.SubscriptArity)) continue;
             using var _ = binder.Edition.At(table.ReferenceSite);
             binder.Edition.Error(DiagnosticCatalog.TableNestingTooDeep,
                 $"table '{table.DisplayNameOrMember}' is nested under seven other OCCURS entries: a reference to "
-                + "it needs eight subscripts, and "
-                + binder.Edition.Edition.Cite(
-                    "\"One through seven subscripts are permitted in level 2\" (§1985:VI.1.3.4)",
-                    "\"as long as the number of subscripts required does not exceed seven\" (ISO §2023:13.18.38.3 SR10) — at most seven subscripts may be specified (§2023:8.4.2.3.3 SR3)",
-                    y2002: "\"as long as the number of subscripts required does not exceed seven\" (ISO §2002:13.16.36.2 SR9) — at most seven subscripts may be specified (§2002:8.4.1.2.2 SR3)",
-                    y2014: "\"as long as the number of subscripts required does not exceed seven\" (ISO §2014:13.18.38.2 SR10) — at most seven subscripts may be specified (§2014:8.4.1.2.2 SR3)")
-                + table.ViaReference);
+                + "it needs eight subscripts, and " + SubscriptLimit.Rule(binder.Edition.Edition) + table.ViaReference);
         }
 
         foreach (var item in binder.ClauseResolutionForest())
