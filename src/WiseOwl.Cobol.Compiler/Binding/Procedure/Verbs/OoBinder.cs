@@ -2414,7 +2414,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// §2023:4.2.2's suboption governs). <b>Resolution</b>: rules 4 / 5 c) and d), the SET or MOVE validity
     /// (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation"/>), asked whatever the suboption says. The two differ:
     /// §2023:14.8.2.3.3 rule 2 a) reads a numeric formal as a COMPUTE receiver, rule 4 d) as a MOVE receiver, so a pair can conform and
-    /// not match. COBOL-2002 binds by name (§2002:9.3.5) and asks no match.</summary>
+    /// not match. COBOL-2002 binds by name (§2002:9.3.5) and asks no match.
+    /// <para>⛔ AN ACTIVE-CLASS FORMAL'S SET IS THE ONE THE CONFORMANCE RULE STATES (docs/conformance/3/D-ACTIVE-CLASS-MATCH.md, kb/Work PB7819). The class such a
+    /// formal means is the invocation's, which the SET rules, read against the formal alone, do not know: they admit no ONLY sender (§2023:14.9.39.3 SR14).
+    /// §2023:14.8.2.3.3 names the receiving operand of the activating unit, "an object reference described with that object-class-name and the ONLY phrase" for a method
+    /// invoked with one, so the match asks <see cref="OoConformance.ActiveClassFormalMismatch"/>, the relation the conformance asked. A pair it admits is an exact match (2 d) and e):
+    /// the argument evaluates to an object of the class the method is invoked with, or to its factory object).</para></summary>
     private ArgumentVerdict ContentArgumentVerdict(OoFormal formal, BoundCallArg argument, ObjectRefDescriptor? invokedWith = null)
     {
         if (host.Params.ContentConformanceReason(formal.Item, argument, invokedWith) is { } refusal)
@@ -2425,6 +2430,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses, ctx.Edition.Edition) is not { } a
             || ActivationDescriptions.OfFormal(formal, host.OoClasses, ctx.Edition.Edition) is not { } f) return default;
         var clauses = ConformanceChapter.Of(ctx.Edition.Edition);
+        if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass && invokedWith is { } invocation
+            && argument.Place?.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } reference)
+        {
+            string? mismatch = OoConformance.ActiveClassFormalMismatch(host.OoClasses, activeClass, reference.ObjectRef ?? ObjectRefDescriptor.Universal,
+                invocation, byReference: false, OoConformance.SetRules(ctx.Edition.Edition), clauses);
+            return new ArgumentVerdict(null, mismatch is null ? null : $"{mismatch} (ISO {clauses.MethodMatch} GRL3.{(formal.ByValue ? '5' : '4')}c)", Exact: mismatch is null);
+        }
         var ofOtherKind = !_resolvedByObject || ActivationDescriptions.OfOtherKind(formal, ctx.Edition.Edition) is not { } other
                 || WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, other, clauses) is not null ? MethodMatch.None
             : argument.Value is not BoundNumericLiteral { FunctionValue: false } && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, other, clauses) is null ? MethodMatch.Exact
