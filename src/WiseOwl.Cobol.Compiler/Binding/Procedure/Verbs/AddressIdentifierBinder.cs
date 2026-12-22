@@ -231,7 +231,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
             if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.LiteralRefusedProgramSpecifier(word))) return null;   // reported at the specifier
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
                 $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is no program-prototype-name here — "
-                + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word)} ({ProgramAddressRule3}) — and no resolvable identifier (SR1)");
+                + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word, ctx.Edition.Edition)} ({ProgramAddressRule3}) — and no resolvable identifier (SR1)");
             return null;
         }
         // ── ARM 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a) ───────────────────────────────────────

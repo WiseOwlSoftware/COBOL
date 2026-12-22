@@ -55,6 +55,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                 return Sr1Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}'", sendOffence);
             if (Sr8Offence(values[i], ctx.Edition.Edition) is { } sendSr8)
                 return Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}' {sendSr8}");
+            if (values[i] is BoundFieldOperand { Place: var sendPlace } && IsVariableLengthGroup(sendPlace))
+                return Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}': identifier-1 {StringVariableLengthOffence()}");
             if (phrases[i].delimitedByPhrase() is not { } dp) continue;
             hasPhrase[i] = true;
             if (dp.SIZE() is not null) { bySize[i] = true; continue; }
@@ -79,6 +81,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                         y2002: "§2002:8.3.1.2.1.2 SR1", y2014: "§2014:14.9.39.2 SR3")}{ctx.Edition.Edition.Cite("", "; §2023:8.3.3.1", y2002: "", y2014: "; §2014:8.3.1.2")})");
             if (Sr8Offence(d, ctx.Edition.Edition) is { } delimSr8)
                 return Reject($"STRING DELIMITED BY '{WrittenSource.Of(dp.strUnstrOperand())}' {delimSr8}");
+            if (d is BoundFieldOperand { Place: var delimPlace } && IsVariableLengthGroup(delimPlace))
+                return Reject($"STRING DELIMITED BY '{WrittenSource.Of(dp.strUnstrOperand())}': identifier-2 {StringVariableLengthOffence()}");
             delims[i] = d;
         }
         // Back-propagate each DELIMITED phrase over its preceding phraseless run (the general format attaches the
@@ -113,8 +117,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             return Reject($"STRING INTO '{intoText}': identifier-3 shall not be described with the JUSTIFIED clause ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR5", y2002: "§2002:14.8.39.2 SR4", y2014: "§2014:14.9.39.2 SR5")})");
         if (StrongTypeModel.IsStrongGroup(into.Item))
             return Reject($"STRING INTO '{intoText}': identifier-3 shall not reference a strongly-typed group item ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR6", y2002: "§2002:14.8.39.2 SR5", y2014: "§2014:14.9.39.2 SR6")})");
-        if (into.Item.IsGroup && DataItem.HasVariableLengthSubordinate(into.Item))
-            return Reject($"STRING INTO '{intoText}': identifier-3 shall not specify a variable-length group ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.39.2 SR11", "§2023:14.9.43.3 SR11")}{ctx.Edition.Edition.CiteFrom2014("; §2014:8.5.1.9", "; §2023:8.5.1.12")})");
+        if (IsVariableLengthGroup(into))
+            return Reject($"STRING INTO '{intoText}': identifier-3 {StringVariableLengthOffence()}");
         // ⛔ DA7 — SR1 at BIND time. This check previously existed ONLY in StringEmitter as a run-time loud stage,
         // so `STRING … INTO <a COMP item>` compiled clean and crashed at the statement. It now asks the SAME
         // reader the two SENDING positions ask: one sentence, one predicate, three positions.
@@ -174,6 +178,17 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         };
     }
 
+    /// <summary>Whether an operand is a variable-length group (§2023:8.5.1.12), which §2023:14.9.43.3 SR11 bars from identifier-1, -2 and -3 of STRING
+    /// and §2023:14.9.48.3 SR10 from identifier-1 to -5 of UNSTRING: the one question every one of those eight positions asks. The rules and the
+    /// variable-length items are COBOL-2014's; no COBOL-2002 item has a variable length group's description.</summary>
+    private static bool IsVariableLengthGroup(Place operand) => operand.Item.IsGroup && DataItem.HasVariableLengthSubordinate(operand.Item);
+
+    private string StringVariableLengthOffence() => "shall not specify a variable-length group "
+        + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.39.2 SR11", "§2023:14.9.43.3 SR11")}{ctx.Edition.Edition.CiteFrom2014("; §2014:8.5.1.9", "; §2023:8.5.1.12")})";
+
+    private string UnstringVariableLengthOffence() => "shall not reference a variable-length group "
+        + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.44.2 SR10", "§2023:14.9.48.3 SR10")}{ctx.Edition.Edition.CiteFrom2014("; §2014:8.5.1.9", "; §2023:8.5.1.12")})";
+
     /// <summary>Bind UNSTRING (ISO §2023:14.9.48). The sender must be category alphanumeric or national (SR2 — a
     /// numeric [INCLUDING usage DISPLAY], numeric-edited, or boolean sender is rejected); each INTO target's data references arrive in
     /// order [receiver, DELIMITER IN?, COUNT IN?] keyed off the DELIMITER/COUNT tokens, both legal only under a
@@ -210,8 +225,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         if (UnstringSenderCategory(source) is { } badCat)
             return Reject($"UNSTRING sender '{senderText}' is category {badCat} "
                 + $"(identifier-1 shall reference a data item of category alphanumeric or national, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})");
-        if (source is BoundFieldOperand { Place.Item: { IsGroup: true } sg } && DataItem.HasVariableLengthSubordinate(sg))
-            return Reject($"UNSTRING sender '{senderText}' shall not reference a variable-length group ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.44.2 SR10", "§2023:14.9.48.3 SR10")}{ctx.Edition.Edition.CiteFrom2014("; §2014:8.5.1.9", "; §2023:8.5.1.12")})");
+        if (source is BoundFieldOperand { Place: var sentPlace } && IsVariableLengthGroup(sentPlace))
+            return Reject($"UNSTRING sender '{senderText}' {UnstringVariableLengthOffence()}");
 
         var delims = new List<BoundUnstringDelimiter>();
         if (un.unstringDelimiterPhrase() is { } dp)
@@ -238,6 +253,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                           + $"reference data items of category alphanumeric or national, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})"
                         : $"UNSTRING delimiter '{delimText}' is a {badDelim} literal (literal-1 and literal-2 shall be "
                           + $"literals of the category alphanumeric or national, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR1", y2002: "§2002:14.8.44.2 SR1", y2014: "§2014:14.9.44.2 SR1")})");
+                if (v is BoundFieldOperand { Place: var delimPlace } && IsVariableLengthGroup(delimPlace))
+                    return Reject($"UNSTRING delimiter '{delimText}' {UnstringVariableLengthOffence()}");
                 // ⛔ A FIGURATIVE ALL-LITERAL IS THE ALL PHRASE ONLY WHEN THE WORD ALL IS WRITTEN. The grammar
                 // reads `DELIMITED BY ALL "0"` as the ALL figurative (BeginsWithAll), and SR1 forbids that figurative here, so
                 // the binder reads it as the ALL phrase over the plain literal. A BARE symbolic-character is the same
@@ -287,8 +304,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             if ((hasDelim || hasCount) && un.unstringDelimiterPhrase() is null)
                 return Reject("UNSTRING DELIMITER IN / COUNT IN: the DELIMITED BY phrase shall be specified when either "
                     + $"is written ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR7", y2002: "§2002:14.8.44.2 SR7", y2014: "§2014:14.9.44.2 SR7")})");
-            if (target.Item.IsGroup && DataItem.HasVariableLengthSubordinate(target.Item))
-                return Reject($"UNSTRING INTO '{WrittenSource.Of(drefs[0])}' shall not reference a variable-length group ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.44.2 SR10", "§2023:14.9.48.3 SR10")}{ctx.Edition.Edition.CiteFrom2014("; §2014:8.5.1.9", "; §2023:8.5.1.12")})");
+            if (IsVariableLengthGroup(target))
+                return Reject($"UNSTRING INTO '{WrittenSource.Of(drefs[0])}' {UnstringVariableLengthOffence()}");
             int next = 1;
             Place? delimIn = null, countIn = null;
             if (hasDelim)
@@ -301,6 +318,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                     return Reject($"UNSTRING DELIMITER IN '{WrittenSource.Of(drefs[next])}' is category {badD5} "
                         + "(identifier-5 shall reference a data item of category alphanumeric or national, "
                         + $"{ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})");
+                if (IsVariableLengthGroup(d5))
+                    return Reject($"UNSTRING DELIMITER IN '{WrittenSource.Of(drefs[next])}' {UnstringVariableLengthOffence()}");
                 delimIn = d5;
                 next++;
             }

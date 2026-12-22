@@ -7941,7 +7941,12 @@ public static class DiagnosticCatalog
         + "can be declared. See the conformance statement, section 2 row 13.",
         "ISO §2023:4.2.6 ¶3 / Annex A.3 items 13 and 19 / §2023:11.9.9", RecognizedNotImplemented,
         Annex: DeclinedAnnex.A3,
-        No1985Rule: No1985Float);
+        No1985Rule: No1985Float,
+        Title2014: "The FLOAT-DECIMAL clause of the OPTIONS paragraph (ISO §2014:11.9.8) is a processor-dependent element "
+            + "(§2014:3.2.5; §2014:A.3 item 7) that is not supported: it sets the default encoding and endianness of the "
+            + "standard decimal floating-point usages, and FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are not provided "
+            + "(§2014:A.3 item 13). The clause is accepted and has no effect, because no data item it could apply to "
+            + "can be declared. See the conformance statement, section 2 row 13.");
 
     /// <summary>A general format that prints ONE figurative spelling as a KEYWORD was written with a sibling
     /// spelling — <c>BLANK WHEN ZEROS</c>, <c>IF X IS ZEROES</c>, <c>INITIALIZE ALL TO BINARY ZERO</c>. ZERO,
