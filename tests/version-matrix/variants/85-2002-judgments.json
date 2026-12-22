@@ -17176,6 +17176,12 @@
     "reached": false,
     "why": "01 levels start in position 8, P1 in 8 and P2 in position 11 (area A), statements and 05 in area B; all placements are legal at 1985, so it writes nothing 1985 refuses."
    }
+  },
+  "pb7867_report_named_twice_in_one_clause": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "No PAGE width is written and the one COLUMN is column 1 with a one-character item, far inside 2002's default width of 999."
+   }
   }
  }
 }
