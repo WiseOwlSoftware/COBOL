@@ -580,7 +580,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     {
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY INTERFACE {inm.GetText()}{(interfaceExternalized is null ? "" : $" AS \"{interfaceExternalized}\"")} names no interface: no "
-                            + $"interface definition of this compilation group is named or externalized \"{interfaceExternalized ?? inm.GetText()}\", and no information "
+                            + $"interface definition of this compilation group is externalized \"{interfaceExternalized ?? inm.GetText()}\", and no information "
                             + $"exists for it in the external repository ({searched}) — {Edition.Edition.CiteRule("§2023:12.3.8.3 SR9", "§2023:12.3.8.3 SR9", y2002: "§2002:12.2.7.2 SR9", y2014: "§2014:12.3.7.2 SR9")}");
                         Edition.NoteEntryRefusalReported(re);
                     }
@@ -592,7 +592,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // A refused literal-5 registers NO specifier (the program specifier's posture): the word is
                 // declared, but resolving it by the word would answer REPO-1 about a name the source never gave.
                 if (BindSpecifierExternalizedName(re, "FUNCTION", fn.GetText(), "literal-5") is { } functionExternalized)
-                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, new FunctionSpecifier(fn.GetText(), functionExternalized, re));
+                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, new FunctionSpecifier(fn.GetText(), functionExternalized, re.externalizedNamePhrase() is not null, re));
                 else
                 {
                     Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, specifier: null);

@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -29,7 +28,7 @@ internal interface IRepositoryProvider
     /// that a source element at <paramref name="position"/> may name by it (§2023:8.4.6.7: a definition "that follows that
     /// function definition within the compilation group", or one in the external repository), in the order the
     /// provider prefers them.
-    /// <para>With <paramref name="otherThan"/> null this is D-R3 step 2: the first function is the specifier's answer, so a
+    /// <para>With <paramref name="otherThan"/> null this is D-R3 step 2, asked of an entry that writes no literal: the first function is the specifier's answer, so a
     /// repository entry that cannot be read is a finding of the compilation. With <paramref name="otherThan"/> set it is step
     /// 3's look for a DIFFERENT function: a function externalized <paramref name="otherThan"/> is not listed, and what the
     /// provider cannot read is no finding at all — the function GR11 selected supplies the details (GR11 b) ignores the
@@ -93,22 +92,22 @@ internal sealed class RepositoryResolver(GroupRepositoryProvider group, Reposito
 
     /// <summary>⛔ REPO-1 (ISO §2023:12.3.8.3 SR14 for a program, SR10 for a function; DESIGN-external-repository §14) for the
     /// <paramref name="specifier"/> — the REPOSITORY entry of the written <c>PROGRAM</c> / <c>FUNCTION <paramref name="word"/> [AS literal]</c> whose
-    /// externalized name is <paramref name="externalizedName"/> — that no provider answered, at the edition's current position
+    /// externalized name is <paramref name="externalizedName"/> (the literal, when <paramref name="byLiteral"/>) — that no provider answered, at the edition's current position
     /// (the caller places it on the specifier): once per specifier, however many source elements inherit it, and not at all
     /// when the external repository refused it with a finding of its own.</summary>
-    public void ReportUnanswered(Antlr4.Runtime.ParserRuleContext specifier, bool function, string word, string externalizedName, EditionContext edition)
+    public void ReportUnanswered(Antlr4.Runtime.ParserRuleContext specifier, bool function, string word, string externalizedName, bool byLiteral, EditionContext edition)
     {
         var family = function ? RepositoryFamily.Function : RepositoryFamily.Program;
         if (!_reported.Add(specifier)) return;
         // The specifier declares no prototype a reference can resolve to, and its refusal is reported here or by the external
         // repository's finding: each reference through the word answers through the entry on the refusal ledger.
         edition.NoteEntryRefusalReported(specifier);
-        if (External.Refused(family, word, externalizedName)) return;
+        if (External.Refused(family, byLiteral ? null : word, externalizedName)) return;
         string kind = function ? "function" : "program";
-        string written = ExternalizedNames.Same(word, externalizedName) ? word : $"{word} AS \"{externalizedName}\"";
+        string written = byLiteral ? $"{word} AS \"{externalizedName}\"" : word;
         string alternatives = function
             ? $"no function prototype of this compilation group and no function definition specified before this paragraph is "
-              + $"externalized \"{externalizedName}\" or has the user-function-name {word}"
+              + $"externalized \"{externalizedName}\"{(byLiteral ? "" : $" or has the user-function-name {word}")}"
             : $"no program prototype of this compilation group and no program definition specified before this paragraph is "
               + $"externalized \"{externalizedName}\"";
         edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
@@ -128,25 +127,27 @@ internal sealed class RepositoryResolver(GroupRepositoryProvider group, Reposito
 
     /// <summary>⛔ GR11 with determination D-R3 (DESIGN-external-repository §8.3) for a
     /// REPOSITORY entry <c>FUNCTION <paramref name="word"/> [AS literal-5]</c> — <paramref name="externalizedName"/> is
-    /// literal-5, or the word itself when no AS is written (GR11 NOTE 2) — as seen by a source element at
+    /// literal-5 (<paramref name="byLiteral"/>), or the word itself when no AS is written (GR11 NOTE 2) — as seen by a source element at
     /// <paramref name="position"/>:
     /// <list type="number">
     /// <item>GR11 a) / b) / c) keyed by externalized name, every provider in order — whichever hits names the function
     /// (GnuCOBOL 3.2.0's answer and the standard's text);</item>
-    /// <item>when all miss, the function the WORD names (§2023:8.4.6.7; SR10's "the name of a function definition specified
+    /// <item>when all miss and the entry writes NO literal-5, the function the WORD names (§2023:8.4.6.7; SR10's "the name of a function definition specified
     /// previously" and "the name of a function prototype specified in this compilation group"), every provider in
-    /// order — its externalized name is what is activated;</item>
+    /// order — its externalized name is what is activated. SR10 asks its alternatives of "literal-5, if specified, or
+    /// function-prototype-name-1, if literal-5 is not specified", so beside a literal the word names nothing (the same words at
+    /// COBOL-2002 and COBOL-2014, where the literal is literal-3);</item>
     /// <item>when step 1 hit and a DIFFERENT function — another externalized name — carries the word and is visible to
     /// the element in any provider, <see cref="FunctionResolution.Shadowed"/> names it so the caller can warn.</item>
     /// </list>
     /// Null: no provider answers. The signature carries the entry's own word, which is how the element refers to the
     /// function, and the activated function's externalized name.</summary>
-    public FunctionResolution? ResolveFunction(string word, string externalizedName, int position)
+    public FunctionResolution? ResolveFunction(string word, string externalizedName, bool byLiteral, int position)
     {
         FunctionAnswer? byName = null;
         foreach (var provider in _providers)
             if ((byName = provider.Function(externalizedName, position)) is not null) break;
-        var details = byName ?? _providers.SelectMany(p => p.FunctionsByWord(word, position, otherThan: null)).FirstOrDefault();
+        var details = byName ?? (byLiteral ? null : _providers.SelectMany(p => p.FunctionsByWord(word, position, otherThan: null)).FirstOrDefault());
         if (details is null) return null;
         // Step 3: another function — another externalized name — that the element can see under the same word; "can
         // see" is the one rule each provider's FunctionsByWord states, so the warning never names a function the
