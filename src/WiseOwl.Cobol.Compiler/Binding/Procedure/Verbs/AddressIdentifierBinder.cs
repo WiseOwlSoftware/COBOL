@@ -341,10 +341,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         var operand = IntrinsicBinder.OperandOf(bound, functionValue: syntax is Core.FunctionCallContext);
         if (operand is BoundStringLiteral { Category: PicCategory.Alphanumeric or PicCategory.National } folded)
             return (folded.Value, null);
-        Place? place = operand is BoundFieldOperand f ? f.Place
-            : IntrinsicResultType.OperandCategory(operand) is PicCategory.Alphanumeric or PicCategory.National
-                ? host.SendingValue.Materialize(operand, "addrname")
-                : null;
+        Place? place = host.Expr.ComputedCharacterItem(operand, "addrname");
         if (place is not null && ScreenAddressName(place, prefix, text, code, rule)) return (null, place);
         if (place is null)
             ctx.Edition.Error(code,
