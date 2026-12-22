@@ -23,6 +23,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// just past <c>MaxValue</c> TRUNCATES back to <c>MaxValue</c> and fits (exactly as 9.99 truncates to 9.9 in a
 /// <c>PIC 9V9</c>), while the same value rounded AWAY-FROM-ZERO is the size error — the exponent, not the
 /// significand, is a binary format's "integer part".</para>
+/// <para>THE OTHER END is case 4 — a nonzero result "nearer to zero than permitted for the associated resultant data
+/// item" (cite.py-verified): ISO/IEC 60559's underflow, taken as the value that the mode rounds to ZERO, since a subnormal
+/// is a value the format holds. Which editions, resultants and statements make it a size error is the compiler's question
+/// (<c>FloatUnderflow</c>), handed to the checked forms as <c>underflowIsSizeError</c>; the unchecked landing stores the
+/// zero.</para>
 /// <para>THE ARITHMETIC VALUE is the one the carrier holds: a scaled <see cref="Int128"/>/<see cref="UInt128"/> or
 /// an SDIDI is EXACT, and is converted in ONE rounding (never through a binary64 first — a double rounding lands
 /// a value just above a binary32 midpoint on the even side); a binary64 intermediate is the value
@@ -51,12 +56,14 @@ public static class FloatResultant
         Unchecked(LandReal(v, mode, single, out Outcome o), o, mode);
 
     /// <summary>The checked landing of a binary64 intermediate: <c>false</c> is the size error condition —
-    /// §2023:14.7.5 case 3 (further from zero than the resultant permits) or §2023:14.7.4.3 GR7 (PROHIBITED, inexact).</summary>
+    /// §2023:14.7.5 case 3 (further from zero than the resultant permits), §2023:14.7.4.3 GR7 (PROHIBITED, inexact), or, where
+    /// <paramref name="underflowIsSizeError"/> says the statement's edition makes it one, case 4 (a nonzero value the resultant
+    /// would hold as zero).</summary>
     [GeneratedCodeCallable]
-    public static bool TryFromReal(double v, CobolRounding mode, bool single, out double landed)
+    public static bool TryFromReal(double v, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
         landed = LandReal(v, mode, single, out Outcome o);
-        return Admits(o, mode);
+        return Admits(o, mode, underflowIsSizeError);
     }
 
     /// <summary>The unchecked landing of an exact scaled value <c>unscaled × 10^(−scale)</c>.</summary>
@@ -66,10 +73,10 @@ public static class FloatResultant
 
     /// <inheritdoc cref="TryFromReal"/>
     [GeneratedCodeCallable]
-    public static bool TryFromScaled(Int128 unscaled, int scale, CobolRounding mode, bool single, out double landed)
+    public static bool TryFromScaled(Int128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
         landed = LandExact(unscaled < 0, CobolDec.UAbs(unscaled), scale, mode, single, out Outcome o);
-        return Admits(o, mode);
+        return Admits(o, mode, underflowIsSizeError);
     }
 
     /// <summary>The unchecked landing of an exact UNSIGNED-wide scaled value (a 16-byte unsigned COMP-5 operand,
@@ -80,24 +87,25 @@ public static class FloatResultant
 
     /// <inheritdoc cref="TryFromReal"/>
     [GeneratedCodeCallable]
-    public static bool TryFromUnsignedScaled(UInt128 unscaled, int scale, CobolRounding mode, bool single, out double landed)
+    public static bool TryFromUnsignedScaled(UInt128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
         landed = LandExact(false, unscaled, scale, mode, single, out Outcome o);
-        return Admits(o, mode);
+        return Admits(o, mode, underflowIsSizeError);
     }
 
     /// <summary>The unchecked landing of an SDIDI <c>Sig × 10^Exp</c> (exact — its significand never exceeds 34
     /// digits, so its magnitude always fits the carrier).</summary>
     [GeneratedCodeCallable]
-    public static double FromDec(CobolDec v, CobolRounding mode, bool single) =>
+    public static double FromDec(CobolDec v, CobolRounding mode, bool single) => v.IsNaN ? double.NaN :
         Unchecked(LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
     [GeneratedCodeCallable]
-    public static bool TryFromDec(CobolDec v, CobolRounding mode, bool single, out double landed)
+    public static bool TryFromDec(CobolDec v, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
+        if (v.IsNaN) { landed = double.NaN; return true; }   // no size error: the item holds the NaN
         landed = LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o);
-        return Admits(o, mode);
+        return Admits(o, mode, underflowIsSizeError);
     }
 
     /// <summary>⛔ The unchecked landing of an EXACT NATIVE VALUE (<see cref="CobolExact"/>) - every digit of it, on
@@ -109,10 +117,11 @@ public static class FloatResultant
         Unchecked(LandExactValue(v, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
-    public static bool TryFromExact(CobolExact v, CobolRounding mode, bool single, out double landed)
+    [GeneratedCodeCallable]
+    public static bool TryFromExact(CobolExact v, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
         landed = LandExactValue(v, mode, single, out Outcome o);
-        return Admits(o, mode);
+        return Admits(o, mode, underflowIsSizeError);
     }
 
     // ── The RAISING forms: the third caller shape — an EXPRESSION with no SIZE ERROR phrase to offer and no
@@ -124,34 +133,35 @@ public static class FloatResultant
 
     /// <summary>The raising landing of a binary64 intermediate.</summary>
     [GeneratedCodeCallable]
-    public static double FromRealOrRaise(double v, CobolRounding mode, bool single) =>
-        TryFromReal(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
+    public static double FromRealOrRaise(double v, CobolRounding mode, bool single, bool underflowIsSizeError) =>
+        TryFromReal(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an exact scaled value.</summary>
     [GeneratedCodeCallable]
-    public static double FromScaledOrRaise(Int128 unscaled, int scale, CobolRounding mode, bool single) =>
-        TryFromScaled(unscaled, scale, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
+    public static double FromScaledOrRaise(Int128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError) =>
+        TryFromScaled(unscaled, scale, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an exact UNSIGNED-wide scaled value.</summary>
     [GeneratedCodeCallable]
-    public static double FromUnsignedScaledOrRaise(UInt128 unscaled, int scale, CobolRounding mode, bool single) =>
-        TryFromUnsignedScaled(unscaled, scale, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
+    public static double FromUnsignedScaledOrRaise(UInt128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError) =>
+        TryFromUnsignedScaled(unscaled, scale, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an SDIDI.</summary>
     [GeneratedCodeCallable]
-    public static double FromDecOrRaise(CobolDec v, CobolRounding mode, bool single) =>
-        TryFromDec(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
+    public static double FromDecOrRaise(CobolDec v, CobolRounding mode, bool single, bool underflowIsSizeError) =>
+        TryFromDec(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an exact native value.</summary>
     [GeneratedCodeCallable]
-    public static double FromExactOrRaise(CobolExact v, CobolRounding mode, bool single) =>
-        TryFromExact(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
+    public static double FromExactOrRaise(CobolExact v, CobolRounding mode, bool single, bool underflowIsSizeError) =>
+        TryFromExact(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     // ── The rounding ─────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>What a landing did: stored the value itself, rounded it (the mode chose a neighbor), or found it
-    /// further from zero than the resultant permits (§2023:14.7.5 case 3).</summary>
-    private enum Outcome { Exact, Rounded, Overflow }
+    /// further from zero than the resultant permits (§2023:14.7.5 case 3) or nearer to zero (case 4: a nonzero value whose
+    /// rounded form is zero, the smallest nonzero magnitude being a subnormal).</summary>
+    private enum Outcome { Exact, Rounded, Overflow, Underflow }
 
     /// <summary>The §2023:14.7.4.3 mode on the landing's magnitude — the ONE rounding decision's step
     /// (<see cref="RoundingRule.StepOf"/>), with PROHIBITED landing as TRUNCATION: r7's inexact value is
@@ -159,17 +169,23 @@ public static class FloatResultant
     private static MagnitudeStep StepOf(CobolRounding mode, bool neg) =>
         RoundingRule.StepOf(mode == CobolRounding.Prohibited ? CobolRounding.Truncation : mode, neg);
 
-    /// <summary>Whether a checked store commits: never on an overflow (§2023:14.7.5 case 3), and under PROHIBITED only
-    /// when the value was representable exactly (§2023:14.7.4.3 GR7).</summary>
-    private static bool Admits(Outcome o, CobolRounding mode) =>
-        o == Outcome.Exact || (o == Outcome.Rounded && mode != CobolRounding.Prohibited);
+    /// <summary>Whether a checked store commits: never on an overflow (§2023:14.7.5 case 3), on an underflow only where the
+    /// edition does not make it a size error (case 4), and under PROHIBITED only when the value was representable exactly
+    /// (§2023:14.7.4.3 GR7).</summary>
+    private static bool Admits(Outcome o, CobolRounding mode, bool underflowIsSizeError) => o switch
+    {
+        Outcome.Exact => true,
+        Outcome.Rounded => mode != CobolRounding.Prohibited,
+        Outcome.Underflow => mode != CobolRounding.Prohibited && !underflowIsSizeError,
+        _ => false,
+    };
 
     /// <summary>The unchecked (no-phrase) landing's disposition: the landed value, an overflow included (ISO/IEC 60559's
     /// overflow result for the mode, CONFORMANCE.md DOC-A.1-70), EXCEPT a PROHIBITED value the format cannot represent
     /// exactly, which raises <see cref="CobolSizeError.ProhibitedInexact"/> — §2023:14.7.4.3 GR7 leaves the resultant
     /// identifier unchanged whether or not checking is enabled.</summary>
     private static double Unchecked(double landed, Outcome o, CobolRounding mode) =>
-        o == Outcome.Rounded && mode == CobolRounding.Prohibited ? throw CobolSizeError.ProhibitedInexact() : landed;
+        o is Outcome.Rounded or Outcome.Underflow && mode == CobolRounding.Prohibited ? throw CobolSizeError.ProhibitedInexact() : landed;
 
 
     /// <summary>A binary64 intermediate. Into a binary64 resultant it IS representable — every mode stores it
@@ -197,6 +213,7 @@ public static class FloatResultant
     {
         if (v.TryApproximation(out double approximation)) return LandReal(approximation, mode, single, out outcome);
         outcome = Outcome.Exact;
+        if (v.IsNaN) return double.NaN;
         return v.Sign == 0 ? 0.0 : LandMagnitude(v.Sign < 0, v.BinaryMagnitude(), mode, single, out outcome);
     }
 
@@ -241,7 +258,7 @@ public static class FloatResultant
         bool loIsOdd = (BitConverter.SingleToInt32Bits((float)lo) & 1) != 0;
         double pick = RoundingRule.Bumps(step, loIsOdd, CompareToMidpoint(near, sticky, lo, hi)) ? hi : lo;
         if (pick == Binary32Top) return Overflowed(step, float.MaxValue, out outcome);
-        outcome = Outcome.Rounded;
+        outcome = pick == 0 ? Outcome.Underflow : Outcome.Rounded;
         return pick;
     }
 
@@ -288,7 +305,7 @@ public static class FloatResultant
             ? near
             : RoundingRule.Bumps(step, truncatedIsOdd: false, againstHalf: 0) ? hi : lo;
         if (double.IsInfinity(pick)) return Overflowed(step, double.MaxValue, out outcome);
-        outcome = Outcome.Rounded;
+        outcome = pick == 0 ? Outcome.Underflow : Outcome.Rounded;
         return pick;
     }
 

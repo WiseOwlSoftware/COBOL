@@ -8,8 +8,10 @@
   for `PIC 9.99E+9`; `-9.99999E+99` for a negative value into `-9.9(5)E+99`) — never arbitrary content; underflow
   stores the §2023:13.18.40.5 rule-8 zero image (all digit positions zero, both signs positive; BLANK WHEN ZERO applies)
   with no exception. An ARITHMETIC statement's floating-point numeric-edited resultant takes the size error
-  condition in BOTH directions (§2023:14.7.5 items 3 and 4 — the receiver unchanged, EC-SIZE-TRUNCATION) under ON SIZE
-  ERROR / EC-SIZE checking; without either, the MOVE disposition above. The receiver's ROUNDED [MODE] rounds the
+  condition for a value farther from zero than the picture permits (§2023:14.7.5 item 3 — the receiver unchanged,
+  EC-SIZE-TRUNCATION) under ON SIZE ERROR / EC-SIZE checking; without either, the MOVE disposition above. For a value nearer to zero
+  the editions differ (D-FLOAT-UNDERFLOW). A rounding mode that takes a value below the smallest nonzero one to that one
+  (NEAREST-* from half of it, AWAY-FROM-ZERO always) stores it: 6.00E-10 ROUNDED into `+9.99E+9` is `+1.00E-9`. The receiver's ROUNDED [MODE] rounds the
   SIGNIFICAND at its last digit (§2023:14.7.4.3 rules 3 to 10; a MOVE truncates, §2023:14.6.8.4 GR2): a carry out of
   the last digit renormalizes and the exponent is tested after it (`9.996` into `+9.99E+99` is `+1.00E+01`,
   §2023:14.7.5 item 3 "after … any applicable rounding specifications"), and ROUNDED MODE IS PROHIBITED with a

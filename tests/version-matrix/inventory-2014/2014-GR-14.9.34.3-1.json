@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.34.3-1",
+ "rule-digest": "b2cb4ec62d13",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#Scan; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#SerialScan; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#Whens",
+ "test-ref": "conformance:cases/14.8.34@2002-SEARCH-STATEMENT/2002-GR-14_8_34_3-1; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_79; conformance:cases/14.9.37-SEARCH/ca36_search_range_dispatch; conformance:cases/_unassigned/l1_search_no_at_end_no_checking_2002",
+ "notes": "§2014:14.9.34.3 GR1: success leaves the index at the hit, and the unsuccessful arms b)1 to b)3 go to AT END, to the declarative, or to the end of SEARCH. A wrong transfer or index would change these cases' lines."
+}

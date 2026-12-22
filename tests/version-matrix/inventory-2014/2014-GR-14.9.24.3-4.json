@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.24.3-4",
+ "rule-digest": "b32e288e295e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#MoveClassifier.Kind; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#MoveClassifier.IsGroupPlace",
+ "test-ref": "conformance:cases/14.9.25-MOVE/pb430_gr4_no_conversion; conformance:cases/14.9.25-MOVE/move_group_overpunch; conformance:cases/14.9.25-MOVE/pb944-bit-group-to-numeric; conformance:cases/13.18.38-OCCURS/pb943_group_sender_conversions",
+ "notes": "§2014:14.9.24.3 GR4. Arms: elementary move and non-elementary move without conversion: pb430 output changes; bit group treated as elementary: pb944 refusal would compile; national group treated as elementary: pb943 L5NUM=012 and L5NED would change (a national group sender is decoded, not byte-copied). Pointer/object subordinates: implementor latitude."
+}

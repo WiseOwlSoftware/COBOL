@@ -241,9 +241,9 @@ ACKNOWLEDGMENT_OPENING: dict[int, str | None] = {1985: "COBOL is an industry lan
 #: The closing section that lists every correction a transcription makes to its printed standard, by edition (kb/Work R66,
 #: PB4972). 1985 calls it the Errata because its text already has an Addendum of its own: Amendment 1, Addendum 1. Its
 #: heading is `# <name>`, and each in-place flag says `see the <name> (Cn)`. An edition with no row may correct nothing.
-CORRECTIONS_SECTION: dict[int, str] = {1985: "Errata", 2023: "Addendum"}
+CORRECTIONS_SECTION: dict[int, str] = {1985: "Errata", 2014: "Errata", 2023: "Addendum"}
 #: A correction entry: `### C6 · page 607 · 14.9.10.4 … · printed → corrected`. Its page is the edition's own page
-#: reference: the printed folio in 2023, the PDF page (`## Page N`) in 1985, whose folios are per section (`XIII-56`).
+#: reference: the printed folio in 2023, the PDF page (`## Page N`) in 2014 and 1985, whose folios are per section (`XIII-56`).
 ENTRY_HEADING = re.compile(r"^###\s+(C\d+)\s+·\s+(.*)$")
 
 

@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Exceptions;
+
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
@@ -18,6 +20,25 @@ namespace WiseOwl.Cobol.Runtime;
 public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 Sig, int Exp)
 {
     private static readonly Int128 Limit34 = Pow10.AsWide(34);
+
+    /// <summary>⛔ THE QUIET NaN, the one state of an SDIDI that is no value. §2014:8.8.1.5.1 (§2023:8.8.1.5.2) makes an SDIDI's results and
+    /// exception conditions the ones its operands would give "in decimal128 format", and a decimal128 quiet NaN takes part in every
+    /// operation with a quiet NaN as the result and no exception: so <c>COMPUTE R = J + 1</c> over a FLOAT-LONG J holding one stores a
+    /// NaN in a floating-point R and meets no size error (§2014:14.7.4 and §2023:14.7.5 list none). It is made only by the conversion of
+    /// a binary64 NaN (<see cref="FromBinary64"/>, <see cref="FromApproximation"/>) and by an operation over one; the signaling NaN is
+    /// decided at the conversion (<see cref="CobolFloat.SignalInvalid"/>) and never reaches this type.
+    /// <para>Its significand is zero, so a landing in an item that can hold no NaN - a fixed-point or numeric-edited one - stores
+    /// ZERO, the disposition of a non-finite binary64 there (docs/conformance/7/DOC-A.1-70.md); its exponent is outside the decimal128
+    /// range, so no operation forms it by accident (<see cref="Zero"/> clamps).</para></summary>
+    internal static readonly CobolDec NaN = new(0, NaNExp);
+
+    /// <summary>Is this the quiet <see cref="NaN"/>?</summary>
+    internal bool IsNaN => Sig == 0 && Exp == NaNExp;
+
+    /// <summary>Is the value zero (a <see cref="NaN"/> is not)?</summary>
+    internal bool IsZero => Sig == 0 && !IsNaN;
+
+    private const int NaNExp = MinExp - 1000;
 
     /// <summary>Lift a fixed-point operand (unscaled value + scale) into SDIDI form — EXACT, with no rounding and no
     /// range check: the value is carried as given. ⛔ A caller passes only an operand whose unscaled magnitude is
@@ -79,8 +100,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// <c>COMPUTE D = F</c>, <c>COMPUTE D = F + 0</c> and <c>MOVE F TO D</c> agree on one value. They used not to: a lone
     /// operand landed natively (the exact expansion) and an operand beside an operator converted through the shortest
     /// round-trip decimal, which put <c>.1000000000000000055</c> and <c>.1000000000000000000</c> in one receiver for the same
-    /// item. An infinite operand exceeds the decimal128 range (EC-SIZE-OVERFLOW, §2023:8.8.1.5.2 GR2); a NaN operand is the IEC
-    /// 60559 'invalid operation' state (EC-DATA-INCOMPATIBLE, §2023:8.8.1.5.1).
+    /// item. An infinite operand exceeds the decimal128 range (EC-SIZE-OVERFLOW, §2023:8.8.1.5.2 GR2); a NaN operand is the SDIDI's
+    /// quiet NaN (<see cref="NaN"/>).
     /// <para>The digits come from the runtime's EXACT formatter (<c>"E766"</c>: .NET renders every digit of the double, not
     /// a rounding of it). The first 38 become the significand (an <see cref="Int128"/> holds them), the rest only the
     /// sticky bit, and <see cref="Round34"/> — the funnel every other lift ends in — does the rounding, so ties, PROHIBITED
@@ -88,7 +109,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     [GeneratedCodeCallable]
     public static CobolDec FromBinary64(double d, CobolRounding mode)
     {
-        RejectNonFinite(d);
+        if (double.IsNaN(d)) return NaN;
+        RejectInfinity(d);
         if (d == 0) return new CobolDec(0, 0);
         var (sig, exp, sticky) = ExactDigits(d);
         // An EXACT expansion is held at the fewest places that carry it (0.5 is 5 × 10^-1, 12345 is 12345 × 10^0): the
@@ -107,7 +129,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// (it may hold more than 34 digits). The same non-finite rules as <see cref="FromBinary64"/>.</summary>
     internal static CobolDec FromBinary64ToOdd(double d)
     {
-        RejectNonFinite(d);
+        if (double.IsNaN(d)) return NaN;
+        RejectInfinity(d);
         if (d == 0) return new CobolDec(0, 0);
         var (sig, exp, sticky) = ExactDigits(d);
         if (sticky && sig % 2 == 0) sig += sig < 0 ? -1 : 1;
@@ -163,7 +186,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     [GeneratedCodeCallable]
     public static CobolDec FromApproximation(double d)
     {
-        RejectNonFinite(d);
+        if (double.IsNaN(d)) return NaN;
+        RejectInfinity(d);
         if (d == 0) return new CobolDec(0, 0);
         // "R" = the shortest decimal string that round-trips the double: [-]digits[.digits][E±dd]. Parsed
         // directly to (significand, power-of-ten) — no decimal intermediary (decimal is 28-digit/limited-range).
@@ -188,14 +212,10 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         return new CobolDec(neg ? -sig : sig, exp10 - frac);
     }
 
-    /// <summary>The two non-finite binary64 states under §2023:8.8.1.5: an infinite operand exceeds the decimal128 range
-    /// (EC-SIZE-OVERFLOW, §2023:8.8.1.5.2 GR2); a NaN operand is the IEC 60559 'invalid operation' state
-    /// (EC-DATA-INCOMPATIBLE, §2023:8.8.1.5.1).</summary>
-    internal static void RejectNonFinite(double d)
+    /// <summary>An infinite operand is further from zero than the decimal128 range: the size error condition with
+    /// EC-SIZE-OVERFLOW (§2023:8.8.1.5.2 GR2).</summary>
+    internal static void RejectInfinity(double d)
     {
-        if (double.IsNaN(d))
-            throw CobolSizeError.IncompatibleData("NaN floating-point operand in standard-decimal arithmetic (ISO §2023:8.8.1.5.1 — "
-                + "the IEC 60559 invalid-operation state)");
         if (double.IsInfinity(d))
             throw CobolSizeError.Overflow("infinite floating-point operand exceeds the decimal128 range "
                 + "(ISO §2023:8.8.1.5.2 GR2)");
@@ -222,6 +242,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// compile-time §2023:7.3.6.3 GR3 truncation all read it.</summary>
     public CobolDec TruncateToInteger()
     {
+        if (IsNaN) return this;
         if (Sig == 0) return new CobolDec(0, 0);
         if (Exp >= 0) return this;
         return new CobolDec(DivRemPow10(Sig, -Exp).Q, 0);
@@ -232,6 +253,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// value dropped a nonzero fraction. A value with a non-negative exponent is an integer and comes back unchanged.</summary>
     public CobolDec FloorToInteger()
     {
+        if (IsNaN) return this;
         if (Sig == 0) return new CobolDec(0, 0);
         if (Exp >= 0) return this;
         var (q, rem, _) = DivRemPow10(Sig, -Exp);
@@ -330,6 +352,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     [GeneratedCodeCallable]
     public static CobolDec SubsidiaryQuotient(CobolDec quotient, int scale)
     {
+        if (quotient.IsNaN) return quotient;
         Int128 sig = quotient.Sig;
         int exp = quotient.Exp;
         int e = exp + scale;                                    // the decimal places between the quotient's last digit and the scale
@@ -371,6 +394,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
 
     private static CobolDec PowDeveloped(CobolDec b, CobolDec e, CobolRounding mode, bool standardIntermediate)
     {
+        if (b.IsNaN || e.IsNaN) return e.IsZero ? One : NaN;   // x ** 0 is 1 for every x, a NaN too (ISO/IEC 60559)
         bool eInt = TryIntegerValue(e, out long eBoundProbe, out bool eNegative, out bool eEven);
         // §2023:8.8.1.2 GR6a (with §2023:8.8.1.5.4 GR4's 0 ** 0) and GR6c: the one rule-6 screen every carrier's power asks.
         CobolPower.ScreenRule6(b, e, eInt);
@@ -758,7 +782,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// `2.50E0` and `NUMVAL ("2.50")` would have 1 where `2.50` has 2, and a quotient over them would be truncated one place sooner.
     /// A significand the SDIDI has rounded has at most 34 digits, so the precision ends at most 33 places past the
     /// leading digit: it is bounded by the significand, never by the expression's depth.</summary>
-    public static int FractionDigits(CobolDec value) => value.Exp < 0 ? -value.Exp : 0;
+    public static int FractionDigits(CobolDec value) => value.Exp < 0 && !value.IsNaN ? -value.Exp : 0;
 
     /// <summary>The negation of <paramref name="value"/>, its operand evaluated once (the renderer spelled it
     /// <c>new CobolDec(-(x).Sig, (x).Exp)</c>, which evaluated the operand expression twice).</summary>
@@ -773,6 +797,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
 
     private static CobolDec AddSigned(CobolDec a, CobolDec b, bool negateB, CobolRounding mode)
     {
+        if (a.IsNaN || b.IsNaN) return NaN;
         Int128 bSig = negateB ? -b.Sig : b.Sig;
         if (a.Sig == 0 || bSig == 0)
         {
@@ -844,6 +869,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     [GeneratedCodeCallable]
     public static CobolDec Mul(CobolDec a, CobolDec b, CobolRounding mode)
     {
+        if (a.IsNaN || b.IsNaN) return NaN;
         bool negative = (a.Sig < 0) ^ (b.Sig < 0);
         var (hi, lo) = CobolWide.Mul128(UAbs(a.Sig), UAbs(b.Sig));
         return Round34Wide(hi, lo, negative, a.Exp + b.Exp, mode);
@@ -1010,12 +1036,13 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// of up to 38 digits that only the receiver's store reads (<c>CobolEdit.FormatFloatStore</c>), never another SDIDI operation.</para></summary>
     [GeneratedCodeCallable]
     public static CobolDec DivFinal(CobolDec a, CobolDec b, CobolRounding mode, int floatSignificandDigits = 0) =>
-        mode == CobolRounding.Prohibited || floatSignificandDigits <= 32
+        mode == CobolRounding.Prohibited || floatSignificandDigits <= 32 || a.IsNaN || b.IsNaN
             ? Div(a, b, mode, jam: mode != CobolRounding.Prohibited)
             : CobolBig.QuotientToOdd(a.Sig, a.Exp, b.Sig, b.Exp, floatSignificandDigits + 2);
 
     private static CobolDec Div(CobolDec a, CobolDec b, CobolRounding mode, bool jam)
     {
+        if (a.IsNaN || b.IsNaN) return NaN;
         if (b.Sig == 0) throw CobolSizeError.ZeroDivide();
         // A zero dividend's exact quotient is zero at ISO/IEC 60559 5.4.1's preferred exponent for a division, the
         // dividend's less the divisor's (ISO §2023:8.8.1.5.3), never at exponent 0.
@@ -1106,6 +1133,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     [GeneratedCodeCallable]
     public static CobolDec DivTruncatedToOdd(CobolDec a, CobolDec b, int scale)
     {
+        if (a.IsNaN || b.IsNaN) return NaN;
         if (b.Sig == 0) throw CobolSizeError.ZeroDivide();
         // A zero quotient is the truncated quotient at 10^-scale, where the arm below holds every quotient it truncates
         // to fewer digits than Div's, never at exponent 0.
@@ -1145,10 +1173,12 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     }
 
     /// <summary>Algebraic comparison (−1/0/+1) — exact: equal orders of magnitude align within the wide range;
-    /// different orders decide by magnitude.</summary>
-    [GeneratedCodeCallable]
+    /// different orders decide by magnitude. ⛔ A RELATION CONDITION ASKS <see cref="CompareEquality"/> OR
+    /// <see cref="CompareOrder"/>, whose answer is a relation's when an operand is a NaN. This one is the total order a body selects or
+    /// screens by, and places a NaN below every value and equal to itself.</summary>
     public static int Compare(CobolDec a, CobolDec b)
     {
+        if (a.IsNaN || b.IsNaN) return a.IsNaN ? b.IsNaN ? 0 : -1 : 1;
         int sa = a.Sig == 0 ? 0 : a.Sig < 0 ? -1 : 1;
         int sb = b.Sig == 0 ? 0 : b.Sig < 0 ? -1 : 1;
         if (sa != sb) return sa.CompareTo(sb);
@@ -1160,6 +1190,23 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         int e = Math.Min(a.Exp, b.Exp);
         Int128 av = a.Sig * Pow10.AsWide(a.Exp - e), bv = b.Sig * Pow10.AsWide(b.Exp - e);
         return av.CompareTo(bv);
+    }
+
+    /// <summary>The comparison an equality relation (= or &lt;&gt;) tests against zero: a NaN is equal to no value, itself included, and
+    /// the comparison signals nothing.</summary>
+    [GeneratedCodeCallable]
+    public static int CompareEquality(CobolDec a, CobolDec b) => a.IsNaN || b.IsNaN ? 1 : Compare(a, b);
+
+    /// <summary>The comparison an ordering relation (&lt;, &lt;=, &gt;, &gt;=) tests against zero. With a NaN operand the operands are
+    /// unordered, "a combination of operands" that "results in the signaling of an 'invalid operation' state" (§2014:8.8.1.5,
+    /// §2023:8.8.1.5.1), so EC-DATA-INCOMPATIBLE exists; with checking for it off the relation is false:
+    /// <paramref name="unordered"/> is the three-way result that makes the relation written false.</summary>
+    [GeneratedCodeCallable]
+    public static int CompareOrder(CobolDec a, CobolDec b, int unordered)
+    {
+        if (!a.IsNaN && !b.IsNaN) return Compare(a, b);
+        ExceptionState.DataIncompatibleError("a NaN operand of an ordering relation in standard-decimal arithmetic (ISO §2023:8.8.1.5.1)");
+        return unordered;
     }
 
     /// <summary>The value as an unscaled integer at <paramref name="scale"/> fraction digits, rounded with the
@@ -1249,6 +1296,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// Negative arguments are the caller's §2023:15.84.3 AR2 screen; a defensive zero comes back for them.</summary>
     public static CobolDec Sqrt(CobolDec v, CobolRounding mode)
     {
+        if (v.IsNaN) return v;
         // The root of a zero is zero at ISO/IEC 60559's preferred exponent for a square root, half the operand's rounded
         // down (`SQRT (0.0000)` is 0.00), never exponent 0.
         if (v.Sig == 0) return Zero((long)Math.Floor(v.Exp / 2.0));
@@ -1289,12 +1337,12 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// <c>(double)Sig * Math.Pow(10, Exp)</c> rounded twice over an inexact power and overshot at scale 25,
     /// independently of the emit lane's sibling defect).</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
-    public double ToDouble() => CobolFloat.ScaledToDouble(Sig, -Exp);
+    public double ToDouble() => IsNaN ? double.NaN : CobolFloat.ScaledToDouble(Sig, -Exp);
 
     /// <summary>The CORRECTLY-ROUNDED binary32 of this value in one rounding — <see cref="CobolFloat.ScaledToSingle"/>,
     /// never <see cref="ToDouble"/> narrowed.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
-    public float ToSingle() => CobolFloat.ScaledToSingle(Sig, -Exp);
+    public float ToSingle() => IsNaN ? float.NaN : CobolFloat.ScaledToSingle(Sig, -Exp);
 
     /// <summary>The text image of an SDIDI intermediate used as an intrinsic function's returned value in a
     /// string context (DA2). An SDIDI carries its own exponent, so the fixed-point scale is <c>-Exp</c>; routing
@@ -1302,7 +1350,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// a function result, whichever arithmetic mode produced it (§2023:8.8.1.5 vs native, ISO §2023:15.4.1).</summary>
     [GeneratedCodeCallable]
     public string ToFunctionText(bool deSign = false, bool commaMode = false) =>
-        CobolNum.FormatFunctionText(Sig, -Exp, deSign, commaMode);
+        IsNaN ? CobolFloat.Display(double.NaN) : CobolNum.FormatFunctionText(Sig, -Exp, deSign, commaMode);
 
     // ── 34-digit rounding core ───────────────────────────────────────────────────────────────────────────────
 
@@ -1355,7 +1403,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
 
     // decimal128 range bounds (ISO §2023:8.8.1.5.2 NOTE 2): largest |value| 9.999…9E+6144 (34 nines), smallest
     // positive nonzero (subnormal) 1.0E−6176.
-    private const int MaxAdjustedExp = 6144;
+    internal const int MaxAdjustedExp = 6144;
     private const int MinExp = -6176;
 
     /// <summary>The largest exponent a decimal128 value is held at, a 34-digit significand's last digit at 10^(6144 − 33):

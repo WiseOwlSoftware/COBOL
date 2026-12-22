@@ -736,7 +736,8 @@ internal sealed partial class ReportSectionEmitter(
                 // phrase is specified, the implicit COMPUTE statement has the corresponding ROUNDED phrase."
                 // The COMPUTE's receiving operand is the printable item, so the transfer IS the one conversion
                 // every other operand takes — with the clause's rounding mode.
-                return (converter.Convert(new BoundComputedOperand(expr), f.PrintItem, rounding: cs.Rounding, raiseOnSizeError: raiseOnSizeError), cs.Rounding, true);
+                return (converter.Convert(new BoundComputedOperand(expr), f.PrintItem, rounding: cs.Rounding, raiseOnSizeError: raiseOnSizeError,
+                    unroundedCompute: cs.Rounded is null), cs.Rounding, true);
             case FieldComputeSource bad:
                 return (K.Loud(Str, $"report {r.Name}: SOURCE '{bad.Written}' was rejected at bind (ISO §2023:13.18.53.3 SR4)"), rounding, false);
             default:

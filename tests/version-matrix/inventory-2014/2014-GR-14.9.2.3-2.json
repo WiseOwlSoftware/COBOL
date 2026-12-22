@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.2.3-2",
+ "rule-digest": "7fc0f9c8bee4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindAdd",
+ "test-ref": "conformance:cases/14.9.2-ADD/ca4_giving_composite; conformance:cases/14.9.2-ADD/pb228_add_standard_decimal; conformance:cases/14.8.2@2002-ADD-STATEMENT/g2-add-three-formats",
+ "notes": "§2014:14.9.2.3 GR2. The old value of a GIVING item takes no part in the sum: g2-add-three-formats receivers hold 3 and 2 before the ADD, so including them would change the lines. Native arithmetic: ca4_giving_composite; standard-decimal: pb228."
+}

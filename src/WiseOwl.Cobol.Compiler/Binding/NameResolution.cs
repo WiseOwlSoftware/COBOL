@@ -448,9 +448,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         {
             if (report)
                 data.Edition.Error(DiagnosticCatalog.UndefinedReference, $"'{written}' is not defined — '{name}' is "
-                    + "an index-name, but no table that declares it is named by the written qualifiers (ISO §2023:8.4.2.2.3 "
-                    + "SR6: \"The qualification of an index-name may include the name of the table with which the "
-                    + "index-name is associated, as well as any name by which that table may be qualified.\")");
+                    + "an index-name, but no table that declares it is named by the written qualifiers ("
+                    + data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.2.3 SR6", y2002: "§2002:8.4.1.1.1 Format 3", y2014: "§2014:8.4.1.1.2 SR6") + ")");
             return new IndexRef(IndexRefOutcome.Failed, null);
         }
         if (data.UniqueOrReportAmbiguous(cands, "the index-name reference", written, out _, report) is not { } first)

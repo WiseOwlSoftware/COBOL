@@ -2662,7 +2662,8 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ValueNumericOutOfRange = new(
         "COBOL1625", "value-numeric-out-of-range", DiagnosticSeverity.Error,
         "A fixed-point numeric VALUE literal is not a permissible value in the range the PICTURE indicates: it is "
-        + "not representable in the subject without truncation of a leading or trailing nonzero digit (SR2), or a "
+        + "not representable in the subject without truncation of a leading or trailing nonzero digit (SR2; an integer "
+        + "literal in a FLOAT-BINARY-32 or FLOAT-BINARY-64 item included), or a "
         + "signed literal (written with a '+' or a '-') seeds an unsigned subject (SR3). A syntax-rule violation, rejected at bind time rather "
         + "than silently mis-stored as an out-of-range native value.",
         "ISO §2023:13.18.63.3 SR2/SR3",
@@ -7941,7 +7942,12 @@ public static class DiagnosticCatalog
         + "can be declared. See the conformance statement, section 2 row 13.",
         "ISO §2023:4.2.6 ¶3 / Annex A.3 items 13 and 19 / §2023:11.9.9", RecognizedNotImplemented,
         Annex: DeclinedAnnex.A3,
-        No1985Rule: No1985Float);
+        No1985Rule: No1985Float,
+        Title2014: "The FLOAT-DECIMAL clause of the OPTIONS paragraph (ISO §2014:11.9.8) is a processor-dependent element "
+            + "(§2014:3.2.5; §2014:A.3 item 7) that is not supported: it sets the default encoding and endianness of the "
+            + "standard decimal floating-point usages, and FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are not provided "
+            + "(§2014:A.3 item 13). The clause is accepted and has no effect, because no data item it could apply to "
+            + "can be declared. See the conformance statement, section 2 row 13.");
 
     /// <summary>A general format that prints ONE figurative spelling as a KEYWORD was written with a sibling
     /// spelling — <c>BLANK WHEN ZEROS</c>, <c>IF X IS ZEROES</c>, <c>INITIALIZE ALL TO BINARY ZERO</c>. ZERO,

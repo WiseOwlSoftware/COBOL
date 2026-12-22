@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.6-L4.3",
+ "rule-digest": "802c39ca81c4",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism",
+ "notes": "§2014:9.3.6 exact-match criteria (non-object-reference) only rank several methods of one name, which needs parametric polymorphism: optional (§2014:9.3.5.2), not claimed (docs/conformance 5/A.4.10 item 3), refused COBOL0822 at 2014."
+}

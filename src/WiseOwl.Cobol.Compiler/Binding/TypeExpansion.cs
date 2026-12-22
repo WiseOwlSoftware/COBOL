@@ -304,7 +304,7 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         if (!StrongPlacementAdmitted(item))
             data.Edition.Error(DiagnosticCatalog.StrongTypeLevelRule, $"'{subject}' {how}: a strongly-typed item shall be specified only "
-                + "with level-number 1 or be subordinate to a type declaration that includes the STRONG phrase (ISO §2023:13.18.57.3 SR6)");
+                + "with level-number 1 or be subordinate to a type declaration that includes the STRONG phrase (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.55.2 SR6", "§2023:13.18.57.3 SR6", y2014: "§2014:13.18.57.2 SR6") + ")");
     }
 
     /// <summary>The composition's copy of the source's entry description (<see cref="DataBinder.CopyClauseDescription"/>) and the screen
@@ -536,7 +536,7 @@ internal sealed class TypeExpansion(DataBinder data)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsEntryRule, $"'{subject}': a data description entry that "
                 + "specifies the SAME AS clause shall not be immediately followed by a subordinate data "
-                + "description entry or level 88 entry (ISO §2023:13.18.49.3 SR2)");
+                + "description entry or level 88 entry (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR2", "§2023:13.18.49.3 SR2", y2014: "§2014:13.18.49.2 SR2") + ")");
             return false;
         }
         // §2023:13.18.49.3 SR9: "A group item to which the subject of the entry is subordinate shall not contain a
@@ -568,8 +568,8 @@ internal sealed class TypeExpansion(DataBinder data)
         if (candidates.Count == 0)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS '{writtenTarget}' "
-                + "does not resolve to a data description entry (ISO §2023:13.18.49.2 — data-name-1 shall reference a "
-                + "data item; §2023:13.18.49.3 SR7)");
+                + "does not resolve to a data description entry (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.1", "§2023:13.18.49.2", y2014: "§2014:13.18.49.1") + " — data-name-1 shall reference a "
+                + "data item; " + data.Edition.Edition.CiteFrom2002("§2002:13.16.47.2 SR7", "§2023:13.18.49.3 SR7", y2014: "§2014:13.18.49.2 SR7") + ")");
             return false;
         }
         if (data.UniqueOrReportAmbiguous(candidates, $"'{subject}': SAME AS", writtenTarget, out bool _) is not { } target)
@@ -608,7 +608,7 @@ internal sealed class TypeExpansion(DataBinder data)
             {
                 data.Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references an "
                     + $"entry whose description holds TYPE '{pendingType}', a type declaration whose own description "
-                    + "contains this SAME AS clause (ISO §2023:13.18.49.3 SR4; §2023:13.18.57.3 SR1)");
+                    + "contains this SAME AS clause (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR4; §2002:13.16.55.2 SR1", "§2023:13.18.49.3 SR4; §2023:13.18.57.3 SR1", y2014: "§2014:13.18.49.2 SR4; §2014:13.18.57.2 SR1") + ")");
                 return false;
             }
             ExpandType(pending);
@@ -628,7 +628,7 @@ internal sealed class TypeExpansion(DataBinder data)
         if (target.Level == 66 || target.HasSubordinates && target.Level != 1)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS '{targetName}' shall "
-                + "reference an elementary item or a level 1 group item (ISO §2023:13.18.49.3 SR7)");
+                + "reference an elementary item or a level 1 group item (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR7", "§2023:13.18.49.3 SR7", y2014: "§2014:13.18.49.2 SR7") + ")");
             return false;
         }
         // §2023:13.18.49.3 SR5: data-name-1's own entry shall not contain an OCCURS clause (subordinates may).
@@ -636,7 +636,7 @@ internal sealed class TypeExpansion(DataBinder data)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': the description of SAME AS "
                 + $"target '{targetName}' shall not contain an OCCURS clause — only items subordinate to it may "
-                + "(ISO §2023:13.18.49.3 SR5)");
+                + "(" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR5", "§2023:13.18.49.3 SR5", y2014: "§2014:13.18.49.2 SR5") + ")");
             return false;
         }
         // COBOL-2002's SR1 says only "Data-name-1 may be qualified." (§2002:13.16.47.2 SR1), so there data-name-1 may be a table
@@ -650,8 +650,10 @@ internal sealed class TypeExpansion(DataBinder data)
         if (!SubscriptedClauseOperand.SameAs.AdmitsAt(data.Edition.Edition)
             && target.Parent is { } parent && RecordLayout.OccursSubjectOf(parent) is not null)
         {
+            string whole = $"shall not be subject to any OCCURS clause (ISO §2023:13.18.49.3 SR1)";
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS target "
-                + $"'{targetName}' shall not be subject to any OCCURS clause (ISO §2023:13.18.49.3 SR1)");
+                + $"'{targetName}' " + data.Edition.Edition.CiteFrom2014("is subject to an OCCURS clause, so naming it is a table element reference, which shall be "
+                    + "subscripted, and \"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)", whole));
             return false;
         }
         // §2023:13.18.49.3 SR10: data-name-1's description shall not contain a CONSTANT RECORD clause.

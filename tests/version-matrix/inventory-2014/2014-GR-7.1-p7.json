@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.1-p7",
+ "rule-digest": "d8ce518906a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CompilationVariableEvent.cs#CompilationVariableTimeline; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-p7; conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-p7-subst; conformance:cases/7.3.11-DEFINE/pb1368_constant_from_compilation_variable",
+ "notes": "§2014:7.1 p7. Arms: constant substitution in the text manipulation stage (p7-subst C-NEW IS 42 and pb1368 CT=1, CU=2 would change if it read a later value or ran after REPLACE); parameterized expansion after text manipulation (probe only: a class body's IF was decided by the variable at the class text, not at the later expansion)."
+}

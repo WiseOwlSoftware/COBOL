@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-17",
+ "rule-digest": "911b5a66a98f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#CobolInspect.Replace; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#CobolInspect.OpenLeadingAnchors",
+ "test-ref": "conformance:cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-16; conformance:cases/14.9.22-INSPECT/pb1124_inspect_leading_anchor_at_first_eligible_cycle",
+ "notes": "§2014:14.9.21.3 GR17. Arms: a) CHARACTERS, b) ALL, c) LEADING, d) FIRST including two FIRST phrases: each changes its own line of 2002-GR-14_8_21_3-16; c) eligibility anchor: pb1124 T2, T7."
+}

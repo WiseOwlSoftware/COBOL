@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.4.2-5",
+ "rule-digest": "2683a7379d6a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#HexGroupViolation; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs",
+ "test-ref": "conformance:cases/8.3.1.2.4@2002-NATIONAL-LITERALS/g2002-hex-national-literal-misgrouped; conformance:cases/8.3.1.2.4@2002-NATIONAL-LITERALS/g2002_national_literal_hex_forms",
+ "notes": "§2014:8.3.1.2.4.2 SR5. Four hexadecimal digits per national character: the misgrouped case is refused COBOL1635; NX\"00410042\" and NX'0043' are accepted by g2002_national_literal_hex_forms."
+}

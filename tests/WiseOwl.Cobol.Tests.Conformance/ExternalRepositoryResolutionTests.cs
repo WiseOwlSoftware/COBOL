@@ -151,7 +151,7 @@ public sealed class ExternalRepositoryResolutionTests
             {
                 string text = Refusal1760(r, declared);
                 Assert.Contains("declared by a PROGRAM specifier in the REPOSITORY paragraph", text, StringComparison.Ordinal);
-                Assert.Contains("§2023:12.3.8.3 SR14", text, StringComparison.Ordinal);
+                Assert.Contains("§2014:12.3.7.2 SR14", text, StringComparison.Ordinal);
                 Assert.DoesNotContain("neither declared", text, StringComparison.Ordinal);
             }
             string undeclared = Refusal1760(r, "CANCEL NOSUCH");

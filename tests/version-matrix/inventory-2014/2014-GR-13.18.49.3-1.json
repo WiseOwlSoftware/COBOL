@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.49.3-1",
+ "rule-digest": "9139caddb4c5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandSameAs",
+ "test-ref": "conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/2002-GR-13_16_47_3-1; conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/g2-same-as-excluded-clauses; conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/g2-same-as-global-excluded; conformance:cases/13.18.49-SAME-AS/typedef_same_as",
+ "notes": "§2014:13.18.49.3 GR1. Arms: description coded in place (2002-GR lines); EXTERNAL, REDEFINES, SELECT WHEN excluded (excluded-clauses S1/S2/LEN-S lines); GLOBAL excluded (global-excluded refusal of S3); level numbers adjusted (typedef_same_as). CONSTANT RECORD exclusion has no program: §2014:13.18.49.2 SR10 forbids data-name-1 to have it (probed, COBOL1556)."
+}

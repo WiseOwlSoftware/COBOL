@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-23",
+ "rule-digest": "df165c8095ff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb791_currency_literal_forms; conformance:cases/12.3.7-SPECIAL-NAMES/pb60_currency_sign_set; conformance:cases/_unassigned/currency-sign-r23-string-digit",
+ "notes": "If the multi-character currency string were rejected or truncated, the pb791_currency_literal_forms output would change. Arms: any length and characters, pb791 and pb60; digits excluded, currency-sign-r23-string-digit; a) at least one nonspace, probe only; excluded + - , . *, probe only."
+}

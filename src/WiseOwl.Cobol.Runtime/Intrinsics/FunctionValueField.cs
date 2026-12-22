@@ -124,6 +124,7 @@ public readonly struct FunctionValueField
     [GeneratedCodeCallable]
     public static FunctionValueField OfValue(CobolDec value)
     {
+        if (value.IsNaN) return OfFloat(double.NaN);   // no digits describe it: the floating-point temporary shows it
         // The description is fixed when the temporary is made - its sign position follows the value's sign THEN, so ABS of a
         // negative expression is a signed item holding the magnitude, as GnuCOBOL's is. A value of more than 38 digits has no
         // Int128 unscaled form to show an item by; its text is composed from the value, and the description it keeps is the

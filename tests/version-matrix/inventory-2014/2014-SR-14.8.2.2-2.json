@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.2-2",
+ "rule-digest": "072bc36a9211",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ReturningSender; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectRefAssignmentMismatch; src/WiseOwl.Cobol.Compiler/Oo/ActivationDescriptions.cs#Of; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#CallReturningViolation; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb1165_active_class_returning_subclass; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-2; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-2-legal",
+ "notes": "§2014:14.8.2.2 SR2. Describing the sender as the declared ACTIVE-CLASS would refuse pb1165's typed receivers; ignoring FACTORY would accept the 2002 refusal. Arms: b1 class-name with ONLY, b2 SELF, b4 other reference: pb1165; FACTORY agreement: 2002 refusal; b3 interface gives a universal sender: probe only (universal receiver accepted, interface-typed receiver refused)."
+}

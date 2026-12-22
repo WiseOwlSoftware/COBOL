@@ -52,6 +52,11 @@ public sealed class CobolSizeError : CobolFatalException
     /// (checked, DOC-A.1-179), in the words of <paramref name="detail"/>.</summary>
     internal static CobolSizeError Overflow(string detail) => new(detail, ExceptionCatalog.SizeOverflow);
 
+    /// <summary>EC-SIZE-OVERFLOW, §2014:14.7.3.2 GR11a: the ROUNDED phrase's value is further from zero than an SDIDI holds.</summary>
+    internal static CobolSizeError RoundedPastSdidi() =>
+        new("the rounded value is further from zero than a standard-decimal intermediate data item permits "
+            + "(ISO §2014:14.7.3.2 GR11a — EC-SIZE-OVERFLOW)", ExceptionCatalog.SizeOverflow);
+
     /// <summary>EC-SIZE-UNDERFLOW: a nonzero intermediate nearer to zero than its range (§2023:8.8.1.5.2 GR2).</summary>
     internal static CobolSizeError Underflow(string detail) => new(detail, ExceptionCatalog.SizeUnderflow);
 
@@ -64,10 +69,6 @@ public sealed class CobolSizeError : CobolFatalException
     /// <summary>EC-SIZE-EXPONENTIATION, §2023:14.7.5 case 1. Raised only by <c>CobolPower</c>, the one owner of the
     /// §2023:8.8.1.2 rule-6 screen.</summary>
     internal static CobolSizeError Exponentiation(string detail) => new(detail, ExceptionCatalog.SizeExponentiation);
-
-    /// <summary>EC-DATA-INCOMPATIBLE: an operand the standard-decimal lane cannot take, a NaN (§2023:8.8.1.5.1), raised
-    /// as a size error so the arithmetic statement's own catch takes it.</summary>
-    internal static CobolSizeError IncompatibleData(string detail) => new(detail, ExceptionCatalog.DataIncompatible);
 
     /// <summary>A radix-point alignment to <paramref name="toScale"/> fraction digits past what the receiving item permits:
     /// §2023:14.7.5 case 3, EC-SIZE-TRUNCATION, the receiver unchanged. The ONE wording of the checked alignment of the
@@ -151,8 +152,11 @@ public sealed class CobolSizeError : CobolFatalException
     /// <summary>A value further from zero than a FLOATING-POINT receiving item's format permits, with no SIZE ERROR
     /// phrase to offer — §2023:14.7.5 case 3, EC-SIZE-TRUNCATION by no-phrase rule 4, the float twin of the fixed-point
     /// receiver's raise (<c>CobolNum.StoreOrRaise</c>). The raise of the activating element's §2023:14.2.3 GR9/GR10
-    /// crossing COMPUTE into a floating-point formal (<c>CobolArgAdapt.LandForFormal</c>).</summary>
-    public static CobolSizeError FloatTruncation(bool single) =>
-        new($"the value is further from zero than the {(single ? "binary32" : "binary64")} floating-point receiving item "
-            + "permits (ISO §2023:14.7.5 GR3 — EC-SIZE-TRUNCATION)", ExceptionCatalog.SizeTruncation);
+    /// crossing COMPUTE into a floating-point formal (<c>CobolArgAdapt.LandForFormal</c>). Where a nonzero value nearer to zero than the
+    /// format permits is a size error too (<paramref name="underflowIsSizeError"/>, §2014:14.7.4 GR4, §2023:14.7.5 GR4; COBOL-2002 has
+    /// no such rule), the message says so.</summary>
+    public static CobolSizeError FloatTruncation(bool single, bool underflowIsSizeError) =>
+        new($"the value is further from zero{(underflowIsSizeError ? ", or nearer to it," : "")} than the {(single ? "binary32" : "binary64")} floating-point "
+            + $"receiving item permits (ISO {(underflowIsSizeError ? "§2023:14.7.5 GR3, GR4" : "§2023:14.7.5 GR3")} — EC-SIZE-TRUNCATION)",
+            ExceptionCatalog.SizeTruncation);
 }

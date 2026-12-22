@@ -38,9 +38,9 @@ manuals OI similar publications.
 
 > **About this transcription.** ISO/IEC 1989:2014 is the authoritative text; where this transcription and the
 > published standard differ, **the published standard governs**. The words, the punctuation and the spelling are
-> transcribed as printed. An evident misprint the reconciliation finds is to be corrected in place, attributed in a
-> note that quotes the printed form, and listed with its page, as the 1985 and 2023 transcriptions do; none has been
-> corrected yet, because the reconciliation against the rendered pages is still owed.
+> transcribed as printed. An evident misprint is corrected in place, attributed in a
+> note that quotes the printed form, and listed with its page, as the 1985 and 2023 transcriptions do (the
+> closing Errata section). The reconciliation against the rendered pages is still owed.
 >
 > **How it was made.** The source PDF carries a true text layer, so every page was converted from that layer with no
 > model: the headings, rules, notes, lists, tables and code come from the fonts and positions the page prints. Every
@@ -26369,7 +26369,9 @@ The type of the function is numeric.
 
 2\) If standard arithmetic is in effect, the equivalent arithmetic expression is
 
-   (2 + 0.7182818284590452353602974713526).
+   (2 + 0.7182818284590452353602874713526).
+
+> ⚠ **CORRECTED — see the Errata (C1).** The standard prints `(2 + 0.7182818284590452353602974713526).` (page 683): a wrong digit in the base of natural logarithms, which rules 1 and 4 of this clause print right. Corrected to `(2 + 0.7182818284590452353602874713526).`
 
 3\) If standard-binary arithmetic is in effect, the returned value is the exact value of the arithmetic expression
 
@@ -39211,3 +39213,24 @@ Zero-length literal\
 
 ICS 35.060 Price based on 927 pages
 
+# Errata — corrections applied to this transcription
+
+> **This section is NOT part of ISO/IEC 1989:2014.** It is supplied by the publisher of this transcription.
+
+An evident misprint of the published standard is corrected where it stands. **Every departure from the printed page is listed
+here with the printed form and the page**, so that any correction can be reversed if it later proves mistaken. The published
+standard remains authoritative: where this transcription and the published standard differ, **the published standard governs**.
+
+> **Page numbers here are PDF pages**, the `## Page N` headings of this transcription; the printed folio is 24 less.
+
+<a id="errata-c1"></a>
+
+### C1 · page 683 · 15.24.2, E function, Returned values, rule 2 · `…3602974713526` → `…3602874713526`
+
+| | |
+|---|---|
+| **Printed** | `(2 + 0.7182818284590452353602974713526).` |
+| **This transcription** | `(2 + 0.7182818284590452353602874713526).` |
+
+A wrong digit, read on the rendered page (printed folio 659). Rule 1 of the same clause prints the same expression with `8` in
+that position, and rule 4 prints the value with it.

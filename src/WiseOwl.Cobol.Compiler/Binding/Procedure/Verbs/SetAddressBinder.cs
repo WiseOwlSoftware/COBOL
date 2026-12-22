@@ -176,7 +176,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
                     $"SET '{WrittenSource.Of(drefs[i])}': the receiving operand of {where} shall be USAGE "
-                    + "PROGRAM-POINTER (ISO §2023:14.9.39.2 Format 9 / §2023:14.9.39.3 SR21)");
+                    + "PROGRAM-POINTER (" + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 8 / §2002:14.8.35.2 SR20",
+                        "§2023:14.9.39.2 Format 9 / §2023:14.9.39.3 SR21", y2014: "§2014:14.9.35.1 Format 9 / §2014:14.9.35.2 SR21") + ")");
                 return null;
             }
             targets.Add(tp);

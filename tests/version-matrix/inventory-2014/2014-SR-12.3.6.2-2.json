@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-2",
+ "rule-digest": "50450035009c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoEnvironmentRules.cs#Screen",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-2-2",
+ "notes": "§2014:12.3.6.2 SR2: the CLASS clause in OBJECT is refused COBOL2644 (run at 2014). 2014 adds the dynamic-length-structure clause to §2014:12.3.6.1; probed refused in OBJECT and FACTORY, as are ALPHABET, ORDER TABLE, SYMBOLIC CHARACTERS, switch, DECIMAL-POINT, LOCALE and CURRENCY in OBJECT."
+}

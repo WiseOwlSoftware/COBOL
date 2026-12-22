@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.4-p5",
+ "rule-digest": "dc25431e4fab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep.Seed",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-GR-8_4_5_1-3; conformance:cases/13.8.6.2.3-Report-Items/pb3766-contained-odo-nearer-report-entry-hides-global-data-items; conformance:cases/13.8.6.2.3-Report-Items/pb3766-contained-file-status-nearer-report-entry-hides-global-data-items",
+ "notes": "§2014:8.4.4 p5. Without scope rules 2002-GR-8_4_5_1-3 would not print INNER for the local X. Arms: procedure division reference (2002-GR-8_4_5_1-3); data division reference (pb3766 odo, COBOL5092 because the nearer name hides the global one); environment division reference (pb3766 file-status)."
+}

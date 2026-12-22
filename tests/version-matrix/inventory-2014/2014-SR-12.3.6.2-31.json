@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-31",
+ "rule-digest": "aa39b566bbbb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#specialNamesParagraph",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-27; conformance:cases/12.3.7-SPECIAL-NAMES/pb1090_empty_special_names_two_periods",
+ "notes": "§2014:12.3.6.2 SR31: the empty paragraph with one period and with two both run at 2014; demanding the second period would refuse the first."
+}

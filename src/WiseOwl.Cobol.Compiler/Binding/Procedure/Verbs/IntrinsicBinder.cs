@@ -2942,6 +2942,16 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // is a set that can silently disagree when a member is added.
             bool stdBinaryUsage = UsageFamilies.IsStandardBinaryFloat(pic.Usage);
             bool stdDecimalUsage = UsageFamilies.IsStandardDecimalFloat(pic.Usage);
+            // §2014:15.39.2 AR2 and §2014:15.54.2 AR2: "If standard arithmetic is in effect, argument-1 shall not be a data item whose data
+            // description entry specifies FLOAT-BINARY-32, FLOAT-BINARY-64, FLOAT-BINARY-128, FLOAT-DECIMAL-16, or FLOAT-DECIMAL-34." The rule is
+            // COBOL-2014's alone: those usages arrive with it, and COBOL-2023 has neither the rule nor ARITHMETIC IS STANDARD.
+            if (ctx.ArithmeticIsStandard && ctx.Edition.Edition.Year < 2023 && (stdBinaryUsage || stdDecimalUsage))
+            {
+                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name}: under ARITHMETIC IS STANDARD argument-1 shall not be "
+                    + "a data item whose data description entry specifies FLOAT-BINARY-32, FLOAT-BINARY-64, FLOAT-BINARY-128, FLOAT-DECIMAL-16 or "
+                    + $"FLOAT-DECIMAL-34 (ISO {(sig.Name == "HIGHEST-ALGEBRAIC" ? "§2014:15.39.2 AR2" : "§2014:15.54.2 AR2")})");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
+            }
             if (ctx.Options.Arithmetic == ArithmeticMode.StandardDecimal && stdBinaryUsage)
             {
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name}: under STANDARD-DECIMAL arithmetic "

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-17",
+ "rule-digest": "d8b340d04b94",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindClass; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#ForPhraseIsNational; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#OneCharacterOperands",
+ "test-ref": "conformance:cases/12.3.6@2014-SPECIAL-NAMES-paragraph/2014-SR-12_3_6_2-17; conformance:cases/12.3.7-SPECIAL-NAMES/pb976_class_for_phrase_rules; conformance:cases/12.3.7-SPECIAL-NAMES/pb976-class-national-alnum-literal; conformance:cases/12.3.7-SPECIAL-NAMES/pb110-class-ordinal-range; conformance:cases/12.3.7-SPECIAL-NAMES/pb1091-class-supplementary-through",
+ "notes": "§2014:12.3.6.2 SR17. b5 too many characters: this refusal (COBOL1671); other sub-rules: the pb976, pb110 and pb1091 cases, and b1 to b4, c1 to c4 and d probed. c5: probe only."
+}
