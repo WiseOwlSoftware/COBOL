@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.137",
+ "rule-digest": "141a3363f81a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.6.13.1.6-Exception-names/table13-implementor-fatal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-SIZE-IMP Imp: table13-implementor-fatal prints 'SIZE EC-SIZE-IMP' and no 'NOT FATAL' line; the category is the implementor's and DOC-A.1-100 says fatal."
+}
