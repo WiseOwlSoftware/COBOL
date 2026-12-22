@@ -3,7 +3,7 @@
  "rule-digest": "7eca9b00f59d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#LocaleFacts",
- "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories; conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules; conformance:cases/8.2.1-Locales/GR-8_2_1-p2-set-categories",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.2.1: the ISO/IEC 9945 category names are accepted by SET LOCALE (LC_ALL, LC_COLLATE, LC_NUMERIC, LC_TIME in the case; LC_CTYPE, LC_MESSAGES, LC_MONETARY probed accepted, an unknown LC_ name refused). The content is CLDR and .NET culture data, the permitted logically-equivalent implementation (DOC-A.1-119). Both cases MATCH at 2023 by probe."
 }
