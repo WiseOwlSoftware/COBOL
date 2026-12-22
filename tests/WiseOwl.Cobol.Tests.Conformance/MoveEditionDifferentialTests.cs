@@ -89,14 +89,15 @@ public sealed class MoveEditionDifferentialTests
             "    MOVE ALL \"5\" TO W-FRAC.\n    DISPLAY \"R[\" W-FRAC \"]\"."), "R[5.0]");
 
     [Fact]
-    // From COBOL-2002 on, GR6d3b: "if the receiving item is not an integer, the number of digits includes both those to
-    // the right and the left of the decimal point" — ALL "5" → PIC 9V9 is 5.5 (DISPLAY shows 5.5; legacy-confirmed).
-    public void AllDigitToNonInteger_FillsFractionDigits_From2002_Gr6d3b()
+    // §2014:14.9.24.3 GR6d.3 b: the constant is "an unsigned integer" whose "number of digits includes both those to the right
+    // and the left of the decimal point" — ALL "5" → PIC 9V9 sends 55, aligned by decimal point, and holds 5.0. §2002:G.1 item 2
+    // gives the same reading by example: ALL "9" into PIC 99V99 is "99.00 and not 99.99".
+    public void AllDigitToNonInteger_IsAnIntegerOfTheReceiversDigitCount_From2002_Gr6d3b()
     {
         var (ok, stdout, detail) = RunAt(Program("MVEDA2B", "01 W-FRAC PIC 9V9.",
             "    MOVE ALL \"5\" TO W-FRAC.\n    DISPLAY \"R[\" W-FRAC \"]\"."), 2014);
         Assert.True(ok, detail);
-        Assert.Equal("R[5.5]", stdout);
+        Assert.Equal("R[5.0]", stdout);
     }
 
     [Fact]
