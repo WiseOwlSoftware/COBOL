@@ -240,6 +240,8 @@ internal static class ReplacingMatcher
             if (next < words.Count) { copiedUpTo = words[next].End; next++; }
         }
 
+        var written = diagnostics is not null && edition.HasCompilerDirectives
+            ? new ReplacedElementSyntax(mapped, words, rule.Statement, edition, diagnostics) : null;
         int w = 0;
         while (w < words.Count)
         {
@@ -259,6 +261,7 @@ internal static class ReplacingMatcher
                     int matchStart = words[w].Start;
                     int matchEnd = words[w + from.Count - 1].End;
                     onMatch?.Invoke(matchStart);
+                    written?.Judge(w, w + from.Count);
                     sb.AppendSlice(mapped, copiedUpTo, matchStart - copiedUpTo);
                     int lineStart = matchStart == 0 ? 0 : text.LastIndexOf('\n', matchStart - 1) + 1;
                     bool onDebuggingLine = lineStart == 0 ? firstLineIsDebugging : TextCarrier.DebugLine.IsAt(text, lineStart);
@@ -331,6 +334,7 @@ internal static class ReplacingMatcher
                 if (!leading && !trailing) continue;
 
                 onMatch?.Invoke(words[w].Start);
+                written?.Judge(w, w + 1);
                 sb.AppendSlice(mapped, copiedUpTo, words[w].Start - copiedUpTo);
                 var at = mapped.PointAt(words[w].Start);
                 string produced = leading ? string.Concat(to.Text.AsSpan(), word[part.Length..])

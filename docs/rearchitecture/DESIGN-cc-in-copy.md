@@ -113,6 +113,14 @@ such a word. `ReplaceLineMap` replays the same pass, so the line map agrees. COP
 interleaved with 2b in encounter order: a COPY statement is met before the library text it incorporates, so they pass no
 substituted offsets, and a REPLACING operand can write the name a constant entry of the library text takes its value from.
 
+**An element is correct as written, not as replaced.** §2023:7.2.1's list ("shall be syntactically correct in the initial source
+text and library text") reaches the compiled path too, where COPY REPLACING or REPLACE could turn an incorrect element into a
+correct one. `ApplyReplacements` therefore has `ReplacedElementSyntax` judge the literals and the constant entries with a FROM
+phrase that a match touches, before the replacement is written; an incorrect element no match touches is still in the text for
+the parse to report. `ConstantEntryFromPhrase.At` also recognizes an entry whose level-number, constant-name or GLOBAL is a tag
+(`01 :N: CONSTANT FROM V.`), where a sentence begins with a number or a colon, which no statement does. What the replaced text
+does not hold (the period after the COPY statement) is left to the parse.
+
 **The false path keeps the syntax rule.** §2023:7.2.1 requires COPY statements, compiler directives, alphanumeric, boolean and
 national literals, the fixed and floating indicators and constant entries specifying a FROM phrase to be "syntactically
 correct in the initial source text and library text". Step 1 lets the lines of a false path "be omitted from the expanded
