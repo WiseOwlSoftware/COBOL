@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w73a_xor_parenthesized_condition
-      *> rules: [FMT-8.8.4.11.2]
+      *> rules: [FMT-8.8.4.11.2, GR-8.8.4.9-p1, GR-8.8.4.11.1-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

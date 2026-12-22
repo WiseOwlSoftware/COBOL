@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1510_intermediate_rounding_nearest_even_tie
-*> rules: [GR-11.9.11.2-3]
+*> rules: [GR-11.9.11.2-3, GR-8.8.1.5.3-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-1, A.3-3, A.3-10]
 *> source-format: free

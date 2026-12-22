@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.10-T1.15",
  "rule-digest": "0c2d34ff6a06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#BYTES",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb721_record_bytes_synonym",
+ "editions": "2023",
+ "notes": "§2023:8.10. RECORD clause BYTES; the same case declares BYTES as a data-name.",
  "restricts": "no",
  "identified-as": "other"
 }
