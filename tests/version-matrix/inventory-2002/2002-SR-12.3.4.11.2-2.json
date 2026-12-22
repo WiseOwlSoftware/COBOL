@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.3.4.11.2-2",
+ "rule-digest": "3cedfc495d7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordDelimiterNames.cs#RecordDelimiterNames; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ApplyRecordDelimiter",
+ "test-ref": "conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_word_not_a_name",
+ "notes": "§2002:12.3.4.11.2 SR2: a RECORD DELIMITER word other than STANDARD-1 shall be an implementor-defined name. pb5844_rd_word_not_a_name (a word that is not one of the documented names, DOC-A.1-150) is refused at --std 2002 with COBOL7598 citing §2002:12.3.4.11.2 SR2; its refuse-at now names 2002 (adjudicator w2s01, refuter w2 r-s01-s02 UPHELD). RecordDelimiterNames holds the names; ApplyRecordDelimiter refuses any other word."
+}
