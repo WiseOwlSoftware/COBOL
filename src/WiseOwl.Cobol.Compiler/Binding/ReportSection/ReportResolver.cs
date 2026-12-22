@@ -215,8 +215,8 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     /// §2023:13.18.46.3 SR1 — "Each report-name-1 shall be the subject of a report description entry in the report
     /// section of the same source element" (a REPORT clause naming no RD), and §2023:13.18.46.3 SR2 — "Each report-name-1
     /// may appear in only one REPORT clause" (with §2023:13.14.3 SR1, "one and only one REPORT clause specifying
-    /// report-name-1": a name repeated inside one clause is the same violation). The RD named by NO clause is the
-    /// third arm of §2023:13.14.3 SR1 and is reported where the file is resolved.</summary>
+    /// report-name-1"). SR2 counts clauses, so a name repeated inside one clause keeps it and associates the one report with the
+    /// file. The RD named by NO clause is the third arm of §2023:13.14.3 SR1 and is reported where the file is resolved.</summary>
     private void ScreenReportClauseNames()
     {
         var firstClause = new Dictionary<ReportModel, FileModel>(ReferenceEqualityComparer.Instance);
@@ -232,12 +232,10 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                     Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.DisplayName}': the REPORT clause names "
                         + $"'{name}', which is not the subject of a report description entry in the report section: each "
                         + $"report-name-1 shall be ({Edition.Edition.CiteRuleByChain("§2023:13.18.46.3 SR1", y2002: "§2002:13.16.44.2 SR1", y2014: "§2014:13.18.46.2 SR1")})");
-                else if (firstClause.TryGetValue(named, out var first))
+                else if (!firstClause.TryAdd(named, file) && firstClause[named] is var first && !ReferenceEquals(first, file))
                     Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.DisplayName}': the REPORT clause names "
                         + $"'{name}', which is already named by the REPORT clause of file '{first.DisplayName}': each "
                         + $"report-name-1 may appear in only one REPORT clause ({Edition.Edition.CiteRule("§1985:XIII.3.3.3 SR2", "§2023:13.18.46.3 SR2; §2023:13.14.3 SR1", y2002: "§2002:13.16.44.2 SR2; §2002:13.12.2 SR1", y2014: "§2014:13.18.46.2 SR2; §2014:13.14.2 SR1")})");
-                else
-                    firstClause[named] = file;
             }
     }
 
@@ -308,6 +306,12 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                             Edition.Error(DiagnosticCatalog.ReportControlOperandUnresolved, $"RD '{model.DisplayName}': CONTROL operand '{op}' does not "
                                 + $"resolve to a data item ({EditionInfo.Designated(Edition.Edition.Citation())})");
                     }
+                    // The prior control is stored in the control data item before a control footing is printed, so a CAPACITY
+                    // register, which only a SET statement may store into, is no control data item.
+                    else if (ctl.Item is { } stored && _d.StoredCapacityRegisterRefused(stored, $"RD '{model.DisplayName}': CONTROL operand '{op}'",
+                                 "a control break stores the prior value in the control data item ("
+                                 + Edition.Edition.CiteRuleFrom2014("§2014:13.18.16.3 GR4a", "§2023:13.18.16.4 GR4a") + ")"))
+                        ctl.Item = null;
                     // COBOL-2002 names an OCCURS item by its subscripted reference (§2002:8.4.1.2.2 SR5), so its SR3-equivalent
                     // is the written subscripts' own rules, asked by the one clause-operand reader, which binds a subscript of any
                     // form into the positions each GENERATE and TERMINATE identifies (ReportControlModel.Held); the later editions'

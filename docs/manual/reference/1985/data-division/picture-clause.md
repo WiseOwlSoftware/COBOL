@@ -326,10 +326,12 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+36 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.40-PICTURE/pb490_simple_insertion_strings_85`
 - `conformance-suite/cases/13.18.40-PICTURE/pb530_picture_floating_anchor_85`
+- `conformance-suite/cases/13.18.40-PICTURE/pb7860-picture-floating-then-digit-after-point`
+- `conformance-suite/cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-FMT-VI_5_9_2`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_1-p1`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-1`

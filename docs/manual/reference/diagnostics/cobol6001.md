@@ -26,13 +26,16 @@ The CAPACITY register data-name-3 of an OCCURS DYNAMIC CAPACITY clause is a rece
 <!-- hand:cause -->
 A statement stores a value into the capacity register of a dynamic-capacity table: the data-name-3 of
 `OCCURS DYNAMIC CAPACITY IN data-name-3`. A MOVE, an arithmetic statement, an INITIALIZE or any other statement that
-writes the item as a receiving operand draws the code. The register holds the table's current capacity
+writes the item as a receiving operand draws the code. So does a clause whose operand the run-time system writes: FILE
+STATUS, RELATIVE KEY, RECORD ... DEPENDING ON and the CONTROL clause of a report. The register holds the table's current capacity
 ([§2023:13.18.38.4 GR15](../../../standard/2023/clause-13-18-38/#13-18-38-4-gr15)), and a change of capacity has
 rules of its own. [§2023:13.18.38.3 SR32](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr32): "Data-name-3 shall
 not be referenced as a receiving item, except as the operand of a variable-table format SET statement."
 
 To fix it, change the capacity with the SET statement's dynamic-capacity-table format: `SET data-name-3 TO n`,
-`SET data-name-3 UP BY n` or `SET data-name-3 DOWN BY n`. The register may still be read as a sending operand.
+`SET data-name-3 UP BY n` or `SET data-name-3 DOWN BY n`. The register may still be read, as a sending operand or as
+the data-name of a clause that only reads it, such as OCCURS ... DEPENDING ON or LINAGE. For FILE STATUS, RELATIVE KEY,
+RECORD ... DEPENDING ON or CONTROL, name a data item of your own.
 <!-- /hand:cause -->
 
 ## Example

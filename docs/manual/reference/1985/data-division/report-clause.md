@@ -164,8 +164,9 @@ ORDER RULER
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.46-REPORT/pb7867_report_named_twice_in_one_clause`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/1985-GR-XIII_3_3_4-2`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/1985-SR-XIII_3_3_3-3`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/g85_bf22_06`

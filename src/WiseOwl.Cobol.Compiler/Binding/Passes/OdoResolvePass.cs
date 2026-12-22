@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The OdoResolve pass: row 18 of the per-unit resolve pipeline (StrongTypeChecked to OccursResolved).
+/// The OdoResolve pass: row 19 of the per-unit resolve pipeline (CapacityRegistersMinted to OccursResolved).
 /// </summary>
 internal sealed class OdoResolvePass : IBindPass
 {
@@ -14,7 +14,7 @@ internal sealed class OdoResolvePass : IBindPass
     public string Name => "OdoResolve";
 
     /// <inheritdoc/>
-    public PassPhase Requires => PassPhase.StrongTypeChecked;
+    public PassPhase Requires => PassPhase.CapacityRegistersMinted;
 
     /// <inheritdoc/>
     public PassPhase Produces => PassPhase.OccursResolved;
@@ -98,7 +98,7 @@ internal sealed class OdoResolvePass : IBindPass
             // CNT declared under two groups, taking the first would let `OCCURS 1 TO 9 DEPENDING ON CNT` compile clean and run on it.
             string writtenDep = dependingOperand.Written;
             string depFace = $"OCCURS DEPENDING ON data-name-1 of '{subject}'";
-            var tier = binder.Symbols.IdentifyEntryClauseOperand(item, dependingOperand, binder.ScopeOf(item.Root));
+            var tier = binder.Symbols.IdentifyDependingOperand(item, dependingOperand, binder.ScopeOf(item.Root));
             // A declaration's counter is judged here only when the DECLARATION defines it: an item of the same name
             // elsewhere in the program is not where a use site will find it (§2023:8.4.2.2.1 SR5 qualifies from the
             // placement), so neither its ambiguity nor its SR17 category is a fact of the declaration (train 1055

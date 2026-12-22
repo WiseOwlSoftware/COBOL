@@ -54,8 +54,9 @@ internal static class BindPipeline
         new CheckStrongTypeDeclarationsPass(),
         new OoRouteMethodRedefinesBackingsPass(),
         new CheckGroupValueDeclarationsPass(),
-        new OdoResolvePass(),
+        // The CAPACITY registers first: OCCURS ... DEPENDING ON may name one.
         new DynamicResolvePass(),
+        new OdoResolvePass(),
         new OccursKeyResolvePass(),
         new ResolveTableValuesPass(),
         new CheckValueLiteralClassesPass(),

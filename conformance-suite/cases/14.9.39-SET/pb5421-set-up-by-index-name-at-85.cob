@@ -6,7 +6,8 @@
       *>---
       *> kb/Work PB5421 - 1985 VI.6.23.3 SR3: "Identifier-3 must
       *>   reference an elementary numeric integer." IY is an
-      *>   index-name, no integer. Expected: COBOL0900 at 85.
+      *>   index-name, no integer. No edition admits
+      *>   it, so the refusal is COBOL1637 (kb/Work PB7865).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5421IN.
        DATA DIVISION.
