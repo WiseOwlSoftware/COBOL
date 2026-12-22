@@ -318,7 +318,11 @@ COBOL unless a SET statement is executed to make it the current runtime locale*"
 "*whether, and for which locale categories, a switch of current locale by a non-COBOL runtime module is
 utilized by COBOL*" (both `--check` OK). **⚖ DETERMINATION L3:** WiseOwl COBOL *never* observes a foreign switch —
 `LocaleState` is authoritative and is read from `CultureInfo` **once**, at run-unit activation. A subsequent
-`Thread.CurrentThread.CurrentCulture = …` by a hosting .NET application has no effect on COBOL semantics. This
+`Thread.CurrentThread.CurrentCulture = …` by a hosting .NET application has no effect on COBOL semantics, and
+`SET LOCALE … TO USER-DEFAULT` / `SYSTEM-DEFAULT` after it still gives the run unit's own default. The "unless a SET
+statement is executed" of §2023:8.2.1 is a necessary condition, not a promise that the SET sees the switch: whether a
+locale set by a non-COBOL module "*is recognized in COBOL*" is the implementor's to specify (§2023:14.6.6 GR1; Annex
+A.1 item 120), for the user-default locale by name in §2023:D.14.3.2.3 (all `--check` OK). This
 is the only choice compatible with `RunUnit`'s `AsyncLocal` ambient model and with reproducible goldens.
 
 **SET format 11 (set-locale)** — §2023:14.9.39.2 general format (`--check` OK on the format 12 line;
