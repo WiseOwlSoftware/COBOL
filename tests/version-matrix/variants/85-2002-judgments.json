@@ -13444,7 +13444,7 @@
    },
    "VCR-7.63": {
     "reached": false,
-    "why": "Every WRITE is inside its range: ODW-R and ODRW-R are 12 bytes, within RECORD IS VARYING IN SIZE FROM 3 TO 12."
+    "why": "No FD writes RECORD CONTAINS integer-4 TO integer-5; all four write RECORD IS VARYING IN SIZE FROM 3 TO 12, which bounds a WRITE at both editions, and every WRITE is 12 bytes, inside it."
    }
   },
   "pb5813_initialize_refmod_alphabetic": {
