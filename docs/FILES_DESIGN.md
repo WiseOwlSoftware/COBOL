@@ -1786,7 +1786,9 @@ unopened file, then for the CLOSE ('42'), and the SORT would "complete". Every a
 status (`IoStatusClass.Fatal`, §2023:9.1.13.1's class) and for any other unsuccessful one as `goto` the statement's end
 label (TERMINATE), `goto` the GIVING file's bypass label after its CLOSE (BYPASS, MERGE GR12 a) only), or nothing
 (CONTINUE). The default cell is §2023:9.1.13.1's — a fatal status transfers "to the end of the statement that produced
-the fatal exception condition", the SORT/MERGE — and the MERGE cells that turn on "an applicable USE procedure that
+the fatal exception condition", the SORT/MERGE, except the '48' of a GIVING WRITE and the '42' of a GIVING CLOSE on a
+connector that a set-aside nonfatal OPEN left unopened (`TransferRule.NotOpenStatus`; the other GIVING files still get
+every record) — and the MERGE cells that turn on "an applicable USE procedure that
 completes normally" (GR7 a), GR12 a), GR12 b)) read that fact from the hook itself: `__IoCheck` / `__IoCheckEc`
 answer -1 when a procedure ran and completed normally and -3 when none applied (the EC-free `__IoCheck` answers a
 bool), and the transfer passes `__verbRule` so a fatal status under EC-I-O checking is the verb's to dispose of
