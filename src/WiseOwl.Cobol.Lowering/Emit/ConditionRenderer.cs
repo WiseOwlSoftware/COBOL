@@ -190,7 +190,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         EmitExpr read = ComparisonText(n.Left, deSign: true);
         var lo = new MembershipRenderer.MembershipOperand(loFig ? FigSeed(n.Lo, subjectCat) : ComparisonText(n.Lo, deSign: true), loFig);
         var hi = new MembershipRenderer.MembershipOperand(hiFig ? FigSeed(n.Hi, subjectCat) : ComparisonText(n.Hi, deSign: true), hiFig);
-        return MembershipRenderer.StringRange(read, lo, hi, n.CheckInvalid, collate);
+        return MembershipRenderer.StringRange(read, lo, hi, n.CheckInvalid, collate, n.HighSteps is { } steps ? test => Window(steps, test) : null);
     }
 
     // A user-defined class (§2023:8.8.4.4 / §2023:12.3.7): operand consists entirely of the class's member characters.
@@ -228,11 +228,14 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     // A per-evaluation user-function window (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2): the activations run each
     // time THIS condition evaluates — a lambda called at once, so a while-header re-runs them per iteration and a
     // short-circuited &&/|| operand position skips them exactly when COBOL's rule 1 skips the operand.
-    public EmitExpr Visit(BoundUdfEvaluated n)
+    public EmitExpr Visit(BoundUdfEvaluated n) => Window(n.Activations, Node(n.Inner));
+
+    /// <summary><paramref name="test"/> evaluated after <paramref name="activations"/>, both each time the condition is reached.</summary>
+    private EmitExpr Window(IReadOnlyList<BoundStatement> activations, EmitExpr test)
     {
         var b = K.B;
-        var steps = n.Activations.SelectMany(s => PreOps(s)).ToList();
-        return K.Evaluated(b.Block([.. steps, b.Return(Node(n.Inner))]));
+        var steps = activations.SelectMany(s => PreOps(s)).ToList();
+        return K.Evaluated(b.Block([.. steps, b.Return(test)]));
     }
 
     /// <summary>One pending PRE-op as statements for EXPRESSION position (inside the window above), through the ONE

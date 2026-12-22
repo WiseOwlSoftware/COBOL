@@ -1178,9 +1178,12 @@ public sealed record BoundCondition88(Place Parent, Condition88 Condition, bool 
 /// <para>⛔ A RANGE WITH AN <c>IN</c> PHRASE ALWAYS BINDS TO THIS NODE, checked or not, because the alternative
 /// lowering — a pair of <c>BoundRelational</c>s — has nowhere to put a per-range collating sequence: a relation's
 /// sequence is derived from its operands' categories, which is exactly the rule the IN phrase overrides. The
-/// unchecked rendering of this node is the same inclusive <c>Compare</c> pair that lowering produced.</para></summary>
+/// unchecked rendering of this node is the same inclusive <c>Compare</c> pair that lowering produced.</para>
+/// <para><paramref name="HighSteps"/> are what evaluating <c>Hi</c> activates, run when the pair's second relation is reached
+/// (§2023:14.9.13.4 GR4a.5's AND, §2023:8.8.4.13 GR1 and GR2); null when it activates nothing, and under
+/// <paramref name="CheckInvalid"/>, whose question is asked of both ends.</para></summary>
 public sealed record BoundRangeMembership(BoundOperand Left, BoundOperand Lo, BoundOperand Hi, bool CheckInvalid,
-    RangeCollationId? Collation = null) : BoundCondition;
+    RangeCollationId? Collation = null, IReadOnlyList<BoundStatement>? HighSteps = null) : BoundCondition;
 
 /// <summary>A sign condition: <paramref name="Expr"/> IS [NOT] {POSITIVE | NEGATIVE | ZERO}. <paramref
 /// name="Format2Float"/> marks the ISO §2023:8.8.4.7 Format 2 form — a bare (unparenthesized) standard

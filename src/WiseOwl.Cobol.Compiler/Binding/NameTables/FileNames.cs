@@ -187,8 +187,8 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
         foreach (var file in inherited.AddContainerFiles(files, globalRoots, depth))
         {
             _inheritedGlobalFiles.Add(file);
-            if (_inheritedFiles.TryAdd(NameKeys.Key(file.CobolName), file))
-                inherited.SetFileDepth(file, depth);
+            _inheritedFiles.TryAdd(NameKeys.Key(file.CobolName), file);
+            inherited.SetFileDepth(file, depth);   // a farther file of a nearer one's spelling too: its records' and record keys' names are in the set at its depth
         }
     }
 
@@ -207,6 +207,19 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// identifies; the statement's file is already identified, and the question is answered with the table's one name equality
     /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Equality of COBOL names is private too"; step 6b's remainder slice 5).</summary>
     internal static bool DirectiveNamesFile(string directiveWord, FileModel file) => NameKeys.Key(directiveWord) == NameKeys.Key(file.CobolName);
+
+    /// <summary>The files whose names, records and record-key-names are in the set of names §2023:8.4.6.2.1 GR1 draws on: this
+    /// element's own, then every container's GLOBAL ones, nearest first, one whose file-name a nearer declaration hides included
+    /// (each name of the set is ranked at its own depth, <see cref="InheritedGlobals.FileDepth"/>).</summary>
+    internal IEnumerable<FileModel> FilesInNameSet => _ownFiles.Values.Concat(_inheritedGlobalFiles);
+
+    /// <summary>Whether a key clause of <paramref name="file"/>'s entry declares the record-key-name <paramref name="key"/>, reached by
+    /// the written <paramref name="qualifiers"/> (§2023:8.4.2.2.2 Format 6). A declaration question, answered from the clauses as
+    /// written: a SOURCE phrase whose operands did not resolve declares its name all the same.</summary>
+    internal static bool DeclaresRecordKeyName(FileModel file, CobolName key, IReadOnlyList<string> qualifiers) =>
+        (file is { RecordKeySource: not null, RecordKeyOperand: { } prime } && NameKeys.Key(prime.Name) == key
+            || file.AlternateKeyNames.Exists(a => a.Source is not null && NameKeys.Key(a.Operand.Name) == key))
+        && RecordKeyNameQualifiersAdmit(file, qualifiers);
 
     /// <summary>The SOURCE-form keys of <paramref name="file"/> that the written reference <paramref name="written"/> names — the ONE
     /// answer to ISO §2023:14.9.30.3 SR11 / §2023:14.9.41.3 SR7 / §2023:12.4.5.7.3 SR5's "specified as a record-key-name … in the

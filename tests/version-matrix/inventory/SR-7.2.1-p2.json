@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-7.2.1-p2",
  "rule-digest": "4dac1e6b8787",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FalsePathSyntax.cs#FalsePathSyntax; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacedElementSyntax.cs#ReplacedElementSyntax; src/WiseOwl.Cobol.Frontend/Preprocessor/ConstantEntryFromPhrase.cs#ConstantEntryFromPhrase",
+ "test-ref": "conformance:cases/7.2.1-General/pb7908-replace-constant-entry-from-operand-flagged; conformance:cases/7.2.1-General/pb7908-replace-constant-entry-name-flagged; conformance:cases/7.2.1-General/pb7908-replace-hexadecimal-literal-flagged; conformance:cases/7.2.1-General/pb7908-copy-replacing-constant-entry-refused; conformance:cases/7.2.1-General/pb7908_replace_correct_elements",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:7.2.1. kb/Work PB7908: a literal or a constant entry specifying a FROM phrase that only COPY REPLACING or REPLACE would make correct is refused as written (COBOL0001, COBOL2630, each naming the rule), in a compiled path and in a false path; the control's correct elements are replaced. The false path's own arms (an unterminated literal COBOL5563, a malformed COPY COBOL2449, a constant entry COBOL0001) are kb/Work PB7674's.",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"
