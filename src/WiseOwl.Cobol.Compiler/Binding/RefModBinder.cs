@@ -197,10 +197,11 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>ISO §2023:8.4.3.3.3 SR1, read as an EXCLUSION test: the reason <paramref name="item"/> may NOT be
     /// identifier-1 of a reference modification, or null when it may. Admitted: a boolean, national, alphanumeric or
-    /// alphabetic item (bullets 1–4 — this model's <see cref="PicCategory.Alphanumeric"/> covers alphabetic and
-    /// alphanumeric-edited, <see cref="PicCategory.National"/> covers national-edited); a numeric-edited item and a
-    /// numeric item of usage DISPLAY or NATIONAL, each "not subordinate to a strongly-typed group item" (bullets 5,
-    /// 8); a group that is neither strongly typed nor variable-length (bullet 9; §2023:8.5.1.12 — a variable-length group
+    /// alphabetic item (bullets 1–4); a numeric-edited, an alphanumeric-edited and a national-edited item and a
+    /// numeric item of usage DISPLAY or NATIONAL, each "not subordinate to a strongly-typed group item" (bullets 5 to 8, the same at
+    /// the three editions — this model's <see cref="PicCategory.Alphanumeric"/> covers alphabetic and alphanumeric-edited and its
+    /// <see cref="PicCategory.National"/> national-edited, so <see cref="PicInfo.IsCharacterEdited"/> tells bullets 6 and 7 from 2
+    /// and 3, kb/Work PB7703); a group that is neither strongly typed nor variable-length (bullet 9; §2023:8.5.1.12 — a variable-length group
     /// has a dynamic-length item or a dynamic-capacity table subordinate to it). Everything else — a numeric item of
     /// BINARY / PACKED / COMP-5 / float usage, an index item, a pointer, an object reference — is excluded. Bit and
     /// national GROUPS are "treated as elementary" by SR1's last sentence, and GROUP-USAGE IS modelled:
@@ -223,6 +224,8 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         return item.Pic switch
         {
             null => "an item without character positions",
+            { Category: PicCategory.Alphanumeric or PicCategory.National, IsCharacterEdited: true } p when underStrong =>
+                $"{(p.Category is PicCategory.National ? "a national" : "an alphanumeric")}-edited item subordinate to a strongly-typed group item",
             { Category: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } => null,
             { Category: PicCategory.NumericEdited } =>
                 underStrong ? "a numeric-edited item subordinate to a strongly-typed group item" : null,
