@@ -197,7 +197,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     }
 
     /// <summary>The function-prototype-names in scope whose externalized name is another word, each followed by that name, as
-    /// <see cref="ExternalizedNames.OfFunctionPrototype"/> reads them (§2023:8.4.3.12.4 GR1 a). The PROGRAM-address-identifier has no
+    /// <see cref="ExternalizedNames.OfFunctionPrototype"/> reads them (§2023:8.4.3.12.4 GR1a. The PROGRAM-address-identifier has no
     /// twin: §2023:8.3.2.2 lists it among the places an externalized name is written in, and maps identifier-1's value as "a
     /// program-name for which no AS phrase is specified", never through the REPOSITORY paragraph.</summary>
     internal string[] RenamedFunctionPrototypes() =>

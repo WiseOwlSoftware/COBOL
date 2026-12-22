@@ -225,7 +225,7 @@ AMOUNT=02.5
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d3`
@@ -240,4 +240,5 @@ AMOUNT=02.5
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_05`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb5182-unsigned-quotient-remainder-1985`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb7030_divide_operands_and_forms_85`
+- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb8105-divide-operand-identifier-85`
 <!-- /generated:proven-by -->

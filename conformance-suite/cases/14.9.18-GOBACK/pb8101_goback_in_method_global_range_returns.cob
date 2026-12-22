@@ -87,9 +87,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9.
+       01 W-SHOWN PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INVOKE PB8101CC "MM" RETURNING W.
-           DISPLAY "BACK " W.
+           MOVE W TO W-SHOWN.
+           DISPLAY "BACK " W-SHOWN.
            STOP RUN.
        END PROGRAM PB8101CM.

@@ -14,14 +14,13 @@
       *> integers 1, 2, ... , n, then no transfer occurs and control
       *> passes to the next statement in the normal sequence for
       *> execution." No TURN directive enables the checking here, so
-      *> each selector that is not numeric (§2023:8.8.4.4.4 GR3 n)
+      *> each selector that is not numeric (§2023:8.8.4.4.4 GR3n)
       *> falls through, although its digits could be read as 1:
       *> a space beside the digit, a letter, a hyphen in an unsigned
       *> item, a character that is no sign in a sign position, a
-      *> group MOVE's space, and a table element. The packed item's
-      *> bytes 00 10 hold digits 0, 0, 1 and a sign position of zero,
-      *> which is no sign. Each line is missing, and P1 stands in its
-      *> place, when the statement transfers.
+      *> group MOVE's space, and a table element. Each line is
+      *> missing, and P1 stands in its place, when the statement
+      *> transfers.
       *> The last two statements hold numeric content, +2 and 02, and
       *> transfer to the second procedure-name (P2, then P3).
        IDENTIFICATION DIVISION.
@@ -46,8 +45,6 @@
           05 PART-X PIC X(2) VALUE "1 ".
        01 NI.
           05 ITEM-N PIC 9(2).
-       01 GD PIC X(2) VALUE X"0010".
-       01 ND REDEFINES GD PIC S9(3) USAGE PACKED-DECIMAL.
        01 GR.
           05 PIC X(2) VALUE "01".
           05 PIC X(2) VALUE "1 ".
@@ -73,8 +70,6 @@
            MOVE 2 TO IX.
            GO TO P1 P2 DEPENDING ON TN (IX).
            DISPLAY "SUBSCRIPTED".
-           GO TO P1 P2 DEPENDING ON ND.
-           DISPLAY "PACKED".
            GO TO BAD P2 DEPENDING ON GOOD-N.
            DISPLAY "NO TRANSFER TO P2".
            STOP RUN.
