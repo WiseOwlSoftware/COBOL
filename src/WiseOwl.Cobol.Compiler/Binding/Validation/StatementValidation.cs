@@ -420,9 +420,10 @@ internal sealed class StatementValidation(DataBinder data)
                 : "")
             + (methodLocal
                 ? "; resolution inside a method is METHOD-LOCAL — a method definition begins with an "
-                  + "identification division (ISO §2023:11.7.1) so it is a contained source unit (§2023:3.165) and "
-                  + "therefore its own source element (§2023:3.164: \"source unit excluding any contained source "
-                  + "units\"), which is what the scope rule above is measured against — so the paragraphs of "
+                  + $"identification division ({data.Edition.Edition.CiteRuleFrom2002("§2002:11.6", "§2023:11.7.1", y2014: "§2014:11.7")}) so it is a "
+                  + $"contained source unit ({data.Edition.Edition.CiteFrom2002("§2002:10.2", "§2023:3.165", y2014: "§2014:10.3")}) and therefore its own "
+                  + $"source element ({data.Edition.Edition.CiteFrom2002("§2002:10.4", "§2023:3.164", y2014: "§2014:10.5")}: \"source unit excluding "
+                  + "any contained source units\"), which is what the scope rule above is measured against — so the paragraphs of "
                   + "sibling methods and of the driver program are not visible here"
                 : "")
             + (rule.Length > 0 ? $". {rule}" : ""));

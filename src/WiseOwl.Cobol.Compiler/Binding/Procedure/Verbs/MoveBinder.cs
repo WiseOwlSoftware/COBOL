@@ -185,7 +185,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // shape, and it must not claim an unimplemented feature that this binder in fact implements.
         if (move.sendingOperand() is not { } send || move.moveReceivingPhrase() is not { } targets)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"MOVE '{WrittenSource.Of(move)}': Format 1 prints one sending operand and "
-                + "TO identifier-2 … (ISO §2023:14.9.25.2)");
+                + $"TO identifier-2 … ({ctx.Edition.Edition.CiteRule("§1985:VI.6.18.2", "§2023:14.9.25.2", y2002: "§2002:14.8.24.1", y2014: "§2014:14.9.24.1")})");
         BoundOperand source = SendingOperand(send, "MOVE source");
         // An INDEX-NAME sending operand (kb/Work R16): MOVE is not among §2023:13.18.38.3 SR7's five index-name
         // contexts — the same judgment the SR1 arm below applies to class-index DATA ITEMS (COBOL0809).

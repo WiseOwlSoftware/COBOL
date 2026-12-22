@@ -421,7 +421,7 @@ internal static class RepositoryCodec
                 if (dep.CobolName is not { } word || !CobolNames.Same(word, spec.DependingOperand!.Value.Name))
                     throw Malformed($"'{table.DisplayName}' DEPENDING ON '{spec.DependingOperand?.Name}', which entry {entry} ('{dep.DisplayName}') is not");
                 spec.Depending = DependingAdmission.Of(table, dep, spec.DependingOccurrence).Admitted ? dep
-                    : throw Malformed($"'{table.DisplayName}' DEPENDING ON '{spec.DependingOperand?.Name}', which ISO §2023:13.18.38.3 SR17 / SR2 / SR20 refuse");
+                    : throw Malformed($"'{table.DisplayName}' DEPENDING ON '{spec.DependingOperand?.Name}', which the OCCURS clause's DEPENDING ON rules refuse");
             }
             return root;
         }
