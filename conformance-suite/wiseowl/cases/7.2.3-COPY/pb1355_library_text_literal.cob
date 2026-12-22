@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1355_library_text_literal
-      *> rules: [GR-7.2.3.4-1, FMT-7.2.3.2, DOC-A.1-40, SR-7.2.3.3-4, SR-7.2.3.3-5]
+      *> rules: [GR-7.2.3.4-1, FMT-7.2.3.2, DOC-A.1-40, SR-7.2.3.3-4, SR-7.2.3.3-5,
+      *>    SR-7.2.2.4-p2]
       *> constructs: [copy-literal-name-2002]
       *> accept: {from: 2002}
       *> files: [pb1355c.txt]

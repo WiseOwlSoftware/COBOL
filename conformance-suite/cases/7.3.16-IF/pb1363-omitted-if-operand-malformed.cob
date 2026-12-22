@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1363-omitted-if-operand-malformed
-*> rules: [FMT-7.3.16.2]
+*> rules: [FMT-7.3.16.2, SR-7.2.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

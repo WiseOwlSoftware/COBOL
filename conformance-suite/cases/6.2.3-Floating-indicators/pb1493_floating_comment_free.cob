@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1493_floating_comment_free
 *> rules: [SR-6.2.3.2-1, GR-6.5-2, GR-6.5-3, SR-6.2.3.1-p1, SR-6.4.2-p1,
-*>    SR-6.4.4.1-p1, GR-6.4.4.1-p3, SR-6.4.4.1-p4]
-*> accept: [2002, 2023]
+*>    SR-6.4.4.1-p1, GR-6.4.4.1-p3, SR-6.4.4.1-p4, SR-6.4.4.2-p1,
+*>    SR-6.4.4.3-p1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 >>SOURCE FORMAT FREE

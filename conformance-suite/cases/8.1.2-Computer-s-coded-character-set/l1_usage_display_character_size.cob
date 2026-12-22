@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_usage_display_character_size
 *> rules: [GR-8.1.2-3, GR-13.18.60.4-7, DOC-A.1-209, DOC-A.1-213,
-*>    GR-8.1.2-p9, GR-8.1.2-p4]
+*>    GR-8.1.2-p9, GR-8.1.2-p4, GR-8.1.2-p6]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: conditional_compilation
-*> rules: [GR-7.3.16.4-2, FMT-7.3.16.2]
-*> accept: [2002]
+*> rules: [GR-7.3.16.4-2, FMT-7.3.16.2, GR-7.3.5-p1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO 7.3.11 / 7.3.16 — conditional compilation: >>DEFINE + >>IF/>>ELSE/>>END-IF defined-condition.
