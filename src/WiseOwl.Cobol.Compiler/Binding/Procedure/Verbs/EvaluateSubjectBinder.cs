@@ -291,11 +291,16 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// un-hoisted: the one render then sits in the FIRST arm's condition, which the emitted if/else-if chain
     /// always executes, so it happens "at the beginning of the execution of the EVALUATE statement". A single
     /// use in a LATER arm does not — an earlier arm can select and the render is skipped — so that shape takes
-    /// the intermediate too.</para></summary>
-    private static SubjectUsage SubjectUsageOf(Core.EvaluateStatementContext ev, int index)
+    /// the intermediate too.</para>
+    /// <para><c>ChangeableBeforeRead</c> is asked of that one shape only: the program's own code runs between the beginning
+    /// of the statement and the render, in a later subject's evaluation or in the object the subject is paired with (the pairs
+    /// before it are ANY). It can change the item the subject names, and the subject has the value it was assigned at the
+    /// beginning, the subjects taken "in left to right order" (§2023:14.6.4), so that value is held.</para></summary>
+    private SubjectUsage SubjectUsageOf(Core.EvaluateStatementContext ev, int index)
     {
         int uses = 0;
         bool readByFirst = false, seenFirst = false;
+        Core.EvaluateWhenItemContext? firstObject = null;
         foreach (var clause in ev.evaluateWhenClause())
             foreach (var phrase in clause.evaluateWhenPhrase())
             {
@@ -304,10 +309,12 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
                 bool reads = item is not null && item.ANY() is null;
                 // The pairs of a phrase are AND-ed and stop at the first false one (GR4 c), so the render of subject
                 // `index` runs unconditionally only when every pair before it is ANY, which is true without a render.
-                if (!seenFirst) { readByFirst = reads && AllAnyBefore(objects, index); seenFirst = true; }
+                if (!seenFirst) { readByFirst = reads && AllAnyBefore(objects, index); seenFirst = true; firstObject = item; }
                 if (reads) uses += item!.valueRange() is not null ? 2 : 1;
             }
-        return new SubjectUsage(uses, readByFirst);
+        bool changeable = uses == 1 && readByFirst
+            && (EvaluateOperands.RunsProgramCode(ctx, firstObject!) || ev.evaluateSubject().Skip(index + 1).Any(s => EvaluateOperands.RunsProgramCode(ctx, s)));
+        return new SubjectUsage(uses, readByFirst, changeable);
     }
 
     private static bool AllAnyBefore(Core.EvaluateWhenItemContext[] objects, int index)
@@ -317,10 +324,10 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     }
 
     /// <summary>The §2023:14.9.13.4 GR3 usage profile of one selection subject — see <see cref="SubjectUsageOf"/>.</summary>
-    internal readonly record struct SubjectUsage(int Uses, bool ReadByFirstPhrase)
+    internal readonly record struct SubjectUsage(int Uses, bool ReadByFirstPhrase, bool ChangeableBeforeRead)
     {
-        /// <summary>True unless the subject's ONE relational use is the first arm's, which is the only shape in
-        /// which the un-hoisted render is itself GR3's evaluation.</summary>
-        public bool NeedsIntermediate => !(Uses == 1 && ReadByFirstPhrase);
+        /// <summary>True unless the subject's ONE relational use is the first arm's and nothing can change what it reads before
+        /// it, which is the only shape in which the un-hoisted render is itself GR3's evaluation.</summary>
+        public bool NeedsIntermediate => !(Uses == 1 && ReadByFirstPhrase && !ChangeableBeforeRead);
     }
 }
