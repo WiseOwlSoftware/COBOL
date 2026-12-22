@@ -662,7 +662,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL3318](cobol3318/) | error | The subject of a class condition is an expression or a literal. |
 | [COBOL3407](cobol3407/) | error | A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph. |
 | [COBOL3408](cobol3408/) | error | An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries ends without… |
-| [COBOL3473](cobol3473/) | error | A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal, and under WITH DEBUGGING MODE it… |
+| [COBOL3473](cobol3473/) | error | A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal. |
 | [COBOL3710](cobol3710/) | error | NOT is written before ANY, TRUE or FALSE in an EVALUATE selection object. |
 | [COBOL3734](cobol3734/) | error | COBOL-85 fixed-form reference format places a division, section or paragraph header, a level indicator, level-number 01… |
 | [COBOL3735](cobol3735/) | error | COBOL-85 fixed-form reference format reserves area A (character positions 8-11) for division, section and paragraph… |
