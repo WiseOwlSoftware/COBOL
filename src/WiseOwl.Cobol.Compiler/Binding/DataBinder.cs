@@ -2576,7 +2576,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         string entryName = isFiller ? "FILLER" : CobolWordRule.WrittenSpelling(entry.dataName(), cobolName!);
         string csName = isFiller ? $"_filler{TakeFillerOrdinal()}" : DataItem.Sanitize(cobolName!);
 
-        string? pictureText = null, usageText = null, rawValue = null, redefinesTargetName = null;
+        string? pictureText = null, rawValue = null, redefinesTargetName = null;
         Core.DataReferenceContext? redefinesWritten = null;   // REDEFINES data-name-2 as written: its occurrence (listing step 7b)
         Antlr4.Runtime.IToken? pictureToken = null;   // the PICTURE string's token, where a repetition constant-name is written
         var groupUsage = GroupUsage.None;   // GROUP-USAGE (§2023:13.18.29; D20)
@@ -2585,20 +2585,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         List<TableValueSpec>? tableValues = null;       // Format 2 (table) VALUE phrases (§2023:13.18.63.2)
         bool valueClauseWritten = false;                 // §2023:13.16.3 SR10 asks whether the clause was WRITTEN
         bool gluedMultiLiteral = false;                 // a Format-1 VALUE with >1 operand (no FROM) — the glued-list reject
-        // USAGE OBJECT REFERENCE, as WRITTEN — the four independent axes §2023:13.18.60.2 prints, kept raw here and
-        // adjudicated into an ObjectRefDescriptor below (Oo.BindObjectRefDescriptor), where the class table and
-        // the entry's section are both in hand.
-        Core.ObjectReferenceUsageContext? objectRefUsage = null;
         Core.OccursClauseContext? occursClause = null;   // its bounds bind after the item (BindTableBounds)
         var indexNames = new List<string>();
         var indexNamesWritten = new List<string>();
         SignSpec? ownSign = null;
         bool justified = false, blankWhenZero = false;
         SynchronizedPhrase? synchronized = null;
-        // The entry's USAGE clause node, kept for its optional phrases (SIGNED / UNSIGNED, WITH NO SIGN, the float
-        // FORMAT phrases — ISO §2023:13.18.60.2): which usage each may follow depends on the RESOLVED usage, so they are
-        // read and screened in ONE place, ScreenUsagePhrases, after entryUsage exists.
-        Core.UsageClauseContext? usageCtx = null;
         // §2023:13.18.60.3 SR21's subject is the SET of usage clauses in the entry, not the last one to win an
         // overwrite. Split in two so the overwhelmingly common ONE-clause entry allocates
         // nothing: BindEntry runs per data item, thousands of times per compile.
@@ -2812,20 +2804,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // §2023:13.16.2 Format 1 general format prints `[ usage-clause ]` ONCE, so a repeated USAGE
                     // clause is non-conforming — and the rule that says so BY NAME for one of them is
                     // §2023:13.18.60.3 SR21, "If MESSAGE-TAG is specified, no other usage clauses shall be
-                    // specified in the data description entry", screened below. A single overwritten
-                    // `usageText` could not express that rule at all: its subject is the SET of clauses.
+                    // specified in the data description entry", screened below. Which clause the entry binds is
+                    // BoundUsageClause's, once all of them are read.
                     if (firstUsage is null) firstUsage = usage;
                     else (extraUsages ??= []).Add(usage);
-                    usageText = UsageKeyword(usage);
                     // The clause's optional phrases are read off this node by ScreenUsagePhrases below, where
                     // entryUsage is resolved: which usage each may follow is per-usage (ISO §2023:13.18.60.2), so no
                     // phrase is read here.
-                    usageCtx = usage;
-                    // USAGE OBJECT REFERENCE — the WHOLE §2023:13.18.60.2 phrase (kind × FACTORY × ONLY × name),
-                    // carried raw to Oo.BindObjectRefDescriptor below. FACTORY OF is implemented, not loud-staged
-                    // (COBOL0899): leaving the item UNTYPED would produce a SECOND misleading diagnostic at
-                    // every later statement mentioning it.
-                    objectRefUsage = usage.usageKeyword()?.objectReferenceUsage();
                 }
                 else if (clause.RedefinesTarget() is { } redefTarget)
                     // Capture the target name only; resolution waits until the forest is built (the target is a
@@ -2889,6 +2874,16 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             }
 
         CheckMessageTagExclusivity(firstUsage, extraUsages, entryWhere);
+        // The entry's USAGE clause node, kept for its optional phrases (SIGNED / UNSIGNED, WITH NO SIGN, the float
+        // FORMAT phrases — ISO §2023:13.18.60.2): which usage each may follow depends on the RESOLVED usage, so they are
+        // read and screened in ONE place, ScreenUsagePhrases, after entryUsage exists.
+        Core.UsageClauseContext? usageCtx = BoundUsageClause(firstUsage, extraUsages);
+        string? usageText = usageCtx is null ? null : UsageKeyword(usageCtx);
+        // USAGE OBJECT REFERENCE, as WRITTEN — the WHOLE §2023:13.18.60.2 phrase (kind × FACTORY × ONLY × name),
+        // carried raw to Oo.BindObjectRefDescriptor below, where the class table and the entry's section are both in
+        // hand. FACTORY OF is implemented, not loud-staged (COBOL0899): leaving the item UNTYPED would produce a
+        // SECOND misleading diagnostic at every later statement mentioning it.
+        Core.ObjectReferenceUsageContext? objectRefUsage = usageCtx?.usageKeyword()?.objectReferenceUsage();
 
         // ⛔ THE CLAUSE-PLACEMENT SCREEN'S ENTRY-LOCAL ROWS (DataBinder.ClausePlacement.cs):
         // EXTERNAL / GLOBAL residence (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1, §2023:13.18.27.3 SR1b), the data-name format
@@ -3531,18 +3526,16 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// silently, with the last clause winning. That is a WIDER rule about clause repetition in a closed
     /// general format, not §2023:13.18.60.3 SR21, and it is registered as its own mechanism; this list is the
     /// structure it will be enforced from.</para>
-    /// <para>⚠ NO EDITION GATE HERE, AND NOW NONE IS OWED. MESSAGE-TAG is an Annex E.2 item-25 COBOL-2023
-    /// addition, so below 2023 the entry also draws the COBOL0900 introduction gate (usage-message-tag-2023,
-    /// <c>DataDescriptionGates.Of</c>). This rule is a SYNTAX rule of the usage clause and, like FUNCTION-POINTER's COBOL1958, is
-    /// reported beside the introduction gate rather than instead of it, so the clause list that breaks it is
-    /// named at every edition; the negative golden sweeps all four.</para></summary>
+    /// <para>The rule is COBOL-2023's: below it USAGE MESSAGE-TAG is a construct the edition lacks, so its introduction gate
+    /// (COBOL0900) is its one report and no rule about it is asked (<see cref="DataDescriptionGates"/>, "the gate first and
+    /// alone"); <see cref="BoundUsageClause"/> sees that the gate meets the clause.</para></summary>
     private void CheckMessageTagExclusivity(
         Core.UsageClauseContext? firstUsage, List<Core.UsageClauseContext>? extraUsages, string entryWhere)
     {
         if (firstUsage is null || extraUsages is null) return;   // fewer than two clauses — nothing to exclude
         List<Core.UsageClauseContext> usageClauses = [firstUsage, .. extraUsages];
         var tag = usageClauses.FirstOrDefault(u => CobolWords.Is(UsageKeyword(u), "MESSAGE-TAG"));
-        if (tag is null) return;
+        if (tag is null || DataDescriptionGates.UsageRefused(Usage.MessageTag, Edition)) return;
         string others = string.Join(", ", usageClauses.Where(u => !ReferenceEquals(u, tag))
                                                       .Select(u => "USAGE " + UsageKeyword(u)));
         using var _ = Edition.At(tag);
@@ -3551,6 +3544,18 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + "specified, no other usage clauses shall be specified in the data description entry\" "
             + "(ISO §2023:13.18.60.3 SR21). §2023:13.18.60.4 GR9 makes the class and category of a message-tag data "
             + "item message-tag, which no other usage clause can also be true of.");
+    }
+
+    /// <summary>The USAGE clause an entry binds: its one clause, or, of several (COBOL2423 refuses the repetition), the first whose
+    /// usage the edition in force lacks, else the last. A clause of a usage a later edition introduced has to be the bound one: the
+    /// introduction gate is reported from the bound description (<see cref="DataDescriptionGates.Of"/>), so any other choice would
+    /// leave the programmer without it (<c>USAGE POINTER USAGE DISPLAY</c> at COBOL-85).</summary>
+    private Core.UsageClauseContext? BoundUsageClause(Core.UsageClauseContext? firstUsage, List<Core.UsageClauseContext>? extraUsages)
+    {
+        if (firstUsage is null || extraUsages is null) return firstUsage;
+        return extraUsages.Prepend(firstUsage).FirstOrDefault(u =>
+                PictureAnalyzer.UsageOfKeyword(UsageKeyword(u)) is { } usage && DataDescriptionGates.UsageRefused(usage, Edition))
+            ?? extraUsages[^1];
     }
 
     /// <summary>Extract a usage clause's canonical keyword text by TOKEN inspection — never string-stripping.

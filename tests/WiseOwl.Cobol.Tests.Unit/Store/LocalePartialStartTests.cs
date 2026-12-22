@@ -114,15 +114,20 @@ public sealed class LocalePartialStartTests
     };
 
     [Theory]
-    [InlineData("root", 3361)]
-    [InlineData("cs", 3362)]
-    [InlineData("da", 3363)]
-    public void The_bounded_walk_agrees_with_the_sequential_search_of_GR17_for_every_relation_and_length(string locale, int seed)
+    [InlineData("root", 3361, false)]
+    [InlineData("cs", 3362, false)]
+    [InlineData("da", 3363, false)]
+    [InlineData("root", 3364, true)]
+    [InlineData("cs", 3365, true)]
+    [InlineData("da", 3366, true)]
+    public void The_bounded_walk_agrees_with_the_sequential_search_of_GR17_for_every_relation_and_length(string locale, int seed, bool national)
     {
         const int keyLength = 8;
+        // A national key holds the same characters in two-byte positions (D-N1), and is ordered the same.
+        var encoding = national ? Encoding.BigEndianUnicode : Encoding.Latin1;
         var random = new Random(seed);
         var pieces = PiecesOf(locale);
-        var order = new WeightedKeyOrder(null, new LocaleCollation(locale), keyLength);
+        var order = new WeightedKeyOrder(null, new LocaleCollation(locale), encoding.GetByteCount(new string(' ', keyLength)), national);
         string Build(int length)
         {
             var sb = new StringBuilder();
@@ -137,7 +142,7 @@ public sealed class LocalePartialStartTests
             string key = stems[random.Next(stems.Length)] + Build(keyLength);
             key = key[..(1 + random.Next(keyLength))];
             if (random.Next(5) == 0) key = key.PadRight(keyLength);
-            sorted.Add(Latin1(key));
+            sorted.Add(encoding.GetBytes(key));
         }
         var (_, _, store) = StoreKit.NewStore(coherent: false);
         Assert.Equal(StoreStatus.Ok, store.Enter());
@@ -158,12 +163,12 @@ public sealed class LocalePartialStartTests
             {
                 string probe = (p % 4) switch
                 {
-                    0 => Encoding.Latin1.GetString(keys[random.Next(keys.Count)]).PadRight(keyLength)[..k],
-                    1 => Mutate(Encoding.Latin1.GetString(keys[random.Next(keys.Count)]).PadRight(keyLength)[..k]),
+                    0 => encoding.GetString(keys[random.Next(keys.Count)]).PadRight(keyLength)[..k],
+                    1 => Mutate(encoding.GetString(keys[random.Next(keys.Count)]).PadRight(keyLength)[..k]),
                     2 => Build(k),
                     _ => (stems[random.Next(stems.Length)] + Build(k))[..k],
                 };
-                var bytes = Latin1(probe);
+                var bytes = encoding.GetBytes(probe);
                 if (order.BoundOf(bytes, marks).Length > 0) bounded++;
                 foreach (var relation in Enum.GetValues<SeekRelation>())
                 {

@@ -1740,7 +1740,9 @@ the subject's chain cannot see the target's ancestors). A copied TYPE identity k
 **EXTERNAL type declarations (§2023:13.18.22) are LIVE** — a conformance surface + record-external attribution, NOT a
 cross-program type registry: `DataItem.IsExternalTypedef` on the template; `ExpandType` enforces GR2 (a data
 description containing an external type shall be level-1) and SR5 (an external record of a STRONG type requires the
-type external too) → **1558**, and marks GR3 records `ExternalFromType`; `CallBindExternalAndGlobal` re-bases those
+type external too) → **1558**. An external type begins in COBOL-2023 (COBOL0900 before it); at 2002 and 2014 the EXTERNAL clause
+is forbidden for a strongly-typed group item outright (§2002:13.16.20.2 SR4, §2014:13.18.22.2 SR4), which is 1558 with that rule, and the record of
+an external FILE may be strongly typed, since no rule of those editions reaches it. `ExpandType` also marks GR3 records `ExternalFromType`; `CallBindExternalAndGlobal` re-bases those
 roots onto the run-unit `ExternalStore` cell exactly like explicitly-EXTERNAL records (GR6 matching by externalized
 name rides the existing mechanism). Cross-source-unit §2023:8.5.3.1 same-type equivalence is LIVE: `SameType` decides it
 from the two DECLARATIONS, so two source elements declaring the same type-name are equivalent only when their
@@ -2108,11 +2110,10 @@ does not exist and the COBOL0900 gate `usage-message-tag-2023` is the whole answ
 the recovery profile `PicInfo.MessageTagRecovery` are deleted. The §2023:13.18.60.3 rules over the usage hold on the written entry, and each has
 a refusal golden: SR4 (`01 CFG CONSTANT RECORD. 05 Q USAGE MESSAGE-TAG.` is COBOL1726), SR14 (`01 G USAGE MESSAGE-TAG. 05 M PIC X(3).` is
 COBOL1724) and SR21 (`01 M USAGE MESSAGE-TAG USAGE DISPLAY PIC X(3).` is COBOL2158, from `DataBinder.CheckMessageTagExclusivity`).
-That screen exists because `BindEntry` once kept a single `usageText` that each successive USAGE clause OVERWROTE, so the entry bound as a
-plain DISPLAY item and compiled with NO diagnostic at all: a rule whose subject is the SET of usage clauses in an entry cannot be written
-against a scalar, and the entry keeps the clause LIST. The pre-2023 shape of these rules is not derivable from the 2023 text (Annex E's scope is 2014 to 2023 only, so its silence is a
-missing observation); the arms ship ungated below 2023, and below 2023 the entry also draws the COBOL0900 introduction gate
-(`usage-message-tag-2023`), so the witness sweeps all four editions.
+A rule whose subject is the SET of usage clauses in an entry cannot be written against a scalar, so the entry keeps the clause LIST. SR21
+is a rule of the edition that has the usage: below 2023 the COBOL0900 introduction gate (`usage-message-tag-2023`) is the whole answer
+about the usage, whichever clause names it, because the gate judges the first USAGE clause of the entry whose word the edition does not have
+(`DataBinder.BoundUsageClause`), and an unavailable POINTER or FLOAT-BINARY-32 beside another USAGE clause is refused the same way.
 
 **The other half of §2023:13.16.3 SR8 — its SR9 exception — is SYNTHESIZED, not excused** (
 mechanism design `docs/rearchitecture/DESIGN-data-model.md` §2.7a). SR9 says the PICTURE clause "may be omitted

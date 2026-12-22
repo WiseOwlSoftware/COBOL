@@ -192,7 +192,7 @@ public sealed partial class FileControlBinder
     /// <item>SR1 — <i>"Data-name-1 shall not be subject to any OCCURS clauses"</i>: <see cref="RecordLayout.IsSubjectToOccurs"/>,
     /// the reader §2023:13.18.34.3 SR1 and the key clauses' SR1 share.</item>
     /// <item>SR4 — <i>"shall not be subject to a BASED clause in its data description"</i>: the item or a group it is
-    /// subordinate to is BASED.</item>
+    /// subordinate to is BASED. The rule begins in COBOL-2023.</item>
     /// <item>SR3 — <i>"shall not reference a dynamic-length elementary item or a variable-length group"</i> (the one
     /// screen of that pair, <see cref="VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup"/>).</item>
     /// <item>SR2 — <i>"a two-character data item of the category alphanumeric, defined in the working-storage,
@@ -221,7 +221,9 @@ public sealed partial class FileControlBinder
                       + "(ISO §2023:12.4.5.8.3 SR1)",
                     // Not reached at 2002, which admits the subscript (SubscriptedClauseOperand.FileStatus).
                     y2002: FileStatusUnsubscripted2014, y2014: FileStatusUnsubscripted2014)
-            : SubjectToBased(item)
+            // §2023:12.4.5.8.3 SR4 is new in 2023: §2002:12.3.4.7.2 (SR1, SR2) and §2014:12.4.4.7.2 (SR1 to SR3) let a based item, or an
+            // item of a based group, hold the status, and the store goes to the item its address refers to (§2002:13.16.5.3 GR1).
+            : SubjectToBased(item) && Edition.Edition.Has(2023)
                 ? "is subject to a BASED clause; data-name-1 shall not be subject to a BASED clause in its data "
                   + "description (ISO §2023:12.4.5.8.3 SR4)"
             : VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, Edition.Edition) is { } variableShape

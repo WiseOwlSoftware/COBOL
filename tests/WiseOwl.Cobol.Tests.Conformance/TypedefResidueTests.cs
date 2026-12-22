@@ -38,15 +38,18 @@ public sealed class TypedefResidueTests
             MAIN-PARA.
                 DISPLAY "X".
                 STOP RUN.
-            """, 2002);
+            """, 2023);
         Assert.False(ok, "a below-level-1 reference to an EXTERNAL type must be rejected (ISO §2023:13.18.22.4 GR2)");
         EditionHarness.AssertHasDiagnostic(diag, "COBOL1558");
     }
 
-    /// <summary>§2023:13.18.22.3 SR5 — an EXTERNAL record described with a STRONG type requires that type declaration
-    /// to be external too; a plain STRONG typedef on an EXTERNAL record is COBOL1558.</summary>
-    [Fact]
-    public void ExternalRecordWithNonExternalStrongType_Rejected1558()
+    /// <summary>An EXTERNAL record of a plain STRONG type is COBOL1558 by the edition's own rule: COBOL-2002 and COBOL-2014 forbid
+    /// the EXTERNAL clause for a strongly-typed group item, and COBOL-2023 requires the type declaration to be external too.</summary>
+    [Theory]
+    [InlineData(2002, "§2002:13.16.20.2 SR4")]
+    [InlineData(2014, "§2014:13.18.22.2 SR4")]
+    [InlineData(2023, "§2023:13.18.22.3 SR5")]
+    public void ExternalRecordWithNonExternalStrongType_Rejected1558(int edition, string rule)
     {
         var (ok, diag) = EditionHarness.Compile("""
             IDENTIFICATION DIVISION.
@@ -60,9 +63,10 @@ public sealed class TypedefResidueTests
             MAIN-PARA.
                 DISPLAY "X".
                 STOP RUN.
-            """, 2002);
-        Assert.False(ok, "an EXTERNAL record of a non-external STRONG type must be rejected (ISO §2023:13.18.22.3 SR5)");
+            """, edition);
+        Assert.False(ok, $"an EXTERNAL record of a non-external STRONG type must be rejected ({rule})");
         EditionHarness.AssertHasDiagnostic(diag, "COBOL1558");
+        EditionHarness.AssertHasDiagnostic(diag, rule);
     }
 
     /// <summary>§2023:13.18.58.4 GR1 — a level-66 RENAMES inside a TYPEDEF is "part of the type declaration of that type", so a
