@@ -20,7 +20,10 @@
   set required to be **precisely** `{18-19}` across the whole fixture range and empty for every in-range offset).
   End to end through the clock seam: `CurrentDateOffsetPinTests` (a COBOL program under `WISEOWL_COBOL_CLOCK` at
   ±14:00, +13:00, +05:45, +00:00 and −09:30). Inventory rows `RV-15.21.3-1` and `RV-15.99.3-1` carry this one
-  determination at DOCUMENTED-NON-SUPPORT. **It holds for the 1989 intrinsic-function amendment as well** (kb/Work PB5304):
+  determination at DOCUMENTED-NON-SUPPORT. **It holds at `--std 2002`:** §2002:15.16.2 RV1 (CURRENT-DATE) and §2002:15.80.2 RV1
+  (WHEN-COMPILED) print the same ranges ("two numeric digits are returned in the range 00 through 13"), the same formatter serves
+  them, and the departure is the same two positions; inventory row `2002-RV-15.16.2-1` carries this determination, pinned by
+  `CurrentDateOffsetPinTests.CurrentDateAt2002_ReportsTheTrueOffset`. **It holds for the 1989 intrinsic-function amendment as well** (kb/Work PB5304):
   §1989:A.2.11.3 prints the same table ("two numeric digits are returned in the range 00 through 13"), and the same formatter
   serves `--std 85`, so the 1989 row `1989-RV-A.2.11.3-1` departs in the same two positions for the same reason. No 1985 latitude
   covers it: §1989:A.2.11.3 RV1 states the ranges with no implementor-defined wording, §1985:I.1.5.2.1 concerns substitute or

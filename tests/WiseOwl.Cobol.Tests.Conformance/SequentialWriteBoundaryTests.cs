@@ -12,6 +12,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para>What the boundary IS belongs to the implementor, and docs/CONFORMANCE.md DOC-A.1-108 states it: the capacity of the host medium, answered at the WRITE with status 34 (§1985:VII.1.3.5 GRL2.3 b: "A permanent error exists because of a boundary violation; an attempt is made to
 /// write beyond the externally defined boundaries of a sequential file"). The one host medium that is full by construction is Linux's <c>/dev/full</c>, as in
 /// <see cref="ReportLineRefusalConformanceTests"/>; a host without the device must not be Linux, so this cannot pass on the CI host by not running.</para>
+/// <para>COBOL-2002 names the value: "the execution of the WRITE statement is unsuccessful and the I-O status value of the write file connector is set to '34'"
+/// (§2002:14.8.47.3 GR19; §2002:9.1.12.5 GR3).</para>
 /// </summary>
 public sealed class SequentialWriteBoundaryTests
 {
@@ -53,8 +55,10 @@ public sealed class SequentialWriteBoundaryTests
         """;
 
     /// <summary>The write that meets the full medium ends with status 34, runs the file's USE procedure once, and leaves the record area as the program set it.</summary>
-    [Fact]
-    public void AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone()
+    [Theory]
+    [InlineData(85)]
+    [InlineData(2002)]
+    public void AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone(int edition)
     {
         const string full = "/dev/full";
         if (!File.Exists(full))
@@ -62,7 +66,7 @@ public sealed class SequentialWriteBoundaryTests
             Assert.False(OperatingSystem.IsLinux(), "a Linux host provides /dev/full; the boundary was not exercised");
             return;
         }
-        var (ok, stdout, detail) = new WiseOwlCobolCompiler(85, InitialReferenceFormat.Fixed).CompileAndRun(Source);
+        var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition, InitialReferenceFormat.Fixed).CompileAndRun(Source);
         Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
         Assert.Equal("OPEN FS=00 USE=0\nWRITE FS=34 USE=1\nRECORD AREA UNAFFECTED", stdout.ReplaceLineEndings("\n").TrimEnd('\n'));
     }
