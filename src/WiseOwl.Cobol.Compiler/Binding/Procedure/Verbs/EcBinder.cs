@@ -73,8 +73,12 @@ internal sealed class EcBinder(BinderContext ctx)
         {
             // XS-RESUME-PLACEMENT (§2023:14.9.28.3): a RESUME in imperative-statement-1 or FINALLY of an F3 PERFORM
             // (neither a declarative nor a WHEN phrase) lands here too — the same "declarative or WHEN only" rule.
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ResumeOutsideDeclarativeOrWhen, "RESUME may be specified only in a declarative or a WHEN phrase of "
-                + "an exception-checking PERFORM (ISO §2023:14.9.33.3 SR1)");
+            // Only COBOL-2023 has the exception-checking PERFORM, so only its sentence names the WHEN phrase (§2023:14.9.33.3 SR1;
+            // §2002:14.8.31.2 SR1 and §2014:14.9.31.2 SR1 say "only in a declarative").
+            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ResumeOutsideDeclarativeOrWhen, "RESUME may be specified only in "
+                + ctx.Edition.Edition.CiteFrom2002("a declarative (ISO §2002:14.8.31.2 SR1)",
+                    "a declarative or a WHEN phrase of an exception-checking PERFORM (ISO §2023:14.9.33.3 SR1)",
+                    y2014: "a declarative (ISO §2014:14.9.31.2 SR1)"));
         }
         ctx.EcState.Resume = true;
         if (r.NEXT() is not null) return new BoundResume(DispatchResult.ResumeNext);

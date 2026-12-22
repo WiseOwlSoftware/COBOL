@@ -8,6 +8,7 @@
       *> cite.py: OK  13.18.22.3 5)  (Syntax rules).  The NOTE under it: "This covers the situation where a file is declared as external and the associated record
       *> descriptions have TYPE clauses."  R is external by 13.18.22.4 GR4 b) (the record of an EXTERNAL file) though it writes no EXTERNAL clause, and ST is a strong,
       *> non-external type declaration.
+      *> The rule begins in COBOL-2023: COBOL-2002 and COBOL-2014 accept the program (kb/Work PB7694, pb7694_external_file_strong_record).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W13PPB1212EXTFILESTRONG.
        ENVIRONMENT DIVISION.

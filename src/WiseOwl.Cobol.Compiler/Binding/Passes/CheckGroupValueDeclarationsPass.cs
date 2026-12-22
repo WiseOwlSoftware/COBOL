@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
@@ -112,7 +113,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // at the subject and the subtree walk is SKIPPED: the entry itself has to change, and SR14's usage
             // conjunct does not govern either shape (§2023:13.18.29.4 GR3 excludes both from "alphanumeric group
             // item"), so continuing would name a rule that does not apply.
-            if (Sr1SubjectShape(item) is { } shape)
+            if (Sr1SubjectShape(binder.Edition.Edition, item) is { } shape)
             {
                 using var _ = binder.Edition.At(item);
                 binder.Edition.Error(DiagnosticCatalog.GroupValueSubjectShape, $"data item '{subject}' specifies a "
@@ -179,7 +180,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                             string kept = binder.ValueLiterals.ValidateValueCategory(subjectPic, lit,
                                 $"data item '{subject}' ({GroupCategoryWord(subjectPic.Category)} group item), "
                                 + $"Format 2 VALUE FROM ({spec.FromText}) "
-                                + "(ISO §2023:13.18.63.3 SR13 through SR16)", groupSubject);
+                                + $"({binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR11", "§2023:13.18.63.3 SR13 through SR16", y2014: "§2014:13.18.63.2 SR12")})", groupSubject);
                             rewritten |= !string.Equals(kept, lit, StringComparison.Ordinal);
                             lits.Add(kept);
                         }
@@ -307,14 +308,14 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// the subject because one reference site can compose several VALUE-carrying groups.</para></summary>
     private static void ScreenAssumedGroupValueSubject(DataBinder binder, DataItem item, DataItem source, string subject)
     {
-        if (Sr1SubjectShape(item) is not { } shape || Sr1SubjectShape(source) is not null) return;
+        if (Sr1SubjectShape(binder.Edition.Edition, item) is not { } shape || Sr1SubjectShape(binder.Edition.Edition, source) is not null) return;
         var anchor = StrongTypeModel.StrongRoot(item) ?? StrongTypeModel.TypeAnchor(item) ?? item;
         using var _ = binder.Edition.At(anchor);
         binder.Edition.Error(DiagnosticCatalog.GroupValueSubjectShape, $"data item '{subject}' carries a group-level "
             + $"VALUE clause assumed from the description of '{source.DisplayNameOrMember}' and is {shape}, "
             + $"composed by the TYPE clause of '{anchor.DisplayNameOrMember}' "
             + "— the subject of the entry shall not be a strongly-typed group item or a variable-length group "
-            + $"({binder.Edition.Edition.CiteRule("§2023:13.18.63.3 SR1", "§2023:13.18.63.3 SR1", y2002: "§2002:13.16.61.2 SR1", y2014: "§2014:13.18.63.2 SR1")}; §2023:13.18.58.4 GR3)");
+            + $"({binder.Edition.Edition.CiteRule("§2023:13.18.63.3 SR1", "§2023:13.18.63.3 SR1", y2002: "§2002:13.16.61.2 SR1", y2014: "§2014:13.18.63.2 SR1")}; {binder.Edition.Edition.CiteFrom2002("§2002:13.16.56.3 GR3", "§2023:13.18.58.4 GR3", y2014: "§2014:13.18.58.3 GR3")})");
     }
 
     /// <summary>Whether any ancestor of <paramref name="item"/> is itself a group-level VALUE subject — the
@@ -330,10 +331,10 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// diagnostic naming which one was found, or null. A "variable-length group" is §2023:8.5.1.12.1's — "a group item
     /// whose data description has at least one dynamic-length elementary item or dynamic-capacity table as a
     /// subordinate item" — NOT an occurs-depending group, whose size is its maximum.</summary>
-    private static string? Sr1SubjectShape(DataItem item) =>
+    private static string? Sr1SubjectShape(EditionInfo edition, DataItem item) =>
         StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item (ISO §2023:8.5.3)"
         : DataItem.HasVariableLengthSubordinate(item)
-            ? "a variable-length group (ISO §2023:8.5.1.12.1 — a dynamic-length elementary item or a "
+            ? $"a variable-length group ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")} — a dynamic-length elementary item or a "
               + "dynamic-capacity table is subordinate to it)"
         : null;
 

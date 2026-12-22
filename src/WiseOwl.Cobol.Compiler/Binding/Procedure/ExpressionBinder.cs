@@ -406,7 +406,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     ? al7 with { BeginsWithAll = true }   // the EXPLICIT ALL form — the word is written
                     : SymbolicOperand(sym);
             ctx.Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"ALL {symWord.GetText()}: the word names "
-                + "no constant-name (§2023:13.10.3 SR2) and no symbolic-character — symbolic-character-1 shall be specified in "
+                + "no constant-name (" + ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ") and no symbolic-character — symbolic-character-1 shall be specified in "
                 + "the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph (ISO §2023:8.3.3.6.3 SR4)");
             return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"ALL {symWord.GetText()}");
         }
@@ -845,7 +845,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, alias.Constant is { } k
             ? $"constant-name '{alias.Word}' substitutes a literal of category {ItemCategory.CategoryName(k.Category)} and is not a numeric operand "
-                + "(ISO §2023:8.8.1.1 / §2023:13.10.3 SR2)"
+                + $"(ISO {ctx.Edition.Edition.ArithmeticCitation()} / "
+                + ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ")"
             : $"symbolic-character '{alias.Word}' is a figurative constant other than ZERO and is not a numeric operand "
                 + ctx.Edition.Edition.Cite(
                     "(§1985:VI.6.2.1 — the only figurative constant an arithmetic expression admits is ZERO (ZEROS, ZEROES))",
@@ -1133,7 +1134,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // receiver — is illegal; reject it here rather than reach CapacityRegisterPlace.Write (an internal throw).
         if (place is CapacityRegisterPlace cap)
             return new(DiagnosticCatalog.CapacityRegisterReceiving.Code, $"the CAPACITY register '{cap.RegisterItem.DisplayName}' shall not be a "
-                + "receiving operand except in a SET statement Format 14 (ISO §2023:13.18.38.3 SR32)");
+                + $"receiving operand except in a SET statement Format 14 ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR32", "§2023:13.18.38.3 SR32")})");
         // ISO §2023:13.7.3 SR5: "A formal parameter of a function shall not be used as a receiving operand."
         // A rule over the operand ROLE, so it is asked HERE and every statement's receiver — and §2023:8.4.3.2.4 GR5's
         // BY-CONTENT choice for an argument — inherits it. The parameter in any reference form (whole or
@@ -1160,12 +1161,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// it resolved identifier-1 with the plain resolver:
     /// a verb whose receiver bypasses <c>ResolveReceiving</c> bypasses this rule AND the others that live beside it, so
     /// the repair is always the routing.</para></summary>
-    private static string? ConstantStoreProhibition(Place place, string what)
+    private string? ConstantStoreProhibition(Place place, string what)
     {
         if (!place.Item.IsWithinConstantRecord) return null;
         DataItem root = place.Item.Root;
         return $"{what} names a data item of the CONSTANT RECORD '{root.DisplayNameOrMember}' — the content "
-            + "of a structured constant cannot be modified (ISO §2023:13.18.15.3 SR2)";
+            + $"of a structured constant cannot be modified ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.15.2 SR2", "§2023:13.18.15.3 SR2")})";
     }
 
     /// <summary>The arithmetic RESULTANT category screen: every arithmetic statement's syntax
@@ -1415,8 +1416,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             // never numeric, so it is not an arithmetic operand (§2023:8.8.1.1): the same 0844 posture as a bare
             // national/boolean literal in a numeric context.
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, "a concatenation expression is not a numeric operand "
-                + "(ISO §2023:8.8.3.2 SR1 — class alphanumeric/boolean/national; §2023:8.8.1.1 — arithmetic operands "
-                + "shall be numeric)" + where);
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.8.3.2 SR1", "§2023:8.8.3.2 SR1", y2014: "§2014:8.8.3.2 SR1")} "
+                + "— class alphanumeric/boolean/national; "
+                + $"{EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"concatenation expression '{text}' in a numeric context");
         }
         if (nn.figurativeConstant() is { } fig)
@@ -1534,7 +1536,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             if (!inRange)
                 ctx.Edition.Error(DiagnosticCatalog.FloatingLiteral, $"floating-point numeric literal '{text}': its value lies outside "
                     + "the implementor-defined exponent range for a floating-point literal — the decimal128 range, about "
-                    + "1E-6176 to 9.99E+6144 (ISO §2023:8.3.3.3.3 SR3; §2023:8.8.1.5.2 r2; CONFORMANCE.md §7)");
+                    + "1E-6176 to 9.99E+6144 (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 item 3") + "; " + ctx.Edition.Edition.CiteFrom2014("§2014:8.8.1.5.1", "§2023:8.8.1.5.2") + " r2; CONFORMANCE.md §7)");
             return text;
         }
         return text;

@@ -74,6 +74,15 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal static class FileControlKeyRules
 {
+    /// <summary>The file control entry's sequential format, at the edition in force.</summary>
+    private static string SequentialFormatOf(EditionInfo edition) => edition.CiteRuleFrom2002(
+        "§2002:12.3.4.1 Format 3", "§2023:12.4.5.1 Format 3", y2014: "§2014:12.4.4.1 Format 3");
+
+    /// <summary>The syntax rule that keeps the sequential format to a sequential or report file and away from a sort-merge
+    /// file, at the edition in force.</summary>
+    private static string SequentialFormatRule(EditionInfo edition) => edition.CiteRuleFrom2002(
+        "§2002:12.3.4.2 SR12", "§2023:12.4.5.2 SR11", y2014: "§2014:12.4.4.2 SR11");
+
     /// <summary>Every file-control-entry key syntax rule this compiler screens, keyed by organization and role.
     /// ⛔ ORDER IS SIGNIFICANT ONLY WITHIN A ROLE, and only so a program hears the most specific true sentence
     /// first: the "clause absent" and "operand references nothing in a record of this file" rows are mutually
@@ -103,7 +112,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumericOrNational(i, op.Edition),
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} shall reference "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}; {op.OperandFace} shall reference "
                 + "a data item of category alphanumeric or category national (ISO §2023:12.4.5.12.3 SR2)"),
 
         // SR2's THIRD obligation, its last sentence — kb/Work PB1099 Q1. Stated only of the SOURCE phrase's operands,
@@ -113,7 +122,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
             (_, op) => op.CategoryDiffersFromFirstSource,
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}, but the first data-name-2 "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}, but the first data-name-2 "
                 + $"{op.FirstSourceFace}; all occurrences of data-name-2 shall be of the same category (ISO §2023:12.4.5.12.3 SR2)"),
 
         // ⛔ THE OCCURS BANS OF THE THREE KEY CLAUSES ARE COBOL-2023'S WORDS, so the three rows are in force at
@@ -143,7 +152,7 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.Item is { IsDynamicLength: true },
             (_, op) => $"{op.ClauseFace} {op.Written} is a dynamic-length elementary item, which is a variable-length "
-                + $"data item (ISO §2023:8.5.1.11.1); {op.OperandFace} shall not reference one (ISO §2023:12.4.5.12.3 SR3)"),
+                + $"data item (ISO " + op.Edition.CiteFrom2014("§2014:8.5.1.8", "§2023:8.5.1.11.1") + $"); {op.OperandFace} shall not reference one (ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.12.2 SR3", "§2023:12.4.5.12.3 SR3", y2014: "§2014:12.4.4.11.2 SR3") + $")"),
 
         // ⛔ THE MINIMUM-RECORD-SIZE RULE. A RECORD KEY that a
         // dynamic-length item precedes would compile clean, be sliced at its FIXED-run offset, and a READ … KEY
@@ -154,7 +163,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             f => f.RecordSizeVaries,
             (f, op) => BeyondMinimum(f, op.Item, op.Occurrence) is not null,
-            (f, op) => BeyondMinimumMessage(f, op, "n", "ISO §2023:12.4.5.12.3 SR4")),
+            (f, op) => BeyondMinimumMessage(f, op, "n", "ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.12.2 SR4", "§2023:12.4.5.12.3 SR4", y2014: "§2014:12.4.4.11.2 SR4") + "")),
 
         // §2023:12.4.5.2 SR8 sentence 1, over the PRIME key clause. Screened on every organization EXCEPT indexed —
         // this is the row the scalar Organization column could not hold. `AnyOrganization & ~Indexed` includes
@@ -168,8 +177,8 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.Name is not null && op.IsClauseHead,
             (f, op) => $"file '{f.DisplayName}' has a {op.ClauseFace} clause, which appears only in the indexed file "
-                + $"control entry (ISO §2023:12.4.5.1 Format 1), but this file is {f.OrganizationFace(EditionInfo.Of(2023))}; Format 1 shall "
-                + "be specified only for an indexed file (ISO §2023:12.4.5.2 SR8)"),
+                + $"control entry (ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.1 Format 1", "§2023:12.4.5.1 Format 1", y2014: "§2014:12.4.4.1 Format 1") + $"), but this file is {f.OrganizationFace(op.Edition)}; Format 1 shall "
+                + "be specified only for an indexed file (ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.2 SR9", "§2023:12.4.5.2 SR8", y2014: "§2014:12.4.4.2 SR8") + ")"),
 
         // ── Format 1 (indexed) — each ALTERNATE RECORD KEY clause ────────────────────────────────────────────
         new("SR-12.4.5.6.3-2", "12.4.5.6.3", "ISO §2023:12.4.5.6.3 SR2",
@@ -186,7 +195,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumericOrNational(i, op.Edition),
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} shall be defined "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}; {op.OperandFace} shall be defined "
                 + "as a data item of category alphanumeric or national (ISO §2023:12.4.5.6.3 SR2)"),
 
         // SR2's last sentence — the ALTERNATE RECORD KEY twin of the prime-key row above (kb/Work PB1099 Q1).
@@ -195,7 +204,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
             (_, op) => op.CategoryDiffersFromFirstSource,
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}, but the first data-name-2 "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}, but the first data-name-2 "
                 + $"{op.FirstSourceFace}; all occurrences of data-name-2 shall be of the same category (ISO §2023:12.4.5.6.3 SR2)"),
 
         new("SR-12.4.5.6.3-1", "12.4.5.6.3", "ISO §2023:12.4.5.6.3 SR1",
@@ -214,7 +223,7 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.Item is { IsDynamicLength: true },
             (_, op) => $"{op.ClauseFace} {op.Written} is a dynamic-length elementary item, which is a variable-length "
-                + $"data item (ISO §2023:8.5.1.11.1); {op.OperandFace} shall not reference one (ISO §2023:12.4.5.6.3 SR3)"),
+                + $"data item (ISO " + op.Edition.CiteFrom2014("§2014:8.5.1.8", "§2023:8.5.1.11.1") + $"); {op.OperandFace} shall not reference one (ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.5.2 SR3", "§2023:12.4.5.6.3 SR3", y2014: "§2014:12.4.4.5.2 SR3") + $")"),
 
         // SR4. The rule is stated about the ALTERNATE key and counts the PRIME key and every OTHER
         // alternate clause as the keys it may not coincide with, so two clauses naming the same item each violate it
@@ -241,7 +250,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             f => f.RecordSizeVaries,
             (f, op) => BeyondMinimum(f, op.Item, op.Occurrence) is not null,
-            (f, op) => BeyondMinimumMessage(f, op, "x", "ISO §2023:12.4.5.6.3 SR5")),
+            (f, op) => BeyondMinimumMessage(f, op, "x", "ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.5.2 SR5", "§2023:12.4.5.6.3 SR5", y2014: "§2014:12.4.4.5.2 SR5") + "")),
 
         // SR7 — the SUPPRESS WHEN literal-1. ONE numbered rule, THREE obligations, three rows with
         // one rule-id: the operand's KIND, its CATEGORY against data-name-1's, and an ALL literal's length. Nothing
@@ -268,7 +277,7 @@ internal static class FileControlKeyRules
                 && ItemCategory.IsAlphanumericOrNational(i, op.Edition)   // SR2 speaks about any other key
                 && (op.SuppressWhen!.Class is LiteralClass.National) != !ItemCategory.IsAlphanumeric(i, op.Edition),
             (_, op) => $"{op.ClauseFace} '{op.Name}': SUPPRESS WHEN {op.SuppressWhen?.Written} is "
-                + $"{SuppressWhenFace(op.SuppressWhen)}, but '{op.Name}' is {ItemCategory.Face(op.Item!)}; literal-1 "
+                + $"{SuppressWhenFace(op.SuppressWhen)}, but '{op.Name}' is {ItemCategory.Face(op.Item!, op.Edition)}; literal-1 "
                 + $"shall be of the same category as {op.OperandFace} (ISO §2023:12.4.5.6.3 SR7)"),
 
         new("SR-12.4.5.6.3-7", "12.4.5.6.3", "ISO §2023:12.4.5.6.3 SR7",
@@ -288,8 +297,8 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.IsClauseHead,
             (f, op) => $"file '{f.DisplayName}' has an {op.ClauseFace} clause, which appears only in the indexed file "
-                + $"control entry (ISO §2023:12.4.5.1 Format 1), but this file is {f.OrganizationFace(EditionInfo.Of(2023))}; Format 1 shall "
-                + "be specified only for an indexed file (ISO §2023:12.4.5.2 SR8)"),
+                + $"control entry (ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.1 Format 1", "§2023:12.4.5.1 Format 1", y2014: "§2014:12.4.4.1 Format 1") + $"), but this file is {f.OrganizationFace(op.Edition)}; Format 1 shall "
+                + "be specified only for an indexed file (ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.2 SR9", "§2023:12.4.5.2 SR8", y2014: "§2014:12.4.4.2 SR8") + ")"),
 
         // ── Format 2 (relative) — the RELATIVE KEY clause ────────────────────────────────────────────────────
         // ⚠ THE REQUIREMENT IS §2023:12.4.5.2 SR10, NOT §2023:12.4.5.13. The old site cited "§2023:12.4.5.13 — required for
@@ -340,8 +349,8 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.Name is not null,
             (f, op) => $"file '{f.DisplayName}' has a {op.ClauseFace} clause, which appears only in the relative file "
-                + $"control entry (ISO §2023:12.4.5.1 Format 2), but this file is {f.OrganizationFace(EditionInfo.Of(2023))}; Format 2 shall "
-                + "be specified only for a relative file (ISO §2023:12.4.5.2 SR9)"),
+                + $"control entry (ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.1 Format 2", "§2023:12.4.5.1 Format 2", y2014: "§2014:12.4.4.1 Format 2") + $"), but this file is {f.OrganizationFace(op.Edition)}; Format 2 shall "
+                + "be specified only for a relative file (ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.2 SR10", "§2023:12.4.5.2 SR9", y2014: "§2014:12.4.4.2 SR9") + ")"),
 
         // ── The ENTRY — §2023:12.4.5.2 SR8 / SR9's SECOND sentence ───────────────────────────────────────────────
         // ⚠ EVERY SORT-MERGE ROW IS IN FORCE FROM COBOL-2002: the 1985 sort-merge entry is SELECT and ASSIGN only (§1985:XI.2.3.2,
@@ -357,10 +366,10 @@ internal static class FileControlKeyRules
             FileKinds.SortMerge, FileKeyRole.Entry,
             SpecifiesIndexedFormat,
             (_, _) => true,
-            (f, _) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
+            (f, op) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
                 + $"control entry specifies the indexed format ({IndexedFormatMarker(f)}); the file description "
-                + "entry associated with ISO §2023:12.4.5.1 Format 1 shall not be a sort-merge file description entry "
-                + "(ISO §2023:12.4.5.2 SR8)",
+                + "entry associated with ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.1 Format 1", "§2023:12.4.5.1 Format 1", y2014: "§2014:12.4.4.1 Format 1") + " shall not be a sort-merge file description entry "
+                + "(ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.2 SR9", "§2023:12.4.5.2 SR8", y2014: "§2014:12.4.4.2 SR8") + ")",
             DiagnosticCatalog.FileControlFormatOnSortMerge)
         { Window = From2002 },
 
@@ -369,10 +378,10 @@ internal static class FileControlKeyRules
             FileKinds.SortMerge, FileKeyRole.Entry,
             SpecifiesRelativeFormat,
             (_, _) => true,
-            (f, _) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
+            (f, op) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
                 + $"control entry specifies the relative format ({RelativeFormatMarker(f)}); the file description "
-                + "entry associated with ISO §2023:12.4.5.1 Format 2 shall not be a sort-merge file description entry "
-                + "(ISO §2023:12.4.5.2 SR9)",
+                + "entry associated with ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.1 Format 2", "§2023:12.4.5.1 Format 2", y2014: "§2014:12.4.4.1 Format 2") + " shall not be a sort-merge file description entry "
+                + "(ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.2 SR10", "§2023:12.4.5.2 SR9", y2014: "§2014:12.4.4.2 SR9") + ")",
             DiagnosticCatalog.FileControlFormatOnSortMerge)
         { Window = From2002 },
 
@@ -387,10 +396,10 @@ internal static class FileControlKeyRules
             FileKinds.SortMerge, FileKeyRole.Entry,
             SpecifiesSequentialFormat,
             (_, _) => true,
-            (f, _) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
+            (f, op) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
                 + $"control entry specifies the sequential format ({SequentialFormatMarker(f)}); the file description "
-                + "entry associated with ISO §2023:12.4.5.1 Format 3 shall not be a sort-merge file description entry "
-                + "(ISO §2023:12.4.5.2 SR11)",
+                + "entry associated with ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.1 Format 3", "§2023:12.4.5.1 Format 3", y2014: "§2014:12.4.4.1 Format 3") + " shall not be a sort-merge file description entry "
+                + "(ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.2 SR12", "§2023:12.4.5.2 SR11", y2014: "§2014:12.4.4.2 SR11") + ")",
             DiagnosticCatalog.FileControlFormatOnSortMerge)
         { Window = From2002 },
 
@@ -399,9 +408,9 @@ internal static class FileControlKeyRules
             FileKinds.Indexed | FileKinds.Relative, FileKeyRole.Entry,
             f => !f.IsReportFile && SpecifiesSequentialFormat(f),
             (_, _) => true,
-            (f, _) => $"file '{f.DisplayName}' is {f.OrganizationFace(EditionInfo.Of(2023))}, but its file control entry specifies the "
-                + $"sequential format ({SequentialFormatMarker(f)}), which appears only in ISO §2023:12.4.5.1 Format 3; "
-                + "Format 3 shall be specified only for a sequential file or a report file (ISO §2023:12.4.5.2 SR11)",
+            (f, op) => $"file '{f.DisplayName}' is {f.OrganizationFace(op.Edition)}, but its file control entry specifies the "
+                + $"sequential format ({SequentialFormatMarker(f)}), which appears only in {SequentialFormatOf(op.Edition)}; "
+                + $"Format 3 shall be specified only for a sequential file or a report file ({SequentialFormatRule(op.Edition)})",
             DiagnosticCatalog.FileControlFormat3OnKeyedFile),
 
         // SR13 — the SD's own rule: the entry of a sort-merge file is Format 4 (SELECT [OPTIONAL], ASSIGN,
@@ -413,11 +422,11 @@ internal static class FileControlKeyRules
             FileKinds.SortMerge, FileKeyRole.Entry,
             f => SharedClauseBeyondFormat4(f) is not null,
             (_, _) => true,
-            (f, _) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, so its file control "
-                + "entry shall be ISO §2023:12.4.5.1 Format 4 — SELECT, ASSIGN and [ORGANIZATION IS] SEQUENTIAL only — but "
+            (f, op) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, so its file control "
+                + "entry shall be ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.1 Format 4", "§2023:12.4.5.1 Format 4", y2014: "§2014:12.4.4.1 Format 4") + " — SELECT, ASSIGN and [ORGANIZATION IS] SEQUENTIAL only — but "
                 + $"it writes {SharedClauseBeyondFormat4(f)}, which Format 4 does not print; Format 4 is the entry "
                 + "of a sort-merge file and the file description entry associated with it shall be a sort-merge "
-                + "file description entry (ISO §2023:12.4.5.2 SR13)",
+                + "file description entry (ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.2 SR13", "§2023:12.4.5.2 SR13", y2014: "§2014:12.4.4.2 SR12") + ")",
             DiagnosticCatalog.FileControlFormatOnSortMerge)
         { Window = From2002 },
     ];
@@ -511,7 +520,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumeric(i, op.Edition),
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} must reference "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}; {op.OperandFace} must reference "
                 + "a data item of the category alphanumeric (ANSI §1985:IX.2.7.3 SR2)")
         { Supersedes = "SR-12.4.5.12.3-2" },
         new("1985-SR-IX.2.5.3-2", "IX.2.5.3", "ANSI §1985:IX.2.5.3 SR2",
@@ -528,7 +537,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumeric(i, op.Edition),
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} must be defined "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}; {op.OperandFace} must be defined "
                 + "as a data item of the category alphanumeric (ANSI §1985:IX.2.5.3 SR2)")
         { Supersedes = "SR-12.4.5.6.3-2" },
 

@@ -1,6 +1,6 @@
 ---
 title: "COBOL1558"
-description: "An EXTERNAL type declaration is misused: a data description containing an EXTERNAL type shall be at level-number 1 (§2023:13.18.22.4 GR2), and an external…"
+description: "The EXTERNAL attribute meets a type declaration it may not."
 sidebar:
   order: 165
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.18.22.3 SR5](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr5) / [§2023:13.18.22.4 GR2](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr2)/GR3
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-An EXTERNAL type declaration is misused: a data description containing an EXTERNAL type shall be at level-number 1 ([§2023:13.18.22.4 GR2](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr2)), and an external record whose type declaration is strongly typed requires that type declaration to be external too ([§2023:13.18.22.3 SR5](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr5)).
+The EXTERNAL attribute meets a type declaration it may not. From COBOL-2023 a type declaration may be external: a data description containing an EXTERNAL type shall be at level-number 1 ([§2023:13.18.22.4 GR2](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr2)), and an external record whose type declaration is strongly typed requires that type declaration to be external too ([§2023:13.18.22.3 SR5](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr5)). In COBOL-2002 and COBOL-2014 the EXTERNAL clause shall not be specified for a strongly-typed group item at all ([§2002:13.16.20.2 SR4](../../../standard/2002/clause-13-16-20/#13-16-20-2-sr4), [§2014:13.18.22.2 SR4](../../../standard/2014/clause-13-18-22/#13-18-22-2-sr4)).
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -33,6 +33,10 @@ strongly-typed type that is not external.
   be one. A TYPE clause naming an external type on a level-05 item draws it.
 - [§2023:13.18.22.3 SR5](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr5): "When a record description is an
   external item, any associated type declaration that is strongly typed shall also be external."
+- At `--std 2002` and `--std 2014` a type declaration cannot be external, and the rule is stricter:
+  [§2002:13.16.20.2 SR4](../../../standard/2002/clause-13-16-20/#13-16-20-2-sr4) and
+  [§2014:13.18.22.2 SR4](../../../standard/2014/clause-13-18-22/#13-18-22-2-sr4) forbid the EXTERNAL clause for a
+  strongly-typed group item. The record of an external file may still be strongly typed there.
 
 To fix it, write the TYPE clause that names the external type on a level-01 entry, or remove EXTERNAL from the type
 declaration when the items that use it are not meant to be shared across the run unit. For an external record built on

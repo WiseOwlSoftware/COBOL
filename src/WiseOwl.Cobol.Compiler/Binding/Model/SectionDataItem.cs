@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
+
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
@@ -28,15 +30,19 @@ public static class SectionDataItem
     /// <summary>What <paramref name="place"/> references when it is NOT a data item defined in the file,
     /// working-storage, local-storage or linkage section — a phrase for a diagnostic — or <see langword="null"/>
     /// when it is one. A decorator (reference modification, an image view) answers for the item it decorates.</summary>
-    public static string? NonSectionKind(Place place) => place switch
+    public static string? NonSectionKind(EditionInfo edition, Place place) => place switch
     {
-        PlaceDecorator d => NonSectionKind(d.Inner),
+        PlaceDecorator d => NonSectionKind(edition, d.Inner),
         ReportPageCounterPlace => "the PAGE-COUNTER special register, a temporary data item maintained for the "
-            + "report (ISO §2023:8.4.3.15.4 GR1)",
-        ReportSumCounterPlace => "a REPORT SECTION sum counter, a conceptual data item (ISO §2023:13.18.54.4 GR1)",
+            + $"report ({edition.CiteRuleFrom2002("§2002:8.4.2.14.3 GR1", "§2023:8.4.3.15.4 GR1", y2014: "§2014:8.4.2.15.3 GR1")})",
+        // COBOL-2002 calls it "an internal register" (§2002:13.16.52.3 GR1), the later texts "a conceptual data item".
+        ReportSumCounterPlace => "a REPORT SECTION sum counter, "
+            + edition.Choose("a conceptual data item", "a conceptual data item", y2002: "an internal register", y2014: "a conceptual data item")
+            + " ("
+            + edition.CiteRuleFrom2002("§2002:13.16.52.3 GR1", "§2023:13.18.54.4 GR1", y2014: "§2014:13.18.54.3 GR1") + ")",
         DebugRegisterPlace => "the DEBUG-ITEM special register, which no DATA DIVISION entry describes",
         ExceptionObjectPlace => "the predefined object reference EXCEPTION-OBJECT, which no DATA DIVISION entry "
-            + "describes (ISO §2023:8.4.3.6.3 SR2)",
+            + $"describes ({edition.CiteRuleFrom2002("§2002:8.4.2.6.2 SR2", "§2023:8.4.3.6.3 SR2", y2014: "§2014:8.4.2.6.2 SR2")})",
         _ => IsCompilerTemporary(place.Item) ? TemporaryPhrase + ", which no DATA DIVISION entry describes" : null,
     };
 

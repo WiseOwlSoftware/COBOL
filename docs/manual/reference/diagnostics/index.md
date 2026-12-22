@@ -174,7 +174,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1555](cobol1555/) | error | A SAME AS entry violates a subject-entry rule: no clause other than CONSTANT RECORD, entry-name, EXTERNAL, GLOBAL… |
 | [COBOL1556](cobol1556/) | error | A SAME AS reference violates a data-name-1 rule: the target shall resolve to exactly one elementary item or level-1… |
 | [COBOL1557](cobol1557/) | error | A SAME AS reference is cyclic: neither data-name-1's description nor any subordinate of the subject may directly or… |
-| [COBOL1558](cobol1558/) | error | An EXTERNAL type declaration is misused: a data description containing an EXTERNAL type shall be at level-number 1… |
+| [COBOL1558](cobol1558/) | error | The EXTERNAL attribute meets a type declaration it may not. |
 | [COBOL1559](cobol1559/) | error | A report group description entry violates a PRESENT WHEN, VARYING or SUM syntax rule: a PRESENT WHEN condition shall… |
 | [COBOL1560](cobol1560/) | error | A SCREEN SECTION construct (the section header §2023:13.9, a screen description entry §2023:13.17, one of its clauses… |
 | [COBOL1561](cobol1561/) | error | The subject of a DYNAMIC LENGTH clause has no PICTURE clause, or its PICTURE is not one instance of N or X. |
@@ -193,7 +193,6 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1581](cobol1581/) | error | A SUPPRESS statement may appear only in a USE BEFORE REPORTING procedure. |
 | [COBOL1582](cobol1582/) | error | A file-control COLLATING SEQUENCE clause is malformed: at most one file-level clause is allowed (§2023:12.4.5.7.3 SR3)… |
 | [COBOL1583](cobol1583/) | error | A file-control COLLATING SEQUENCE clause names an alphabet that is not declared in SPECIAL-NAMES or that defines no… |
-| [COBOL1584](cobol1584/) | error | a national collating sequence defined by literals or by the LOCALE phrase, applied to a national record key of an… |
 | [COBOL1585](cobol1585/) | error | A Format 1 VALUE clause lists more than one literal; a list of literals needs the Format 2 table form's FROM… |
 | [COBOL1586](cobol1586/) | error | A subscript-1 of a Format 2 VALUE FROM phrase exceeds the maximum number of occurrences of its OCCURS clause. |
 | [COBOL1587](cobol1587/) | error | A subscript-2 of a Format 2 VALUE TO phrase exceeds the maximum number of occurrences of its OCCURS clause, or names a… |

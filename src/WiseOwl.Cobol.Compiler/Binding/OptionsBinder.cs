@@ -112,11 +112,13 @@ internal static class OptionsBinder
             edition.Error(DiagnosticCatalog.EntryConventionViolation, $"the ENTRY-CONVENTION clause is specified in "
                 + $"{element} — it may be specified only in a class, function, function-prototype, interface or "
                 + "program-prototype definition, or a program definition that is not contained within another "
-                + "program (ISO §2023:11.9.7.3 SR1)");
+                + $"program ({edition.Edition.CiteRuleFrom2002("§2002:11.8.5.2 SR1", "§2023:11.9.7.3 SR1", y2014: "§2014:11.9.6.2 SR1")})");
         if (!CobolNames.Same(name, "COBOL"))
             edition.Error(DiagnosticCatalog.EntryConventionViolation, $"ENTRY-CONVENTION IS {name}: this "
                 + "implementation defines no entry-convention-name — the meaning of one is implementor-defined "
-                + "(ISO §2023:11.9.7.4 GR3) and the only convention provided is COBOL (Annex A.1 item 64)");
+                + $"({edition.Edition.CiteRuleFrom2002("§2002:11.8.5.3 GR2", "§2023:11.9.7.4 GR3", y2014: "§2014:11.9.6.3 GR3")}) and the only convention provided is COBOL "
+                // The item of the implementor-defined list, under each edition's own number.
+                + $"({edition.Edition.Choose("Annex B.1 item 44", "Annex A.1 item 64", y2002: "Annex B.1 item 44", y2014: "Annex A.1 item 56")})");
     }
 
     /// <summary>The source element §2023:11.9.7.3 SR1 leaves out that <paramref name="ec"/> is written in, or null when
@@ -166,9 +168,20 @@ internal static class OptionsBinder
         if (m.STANDARD_BINARY() is not null)
         {
             using var at = edition?.At(m);   // the clause's own position, as DeclineFloatDecimal's
-            edition?.Error(DiagnosticCatalog.ArithmeticStandardBinaryUnsupported, "ARITHMETIC IS STANDARD-BINARY is a processor-dependent language "
-                + "element (ISO Annex A.3 item 2) for which support is not claimed (§2023:4.2.6); it is also obsolete "
-                + "(§2023:8.8.1.4.1 NOTE 1 / Annex F.2 item 3). Use NATIVE or STANDARD-DECIMAL");
+            // STANDARD-BINARY came with COBOL-2014, which lists it as processor-dependent (§2014:A.3 item 2) and not as obsolete;
+            // COBOL-2023 adds the obsolescence. Below 2014 the construct gate (COBOL0900) speaks too, so the sentence names the
+            // edition it targets.
+            edition?.Error(DiagnosticCatalog.ArithmeticStandardBinaryUnsupported, "ARITHMETIC IS STANDARD-BINARY "
+                + edition.Edition.Cite(
+                    "is a processor-dependent element of COBOL-2014 (targeting COBOL-85) (ISO Annex A.3 item 2, §2014:3.2.5) for which "
+                    + "support is not claimed",
+                    "is a processor-dependent language element (ISO Annex A.3 item 2) for which support is not claimed "
+                    + "(§2023:4.2.6); it is also obsolete (§2023:8.8.1.4.1 NOTE 1 / Annex F.2 item 3)",
+                    y2002: "is a processor-dependent element of COBOL-2014 (targeting COBOL-2002) (ISO Annex A.3 item 2, §2014:3.2.5) "
+                    + "for which support is not claimed",
+                    y2014: "is a processor-dependent language element (ISO Annex A.3 item 2) for which support is not claimed "
+                    + "(§2014:3.2.5)")
+                + ". Use NATIVE or STANDARD-DECIMAL");
             return ArithmeticMode.StandardBinary;
         }
         return m.STANDARD_DECIMAL() is not null ? ArithmeticMode.StandardDecimal

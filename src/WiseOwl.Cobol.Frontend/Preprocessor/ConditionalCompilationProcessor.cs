@@ -126,6 +126,19 @@ public static partial class ConditionalCompilationProcessor
     /// to following source, per Step-2 encounter order). <see cref="Render"/> uses a LOCAL output/block buffer per
     /// call so recursion into a copybook does not clobber the caller's output while sharing this directive state.
     /// </summary>
+    // The EVALUATE and IF directives' general formats and syntax rules at the edition in force, without the "ISO " prefix.
+    private static string EvaluateFormat(EditionInfo edition) =>
+        edition.CiteFrom2002("§2002:7.2.10.1", "§2023:7.3.13.2", y2014: "§2014:7.3.10.1");
+
+    private static string EvaluateRule(EditionInfo edition, string sr) =>
+        edition.CiteFrom2002($"§2002:7.2.10.2 {sr}", $"§2023:7.3.13.3 {sr}", y2014: $"§2014:7.3.10.2 {sr}");
+
+    private static string IfFormat(EditionInfo edition) =>
+        edition.CiteFrom2002("§2002:7.2.13.1", "§2023:7.3.16.2", y2014: "§2014:7.3.14.1");
+
+    private static string IfRule(EditionInfo edition, string sr) =>
+        edition.CiteFrom2002($"§2002:7.2.13.2 {sr}", $"§2023:7.3.16.3 {sr}", y2014: $"§2014:7.3.14.2 {sr}");
+
     private sealed class Run
     {
         private readonly IReadOnlySet<string> _leave;
@@ -216,7 +229,7 @@ public static partial class ConditionalCompilationProcessor
                 resolveName: w => _defines.TryGetValue(w.GetText(), out var v) ? v : null,
                 isRefusedName: _refusedDefines.Contains,
                 diag: _diag,
-                vocab: new CtOperandVocabulary("previously defined numeric compilation variables", "ISO §2023:7.3.6.2 SR1b"),
+                vocab: new CtOperandVocabulary("previously defined numeric compilation variables", "ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b") + ""),
                 decimalPointIsComma: false);
             _copy = copy;
             _trace = copy?.Trace ?? TextStageTrace.None;
@@ -366,7 +379,7 @@ public static partial class ConditionalCompilationProcessor
                         before.TextBeforeWhenReported = true;
                         _diag.Structure($"text follows the >>EVALUATE opened at {DescribeStart(before)} before its first >>WHEN — "
                             + "text-1 belongs to a >>WHEN phrase and the general format writes no text between "
-                            + ">>EVALUATE and its first >>WHEN (ISO §2023:7.3.13.2)");
+                            + $">>EVALUATE and its first >>WHEN (ISO {EvaluateFormat(_edition)})");
                     }
                     if (_stack.Count == 0 || _stack.Peek().Emitting) { block.Add(line); blockOrigins.Add(origin); }   // accumulate; COPY expands at Flush
                     else
@@ -456,7 +469,7 @@ public static partial class ConditionalCompilationProcessor
                         {
                             if (ifFrame.Phase == FramePhase.IfElse)
                                 _diag.Structure($">>ELSE: the >>IF opened at {DescribeStart(ifFrame)} already has its >>ELSE — "
-                                    + "the general format writes at most one (ISO §2023:7.3.16.2)");
+                                    + $"the general format writes at most one (ISO {IfFormat(_edition)})");
                             else
                             {
                                 ifFrame.Phase = FramePhase.IfElse;
@@ -492,14 +505,14 @@ public static partial class ConditionalCompilationProcessor
                                 if (obj.Length > "OTHER".Length)
                                     _diag.Structure($">>WHEN OTHER: '{obj["OTHER".Length..].TrimSpaces()}' follows OTHER on the directive line — "
                                         + ">>WHEN OTHER shall be specified entirely on its line and text-2 shall begin on a new line "
-                                        + "(ISO §2023:7.3.13.3 SR5, SR6)");
+                                        + $"(ISO {EvaluateRule(_edition, "SR5, SR6")})");
                                 if (evalFrame.Phase == FramePhase.EvaluateOther)
                                     _diag.Structure($">>WHEN OTHER: the >>EVALUATE opened at {DescribeStart(evalFrame)} already has its "
-                                        + ">>WHEN OTHER — the general format writes at most one, after every >>WHEN (ISO §2023:7.3.13.2)");
+                                        + $">>WHEN OTHER — the general format writes at most one, after every >>WHEN (ISO {EvaluateFormat(_edition)})");
                             }
                             else if (evalFrame.Phase == FramePhase.EvaluateOther)
                                 _diag.Structure($">>WHEN: follows the >>WHEN OTHER of the >>EVALUATE opened at {DescribeStart(evalFrame)} — "
-                                    + ">>WHEN OTHER is the last phrase before >>END-EVALUATE (ISO §2023:7.3.13.2)");
+                                    + $">>WHEN OTHER is the last phrase before >>END-EVALUATE (ISO {EvaluateFormat(_edition)})");
                             // c EVALUATE: record the syntactic presence of a >>WHEN / >>WHEN OTHER (independent of which
                             // branch emits) — GR4 c flags a directive containing BOTH.
                             if (isOther) evalFrame.SawWhenOther = true; else evalFrame.SawWhen = true;
@@ -532,7 +545,7 @@ public static partial class ConditionalCompilationProcessor
                         {
                             if (endFrame.Phase == FramePhase.EvaluateBeforeWhen)
                                 _diag.Structure($">>END-EVALUATE: the >>EVALUATE opened at {DescribeStart(endFrame)} has no >>WHEN — "
-                                    + "the general format writes one or more (ISO §2023:7.3.13.2)");
+                                    + $"the general format writes one or more (ISO {EvaluateFormat(_edition)})");
                             // c EVALUATE (§2023:7.3.15.4 GR4 c; E.2 item 8) — flag the directive when it carried both a >>WHEN
                             // and a >>WHEN OTHER and FLAG-14 EVALUATE was ON at the >>EVALUATE line.
                             if (endFrame.SawWhen && endFrame.SawWhenOther && endFrame.EvaluateFlagOn)
@@ -650,7 +663,8 @@ public static partial class ConditionalCompilationProcessor
                 _diag.Structure($"the >>{(open.Kind == FrameKind.If ? "IF" : "EVALUATE")} opened at {DescribeStart(open)} is not closed "
                     + $"by >>{(open.Kind == FrameKind.If ? "END-IF" : "END-EVALUATE")} in the same "
                     + (textId == 1 ? "source text" : "library text")
-                    + (open.Kind == FrameKind.If ? " (ISO §2023:7.3.16.2, §2023:7.3.16.3 SR7)" : " (ISO §2023:7.3.13.2, §2023:7.3.13.3 SR9)"));
+                    + (open.Kind == FrameKind.If ? $" (ISO {IfFormat(_edition)}, {IfRule(_edition, "SR7")})"
+                        : $" (ISO {EvaluateFormat(_edition)}, {EvaluateRule(_edition, "SR9")})"));
             }
             _currentText = outerText;
             return new MappedText(string.Join('\n', output), outputOrigins.ToArray());
@@ -669,14 +683,14 @@ public static partial class ConditionalCompilationProcessor
                 _diag.Structure($">>{word} has no open >>{opener} directive to belong to"
                     + (_stack.Count > 0 ? $" (the innermost open directive is the >>{(_stack.Peek().Kind == FrameKind.If ? "IF" : "EVALUATE")} "
                         + $"opened at {DescribeStart(_stack.Peek())})" : "")
-                    + (kind == FrameKind.If ? " (ISO §2023:7.3.16.2)" : " (ISO §2023:7.3.13.2)"));
+                    + (kind == FrameKind.If ? $" (ISO {IfFormat(_edition)})" : $" (ISO {EvaluateFormat(_edition)})"));
                 return null;
             }
             var f = _stack.Peek();
             if (f.TextId != _currentText)
                 _diag.Structure($">>{word} is written in a different library text from the >>{opener} opened at {DescribeStart(f)} — "
                     + "the phrases of one directive shall all be in the same library text or all in source text"
-                    + (kind == FrameKind.If ? " (ISO §2023:7.3.16.3 SR7)" : " (ISO §2023:7.3.13.3 SR9)"));
+                    + (kind == FrameKind.If ? $" (ISO {IfRule(_edition, "SR7")})" : $" (ISO {EvaluateRule(_edition, "SR9")})"));
             return f;
         }
 
@@ -1310,9 +1324,11 @@ public static partial class ConditionalCompilationProcessor
         public void WithinStatement(string statementKeyword, bool inPseudoText) =>
             Emit(Editions.Diagnostics.DiagnosticCatalog.DirectiveWithinTextManipulationStatement.Code,
                 $"a compiler directive is specified within a {statementKeyword} statement — the statement has no separator "
-                + "period before this line (ISO §2023:7.3.3 SR8 b)"
+                + $"period before this line ({edition.CiteRuleFrom2002("§2002:7.2.2 SR8 b", "§2023:7.3.3 SR8 b", y2014: "§2014:7.3.2 SR8 b")})"
                 + (inPseudoText
-                    ? $"; the line stands inside pseudo-text, which §2023:{(statementKeyword == "COPY" ? "7.2.3.3" : "7.2.4.3")} SR10 "
+                    ? $"; the line stands inside pseudo-text, which {(statementKeyword == "COPY"
+                        ? edition.CiteFrom2002("§2002:7.1.2.2 SR13", "§2023:7.2.3.3 SR10", y2014: "§2014:7.2.2.2 SR12")
+                        : edition.CiteFrom2002("§2002:7.1.3.2 SR11", "§2023:7.2.4.3 SR10", y2014: "§2014:7.2.3.2 SR10"))} "
                     + "also forbids: \"Compiler directive lines shall not be specified within pseudo-text-1, pseudo-text-2, "
                     + "partial-word-1, or partial-word-2\""
                     : ""));
@@ -1336,7 +1352,7 @@ public static partial class ConditionalCompilationProcessor
                 + (word == "IMP" ? " SR9" : " SR6") + ")");
 
         public void Malformed(string where, string text) => Emit(Editions.Diagnostics.DiagnosticCatalog.DirectiveExpressionViolation.Code,
-            $"{where}: malformed compile-time expression '{text}' (ISO §2023:7.3.6 / §2023:7.3.7 / §2023:7.3.8)");
+            $"{where}: malformed compile-time expression '{text}' (ISO " + edition.CiteFrom2002("§2002:7.2.5", "§2023:7.3.6", y2014: "§2014:7.3.5") + $" / " + edition.CiteFrom2002("§2002:7.2.6", "§2023:7.3.7", y2014: "§2014:7.3.6") + $" / " + edition.CiteFrom2002("§2002:7.2.7", "§2023:7.3.8", y2014: "§2014:7.3.7") + $")");
 
         /// <summary>Report the warning a frontend-inline FLAG option (b / c) draws at <paramref name="at"/>: the ONE
         /// <see cref="FlagOptions.Warning"/>, the compiler's <c>FlagConformancePass</c> reports for the bound options too.</summary>

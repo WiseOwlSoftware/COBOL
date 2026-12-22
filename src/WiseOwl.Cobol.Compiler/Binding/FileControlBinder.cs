@@ -503,7 +503,7 @@ public sealed partial class FileControlBinder
         {
             Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': a file-control COLLATING "
                 + "SEQUENCE clause is a Format-1 clause and shall be specified only for an indexed file — this "
-                + $"file is {file.OrganizationFace(Edition.Edition)} (ISO §2023:12.4.5.2 SR8)");
+                + $"file is {file.OrganizationFace(Edition.Edition)} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.2 SR9", "§2023:12.4.5.2 SR8", y2014: "§2014:12.4.4.2 SR8") + $")");
             return;
         }
 
@@ -549,32 +549,32 @@ public sealed partial class FileControlBinder
             {
                 Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
                     + $"OF {string.Join(' ', keys.Select(k => k.Operand.Written))} IS '{alphabet3.Name}' — alphabet-name-3 names no alphabet declared in SPECIAL-NAMES "
-                    + "(ISO §2023:12.4.5.7.3 SR7)");
+                    + "(ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR6", "§2023:12.4.5.7.3 SR7", y2014: "§2014:12.4.4.6.2 SR7") + ")");
                 continue;
             }
             foreach (var k in keys.Where(k => k.Key is not null).DistinctBy(k => k.Key!, ReferenceEqualityComparer.Instance))
                 if (k.Key is { } key && ItemCategory.IsAlphanumericOrNational(key.CategorySource, Edition.Edition)
-                    && SpecialNamesBinder.CollatingAlphabetFault(alphabet3, IsNationalKey(key)) is { } fault)
+                    && SpecialNamesBinder.CollatingAlphabetFault(Edition.Edition, alphabet3, IsNationalKey(key)) is { } fault)
                     Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING "
                         + $"SEQUENCE OF '{k.Operand.Written}' IS '{alphabet3.Name}' — "
                         + $"'{k.Operand.Written}' is of class "
                         + $"{(IsNationalKey(key) ? "national" : "alphanumeric")}, so alphabet-name-3 shall reference an "
                         + $"alphabet that defines {(IsNationalKey(key) ? "a national" : "an alphanumeric")} collating "
-                        + $"sequence; {fault} (ISO §2023:12.4.5.7.3 SR7)");
+                        + $"sequence; {fault} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR6", "§2023:12.4.5.7.3 SR7", y2014: "§2014:12.4.4.6.2 SR7") + $")");
         }
 
         // SR1/SR2 — the Format-1 alphabet names, screened as WRITTEN, whatever keys they end up reaching.
         if (_fileLevelAlphabets.TryGetValue(file, out var fileLevel) && fileLevel is var (alnum, nat))
         {
             using var _ = Edition.At(file.FileLevelCollatingAt);
-            if (alnum is not null && SpecialNamesBinder.CollatingAlphabetFault(alnum, national: false) is { } f1)
+            if (alnum is not null && SpecialNamesBinder.CollatingAlphabetFault(Edition.Edition, alnum, national: false) is { } f1)
                 Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
                     + $"'{alnum.Name}' — alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating "
-                    + $"sequence; {f1} (ISO §2023:12.4.5.7.3 SR1)");
-            if (nat is not null && SpecialNamesBinder.CollatingAlphabetFault(nat, national: true) is { } f2)
+                    + $"sequence; {f1} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR1", "§2023:12.4.5.7.3 SR1", y2014: "§2014:12.4.4.6.2 SR1") + $")");
+            if (nat is not null && SpecialNamesBinder.CollatingAlphabetFault(Edition.Edition, nat, national: true) is { } f2)
                 Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
                     + $"'{nat.Name}' — alphabet-name-2 shall reference an alphabet that defines a national collating "
-                    + $"sequence; {f2} (ISO §2023:12.4.5.7.3 SR2)");
+                    + $"sequence; {f2} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR2", "§2023:12.4.5.7.3 SR2", y2014: "§2014:12.4.4.6.2 SR2") + $")");
         }
 
         file.PrimeKeyCollation = ResolveKeyCollating(file, file.PrimeKey);
@@ -618,7 +618,7 @@ public sealed partial class FileControlBinder
         if (!_host.Symbols.Files.DeclaresUnresolvedKeyNamed(file, k.Operand))
             Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': COLLATING SEQUENCE OF "
                 + $"'{written}' — '{written}' is not a RECORD KEY or ALTERNATE RECORD KEY of this file "
-                + "(ISO §2023:12.4.5.7.3 SR4/SR5)");
+                + $"({Edition.Edition.CiteRuleFrom2002("§2002:12.3.4.6.2 SR4/SR5", "§2023:12.4.5.7.3 SR4/SR5", y2014: "§2014:12.4.4.6.2 SR4/SR5")})");
         return null;
     }
 
@@ -630,33 +630,21 @@ public sealed partial class FileControlBinder
     /// <para>⛔ THE ALPHABET IS PICKED BY KEY CLASS: a key that took <c>keyLevel ?? FileLevelCollating.Alnum</c> regardless would let an
     /// alphanumeric alphabet re-order — and re-judge the uniqueness of — a NATIONAL key (a spurious '22' on a
     /// legal WRITE), and <c>FOR NATIONAL IS alphabet-name-2</c> would be stored and never read, silently.</para>
-    /// <para>An ALPHANUMERIC alphabet resolves to its <see cref="AlphabetDef"/> — a literal-phrase table or, per
-    /// owner decision Q3 (determination L8), a LOCALE sequence. A NATIONAL alphabet that is the native national
-    /// sequence (NATIVE, UCS-4 — <see cref="AlphabetDef.IsIdentity"/>) resolves to native, which is exactly
-    /// GR3. One defined by literals or LOCALE is Annex A.3 item 41's processor-dependent capability, which this
-    /// implementation does not provide: it is DECLINED by name (COBOL1584), and refused rather than accepted
-    /// inert because an inert compile would order the key — and judge its uniqueness — by a different sequence
-    /// than the one written (docs/CONFORMANCE.md §2 rows 41–42).</para></summary>
+    /// <para>Either class's alphabet resolves to its <see cref="AlphabetDef"/> — a literal-phrase table or, per
+    /// owner decision Q3 (determination L8), a LOCALE sequence — which the connector compares the key's character
+    /// positions under. An alphabet that is the native sequence of its class (NATIVE, UCS-4 —
+    /// <see cref="AlphabetDef.IsIdentity"/>) resolves to native.</para></summary>
     private AlphabetDef? ResolveKeyCollating(FileModel file, RecordKey? key)
     {
         if (key is null || !ItemCategory.IsAlphanumericOrNational(key.CategorySource, Edition.Edition)) return null;   // SR2 has refused it
         bool national = IsNationalKey(key);
         CollatingAlphabet? alphabet = null;
-        var where = file.FileLevelCollatingAt;
         // GR6 — the FIRST key-level clause naming this key ITEM (operands resolved in ResolveFileCollating, never compared by spelling: a qualified operand would not name its key).
         foreach (var clause in file.KeyLevelCollating)
-            if (clause.Keys.Any(k => ReferenceEquals(k.Key, key))) { alphabet = _keyLevelAlphabets[clause]; where = clause.At; break; }
+            if (clause.Keys.Any(k => ReferenceEquals(k.Key, key))) { alphabet = _keyLevelAlphabets[clause]; break; }
         if (alphabet is null && _fileLevelAlphabets.TryGetValue(file, out var fileLevel))
             alphabet = national ? fileLevel.Nat : fileLevel.Alnum;   // GR3 / GR2
-        if (alphabet is null) return null;                                                       // GR5 / GR4
-
-        if (!national)
-            return alphabet.Alphanumeric?.NonIdentity;   // used at capture
-        using var _ = Edition.At(where);
-        if (alphabet.National is { HasCollatingSequence: true, IsIdentity: false } nd)
-            Edition.Declined(DiagnosticCatalog.FileCollatingNationalUnsupported, $"file '{file.DisplayName}': national "
-                + $"record key '{key.Face}' under COLLATING SEQUENCE '{alphabet.Name}' ({nd.Phrase})");
-        return null;
+        return (national ? alphabet?.National : alphabet?.Alphanumeric)?.NonIdentity;   // no alphabet: GR5 / GR4
     }
 
     /// <summary>Map the <c>sharingMode</c> production to the model enum. ONE mapper for BOTH of its writers —

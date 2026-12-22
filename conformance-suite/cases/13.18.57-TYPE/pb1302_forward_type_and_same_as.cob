@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1302_forward_type_and_same_as
-*> rules: [SR-13.18.58.3-2]
+*> rules: [GR-13.18.57.4-1]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified
@@ -8,8 +8,9 @@
       *> kb/Work PB1302 - each type declaration is completed as a declaration,
       *>   so a TYPE clause naming a LATER declaration, and a SAME AS naming a
       *>   later entry, expand whatever order the entries are written in.
-      *> ISO 13.18.58.3 SR2 forbids only a TYPE clause that directly or
-      *>   indirectly references the declaration it is in; none does here.
+      *> §2002:13.16.55.3 GR1 (§2023:13.18.57.4 GR1) puts the declaration in
+      *>   place of the clause, whichever is written first; only a circular
+      *>   reference has nothing to put there, and none is here.
       *> Expected: PQS/UVW.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1302FWD.

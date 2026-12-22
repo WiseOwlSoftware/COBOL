@@ -1,0 +1,5 @@
+OPEN [05][??]
+AT END
+READ [05][10]
+GROUP [abc47]
+ALLOCATED [00][05][10]

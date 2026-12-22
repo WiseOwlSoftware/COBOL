@@ -104,10 +104,14 @@ public static class CompilerDirectiveCatalog
                 : null;
         if (complaint is null) return;
 
+        // The row states COBOL-2023's citation; a row whose 2023 words COBOL-2002 does not all print states 2002's too. A
+        // 2014 message is rewritten where it is recorded (EditionInfo.CitingInForce).
+        string cited = edition.Cite(syntax.Citation2002 ?? syntax.Citation, syntax.Citation,
+            y2002: syntax.Citation2002 ?? syntax.Citation, y2014: syntax.Citation);
         sink.Report(new EditionDiagnostic(
             Diagnostics.DiagnosticCatalog.DirectiveMalformedOperand.Code, DiagnosticSeverity.Error, row.Id,
             $"{row.Display} is malformed: {complaint} — the general format admits "
-            + $"{syntax.Admissible(syntax.DirectiveName ? OperandDirectiveNames(syntax, edition) : null)} ({syntax.Citation})",
+            + $"{syntax.Admissible(syntax.DirectiveName ? OperandDirectiveNames(syntax, edition) : null)} ({cited})",
             row.Display, syntax.Citation));
     }
 

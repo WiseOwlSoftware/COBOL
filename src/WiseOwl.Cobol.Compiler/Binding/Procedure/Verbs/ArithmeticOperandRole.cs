@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -70,11 +71,11 @@ internal static class ArithmeticOperandRole
 
     /// <summary>What a non-receiving operand IS, naming the rule that bars it from the receiving role — the
     /// DESCRIPTION half only; <see cref="IsReceiver"/> has already decided.</summary>
-    internal static string Describe(ParserRuleContext operand) => operand switch
+    internal static string Describe(EditionInfo edition, ParserRuleContext operand) => operand switch
     {
-        Core.FunctionCallContext => "a function-identifier (ISO §2023:8.4.3.2.3 SR1: \"A function-identifier shall "
+        Core.FunctionCallContext => $"a function-identifier ({edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR1", "§2023:8.4.3.2.3 SR1", y2014: "§2014:8.4.2.2.2 SR1")}: \"A function-identifier shall "
             + "not be specified as a receiving operand.\")",
-        Core.InlineMethodInvocationContext => "an inline method invocation (ISO §2023:8.4.3.4.3 SR1: \"Inline method "
+        Core.InlineMethodInvocationContext => $"an inline method invocation ({edition.CiteRuleFrom2002("§2002:8.4.2.4.2 SR1", "§2023:8.4.3.4.3 SR1", y2014: "§2014:8.4.2.4.2 SR1")}: \"Inline method "
             + "invocation shall not be specified as a receiving operand.\")",
         Core.LiteralContext => "a literal",
         _ => "not a receiving identifier",

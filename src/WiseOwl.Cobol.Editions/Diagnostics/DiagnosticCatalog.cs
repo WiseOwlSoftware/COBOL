@@ -1704,9 +1704,12 @@ public static class DiagnosticCatalog
 
     public static readonly DiagnosticDescriptor ExternalTypeRule = new(
         "COBOL1558", "external-type-rule", DiagnosticSeverity.Error,
-        "An EXTERNAL type declaration is misused: a data description containing an EXTERNAL type shall be at "
-        + "level-number 1 (§2023:13.18.22.4 GR2), and an external record whose type declaration is strongly typed "
-        + "requires that type declaration to be external too (§2023:13.18.22.3 SR5).", "ISO §2023:13.18.22.3 SR5 / §2023:13.18.22.4 GR2/GR3",
+        "The EXTERNAL attribute meets a type declaration it may not. From COBOL-2023 a type declaration may be external: a "
+        + "data description containing an EXTERNAL type shall be at level-number 1 (§2023:13.18.22.4 GR2), and an "
+        + "external record whose type declaration is strongly typed requires that type declaration to be external too "
+        + "(§2023:13.18.22.3 SR5). In COBOL-2002 and COBOL-2014 the EXTERNAL clause shall not be specified for a "
+        + "strongly-typed group item at all (§2002:13.16.20.2 SR4, §2014:13.18.22.2 SR4).",
+        "ISO §2023:13.18.22.3 SR5 / §2023:13.18.22.4 GR2/GR3",
         No1985Rule: No1985Type);
 
     // ── COBOL0899 — a file record whose leaf has no byte image ────────────────────────
@@ -1857,21 +1860,9 @@ public static class DiagnosticCatalog
         + "alphabet-name-2 national (SR2), alphabet-name-3 the class of each key it names (SR7). Screened on the "
         + "clause as written, whatever keys it ends up reaching.", "ISO §2023:12.4.5.7.3 SR1/SR2/SR7",
         No1985Rule: No1985FileCollating);
-    // REFUSED, not accepted inert: the band's axis (EditionContext.Declined) is whether an inert
-    // reading exists, and ignoring the alphabet would order the key — and judge its uniqueness (§2023:12.4.5.12.4 GR1)
-    // — by the native national sequence instead of the one written, which is a different ANSWER. The descriptor
-    // said Warning "orders natively" while its only site raised an Error; the site now asks Declined, and the
-    // severity lives here.
-    public static readonly DiagnosticDescriptor FileCollatingNationalUnsupported = new(
-        "COBOL1584", "file-collating-national-unsupported", DiagnosticSeverity.Error,
-        "a national collating sequence defined by literals or by the LOCALE phrase, applied to a national record "
-        + "key of an indexed file (ISO §2023:12.4.5.7.4 GR3/GR6), is a processor-dependent capability (§2023:4.2.6; Annex "
-        + "A.3 item 41) that this implementation does not provide. The clause is REFUSED rather than accepted "
-        + "inert, because an inert compile would order the key and judge its uniqueness by the native national "
-        + "sequence instead of the one written. A NATIVE or UCS-4 national alphabet, and every alphanumeric "
-        + "alphabet on an alphanumeric key, is supported. See the conformance statement, section 2 rows 41-42.",
-        "ISO §2023:4.2.6 ¶3 / Annex A.3 item 41 / §2023:12.4.5.7.4", RecognizedNotImplemented, Annex: DeclinedAnnex.A3,
-        No1985Rule: No1985National);
+    // ⛔ COBOL1584 ("file-collating-national-unsupported") is RETIRED — NEVER REALLOCATE IT. It refused a national collating
+    //    sequence defined by literals or by LOCALE on a national record key (Annex A.3 item 41); the indexed organization
+    //    orders a national key by it at every edition that has the clause (docs/FILES_DESIGN.md).
     public static readonly DiagnosticDescriptor DefineNoOverrideRedefinition = new(
         "COBOL1618", "define-no-override-redefinition", DiagnosticSeverity.Error,
         "A >>DEFINE directive redefines a compilation variable to a different value without the OVERRIDE phrase "
@@ -4198,11 +4189,10 @@ public static class DiagnosticCatalog
     //      the obligation; the descriptor's `Annex` datum names the licence, and `PostureClause` derives the § from it so
     //      that no site writes the clause by hand.
     //
-    //    • REFUSE (Error) — COBOL1560 / 1584 / 1705 / 1706 / 1707. These facilities are NOT additive:
+    //    • REFUSE (Error) — COBOL1560 / 1705 / 1706 / 1707. These facilities are NOT additive:
     //      compiled inert they change the ANSWER (which bytes reach the medium; which record description entry
     //      is selected; a whole-record-area write standing in for a §2023:14.9.51.4 GR8 implicit record; a screen
-    //      ACCEPT re-read as the device format, which transfers the wrong data; a national key ordered by a
-    //      sequence other than the one written). A.4.1's first sentence is the licence to refuse an OPTIONAL element: "An
+    //      ACCEPT re-read as the device format, which transfers the wrong data). A.4.1's first sentence is the licence to refuse an OPTIONAL element: "An
     //      implementation shall accept the syntax and provide the functionality for an optional element only
     //      when support for that language element is claimed by the implementor."
     //      Unclaimed ⇒ the syntax is not accepted. The strictness axis does NOT move these: --permissive is
@@ -4213,11 +4203,9 @@ public static class DiagnosticCatalog
     //      ELEMENT. Not every REFUSE row is Annex A.4 and not every
     //      ACCEPT-INERT row is Annex A.3, so neither this header nor EditionContext.Declined may write that coincidence
     //      down as if it were the rule ("an Annex A.3 processor-dependent facility is accepted-and-warned while
-    //      an Annex A.4 optional module is refused"). COBOL1584 is an **A.3** element (item 41, a national
-    //      key collating sequence defined by literals or LOCALE) that must be REFUSED, because accepted inert it
-    //      orders the key — and judges its uniqueness — by a sequence other than the one written, which is a
-    //      wrong answer and not an absent facility. (COBOL1954, the A.3 item 40 SOURCE phrase that first
-    //      proved the rule, is retired: kb/Work PB1099 provides it.) §2023:4.2.6 ¶3 licenses exactly that in its own closing sentence: "The implementor is
+    //      an Annex A.4 optional module is refused"). ARITHMETIC IS STANDARD-BINARY
+    //      (COBOL0806) is an **A.3** element (item 2) that must be REFUSED, because accepted inert it computes by
+    //      another arithmetic than the one written, which is a wrong answer and not an absent facility. §2023:4.2.6 ¶3 licenses exactly that in its own closing sentence: "The implementor is
     //      not required to produce executable code when unsupported processor-dependent language elements are
     //      used." The annex still decides the POSTURE CLAUSE the message cites (DiagnosticDescriptor.Annex →
     //      PostureClause: §2023:4.2.6 for A.3, §2023:4.2.7 for A.4); it does not decide the severity.
@@ -4290,6 +4278,18 @@ public static class DiagnosticCatalog
         + "value changes. See the conformance statement, section 2 row 26.",
         "ISO §2023:4.2.6 ¶3 / Annex A.3 item 26 / §2023:12.4.5.11.4 GR2", RecognizedNotImplemented,
         Annex: DeclinedAnnex.A3,
+        Title2002: "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2002:12.3.4.11) is a processor-dependent element "
+            + "(§2002:3.1.5; §2002:B.3 item 10) whose §2002:12.3.4.11.3 GR2 medium is a tape drive, and WiseOwl COBOL provides "
+            + "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the "
+            + "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL), and §2002:12.3.4.11.3 GR1 keeps that "
+            + "method out of the record area and the record size, so no program-visible value changes. See the "
+            + "conformance statement, section 2 row 26.",
+        Title2014: "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2014:12.4.4.10) is a processor-dependent element "
+            + "(§2014:3.2.5; §2014:A.3 item 20) whose §2014:12.4.4.10.3 GR2 medium is a tape drive, and WiseOwl COBOL provides "
+            + "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the "
+            + "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL), and §2014:12.4.4.10.3 GR1 keeps that "
+            + "method out of the record area and the record size, so no program-visible value changes. See the "
+            + "conformance statement, section 2 row 26.",
         Title1985: "the STANDARD-1 phrase of the RECORD DELIMITER clause (§1985:VII.2.8) is a hardware dependent "
         + "language element (§1985:I.1.5.2.5.1; §1985:C.3 item 6, \"dependent upon a reel type of device\") whose "
         + "§1985:VII.2.8.3 SR2 medium is a magnetic tape file, and WiseOwl COBOL provides no reel device. The phrase is "
@@ -6567,7 +6567,7 @@ public static class DiagnosticCatalog
 
     /// <summary>A data description entry specifies USAGE MESSAGE-TAG together with another USAGE clause.
     /// §2023:13.18.60.3 SR21: "If MESSAGE-TAG is specified, no other usage clauses shall be specified in the data
-    /// description entry." It is raised at every edition that has MESSAGE-TAG.</summary>
+    /// description entry." Below the edition that has MESSAGE-TAG the edition gate (COBOL0900) refuses the word instead.</summary>
     public static readonly DiagnosticDescriptor MessageTagUsageExclusive = new(
         "COBOL2158", "message-tag-usage-exclusive", DiagnosticSeverity.Error,
         "USAGE MESSAGE-TAG is specified with another USAGE clause in the same data description entry.",
@@ -7993,8 +7993,9 @@ public static class DiagnosticCatalog
         "The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (ISO §2023:12.4.5.8.3): SR1 — it "
         + "shall not be subject to any OCCURS clauses; SR2 — it shall reference a two-character data item of the "
         + "category alphanumeric, defined in the working-storage, local-storage, or linkage section; SR3 — it shall "
-        + "not reference a dynamic-length elementary item or a variable-length group; SR4 — it shall not be subject "
-        + "to a BASED clause. The site names the rule it caught.",
+        + "not reference a dynamic-length elementary item or a variable-length group (from COBOL-2014); SR4 — it shall "
+        + "not be subject to a BASED clause (from COBOL-2023: COBOL-2002 and COBOL-2014 have no such rule, and the "
+        + "status goes to the item the address refers to). The site names the rule it caught.",
         "ISO §2023:12.4.5.8.3",
         Rule1985: "§1985:IV.4.3.8.2.3 SR4 / §1985:VII.2.5.3 SR2");
 
@@ -10190,7 +10191,9 @@ public static class DiagnosticCatalog
         "COBOL1530", "type-declaration-self-reference", DiagnosticSeverity.Error,
         "A type declaration references itself, directly or indirectly. §2023:13.18.58.3 SR2: \"The description of the subject "
         + "of the entry, including its subordinate items, shall not contain a TYPE clause that directly or indirectly "
-        + "references this type definition.\"",
+        + "references this type definition.\" COBOL-2002 has no such syntax rule; its general rule of the type name "
+        + "(§2002:13.16.55.3 GR1) leaves the declaration without a description, and its NOTE says the rules prohibit the "
+        + "circular reference.",
         "ISO §2023:13.18.58.3 SR2",
         No1985Rule: No1985Type);
 

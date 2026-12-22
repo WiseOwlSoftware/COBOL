@@ -37,7 +37,7 @@ public static class ActivationMatch
     [GeneratedCodeCallable]
     public static bool Matches(ActivationDescription argument, object? value, ActivationDescription formal,
         CobolObject receiver) =>
-        MatchViolation(argument, formal) is null
+        MatchViolation(argument, formal, ConformanceClauses.Iso2023) is null
         && (argument.Shape is ActivationShape.Omitted
             || formal is not { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass }
             || ActiveClassValueMatches(value, formal.Factory, receiver));
@@ -54,7 +54,7 @@ public static class ActivationMatch
     /// through §2023:14.8.2.3.2 "Additionally" d) / e) (docs/CONFORMANCE.md D-RM1 b)): an ANY LENGTH formal's length is
     /// considered to match the argument's, so the argument is compared as if it too were described with ANY LENGTH
     /// (<see cref="ActivationDescription.AnyLengthClauses"/>), and an ANY LENGTH argument needs an ANY LENGTH formal.</para></summary>
-    public static string? MatchViolation(ActivationDescription argument, ActivationDescription formal)
+    public static string? MatchViolation(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses)
     {
         // 3 a) "is specified with the BY REFERENCE phrase" — a BY VALUE formal never matches.
         if (formal.ByValue)
@@ -86,7 +86,7 @@ public static class ActivationMatch
             ? null
             : $"the argument ({argument}) and the formal parameter ({formal}) are not described with the same ALIGNED, "
               + "ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses (ISO §2023:9.3.6 "
-              + "match rule 3 e))" + ActivationClauses.ClauseDifference(argument, formal, ConformanceClauses.Iso2023);
+              + "match rule 3 e))" + ActivationClauses.ClauseDifference(argument, formal, clauses);
     }
 
     /// <summary>⛔ THE TYPED LANE'S RUN-TIME ANSWER TO A STATIC NON-MATCH (kb/Work PB7491): an INVOKE whose arguments conform to the method the

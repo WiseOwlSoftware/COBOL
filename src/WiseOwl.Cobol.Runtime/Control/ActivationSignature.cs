@@ -52,13 +52,13 @@ public static class ActivationSignature
     /// (<see cref="ActivationClauses.MaySet"/>), never this one's.</item>
     /// </list></summary>
     public static string? SignatureDifference(ActivationDescription first, ActivationDescription second,
-        string firstRole = "item", string secondRole = "corresponding item")
+        ConformanceClauses clauses, string firstRole = "item", string secondRole = "corresponding item")
     {
         string Both() => $"the {firstRole} ({first}) and the {secondRole} ({second})";
         if (first.Shape is ActivationShape.ObjectReference || second.Shape is ActivationShape.ObjectReference)
         {
             if (first.Shape is not ActivationShape.ObjectReference || second.Shape is not ActivationShape.ObjectReference)
-                return $"{Both()} are not both object references (ISO §2023:9.3.8.2.3 rules 2 / 3)";
+                return $"{Both()} are not both object references (ISO {clauses.InterfaceConformance} rules 2 / 3)";
             // A parameter-name of the skeleton bound as itself opposite another name, agreeing on every other axis: the
             // two are the same description in an expansion whose actual IS that name, and in no other — each
             // expansion's question (§2023:9.3.8.2.4), so the skeleton admits it.
@@ -67,7 +67,7 @@ public static class ActivationSignature
                    && ActivationClauses.SameObjectReferenceDescription(first, second)
                 ? null
                 : $"{Both()} are not described with the same object-reference phrases — the same kind, the same "
-                  + "class-name or interface-name, and the same FACTORY and ONLY phrases (ISO §2023:9.3.8.2.3 rule 2)";
+                  + "class-name or interface-name, and the same FACTORY and ONLY phrases (ISO " + clauses.InterfaceConformance + " rule 2)";
         }
         // Both strongly typed: a weakly-typed group's description carries its type identity too, and below COBOL-2023 it can
         // equal a strong one's (§2002:8.5.3 p6), but a strong and a weak group are never the same DESCRIPTION.
@@ -76,13 +76,14 @@ public static class ActivationSignature
                    && string.Equals(first.StrongType, second.StrongType, StringComparison.Ordinal)
                 ? null
                 : $"{Both()} are not of the same type — a strongly-typed group item is the same description only as a "
-                  + "strongly-typed group item of an equivalent type declaration (ISO §2023:9.3.8.2.3 GR7; §2023:8.5.3.1)";
+                  + $"strongly-typed group item of an equivalent type declaration (ISO {clauses.InterfaceStrongTypeRule}; "
+                  + $"{clauses.TypeEquivalence})";
         if (first.Shape is ActivationShape.VariableLengthGroup || second.Shape is ActivationShape.VariableLengthGroup)
         {
             if (first.Shape is not ActivationShape.VariableLengthGroup || second.Shape is not ActivationShape.VariableLengthGroup)
                 return $"{Both()}: one is a variable-length group and the other is not, and a variable-length group's "
-                    + "matching information is part of the method resolution signature (ISO §2023:9.3.5.3 GR7)";
-            if (ActivationClauses.VariableLengthViolation(first, second, firstRole, secondRole, ConformanceClauses.Iso2023) is { } vlWhy) return vlWhy;
+                    + $"matching information is part of the method resolution signature (ISO {clauses.VariableLengthSignature})";
+            if (ActivationClauses.VariableLengthViolation(first, second, firstRole, secondRole, clauses) is { } vlWhy) return vlWhy;
             int firstLength = ActivationClauses.AtomsOf(first).Sum(a => a.Chars),
                 secondLength = ActivationClauses.AtomsOf(second).Sum(a => a.Chars);
             return firstLength == secondLength ? null
@@ -95,15 +96,15 @@ public static class ActivationSignature
                     : $"{Both()} are groups of different lengths"
                 : $"{Both()}: a group carries none of the ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, "
                   + "PICTURE, SIGN and USAGE clauses an elementary item is described with, so the two are not described "
-                  + "the same (ISO §2023:9.3.8.2.3 rules 3 / 6)";
+                  + $"the same (ISO {clauses.InterfaceConformance} rules 3 / 6)";
         // Rules 3 / 6 ask "the same ... USAGE clauses", and a class pointer's USAGE clause carries its TO phrase, compared
         // by what it NAMES (Clauses) as the activation rules' clause identity compares it (§2023:9.3.6 3 e, §2023:14.8.3.3),
         // for every asker, the prototype signature graph included.
         return first.AnyLength == second.AnyLength && ActivationClauses.SameElementaryClauses(first, second)
             ? null
             : $"{Both()} are not described with the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, "
-              + "PICTURE, SIGN and USAGE clauses (ISO §2023:9.3.8.2.3 rules 3 / 6)"
-              + ActivationClauses.ClauseDifference(first, second, ConformanceClauses.Iso2023, firstRole, secondRole);
+              + $"PICTURE, SIGN and USAGE clauses (ISO {clauses.InterfaceConformance} rules 3 / 6)"
+              + ActivationClauses.ClauseDifference(first, second, clauses, firstRole, secondRole);
     }
 
     /// <summary>True when the identity of two object-reference descriptions differs between the expansions of the

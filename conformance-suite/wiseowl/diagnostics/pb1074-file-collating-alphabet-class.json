@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "§2023:12.4.5.7.3 SR"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "alphabet-name-3 shall reference an alphabet that defines a national collating sequence"}

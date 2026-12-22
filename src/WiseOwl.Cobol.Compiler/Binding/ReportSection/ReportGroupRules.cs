@@ -234,9 +234,9 @@ internal static class ReportGroupRules
                 + $"({edition.CiteRuleByChain("§2023:13.18.16.3 SR5", y2002: "§2002:13.16.15.2 SR5", y2014: "§2014:13.18.16.2 SR5")})");
         if (item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
             return (DiagnosticCatalog.ReportControlOperandShape,
-                "is a variable-length group (ISO §2023:8.5.1.12.1 — a dynamic-length elementary item or a "
+                "is a variable-length group (ISO " + edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1") + " — a dynamic-length elementary item or a "
                 + "dynamic-capacity table is subordinate to it): data-name-1 shall not reference a "
-                + "variable-length group (ISO §2023:13.18.16.3 SR7)");
+                + "variable-length group (ISO " + edition.CiteFrom2014("§2014:13.18.16.2 SR7", "§2023:13.18.16.3 SR7") + ")");
         // §2023:13.18.60.3 SR10 closes the set of contexts in which an index data item may be referenced EXPLICITLY,
         // and §2023:8.4.5 makes a data-division clause naming a data item exactly such an explicit reference: "a
         // specification in the environment or data division may specify the name of a data item as an explicit
@@ -249,8 +249,8 @@ internal static class ReportGroupRules
                 "is an index data item: an index data item may be referenced explicitly only in a SEARCH or SET "
                 + "statement, a relation condition, an intrinsic function argument, an inline method invocation "
                 + "argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or "
-                + "INVOKE statement (ISO §2023:13.18.60.3 SR10; a CONTROL clause naming it is an explicit reference, "
-                + "§2023:8.4.5)");
+                + "INVOKE statement (ISO " + edition.CiteFrom2002("§2002:13.16.58.2 SR9", "§2023:13.18.60.3 SR10", y2014: "§2014:13.18.60.2 SR10") + "; a CONTROL clause naming it is an explicit reference, "
+                + "" + edition.CiteFrom2002("§2002:8.4.4", "§2023:8.4.5", y2014: "§2014:8.4.4") + ")");
         return null;
     }
 }

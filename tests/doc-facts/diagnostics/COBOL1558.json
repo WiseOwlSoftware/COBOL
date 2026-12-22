@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "external-type-rule",
       "severity": "error",
-      "title": "An EXTERNAL type declaration is misused: a data description containing an EXTERNAL type shall be at level-number 1 (§2023:13.18.22.4 GR2), and an external record whose type declaration is strongly typed requires that type declaration to be external too (§2023:13.18.22.3 SR5).",
+      "title": "The EXTERNAL attribute meets a type declaration it may not. From COBOL-2023 a type declaration may be external: a data description containing an EXTERNAL type shall be at level-number 1 (§2023:13.18.22.4 GR2), and an external record whose type declaration is strongly typed requires that type declaration to be external too (§2023:13.18.22.3 SR5). In COBOL-2002 and COBOL-2014 the EXTERNAL clause shall not be specified for a strongly-typed group item at all (§2002:13.16.20.2 SR4, §2014:13.18.22.2 SR4).",
       "rule": "ISO §2023:13.18.22.3 SR5 / §2023:13.18.22.4 GR2/GR3",
       "no1985Rule": "Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }

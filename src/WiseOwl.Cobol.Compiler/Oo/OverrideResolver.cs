@@ -71,7 +71,7 @@ internal static class OverrideResolver
                         $"class '{sym.DisplayName}'{(factory ? " (FACTORY)" : "")}: property subject '{accessor.PropertyName}': "
                         + $"superclass '{b.DisplayName}' already defines a property of that name; the data-name for the subject "
                         + "of the entry shall not be the same as a property-name defined in a superclass "
-                        + "(ISO §2023:13.18.42.3 SR4)");
+                        + $"({edition.Edition.CiteRuleFrom2002("§2002:13.16.40.2 SR4", "§2023:13.18.42.3 SR4", y2014: "§2014:13.18.42.2 SR4")})");
                     break;
                 }
         }
@@ -103,14 +103,17 @@ internal static class OverrideResolver
             if (!m.HasOverride)
                 edition.Removed(DiagnosticCatalog.RedefinitionWithoutOverride.Code,
                     $"class '{sym.DisplayName}': {kind}method '{m.SourceName}' redefines a method inherited from "
-                    + $"'{baseM.Owner.DisplayName}' without the OVERRIDE attribute (ISO §2023:11.7.3 SR4a — an "
-                    + "inherited method may be redefined only with OVERRIDE; add OVERRIDE to the "
-                    + "METHOD-ID paragraph)");
+                    + $"'{baseM.Owner.DisplayName}' without the OVERRIDE attribute ("
+                    + edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR4a", "§2023:11.7.3 SR4a", y2014: "§2014:11.7.2 SR4a")
+                    + " — an inherited method may be redefined only with OVERRIDE; add OVERRIDE to the METHOD-ID paragraph)");
             if (baseM.IsFinal)
                 edition.Error(DiagnosticCatalog.FinalMethodOverridden,
                     $"class '{sym.DisplayName}': {kind}method '{m.SourceName}' overrides '{baseM.Owner.DisplayName}'."
                     + $"'{baseM.SourceName}', which is declared FINAL — a FINAL method shall not be "
-                    + "overridden (ISO §2023:11.7.3 SR3 / §2023:11.7.4 GR3)");
+                    + "overridden ("
+                    + edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR3 / §2002:11.6.3 GR3", "§2023:11.7.3 SR3 / §2023:11.7.4 GR3",
+                        y2014: "§2014:11.7.2 SR3 / §2014:11.7.3 GR3")
+                    + ")");
             m.OverrideOf = baseM;
         }
     }

@@ -207,8 +207,6 @@ item, and a documentation audit (`scripts/doc_audits.py`, `scripts/docchecks/reg
   act as on a file that is not on a unit, and report I-O status '07'.
 - CODE-SET (A.3 item 27) converts the identity code sets and EBCDIC; an alphabet no device encodes (a literal-phrase
   alphabet, or UTF-8 or UCS-4 as the medium's encoding) is refused (COBOL1672).
-- A file's COLLATING SEQUENCE clause (A.3 items 41–42) orders an alphanumeric record key by any alphabet, LOCALE
-  included; a national alphabet defined by literals or by LOCALE, on a national record key, is refused (COBOL1584).
 - Of the object-orientation optional items (A.4.10), method overloading (COBOL0822, and so the parametric
   polymorphism of A.3 item 45) is refused; multiple class inheritance (an imported class is copied only from a module compiled with
   `--repository-definitions on`, COBOL9467) and

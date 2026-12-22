@@ -192,7 +192,7 @@ public sealed partial class FileControlBinder
     /// <item>SR1 — <i>"Data-name-1 shall not be subject to any OCCURS clauses"</i>: <see cref="RecordLayout.IsSubjectToOccurs"/>,
     /// the reader §2023:13.18.34.3 SR1 and the key clauses' SR1 share.</item>
     /// <item>SR4 — <i>"shall not be subject to a BASED clause in its data description"</i>: the item or a group it is
-    /// subordinate to is BASED.</item>
+    /// subordinate to is BASED. The rule begins in COBOL-2023.</item>
     /// <item>SR3 — <i>"shall not reference a dynamic-length elementary item or a variable-length group"</i> (the one
     /// screen of that pair, <see cref="VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup"/>).</item>
     /// <item>SR2 — <i>"a two-character data item of the category alphanumeric, defined in the working-storage,
@@ -221,10 +221,12 @@ public sealed partial class FileControlBinder
                       + "(ISO §2023:12.4.5.8.3 SR1)",
                     // Not reached at 2002, which admits the subscript (SubscriptedClauseOperand.FileStatus).
                     y2002: FileStatusUnsubscripted2014, y2014: FileStatusUnsubscripted2014)
-            : SubjectToBased(item)
+            // §2023:12.4.5.8.3 SR4 is new in 2023: §2002:12.3.4.7.2 (SR1, SR2) and §2014:12.4.4.7.2 (SR1 to SR3) let a based item, or an
+            // item of a based group, hold the status, and the store goes to the item its address refers to (§2002:13.16.5.3 GR1).
+            : SubjectToBased(item) && Edition.Edition.Has(2023)
                 ? "is subject to a BASED clause; data-name-1 shall not be subject to a BASED clause in its data "
                   + "description (ISO §2023:12.4.5.8.3 SR4)"
-            : VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item) is { } variableShape
+            : VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, Edition.Edition) is { } variableShape
                 ? $"is {variableShape}; data-name-1 shall not reference a dynamic-length elementary item or a "
                   + "variable-length group (ISO §2023:12.4.5.8.3 SR3)"
             : FileStatusShapeFault(item) is { } shape
@@ -246,7 +248,7 @@ public sealed partial class FileControlBinder
     /// <summary>Which conjunct of §2023:12.4.5.8.3 SR2 the FILE STATUS item breaks, as the phrase the diagnostic prints;
     /// null when it satisfies all three (category, size, section) — asked in the rule's own word order.</summary>
     private string? FileStatusShapeFault(DataItem item) =>
-        !ItemCategory.IsAlphanumeric(item, Edition.Edition) ? $"{ItemCategory.Face(item)}, not of the category alphanumeric"
+        !ItemCategory.IsAlphanumeric(item, Edition.Edition) ? $"{ItemCategory.Face(item, Edition.Edition)}, not of the category alphanumeric"
         : DataItem.HasOdoOnOrBeneath(item) ? "a group whose size an OCCURS DEPENDING ON clause varies, not a two-character data item"
         : item.ByteWidth != 2 ? $"{item.ByteWidth} character position{(item.ByteWidth == 1 ? "" : "s")} long, not a two-character data item"
         : item.Section is { } s and not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage)
@@ -381,7 +383,7 @@ public sealed partial class FileControlBinder
                           + "(ISO §2023:13.18.34.3 SR1)",
                         // Not reached at 2002, which admits the subscript (SubscriptedClauseOperand.Linage).
                         y2002: LinageUnsubscripted2014(name), y2014: LinageUnsubscripted2014(name)));
-            else if (LinageOperandShapeFault(item) is { } fault)
+            else if (LinageOperandShapeFault(item, Edition.Edition) is { } fault)
                 Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,
                     $"LINAGE clause operand '{name}' is {fault}; data-name-1, data-name-2, data-name-3, and "
                     + "data-name-4 shall reference elementary unsigned numeric integer data items "
@@ -400,9 +402,9 @@ public sealed partial class FileControlBinder
     /// <summary>Which conjunct of §2023:13.18.34.3 SR2 — "elementary unsigned numeric integer" — the item breaks, as
     /// the phrase the diagnostic prints; null when it satisfies all four. Asked in the rule's own word order so
     /// the FIRST failing word is the one named.</summary>
-    private static string? LinageOperandShapeFault(DataItem item) =>
+    private static string? LinageOperandShapeFault(DataItem item, EditionInfo edition) =>
         item.IsGroup ? "a group item, not an elementary item"
-        : item.Pic is not { Category: PicCategory.Numeric } pic ? $"{ItemCategory.Face(item)}, not a numeric data item"
+        : item.Pic is not { Category: PicCategory.Numeric } pic ? $"{ItemCategory.Face(item, edition)}, not a numeric data item"
         : pic.Usage is Usage.Index ? "an index data item (class index), not a numeric data item"
         : !pic.IsIntegerDescription
             ? (pic.IsFloat ? "a floating-point numeric data item, not an integer data item"
@@ -447,7 +449,7 @@ public sealed partial class FileControlBinder
         {
             Edition.Error(DiagnosticCatalog.AssignUsingNotAlphanumeric,
                 $"file '{file.SelectName}': ASSIGN … USING '{dynName}' shall reference an alphanumeric data item "
-                + (item is null ? "and no such data item is described" : $"— '{dynName}' is {ItemCategory.Face(item)}")
+                + (item is null ? "and no such data item is described" : $"— '{dynName}' is {ItemCategory.Face(item, Edition.Edition)}")
                 + $" ({AssignUsingRule})");
             return;
         }
