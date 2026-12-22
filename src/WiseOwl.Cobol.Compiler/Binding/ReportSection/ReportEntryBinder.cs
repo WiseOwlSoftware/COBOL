@@ -329,6 +329,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 }
             }
 
+            ScreenSubscriptsRequired(ownOccurs, columns.Count, model, entryName, st);
+
             // GROUP INDICATE shall not share an entry with PRESENT WHEN (ISO §2023:13.15.3 SR17 — GROUP INDICATE IS
             // a fixed-condition PRESENT WHEN, §2023:13.18.28.4 GR1).
             if (groupIndicate && ownCond is not null)
@@ -681,6 +683,19 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         // §2023:13.18.35.4 GR9's equivalence, written as the spec writes it: a simple OCCURS of `ops` repetitions on
         // the VERTICAL axis. No STEP — GR9's "unequal vertical intervals" ARE the several LINE operands.
         return new ReportOccursSpec(0, ops, null, null) { Axis = ReportRepetitionAxis.Vertical, FromMultipleLine = true };
+    }
+
+    /// <summary>§2023:13.18.38.3 SR10 (FORMATS 1 AND 3): an OCCURS clause may be subordinate to an entry with another "as long as the number of
+    /// subscripts required does not exceed seven". Asked of the entry being bound, by the count its sum counters are subscripted with
+    /// (<see cref="ReportEntryFamily.LevelsOf"/>), and reported at the entry whose own OCCURS, multiple LINE or multiple COLUMN clause makes the eighth level.
+    /// COBOL-85's report group description entries have no such clause, which the edition gate reports.</summary>
+    private void ScreenSubscriptsRequired(ReportOccursSpec? ownOccurs, int columns, ReportModel model, string? entryName, ReportGroupBuild st)
+    {
+        if (Edition.DialectLevel < 2002 || (ownOccurs is null && columns <= 1)) return;
+        if (!SubscriptLimit.FirstBeyond(ReportEntryFamily.LevelsOf(st.Repetitions.Select(f => f.Spec), columns).Count)) return;
+        Edition.Error(DiagnosticCatalog.TableNestingTooDeep, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}': the entry repeats within "
+            + "seven other levels of repetition (OCCURS, multiple LINE and multiple COLUMN clauses), so a reference to an item it describes needs eight subscripts, and "
+            + SubscriptLimit.Rule(Edition.Edition));
     }
 
     /// <summary>The operand count of this entry's MULTIPLE LINE clause (ISO §2023:13.18.35.3 SR10) with SR10 a/b/c
