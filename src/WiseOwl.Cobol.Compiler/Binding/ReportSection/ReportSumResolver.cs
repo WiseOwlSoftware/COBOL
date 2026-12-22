@@ -82,15 +82,15 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // is SR6's — does any identifier in it name a report-section item?
         if (addend.IsExpression)
         {
-            if (_names.ReportSectionNameIn(addend.Ctx) is { } rsName)
+            if (_names.ReportSectionNameIn(addend.Ctx, varyingOf: model) is { } rsName)
             {
                 Edition.Error(DiagnosticCatalog.ReportExpressionOperandSection, $"RD '{model.DisplayName}': SUM addend "
                     + $"'{addend.Written}' contains '{rsName}', which names a report section item. If the addend "
                     + "is arithmetic-expression-1, any identifiers it contains may reference entries in any "
-                    + "section of the data division OTHER THAN the report section (ISO "
+                    + "section of the data division OTHER THAN the report section ("
                     // COBOL-85's SUM addend is identifier-1 alone (§1985:XIII.3.19.2): an arithmetic-expression addend is a 2002 form
                     // (report-sum-forms-2002, gated at 85), so its rule says so the edition gate's way.
-                    + "§2023:13.18.54.3 SR6" + NotInCobol85("an arithmetic-expression addend of the SUM clause") + ").");
+                    + Edition.Edition.CiteRuleFrom2002("§2002:13.16.52.2 SR5", "§2023:13.18.54.3 SR6", y2014: "§2014:13.18.54.2 SR6") + NotInCobol85("an arithmetic-expression addend of the SUM clause") + ").");
                 return;
             }
             addend.Rejected = false;

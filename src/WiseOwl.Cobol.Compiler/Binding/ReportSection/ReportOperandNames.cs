@@ -44,14 +44,17 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
     /// reference entries in any section of the data division other than the report section." Nothing of the
     /// report section is admitted — not a sum counter, and (by §2023:8.4.3.15.3 SR1, "In the report section,
     /// PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause") not a report counter either.
-    /// Pass <paramref name="countersOf"/> = null.</item>
+    /// Nor is the data-name-1 of a VARYING clause, which an entry of the report section defines (§2023:13.18.64.3 SR2).
+    /// Pass <paramref name="countersOf"/> = null and the report as <paramref name="varyingOf"/>.</item>
     /// <item>SOURCE, ISO §2023:13.18.53.3 SR4: "If identifier-1 specifies a report section item, it shall be a report
     /// counter identifier or a sum counter defined in the current report. This same Syntax rule applies to any
     /// identifier appearing in arithmetic-expression-1." Pass the CURRENT report.</item>
     /// </list>
     /// Returns the first offending identifier as written, or null when every identifier is admissible.</summary>
-    internal string? ReportSectionNameIn(Antlr4.Runtime.Tree.IParseTree node, ReportModel? countersOf = null)
+    internal string? ReportSectionNameIn(Antlr4.Runtime.Tree.IParseTree node, ReportModel? countersOf = null, ReportModel? varyingOf = null)
     {
+        bool isReportItem(string word) => IsReportSectionOnlyName(word)
+            || varyingOf is not null && varyingOf.VaryingNames.Contains(word, StringComparer.OrdinalIgnoreCase);
         // A subscript list's names are read by SubscriptWordsOfReference below, which leaves §2023:8.4.2.3.3 SR8's counters
         // to ScreenReportSubscripts; walking into the list as well would judge a counter subscript a second time.
         if (node is Core.SubscriptPartContext) return null;
@@ -68,7 +71,7 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
                 if (countersOf is null) return WrittenSource.Of(dref);
                 return null;
             }
-            if (dref.cobolWord()?.GetText() is { } w && IsReportSectionOnlyName(w))
+            if (dref.cobolWord()?.GetText() is { } w && isReportItem(w))
             {
                 // A sum counter of the CURRENT report is SR4's other admitted report-section item.
                 // A counter the written qualifiers reach in ANOTHER report only (SC OF R2) is no counter "defined in the current
@@ -84,13 +87,13 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
             // counter register — those are §2023:8.4.2.3.3 SR8's, said once by ScreenReportSubscripts — is a report section
             // name like any other.
             foreach (var subscripted in SubscriptWordsOfReference(dref))
-                if (!IsReportSubscriptCounter(subscripted) && IsReportSectionOnlyName(subscripted)) return subscripted;
+                if (!IsReportSubscriptCounter(subscripted) && isReportItem(subscripted)) return subscripted;
             for (int i = 0; i < dref.ChildCount; i++)
-                if (ReportSectionNameIn(dref.GetChild(i), countersOf) is { } inner) return inner;
+                if (ReportSectionNameIn(dref.GetChild(i), countersOf, varyingOf) is { } inner) return inner;
             return null;
         }
         for (int i = 0; i < node.ChildCount; i++)
-            if (ReportSectionNameIn(node.GetChild(i), countersOf) is { } bad) return bad;
+            if (ReportSectionNameIn(node.GetChild(i), countersOf, varyingOf) is { } bad) return bad;
         return null;
     }
 
