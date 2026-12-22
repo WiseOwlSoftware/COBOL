@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.2-3",
+ "rule-digest": "e2a346da2d92",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallArgumentNodes.cs#ComputeSender; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#FloatContent; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#Sending; src/WiseOwl.Cobol.Lowering/Emit/SendingRef.cs#FloatChecked",
+ "test-ref": "conformance:cases/14.6.13.2-Incompatible-data/pb7942_not_finite_argument; conformance:cases/14.6.13.2-Incompatible-data/pb7742_standard_usage_nan_is_not_finite; conformance:cases/14.6.13.2-Incompatible-data/pb8081_sort_key_not_finite",
+ "notes": "§2014:14.6.12.2 GR3. kb/Work PB7942: a NaN or an infinity passed BY CONTENT or BY VALUE sets the condition, of the usage of the formal or not, on CALL AS NESTED and INVOKE: the exemption is a MOVE statement's and the argument is a COMPUTE's (pb7942_not_finite_argument; MOVE of one usage and BY REFERENCE raise nothing). An arithmetic operand (quiet and signaling NaN, infinity): pb7742_standard_usage_nan_is_not_finite. The keys of a SORT: pb8081_sort_key_not_finite. The class and sign conditions' exemptions: l1c08_data_not_finite_standard_float, a witness of the 2023 row. VALIDATE is not supported (PB283)."
+}

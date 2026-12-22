@@ -539,8 +539,8 @@ numeric-LITERAL arms take that one store (`OoStatements.MethodNumericContent` fo
 unsigned-wide lane included. Witnessed per edition by `{2002,2014,2023}/pb640_call_argument_landing_checked` and
 `{2002,2014,2023}/pb640_invoke_argument_landing_checked`. A FLOATING-POINT method
 formal takes the same landing through `FloatResultant` in `OoStatements`' float arm (`IsFloatLanding`: a fixed-point
-or other-usage float identifier, a literal-2 or an arithmetic expression; a same-usage float identifier keeps its
-verbatim §2023:14.9.25.4 GR6c read), raising under EC-SIZE checking through `NumNodes.FloatResultantStore`'s raising entry
+or other-usage float identifier, a literal-2 or an arithmetic expression; a same-usage float identifier's value crosses
+unchanged, read as the COMPUTE's sending operand: `FloatContent`), raising under EC-SIZE checking through `NumNodes.FloatResultantStore`'s raising entry
 (`FloatResultant.FromScaledOrRaise` and its siblings by the value's lane); the binder carries a fixed-point⇄float CONTENT conversion across INVOKE
 (`conformance:cases/9.3.6-Method-invocation/pb1114_invoke_content_float_formal`, CALL lane
 `conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb1114_call_content_float_formal`, `CallAbiFloatLandingTests`). **The third sender class**: a FLOATING-POINT sender BY CONTENT into a FIXED-POINT image-carried method formal takes the SAME §2023:14.2.3 GR9 COMPUTE as a
@@ -548,6 +548,14 @@ fixed-point sender — `OoStatements.StringRead`'s landing asks `IsClassNumericF
 sender (a COMPUTE's sending operand may be floating-point), through `NumericRenderer.StoreNode`, which tells the lanes apart and
 owes the §2023:14.7.5 r4 EC-SIZE raise
 (`conformance:cases/_unassigned/pb1114_invoke_content_float_to_fixed_formal`).
+
+**A NUMERIC ARGUMENT BY CONTENT OR BY VALUE IS A SENDING OPERAND.** The COMPUTE of §2023:14.2.3 GR9 and GR10 sends it, so §2023:14.6.13.2
+applies where the activating element reads it: invalid content of an image-carried fixed-point item is GR2's EC-DATA-INCOMPATIBLE,
+and a NaN or an infinity of a standard floating-point item is GR3's EC-DATA-NOT-FINITE, for an item of the formal's own usage too,
+because GR3's same-usage exemption names a MOVE statement only. On CALL and a function activation
+`CallEmitter.ComputeSender` builds the snapshot from that checked read, before any landing; on INVOKE the landing arms read through
+`NumericRenderer`, and `FloatContent` takes the `SendingRef`. A BY REFERENCE argument sends nothing (GR8) and is not checked. Cases:
+`conformance-suite/cases/14.6.13.2-Incompatible-data/pb7941_invalid_numeric_argument` and `pb7942_not_finite_argument`.
 
 **THE ONE NUMERIC LANDING — `CobolArgAdapt.Land`.** Every numeric arm of the callee-side adapter
 reaches its receiving side through a single private helper, because §2023:14.2.3 GR9 and GR10 describe the *same*
