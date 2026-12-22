@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -2264,7 +2265,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // format 3; ValueLiteralScreen) and names no value here, so it takes b)'s reader, which weighs nothing.
             if (parent.OperandPic is { Category: PicCategory.Numeric }
                 || (parent.OperandPic is not { Category: PicCategory.NumericEdited } && IsNumericLiteralOperand(lo) && IsNumericLiteralOperand(hi)))
-                order = NumericLiteralValue(lo) is { } a && NumericLiteralValue(hi) is { } b ? a.CompareTo(b) : null;   // a)
+                order = NumericLiteralValue(lo) is { } a && NumericLiteralValue(hi) is { } b ? CobolDec.Compare(a, b) : null;   // a)
             else
             {
                 ord ??= new ConditionValueOrder(this, cond, parent);
@@ -2366,7 +2367,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// subject, whose image exists only at run time, or a figurative ZERO below 2023 — falls back to the literal's own
     /// value rather than guessing.</para>
     /// </summary>
-    private (decimal? Num, string? Str) ConditionValueOf(DataItem parent, string raw, int width)
+    private (CobolDec? Num, string? Str) ConditionValueOf(DataItem parent, string raw, int width)
     {
         if (parent.OperandPic is { Category: PicCategory.NumericEdited } && IsNumericLiteralOperand(raw))
             return (null, null);
@@ -2425,10 +2426,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// they DO have a common domain, is normalized in <see cref="ConditionValueOf"/> and never arrives mixed.
     /// </para></summary>
     private static int? CompareConditionValues(ConditionValueOrder ord,
-        (decimal? Num, string? Str) a, (decimal? Num, string? Str) b)
+        (CobolDec? Num, string? Str) a, (CobolDec? Num, string? Str) b)
     {
         if (a.Str is { } sa && b.Str is { } sb) return ord.Compare(sa, sb);
-        if (a.Num is { } na && b.Num is { } nb) return na.CompareTo(nb);
+        if (a.Num is { } na && b.Num is { } nb) return CobolDec.Compare(na, nb);
         return null;
     }
 
@@ -2545,17 +2546,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// can weigh. The binder has already normalized a numeric operand to dot-decimal form (§2023:12.3.7.4 GR14a), so the
     /// parse is invariant-culture; the figurative ZERO family is admitted because §2023:8.3.3.6.4 GR3 gives it the
     /// value zero exactly, and every other figurative (SPACE, HIGH-VALUE, …) is a CHARACTER value that a numeric
-    /// subject could not have taken in the first place (§2023:13.18.63.3 SR2).</summary>
-    private static decimal? NumericLiteralValue(string raw)
+    /// subject could not have taken in the first place (§2023:13.18.63.3 SR2).
+    /// <para>The value is the compile-time carrier's (<see cref="CtNumeric.TryParseLiteral"/>), exact for every literal the editions admit: all
+    /// 31 digits of a fixed-point one, and the floating-point form (§2023:8.3.3.3.3 GR5), so the two rules are asked of every literal pair.</para></summary>
+    private static CobolDec? NumericLiteralValue(string raw)
     {
         string w = raw.Trim();
         // THE one §2023:8.3.3.6.2 operand classifier — the private strip here fired only before a
         // SPACE, and the parse tree glues the words, so `VALUE ALL ZEROS` arrived as "ALLZEROS" and this reader
         // answered "no value the compiler can weigh" for a constant whose value §2023:8.3.3.6.4 GR4 states exactly.
-        if (FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? 0m : null;
-        return decimal.TryParse(w, System.Globalization.NumberStyles.AllowDecimalPoint
-                | System.Globalization.NumberStyles.AllowLeadingSign,
-            System.Globalization.CultureInfo.InvariantCulture, out decimal v) ? v : null;
+        if (FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? new CobolDec(0, 0) : null;
+        return CtNumeric.TryParseLiteral(w, out CobolDec v) ? v : null;
     }
 
     /// <summary>The ordering a level-88 THROUGH range is evaluated in (ISO §2023:14.7.8 GR2) AS THE COMPILER KNOWS
