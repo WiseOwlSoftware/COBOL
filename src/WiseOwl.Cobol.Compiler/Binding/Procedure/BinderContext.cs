@@ -104,7 +104,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs)
 
     /// <summary>The EC bind state (10r — the TurnState + PD-RAISING sets + USE-F3 cross-USE pairs + the seven
     /// EcFeatures accumulator bits), shared by <c>EcBinder</c> and the Declaratives half.</summary>
-    public EcBindState EcState { get; } = new();
+    public EcBindState EcState { get; } = new(data.Edition.DialectLevel);
 
     /// <summary>The out-of-line half of ISO §2023:14.9.28.3 SR8: the UNTIL EXIT statements and the
     /// VARYING / TEST PERFORM ranges recorded while the unit binds, answered once its procedures are bound.</summary>

@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class StagedPropagationIdentityTests
 {
-    private const string AllOn = "+EC-USER";   // the activator's §2023:7.3.25 profile — checking enabled for EC-USER
+    private const string AllOn = "2023:+EC-USER";   // the activator's §2023:7.3.25 profile — checking enabled for EC-USER
 
     private static (ModuleStack Stack, ExceptionEngine Engine) NewRunUnitParts()
     {

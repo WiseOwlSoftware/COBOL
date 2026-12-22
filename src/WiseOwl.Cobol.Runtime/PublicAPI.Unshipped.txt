@@ -1993,3 +1993,7 @@ WiseOwl.Cobol.Runtime.IO.CobolReport.Terminate(System.Func<int, int>? beforeRepo
 const WiseOwl.Cobol.Runtime.NativeCollatingSequence.Positions = 65536 -> int
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Char(long n, int positions) -> string!
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalSpacesBeforeFirstDigitIgnored = 91 -> WiseOwl.Cobol.Runtime.DialectBehavior
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
+*REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3) -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events, int dialectLevel) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3, int dialectLevel) -> bool

@@ -335,17 +335,26 @@ public static class ExceptionCatalog
     public static bool IsIoName(string name) => CobolNames.StartsWith(name, "EC-I-O");
 
     /// <summary>Does a <c>&gt;&gt;TURN</c> directive naming <paramref name="directiveName"/> cover level-3
-    /// <paramref name="level3"/> — the §2023:7.3.25.4 hierarchy expansion, written ONCE. EC-ALL covers every name
-    /// except EC-I-O-WARNING (GR2); a level-2 name covers its level-3 children except EC-I-O-WARNING (GR3);
-    /// EC-I-O-WARNING toggles only when named explicitly (GR4).
+    /// <paramref name="level3"/> in the edition <paramref name="dialectLevel"/> — the hierarchy expansion, written ONCE.
+    /// EC-ALL covers every name except EC-I-O-WARNING (§2023:7.3.25.4 GR2); a level-2 name covers its level-3 children
+    /// except EC-I-O-WARNING (GR3); EC-I-O-WARNING toggles only when named explicitly (GR4).
+    /// <para>⛔ THE EXPANSION IS THE EDITION'S OWN LIST. EC-ALL stands for "all exception-names" and a level-2 name for "all
+    /// exception-names that are subordinate to that level-2 exception-name" (§2002:7.2.19.3 GR2/GR3, §2014:7.3.20.3 GR2/GR3,
+    /// §2023:7.3.25.4 GR2/GR3), and the exception-names are those the edition lists (§2002:14.5.12.1, §2014:14.6.12.1,
+    /// §2023:14.6.13.1). A level-3 name a later edition introduced (<see cref="EcInfo.IntroducedIn"/>) is none of a COBOL-2002
+    /// program's names: <c>&gt;&gt;TURN EC-DATA CHECKING ON</c> at 2002 enables EC-DATA-CONVERSION, -IMP, -INCOMPATIBLE and
+    /// -PTR-NULL, never the EC-DATA-OVERFLOW that §2014 added. An uncatalogued name is no exception-name at any edition. A
+    /// directive that NAMES a level-3 name covers it outright; that the name exists at the edition is the directive's syntax
+    /// rule (<c>ExceptionNameRule.Window</c>), asked before any fold.</para>
     /// <para>It lives in the CATALOG rather than in the compiler's <c>TurnState</c> because two folds ask it:
     /// the compile-time one (a statement whose raised name is known at bind) and the run-time one
     /// (<see cref="EcCheckingProfile"/> — §2023:14.9.18.4 GR1b) asks the ACTIVATING element about a name a callee
     /// chooses at run time). Two copies of an expansion rule is how the two answers would come to disagree.</para></summary>
-    public static bool DirectiveCovers(string directiveName, string level3)
+    public static bool DirectiveCovers(string directiveName, string level3, int dialectLevel)
     {
         if (CobolNames.Same(directiveName, level3)) return true;
         if (CobolNames.Same(level3, "EC-I-O-WARNING")) return false;   // explicit only (GR4)
+        if (!TryGet(level3, out var named) || named.IntroducedIn > dialectLevel) return false;   // not a name of this edition
         if (CobolNames.Same(directiveName, EcAll)) return true;        // GR2
         return TryGet(directiveName, out var info) && info.Level == 2
             && UnderLevel2(level3, directiveName);                                               // GR3

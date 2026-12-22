@@ -26,7 +26,10 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// <c>TurnState.Fold</c> walks — so <see cref="Enabled"/> reproduces the compile-time fold for ANY name: last
 /// matching event wins, with §2023:7.3.25.4 GR2/GR3/GR4's hierarchy expansion supplied by
 /// <see cref="ExceptionCatalog.DirectiveCovers"/>, the ONE place that rule is written. Encoding the ANSWER set
-/// instead would mean naming every level-3 name the catalog holds at every activating statement.</para>
+/// instead would mean naming every level-3 name the catalog holds at every activating statement. The profile carries the
+/// activating element's EDITION with its directives, because the expansion is the edition's own list of exception-names
+/// (§2002:7.2.19.3 GR3): a COBOL-2002 element's <c>&gt;&gt;TURN EC-DATA</c> does not enable an EC-DATA-OVERFLOW that a COBOL-2014
+/// callee raises.</para>
 ///
 /// <para>FILE-SCOPED directives (<c>&gt;&gt;TURN EC-I-O … FILE F1</c>) are deliberately absent: GR6 scopes those
 /// to statements referencing that file, and an activating statement references none — the compile-time query is
@@ -35,45 +38,56 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 public sealed class EcCheckingProfile
 {
     /// <summary>No directive governs the site — every query is disabled (the §2023:7.3.25.4 GR1 default).</summary>
-    public static readonly EcCheckingProfile None = new("", []);
+    public static readonly EcCheckingProfile None = new("", 0, []);
 
     private static readonly ConcurrentDictionary<string, EcCheckingProfile> Cache = new(StringComparer.Ordinal);
 
     private readonly (string Ec, bool On)[] _events;
 
+    /// <summary>The activating element's edition (its <c>--std</c> year), the list of exception-names its hierarchy names expand to.</summary>
+    private readonly int _dialectLevel;
+
     /// <summary>The wire form — see <see cref="Of"/>. Rendered as a C# string literal at the activating site,
     /// so a profile costs one interned literal and no allocation on the call path.</summary>
     public string Encoded { get; }
 
-    private EcCheckingProfile(string encoded, (string Ec, bool On)[] events)
+    private EcCheckingProfile(string encoded, int dialectLevel, (string Ec, bool On)[] events)
     {
         Encoded = encoded;
+        _dialectLevel = dialectLevel;
         _events = events;
     }
 
-    /// <summary>Build a profile from its ordered events (the compiler side — <c>TurnState.ProfileAt</c>).</summary>
-    public static EcCheckingProfile FromEvents(IEnumerable<(string Ec, bool On)> events)
+    /// <summary>Build a profile from its ordered events in the edition <paramref name="dialectLevel"/> (the compiler side —
+    /// <c>TurnState.ProfileAt</c>).</summary>
+    public static EcCheckingProfile FromEvents(IEnumerable<(string Ec, bool On)> events, int dialectLevel)
     {
         var list = events.Select(e => (Ec: CobolNames.UpperFold(e.Ec), e.On)).ToArray();
         if (list.Length == 0) return None;
         return new EcCheckingProfile(
-            string.Join(";", list.Select(e => (e.On ? "+" : "-") + e.Ec)), list);
+            dialectLevel.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":"
+            + string.Join(";", list.Select(e => (e.On ? "+" : "-") + e.Ec)), dialectLevel, list);
     }
 
     /// <summary>Parse (once per distinct literal) the wire form emitted at an activating statement:
-    /// <c>"+EC-USER;-EC-SIZE-OVERFLOW"</c> — source order, <c>+</c> = CHECKING ON, <c>-</c> = CHECKING OFF, the
-    /// empty string = <see cref="None"/>. Cached because the literal is interned and the same site is reached
-    /// many times.</summary>
+    /// <c>"2023:+EC-USER;-EC-SIZE-OVERFLOW"</c> — the activating element's edition, then its directives in source order,
+    /// <c>+</c> = CHECKING ON, <c>-</c> = CHECKING OFF; the empty string = <see cref="None"/>. Cached because the literal is
+    /// interned and the same site is reached many times. A literal with no edition is no profile this compiler writes, and
+    /// it fails loudly rather than being read against an edition it does not name.</summary>
     public static EcCheckingProfile Of(string? encoded)
     {
         if (string.IsNullOrEmpty(encoded)) return None;
         return Cache.GetOrAdd(encoded, static s =>
         {
-            var parts = s.Split(';', StringSplitOptions.RemoveEmptyEntries);
+            int colon = s.IndexOf(':', StringComparison.Ordinal);
+            if (colon <= 0 || !int.TryParse(s.AsSpan(0, colon), System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out int dialectLevel))
+                throw new FormatException($"checking profile '{s}' does not begin with its edition ('<year>:')");
+            var parts = s[(colon + 1)..].Split(';', StringSplitOptions.RemoveEmptyEntries);
             var evs = new (string, bool)[parts.Length];
             for (int i = 0; i < parts.Length; i++)
                 evs[i] = (CobolNames.UpperFold(parts[i][1..]), parts[i][0] == '+');
-            return new EcCheckingProfile(s, evs);
+            return new EcCheckingProfile(s, dialectLevel, evs);
         });
     }
 
@@ -85,7 +99,7 @@ public sealed class EcCheckingProfile
         if (string.IsNullOrEmpty(level3)) return false;
         bool on = false;
         foreach (var (ec, evOn) in _events)
-            if (ExceptionCatalog.DirectiveCovers(ec, level3)) on = evOn;
+            if (ExceptionCatalog.DirectiveCovers(ec, level3, _dialectLevel)) on = evOn;
         return on;
     }
 
