@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb373_object_computer_name_inert
-      *> rules: [DOC-A.1-126, DOC-A.1-127]
+      *> rules: [DOC-A.1-126, DOC-A.1-127, GR-8.3.2.3.4-p1]
       *> accept: [2002, 2023]
       *> requires: [A.3-16, A.4.9]
       *> source-format: fixed

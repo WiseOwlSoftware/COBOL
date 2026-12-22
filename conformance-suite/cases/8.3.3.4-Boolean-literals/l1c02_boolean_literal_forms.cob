@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c02_boolean_literal_forms
-      *> rules: [FMT-8.3.3.4.2]
-      *> accept: [2014]
+      *> rules: [FMT-8.3.3.4.2, SR-8.3.3.1-p2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

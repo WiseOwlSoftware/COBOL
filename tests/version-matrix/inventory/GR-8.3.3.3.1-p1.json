@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.3.3.1-p1",
+ "rule-digest": "8e5811f5cf4b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.NumericLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.CheckLiteral",
+ "test-ref": "conformance:cases/8.3.3.3-Numeric-literals/SR-8_3_3_3_2-1; conformance:cases/8.3.3.3-Numeric-literals/SR-8_3_3_3_3-4",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.3.3.1. Fixed-point and floating-point numeric literals."
+}

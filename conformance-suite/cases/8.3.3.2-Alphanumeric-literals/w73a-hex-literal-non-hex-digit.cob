@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w73a-hex-literal-non-hex-digit
-      *> rules: [SR-8.3.3.2.3-5]
+      *> rules: [SR-8.3.3.2.3-5, SR-8.3.3.1-p3]
       *> source-format: fixed
       *> portable: unverified
       *>---

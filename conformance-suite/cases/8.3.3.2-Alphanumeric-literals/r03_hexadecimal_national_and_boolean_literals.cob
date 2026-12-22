@@ -2,7 +2,8 @@
 *> id: r03_hexadecimal_national_and_boolean_literals
 *> rules: [GR-8.3.3.2.4-1, GR-8.3.3.2.4-4, GR-8.3.3.4.4-5,
 *>    GR-8.3.3.4.4-6, GR-8.3.3.4.4-7, GR-8.3.3.5.4-4, AR-15.66.3-3,
-*>    FMT-8.3.3.2.2, FMT-8.3.3.5.2, DOC-A.1-122]
+*>    FMT-8.3.3.2.2, FMT-8.3.3.5.2, DOC-A.1-122, SR-8.3.3.1-p2,
+*>    SR-8.3.3.1-p3, GR-8.3.3.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

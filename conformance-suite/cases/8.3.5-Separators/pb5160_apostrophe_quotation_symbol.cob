@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5160_apostrophe_quotation_symbol
-      *> rules: [SR-8.3.5-5]
-      *> accept: [2002]
+      *> rules: [SR-8.3.5-5, SR-8.3.3.1-p2]
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> kb/Work PB5160 - the apostrophe as the quotation symbol, at its

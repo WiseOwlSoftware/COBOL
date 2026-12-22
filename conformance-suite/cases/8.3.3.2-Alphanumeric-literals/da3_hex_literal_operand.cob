@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: da3_hex_literal_operand
-      *> rules: [GR-8.3.3.2.4-2]
+      *> rules: [GR-8.3.3.2.4-2, SR-8.3.3.1-p3, GR-8.3.3.1-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
