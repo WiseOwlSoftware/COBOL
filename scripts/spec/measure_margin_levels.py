@@ -75,14 +75,14 @@ MARGIN_LINES = 2
 #: Each edition's PDF body band, (top, bottom) in points from the page top: above it the running head, below it the
 #: footer. The 1985 scan prints a page's first body line as high as 41 pt and its running head above 40 pt: a band top of 60 pt
 #: would drop the first line of a page (pages 161, 247, 249, 267, 325, 347, 419 and 614). The 2002 PDF prints its running head down to 55 pt and its footer (the copyright
-#: line and the folio) from 755 pt, on a 792 pt page.
-BAND_OF = {1985: (40, FOOT_Y), 2002: (60, 750)}
+#: line and the folio) from 755 pt, on a 792 pt page; the 2014 PDF is set on the same layout.
+BAND_OF = {1985: (40, FOOT_Y), 2002: (60, 750), 2014: (60, 750)}
 #: How each edition's block margin is read (`margins`). "page": the 1985 scan sits differently on every page, so each
 #: page's own margin (`_margin_of`). "layout": a typeset PDF prints every page of one parity on one text block, so the
 #: margin is the layout's (`layout_margins`); a page's own leftmost shared edge is no margin there, since a page of rule
 #: text prints no line at the block's margin at all (§2002:13.16.38.3 GR13's symbols, page 339: every line at the rule's
 #: indent) and a table or its legend prints left of it (§2002:12.2.6.3's Table 7, page 222).
-MARGIN_OF = {1985: "page", 2002: "layout"}
+MARGIN_OF = {1985: "page", 2002: "layout", 2014: "layout"}
 #: A rule label at the block's margin, the line `layout_margins` reads the margin from: ISO's `1)`.
 RULE_LABEL = re.compile(r"^\d{1,3}\) ")
 

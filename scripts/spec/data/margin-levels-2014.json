@@ -1,0 +1,498 @@
+{
+ "$comment": [
+  "Written by scripts/spec/measure_margin_levels.py --edition 2014 --write; never edit by hand (kb/Work PB5449 item 3, decision PB5448 point 4).",
+  "Every paragraph a numbered rule's text holds after the rule's own, measured on the printed PDF: level 0 prints at the block's margin (a margin paragraph of the clause, a unit), deeper at the rule's hanging indent (its continuation). A paragraph the measurement cannot place is read on the rendered page (margin-readings-2014.json): its level is the reading's, with 'read_on_page'. Keyed as a unit's disposition is: clause, digest, order."
+ ],
+ "calibration": {
+  "lead-ins": 5,
+  "measured": 5,
+  "base_offset_pt": 0.0,
+  "level_step_pt": 17.5,
+  "lead-in levels": {
+   "0": 5
+  }
+ },
+ "paragraphs": [
+  {
+   "clause": "8.8.1.3.1.3.1",
+   "follows": "GR3",
+   "digest": "6627c46b6cd2",
+   "order": 0,
+   "page": 166,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When a standard intermediate data item is being moved to a resultant-identifier "
+  },
+  {
+   "clause": "8.8.1.3.1.3.2",
+   "follows": "GR3",
+   "digest": "6627c46b6cd2",
+   "order": 0,
+   "page": 167,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "When a standard intermediate data item is being moved to a resultant-identifier "
+  },
+  {
+   "clause": "8.8.1.3.1.3.4",
+   "follows": "GR3",
+   "digest": "6627c46b6cd2",
+   "order": 0,
+   "page": 167,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "When a standard intermediate data item is being moved to a resultant-identifier "
+  },
+  {
+   "clause": "12.3.6.3",
+   "follows": "GR7",
+   "digest": "0662112b7a72",
+   "order": 0,
+   "page": 261,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": 18.0,
+   "text": "Table 7, Relationship of alphabet-name to coded character set and collating sequ",
+   "read_on_page": 261
+  },
+  {
+   "clause": "12.3.6.3",
+   "follows": "GR7",
+   "digest": "a4995886dce3",
+   "order": 0,
+   "page": 261,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "When the ALPHABET clause is specified: a) When the ALPHANUMERIC phrase is specif"
+  },
+  {
+   "clause": "12.3.6.3",
+   "follows": "GR18",
+   "digest": "a0d2bc7a57f0",
+   "order": 0,
+   "page": 265,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "If the implementor allows larger values, the maximum value that can be expressed"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "679511ea8a51",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "A Each symbol 'A' represents a character position that shall contain any charact"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "f7bfa2c791fa",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "The characters represented may be graphic characters or non-graphic characters."
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "cdc99f113cfc",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "B Each symbol 'B' represents a character position into which the character space"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "b491e39bac1d",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "E The symbol 'E' represents a character position into which the character 'E' wi"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "1a39fb141ef8",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "The symbol 'E' is used to separate the significand and the exponent of a floatin"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "9806024cf355",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "N Each symbol 'N' represents a national character position that shall contain a "
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "a96a541bce48",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "P The symbol 'P' specifies the location of an assumed decimal point when that po"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "9371c77b57b2",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "The symbol 'P' implies an assumed decimal point that is either — to the left of "
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "f553e9614295",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "In certain operations that reference a data item whose picture character-string "
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "019c7a51d7df",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "The operations that use the algebraic value are the following: a) Any operation "
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "927b60cf6271",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "In all other operations, the digit positions specified with the symbol 'P' are i"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "0bbc90098d58",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "S The symbol 'S' indicates the presence, but neither the representation nor, nec"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "fec06b1714ff",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "V The symbol 'V' indicates the position of the assumed decimal point for alignme"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR13",
+   "digest": "66038a468418",
+   "order": 0,
+   "page": 382,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "When the assumed decimal point position is to the right of the rightmost digit p"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR14",
+   "digest": "a8318067f859",
+   "order": 0,
+   "page": 384,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "A Each symbol 'A' represents a character position that will be checked to contai"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR14",
+   "digest": "7531a574b3ab",
+   "order": 0,
+   "page": 384,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "B Each symbol 'B' represents a character position that will be checked to contai"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR14",
+   "digest": "22b53104e11a",
+   "order": 0,
+   "page": 384,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "E The symbol 'E' represents a character position that will be checked to contain"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR14",
+   "digest": "47f3446c392f",
+   "order": 0,
+   "page": 384,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "N Each symbol 'N' represents a character position that will be checked to contai"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR14",
+   "digest": "aa6340c1256b",
+   "order": 0,
+   "page": 384,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "S The symbol 'S' specifies that the data item will be checked for the presence o"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR14",
+   "digest": "52095a836d7f",
+   "order": 0,
+   "page": 384,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "Z Each symbol 'Z' represents a character position that will be checked to contai"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR14",
+   "digest": "cda58d5f98b4",
+   "order": 0,
+   "page": 384,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "0 Each symbol '0' (zero) represents a character position that will be checked to"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR14",
+   "digest": "ab3c7889f0df",
+   "order": 0,
+   "page": 384,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "1 Each symbol '1' represents a boolean position that will be checked to contain "
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR14",
+   "digest": "92476d0ab92e",
+   "order": 0,
+   "page": 384,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "9 Each symbol '9' represents a character position that will be checked to contai"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR14",
+   "digest": "030e0f53a620",
+   "order": 0,
+   "page": 384,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "/ Each symbol '/' (slant) represents a character position that will be checked t"
+  },
+  {
+   "clause": "13.18.40.3",
+   "follows": "GR14",
+   "digest": "134be11fbe0b",
+   "order": 0,
+   "page": 384,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": ", Each symbol ',' (comma) represents a character position that will be checked t"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR5",
+   "digest": "eb46bb780cfc",
+   "order": 0,
+   "page": 387,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "Table 9, Results of fixed insertion editing, shows the character(s) produced by "
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR5",
+   "digest": "521b84402c42",
+   "order": 0,
+   "page": 387,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "The uppercase letters CR and DB are the insertion characters for the insertion s"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR6",
+   "digest": "20b4b500d3c1",
+   "order": 0,
+   "page": 388,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "Table 10, Results of floating insertion editing, shows the character produced by"
+  },
+  {
+   "clause": "14.9.6.3",
+   "follows": "GR3",
+   "digest": "8d370ecedb9f",
+   "order": 0,
+   "page": 504,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "The definitions of the symbols in table 15, Relationship of categories of physic"
+  },
+  {
+   "clause": "14.9.19.3",
+   "follows": "GR6",
+   "digest": "dc22483e8317",
+   "order": 0,
+   "page": 537,
+   "level": 2,
+   "x_offset_pt": 36.0,
+   "text": "Program-pointer Predefined address NULL NOTE When a dynamic-length elementary it"
+  },
+  {
+   "clause": "14.9.29.3",
+   "follows": "GR19",
+   "digest": "7122030919b1",
+   "order": 0,
+   "page": 579,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "If a record is found that satisfies this general rule and other general rules fo"
+  },
+  {
+   "clause": "14.9.29.3",
+   "follows": "GR19",
+   "digest": "10cfe5f8b839",
+   "order": 0,
+   "page": 579,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "If no record is found that satisfies the above rules, the file position indicato"
+  },
+  {
+   "clause": "14.9.29.3",
+   "follows": "GR19",
+   "digest": "a8fa7d9eb0a0",
+   "order": 0,
+   "page": 579,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "If a record is made available, the file position indicator is updated as follows"
+  },
+  {
+   "clause": "14.9.30.3",
+   "follows": "GR4",
+   "digest": "d75befbb09a9",
+   "order": 0,
+   "page": 582,
+   "level": 2,
+   "x_offset_pt": 36.0,
+   "text": "or according to the rules specified for the MOVE statement. b) The same RELEASE "
+  },
+  {
+   "clause": "14.9.34.3",
+   "follows": "GR9",
+   "digest": "b4580ac02b52",
+   "order": 0,
+   "page": 596,
+   "level": 1,
+   "x_offset_pt": 18.0,
+   "text": "EC-RANGE-SEARCH-NO-MATCH exception condition is set to exist, and execution proc"
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR13",
+   "digest": "78f4392f9632",
+   "order": 0,
+   "page": 652,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "A variable-length group shall be referenced as an argument to a function only wh"
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR13",
+   "digest": "48f745b23722",
+   "order": 0,
+   "page": 652,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If any function permits a type declaration as an argument, the type declaration "
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR13",
+   "digest": "4a7744c6ea0c",
+   "order": 0,
+   "page": 652,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The rules for a function may place constraints on the permissible values for arg"
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR13",
+   "digest": "a4fb40657d8e",
+   "order": 0,
+   "page": 652,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When the definition of a function permits an argument to be repeated a variable "
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR13",
+   "digest": "462fd90ada31",
+   "order": 0,
+   "page": 652,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the subscript ALL is specified for a dynamic-capacity table, the range of val"
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR13",
+   "digest": "e9784dce8c24",
+   "order": 0,
+   "page": 653,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "When ALL is specified as a subscript, the effect is as if each table element ass"
+  },
+  {
+   "clause": "15.39.3",
+   "follows": "RV2",
+   "digest": "e0f4eca72541",
+   "order": 0,
+   "page": 699,
+   "level": 3,
+   "x_offset_pt": 54.0,
+   "text": "BINARY-CHAR SIGNED +127 (assuming an 8-bit representation) BINARY-CHAR UNSIGNED "
+  }
+ ]
+}

@@ -30,7 +30,8 @@ EVERY ISO EDITION, ONE MEASURE. 2002's first sub-lists are the peer lists of the
 disposition campaign admitted. Its catalog rows carry their PDF `page`, so a list's opening is looked for on that page
 and the next; its margin is the typeset layout's (`measure_margin_levels.margins`, the left edge of the `1)` labels by
 page parity) and its body band `measure_margin_levels.BAND_OF`'s, as the margin paragraphs of the same blocks are
-measured. Its data is `IsoEdition.sublist_levels` (`sublist-levels-2002.json`). 2023 reads as it always has.
+measured. Its data is `IsoEdition.sublist_levels` (`sublist-levels-2002.json`). 2014 is typeset as 2002 is and is read
+the same way (`sublist-levels-2014.json`).
 """
 from __future__ import annotations
 
@@ -134,7 +135,7 @@ def measure(doc, rules: list[dict], pages_of=None, margin_of=own_margin,
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--edition", type=int, choices=(2002, 2023), default=2023,
+    ap.add_argument("--edition", type=int, choices=(2002, 2014, 2023), default=2023,
                     help="the ISO edition whose sub-lists to measure (default 2023)")
     ap.add_argument("--private", type=pathlib.Path, default=spec_pdf.PRIVATE,
                     help="the directory holding the licensed PDFs (default: the specs-private submodule)")

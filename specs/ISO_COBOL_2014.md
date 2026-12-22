@@ -19374,7 +19374,7 @@ MOVE screen-item TO receiving-field
 
 ## Page 489
 
-2\. If the EC-DATA-INCOMPATIBLE exception condition does not exist, control is transferred to the end of the ACCEPT statement and the NOT ON EXCEPTION phrase, if specified, is ignored.
+   2\. If the EC-DATA-INCOMPATIBLE exception condition does not exist, control is transferred to the end of the ACCEPT statement and the NOT ON EXCEPTION phrase, if specified, is ignored.
 
 ## Page 490
 
@@ -27420,9 +27420,11 @@ The type of this function depends upon the argument types as follows:
 
 ## Page 716
 
-$\*\*,\*\*9.99 0\
-BINARY-CHAR SIGNED -128 (assuming an 8-bit twos-complement representation)\
-BINARY-CHAR UNSIGNED 0 (assuming an 8-bit twos-compliment representation)
+| | |
+|---|---|
+| $\*\*,\*\*9.99 | 0 |
+| BINARY-CHAR SIGNED | -128 (assuming an 8-bit twos-complement representation) |
+| BINARY-CHAR UNSIGNED | 0 (assuming an 8-bit twos-compliment representation) |
 
 ## Page 717
 
@@ -28032,11 +28034,11 @@ The type of this function is numeric.
 
    (FUNCTION SUM (
 
-(argument-2<sub>1</sub> / (1 + argument-1) \*\* 1)
+   (argument-2<sub>1</sub> / (1 + argument-1) \*\* 1)
 
-...
+   ...
 
-(argument-2<sub>n</sub> / (1 + argument-1) \*\* n)))
+   (argument-2<sub>n</sub> / (1 + argument-1) \*\* n)))
 
    where argument-1 and argument-2<sub>i</sub> in the terms of the SUM function are the same as the arguments for the PRESENT-VALUE function itself.
 
@@ -28819,11 +28821,11 @@ The type of this function is numeric.
 
    (FUNCTION SUM (
 
-((argument-1<sub>1</sub> – FUNCTION MEAN (argument-list)) \*\* 2)
+   ((argument-1<sub>1</sub> – FUNCTION MEAN (argument-list)) \*\* 2)
 
-...
+   ...
 
-((argument-1<sub>n</sub> – FUNCTION MEAN (argument-list)) \*\* 2)) / n)
+   ((argument-1<sub>n</sub> – FUNCTION MEAN (argument-list)) \*\* 2)) / n)
 
    where argument-list is the argument-1 list for the VARIANCE function itself and argument-1<sub>i</sub> is the ith argument of the argument-1 list for the VARIANCE function itself.
 
