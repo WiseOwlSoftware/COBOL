@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.76",
+ "rule-digest": "5701a13fcd43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#McsNoServer",
+ "test-ref": "conformance:cases/14.9.38-SEND/send-no-server; conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_6-T13_70",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: nonfatal; the LEG1 line prints EC-MCS-NO-SERVER for a SEND to an unknown server. ON EXCEPTION does not discriminate fatality: that arm is probe only."
+}
