@@ -1096,7 +1096,16 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     private BoundStatement? Identifier1Screen(BoundOperand name, string written, ProgramPrototype? prototype, out bool isPointerTarget)
     {
         isPointerTarget = false;
-        if (name is BoundFieldOperand { Place.Item: { Pic: { Category: PicCategory.ProgramPointer } pointerPic } pointer })
+        // identifier-1 of category program-pointer, in either form: a data item, or a program-address-identifier
+        // (§2023:8.4.3.13.4 GR1), whose program-prototype-name-1 restricts it (GR3) as a pointer's TO phrase does.
+        (string? Restriction, CalleeSignature? Signature)? pointer = name switch
+        {
+            BoundFieldOperand { Place.Item: { Pic: { Category: PicCategory.ProgramPointer } pic } item } =>
+                (pic.RestrictedPrototypeName, ctx.Symbols.Prototypes.ProgramSignatureOf(item)),
+            BoundAddressOperand { Program: { } program } => (program.Prototype, ctx.Symbols.Prototypes.ProgramSignatureOf(program)),
+            _ => null,
+        };
+        if (pointer is { } target)
         {
             isPointerTarget = true;
             // §2023:14.9.4.3 SR14 (Format 2): "If identifier-1 references a restricted program-pointer, the
@@ -1111,9 +1120,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // prototype specified in the definition of identifier-1 if it is defined as a restricted program-pointer, is used
             // to determine the characteristics of the called program" (§2002:14.8.4.3 GR7), and asks no agreement of the two
             // (DialectBehavior.CallRestrictedPointerSignatureSame).
-            if (prototype is { } named && pointerPic.RestrictedPrototypeName is { } held
+            if (prototype is { } named && target.Restriction is { } held
                 && DialectBehaviors.IsActive(DialectBehavior.CallRestrictedPointerSignatureSame, ctx.Edition.DialectLevel)
-                && PrototypeSignatures.Differ(ctx.Symbols.Prototypes.ProgramSignatureOf(pointer), named.Signature))
+                && PrototypeSignatures.Differ(target.Signature, named.Signature))
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallRestrictedProgramPointerSignature,
                     $"CALL {written} AS {named.Name}: '{written}' is a "
@@ -1146,6 +1155,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     {
         BoundOperandError => null,
         BoundFieldOperand { Place: var place } => NameTargetRefusal(place),
+        BoundAddressOperand address => $"an address-identifier, a data item of category {ItemCategory.CategoryName(address.Category)}",
         _ => IntrinsicArgumentRules.FunctionIdentifierCategory(target) is not { } category
              || category is PicCategory.Alphanumeric or PicCategory.National
             ? null

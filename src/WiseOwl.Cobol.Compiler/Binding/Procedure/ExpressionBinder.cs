@@ -1817,7 +1817,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 // statement reads the object-view, SELF, SUPER, NULL or address-identifier the receiving superset
                 // parses. It CONTAINS a data reference (a view's subject, ADDRESS OF's identifier-1), so without this
                 // arm the walk would bind `ADD 1 TO ADDRESS OF X GIVING Y` as plain X. None of them is numeric.
-                if (c is Core.NonReceivableIdentifierContext
+                // A sendingOperand's own class-object or class-pointer identifier (Formats 6 and 9) is the same refusal.
+                if (c is Core.NonReceivableIdentifierContext or Core.ClassObjectOrPointerIdentifierContext
                     || (c is Core.DataAddressIdentifierContext && c.Parent is Core.ReceivingIdentifierContext))
                     return NotNumericIdentifier((Antlr4.Runtime.ParserRuleContext)c);
                 // ⛔ THE BARE nonNumericLiteral ARM, BEFORE the LiteralContext arm and for a
