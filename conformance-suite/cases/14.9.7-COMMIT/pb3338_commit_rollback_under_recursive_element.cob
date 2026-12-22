@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3338_commit_rollback_under_recursive_element
-*> rules: [GR-14.9.7.4-2, GR-14.9.36.4-2, GR-9.1.18.7-p2]
+*> rules: [GR-14.9.7.4-2, GR-14.9.36.4-2, GR-9.1.18.7-p2, DOC-A.4.3-3]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free

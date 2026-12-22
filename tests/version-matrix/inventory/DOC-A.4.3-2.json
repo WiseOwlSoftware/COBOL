@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.3-2",
  "rule-digest": "f3607687e15d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.3; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindApplyCommitClause",
+ "test-ref": "conformance:cases/14.9.36-ROLLBACK/pb3338_apply_commit_rollback; conformance:cases/12.4.6-I-O-CONTROL/pb3338_apply_commit_external_two_elements",
+ "editions": "2023",
+ "notes": "Claimed; without the APPLY COMMIT clause the counts and records DISPLAYed after ROLLBACK differ.",
  "enumerates": "none"
 }

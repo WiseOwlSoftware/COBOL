@@ -2,7 +2,7 @@
 *> id: a42-screen-from
 *> rules: [SR-13.18.25.3-1, SR-13.18.25.3-2, SR-13.18.25.3-3,
 *>    SR-13.18.25.3-4, SR-13.18.25.3-5, GR-13.18.25.4-1, FMT-13.18.25.2,
-*>    GR-13.18.25.1-p1]
+*>    GR-13.18.25.1-p1, DOC-A.4.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

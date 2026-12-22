@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.4-1",
  "rule-digest": "08245490fb3e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.4; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution.Advise; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RaiseImplicitOverflow; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#SetCapacity",
+ "test-ref": "conformance:cases/14.9.49-USE/pb367b_nonfatal_runtime_dispatch; conformance:cases/14.9.39-SET/ec_flow_search_set_capacity; conformance:cases/13.18.38-OCCURS/ec_bound_names_every_position",
+ "editions": "2014,2023",
+ "notes": "Claimed. EC-BOUND-OVERFLOW and EC-FLOW-SEARCH arise and select USE in the two cases. The every-position program: each of the four names in RAISE, WHEN, GOBACK RAISING, EXIT PROGRAM RAISING, USE and TURN. The procedure division header position cannot hold the name: §2023:14.2.2 SR7 (COBOL0858), covered by SR-14.2.2-7.",
  "enumerates": "none"
 }

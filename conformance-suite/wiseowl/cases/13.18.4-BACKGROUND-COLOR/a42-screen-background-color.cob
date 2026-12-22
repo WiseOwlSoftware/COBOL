@@ -2,7 +2,7 @@
 *> id: a42-screen-background-color
 *> rules: [SR-13.18.4.3-1, SR-13.18.4.3-2, GR-13.18.4.4-1,
 *>    GR-13.18.4.4-2, GR-13.18.4.4-3, GR-13.18.4.4-4, FMT-13.18.4.2,
-*>    DOC-A.1-11, DOC-A.1-27]
+*>    DOC-A.1-11, DOC-A.1-27, DOC-A.4.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

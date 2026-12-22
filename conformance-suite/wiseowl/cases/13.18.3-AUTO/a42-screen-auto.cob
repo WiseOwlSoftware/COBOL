@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: a42-screen-auto
 *> rules: [GR-13.18.3.3-1, GR-13.18.3.3-2, GR-13.18.3.3-3,
-*>    GR-13.18.3.3-4, GR-13.18.3.3-5, FMT-13.18.3.2]
+*>    GR-13.18.3.3-4, GR-13.18.3.3-5, FMT-13.18.3.2, DOC-A.4.2-2]
 *> source-format: free
 *> portable: unverified
 *>---
