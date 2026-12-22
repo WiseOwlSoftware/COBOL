@@ -14,7 +14,7 @@
       *> The 1985, 2002 and 2014 formats (§1985:VII.2.10.2,
       *> §2002:12.3.5.1, §2014:12.4.5.1) print ONE period after the
       *> clauses, and the punctuation a format prints is binding
-      *> (§1985:IV.4.2.1 rule 3, §2002:5.1, §2014:5.2): refused there
+      *> (§1985:IV.4.2.1 SR3, §2002:5.1, §2014:5.2): refused there
       *> at the second one (COBOL3407). The control accepted there is
       *> pb7770_io_control_lone_period, and every SAME case.
        IDENTIFICATION DIVISION.

@@ -16,7 +16,7 @@
       *> brackets may be explicitly specified or that portion of the
       *> general format may be omitted." So the clauses may be omitted
       *> and the period written, "as shown in formats"
-      *> (§1985:IV.4.2.1 rule 3). The glossary's "Entry" (a set of
+      *> (§1985:IV.4.2.1 SR3). The glossary's "Entry" (a set of
       *> consecutive clauses terminated by a separator period) is no
       *> rule against it: the definitions "do not include detailed
       *> syntactical rules" (§1985:III.1).
