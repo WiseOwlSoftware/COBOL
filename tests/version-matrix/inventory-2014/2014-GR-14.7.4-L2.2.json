@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.4-L2.2",
+ "rule-digest": "73338e1e802c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#RcvFor",
+ "test-ref": "conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_5-L2_2; conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_2-p2",
+ "notes": "§2014:14.7.4 (phrase specified) rule 2. The overflowing resultant keeps 90 while the other stores 920 (GR-14_7_5-L2_2); ADD and SUBTRACT CORRESPONDING the same (1985 case L1, L7)."
+}

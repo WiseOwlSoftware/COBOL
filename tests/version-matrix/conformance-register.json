@@ -8381,6 +8381,13 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
+   "key": "DRV-2014-GR-14.6.9-1",
+   "arm": "undefined-in-rule",
+   "names": "\"When the data items are not described by the same data description entry, the result of the statement is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r15.jsonl"
+  },
+  {
    "key": "DRV-2014-GR-14.6.9-p1",
    "arm": "informative",
    "names": "describes the standard's lead-in to the overlapping-operand rules: \"do not provide for a specific result in the following circumstances\"",
@@ -8890,6 +8897,13 @@
    "names": "describes the standard's precedence tables: \"additional Syntax Rules or General Rules may apply further restrictions\"",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-13.18.63.2-27",
+   "arm": "informative",
+   "names": "describes the standard's location of the range rules: \"is described in 14.7.7, THROUGH phrase\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r14.jsonl"
   },
   {
    "key": "DRV-2014-SR-B.1-p1",

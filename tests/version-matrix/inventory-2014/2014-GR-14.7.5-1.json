@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.5-1",
+ "rule-digest": "b59e3515ee91",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMembers",
+ "test-ref": "conformance:cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4; conformance:cases/14.7.6-CORRESPONDING/pb966_move_corresponding_through_alias; conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf15_03; conformance:cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/g85_bf09_02",
+ "notes": "§2014:14.7.5 GR1. Namesakes with the same qualifiers correspond and an explicit FILLER group does not block its members: the moved values of pb229 and pb966 would change. Passed at 2014. Refusing to pair namesakes with differing qualifiers (without the GR6 duplicate also blocking them) and implicit FILLER are probe only (draft prints [----5])."
+}

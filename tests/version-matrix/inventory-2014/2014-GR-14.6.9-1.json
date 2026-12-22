@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.9-1",
+ "rule-digest": "8cc8e0c0fea9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.6.9-1",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.6.9-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule leaves the result of overlapping operands of different data description entries undefined (§2014:14.6.9 GR1), so no output can contradict it."
+}

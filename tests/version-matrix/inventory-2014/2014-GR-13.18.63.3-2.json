@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-2",
+ "rule-digest": "72ad697c1994",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#InitializeBinder; src/WiseOwl.Cobol.Lowering/DataDivision/DataEmitter.cs#DataEmitter",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb576_file_section_value_initialize; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-file-table-initialize",
+ "notes": "§2014:13.18.63.3 GR2. VALUE takes effect at INITIALIZE in the file section (L1 TOVAL, format 1; AFTER=[ACCCE], formats 1 and 2); plain INITIALIZE does not use it (L2 PLAIN). The content before is undefined, so no program can require anything of it."
+}

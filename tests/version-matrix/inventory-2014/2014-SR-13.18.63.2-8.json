@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-8",
+ "rule-digest": "86a12b5bc13a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFrom",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-ws-report-no-editing; conformance:cases/13.18.63-VALUE/pb4610_value_size_numeric_edited; conformance:cases/13.18.63-VALUE/pb4610_value_size_national_edited; conformance:cases/13.18.63-VALUE/pb876_national_value_no_editing_bwz_inert",
+ "notes": "§2014:13.18.63.2 SR8. Arms: editing characters count in the size (pb4610 $ZZ9.99 VALUE \"$  4.25\" and the 88 \"AB/CD\" on XX/XX would be refused otherwise); no editing at initialization for alphanumeric-edited (WE1=[ABCD ], formats 1, 2, 4), numeric-edited (pb4610 E1=[  7]) and national-edited (pb876 NE=[ABCDE])."
+}

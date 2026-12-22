@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.2-1",
+ "rule-digest": "4a78ab7036e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectRefAssignmentMismatch",
+ "test-ref": "conformance:cases/14.8.3.3-Elementary-items/pb1164_call_returning_set_rule; conformance:cases/14.8.3.3-Elementary-items/pb1164-call-returning-superclass-into-subclass",
+ "notes": "§2014:14.8.2.2 SR1. SET from the activated item into the activating one: subclass into superclass accepted and runs; superclass into subclass refused (COBOL1736). Passed at 2014."
+}

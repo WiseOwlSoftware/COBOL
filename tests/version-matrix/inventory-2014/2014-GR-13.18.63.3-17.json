@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-17",
+ "rule-digest": "56a91d11b9fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFrom; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#EditedImageOfNumericValue",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb560_condition_value_is_the_value_clause_85; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-16",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. Arms: numeric usage (A-TRUE fails if VALUE 7 on a PACKED item were compared as characters), alphanumeric size (C=[ABABA])."
+}

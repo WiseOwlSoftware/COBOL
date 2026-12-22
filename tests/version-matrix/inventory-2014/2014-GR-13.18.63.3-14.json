@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-14",
+ "rule-digest": "5679c76e19c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/TableValuePlan.cs#DefaultTo; src/WiseOwl.Cobol.Compiler/Binding/Model/TableValuePlan.cs#Resolve",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb505_table_value_geometry; conformance:cases/13.18.63-VALUE/pb1722_table_value_runs; conformance:cases/13.18.63-VALUE/SR-13_18_63_3-22",
+ "notes": "§2014:13.18.63.3 GR14. No TO: fill to each maximum (geometry line 1 AB|CD|AB; all three dimensions in pb1722, 01030404) and, for a dynamic table, to the expected number, not the minimum (SR-13_18_63_3-22 prints XYX with FROM 2 TO 5)."
+}

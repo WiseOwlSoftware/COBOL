@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.62.3-6",
+ "rule-digest": "96c6ee7503db",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses",
+ "test-ref": "conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-GR-13_18_62_3-6; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-6; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-21",
+ "notes": "§2014:13.18.62.3 GR6. Initialized when a referenced identifier-2 and unchanged otherwise: 2002-GR-13_16_60_3-6. Without the VALUE or REPLACING phrases, and for any VALIDATE-STATUS clause of the entry: the placed program (VALUE would change S1 and S2; reading only the first clause would change S3)."
+}

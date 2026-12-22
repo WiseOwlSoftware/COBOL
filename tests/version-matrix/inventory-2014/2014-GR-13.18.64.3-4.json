@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.64.3-4",
+ "rule-digest": "8dca6710186a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#VaryingExpr; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#FieldImage; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#TryHoldDefault; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#PinnedTables",
+ "test-ref": "conformance:cases/13.18.64-VARYING/pb5624-present-when-varying-counter; conformance:cases/8.4.2.2-Qualification/pb1292_source_operand_forms; conformance:cases/8.4.2.2-Qualification/pb1306_varying_scope; conformance:cases/13.18.64-VARYING/pb7249-validate-default-is-counter; conformance:cases/13.18.64-VARYING/pb5577-validate-varying",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. Arms: source operand (also from a subordinate entry), subscript (pb1292), DEFAULT identifier (pb7249), condition operand (pb5624, pb5577)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.62.3-3",
+ "rule-digest": "cc0fd4f69ab7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Effect",
+ "test-ref": "conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-GR-13_18_62_3-3; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-3; conformance:cases/13.18.62-VALIDATE-STATUS/SR-13_18_62_3-2; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-stages; conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-GR-13_18_62_3-3-2; conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-GR-13_18_62_3-3-3",
+ "notes": "§2014:13.18.62.3 GR3. NO ERROR without ON and with one stage: the named 2002 cases and pb5577-validate-status-stages. An ON phrase naming several stages, and no ON phrase, over a format-invalid, a content-invalid and a valid item: the three placed programs."
+}

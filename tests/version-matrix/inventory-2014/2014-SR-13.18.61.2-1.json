@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.61.2-1",
+ "rule-digest": "1bd16084bca5",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.61-USING/a42-screen-using",
+ "notes": "Screen handling is optional in 2014 (§2014:A.4.1; the USING clause belongs to the screen description entry, item 20) and not claimed (docs/CONFORMANCE.md section 5 row A.4.2, section 4 item 4); a42-screen-using is refused at 2014 with COBOL1560 naming the USING clause."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.7-1",
+ "rule-digest": "409cfe257b05",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#BindWhenItem; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#NumericMembershipTest",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_7-1; conformance:cases/8.8.4.1.4@2002-CONDITION-NAME-CONDITION/g2_condition_name_values",
+ "notes": "§2014:14.7.7 GR1. EVALUATE: both ends and a value between (the IN/OUT lines); VALUE: R1, R2, M3 (ends) and R3, R4 (outside) would change. Passed at 2014."
+}
