@@ -2899,12 +2899,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (property is not null && Edition.GateRefuses(Constructs.PropertyClause2002)) property = null;
         if (property is not null
             && !(Oo.IsClassUnit && Oo.BindingMethodScope is null && section is EntrySection.WorkingStorage))
-            Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{entryWhere}: the PROPERTY clause is written in "
-                + (!Oo.IsClassUnit ? "a source element that is not a class definition"
-                    : Oo.BindingMethodScope is not null ? "a method definition"
-                    : $"the {section.Words()} of a class definition")
-                + "; the PROPERTY clause may be specified only in the working-storage section of a factory "
-                + "definition or an instance definition (ISO §2023:13.18.42.3 SR1)");
+        {
+            Oo.RefusePropertyPlacement(entryWhere, !Oo.IsClassUnit ? "a source element that is not a class definition"
+                : Oo.BindingMethodScope is not null ? "a method definition"
+                : $"the {section.Words()} of a class definition");
+            property = property with { PlacementRefused = true };
+        }
         bool hasGlobal = (written & ~placementRefused & DataClauseKind.Global) != 0;
 
         // Parse the usage keyword ONCE per entry — ParseUsage carries the W2 loud-guard gates (the 2002+
@@ -3362,7 +3362,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // band is exhausted, the 1521 precedent). Violations clear the flag so the item binds as ordinary storage
         // under an already-failed compile (the IsBased discipline). The SR2/SR3/SR4 PLACEMENT rules (linkage-only,
         // elementary, unit kind, formal/RETURNING reference) need unit-level facts and live in the post-bind
-        // sweep: ProcedureHeaderBinder.SweepAnyLength, called by Linkage.CallBindLinkage (program/function/object paths) and Oo.BindMethodData (methods).
+        // sweep: ProcedureHeaderBinder.SweepAnyLength, asked when the header is bound and again of the composed forest.
         // Below COBOL-2002 the clause is no clause of the edition: its gate (ParseArm) is the one report, none of its rules
         // is asked, and the entry binds as ordinary storage (the gate first and alone; kb/Work PB7430).
         if (isAnyLength && Edition.GateRefuses(Constructs.AnyLengthClause2002)) isAnyLength = false;
@@ -3390,13 +3390,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // USAGE; the VALUE clause joins the list from 2014 (§2014:13.16.2 SR17), DialectBehavior.AnyLengthAdmitsValue.
             else if ((written & ~(DataClauseKind.AnyLength | AnyLengthCoPermitted)) is var alBad && alBad != DataClauseKind.None)
             {
-                Edition.Error(DiagnosticCatalog.AnyLengthOtherClauses, $"{entryWhere}: with the ANY LENGTH clause the only other clauses "
-                    + Edition.Edition.Cite(
-                        "",   // unreachable: ANY LENGTH's own edition gate refuses it at COBOL-85
-                        "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2023:13.16.3 SR17)",
-                        y2002: "permitted are level-number, entry-name, PICTURE, and USAGE (ISO §2002:13.14.2 SR16)",
-                        y2014: "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2014:13.16.2 SR17)")
-                    + $"; this entry also specifies {DataClauseKinds.Name(alBad)}");
+                RefuseAnyLengthCompany(entryWhere, $"this entry also specifies {DataClauseKinds.Name(alBad)}");
                 isAnyLength = false;
             }
             // §2023:13.18.2.3 SR2 (the level half — checkable right here): an elementary LEVEL 1 entry only
@@ -3464,9 +3458,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             else if ((written & ~(DataClauseKind.DynamicLength | DataClauseKinds.LengthClauseCoPermitted))
                      is var dlBad && dlBad != DataClauseKind.None)
             {
-                Edition.Error(DiagnosticCatalog.DynamicLengthOtherClauses, $"{entryWhere}: with the DYNAMIC LENGTH clause the only other clauses "
-                    + $"permitted are level-number, entry-name, PICTURE, USAGE, and VALUE ({Edition.Edition.CiteRuleFrom2014("§2014:13.16.2 SR18", "§2023:13.16.3 SR18")}); "
-                    + $"this entry also specifies {DataClauseKinds.Name(dlBad)}");
+                RefuseDynamicLengthCompany(entryWhere, $"this entry also specifies {DataClauseKinds.Name(dlBad)}");
                 isDynamicLength = false;
             }
         }
@@ -3572,6 +3564,48 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // Unreachable: `[USAGE IS] usageKeyword` is ONE alternative, so every spelling, bare
         // or prefixed, carries the usageKeyword node.
         return usage.GetChild(0).GetText();
+    }
+
+    /// <summary>§2023:13.16.3 SR17's refusal, of an entry that writes ANY LENGTH (<see cref="BindEntry"/>) or takes it from a SAME AS clause
+    /// (<see cref="ScreenComposedLengthClause"/>); <paramref name="fault"/> names the clause that may not stand beside it.</summary>
+    private void RefuseAnyLengthCompany(string entryWhere, string fault) =>
+        Edition.Error(DiagnosticCatalog.AnyLengthOtherClauses, $"{entryWhere}: with the ANY LENGTH clause the only other clauses "
+            + Edition.Edition.Cite(
+                "",   // unreachable: ANY LENGTH's own edition gate refuses it at COBOL-85
+                "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2023:13.16.3 SR17)",
+                y2002: "permitted are level-number, entry-name, PICTURE, and USAGE (ISO §2002:13.14.2 SR16)",
+                y2014: "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2014:13.16.2 SR17)")
+            + $"; {fault}");
+
+    /// <summary>§2023:13.16.3 SR18's refusal, the DYNAMIC LENGTH twin of <see cref="RefuseAnyLengthCompany"/>.</summary>
+    private void RefuseDynamicLengthCompany(string entryWhere, string fault) =>
+        Edition.Error(DiagnosticCatalog.DynamicLengthOtherClauses, $"{entryWhere}: with the DYNAMIC LENGTH clause the only other clauses "
+            + $"permitted are level-number, entry-name, PICTURE, USAGE, and VALUE ({Edition.Edition.CiteRuleFrom2014("§2014:13.16.2 SR18", "§2023:13.16.3 SR18")}); {fault}");
+
+    /// <summary>SR17 and SR18 of the entry a SAME AS clause composes: the clause acts "as though the data description identified by
+    /// data-name-1 had been coded in place" of it (§2023:13.18.49.4 GR1), so the clauses the subject writes beside SAME AS
+    /// (<see cref="DataClauseKinds.SameAsCoPermitted"/>) stand beside the ANY LENGTH or DYNAMIC LENGTH clause it brings in. No TYPE clause
+    /// brings one to its subject, because neither may be written beside TYPEDEF (the same two rules).</summary>
+    internal void ScreenComposedLengthClause(DataItem subject, string targetName)
+    {
+        if (!subject.IsAnyLength && !subject.IsDynamicLength) return;
+        var beside = (subject.HasExternalClause ? DataClauseKind.External : DataClauseKind.None)
+            | (subject.HasGlobalClause ? DataClauseKind.Global : DataClauseKind.None)
+            | (subject.IsConstantRecord ? DataClauseKind.ConstantRecord : DataClauseKind.None)
+            | (subject.Occurs is not null || subject.OccursSpec is not null ? DataClauseKind.Occurs : DataClauseKind.None);
+        if (beside == DataClauseKind.None) return;
+        string where = $"data item '{subject.DisplayName}'";
+        string fault = $"this entry also specifies {DataClauseKinds.Name(beside)}, beside the clause that SAME AS '{targetName}' brings in";
+        if (subject.IsAnyLength)
+        {
+            RefuseAnyLengthCompany(where, fault);
+            subject.IsAnyLength = false;
+        }
+        else
+        {
+            RefuseDynamicLengthCompany(where, fault);
+            subject.IsDynamicLength = false;
+        }
     }
 
     /// <summary>The clauses an ANY LENGTH entry may write besides the level-number, the entry-name and the ANY LENGTH clause, in the

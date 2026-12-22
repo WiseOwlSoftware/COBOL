@@ -393,13 +393,18 @@ internal sealed class LinkageBinder(DataBinder data)
         // The ANY LENGTH placement sweep of this unit's forest, once its sections AND its header are bound but no method data
         // has (methods sweep in OoDataBinder.BindMethodData). This binder's own LINKAGE is a class's OBJECT/FACTORY
         // paragraph's, never a method's.
-        ProcedureHeaderBinder.SweepAnyLength(data.Edition, data.State.Forest.Roots, _roots,
+        SweepAnyLength(data.State.Forest.Roots);
+    }
+
+    /// <summary>The ANY LENGTH placement sweep (<see cref="ProcedureHeaderBinder.SweepAnyLength"/>) of entries of this unit that are not
+    /// a method's.</summary>
+    internal void SweepAnyLength(IEnumerable<DataItem> candidates) =>
+        ProcedureHeaderBinder.SweepAnyLength(data.Edition, candidates, _roots,
             data.Oo.IsClassUnit ? ProcedureHeaderOwner.ClassData
                 : data.UnitIsFunction ? ProcedureHeaderOwner.Function
                 : data.UnitIsContained ? ProcedureHeaderOwner.ContainedProgram
                 : ProcedureHeaderOwner.OutermostProgram,
-            header, prefix: "");
-    }
+            _formals.Where(static f => !f.ByValue).Select(static f => f.Item), Returning, prefix: "");
 
     /// <summary>The LINKAGE records the procedure division may NOT reference (ISO §2023:13.7.3 SR4), keyed by identity — the
     /// roots left over once every a)–e) leg has been asked. Empty for a unit whose linkage is all referenceable, so

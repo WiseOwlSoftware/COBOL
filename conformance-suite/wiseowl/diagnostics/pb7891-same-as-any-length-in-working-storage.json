@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL1542: data item 'J': the ANY LENGTH clause may be specified only in an elementary level 1 entry in the LINKAGE SECTION"}

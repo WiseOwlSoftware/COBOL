@@ -417,9 +417,16 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // The ANY LENGTH placement sweep, METHOD path (ISO §2023:13.18.2.3 SR2/SR3): the ONE sweep, over the method's own
         // local and linkage roots. An explicit METHOD-ID GET|SET PROPERTY (Accessor != '\0') is a property method; a
         // PROPERTY-clause-synthesized accessor clones object data, where the clause is already rejected.
-        ProcedureHeaderBinder.SweepAnyLength(Edition, m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots), m.Binding!.LinkageRoots,
-            m.Accessor != '\0' ? ProcedureHeaderOwner.PropertyMethod : ProcedureHeaderOwner.Method, header, prefix: where + ": ");
+        SweepAnyLength(m, m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots));
     }
+
+    /// <summary>The ANY LENGTH placement sweep (<see cref="ProcedureHeaderBinder.SweepAnyLength"/>) of entries of the method
+    /// <paramref name="m"/>.</summary>
+    internal void SweepAnyLength(OoMethodSymbol m, IEnumerable<DataItem> candidates) =>
+        ProcedureHeaderBinder.SweepAnyLength(Edition, candidates, m.Binding!.LinkageRoots,
+            m.Accessor != '\0' ? ProcedureHeaderOwner.PropertyMethod : ProcedureHeaderOwner.Method,
+            m.Binding!.Formals.Where(static f => !f.ByValue).Select(static f => f.Item), m.Binding!.Returning,
+            prefix: $"method '{m.DisplayName}': ");
 
     /// <summary>The GET accessor's header rule at the edition in force.</summary>
     private string GetAccessorRule => Edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR6", "§2023:11.7.3 SR6", y2014: "§2014:11.7.2 SR6");
@@ -474,6 +481,16 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         static bool IsActiveClassReference(DataItem? item) => item?.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass };
     }
 
+    /// <summary>§2023:13.18.42.3 SR1, "The PROPERTY clause may be specified only in the working-storage section of a factory
+    /// definition or an instance definition", refused at an entry that writes the clause (<c>DataBinder.BindEntry</c>) or whose TYPE or
+    /// SAME AS clause, <paramref name="copiedBy"/>'s, brings it in (<see cref="BindPropertyClauses"/>).</summary>
+    internal void RefusePropertyPlacement(string entryWhere, string place, DataItem? copiedBy = null) =>
+        Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{entryWhere}: the PROPERTY clause "
+            + (copiedBy is null ? "is written in " : $"that the TYPE or SAME AS clause of '{copiedBy.DisplayName}' brings in stands in ") + place
+            + "; the PROPERTY clause may be specified only in the working-storage section of a factory "
+            + "definition or an instance definition ("
+            + Edition.Edition.CiteRuleFrom2002("§2002:13.16.40.2 SR1", "§2023:13.18.42.3 SR1", y2014: "§2014:13.18.42.2 SR1") + ")");
+
     /// <summary>SYNTHESIZE the accessor method symbols (D-P1 — the PINNED §2023:11.7.4 GR1a implementor naming
     /// <c>__GET_&lt;P&gt;</c>/<c>__SET_&lt;P&gt;</c>) for every OBJECT/FACTORY working-storage item that carries a
     /// PROPERTY clause (§2023:13.18.42): GET returns the SUBJECT item's description; SET takes one formal of it. The
@@ -486,7 +503,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// two same-named items the accessor would bind whichever came first in tree order — a wrong answer, and the one
     /// SR3 exists to prevent. The §2023:13.18.42.3 screens asked here are the ones that need the finished object name
     /// space and ancestry: SR2 (subject to an OCCURS clause, by ancestry too), SR3's qualification half, SR5
-    /// (CONSTANT RECORD requires WITH NO SET) and SR6 (no ACTIVE-CLASS object reference). SR1 is <c>BindEntry</c>'s;
+    /// (CONSTANT RECORD requires WITH NO SET) and SR6 (no ACTIVE-CLASS object reference). SR1 is <c>BindEntry</c>'s of a written
+    /// clause, and is asked here of one a TYPE or SAME AS clause brings into a method's data;
     /// SR3's elementary half and §2023:13.16.3 SR21 are the clause-placement table's; SR4 (a superclass's property-name)
     /// is <c>OverrideResolver.ResolveOverrides</c>', asked once every class's accessors exist.</para>
     /// <para>⛔ IT RUNS AFTER <c>BindResolve</c>, OVER THE COMPOSED DATA. The effect of a TYPE or SAME AS clause is "as though the data
@@ -503,6 +521,12 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // The object (or factory) data — this binder's roots that are not a METHOD's (IsObjectData), in
         // working storage (SR1 has refused every other placement at BindEntry, where the clause stays recorded).
         var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(DataItem.SelfAndDescendantsOf).ToList();
+        // SR1 of a clause a TYPE or SAME AS clause brings into a method's data: the clause stands in object or factory working
+        // storage where it is written, and in the method where the copy puts it.
+        foreach (var item in Roots.Where(MethodScopedRoots.Contains).SelectMany(DataItem.SelfAndDescendantsOf))
+            if (item.Property is { PlacementRefused: false })
+                using (Edition.At(item.ReferenceSite))
+                    RefusePropertyPlacement($"data item '{item.DisplayName}'", "a method definition", copiedBy: item.ReferenceSite);
         foreach (var subject in objectItems)
         {
             if (subject.Property is not { } pc || subject.Section is not EntrySection.WorkingStorage) continue;
