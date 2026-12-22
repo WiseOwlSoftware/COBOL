@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// the STOP statement and the GOBACK statement; the members read only <c>ctx</c>, <c>host</c> and each other.</summary>
 internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder host)
 {
-    /// <summary>Decode a shared <c>statusPhrase</c> (<c>WITH? (ERROR|NORMAL) (STATUS (dataReference|literal)?)?</c>,
+    /// <summary>Decode a shared <c>statusPhrase</c> (<c>WITH? (ERROR|NORMAL) STATUS? sendingOperand?</c>,
     /// ISO §2023:14.9.42.2 / §2023:14.9.18.2) into a <see cref="TerminationStatus"/>, or null when the phrase is absent. The
     /// ERROR/NORMAL keyword is mandatory when the phrase is present; the STATUS value operand is optional.
     /// Shared by STOP RUN and GOBACK — ONE method, so the two verbs cannot acquire different rules (verified, not
@@ -101,25 +101,20 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
     /// error of rejecting a legal STATUS literal.</summary>
     private BoundOperand? StatusOperand(Core.StatusPhraseContext sp)
     {
-        if (sp.literal() is { } l)
-            return ScreenStatusOperand(host.Expr.LiteralOperand(l), l.GetText());   // THE one literal→operand mapping (§2023:8.3.3)
-        if (sp.dataReference() is { } d)
-        {
-            using var statusAt = ctx.Edition.At(d);   // the operand's own position, not the statement's
-            var op = host.Expr.FieldOperand(d);
-            // §2023:13.18.38.3 SR7 — the STATUS phrase is NOT one of the five contexts that may reference an
-            // index-name (a subscript, PERFORM/SEARCH VARYING, SET, a relation condition). The R16 screen for
-            // exactly this already existed and simply was not applied at this site.
-            if (host.Expr.ScreenIndexNameOperand(op, WrittenSource.Of(d), "the STOP RUN / GOBACK status operand"))
-                return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"index-name '{WrittenSource.Of(d)}' in a termination-status phrase");
-            return ScreenStatusOperand(op, WrittenSource.Of(d));
-        }
-        return null;   // WITH ERROR / NORMAL, no STATUS value — GR2/GR3's implementor indication
+        if (sp.sendingOperand() is not { } written) return null;   // WITH ERROR / NORMAL, no STATUS value — GR2/GR3's implementor indication
+        using var statusAt = ctx.Edition.At(written);   // the operand's own position, not the statement's
+        string text = WrittenSource.Of(written);
+        var op = host.SendingId.Bind(written, "the STOP RUN / GOBACK status operand");
+        // §2023:13.18.38.3 SR7 — the STATUS phrase is NOT one of the five contexts that may reference an
+        // index-name (a subscript, PERFORM/SEARCH VARYING, SET, a relation condition).
+        if (host.Expr.ScreenIndexNameOperand(op, text, "the STOP RUN / GOBACK status operand"))
+            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"index-name '{text}' in a termination-status phrase");
+        return ScreenStatusOperand(op, text);
     }
 
     /// <summary>⛔ THE POSITION'S SCREEN, KEYED ON THE BOUND SHAPE — never on which parse arm produced it.
-    /// Asking SR3/SR4 inside the <c>sp.literal()</c> arm and SR2 inside the
-    /// <c>sp.dataReference()</c> arm would be wrong on BOTH sides of the general format: §2023:13.10.4 GR1 makes a
+    /// Asking SR3/SR4 of the operand written as a literal and SR2 of the one written as an identifier
+    /// would be wrong on BOTH sides of the general format: §2023:13.10.4 GR1 makes a
     /// constant-name's effect "as if literal-1 … were written where constant-name-1 is written", so
     /// <c>78 K VALUE 1.5.</c> + <c>STATUS K</c> arrives on the dataReference arm AS a numeric literal and would skip
     /// SR3 entirely (compiling clean and exiting 1); and §2023:12.3.7.4 GR11 makes a symbolic-character
@@ -145,6 +140,16 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
     {
         switch (op)
         {
+            // SR2/SR6 for a FUNCTION-IDENTIFIER, asked before the literal rules because a function folded to its value is still
+            // identifier-1: the item it references is an integer one (an integer function, §2023:15.2 GR5) or of usage display or
+            // national (an alphanumeric or a national function, GR1 and GR3). A numeric function that is no integer
+            // function, an index function and a boolean one meet neither alternative.
+            case var _ when IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(op, out var category):
+                if (category is PicCategory.Numeric && IntrinsicResultType.IsIntegerOperand(op)) break;
+                StatusError($"the status operand '{text}' is a function-identifier of category {ItemCategory.CategoryName(category)}"
+                    + (category is PicCategory.Numeric ? " whose function is not an integer function" : "")
+                    + "; it shall reference an integer data item or a data item with usage display or usage national", "SR2", "SR6");
+                break;
             // SR3/SR7 — a NUMERIC literal-1 shall be an integer. (A non-numeric literal-1 is unconstrained here;
             // SR4/SR8 bars only the zero-length one.)
             case BoundNumericLiteral num when !IsIntegerLiteralText(num.Text):

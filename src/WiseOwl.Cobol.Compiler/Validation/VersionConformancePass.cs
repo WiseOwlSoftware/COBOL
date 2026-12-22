@@ -1028,12 +1028,12 @@ internal sealed class VersionConformancePass
 
         /// <summary>F.2 item 139: "The sending operand [of UNSTRING] may be reference modified." §1985:VI.6.27.3 SR7,
         /// "Identifier-1 must not be reference modified", is a property of the OPERAND, so it is asked of every
-        /// alternative of <c>strUnstrSender</c>: a data-name, and a function-identifier (§1985:IV.4.3.8.3.3 SR2 lets an
+        /// alternative of <c>sendingIdentifier</c>: a data-name, and a function-identifier (§1985:IV.4.3.8.3.3 SR2 lets an
         /// alphanumeric function be reference-modified) or an inline method invocation whose result carries a
         /// reference modifier (the function form compiled at --std 85).</summary>
         public override object? VisitUnstringStatement(CobolParserCore.UnstringStatementContext ctx)
         {
-            if (ctx.strUnstrSender() is { } sender && IsReferenceModified(sender))
+            if (ctx.sendingIdentifier() is { } sender && IsReferenceModified(sender))
             {
                 using var _ = Sink.At(sender);
                 Check(Constructs.UnstringSenderReferenceModified2002, "a reference-modified UNSTRING sending operand");
@@ -1059,7 +1059,7 @@ internal sealed class VersionConformancePass
         /// <summary>Whether an UNSTRING sending operand, whichever alternative it is, is written with a reference
         /// modifier. A <c>refModPart</c> of a function call or an inline invocation is always the result's reference
         /// modifier (an argument list is a <c>subscriptPart</c>; <c>IntrinsicBinder.FinishIntrinsic</c>).</summary>
-        private static bool IsReferenceModified(CobolParserCore.StrUnstrSenderContext sender) =>
+        private static bool IsReferenceModified(CobolParserCore.SendingIdentifierContext sender) =>
             sender.dataReference() is { } data ? ReferenceResolver.ReadWritten(data).IsReferenceModified
             : sender.functionCall() is { } call ? call.refModPart().Length > 0
             : sender.inlineMethodInvocation() is { } invocation && invocation.refModPart().Length > 0;

@@ -94,7 +94,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // presence test, the NESTED scope lookup and the static target all read it.
         var callTarget = call.callTarget();
         var target = callTarget?.sendingOperand();
-        ProgramNameOperand? literal1 = Literal1Of(callTarget?.litProgramName1, target?.dataReference());
+        ProgramNameOperand? literal1 = Literal1Of(callTarget?.litProgramName1, target?.sendingIdentifier()?.dataReference());
         if (call.callAsPhrase() is { } asPhrase)
         {
             // The grammar decided the brace: the NESTED keyword arm is a formatWord, recognized
@@ -185,7 +185,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             literalName = pn;
             RecordProgramName(callTarget?.litProgramName1, pn);
         }
-        else if (target?.dataReference() is { } dref)
+        else if (target?.sendingIdentifier() is { } identifier1 && identifier1.dataReference() is var dref)
         {
             // §2023:14.9.4.2 Format 2 spelling (b): with the whole `⎡{identifier-1|literal-1} AS⎤`
             // bracket omitted, the operand IS program-prototype-name-1 and is spelled exactly like identifier-1.
@@ -196,14 +196,15 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // prototype only supplies the characteristics (GR7) — hence the `prototype is null` guard. Below the edition
             // that has program-prototype-names neither arm is taken: the word is identifier-1, and one
             // that names no data item is refused by the resolver as undefined (§2023:14.9.4.3 SR1, §2023:8.4.2.1).
-            bool spellingB = prototype is null && ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null;
-            if (spellingB && BarePrototypeWord(dref) is { } bareWord
+            var protoWord = dref is not null && prototype is null && ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null
+                ? BarePrototypeWord(dref) : null;
+            if (protoWord is { } bareWord
                 && ctx.Symbols.Identify(bareWord, NameClasses.ProgramPrototype, report: true)?.Symbol is { } bareProto)
                 // GR3 b) third bullet: "If neither identifier-1 nor literal-1 is specified,
                 // program-prototype-name-1 determines the externalized program-name of the program being
                 // called, according to the rules specified in 12.3.8, REPOSITORY paragraph."
                 prototype = bareProto;
-            else if (spellingB && BarePrototypeWord(dref) is { } declaredWord
+            else if (protoWord is { } declaredWord
                      && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(declaredWord.GetText()))
                 // The word is a declared PROGRAM specifier that registered no prototype — no provider answered it (REPO-1 at
                 // the specifier, DESIGN-external-repository §8.2 step 4) or its literal-3 was refused (silent: reported at
@@ -212,21 +213,27 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 _ = ResolvePrototype(declaredWord, "CALL");
                 return BoundRejected.Reported(ctx.Edition);
             }
-            else if (host.Expr.ResolveSending(dref) is var calleeAnswer && calleeAnswer.Place is not { } place)
-                return calleeAnswer.Refusal(ctx.Edition);   // the resolver's answer picks the node
             else
             {
-                dynamicName = new BoundFieldOperand(place);
-                if (Identifier1Screen(dynamicName, WrittenSource.Of(dref), prototype, out isPointerTarget) is { } refused)
+                // identifier-1 in any format: an identifier barred only from a receiving operand (§2023:8.4.3.2.3 SR1,
+                // §2023:8.4.3.4.3 SR1; §1985:IV.4.3.8.3.3 SR3) is one here, and the temporary item it references holds
+                // the name of the program, or is the program-pointer the CALL activates through.
+                dynamicName = host.SendingId.Temporary(identifier1, "CALL");
+                if (dynamicName is null)
+                {
+                    if (dref is null) return BoundRejected.Reported(ctx.Edition);
+                    if (host.Expr.ResolveSending(dref) is var calleeAnswer && calleeAnswer.Place is not { } place)
+                        return calleeAnswer.Refusal(ctx.Edition);   // the resolver's answer picks the node
+                    dynamicName = new BoundFieldOperand(place);
+                }
+                if (Identifier1Screen(dynamicName, WrittenSource.Of(identifier1), prototype, out isPointerTarget) is { } refused)
                     return refused;
             }
         }
         else if (target is not null)
         {
-            // A function-identifier or an inline method invocation is identifier-1 too: an identifier
-            // barred only from a receiving operand (§2023:8.4.3.2.3 SR1, §2023:8.4.3.4.3 SR1; §1985:IV.4.3.8.3.3 SR3), whose
-            // value names the program, or whose returning item is the program-pointer the CALL activates through.
-            dynamicName = host.Move.SendingOperand(target, "CALL target");
+            // A literal target that is no program-name literal: the one mapping reports or screens it.
+            dynamicName = host.SendingId.Bind(target, "CALL");
             if (Identifier1Screen(dynamicName, WrittenSource.Of(target), prototype, out isPointerTarget) is { } refused)
                 return refused;
         }
@@ -1257,14 +1264,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             if (asPhrase.formatWord() is null)
                 return (ctx.Symbols.Identify(asPhrase.cobolWord(), NameClasses.ProgramPrototype, report: false)?.Symbol)?.Signature;
             BoundOperand? literal1 = callTarget?.litProgramName1 is { } lit ? host.Expr.PeekNonNumericLiteralOperand(lit.nonNumericLiteral())
-                : target?.dataReference() is { } alias && host.Expr.LiteralAliasOf(alias) is { Constant.Category: not PicCategory.Numeric } constant
+                : target?.sendingIdentifier()?.dataReference() is { } alias && host.Expr.LiteralAliasOf(alias) is { Constant.Category: not PicCategory.Numeric } constant
                     ? host.Expr.AliasOperand(constant)
                 : null;
             return ProgramNameLiteral.Form(literal1, ctx.Edition.Edition.Year).Name is { } nested
                 && host.NestedCallables is { } nestedCallables && nestedCallables.TryGetValue(new(nested), out var sig) ? sig : null;
         }
         // Spelling (b): a bare word that is no constant-name and names no data item.
-        return ProgramPrototypeNamesExist && target?.dataReference() is { } dref && BarePrototypeWord(dref) is { } word
+        return ProgramPrototypeNamesExist && target?.sendingIdentifier()?.dataReference() is { } dref && BarePrototypeWord(dref) is { } word
             && host.Expr.LiteralAliasOf(dref) is null && ctx.Refs.Probe(dref) is null
             ? (ctx.Symbols.Identify(word, NameClasses.ProgramPrototype, report: false)?.Symbol)?.Signature
             : null;
@@ -1286,8 +1293,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         var targets = new List<(string?, BoundOperand?)>();
         foreach (var cancelTarget in cancel.cancelTarget())
         {
-            var t = cancelTarget.sendingOperand();   // absent exactly when the target is a literal (the grammar's first alternative)
-            if (Literal1Of(cancelTarget.litProgramName1, cancelTarget.litProgramName1 is null ? t.dataReference() : null) is { } lit)
+            var written = cancelTarget.sendingOperand()?.sendingIdentifier();   // absent when the target is a literal
+            if (Literal1Of(cancelTarget.litProgramName1, written?.dataReference()) is { } lit)
             {
                 // The ONE reader (national + hex admitted per §2023:14.9.5.3 SR2); a bad target reports and the LOOP CONTINUES,
                 // so a statement with one illegal target does not discard its legal ones. A constant-name is
@@ -1298,8 +1305,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     RecordProgramName(cancelTarget.litProgramName1, pn);
                 }
             }
-            else if (t.dataReference() is { } dref)
+            else if (written is { } identifier1)
             {
+                var dref = identifier1.dataReference();
                 // §2023:14.9.5.2's THIRD brace alternative — program-prototype-name-1. It has no
                 // production of its own because it is spelled exactly like identifier-1, so the discrimination is
                 // semantic and takes the SAME order the CALL twin takes: Probe the data reference first (Probe,
@@ -1310,13 +1318,19 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // the same bound shape literal-1 produces (GR1 b)); the run-time locate is GR2's. Below the edition that
                 // has program-prototype-names the alternative does not exist (the CALL twin's spelling
                 // (b)): the word is identifier-1, and the resolver refuses one that names no data item (§2023:8.4.2.1).
-                if (ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null && BarePrototypeWord(dref) is { } cWord)
+                var cWord = dref is not null && ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null ? BarePrototypeWord(dref) : null;
+                if (cWord is not null)
                 {
                     if (ctx.Symbols.Identify(cWord, NameClasses.ProgramPrototype, report: true)?.Symbol is { } cProto)
                     {
                         targets.Add((cProto.ExternalizedName, null));
                         continue;
                     }
+                }
+                // identifier-1 that references a temporary item, the CALL twin's arm: SR1 asks its category.
+                var computed = host.SendingId.Temporary(identifier1, "CANCEL");
+                if (computed is null && cWord is not null)
+                {
                     // §2023:14.9.5.3 SR1 and SR3 together: the word is neither an alphanumeric/national data item nor a
                     // program prototype, so NEITHER identifier-shaped alternative of §2023:14.9.5.2's operand brace is
                     // available. The resolver's §2023:8.4.2.1 "not defined" report names only the data reading, which
@@ -1326,40 +1340,25 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                         + "identifier-1, literal-1 or program-prototype-name-1");
                     continue;
                 }
+                if (computed is null && dref is not null)
+                {
                 // ⛔ A TARGET THAT DID NOT RESOLVE IS NEVER DROPPED SILENTLY: a reported one keeps
                 // binding the rest for their diagnostics (the compile fails anyway); a DEFERRED one refuses the
                 // statement, which would otherwise run and skip that target.
                 if (host.Expr.ResolveSending(dref) is var cr && cr.Outcome == RefOutcome.Deferred) return cr.Refusal(ctx.Edition);
-                if (cr.Place is { } p)
-                {
-                    // §2023:14.9.5.3 SR1: "Identifier-1 shall be defined as an alphanumeric or
-                    // national data item" — the CALL twin's class screen that this arm never got:
-                    // CANCEL WS-NUM compiled clean and the digit image resolved to no program, a silent
-                    // no-op at both stages. Same rule family, but NOT the same rule — §2023:14.9.4.3 SR1 also
-                    // admits program-pointer, so CANCEL carries its own descriptor (and the one category
-                    // screen, NameTargetRefusal, serves both).
-                    if (NameTargetRefusal(p) is { } targetFace)
-                    {
-                        ctx.Edition.Error(DiagnosticCatalog.CancelTargetCategory,
-                            $"CANCEL target '{WrittenSource.Of(dref)}' is {targetFace}; "
-                            + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.5.3 SR1", y2002: "§2002:14.8.5.2 SR1", y2014: "§2014:14.9.5.2 SR1")
-                            + ctx.Edition.Edition.Choose(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
-                        continue;
-                    }
-                    targets.Add((null, new BoundFieldOperand(p)));
+                if (cr.Place is not { } p) continue;   // already diagnosed by the resolver; keep binding the rest
+                computed = new BoundFieldOperand(p);
                 }
-                // an unresolved name was already diagnosed by the resolver; keep binding the rest
-            }
-            else
-            {
-                // A function-identifier or an inline method invocation is identifier-1 (the CALL twin's arm):
-                // §2023:14.9.5.3 SR1 asks its category.
-                var computed = host.Move.SendingOperand(t, "CANCEL target");
-                if (OperandTargetRefusal(computed) is { } computedFace)
+                if (computed is null) continue;   // a syntax error inside the identifier, reported by the parser
+                // §2023:14.9.5.3 SR1: "Identifier-1 shall be defined as an alphanumeric or
+                // national data item". NOT CALL's rule — §2023:14.9.4.3 SR1 also
+                // admits program-pointer, so CANCEL carries its own descriptor; the one category
+                // screen, OperandTargetRefusal, serves both.
+                if (OperandTargetRefusal(computed) is { } targetFace)
                 {
-                    using (ctx.Edition.At(t))
+                    using (ctx.Edition.At(identifier1))
                         ctx.Edition.Error(DiagnosticCatalog.CancelTargetCategory,
-                            $"CANCEL target '{WrittenSource.Of(t)}' is {computedFace}; "
+                            $"CANCEL target '{WrittenSource.Of(identifier1)}' is {targetFace}; "
                             + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.5.3 SR1", y2002: "§2002:14.8.5.2 SR1", y2014: "§2014:14.9.5.2 SR1")
                             + ctx.Edition.Edition.Choose(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
                     continue;

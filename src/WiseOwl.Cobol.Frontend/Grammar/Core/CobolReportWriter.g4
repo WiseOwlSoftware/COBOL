@@ -55,9 +55,10 @@ reportDescriptionClause
     | reportPageClause
     ;
 
-// CODE literal (§2023:13.18.12) — a 2-char prefix written on every line of the report.
+// CODE IS { literal-1 | identifier-1 } (§2023:13.18.12.2) — the characters written at the start of every line of the report;
+// identifier-1 "is evaluated at the start of the processing for each body group" (§2023:13.18.12.4 GR3): a sending operand.
 reportCodeClause
-    : CODE IS? (literal | refDataReference1=dataReference)
+    : CODE IS? sendingOperand
     ;
 
 // {CONTROL IS | CONTROLS ARE} {FINAL | data-name}... (§2023:13.18.16) — the control hierarchy (major→minor).

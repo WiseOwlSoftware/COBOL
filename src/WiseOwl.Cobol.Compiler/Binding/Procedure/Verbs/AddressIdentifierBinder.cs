@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -46,6 +45,23 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     internal BoundOperand AddressIdentifierOperand(Core.AddressIdentifierContext ai, string site) =>
         BindAddressIdentifier(ai, site) as BoundOperand
         ?? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"address-identifier '{WrittenSource.Of(ai)}'");
+
+    /// <summary>An address-identifier written where a statement reads an IDENTIFIER (<see cref="SendingIdentifierBinder"/>): the
+    /// "unique data item of class pointer" it creates (§2023:8.4.3.11.4 GR1, §2023:8.4.3.13.4 GR1) as a data item of that
+    /// description, which the store of the address fills before the statement runs. The statement then reads, stores or refuses
+    /// it as it does a pointer data item. The relation, EVALUATE and argument surfaces read the address as a value instead
+    /// (<see cref="AddressIdentifierOperand"/>): each has its own form of it.</summary>
+    internal BoundOperand AddressItemOperand(Core.AddressIdentifierContext ai, string site)
+    {
+        if (BindAddressIdentifier(ai, site) is not { } address)
+            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"address-identifier '{WrittenSource.Of(ai)}'");
+        if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForAddress(address)) is not { } item)
+            return BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, $"the data item of '{WrittenSource.Of(ai)}'");
+        ctx.Data.Procedure.PendingPreOps.Add(address.Program is { } program
+            ? new BoundSetEntry([item], program.NameLiteral, program.NamePlace)
+            : new BoundSetPointer([new BoundPointerReceiver(item, null)], null, ToNull: false, address.Data));
+        return new BoundFieldOperand(item);
+    }
 
     /// <summary>Resolve an <c>ADDRESS OF identifier</c> operand (ISO §2023:8.4.3.11): a BASED item's value is its
     /// implicit pointer (§2023:8.6.5); an ordinary record must have been storage-forced onto a cell by the data
@@ -142,31 +158,30 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     internal FunctionAddressOperand? BindFunctionAddress(Core.FunctionAddressIdentifierContext fai, string site, out RefResolution? unbuilt)
     {
         unbuilt = null;
-        // ⛔ identifier-1 AS A FUNCTION-IDENTIFIER OR AN INLINE METHOD INVOCATION (§2023:8.4.3.1.3 SR1 — "that other
-        // identifier may be any of the formats for an identifier"). Neither can be a
-        // function-prototype-name, so the prototype arm below is not asked; SR1's category screen is, through the ONE
-        // reader the data-reference arm uses, over the data item the identifier references (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1).
-        if (((ParserRuleContext?)fai.functionCall() ?? fai.inlineMethodInvocation()) is { } idSyntax)
-            return AddressNameOfIdentifier(idSyntax, $"{site} ADDRESS OF FUNCTION {WrittenSource.Of(idSyntax)}",
-                    DiagnosticCatalog.FunctionAddressOperand, FunctionAddressRule1) is { } idName
-                ? new FunctionAddressOperand(idName.Literal, idName.Place, null, null)
-                : null;
-        var operand = fai.dataReference();
-        string word = operand.GetText();
-        string wordWritten = WrittenSource.Of(operand);
+        var identifier = fai.sendingIdentifier();
+        var operand = identifier.dataReference();
+        string word = identifier.GetText();
+        string wordWritten = WrittenSource.Of(identifier);
         // The PROTOTYPE arm (§2023:8.4.3.12.3 SR2 + §2023:8.4.6.6): a REPOSITORY function-specifier, or the containing
         // function definition's own user-function-name. The SAME two legs the USAGE clause's TO phrase resolves, through the
         // symbol table's one lookup (a function-prototype-name is one word: a qualified or subscripted operand is no such name).
-        if (ctx.Symbols.Identify(operand, NameClasses.FunctionPrototype, report: true)?.Symbol is { } prototype)
+        if (operand is not null && ctx.Symbols.Identify(operand, NameClasses.FunctionPrototype, report: true)?.Symbol is { } prototype)
         {
             // §2023:8.4.3.12.4 GR2 names the EXTERNALIZED function-name as the address's identity, and that is what
             // the run-unit registry holds a unit under (§2023:11.5.4 GR1's AS literal-1 when one is written; the
             // word otherwise) — so the operand carries the externalized spelling, never the source word.
             return new FunctionAddressOperand(prototype.Signature?.Externalized ?? word, null, wordWritten, prototype.CalleeSignature);
         }
+        // identifier-1 in a format that references a temporary item (§2023:8.4.3.1.3 SR1): SR1's category screen is asked of
+        // the item it references (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1).
+        if (host.SendingId.Temporary(identifier, $"{site} ADDRESS OF FUNCTION {wordWritten}:") is { } temporary)
+            return AddressNameOfTemporary(temporary, wordWritten, $"{site} ADDRESS OF FUNCTION {wordWritten}",
+                    DiagnosticCatalog.FunctionAddressOperand, FunctionAddressRule1) is { } idName
+                ? new FunctionAddressOperand(idName.Literal, idName.Place, null, null)
+                : null;
         // The IDENTIFIER arm (§2023:8.4.3.12.3 SR1): "Identifier-1 shall be of category alphanumeric or national."
         // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR2's reading.
-        if (host.Expr.ResolveSending(operand) is var nameAnswer && nameAnswer.Place is not { } namePlace)
+        if (host.Expr.ResolveSending(operand!) is var nameAnswer && nameAnswer.Place is not { } namePlace)
         {
             if (nameAnswer.Outcome == RefOutcome.Deferred)
             {
@@ -202,31 +217,32 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         //    "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2). The alias is asked
         //    before ARM 3, so a word the element declares as a constant is never an inherited prototype's name. ──
         ProgramNameOperand? literal1 = pai.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, nn.GetText())
-            : pai.dataReference() is { } aliasRef ? ProgramNameLiteral.Of(host.Expr, aliasRef)
+            : pai.sendingIdentifier()?.dataReference() is { } aliasRef ? ProgramNameLiteral.Of(host.Expr, aliasRef)
             : null;
         if (literal1 is { } lit)
             return ProgramAddressLiteral(lit, site) is { } value ? new BoundProgramAddress(value, null, null) : null;
 
-        // ── ARM 1b: identifier-1 written as a function-identifier or an inline method invocation (§2023:8.4.3.1.3 SR1) —
-        //    a reference to a data item like any other, so SR1's category screen is the same one. ──
-        if (((ParserRuleContext?)pai.functionCall() ?? pai.inlineMethodInvocation()) is { } idSyntax)
-            return AddressNameOfIdentifier(idSyntax, $"{site} ADDRESS OF PROGRAM {WrittenSource.Of(idSyntax)}",
+        var identifier = pai.sendingIdentifier();
+        var operandRef = identifier.dataReference();
+        string word = identifier.GetText();
+        string wordWritten = WrittenSource.Of(identifier);
+        // ── ARM 3: program-prototype-name-1 (§2023:8.4.3.13.3 SR3) — GR2's EXTERNALIZED program-name, never the
+        //    source word. ──
+        if (operandRef is not null && ctx.Symbols.Identify(operandRef, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto)
+            return new BoundProgramAddress(proto.ExternalizedName, null, word);
+
+        // ── ARM 1b: identifier-1 in a format that references a temporary item (§2023:8.4.3.1.3 SR1) — a reference to a data
+        //    item like any other, so SR1's category screen is the same one. ──
+        if (host.SendingId.Temporary(identifier, $"{site} ADDRESS OF PROGRAM {wordWritten}:") is { } temporary)
+            return AddressNameOfTemporary(temporary, wordWritten, $"{site} ADDRESS OF PROGRAM {wordWritten}",
                     DiagnosticCatalog.ProgramAddressOperand, ProgramAddressRule1) is { } idName
                 ? new BoundProgramAddress(idName.Literal, idName.Place, null)
                 : null;
 
-        var operandRef = pai.dataReference();
-        string word = operandRef.GetText();
-        string wordWritten = WrittenSource.Of(operandRef);
-        // ── ARM 3: program-prototype-name-1 (§2023:8.4.3.13.3 SR3) — GR2's EXTERNALIZED program-name, never the
-        //    source word. ──
-        if (ctx.Symbols.Identify(operandRef, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto)
-            return new BoundProgramAddress(proto.ExternalizedName, null, word);
-
         // ── A word a PROGRAM specifier declares that names no data item has no prototype: the sentence names the route
         //    (the one CALL and CANCEL give), and the resolver, which would add its own COBOL1639 "no
         //    declaration gives the name" to a word that IS declared, is not asked. ──
-        if (ctx.Refs.Probe(operandRef) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
+        if (ctx.Refs.Probe(operandRef!) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
         {
             if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.LiteralRefusedProgramSpecifier(word))) return null;   // reported at the specifier
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
@@ -236,7 +252,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         }
         // ── ARM 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a) ───────────────────────────────────────
         // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR3's reading.
-        if (host.Expr.ResolveSending(operandRef) is var nameAnswer && nameAnswer.Place is not { } namePlace)
+        if (host.Expr.ResolveSending(operandRef!) is var nameAnswer && nameAnswer.Place is not { } namePlace)
         {
             if (nameAnswer.Outcome == RefOutcome.Deferred) { nameAnswer.PlaceOrReported(ctx.Edition); return null; }   // 0899, reported
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
@@ -303,32 +319,17 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         return false;
     }
 
-    /// <summary>⛔ identifier-1 OF AN ADDRESS-IDENTIFIER WHEN IT IS A FUNCTION-IDENTIFIER OR AN INLINE METHOD
-    /// INVOCATION (§2023:8.4.3.1.3 SR1) — bound ONCE (its activation registers a statement pre-op), then
-    /// screened by <see cref="ScreenAddressName"/>'s rule over the data item it references: a user function's or an
-    /// invocation's returned temporary is that item already (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1); an intrinsic's character
-    /// result is materialized into the §2023:15.4 returned-value temporary (<see cref="SendingValueTemp"/>); an intrinsic
-    /// folded to its literal value is the compile-time name itself. A numeric (or other non-character) result is SR1's
-    /// refusal. Null having reported; <c>Literal</c> or <c>Place</c> is set, never both.</summary>
-    private (string? Literal, Place? Place)? AddressNameOfIdentifier(
-        ParserRuleContext syntax, string prefix, DiagnosticDescriptor code, string rule)
+    /// <summary>⛔ identifier-1 OF AN ADDRESS-IDENTIFIER WHEN IT REFERENCES A TEMPORARY ITEM (§2023:8.4.3.1.3 SR1) —
+    /// <paramref name="operand"/>, bound by <see cref="SendingIdentifierBinder.Temporary(Core.SendingIdentifierContext, string)"/> and
+    /// screened here by <see cref="ScreenAddressName"/>'s rule over the item, whose name <see cref="SendingIdentifierBinder.NameOf"/>
+    /// reads. A numeric (or other non-character) result is SR1's refusal. Null having reported; <c>Literal</c> or
+    /// <c>Place</c> is set, never both.</summary>
+    private (string? Literal, Place? Place)? AddressNameOfTemporary(
+        BoundOperand operand, string text, string prefix, DiagnosticDescriptor code, string rule)
     {
-        var bound = syntax switch
-        {
-            Core.FunctionCallContext fc => host.Intrinsic.BindIntrinsic(fc),
-            Core.InlineMethodInvocationContext imi => host.Oo.OoBindInlineInvocation(imi),
-            _ => throw new InvalidOperationException(
-                $"AddressNameOfIdentifier serves ISO §2023:8.4.3.1.2 Formats 1 and 4 only, not {syntax.GetType().Name}"),
-        };
-        if (bound is BoundExprError) return null;   // the identifier's own binder reported
-        string text = WrittenSource.Of(syntax);
-        var operand = IntrinsicBinder.OperandOf(bound, functionValue: syntax is Core.FunctionCallContext);
-        if (operand is BoundStringLiteral { Category: PicCategory.Alphanumeric or PicCategory.National } folded)
-            return (folded.Value, null);
-        Place? place = operand is BoundFieldOperand f ? f.Place
-            : IntrinsicResultType.OperandCategory(operand) is PicCategory.Alphanumeric or PicCategory.National
-                ? host.SendingValue.Materialize(operand, "addrname")
-                : null;
+        if (operand is BoundOperandError) return null;   // the identifier's own binder reported
+        var (literal, place) = host.SendingId.NameOf(operand, "addrname");
+        if (literal is not null) return (literal, null);
         if (place is not null && ScreenAddressName(place, prefix, text, code, rule)) return (null, place);
         if (place is null)
             ctx.Edition.Error(code,

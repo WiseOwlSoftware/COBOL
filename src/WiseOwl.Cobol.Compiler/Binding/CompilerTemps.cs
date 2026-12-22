@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -50,6 +51,24 @@ internal sealed class CompilerTemps(DataBinder data)
     internal DataItem ForSelf(OoClassSymbol containingClass, bool factory) =>
         ForObjectReference(ObjectRefDescriptor.ActiveClass(containingClass.Name, factory) with { Carried = containingClass.IsCarried },
             "__SELF-TEMP-", "__self");
+
+    /// <summary>Synthesize the "unique data item of class pointer" an address-identifier creates (§2023:8.4.3.11.4 GR1,
+    /// §2023:8.4.3.13.4 GR1), described as the pointer the identifier is: a data-pointer restricted to
+    /// the type of identifier-1 when that is a strongly-typed group or a restricted data-pointer (§2023:8.4.3.11.4 GR2), a
+    /// program-pointer restricted to the program-prototype it names (§2023:8.4.3.13.4 GR3). A strongly-typed group that is a
+    /// SUBORDINATE of its type declaration is restricted to its own description, so that item stands as the declaration.</summary>
+    internal DataItem ForAddress(BoundAddressOperand address)
+    {
+        PicInfo pic;
+        if (address.Data is { } data)
+        {
+            var type = StrongTypeModel.AddressOfRestriction(data.Item);
+            pic = PicInfo.PointerItem(type.Name) with { RestrictedTypeDecl = type.Member ?? type.Declaration };
+        }
+        else pic = PicInfo.ProgramPointerItem(address.Program?.Prototype);
+        var model = new DataItem { Level = 1, CobolName = "__ADDR", ClrName = "__addr", Pic = pic };
+        return Create(model, "__ADDR-TEMP-", "__addr", address.Data is null ? "PROGRAM" : "DATA");
+    }
 
     /// <summary>Synthesize the temporary that holds the object a RECEIVING object-property reference identified:
     /// identifier-3 is evaluated into it once, when the statement identifies the receiver, and the property's GET

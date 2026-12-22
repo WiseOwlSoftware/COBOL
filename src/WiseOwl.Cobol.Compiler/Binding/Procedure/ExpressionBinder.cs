@@ -1280,7 +1280,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     public BoundExpr BindArithmeticStatementOperand(Antlr4.Runtime.ParserRuleContext wrapper)
     {
         var bound = BindExpr(wrapper);
-        if (wrapper.GetChild(0) is Core.FunctionCallContext fc) host.Intrinsic.ScreenIdentifierPlacement(fc, bound);
+        if ((wrapper is Core.SendingOperandContext operand ? operand.sendingIdentifier()?.functionCall() : wrapper.GetChild(0) as Core.FunctionCallContext) is { } fc) host.Intrinsic.ScreenIdentifierPlacement(fc, bound);
         return bound;
     }
 
@@ -1742,7 +1742,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 // `O :: "GET" (W)` as plain `O`. Both take the ONE entry BindPrimary uses, so §2023:8.8.1.1's class
                 // screen reaches every arithmetic verb's written operand (this arm does not bind
                 // the call UNSCREENED, digit-decoding an alphanumeric function COMPUTE rejects).
-                if (c is Core.FunctionCallContext or Core.InlineMethodInvocationContext)
+                // An object-view, SELF and SUPER take it for the refusal by class that a primary draws.
+                if (c is Core.FunctionCallContext or Core.InlineMethodInvocationContext or Core.ObjectViewContext or Core.SelfAndSuperContext)
                     return BindIdentifierOperand((Antlr4.Runtime.ParserRuleContext)c, context);
                 // ⛔ A RECEIVING IDENTIFIER THAT IS NO DATA REFERENCE, READ IN ITS SENDING ROLE. The
                 // mixed arithmetic operand (arithmeticPhraseOperand, the TO / FROM / BY / INTO operand of all four verbs) is
@@ -1750,7 +1751,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 // statement reads the object-view, SELF, SUPER, NULL or address-identifier the receiving superset
                 // parses. It CONTAINS a data reference (a view's subject, ADDRESS OF's identifier-1), so without this
                 // arm the walk would bind `ADD 1 TO ADDRESS OF X GIVING Y` as plain X. None of them is numeric.
-                if (c is Core.NonReceivableIdentifierContext
+                if (c is Core.NonReceivableIdentifierContext or Core.AddressIdentifierContext
                     || (c is Core.DataAddressIdentifierContext && c.Parent is Core.ReceivingIdentifierContext))
                     return NotNumericIdentifier((Antlr4.Runtime.ParserRuleContext)c);
                 // ⛔ THE BARE nonNumericLiteral ARM, BEFORE the LiteralContext arm and for a

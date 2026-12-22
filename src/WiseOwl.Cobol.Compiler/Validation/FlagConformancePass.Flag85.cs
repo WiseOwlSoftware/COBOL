@@ -149,7 +149,7 @@ internal sealed partial class FlagConformancePass
             && quotient.receivingIdentifier()?.dataReference() is { } quotientRef
             && _resolved.ItemOf(quotientRef)?.OperandPic is { } quotientPic && !quotientPic.HoldsSign)
         {
-            var operands = new List<CobolParserCore.DataReferenceContext?> { ctx.sendingOperand()?.dataReference() };
+            var operands = new List<CobolParserCore.DataReferenceContext?> { ctx.sendingOperand()?.sendingIdentifier()?.dataReference() };
             var phrase = ctx.divideIntoPhrase()?.arithmeticPhraseOperand() ?? ctx.divideByPhrase()?.arithmeticPhraseOperand() ?? [];
             operands.AddRange(phrase.Select(p => p.receivingIdentifier()?.dataReference()));
             if (operands.Any(o => o is not null && _resolved.ItemOf(o)?.OperandPic is { } pic && pic.HoldsSign))
@@ -176,7 +176,7 @@ internal sealed partial class FlagConformancePass
         // c: §2002:14.8.24.3 GR3 — "De-editing takes place only when the sending operand is a numeric-edited data item and the
         // receiving item is a numeric or a numeric-edited data item."
         if (_flag.IsOnAt(line, FlagOption.Flag85DeEditing)
-            && send.dataReference() is { } sendRef && _resolved.ItemOf(sendRef)?.OperandPic is { Category: PicCategory.NumericEdited }
+            && send.sendingIdentifier()?.dataReference() is { } sendRef && _resolved.ItemOf(sendRef)?.OperandPic is { Category: PicCategory.NumericEdited }
             && receivers.Any(p => p.Category is PicCategory.Numeric or PicCategory.NumericEdited))
             Flag(FlagOption.Flag85DeEditing, line, "the de-editing MOVE");
 
@@ -192,7 +192,7 @@ internal sealed partial class FlagConformancePass
     {
         if (send.literal()?.nonNumericLiteral() is { } literal)
             return QuotedLiteral.In(literal) is { Class: LiteralClass.Alphanumeric } quoted ? quoted.Value.Length : 0;
-        if (send.dataReference() is { } dref && _resolved.ItemOf(dref) is { } item
+        if (send.sendingIdentifier()?.dataReference() is { } dref && _resolved.ItemOf(dref) is { } item
             && (item.IsPlainGroup || item.OperandPic is { Category: PicCategory.Alphanumeric }))
             return item.ImageWidth;
         return 0;

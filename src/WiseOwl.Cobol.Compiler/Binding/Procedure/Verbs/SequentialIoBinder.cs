@@ -537,12 +537,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         }
         BoundOperand lines =
             wba.integerLiteral() is { } il ? new BoundNumericLiteral(il.Digits())
-            // identifier-2 as a function-identifier (§2023:8.4.3.1.2 Format 1),
-            // or as an inline method invocation (§2023:8.4.3.1.2 Format 4),
-            // each screened on its temporary item below.
-            : wba.functionCall() is { } fc ? host.Intrinsic.IntrinsicOperand(fc)
-            : wba.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)
-            : wba.dataReference() is { } d ? host.Expr.FieldOperand(d)
+            // identifier-2 in any identifier format, a temporary item among them, screened below.
+            : wba.sendingIdentifier() is { } id ? host.SendingId.Bind(id, "WRITE ADVANCING")
             : wba.literal() is { } lit ? host.Expr.LiteralOperand(lit)
             : new BoundNumericLiteral("1");
         ScreenAdvancingCount(lines, wba);
@@ -570,8 +566,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             // operand-class screen classes each.
             case BoundFieldOperand or BoundComputedOperand or BoundNumericLiteral { FunctionValue: true }:
                 OperandClassScreen.Screen(ctx.Edition, OperandPositions.WriteAdvancingIdentifier, lines,
-                    WrittenSource.Of((Antlr4.Runtime.ParserRuleContext?)wba.functionCall()
-                        ?? (Antlr4.Runtime.ParserRuleContext?)wba.inlineMethodInvocation() ?? wba.dataReference()!));
+                    WrittenSource.Of(wba.sendingIdentifier()));
                 return;
             // integer-1 is UNSIGNED: the integer of a general format "must be neither signed nor zero
             // unless explicitly allowed by the rules for that format" (§1985:III.2), "unsigned and nonzero unless
@@ -587,7 +582,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             case BoundFigurative { Kind: 'Z' }:   // ZERO read numerically is the integer 0 (§2023:8.3.3.6.4 GR4)
                 return;
             default:
-                string text = wba.dataReference() is { } dr ? WrittenSource.Of(dr)
+                string text = wba.sendingIdentifier() is { } id ? WrittenSource.Of(id)
                     : wba.literal() is { } l ? WrittenSource.Of(l)
                     : WrittenSource.Of(wba.integerLiteral());
                 ctx.Edition.Error(DiagnosticCatalog.WriteAdvancingOperand,
@@ -620,7 +615,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
     /// use.</summary>
     private (Core.DataReferenceContext Ref, string Name, ImplementorName System)? MnemonicOperand(
         Core.WriteBeforeAfterContext? wba)
-        => wba?.dataReference() is { } m && m.cobolWord() is { } word
+        => wba?.sendingIdentifier()?.dataReference() is { } m && m.cobolWord() is { } word
            && ctx.Mnemonics.TryPeek(word, out _) && !ctx.Refs.DescribesOwnItem(m)
            && ctx.Mnemonics.TryUse(word, out var system)
             ? (m, word.GetText(), system)

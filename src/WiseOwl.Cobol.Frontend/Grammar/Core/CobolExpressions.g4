@@ -1237,10 +1237,9 @@ dataAddressIdentifier
 
 // §2023:8.4.3.12.2 FUNCTION-ADDRESS-IDENTIFIER — `ADDRESS OF FUNCTION { function-prototype-name-1 | identifier-1 }`
 // (see setFunctionAddressStatement, CobolProcedure.g4, for the optional OF and the one-dataReference-covers-both-arms reading).
-// The function-identifier / inline-invocation alternatives PRECEDE dataReference because an inline invocation's own
-// first element IS a dataReference (ANTLR takes the first matching alternative — feedback_grammar_precedence).
+// identifier-1 is any identifier format (§2023:8.4.3.1.3 SR1); the binder asks its category (§2023:8.4.3.12.3 SR1).
 functionAddressIdentifier
-    : ADDRESS OF? FUNCTION (functionCall | inlineMethodInvocation | refDataReference1=dataReference)
+    : ADDRESS OF? FUNCTION sendingIdentifier
     ;
 
 // §2023:8.4.3.13.2 PROGRAM-ADDRESS-IDENTIFIER — its OWN rule, because it is an IDENTIFIER format (§2023:8.4.3), not a
@@ -1256,12 +1255,37 @@ functionAddressIdentifier
 // the standard's, measured on both printed figures, not an omission.
 // ⛔ §2023:8.4.3.13.3 SR4 ("This identifier format shall not be specified as a receiving operand") is why the rule
 // appears only in the SENDER slot below.
-// ⛔ identifier-1 IS ANY IDENTIFIER FORMAT (§2023:8.4.3.1.3 SR1), so a function-identifier and an inline method
-// invocation stand beside the data reference (kb/Work PB1452) — both are references to a data item (§2023:8.4.3.2.1,
-// §2023:8.4.3.4.4 GR1) and §2023:8.4.3.13.3 SR1 asks only its category. Ahead of dataReference, which an invocation's own first
-// element is; the nonNumericLiteral arm stays first and cannot overlap (a literal heads no identifier).
+// ⛔ identifier-1 IS ANY IDENTIFIER FORMAT (§2023:8.4.3.1.3 SR1), so it is the one sendingIdentifier and the binder asks its
+// category (§2023:8.4.3.13.3 SR1). The nonNumericLiteral arm is first and cannot overlap: a literal heads no identifier.
 programAddressIdentifier
-    : ADDRESS OF? PROGRAM (nonNumericLiteral | functionCall | inlineMethodInvocation | refDataReference1=dataReference)
+    : ADDRESS OF? PROGRAM (nonNumericLiteral | sendingIdentifier)
+    ;
+
+// ⛔ THE IDENTIFIER IN A SENDING POSITION IS ONE RULE. Where a general format writes `identifier-n` and the statement only reads
+// it, §2023:8.4.3.1.3 SR1 makes identifier-n "any of the formats for an identifier", and each format is barred from a RECEIVING
+// operand alone (receivingIdentifier, below, lists those rules). So every sending position refers to this rule, by itself or
+// through sendingOperand (`identifier-n | literal-n`), and none lists formats of its own: the class, category or integer
+// a position asks for is a syntax rule of its statement, asked of the BOUND identifier (SendingIdentifierBinder) and
+// refused there by name. The arms are the formats of §2023:8.4.3.1.2:
+//   * addressIdentifier — Format 9. ADDRESS is a reserved token no other arm begins with.
+//   * functionCall — Format 1 with the word FUNCTION, and a reserved intrinsic name without it. The keyword-omitted form
+//     of every other function is a dataReference (§2023:8.4.3.2.3 SR2, the D2 ambiguity above), which the binder resolves.
+//   * inlineMethodInvocation — Format 4.
+//   * dataReference — Formats 2, 3, 7, 10 and 11, and a function-name or prototype-name written as a bare word. BEFORE the
+//     view, for primaryExpression's reason (`P OF U AS C` is a property of the view), which also gives CALL's AS phrase its
+//     reading.
+//   * objectView, selfAndSuper — Formats 5 and 6.
+// NULL (Formats 6 and 8) is no arm: it is a nonNumericLiteral, so it reaches sendingOperand's literal arm, and the positions
+// that write no literal admit no NULL (§2023:8.4.3.10.3 SR1 names those of the predefined address).
+// primaryExpression writes Formats 1 to 7, 10 and 11 again for the expression tier, where an address is no operand: a position
+// that takes an expression OR an identifier (an argument, a SET sender) lists the address-identifier beside its expression.
+sendingIdentifier
+    : addressIdentifier
+    | functionCall
+    | inlineMethodInvocation
+    | refDataReference1=dataReference
+    | objectView
+    | selfAndSuper
     ;
 
 // ⛔ THE RECEIVING IDENTIFIER: EVERY RECEIVING POSITION PARSES EVERY IDENTIFIER FORMAT THAT IS NEVER A RECEIVING

@@ -513,7 +513,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
             return ctx.dataReference() is { } s && ctx.receivingIdentifier()?.dataReference() is { } r
                 ? (s, [r]) : (null, []);
         }
-        var send = ctx.sendingOperand()?.dataReference();
+        var send = ctx.sendingOperand()?.sendingIdentifier()?.dataReference();
         // A receiver that is no data reference (SELF, NULL, a view, an address-identifier) was refused at bind and shares no data description entry with anything.
         IReadOnlyList<CobolParserCore.DataReferenceContext> recvs = ctx.moveReceivingPhrase()?.receivingIdentifier()
             .Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().ToList() ?? [];

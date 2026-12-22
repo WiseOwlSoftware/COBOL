@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
@@ -206,7 +205,6 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     {
         var drefs = SetFormatSelection.Receivers(spa.setReceivingIdentifier());
         var pai = spa.programAddressIdentifier();
-        var operandRef = pai.dataReference();
         // ⚠ `drefs` IS the receiving-operand list and nothing else. The program-address-identifier is its own
         // grammar RULE (§2023:8.4.3.13.2 is an identifier format, not a statement phrase), so its operand lives
         // under `pai`, not flattened into this context's dataReference list — as the FUNCTION twin's sender is under its
@@ -260,7 +258,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         }
         string senderWhat = operand.NamePlace is null
             ? $"literal \"{operand.NameLiteral}\""
-            : $"identifier '{WrittenSource.Of(operandRef ?? (ParserRuleContext?)pai.functionCall() ?? pai.inlineMethodInvocation()!)}'";
+            : $"identifier '{WrittenSource.Of(pai.sendingIdentifier())}'";
         return RestrictedReceiverNeedsPrototype(targets, $"SET {written} TO ADDRESS OF PROGRAM {senderWhat}",
                 "only the program-prototype-name-1 arm of a program-address-identifier is itself restricted "
                 + "(ISO §2023:8.4.3.13.4 GR3); an unrestricted sender is associated with no program-prototype, so the two "
