@@ -550,7 +550,9 @@ DEFINITION:** `IntrinsicSig.RepeatsAnArgument` (`MaxArgs` unbounded — exactly 
 repeats an argument with an ellipsis; CONVERT/FIND-STRING are Variadic through phrase
 words and repeat nothing) — on any other function the ALL is COBOL1645 at any cardinality (`MOD(E(ALL) B)`
 bound over a one-occurrence table before), and the arity gate counts the arguments as WRITTEN, an ALL as its
-elements when its ranges are fixed and as the one argument §2023:15.3 guarantees otherwise. "The evaluation of an ALL
+elements when its ranges are fixed; a list with a run-time range has no count to refuse, so the function's minimum is asked
+of the enumerated list at run time: CONCAT, PRESENT-VALUE and SUBSTITUTE pass the number of arguments after argument-1 to
+`IntrinsicArguments.RequireArguments` (docs/conformance/3/D-ALL-SUBSCRIPT-ARGUMENTS.md). "The evaluation of an ALL
 subscript shall result in at least one argument, otherwise the result … is undefined" — WiseOwl COBOL defines the
 undefined case as EC-ARGUMENT-FUNCTION (set when checking is on) and terminates the reference with that name
 either way (`IntrinsicArguments.AllArgs`), never handing an empty list to a body. ⛔ **AND EVERY VARIADIC NUMERIC BODY
@@ -560,10 +562,10 @@ case — `CobolIntrinsics.Variance` answered a silent `0` where the standard def
 no guard and indexed `xs[0]`, and the Int128 exact carrier's `MaxScaled`/`OrdMax`/`MedianScaled` did the same —
 for the same ten statistical functions, three times over, while the arity gate that was cited as making it
 unreachable does NOT hold it (`TableAllPlace.StaticCount` is null for an ODO or DYNAMIC ALL level, so
-`FUNCTION VARIANCE(TBL(ALL))` passes arity with `given == 1` whatever the run-time count is). The rule is
+`FUNCTION VARIANCE(TBL(ALL))` passes arity whatever the run-time count is). The rule is
 UNIFORM with no exemption list — a forwarding exemption is a list, and the assertion is one integer compare.
-A variadic STRING list is deliberately out of scope: §2023:15.18 CONCAT and §2023:15.96 TRIM have
-returned-value rules defining their own empty cases, and the string extremes reach the invariant through their
+Of the variadic STRING lists, CONCAT and SUBSTITUTE ask it of the arguments after argument-1; §2023:15.96 TRIM's argument-2
+is optional, and the string extremes reach the invariant through their
 one selection helper `ExtremeIndex`. TRIM's repeated argument-2 binds through
 its own per-function binder (not `BindIntrinsicArgs`), so an ALL there is today the ordinary subscript path's
 verdict — recorded, not hidden. **TRIM's argument-2 also carries a SCHEMA TAIL:** §2023:15.96.2
@@ -573,21 +575,25 @@ the repeats through `ArgSchema.MatchedPositions`' tail arm. Where the width is a
 or DYNAMIC LENGTH item, a computed-length ref-mod) the predicate fails open by design and r2 becomes a VALUE
 constraint answered at the body under §2023:15.3 AR14 — which is also where r3's *syntactic* antecedent ("when no
 argument-2 is specified") is decided, on the emptiness of the emitted `chars` array and on nothing else.
-**SUBSTITUTE's repeated PAIRS take the ALL:** an
-enumeration among the pairs makes the pairing a RUN-TIME fact, so `BindSubstitute` switches to the FLAT form —
-`Args` = [argument-1, part₁, part₂, …] where a part is a written operand or a `TableAllPlace`, `SubstituteModes`
+**SUBSTITUTE takes the ALL in every position,** argument-1's included (§2023:15.3 asks whether the function repeats an
+argument, not which argument the table stands at): an
+enumeration makes the pairing a RUN-TIME fact, so `BindSubstitute` switches to the FLAT form —
+`Args` = [part₀, part₁, …] where a part is a written operand or a `TableAllPlace` and the first element of all is
+argument-1, `SubstituteModes`
 one flag PER PART (the keywords that preceded it, which attach to the pair the part's FIRST element opens — the
 keywords precede argument-2), `SubstituteFlat = true` — and `IntrinsicRenderer.RenderSubstitute` emits
-`CobolIntrinsics.SubstituteFlat(source, string[][] parts, int[] partFlags)`, each part its singleton or its
-`AllArgs` enumeration. The runtime pairs the elements in order, takes each pair's mode from its argument-2
+`CobolIntrinsics.SubstituteFlat(string[][] parts, int[] partFlags)`, each part its singleton or its
+`AllArgs` enumeration. The runtime takes argument-1, pairs the other elements in order, takes each pair's mode from its argument-2
 element, and decides the §2023:15.87.2 shapes only a count can decide (an odd element count, a keyword on an
 argument-3 element, FIRST with LAST) as EC-ARGUMENT-FUNCTION with the zero-length default, then runs the ONE
 `Substitute` kernel. Written-only calls keep the bind-time pairing byte-for-byte (`SubstituteModes` per pair).
+TRIM's keyword follows argument-1, so after a table(ALL) in that place it is right only when one element is in the range:
+a fixed table of several is refused (COBOL1504), and `CobolIntrinsics.TrimEnumerated` asks it of a run-time range.
 The staged `substitute-all-subscript-argument` descriptor is retired. Golden `pb81_substitute_table_all`. ### Under a STANDARD arithmetic mode, EVERY CROSS-ALIGNING ARM evaluates on the SDIDI — and that set is DERIVED.
 
 §2023:15.4.1 r1 leaves no latitude under STANDARD-DECIMAL / STANDARD-BINARY ("the returned value shall equal the value of the equivalent arithmetic expression") and §2023:8.8.1.5.2 GR1 converts **each operand** to the SDIDI individually, so a standard mode never forms a common scale at all. The NATIVE arms align first, on the Int128 carrier, and **alignment multiplies**: a 31-digit integer beside a scale-18 operand needs 49 digits, so `NumericRenderer.Align`'s per-argument escape raises EC-SIZE-OVERFLOW where the SDIDI holds the answer exactly (`MEAN(10³⁰, 2.0)` = 500000000000000000000000000001; `REM(10³¹−2, 1.5)` = 0.5). **"Does this arm cross-align?" is therefore the exact test for "must it be on the Dec lane under a standard mode"** — the routing is a property of the switch, not a taste.
 
-⛔ It was nevertheless built one arm at a time, and the one mechanism is swept across every arm (SUM/RANGE/MEDIAN/MIDRANGE, and **MOD and REM** on the Int128 lane under the same clause). The set is two NAMED collections instead of an inline `is … or …` chain: `IntrinsicCarrierRules.CrossAligningFunctions` (MOD · REM · SUM · RANGE · MEDIAN · MIDRANGE — the structural half; in `compiler.bound`, because the bind-time lane prediction `FunctionValueLane` reads it too, and keyed on the function-name as its catalog row spells it, never on a runtime body) and `IntrinsicCarrierRules.StandardValueFixedByRule` (SQRT · FACTORIAL · the four inexact-EAE financial/statistical functions — each for its own cited reason; the NUMVAL family is `ReturnsExactParse`; in `compiler.bound` too, a function classification a second backend asks rather than copies). The native arms that call `AlignedArgs` or `NumericRenderer.Align(x, s)` are exactly the runtime bodies the catalog rows of the set's functions name. MAX/MIN/ORD-MAX/ORD-MIN stay OUT by the complementary test: `RawArgPairs` rescales each argument to its OWN scale, so they form no common scale. **MEAN is not in the set**: its equivalent expression ends in an inexact division, and the native arm chose that quotient's digits from the RECEIVER (cut at max(receiver scale, sum scale + 1, 6) places, then rounded by the receiver's phrase), so one reference held two values. Its value is the SDIDI quotient (`MeanDec`, §2023:15.60.4 RV1) in EVERY mode and for every receiver, rounded once by the receiving statement; `IntrinsicCarrierRules.SdidiQuotientFunctions` is the set (one member, the shape `ReturnsExactParse` has), asked by `RenderNum` (for a list with no binary64 operand), `RenderDec` and `FunctionValueLane`, and MEAN has no arm in the native switch, so no receiver read can return there. A binary64 operand keeps the float lane, whose one value IS the double. Witnessed by `pb3860_mean_one_value`.
+⛔ It was nevertheless built one arm at a time, and the one mechanism is swept across every arm (SUM/RANGE/MEDIAN/MIDRANGE, and **MOD and REM** on the Int128 lane under the same clause). The set is two NAMED collections instead of an inline `is … or …` chain: `IntrinsicCarrierRules.CrossAligningFunctions` (MOD · REM · SUM · RANGE · MEDIAN · MIDRANGE — the structural half; in `compiler.bound`, because the bind-time lane prediction `FunctionValueLane` reads it too, and keyed on the function-name as its catalog row spells it, never on a runtime body) and `IntrinsicCarrierRules.StandardValueFixedByRule` (SQRT · FACTORIAL · the four inexact-EAE financial/statistical functions · COMBINED-DATETIME, whose expression divides — each for its own cited reason; the NUMVAL family is `ReturnsExactParse`; in `compiler.bound` too, a function classification a second backend asks rather than copies). The native arms that call `AlignedArgs` or `NumericRenderer.Align(x, s)` are exactly the runtime bodies the catalog rows of the set's functions name. MAX/MIN/ORD-MAX/ORD-MIN stay OUT by the complementary test: `RawArgPairs` rescales each argument to its OWN scale, so they compare at no common scale. MAX and MIN still return the selected value at the largest of the scales, so the question "can the value leave the carrier there" is asked of them with the cross-aligning functions (`IntrinsicCarrierRules.ValueStandsAtTheCommonScale`), and a list that can (a 31-digit integer beside 8 fraction digits) selects among the exact values (`MaxExact`, `MinExact`). **MEAN is not in the set**: its equivalent expression ends in an inexact division, and the native arm chose that quotient's digits from the RECEIVER (cut at max(receiver scale, sum scale + 1, 6) places, then rounded by the receiver's phrase), so one reference held two values. Its value is the SDIDI quotient (`MeanDec`, §2023:15.60.4 RV1) in EVERY mode and for every receiver, rounded once by the receiving statement; `IntrinsicCarrierRules.SdidiQuotientFunctions` is the set (one member, the shape `ReturnsExactParse` has), asked by `RenderNum` (for a list with no binary64 operand), `RenderDec` and `FunctionValueLane`, and MEAN has no arm in the native switch, so no receiver read can return there. A binary64 operand keeps the float lane, whose one value IS the double. Witnessed by `pb3860_mean_one_value`.
 
 Witnessed by `pb62_all_subscript_runtime_ranges` (every range and shape, values derived in its header),
 `pb62_standard_decimal_summing_family`, `pb252_mod_rem_standard_decimal` (REM's exact 0.5 across the 49-digit alignment, plus the §2023:15.64.4 NOTE sign table on the SDIDI carrier), and the `pb62-all-subscript-*` negatives.

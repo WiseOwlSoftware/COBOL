@@ -1946,6 +1946,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             "BASECONVERT" =>
                 Body(IntrinsicBody.BaseConvert,
                     StrNum(ic.Args[0]), ArgInt(ic.Args[1]), ArgInt(ic.Args[2]), Flg(ic.BaseConvertIntegerSource)),
+            "TRIM" when ic is { TrimMode: not 0, Args: [BoundFieldOperand { Place: TableAllPlace lead }, ..] } =>   // the keyword stands after the enumeration in argument-1's place
+                Body(IntrinsicBody.TrimEnumerated, [AllArgsExpr(lead, NumNodes.Str, Str), Int(ic.TrimMode),
+                    .. ArgArray(ic, 1, NumNodes.Str, Str) is { } tail ? [tail] : ic.Args.Skip(1).Select(Str)]),
             "TRIM" =>                                                          // §2023:15.96 — delete leading/trailing/both of the char set (default: space)
                 ic.Args.Any(a => a is BoundFieldOperand { Place: TableAllPlace })   //   a table(ALL) argument-2 list enumerates
                     ? LeadThenTail(ic, IntrinsicBody.Trim, [], NumNodes.Str, Str, mid: [Int(ic.TrimMode)])
@@ -2078,16 +2081,17 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     }
 
     /// <summary>SUBSTITUTE (§2023:15.87): the source (Args[0]) plus parallel from/to/mode arrays over the pair operands
-    /// (Args[1..] taken two at a time; one <see cref="BoundIntrinsicCall.SubstituteModes"/> entry per pair).</summary>
+    /// (Args[1..] taken two at a time; one <see cref="BoundIntrinsicCall.SubstituteModes"/> entry per pair). With a table(ALL)
+    /// argument (<see cref="BoundIntrinsicCall.SubstituteFlat"/>) every argument is a part of the one list the runtime splits.</summary>
     private EmitExpr RenderSubstitute(BoundIntrinsicCall ic)
     {
         var stringArray = new ArrayType(NumNodes.Str);
         if (ic.SubstituteFlat)
         {
-            var parts = ic.Args.Skip(1).Select(a => a is BoundFieldOperand { Place: TableAllPlace all }
+            var parts = ic.Args.Select(a => a is BoundFieldOperand { Place: TableAllPlace all }
                 ? AllArgsExpr(all, NumNodes.Str, Str)
                 : ArrayOfItems(NumNodes.Str, [Str(a)]));
-            return BodyN(IntrinsicBody.SubstituteFlat, [Str(ic.Args[0]), ArrayOfItems(stringArray, parts),
+            return BodyN(IntrinsicBody.SubstituteFlat, [ArrayOfItems(stringArray, parts),
                 ArrayOfItems(NumNodes.Int, (ic.SubstituteModes ?? []).Select(Int))], AnycaseClassification(ic));
         }
         var froms = new List<EmitExpr>();
