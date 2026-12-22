@@ -510,6 +510,16 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         int arity = item.SubscriptArity, subjectArity = subject.SubscriptArity;
         Place? place = named.SubscriptCount > 0 || arity == 0 ? host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition) : SubjectPlace(item);
         if (place is null) return null;   // reported by the resolver
+        // SR4 of a level 66 entry is settled here: no VALIDATE statement may reference one (§2023:14.9.50.3 SR4), and its level-number states
+        // no hierarchy (§2023:8.5.1.3.2: entries "introduced by a RENAMES clause" have "no true concept of level"), so it is subordinate to nothing.
+        if (place.NamedItem.Level == 66)
+        {
+            ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                Says("it is a level 66 entry, which no VALIDATE statement may reference "
+                    + $"({Rule("§2002:14.8.46.2 SR4", "§2014:14.9.46.2 SR4", "§2023:14.9.50.3 SR4")}) and which is subordinate to no item; the data item referenced by "
+                    + $"identifier-2 shall be the operand of a VALIDATE statement, or shall be subordinate to such an item ({Rule("§2002:13.16.60.2 SR3", "§2014:13.18.62.2 SR4", "§2023:13.18.62.3 SR4")})"));
+            return null;
+        }
         if (IntrinsicArgumentRules.ClassOfPlace(place) is { } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer))
         {
             ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
@@ -1850,7 +1860,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (ReferenceResolver.ReadWritten(dref).IsReferenceModified)
         {
             ctx.Edition.Error(DiagnosticCatalog.ValidateOperandForm,
-                $"VALIDATE '{written}' — identifier-1 shall not be reference-modified (ISO §2023:14.9.50.3 SR1)");
+                $"VALIDATE '{written}' — identifier-1 shall not be reference-modified ({Rule("§2002:14.8.46.2 SR1", "§2014:14.9.46.2 SR1", "§2023:14.9.50.3 SR1")})");
             ok = false;
         }
 
@@ -1865,7 +1875,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.ValidateOperandForm,
                 $"VALIDATE '{written}' — identifier-1 is a special register, and it shall reference a data item described in the "
-                + "file, linkage, local-storage, or working-storage section (ISO §2023:14.9.50.3 SR1)");
+                + $"file, linkage, local-storage, or working-storage section ({Rule("§2002:14.8.46.2 SR1", "§2014:14.9.46.2 SR1", "§2023:14.9.50.3 SR1")})");
             return null;
         }
         if ((ok ? answer.PlaceOrReported(ctx.Edition) : answer.Place) is not { } place) return null;
@@ -1876,7 +1886,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.ValidateOperandForm,
                 $"VALIDATE '{written}' — identifier-1 shall reference a data item described in the file, linkage, "
-                + "local-storage, or working-storage section (ISO §2023:14.9.50.3 SR1)");
+                + $"local-storage, or working-storage section ({Rule("§2002:14.8.46.2 SR1", "§2014:14.9.46.2 SR1", "§2023:14.9.50.3 SR1")})");
             ok = false;
         }
 
@@ -1885,7 +1895,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (item.Level == 66)
         {
             ctx.Edition.Error(DiagnosticCatalog.ValidateOperandDescription,
-                $"VALIDATE '{written}' — identifier-1 shall not reference a 66-level entry (ISO §2023:14.9.50.3 SR4)");
+                $"VALIDATE '{written}' — identifier-1 shall not reference a 66-level entry ({Rule("§2002:14.8.46.2 SR4", "§2014:14.9.46.2 SR4", "§2023:14.9.50.3 SR4")})");
             ok = false;
         }
 
@@ -1893,7 +1903,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.ValidateOperandDescription,
                 $"VALIDATE '{written}' — identifier-1 shall not be described with the ANY LENGTH clause "
-                + "(ISO §2023:14.9.50.3 SR5)");
+                + $"({Rule("§2002:14.8.46.2 SR5", "§2014:14.9.46.2 SR5", "§2023:14.9.50.3 SR5")})");
             ok = false;
         }
 
