@@ -466,6 +466,10 @@ public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IRepo
     /// Null only before <c>BindReportEntry</c> has stamped the line it made.</summary>
     public CobolParserCore.ReportGroupEntryContext? Entry { get; set; }
 
+    /// <summary>The occurrence of each repeating entry around this line, its own entry's included, outermost first
+    /// (<see cref="ReportRepetition"/>).</summary>
+    public IReadOnlyList<ReportRepetition> Repetitions { get; init; } = [];
+
     /// <summary>This line's step-anchor slot (ISO §2023:13.18.38.4 GR12c/GR12d), 0 when the line neither seeds one
     /// nor steps from one. A non-Step line with an anchor SEEDS it with the page line it lands on; a
     /// <see cref="ReportLineKindModel.Step"/> line places at anchor + <see cref="Value"/>.</summary>
@@ -622,6 +626,14 @@ public sealed record ReportOccursSpec(
 /// <see cref="ReportOccursSpec.Axis"/>).</summary>
 public enum ReportRepetitionAxis { Horizontal, Vertical }
 
+/// <summary>One occurrence of a repeating entry that a report line or a printable item lies in: the "integer-2 distinct
+/// report items" of ISO §2023:13.18.38.4 GR10 are told apart by it. The layout rules compare the items a description defines, not
+/// the entries it writes, and this is what says which of them belong to consecutive repetitions (§2023:13.18.38.3 SR26).</summary>
+/// <param name="Entry">The repeating entry as written, one for every replay of it.</param>
+/// <param name="Spec">Its OCCURS clause, or the one a multiple LINE clause stands for.</param>
+/// <param name="Ordinal">The zero-based occurrence.</param>
+public sealed record ReportRepetition(CobolParserCore.ReportGroupEntryContext Entry, ReportOccursSpec Spec, int Ordinal);
+
 /// <summary>
 /// ONE repetition's presence test for a repeating entry with the DEPENDING phrase (ISO §2023:13.18.38.4 GR13 with
 /// §2023:13.18.63.4 GR22 — "The value of literal-1 is used for the content of the printable item whenever it is
@@ -704,6 +716,10 @@ public sealed class ReportFieldModel : IReportPresence
     /// replay of a repeating entry. The arrangement rules of the line (§2023:13.18.14.3 SR7, SR8) are about entries as
     /// written, so they report once per pair of entries and skip two placements of the same one.</summary>
     public CobolParserCore.ReportGroupEntryContext? Entry { get; init; }
+
+    /// <summary>The occurrence of each repeating entry around this field, its own entry's included, outermost first
+    /// (<see cref="ReportRepetition"/>); the operands of a multiple COLUMN clause are <see cref="Columns"/>.</summary>
+    public IReadOnlyList<ReportRepetition> Repetitions { get; init; } = [];
 
     /// <summary>⛔ THE VALUE / SOURCE OPERAND LIST — ONE ENTRY PER WRITTEN OPERAND, NEVER A SCALAR.
     /// ISO §2023:13.18.63.2 format 4 is <c>{ literal-1 } …</c> and §2023:13.18.53.2 is
