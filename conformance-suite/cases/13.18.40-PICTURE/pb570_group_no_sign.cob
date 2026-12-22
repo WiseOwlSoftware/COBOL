@@ -17,8 +17,9 @@
       *> Widths DERIVED FROM THE RULE, not measured: PACKED-DECIMAL packs two digits per byte with a trailing sign
       *> nibble, so plain packed 9(n) is n/2+1 bytes and NO SIGN, reserving no sign storage, is ceil(n/2).
       *>   9(4): plain 3, NO SIGN 2.   9(6): NO SIGN 3.
-      *> H shows the "nearest enclosing clause" half of GR1: H writes a plain PACKED-DECIMAL clause, so HL takes
-      *> H's clause — sign nibble included, 3 bytes — and not GN's.
+      *> H shows the "nearest enclosing clause" half of GR1: H, a group of a group without a USAGE clause, writes the
+      *> plain PACKED-DECIMAL clause, so HL takes H's clause, sign nibble included, 3 bytes. H may not write it under a
+      *> WITH NO SIGN group (§2023:13.18.60.3 SR2, pb7880-usage-packed-under-no-sign-group).
       *> Before kb/Work PB570 the phrase was read from the ENTRY'S OWN usageClause and adjudicated against the
       *> entry's own PICTURE, which a group header has not got: every inherited item kept the SIGNED layout with
       *> no diagnostic, so EG measured 3 against EL's 2 for one and the same description.
@@ -34,7 +35,7 @@
                10  EG2  PIC 9(6).
        01  GPLAIN USAGE PACKED-DECIMAL.
            05  EP   PIC 9(4).
-       01  GN USAGE PACKED-DECIMAL WITH NO SIGN.
+       01  GN.
            05  H    USAGE PACKED-DECIMAL.
                10  HL   PIC 9(4).
        01  EL  PIC 9(4) PACKED-DECIMAL WITH NO SIGN.
