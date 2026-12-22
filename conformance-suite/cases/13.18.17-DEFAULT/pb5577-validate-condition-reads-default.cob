@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5577-validate-condition-reads-default
       *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-3, GR-13.18.63.4-27,
-      *>    GR-13.18.31.4-3, 2014-GR-13.18.17.3-1]
+      *>    GR-13.18.31.4-3, 2014-GR-13.18.17.3-1, 2014-GR-13.18.31.3-3]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

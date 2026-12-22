@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb532-picture-string-over-63
-*> rules: [SR-13.18.40.3-4]
+*> rules: [SR-13.18.40.3-4, 2014-SR-13.18.40.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

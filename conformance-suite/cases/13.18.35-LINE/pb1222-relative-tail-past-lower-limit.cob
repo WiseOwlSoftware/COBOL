@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1222-relative-tail-past-lower-limit
-*> rules: [SR-13.18.35.3-6]
+*> rules: [SR-13.18.35.3-6, 2014-GR-13.18.41.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

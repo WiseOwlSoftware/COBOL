@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb485-level-number-missing
-*> rules: [SR-13.18.33.3-1]
+*> rules: [SR-13.18.33.3-1, 2014-SR-13.18.33.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

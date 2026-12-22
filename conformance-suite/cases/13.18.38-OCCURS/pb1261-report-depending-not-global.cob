@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1261-report-depending-not-global
-*> rules: [SR-13.18.38.3-18]
+*> rules: [SR-13.18.38.3-18, 2014-SR-13.18.38.2-18]
 *> source-format: free
 *> portable: unverified
 *>---

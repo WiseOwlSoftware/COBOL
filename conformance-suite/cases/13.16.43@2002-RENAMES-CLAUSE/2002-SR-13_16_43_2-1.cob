@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_43_2-1
-      *> rules: [2002-SR-13.16.43.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.43.2-1, 2014-SR-13.18.45.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.43.2 SR1 (RENAMES clause). An output test: the

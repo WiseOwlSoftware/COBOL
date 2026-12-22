@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1262-constant-record-occurs-dynamic
-*> rules: [SR-13.18.38.3-33]
+*> rules: [SR-13.18.38.3-33, 2014-SR-13.18.38.2-33]
 *> source-format: free
 *> portable: unverified
 *>---

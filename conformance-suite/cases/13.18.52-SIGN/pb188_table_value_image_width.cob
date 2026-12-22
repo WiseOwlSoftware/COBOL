@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb188_table_value_image_width
-*> rules: [GR-13.18.52.4-6, GR-13.18.63.4-12, GR-13.18.63.4-13]
-*> accept: {from: 2023}
+*> rules: [GR-13.18.52.4-6, GR-13.18.63.4-12, GR-13.18.63.4-13,
+*>    2014-GR-13.18.52.3-6]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

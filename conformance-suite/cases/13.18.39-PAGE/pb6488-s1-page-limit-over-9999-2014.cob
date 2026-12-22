@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6488-s1-page-limit-over-9999-2014
-*> rules: [SR-13.18.39.3-5]
+*> rules: [SR-13.18.39.3-5, 2014-SR-13.18.39.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

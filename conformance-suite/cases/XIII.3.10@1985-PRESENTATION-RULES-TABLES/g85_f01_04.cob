@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g85_f01_04
-      *> rules: [1985-GR-XIII.3.10.6-4, 1985-GR-XIII.3.10.8-5, 1985-GR-XIII.3.10.9-4]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-XIII.3.10.6-4, 1985-GR-XIII.3.10.8-5, 1985-GR-XIII.3.10.9-4,
+      *>    2014-GR-13.18.37.3-3, 2014-GR-13.18.37.3-5,
+      *>    2014-SR-13.18.37.2-6, 2014-SR-13.18.37.2-7]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> Next group rules of the presentation rules tables, each in a

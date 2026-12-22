@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-18",
+ "rule-digest": "f0c10260932e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#DependingAttributeFault; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#IsDescribedInContainer; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReportOccursDepending",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1261-depending-not-global; conformance:cases/13.18.38-OCCURS/pb1261-report-depending-not-global; conformance:cases/13.18.38-OCCURS/pb5797-depending-container-counter-global; conformance:cases/13.18.38-OCCURS/pb5797-report-depending-container-counter; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/2002-SR-13_16_36_2-17-legal; conformance:cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area",
+ "notes": "Same words as 2023. Arms: global name, data and report entry (the two pb1261 refusals, COBOL2788); same data division, data and report (the two pb5797 refusals); accepted side (the legal case and pb1261_depending_attributes_and_area would be refused)."
+}

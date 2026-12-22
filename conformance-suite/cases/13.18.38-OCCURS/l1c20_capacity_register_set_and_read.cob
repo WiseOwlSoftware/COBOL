@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c20_capacity_register_set_and_read
-      *> rules: [SR-13.18.38.3-32, GR-13.18.38.4-15, 2014-FMT-14.9.35.1]
+      *> rules: [SR-13.18.38.3-32, GR-13.18.38.4-15, 2014-FMT-14.9.35.1,
+      *>    2014-GR-13.18.38.3-14]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

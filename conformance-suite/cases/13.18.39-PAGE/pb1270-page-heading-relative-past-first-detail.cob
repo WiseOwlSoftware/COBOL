@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1270-page-heading-relative-past-first-detail
-*> rules: [GR-13.18.39.4-1, GR-13.18.39.4-2, GR-13.18.57.4-8]
+*> rules: [GR-13.18.39.4-1, GR-13.18.39.4-2, GR-13.18.57.4-8,
+*>    2014-GR-13.18.39.3-2]
 *> source-format: free
 *> portable: unverified
 *>---

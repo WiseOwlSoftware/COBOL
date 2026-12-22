@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002-pic-cd-p-scaling-legal-forms-ws
-      *> rules: [2002-SR-13.16.38.2-1, 2002-SR-13.16.38.2-5, 2002-SR-13.16.38.2-12, 2002-SR-13.16.38.2-13, 2002-SR-13.16.38.2-14, 2002-SR-13.16.38.2-15]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.38.2-1, 2002-SR-13.16.38.2-5, 2002-SR-13.16.38.2-12, 2002-SR-13.16.38.2-13, 2002-SR-13.16.38.2-14, 2002-SR-13.16.38.2-15,
+      *>    2014-GR-13.18.40.3-11]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> Derived from g2002-pic-cd-p-scaling-legal-forms: its entries

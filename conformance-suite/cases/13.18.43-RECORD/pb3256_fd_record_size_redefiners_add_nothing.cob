@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb3256_fd_record_size_redefiners_add_nothing
       *> rules: [GR-13.18.43.4-5, GR-13.18.44.4-1, GR-14.9.30.4-14,
-      *>    2014-GR-13.18.43.3-5]
+      *>    2014-GR-13.18.43.3-5, 2014-GR-13.18.43.3-2,
+      *>    2014-GR-13.18.43.3-8]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

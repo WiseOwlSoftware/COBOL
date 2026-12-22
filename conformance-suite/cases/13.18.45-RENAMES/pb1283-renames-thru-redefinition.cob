@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1283-renames-thru-redefinition
-*> rules: [SR-13.18.45.3-11]
+*> rules: [SR-13.18.45.3-11, 2014-SR-13.18.45.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

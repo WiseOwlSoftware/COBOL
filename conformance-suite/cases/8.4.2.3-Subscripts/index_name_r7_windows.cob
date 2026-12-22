@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: index_name_r7_windows
       *> rules: [GR-8.4.2.3.4-1, SR-13.18.38.3-1, FMT-8.4.2.3.2,
-      *>    1985-GR-IV.4.3.8.2.4-2, 1985-GR-IV.4.3.8.2.4-4]
-      *> accept: [85, 2002]
+      *>    1985-GR-IV.4.3.8.2.4-2, 1985-GR-IV.4.3.8.2.4-4,
+      *>    2014-SR-13.18.38.2-7]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work R29's legal half - 13.18.38.3 r7's windows, end-to-end: an index-name as an operand

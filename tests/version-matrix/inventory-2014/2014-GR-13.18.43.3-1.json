@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.43.3-1",
+ "rule-digest": "61cca5b6d730",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#FileModel.RecordWidth",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb1277-record-contains-national-larger; conformance:cases/13.4.6-Sort-merge-file-description/pb1277_record_size_in_bytes; conformance:cases/13.18.43-RECORD/GR-13_18_43_4-1",
+ "notes": "§2014:13.18.43.3 GR1. A character-count reading accepts national-larger (N(10) is 20 bytes against CONTAINS 10) and changes GR-13_18_43_4-1's BYTES line. All integers go through the same byte-size comparison."
+}

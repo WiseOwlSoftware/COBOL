@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb721-record-contains-larger-record
-*> rules: [SR-13.18.43.3-3]
+*> rules: [SR-13.18.43.3-3, 2014-SR-13.18.43.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.35.3-14",
+ "rule-digest": "34c74a8136be",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#Advise",
+ "test-ref": "conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-turn; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-raise; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-use",
+ "notes": "Screen handling is an optional element of §2014:A.4.1 that is not claimed (docs/CONFORMANCE.md rows 2014-DOC-A.4.1-*), so it is refused at --std 2014. No screen item is accepted and the EC-SCREEN names are refused (COBOL1707). The EC-SCREEN-LINE-NUMBER spelling itself: drafts/same-033/screen-ec-line-number.cob draws COBOL1707 at 2014 (the suite's perform-when case uses a 2023 construct and is no 2014 witness)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1262_constant_record_fixed_table
-*> rules: [SR-13.18.38.3-19]
+*> rules: [SR-13.18.38.3-19, 2014-SR-13.18.38.2-19]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

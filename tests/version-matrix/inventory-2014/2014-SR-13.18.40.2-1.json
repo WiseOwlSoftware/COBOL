@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-1",
+ "rule-digest": "4814c7f75604",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckPictureRequiredPass.cs#CheckElementaryOnlyClauses",
+ "test-ref": "conformance:cases/13.16-Data-description/pb527-picture-on-a-group; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-1; conformance:cases/13.18.40-PICTURE/pb527_picture_placement",
+ "notes": "§2014:13.18.40.2 SR1. PICTURE on a group refused (COBOL2191); elementary entries at levels 01, 05 and 77 accepted."
+}

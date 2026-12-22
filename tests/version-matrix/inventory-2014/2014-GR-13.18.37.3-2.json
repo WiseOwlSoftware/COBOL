@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.37.3-2",
+ "rule-digest": "dc95a53e8508",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
+ "test-ref": "conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-GR-13_18_37_3-2; conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control; conformance:cases/8.4.3.15-Report-counters/l1m8_counters_dummy_suppressed",
+ "notes": "§2014:13.18.37.3 GR2. The clause changes LINE-COUNTER after the group's last line, by group type (pb957_next_group_forms, pb957_next_group_control); a body group that prints no line leaves the counter alone and a printed one moves it (placed case, PLUS 3 and NEXT PAGE, then 5 + 3 = 8), consistent with §2014:8.4.2.15.3 GR5."
+}

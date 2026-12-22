@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c24-renames-subscripted-operand
-      *> rules: [SR-13.18.45.3-7]
+      *> rules: [SR-13.18.45.3-7, 2014-SR-13.18.45.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3682_same_as_leaf_under_group_usage
-*> rules: [SR-13.18.49.3-7, GR-13.18.49.4-3, GR-13.18.60.4-1]
+*> rules: [SR-13.18.49.3-7, GR-13.18.49.4-3, GR-13.18.60.4-1,
+*>    2014-SR-13.18.49.2-7]
 *> accept: {from: 2002}
 *> requires: [A.3-16]
 *> source-format: free

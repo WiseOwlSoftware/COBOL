@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1280-redefines-after-picture
-      *> rules: [SR-13.16.3-4, SR-13.18.44.3-1, 2014-SR-13.16.2-4]
+      *> rules: [SR-13.16.3-4, SR-13.18.44.3-1, 2014-SR-13.16.2-4,
+      *>    2014-SR-13.18.44.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

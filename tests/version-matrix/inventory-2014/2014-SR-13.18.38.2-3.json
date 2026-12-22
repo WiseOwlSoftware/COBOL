@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-3",
+ "rule-digest": "a9ea35d34770",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#OccursKeyResolvePass",
+ "test-ref": "conformance:wiseowl/cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-3-occ-sr3-subject-second; conformance:wiseowl/cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-3-occ-sr3-subject-first; conformance:wiseowl/cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-3-second-phrase; conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-3; conformance:cases/13.18.38-OCCURS/pb1018_occurs_key_qualified; conformance:cases/13.18.38-OCCURS/pb1018-occurs-key-not-within-table; conformance:cases/13.18.38-OCCURS/pb1263_occurs_key_items_admitted",
+ "notes": "§2014:13.18.38.2 SR3. The first key may name the table entry (SR-13_18_38_3-3, pb1263_occurs_key_items_admitted, both to be widened) or a subordinate (pb1018_occurs_key_qualified); a name outside the table is refused (pb1018-occurs-key-not-within-table); a later key naming the entry itself is refused, in one KEY phrase and in a second phrase (placed cases, message pinned)."
+}

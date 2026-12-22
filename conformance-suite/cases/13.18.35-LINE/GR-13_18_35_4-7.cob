@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-13_18_35_4-7
-      *> rules: [GR-13.18.35.4-7]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.35.4-7, 2014-GR-13.18.35.3-7]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.35.4 GR7 (LINE clause). An output test: the program

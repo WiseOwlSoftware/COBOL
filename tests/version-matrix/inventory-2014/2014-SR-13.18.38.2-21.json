@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-21",
+ "rule-digest": "61e7dc1f00f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#IsDescribedInContainer; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#DependingAttributeFault",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1261-depending-not-external; conformance:cases/13.18.38-OCCURS/pb5797-depending-container-counter-external; conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-21",
+ "notes": "Arms: non-external data-name-1 (COBOL2788 lost); external but declared in the containing program (pb5797 case); external in the same data division accepted (SR-3-21 output)."
+}

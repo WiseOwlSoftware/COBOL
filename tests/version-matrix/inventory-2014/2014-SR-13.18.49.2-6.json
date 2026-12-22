@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.49.2-6",
+ "rule-digest": "1cce0bc633c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAs",
+ "test-ref": "conformance:cases/13.18.49@2014-SAME-AS-clause/2014-SR-13_18_49_2-6; conformance:cases/13.18.49-SAME-AS/l1c27-same-as-file-objref-elementary; conformance:cases/13.18.49-SAME-AS/l1c27-same-as-file-objref-group",
+ "notes": "§2014:13.18.49.2 SR6. Arms: a copy of an object reference in the file section refused, elementary and group (l1c27-same-as-file-objref-elementary, l1c27-same-as-file-objref-group); a copy outside the file section accepted and null (the placed program)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1261-depending-in-sibling-fd-record
-*> rules: [SR-13.18.38.3-20]
+*> rules: [SR-13.18.38.3-20, 2014-SR-13.18.38.2-20]
 *> source-format: free
 *> portable: unverified
 *>---

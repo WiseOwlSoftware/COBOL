@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb64t6-picture-locale-syntax
-*> rules: [SR-13.18.40.3-33, SR-13.18.40.3-35, SR-13.18.40.3-36]
+*> rules: [SR-13.18.40.3-33, SR-13.18.40.3-35, SR-13.18.40.3-36,
+*>    2014-SR-13.18.40.2-30, 2014-SR-13.18.40.2-32]
 *> source-format: free
 *> portable: unverified
 *>---

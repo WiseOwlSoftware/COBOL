@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.37.2-2",
+ "rule-digest": "93b70d4af3ef",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportRelativeSign",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms; conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms",
+ "notes": "NEXT GROUP PLUS 2 and NEXT GROUP + 2 place identically (pb951 lines 05 and 09 would move; forms A05/B08/C11). Both match at 2014."
+}

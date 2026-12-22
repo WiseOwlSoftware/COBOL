@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1285-report-clause-undefined-name
-      *> rules: [SR-13.18.46.3-1]
+      *> rules: [SR-13.18.46.3-1, 2014-SR-13.18.46.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

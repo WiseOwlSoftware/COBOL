@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb64t6_locale_size_ec
-*> rules: [GR-13.18.40.5-14, 2014-DOC-A.4.8-8]
+*> rules: [GR-13.18.40.5-14, 2014-DOC-A.4.8-8, 2014-GR-13.18.40.4-14]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

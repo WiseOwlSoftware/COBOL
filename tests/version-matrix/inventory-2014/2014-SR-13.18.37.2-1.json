@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.37.2-1",
+ "rule-digest": "102e6a124884",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses",
+ "test-ref": "conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-1; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-exceeds-page-limit; conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb6025-page-footing-absolute-past-page-limit-85; conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-1-2; conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-1-3; conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-1-legal; conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-1-legal-2",
+ "notes": "§2014:13.18.37.2 SR1. integer-2 past the page limit (pb957-next-group-exceeds-page-limit) and integer-1 past it (pb6025-page-footing-absolute-past-page-limit-85, refuse-at to gain 2014) are refused; in an unpaged report 10000 is refused and 9999 accepted, and a signed integer-1 or integer-2 is refused and the unsigned form accepted (placed cases); integer-1 equal to the limit is accepted (placed case)."
+}

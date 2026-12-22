@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.33.3-1",
+ "rule-digest": "bf9296f45ce8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "test-ref": "conformance:cases/8.5.1.3.2-Level-numbers/pb1246-section-first-entry-not-level-1; conformance:cases/13.18.33-Level-number/pb1246-fd-first-entry-not-level-1; conformance:cases/13.16-Data-description/pb488-typedef-subordinate; conformance:cases/13.15-Report-group-description/l1m8-report-first-entry-not-level-1; conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal",
+ "notes": "Arms (§2014:13.18.33.3 GR1): record description: the two pb1246 refusals would compile; type declaration: pb488-typedef-subordinate (TYPEDEF at 05) would compile; report group: l1m8 would compile."
+}

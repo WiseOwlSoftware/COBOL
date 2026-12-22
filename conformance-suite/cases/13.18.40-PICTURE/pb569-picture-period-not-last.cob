@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb569-picture-period-not-last
-*> rules: [SR-13.18.40.3-7]
+*> rules: [SR-13.18.40.3-7, 2014-SR-13.18.40.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

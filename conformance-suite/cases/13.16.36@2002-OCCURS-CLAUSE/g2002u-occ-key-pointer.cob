@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002u-occ-key-pointer
-      *> rules: [2002-SR-13.16.36.2-8]
+      *> rules: [2002-SR-13.16.36.2-8, 2014-SR-13.18.38.2-8]
       *> source-format: fixed
       *> portable: unverified
       *>---

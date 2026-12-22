@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c34-type-same-as-ancestor
-      *> rules: [SR-13.18.57.3-1]
+      *> rules: [SR-13.18.57.3-1, 2014-SR-13.18.49.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

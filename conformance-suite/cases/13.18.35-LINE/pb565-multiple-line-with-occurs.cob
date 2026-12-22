@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb565-multiple-line-with-occurs
-*> rules: [SR-13.18.35.3-10, SR-13.18.38.3-26]
+*> rules: [SR-13.18.35.3-10, SR-13.18.38.3-26, 2014-SR-13.18.35.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-13_18_43_4-1
-      *> rules: [GR-13.18.43.4-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.43.4-1, 2014-GR-13.18.43.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.43.4 GR1 (RECORD clause). An output test: the

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1280-redefines-level-77-target
-      *> rules: [SR-13.18.44.3-2]
+      *> rules: [SR-13.18.44.3-2, 2014-SR-13.18.44.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

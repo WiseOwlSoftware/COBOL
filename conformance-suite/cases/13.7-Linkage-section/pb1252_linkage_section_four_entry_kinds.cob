@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1252_linkage_section_four_entry_kinds
 *> rules: [FMT-13.7.2, 2002-FMT-13.6.1, 2014-FMT-13.2.1,
-*>    2014-FMT-13.7.1]
+*>    2014-FMT-13.7.1, 2014-GR-13.18.33.3-2]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

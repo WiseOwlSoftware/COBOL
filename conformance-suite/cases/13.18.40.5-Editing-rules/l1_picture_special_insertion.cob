@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_picture_special_insertion
-      *> rules: [GR-13.18.40.5-4, 2014-GR-13.18.40.3-13]
+      *> rules: [GR-13.18.40.5-4, 2014-GR-13.18.40.3-13,
+      *>    2014-GR-13.18.40.4-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

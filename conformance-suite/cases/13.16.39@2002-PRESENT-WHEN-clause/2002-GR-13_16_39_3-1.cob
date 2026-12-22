@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_39_3-1
-      *> rules: [2002-GR-13.16.39.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.39.3-1, 2014-GR-13.18.41.3-1,
+      *>    2014-GR-13.18.41.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.39.3 GR1 (PRESENT WHEN clause). An output test: the

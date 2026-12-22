@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-10",
+ "rule-digest": "8fe7d3903dfc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate",
+ "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-10; conformance:cases/13.18.40-PICTURE/pb528_picture_composition_comma_85; conformance:cases/13.18.40-PICTURE/pb528-picture-composition-decimal-comma; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-10-2; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-10-3; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-10-4; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-10-legal",
+ "notes": "§2014:13.18.40.2 SR10. Under DECIMAL-POINT IS COMMA the comma is the decimal point and the period the grouping symbol (pb528_picture_composition_comma_85); the point rules apply to the comma: once only, not with V or P, and no floating string wholly to its right (placed cases, one violation each); pb528-picture-composition-decimal-comma is the combined refusal."
+}

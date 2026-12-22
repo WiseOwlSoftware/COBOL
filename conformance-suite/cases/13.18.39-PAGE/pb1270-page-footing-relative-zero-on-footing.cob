@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1270-page-footing-relative-zero-on-footing
-*> rules: [GR-13.18.39.4-2]
+*> rules: [GR-13.18.39.4-2, 2014-GR-13.18.39.3-2]
 *> source-format: free
 *> portable: unverified
 *>---

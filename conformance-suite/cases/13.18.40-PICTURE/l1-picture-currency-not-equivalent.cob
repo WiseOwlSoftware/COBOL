@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-picture-currency-not-equivalent
-      *> rules: [SR-13.18.40.3-28]
+      *> rules: [SR-13.18.40.3-28, 2014-SR-13.18.40.2-26]
       *> source-format: fixed
       *> portable: unverified
       *>---

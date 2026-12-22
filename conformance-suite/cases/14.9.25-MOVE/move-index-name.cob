@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: move-index-name
-      *> rules: [SR-14.9.25.3-1]
+      *> rules: [SR-14.9.25.3-1, 2014-SR-13.18.38.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

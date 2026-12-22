@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.4-4",
+ "rule-digest": "78289b09f12b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-4; conformance:cases/13.18.40.5-Editing-rules/l1_picture_special_insertion",
+ "notes": "Period at its symbol position in 999.99 and 9.999 (012.34, 1.500)."
+}

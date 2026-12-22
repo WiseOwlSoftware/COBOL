@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb893_close_report_completes
-      *> rules: [GR-14.9.6.4-5, GR-14.9.6.4-10]
-      *> accept: [2002]
+      *> rules: [GR-14.9.6.4-5, GR-14.9.6.4-10, 2014-GR-13.18.46.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
        >>TURN EC-REPORT-NOT-TERMINATED CHECKING ON

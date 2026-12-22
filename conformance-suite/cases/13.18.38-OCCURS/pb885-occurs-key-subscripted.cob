@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb885-occurs-key-subscripted
-      *> rules: [SR-13.18.38.3-2, SR-13.18.38.3-5]
+      *> rules: [SR-13.18.38.3-2, SR-13.18.38.3-5, 2014-SR-13.18.38.2-2,
+      *>    2014-SR-13.18.38.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

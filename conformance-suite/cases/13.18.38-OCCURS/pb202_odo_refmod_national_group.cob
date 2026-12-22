@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb202_odo_refmod_national_group
-*> rules: [GR-13.18.38.4-8, 2014-SR-8.4.2.3.2-5]
+*> rules: [GR-13.18.38.4-8, 2014-SR-8.4.2.3.2-5, 2014-GR-13.18.38.3-8]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

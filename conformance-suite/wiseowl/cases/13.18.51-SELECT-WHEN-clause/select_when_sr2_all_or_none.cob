@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: select_when_sr2_all_or_none
-*> rules: [SR-13.18.51.3-2, 2002-SR-13.16.49.2-2]
+*> rules: [SR-13.18.51.3-2, 2002-SR-13.16.49.2-2, 2014-SR-13.18.51.2-2]
 *> constructs: [select-when-clause-2002]
 *> source-format: free
 *> portable: unverified

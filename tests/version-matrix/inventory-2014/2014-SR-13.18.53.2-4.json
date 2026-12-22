@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.53.2-4",
+ "rule-digest": "ed57c52f72dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ReportResolver.ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportOperandNames.ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#CounterResolver.SumCounterFamilyFor",
+ "test-ref": "conformance:cases/13.18.53@2014-SOURCE-clause/2014-SR-13_18_53_2-4; conformance:cases/13.18.53-SOURCE/pb1292-source-names-report-section-item; conformance:cases/XIII.3.18@1985-SOURCE-CLAUSE/pb6754-source-counter-of-other-report; conformance:cases/8.4.2.2-Qualification/pb1456_counter_in_source_expression; conformance:cases/13.16.51@2002-SOURCE-CLAUSE/g2src04_source_operands_file_local_linkage",
+ "notes": "§2014:13.18.53.2 SR4. Arms: data from other sections accepted (g2src04_source_operands_file_local_linkage); report counters inside an expression (pb1456_counter_in_source_expression); a non-counter report item refused (pb1292-source-names-report-section-item); another report's sum counter refused (pb6754-source-counter-of-other-report); a report item inside an arithmetic-expression refused (the placed program, COBOL2144)."
+}

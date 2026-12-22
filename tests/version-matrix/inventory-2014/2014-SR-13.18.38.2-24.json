@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-24",
+ "rule-digest": "7fe6674d9fa1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf",
+ "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-24; conformance:cases/13.18.38@2014-OCCURS-clause/2014-FMT-13_18_38_1-3; conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-24-2; conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-24-legal",
+ "notes": "§2014:13.18.38.2 SR24. TO and DEPENDING are both absent or both present: both present runs (2014-FMT-13_18_38_1-3 and the placed control), TO without DEPENDING and DEPENDING without TO are refused in a report entry (placed cases, COBOL2021)."
+}

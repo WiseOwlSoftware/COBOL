@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-qual-linage-counter-two-fds
-      *> rules: [2002-SR-8.4.1.1.2-6, 2014-FMT-8.4.1.1.1]
+      *> rules: [2002-SR-8.4.1.1.2-6, 2014-FMT-8.4.1.1.1,
+      *>    2014-GR-13.18.34.3-7]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: select_when_sr1_not_level_01
-*> rules: [SR-13.18.51.3-1, 2002-SR-13.16.49.2-1]
+*> rules: [SR-13.18.51.3-1, 2002-SR-13.16.49.2-1, 2014-SR-13.18.51.2-1]
 *> constructs: [select-when-clause-2002]
 *> source-format: free
 *> portable: unverified

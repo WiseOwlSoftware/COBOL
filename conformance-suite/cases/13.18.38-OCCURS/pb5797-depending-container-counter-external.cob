@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5797-depending-container-counter-external
-*> rules: [SR-13.18.38.3-21]
+*> rules: [SR-13.18.38.3-21, 2014-SR-13.18.38.2-21]
 *> source-format: free
 *> portable: unverified
 *>---

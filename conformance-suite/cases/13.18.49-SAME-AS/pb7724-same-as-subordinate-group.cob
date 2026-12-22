@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7724-same-as-subordinate-group
-*> rules: [SR-13.18.49.3-7]
+*> rules: [SR-13.18.49.3-7, 2014-SR-13.18.49.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

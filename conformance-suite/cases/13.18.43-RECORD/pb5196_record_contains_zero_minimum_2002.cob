@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5196_record_contains_zero_minimum_2002
-      *> rules: [SR-13.18.43.3-8, 2014-FMT-13.4.4.1]
+      *> rules: [SR-13.18.43.3-8, 2014-FMT-13.4.4.1,
+      *>    2014-SR-13.18.43.2-7]
       *> accept: {from: 2002}
       *> requires: [A.3-43]
       *> source-format: fixed

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.49.2-8",
+ "rule-digest": "590ab428d07e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAs",
+ "test-ref": "conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/g2-same-as-77-group; conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/g2-same-as-77-elementary; conformance:cases/13.18.49-SAME-AS/SR-13_18_49_3-8",
+ "notes": "§2014:13.18.49.2 SR8, same words as the twins. If the check broke, 77 X SAME AS a group (g2-same-as-77-group, COBOL1555) would compile. Arms: group refused (g2-same-as-77-group); elementary accepted (g2-same-as-77-elementary, SR-13_18_49_3-8)."
+}

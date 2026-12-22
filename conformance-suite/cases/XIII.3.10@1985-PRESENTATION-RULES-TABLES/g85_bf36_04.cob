@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_bf36_04
-      *> rules: [1985-GR-XIII.3.10.9-5, 1985-GR-XIII.3.10.9-p1]
-      *> accept: [85]
+      *> rules: [1985-GR-XIII.3.10.9-5, 1985-GR-XIII.3.10.9-p1,
+      *>    2014-GR-13.18.35.3-5, 2014-GR-13.18.37.3-5]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *  §1985:XIII.3.10.9 GR5 - page footing final LINE-COUNTER: a.

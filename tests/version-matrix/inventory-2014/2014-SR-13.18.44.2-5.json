@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.44.2-5",
+ "rule-digest": "1fa599f5cf30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#ClassifyRedefinesClassesPass; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.RedefinesDataName2",
+ "test-ref": "conformance:cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-5; conformance:cases/13.18.44-REDEFINES/pb177-redefines-target-occurs; conformance:cases/13.18.44-REDEFINES/pb1281_redefines_data_name_2_bare; conformance:cases/13.18.44-REDEFINES/pb1281-redefines-subscripted; conformance:cases/13.18.44-REDEFINES/pb1281-redefines-odo-in-redefinition; conformance:cases/13.18.44-REDEFINES/SR-13_18_44_3-5",
+ "notes": "§2014:13.18.44.2 SR5. Arms: OCCURS on data-name-2 refused (pb177-redefines-target-occurs); data-name-2 subordinate to OCCURS accepted (pb1281_redefines_data_name_2_bare, SR-13_18_44_3-5); a subscripted reference refused (pb1281-redefines-subscripted); an occurs-depending table in the redefinition refused (pb1281-redefines-odo-in-redefinition) and in the original (the placed program)."
+}
