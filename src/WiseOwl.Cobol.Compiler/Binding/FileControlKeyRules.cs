@@ -103,7 +103,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumericOrNational(i, op.Edition),
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} shall reference "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}; {op.OperandFace} shall reference "
                 + "a data item of category alphanumeric or category national (ISO §2023:12.4.5.12.3 SR2)"),
 
         // SR2's THIRD obligation, its last sentence — kb/Work PB1099 Q1. Stated only of the SOURCE phrase's operands,
@@ -113,7 +113,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
             (_, op) => op.CategoryDiffersFromFirstSource,
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}, but the first data-name-2 "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}, but the first data-name-2 "
                 + $"{op.FirstSourceFace}; all occurrences of data-name-2 shall be of the same category (ISO §2023:12.4.5.12.3 SR2)"),
 
         // ⛔ THE OCCURS BANS OF THE THREE KEY CLAUSES ARE COBOL-2023'S WORDS, so the three rows are in force at
@@ -186,7 +186,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumericOrNational(i, op.Edition),
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} shall be defined "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}; {op.OperandFace} shall be defined "
                 + "as a data item of category alphanumeric or national (ISO §2023:12.4.5.6.3 SR2)"),
 
         // SR2's last sentence — the ALTERNATE RECORD KEY twin of the prime-key row above (kb/Work PB1099 Q1).
@@ -195,7 +195,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
             (_, op) => op.CategoryDiffersFromFirstSource,
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}, but the first data-name-2 "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}, but the first data-name-2 "
                 + $"{op.FirstSourceFace}; all occurrences of data-name-2 shall be of the same category (ISO §2023:12.4.5.6.3 SR2)"),
 
         new("SR-12.4.5.6.3-1", "12.4.5.6.3", "ISO §2023:12.4.5.6.3 SR1",
@@ -268,7 +268,7 @@ internal static class FileControlKeyRules
                 && ItemCategory.IsAlphanumericOrNational(i, op.Edition)   // SR2 speaks about any other key
                 && (op.SuppressWhen!.Class is LiteralClass.National) != !ItemCategory.IsAlphanumeric(i, op.Edition),
             (_, op) => $"{op.ClauseFace} '{op.Name}': SUPPRESS WHEN {op.SuppressWhen?.Written} is "
-                + $"{SuppressWhenFace(op.SuppressWhen)}, but '{op.Name}' is {ItemCategory.Face(op.Item!)}; literal-1 "
+                + $"{SuppressWhenFace(op.SuppressWhen)}, but '{op.Name}' is {ItemCategory.Face(op.Item!, op.Edition)}; literal-1 "
                 + $"shall be of the same category as {op.OperandFace} (ISO §2023:12.4.5.6.3 SR7)"),
 
         new("SR-12.4.5.6.3-7", "12.4.5.6.3", "ISO §2023:12.4.5.6.3 SR7",
@@ -511,7 +511,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumeric(i, op.Edition),
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} must reference "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}; {op.OperandFace} must reference "
                 + "a data item of the category alphanumeric (ANSI §1985:IX.2.7.3 SR2)")
         { Supersedes = "SR-12.4.5.12.3-2" },
         new("1985-SR-IX.2.5.3-2", "IX.2.5.3", "ANSI §1985:IX.2.5.3 SR2",
@@ -528,7 +528,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumeric(i, op.Edition),
-            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} must be defined "
+            (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!, op.Edition)}; {op.OperandFace} must be defined "
                 + "as a data item of the category alphanumeric (ANSI §1985:IX.2.5.3 SR2)")
         { Supersedes = "SR-12.4.5.6.3-2" },
 
