@@ -719,6 +719,6 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>EXIT PROGRAM [RAISING …] (ISO §2023:14.9.14 Format 2; <see cref="TerminationNodes.ExitProgram"/>).</summary>
     public ImmutableArray<EmitStmt> EmitExitProgram(BoundExitProgram ep) => TerminationNodes.ExitProgram(ctx, dispatch, ec, debug, ep);
 
-    /// <summary>A method GOBACK's RAISING phrase staged for the activator (§2023:14.9.18.4 GR1b; <see cref="TerminationNodes.RaisingStage"/>).</summary>
-    public EmitStmt RaisingStage(BoundRaising r) => TerminationNodes.RaisingStage(ctx, ec, r);
+    /// <summary>EXIT METHOD [RAISING …], and a method's GOBACK (<see cref="TerminationNodes.MethodReturn"/>).</summary>
+    public ImmutableArray<EmitStmt> EmitMethodReturn(BoundMethodReturn n) => TerminationNodes.MethodReturn(ctx, dispatch, ec, n);
 }

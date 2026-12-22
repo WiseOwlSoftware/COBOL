@@ -2464,8 +2464,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// admitted positions and then reject source sitting in one of them — a WHEN phrase of an exception-
     /// checking PERFORM, which a method body may contain. SR5 has no method qualifier, so the method arm
     /// asks the SAME <c>PlacementRules.RefusedRaisingLastHere</c> screen the program arm asks, inside the shared
-    /// <c>RaisingBinder.EcBindRaising</c>; the declarative half of the position is simply never true in a method
-    /// until method declaratives land, which the one predicate already says without a second rule.</para></summary>
+    /// <c>RaisingBinder.EcBindRaising</c>; a method's own declaratives are the other position it admits.</para></summary>
     private BoundRaising? OoBindMethodRaising(Core.RaisingPhraseContext? raising, EcRaiseSite site) =>
         raising is null ? null : host.Raising.EcBindRaising(raising, raising.Start.Line, site);
 

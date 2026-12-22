@@ -592,8 +592,8 @@ public enum DialectBehavior
     /// condition is set to exist" (a GOBACK in a function or method operates as that EXIT, §2002:14.8.17.3 GR3 and GR4). §2023:14.9.14.4
     /// states no such rule — GR3 imports only GOBACK's GR3 and GR4, not GR6 — so from 2023 the condition is never set
     /// (docs/conformance/3/D-GLOBAL-EXIT.md). Both editions are QUOTED. The consumer is <c>StatementRaiseDeclarations.NodeKindRaises</c>, which
-    /// declares the raise only while this behaviour is inactive, so <c>CallEmitter.EmitExitProgram</c> and <c>EmitGoback</c>
-    /// write the check only at 2002 and 2014 (VCR row 7.118).</summary>
+    /// declares the raise only while this behaviour is inactive, so <c>TerminationNodes</c>
+    /// writes the check only at 2002 and 2014 (VCR row 7.118).</summary>
     FlowGlobalExitIsNeverSet = 62,
     /// <summary>§2014:13.18.40.3 GR12 — a floating-point numeric-edited PICTURE's exponent "shall be '+9', '+99', '+999', '+9999',
     /// or '+9(n)' where n = 1, 2, 3, or 4", and its significand carries 1 through 36 digit positions (§2014:13.18.40.2 SR12;
