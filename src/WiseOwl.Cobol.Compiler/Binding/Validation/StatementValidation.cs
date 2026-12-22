@@ -1220,11 +1220,11 @@ internal sealed class StatementValidation(DataBinder data)
     public void SearchNestedDynamicWithoutOccurrence(string verb, string written, DataItem table) =>
         Identifier1(verb, written, $"'{table.DisplayName}' is a dynamic-capacity table inside "
             + $"{table.SubscriptArity - 1} enclosing table{(table.SubscriptArity == 2 ? "" : "s")}, so the search is "
-            + "bounded by the current capacity of ONE occurrence's table (§2023:8.5.1.9.1: \"The number of occurrences "
+            + $"bounded by the current capacity of ONE occurrence's table ({data.Edition.Edition.CiteFrom2014("§2014:8.5.1.6.3", "§2023:8.5.1.9.1")}: \"The number of occurrences "
             + "allocated at a particular time is referred to as the current capacity of the table\"), and neither "
             + "identifier-1 nor any WHEN phrase subscripts it: \"The subscript that is used to determine the "
             + "occurrence of each superordinate table to search is specified by the user in the WHEN phrases\" "
-            + "(ISO §2023:14.9.37.4 GR1). "
+            + $"({data.Edition.Edition.CiteRuleFrom2014("§2014:14.9.34.3 GR1", "§2023:14.9.37.4 GR1")}). "
             + (IdentifierOneMayWriteEnclosingSubscripts ? "Write the enclosing subscripts on identifier-1, or reference" : "Reference")
             + $" an element of '{table.DisplayName}' in a WHEN phrase"
             + (IdentifierOneMayWriteEnclosingSubscripts ? "." : " (COBOL-2023 first lets identifier-1 write the enclosing subscripts)."));
