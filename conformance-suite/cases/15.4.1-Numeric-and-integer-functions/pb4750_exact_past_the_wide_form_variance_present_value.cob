@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4750_exact_past_the_wide_form_variance_present_value
-*> rules: [RV-15.4.1-1, RV-15.98.4-1, RV-15.86.4-1, RV-15.74.4-1, RV-15.61.4-2, DOC-A.1-123]
+*> rules: [RV-15.4.1-p5, RV-15.98.4-1, RV-15.86.4-1, RV-15.74.4-1, RV-15.61.4-2, DOC-A.1-123]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4750_exact_past_the_wide_form_variance_present_value_85
-      *> rules: [RV-15.4.1-1]
+      *> rules: [RV-15.4.1-p5]
       *> source-format: fixed
       *>---
       *> kb/Work PB4750: the exact variance of

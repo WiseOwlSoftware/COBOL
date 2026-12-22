@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4797_working_numerators_past_the_value_range_85
-      *> rules: [RV-15.4.1-1]
+      *> rules: [RV-15.4.1-p5]
       *> source-format: fixed
       *>---
       *> kb/Work PB4797: pb4797_working_numerators_past_the_value_range

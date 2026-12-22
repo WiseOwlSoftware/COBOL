@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3953_function_argument_below_2002
-*> rules: [RV-15.4.1-1]
+*> rules: [RV-15.4.1-p5]
 *> source-format: free
 *> portable: unverified
 *>---

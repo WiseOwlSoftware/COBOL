@@ -16,7 +16,7 @@
       *>  - SUM over PIC 9(31) elements may need more digits than the Int128 carrier (kb/Work
       *>    PB621), is computed on the SDIDI, and an outer ANNUITY computes on it too;
       *>  - an integer value of 31 digits is held whole for every receiver.
-      *> Expected, derived from the equivalent arithmetic expressions of 15.4.1 r1:
+      *> Expected, derived from the equivalent arithmetic expressions (15.4.1 p5):
       *> INTD ANNUITY(INTEGER(1.5E0) 3) = 1 / (1 - 2 ** -3) = 8/7 -> 11428571428571428571428571
       *> IPRT ANNUITY(INTEGER-PART(1.5E0) 3) = 8/7                -> 11428571428571428571428571
       *> ISUM ANNUITY(SUM(T(ALL)) 3) with every T = 0 = 1/3       -> 03333333333333333333333333
