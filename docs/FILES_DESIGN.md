@@ -2564,10 +2564,13 @@ is captured (`FileModel.Padding`, `FileControlBinder.CapturePadding`) for its sy
 entries**: `FileDescriptionIdentity.Rules` is the same table for the FD, one row per 1985 clause that states its own
 agreement (LABEL RECORDS §1985:VII.3.6.3 GR4, BLOCK CONTAINS §1985:VII.3.3.3 GR5, CODE-SET §1985:VII.3.4.4 GR3, LINAGE §1985:VII.3.7.4 GR11, RECORD §1985:VII.3.8.4 GR2, VALUE OF
 §1985:VII.3.9.4 GR2): the binder captures what each entry writes (`FileModel.FdClauses`, LINAGE read from `FileModel.Linage` and RECORD from `FileModel.RecordClause`), and
-`ExternalFileConnectorRules.CheckFileDescriptions` compares, at COBOL-85 only (the later texts state none of these rules for their descendants of the
-clauses), each entry that writes a clause with the first entry that writes it (COBOL6847, at the clause). The identity is compile-time only; the
-run time's fingerprint stays the file control entry's. An omitted clause is no clause ("all LABEL RECORDS clauses in the run unit"), so it agrees
-with anything. **Entry identity compares effective values**: an omitted RESERVE is the implementor's one area and an omitted
+`ExternalFileConnectorRules.CheckFileDescriptions` compares each entry that writes a clause with the first entry that writes it (COBOL6847, at the clause). The identity is compile-time only; the
+run time's fingerprint stays the file control entry's. At COBOL-85 an omitted clause is no clause ("all LABEL RECORDS clauses in the run unit"), so it agrees
+with anything. From COBOL-2002 the rules are the file description entry's own (`FileDescriptionIdentity.LaterRules`; §2002:13.3.4.3 GR2, §2014:13.4.4.3 GR2, §2023:13.4.5.4 GR2): the
+BLOCK CONTAINS, CODE-SET, LINAGE and REPORT clauses, which every entry writes if any does, and "the same smallest and largest record size"
+(`CheckRecordSizes`, over `FileModel.RecordSizeRange`, whether the RECORD clause or the record descriptions state it). The records themselves are external records, each
+of its own name (§2023:13.18.22.4 GR4b, GR5): `ExternalRecordDescription.DescribedBy` lists them for the compile-time agreement (COBOL7735) and for the run time's registration, and
+their shared cell is as large as the RECORD clause's largest record, so an element that describes only a smaller record can be activated first. **Entry identity compares effective values**: an omitted RESERVE is the implementor's one area and an omitted
 RECORD DELIMITER the implementor's method (DOC-A.1-164, DOC-A.1-151), so they agree with RESERVE 1 AREA and with any written RECORD DELIMITER clause
 (STANDARD-1 or an implementor-name), at compile and run time; two WRITTEN RECORD DELIMITER clauses agree only when they say the same thing (DOC-A.1-149;
 ).
