@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ AN ARGUMENT THE BINDER HOLDS FOR §2023:8.4.3.2.4 GR2's ORDER KEEPS THE DESCRIPTION THE UNHELD ARGUMENT HAS.
 /// GR2 "evaluates the arguments individually in the order specified ... from left to right" and says nothing else, so a later
 /// argument that activates a user-defined function makes the binder hold each earlier argument in a compiler temporary
-/// (<c>ArgumentOrder.Window.Settle</c>), and the call must answer what it answers without the activation. The selecting
+/// (<c>OperandOrder.Window.Settle</c>), and the call must answer what it answers without the activation. The selecting
 /// functions (MAX, MIN, MEDIAN, ABS, MEAN) return a COPY of an argument's item (§2023:15.59.4, §2023:15.63.4, §2023:15.61.4; docs/CONFORMANCE.md
 /// DOC-A.1-92), so what <c>DISPLAY</c>, <c>FUNCTION LENGTH</c> and <c>FUNCTION BYTE-LENGTH</c> show of the result is the
 /// selected argument's description; before the fix the held copy was described by the temporary it was held in (8 digits for

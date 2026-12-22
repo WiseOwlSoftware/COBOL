@@ -693,8 +693,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // keyword-omitted forms all call this): a result the binder FOLDED to a literal says so, because the written operand is a function-identifier and the syntax rules judge what was written.
         // ⛔ AND THE ONE POINT WHERE §2023:8.4.3.2.4 GR2's LEFT-TO-RIGHT ARGUMENT ORDER IS SETTLED: the window
         // records every argument operand bound while the call binds, and Settle freezes each one that a later
-        // argument's function activation would otherwise overtake (ArgumentOrder).
-        using var window = host.ArgOrder.Open();
+        // argument's function activation would otherwise overtake (OperandOrder).
+        using var window = host.OperandOrder.Open();
         // ⛔ AND THE ONE POINT WHERE A LOCALE-DEPENDENT FUNCTION'S LOCALE IS IDENTIFIED (§2023:14.6.4 step 1), before its arguments (HoldLocale).
         int beforeArguments = ctx.Data.Procedure.PendingPreOps.Mark();
         var result = window.Settle(HoldLocale(BindFunctionResult(word, written, argCtxs), beforeArguments));
@@ -994,10 +994,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // value must then be 4, not 4.0.
         if (IntrinsicResultType.IntegerRowArguments(sig, args, ctx.Options.Arithmetic) is var scaleZero && !ReferenceEquals(scaleZero, args))
         {
-            // The argument window keys its entries by the operand AS BOUND (§2023:8.4.3.2.4 GR2, ArgumentOrder): each operand the rewrite
+            // The argument window keys its entries by the operand AS BOUND (§2023:8.4.3.2.4 GR2, OperandOrder): each operand the rewrite
             // replaced says so, or it is never frozen against a later argument's activation.
             for (int i = 0; i < args.Count; i++)
-                if (!ReferenceEquals(args[i], scaleZero[i])) host.ArgOrder.Rebind(args[i], scaleZero[i]);
+                if (!ReferenceEquals(args[i], scaleZero[i])) host.OperandOrder.Rebind(args[i], scaleZero[i]);
             args = [.. scaleZero];
         }
 
@@ -3273,7 +3273,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         var before = host.Window.Mark;
         var operand = BindArgOperandCore(a, activationArgument);
-        host.ArgOrder.Record(operand, before);   // §2023:8.4.3.2.4 GR2 — the window settles the order (ArgumentOrder)
+        host.OperandOrder.Record(operand, before);   // §2023:8.4.3.2.4 GR2 — the window settles the order (OperandOrder)
         return operand;
     }
 
@@ -3647,11 +3647,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         // ⛔ AN ALL ARGUMENT IS AN ARGUMENT OF THE LIST LIKE ANY OTHER: §2023:15.3 makes it "as if each table element ...
         // were specified", each evaluated at its place in the argument list (§2023:8.4.3.2.4 GR2), so the window records it and a later
-        // argument's activation holds it (ArgumentOrder.Hold -> SendingValueTemp.MaterializeTableAll) - it is not enumerated
+        // argument's activation holds it (OperandOrder.Hold -> SendingValueTemp.MaterializeTableAll) - it is not enumerated
         // where the call renders, after the activation.
         var operand = new BoundFieldOperand(new TableAllPlace(element, indices, counts));
         args.Add(operand);
-        host.ArgOrder.Record(operand, before);
+        host.OperandOrder.Record(operand, before);
         return true;
     }
 

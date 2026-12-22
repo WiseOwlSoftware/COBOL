@@ -271,8 +271,31 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         //    bare argument until the next phrase (the legacy CallBinder mode-threading, re-derived from GR5). ──
         var args = new List<BoundCallArg>();
         var mode = CobolPassMode.Reference;
+        // ⛔ GR3a: "Arithmetic-expression-1, boolean-expression-1, identifier-1, identifier-2, and identifier-4 are evaluated and item identification
+        // is done for identifier-3 at the beginning of the execution of the CALL statement", left to right (§2023:14.6.4 GR7): the program's name
+        // or pointer and each argument whose value crosses are held against a later argument's activation, and a BY REFERENCE argument is
+        // identified. The rules below are asked of the arguments as written, so the hold is made when they are done.
+        var order = host.OperandOrder.Operands();
+        if (dynamicName is not null) order.Operand(() => dynamicName);
+        var beforeArg = host.Window.Mark;
+        int stated = 0;
+        void StateArgument()
+        {
+            if (args.Count > stated)
+            {
+                int at = stated++;
+                order.Bound(beforeArg, args[at].Mode is CobolPassMode.Reference ? null : h => args[at] = args[at] with
+                {
+                    Place = args[at].Place is { } place ? h.Item(place) : null,
+                    Value = args[at].Value is { } value ? h.Operand(value) : null,
+                    ContentBool = args[at].ContentBool is { } boolean ? h.Boolean(boolean) : null,
+                });
+            }
+            beforeArg = host.Window.Mark;
+        }
         foreach (var a in call.callUsingPhrase()?.callArgument() ?? [])
         {
+            StateArgument();
             // ⛔ THE KEYWORD-LESS ARGUMENT IS REDUCED ONCE, BEFORE ITS SHAPE IS DISPATCHED (§2023:14.9.4.4 GR8). The
             // parse node is not the meaning: an identifier or a literal that reached the boolean node on a
             // LATER argument's B-operator is identifier-2 / literal-2 all the same, and takes GR9's mode. The boolean
@@ -659,6 +682,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             else
                 return new BoundUnsupported($"CALL USING argument '{WrittenSource.Of(a)}'");
         }
+        StateArgument();
         // An argument the up-front judgement refused was skipped above, so the rest bound and reported their own faults;
         // the statement itself is refused.
         if (refusedUpFront.Count > 0)
@@ -877,10 +901,11 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // The CALL's receivers -- each BY REFERENCE argument and the RETURNING item -- are identified at its start
         // (§2023:14.9.4.4 GR3a) and stored at the return, before either EXCEPTION phrase runs: CallEmitter places an
         // object-property receiver's accessors there.
+        order.Settle();
         ctx.Data.Procedure.ClaimInterleavedReceiver(BoundCallProgram.Receivers(args, returning));
         var identification = new OperandIdentification(ctx.Data);
         var (identifiedArgs, identifiedReturning) = IdentifyAliasing(identification, args, returning);
-        return new BoundCallProgram(literalName, dynamicName, identifiedArgs, identifiedReturning, onExc, notOnExc)
+        return new BoundCallProgram(literalName, order.Of(dynamicName), identifiedArgs, identifiedReturning, onExc, notOnExc)
         {
             Identify = identification.Step(),
             UsedOverflowSpelling = usedOverflow,
@@ -1284,6 +1309,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     public BoundStatement BindCancel(Core.CancelStatementContext cancel)
     {
         var targets = new List<(string?, BoundOperand?)>();
+        var order = host.OperandOrder.Operands();   // the targets, as written (§2023:14.6.4 GR7)
         foreach (var cancelTarget in cancel.cancelTarget())
         {
             var t = cancelTarget.sendingOperand();   // absent exactly when the target is a literal (the grammar's first alternative)
@@ -1329,6 +1355,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // ⛔ A TARGET THAT DID NOT RESOLVE IS NEVER DROPPED SILENTLY: a reported one keeps
                 // binding the rest for their diagnostics (the compile fails anyway); a DEFERRED one refuses the
                 // statement, which would otherwise run and skip that target.
+                var beforeTarget = host.Window.Mark;
                 if (host.Expr.ResolveSending(dref) is var cr && cr.Outcome == RefOutcome.Deferred) return cr.Refusal(ctx.Edition);
                 if (cr.Place is { } p)
                 {
@@ -1346,7 +1373,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                             + ctx.Edition.Edition.Choose(" admits an alphanumeric data item", " admits an alphanumeric or national data item"));
                         continue;
                     }
+                    int at = targets.Count;
                     targets.Add((null, new BoundFieldOperand(p)));
+                    order.Bound(beforeTarget, h => targets[at] = (null, h.Operand(targets[at].Item2!)));
                 }
                 // an unresolved name was already diagnosed by the resolver; keep binding the rest
             }
@@ -1354,7 +1383,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             {
                 // A function-identifier or an inline method invocation is identifier-1 (the CALL twin's arm):
                 // §2023:14.9.5.3 SR1 asks its category.
-                var computed = host.Move.SendingOperand(t, "CANCEL target");
+                var computed = order.Operand(() => host.Move.SendingOperand(t, "CANCEL target"));
                 if (OperandTargetRefusal(computed) is { } computedFace)
                 {
                     using (ctx.Edition.At(t))
@@ -1367,7 +1396,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 if (computed is not BoundOperandError) targets.Add((null, computed));
             }
         }
-        return new BoundCancel(targets,
+        order.Settle();
+        return new BoundCancel([.. targets.Select(t => (t.Item1, order.Of(t.Item2)))],
             DialectBehaviors.IsActive(DialectBehavior.CancelRefusesEveryActiveProgram, ctx.Edition.Edition.Year));
     }
 

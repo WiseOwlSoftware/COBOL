@@ -222,6 +222,7 @@ internal sealed partial class OoBinder
         // The INTRODUCTION gate fires on RECOGNITION in the VersionConformancePass parse arm
         // (VisitInlineMethodInvocation → Check(InlineMethodInvocation2002)), never here: a below-2002 inline
         // invocation is an edition violation independent of whether its method resolves.
+        var beforeInvocation = host.Window.Mark;
         var target = imi.objectReferenceAtom();
         // The plain term; null for an object-view receiver (§2023:8.4.3.1.4 GR1c applies the view first), which is bound
         // below as a computed receiver — its SR2 screens are the view's own (§2023:8.4.3.5.3), asked of its description.
@@ -294,6 +295,9 @@ internal sealed partial class OoBinder
                 // Every failure path already reported (the receiver, roster, arity and conformance
                 // diagnostics are the INVOKE binder's own, re-worded by InvocationSite.Verb).
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"inline method invocation of \"{methodName}\"");
+            // A property that is this invocation's identifier-1 or an argument has its value before the method runs (§2023:8.4.3.1.4 GR1 d)
+            // before e)); wherever the statement places the invocation, the GET stands ahead of it.
+            host.Window.PlacePropertyGetsAtArgument(beforeInvocation);
             ctx.Data.Procedure.PendingPreOps.Add(activation);
             chained = result;
         }

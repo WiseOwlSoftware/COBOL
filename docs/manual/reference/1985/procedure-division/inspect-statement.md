@@ -227,6 +227,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-INS2** (Annex A.2, undefined): a FORMAT 3 INSPECT whose counter is in the storage of identifier-1 or of a REPLACING operand ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13) with GR19)
 - **D-INS3** (Annex A.2, undefined): an INSPECT REPLACING pattern, replacement or delimiter in the storage of identifier-1 ([§2023:14.9.22.4 GR18](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr18), Annex A.2 item 21 e))
 - **D-INS4** (Annex A.2, undefined): an INSPECT CONVERTING from-set, to-set or delimiter in the storage of identifier-1 ([§2023:14.9.22.4 GR21](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr21), Annex A.2 item 21 f))
+- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
 <!-- /generated:specifics -->
 

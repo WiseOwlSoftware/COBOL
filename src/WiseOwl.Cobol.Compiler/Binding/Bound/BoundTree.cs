@@ -584,7 +584,7 @@ public sealed record BoundIntrinsicCall(
     IntrinsicSig Sig, IReadOnlyList<BoundOperand> Args, PicCategory ResultCategory, bool Collate = false) : BoundExpr
 {
     /// <summary>⛔ THE CALL'S §2023:15.2 TYPE, DECIDED ONCE — FROM THE ARGUMENTS AS WRITTEN — WHEN THE CALL IS BOUND. Every reader asks THIS (the Integer-position screens, <c>IsIntegerOperand</c>, the value lane), none
-    /// re-derives it from <see cref="Args"/>: <c>ArgumentOrder.Window.Settle</c> swaps a frozen argument for the
+    /// re-derives it from <see cref="Args"/>: <c>OperandOrder.Window.Settle</c> swaps a frozen argument for the
     /// compiler temporary that holds its value (§2023:8.4.3.2.4 GR2), and an arithmetic expression held in a scale-0
     /// temporary is an integer DATA ITEM where the expression it replaced was not, so a type re-read from the swapped
     /// <see cref="Args"/> made one call Integer or Numeric by whether a LATER argument activated a user-defined function.

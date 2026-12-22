@@ -286,6 +286,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, shape);
 
         var ops = new List<BoundOperand>();
+        var order = host.OperandOrder.Operands();   // "in the order listed" (§2023:14.9.11.4 GR1), each evaluated left to right (§2023:14.6.4 GR7)
         foreach (IParseTree child in StatementBinder.Children(display))
         {
             // Each operand is positioned at its own first token, so the operand screens below (COBOL1637's index-name,
@@ -293,17 +294,18 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             // line and column and not the DISPLAY statement's, whatever line of a continued DISPLAY it stands on. A data reference positions itself again in ReferenceResolver.ResolveImpl; the other operand forms
             // have no resolver to do it. The UPON phrase and the NO ADVANCING word are no operand and keep the statement.
             using var operandAt = ctx.Edition.At(child as Antlr4.Runtime.ParserRuleContext);   // null (a terminal) leaves the position standing
-            BoundOperand? op = child switch
+            Func<BoundOperand>? bind = child switch
             {
-                Core.LiteralContext lit => host.Expr.LiteralOperand(lit),
-                Core.DataReferenceContext dref => host.Expr.FieldOperand(dref),
+                Core.LiteralContext lit => () => host.Expr.LiteralOperand(lit),
+                Core.DataReferenceContext dref => () => host.Expr.FieldOperand(dref),
                 // DISPLAY FUNCTION … (ISO §2023:8.4.4.1 — an identifier includes a function-identifier; §2023:14.9.11.2).
-                Core.FunctionCallContext fc => host.Intrinsic.IntrinsicOperand(fc),
+                Core.FunctionCallContext fc => () => host.Intrinsic.IntrinsicOperand(fc),
                 // §2023:14.9.11.3 SR1's operand-1 is an identifier: §2023:8.4.3.1.2 Format 4 too.
-                Core.InlineMethodInvocationContext imi => host.Oo.OoInlineInvocationOperand(imi),
+                Core.InlineMethodInvocationContext imi => () => host.Oo.OoInlineInvocationOperand(imi),
                 _ => null,
             };
-            if (op is null) continue;
+            if (bind is null) continue;
+            var op = order.Operand(bind);
             string text = child.GetText();
             // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts (kb/Work R16 — this compiled
             // clean and aborted at run time before).
@@ -322,7 +324,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             ops.Add(op);
         }
         bool toStdErr = display.displayUpon() is { } upon && BindDisplayUpon(upon);
-        return new BoundDisplay(ops, display.displayNoAdvancing() is not null, toStdErr);
+        return new BoundDisplay([.. ops.Select(o => order.Of(o))], display.displayNoAdvancing() is not null, toStdErr);
     }
 
     /// <summary><c>DISPLAY … UPON mnemonic-name-1</c> (ISO §2023:14.9.11.3 SR2): the mnemonic shall be declared in

@@ -1711,7 +1711,7 @@ internal static partial class IntrinsicArgumentRules
     private static BoundExpr? LiteralScaleZeroForm(BoundExpr e)
     {
         // ⛔ A SUBTREE THAT NEEDS NO REWRITE IS RETURNED AS THE INSTANCE IT WAS: the binder's evaluation-order analysis
-        // (ArgumentOrder, §2023:8.4.3.2.4 GR2) holds an argument by reference, and a rebuilt-but-equal node made it lose
+        // (OperandOrder, §2023:8.4.3.2.4 GR2) holds an argument by reference, and a rebuilt-but-equal node made it lose
         // the frozen value of `FUNCTION SUM(WS-B * WS-B, FUNCTION RVBMP(WS-B))` (pb3974_expression_subject_frozen_past_carrier);
         // an integer constant such as `10 ** 40` is no business of this rewrite either.
         if (!WrittenWithFraction(e)) return e;
