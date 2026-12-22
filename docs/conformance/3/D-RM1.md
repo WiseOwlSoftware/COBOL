@@ -19,7 +19,16 @@
   LENGTH argument needs an ANY LENGTH formal), because the literal reading empties §2023:13.18.2 for methods. One relation
   serves both lanes, so through a universal receiver a `PIC X(4)` argument matches a `PIC X ANY LENGTH` formal and the
   bound method is then refused by §2023:14.9.23.4 GR7c (EC-OO-UNIVERSAL, not EC-OO-METHOD); a slice matches no ANY LENGTH
-  formal (it has no PICTURE clause). GnuCOBOL 3.2 gives no answer: its prototype conformance check reads identifier-1's
+  formal (it has no PICTURE clause). **A reference-modified RETURNING item** (decision PB8110) is read the same way: the receiving
+  operand is the slice, of its own length and without a PICTURE clause. So an alphanumeric group result is returned into an
+  alphanumeric slice of the same length (§2023:14.8.3.2, §2014:14.8.2.1, §2002:14.7.2.1: "the receiving operand shall be of the same length
+  as the sending operand"), a bit or national group result into a bit or national slice of the same number of positions (§2023:14.8.3.3
+  "Additionally" 2), 3)), and an elementary result into no slice, because the receiving operand "shall have the same … PICTURE … clauses"
+  (§2023:14.8.3.3, §2014:14.8.2.2, §2002:14.7.2.2). An INVOKE through a class-name or a described reference (COBOL0828) and a CALL whose
+  program is known (COBOL1736) refuse any other pair at compile time, where a length that is a run-time value is measured by the maximum of (a); a
+  universal INVOKE (EC-OO-UNIVERSAL) and a CALL located by name (EC-PROGRAM-ARG-MISMATCH) compare the evaluated length. GnuCOBOL 3.2 gives no answer: its prototype conformance check reads identifier-1's
   description and ignores the modifier (measured). Witnesses: `conformance:cases/_unassigned/pb480_universal_refmod_evaluated_length`,
   `conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes`, `conformance:cases/_unassigned/pb480_universal_any_length_omitted`,
-  `conformance:cases/_unassigned/pb3128_refmod_any_length_argument`, `conformance:cases/_unassigned/pb3128_refmod_dynamic_length_argument`; the CALL and function lanes ask the same relation at bind time: `conformance:cases/_unassigned/pb3101_activation_lanes_one_relation` and the negatives `pb3101-prototype-call-refmod-by-reference`, `pb3101-function-refmod-by-reference`, `pb3101-nested-refmod-into-any-length`.
+  `conformance:cases/_unassigned/pb3128_refmod_any_length_argument`, `conformance:cases/_unassigned/pb3128_refmod_dynamic_length_argument`; RETURNING: `conformance:cases/14.8.3-Returning-items/pb8110_returning_into_slice`,
+  `conformance:cases/14.9.23-INVOKE/pb8110_returning_slice_run_time_check` and the refusals `pb8110-invoke-returning-shorter-slice`,
+  `pb8110-invoke-returning-elementary-into-slice`, `pb8110-call-nested-returning-shorter-slice`, `pb8110-call-nested-returning-elementary-into-slice`; the CALL and function lanes ask the same relation at bind time: `conformance:cases/_unassigned/pb3101_activation_lanes_one_relation` and the negatives `pb3101-prototype-call-refmod-by-reference`, `pb3101-function-refmod-by-reference`, `pb3101-nested-refmod-into-any-length`.

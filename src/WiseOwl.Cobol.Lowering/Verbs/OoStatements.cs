@@ -189,8 +189,11 @@ internal sealed partial class OoEmitter
             {
                 // A returning item that matches identifier-4 by §2023:9.3.6 rule 7 without conforming to it: received unchanged into a temporary of its
                 // own description, then MOVEd (kb/Work PB7521).
-                body.Add(ReturningDelivery(b, tree, rs, via, b.Load(b.LocalAt(result))));
-                body.Add(tree.Places.Write(recv, U.Converter.Convert(new BoundFieldOperand(via), recv.Item)));
+                // An ANY LENGTH result has the length of identifier-4 already (§2023:13.18.2.4 GR1b, __retLen above), which the temporary takes with it.
+                var received = b.Load(b.LocalAt(result));
+                body.Add(rs.IsAnyLength ? tree.Places.Write(via, received) : ReturningDelivery(b, tree, rs, via, received));
+                var sent = new BoundFieldOperand(via);
+                body.Add(tree.Places.Write(recv, recv is RefModPlace ? U.Converter.SendingCharacters(sent, recv) : U.Converter.Convert(sent, recv.Item)));
             }
             else
                 body.Add(ReturningDelivery(b, tree, rs, recv, b.Load(b.LocalAt(result))));
@@ -656,7 +659,7 @@ internal sealed partial class OoEmitter
         body.Add(b.LocalDecl(boxArray, b.ArrayInit(argType, boxes.ToImmutable())));
         var returned = b.NewLocal(NameStems.UniversalReturned.At(id), u.Returning is not null ? argType : new NullableType(argType));
         body.Add(b.LocalDecl(returned, u.ReturningDescription is { } rd && u.Returning is not null
-            ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, ActivationDescriptionTree.Of(rd))
+            ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, U.Call.ReceiverDescription(u.Returning, rd))
             : b.Constant(new NullableType(argType), null)));
         EmitExpr selector = u.MethodLiteral is { } lit
             ? b.Constant(Str, lit)

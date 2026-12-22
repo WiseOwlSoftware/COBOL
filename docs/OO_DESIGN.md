@@ -357,7 +357,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    §2023:14.8.2.2 SR1 at compile time on its MAXIMUM extent (docs/CONFORMANCE.md D-RM1, the occurs-depending model of
    §2023:14.8.2.2) — identifier-1's bound, `RefModPlace.MaximumInnerPositions`: its static positions, a DYNAMIC LENGTH
    item's §2023:8.5.1.10.1 maximum size, and for an ANY LENGTH item, whose description fixes none (§2023:13.18.2.4 GR1b), the
-   carrier's ceiling, which every group formal fits — and the evaluated length at the boundary — on
+   carrier's ceiling, which every group formal fits — and the evaluated length at the boundary (a reference-modified RETURNING
+   item is described by the same `OfPlace` on every lane, so it is measured as the slice it is, kb/Work PB8110) — on
    the universal lane through the box's evaluated description (EC-OO-UNIVERSAL when it is shorter than the formal), on
    the typed lane through the carrier: such a slice states its storage AREA with its evaluated length
    (`CallArgumentNodes.AreaNode` over `PlaceTree.SlicePositions`, `CellPointer.Extent`), so a group formal is laid over a slice
