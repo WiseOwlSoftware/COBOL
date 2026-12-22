@@ -80,14 +80,14 @@ internal static class ModuleRegistrarEmitter
         // (§2023:14.8.2.1's omissible tail). A unit with NO formals is the case of zero formals, not of no
         // facts: registering nothing would let `CALL "NOFORMALS" USING A` run silently under enabled
         // EC-PROGRAM-ARG-MISMATCH checking where §2023:14.8.2.1 says the argument count shall equal the
-        // formal count. The RETURNING item's fixed character length rides the
-        // same registration (§2023:14.8.3.3 via GR3d), when it has one.
+        // formal count. The RETURNING item rides the same registration, one that states nothing included: whether
+        // the header has one is itself what §2023:14.8.3.1 compares.
         int fc = u.Data.Linkage.Formals.Count;
         int rq = fc;
         while (rq > 0 && u.Data.Linkage.Formals[rq - 1].Optional) rq--;
         bool describe = u.Data.UnitChecking.ArgMismatchChecking;
         EmitExpr? retItem = u.Data.Linkage.Returning is { } ri && u.Places.Of(ri) is { } retPlace
-            ? Call(call).RegisteredReturning(b, retPlace, describe ? u.ReturningDescription : null) : null;
+            ? Call(call).RegisteredReturning(b, retPlace, describe ? u.ReturningDescription : null) ?? CallEmitter.UnstatedItem(b) : null;
         // Each FORMAL's registered description, for §2023:14.8.2's argument comparison at a dynamic
         // CALL — the whole description only by a unit that checks EC-PROGRAM-ARG-MISMATCH itself (GR3d's activated
         // half) — and each NUMERIC formal's carrier and each non-numeric ELEMENTARY formal's record builder from every
@@ -127,7 +127,7 @@ internal static class ModuleRegistrarEmitter
             b.Constant(Int, fc), b.Constant(Int, rq), b.Constant(Bool, describe), b.Constant(Bool, u.IsFunction), b.Constant(Str, extName),
             retItem is null ? b.Constant(NullableItem, null) : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.BoundaryItem), retItem),
             formalItems.Any(f => f is not null)
-                ? b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [.. formalItems.Select(f => f ?? CallEmitter.UnstatedFormal(b))])
+                ? b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [.. formalItems.Select(f => f ?? CallEmitter.UnstatedItem(b))])
                 : b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null)));
     }
 
