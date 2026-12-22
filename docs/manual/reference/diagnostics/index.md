@@ -705,7 +705,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL5966](cobol5966/) | error | A repository entry describes a formal parameter, returning item, type declaration or referenced prototype that cannot… |
 | [COBOL5967](cobol5967/) | error | A repository entry was written for another repository schema, compiled against another major version of the WiseOwl… |
 | [COBOL5968](cobol5968/) | error | A REPOSITORY specifier resolves to an assembly compiled with --repository-update off, which carries the names of its… |
-| [COBOL5969](cobol5969/) | warning | A program or function this compilation group defines or prototypes differs in signature from the information the… |
+| [COBOL5969](cobol5969/) | warning | A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in… |
 | [COBOL5970](cobol5970/) | error | A --repository directory does not exist or cannot be listed, or a --reference file does not exist. |
 | [COBOL5971](cobol5971/) | error | A repository entry describes an object reference to a class or an interface, by its externalized name, that no class or… |
 | [COBOL5972](cobol5972/) | warning | The previous build of this compilation's output was written for another repository schema, runtime major version or… |

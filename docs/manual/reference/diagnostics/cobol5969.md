@@ -1,6 +1,6 @@
 ---
 title: "COBOL5969"
-description: "A program or function this compilation group defines or prototypes differs in signature from the information the external repository holds for it: the previous…"
+description: "A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in signature from the information the external…"
 sidebar:
   order: 696
 ---
@@ -18,16 +18,17 @@ sidebar:
 - **Rule:** ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13)
 - **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A program or function this compilation group defines or prototypes differs in signature from the information the external repository holds for it: the previous build of this output, or another entry of the same name the compilation read. ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13): "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions in the compilation group from the information in the external repository" — WiseOwl COBOL's is --repository-check on (the default) and off. Callers compiled against that entry are checked at run time by ISO [§2023:14.9.4.4 GR3d](../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3) when checking is enabled in both, and adopt the arguments positionally otherwise; recompile them. The same code reports a STALE EXPANSION of a parameterized class or interface (ISO [§2023:9.3.12](../../../standard/2023/clause-9/#9-3-12), [§2023:9.3.13](../../../standard/2023/clause-9/#9-3-13)): the search space holds an expansion of the same name, definition and actuals under another expansion key, because the skeleton's source or compile state, or the published surface of a class it names, changed since it was made; it is not imported, the expansion is made again, and the message names the first component of the key that changed and every assembly that references the stale one (compiled against the earlier class, to be recompiled).
+A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in signature from the information the external repository holds for it: the previous build of this output, or an entry of the same name in a repository directory or a referenced assembly. ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13): "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions in the compilation group from the information in the external repository" — WiseOwl COBOL's is --repository-check on (the default) and off. Callers compiled against that entry are checked at run time by ISO [§2023:14.9.4.4 GR3d](../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3) when checking is enabled in both, and adopt the arguments positionally otherwise; recompile them, and every source unit compiled against a changed class or interface. The same code reports a STALE EXPANSION of a parameterized class or interface (ISO [§2023:9.3.12](../../../standard/2023/clause-9/#9-3-12), [§2023:9.3.13](../../../standard/2023/clause-9/#9-3-13)): the search space holds an expansion of the same name, definition and actuals under another expansion key, because the skeleton's source or compile state, or the published surface of a class it names, changed since it was made; it is not imported, the expansion is made again, and the message names the first component of the key that changed and every assembly that references the stale one (compiled against the earlier class, to be recompiled).
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-A program or function that this compilation group defines or prototypes has a signature that differs from what the
-external repository already holds for it: either the previous build of the same output assembly, or another entry of
-the same name that the compilation read. Usually you changed a formal parameter, the returning item or the manner of
-passing since the last build. [§2023:8.13](../../../standard/2023/clause-8-13/#8-13): "The implementor shall provide a
+A program or function that this compilation group defines or prototypes, or a class or interface that it defines, has a
+signature that differs from what the external repository already holds for it: either the previous build of the same
+output assembly, or an entry of the same name in a repository directory (the output directory when you name none) or a
+referenced assembly. Usually you changed a formal parameter, the returning item, the manner of passing, the RAISING
+phrase or a class's methods since that entry was compiled, or a prototype no longer matches its definition. [§2023:8.13](../../../standard/2023/clause-8-13/#8-13): "The implementor shall provide a
 mechanism that allows the user to specify whether to flag differences in prototypes and definitions in the compilation
 group from the information in the external repository." In WiseOwl COBOL that mechanism is `--repository-check on`
 (the default) or `off`. The message names the entry and the first difference.
@@ -47,7 +48,7 @@ To fix it, if the change is the one you meant, compile every caller again agains
 callers of a stale expansion. If it is not, restore the signature the callers expect. `--repository-check off` stops
 the comparison.
 
-No single source file draws the code: it needs a second compilation, a previous build of the same output or another
+No single source file draws the code: it needs a second compilation, a previous build of the same output or an
 entry of the same name. For example, compile `PAY` to `PAY.dll`, change the PICTURE of its formal parameter, and
 compile it to `PAY.dll` again.
 <!-- /hand:cause -->
