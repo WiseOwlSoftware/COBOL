@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1407-address-of-object-reference-and-strong-leaf
-*> rules: [SR-8.4.3.11.3-2]
+*> rules: [SR-8.4.3.11.3-2, 2014-SR-8.4.2.11.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

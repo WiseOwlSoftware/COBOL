@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1m7-program-address-prototype-signature
-*> rules: [GR-8.4.3.13.4-3]
+*> rules: [GR-8.4.3.13.4-3, 2014-GR-8.4.2.13.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_2_3-1
-      *> rules: [2002-GR-7.2.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.2.3-1, 2014-GR-7.3.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.3 GR1 (Compiler directives). An output test: the

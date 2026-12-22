@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.1.2-2",
+ "rule-digest": "d19df0e281bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckFormat3Relation; src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach",
+ "test-ref": "conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-SR-8_8_4_1_1_2-2; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/g2_relation_operand_classes; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/g2-relation-boolean-identifier; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/g2-relation-pointer-identifier",
+ "notes": "§2014:8.8.4.1.1.2 SR2. Alphabetic, alphanumeric, national, numeric and strong group operands admitted: g2_relation_operand_classes. Boolean and pointer refused: g2-relation-boolean-identifier, g2-relation-pointer-identifier. An object reference against a numeric item refused: the placed refusal (COBOL0868)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2.3.2-4",
+ "rule-digest": "b8989be82e79",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+ "test-ref": "conformance:cases/7.2.3-COPY/pb1353_replacing_operands_legal; conformance:cases/7.2.4-REPLACE/SR-7_2_4_3-3; conformance:cases/7.1.3@2002-REPLACE-STATEMENT/2002-SR-7_1_3_2-4",
+ "notes": "§2014:7.2.3.2 SR4. Arms: zero text-words (2002-SR-7_1_3_2-4: NO would print; pb1353: []); one ([A==B]); more than one (SR-7_2_4_3-3: DISPLAY \"REPLACED\"). All pass at --std 2014."
+}

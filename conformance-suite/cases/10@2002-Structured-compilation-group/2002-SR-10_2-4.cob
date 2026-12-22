@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-10_2-4
-      *> rules: [2002-SR-10.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-10.2-4, 2014-SR-10.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:10.2 SR4 (Structured compilation group). An output test:

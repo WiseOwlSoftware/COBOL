@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.8.1-2",
+ "rule-digest": "b4af24b9163b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalCore; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1.8@2002-Comparison-of-national-operands/2002-GR-8_8_4_1_1_8_1-2; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_10-2; conformance:cases/8.8.4.1.4@2002-CONDITION-NAME-CONDITION/g2_condition_name_values",
+ "notes": "§2014:8.8.4.1.1.8.1 GR2: same words. Arm: shorter operand extended on the right with national spaces; 'EQUAL 1' / 'NOT EQUAL 2' change if lengths were not equalized or padded with another character."
+}

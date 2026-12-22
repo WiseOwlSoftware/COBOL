@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1391-abbrev-equal-after-boolean-literal-relation
-*> rules: [SR-8.8.4.12.3-1]
+*> rules: [SR-8.8.4.12.3-1, 2014-SR-8.8.4.2.4.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

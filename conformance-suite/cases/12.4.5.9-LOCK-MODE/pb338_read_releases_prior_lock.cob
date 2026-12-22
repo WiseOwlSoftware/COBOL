@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb338_read_releases_prior_lock
       *> rules: [GR-12.4.5.9.4-6, GR-14.9.30.4-11, GR-9.1.16-p2,
-      *>    2014-FMT-12.4.4.1]
+      *>    2014-FMT-12.4.4.1, 2014-GR-9.1.12.7-1, 2014-GR-9.1.12.9-1]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed

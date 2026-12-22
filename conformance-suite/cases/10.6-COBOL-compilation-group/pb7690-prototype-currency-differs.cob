@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7690-prototype-currency-differs
-      *> rules: [SR-10.6.2-2, 2002-SR-10.5.2-2]
+      *> rules: [SR-10.6.2-2, 2002-SR-10.5.2-2, 2014-SR-10.6.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

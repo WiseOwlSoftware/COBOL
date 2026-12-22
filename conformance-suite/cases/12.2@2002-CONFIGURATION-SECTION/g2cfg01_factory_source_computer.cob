@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2cfg01_factory_source_computer
-      *> rules: [2002-SR-12.2.2-3]
+      *> rules: [2002-SR-12.2.2-3, 2014-SR-12.3.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

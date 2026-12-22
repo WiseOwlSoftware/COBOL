@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb807-define-directive-concatenation
-      *> rules: [SR-7.3.3-10]
+      *> rules: [SR-7.3.3-10, 2014-SR-7.3.2-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

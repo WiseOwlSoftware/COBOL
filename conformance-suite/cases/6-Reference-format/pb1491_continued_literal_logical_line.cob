@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1491_continued_literal_logical_line
       *> rules: [GR-6.1-2, SR-6.3.4-1, SR-6.3.5-1, SR-6.3.5-2, GR-6.5-2,
-      *>    GR-6.5-6, 2014-GR-6.5-p1, 2014-GR-6.5-6]
+      *>    GR-6.5-6, 2014-GR-6.5-p1, 2014-GR-6.5-6, 2014-SR-6.3.3-1,
+      *>    2014-SR-6.3.4-1, 2014-GR-6.5-2, 2014-GR-6.1-2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

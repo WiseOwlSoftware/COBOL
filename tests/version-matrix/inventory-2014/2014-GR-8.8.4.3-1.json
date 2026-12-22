@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.3-1",
+ "rule-digest": "7f69a7ca9913",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandEvaluationWindow.cs#DrainPending; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#EmitStatement; src/WiseOwl.Cobol.Lowering/EmitterState.cs#ResumeTransferNode",
+ "test-ref": "conformance:cases/8.8.4-Conditional-expressions/GR-8_8_4_13-1; conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/udf_per_eval",
+ "notes": "§2014:8.8.4.3 GR1: same words. Arms: left-to-right order with termination on a true OR level (GR-8_8_4_13-1 T1, count stays 0) and on a false AND level (T2); an undecided level goes on to the next constituent (T3, count 1); udf_per_eval C3/C4."
+}

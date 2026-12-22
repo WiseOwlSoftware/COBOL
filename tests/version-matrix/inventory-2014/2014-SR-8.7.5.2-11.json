@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.7.5.2-11",
+ "rule-digest": "6589d66900bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator; src/WiseOwl.Cobol.Frontend/Expressions/RelationalOperatorGate.cs#RelationalOperatorGate; src/WiseOwl.Cobol.Frontend/Parsing/RelationalOperators.cs#Of",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/pb1034_is_not_equal_symbol; conformance:cases/8.7.5-Relational-operators/pb1034_cce_printed_relational_operators",
+ "notes": "§2014:8.7.5.2 SR11: <> and IS <> print 01T 02F 03T (true exactly when unequal); in >>IF, 5 <> 3 prints C5."
+}

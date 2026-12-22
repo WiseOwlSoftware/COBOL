@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2.3.2-3",
+ "rule-digest": "46507fd49e62",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
+ "test-ref": "conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-3; conformance:cases/7.2.4-REPLACE/pb1353-replace-operand-content; conformance:cases/7.2.4-REPLACE/SR-7_2_4_3-3; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-3-2",
+ "notes": "§2014:7.2.3.2 SR3. pseudo-text-1 holds one or more text-words. Only a comma: pb1353-replace-operand-content; no text-word and only a semicolon: the placed refusals (COBOL2572). A comma among words is legal: SR-7_2_4_3-3."
+}

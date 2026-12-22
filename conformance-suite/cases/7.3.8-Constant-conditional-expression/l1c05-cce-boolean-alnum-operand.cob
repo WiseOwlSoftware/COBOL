@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c05-cce-boolean-alnum-operand
-      *> rules: [SR-7.3.8.2-3]
+      *> rules: [SR-7.3.8.2-3, 2014-SR-7.3.7.1-3, 2014-SR-7.3.6.1-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

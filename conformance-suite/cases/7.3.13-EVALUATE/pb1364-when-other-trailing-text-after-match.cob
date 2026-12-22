@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1364-when-other-trailing-text-after-match
-*> rules: [SR-7.3.13.3-5, SR-7.3.13.3-6, FMT-7.3.13.2]
+*> rules: [SR-7.3.13.3-5, SR-7.3.13.3-6, FMT-7.3.13.2,
+*>    2014-SR-7.3.10.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

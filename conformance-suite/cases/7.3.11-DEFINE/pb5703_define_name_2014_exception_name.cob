@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5703_define_name_2014_exception_name
       *> rules: [SR-7.3.11.3-1, 2002-SR-7.2.2-6, 2002-SR-7.2.9.2-1,
-      *>    2014-SR-8.12-p2]
+      *>    2014-SR-8.12-p2, 2014-SR-7.3.2-6, 2014-SR-7.3.9.2-1]
       *> accept: [2002]
       *> source-format: fixed
       *>---

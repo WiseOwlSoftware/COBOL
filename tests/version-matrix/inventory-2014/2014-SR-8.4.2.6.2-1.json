@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.6.2-1",
+ "rule-digest": "946343b58122",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#IsExceptionObjectRegister; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ExceptionObjectReceiving",
+ "test-ref": "conformance:cases/8.4.3.6-EXCEPTION-OBJECT/pb922-exception-object-receiving; conformance:cases/8.4.3.1-Identifier/pb922_exception_object_reference; conformance:cases/_unassigned/pb456-set-exception-object-receiver",
+ "notes": "§2014:8.4.2.6.2 SR1. EXCEPTION-OBJECT as receiver refused COBOL2196: SET (pb456, the statement that stores object references) and MOVE (pb922-exception-object-receiving). Sending use accepted: pb922_exception_object_reference."
+}

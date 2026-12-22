@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-abbrev-relation-insertion-not-not
-*> rules: [SR-8.8.4.12.3-2]
+*> rules: [SR-8.8.4.12.3-2, 2014-SR-8.8.4.2.4.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

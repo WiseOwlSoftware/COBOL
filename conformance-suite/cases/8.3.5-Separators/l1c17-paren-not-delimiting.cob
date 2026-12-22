@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c17-paren-not-delimiting
-      *> rules: [SR-8.3.5-4]
+      *> rules: [SR-8.3.5-4, 2014-SR-8.3.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

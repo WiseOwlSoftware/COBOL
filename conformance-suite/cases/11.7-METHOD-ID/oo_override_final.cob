@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: oo_override_final
-*> rules: [GR-11.7.4-2, FMT-11.7.2, 2002-FMT-11.6.1, 2014-SR-11.7.2-3]
+*> rules: [GR-11.7.4-2, FMT-11.7.2, 2002-FMT-11.6.1, 2014-SR-11.7.2-3,
+*>    2014-GR-11.7.3-2]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

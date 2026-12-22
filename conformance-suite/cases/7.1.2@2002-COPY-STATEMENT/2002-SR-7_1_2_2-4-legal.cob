@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_1_2_2-4-legal
-      *> rules: [2002-SR-7.1.2.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.1.2.2-4, 2014-SR-7.2.2.2-4]
+      *> accept: [2002, 2014]
       *> files: [CPYDATA.cpy]
       *> source-format: fixed
       *>---

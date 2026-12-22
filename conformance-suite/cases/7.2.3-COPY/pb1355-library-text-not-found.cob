@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1355-library-text-not-found
-*> rules: [GR-7.2.3.4-1, DOC-A.1-40, 2014-DOC-A.1-37]
+*> rules: [GR-7.2.3.4-1, DOC-A.1-40, 2014-DOC-A.1-37, 2014-GR-7.2.2.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

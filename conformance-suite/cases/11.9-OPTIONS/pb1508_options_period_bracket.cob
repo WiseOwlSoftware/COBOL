@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1508_options_period_bracket
-*> rules: [SR-11.9.3-1, FMT-11.9.2, 2014-FMT-11.9.1]
+*> rules: [SR-11.9.3-1, FMT-11.9.2, 2014-FMT-11.9.1, 2014-SR-11.9.2-1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

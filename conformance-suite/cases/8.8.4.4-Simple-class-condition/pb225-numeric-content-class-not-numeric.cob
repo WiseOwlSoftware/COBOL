@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb225-numeric-content-class-not-numeric
-*> rules: [SR-8.8.4.4.3-6]
+*> rules: [SR-8.8.4.4.3-6, 2014-SR-8.8.4.1.3.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

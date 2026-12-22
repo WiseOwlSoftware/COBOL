@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: da3_hex_literal_operand
-      *> rules: [GR-8.3.3.2.4-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.3.3.2.4-2, 2014-GR-8.3.1.2.1.3-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

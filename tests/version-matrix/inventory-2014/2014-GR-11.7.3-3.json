@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.7.3-3",
+ "rule-digest": "196cee7dd02b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.7@2014-METHOD-ID-paragraph/2014-GR-11_7_3-3; conformance:cases/11.7-METHOD-ID/pb6235-skeleton-override-final-method; conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/g2002-gr-11-6-3-3-final-method-inherited; conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/g2002-gr-11-6-3-3-final-method-overridden; conformance:cases/11.7@2014-METHOD-ID-paragraph/2014-GR-11_7_3-3-legal",
+ "notes": "§2014:11.7.3 GR3. A FINAL method is not overridden in a direct subclass (pb6235-skeleton-override-final-method) nor in a subclass of a subclass (placed, COBOL0839); it is inherited (g2002-gr-11-6-3-3-final-method-inherited) and the unfinal control runs."
+}

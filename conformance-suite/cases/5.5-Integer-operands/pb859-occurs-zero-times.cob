@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb859-occurs-zero-times
-*> rules: [SR-5.5-1]
+*> rules: [SR-5.5-1, 2014-SR-5.5-1]
 *> source-format: free
 *> portable: unverified
 *>---

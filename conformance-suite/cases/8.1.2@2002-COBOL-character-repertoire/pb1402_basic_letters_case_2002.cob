@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1402_basic_letters_case_2002
 *> rules: [2002-GR-8.1.2.1-1, 2002-GR-8.1.2.1-3, 2014-GR-8.1.2-p2,
-*>    2014-GR-8.1.2-T2.1]
+*>    2014-GR-8.1.2-T2.1, 2014-GR-8.1.2.1-3]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

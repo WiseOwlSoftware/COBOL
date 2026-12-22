@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb546_national_leaf_one_width
-*> rules: [GR-8.4.3.3.4-3, GR-13.18.60.4-8, SR-14.8.2.2-1]
-*> accept: [2002]
+*> rules: [GR-8.4.3.3.4-3, GR-13.18.60.4-8, SR-14.8.2.2-1,
+*>    2014-GR-8.4.2.3.3-3, 2014-GR-8.4.2.3.3-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

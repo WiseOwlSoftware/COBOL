@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2_read_selection_fpi
       *> rules: [2002-GR-14.8.29.3-18, 2014-GR-14.9.29.3-19,
-      *>    2014-FMT-12.4.4.1]
+      *>    2014-FMT-12.4.4.1, 2014-GR-9.1.11-1, 2014-GR-9.1.11-2,
+      *>    2014-GR-9.1.11-3, 2014-GR-9.1.12-3, 2014-GR-9.1.12.3-1,
+      *>    2014-GR-9.1.12.3-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

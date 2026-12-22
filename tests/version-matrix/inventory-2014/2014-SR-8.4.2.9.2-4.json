@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.9.2-4",
+ "rule-digest": "f672fa929642",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoWrapPropertyOps",
+ "test-ref": "conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/g2opr03_property_accessor_present; conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/g2opr05-factory-property-receiver-no-set; conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/g2opr07-instance-property-receiver-no-set; conformance:cases/8.4.3.9-Object-property/pb1275-set-property-no-set",
+ "notes": "§2014:8.4.2.9.2 SR4. Accepted: g2opr03. Factory without a set method: g2opr05; object without one: g2opr07; a SET receiver: pb1275-set-property-no-set; COBOL0843 on the receiving use."
+}

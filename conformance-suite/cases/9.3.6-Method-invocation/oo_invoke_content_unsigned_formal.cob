@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_invoke_content_unsigned_formal
-*> rules: [GR-9.3.6-L2.3, GR-14.8.2.3.3-L2.2]
-*> accept: [2002]
+*> rules: [GR-9.3.6-L2.3, GR-14.8.2.3.3-L2.2, 2014-GR-9.3.6-L2.3]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.8.2.3.3 rule 2a: "If the formal parameter is numeric, the conformance rules are the same as

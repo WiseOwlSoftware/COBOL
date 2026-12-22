@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1384-directive-within-replace
-      *> rules: [SR-7.2.4.3-10, SR-7.3.3-8]
+      *> rules: [SR-7.2.4.3-10, SR-7.3.3-8, 2014-SR-7.3.2-8]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_5_2_7-1
-      *> rules: [2002-GR-8.5.2.7-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.5.2.7-1, 2014-GR-8.5.2.8-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.5.2.7 GR1 (Class and category of data items and

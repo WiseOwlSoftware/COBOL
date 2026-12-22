@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1468-relation-numeric-not-integer
-*> rules: [GR-8.8.4.2.1-6]
+*> rules: [GR-8.8.4.2.1-6, 2014-SR-8.8.4.1.1-6]
 *> source-format: free
 *> portable: unverified
 *>---

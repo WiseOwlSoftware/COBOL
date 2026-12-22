@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.9.7.2-1",
+ "rule-digest": "c7b4e88af311",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#FloatItem",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb174_float_item_endianness_default; conformance:cases/8.8.4.4-Simple-class-condition/pb225_float_class_conditions; conformance:cases/14.6.13.2-Incompatible-data/pb6042_nan_argument_is_not_a_domain_breach",
+ "notes": "§2014:11.9.7.2 SR1. Implementor choice HIGH-ORDER-LEFT. Arms: -32 default byte order: pb174_float_item_endianness_default line D=[64 1] (no OPTIONS; a little-endian default prints 1 64); pb225_float_class_conditions reads X\"7F800001\" through REDEFINES as a signaling NaN (S=NYNYNNNN). An item with its own phrase is outside the rule: same case R=[1 64]. -64 default without a phrase: pb6042_nan_argument_is_not_a_domain_breach moves X\"7FF8000000000000\" over a FLOAT-BINARY-64 item and it is a NaN (MAX=NAN, ABS=NAN)."
+}

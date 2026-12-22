@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1421-goto-depending-numeric-function
-*> rules: [SR-8.4.3.2.3-11, SR-14.9.17.3-1]
+*> rules: [SR-8.4.3.2.3-11, SR-14.9.17.3-1, 2014-SR-8.4.2.2.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

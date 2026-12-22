@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb896_zero_length_group_sender
-*> rules: [GR-8.5.4-1, GR-14.9.25.4-1, 2014-GR-14.9.24.3-1]
+*> rules: [GR-8.5.4-1, GR-14.9.25.4-1, 2014-GR-14.9.24.3-1,
+*>    2014-GR-8.5.4-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

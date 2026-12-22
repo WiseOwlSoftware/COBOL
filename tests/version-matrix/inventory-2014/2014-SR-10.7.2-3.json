@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.7.2-3",
+ "rule-digest": "8693f3b54f8e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenProgram",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988-end-program-order-reversed; conformance:cases/10.7-End-markers/pb988_end_markers",
+ "notes": "§2014:10.7.2 SR3. Arms: the outer marker ahead of the contained one refused (pb988-end-program-order-reversed, both lines COBOL2793 for this rule); inner marker first accepted (pb988_end_markers)."
+}

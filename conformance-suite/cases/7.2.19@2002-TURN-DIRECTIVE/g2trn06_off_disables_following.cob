@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2trn06_off_disables_following
-      *> rules: [2002-GR-7.2.19.3-6, 2014-GR-7.3.20.3-5]
+      *> rules: [2002-GR-7.2.19.3-6, 2014-GR-7.3.20.3-5,
+      *>    2014-GR-7.3.3-2, 2014-GR-7.3.3-4]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

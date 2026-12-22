@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c04-implicit-index-move-target
-      *> rules: [GR-8.5.2.8-1]
+      *> rules: [GR-8.5.2.8-1, 2014-GR-8.5.2.7-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

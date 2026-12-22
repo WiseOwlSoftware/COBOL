@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1452_program_address_identifier_operands
-*> rules: [SR-8.4.3.13.3-1, FMT-8.4.3.13.2]
-*> accept: [2002]
+*> rules: [SR-8.4.3.13.3-1, FMT-8.4.3.13.2, 2014-SR-8.4.2.13.2-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1452 — ISO/IEC 1989:2023 §2023:8.4.3.13.2's program-address-identifier,

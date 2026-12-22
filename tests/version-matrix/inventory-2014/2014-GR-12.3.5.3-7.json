@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.5.3-7",
+ "rule-digest": "47415846481b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsAlphabetic",
+ "test-ref": "conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-GR-12_3_5_3-7; conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification; conformance:cases/8.8.4.4-Simple-class-condition/pb760_classification_national_group",
+ "notes": "§2014:12.3.5.3 GR7. a) the case functions (pb64t5_character_classification, pb760 national); b) the class tests for alphanumeric operands (pb64t5_character_classification) and for national operands (the placed program: N-SPACE=NO beside A-SPACE=YES). A class test of a locale alphabet-name cannot be written (§2014:8.8.4.1.3.2)."
+}

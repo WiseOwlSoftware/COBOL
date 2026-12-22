@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2fac04-factory-method-missing
-      *> rules: [2002-SR-11.3.2-2, 2014-GR-9.3.8.1.2-p1]
+      *> rules: [2002-SR-11.3.2-2, 2014-GR-9.3.8.1.2-p1,
+      *>    2014-SR-11.4.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

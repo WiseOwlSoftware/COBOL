@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.11.2-2",
+ "rule-digest": "36230e5b2faf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressOfOperandScreen.cs#Admit",
+ "test-ref": "conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-2; conformance:cases/8.4.3.11-Data-address-identifier/pb1407-address-of-object-reference-and-strong-leaf; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-2-2; conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-SR-8_4_2_11_2-2-legal",
+ "notes": "§2014:8.4.2.11.2 SR2. An object reference and an elementary item under a strongly-typed group refused: the two placed refusals (COBOL2785); pb1407 holds both under one code. The strong group itself accepted: the placed output program."
+}

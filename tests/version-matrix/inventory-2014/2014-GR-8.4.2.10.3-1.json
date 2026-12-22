@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.10.3-1",
+ "rule-digest": "460f5174a165",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ReplacementFor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfArg",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1427_null_operand_model; conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/GR-8_4_3_10_4-1",
+ "notes": "§2014:8.4.2.10.3 GR1. Null data address: pb1427 P1 NULL and P4 NULL, GR-8_4_3_10_4-1 PTR IS NULL. Not the address of an item: ADDR NOT NULL after SET TO ADDRESS OF."
+}

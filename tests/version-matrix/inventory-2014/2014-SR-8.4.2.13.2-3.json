@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.13.2-3",
+ "rule-digest": "4840adbcb7ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#AddressIdentifierBinder.BindProgramAddress; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#BindProgramAddress",
+ "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/SR-8_4_3_13_3-3; conformance:cases/8.4.3.13-Program-address-identifier/l1c23-program-address-prototype-not-in-repository",
+ "notes": "§2014:8.4.2.13.2 SR3. Specified prototype accepted: SR-8_4_3_13_3-3; an unspecified name is refused COBOL2157 citing this rule (COBOL1639 follows from the same word)."
+}

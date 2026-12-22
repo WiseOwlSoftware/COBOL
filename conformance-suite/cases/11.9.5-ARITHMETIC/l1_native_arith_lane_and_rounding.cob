@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1_native_arith_lane_and_rounding
-*> rules: [GR-11.9.5.2-4, DOC-A.1-123, 2014-DOC-A.1-112]
+*> rules: [GR-11.9.5.2-4, DOC-A.1-123, 2014-DOC-A.1-112,
+*>    2014-GR-11.9.4.2-5, 2014-GR-11.9.9.2-1, 2014-GR-11.9.4.2-1]
 *> accept: {from: 2002}
 *> requires: [A.3-22]
 *> source-format: free

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.1-4",
+ "rule-digest": "23efa20a4021",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteFile; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#OptionalFileNotFound",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_open_optional_create; conformance:cases/9.1.13.2-Successful-completion/l1_open_optional_input_absent",
+ "notes": "§2014:9.1.12.1 GR4 \"An OPEN statement is successfully executed but\". Arms: INPUT open of an absent optional file (Q-OPEN=05); I-O and EXTEND create it (l1_open_optional_create: the REOPEN=00 lines would change)."
+}

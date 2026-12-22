@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.9.2-3",
+ "rule-digest": "936a470aa476",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#PropertyGet; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty",
+ "test-ref": "conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/g2opr03_property_accessor_present; conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/g2opr04-factory-property-sender-no-get; conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/g2opr06-instance-property-sender-no-get",
+ "notes": "§2014:8.4.2.9.2 SR3. Accepted (object and factory): g2opr03. Factory object without a get method: g2opr04; the object referenced by identifier-1 without one: g2opr06; COBOL0843 on the sending MOVE, one violation each."
+}

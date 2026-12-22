@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5599_turn_file_name_push
-      *> rules: [SR-7.3.3-6, SR-7.3.25.3-1]
+      *> rules: [SR-7.3.3-6, SR-7.3.25.3-1, 2014-SR-7.3.20.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

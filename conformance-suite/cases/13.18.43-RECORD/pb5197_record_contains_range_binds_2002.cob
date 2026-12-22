@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5197_record_contains_range_binds_2002
-      *> rules: [GR-13.18.43.4-19]
+      *> rules: [GR-13.18.43.4-19, 2014-GR-9.1.12.6-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

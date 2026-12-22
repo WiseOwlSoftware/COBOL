@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.7.2-4",
+ "rule-digest": "9e20f6fd7c74",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoInterfaceSymbol.cs#InheritedClosure; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/_unassigned/pb1582-new-without-override; conformance:cases/11.7-METHOD-ID/pb6235-skeleton-redefines-without-override; conformance:cases/11.7-METHOD-ID/pb1502-interface-prototype-redeclares-inherited; conformance:cases/11.7-METHOD-ID/SR-11_7_3-4",
+ "notes": "§2014:11.7.2 SR4. Arms: a) class definition, factory method: pb1582-new-without-override; instance method: pb6235-skeleton-redefines-without-override (COBOL0837). b) interface definition: pb1502-interface-prototype-redeclares-inherited (COBOL2761). accept, no inherited signature: SR-11_7_3-4."
+}

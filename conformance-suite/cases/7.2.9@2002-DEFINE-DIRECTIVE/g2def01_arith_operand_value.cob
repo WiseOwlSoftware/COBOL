@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: g2def01_arith_operand_value
-*> rules: [2002-SR-7.2.9.2-3, 2002-GR-7.2.9.3-6, 2014-SR-7.3.9.2-3]
+*> rules: [2002-SR-7.2.9.2-3, 2002-GR-7.2.9.3-6, 2014-SR-7.3.9.2-3,
+*>    2014-GR-7.3.9.3-6]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

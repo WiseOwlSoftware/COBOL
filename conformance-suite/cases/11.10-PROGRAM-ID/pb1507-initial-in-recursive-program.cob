@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1507-initial-in-recursive-program
-*> rules: [SR-11.10.3-5]
+*> rules: [SR-11.10.3-5, 2014-SR-11.10.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

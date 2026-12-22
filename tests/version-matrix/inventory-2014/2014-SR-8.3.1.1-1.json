@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1-1",
+ "rule-digest": "d21d904ee7b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#ReportReservedWord; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#FlagReservedUserWord",
+ "test-ref": "conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-1; conformance:cases/8.3.2-COBOL-words/pb764-reserved-word-as-system-name",
+ "notes": "Arms: a reserved word as a user-defined word (01 MOVE refused at 2014) and as a system-name (pb764, lists 2014). Words reserved from 2014 belong to the 8.9 list rows (FLOAT-INFINITY: refused at 2014, accepted at 2002, drafts/same-005/sr1-float-infinity.cob). Widen the 2002-SR-8_3_1_1-1 record to 2014."
+}

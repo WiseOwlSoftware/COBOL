@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.2.3-2",
+ "rule-digest": "eb8b659e5c2e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EvaluateBinder.cs; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs",
+ "test-ref": "conformance:cases/8.8.4.1.2@2014-Boolean-condition/2014-GR-8_8_4_1_2_3-2; conformance:cases/8.8.4.3-Simple-boolean-condition/pb1464_parenthesized_boolean_operands; conformance:cases/8.8.4.1.2@2002-Boolean-condition/2002-FMT-8_8_4_1_2_1; conformance:cases/8.8.4.3-Simple-boolean-condition/l1_search_when_boolean_omitted",
+ "notes": "§2014:8.8.4.1.2.3 GR2. NOT reverses true and false for a single item, parenthesized (pb1464 T2/F4) or bare (2002-FMT-8_8_4_1_2_1, l1_search_when_boolean_omitted). NOT before a whole operator expression reverses the expression's value, not that of its first operand: the placed program."
+}

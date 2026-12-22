@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb201_position_operand_carriers
-*> rules: [GR-8.4.2.3.4-1, GR-8.4.2.3.4-2, SR-8.4.3.3.3-4]
-*> accept: {from: 2023}
+*> rules: [GR-8.4.2.3.4-1, GR-8.4.2.3.4-2, SR-8.4.3.3.3-4,
+*>    2014-SR-8.4.2.3.2-4]
+*> accept: {from: 2014}
 *> requires: [A.3-16, A.3-22]
 *> source-format: free
 *>---

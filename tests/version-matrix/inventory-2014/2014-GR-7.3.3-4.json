@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.3-4",
+ "rule-digest": "c8fd46e31bb1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#NormalizeCopybookMapped",
+ "test-ref": "conformance:cases/7.3-Compiler-directives/GR-7_3_4-5; conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2trn06_off_disables_following",
+ "notes": "§2014:7.3.3 GR4. Arms: applies to the text that follows and not to the text before, whatever the execution flow (GR-7_3_4-5 EARLY UNDEFINED / LATE DEFINED, the DEFINE standing in a paragraph never executed); applies to library text (pb1067 [CPY-FREE]/[LIB-FIXED]); TURN applies to the statements that follow (g2trn06)."
+}

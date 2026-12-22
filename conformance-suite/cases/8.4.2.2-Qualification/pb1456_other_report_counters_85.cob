@@ -3,8 +3,11 @@
       *> rules: [SR-8.4.2.2.3-9, SR-8.4.2.2.3-10, SR-8.4.3.1.3-12,
       *>    SR-8.4.3.15.3-2, FMT-8.4.3.15.2, 1985-SR-IV.4.3.8.1-L2.10,
       *>    1985-GR-XIII.3.5.5-1, 1985-SR-XIII.3.5.5-3,
-      *>    1985-GR-XIII.3.5.6-1, 1985-SR-XIII.3.5.6-3]
-      *> accept: [85, 2002]
+      *>    1985-GR-XIII.3.5.6-1, 1985-SR-XIII.3.5.6-3,
+      *>    2014-SR-8.4.1.1.2-10, 2014-SR-8.4.2.1.2-12,
+      *>    2014-SR-8.4.1.1.2-9, 2014-SR-8.4.2.15.2-2,
+      *>    2014-GR-8.4.2.15.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1456 + PB1049 - a report-section SOURCE may name the LINE-COUNTER or PAGE-COUNTER of ANOTHER

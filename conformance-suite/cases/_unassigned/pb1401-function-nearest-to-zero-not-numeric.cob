@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1401-function-nearest-to-zero-not-numeric
-*> rules: []
+*> rules: [2014-SR-8.8.4.1.3.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

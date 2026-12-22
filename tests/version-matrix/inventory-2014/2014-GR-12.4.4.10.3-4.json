@@ -3,6 +3,6 @@
  "rule-digest": "f12e8455dbde",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ApplyRecordDelimiter",
- "test-ref": "conformance:cases/12.4.4.10@2014-RECORD-DELIMITER-clause/2014-GR-12_4_4_10_3-4",
+ "test-ref": "conformance:wiseowl/cases/12.4.4.10@2014-RECORD-DELIMITER-clause/2014-GR-12_4_4_10_3-4",
  "notes": "§2014:12.4.4.10.3 GR4. A record written BINARY-SEQUENTIAL and read LINE-SEQUENTIAL shows the framing, and read BINARY-SEQUENTIAL gives B 02 AB: both lines would match if feature-name-1 selected nothing."
 }

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-add-composite-over-31
-*> rules: [GR-8.8.1.2-7, SR-14.7.7-2]
+*> rules: [GR-8.8.1.2-7, SR-14.7.7-2, 2014-SR-8.8.1.1-7]
 *> source-format: free
 *> portable: unverified
 *>---

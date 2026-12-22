@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1_1-3
-      *> rules: [2002-SR-8.4.1.1-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.1.1-3, 2014-SR-8.4.1.1-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.1.1 SR3 (Uniqueness of reference). An output test:

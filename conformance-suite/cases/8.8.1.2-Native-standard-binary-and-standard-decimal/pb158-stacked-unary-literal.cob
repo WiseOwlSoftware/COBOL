@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb158-stacked-unary-literal
-      *> rules: [GR-8.8.1.2-4]
+      *> rules: [GR-8.8.1.2-4, 2014-SR-8.8.1.1-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

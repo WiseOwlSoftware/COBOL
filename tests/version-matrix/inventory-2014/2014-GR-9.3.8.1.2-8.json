@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.8.1.2-8",
+ "rule-digest": "961fa9803995",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.OptionalMismatch",
+ "test-ref": "conformance:cases/9.3.8.1@2014-Conformance-for-object-orientation/2014-GR-9_3_8_1_2-8; conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-8-2; conformance:cases/9.3.8.2-Conformance-for-object-orientation/GR-9_3_8_2_3-8; conformance-test:MethodOmittedArgumentTests.Override_OptionalPresenceDiffers_0829; conformance-test:MethodOmittedArgumentTests.Implements_OptionalPresenceDiffers_0841",
+ "notes": "§2014:9.3.8.1.2 GR8. OPTIONAL on the interface prototype and absent in the implementation refused (2002-GR-9_3_7_1_2-8-2, COBOL0841); absent on the prototype and written in the implementation refused (the placed program, COBOL0841) and in an override (Override_OptionalPresenceDiffers_0829); the same phrase on both sides accepted (2002-GR-9_3_7_1_2-8, GR-9_3_8_2_3-8). Implements_OptionalPresenceDiffers_0841 is run at 2014 once it takes the edition."
+}

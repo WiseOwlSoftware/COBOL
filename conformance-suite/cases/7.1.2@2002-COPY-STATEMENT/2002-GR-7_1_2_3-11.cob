@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_2_3-11
-      *> rules: [2002-GR-7.1.2.3-11]
+      *> rules: [2002-GR-7.1.2.3-11, 2014-GR-7.2.2.3-11]
       *> files: [INNER.cpy, OUTER.cpy]
       *> source-format: fixed
       *> portable: unverified

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1051-inline-by-value-formal-alphanumeric
-*> rules: [SR-8.4.3.4.3-3, SR-14.9.23.3-15, 2014-SR-14.9.22.2-15]
+*> rules: [SR-8.4.3.4.3-3, SR-14.9.23.3-15, 2014-SR-14.9.22.2-15,
+*>    2014-SR-8.4.2.4.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

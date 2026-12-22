@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_4_3_13_3-4
-      *> rules: [SR-8.4.3.13.3-4]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.4.3.13.3-4, 2014-SR-8.4.2.13.2-4]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.13.3 SR4 (Program-address-identifier). An output

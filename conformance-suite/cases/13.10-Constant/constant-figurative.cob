@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: constant-figurative
-*> rules: [SR-13.10.3-6]
+*> rules: [SR-13.10.3-6, 2014-SR-8.3.1.2.5.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

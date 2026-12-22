@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1418-function-by-value-index
-*> rules: [SR-8.4.3.2.3-10]
+*> rules: [SR-8.4.3.2.3-10, 2014-SR-8.4.2.2.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

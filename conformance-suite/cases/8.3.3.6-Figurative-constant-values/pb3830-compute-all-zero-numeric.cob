@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3830-compute-all-zero-numeric
-      *> rules: [SR-8.3.3.6.3-1]
+      *> rules: [SR-8.3.3.6.3-1, 2014-SR-8.3.1.2.5.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

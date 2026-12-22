@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1364-when-after-match-boolean-formation
-*> rules: [SR-7.3.13.3-15]
+*> rules: [SR-7.3.13.3-15, 2014-SR-7.3.6.1-1]
 *> source-format: free
 *> portable: unverified
 *>---

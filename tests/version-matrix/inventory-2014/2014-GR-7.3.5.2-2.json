@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.5.2-2",
+ "rule-digest": "b17a593e66bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvaluateArithmeticOperand",
+ "test-ref": "conformance:cases/7.3.5@2014-Compile-time-arithmetic-expressions/2014-GR-7_3_5_2-2; conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/2002-GR-7_2_5_2-2; conformance:cases/7.3.8-Constant-conditional-expression/l1c05_cce_arith_expression",
+ "notes": "§2014:7.3.5.2 GR2. The final result is truncated to its integer part toward zero and used as an integer literal. In a directive: 2002-GR-7_2_5_2-2 (3 and -3; rounding gives 4 and -4) and l1c05_cce_arith_expression. In a constant entry: the placed program displays the constants of 7/2 and 0-7/2 themselves ([3][-3]) and uses one in OCCURS."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb759-parameter-not-in-repository
-*> rules: [SR-11.6.3-4]
+*> rules: [SR-11.6.3-4, 2014-SR-11.6.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

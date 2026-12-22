@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1358_replace_anywhere
-      *> rules: [SR-7.2.4.3-1]
+      *> rules: [SR-7.2.4.3-1, 2014-SR-7.2.3.2-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c05_cce_arith_expression
-      *> rules: [SR-7.3.8.2-2]
-      *> accept: [2002]
+      *> rules: [SR-7.3.8.2-2, 2014-GR-7.3.5.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:7.3.8.2 SR2 — an arithmetic expression in a >>IF cce is a

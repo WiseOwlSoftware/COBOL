@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.11-2",
+ "rule-digest": "ba1b00617050",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OptionalAbsent; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RandomReadAbsentOptionalGuard; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs",
+ "test-ref": "conformance:cases/9.1.11-File-position-indicator/pb336_optional_absent_read_46; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_selection_fpi",
+ "notes": "§2014:9.1.11 GR2 \"An optional file is not present\". One condition: the optional file not present makes the first sequential READ 10 (pb336 SEQ-ABSENT R1=10 and g2 'OPT 10 Y' would change)."
+}

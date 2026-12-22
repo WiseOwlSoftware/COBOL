@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.6.2-4",
+ "rule-digest": "079b9fa051e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#ScreenBody",
+ "test-ref": "conformance:cases/10.6@2014-COBOL-compilation-group/2014-SR-10_6_2-4; conformance:cases/10.6-COBOL-compilation-group/pb5706-prototype-special-names-alphabet; conformance:cases/10.6-COBOL-compilation-group/pb5706-prototype-special-names-symbolic; conformance:cases/14.2-Procedure-division-structure/l1c22-method-prototype-statement; conformance:cases/10.5@2002-COBOL-COMPILATION-GROUP/2002-SR-10_5_2-5; conformance:cases/10.6-COBOL-compilation-group/pb894-program-prototype-body; conformance:cases/10.6@2014-COBOL-compilation-group/2014-SR-10_6_2-4-2; conformance:cases/10.6@2014-COBOL-compilation-group/2014-SR-10_6_2-4-3; conformance:cases/10.6@2014-COBOL-compilation-group/2014-SR-10_6_2-4-4; conformance:cases/10.6@2014-COBOL-compilation-group/2014-SR-10_6_2-4-5; conformance:cases/10.6@2014-COBOL-compilation-group/2014-SR-10_6_2-4-6; conformance:cases/10.6@2014-COBOL-compilation-group/2014-SR-10_6_2-4-7",
+ "notes": "§2014:10.6.2 SR4. a) ARITHMETIC (placed, program and method prototype), b) OBJECT-COMPUTER, d) INPUT-OUTPUT SECTION, e) a non-linkage section (placed), c) ALPHABET and SYMBOLIC CHARACTERS refused (pb5706) and DECIMAL-POINT, CURRENCY and LOCALE accepted (2002-SR-10_5_2-5, the placed control), f) statements in a method prototype (l1c22-method-prototype-statement) and in a function prototype (placed). Each placed refusal is COBOL2272."
+}

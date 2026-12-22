@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.17.2-1",
+ "rule-digest": "c5edfced89ef",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "test-ref": "conformance:cases/7.3.19-PAGE/l1c21_page_directive_comment_text",
+ "notes": "A refused character in comment-text-1 would fail the translation (ASCII specials, Latin-1, CJK); a control character of 6 rule 3b ends the line, so no program holds one. Widen the header (accept 2002) to 2014."
+}

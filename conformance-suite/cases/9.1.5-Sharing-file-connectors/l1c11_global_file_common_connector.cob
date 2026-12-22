@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c11_global_file_common_connector
-      *> rules: [GR-9.1.5-2, 1985-GR-X.1.3.7-2]
-      *> accept: [85, 2002]
+      *> rules: [GR-9.1.5-2, 1985-GR-X.1.3.7-2, 2014-GR-9.1.5-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:9.1.5 GR2 — a global file-name of a containing (or

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5736-if-directive-trailing-semicolon
-      *> rules: [SR-7.3.16.3-2]
+      *> rules: [SR-7.3.16.3-2, 2014-SR-7.3.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-copy-literal-2-figurative-refused
-      *> rules: [2002-SR-7.1.2.2-4]
+      *> rules: [2002-SR-7.1.2.2-4, 2014-SR-7.2.2.2-4]
       *> files: [G2CPS4.cpy]
       *> source-format: fixed
       *> portable: unverified

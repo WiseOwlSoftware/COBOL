@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb303_as_in_contained_program
-*> rules: [SR-11.10.3-2]
+*> rules: [SR-11.10.3-2, 2014-SR-11.10.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

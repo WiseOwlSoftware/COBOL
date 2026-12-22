@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1406_concat_word_operands
-*> rules: [SR-8.8.3.2-1, GR-8.8.3.3-1, GR-8.8.3.3-2, FMT-8.8.3.1]
+*> rules: [SR-8.8.3.2-1, GR-8.8.3.3-1, GR-8.8.3.3-2, FMT-8.8.3.1,
+*>    2014-GR-8.8.3.3-3, 2014-GR-8.8.3.3-2, 2014-SR-8.8.3.2-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

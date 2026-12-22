@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.2-1",
+ "rule-digest": "49908ccadba6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveLine.cs#TryParse; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnDirectiveContinued; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#DropDirectiveContinuation; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#IsDirectiveLine",
+ "test-ref": "conformance:cases/7.3-Compiler-directives/pb1360-define-directive-continued-fixed; conformance:cases/7.2@2002-COMPILER-DIRECTIVES/g2cd02_flag85_continued_refused; conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_fmt2_truth; conformance:cases/7.3.16-IF/conditional_compilation",
+ "notes": "§2014:7.3.2 SR1. Arms: a continued directive is COBOL2696 (pb1360-define, g2cd02); EVALUATE over several lines (l1c07_evaldir_fmt2_truth) and IF (conditional_compilation) accepted. All pass at --std 2014."
+}

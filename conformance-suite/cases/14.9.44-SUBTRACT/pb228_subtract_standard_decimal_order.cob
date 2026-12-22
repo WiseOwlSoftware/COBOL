@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb228_subtract_standard_decimal_order
       *> rules: [GR-14.9.44.4-1, GR-14.9.44.4-2, 2014-GR-14.9.40.3-1,
-      *>    2014-GR-14.9.40.3-2, 2014-GR-8.8.1.5.2-p1]
+      *>    2014-GR-14.9.40.3-2, 2014-GR-8.8.1.5.2-p1,
+      *>    2014-GR-11.9.4.2-4]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

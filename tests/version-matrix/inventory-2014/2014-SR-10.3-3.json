@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.3-3",
+ "rule-digest": "092ab95a3c82",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_2-3-2; conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_2-3",
+ "notes": "§2014:10.3 SR3. Arms: a data division after the procedure division is refused (2002-SR-10_2-3-2, COBOL0001); data ahead of environment is the refusal of SR2 (2002-SR-10_2-2-2); the listed order runs (2002-SR-10_2-3). Widen to 2014: both."
+}

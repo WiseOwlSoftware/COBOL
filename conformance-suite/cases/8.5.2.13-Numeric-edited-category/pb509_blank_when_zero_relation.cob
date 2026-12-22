@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb509_blank_when_zero_relation
-      *> rules: [GR-8.5.2.13-2, GR-13.18.8.4-3]
-      *> accept: [2002, 2023]
+      *> rules: [GR-8.5.2.13-2, GR-13.18.8.4-3, 2014-GR-8.5.2.11-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB509, PB7480 - a BLANK WHEN ZERO item is numeric-edited (8.5.2.13), and it compares by
