@@ -2772,6 +2772,7 @@ static WiseOwl.Cobol.Runtime.CobolNum.IsNumericImage(string? image, in WiseOwl.C
 static WiseOwl.Cobol.Runtime.CobolNum.ParseDisplay(string! image, in WiseOwl.Cobol.Runtime.NumProfile receiver) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.ParseImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.ParseImageFloat(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> double
+static WiseOwl.Cobol.Runtime.CobolNum.ParseImageSelector(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.ParseImageSending(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.ParseImageSingle(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> float
 static WiseOwl.Cobol.Runtime.CobolNum.ParseImageU128(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.UInt128

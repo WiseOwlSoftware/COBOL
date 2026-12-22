@@ -296,6 +296,13 @@ public static partial class CobolNum
         return ParseImage(image, item);
     }
 
+    /// <summary>The checked read of a GO TO … DEPENDING selector stored as its character image. Under checking it is <see cref="ParseImageSending"/>. With checking off,
+    /// §2023:14.9.17.4 GR2 states the outcome that §2023:14.6.13.2 GR2 leaves undefined elsewhere: "If the content of identifier-1 is not numeric … no transfer occurs and
+    /// control passes to the next statement". Such content therefore reads as zero, which selects no procedure-name, and never as the digits it happens to hold ("1A" is not 1).</summary>
+    [GeneratedCodeCallable]
+    public static Int128 ParseImageSelector(string image, in NumProfile item) =>
+        ExceptionState.DataIncompatibleChecking || IsNumericImage(image, item) ? ParseImageSending(image, item) : 0;
+
     /// <summary>The one wording for rule 2's condition detail — both checked reads report the same thing, and
     /// two copies of it would be two things to keep in step for no reason.</summary>
     private const string Rule2Detail =
