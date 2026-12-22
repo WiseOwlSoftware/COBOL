@@ -267,11 +267,11 @@ public static class OoConformance
     /// <param name="interface1">The name of the class or interface whose interface is interface-1 (the conforming side).</param>
     /// <param name="interface2">The name of the class or interface whose interface is interface-2.</param>
     /// <summary>A rule of the conformance between interfaces as the edition in force numbers it: §2023:9.3.8.2.3 GRn, §2002:9.3.7.1.2
-    /// GRn, §2014:9.3.8.1.2 item n (the 2014 transcription prints the list without a rule catalog), <paramref name="rule"/> being
+    /// GRn, §2014:9.3.8.1.2 GRn, <paramref name="rule"/> being
     /// the number and any sub-item letter (<c>9a</c>). Every edition from COBOL-2002 numbers the same nine conditions alike;
     /// COBOL-85 has no object orientation, so its arm is the 2023 rule.</summary>
     private static string ConformanceRule(EditionInfo edition, string rule) => edition.CiteRule(
-        $"§2023:9.3.8.2.3 GR{rule}", $"§2023:9.3.8.2.3 GR{rule}", y2002: $"§2002:9.3.7.1.2 GR{rule}", y2014: $"§2014:9.3.8.1.2 item {rule}");
+        $"§2023:9.3.8.2.3 GR{rule}", $"§2023:9.3.8.2.3 GR{rule}", y2002: $"§2002:9.3.7.1.2 GR{rule}", y2014: $"§2014:9.3.8.1.2 GR{rule}");
 
     internal static IEnumerable<string> MethodConformanceMismatches(OoClassTable table, EditionInfo edition, OoMethodSymbol m1,
         OoMethodSymbol m2, string counterpart, string interface1, string interface2)
