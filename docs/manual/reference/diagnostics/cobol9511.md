@@ -70,7 +70,7 @@ This program passes PAGE-COUNTER with no phrase:
        01  PAGE-NUMBER     PIC 9(4).
        PROCEDURE DIVISION USING PAGE-NUMBER.
            DISPLAY PAGE-NUMBER
-           EXIT PROGRAM.
+           GOBACK.
        END PROGRAM SHOWPAGE.
        END PROGRAM PAGECALL.
 ```
@@ -107,7 +107,7 @@ The corrected program writes BY CONTENT:
        01  PAGE-NUMBER     PIC 9(4).
        PROCEDURE DIVISION USING PAGE-NUMBER.
            DISPLAY PAGE-NUMBER
-           EXIT PROGRAM.
+           GOBACK.
        END PROGRAM SHOWPAGE.
        END PROGRAM PAGECALL.
 ```
