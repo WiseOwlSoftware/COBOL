@@ -22,6 +22,12 @@
       *>   (refused for lacking PICTURE), or if the run passes the wrong
       *>   storage: the method shows the argument's two halves, changes
       *>   it in place, and returns "OK!!".
+      *> The equivalence is for conformance checking only. From
+      *>   COBOL-2014 an argument by reference matches a parameter of
+      *>   the object's method with the same PICTURE clause
+      *>   (§2023:9.3.6, rule 3 e)), so W and RR are groups, as P and R
+      *>   of PB69CC are. An elementary argument is
+      *>   pb7812_interface_method_of_other_kind's.
        IDENTIFICATION DIVISION.
        INTERFACE-ID. PB69CI.
        PROCEDURE DIVISION.
@@ -74,8 +80,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 OREF USAGE OBJECT REFERENCE PB69CI.
-       01 W PIC X(6) VALUE "ABCDEF".
-       01 RR PIC X(4).
+       01 W.
+          05 W1 PIC X(6) VALUE "ABCDEF".
+       01 RR.
+          05 RR1 PIC X(4).
        PROCEDURE DIVISION.
            INVOKE PB69CC "NEW" RETURNING OREF
            INVOKE OREF "SHOW" USING BY REFERENCE W RETURNING RR

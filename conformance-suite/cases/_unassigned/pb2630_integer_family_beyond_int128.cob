@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2630_integer_family_beyond_int128
-*> rules: []
+*> rules: [2014-GR-8.8.1.1-2]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

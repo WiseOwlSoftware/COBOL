@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb966-initialize-level66-alias
-*> rules: [SR-14.9.20.3-5]
+*> rules: [SR-14.9.20.3-5, 2014-SR-14.9.19.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

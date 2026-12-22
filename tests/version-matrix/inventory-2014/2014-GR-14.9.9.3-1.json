@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.9.3-1",
+ "rule-digest": "c9245598c740",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Delete",
+ "test-ref": "conformance:cases/14.9.10-DELETE/pb144_indexed_delete_record; conformance:cases/14.9.10-DELETE/w73b_pb1194_mutation_open_mode_first; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_table21_indexed; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_table21_seq_relative",
+ "notes": "§2014:14.9.9.3 GR1. A connector open INPUT or not open gives 49 (pb144_indexed_delete_record, w73b_pb1194_mutation_open_mode_first, indexed and relative); open output gives 49 (XR-O-D, XV-O-D, RR-O-D, RV-O-D of the two table 21 cases) and RR-I-D for a relative file open INPUT; open I-O succeeds. The extend mode: probe only. Keyed files are on mass storage here."
+}

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb322_default_sharing_by_open_mode
 *> rules: [GR-14.9.27.4-4, GR-14.9.27.4-18, GR-14.9.27.4-23, DOC-A.1-77, DOC-A.1-131,
-*>    2002-GR-14.8.26.3-16, 2002-GR-14.8.26.3-22]
-*> accept: [2002]
+*>    2002-GR-14.8.26.3-16, 2002-GR-14.8.26.3-22, 2014-DOC-A.1-70,
+*>    2014-DOC-A.1-120]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

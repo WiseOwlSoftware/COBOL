@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb646_national_form_numeric_bytes
 *> rules: [GR-13.18.40.4-1, GR-13.18.40.4-2, SR-13.18.60.3-12,
-*>    DOC-A.1-213]
-*> accept: {from: 2023}
+*>    DOC-A.1-213, 2014-DOC-A.1-195, 2014-GR-13.18.40.3-2]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

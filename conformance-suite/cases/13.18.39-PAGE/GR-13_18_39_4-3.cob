@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-13_18_39_4-3
-      *> rules: [GR-13.18.39.4-3, DOC-A.4.11-4, DOC-A.4.11-13]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.39.4-3, DOC-A.4.11-4, DOC-A.4.11-13,
+      *>    2014-GR-13.18.39.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.39.4 GR3 (PAGE clause). An output test: the program

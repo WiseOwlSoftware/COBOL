@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb348_release_from_figurative_image_2014
-*> rules: [GR-14.9.32.4-4]
+*> rules: [GR-14.9.32.4-4, 2014-GR-14.9.30.3-4]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb205-control-operand-subscripted
-*> rules: [SR-13.18.16.3-3]
+*> rules: [SR-13.18.16.3-3, 2014-SR-13.18.16.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

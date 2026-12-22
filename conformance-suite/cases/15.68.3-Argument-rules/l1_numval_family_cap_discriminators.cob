@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_numval_family_cap_discriminators
-*> rules: [AR-15.68.3-6, AR-15.69.3-2]
-*> accept: {from: 2023}
+*> rules: [AR-15.68.3-6, AR-15.69.3-2, 2014-AR-15.63.2-7,
+*>    2014-AR-15.64.2-2, 2014-RV-15.87.3-1, 2014-RV-15.88.3-1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO §2023:15.68.3 AR6 (NUMVAL-C) and §2023:15.69.3 AR2 (NUMVAL-F) — "If native arithmetic is in

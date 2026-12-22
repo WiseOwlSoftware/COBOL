@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_1_4-2
-      *> rules: [2002-GR-7.1.1.4-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.1.1.4-2, 2014-SR-7.2.2.2-7,
+      *>    2014-GR-7.2.1.4-2]
+      *> accept: [2002, 2014]
       *> files: [LITS.cpy]
       *> source-format: fixed
       *>---

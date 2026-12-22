@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1242-same-record-area-global-record
-      *> rules: [SR-13.18.27.3-2]
+      *> rules: [SR-13.18.27.3-2, 2014-SR-13.18.27.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

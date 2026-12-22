@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.60.2-5",
+ "rule-digest": "61972b43dede",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ScreenUsageAgainstPicture",
+ "test-ref": "conformance:cases/13.18.60-USAGE/bit-usage-numeric-pic; conformance:cases/13.18.60-USAGE/pb495-inherited-usage-bit-needs-a-picture; conformance:cases/13.18.60-USAGE/SR-13_18_60_3-5",
+ "notes": "USAGE BIT needs a boolean picture; admitting a numeric one compiles the refusal programs."
+}

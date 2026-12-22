@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-renames-strong-pointer
-      *> rules: [2002-SR-13.16.43.2-7]
+      *> rules: [2002-SR-13.16.43.2-7, 2014-SR-13.18.45.2-8]
       *> source-format: fixed
       *> portable: unverified
       *>---

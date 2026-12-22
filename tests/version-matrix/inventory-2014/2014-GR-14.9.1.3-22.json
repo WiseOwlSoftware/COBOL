@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.1.3-22",
+ "rule-digest": "057772bdde56",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
+ "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned",
+ "notes": "§2014:14.9.1.3 GR22. The screen facility is not claimed (docs/conformance); ACCEPT screen is refused at 2014 (COBOL1560 and COBOL1707)."
+}

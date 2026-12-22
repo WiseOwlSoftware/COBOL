@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.2.4-2",
+ "rule-digest": "954c041e6b9a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#BindComparison; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindObjectOfRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbrevCarry.cs#AbbrevCarry",
+ "test-ref": "conformance:cases/8.8.4.2@2002-Complex-conditions/2002-SR-8_8_4_2_4-2; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1390_abbreviated_tail_and_or; conformance:cases/8.8.4.2.4@2014-Abbreviated-combined-relation-conditions/2014-FMT-8_8_4_2_4_1",
+ "notes": "§2014:8.8.4.2.4 item 2. Arms: subject and operator omitted after OR (2002-SR-8_8_4_2_4-2 IN SET) and after AND (pb1390_abbreviated_tail_and_or E1); both forms of omission in one sequence (E6, E7)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-5",
+ "rule-digest": "3dcb046e8f20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRules.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitExternalClause",
+ "test-ref": "conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-5; conformance:cases/13.16-Data-description/pb519-external-redefines; conformance:cases/13.18.22-EXTERNAL/pb5710-typedef-external-weak-below-2023; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-5",
+ "notes": "§2014:13.16.2 SR5. EXTERNAL not with REDEFINES (pb519-external-redefines), TYPEDEF (pb5710-typedef-external-weak-below-2023) or BASED (the placed refusal). EXTERNAL above a REDEFINES in a subordinate entry: 2002-SR-13_14_2-5."
+}

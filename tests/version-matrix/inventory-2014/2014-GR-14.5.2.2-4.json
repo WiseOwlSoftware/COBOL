@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.5.2.2-4",
+ "rule-digest": "0a1a5ac6f10f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#searchStatement; src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#ConditionalPhraseAssociation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+ "test-ref": "conformance:cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_association; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_format_selectors; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_format_selectors_2002; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_compute_zero_size_error; conformance:cases/14.5.3.3-Implicit-scope-termination/pb1528_device_operand_yields_phrase",
+ "notes": "§2014:14.5.2.2 GR4. Arms: a) termination of a containing statement (l1c31 S4A inner IF ends at the outer period: S4A Q / S4A DONE); b) next phrase of a containing statement (S4B second ELSE goes to the outer IF: S4B Y / S4B Z; S4C ELSE). The pb3830 cases cover which statement a phrase belongs to. MATCH at 2014."
+}

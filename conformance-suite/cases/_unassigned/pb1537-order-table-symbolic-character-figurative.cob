@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1537-order-table-symbolic-character-figurative
-*> rules: []
+*> rules: [2014-SR-12.3.6.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

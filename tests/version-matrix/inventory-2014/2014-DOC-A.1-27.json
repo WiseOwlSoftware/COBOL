@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-27",
+ "rule-digest": "869a228200fc",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-27; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "test-ref": "conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color; conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color",
+ "notes": "§2014:A.1 item 27. Both refusal records include 2014 (COBOL1560)."
+}

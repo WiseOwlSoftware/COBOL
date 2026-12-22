@@ -36,11 +36,13 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         var targets = new List<Place>(drefs.Length);
         foreach (var dref in drefs)
         {
-            if (host.Expr.ResolveReceiving(dref) is not { } tp || tp.Item.Pic?.Category is not PicCategory.FunctionPointer)
+            if (host.Expr.ResolveReceiving(dref) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+            if (tp.Item.Pic?.Category is not PicCategory.FunctionPointer)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                     $"SET '{WrittenSource.Of(dref)}': the receiving operand of SET … TO ADDRESS OF FUNCTION shall be "
-                    + "USAGE FUNCTION-POINTER (ISO §2023:14.9.39.3 SR20 / §2023:8.4.3.12.4 GR1)");
+                    + $"USAGE FUNCTION-POINTER ({FunctionPointerSetRule} / "
+                    + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.4.2.12.3 GR1", "§2023:8.4.3.12.4 GR1")})");
             }
             targets.Add(tp);
         }
@@ -53,7 +55,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
                 $"SET '{clash.A.Item.DisplayName}' '{clash.B.Item.DisplayName}' TO ADDRESS OF FUNCTION: the receiving "
                 + $"function-pointers are restricted to function-prototypes '{clash.A.Item.Pic?.RestrictedPrototypeName}' "
                 + $"and '{clash.B.Item.Pic?.RestrictedPrototypeName}', which do not have the same signature, so one "
-                + "sender cannot satisfy both (ISO §2023:14.9.39.3 SR20)");
+                + $"sender cannot satisfy both ({FunctionPointerSetRule})");
         }
         // §2023:14.9.39.4 GR14's run-time screen compares the stored address with ONE signature. The receivers agree
         // (the pair test above), so any RESTRICTED receiver states it; with none (every receiver unrestricted), the screen
@@ -77,12 +79,16 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                     $"SET '{t.Item.DisplayName}' TO ADDRESS OF FUNCTION {wordWritten}: the receiving function-pointer "
                     + $"is restricted to function-prototype '{receiverProto}' and the function-address-identifier has "
-                    + $"the characteristics of a function-pointer restricted to '{wordWritten}' (ISO §2023:8.4.3.12.4 GR3), and "
-                    + "the two do not have the same signature (ISO §2023:14.9.39.3 SR20)");
+                    + $"the characteristics of a function-pointer restricted to '{wordWritten}' ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.12.3 GR3", "§2023:8.4.3.12.4 GR3")}), and "
+                    + $"the two do not have the same signature ({FunctionPointerSetRule})");
             }
         }
-        return new BoundSetFunctionAddress(targets, operand.NameLiteral, operand.NamePlace, expectedFormals);
+        return new BoundSetFunctionAddress(targets, operand.NameLiteral, operand.NamePlace, expectedFormals,
+            operand.NamePlace is null ? [] : host.AddressId.RenamedFunctionPrototypes());
     }
+
+    /// <summary>The same-signature rule of a SET of function-pointers, at the edition in force.</summary>
+    private string FunctionPointerSetRule => ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.35.2 SR20", "§2023:14.9.39.3 SR20");
 
     /// <summary>The run-time signature granularity of §2023:14.9.39.4 GR14 for a receiver restricted to a prototype of
     /// <paramref name="signature"/> (the symbol table's <see cref="PrototypeNames.FunctionSignatureOf"/>, the ONE reader every
@@ -111,7 +117,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // IBM spelling this compiler accepts for its program-pointer semantics, so the §2023:4.2.10 warning names it.
         ctx.Edition.Extension(ExtensionIds.SetProgramPointerToEntry, $"SET {SetFormatSelection.Written(drefs)} TO ENTRY");
         // The ENTRY operand's literal, as written or spelled by a constant-name (§2023:13.10.3 SR2).
-        ProgramNameOperand? entryLiteral = se.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, nn.GetText())
+        ProgramNameOperand? entryLiteral = se.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, WrittenSource.Of(nn))
             : se.dataReference() is { } entryRef ? ProgramNameLiteral.Of(host.Expr, entryRef)
             : null;
         if (drefs.Length < 1)
@@ -129,7 +135,9 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                     $"SET {written} TO ENTRY {lit.Spelling}: the ENTRY literal shall be an alphanumeric or national "
-                    + "literal, not zero-length, naming a program (ISO §2023:8.4.3.13.3 SR2 / §2023:8.3.2.2)");
+                    + "literal, not zero-length, naming a program "
+                    + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.12.2 SR2 / §2002:8.3.1.1.1", "§2023:8.4.3.13.3 SR2 / §2023:8.3.2.2",
+                        y2014: "§2014:8.4.2.13.2 SR2 / §2014:8.3.1.1.1")})");
             }
             return RestrictedReceiverRefusesEntry(targets, written, lit.Spelling)
                 ? BoundRejected.Reported(ctx.Edition)
@@ -172,11 +180,13 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         var targets = new List<Place>(drefs.Length);
         for (int i = 0; i < drefs.Length; i++)
         {
-            if (host.Expr.ResolveReceiving(drefs[i]) is not { } tp || tp.Item.Pic?.Category is not PicCategory.ProgramPointer)
+            if (host.Expr.ResolveReceiving(drefs[i]) is not { } tp) return null;   // reported by the receiving chokepoint
+            if (tp.Item.Pic?.Category is not PicCategory.ProgramPointer)
             {
                 ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
                     $"SET '{WrittenSource.Of(drefs[i])}': the receiving operand of {where} shall be USAGE "
-                    + "PROGRAM-POINTER (ISO §2023:14.9.39.2 Format 9 / §2023:14.9.39.3 SR21)");
+                    + "PROGRAM-POINTER (" + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 8 / §2002:14.8.35.2 SR20",
+                        "§2023:14.9.39.2 Format 9 / §2023:14.9.39.3 SR21", y2014: "§2014:14.9.35.1 Format 9 / §2014:14.9.35.2 SR21") + ")");
                 return null;
             }
             targets.Add(tp);

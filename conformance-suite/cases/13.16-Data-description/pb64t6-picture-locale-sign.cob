@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb64t6-picture-locale-sign
-*> rules: [SR-13.16.3-19]
+*> rules: [SR-13.16.3-19, 2014-SR-13.16.2-19]
 *> source-format: free
 *> portable: unverified
 *>---

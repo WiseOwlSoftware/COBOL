@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3960-control-refmod-zero-start
-*> rules: [SR-13.18.16.3-4]
+*> rules: [SR-13.18.16.3-4, 2014-SR-13.18.16.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

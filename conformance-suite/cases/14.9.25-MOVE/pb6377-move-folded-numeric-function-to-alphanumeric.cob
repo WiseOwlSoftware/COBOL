@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6377-move-folded-numeric-function-to-alphanumeric
-*> rules: [SR-14.9.25.3-10, GR-15.2-4]
+*> rules: [SR-14.9.25.3-10, GR-15.2-4, 2014-RV-15.6-T22.33]
 *> source-format: free
 *> portable: unverified
 *>---

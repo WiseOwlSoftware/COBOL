@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.12.2-p2",
  "rule-digest": "2250916161c5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/SendingRef.cs#SendingRefRules",
- "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_2-p2",
- "notes": "§2002:14.5.12.2 p2 and its NOTE (a receiving operand is not referenced, so its incompatible content is not detected). Case passes at 2002 with EC-DATA-INCOMPATIBLE checking on and no USE: N holds 'ABC' then MOVE 123 TO N completes (a raise would be fatal and end the run before DISPLAY prints 123). Second sentence (partly referenced) is undefined, nothing to observe. Reader probe showed the untaken-branch ADD raised nothing."
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/SendingRef.cs#SendingRefRules; src/WiseOwl.Cobol.Runtime/IO/SortKeyCheck.cs#Referenced",
+ "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_2-p2; conformance:cases/14.6.13.2-Incompatible-data/pb8081_file_sort_invalid_numeric_key",
+ "notes": "§2002:14.5.12.2 p2 and its NOTE (a receiving operand is not referenced, so its incompatible content is not detected). Case passes at 2002 with EC-DATA-INCOMPATIBLE checking on and no USE: N holds 'ABC' then MOVE 123 TO N completes (a raise would be fatal and end the run before DISPLAY prints 123). Second sentence (partly referenced) is undefined, nothing to observe. Reader probe showed the untaken-branch ADD raised nothing. kb/Work PB8081: an invalid second sort key that no comparison reaches is not detected (legs L5, L7 and L9)."
 }

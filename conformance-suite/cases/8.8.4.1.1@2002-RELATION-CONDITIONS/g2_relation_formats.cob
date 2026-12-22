@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2_relation_formats
-      *> rules: [2002-FMT-8.8.4.1.1.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-8.8.4.1.1.1, 2014-FMT-8.8.4.1.1.1,
+      *>    2014-GR-8.8.4.1.1.10-2, 2014-GR-8.8.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.1.1.1 - the three relation condition formats.

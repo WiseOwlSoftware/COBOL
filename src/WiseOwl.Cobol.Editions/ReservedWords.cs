@@ -3,6 +3,8 @@
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
+using System.Collections.Frozen;
+
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
@@ -46,6 +48,14 @@ public static partial class ReservedWords
     public static ReservedWordEntry? Find(string word) =>
         (_byWord ??= Entries.ToDictionary(e => e.Word, CobolNames.Comparer)).GetValueOrDefault(word);
 
+    /// <summary>The words a general format prints as keywords though no edition's §2023:8.9 or §2023:8.10 lists them, each with the
+    /// construct whose introduction brought it. PHYSICAL follows argument-1 of LENGTH and BYTE-LENGTH from COBOL-2014
+    /// (§2014:15.46.1); everywhere else, and at every earlier edition, it is a user-defined word (kb/Work PB7732).</summary>
+    internal static readonly FrozenDictionary<string, string> FormatWordsInNoList = new Dictionary<string, string>
+    {
+        ["PHYSICAL"] = Constructs.LengthPhysicalArgument2014,
+    }.ToFrozenDictionary(CobolNames.Comparer);
+
     /// <summary>⛔ WHETHER A GENERAL FORMAT OF <paramref name="edition"/> CAN PRINT <paramref name="word"/> AS A KEYWORD
     /// — the question a diagnostic asks before it tells the user which words are EXPECTED. The grammar
     /// parses the superset of all editions, so at COBOL-85 its expected set holds the 2002 boolean operators and at
@@ -53,17 +63,20 @@ public static partial class ReservedWords
     /// targeted edition does not have (ISO §2023:8.3.2.1 1: "Reserved words shall not be used as user-defined words or
     /// system-names", so a word §2023:8.9 has not reserved yet is a user-defined word there), and that edition-blind sentence
     /// was the whole of the defect.
-    /// <para>False only for the two shapes the tables PROVE. A §2023:8.9 word the edition does not reserve, no OLDER edition
+    /// <para>False only for the three shapes the tables PROVE. A §2023:8.9 word the edition does not reserve, no OLDER edition
     /// reserved, and a LATER edition does: a word introduced after <paramref name="edition"/>. A §2023:8.10 context-sensitive
     /// word (a word §2023:8.9 does not reserve at or before the edition) whose first listing is a LATER edition
-    /// (<see cref="ContextSensitiveWordEntry.Introduced"/>: <c>ROUNDED MODE</c>'s words are 2014's). Every other word is
+    /// (<see cref="ContextSensitiveWordEntry.Introduced"/>: <c>ROUNDED MODE</c>'s words are 2014's). A word no list holds, before the
+    /// edition that introduced the format it stands in (<see cref="FormatWordsInNoList"/>). Every other word is
     /// printable: one reserved at the edition, one an older edition reserved and this one dropped (the migration
-    /// mode's removed clause, and the standard's own anomalies — COBOL and PHYSICAL are underlined in 2023 formats
-    /// that §2023:8.9 does not list), one in neither table, and one whose §2023:8.9 row may not reject (anything but high
+    /// mode's removed clause, and the standard's own anomaly — COBOL is underlined in a 2023 format
+    /// though §2023:8.9 does not list it), one in no table, and one whose §2023:8.9 row may not reject (anything but high
     /// confidence is inert, the conservative policy). A word wrongly named costs the user a sentence; a word wrongly
     /// left out of one costs them the right keyword, so the doubtful cases name.</para></summary>
     public static bool AdmitsAsKeyword(string word, int edition)
     {
+        if (FormatWordsInNoList.TryGetValue(word, out string? construct))
+            return edition >= ConstructRegistry.Row(construct).IntroducedIn;
         var row = Find(word) is { Confidence: "high" } high ? high : null;
         if (row is not null)
         {

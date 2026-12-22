@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.10.3-2",
+ "rule-digest": "d061e411ebac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/FunctionPointer.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs",
+ "test-ref": "conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb452_set_function_pointer; conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb452_function_address_runtime",
+ "notes": "§2014:8.4.2.10.3 GR2. pb452_set_function_pointer: NULL1 after SET TO NULL; BOTH-SET shows that a function's address is not NULL; pb452_function_address_runtime prints B-NULL."
+}

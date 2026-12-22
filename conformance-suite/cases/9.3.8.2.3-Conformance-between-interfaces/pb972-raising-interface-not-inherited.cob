@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb972-raising-interface-not-inherited
-*> rules: [GR-9.3.8.2.3-9]
+*> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

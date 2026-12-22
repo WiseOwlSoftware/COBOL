@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.37.2-4",
+ "rule-digest": "85e60a9302fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses",
+ "test-ref": "conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-4; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-in-page-heading; conformance:cases/13.18.37-NEXT-GROUP/SR-13_18_37_3-4",
+ "notes": "§2014:13.18.37.2 SR4. NEXT GROUP is refused in a page heading (pb957-next-group-in-page-heading, which pins COBOL2284) and a report footing (placed case); accepted in a detail (SR-13_18_37_3-4, to be widened)."
+}

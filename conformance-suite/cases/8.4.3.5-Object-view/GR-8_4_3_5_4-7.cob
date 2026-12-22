@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_4_3_5_4-7
-      *> rules: [GR-8.4.3.5.4-7]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.4.3.5.4-7, 2014-GR-8.4.2.5.3-7]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.5.4 GR7 (Object-view). An output test: the program

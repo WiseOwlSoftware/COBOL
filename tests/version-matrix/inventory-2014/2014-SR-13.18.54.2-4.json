@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.54.2-4",
+ "rule-digest": "2315a7288496",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#ResolveSumAddend",
+ "test-ref": "conformance:cases/13.18.54-SUM/pb1294-sum-data-name-not-numeric; conformance:cases/13.18.54-SUM/pb1294-sum-data-name-subscripted; conformance:cases/13.18.54-SUM/pb1294-sum-data-name-with-upon; conformance:cases/13.18.54-SUM/pb1294-sum-data-name-same-group-not-repeating; conformance:cases/13.18.54-SUM/pb1294-sum-data-name-fewer-levels; conformance:cases/13.18.54-SUM/pb1294-sum-data-name-repetition-maximum; conformance:cases/13.18.54-SUM/pb1294-sum-data-name-chain-cycle; conformance:cases/13.18.54-SUM/pb1294-sum-data-name-group-types; conformance:cases/13.18.54-SUM/pb1294_report_rolled_cross_report; conformance:cases/13.18.54-SUM/pb1294_report_rolled_repeating; conformance:cases/13.18.53-SOURCE/pb1294_report_rolled_totals",
+ "notes": "§2014:13.18.54.2 SR4. Arms: numeric (not-numeric), no subscript (subscripted), a) UPON (with-upon), b) same group repeating (same-group), c) levels (fewer-levels), d) maximum (repetition-maximum), e) chain (chain-cycle), f) CF sums DETAIL and lower CF (rolled_totals), DETAIL may not sum CF (group-types), g) other report (cross_report). f) detail from detail, report footing and page footing sources and their refusals: probe only (matched; RF from RH and PF from PH refused COBOL2731)."
+}

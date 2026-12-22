@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb445-search-all-sending-variable-length
-*> rules: [SR-14.9.37.3-12]
+*> rules: [SR-14.9.37.3-12, 2014-SR-14.9.34.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

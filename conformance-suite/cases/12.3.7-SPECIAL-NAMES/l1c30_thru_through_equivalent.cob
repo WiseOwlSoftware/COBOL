@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c30_thru_through_equivalent
-      *> rules: [SR-12.3.7.3-12, 1985-SR-VI.4.5.3-6]
-      *> accept: [85, 2002]
+      *> rules: [SR-12.3.7.3-12, 1985-SR-VI.4.5.3-6,
+      *>    2014-SR-12.3.6.2-12, 2014-GR-12.3.6.3-12, 2014-FMT-12.3.6.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.3.7.3 SR12 — THROUGH and THRU are equivalent

@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2_exit_method_ends_method
-      *> rules: [2002-SR-14.8.13.2-8, 2002-SR-14.8.13.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.13.2-8, 2002-SR-14.8.13.2-6,
+      *>    2014-SR-14.9.13.2-2, 2014-SR-14.9.13.2-6,
+      *>    2014-SR-14.9.13.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.13.2 SR8 - "An EXIT METHOD statement may be

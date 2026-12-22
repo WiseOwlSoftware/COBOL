@@ -78,7 +78,7 @@ public sealed class ModuleRegistrationTests
     {
         var unit = new RunUnit();
         var table = unit.Programs;
-        unit.Modules.PushMain("CALLER", recursive: false, new ActivationContext(null, IsCobol85: callerIsCobol85, 0, false));
+        unit.Modules.PushMain("CALLER", recursive: false, new ActivationContext(null, Edition: callerIsCobol85 ? 85 : 2023, 0, false));
         var skewed = Assert.Throws<CobolCallException>(() =>
             table.RegisterModule("Cobol.E.__CobolModule", Current, RuntimeAbi.CallAbi + 1, Registrar(table, null, ("P6712E", false))));
         var failed = Assert.Throws<CobolCallException>(() =>

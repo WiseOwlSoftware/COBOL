@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.64.3-2",
+ "rule-digest": "c4997c7426ff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DeclareCounters; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EstablishCounters",
+ "test-ref": "conformance:cases/13.16.62@2002-VARYING-clause/2002-GR-13_16_62_3-2",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. Applying VARYING outside VALIDATE would change 111 / 171 / 294 / 4."
+}

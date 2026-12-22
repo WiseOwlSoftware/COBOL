@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: RV-15_78_4-1
-      *> rules: [RV-15.78.4-1, RV-15.6-T21.72]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.78.4-1, RV-15.6-T21.72, 2014-RV-15.6-T22.67]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.78.4 RV1 (REVERSE function). An output test: the

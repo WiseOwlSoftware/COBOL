@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.32.2-3",
+ "rule-digest": "e3d2e346dd5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#JustifiedViolation; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckClauseSubjectsPass.cs#Run",
+ "test-ref": "conformance:cases/13.18.32@2014-JUSTIFIED-clause/2014-SR-13_18_32_2-3; conformance:cases/13.18.32-JUSTIFIED/SR-13_18_32_3-3; conformance:cases/13.18.32-JUSTIFIED/boolean_data; conformance:cases/13.18.32@2014-JUSTIFIED-clause/2014-SR-13_18_32_2-3-2; conformance:cases/13.18.32@2014-JUSTIFIED-clause/2014-SR-13_18_32_2-3-3; conformance:cases/13.18.32@2014-JUSTIFIED-clause/2014-SR-13_18_32_2-3-4; conformance:cases/13.18.32@2014-JUSTIFIED-clause/2014-SR-13_18_32_2-3-5",
+ "notes": "§2014:13.18.32.2 SR3. JUSTIFIED is refused (COBOL2405) on an alphanumeric-edited, numeric-edited, national-edited, index and numeric item (placed cases, one violation each); accepted on alphabetic and alphanumeric (SR-13_18_32_3-3, to be widened) and boolean (boolean_data) items."
+}

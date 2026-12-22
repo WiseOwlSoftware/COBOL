@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12-4",
+ "rule-digest": "59617555bf2e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#DuplicateKey; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RandomReadAbsentOptionalGuard; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/StartKeyLength.cs; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
+ "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_ec_set; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last",
+ "notes": "§2014:9.1.12 GR4 \"Invalid key. The input-output statement was unsuccessfully\". Invalid key is unsuccessful with 2x (l1c11 'PHRASE ST=22' and 'USE ST=23' would change)."
+}

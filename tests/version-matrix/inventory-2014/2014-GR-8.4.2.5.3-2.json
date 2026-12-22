@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.5.3-2",
+ "rule-digest": "9c0eb194a972",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBinder.OoApplyObjectView; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.ObjectView",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1425_object_view; conformance:cases/8.4.2.5@2002-Object-view/2002-GR-8_4_2_5_3-2",
+ "notes": "§2014:8.4.2.5.3 GR2. Typed as class-name-1 at compile time, exact class and subclass objects pass (2002-GR-8_4_2_5_3-2: ANY, DOG), a non-subclass object sets EC-OO-CONFORMANCE (pb1425_object_view HANDLED before AFTER-GR2). Both run at 2014."
+}

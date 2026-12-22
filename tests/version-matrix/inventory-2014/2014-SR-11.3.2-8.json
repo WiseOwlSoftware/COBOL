@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.3.2-8",
+ "rule-digest": "e180fb74a81e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Expand",
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-SR-11_2_2-9-2; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/11.3-CLASS-ID/pb2937_skeleton_bodies_bind_as_themselves",
+ "notes": "§2014:11.3.2 SR8. Arms: a parameter-name with no specifier in this class REPOSITORY refused (2002-SR-11_2_2-9-2, COBOL2239); declared by a class-specifier accepted (pb759_parameterized_class); by an interface-specifier accepted (pb2937_skeleton_bodies_bind_as_themselves, parameter I). Widen to 2014: -9-2 (refuse-at), pb2937."
+}

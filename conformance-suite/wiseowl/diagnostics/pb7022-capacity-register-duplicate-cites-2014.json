@@ -1,1 +1,1 @@
-{"refuse-at": ["2014"], "expect": "COBOL1523: CAPACITY IN 'CAP1' on 'E': data-name-3 is implicitly defined by the OCCURS DYNAMIC entry and shall not duplicate another data-name or CAPACITY register (ISO §2014:13.18.38.2 SR30)"}
+{"refuse-at": ["2014"], "expect": "COBOL1523: CAPACITY IN 'CAP1' on 'E': data-name-3 is implicitly defined by the OCCURS DYNAMIC entry and shall not be defined elsewhere in the source element, neither as a data item or constant nor as another CAPACITY register (ISO §2014:13.18.38.2 SR30)"}

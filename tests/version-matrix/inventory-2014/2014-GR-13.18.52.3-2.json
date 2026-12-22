@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.52.3-2",
+ "rule-digest": "695c01719bec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#DescriptionInheritance.InheritSignWalk",
+ "test-ref": "conformance:cases/13.16.50@2002-SIGN-CLAUSE/2002-GR-13_16_50_3-2; conformance:cases/13.18.52-SIGN/GR-13_18_52_4-2; conformance:cases/13.18.52-SIGN/pb493_report_group_sign_inherited",
+ "notes": "§2014:13.18.52.3 GR2. If the outer clause won, the trailing signs of GR-13_18_52_4-2 would lead. Arms: data division subordinate group (2002-GR-13_16_50_3-2, GR-13_18_52_4-2); report group entries (pb493)."
+}

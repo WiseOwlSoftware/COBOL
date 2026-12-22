@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_4_2_2_3-7
-      *> rules: [SR-8.4.2.2.3-7, SR-14.4.1-p1]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.4.2.2.3-7, SR-14.4.1-p1, 2014-SR-8.4.1.1.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.2.2.3 SR7 (Qualification). An output test: the

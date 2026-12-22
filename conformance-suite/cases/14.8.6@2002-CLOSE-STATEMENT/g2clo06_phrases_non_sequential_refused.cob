@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2clo06_phrases_non_sequential_refused
-      *> rules: [2002-SR-14.8.6.2-1]
+      *> rules: [2002-SR-14.8.6.2-1, 2014-SR-14.9.6.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

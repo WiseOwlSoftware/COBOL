@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.4.3-11",
+ "rule-digest": "0e6d32d9a3dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs#MarkFormals",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb133_omitted_args; conformance:cases/14.8.4@2002-CALL-STATEMENT/2002-GR-14_8_4_3-11",
+ "notes": "§2014:14.9.4.3 GR11. The case has both an explicit OMITTED and a trailing omission, each testing true."
+}

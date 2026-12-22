@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL1647: 'E(1:1)': reference modification of an alphanumeric-edited item subordinate to a strongly-typed group item"}

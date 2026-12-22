@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.14-p3",
+ "rule-digest": "c4c14e0086a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileSharing.cs#FileSharing",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.1.14-p3",
+ "notes": "CONFORMS on the unfalsifiable-under-determination derivation DRV-2014-GR-9.1.14-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The interaction of other facilities with COBOL file sharing 'is defined by the implementor' (§2014:9.1.14 p3) and the NOTE only encourages; the determination, that they see it only as a host lock on the physical file, is DOC-A.1-75 (§2014:A.1 item 68), and as any interaction the implementor defines satisfies the sentence no program can fail on it; the derivation is contingent on that entry."
+}

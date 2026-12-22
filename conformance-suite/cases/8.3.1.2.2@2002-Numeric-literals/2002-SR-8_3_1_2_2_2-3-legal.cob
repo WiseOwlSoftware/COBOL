@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_3_1_2_2_2-3-legal
-      *> rules: [2002-SR-8.3.1.2.2.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.3.1.2.2.2-3, 2014-SR-8.3.1.2.2.2-1,
+      *>    2014-SR-8.3.1.2.2.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.2.2.2 SR3 (Numeric literals). An output test: the

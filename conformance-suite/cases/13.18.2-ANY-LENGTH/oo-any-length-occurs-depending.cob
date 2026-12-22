@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: oo-any-length-occurs-depending
-      *> rules: [GR-13.18.2.4-1]
+      *> rules: [GR-13.18.2.4-1, 2014-SR-14.8.1.2.2-L2.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

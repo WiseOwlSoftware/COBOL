@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1059-page-phrase-without-limit
-*> rules: [SR-13.18.39.3-3, SR-13.18.39.3-4, FMT-13.18.39.2]
+*> rules: [SR-13.18.39.3-3, SR-13.18.39.3-4, FMT-13.18.39.2,
+*>    2014-SR-13.18.39.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

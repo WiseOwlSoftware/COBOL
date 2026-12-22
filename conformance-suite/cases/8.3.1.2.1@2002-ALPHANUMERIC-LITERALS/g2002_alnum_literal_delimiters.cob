@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002_alnum_literal_delimiters
-      *> rules: [2002-SR-8.3.1.2.1.2-3, 2002-GR-8.3.1.2.1.3-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.3.1.2.1.2-3, 2002-GR-8.3.1.2.1.3-1,
+      *>    2014-SR-8.3.1.2.1.2-3, 2014-GR-8.3.1.2.1.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.2.1.2 SR3 - "Two contiguous quotation symbol

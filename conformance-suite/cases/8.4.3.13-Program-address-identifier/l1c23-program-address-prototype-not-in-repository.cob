@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1c23-program-address-prototype-not-in-repository
-*> rules: [SR-8.4.3.13.3-3]
+*> rules: [SR-8.4.3.13.3-3, 2014-SR-8.4.2.13.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

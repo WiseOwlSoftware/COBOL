@@ -16,6 +16,10 @@ internal abstract class ReportSectionPart(DataBinder host, ReportScope scope)
     private protected readonly ReportScope _scope = scope;
     private protected readonly EditionContext Edition = host.Edition;
 
+    /// <summary>Syntax rule <paramref name="rule"/> of the VARYING clause, as a message prints it: the target edition's own section.</summary>
+    private protected string VaryingRule(int rule) =>
+        Edition.Edition.CiteRuleFrom2002($"§2002:13.16.62.2 SR{rule}", $"§2023:13.18.64.3 SR{rule}", y2014: $"§2014:13.18.64.2 SR{rule}") + Since2002;
+
     /// <summary>What a message of a clause COBOL-2002 introduced (PRESENT WHEN, VARYING) adds below 2002: the clause has no COBOL-85
     /// rule, so it names the edition where it begins and the edition in force, the words of an edition gate.</summary>
     private protected string Since2002 => Edition.Edition.Cite("; the clause requires COBOL-2002 (targeting COBOL-85)", "", y2002: "", y2014: "");

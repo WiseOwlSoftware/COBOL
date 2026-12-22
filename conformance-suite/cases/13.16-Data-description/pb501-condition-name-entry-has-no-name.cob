@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb501-condition-name-entry-has-no-name
-*> rules: [GR-13.16.4-3, FMT-13.16.2]
+*> rules: [GR-13.16.4-3, FMT-13.16.2, 2014-GR-13.16.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

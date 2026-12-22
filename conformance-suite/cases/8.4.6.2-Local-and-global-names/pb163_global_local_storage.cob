@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb163_global_local_storage
 *> rules: [GR-8.4.6.2.1-2, SR-13.18.27.3-1, GR-13.18.27.4-2,
-*>    FMT-13.18.27.2, GR-13.16.1-p1]
-*> accept: {from: 2023}
+*>    FMT-13.18.27.2, GR-13.16.1-p1, 2014-SR-13.18.27.2-1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB163 - ISO 13.18.27.3 SR1b: GLOBAL may be specified on a level-1 entry in the file,

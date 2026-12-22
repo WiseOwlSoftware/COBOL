@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb8_refmod_function_result
-*> rules: [SR-8.4.3.3.3-2, SR-8.4.3.3.3-4]
-*> accept: {from: 2023}
+*> rules: [SR-8.4.3.3.3-2, SR-8.4.3.3.3-4, 2014-SR-8.4.2.3.2-3,
+*>    2014-SR-8.4.2.2.2-6, 2014-SR-8.4.2.3.2-2]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> PB8 - REFERENCE-MODIFYING A FUNCTION RESULT (ISO 8.4.3.3.3 SR2).

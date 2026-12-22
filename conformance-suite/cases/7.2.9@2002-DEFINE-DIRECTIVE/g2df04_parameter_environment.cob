@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2df04_parameter_environment
-      *> rules: [2002-GR-7.2.9.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.2.9.3-4, 2014-DOC-A.1-46]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.9.3 GR4 - "If the PARAMETER phrase is specified, the

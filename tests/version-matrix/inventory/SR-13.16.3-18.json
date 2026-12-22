@@ -2,10 +2,10 @@
  "rule-id": "SR-13.16.3-18",
  "rule-digest": "802beaff7d15",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#LengthClauseCoPermitted",
- "test-ref": "conformance:cases/13.16-Data-description/pb487-aligned-co-clause-rules; unit:DataClauseKindDriftTests.PermittedSets_MatchTheRuleSentences; conformance:cases/13.16-Data-description/SR-13_16_3-18",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#LengthClauseCoPermitted; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenComposedLengthClause",
+ "test-ref": "conformance:cases/13.16-Data-description/pb487-aligned-co-clause-rules; unit:DataClauseKindDriftTests.PermittedSets_MatchTheRuleSentences; conformance:cases/13.16-Data-description/SR-13_16_3-18; conformance:cases/13.16-Data-description/pb7891-occurs-same-as-dynamic-length; conformance:cases/13.16-Data-description/pb7891_same_as_dynamic_length",
  "editions": "2014,2023",
- "notes": "SR18 states the SAME permitted list as SR17, and keeping them as two hand-maintained chains is how they drifted apart (SR18 had fifteen flags to SR17's ten, both still short of ALIGNED, GROUP-USAGE, SELECT WHEN and the validation clauses). ONE constant now serves both rules. The written set also retired the hasGlobal / hasProperty locals, which existed only because GLOBAL and PROPERTY bind post-build and so escaped an allowlist keyed on decode flags. kb/Work PB487.",
+ "notes": "SR18 states the SAME permitted list as SR17, and keeping them as two hand-maintained chains is how they drifted apart (SR18 had fifteen flags to SR17's ten, both still short of ALIGNED, GROUP-USAGE, SELECT WHEN and the validation clauses). ONE constant now serves both rules. The written set also retired the hasGlobal / hasProperty locals, which existed only because GLOBAL and PROPERTY bind post-build and so escaped an allowlist keyed on decode flags. kb/Work PB487. kb/Work PB7891: asked too of the clauses beside a SAME AS clause that brings DYNAMIC LENGTH.",
  "restricts": "yes",
  "restricts-by": "only",
  "identified-as": "syntax-rule"

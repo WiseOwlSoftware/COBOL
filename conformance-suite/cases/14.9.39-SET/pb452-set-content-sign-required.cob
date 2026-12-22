@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb452-set-content-sign-required
-*> rules: [GR-14.9.39.4-32]
+*> rules: [GR-14.9.39.4-32, 2014-SR-14.9.35.2-31]
 *> source-format: free
 *> portable: unverified
 *>---

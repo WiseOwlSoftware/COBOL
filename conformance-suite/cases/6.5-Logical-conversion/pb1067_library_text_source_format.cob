@@ -2,8 +2,9 @@
       *> id: pb1067_library_text_source_format
       *> rules: [GR-6.5-7, GR-6.5-9, GR-7.3.4-5, GR-7.3.24.3-1,
       *>    GR-7.3.24.3-3, GR-7.3.24.3-5, GR-6.5-p1, GR-7.2.1-p6,
-      *>    GR-7.2.1-p8]
-      *> accept: [2002, 2023]
+      *>    GR-7.2.1-p8, 2014-GR-6.1-p1, 2014-GR-6.5-7, 2014-GR-7.3.3-4,
+      *>    2014-GR-7.3.19.2-1, 2014-GR-7.3.19.2-3, 2014-GR-7.3.19.2-5]
+      *> accept: [2002, 2014, 2023]
       *> files: [pb1067a.cpy, pb1067b.cpy]
       *> source-format: fixed
       *> portable: unverified

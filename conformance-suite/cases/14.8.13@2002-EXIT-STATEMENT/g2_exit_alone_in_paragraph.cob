@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_exit_alone_in_paragraph
-      *> rules: [2002-SR-14.8.13.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.13.2-1, 2014-SR-14.9.13.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.13.2 SR1 - "The EXIT statement shall appear in a

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2fsu01_status_updated_per_statement
-      *> rules: [2002-GR-12.3.4.7.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.3.4.7.3-1, 2014-GR-12.4.4.7.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

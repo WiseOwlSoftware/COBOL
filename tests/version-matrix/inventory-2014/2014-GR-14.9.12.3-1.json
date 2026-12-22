@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.12.3-1",
+ "rule-digest": "388507c6b76f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EvaluateOperands.cs#OperandKindOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#ScreenPairing; src/WiseOwl.Cobol.Frontend/Expressions/SoleOperand.cs#NumericLiteral; src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#SignIsPartOfLiteral; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EvaluateOperands.cs#BindValueOperand; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#DropsOperationalSign; src/WiseOwl.Cobol.Frontend/Expressions/SoleOperand.cs#NumericLiteralOrZero",
+ "test-ref": "conformance:cases/14.8.12@2002-EVALUATE-STATEMENT/2002-GR-14_8_12_3-1; conformance:cases/14.9.13-EVALUATE/pb400_evaluate_signed_literal_operand; conformance:cases/14.9.13-EVALUATE/pb400-evaluate-signed-sole-literal-pair",
+ "notes": "§2014:14.9.12.3 GR1. Arms: unsigned literal object (WHEN 12 on PIC XX prints LITERAL; an expression there is refused); signed literal object (A1-EQ); signed literal subject (COBOL1634, else the pair is accepted); range bounds (R-OUT)."
+}

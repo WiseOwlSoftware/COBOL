@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-validate-status-destination-receiver
-      *> rules: [SR-13.18.18.3-2]
+      *> rules: [SR-13.18.18.3-2, 2014-SR-13.18.18.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.73",
+ "rule-digest": "20a84e4bf7d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#TRUNCATION",
+ "test-ref": "conformance:cases/14.7.4-ROUNDED/FMT-14_7_4_2; conformance:cases/11.9.11-INTERMEDIATE-ROUNDING/pb1510_intermediate_rounding_truncation_signed_tail",
+ "notes": "§2014:8.10. Not recognizing TRUNCATION would refuse the cases. Arms: ROUNDED phrase: FMT-14_7_4_2; INTERMEDIATE ROUNDING clause: pb1510 truncation; user-defined word elsewhere: probe only (ctx-words matches)."
+}

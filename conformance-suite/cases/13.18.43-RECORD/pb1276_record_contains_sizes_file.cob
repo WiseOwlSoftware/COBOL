@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1276_record_contains_sizes_file
       *> rules: [GR-13.18.43.4-1, GR-13.18.43.4-2, GR-13.18.43.4-6,
-      *>    DOC-A.1-146]
-      *> accept: [85, 2002]
+      *>    DOC-A.1-146, 2014-GR-13.18.43.3-2, 2014-GR-13.18.43.3-6]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1276 -- a Format 1 RECORD CONTAINS integer-1 SIZES THE FILE, on an

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2akc01_alternate_keys_as_created
-      *> rules: [2002-GR-12.3.4.5.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.3.4.5.3-3, 2014-GR-12.4.4.5.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.5.3 GR3 - "The data description of data-name-1 or

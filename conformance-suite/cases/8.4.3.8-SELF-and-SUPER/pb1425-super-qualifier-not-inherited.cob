@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1425-super-qualifier-not-inherited
-*> rules: [SR-8.4.3.8.3-4, FMT-8.4.3.8.2]
+*> rules: [SR-8.4.3.8.3-4, FMT-8.4.3.8.2, 2014-SR-8.4.2.8.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.3.2-11",
+ "rule-digest": "6cfa5de3d60a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs#RoundWithinSdidi",
+ "test-ref": "conformance:cases/14.7.4-ROUNDED/pb7712_rounded_past_the_sdidi",
+ "notes": "§2014:14.7.3.2 GR11. a) rounding past the largest SDIDI is the size error with EC-SIZE-OVERFLOW and the item unchanged: pb7712 (R would store +1.00E+6145). b) a value nearer to zero than an SDIDI allows cannot come out of a rounding, since zero is permitted."
+}

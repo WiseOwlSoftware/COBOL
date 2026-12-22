@@ -259,7 +259,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                         ? "the record description entries following a CD entry implicitly redefine its record area "
                           + "(ISO/IEC 1989:2002 A.1.2.2)"
                         : "multiple level 1 entries of one FD or SD are implicit redefinitions of the same area "
-                          + "(ISO §2023:13.18.33.4 GR3)";
+                          + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.33.4 GR3", y2002: "§2002:13.16.31.3 GR3", y2014: "§2014:13.18.33.3 GR3")})";
                     var sharedAt = cls.Members.FirstOrDefault(m => m.RedefinesImplicitly) ?? cls.Canonical;
                     using var __ = binder.Edition.At(sharedAt);
                     binder.Edition.Error(DiagnosticCatalog.ImplicitRecordAreaShape,
@@ -354,15 +354,17 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// REDEFINES, one diagnostic (kb/Work PB7390).</para></summary>
     private static string? Sr12Sr14Violation(DataItem subject, DataItem target, EditionInfo edition)
     {
+        // Class message-tag is COBOL-2023's; the 2002 and 2014 rules name the other two classes.
+        string classes = edition.CiteFrom2002("object or pointer", "object, message-tag, or pointer", y2014: "object or pointer");
         if (PointerObjectClass(subject))
             return $"'{subject.DisplayNameOrMember}' is the subject of a REDEFINES entry but is of "
-                + $"class object, message-tag, or pointer ({edition.CiteRule("§2023:13.18.44.3 SR12", "§2023:13.18.44.3 SR12", y2002: "§2002:13.16.42.2 SR13", y2014: "§2014:13.18.44.2 SR12")})";
+                + $"class {classes} ({edition.CiteRule("§2023:13.18.44.3 SR12", "§2023:13.18.44.3 SR12", y2002: "§2002:13.16.42.2 SR13", y2014: "§2014:13.18.44.2 SR12")})";
         if (StrongTypeModel.IsStrongGroup(subject))
             return $"'{subject.DisplayNameOrMember}' is the subject of a REDEFINES entry but is a "
                 + $"strongly-typed group item ({edition.CiteRule("§2023:13.18.44.3 SR12", "§2023:13.18.44.3 SR12", y2002: "§2002:13.16.42.2 SR13", y2014: "§2014:13.18.44.2 SR12")})";
         if (PointerObjectClass(target))
             return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is of class "
-                + $"object, message-tag, or pointer ({edition.CiteRule("§2023:13.18.44.3 SR14", "§2023:13.18.44.3 SR14", y2002: "§2002:13.16.42.2 SR14", y2014: "§2014:13.18.44.2 SR14")})";
+                + $"{classes} ({edition.CiteRule("§2023:13.18.44.3 SR14", "§2023:13.18.44.3 SR14", y2002: "§2002:13.16.42.2 SR14", y2014: "§2014:13.18.44.2 SR14")})";
         if (!ReferenceEquals(StrongTypeModel.StrongRoot(subject), StrongTypeModel.StrongRoot(target)))
             return null;   // redefined from outside its strong subtree: §2023:13.18.57.3 SR4's (COBOL5991), above
         if (StrongTypeModel.IsStrongGroup(target))
@@ -377,7 +379,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
 
     /// <summary>⛔ THE REPRESENTATION OF THE SHARED CHARACTER POSITIONS. Every name of a REDEFINES class
     /// "can be used to reference that character position" (§1985:VI.5.10.4 GR2), so one typed field may serve two
-    /// members only when both read those positions the same way: the same USAGE and byte form, the same digit count, and
+    /// members only when both read those positions the same way: the same USAGE, byte form and byte order, the same digit count, and
     /// the same sign presence and placement (embedded or SEPARATE, LEADING or TRAILING). An unsigned view of a signed
     /// view's storage is NOT NUMERIC while the operational sign is present (§1985:VI.6.3.1.2), a fact only the characters
     /// carry, so a pair that differs here shares ONE CHARACTER BACKING (Tier B) and each view reads its own window.
@@ -385,8 +387,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     private static bool SameCharacterRepresentation(DataItem a, DataItem b)
     {
         if (a.Pic is not { } pa || b.Pic is not { } pb) return a.Pic is null && b.Pic is null;
-        return UsageFamilies.SameRepresentation(pa.Usage, pb.Usage) && pa.ByteForm == pb.ByteForm && pa.Digits == pb.Digits
-            && pa.Signed == pb.Signed && (!pa.Signed || pa.SignKind == pb.SignKind);
+        return PicInfo.SameStoredForm(pa, pb);
     }
 
     private static RedefinesTier ComputeTier(RedefinesClass cls, out string? reject)

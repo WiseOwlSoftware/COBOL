@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb516_based_residence
-*> rules: [SR-13.16.3-16]
-*> accept: [2002]
+*> rules: [SR-13.16.3-16, 2014-SR-13.16.2-16]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

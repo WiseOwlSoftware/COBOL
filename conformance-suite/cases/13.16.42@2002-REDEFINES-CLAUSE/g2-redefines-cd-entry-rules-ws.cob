@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-redefines-cd-entry-rules-ws
-      *> rules: [2002-SR-13.16.42.2-1, 2002-SR-13.16.42.2-2, 2002-SR-13.16.42.2-5, 2002-SR-13.16.42.2-6, 2002-SR-13.16.42.2-7, 2002-SR-13.16.42.2-8]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.42.2-1, 2002-SR-13.16.42.2-2, 2002-SR-13.16.42.2-5, 2002-SR-13.16.42.2-6, 2002-SR-13.16.42.2-7, 2002-SR-13.16.42.2-8,
+      *>    2014-SR-13.18.44.2-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> Derived from g2-redefines-cd-entry-rules: its entries and

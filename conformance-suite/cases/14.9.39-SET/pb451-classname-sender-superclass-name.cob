@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb451-classname-sender-superclass-name
-*> rules: [SR-14.9.39.3-13]
+*> rules: [SR-14.9.39.3-13, 2014-SR-14.9.35.2-13]
 *> source-format: free
 *> portable: unverified
 *>---

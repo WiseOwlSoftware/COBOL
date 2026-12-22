@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: seconds_past_midnight
-*> rules: [RV-15.80.3-1, FMT-15.80.2, RV-15.6-T21.74]
+*> rules: [RV-15.80.3-1, FMT-15.80.2, RV-15.6-T21.74,
+*>    2014-RV-15.6-T22.69, 2014-FMT-15.75.1]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

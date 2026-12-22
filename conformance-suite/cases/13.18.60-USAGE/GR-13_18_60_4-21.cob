@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-13_18_60_4-21
-      *> rules: [GR-13.18.60.4-21]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.60.4-21, 2014-FMT-13.18.60.1,
+      *>    2014-GR-13.18.60.3-20]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.60.4 GR21 (USAGE clause). An output test: the

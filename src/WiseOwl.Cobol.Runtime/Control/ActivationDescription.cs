@@ -3,6 +3,20 @@
 
 namespace WiseOwl.Cobol.Runtime;
 
+/// <summary>What the ALIGNED clause (§2023:13.18.1) contributes to the comparison of two <see cref="ActivationDescription"/>s (kb/Work
+/// PB7701). COBOL-2023 names it among the clauses two descriptions shall have the same (§2023:9.3.6 match rule 3 e), §2023:9.3.8.2.3
+/// GR3 and GR6, §2023:14.8.2.3.2 GRL2.2, §2023:14.8.3.3); the lists of COBOL-2002 and COBOL-2014 do not (§2014:9.3.6,
+/// §2014:14.8.1.2.1), so a bit item compiled there states that it is not compared, whichever edition compiled the item opposite it.</summary>
+public enum AlignedIdentity
+{
+    /// <summary>The item is not described with the clause.</summary>
+    Absent,
+    /// <summary>The item is described with the clause.</summary>
+    Specified,
+    /// <summary>A bit item of a source element whose edition does not compare the clause.</summary>
+    NotCompared,
+}
+
 /// <summary>Which shape of data description an <see cref="ActivationDescription"/> describes — the arm of the two
 /// relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>) that decides it.</summary>
 public enum ActivationShape
@@ -175,7 +189,7 @@ public sealed record ActivationDescription
     public const string Unrestricted = "*";
 
     /// <summary>ISO §2023:9.3.6 match rule 3 e) — the identity of "the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC
-    /// LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses", with rule 3 e) 1.'s currency strings and 2.'s
+    /// LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses", the ALIGNED clause apart (<see cref="Aligned"/>), with rule 3 e) 1.'s currency strings and 2.'s
     /// DECIMAL-POINT IS COMMA state folded into the PICTURE part, as one canonical text (empty for a group, which
     /// carries none of the clauses); §2023:14.8.2.3.2 rule 2 and §2023:14.8.3.3 ask the same identity. A class pointer's USAGE
     /// clause carries its TO phrase, compared by WHAT IT NAMES: <c>TO</c> a data-pointer's TYPE identity, or <c>TO</c> the
@@ -185,6 +199,11 @@ public sealed record ActivationDescription
     /// for none. The LOCALE phrase's external identification is not an identity (<see cref="LocaleExternal"/>).</summary>
     [GeneratedCodeCallable]
     public string Clauses { get; init; } = "";
+
+    /// <summary>The ALIGNED clause of a bit item or a bit group, as the edition that compiled it compares it
+    /// (<see cref="AlignedIdentity"/>); every other item is described without one.</summary>
+    [GeneratedCodeCallable]
+    public AlignedIdentity Aligned { get; init; }
 
     /// <summary>ISO §2023:13.18.60.4 GR23 / GR25 / GR26 — what a restricted class pointer MAY CONTAIN, the restriction the SET
     /// relation compares (§2023:14.9.39.3 SR19 "a data-pointer restricted to the same type", SR20 / SR22 "the same signature")

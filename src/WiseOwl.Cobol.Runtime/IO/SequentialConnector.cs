@@ -685,6 +685,9 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <inheritdoc/>
     protected override bool LineSequential => _lineSequential;
 
+    /// <inheritdoc/>
+    private protected override bool RecordsAreMediumBytes => Format is { CodeSet: not null };
+
     /// <summary>⛔ THE ONE ANSWER TO "DOES THIS LINE-FRAMED FILE FOLLOW THE LINE SEQUENTIAL FILE'S RULES?":
     /// true for a line sequential connector of a COBOL-2023 compilation, where a WRITE drops the record's trailing
     /// spaces (§2023:14.9.51.4 GR21) and a READ pads a short line and continues a long one at the next READ
@@ -1101,9 +1104,48 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <para>The set's alphanumeric ceiling is the file's coded character set, so the connector's CODE-SET
     /// conversion travels with the question: a character a STANDARD-1 CODE-SET cannot represent
     /// is '71' on the WRITE, exactly as '91' on every other organization, and a medium byte outside that set is
-    /// '09' on the READ.</para></summary>
-    private bool RecordAreaOutsideLineCharacterSet(ReadOnlySpan<char> recordArea, bool national) =>
-        _lineSequential && LineSequentialCharacterSet.HasCharacterOutside(recordArea, national, CodeSet);
+    /// '09' on the READ.</para>
+    /// <para>A file whose CODE-SET converts item by item (<see cref="Format"/>, <see cref="NamedItems"/>) asks of the record ON THE
+    /// MEDIUM, the bytes of the items no alphabet converts included: the native character of each byte is in the alphabet's set. That is what a
+    /// READ of the line asks, so a record is refused exactly when its READ would answer '09'.</para></summary>
+    private bool RecordAreaOutsideLineCharacterSet(ReadOnlySpan<char> recordArea, bool national)
+    {
+        if (!_lineSequential) return false;
+        if (Format is { CodeSet: { } converted }) return MediumOutside(recordArea.ToString(), converted);
+        if (!national && NamedItems is { } items)
+            return RecordDataHasCharacterWithoutByteImage(recordArea, national)
+                || MediumOutside(MediumData(recordArea.ToString(), national), items.CodeSet);
+        return LineSequentialCharacterSet.HasCharacterOutside(recordArea, national, CodeSet);
+
+        static bool MediumOutside(string medium, CodeSetConversion codeSet) =>
+            LineSequentialCharacterSet.HasCharacterOutside(codeSet.ToNative(medium), national: false, codeSet);
+    }
+
+    // ── CODE-SET with no record description entry (ISO §2023:13.18.13.4 GR4) ─────────────────────────────────────
+
+    /// <summary>The entries of the WRITE FROM and REWRITE FROM operands whose description is "the record description used for conversion" of a file with a CODE-SET
+    /// clause and no record description entry (§2023:13.18.13.4 GR4), or null. A statement whose operand holds only items of usage display names none: every
+    /// character of its record is converted, which is what <see cref="FileConnector.CodeSet"/> does with a record.</summary>
+    internal RecordFormat? OperandItems { get; set; }
+
+    /// <summary>The entry the WRITE or REWRITE now executing converts its record by, with the file's alphabet; null when the record is converted whole. A READ
+    /// names none: its record is that of "one record description entry describing an alphanumeric group item" (§2023:14.9.30.4 GR6).</summary>
+    private (RecordFormat Entries, string Entry, CodeSetConversion CodeSet)? NamedItems =>
+        OperandItems is { } entries && NamedOperandEntry is { } entry && CodeSet is { } codeSet ? (entries, entry, codeSet) : null;
+
+    /// <summary>The storage-medium form of a record's data: <see cref="FileConnector.ToMedium"/>, or the conversion by the statement's named entry.</summary>
+    private string MediumData(string data, bool national) =>
+        NamedItems is { } items ? items.Entries.ItemsToMedium(items.Entry, data, national, items.CodeSet) : ToMedium(data, national);
+
+    /// <summary><see cref="FileConnector.RecordHasCharacterWithoutByteImage"/>, asked of each item in the set it is written in.</summary>
+    private bool RecordDataHasCharacterWithoutByteImage(ReadOnlySpan<char> record, bool national) =>
+        NamedItems is { } items
+            ? items.Entries.ItemsHoldCharacterWithoutImage(items.Entry, record, national, items.CodeSet)
+            : RecordHasCharacterWithoutByteImage(record);
+
+    /// <summary>The alphanumeric space of the record images this connector fills and strips: the medium's for a record already translated
+    /// (<see cref="ExternalRecord"/>), else the native one, which <see cref="MediumData"/> converts with the record.</summary>
+    private char RecordSpace => Format?.MediumSpace ?? ' ';
 
     // ── FORMAT and SELECT WHEN (ISO §2023:13.18.24, §2023:13.18.51; ISO/IEC 1989:2002 §2002:13.16.22, §2002:13.16.49) ──────────────────
 
@@ -1216,7 +1258,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             // §2023:14.9.51.4 GR21 drops a line sequential record's trailing spaces; before 2023 the line delimiter only
             // frames the record, which keeps its size (§1985:VII.2.8.4 GR1; LineSequentialFileRules).
             EmitRecordLine(LineSequentialFileRules
-                ? Area.TrimRecordEnd(Area.IsVarying ? RecordArea.FitRecord(image, len, national) : image, national)
+                ? Area.TrimRecordEnd(Area.IsVarying ? RecordArea.FitRecord(image, len, national) : image, national, RecordSpace)
                 : RecordArea.FitRecord(image, len, national), national);
         else if (Area.IsVarying)
         {
@@ -1273,7 +1315,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // what the WRITE TRANSFERS: a varying record's positions past its length never reach the medium. On the print
         // arm this is also the report writer's line (Annex A.1 item 159): ⛔ a print line is the file coded character
         // set like any other record, so there is NO print-specific character map (DOC-A.1-159 / DOC-A.1-31).
-        if (!_lineSequential && RecordHasCharacterWithoutByteImage(image.AsSpan(0, Math.Min(image.Length, len))))
+        if (!_lineSequential && RecordDataHasCharacterWithoutByteImage(image.AsSpan(0, Math.Min(image.Length, len)), national))
             return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' §2023:9.1.13.11 (DOC-A.1-110)
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check
         // '51': another transaction holds the end (2.2.2.3; 2.2.2.10: the print stream is covered); R3 written
@@ -1366,7 +1408,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // the record and its delimiter, and Position moves LINAGE-COUNTER and writes nothing.
         bool lineDelimiterOnlyFrames = LineDelimiterOnlyFrames;
         string record = recordStream || lineDelimiterOnlyFrames || Area.IsVarying ? RecordArea.FitRecord(image, len, national) : image;
-        string text = recordStream || lineDelimiterOnlyFrames ? record : Area.TrimRecordEnd(record, national);
+        string text = recordStream || lineDelimiterOnlyFrames ? record : Area.TrimRecordEnd(record, national, RecordSpace);
         RecordExtents? frameExtents = framed ? RecordArea.Framed(record, image, extents).Extents : null;   // as WriteRecord's frame
         // §2023:14.9.51.4 GR25 e)/f) — the ONE advance, placed before or after the presentation by the statement's
         // own word. On a LINAGE file both halves travel the LOGICAL page (GR25 g), GR26 a)); on any other print
@@ -1406,7 +1448,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// line sequential, print-control advancing, REWRITE). Everything else this connector writes — the
     /// §2023:9.1.7.2 length prefix, the line delimiter, an ADVANCING newline or form feed — is FRAMING, not data of
     /// the record, and stays in the native encoding (see <see cref="CodeSetConversion"/>).</summary>
-    private void EmitRecord(string data, bool national) => _writer!.Write(ToMedium(data, national));
+    private void EmitRecord(string data, bool national) => _writer!.Write(MediumData(data, national));
 
     /// <summary>A RECORD VARYING frame's HEAD — <see cref="RecordFraming.EncodeFrameHead"/>'s bytes, the one
     /// encoder's — written through the Latin-1 channel as one character per byte, so the bytes on the medium are the
@@ -1424,7 +1466,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <summary>— and the line sequential twin: the record's data converted, its delimiter native.</summary>
     private void EmitRecordLine(string data, bool national)
     {
-        _writer!.WriteLine(ToMedium(data, national));
+        _writer!.WriteLine(MediumData(data, national));
         _device = DeviceLine.Fresh;   // the record's own delimiter ended the line
     }
 
@@ -1570,7 +1612,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             bool truncated = line.Length > Area.MaxRecordSize;
             if (truncated)
             {
-                Area.NoteRecordRead(line[..Area.MaxRecordSize], null);   // a line carries no extent table
+                Area.NoteRecordRead(line[..Area.MaxRecordSize], null, readLength: line.Length);   // a line carries no extent table
                 image = Area.Fit(Area.CurrentRecord);
             }
             else { Area.NoteRecordRead(line, null); image = Area.Fit(line); }   // §2023:14.9.30.4 GR15 fill — national-aware
@@ -1771,12 +1813,12 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// what makes the overwrite in place exact.</summary>
     private string RewriteRecordSequential(BlockRecordCodec replaced, string image, int len, RecordExtents? extents, bool national)
     {
-        // The bytes of the record being replaced are the PHYSICAL record's (CurrentRecord), not LastReadLength, which a READ of a record
-        // longer than the RECORD VARYING maximum caps at the maximum (the delivered length).
-        if (len != Area.CurrentRecord.Length) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR16
+        // The bytes of the record being replaced are those of the record that was read (RecordReadLength), not LastReadLength, which a READ of
+        // a record longer than the RECORD VARYING maximum caps at the maximum (the delivered length).
+        if (len != Area.RecordReadLength) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR16
         if (InPlaceStream(replaced.LastBlockStart) is not { } stream) return NotRewritableInPlace();
         string record = RecordArea.FitRecord(image, len, national);
-        if (RecordHasCharacterWithoutByteImage(record))
+        if (RecordDataHasCharacterWithoutByteImage(record, national))
             return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' — the WRITE's rule (R47)
         int tableCount = replaced.LastTableCount;
         if (tableCount < 0) return OverwriteInPlace(stream, replaced.LastBlockStart, record, national);
@@ -1814,7 +1856,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // c) space-fills to the replaced record's byte length: one space per missing byte — the space is one byte in
         // every encoding, and a NATIONAL area's space is a two-char pair in the image but one UTF-8 byte on the medium.
         int perByte = MediumEncoding is MediumEncoding.Utf8 && national ? NationalImage.BytesPerNational : 1;
-        return OverwriteInPlace(stream, replaced.LastStart, RecordArea.FitRecord(record, len + ((replaced.LastBytes - bytes) * perByte), national), national);   // '00' GR17 c)
+        int filled = len + ((replaced.LastBytes - bytes) * perByte);
+        return OverwriteInPlace(stream, replaced.LastStart, national || Format is null ? RecordArea.FitRecord(record, filled, national) : record.PadRight(filled, RecordSpace), national);   // '00' GR17 c)
     }
 
     /// <summary>A REWRITE whose record cannot be overwritten in place — a stream that cannot seek or write, or no
@@ -1855,7 +1898,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // ⛔ The REWRITE arm's §2023:13.18.13.4 GR6 b boundary, for the same reason EmitRecord is the WRITE arm's:
         // `content` is the record's data in the NATIVE character set, and what goes on the medium is the file's
         // coded character set. Being the ONE in-place overwrite makes this the one place either arm converts.
-        byte[] bytes = FileCharacterSet.Medium.GetBytes(ToMedium(content, national));
+        byte[] bytes = FileCharacterSet.Medium.GetBytes(MediumData(content, national));
         // R2: the record's image is journaled, and synced, before the overwrite (DESIGN-runtime-library.md 2.2.2.5); '51'
         // when another transaction holds the record (2.2.2.3).
         if (JournalImage(stream, anchor, framing.Length + bytes.Length, out var imageStep) is { } held) return Status = held;

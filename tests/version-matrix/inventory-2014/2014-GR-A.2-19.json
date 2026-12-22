@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-A.2-19",
+ "rule-digest": "12e2ce661273",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/InitialStateBackground.cs#InitialStateBackground",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-A.2-19",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-A.2-19 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The item lists initial values that are undefined, so no output can be required of a program reading them (§2014:A.2 GR19). The exception for object references and pointers is carried by the VALUE clause rule the item cites."
+}

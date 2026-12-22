@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: a42-screen-reverse-video
 *> rules: [GR-13.18.48.3-1, GR-13.18.48.3-2, FMT-13.18.48.2,
-*>    DOC-A.4.2-19, SR-8.10-T3.10]
+*>    DOC-A.4.2-19, SR-8.10-T3.10, 2014-DOC-A.4.1-19,
+*>    2014-GR-13.18.48.2-1, 2014-GR-13.18.48.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

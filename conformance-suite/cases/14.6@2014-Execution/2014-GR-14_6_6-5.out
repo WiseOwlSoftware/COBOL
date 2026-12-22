@@ -1,0 +1,9 @@
+MERGE CURRENT, SWITCH IN OUTPUT
+na
+n-tilde-u
+nz
+MERGE NAMED
+na
+nz
+n-tilde-u
+TABLE na nz n-tilde-u

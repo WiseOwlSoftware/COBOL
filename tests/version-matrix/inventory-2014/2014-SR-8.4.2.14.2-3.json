@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.14.2-3",
+ "rule-digest": "577a41b38ef5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#LinageFileOf",
+ "test-ref": "conformance:cases/8.4.2.13@2002-LINAGE-COUNTER/g2lct04_linage_counter_format_forms; conformance:cases/8.4.3.14-LINAGE-COUNTER/SR-8_4_3_14_3-3; conformance:cases/8.4.2.13@2002-LINAGE-COUNTER/2002-SR-8_4_2_13_2-3",
+ "notes": "§2014:8.4.2.14.2 SR3. Unqualified with one LINAGE file (g2lct04), qualified with two (SR-8_4_3_14_3-3 A= 3 B= 1), unqualified with two refused COBOL5997 citing §2014:8.4.1.1.2 SR8 (2002-SR-8_4_2_13_2-3)."
+}

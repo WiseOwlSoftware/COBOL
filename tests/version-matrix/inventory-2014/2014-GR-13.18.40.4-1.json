@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.4-1",
+ "rule-digest": "6b4f32800f35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-1",
+ "notes": "Arms: simple [12/34], special [1.50], fixed [+005], floating [  $5], suppression with spaces [  5] and with asterisks [**5]; each line would change if that editing type were missing."
+}

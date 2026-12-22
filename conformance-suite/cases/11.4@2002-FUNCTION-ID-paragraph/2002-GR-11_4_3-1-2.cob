@@ -1,10 +1,12 @@
       *>--- conformance-case
       *> id: 2002-GR-11_4_3-1-2
-      *> rules: [2002-GR-11.4.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-11.4.3-1, 2014-GR-11.5.3-1, GR-11.5.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> The same rule at the other editions: 2014 11.5.3 GR1, 2023
+      *> 11.5.4 GR1.
       *> §2002:11.4.3 GR1 (FUNCTION-ID paragraph). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

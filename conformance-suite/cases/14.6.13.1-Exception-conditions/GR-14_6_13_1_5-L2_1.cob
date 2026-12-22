@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_6_13_1_5-L2_1
-      *> rules: [GR-14.6.13.1.5-L2.1]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.13.1.5-L2.1, 2014-GR-14.6.12.1.4-L2.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.6.13.1.5 GRL2.1 (Exception conditions). An output

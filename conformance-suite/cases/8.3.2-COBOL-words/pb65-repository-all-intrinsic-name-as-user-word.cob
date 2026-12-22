@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb65-repository-all-intrinsic-name-as-user-word
-*> rules: [SR-8.3.2.1-5, FMT-15.58.2]
+*> rules: [SR-8.3.2.1-5, FMT-15.58.2, 2014-SR-8.3.1.1-5]
 *> source-format: free
 *> portable: unverified
 *>---

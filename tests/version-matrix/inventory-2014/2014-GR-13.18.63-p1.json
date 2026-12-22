@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63-p1",
+ "rule-digest": "17961f8a4f4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder",
+ "test-ref": "conformance:cases/13.6-Local-storage-section/GR-13_6_4-1; conformance:cases/13.16@2002-Data-division-clauses/2002-GR-13_16_61-p1; conformance:cases/14.9.3-ALLOCATE/allocate_initialized; conformance:cases/13.18.12-CODE/pb1050_reports_share_file; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-24",
+ "notes": "§2014:13.18.63 p1. Arms: working-storage and local-storage initial value (GR-13_6_4-1 WS counts 1,2,3 while LS stays 1); explicit INITIALIZE ALL TO VALUE (13_16_61-p1 restores ABC); implicit INITIALIZE (allocate_initialized CNT=7); condition-name values (13_16_61-p1 ONE); report printable items (pb1050 AAA/BBB literals); VALIDATE (13_16_61_3-24 flags N1, N7, N2 by the INVALID values); screen displayable items belong to the screen module, which docs/conformance declines."
+}

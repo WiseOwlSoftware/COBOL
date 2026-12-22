@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5823_saved_next_group_fit_test
-      *> rules: [GR-13.18.37.4-4]
+      *> rules: [GR-13.18.37.4-4, 2014-GR-13.18.37.3-4]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

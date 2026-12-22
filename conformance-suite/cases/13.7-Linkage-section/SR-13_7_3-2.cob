@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_7_3-2
-      *> rules: [SR-13.7.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.7.3-2, 2014-SR-13.7.2-4, 2014-SR-13.7.2-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.7.3 SR2 (Linkage section). An output test: the program

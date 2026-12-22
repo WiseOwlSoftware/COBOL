@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2col02_two_file_level_clauses
-      *> rules: [2002-SR-12.3.4.6.2-3]
+      *> rules: [2002-SR-12.3.4.6.2-3, 2014-SR-12.4.4.6.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

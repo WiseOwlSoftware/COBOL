@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-6",
+ "rule-digest": "c04414eae691",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#MnemonicDevice; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FeatureAdvancing; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConfigurationNames.cs#MnemonicNamed",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/g2dsp04_upon_feature_mnemonic; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2002-feature-mnemonic-in-set; conformance:cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb7029-feature-mnemonic-write-85",
+ "notes": "§2014:12.3.6.2 SR6. Run at --std 2014: feature mnemonic refused in DISPLAY (COBOL0817) and SET (COBOL1757), accepted in WRITE ADVANCING (pb7029). Accepting either refused use would break it. Arms: DISPLAY, SET, WRITE accept: the cases; ACCEPT FROM: probe only. 'May specify additional restrictions' is a permission."
+}

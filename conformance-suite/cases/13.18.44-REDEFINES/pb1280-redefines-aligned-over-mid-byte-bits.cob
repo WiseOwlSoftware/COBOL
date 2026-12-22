@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1280-redefines-aligned-over-mid-byte-bits
-*> rules: [SR-13.18.44.3-15]
+*> rules: [SR-13.18.44.3-15, 2014-SR-13.18.44.2-15]
 *> source-format: free
 *> portable: unverified
 *>---

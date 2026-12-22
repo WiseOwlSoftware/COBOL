@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2fni01_paren_after_function_is_its_argument_list
-      *> rules: [2002-SR-8.4.2.2.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.2.2-4, 2014-SR-8.4.2.2.2-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.2.2 SR4 - "If a function's definition permits

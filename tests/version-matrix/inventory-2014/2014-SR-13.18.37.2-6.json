@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.37.2-6",
+ "rule-digest": "8531250d19f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+ "test-ref": "conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-6; conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_f01_04; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-report-heading-absolute; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-body-outside-region; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-page-footing-absolute; conformance:cases/13.18.37-NEXT-GROUP/SR-13_18_37_3-6; conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-6-2; conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-6-legal",
+ "notes": "§2014:13.18.37.2 SR6. a) not less than FIRST DETAIL (pb957-next-group-report-heading-absolute) and not greater than the heading's last line (placed case) are refused, above it accepted (placed control); b) below FIRST DETAIL (pb957-next-group-body-outside-region) and above FOOTING (placed case) are refused, both inclusive edges accepted (g85_f01_04, to be widened with its 2002 output); c) not greater than the minimum last line is refused (pb957-next-group-page-footing-absolute); SR-13_18_37_3-6 (to be widened) is the accepted form."
+}

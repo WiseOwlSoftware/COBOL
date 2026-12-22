@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.10.2-1",
+ "rule-digest": "9df61c0a1e3e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#Screen",
+ "test-ref": "conformance:cases/11.10@2014-PROGRAM-ID-paragraph/2014-SR-11_10_2-1; conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name; conformance:cases/11.10-PROGRAM-ID/pb303_as_literal_figurative; conformance:cases/11.10-PROGRAM-ID/pb303_as_literal_zero_length; conformance:cases/_unassigned/pb2588-as-numeric-constant",
+ "notes": "§2014:11.10.2 SR1. Alphanumeric literal accepted (pb303_as_externalized_name), national (the placed program); figurative, zero-length and numeric refused (pb303_as_literal_figurative, pb303_as_literal_zero_length, pb2588-as-numeric-constant)."
+}

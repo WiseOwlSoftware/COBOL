@@ -197,10 +197,11 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>ISO §2023:8.4.3.3.3 SR1, read as an EXCLUSION test: the reason <paramref name="item"/> may NOT be
     /// identifier-1 of a reference modification, or null when it may. Admitted: a boolean, national, alphanumeric or
-    /// alphabetic item (bullets 1–4 — this model's <see cref="PicCategory.Alphanumeric"/> covers alphabetic and
-    /// alphanumeric-edited, <see cref="PicCategory.National"/> covers national-edited); a numeric-edited item and a
-    /// numeric item of usage DISPLAY or NATIONAL, each "not subordinate to a strongly-typed group item" (bullets 5,
-    /// 8); a group that is neither strongly typed nor variable-length (bullet 9; §2023:8.5.1.12 — a variable-length group
+    /// alphabetic item (bullets 1–4); a numeric-edited, an alphanumeric-edited and a national-edited item and a
+    /// numeric item of usage DISPLAY or NATIONAL, each "not subordinate to a strongly-typed group item" (bullets 5 to 8, the same at
+    /// the three editions — this model's <see cref="PicCategory.Alphanumeric"/> covers alphabetic and alphanumeric-edited and its
+    /// <see cref="PicCategory.National"/> national-edited, so <see cref="PicInfo.IsCharacterEdited"/> tells bullets 6 and 7 from 2
+    /// and 3, kb/Work PB7703); a group that is neither strongly typed nor variable-length (bullet 9; §2023:8.5.1.12 — a variable-length group
     /// has a dynamic-length item or a dynamic-capacity table subordinate to it). Everything else — a numeric item of
     /// BINARY / PACKED / COMP-5 / float usage, an index item, a pointer, an object reference — is excluded. Bit and
     /// national GROUPS are "treated as elementary" by SR1's last sentence, and GROUP-USAGE IS modelled:
@@ -216,13 +217,15 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         if (item.IsGroup)
             return StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item"
                 : DataItem.HasVariableLengthSubordinate(item)
-                    ? "a variable-length group item (ISO §2023:8.5.1.12 — a dynamic-length item or a dynamic-capacity table is subordinate to it)"
+                    ? $"a variable-length group item ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12")} — a dynamic-length item or a dynamic-capacity table is subordinate to it)"
                 : null;
         // A leaf subordinate to a strongly-typed group (its own class/category still decides bullets 1–4).
         bool underStrong = StrongTypeModel.IsStronglyTyped(item);
         return item.Pic switch
         {
             null => "an item without character positions",
+            { Category: PicCategory.Alphanumeric or PicCategory.National, IsCharacterEdited: true } p when underStrong =>
+                $"{(p.Category is PicCategory.National ? "a national" : "an alphanumeric")}-edited item subordinate to a strongly-typed group item",
             { Category: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } => null,
             { Category: PicCategory.NumericEdited } =>
                 underStrong ? "a numeric-edited item subordinate to a strongly-typed group item" : null,
@@ -266,7 +269,8 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         if (omittedLength || length is not { } len) return null;
         if (len == 0 && !allowZeroLength)
             return "a zero length is not a positive nonzero integer ("
-                + LengthRule(edition) + "; REF-MOD-ZERO-LENGTH is not on)";
+                + LengthRule(edition) + (ConstructRegistry.IsAvailable(edition, Constructs.RefModZeroLength2023)
+                    ? "; REF-MOD-ZERO-LENGTH is not on)" : ")");   // the directive that permits it begins in COBOL-2023 (kb/Work PB7772)
         // (written `len > size - s2 + 1`, never `s2 + len - 1 > size`: a literal near Int128's top would wrap the sum;
         // s2 is within 1..size here, so the rewritten form cannot overflow)
         if (len > 0 && (start is { } s2 ? len > size - s2 + 1 : len > size))

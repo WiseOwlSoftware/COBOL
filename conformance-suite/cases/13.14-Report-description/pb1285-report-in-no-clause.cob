@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1285-report-in-no-clause
-      *> rules: [SR-13.14.3-1]
+      *> rules: [SR-13.14.3-1, 2014-SR-13.14.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

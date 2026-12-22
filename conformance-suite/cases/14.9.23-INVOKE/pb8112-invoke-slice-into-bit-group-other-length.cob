@@ -1,0 +1,61 @@
+*>--- conformance-case
+*> id: pb8112-invoke-slice-into-bit-group-other-length
+*> rules: [2002-SR-14.7.1.2.1-L2.2, 2014-SR-14.8.1.2.1-L2.2, 2014-SR-14.9.22.2-5, GR-14.8.2.3.2-L2.2, SR-14.9.23.3-5]
+*> requires: [A.4.12]
+*> source-format: free
+*> portable: unverified
+*>---
+*> kb/Work PB8112. "A bit group item matches an elementary bit data item described with the same number of boolean
+*> positions" (§2002:14.7.1.2.1, §2014:14.8.1.2.1, §2023:14.8.2.3.2,
+*> "Additionally" b)): 7 positions of B16 do not conform to a bit group of 8. The control with 8 positions is
+*> pb8112_slice_into_bit_national_group_by_name at 2002 and pb8112_slice_into_bit_national_group_no_match from 2014.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P8112C.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS C8112C.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 O USAGE OBJECT REFERENCE C8112C.
+01 B16 PIC 1(16) USAGE BIT VALUE B"1111000010101010".
+01 N8 PIC N(8) VALUE N"abcdefgh".
+01 NJ PIC N(4) JUSTIFIED RIGHT VALUE N"just".
+PROCEDURE DIVISION.
+MAIN-P.
+    INVOKE C8112C "NEW" RETURNING O.
+    INVOKE O "TBG" USING B16(1:7).
+    STOP RUN.
+END PROGRAM P8112C.
+
+IDENTIFICATION DIVISION.
+CLASS-ID. C8112C INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. TBG.
+DATA DIVISION.
+LINKAGE SECTION.
+01 L GROUP-USAGE BIT.
+   05 L1 PIC 1(3).
+   05 L2 PIC 1(5).
+PROCEDURE DIVISION USING L.
+    DISPLAY "TBG " L1 " " L2.
+    MOVE B"111" TO L1.
+END METHOD TBG.
+METHOD-ID. TNG.
+DATA DIVISION.
+LINKAGE SECTION.
+01 L GROUP-USAGE NATIONAL.
+   05 L1 PIC N(1).
+   05 L2 PIC N(3).
+PROCEDURE DIVISION USING L.
+    DISPLAY "TNG " L1 " " L2.
+    MOVE N"Z" TO L1.
+END METHOD TNG.
+END OBJECT.
+END CLASS C8112C.

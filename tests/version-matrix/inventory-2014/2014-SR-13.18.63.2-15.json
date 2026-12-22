@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-15",
+ "rule-digest": "aeac33709bbb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveTableValuesPass.cs#ResolveTableValuesPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveTableValuesPass.cs#OccursChainOf",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb505-table-value-no-occurs; conformance:cases/13.18.63-VALUE/pb505_table_value_geometry",
+ "notes": "§2014:13.18.63.2 SR15. Arms: no OCCURS on or above is refused (COBOL1944); OCCURS in the entry (geometry T-X, line 5) or superordinate (line 1, S-X) is accepted."
+}

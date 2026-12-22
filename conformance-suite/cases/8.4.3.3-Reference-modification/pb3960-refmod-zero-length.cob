@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3960-refmod-zero-length
-      *> rules: [GR-8.4.3.3.4-5]
+      *> rules: [GR-8.4.3.3.4-5, 2014-GR-8.4.2.3.3-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

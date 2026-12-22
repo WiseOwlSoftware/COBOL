@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb238_call_format2_operands
-*> rules: [SR-14.9.4.3-17, SR-14.9.4.3-23, GR-14.9.4.4-8, GR-14.9.4.4-9]
-*> accept: {from: 2023}
+*> rules: [SR-14.9.4.3-17, SR-14.9.4.3-23, GR-14.9.4.4-8, GR-14.9.4.4-9,
+*>    2014-SR-14.9.4.2-23, 2014-GR-14.9.4.3-8, 2014-SR-14.9.4.2-22]
+*> accept: {from: 2014}
 *> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified

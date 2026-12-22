@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: ca7_class_zero_length
-*> rules: [GR-8.5.4-4, GR-8.8.4.4.4-1]
+*> rules: [GR-8.5.4-4, GR-8.8.4.4.4-1, 2014-GR-8.5.4-4,
+*>    2014-GR-8.8.4.1.3.3-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

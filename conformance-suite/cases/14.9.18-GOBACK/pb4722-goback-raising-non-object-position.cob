@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4722-goback-raising-non-object-position
-*> rules: [SR-14.9.18.3-4]
+*> rules: [SR-14.9.18.3-4, 2014-SR-14.9.17.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_18_13_3-2
-      *> rules: [SR-13.18.13.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.13.3-2, 2014-SR-13.18.13.2-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.13.3 SR2 (CODE-SET clause). An output test: the

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-copy-replacing-match-items
-      *> rules: [2002-GR-7.1.2.3-10]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.1.2.3-10, 2014-GR-7.2.2.3-10,
+      *>    2014-SR-8.3.1.1.3.1-2]
+      *> accept: [2002, 2014]
       *> files: [G2CRMI.cpy]
       *> source-format: fixed
       *> portable: unverified

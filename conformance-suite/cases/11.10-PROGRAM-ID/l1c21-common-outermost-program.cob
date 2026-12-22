@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c21-common-outermost-program
-      *> rules: [SR-11.10.3-4]
+      *> rules: [SR-11.10.3-4, 2014-SR-11.10.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

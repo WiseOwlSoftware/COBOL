@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb6993_assign_using_subscripted
-      *> rules: [SR-12.4.5.2-7, GR-12.4.5.3-3, SR-8.4.2.3.3-5]
+      *> rules: [SR-12.4.5.2-7, GR-12.4.5.3-3, SR-8.4.2.3.3-5,
+      *>    2014-FMT-12.4.4.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

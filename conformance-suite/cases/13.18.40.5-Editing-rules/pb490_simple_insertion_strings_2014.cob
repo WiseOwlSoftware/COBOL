@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb490_simple_insertion_strings_2014
-*> rules: [GR-13.18.40.5-6, GR-13.18.40.5-7]
+*> rules: [GR-13.18.40.5-6, GR-13.18.40.5-7, 2014-GR-13.18.40.3-13,
+*>    2014-GR-13.18.40.4-6, 2014-GR-13.18.40.4-7]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

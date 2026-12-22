@@ -8,8 +8,9 @@
       *> 5.2.3 SR4), and identifier-2 is the operand of both USING
       *> phrases (X 5.2.2). So at 85 the BY CONTENT function argument is
       *> refused with COBOL0900 (construct call-function-identifier-
-      *> argument-2002); from 2002 it is identifier-2 (14.9.4.4 GR8),
-      *> pb5129_call_by_content_function_identifier.
+      *> argument-2002): from 2002 the program-prototype CALL takes one
+      *> (pb5129_call_by_content_function_identifier), and this CALL
+      *> still does not (pb7985-call-content-function-identifier).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5129N.
        DATA DIVISION.

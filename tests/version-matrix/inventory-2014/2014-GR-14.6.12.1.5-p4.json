@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-p4",
+ "rule-digest": "89ef0ca19d7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.6.12.1.5-p4",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.6.12.1.5-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says what a column of Table 14 holds; when a condition is raised is the rule of the statement that raises it and the table's own row (§2014:14.6.12.1.5 p4)."
+}

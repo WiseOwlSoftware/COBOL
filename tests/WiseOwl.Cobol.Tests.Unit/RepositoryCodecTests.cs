@@ -676,7 +676,11 @@ public sealed class RepositoryCodecTests
         Assert.True(OoConformance.SignatureDifference(y, x, "decoded", "original", EditionInfo.Latest) is null,
             $"{at}: {OoConformance.SignatureDifference(y, x, "decoded", "original", EditionInfo.Latest)}");
         Assert.True(StrongTypeModel.SameElementaryLayout(x, y, EditionInfo.Latest), $"{at}: SameElementaryLayout");
-        Assert.True(StrongTypeModel.SameType(x, x, EditionInfo.Latest) == StrongTypeModel.SameType(x, y, EditionInfo.Latest), $"{at}: SameType");
+        // A signature item is a level 1 item, so its type is the one its own TYPE clause names. The subject of a PROPERTY clause may
+        // stand in a typed group, but the accessor's item has only "the data description of the subject of the entry" (§2023:13.18.42.4 GR1):
+        // the group's type is not in it, and the decoded item, which has no group, is of no type.
+        bool ownType = ReferenceEquals(StrongTypeModel.TypeAnchor(x), x);
+        Assert.True((ownType && StrongTypeModel.SameType(x, x, EditionInfo.Latest)) == StrongTypeModel.SameType(x, y, EditionInfo.Latest), $"{at}: SameType");
         Assert.True(x.ImageWidth == y.ImageWidth, $"{at}: ImageWidth {x.ImageWidth} vs {y.ImageWidth}");
         Assert.True(x.ByteWidth == y.ByteWidth, $"{at}: ByteWidth {x.ByteWidth} vs {y.ByteWidth}");
         Assert.True(BitLayout.ExtentBits(x) == BitLayout.ExtentBits(y), $"{at}: ExtentBits");

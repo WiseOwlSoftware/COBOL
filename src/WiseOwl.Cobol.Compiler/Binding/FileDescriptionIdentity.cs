@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE X3.23-1985 AGREEMENT RULES OF AN EXTERNAL FILE CONNECTOR'S FILE DESCRIPTION ENTRIES, one ROW per clause, read by the one loop
+/// ⛔ THE AGREEMENT RULES OF AN EXTERNAL FILE CONNECTOR'S FILE DESCRIPTION ENTRIES, one ROW per clause and edition's rule, read by the one loop
 /// that compares the entries of the run unit (<see cref="ExternalFileConnectorRules"/>), beside <see cref="FileEntryIdentity"/>, which is the same table for
 /// the file control entry. Each 1985 file description clause that a connector shares says that the clauses of the entries associated with it agree, and what
 /// "agree" means is the clause's own: LABEL RECORDS "must have the same specification" (§1985:VII.3.6.3 GR4; the relative file description imports it,
@@ -17,9 +18,14 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// entry that writes none has nothing to disagree with and is skipped (the RECORD-LENGTH row is the one exception: an entry that writes no RECORD clause is compared, with the others that write none, by the
 /// sizes of its record descriptions, the clause's own second sentence). Two rules speak of EVERY entry instead, and a row says so by its <see cref="Rule.AbsentCite"/>:
 /// LINAGE, whose entries "must have: a. A LINAGE clause, if any file description entry has a LINAGE clause" (§1985:VII.3.7.4 GR11), and REPORT,
-/// "every file description entry in the run unit which is associated with that file connector must describe it as a report file" (§1985:XIII.3.3.4 GR3). The later
-/// editions state none of these rules for their descendants of the clauses (their text names the FORMAT clause alone, §2023:13.18.24.4 GR12, a clause this compiler
-/// declines), so the rows are asked at COBOL-85 only.</para>
+/// "every file description entry in the run unit which is associated with that file connector must describe it as a report file" (§1985:XIII.3.3.4 GR3).</para>
+/// <para>⛔ FROM COBOL-2002 THE RULES ARE THE FILE DESCRIPTION ENTRY'S OWN (<see cref="LaterRules"/>): §2002:13.3.4.3 GR2, §2014:13.4.4.3 GR2 and §2023:13.4.5.4 GR2, "If the
+/// EXTERNAL clause is specified, all file description entries in the run unit that reference the same file connector as file-name shall obey the following
+/// rules". Items a), b), c) and e) (BLOCK CONTAINS, CODE-SET, LINAGE, REPORT) bind an entry that writes no clause when another writes one: "If any of the file
+/// description entries has a BLOCK CONTAINS clause, all shall have a BLOCK CONTAINS clause". Item d) is of the record sizes, however each entry states them:
+/// "All file description entries shall have the same smallest and largest record size". An entry whose records disagree in size with the other's records of the same
+/// names is left to that rule (COBOL7735, §2023:14.8.4.3), so one mistake has one report (<see cref="RecordSizes"/>). A LINAGE operand that is a data-name is not
+/// compared at COBOL-2023, whose run time compares it (§2023:14.8.4.2, EC-EXTERNAL-DATA-MISMATCH). LABEL RECORDS and VALUE OF are in no later edition.</para>
 /// <para>A LINAGE data-name operand is the external data item it names (GR11c: "The same corresponding external data items referenced by data-name-1, data-name-2,
 /// data-name-3, and data-name-4"), by the one identity the run time compares (<see cref="ExternalDataItemIdentity"/>); it is decided at compile time, so two
 /// programs of one source that page one external file by two different external counters are refused, not compiled clean.</para>
@@ -42,7 +48,7 @@ internal static class FileDescriptionIdentity
     internal static readonly IReadOnlyList<Rule> Rules =
     [
         new(FdClause.Label, "the LABEL RECORDS clause", "§1985:VII.3.6.3 GR4", string.Equals),
-        new(FdClause.Block, "the BLOCK CONTAINS clause", "§1985:VII.3.3.3 GR5", string.Equals),
+        new(FdClause.Block, "the BLOCK CONTAINS clause", "§1985:VII.3.3.3 GR5", static (a, b) => BlockIntegers(a) == BlockIntegers(b)),
         new(FdClause.CodeSet, "the CODE-SET clause", "§1985:VII.3.4.4 GR3", string.Equals),
         new(FdClause.Linage, "the LINAGE clause", "§1985:VII.3.7.4 GR11", OperandsAgree, AbsentCite: "§1985:VII.3.7.4 GR11a"),
         new(FdClause.Record, "the RECORD clause", "§1985:VII.3.8.4 GR2", OperandsAgree),
@@ -51,6 +57,24 @@ internal static class FileDescriptionIdentity
         // "Describe it as a report file" is the whole of the rule: the report-names an entry's REPORT clause writes are its own.
         new(FdClause.Report, "the REPORT clause", "§1985:XIII.3.3.4 GR3", static (_, _) => true, AbsentCite: "§1985:XIII.3.3.4 GR3"),
     ];
+
+    /// <summary>The rules COBOL-2002 and every later edition state (the type's summary), under the numbers of the edition compiled for.</summary>
+    internal static IReadOnlyList<Rule> LaterRules(EditionInfo edition)
+    {
+        string Item(string item) => edition.Choose("", $"§2023:13.4.5.4 GR2{item}", y2002: $"§2002:13.3.4.3 GR2{item}", y2014: $"§2014:13.4.4.3 GR2{item}");
+        return
+        [
+            new(FdClause.Block, "the BLOCK CONTAINS clause", Item("a"), BlocksAgree, AbsentCite: Item("a")),
+            new(FdClause.CodeSet, "the CODE-SET clause", Item("b"), string.Equals, AbsentCite: Item("b")),
+            new(FdClause.Linage, "the LINAGE clause", Item("c"), edition.Year >= 2023 ? LiteralOperandsAgree : OperandsAgree, AbsentCite: Item("c")),
+            new(FdClause.Report, "the REPORT clause", Item("e"), static (_, _) => true, AbsentCite: Item("e")),
+        ];
+    }
+
+    /// <summary>The smallest and the largest record of <paramref name="f"/>'s file description entry (item d of the later editions' rule), or null when it has
+    /// none (a report file, whose records the implementor defines) or a record of it has no size to compare (<see cref="DataItem.HasRefusedDescription"/>).</summary>
+    internal static (int Min, int Max)? RecordSizes(FileModel f) =>
+        f.IsReportFile || f.Records.Count == 0 || f.Records.Any(DataItem.HasRefusedDescription) ? null : f.RecordSizeRange;
 
     /// <summary>What <paramref name="f"/>'s entry specifies for <paramref name="rule"/>'s clause, or null when it writes none.</summary>
     internal static FdClauseValue? Of(FileModel f, Rule rule) => rule.Key switch
@@ -114,6 +138,27 @@ internal static class FileDescriptionIdentity
     /// <summary>"All record description entries associated with this file connector must be the same length": both values are one size (a Format 1 shape, no lower
     /// operand) and the same one. An entry whose own descriptions differ agrees with nothing, itself included (the loop asks every entry against itself).</summary>
     private static bool SameLength(string a, string b) => a.StartsWith('|') && a == b;
+
+    /// <summary>"The same minimum and maximum size of the physical record": the integers, compared where both entries write them in one unit. RECORDS and
+    /// CHARACTERS measure one size only through the size of the file's records, so two units are not compared.</summary>
+    private static bool BlocksAgree(string a, string b)
+    {
+        static bool InRecords(string v) => v.EndsWith(BlockInRecords, StringComparison.Ordinal);
+        return InRecords(a) != InRecords(b) || a == b;
+    }
+
+    /// <summary>"The same value for integer-1 and integer-2" (§1985:VII.3.3.3 GR5): the integers alone.</summary>
+    private static string BlockIntegers(string block) => block.EndsWith(BlockInRecords, StringComparison.Ordinal) ? block[..^BlockInRecords.Length] : block;
+
+    /// <summary>What a BLOCK CONTAINS value that counts records ends in (FileControlBinder.BindBlock).</summary>
+    internal const string BlockInRecords = " RECORDS";
+
+    /// <summary><see cref="OperandsAgree"/> over the integer operands alone: a data-name's external data item is the run time's to compare.</summary>
+    private static bool LiteralOperandsAgree(string a, string b)
+    {
+        static string Literals(string v) => string.Join("|", v.Split('|').Select(o => o.StartsWith('@') ? Undecided : o));
+        return OperandsAgree(Literals(a), Literals(b));
+    }
 
     private static bool OperandsAgree(string a, string b)
     {

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.14.2-4",
+ "rule-digest": "a5be4cefe050",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportColumnClause",
+ "test-ref": "conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-4; conformance:cases/13.18.14-COLUMN/pb1221-column-are-singular; conformance:cases/13.18.14-COLUMN/pb1221_report_keyword_prefixes; conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-4-2",
+ "notes": "§2014:13.18.14.2 SR4. ARE accepted after COLUMN NUMBERS, COLS, COLUMNS and COL NUMBERS (pb1221_report_keyword_prefixes); refused after COLUMN (pb1221-column-are-singular and, placed, COL ARE and COLUMN NUMBER ARE)."
+}

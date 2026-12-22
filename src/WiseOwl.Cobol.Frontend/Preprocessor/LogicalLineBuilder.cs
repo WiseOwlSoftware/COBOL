@@ -184,7 +184,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         // continuation indicator ends it, and the literal state it ends in is tracked), so a continuation line after
         // it finds the literal it left open.
         var state = LiteralState.Outside;
-        string kept = Scan(programText, 0, ref state, site, fixedContinuation: false);
+        string kept = Scan(programText, 0, ref state, site, onFixedLiteralContinuation: false);
         CheckNoDirective(programText, site);
         if (CobolSpace.IsBlank(kept))
         {
@@ -382,7 +382,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     private void NewLine(string text, TextSite site)
     {
         var state = LiteralState.Outside;
-        string kept = Scan(text, 0, ref state, site, fixedContinuation: false);
+        string kept = Scan(text, 0, ref state, site, onFixedLiteralContinuation: false);
         if (CobolSpace.IsBlank(kept))
         {
             Discard(site);
@@ -412,7 +412,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         string content = text[contentAt..];
         if (!fixedForm && PartIsEmpty(content, state.Quote))
             gates.OnEmptyLiteralPart(file, site.Line, site.Col(contentAt));
-        Join(_lines[_latest], content, 0, state, site.At(contentAt), fixedContinuation);
+        Join(_lines[_latest], content, 0, state, site.At(contentAt), onFixedLiteralContinuation: fixedContinuation);
     }
 
     /// <summary>§2023:6.5 GR6: a fixed-form continuation line identified by the fixed continuation indicator.</summary>
@@ -444,7 +444,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
                     if (prev == token[0] && area.AsSpan(first).StartsWith(token.AsSpan(1), StringComparison.Ordinal))
                         gates.OnSplitSeparator(file, site.Line, token);
             }
-            Join(head.TrimSpacesEnd(), area[first..], 0, LiteralState.Outside, site.At(first), fixedContinuation: true);
+            Join(head.TrimSpacesEnd(), area[first..], 0, LiteralState.Outside, site.At(first), onFixedLiteralContinuation: false);
             return;
         }
 
@@ -470,12 +470,12 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             // The stripped opening quotation symbol leaves a seam in the content: the text after it is at its own column.
             bool stripped = first + 1 < area.Length && area[first + 1] == state.Quote;
             string content = stripped ? area[first] + area[(first + 2)..] : area[first..];
-            Join(head, content, 1, state with { PendingClose = false }, site.At(first), fixedContinuation: true,
+            Join(head, content, 1, state with { PendingClose = false }, site.At(first), onFixedLiteralContinuation: true,
                 seam: stripped ? (1, site.At(first + 2)) : null);
             return;
         }
         int contentAt = AfterOpeningQuote(area, first, state.Quote, site);
-        Join(head, area[contentAt..], 0, state, site.At(contentAt), fixedContinuation: true);
+        Join(head, area[contentAt..], 0, state, site.At(contentAt), onFixedLiteralContinuation: true);
     }
 
     /// <summary>The index in <paramref name="text"/> of the first character of a literal's continuation: the one after
@@ -496,9 +496,9 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// the appended text keeps its own physical line and column — and <paramref name="seam"/>, when
     /// the content is not one run of its line, the index in it where the rest stands elsewhere.</summary>
     private void Join(string head, string content, int scanFrom, LiteralState state, TextSite site,
-        bool fixedContinuation, (int At, TextSite Site)? seam = null)
+        bool onFixedLiteralContinuation, (int At, TextSite Site)? seam = null)
     {
-        string kept = Scan(content, scanFrom, ref state, site, fixedContinuation);
+        string kept = Scan(content, scanFrom, ref state, site, onFixedLiteralContinuation);
         string joined = head + kept;
         _lines[_latest] = state.InLiteral ? joined : joined.TrimSpacesEnd();
         // The stretches the head lost to a trim (or an earlier join that kept no character) map nothing now.
@@ -518,8 +518,11 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// <summary>§2023:6.5 GR3 and §2023:6.5 GR4 over a piece of program text, scanned from <paramref name="scanFrom"/> with
     /// <paramref name="state"/> carried in and left as it is at the end of the piece: an inline comment is removed,
     /// and a floating literal continuation indicator ends the program text before it (the literal stays open for the
-    /// next line, §2023:6.5 GR8). Returns the text that remains.</summary>
-    private string Scan(string text, int scanFrom, ref LiteralState state, TextSite site, bool fixedContinuation)
+    /// next line, §2023:6.5 GR8). Returns the text that remains. <paramref name="onFixedLiteralContinuation"/>: the piece stands on a
+    /// line whose column 7 hyphen continues a LITERAL, the "fixed literal continuation indicator" of §2023:6.2.3.2 SR5. A hyphen that
+    /// continues anything else (§2023:6.5 GR6b; a COBOL word at 2002 and 2014, §2002:6.2.4 p2) is a fixed continuation indicator but
+    /// not that one, so a literal written on its line may end in a floating indicator.</summary>
+    private string Scan(string text, int scanFrom, ref LiteralState state, TextSite site, bool onFixedLiteralContinuation)
     {
         var stop = ScanProgramText(text.AsSpan(scanFrom), ref state, readsComments: ReadsComments);
         int at = scanFrom + stop.At;
@@ -534,10 +537,10 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
                 // ReportComment): free form is itself a 2002 introduction and this is its only continuation.
                 if (fixedForm) gates.OnFloatingLiteralContinuation(file, site.Line, site.Col(at));
                 if (stop.CommentFollows) gates.OnCommentAfterFloatingContinuation(file, site.Line, site.Col(at));
-                // Never on a fixed continuation line (§2023:6.2.3.2 SR5). A literal continued BOTH ways (SR4) is found where
+                // Never on a line whose hyphen continues a literal (§2023:6.2.3.2 SR5). A literal continued BOTH ways (SR4) is found where
                 // the second form is written: by ContinueFloating (a hyphen in column 7 after a floating indicator) and
                 // by ContinueFixed (a hyphen after a literal a floating indicator continued before).
-                if (fixedContinuation) gates.OnFloatingOnFixedContinuation(file, site.Line, site.Col(at));
+                if (onFixedLiteralContinuation) gates.OnFloatingOnFixedContinuation(file, site.Line, site.Col(at));
                 // A literal opened in THIS text with no content before the indicator (a carried-in literal's part is
                 // ContinueFloating's PartIsEmpty).
                 if (!fixedForm && stop.LiteralStart >= 0 && scanFrom + stop.LiteralStart == at)

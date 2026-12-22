@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: based-redefines-conflict
-*> rules: [SR-13.16.3-3]
+*> rules: [SR-13.16.3-3, 2014-SR-13.16.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

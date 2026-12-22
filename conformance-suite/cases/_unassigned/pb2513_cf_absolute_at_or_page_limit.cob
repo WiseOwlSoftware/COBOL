@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2513_cf_absolute_at_or_page_limit
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-GR-13.18.57.3-7]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

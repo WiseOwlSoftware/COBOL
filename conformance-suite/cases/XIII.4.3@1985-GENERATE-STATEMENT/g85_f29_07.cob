@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_f29_07
-      *> rules: [1985-GR-XIII.4.3.4-4]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-XIII.4.3.4-4, 2014-GR-8.4.2.15.3-3,
+      *>    2014-GR-14.9.15.3-6]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.3.4 GR4 - "an automatic function of the report

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.2.4.2-1",
+ "rule-digest": "239ac580fb38",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#BindComparison; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindPrimaryBoolean; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#RefuseAbbreviationAfterBooleanRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindPartialComparison; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#IsBooleanClassOperand",
+ "test-ref": "conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1391-abbrev-not-equal-after-boolean-relation; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1391-abbrev-equal-after-boolean-literal-relation; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1391-abbrev-after-boolean-expression-relation; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb6330-abbrev-after-boolean-function-relation; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1391-evaluate-partial-after-boolean-relation; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1391_boolean_relations_stated_in_full",
+ "notes": "§2014:8.8.4.2.4.2 SR1: same words. Arms: relation-condition-1 boolean through identifiers, a literal, a boolean expression, a function, and an EVALUATE partial expression (the five pb1391/pb6330 refusals, COBOL2723); the same relations written in full accepted (pb1391_boolean_relations_stated_in_full)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.1-1",
+ "rule-digest": "a4b9508690f5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#NormalizeToFreeFormMapped; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6-1; conformance:cases/6@2002-Reference-format/2002-GR-6-1-last-string; conformance:cases/7.2.2.5-Text-words/pb1354_copy_header_2002",
+ "notes": "§2014:6.1 GR1. Arms: source text in fixed and free reference format accepted (2002-GR-6-1 and -last-string would fail to compile); library text in reference format (pb1354_copy_header_2002 copies it); meaning of lines and positions is implementor documentation; first and last character-string treated as separated (2002-GR-6-1-last-string: a final period with no line terminator would stop compiling)."
+}

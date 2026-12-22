@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7-p7
-      *> rules: [2002-GR-7-p7]
-      *> accept: [2002]
+      *> rules: [2002-GR-7-p7, 2014-GR-7.1-p7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

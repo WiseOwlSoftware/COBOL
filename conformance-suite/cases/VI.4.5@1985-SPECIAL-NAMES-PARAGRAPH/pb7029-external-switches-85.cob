@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7029-external-switches-85
-      *> rules: [1985-GR-VI.4.5.4-2, 1985-GR-VI.4.5.4-3, 1985-GR-IV.4.2.2.1.1-10]
-      *> accept: [85]
+      *> rules: [1985-GR-VI.4.5.4-2, 1985-GR-VI.4.5.4-3, 1985-GR-IV.4.2.2.1.1-10,
+      *>    2014-FMT-12.3.6.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

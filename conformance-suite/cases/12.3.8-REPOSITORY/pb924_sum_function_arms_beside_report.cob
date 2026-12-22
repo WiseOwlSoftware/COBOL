@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb924_sum_function_arms_beside_report
-*> rules: [GR-12.3.8.4-13, SR-13.18.54.3-9]
-*> accept: {from: 2023}
+*> rules: [GR-12.3.8.4-13, SR-13.18.54.3-9, 2014-GR-12.3.7.3-13,
+*>    2014-SR-13.18.54.2-9]
+*> accept: {from: 2014}
 *> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified

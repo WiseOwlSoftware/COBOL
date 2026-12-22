@@ -8,8 +8,7 @@
       *> kb/Work PB6663. §2023:8.5.3.1 exception 1: currency symbols
       *> match iff their currency strings are the same. The prototype
       *> writes PIC éé9 with CURRENCY SIGN "$" WITH PICTURE SYMBOL
-      *> "é" (a lowercase letter outside the COBOL repertoire, kept as
-      *> written at COBOL 2002, kb/Work PB6162); the caller writes
+      *> "é" (a lowercase extended letter); the caller writes
       *> PIC $$9 under the default "$". Both strings are "$", so the
       *> PICTUREs match and the CALL is legal. Callee moves 42 to AMT:
       *> floating insertion over 3 positions gives A=[$42].

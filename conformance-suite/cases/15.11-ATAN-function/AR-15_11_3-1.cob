@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: AR-15_11_3-1
-      *> rules: [AR-15.11.3-1, RV-15.6-T21.5, RV-15.11.1-p2]
-      *> accept: [2002, 2023]
+      *> rules: [AR-15.11.3-1, RV-15.6-T21.5, RV-15.11.1-p2,
+      *>    2014-RV-15.6-T22.5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.11.3 AR1 (ATAN function). An output test: the program

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c11_linage_counter_external_global
-      *> rules: [GR-13.4.5.4-3]
-      *> accept: [85, 2002]
+      *> rules: [GR-13.4.5.4-3, 2014-GR-13.4.4.3-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.4.5.4 GR3 — LINAGE-COUNTER of an EXTERNAL file is

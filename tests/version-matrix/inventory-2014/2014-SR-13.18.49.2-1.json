@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.49.2-1",
+ "rule-digest": "b67be3019485",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenDataNameShape",
+ "test-ref": "conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb5658_same_as_subscripted_refused",
+ "notes": "§2014:13.18.49.2 SR1. The subscripted data-name-1 is refused at 2014 (COBOL2024); accepting it, as at 2002, would fail the case."
+}

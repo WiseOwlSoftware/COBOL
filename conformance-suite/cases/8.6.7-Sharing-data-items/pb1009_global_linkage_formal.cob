@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1009_global_linkage_formal
-*> rules: [GR-8.6.7-3, SR-13.18.27.3-1]
-*> accept: [2002]
+*> rules: [GR-8.6.7-3, SR-13.18.27.3-1, 2014-SR-13.18.27.2-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

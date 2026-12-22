@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.6.2-L2.1",
+ "rule-digest": "8d5f5fdb9881",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#IsFormat2FloatSign; src/WiseOwl.Cobol.Frontend/Expressions/SoleOperand.cs",
+ "test-ref": "conformance:cases/8.8.4.7-Simple-sign-condition/pb1471_sign_condition_float_partition; conformance:cases/8.8.4.7-Simple-sign-condition/l1c32_sign_condition_format2",
+ "notes": "§2014:8.8.4.1.6.2 format 2 SR1. Arms: a data item of standard floating-point usage takes format 2 (pb1471 FB-P0-POS T, FB32-P0-POS T); the same name in parentheses takes format 1 (PAREN-P0-POS F); a non-standard float takes format 1 (FL-P0-POS F). FLOAT-BINARY-128 and FLOAT-DECIMAL-16/34 are processor-dependent usages refused with COBOL1564 at 2014 (docs/conformance/13/2014-DOC-A.3-13.md), so no program reaches them."
+}

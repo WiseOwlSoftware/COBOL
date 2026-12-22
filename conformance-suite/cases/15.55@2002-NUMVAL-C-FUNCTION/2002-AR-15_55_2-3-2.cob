@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_55_2-3-2
-      *> rules: [2002-AR-15.55.2-3]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.55.2-3, 2014-AR-15.63.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.55.2 AR3 (NUMVAL-C function). An output test: the

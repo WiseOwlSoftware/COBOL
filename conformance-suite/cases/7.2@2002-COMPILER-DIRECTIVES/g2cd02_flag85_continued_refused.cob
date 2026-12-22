@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2cd02_flag85_continued_refused
-      *> rules: [2002-SR-7.2.2-1]
+      *> rules: [2002-SR-7.2.2-1, 2014-SR-7.3.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

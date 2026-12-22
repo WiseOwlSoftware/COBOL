@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2opr05-factory-property-receiver-no-set
-      *> rules: [2002-SR-8.4.2.9.2-4]
+      *> rules: [2002-SR-8.4.2.9.2-4, 2014-SR-8.4.2.9.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4491-function-prototype-pointer-formal-typed-untyped
-      *> rules: [SR-10.6.2-3]
+      *> rules: [SR-10.6.2-3, 2014-SR-13.7.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

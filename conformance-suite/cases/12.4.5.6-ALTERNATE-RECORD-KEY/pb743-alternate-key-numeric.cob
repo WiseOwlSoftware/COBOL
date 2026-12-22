@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb743-alternate-key-numeric
-*> rules: [SR-12.4.5.6.3-2]
+*> rules: [SR-12.4.5.6.3-2, 2014-SR-12.4.4.5.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

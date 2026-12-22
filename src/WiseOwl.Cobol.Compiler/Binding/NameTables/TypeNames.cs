@@ -40,6 +40,11 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     /// must neither collide with an inherited one (§2023:8.4.6.2.1 GR3a) nor be walked, emitted or re-validated as this unit's.</summary>
     private readonly Dictionary<CobolName, DataItem> _inheritedTypeNames = [];
 
+    /// <summary>Every GLOBAL type declaration of a containing program, a nearer one of its name included. "All data-names … subordinate
+    /// to a global name are global names" (§2023:8.4.6.2.2), so the members of one a TYPE clause references are other definitions
+    /// here too, each at its container's distance (<see cref="ForestSlice.DeclaringDepth"/>; kb/Work PB7704).</summary>
+    private readonly List<DataItem> _inheritedDeclarations = [];
+
     /// <summary>The members of every type declaration of this element a TYPE clause references, by name: §2023:8.4.2.2.1 SR4's
     /// "other definitions" (<see cref="WithLapsedTypeMembers"/>). Built once, when <see cref="Passes.ExpandTypesPass.Run"/> has
     /// completed every declaration (<see cref="IndexLapsedTypeMembers"/>); null until then, when they are walked live (a SAME AS
@@ -63,12 +68,17 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     }
 
     /// <summary>The container's own GLOBAL type declarations join this element's inherited ones (§2023:13.18.58.4 GR3), called for
-    /// each container nearest first, so the nearest container's declaration of a name is kept.</summary>
-    internal void InheritTypeDeclarations(TypeNames container)
+    /// each container nearest first, <paramref name="depth"/> containment levels out, so the nearest container's declaration of a name
+    /// is kept.</summary>
+    internal void InheritTypeDeclarations(TypeNames container, int depth)
     {
         foreach (var (name, declaration) in container._ownTypeNames)
-            if (declaration.HasGlobalClause)
-                _inheritedTypeNames.TryAdd(name, declaration);
+        {
+            if (!declaration.HasGlobalClause) continue;
+            _inheritedTypeNames.TryAdd(name, declaration);
+            _inheritedDeclarations.Add(declaration);
+            foreach (var item in DataItem.SelfAndDescendantsOf(declaration)) forest.Inherit(item, depth);
+        }
     }
 
     /// <summary>The type declaration the type-name <paramref name="carrier"/> holds as text names (<paramref name="which"/>), in the
@@ -121,9 +131,10 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         return scope.Method is { } m && tiers.Find(m) is { } own ? own.TypeNames.Values.Concat(visible) : visible;
     }
 
-    /// <summary>The type declarations of <paramref name="method"/>'s element (this element's when null), in declaration order.</summary>
+    /// <summary>The type declarations whose members the names <paramref name="method"/>'s element sees may meet, in declaration order:
+    /// the method's own, or, when null, this element's and its containers' GLOBAL ones.</summary>
     private IEnumerable<DataItem> TypeDeclarationsOf(OoMethodDataScope? method) =>
-        method is null ? _ownTypeNames.Values : tiers.Find(method)?.TypeNames.Values ?? Enumerable.Empty<DataItem>();
+        method is null ? _inheritedDeclarations.Count == 0 ? _ownTypeNames.Values : _ownTypeNames.Values.Concat(_inheritedDeclarations) : tiers.Find(method)?.TypeNames.Values ?? Enumerable.Empty<DataItem>();
 
     /// <summary>Builds the index of the lapsed type-declaration members (<see cref="_lapsedTypeMembers"/>), once, when
     /// <see cref="Passes.ExpandTypesPass.Run"/> has completed every declaration of this element.</summary>
@@ -132,7 +143,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         if (_lapsedTypeMembers is not null)
             throw new InvalidOperationException("the lapsed type members are indexed once, by ExpandTypesPass (kb/Work PB2296)");
         var index = new Dictionary<CobolName, List<DataItem>>();
-        foreach (var declaration in _ownTypeNames.Values.Where(d => d.ReferencedByTypeClause))
+        foreach (var declaration in TypeDeclarationsOf(null).Where(d => d.ReferencedByTypeClause))
             foreach (var member in DataItem.DescendantsOf(declaration))
                 if (member.CobolName is { } n)
                 {
@@ -168,15 +179,17 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     /// type declaration is "another definition of the name" (§2023:8.4.2.2.1 SR4) exactly as the member's data-name is, so it
     /// COUNTS against <paramref name="declared"/> (the reference's qualified index survivors) when <paramref name="qualifies"/>
     /// reaches it, and only while at least one declared survivor exists (such a member declares no index cell to resolve to). A
-    /// member a survivor's table is a copy of is that survivor's own definition.</summary>
+    /// member a survivor's table is a copy of is that survivor's own definition, and one of a source element farther out than the
+    /// survivors' is hidden by them (§2023:8.4.6.2.1 GR3).</summary>
     internal NameCandidates<IndexDeclaration> WithLapsedTypeIndexes(CobolName name, NameCandidates<IndexDeclaration> declared,
                                                                    Func<IndexDeclaration, bool> qualifies, OoMethodDataScope? method)
     {
         if (declared.Count == 0) return declared;
+        int depth = declared.NearestDepth(d => forest.DeclaringDepth(d.Table));
         List<IndexDeclaration> lapsed = [];
         foreach (var declaration in TypeDeclarationsOf(method))
         {
-            if (!declaration.ReferencedByTypeClause) continue;
+            if (!declaration.ReferencedByTypeClause || forest.DeclaringDepth(declaration) > depth) continue;
             foreach (var table in DataItem.DescendantsOf(declaration))
                 if (table.IndexNames.Exists(n => NameKeys.Key(n) == name)
                     && !declared.Any(d => IsCopyOf(d.Table, table))

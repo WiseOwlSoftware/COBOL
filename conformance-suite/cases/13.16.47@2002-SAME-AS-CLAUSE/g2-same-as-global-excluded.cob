@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-same-as-global-excluded
-      *> rules: [2002-GR-13.16.47.3-1]
+      *> rules: [2002-GR-13.16.47.3-1, 2014-GR-13.18.49.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

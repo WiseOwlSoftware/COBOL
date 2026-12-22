@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.5.2-4",
+ "rule-digest": "14bd56af7b30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#objectComputerParagraph",
+ "test-ref": "conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-SR-12_3_5_2-4; conformance:cases/12.3.5-SOURCE-COMPUTER/pb3370_computer_paragraph_second_period; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/2002-SR-12_2_5_2-4; conformance:cases/12.3.6-OBJECT-COMPUTER/pb3370-object-computer-period-missing; conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-SR-12_3_5_2-4-legal; conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-SR-12_3_5_2-4-2; conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-SR-12_3_5_2-4-legal-2",
+ "notes": "§2014:12.3.5.2 SR4. The second period may be omitted only with neither computer-name-1 nor a clause: omitted with neither accepted (2002-SR-12_2_5_2-4), written accepted (pb3370_computer_paragraph_second_period), omitted after a clause and name (pb3370-object-computer-period-missing), a name alone and a clause alone refused (placed, COBOL3408)."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_68_3-5
-      *> rules: [AR-15.68.3-5, RV-15.6-T21.62]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.68.3-5, RV-15.6-T21.62, 2014-RV-15.6-T22.57]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.68.3 AR5 (NUMVAL-C function). An output test: the

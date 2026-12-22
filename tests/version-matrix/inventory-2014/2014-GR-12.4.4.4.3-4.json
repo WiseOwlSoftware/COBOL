@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.4.3-4",
+ "rule-digest": "28d8c9eb6530",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedAccess",
+ "test-ref": "conformance:cases/12.4.5-File-control/l1c12_access_mode_random_dynamic; conformance:cases/12.4.5.5-General/GR-12_4_5_5_3-4; conformance:cases/12.3.4.4@2002-ACCESS-MODE-CLAUSE/2002-GR-12_3_4_4_3-4",
+ "notes": "§2014:12.4.4.4.3 GR4. One dynamic open reads randomly then NEXT (indexed B2, C1, END; relative R2, R5, R9); either access lost changes the lines."
+}

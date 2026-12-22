@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2tn04_file_name_needs_ec_i_o
-      *> rules: [2002-SR-7.2.19.2-5]
+      *> rules: [2002-SR-7.2.19.2-5, 2014-SR-7.3.20.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

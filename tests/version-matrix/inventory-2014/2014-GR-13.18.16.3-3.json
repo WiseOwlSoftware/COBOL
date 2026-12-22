@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.16.3-3",
+ "rule-digest": "b9c98ef7c94a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NumericControlEqual; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#EmitReportConstruction; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
+ "test-ref": "conformance:cases/13.16.15@2002-CONTROL-CLAUSE/2002-GR-13_16_15_3-3; conformance:cases/13.16.15@2002-CONTROL-CLAUSE/g2ctl01_hierarchy_order_cd_control-ws; conformance:cases/13.18.16-CONTROL/pb5782_numeric_control_signed_zero; conformance:cases/13.18.16-CONTROL/pb1234_report_control_float; conformance:cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-first-and-later; conformance:cases/14.9.16-GENERATE/l1c12_generate_detail_and_summary",
+ "notes": "§2014:13.18.16.3 GR3. The first GENERATE saves the controls without a break; any later GENERATE, detail or summary and whatever group it names, tests them major to minor and breaks that level and lower (g2ctl01_hierarchy_order_cd_control-ws, 2002-GR-13_16_15_3-3, g2-generate-first-and-later, l1c12_generate_detail_and_summary); the prior control has the item description (pb5782_numeric_control_signed_zero, pb1234_report_control_float)."
+}

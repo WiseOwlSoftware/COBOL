@@ -94,14 +94,18 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     /// clause, a sentence of its own — and §2023:5.2.1 binds "the words, phrases, clauses, punctuation, and operands in
     /// each general format". The grammar superset-parses a period after every entry so the refusal can name the
     /// rule: a period that splits the paragraph is COBOL3407, at the period; a paragraph that ends without its
-    /// closing period is COBOL3408, at its last entry. Error at every edition: the 1985, 2002, 2014 and 2023
-    /// formats all print the single period. The SOURCE-COMPUTER and OBJECT-COMPUTER rows (§2023:12.3.5.2, §2023:12.3.6.2)
+    /// closing period is COBOL3408, at its last entry, and so is an APPLY COMMIT clause written in one sentence with SAME
+    /// clauses at 2023, where the format closes it with a period of its own. A period that closes no entry stands for a sentence
+    /// of the format left empty (<see cref="ParagraphPeriods.LonePeriods"/>), so one more than the edition's format prints is COBOL3407.
+    /// Error at every edition: the 1985, 2002, 2014 and 2023 formats all print the single period. The SOURCE-COMPUTER and OBJECT-COMPUTER rows (§2023:12.3.5.2, §2023:12.3.6.2)
     /// read the same way: a paragraph with nothing after its header has no sentence, which is the
     /// one spelling §2023:12.3.5.3 SR1 and §2023:12.3.6.3 SR4 let omit the second period.</summary>
     private void ScreenParagraphPeriods(ParserRuleContext paragraph, ParagraphPeriod row)
     {
         var sentences = ParagraphPeriods.Sentences(paragraph);
+        ScreenLonePeriods(paragraph, row, sentences);
         if (sentences.Count == 0) return;
+        if (row.SentencesIn(_edition.Edition) > 1) ScreenOwnSentence(row, sentences);
         // The one period the format lets stand between two sentences: the boundary of the first sentence that is the
         // clause it prints as a sentence of its own (the APPLY COMMIT clause) — the period closing it, or, when it is
         // the last sentence, the period closing the sentence before it. Every other inner period splits a sentence.
@@ -128,6 +132,42 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
                 $"{row.Format.Subject}: it ends after '{WrittenOpening(last)}' without a separator period — the "
                 + $"{row.Format.CitationIn(_edition.Edition)} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); write the period");
         }
+    }
+
+    /// <summary>The lone periods beyond those the edition's format admits, one for each sentence it prints that no entry fills
+    /// (COBOL3407 at each).</summary>
+    private void ScreenLonePeriods(ParserRuleContext paragraph, ParagraphPeriod row, IReadOnlyList<ParagraphSentence> sentences)
+    {
+        var lone = ParagraphPeriods.LonePeriods(paragraph);
+        if (lone.Count == 0) return;
+        bool own = sentences.Any(s => s.Entries.Any(e => ParagraphPeriods.IsOwnClause(row, e)));
+        bool others = sentences.Any(s => s.Entries.Any(e => !ParagraphPeriods.IsOwnClause(row, e)));
+        int admitted = row.SentencesIn(_edition.Edition) - (own ? 1 : 0) - (others ? 1 : 0);
+        foreach (var period in lone.Skip(Math.Max(admitted, 0)))
+        {
+            using var at = _edition.At(period.Symbol);
+            _edition.Error(DiagnosticCatalog.ParagraphInteriorPeriod,
+                $"{row.Format.Subject}: this separator period closes no clause, and the paragraph has every period its format prints "
+                + $"without it — the {row.Format.CitationIn(_edition.Edition)} general format prints {row.PrintedIn(_edition.Edition)} "
+                + $"({ParagraphPeriod.PunctuationRule(_edition.Edition)}); delete this period");
+        }
+    }
+
+    /// <summary>The clause the format prints as a sentence of its own, written in one sentence with another clause: the period
+    /// between the two is missing (COBOL3408, at the end of the first of them).</summary>
+    private void ScreenOwnSentence(ParagraphPeriod row, IReadOnlyList<ParagraphSentence> sentences)
+    {
+        foreach (var sentence in sentences)
+            for (int i = 1; i < sentence.Entries.Count; i++)
+            {
+                var (before, after) = (sentence.Entries[i - 1], sentence.Entries[i]);
+                if (ParagraphPeriods.IsOwnClause(row, before) == ParagraphPeriods.IsOwnClause(row, after)) continue;
+                using var at = _edition.At(before.Stop);
+                _edition.Error(DiagnosticCatalog.ParagraphPeriodMissing,
+                    $"{row.Format.Subject}: no separator period stands between '{WrittenOpening(before)}' and '{WrittenOpening(after)}' — the "
+                    + $"{row.Format.CitationIn(_edition.Edition)} general format prints {row.PrintedIn(_edition.Edition)} "
+                    + $"({ParagraphPeriod.PunctuationRule(_edition.Edition)}); write the period");
+            }
     }
 
     /// <summary>Count the once-only elements <paramref name="container"/>'s clause children fill and diagnose each that is

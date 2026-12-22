@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.1.2-4",
+ "rule-digest": "ed07ccef90ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#STR_BODY",
+ "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/l1c01_alnum_literal_characters; conformance:cases/8.3.3.2-Alphanumeric-literals/SR-8_3_3_2_3-4",
+ "notes": "§2014:8.3.1.2.1.2 SR4. A pair in another representation than the opening quotation symbol is not a doubled quote: l1c01 LEN-FW counts both fullwidth quotes; collapsing them lowers it."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.3.3-1",
+ "rule-digest": "8a96bc28213a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#BoundaryLength; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsNumeric; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsAlphabetic; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsInClass; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsInCodedSet; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsBoolean",
+ "test-ref": "conformance:cases/8.8.4.1.3@2002-CLASS-CONDITION/g2_class_zero_length; conformance:cases/8.5.4-Zero-length-items/ca7_class_zero_length",
+ "notes": "§2014:8.8.4.1.3.3 GR1: same words; 2014 adds dynamic-length items as a zero-length source. Arms: every class phrase without NOT is false on a zero-length occurs-depending group and ANY LENGTH formal (g2_class_zero_length Z-/H-/S0 lines); on an emptied dynamic-length item (ca7_class_zero_length NOTALPHA)."
+}

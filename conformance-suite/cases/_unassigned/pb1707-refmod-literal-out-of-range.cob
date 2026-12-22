@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1707-refmod-literal-out-of-range
-*> rules: []
+*> rules: [2014-DOC-A.1-62]
 *> source-format: free
 *> portable: unverified
 *>---

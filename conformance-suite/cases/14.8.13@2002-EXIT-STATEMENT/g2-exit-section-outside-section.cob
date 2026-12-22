@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-exit-section-outside-section
-      *> rules: [2002-SR-14.8.13.2-11]
+      *> rules: [2002-SR-14.8.13.2-11, 2014-SR-14.9.13.2-11]
       *> source-format: fixed
       *> portable: unverified
       *>---

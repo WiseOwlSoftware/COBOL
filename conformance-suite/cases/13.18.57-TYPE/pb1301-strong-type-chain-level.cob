@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1301-strong-type-chain-level
-*> rules: [SR-13.18.57.3-6]
+*> rules: [SR-13.18.57.3-6, 2014-SR-13.18.57.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

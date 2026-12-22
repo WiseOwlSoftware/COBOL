@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.6.3-13",
+ "rule-digest": "9eaf42d62e6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Materialize; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#DeEdit; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#CanonicalCurrencyMask",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb60_currency_sign_set; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2002_currency_string_and_symbol",
+ "notes": "§2014:12.3.6.3 GR13. Arms: the currency string is placed into numeric-edited receivers and the symbol is used in the picture (pb60 FU and FG lines change if string or symbol is lost); de-editing to a numeric receiver (pb60 DEEDIT lines, g2002 N=12.50); de-editing to a numeric-edited receiver (g2002 line Z=[  12.50] changes if the string is not removed; widen g2002 to 2014); literal-7 is the string (EUR beside symbol g)."
+}

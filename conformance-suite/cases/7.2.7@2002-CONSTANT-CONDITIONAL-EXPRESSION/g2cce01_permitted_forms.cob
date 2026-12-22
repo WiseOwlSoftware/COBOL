@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2cce01_permitted_forms
-      *> rules: [2002-SR-7.2.7.1-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.2.7.1-1, 2014-SR-7.3.7.1-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

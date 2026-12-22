@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1-p9",
+ "rule-digest": "beb369dd5558",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p9; conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_5-2",
+ "notes": "§2014:14.6.12.1 p9. Arms: an exception object is nonfatal (GR-14_6_13_1_5-2 prints AFTER after the declarative); a fatal condition of table 14 ends the run unit (GR-14_5_12_1-p9 prints START only)."
+}

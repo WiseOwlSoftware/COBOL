@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.4-p1",
+ "rule-digest": "41df887d7bdd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/dyn_initialized; conformance:cases/13.18.38-OCCURS/pb1267_dyn_initialized_seed; conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-18; conformance:cases/8.5.1.9-Dynamic-capacity-tables/dyn_implicit_grow",
+ "notes": "§2014:8.5.1.6.3.4 p1. Arms: VALUE items initialized (dyn_initialized R1/R3); items without VALUE take category defaults and group VALUE is honoured, intermediate occurrences included (pb1267 C2/C3; GR-13_18_38_4-18); a receiving operand keeps what the statement stored (R2); FILLER items: probe only; without INITIALIZED the content is undefined (no obligation)."
+}

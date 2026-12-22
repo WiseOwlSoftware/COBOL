@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1551_receiving_identifier_routes
-*> rules: [SR-8.4.3.8.3-2]
-*> accept: [2002]
+*> rules: [SR-8.4.3.8.3-2, 2014-SR-8.4.2.8.2-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1551 - every receiving position parses the identifier

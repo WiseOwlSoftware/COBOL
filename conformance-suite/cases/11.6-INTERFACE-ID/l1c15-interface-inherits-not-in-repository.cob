@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c15-interface-inherits-not-in-repository
-      *> rules: [SR-11.6.3-2]
+      *> rules: [SR-11.6.3-2, 2014-SR-11.6.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

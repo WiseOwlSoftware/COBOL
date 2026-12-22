@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: typedef_88
-*> rules: [GR-13.18.58.4-1]
-*> accept: [2002]
+*> rules: [GR-13.18.58.4-1, 2014-GR-13.18.58.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> level-88 condition-names inside a TYPEDEF (data-model D17 inc 3; ISO 13.18.58.4 GR1 - the 88s are PART of

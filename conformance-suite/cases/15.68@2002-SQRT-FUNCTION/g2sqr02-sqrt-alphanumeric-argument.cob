@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2sqr02-sqrt-alphanumeric-argument
-      *> rules: [2002-AR-15.68.2-1]
+      *> rules: [2002-AR-15.68.2-1, 2014-RV-15.6-T22.72]
       *> source-format: fixed
       *> portable: unverified
       *>---

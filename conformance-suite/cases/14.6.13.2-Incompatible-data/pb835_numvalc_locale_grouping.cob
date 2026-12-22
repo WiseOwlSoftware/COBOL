@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb835_numvalc_locale_grouping
-*> rules: [GR-14.6.13.2-4, AR-15.68.3-5, RV-15.94.4-1]
-*> accept: [2002, 2023]
+*> rules: [GR-14.6.13.2-4, AR-15.68.3-5, RV-15.94.4-1,
+*>    2014-GR-14.6.12.2-4]
+*> accept: [2002, 2014, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

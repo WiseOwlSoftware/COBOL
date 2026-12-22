@@ -1,6 +1,9 @@
       *>--- conformance-case
       *> id: l1c02_boolean_literal_forms
-      *> rules: [FMT-8.3.3.4.2]
+      *> rules: [FMT-8.3.3.4.2, 2014-SR-8.3.1.2-p2,
+      *>    2014-FMT-8.3.1.2.3.1, 2014-GR-8.3.1.2.3.3-1,
+      *>    2014-GR-8.3.1.2.3.3-3, 2014-GR-8.3.1.2.3.3-4,
+      *>    2014-GR-8.3.1.2.3.3-6, 2014-SR-8.3.2-5]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

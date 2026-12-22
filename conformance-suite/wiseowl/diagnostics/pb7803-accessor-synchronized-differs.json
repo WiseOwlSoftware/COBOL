@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2727: class 'PB7803C1', property 'VAL' (get property method of 'PB7803C1', set property method of 'PB7803C1'): the RETURNING item of the get property method ('LK-R') is described with SYNCHRONIZED"}

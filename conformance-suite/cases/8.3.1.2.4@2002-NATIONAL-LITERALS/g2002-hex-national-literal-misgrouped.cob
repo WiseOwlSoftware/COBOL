@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002-hex-national-literal-misgrouped
-      *> rules: [2002-SR-8.3.1.2.4.2-5]
+      *> rules: [2002-SR-8.3.1.2.4.2-5, 2014-SR-8.3.1.2.4.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

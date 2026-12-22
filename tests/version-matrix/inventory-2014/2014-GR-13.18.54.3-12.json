@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.54.3-12",
+ "rule-digest": "1ff1d7420de4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SetSumImage; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeRegisters.cs#ReportSum",
+ "test-ref": "conformance:cases/13.8.6.2.3-Report-Items/pb882_report_sum_counter_identity",
+ "notes": "§2014:13.18.54.3 GR12. One arm: MOVE and ADD to sum counters take effect; the footing line 0011 0022 0511 would change."
+}

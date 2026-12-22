@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-6_1_2-T1_1
-      *> rules: [2002-GR-6.1.2-T1.1]
-      *> accept: [2002]
+      *> rules: [2002-GR-6.1.2-T1.1, 2014-GR-6.2.2-T1.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:6.1.2 Table 1 row 1 (Indicators). An output test: the

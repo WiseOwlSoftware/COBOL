@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb445-search-all-condition-name-multivalue
-*> rules: [SR-14.9.37.3-9]
+*> rules: [SR-14.9.37.3-9, 2014-SR-14.9.34.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

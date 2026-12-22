@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb569_picture_trailing_symbol_last
-      *> rules: [SR-13.18.40.3-7]
-      *> accept: [85, 2002]
+      *> rules: [SR-13.18.40.3-7, 2014-SR-13.18.40.2-7]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB569 - ISO 13.18.40.3 SR7: "If the symbol ',' or the symbol '.' is the last symbol of

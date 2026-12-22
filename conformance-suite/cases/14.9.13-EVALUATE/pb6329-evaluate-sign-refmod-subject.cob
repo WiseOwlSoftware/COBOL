@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6329-evaluate-sign-refmod-subject
-*> rules: [SR-14.9.13.3-8, SR-8.8.4.7.3-1]
+*> rules: [SR-14.9.13.3-8, SR-8.8.4.7.3-1, 2014-SR-14.9.12.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

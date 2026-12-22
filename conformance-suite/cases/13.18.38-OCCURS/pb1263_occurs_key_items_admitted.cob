@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb1263_occurs_key_items_admitted
-      *> rules: [SR-13.18.38.3-4, SR-13.18.38.3-6, 1985-SR-VI.5.8.3-11]
-      *> accept: [85, 2002]
+      *> rules: [SR-13.18.38.3-4, SR-13.18.38.3-6, 1985-SR-VI.5.8.3-11,
+      *>    2014-SR-13.18.38.2-6, 2014-SR-13.18.38.2-3,
+      *>    2014-SR-13.18.38.2-4]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1263 - the KEY data-names ISO 13.18.38.3 ADMITS, beside the four it refuses

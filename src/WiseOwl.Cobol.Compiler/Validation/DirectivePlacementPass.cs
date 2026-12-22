@@ -81,7 +81,7 @@ internal static class DirectivePlacementPass
             {
                 // OutsideCompilationUnits (§2023:7.3.17.3 SR1, §2023:7.3.21.3 SR1).
                 if (!insideUnit) continue;
-                sink.Error(DiagnosticCatalog.DirectivePlacementViolation, Describe(site, named, placement!, "within a compilation unit"));
+                sink.Error(DiagnosticCatalog.DirectivePlacementViolation, Describe(site, named, placement!, "within a compilation unit", sink.Edition));
                 continue;
             }
             string? where = !insideUnit ? "outside every compilation unit"
@@ -89,7 +89,7 @@ internal static class DirectivePlacementPass
                 : null;
             if (where is null) continue;
             sink.Warning(DiagnosticCatalog.DirectiveBetweenClausesPlacement,
-                Describe(site, named, placement, where) + " The directive is still processed. Move it to a point "
+                Describe(site, named, placement, where, sink.Edition) + " The directive is still processed. Move it to a point "
                 + "between two clauses or statements of the compilation unit.");
         }
     }
@@ -97,7 +97,8 @@ internal static class DirectivePlacementPass
     /// <summary>The diagnostic's sentence: the directive, where it was found, and the rule it broke in the standard's
     /// own words — the named directive's for a PUSH/POP that names one (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2), the ALL
     /// form's own otherwise.</summary>
-    private static string Describe(DirectiveSite site, ConstructDialectStatus? named, DirectivePlacement? placement, string where)
+    private static string Describe(DirectiveSite site, ConstructDialectStatus? named, DirectivePlacement? placement, string where,
+        EditionInfo edition)
     {
         if (site.AllForm)
         {
@@ -109,9 +110,9 @@ internal static class DirectivePlacementPass
             var (rule, _) = CobolKeywords.Same(site.Word, "PUSH") ? PushNameRule : PopNameRule;
             return $"the >>{site.Word} {named.DirectiveWords[0]} directive on line {site.Line} is written {where}, where "
                 + $"{named.DirectiveWords[0]} must not be specified ({EditionInfo.Designated(rule)}: \"the {site.Word} directive shall not be "
-                + $"specified where directive-name must not be specified\") — \"{placement!.Text}\" ({EditionInfo.Designated(placement.Citation)}).";
+                + $"specified where directive-name must not be specified\") — \"{placement!.Text}\" ({EditionInfo.Designated(placement.CitationAt(edition))}).";
         }
-        return $"the >>{site.Word} directive on line {site.Line} is written {where} — \"{placement!.Text}\" ({EditionInfo.Designated(placement.Citation)}).";
+        return $"the >>{site.Word} directive on line {site.Line} is written {where} — \"{placement!.Text}\" ({EditionInfo.Designated(placement.CitationAt(edition))}).";
     }
 
     /// <summary>The two ALL-form rules, each in its own words (the PUSH sentence is printed without the POP sentence's commas).</summary>

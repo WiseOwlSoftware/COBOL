@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_2_2-6
-      *> rules: [SR-14.2.2-6]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.2.2-6, 2014-SR-14.2.2-6]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.2.2 SR6 (Procedure division structure). An output

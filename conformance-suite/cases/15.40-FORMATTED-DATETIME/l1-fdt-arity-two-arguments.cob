@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-fdt-arity-two-arguments
-*> rules: [FMT-15.40.2]
+*> rules: [FMT-15.40.2, 2014-FMT-15.36.1]
 *> source-format: free
 *> portable: unverified
 *>---

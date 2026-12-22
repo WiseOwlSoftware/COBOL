@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3564_initialize_with_filler_resets_implicit_filler
-*> rules: [GR-14.9.20.4-5, GR-14.9.20.4-6]
+*> rules: [GR-14.9.20.4-5, GR-14.9.20.4-6, 2014-GR-14.9.19.3-1]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

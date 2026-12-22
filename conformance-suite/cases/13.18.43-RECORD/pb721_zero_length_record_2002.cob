@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb721_zero_length_record_2002
-      *> rules: [SR-13.18.43.3-7]
+      *> rules: [SR-13.18.43.3-7, 2014-DOC-A.3-37, 2014-GR-8.5.4-5]
       *> accept: {from: 2002}
       *> requires: [A.3-43]
       *> source-format: fixed

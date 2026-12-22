@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_25_3-1
-      *> rules: [2002-GR-13.16.25.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.25.3-1, 2014-GR-13.18.27.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.25.3 GR1 (GLOBAL clause). An output test: the

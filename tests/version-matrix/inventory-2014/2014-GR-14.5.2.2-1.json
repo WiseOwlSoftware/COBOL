@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.5.2.2-1",
+ "rule-digest": "a370d16fe369",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sentence; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statement",
+ "test-ref": "conformance:cases/14.5.3-Scope-of-statements/GR-14_5_3_3-1; conformance:cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination",
+ "notes": "§2014:14.5.2.2 GR1. Arms: b) next statement-name (GR-14_5_3_3-1: ADD 2 TO X MOVE X TO Y prints 3) and c) separator period (same case, DISPLAY before STOP RUN.); a) an element following the exhausted syntax of an uncontained statement can only be one of those two in legal source, so it has no separate case. MATCH at 2014."
+}

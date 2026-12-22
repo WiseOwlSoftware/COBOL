@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.34.2-9",
+ "rule-digest": "3c507b9f67a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckPrecedingKeys; src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckConditionNameSide; src/WiseOwl.Cobol.Compiler/Binding/Model/OdoModel.cs#KeyItems; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/pb445-search-all-skips-preceding-key; conformance:cases/14.9.37-SEARCH/pb443-search-all-condition-name-skips-preceding-key; conformance:cases/14.9.37-SEARCH/pb445_search_all_format2_legal",
+ "notes": "§2014:14.9.34.2 SR9 by data-name and by condition-name. Skipping a more significant key is COBOL1965 at 2014."
+}

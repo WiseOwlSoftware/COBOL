@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: format_external_file_disagreement
-*> rules: [GR-13.18.24.4-12, 2002-GR-13.16.22.3-12]
+*> rules: [GR-13.18.24.4-12, 2002-GR-13.16.22.3-12,
+*>    2014-GR-13.18.24.3-12]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified

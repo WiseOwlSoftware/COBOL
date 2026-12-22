@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.5-5",
+ "rule-digest": "ff0cdad9ea7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#KindOf; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-6",
+ "notes": "§2014:6.5 item 5. Only the program-text area of source lines is copied: copying the SEQ001 and ABCDEF sequence areas would break the program."
+}

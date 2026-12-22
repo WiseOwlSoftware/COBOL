@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-copy-pseudo-text-directive-line-refused
-      *> rules: [2002-SR-7.1.2.2-13]
+      *> rules: [2002-SR-7.1.2.2-13, 2014-SR-7.2.2.2-12]
       *> files: [G2CPA.cpy]
       *> source-format: fixed
       *> portable: unverified

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb563-validate-value-format5-no-connective
-*> rules: [GR-13.18.63.4-24, SR-13.18.63.3-39, GR-13.16.4-4]
+*> rules: [GR-13.18.63.4-24, SR-13.18.63.3-39, GR-13.16.4-4,
+*>    2014-GR-13.16.3-4, 2014-SR-13.18.63.2-32]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

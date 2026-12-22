@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1046-report-group-referenced-in-procedure-division
-      *> rules: [SR-13.15.3-7, SR-13.8.6.2.3-2]
+      *> rules: [SR-13.15.3-7, SR-13.8.6.2.3-2, 2014-SR-13.15.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

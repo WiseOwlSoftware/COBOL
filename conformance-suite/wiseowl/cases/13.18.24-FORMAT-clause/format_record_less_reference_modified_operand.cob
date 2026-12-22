@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: format_record_less_reference_modified_operand
-*> rules: [GR-13.18.24.4-2]
+*> rules: [GR-13.18.24.4-2, 2014-GR-13.18.24.3-2]
 *> accept: {from: 2002}
 *> constructs: [format-clause-2002]
 *> source-format: free

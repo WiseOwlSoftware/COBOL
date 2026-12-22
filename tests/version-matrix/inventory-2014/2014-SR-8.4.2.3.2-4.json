@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.3.2-4",
+ "rule-digest": "c47e83487b55",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ScreenPositionOperandClass",
+ "test-ref": "conformance:cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4; conformance:cases/8.4.2.3-Subscripts/pb50_figurative_zero_position_expressions; conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-SR-8_4_2_3_2-4; conformance:cases/8.4.2.3-Subscripts/pb201_position_operand_carriers; conformance:cases/8.4.3.3-Reference-modification/pb201-refmod-group-bound; conformance:cases/8.4.3.3-Reference-modification/pb170-refmod-alphanumeric-bound; conformance:cases/8.4.3.3-Reference-modification/pb170-refmod-index-name",
+ "notes": "§2014:8.4.2.3.2 SR4. Arithmetic expressions in both bounds accepted: pb50, 2002-SR-8_4_2_3_2-4, pb201_position_operand_carriers. Non-arithmetic leftmost-position refused: pb201-refmod-group-bound, pb170-refmod-alphanumeric-bound, pb170-refmod-index-name. Non-arithmetic length refused: the placed refusal (COBOL0844)."
+}

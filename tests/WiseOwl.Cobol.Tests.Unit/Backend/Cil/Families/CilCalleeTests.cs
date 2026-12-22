@@ -45,8 +45,8 @@ public sealed class CilConsoleCollection
 /// <item>the host entry's <c>Call</c> and <c>Cancel</c>: the reflection test;</item>
 /// <item><c>Main</c> and the explicit <c>ICobolProgram.Activate</c>: every accepted witness's run as a main program
 /// (<see cref="CilEquivalenceTests"/>), whose run unit activates the main program through <c>Activate</c>;</item>
-/// <item>the explicit <c>ICobolProgram.get_IsCobol85</c>, emitted only below COBOL 2002: the 1985 witnesses' runs, whose
-/// activation boundary reads it.</item>
+/// <item>the explicit <c>ICobolProgram.get_Edition</c>, emitted only below COBOL-2023: the earlier editions' witnesses' runs,
+/// whose activation boundary reads it.</item>
 /// </list>
 /// <para>No emitted method is left unexecuted.</para>
 /// </summary>
@@ -191,7 +191,7 @@ public sealed class CilCalleeTests
         ("METHODS", "Call" or "Cancel") => true,                                  // the host entry
         (_, ".ctor" or ".cctor" or "Call" or "__Activate" or "__Dispatch" or "CloseFiles") => true,
         (_, "WiseOwl.Cobol.Runtime.ICobolProgram.Activate") => true,
-        (_, "WiseOwl.Cobol.Runtime.ICobolProgram.get_IsCobol85") => edition < 2002,
+        (_, "WiseOwl.Cobol.Runtime.ICobolProgram.get_Edition") => edition < 2023,
         _ => false,
     };
 

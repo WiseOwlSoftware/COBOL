@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1232_constant_length_constant_subscript
-*> rules: [SR-13.10.3-3]
-*> accept: [2002]
+*> rules: [SR-13.10.3-3, 2014-SR-13.10.2-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-special-names-forms-a-85
-      *> rules: [1985-FMT-VI.4.5.2]
-      *> accept: [85]
+      *> rules: [1985-FMT-VI.4.5.2, 2014-FMT-12.3.6.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.4.5.2 (THE SPECIAL-NAMES PARAGRAPH): an ALPHABET clause naming STANDARD-2, a CLASS

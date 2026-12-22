@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_61_3-1
-      *> rules: [AR-15.61.3-1, RV-15.6-T21.55]
-      *> accept: [2002, 2023]
+      *> rules: [AR-15.61.3-1, RV-15.6-T21.55, 2014-RV-15.57.3-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.61.3 AR1 (MEDIAN function). An output test: the

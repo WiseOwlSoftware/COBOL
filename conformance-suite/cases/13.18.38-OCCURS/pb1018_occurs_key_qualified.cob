@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1018_occurs_key_qualified
-      *> rules: [SR-13.18.38.3-3, SR-14.9.37.3-8]
-      *> accept: [85, 2002]
+      *> rules: [SR-13.18.38.3-3, SR-14.9.37.3-8, 2014-SR-14.9.34.2-6,
+      *>    2014-SR-13.18.38.2-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

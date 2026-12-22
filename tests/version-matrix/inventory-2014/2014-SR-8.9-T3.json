@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.9-T3",
+ "rule-digest": "2f428cfabd23",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#ReservedWords; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords",
+ "test-ref": "conformance:cases/8.3.2.1-General/pb4604-entry-name-reserved-non-verb",
+ "notes": "§2014:8.9 Table 3. Freeing TO would compile the case instead of refusing it (COBOL0901). Arms: TO: this case; the other words of the table: probe only, all 86 words of the table (Table 1 counted with FLOAT-DECIMAL-16) refused as an index-name at 2014. As a level-01 name, BASED, DISPLAY, DYNAMIC, JUST, JUSTIFIED, SYNC and SYNCHRONIZED compile as clauses of an unnamed entry, not as names."
+}

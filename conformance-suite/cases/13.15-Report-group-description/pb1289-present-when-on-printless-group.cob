@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1289-present-when-on-printless-group
-*> rules: [SR-13.15.3-16]
+*> rules: [SR-13.15.3-16, 2014-SR-13.15.2-16]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb442_numeric_edited_national_class
-*> rules: [GR-14.9.25.4-7]
-*> accept: [2002]
+*> rules: [GR-14.9.25.4-7, 2014-GR-14.9.24.3-7]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

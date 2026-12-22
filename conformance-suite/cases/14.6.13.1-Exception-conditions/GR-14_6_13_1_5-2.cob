@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: GR-14_6_13_1_5-2
       *> rules: [GR-14.6.13.1.5-2, GR-14.6.13.1.1-p10,
-      *>    GR-14.6.13.1.1-p1]
-      *> accept: {from: 2023}
+      *>    GR-14.6.13.1.1-p1, 2014-GR-14.6.12.1-p9,
+      *>    2014-GR-14.6.12.1.4-p2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.6.13.1.5 GR2 (Exception conditions). An output test:

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4305_value_in_linkage_2002
-      *> rules: [GR-13.18.63.4-3]
+      *> rules: [GR-13.18.63.4-3, 2014-GR-13.18.63.3-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.91.3-1",
+ "rule-digest": "3bd10fbffbd3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#CobolIntrinsics.VarianceExact",
+ "test-ref": "conformance:cases/15.98.4-Returned-value-rules/pb257_variance_eae_native; conformance:cases/15.98.4-Returned-value-rules/pb257_variance_eae_arms",
+ "notes": "§2014:15.91.3 RV1. Arms: a) one occurrence gives 0 (VA1); b) two (VA2=1; a divisor of n-1 would give 2); c) n occurrences (VA3=0.66666). Passed at 2014."
+}

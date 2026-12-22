@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb454-set-option2-switch-name
-*> rules: [SR-14.9.39.3-5]
+*> rules: [SR-14.9.39.3-5, 2014-SR-14.9.35.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

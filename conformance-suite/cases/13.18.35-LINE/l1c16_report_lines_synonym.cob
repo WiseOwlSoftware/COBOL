@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c16_report_lines_synonym
-      *> rules: [SR-13.18.35.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.35.3-2, 2014-SR-13.18.35.2-2]
+      *> accept: {from: 2014}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

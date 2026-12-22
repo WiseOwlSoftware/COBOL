@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1355_library_text_located
       *> rules: [SR-7.2.3.3-3, GR-7.2.3.4-1, GR-7.2.3.4-2, GR-7.2.3.4-3,
-      *>    DOC-A.1-40]
+      *>    DOC-A.1-40, 2014-DOC-A.1-37, 2014-SR-7.2.2.2-3,
+      *>    2014-GR-7.2.2.3-1, 2014-GR-7.2.2.3-3, 2014-GR-7.2.2.3-2]
       *> constructs: [copy-unqualified-text-name-2002]
       *> accept: {from: 2002}
       *> files: [pb1355a.cpy, pb1355a.cbl, pb1355lib/pb1355b.cpy,

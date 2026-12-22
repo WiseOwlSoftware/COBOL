@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1125_inspect_printed_format_shapes
-      *> rules: [FMT-14.9.22.2]
+      *> rules: [FMT-14.9.22.2, 2014-GR-14.9.21.3-16]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

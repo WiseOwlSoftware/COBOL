@@ -55,12 +55,18 @@ public static class CobolSort
     /// its record type's <paramref name="Layout"/>, and <paramref name="Offset"/> is then its offset in the record's
     /// FIXED run: the record image the store holds is contiguous (§2023:8.5.1.11.2), so the key's byte positions in THIS
     /// record are found by the same take step that decomposes it (<see cref="CobolContiguousLayout.Position"/>).
-    /// Null for every key no variable-length member precedes — its window is the same in every record.</para></summary>
+    /// Null for every key no variable-length member precedes — its window is the same in every record.</para>
+    /// <para><paramref name="StandardFloat"/>: the key's usage is a standard floating-point one, whose NaN or infinite
+    /// content sets EC-DATA-NOT-FINITE to exist when it is compared (§2023:14.6.13.2 GR3); the profile states the item's
+    /// bytes, which FLOAT-BINARY-64 and COMP-2 share.</para></summary>
     [method: GeneratedCodeCallable]
     [GeneratedCodeCallable]
     public readonly record struct Key(int Offset, int Length, bool Descending, KeyClass Class, NumProfile Profile,
-        CobolContiguousLayout? Layout = null)
+        CobolContiguousLayout? Layout = null, bool StandardFloat = false)
     {
+        /// <summary>The key's window holds an ISO/IEC 60559 interchange form (a floating-point usage, standard or not).</summary>
+        internal bool IsFloat => Profile.ByteForm is NumericByteForm.Ieee32 or NumericByteForm.Ieee64;
+
         /// <summary>The key's first byte position in <paramref name="image"/> — located through the record's own
         /// EXTENT TABLE when it was released with one that describes it (D-FRA (v)), exactly where a
         /// RETURN of the record decomposes it.</summary>
@@ -137,7 +143,7 @@ public static class CobolSort
             ExceptionState.SortMergeActiveError($"SORT/MERGE on {name}: executed within the range of an input or "
                 + "output procedure of an executing SORT/MERGE statement (ISO §2023:14.9.40.4 GR10 / GR13, §2023:14.9.24.4 GR8)");
         var f = Get(name);
-        f.Begin(new SortWork(Stores.Memory, keys, collation?.Snapshot(), national?.Snapshot()));
+        f.Begin(new SortWork(Stores.Memory, keys, collation?.Snapshot(), national?.Snapshot(), SortKeyCheck.ForStatement(keys)));
         f.LastReturnedImage = "";
         f.LastReturnedLength = 0;
         f.LastReturnedExtents = null;
@@ -273,7 +279,7 @@ public static class CobolSort
         if (bytes < min || bytes > max)
         {
             ExceptionState.SortMergeReleaseError($"RELEASE for sort file {name}: a {bytes}-byte record is outside "
-                + $"the record range {min} to {max} (ISO §2023:13.18.43.4 GR14 b) / GR19 b))");
+                + $"the record range {min} to {max} (ISO §2023:13.18.43.4 GR14b / GR19b)");
             if (rangeFailsStatement) return false;   // §1985:VII.3.8.4 GR10: unsuccessful, nothing released
         }
         if (f is null) return false;   // no SORT executing: there is no sort file to release to — never a stranded store
@@ -426,7 +432,7 @@ public static class CobolSort
         _ = duplicatesInOrder;   // stability is unconditional — GR3 satisfied, GR4 (undefined) safely refined
         var f = Get(name);
         f.Phase = ProcedurePhase.None;   // the sequence phase ends the input procedure (§2023:14.9.40.4 GR9 a/b)
-        f.Work.Sequence();
+        f.Work.Sequence(name);
     }
 
     /// <summary>The merge operation (ISO §2023:14.9.24.4 GR1): a k-way merge of the pre-sorted USING streams. Equal keys
@@ -458,7 +464,7 @@ public static class CobolSort
             foreach (var (stream, record) in f.Work.OrderViolations())
                 ExceptionState.SortMergeSequenceError($"MERGE on {name}: record {record} of USING file {stream} is out "
                     + "of KEY order (ISO §2023:14.9.24.4 GR6)");
-        f.Work.Sequence();
+        f.Work.Sequence(name);
     }
 
     /// <summary>RETURN the next record in key order (ISO §2023:14.9.34.4 GR3): <see langword="true"/> with the record's

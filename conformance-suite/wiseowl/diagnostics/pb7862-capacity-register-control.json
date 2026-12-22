@@ -1,0 +1,1 @@
+{"refuse-at": ["2014", "2023"], "expect": "COBOL6001: RD 'RPT': CONTROL operand 'CAP': the CAPACITY register 'CAP' shall not be a receiving operand except in a SET statement"}

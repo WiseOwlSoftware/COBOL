@@ -1,0 +1,8 @@
+D CAPACITY 04
+A CAPACITY 02 [ab]
+A GROWN TO 07 [abcabcx]
+A TO VALUE [abcabcx]
+B CAPACITY 02
+B GROWN [  aax]
+C1 [  abx]
+C2 [cdeabcx]

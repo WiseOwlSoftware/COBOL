@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-1",
+ "rule-digest": "69dcec4e78b9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#OperandClassScreen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetIndexBinder.cs#ScreenIndexAssignmentReceiver",
+ "test-ref": "conformance:cases/14.9.39-SET/pb212-set-receiver-noninteger; conformance:cases/14.9.39-SET/SR-14_9_39_3-1; conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens",
+ "notes": "§2014:14.9.35.2 SR1. A noninteger receiver is COBOL2326 citing SR1 at 2014; a break would compile it."
+}

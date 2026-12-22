@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_8_4_2_3-1
-      *> rules: [SR-8.8.4.2.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.8.4.2.3-1, 2014-SR-8.8.4.1.1.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.2.3 SR1 (Simple relation conditions). An output

@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.18.60.3 SR2](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr2)
 - **At `--std 85`:** [§1985:VI.5.14.3 SR2](../../../standard/1985/section-vi-5/#vi-5-14-3-sr2)
 
-A data description entry and a group item it is subordinate to both write a USAGE clause, and the two name different usages. ISO [§2023:13.18.60.3 SR2](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr2): "If the USAGE clause is written in the data description entry for a group item, it may also be written in the data description entry for any subordinate elementary item or group item, but the same usage shall be specified in both entries." The comparison is between USAGES, not words — COMP, COMPUTATIONAL and BINARY are one usage in this implementation ([§2023:13.18.60.3 SR6](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr6) makes COMP the abbreviation; [§2023:13.18.60.4 GR4](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr4)/GR6 leave both representations to the implementor), and COMP-3 and PACKED-DECIMAL are likewise one. The violation is reported against the SUBORDINATE entry, against the NEAREST enclosing entry that wrote a clause, so a chain of contradictions reports each link once.
+A data description entry and a group item it is subordinate to both write a USAGE clause, and the two name different usages. ISO [§2023:13.18.60.3 SR2](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr2): "If the USAGE clause is written in the data description entry for a group item, it may also be written in the data description entry for any subordinate elementary item or group item, but the same usage shall be specified in both entries." The comparison is between USAGES, not words — COMP, COMPUTATIONAL and BINARY are one usage in this implementation ([§2023:13.18.60.3 SR6](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr6) makes COMP the abbreviation; [§2023:13.18.60.4 GR4](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr4)/GR6 leave both representations to the implementor), and so are COMP-3 and PACKED-DECIMAL, COMP-1 and FLOAT-SHORT, and COMP-2 and FLOAT-LONG. The phrases of the clause that decide what the item holds are part of the usage: SIGNED or UNSIGNED, WITH NO SIGN, and HIGH-ORDER-LEFT or HIGH-ORDER-RIGHT, each with its default when neither word is written. The violation is reported against the SUBORDINATE entry, against the NEAREST enclosing entry that wrote a clause, so a chain of contradictions reports each link once.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -31,6 +31,11 @@ description entry for a group item, it may also be written in the data descripti
 elementary item or group item, but the same usage must be specified in both entries." The compiler compares usages,
 not words: COMP and COMPUTATIONAL are one usage, as are COMP-3 and PACKED-DECIMAL. From COBOL-2002 the rule is
 [§2023:13.18.60.3 SR2](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr2).
+
+The words that follow the usage are part of it. `BINARY-CHAR UNSIGNED` under a `BINARY-CHAR SIGNED` group is a
+contradiction, and so is `FLOAT-BINARY-32 HIGH-ORDER-LEFT` under `FLOAT-BINARY-32 HIGH-ORDER-RIGHT`, and
+`PACKED-DECIMAL` under `PACKED-DECIMAL WITH NO SIGN`. An entry that leaves the words out has the default: SIGNED, a
+signed packed item, and the byte order the OPTIONS paragraph or the compiler sets. The message names it.
 
 To fix it, take the USAGE clause off the group and write it on each elementary item that needs it, or make the
 subordinate entry name the group's usage.

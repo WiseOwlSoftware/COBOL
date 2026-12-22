@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.53.3-2",
+ "rule-digest": "3e57662db899",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportEntryBinder; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindSourceOperands",
+ "test-ref": "conformance:cases/13.18.53-SOURCE/pb3990_report_source_rounded_edited; conformance:cases/13.16.51@2002-SOURCE-CLAUSE/2002-GR-13_16_51_3-2; conformance:cases/13.18.53-SOURCE/pb3990_report_source_prohibited_keeps_the_item",
+ "notes": "§2014:13.18.53.3 GR2. Expression computed at print time: 2002-GR-13_16_51_3-2 line \"3 2\"; ROUNDED carried to the implicit COMPUTE and absent without the phrase: pb3990_report_source_rounded_edited; evaluated at each printing: pb3990_report_source_prohibited_keeps_the_item prints a different second line after an operand changes."
+}

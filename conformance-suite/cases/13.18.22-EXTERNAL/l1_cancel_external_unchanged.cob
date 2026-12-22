@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_cancel_external_unchanged
-*> rules: [GR-13.18.22.4-1, GR-14.9.5.4-8, GR-14.6.2.3.3-p1]
-*> accept: [2002, 2023]
+*> rules: [GR-13.18.22.4-1, GR-14.9.5.4-8, GR-14.6.2.3.3-p1,
+*>    2014-GR-13.18.22.3-1, 2014-GR-14.9.5.3-8]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:14.9.5.4 8 — "The contents of data items in external data records described by a program are not

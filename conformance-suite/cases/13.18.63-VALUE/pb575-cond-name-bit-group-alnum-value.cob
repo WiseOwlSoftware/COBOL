@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb575-cond-name-bit-group-alnum-value
-*> rules: [SR-13.18.63.3-24]
+*> rules: [SR-13.18.63.3-24, 2014-SR-13.18.63.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

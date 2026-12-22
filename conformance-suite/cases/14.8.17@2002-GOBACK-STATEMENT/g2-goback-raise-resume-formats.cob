@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-goback-raise-resume-formats
       *> rules: [2002-FMT-14.8.17.1, 2002-FMT-14.8.28.1,
-      *>    2002-FMT-14.8.31.1]
-      *> accept: [2002]
+      *>    2002-FMT-14.8.31.1, 2014-SR-14.9.17.2-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.17.1 GOBACK [RAISING {EXCEPTION exception-name-1 |

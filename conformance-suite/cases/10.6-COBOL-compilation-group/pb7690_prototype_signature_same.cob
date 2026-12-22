@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7690_prototype_signature_same
-      *> rules: [SR-10.6.2-2, GR-10.2-p1, GR-10.3-p1]
+      *> rules: [SR-10.6.2-2, GR-10.2-p1, GR-10.3-p1, 2014-SR-10.6.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

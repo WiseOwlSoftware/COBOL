@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: by-value-formal-class
-*> rules: [SR-14.2.2-2]
+*> rules: [SR-14.2.2-2, 2014-SR-14.2.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

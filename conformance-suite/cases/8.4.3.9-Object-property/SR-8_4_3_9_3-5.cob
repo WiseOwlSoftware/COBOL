@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-8_4_3_9_3-5
-      *> rules: [SR-8.4.3.9.3-5]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.4.3.9.3-5, 2014-SR-8.4.2.9.2-5,
+      *>    2014-GR-8.4.2.9.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.9.3 SR5 (Object property). An output test: the

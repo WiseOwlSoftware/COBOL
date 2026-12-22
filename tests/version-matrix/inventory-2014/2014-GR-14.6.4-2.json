@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.4-2",
+ "rule-digest": "a7d41fc3d413",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
+ "test-ref": "conformance:cases/14.6.4-Item-identification/l1c09_item_ident_func_subscript",
+ "notes": "§2014:14.6.4 step 2. Arm: function evaluation before reference modification (l1c09 'F X=x K=2'; reversed gives another character). A function-identifier cannot be subscripted or also be an inline invocation, so no other order within one identifier is observable. MATCH at 2014."
+}

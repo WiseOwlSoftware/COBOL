@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-free-resume-next-implicit
-      *> rules: [2002-GR-14.8.14.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.14.3-2, 2014-GR-14.9.14.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.14.3 GR2 - "If more than one data-name-1 is

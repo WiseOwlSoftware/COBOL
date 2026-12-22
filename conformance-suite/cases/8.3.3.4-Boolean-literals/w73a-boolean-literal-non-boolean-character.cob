@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w73a-boolean-literal-non-boolean-character
-      *> rules: [SR-8.3.3.4.3-2]
+      *> rules: [SR-8.3.3.4.3-2, 2014-FMT-8.3.1.2.3.1,
+      *>    2014-SR-8.3.1.2.3.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: oo_implements_repeated
-*> rules: [GR-11.4.4-1, FMT-11.4.2, FMT-11.8.2, 2002-FMT-11.3.1, 2002-FMT-11.7.1]
-*> accept: [2002]
+*> rules: [GR-11.4.4-1, FMT-11.4.2, FMT-11.8.2, 2002-FMT-11.3.1, 2002-FMT-11.7.1,
+*>    2014-GR-11.4.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB946 -- an interface-name written twice in an IMPLEMENTS clause is legal and changes nothing.

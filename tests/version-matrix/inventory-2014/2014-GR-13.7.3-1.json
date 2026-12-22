@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.7.3-1",
+ "rule-digest": "da5feb03942d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindLinkage; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#GlobalBridgesOf",
+ "test-ref": "conformance:cases/13.7-Linkage-section/l1c17_linkage_based_access; conformance:cases/13.7-Linkage-section/GR-13_7_4-1",
+ "notes": "§2014:13.7.3 GR1. A pointer to the BASED clause; l1c17 shows a BASED linkage item through SET ADDRESS OF and ALLOCATE (the Y= and X= lines would change)."
+}

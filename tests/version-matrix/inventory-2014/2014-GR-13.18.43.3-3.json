@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.43.3-3",
+ "rule-digest": "fa673ff2572d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout",
+ "test-ref": "conformance:cases/13.18.43@2014-RECORD-clause/2014-GR-13_18_43_3-3; conformance:cases/13.18.43-RECORD/GR-13_18_43_4-3; conformance:cases/13.18.43-RECORD/pb1277-record-contains-national-larger; conformance:cases/13.4.6-Sort-merge-file-description/pb1277_record_size_in_bytes",
+ "notes": "§2014:13.18.43.3 GR3. Arms: sizes are bytes, not character positions (pb1277-record-contains-national-larger, pb1277_record_size_in_bytes); fixed items plus the occurs-depending table at its maximum (GR-13_18_43_4-3); implicit filler positions count (the placed program: the filler bits of §2014:8.5.1.5.3 make PIC 1 BIT, PIC X, PIC 1 BIT three bytes, refused under CONTAINS 2 and accepted under 3)."
+}

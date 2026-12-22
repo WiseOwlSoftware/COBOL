@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.5-9",
+ "rule-digest": "954514631442",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-10",
+ "notes": "§2014:6.5 item 9. Three lines each joining the latest logical line print OK; stopping the iteration would break the statement."
+}

@@ -8,7 +8,7 @@
       *> kb/Work PB7917. The rule of the test
       *> pb7917_call_returning_one_side_checked asks whether a
       *> returning item is specified, whatever its description: here
-      *> it is a data-pointer and an index data item, which have no
+      *> it is a data-pointer and a program-pointer, which have no
       *> PICTURE clause. 1 and 2 are called without RETURNING, 3 has
       *> it in the CALL alone, and 4 is the control.
        >>TURN EC-PROGRAM CHECKING ON
@@ -27,7 +27,7 @@
                DISPLAY "1 " FUNCTION EXCEPTION-STATUS (1:23)
              NOT ON EXCEPTION DISPLAY "1 CALLED"
            END-CALL
-           MOVE "PB7917PIDX" TO NM
+           MOVE "PB7917PPRG" TO NM
            CALL NM
              ON EXCEPTION
                DISPLAY "2 " FUNCTION EXCEPTION-STATUS (1:23)
@@ -64,15 +64,15 @@
            GOBACK.
        END PROGRAM PB7917PPTR.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB7917PIDX.
+       PROGRAM-ID. PB7917PPRG.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 L USAGE INDEX.
+       01 L USAGE PROGRAM-POINTER.
        PROCEDURE DIVISION RETURNING L.
        S-P.
-           DISPLAY "IN IDX"
+           DISPLAY "IN PRG"
            GOBACK.
-       END PROGRAM PB7917PIDX.
+       END PROGRAM PB7917PPRG.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7917PNO.
        PROCEDURE DIVISION.

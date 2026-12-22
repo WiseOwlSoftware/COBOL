@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-10_7_3-4
-      *> rules: [SR-10.7.3-4]
-      *> accept: {from: 2023}
+      *> rules: [SR-10.7.3-4, 2014-SR-10.7.2-4]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:10.7.3 SR4 (End markers). An output test: the program

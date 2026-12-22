@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-11_8_3-2
-      *> rules: [SR-11.8.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-11.8.3-2, 2014-SR-11.8.2-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:11.8.3 SR2 (OBJECT paragraph). An output test: the

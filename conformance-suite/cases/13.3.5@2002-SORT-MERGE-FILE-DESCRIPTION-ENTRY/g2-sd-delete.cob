@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-sd-delete
-      *> rules: [2002-SR-13.3.5.2-3]
+      *> rules: [2002-SR-13.3.5.2-3, 2014-SR-13.4.5.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

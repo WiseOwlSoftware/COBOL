@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1128_inspect_signed_sign_retained
-      *> rules: [GR-14.9.22.4-4]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.22.4-4, 2014-GR-14.9.21.3-4]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

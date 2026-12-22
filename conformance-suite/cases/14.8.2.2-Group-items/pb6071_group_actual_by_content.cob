@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6071_group_actual_by_content
-      *> rules: [SR-14.8.2.2-2]
+      *> rules: [SR-14.8.2.2-2, 2014-SR-14.8.1.1-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

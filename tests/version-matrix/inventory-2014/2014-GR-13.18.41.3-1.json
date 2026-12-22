@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.41.3-1",
+ "rule-digest": "abdcae19628e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Expand",
+ "test-ref": "conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-1; conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-5",
+ "notes": "Arms: report group entry takes format 1 (ABSENT/PRESENTED lines); any other entry takes format 2 (only the present DESTINATION stored)."
+}

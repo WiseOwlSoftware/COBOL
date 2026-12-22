@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb451_set_format5_class_name_sender
 *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-11, SR-14.9.39.3-13, GR-14.9.39.4-10,
-*>    2002-SR-14.8.35.2-11, 2002-GR-14.8.35.3-9]
-*> accept: [2002]
+*>    2002-SR-14.8.35.2-11, 2002-GR-14.8.35.3-9, 2014-SR-14.9.35.2-13,
+*>    2014-SR-14.9.35.2-11, 2014-FMT-14.9.35.1, 2014-GR-13.18.60.3-21]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.39.3 / §2023:14.9.39.4 — SET format 5 with object-class-name-1 as the SENDER.

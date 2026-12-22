@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c22_pd_exec_order_nosections
-      *> rules: [GR-14.2.3-1]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.2.3-1, 2014-GR-14.2.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.2.3 GR1 — Format 2: execution begins with the sentence

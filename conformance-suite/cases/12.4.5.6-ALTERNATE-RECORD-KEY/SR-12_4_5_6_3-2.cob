@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-12_4_5_6_3-2
-      *> rules: [SR-12.4.5.6.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-12.4.5.6.3-2, 2014-SR-12.4.4.5.2-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.6.3 SR2 (ALTERNATE RECORD KEY clause). An output

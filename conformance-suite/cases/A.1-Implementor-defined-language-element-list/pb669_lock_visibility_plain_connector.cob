@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb669_lock_visibility_plain_connector
-*> rules: [DOC-A.1-152, DOC-A.1-153, GR-9.1.16-p9]
-*> accept: [2002]
+*> rules: [DOC-A.1-152, DOC-A.1-153, GR-9.1.16-p9, 2014-DOC-A.1-134]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

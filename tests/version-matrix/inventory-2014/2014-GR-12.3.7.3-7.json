@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.7.3-7",
+ "rule-digest": "8db5d279147d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#IsParameterized; src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#Resolve",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-GR-12_3_7_3-7; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-7",
+ "notes": "§2014:12.3.7.3 GR7 \"Interface-name-2 is the name of an interface that may\". The scope of the interface-name (GR-12_3_8_4-7); a parameterized interface referenced outside the REPOSITORY paragraph is refused (placed, COBOL0813)."
+}

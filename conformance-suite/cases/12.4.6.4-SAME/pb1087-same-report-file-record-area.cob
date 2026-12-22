@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1087-same-report-file-record-area
-*> rules: [SR-12.4.6.4.3-5]
+*> rules: [SR-12.4.6.4.3-5, 2014-SR-12.4.6.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

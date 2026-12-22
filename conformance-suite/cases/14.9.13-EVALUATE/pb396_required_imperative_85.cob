@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb396_required_imperative_85
-      *> rules: [GR-14.9.13.4-5, FMT-14.9.13.2, 1985-GR-VI.6.13.4-3]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.13.4-5, FMT-14.9.13.2, 1985-GR-VI.6.13.4-3,
+      *>    2014-GR-14.9.12.3-5]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB396 - THE POSITIVE CONTROL for the required imperative-statement operand, at the edition

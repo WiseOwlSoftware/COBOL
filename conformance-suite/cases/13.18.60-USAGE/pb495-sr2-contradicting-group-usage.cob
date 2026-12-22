@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb495-sr2-contradicting-group-usage
-      *> rules: [SR-13.18.60.3-2, SR-13.18.60.3-3]
+      *> rules: [SR-13.18.60.3-2, SR-13.18.60.3-3, 2014-SR-13.18.60.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

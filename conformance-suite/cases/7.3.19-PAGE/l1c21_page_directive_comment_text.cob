@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c21_page_directive_comment_text
-      *> rules: [SR-7.3.19.3-1, 2002-SR-7.2.16.2-1]
-      *> accept: [2002]
+      *> rules: [SR-7.3.19.3-1, 2002-SR-7.2.16.2-1, 2014-SR-7.3.17.2-1,
+      *>    2014-GR-7.3.17.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:7.3.19.3 SR1 — PAGE comment-text-1 may hold any character

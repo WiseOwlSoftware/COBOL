@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb148-display-null
-*> rules: [SR-8.4.3.10.3-1]
+*> rules: [SR-8.4.3.10.3-1, 2014-SR-8.4.2.10.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

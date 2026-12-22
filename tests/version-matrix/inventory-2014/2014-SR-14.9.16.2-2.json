@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.16.2-2",
+ "rule-digest": "05fa3075759b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementPosition.cs#RefusedOutOfSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementPosition.cs#StatementPosition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementPosition.cs#EndsImperativeRun; src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional",
+ "test-ref": "conformance:cases/14.9.17-GO-TO/pb397-go-to-not-last; conformance:cases/14.9.17-GO-TO/SR-14_9_17_3-2; conformance:cases/14.9.17-GO-TO/pb2610_go_to_before_conditional; conformance-test:StatementSequencePlacementTests.Format1GoTo_FollowedByAStatement_IsRefused; conformance-test:StatementSequencePlacementTests.Format1GoTo_LastInItsSequence_IsAccepted",
+ "notes": "Arms: refused when a statement follows in the sentence (pb397, COBOL2967); refused inside a phrase, an inline PERFORM, or before a delimited statement (StatementSequencePlacementTests SQG12-SQG18, run at every edition); accepted as last (SR-14_9_17_3-2) or before a conditional statement, which ends the imperative sequence (pb2610); format 2 unconstrained (SQG04)."
+}

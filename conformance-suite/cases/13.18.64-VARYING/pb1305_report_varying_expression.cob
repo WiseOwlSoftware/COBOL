@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1305_report_varying_expression
       *> rules: [GR-13.18.64.4-3, GR-13.18.64.4-5, FMT-13.18.64.2,
-      *>    2002-GR-13.16.62.3-5]
-      *> accept: [2002]
+      *>    2002-GR-13.16.62.3-5, 2014-GR-13.18.64.3-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
        >>TURN EC-REPORT-VARYING CHECKING ON

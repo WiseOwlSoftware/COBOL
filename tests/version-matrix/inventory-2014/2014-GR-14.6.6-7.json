@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.6-7",
+ "rule-digest": "55d83b154835",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Compare; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Resolve",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions; conformance:cases/14.5@2002-Execution/2002-GR-14_5_6-7-2",
+ "notes": "§2014:14.6.6 rule 7. Arms: locale argument (CMP-ES=<, CMP-FR) and current LC_COLLATE without it (CMP-CUR=> then CMP-SET=< after SET). MATCH at 2014."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.3.2-3",
+ "rule-digest": "ff39dc27adfc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.3@2014-CLASS-ID-paragraph/2014-SR-11_3_2-3; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb7685-inherits-from-own-expansion; conformance:cases/11.3-CLASS-ID/pb1505-class-inherits-itself; conformance:cases/11.3-CLASS-ID/pb1505-parameterized-class-inherits-itself",
+ "notes": "§2014:11.3.2 SR3. A class naming itself is refused (pb1505-class-inherits-itself), a parameterized class (pb1505-parameterized-class-inherits-itself), one inheriting from its own expansion (pb7685-inherits-from-own-expansion) and as the second name of INHERITS (the placed program, COBOL2791)."
+}

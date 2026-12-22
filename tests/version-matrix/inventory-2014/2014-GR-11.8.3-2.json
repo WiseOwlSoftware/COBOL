@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.8.3-2",
+ "rule-digest": "2b0bb8f753a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidateImplements; src/WiseOwl.Cobol.Compiler/Binding/Model/OoInterfaceSymbol.cs; src/WiseOwl.Cobol.Compiler/Oo/ObjectReferenceFacts.cs#ImplementsClosure",
+ "test-ref": "conformance:cases/11.7@2002-OBJECT-paragraph/2002-GR-11_7_3-2; conformance:cases/11.8-OBJECT/GR-11_8_4-2",
+ "notes": "§2014:11.8.3 GR2. Arms: a) own IMPLEMENTS; b) implemented interface inherits intf-1; c) inherited from a superclass object: 2002-GR-11_7_3-2 covers all three with an I1-typed reference (C1, C3, C2 lines)."
+}

@@ -1,0 +1,3 @@
+NONEMPTY [abcdef              ]20
+EMPTY    [ghijkl              ]20
+MOVE     [abc] 3

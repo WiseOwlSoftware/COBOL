@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: GR-13_4_6_4-1
       *> rules: [GR-13.4.6.4-1, GR-9.1.19-p1, SR-9.1.19-p2,
-      *>    GR-13.4.6.1-p1, GR-13.4.1-p1]
-      *> accept: {from: 2023}
+      *>    GR-13.4.6.1-p1, GR-13.4.1-p1, 2014-FMT-13.4.5.1,
+      *>    2014-GR-13.4.5.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.4.6.4 GR1 (Sort-merge file description entry). An

@@ -1,0 +1,114 @@
+      *>--- conformance-case
+      *> id: 2014-GR-14_6_12_1_1-1-exits
+      *> rules: [2014-GR-14.6.12.1.1-1]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+       >>TURN EC-USER-ALPHA CHECKING ON
+       IDENTIFICATION DIVISION.
+       CLASS-ID. NN5C INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       FACTORY.
+       PROCEDURE DIVISION.
+       METHOD-ID. MTH.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D SECTION.
+           USE AFTER EXCEPTION CONDITION EC-USER-ALPHA.
+       D1.
+           DISPLAY "METHOD DECL"
+           EXIT METHOD.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           RAISE EXCEPTION EC-USER-ALPHA
+           DISPLAY "WRONG METHOD GOES ON".
+       END METHOD MTH.
+       END FACTORY.
+       END CLASS NN5C.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. NN5F.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC X.
+       PROCEDURE DIVISION RETURNING R.
+       DECLARATIVES.
+       D SECTION.
+           USE AFTER EXCEPTION CONDITION EC-USER-ALPHA.
+       D1.
+           DISPLAY "FUNCTION DECL"
+           MOVE "D" TO R
+           EXIT FUNCTION.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           MOVE "M" TO R
+           RAISE EXCEPTION EC-USER-ALPHA
+           DISPLAY "WRONG FUNCTION GOES ON".
+       END FUNCTION NN5F.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NN5.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS NN5C
+           FUNCTION NN5F.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 V PIC X.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D SECTION.
+           USE AFTER EXCEPTION CONDITION EC-USER-ALPHA.
+       D1.
+           DISPLAY "MAIN DECL"
+           STOP RUN.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           INVOKE NN5C "MTH"
+           DISPLAY "AFTER METHOD"
+           MOVE FUNCTION NN5F TO V
+           DISPLAY "AFTER FUNCTION " V
+           CALL "NN5P"
+           DISPLAY "AFTER PROGRAM"
+           CALL "NN5G"
+           DISPLAY "AFTER GOBACK"
+           RAISE EXCEPTION EC-USER-ALPHA
+           DISPLAY "WRONG MAIN GOES ON"
+           STOP RUN.
+       END PROGRAM NN5.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NN5P.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D SECTION.
+           USE AFTER EXCEPTION CONDITION EC-USER-ALPHA.
+       D1.
+           DISPLAY "PROGRAM DECL"
+           EXIT PROGRAM.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           RAISE EXCEPTION EC-USER-ALPHA
+           DISPLAY "WRONG PROGRAM GOES ON".
+       END PROGRAM NN5P.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NN5G.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D SECTION.
+           USE AFTER EXCEPTION CONDITION EC-USER-ALPHA.
+       D1.
+           DISPLAY "GOBACK DECL"
+           GOBACK.
+       END DECLARATIVES.
+       M SECTION.
+       M1.
+           RAISE EXCEPTION EC-USER-ALPHA
+           DISPLAY "WRONG GOBACK GOES ON".
+       END PROGRAM NN5G.

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1407-address-of-dynamic-capacity
-*> rules: [SR-8.4.3.11.3-6]
+*> rules: [SR-8.4.3.11.3-6, 2014-SR-8.4.2.11.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

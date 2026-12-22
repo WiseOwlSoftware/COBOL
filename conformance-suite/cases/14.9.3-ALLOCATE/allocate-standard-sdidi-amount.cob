@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: allocate-standard-sdidi-amount
-      *> rules: [GR-14.9.3.4-1, GR-14.9.3.4-5]
-      *> accept: [2002]
+      *> rules: [GR-14.9.3.4-1, GR-14.9.3.4-5, 2014-GR-14.9.3.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ALLOCATE arithmetic-expression-1 CHARACTERS under ARITHMETIC IS

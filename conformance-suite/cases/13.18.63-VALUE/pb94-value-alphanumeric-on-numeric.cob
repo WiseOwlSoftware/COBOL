@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb94-value-alphanumeric-on-numeric
-*> rules: [SR-13.18.63.3-2]
+*> rules: [SR-13.18.63.3-2, 2014-SR-13.18.63.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1010-declaratives-outside-method
-*> rules: [SR-14.2.2-10]
+*> rules: [SR-14.2.2-10, 2014-SR-14.2.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

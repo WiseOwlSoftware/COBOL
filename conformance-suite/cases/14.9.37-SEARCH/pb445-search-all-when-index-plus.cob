@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb445-search-all-when-index-plus
-*> rules: [SR-14.9.37.3-8]
+*> rules: [SR-14.9.37.3-8, 2014-SR-14.9.34.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

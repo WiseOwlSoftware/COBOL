@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: dynamic_length_limit
-*> rules: [GR-13.18.19.4-2, GR-14.9.25.4-8]
+*> rules: [GR-13.18.19.4-2, GR-14.9.25.4-8, 2014-GR-8.5.1.7-p2,
+*>    2014-GR-8.5.1.7.3-p3, 2014-GR-8.6.3-p12, 2014-DOC-A.4.4-1,
+*>    2014-GR-13.18.19.3-2]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

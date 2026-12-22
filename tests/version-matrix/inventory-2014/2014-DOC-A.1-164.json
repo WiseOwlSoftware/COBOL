@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-164",
+ "rule-digest": "e29f3f8f3331",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-164; src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#Find; src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#Spellings; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetCodeName",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets; conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets_85; conformance:cases/12.3.7-SPECIAL-NAMES/pb770-alphabet-unsupported-code-name",
+ "notes": "§2014:A.1 item 164. The accept cases MATCH at 2014; pb770 is refused there with COBOL1907."
+}

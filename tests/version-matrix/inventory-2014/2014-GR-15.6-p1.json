@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.6-p1",
+ "rule-digest": "c6547b5852e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-15.6-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-15.6-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces Table 22; each function is a row of the table and is defined in its own clause (§2014:15.6 p1)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.4-2",
+ "rule-digest": "6fce9c6e2e12",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Scan",
+ "test-ref": "conformance:cases/6.2.2@2014-Floating-indicators/2014-SR-6_2_2_1-4; conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-2; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "notes": "§2014:6.3.4 item 2. Alphanumeric and national literals ending in a floating indicator are continued: the pb1359 fixed and free outputs and 2002-SR-6_2_4-2; unterminated literals otherwise. Boolean: the placed program prints the joined values."
+}

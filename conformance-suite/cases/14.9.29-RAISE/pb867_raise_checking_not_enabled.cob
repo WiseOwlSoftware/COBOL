@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb867_raise_checking_not_enabled
       *> rules: [GR-14.9.29.4-1, GR-14.6.13.1.4-p1, GR-14.6.13.1.1-p5,
-      *>    GR-14.6.13.1.1-p2]
-      *> accept: [2002, 2023]
+      *>    GR-14.6.13.1.1-p2, 2014-GR-14.9.28.3-1,
+      *>    2014-GR-14.6.12.1-p4]
+      *> accept: [2002, 2014, 2023]
       *> source-format: fixed
       *>---
       *> kb/Work PB867 - RAISE EXCEPTION of a condition whose checking

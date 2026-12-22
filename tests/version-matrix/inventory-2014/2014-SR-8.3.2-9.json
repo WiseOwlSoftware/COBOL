@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.2-9",
+ "rule-digest": "367f2757c342",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#STR_BODY; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#WS; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FNARG_SEPARATOR; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand",
+ "test-ref": "conformance:cases/8.3.5-Separators/l1c17_separator_spaces",
+ "notes": "Arms: space after \"(\", \":\" and == accepted (the T=, RM= and RP= lines); a space after an opening literal delimiter is content ([ B  ], [  Z])."
+}

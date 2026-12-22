@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb139-accept-boolean-temporal
-*> rules: [SR-14.9.1.3-3]
+*> rules: [SR-14.9.1.3-3, 2014-SR-14.9.1.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

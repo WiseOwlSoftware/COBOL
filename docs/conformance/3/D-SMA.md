@@ -21,7 +21,7 @@
   the three, the one that names the condition (Micro Focus) names a single failure for both rules, and none of the
   three orders two conditions (the ISO exception-checking model of §2023:14.6.13 is WiseOwl COBOL's own to realise), so the
   determination stands: -ACTIVE first. The same survey leaves (c) as it is: the answer with checking off is
-  "undefined" in every rule, and GnuCOBOL's depends on the state of its store and loses a record or adds one, where
+  the implementor's, and GnuCOBOL's depends on the state of its store and loses a record or adds one, where
   this compiler's answer (a RETURN in an input procedure answers at end, a RELEASE in an output procedure is not
   kept) is deterministic. Golden
   `conformance:wiseowl/cases/14.9.40-SORT/pb1571_sort_merge_active_vs_flow` pins (a) at source level, with the EC-FLOW names
@@ -47,14 +47,29 @@
   when the -SEQUENCE raise unwinds (no USE procedure for that CLOSE, the I-O status stored): the program's own
   CLOSE of a USING file afterwards is a CLOSE of a file not open, status '42' (golden `pb1036_sort_merge_statement_ec` leg G, at 2023;
   `g2mrgs6-merge-sequence-closes` at 2002 and its 2023 twin, both legs). Any other termination leaves the USING file as the
-  paragraph above says. The implicit USING release's size test (GR12
-  b)) cannot fire from source: §2023:14.9.40.3 SR5 refuses, at compile time, a USING file that describes a record larger
-  than the sort file's, so that test is pinned at the unit level
-  (`SortMergeStatementEcTests.ImplicitRelease_TestsTheReadSize`). The same names raised by a RELEASE or RETURN statement keep the general fatal
+  paragraph above says. **The size an implicit USING release tests** (decision PB8111): "If the size of the record read
+  from the file referenced by file-name-2 is larger than the largest record allowed in the file description entry for file-name-1", the
+  condition is set to exist and the statement is terminated (§2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b), §2014:14.9.36.3 GR12 b), §2014:14.9.23.3 GR7,
+  §2002:14.8.36.3 GR11 b), §2002:14.8.23.3 GR7, in the same words). The size of the record read is the number of bytes of the record in the
+  file, as in the READ rule itself: "If the number of bytes in the record that is read is greater than the maximum size
+  specified by the record description entries for file-name-1, the record is truncated on the right to the maximum size" (§2023:14.9.30.4 GR14 and GR15,
+  §2014:14.9.29.3 GR14, §2002:14.8.29.3 GR13). The other reading, the size after that truncation, would leave the sentence nothing to say, because
+  §2023:14.9.40.3 SR5 and §2023:14.9.24.3 SR3 refuse, at compile time, a USING file whose largest described record is larger than the sort-merge
+  file's. The record released is the record as the implicit READ obtained it: "Each record is obtained as if a READ
+  statement … had been executed", so a record longer than the USING file's maximum that the sort-merge file allows is released truncated to that
+  maximum, as a READ statement delivers it. Goldens `conformance:cases/14.9.40-SORT/pb8111_sort_using_record_size`,
+  `conformance:cases/14.9.24-MERGE/pb8111_merge_using_record_size`, `conformance:wiseowl/cases/14.9.40-SORT/pb8111_using_record_truncated_by_read` and
+  `conformance:wiseowl/cases/14.9.40-SORT/pb8111_using_line_longer_than_sort_record`. The same names raised by a RELEASE or RETURN statement keep the general fatal
   disposition (§2023:14.6.13.1.3 GR5/7)), since the executed statement is not a SORT or MERGE. **(c) With checking off**
   nothing is raised (§2023:14.6.13.1.1) and the statement proceeds: an open USING/GIVING file meets its implicit OPEN's
   '41', an out-of-range record is released as shaped (a DEPENDING ON size slices or space-extends the record area as
-  the lenient reference modification `(1:size)` would; at COBOL-2002 and later only — COBOL-85's RELEASE is unsuccessful,
+  the lenient reference modification `(1:size)` would, and a USING record larger than the sort-merge file's largest is released as the
+  implicit READ truncated it; at COBOL-2002 and later only — COBOL-85's RELEASE is unsuccessful,
   D-SORT-RELEASE-SIZE-85), an out-of-order MERGE input merges in stream order, and a
-  nested SORT/MERGE runs. Every one of those results is "undefined" in its rule. (golden
+  nested SORT/MERGE runs. The permission is the general rule for a fatal exception condition whose checking is not
+  enabled, and all of these are fatal: "the implementor defines whether or not execution will continue, how it will
+  continue, and how any receiving operands are affected" (§2002:14.5.12.1.2 GR5, §2014:14.6.12.1.2 GR5, §2023:14.6.13.1.3 GR8).
+  The statements' own rules agree where they call the results undefined (SORT GR9, GR10 and GR13, MERGE GR6 and GR8).
+  They do not all do so: an out-of-range RELEASE "is unsuccessful" (§2023:13.18.43.4 GR14b and GR19b) and a MERGE that meets
+  an open file "terminates" (GR7, GR12), so for those two the general rule is the only ground. (golden
   `2002/pb1036_sort_merge_statement_ec`.)

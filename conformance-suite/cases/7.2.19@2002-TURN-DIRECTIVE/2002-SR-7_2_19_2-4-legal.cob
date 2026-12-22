@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_2_19_2-4-legal
-      *> rules: [2002-SR-7.2.19.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.2.19.2-4, 2014-SR-7.3.20.2-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.19.2 SR4 (TURN directive). An output test: the

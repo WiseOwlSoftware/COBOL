@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_47_3-1
-      *> rules: [AR-15.47.3-1, RV-15.6-T21.41]
-      *> accept: [2002, 2023]
+      *> rules: [AR-15.47.3-1, RV-15.6-T21.41, 2014-RV-15.6-T22.37]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.47.3 AR1 (INTEGER-OF-DAY function). An output test:

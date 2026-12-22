@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.14.3-12",
+ "rule-digest": "1711604f070f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportColumnClause; src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#SourceAt; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/g2col01_multiple_column; conformance:cases/13.18.64-VARYING/pb5624-present-when-absent-operand-anchor; conformance:cases/13.18.14-COLUMN/pb1220_column_alignment",
+ "notes": "Arms: a multiple clause prints as the OCCURS form (g2col01 lines 1 and 2); unequal intervals with successive operands (line 3); relative operands (pb5624 COLUMN PLUS 2 PLUS 2); CENTER operands (pb1220 line 3)."
+}

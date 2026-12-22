@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1274_property_accessor_override
-*> rules: [GR-13.18.42.4-1, GR-13.18.42.4-2]
-*> accept: [2002]
+*> rules: [GR-13.18.42.4-1, GR-13.18.42.4-2, 2014-GR-13.18.42.3-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

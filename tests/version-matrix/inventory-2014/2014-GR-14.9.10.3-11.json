@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.10.3-11",
+ "rule-digest": "e96eb2b59082",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.10.3-11",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-14.9.10.3-11 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule acts only on a device to which vertical positioning is not applicable (§2014:14.9.10.3 GR11). Every output device-name writes lines, so the antecedent never holds; the positioning a program sees is 2014-GR-14.9.10.3-9 and 2014-GR-14.9.10.3-10."
+}

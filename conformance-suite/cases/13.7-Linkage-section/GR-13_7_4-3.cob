@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-13_7_4-3
-      *> rules: [GR-13.7.4-3]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.7.4-3, 2014-GR-13.7.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.7.4 GR3 (Linkage section). An output test: the program

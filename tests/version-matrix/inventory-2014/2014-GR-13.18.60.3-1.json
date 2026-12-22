@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.60.3-1",
+ "rule-digest": "59f0a3ac3ff6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#UsageInheritancePass; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ApplyEffectiveUsage",
+ "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-GR-13_18_60_3-1; conformance:cases/13.18.60-USAGE/pb495_group_usage_applies_to_each_leaf; conformance:cases/13.18.60-USAGE/pb495-inherited-usage-forbids-picture",
+ "notes": "§2014:13.18.60.3 GR1. A group usage applies to each elementary item: pb495_group_usage_applies_to_each_leaf and pb495-inherited-usage-forbids-picture. It does not apply to the group: the placed program (a COMP group and an INDEX group take MOVE and compare as alphanumeric groups)."
+}

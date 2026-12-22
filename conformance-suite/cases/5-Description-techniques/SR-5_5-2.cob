@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-5_5-2
-      *> rules: [SR-5.5-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-5.5-2, 2014-SR-5.5-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:5.5 SR2 (Description techniques). An output test: the

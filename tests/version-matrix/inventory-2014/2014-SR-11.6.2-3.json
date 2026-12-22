@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.6.2-3",
+ "rule-digest": "d028eca868fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.6@2014-INTERFACE-ID-paragraph/2014-SR-11_6_2-3; conformance:cases/11.6-INTERFACE-ID/l1c15-interface-inherits-cyclic; conformance:cases/11.6-INTERFACE-ID/SR-11_6_3-3; conformance:cases/11.6@2014-INTERFACE-ID-paragraph/2014-SR-11_6_2-3-legal",
+ "notes": "§2014:11.6.2 SR3. An interface inheriting itself indirectly is refused (l1c15-interface-inherits-cyclic) and directly (the placed program, COBOL2791); the acyclic control runs."
+}

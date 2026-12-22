@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-25",
+ "rule-digest": "11cd557623da",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-24",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. Arms: union of two INVALID entries (N1, N7, N2 [E]); a value outside stays valid (N5 [ ])."
+}

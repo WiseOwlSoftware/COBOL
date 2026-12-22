@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1364-when-operand-split-after-match
-*> rules: [SR-7.3.13.3-3]
+*> rules: [SR-7.3.13.3-3, 2014-SR-7.3.10.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

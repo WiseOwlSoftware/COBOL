@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-12_2_7_3-15
-      *> rules: [2002-GR-12.2.7.3-15]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.2.7.3-15, 2014-GR-8.3.1.1.1-L2.1,
+      *>    2014-SR-8.3.1.1.1-3, 2014-GR-12.3.7.3-15]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.2.7.3 GR15 (REPOSITORY paragraph). An output test: the

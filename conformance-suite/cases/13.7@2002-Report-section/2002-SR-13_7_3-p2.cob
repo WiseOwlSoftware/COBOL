@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_7_3-p2
-      *> rules: [2002-SR-13.7.3-p2]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.7.3-p2, 2014-DOC-A.4.10-25]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

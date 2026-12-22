@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-11",
+ "rule-digest": "fea139985385",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/EditionContext.cs#CheckDigitCapacity; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ScreenPictureDigitCapacity",
+ "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-11; conformance:cases/13.18.40-PICTURE/SR-13_18_40_3-35; conformance:cases/_unassigned/pb1687-report-entry-32-digits; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-11-2; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-11-3; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-11-4; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-11-legal",
+ "notes": "§2014:13.18.40.2 SR11. 1 to 31 digit positions: 31 accepted numeric and edited (SR-13_18_40_3-35 to be widened, and the placed control, which includes a floating string and P positions); 32 refused for a numeric item, an edited item, a report entry (pb1687), a floating string and P positions (placed cases, COBOL0801)."
+}

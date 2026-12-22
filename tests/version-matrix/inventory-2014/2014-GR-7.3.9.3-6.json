@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.9.3-6",
+ "rule-digest": "850767756e58",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateOperand; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs#StandardDecimalMode",
+ "test-ref": "conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/2002-GR-7_2_9_3-6; conformance:cases/7.3.11-DEFINE/GR-7_3_11_4-6; conformance:cases/_unassigned/pb1592_ct_arith_standard; conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/g2def01_arith_operand_value",
+ "notes": "§2014:7.3.9.3 GR6. The arithmetic expression is evaluated per §2014:7.3.5 and the name references the result: 2002-GR-7_2_9_3-6 and GR-7_3_11_4-6 (VAL IS 14); through DEFINE with 2014's arithmetic: g2def01_arith_operand_value (X1=9, X2=2, X3=100, against 0, 1, 99 at 2002; its 2014 expected output is drafts/ref-same-003/g2def01_arith_operand_value.2014.out); pb1592_ct_arith_standard shows it in a constant entry."
+}

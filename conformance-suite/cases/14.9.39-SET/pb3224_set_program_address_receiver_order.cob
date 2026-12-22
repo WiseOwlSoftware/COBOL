@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3224_set_program_address_receiver_order
-*> rules: [SR-14.9.39.3-22, GR-8.4.3.13.4-3]
-*> accept: [2002]
+*> rules: [SR-14.9.39.3-22, GR-8.4.3.13.4-3, 2014-FMT-14.9.35.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.39.3 SR22 over a receiving LIST - identifier-7 is written `{ identifier-7 } ...`, and the rule's

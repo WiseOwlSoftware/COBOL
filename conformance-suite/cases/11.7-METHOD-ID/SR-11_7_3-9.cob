@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-11_7_3-9
-      *> rules: [SR-11.7.3-9, GR-9.3.5.2-p1, GR-9.3.6-p1, SR-9.3.9-p3]
-      *> accept: {from: 2023}
+      *> rules: [SR-11.7.3-9, GR-9.3.5.2-p1, GR-9.3.6-p1, SR-9.3.9-p3,
+      *>    2014-SR-11.7.2-9]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:11.7.3 SR9 (METHOD-ID paragraph). An output test: the

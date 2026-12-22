@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: renames-thru-bit-area-not-byte-aligned
-      *> rules: [SR-13.18.45.3-10]
+      *> rules: [SR-13.18.45.3-10, 2014-SR-13.18.45.2-10]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.45.3 SR10: "The area described by data-name-2

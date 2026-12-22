@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_18_40_3-35
-      *> rules: [SR-13.18.40.3-35]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.40.3-35, 2014-SR-13.18.40.2-11]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.40.3 SR35 (PICTURE clause). An output test: the

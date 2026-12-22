@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb487-aligned-co-clause-rules
-*> rules: [SR-13.16.3-12, SR-13.16.3-18, SR-13.18.1.3-1]
+*> rules: [SR-13.16.3-12, SR-13.16.3-18, SR-13.18.1.3-1,
+*>    2014-SR-13.16.2-18]
 *> source-format: free
 *> portable: unverified
 *>---

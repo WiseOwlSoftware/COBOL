@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1238-report-fd-linage
-*> rules: [SR-13.4.5.3-5]
+*> rules: [SR-13.4.5.3-5, 2014-FMT-13.4.4.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_4_3_7_3-2
-      *> rules: [SR-8.4.3.7.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.4.3.7.3-2, 2014-FMT-14.9.35.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.7.3 SR2 (NULL object reference). An output test:

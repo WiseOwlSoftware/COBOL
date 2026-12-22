@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1221-column-are-singular
-      *> rules: [SR-13.18.14.3-4]
+      *> rules: [SR-13.18.14.3-4, 2014-SR-13.18.14.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

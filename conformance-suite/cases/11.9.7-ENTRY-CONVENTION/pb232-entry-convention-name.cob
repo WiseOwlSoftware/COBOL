@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: pb232-entry-convention-name
-*> rules: [GR-11.9.7.4-3, GR-14.9.4.4-10, DOC-A.1-64]
+*> rules: [GR-11.9.7.4-3, GR-14.9.4.4-10, DOC-A.1-64,
+*>    2014-GR-11.9.6.3-1, 2014-FMT-11.9.6.1, 2014-DOC-A.1-56,
+*>    2014-GR-11.9.6.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

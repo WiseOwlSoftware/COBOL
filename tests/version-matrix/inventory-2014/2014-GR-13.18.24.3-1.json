@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.24.3-1",
+ "rule-digest": "e511eaa9f8cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ExternalRecord",
+ "test-ref": "conformance:wiseowl/cases/13.16.22@2002-FORMAT-CLAUSE/format_external_representation; conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_character_numeric",
+ "notes": "§2014:13.18.24.3 GR1. Written records are in external media format (format_external_representation reads the file without FORMAT and shows text signs and digits; internal bytes would differ); the record area is internal (format_roundtrip_character_numeric)."
+}

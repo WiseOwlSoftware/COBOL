@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb64t6-picture-locale-constant-record
-*> rules: [SR-13.18.40.3-32]
+*> rules: [SR-13.18.40.3-32, 2014-SR-13.18.40.2-29]
 *> source-format: free
 *> portable: unverified
 *>---

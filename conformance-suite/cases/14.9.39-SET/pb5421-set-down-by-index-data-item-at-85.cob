@@ -6,7 +6,8 @@
       *>---
       *> kb/Work PB5421 - 1985 VI.6.23.3 SR3: "Identifier-3 must
       *>   reference an elementary numeric integer." IDX is a USAGE
-      *>   INDEX item, no integer. Expected: COBOL0900 at 85.
+      *>   INDEX item, no integer. No edition admits it, so the refusal
+      *>   is COBOL0844 (kb/Work PB7865).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5421ID.
        DATA DIVISION.

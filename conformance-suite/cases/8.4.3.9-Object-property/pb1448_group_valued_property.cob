@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: pb1448_group_valued_property
-*> rules: [GR-8.4.3.9.4-1, GR-8.4.3.9.4-2, GR-8.4.3.9.4-3, 2002-GR-8.4.2.9.3-3]
-*> accept: [2002]
+*> rules: [GR-8.4.3.9.4-1, GR-8.4.3.9.4-2, GR-8.4.3.9.4-3, 2002-GR-8.4.2.9.3-3,
+*>    2014-SR-8.4.2.9.2-5, 2014-GR-8.4.2.9.3-1, 2014-GR-8.4.2.9.3-2,
+*>    2014-GR-8.4.2.9.3-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1448 - an object property whose accessors describe a GROUP is a legal reference. ISO/IEC 1989:2023

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: format_records_not_variable_length
-*> rules: [SR-13.4.5.3-6, 2002-SR-13.3.4.2-5]
+*> rules: [SR-13.4.5.3-6, 2002-SR-13.3.4.2-5, 2014-SR-13.4.4.2-5]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified

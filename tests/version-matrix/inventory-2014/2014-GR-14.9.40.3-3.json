@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.40.3-3",
+ "rule-digest": "41260885871c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrespondingBinder.BindSubtractCorresponding; src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.Emit",
+ "test-ref": "conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/2002-GR-14_8_40_3-3-2; conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/2002-GR-14_8_40_3-3",
+ "notes": "Computing identifier-4 minus identifier-5 would change BX=20. The second sentence prints (operand-1 - operand-2), which contradicts the first sentence and §2014:14.9.40.3 GR5 (same results as separate SUBTRACT statements); the first sentence governs (kb/Work PB228). Arms: corresponding subtract: 2002-GR-14_8_40_3-3-2; standard arithmetic: 2002-GR-14_8_40_3-3."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.3.3-6",
+ "rule-digest": "99bc8cf64bb4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStates",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/pb1357_replace_also_last",
+ "notes": "§2014:7.2.3.3 GR6. Arms: a) ALSO with none active activates and ignores ALSO ([AAX2-]); b) LAST OFF with none active does nothing ([X1-X2-]). Passes at --std 2014."
+}

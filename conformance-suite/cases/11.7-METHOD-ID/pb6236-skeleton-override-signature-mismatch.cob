@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6236-skeleton-override-signature-mismatch
-      *> rules: [SR-11.7.3-9]
+      *> rules: [SR-11.7.3-9, 2014-SR-11.7.2-9]
       *> source-format: fixed
       *> portable: unverified
       *>---

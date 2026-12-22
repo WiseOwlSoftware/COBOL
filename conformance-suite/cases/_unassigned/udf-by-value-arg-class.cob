@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: udf-by-value-arg-class
-*> rules: []
+*> rules: [2014-SR-8.4.2.2.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

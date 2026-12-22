@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb850_edited_refmod_program_name
-*> rules: [SR-8.4.3.13.3-1]
-*> accept: [2002]
+*> rules: [SR-8.4.3.13.3-1, 2014-GR-8.4.2.3.3-2, 2014-GR-8.4.2.3.3-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 1989:2023 8.4.3.13.3 SR1: the program-address-identifier's

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: delete-record-sequential-org
-*> rules: [SR-14.9.10.3-1]
+*> rules: [SR-14.9.10.3-1, 2014-SR-14.9.9.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

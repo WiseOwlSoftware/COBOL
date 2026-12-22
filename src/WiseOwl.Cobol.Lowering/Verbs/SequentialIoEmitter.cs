@@ -127,7 +127,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             {
                 if (notNormalLabel is not { } label) return;
                 body.Add(b.Commented(b.If(b.Call(RuntimeRefs.DispatchResult.TerminatesSortMerge, null, b.Load(b.LocalAt(result))), b.Block(b.Goto(label))),
-                    "the procedure did not complete normally (§2023:14.6.13.1.2 #1) — the SORT/MERGE statement ends (§2023:14.9.33.4 GR2 a) 1.; §2023:14.9.24.4 GR7, GR12)"));
+                    "the procedure did not complete normally (§2023:14.6.13.1.2 GR1) — the SORT/MERGE statement ends (§2023:14.9.33.4 GR2 a) 1.; §2023:14.9.24.4 GR7, GR12)"));
             }
             EmitExpr Is(Local result, int value) => b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(result)), b.Constant(Int, value));
             if (ec.IoMaskFor(file) is not 0 and var mask)

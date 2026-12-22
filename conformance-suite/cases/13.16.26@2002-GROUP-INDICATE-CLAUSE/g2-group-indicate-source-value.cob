@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-group-indicate-source-value
-      *> rules: [2002-SR-13.16.26.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.26.2-1, 2014-GR-13.18.28.3-1,
+      *>    2014-SR-13.18.28.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

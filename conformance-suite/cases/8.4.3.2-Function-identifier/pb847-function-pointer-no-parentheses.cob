@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb847-function-pointer-no-parentheses
-*> rules: [SR-8.4.3.2.3-5]
+*> rules: [SR-8.4.3.2.3-5, 2014-FMT-8.4.2.2.1, 2014-SR-8.4.2.2.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,8 +2,10 @@
       *> id: FMT-14_7_4_2
       *> rules: [FMT-14.7.4.2, SR-8.10-T1.8, SR-8.10-T2.26,
       *>    SR-8.10-T2.27, SR-8.10-T2.28, SR-8.10-T3.25, SR-8.10-T3.26,
-      *>    SR-8.10-T3.27]
-      *> accept: {from: 2023}
+      *>    SR-8.10-T3.27, 2014-SR-8.10-T1.45, 2014-SR-8.10-T1.46,
+      *>    2014-SR-8.10-T1.71, 2014-SR-8.10-T1.72, 2014-SR-8.10-T1.73,
+      *>    2014-FMT-14.7.3.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.7.4.2 (ROUNDED phrase). An output test: the program

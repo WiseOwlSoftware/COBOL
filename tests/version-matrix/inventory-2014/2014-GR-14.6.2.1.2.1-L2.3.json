@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.2.1.2.1-L2.3",
+ "rule-digest": "24602a1521c2",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "notes": "§2014:14.6.2.1.2.1 rule 3 of the second list. Screen items exist only in the screen section, part of the optional screen handling module (§2014:A.4.1) that docs/conformance does not claim; the SCREEN SECTION is refused at --std 2014 with COBOL1560, the case's one violation, so no screen item has attributes to set."
+}

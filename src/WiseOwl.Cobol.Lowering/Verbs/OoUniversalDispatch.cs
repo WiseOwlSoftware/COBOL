@@ -22,19 +22,22 @@ internal sealed partial class OoEmitter
     private static readonly EmitType NullableInvokeArg = new NullableType(RuntimeRefs.Types.CobolInvokeArg);
     private static readonly EmitType NullableText = new NullableType(Str);
 
-    /// <summary>The class's <c>__CobolInvoke</c> override and the descriptions it reads (D10/D-U2/D-U4): a switch over the methods this type DECLARES that are NOT overrides (an
-    /// override needs no case — the BASE class's case calls <c>this.M(…)</c> and C# virtual dispatch delivers the override; 0829 guarantees identical descriptions), keyed by each
-    /// method's EXTERNALIZED name (<see cref="OoMethodSymbol.DispatchKey"/>), and a method that is absent or does not MATCH falls out of the switch into
-    /// <c>base.__CobolInvoke</c> — the chain IS §2023:9.3.6 resolution order, and the CobolObject root raises EC-OO-METHOD (§2023:9.3.6 6); GR7 b)). Each case asks the run-time
+    /// <summary>The class's <c>__CobolInvoke</c> override and the descriptions it reads (D10/D-U2/D-U4): a switch over the names this type answers
+    /// (<see cref="UniversalCasesOf"/>), keyed by each
+    /// method's EXTERNALIZED name (<see cref="OoMethodSymbol.DispatchKey"/>), each section asking the methods of the name in the order §2023:9.3.6 inspects their classes. A name
+    /// that is absent, or whose methods do not MATCH, falls out of the switch into
+    /// <c>base.__CobolInvoke</c>, the inherited class's search, and the CobolObject root raises EC-OO-METHOD (§2023:9.3.6 6); GR7 b)). Every argument of a universal INVOKE is passed
+    /// by reference (§2023:14.9.23.3 SR6) and so is an exact match, so the first method that matches is the one resolution binds (<see cref="MethodRoster.Resolve"/>). Each case asks the run-time
     /// relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>) of the caller's <see cref="ActivationDescription"/>s and the
     /// method's, which are <c>static readonly</c> fields of the type (<see cref="CobolInvokeCase"/>). Box forms are CANONICAL BY DESCRIPTION (D-U6a — never by either side's
     /// StoreAsImage): a string-carried item → string; a zoned numeric → its display IMAGE string (bridged by the FormatDisplay/StoreDisplay overload pair); another numeric → the
-    /// native value; an object reference → the reference; a variable-length group → its carrier; a strong group with no image → its leaf vector. A type declaring zero
-    /// non-override methods declares no override.</summary>
+    /// native value; an object reference → the reference; a variable-length group → its carrier; a strong group with no image → its leaf vector. A type that answers no name
+    /// declares no override.</summary>
     private ImmutableArray<EmitMember> CobolInvokeMembers(ModuleType self, string cobolName, IReadOnlyList<OoMethodSymbol> roster)
     {
-        var cases = roster.Where(m => !Overrides(m)).ToList();
-        if (cases.Count == 0) return [];
+        var names = UniversalCasesOf(roster);
+        if (names.Count == 0) return [];
+        var cases = names.SelectMany(n => n).ToList();
         // the unit's builder, whose places (a numeric formal's profile) the conversions read
         var b = Ctx.Tree!.Builder;
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
@@ -57,12 +60,25 @@ internal sealed partial class OoEmitter
         var args = b.NewLocal("__a", InvokeArgs);
         var ret = b.NewLocal("__ret", NullableInvokeArg);
         var next = b.NewLabel("__inherited");
-        var invocation = new UniversalInvocation(b, self, b.Load(b.LocalAt(args)), b.Load(b.LocalAt(ret)), next);
         var sections = ImmutableArray.CreateBuilder<StringSwitchSection>();
-        for (int c = 0; c < cases.Count; c++)
+        int asked = 0;
+        foreach (var methods in names)
+        {
+            var section = ImmutableArray.CreateBuilder<EmitStmt>();
+            for (int i = 0; i < methods.Count; i++, asked++)
+            {
+                // a method that does not match hands the search to the next one of the name, the last to the inherited class
+                var otherwise = i == methods.Count - 1 ? next : b.NewLabel($"__next{asked}");
+                var invocation = new UniversalInvocation(b, self, b.Load(b.LocalAt(args)), b.Load(b.LocalAt(ret)), otherwise);
+                var arm = CobolInvokeCase(invocation, cobolName, methods[i], asked);
+                if (methods.Count == 1) section.AddRange(arm);
+                else section.Add(b.Block(arm));
+                if (i < methods.Count - 1) section.Add(b.Label(otherwise));
+            }
             // ⛔ THE CASE LABEL IS THE METHOD'S DISPATCH KEY: §2023:8.3.2.2 1) maps a universal INVOKE's method-name "to the externalized name of the method to be invoked", which is
             // the roster key the TYPED path resolves by — never the declared METHOD-ID word, which an AS phrase replaces.
-            sections.Add(b.Stamp(new StringSwitchSection([b.Stamp(new ConstantCase(b.Constant(Str, cases[c].DispatchKey)))], b.Block(CobolInvokeCase(invocation, cobolName, cases[c], c)))));
+            sections.Add(b.Stamp(new StringSwitchSection([b.Stamp(new ConstantCase(b.Constant(Str, methods[0].DispatchKey)))], b.Block(section.ToImmutable()))));
+        }
         var overridden = RuntimeRefs.CobolObject.__CobolInvoke;
         var body = ImmutableArray.Create<EmitStmt>(
             b.StringSwitch(b.Load(b.LocalAt(name)), sections.ToImmutable()),
@@ -78,6 +94,12 @@ internal sealed partial class OoEmitter
             with { Slot = MethodSlot.Override, Overridden = overridden });
         return members.ToImmutable();
     }
+
+    /// <summary>The methods the switch of the type being rendered asks, one list per name, each in the order §2023:9.3.6 inspects them: for a class's own type what the binder
+    /// recorded (<see cref="OoClassSymbol.UniversalSearches"/>); for a copy of a superclass, whose objects' own type answers first, the methods that override nothing there.</summary>
+    private IReadOnlyList<IReadOnlyList<OoMethodSymbol>> UniversalCasesOf(IReadOnlyList<OoMethodSymbol> roster) =>
+        _frame is { Position: 0 } f ? [.. f.Stack.UniversalSearches.Where(s => s.Factory == f.Factory).Select(s => s.Methods)]
+            : [.. roster.Where(m => !Overrides(m)).Select(m => (IReadOnlyList<OoMethodSymbol>)[m])];
 
     /// <summary>What every arm of one <c>__CobolInvoke</c> reads: its builder, the type, the invocation's arguments (<c>__a</c>) and receiving item (<c>__ret</c>), and the label
     /// after the switch, where a method that does not match hands the search to the inherited class.</summary>
@@ -264,7 +286,13 @@ internal sealed partial class OoEmitter
             callArgs.Add(b.Conditional(b.Load(b.LocalAt(omitted)), b.Constant(new NullableType(RuntimeRefs.Types.CellPointer), null), b.Call(RuntimeRefs.CobolInvokeArg.get_Area, u.Arg(i))));
             callArgs.Add(b.Load(b.LocalAt(omitted)));
         }
-        var call = b.Call(MethodRefOf(u.Self, m.ClrName, m), b.Load(b.ThisAt(u.Self)), callArgs.ToImmutable());
+        if (m.TakesInvocation) callArgs.Add(NoInvocation(b));   // bound here
+        // The method on this object: by C# dispatch of its name, which runs the object's override, or its own body where another method of the name stands above it.
+        // A copy, and a class for its own method, asks what the type itself declares.
+        var definition = _frame is { Position: 0 } f && !ReferenceEquals(f.Stack, m.Owner) ? MethodRefOf(DeclaringTypeOf(f.Stack, m), m.ClrName, m) : MethodRefOf(u.Self, m.ClrName, m);
+        var call = _frame is { Position: 0 } at && !ReferenceEquals(at.Stack.SelfCallReach(0, m.RosterKey, m.IsFactory), m)
+            ? SuperCall(b, u.Self, m, definition, entry: false, callArgs.ToImmutable())
+            : b.Call(definition, b.Load(b.ThisAt(u.Self)), callArgs.ToImmutable());
         if (returning is null) arm.Add(b.Do(call));
         else
         {

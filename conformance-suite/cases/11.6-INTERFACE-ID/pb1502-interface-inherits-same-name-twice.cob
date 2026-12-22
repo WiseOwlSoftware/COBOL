@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1502-interface-inherits-same-name-twice
-*> rules: [SR-11.6.3-6]
+*> rules: [SR-11.6.3-6, 2014-SR-11.6.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

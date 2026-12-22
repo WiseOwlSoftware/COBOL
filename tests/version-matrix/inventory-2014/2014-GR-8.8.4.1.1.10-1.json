@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.10-1",
+ "rule-digest": "25ee5c3b9707",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FieldOperand; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#NumericRelationalNode",
+ "test-ref": "conformance:cases/8.8.4.2.13-Comparisons-involving-index-names-or-index/l1c32_index_name_relation; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_13-1",
+ "notes": "§2014:8.8.4.1.1.10 GR1: same words. Arm: occurrence numbers are compared; l1c32_index_name_relation X-1 (two tables with element sizes 4 and 8, both at occurrence 3) turns F if displacements were compared."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.7-4",
+ "rule-digest": "5909d2c90c7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PreflightNewLock; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#LockRecord",
+ "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/pb338_read_lock_limit_position",
+ "notes": "§2014:9.1.12.7 GR4: R-16, I-16 and X-16=54 would read 00 without the connector ceiling. Arms: one rule, shown on relative sequential, indexed sequential and relative random READ."
+}

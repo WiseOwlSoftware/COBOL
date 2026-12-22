@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c32_subscript_qualified_names
-      *> rules: [SR-8.4.2.3.3-1]
-      *> accept: [85, 2002]
+      *> rules: [SR-8.4.2.3.3-1, 2014-SR-8.4.1.2.2-1,
+      *>    2014-SR-8.4.1.2.2-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.4.2.3.3 SR1 — the subscripted name is an ordinary qualified name (§2023:8.4.2.2)

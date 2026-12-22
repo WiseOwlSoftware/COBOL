@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.2-1",
+ "rule-digest": "3a65d05eb856",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#booleanFactor",
+ "test-ref": "conformance:cases/8.8@2014-Expressions/2014-SR-8_8_2-1; conformance:cases/8.8-Expressions/SR-8_8_2-1; conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-1; conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-2-legal",
+ "notes": "§2014:8.8.2 SR1. Accepted starts: ( (2002-SR-8_8_2-2-legal XOR-OK), boolean identifier (AND-OK), boolean literal (SR-8_8_2-1 line R3), B-NOT (line R1). A leading binary operator refused: 2002-SR-8_8_2-1. A non-boolean item first refused: the placed refusal (COBOL1511)."
+}

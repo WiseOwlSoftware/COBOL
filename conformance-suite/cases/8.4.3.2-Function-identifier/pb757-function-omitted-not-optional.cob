@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb757-function-omitted-not-optional
-*> rules: [SR-8.4.3.2.3-9, GR-14.2.3-3]
+*> rules: [SR-8.4.3.2.3-9, GR-14.2.3-3, 2014-SR-8.4.2.2.2-9,
+*>    2014-GR-14.2.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_pb5856
-      *> rules: [1985-GR-VI.6.5.4-4]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.6.5.4-4, 2014-DOC-A.1-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *> stdin: g85_pb5856.in

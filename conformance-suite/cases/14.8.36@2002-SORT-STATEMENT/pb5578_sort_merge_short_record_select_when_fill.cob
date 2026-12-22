@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb5578_sort_merge_short_record_select_when_fill
-*> rules: [2002-GR-14.8.36.3-6, 2002-GR-14.8.36.3-15, 2002-GR-14.8.23.3-2, 2002-GR-14.8.23.3-13]
-*> accept: [2002]
+*> rules: [2002-GR-14.8.36.3-6, 2002-GR-14.8.36.3-15, 2002-GR-14.8.23.3-2, 2002-GR-14.8.23.3-13,
+*>    2014-FMT-13.4.5.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

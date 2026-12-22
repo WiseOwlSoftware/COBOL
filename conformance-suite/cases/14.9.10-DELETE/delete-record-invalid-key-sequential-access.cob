@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: delete-record-invalid-key-sequential-access
-      *> rules: [SR-14.9.10.3-2]
+      *> rules: [SR-14.9.10.3-2, 2014-SR-14.9.9.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

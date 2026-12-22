@@ -6,10 +6,8 @@
       *>---
       *> kb/Work PB5647 - the bare CURRENCY SIGN form with LATIN SMALL LETTER LONG S (U+017F). §1985:VI.4.5.4 GR11
       *> excludes the uppercase letters A, B, C, D, P, R, S, V, X, Z and the lowercase letters a through z (cite.py
-      *> --check "§1985:VI.4.5.4 GR11" with that quotation); §2002:12.2.6.2 SR19 excludes the letters "or their lowercase
-      *> equivalents". U+017F is neither a basic letter nor one of a through z, so it is a legal symbol in both editions,
-      *> and in a PICTURE it is the symbol, not the sign symbol S. From 2014 it is refused
-      *> (l1c06-currency-long-s-prohibited).
+      *> --check "§1985:VI.4.5.4 GR11" with that quotation). U+017F is neither, so it is a legal symbol, and in a PICTURE it
+      *> is the symbol, not the sign symbol S. It is one from 2002 too (pb7765_currency_extended_letter_case).
       *> Expected, derived from the picture: PIC ſſ9.99 is a floating insertion string, the currency string is the
       *> symbol itself, so 12.5 shows as ſ12.50.
        IDENTIFICATION DIVISION.

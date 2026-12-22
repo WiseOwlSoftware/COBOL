@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.29.2-2",
+ "rule-digest": "e711f2d82424",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceGroup",
+ "test-ref": "conformance:cases/13.18.29@2014-GROUP-USAGE-clause/2014-SR-13_18_29_2-2; conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/g2-gu-ws-bit-subject-usage; conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/g2-gu-ws-bit-nonboolean-sub; conformance:cases/13.18.29-GROUP-USAGE/pb79-group-usage-subordinate-conflict; conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/2002-GR-13_16_27_3-1; conformance:cases/13.18.29@2014-GROUP-USAGE-clause/2014-SR-13_18_29_2-2-2",
+ "notes": "§2014:13.18.29.2 SR2. Explicit USAGE on the subject refused (g2-gu-ws-bit-subject-usage), a non-boolean subordinate (g2-gu-ws-bit-nonboolean-sub), a conflicting subordinate group (pb79-group-usage-subordinate-conflict) and a boolean subordinate of USAGE DISPLAY (placed); USAGE BIT implied by the clause (2002-GR-13_16_27_3-1) and implied from an enclosing group (placed) accepted."
+}

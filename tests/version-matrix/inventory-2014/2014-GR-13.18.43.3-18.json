@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.43.3-18",
+ "rule-digest": "80be0e22cd8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#FileModel.VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#FileModel.VaryMax",
+ "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_format3_variable; conformance:cases/13.18.43-RECORD/GR-13_18_43_4-18; conformance:cases/13.18.43-RECORD/pb5197_record_contains_range_binds_2002",
+ "notes": "§2014:13.18.43.3 GR18. Arms: integer-4 and integer-5 bound the record (pb5197 writes of 2 and 6 bytes under 3 TO 5 are 44); each record is written at its own description's size (l1c23 L= 5 / L=10)."
+}

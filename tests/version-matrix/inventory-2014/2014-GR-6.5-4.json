@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.5-4",
+ "rule-digest": "01f1b4b2b883",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Scan; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ScanProgramText",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-4; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed; conformance:cases/6-Reference-format/pb1359_floating_continuation_free; conformance:cases/6-Reference-format/GR-6_5-4",
+ "notes": "§2014:6.5 item 4. Fixed and free: a retained indicator would appear in, or break, the continued literals."
+}

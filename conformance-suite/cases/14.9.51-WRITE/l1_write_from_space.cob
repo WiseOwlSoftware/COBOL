@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_write_from_space
-*> rules: [GR-14.9.51.4-6]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.51.4-6, 2014-GR-14.9.47.3-3]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO §2023:14.9.51.4 GR6 — WRITE record-name-1 FROM SPACE: one alphanumeric space, moved to an alphanumeric and a national record

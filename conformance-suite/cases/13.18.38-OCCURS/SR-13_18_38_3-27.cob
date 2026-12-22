@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-13_18_38_3-27
-      *> rules: [SR-13.18.38.3-27]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.38.3-27, 2014-FMT-13.18.38.1,
+      *>    2014-SR-13.18.38.2-27]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.38.3 SR27 (OCCURS clause). An output test: the

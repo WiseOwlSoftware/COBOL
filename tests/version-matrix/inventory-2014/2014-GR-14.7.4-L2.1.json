@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.4-L2.1",
+ "rule-digest": "603c3e7cebb9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#GuardedStore; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Divide",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-L2_1; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-4",
+ "notes": "§2014:14.7.4 (phrase specified) rule 1. A zero divide leaves both GIVING resultants unchanged; an intermediate out of range leaves X at 0 although the final value would fit."
+}

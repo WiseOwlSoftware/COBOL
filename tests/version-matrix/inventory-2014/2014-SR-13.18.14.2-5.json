@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.14.2-5",
+ "rule-digest": "f39dc0001def",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportColumnClause",
+ "test-ref": "conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-5; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-SR-13_16_14_2-5-2; conformance:cases/13.18.14-COLUMN/pb1221_report_keyword_prefixes; conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-5-2",
+ "notes": "§2014:13.18.14.2 SR5. IS accepted after the singular spellings (pb1221_report_keyword_prefixes); refused after COLUMNS (2002-SR-13_16_14_2-5-2), COLS and NUMBERS (the placed programs)."
+}

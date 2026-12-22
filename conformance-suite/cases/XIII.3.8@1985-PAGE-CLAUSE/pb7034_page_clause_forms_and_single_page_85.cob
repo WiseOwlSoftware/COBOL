@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb7034_page_clause_forms_and_single_page_85
       *> rules: [1985-FMT-XIII.3.8.2, 1985-SR-XIII.3.8.3-2,
-      *>     1985-SR-XIII.3.8.3-9, 1985-GR-XIII.3.8.4-3]
-      *> accept: [85]
+      *>     1985-SR-XIII.3.8.3-9, 1985-GR-XIII.3.8.4-3,
+      *>    2014-GR-13.18.39.3-2]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> clause XIII.3.8.3 SR2 - integer-1 of PAGE has three digits at

@@ -24,11 +24,14 @@ using WiseOwl.Cobol.Runtime;
 /// that same external data item in each case"; §2002:12.3.4.3 GR1i; §2023:12.4.5.3 GR1h.</item>
 /// <item><b>The PADDING CHARACTER item</b> (COBOL1624, COBOL-85 and COBOL-2002, where the clause exists): §1985:VII.2.7.4
 /// GR6 "If data-name-1 is specified, it must reference an external data item"; §2002:12.3.4.3 GR1h.</item>
-/// <item><b>The LINAGE items</b> (COBOL1624, COBOL-85): §1985:VII.3.7.4 GR11c "The same corresponding external data items referenced
-/// by data-name-1, data-name-2, data-name-3, and data-name-4", an error as the PADDING screen's.</item>
+/// <item><b>The LINAGE items</b> (COBOL1624, COBOL-85, COBOL-2002 and COBOL-2014): §1985:VII.3.7.4 GR11c "The same corresponding external data items referenced
+/// by data-name-1, data-name-2, data-name-3, and data-name-4", §2002:13.3.4.3 GR2c.2 and §2014:13.4.4.3 GR2c.2 "the same corresponding external data
+/// items", an error as the PADDING screen's.</item>
+/// <item><b>The file description entries</b> (COBOL6847, every edition): the clauses' own rules at COBOL-85, the entry's from COBOL-2002
+/// (<see cref="FileDescriptionIdentity"/>).</item>
 /// <item><b>The FILE STATUS and LINAGE items</b> (COBOL1624, COBOL1573, COBOL-2023): §2023:14.8.4.2 and §2023:12.4.5.3 GR1
-/// i), which Annex E.2 items 9 and 12 name as new in 2023; for LINAGE that is not so: 1985 states it (the item above), and
-/// §2002:13.3.4.3 GR2c.2 and §2014:13.4.4.3 GR2c.2 carry it unscreened while those editions wait. Its severity follows the removal policy (an error
+/// i), which Annex E.2 items 9 and 12 name as new in 2023; for LINAGE that is not so: the earlier texts state it (the item above).
+/// Its severity follows the removal policy (an error
 /// under strict, a warning under --permissive), the contract the continuity witnesses need: an 85 NIST program that
 /// violates the new rule (IC227A, two differently-named non-external FILE STATUS items) still compiles under permissive.</item>
 /// </list>
@@ -93,10 +96,9 @@ internal static class ExternalFileConnectorRules
                 if (f.Padding is { DataName: { } pad, Item: not null } p && p.Item.ExternalItemIdentity(p.Occurrence) is null)
                     NotExternal(edition, externalName, p.At, "PADDING CHARACTER", pad.Name,
                         DiagnosticSeverity.Error, edition.Edition.CiteRuleRemoved2014("§1985:VII.2.7.4 GR6", "§2002:12.3.4.3 GR1h", "§2014:E.2 item 19"));
-                // The 1985 text has the rule too (§1985:VII.3.7.4 GR11c), an error as the PADDING screen above is. The
-                // 2002 and 2014 texts carry it (§2002:13.3.4.3 GR2c.2, §2014:13.4.4.3 GR2c.2) and neither is screened here: 2002 is frozen
-                // and 2014 waits for the other editions.
-                if ((is2023 || edition.DialectLevel < 2002) && f.Linage is { } lin)
+                // Every text has the rule (§1985:VII.3.7.4 GR11c, §2002:13.3.4.3 GR2c.2, §2014:13.4.4.3 GR2c.2), an error as the PADDING screen
+                // above is; 2023 states it of the run unit's elements too (§2023:14.8.4.2).
+                if (f.Linage is { } lin)
                     foreach (var op in lin.Operands)
                         if (op.DataName is { } opName && op.Item is { } linageItem && linageItem.ExternalItemIdentity(op.Occurrence) is null)   // literal operands are exempt
                             NotExternal(edition, externalName, f.ClauseOrEntryAt(op.At), "LINAGE", opName.Name,
@@ -160,8 +162,10 @@ internal static class ExternalFileConnectorRules
                             "§2023:12.4.5.3 GR1", y2002: "§2002:12.3.4.3 GR1",
                             y2014: "§2014:12.4.4.3 GR1") + ")");
             }
-            if (edition.DialectLevel < 2002) CheckFileDescriptions(edition, externalName, conns);
-            else CheckFormat(edition, externalName, conns);
+            CheckFileDescriptions(edition, externalName, conns);
+            if (edition.DialectLevel < 2002) continue;
+            CheckRecordSizes(edition, externalName, conns);
+            CheckFormat(edition, externalName, conns);
         }
     }
 
@@ -188,14 +192,42 @@ internal static class ExternalFileConnectorRules
             kinds is null ? "none" : "FORMAT " + string.Join(" ", kinds.Value.ToString().Split(", ").Select(k => k.ToUpperInvariant()));
     }
 
-    /// <summary>The X3.23-1985 agreement rules of the file DESCRIPTION entries (<see cref="FileDescriptionIdentity"/>), asked in the same pass
+    /// <summary>The later editions' rule of the sizes (§2002:13.3.4.3 GR2d, §2014:13.4.4.3 GR2d, §2023:13.4.5.4 GR2d): "All file description entries shall have
+    /// the same smallest and largest record size", whether an entry's RECORD clause states them or its record descriptions do (§2023:13.18.43.4 GR5, GR9, GR10).
+    /// Reported at the first entry that differs from the first describer's. Two entries whose records of one name differ in size break the external
+    /// record's own rule, which reports it (<see cref="ExternalRecordDescriptionRules"/> below COBOL-2023, EC-EXTERNAL-FORMAT-CONFLICT from it).</summary>
+    private static void CheckRecordSizes(EditionContext edition, string externalName, List<FileModel> conns)
+    {
+        var sized = conns.Select(f => (File: f, Sizes: FileDescriptionIdentity.RecordSizes(f))).Where(p => p.Sizes is not null).ToList();
+        foreach (var (f, sizes) in sized.Skip(1))
+        {
+            var first = sized[0];
+            if (sizes == first.Sizes || DisagreeInARecord(first.File, f)) continue;
+            using (edition.At(f.RecordClause is { } clause ? f.ClauseOrEntryAt(clause.At) : f.EntryAt))
+                edition.Error(DiagnosticCatalog.ExternalFileEntryDisagreement,
+                    $"external file '{externalName}': the records of this file description entry are {Shown(sizes!.Value)} and those of the first one in the run "
+                    + $"unit that describes the file connector are {Shown(first.Sizes!.Value)} — the entries of an external file connector have the same smallest and "
+                    + $"largest record size ({edition.Edition.CiteRule("", "§2023:13.4.5.4 GR2d", y2002: "§2002:13.3.4.3 GR2d", y2014: "§2014:13.4.4.3 GR2d")})");
+            return;   // one report per connector: the first entry that differs
+        }
+
+        static string Shown((int Min, int Max) s) => s.Min == s.Max ? $"{s.Max} bytes" : $"{s.Min} to {s.Max} bytes";
+        static bool DisagreeInARecord(FileModel a, FileModel b) =>
+            (from x in a.WrittenRecords
+             from y in b.WrittenRecords
+             where x.CobolName is not null && y.CobolName is not null && CobolNames.Comparer.Equals(x.CobolName, y.CobolName)
+             select RecordLayout.MaxRecordSize(x) != RecordLayout.MaxRecordSize(y)).Any(differs => differs);
+    }
+
+    /// <summary>The agreement rules of the file DESCRIPTION entries (<see cref="FileDescriptionIdentity"/>: X3.23-1985's, one per clause, or the later
+    /// editions' own rule of the entry), asked in the same pass
     /// as the file control entries' and reported the same way (COBOL6847), at the clause the entry writes. Each rule compares the clauses the entries WRITE:
     /// an entry is compared with the first entry of the run unit that writes the clause. A rule whose entries must all write the clause once one does
     /// (<see cref="FileDescriptionIdentity.Rule.AbsentCite"/>: LINAGE, REPORT) also reports, at its file description entry, every entry that writes none
     /// while another writes one, wherever the two stand in the group.</summary>
     private static void CheckFileDescriptions(EditionContext edition, string externalName, List<FileModel> conns)
     {
-        foreach (var rule in FileDescriptionIdentity.Rules)
+        foreach (var rule in edition.DialectLevel < 2002 ? FileDescriptionIdentity.Rules : FileDescriptionIdentity.LaterRules(edition.Edition))
         {
             FdClauseValue? reference = null;
             var writer = rule.AbsentCite is null ? null : conns.Select(f => FileDescriptionIdentity.Of(f, rule)).FirstOrDefault(v => v is not null);

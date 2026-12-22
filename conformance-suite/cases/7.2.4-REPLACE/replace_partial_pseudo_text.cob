@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: replace_partial_pseudo_text
-*> rules: [GR-7.2.4.4-3]
-*> accept: [2002]
+*> rules: [GR-7.2.4.4-3, 2014-GR-7.2.3.3-3, 2014-SR-7.2.3.2-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

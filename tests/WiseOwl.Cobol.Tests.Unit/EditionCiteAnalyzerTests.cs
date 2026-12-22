@@ -197,6 +197,23 @@ public sealed class EditionCiteAnalyzerTests
             .Select(m => m.StartsWith("#error: '", StringComparison.Ordinal) ? m["#error: '".Length..^1] : m)];
     }
 
+    /// <summary>The run time's decider (<c>IsoCitations</c>, by metadata name) chooses its messages' citations by edition in its own file;
+    /// a type of the same simple name elsewhere is no decider, and neither is a choice made outside the decider's file.</summary>
+    [Fact]
+    public void TheRunTimesDecider_IsExemptInItsOwnFileOnly()
+    {
+        static string Citations(string space) => $$"""
+            namespace {{space}}
+            {
+                public static class IsoCitations { public static string Choose(WiseOwl.Cobol.Editions.EditionInfo e) => e.Year < 2002 ? "ISO §1985:VI" : "ISO §2023:8"; }
+            }
+            """;
+        const string site = """class C { string A(WiseOwl.Cobol.Editions.EditionInfo e) => e.Year < 2002 ? "ISO §1985:VI" : "ISO §2023:8"; }""";
+        Assert.Equal(["other.cs:3: WOCA0001 conditional expression", "site.cs:1: WOCA0001 conditional expression"],
+            Analyze([], ("EditionInfo.cs", Decider), ("IsoCitations.cs", Citations("WiseOwl.Cobol.Runtime.Exceptions")),
+                ("other.cs", Citations("Elsewhere")), ("site.cs", site)));
+    }
+
     /// <summary>⛔ AN ALIAS THROUGH ANOTHER SYMBOL OF THE SAME MEMBER: an extension method read as an
     /// extension (a reduced symbol) and as a static call, and a member of a constructed generic type, are each the declared member.</summary>
     [Fact]

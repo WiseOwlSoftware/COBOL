@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c02_call_convention_default
-      *> rules: [GR-7.3.9.3-1]
-      *> accept: [2002]
+      *> rules: [GR-7.3.9.3-1, 2014-GR-7.3.8.2-1,
+      *>    2014-GR-8.3.1.1.1-L5.2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:7.3.9.3 GR1 — with no CALL-CONVENTION directive the

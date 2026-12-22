@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-7_2_2_5-2
-      *> rules: [GR-7.2.2.5-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.2.2.5-2, 2014-GR-7.2.1.4-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.2.2.5 GR2 (Text manipulation elements). An output test:

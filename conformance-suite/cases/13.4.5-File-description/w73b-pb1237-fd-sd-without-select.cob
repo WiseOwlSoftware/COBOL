@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w73b-pb1237-fd-sd-without-select
-      *> rules: [SR-13.4.5.3-1, SR-13.4.6.3-1]
+      *> rules: [SR-13.4.5.3-1, SR-13.4.6.3-1, 2014-SR-13.4.5.2-1,
+      *>    2014-SR-13.4.4.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

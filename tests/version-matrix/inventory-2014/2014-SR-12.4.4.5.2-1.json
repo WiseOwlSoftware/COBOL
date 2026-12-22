@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.5.2-1",
+ "rule-digest": "49fef9b0e657",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ClauseDataName; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.4.4.5@2014-ALTERNATE-RECORD-KEY-clause/2014-SR-12_4_4_5_2-1; conformance:cases/12.4.4.5@2014-ALTERNATE-RECORD-KEY-clause/2014-SR-12_4_4_5_2-1-2",
+ "notes": "§2014:12.4.4.5.2 SR1 \"Data-name-1 and data-name-2 shall not be subscripted\". data-name-1 subscripted refused (placed, COBOL2024); data-name-2 subscripted refused (placed, COBOL2024); the control runs."
+}

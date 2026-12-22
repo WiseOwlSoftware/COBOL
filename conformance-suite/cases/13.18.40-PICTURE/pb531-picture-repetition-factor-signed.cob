@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb531-picture-repetition-factor-signed
-*> rules: [SR-13.18.40.3-6]
+*> rules: [SR-13.18.40.3-6, 2014-SR-13.18.40.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

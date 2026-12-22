@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-9",
+ "rule-digest": "90163df3235b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindStandardCompare",
+ "test-ref": "conformance:cases/12.3.6@2014-SPECIAL-NAMES-paragraph/2014-SR-12_3_6_2-9",
+ "notes": "§2014:12.3.6.2 SR9. A MOVE of the ordering name is refused (COBOL1639), STANDARD-COMPARE accepts it: the control. LOCALE-COMPARE, SET and PROGRAM COLLATING SEQUENCE uses: probe only."
+}

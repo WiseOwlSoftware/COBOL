@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.1-p2",
+ "rule-digest": "ca64569b4988",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages",
+ "test-ref": "conformance:cases/7.1@2014-General/2014-GR-7_1-T1_10-flag-native-stage; conformance:cases/7.1@2014-General/2014-GR-7_1-T1_8-flag-02-stage",
+ "notes": "§2014:7.1 p2. Text manipulation then compilation: each case's flagged statement exists only after REPLACE, and the compilation-stage FLAG directive flags it (COBOL7391 and COBOL1620 seen at --std 2014); a single-stage or reversed pipeline loses the warning and the case fails."
+}

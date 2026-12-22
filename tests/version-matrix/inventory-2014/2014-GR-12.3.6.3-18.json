@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.6.3-18",
+ "rule-digest": "c5c6dbcf6f3e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DynamicLengthStructure.cs#PrefixedMaximum; src/WiseOwl.Cobol.Compiler/Binding/Model/DynamicLengthStructure.cs#PrefixBytes; src/WiseOwl.Cobol.Runtime/Values/CobolDynStructure.cs#Frame",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure; conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-18; conformance:cases/12.3.7-SPECIAL-NAMES/pb1094_dynamic_length_structure_record_image; conformance:cases/12.3.7-SPECIAL-NAMES/pb1094_dynamic_length_structure_elementary_record",
+ "notes": "If the prefix width or signedness changed, the record images and the 65535/32767 limits in these cases would change. The PREFIXED and SIGNED PREFIXED maxima are not reachable by data in a case; unit tests CobolDynStringTests hold them."
+}

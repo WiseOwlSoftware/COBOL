@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb922_exception_object_reference
 *> rules: [SR-8.4.3.1.3-7, SR-8.4.3.6.3-1, SR-8.4.3.6.3-2, FMT-8.4.3.6.2, 2002-SR-8.4.2.1.2-7,
-*>    2002-FMT-8.4.2.6.1, 2002-SR-8.4.2.6.2-1, 2002-SR-8.4.2.6.2-2]
-*> accept: [2002]
+*>    2002-FMT-8.4.2.6.1, 2002-SR-8.4.2.6.2-1, 2002-SR-8.4.2.6.2-2,
+*>    2014-FMT-8.4.2.1.1, 2014-SR-8.4.2.1.2-7, 2014-SR-8.4.2.6.2-2,
+*>    2014-SR-8.4.2.6.2-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB922 - EXCEPTION-OBJECT IS A NAME THE STANDARD DECLARES, AND IT RESOLVES EVERYWHERE, NOT ONLY

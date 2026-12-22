@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-formatted-current-date-two-arguments
-*> rules: [FMT-15.38.2]
+*> rules: [FMT-15.38.2, 2014-FMT-15.34.1]
 *> source-format: free
 *> portable: unverified
 *>---

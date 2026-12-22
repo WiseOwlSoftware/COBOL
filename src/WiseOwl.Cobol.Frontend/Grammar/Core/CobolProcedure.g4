@@ -464,6 +464,7 @@ sendingOperand
     : literal
     | functionCall
     | inlineMethodInvocation   // ISO 8.4.3.1.2 Format 4 (8.4.3.4); kb/Work PB428
+    | classObjectOrPointerIdentifier   // §2023:8.4.3.1.2 Formats 6 and 9; the statement's class rule decides (kb/Work PB8104)
     | refDataReference1=dataReference
     ;
 
@@ -1150,8 +1151,8 @@ acceptSource
 // funnel's named diagnostic. A unification that changes a parse is not a unification, so the set stays here until
 // that recovery is settled; SendingOperandDriftTests names this rule as its one recorded exemption.
 displayStatement
-    : DISPLAY (inlineMethodInvocation | refDataReference1=dataReference | literal | functionCall)
-      ({!screenPositionAhead()}? (inlineMethodInvocation | refDataReference2=dataReference | literal | functionCall))*
+    : DISPLAY (inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference1=dataReference | literal | functionCall)
+      ({!screenPositionAhead()}? (inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference2=dataReference | literal | functionCall))*
       displayUpon? displayNoAdvancing? screenPositionPhrase? conditionalPhrases END_DISPLAY?
     ;
 

@@ -2,7 +2,8 @@
       *> id: pb6161_second_select_opens_an_open_file
       *> rules: [GR-14.9.27.4-2, GR-9.1.13.7-1, GR-14.9.27.4-4,
       *>    GR-14.9.27.4-23, DOC-A.1-77, DOC-A.1-131, GR-9.1.1-p5,
-      *>    GR-9.1.3-p2, GR-9.1.4-p1, GR-9.1.15-p7]
+      *>    GR-9.1.3-p2, GR-9.1.4-p1, GR-9.1.15-p7, 2014-DOC-A.1-70,
+      *>    2014-DOC-A.1-120]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

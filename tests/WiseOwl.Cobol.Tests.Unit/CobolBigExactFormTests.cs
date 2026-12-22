@@ -121,7 +121,7 @@ public sealed class CobolBigExactFormTests
         Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(0.5), CobolExact.From(5, 1)));
         Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(-3.0), CobolExact.From(-3, 0)));
         Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(0.0), CobolExact.From(0, 0)));
-        Assert.Throws<CobolSizeError>(() => CobolExact.FromBinary64(double.NaN));
+        Assert.True(double.IsNaN(CobolExact.FromBinary64(double.NaN).ToDouble()));   // a NaN stays one: it is no size error
         Assert.Throws<CobolSizeError>(() => CobolExact.FromBinary64(double.PositiveInfinity));
     }
 
@@ -512,8 +512,8 @@ public sealed class CobolBigExactFormTests
         CobolExact huge = CobolExact.Pow(CobolExact.From(10, 0), 400);
         Assert.Equal(double.MaxValue, FloatResultant.FromExact(huge, CobolRounding.Truncation, single: false));
         Assert.Equal(double.PositiveInfinity, FloatResultant.FromExact(huge, CobolRounding.AwayFromZero, single: false));
-        Assert.False(FloatResultant.TryFromExact(huge, CobolRounding.Truncation, single: false, out _));
-        Assert.Throws<CobolSizeError>(() => FloatResultant.FromExactOrRaise(huge, CobolRounding.Truncation, single: false));
+        Assert.False(FloatResultant.TryFromExact(huge, CobolRounding.Truncation, single: false, underflowIsSizeError: false, out _));
+        Assert.Throws<CobolSizeError>(() => FloatResultant.FromExactOrRaise(huge, CobolRounding.Truncation, single: false, underflowIsSizeError: false));
         Assert.Equal(0.0, FloatResultant.FromExact(CobolExact.From(0, 0), CobolRounding.NearestEven, single: false));
     }
 

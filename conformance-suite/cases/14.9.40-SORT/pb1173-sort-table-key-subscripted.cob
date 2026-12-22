@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1173-sort-table-key-subscripted
-*> rules: [SR-14.9.40.3-14]
+*> rules: [SR-14.9.40.3-14, 2014-SR-14.9.36.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

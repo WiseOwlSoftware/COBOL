@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb170-refmod-alphanumeric-bound
-      *> rules: [SR-8.4.3.3.3-4]
+      *> rules: [SR-8.4.3.3.3-4, 2014-SR-8.4.2.3.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

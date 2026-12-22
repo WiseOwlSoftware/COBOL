@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-SR-14_7_1_2_1-3-2
-      *> rules: [2002-SR-14.7.1.2.1-3]
+      *> rules: [2002-SR-14.7.1.2.1-3, 2014-SR-14.8.1.2.1-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.6.3-2",
+ "rule-digest": "973b1b738f29",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Current; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionState; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
+ "test-ref": "conformance:cases/8.4.3.6-EXCEPTION-OBJECT/gl2m2_exception_object_identity",
+ "notes": "§2014:8.4.2.6.3 GR2. A separately compiled program of the run unit sees the main program's object (SUB-E) and then the null (SUB-NULL); a per-program instance would not print SUB-E. Runs at 2014."
+}

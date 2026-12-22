@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.4.3-1",
+ "rule-digest": "fc7509ec6703",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#AccessMode; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedAccess",
+ "test-ref": "conformance:cases/12.4.5-File-control/l1c12_access_mode_sequential_default; conformance:cases/12.4.5.5-General/GR-12_4_5_5_3-1",
+ "notes": "§2014:12.4.4.4.3 GR1. Another default would change IY:00 21 (out-of-order WRITE) and the RRN order."
+}

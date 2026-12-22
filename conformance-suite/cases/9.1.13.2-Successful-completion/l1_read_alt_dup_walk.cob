@@ -2,8 +2,8 @@
       *> id: l1_read_alt_dup_walk
       *> rules: [GR-9.1.13.2-2, GR-9.1.13.4-1, GR-14.9.30.4-21,
       *>    GR-14.9.30.4-26, GR-14.9.30.4-27, GR-9.1.11-p2,
-      *>    GR-9.1.7.4-p1, GR-9.1.7.4-p3]
-      *> accept: [2002, 2023]
+      *>    GR-9.1.7.4-p1, GR-9.1.7.4-p3, 2014-GR-9.1.12.1-2]
+      *> accept: {from: 2002}
       *> requires: [A.3-39]
       *> source-format: fixed
       *> portable: unverified

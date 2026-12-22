@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-3",
+ "rule-digest": "289b59a94fdc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "test-ref": "conformance:cases/13.16-Data-description/based-redefines-conflict; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-redefines-typedef",
+ "notes": "If the check broke, BASED with REDEFINES would compile. Arms: BASED, based-redefines-conflict; TYPEDEF, g2-dde-redefines-typedef (refused at 2014 with COBOL1529; its accept list is 2002 only, to be widened); CONSTANT RECORD, probe only."
+}

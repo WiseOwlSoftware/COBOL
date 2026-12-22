@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb212-set-receiver-noninteger
-*> rules: [SR-14.9.39.3-1]
+*> rules: [SR-14.9.39.3-1, 2014-SR-14.9.35.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb110-code-set-nonidentity
-*> rules: [SR-13.18.13.3-3, GR-13.18.13.4-1, FMT-13.18.13.2]
+*> rules: [SR-13.18.13.3-3, GR-13.18.13.4-1, FMT-13.18.13.2,
+*>    2014-DOC-A.3-21]
 *> source-format: free
 *> portable: unverified
 *>---

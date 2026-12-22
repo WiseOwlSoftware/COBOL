@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1477_cond88_odo_figurative
-      *> rules: [GR-8.8.4.5.3-2]
-      *> accept: [85, 2002]
+      *> rules: [GR-8.8.4.5.3-2, 2014-GR-8.8.4.1.4.2-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1477 - a level-88 condition-name on an occurs-depending group item compares

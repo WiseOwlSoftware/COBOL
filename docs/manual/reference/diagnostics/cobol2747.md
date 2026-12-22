@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.7.3 SR5](../../../standard/2023/clause-13-7/#13-7-3-sr5)
 - **At `--std 85`:** Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them.
 
-A formal parameter of a FUNCTION is written where the statement MODIFIES the operand. ISO [§2023:13.7.3 SR5](../../../standard/2023/clause-13-7/#13-7-3-sr5): "A formal parameter of a function shall not be used as a receiving operand." The prohibition covers the parameter in any reference form (whole, or a reference-modified part) and every statement's receiving position (MOVE, arithmetic, STRING INTO, READ INTO, SET, INITIALIZE, a BY REFERENCE argument …). Compute into the RETURNING item, or into a WORKING-STORAGE copy of the parameter.
+A formal parameter of a FUNCTION is written where the statement MODIFIES the operand. ISO [§2023:13.7.3 SR5](../../../standard/2023/clause-13-7/#13-7-3-sr5): "A formal parameter of a function shall not be used as a receiving operand." The prohibition covers the parameter in any reference form (whole, or a reference-modified part) and every statement's receiving position (MOVE, arithmetic, STRING INTO, READ INTO, SET, INITIALIZE, a BY REFERENCE argument …), a position the statement does not write included: the conditional variable of SET condition-name, the FILE STATUS, RELATIVE KEY or RECORD … DEPENDING ON item an input-output statement stores into, the subject of a VALIDATE-STATUS clause, a control data item of a report with a control footing. Compute into the RETURNING item, or into a WORKING-STORAGE copy of the parameter.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -27,7 +27,16 @@ A formal parameter of a FUNCTION is written where the statement MODIFIES the ope
 A user-defined function changes one of its own parameters: a USING parameter of the function definition appears where
 a statement stores a value, such as the receiving operand of MOVE, ADD, MULTIPLY or COMPUTE, the INTO of STRING or READ,
 or a BY REFERENCE argument of a CALL. [§2023:13.7.3 SR5](../../../standard/2023/clause-13-7/#13-7-3-sr5): "A formal parameter of a function shall not be used as a
-receiving operand." The rule covers the whole parameter and any reference-modified part of it. A function delivers its
+receiving operand." The rule covers the whole parameter and any reference-modified part of it. It also covers a
+parameter the statement changes without naming it, and the message then says how:
+
+- the conditional variable of a condition-name in SET ... TO TRUE or TO FALSE;
+- the FILE STATUS item of a file that the statement opens, closes, reads or writes (SORT and MERGE included);
+- the RELATIVE KEY item of a sequential READ or WRITE;
+- the DEPENDING ON item of a RECORD VARYING clause, which READ and RETURN set;
+- the subject of a VALIDATE-STATUS clause, and a control data item of a report that has a control footing.
+
+A function delivers its
 result through its RETURNING item and leaves its arguments as the caller passed them.
 
 To fix it, compute into the RETURNING item, or move the parameter to a working-storage or local-storage item and change

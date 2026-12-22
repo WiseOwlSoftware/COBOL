@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.6-5",
+ "rule-digest": "348fe909db74",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Init; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#InitCore; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Snapshot; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSort",
+ "test-ref": "conformance:cases/14.6@2014-Execution/2014-GR-14_6_6-5; conformance:cases/14.6.6-Locale-identification/pb64t1_sort_locale_snapshot; conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare",
+ "notes": "§2014:14.6.6 GR5. SORT with a locale alphabet: pb64t1_locale_declare; a locale switch during SORT without effect: pb64t1_sort_locale_snapshot. MERGE with a locale alphabet, named and current, and a switch in its output procedure: the draft."
+}

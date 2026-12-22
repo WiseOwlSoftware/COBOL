@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb389-factory-presence-mismatch
-*> rules: [SR-14.9.39.3-12]
+*> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12, 2014-GR-13.18.60.3-21]
 *> source-format: free
 *> portable: unverified
 *>---

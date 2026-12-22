@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5599_define_name_flag_85
-      *> rules: [SR-7.3.11.3-1, SR-8.12-p1]
+      *> rules: [SR-7.3.11.3-1, SR-8.12-p1, 2014-SR-8.12-p1,
+      *>    2014-SR-7.3.2-6, 2014-SR-7.3.9.2-1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

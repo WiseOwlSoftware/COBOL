@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb853-report-justified-without-column
-*> rules: [SR-13.15.3-15]
+*> rules: [SR-13.15.3-15, 2014-SR-13.15.2-15]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb139-accept-strong-group
-*> rules: [SR-14.9.1.3-1]
+*> rules: [SR-14.9.1.3-1, 2014-SR-14.9.1.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

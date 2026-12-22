@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c27-same-as-followed-by-88
-      *> rules: [SR-13.18.49.3-2]
+      *> rules: [SR-13.18.49.3-2, 2014-SR-13.18.49.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

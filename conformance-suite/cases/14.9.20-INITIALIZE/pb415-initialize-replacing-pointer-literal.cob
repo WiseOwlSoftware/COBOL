@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb415-initialize-replacing-pointer-literal
-*> rules: [SR-14.9.20.3-3]
+*> rules: [SR-14.9.20.3-3, 2014-SR-14.9.19.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

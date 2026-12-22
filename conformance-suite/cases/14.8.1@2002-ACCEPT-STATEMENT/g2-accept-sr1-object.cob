@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-accept-sr1-object
-      *> rules: [2002-SR-14.8.1.2-1]
+      *> rules: [2002-SR-14.8.1.2-1, 2014-SR-14.9.1.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

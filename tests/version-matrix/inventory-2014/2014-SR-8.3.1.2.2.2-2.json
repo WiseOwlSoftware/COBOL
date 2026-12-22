@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.2.2-2",
+ "rule-digest": "07147eda3950",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.CheckFloatingPointForm",
+ "test-ref": "conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-2; conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_2-2-legal; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb5613-floating-literal-wide-limits-2014; conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-2-2",
+ "notes": "§2014:8.3.1.2.2.2. The significand is a signed or unsigned literal (2002-SR-8_3_1_2_2_2-2-legal) of 1 to 36 digits with a decimal point: 36 accepted (pb5613), 37 refused (COBOL1661) and 1E2 refused (COBOL1639), the placed refusals. The value of 35 and 36 digits is GR5's row."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.8.1-1",
+ "rule-digest": "e28bc97870fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#ToScaledUnchecked; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#SenderContext",
+ "test-ref": "conformance:cases/_unassigned/pb623_float_landing_exact_2014; conformance:cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/pb60_numvalf_native_channels; conformance:cases/13.18.63-VALUE/pb7715_float_binary_value_exact; conformance:cases/13.18.60-USAGE/GR-13_18_60_4-14",
+ "notes": "§2014:14.6.8.1 rule 1. Arms: standard floating-point sender into a fixed-point item (pb623 E1=8.1 from FLOAT-BINARY-64; converting by the double's short decimal form gives 8.2); intermediate sender (pb60 MV= / MVS= from NUMVAL-F, CM= from an expression); standard sender into a numeric-edited receiver, probe only (draft printed 8.19 and 1,234.56). MATCH at 2014."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4234-leading-underscore-in-a-word
-*> rules: [GR-8.1.3.2-4, SR-B.3-3, SR-B.3-p255]
+*> rules: [GR-8.1.3.2-4, SR-B.3-3, SR-B.3-p255, 2014-GR-B.3.2-p1]
 *> source-format: free
 *> portable: unverified
 *>---

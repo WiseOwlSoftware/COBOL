@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.2-8",
+ "rule-digest": "cd9109791cbf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Combine; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BoolResultLength",
+ "test-ref": "conformance:cases/8.8@2014-Expressions/2014-GR-8_8_2-8; conformance:cases/8.8@2002-Expressions/2002-GR-8_8_2-8; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/g2_relation_formats",
+ "notes": "§2014:8.8.2 GR8. Binary operations take the longer operand, on either side: 2002-GR-8_8_2-8. A unary operation takes its operand's length: g2_relation_formats (R33) and the placed program, where B-NOT of a 2-position item stored into 6 positions is 010000."
+}

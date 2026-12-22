@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_exit_function_ends_function
-      *> rules: [2002-SR-14.8.13.2-9]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.13.2-9, 2014-SR-14.9.13.2-9]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

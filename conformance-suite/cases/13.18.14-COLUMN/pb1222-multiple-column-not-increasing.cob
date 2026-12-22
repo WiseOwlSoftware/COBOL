@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1222-multiple-column-not-increasing
-*> rules: [SR-13.18.14.3-10]
+*> rules: [SR-13.18.14.3-10, 2014-SR-13.18.14.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

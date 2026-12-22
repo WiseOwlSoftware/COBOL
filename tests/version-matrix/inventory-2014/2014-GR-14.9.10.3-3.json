@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.10.3-3",
+ "rule-digest": "74efc3b18257",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsString",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/pb243_display_all_literal_kinds; conformance:cases/14.9.11-DISPLAY/pb243_display_all_literal; conformance:cases/14.9.11-DISPLAY/ca3_figurative_display_pcs; conformance:cases/14.9.11-DISPLAY/GR-14_9_11_4-3",
+ "notes": "§2014:14.9.10.3 GR3. Arms: ALL literal shown once, national included (kinds 1[AB], 2[XY][A]); ALL figurative and symbolic-character (pb243_display_all_literal 3[*][*], 4[0]); bare figurative once (GR-14_9_11_4-3 A0B); alphanumeric representation under a program collating sequence (ca3 BARE=Z). All matched at 2014; headers without 2014 need it."
+}

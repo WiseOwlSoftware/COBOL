@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-delete-record-implicit-sequential-organization
-      *> rules: [SR-14.9.10.3-1]
+      *> rules: [SR-14.9.10.3-1, 2014-SR-14.9.9.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

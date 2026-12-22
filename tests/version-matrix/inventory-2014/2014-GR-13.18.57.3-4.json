@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.57.3-4",
+ "rule-digest": "5e752c606109",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#IsBased; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CopyEntryDescription",
+ "test-ref": "conformance:cases/13.18.57-TYPE/l1c34_type_subject_based; conformance:cases/13.18.57-TYPE/GR-13_18_57_4-4",
+ "notes": "A BASED subject takes its storage from ALLOCATE or SET; giving it its own storage changes the values read."
+}

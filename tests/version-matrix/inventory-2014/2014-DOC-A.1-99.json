@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-99",
+ "rule-digest": "10d3159f092f",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-99; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#IsMediumBoundary; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#WriteStatus; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#PermanentBoundary",
+ "test-ref": "unit:FileBoundaryTests.WriteFailure_MediumExhaustionIs34_AnyOtherFailureIs30; unit:FileBoundaryTests.SequentialWrite_OnAFullMedium_Is34_AtTheWrite",
+ "notes": "§2014:A.1 item 99. The sequential connector has no edition arm for status 34; unit tests passed from the pinned build (the /dev/full leg asserts on Linux only)."
+}

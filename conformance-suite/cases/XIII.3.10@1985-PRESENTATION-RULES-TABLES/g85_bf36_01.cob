@@ -2,8 +2,9 @@
       *> id: g85_bf36_01
       *> rules: [1985-GR-XIII.3.10.6-3, 1985-GR-XIII.3.10.6-5,
       *>    1985-GR-XIII.3.10.7-3, 1985-GR-XIII.3.10.6-p1,
-      *>    1985-GR-XIII.3.10.7-p1]
-      *> accept: [85]
+      *>    1985-GR-XIII.3.10.7-p1, 2014-GR-13.18.35.3-5,
+      *>    2014-GR-13.18.37.3-3]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *  §1985:XIII.3.10.6 GR3 - report heading first print line: a.

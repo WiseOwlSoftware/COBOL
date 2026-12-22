@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_19_3-5
-      *> rules: [2002-GR-14.8.19.3-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.19.3-5, 2014-GR-14.9.19.3-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.19.3 GR5 (INITIALIZE statement). An output test: the

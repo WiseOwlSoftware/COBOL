@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-pd-format3-in-program
-      *> rules: [2002-SR-14.1.2-12]
+      *> rules: [2002-SR-14.1.2-12, 2014-SR-14.2.2-12]
       *> source-format: fixed
       *> portable: unverified
       *>---

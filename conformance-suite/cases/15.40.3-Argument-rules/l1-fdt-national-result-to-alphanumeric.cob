@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-fdt-national-result-to-alphanumeric
-*> rules: [AR-15.40.3-1, RV-15.40.1-T1.2]
+*> rules: [AR-15.40.3-1, RV-15.40.1-T1.2, 2014-RV-15.6-T22.30]
 *> source-format: free
 *> portable: unverified
 *>---

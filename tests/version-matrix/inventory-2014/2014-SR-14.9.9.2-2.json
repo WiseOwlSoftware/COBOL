@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.9.2-2",
+ "rule-digest": "febf7f7517d6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindDelete",
+ "test-ref": "conformance:cases/14.9.9@2014-DELETE-statement/2014-SR-14_9_9_2-2; conformance:cases/14.9.10-DELETE/delete-record-invalid-key-sequential-access; conformance:cases/14.9.10-DELETE/SR-14_9_10_3-2",
+ "notes": "§2014:14.9.9.2 SR2. NOT INVALID KEY refused (this draft, COBOL1720); INVALID KEY refused (delete-record-invalid-key-sequential-access); DELETE without the phrases accepted (SR-14_9_10_3-2)."
+}

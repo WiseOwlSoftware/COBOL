@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.24.2-1",
+ "rule-digest": "099827df4e83",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.E",
+ "test-ref": "conformance:cases/15.27.3-Returned-value-rules/l1_e_native_approximation",
+ "notes": "A wrong approximation of e changes the comparison lines."
+}

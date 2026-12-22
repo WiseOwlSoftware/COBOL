@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.7.2-4",
+ "rule-digest": "88f47e91e5dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenClass",
+ "test-ref": "conformance:cases/10.7@2014-End-markers/2014-SR-10_7_2-4; conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10.7-End-markers/SR-10_7_3-4",
+ "notes": "§2014:10.7.2 SR4. An END CLASS name that differs from the CLASS-ID is refused (the placed program, COBOL2793); a matching name is accepted (pb988_end_markers)."
+}

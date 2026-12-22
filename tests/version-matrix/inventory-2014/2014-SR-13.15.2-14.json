@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.15.2-14",
+ "rule-digest": "0d7cb5b353cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#ImpliedReportPicture",
+ "test-ref": "conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/g2-rg-implied-picture; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-SR-13_13_2-14",
+ "notes": "§2014:13.15.2 SR14. Arms: a) alphanumeric X(length) and b) boolean 1(length): later columns of g2-rg-implied-picture shift if a length is wrong; c) national accepted by the same case, its implied length probe only (draft matches); numeric literal refused (COBOL2247, 2002-SR-13_13_2-14); zero-length literal refused: probe only."
+}

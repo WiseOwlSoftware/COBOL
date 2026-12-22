@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1592_ct_arith_standard
-      *> rules: []
+      *> rules: [2014-GR-7.3.5.2-1, 2014-GR-7.3.9.3-6]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

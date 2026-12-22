@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2aql01_assign_using_qualified
-      *> rules: [2002-SR-12.3.4.2-8]
-      *> accept: [2002]
+      *> rules: [2002-SR-12.3.4.2-8, 2014-DOC-A.1-66]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.2 SR8 - "Data-name-1 may be qualified."

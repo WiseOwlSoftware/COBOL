@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb2659_call_resources_recursion
-      *> rules: [GR-14.9.4.4-3, DOC-A.1-14]
-      *> accept: [2002]
+      *> rules: [GR-14.9.4.4-3, DOC-A.1-14, 2014-GR-14.9.4.3-3,
+      *>    2014-DOC-A.1-14]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3347_inherited_switch_condition_name_yields
-      *> rules: [SR-8.4.2.2.1-1]
+      *> rules: [SR-8.4.2.2.1-1, 2014-SR-8.4.5-p5]
       *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified

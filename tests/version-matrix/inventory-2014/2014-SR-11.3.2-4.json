@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.3.2-4",
+ "rule-digest": "15d7687482ba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.3-CLASS-ID/pb1505-class-inherits-cycle; conformance:cases/11.3-CLASS-ID/l1-class-id-inherits-cycle-direct; conformance:cases/11.3-CLASS-ID/l1-class-id-inherits-cycle-indirect",
+ "notes": "If the cycle check broke, the direct and indirect INHERITS cycle cases would compile."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12-2",
+ "rule-digest": "33cb59ef73e5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.1.12-2",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-9.1.12-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row applies when a condition specified by the implementor occurs on a successful statement (§2014:9.1.12 GR2). None is specified, so the antecedent is never true."
+}

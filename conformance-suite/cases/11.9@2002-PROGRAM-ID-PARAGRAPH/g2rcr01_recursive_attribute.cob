@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2rcr01_recursive_attribute
-      *> rules: [2002-GR-11.9.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-11.9.3-4, 2014-GR-11.10.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.9.3 GR4 - "The RECURSIVE clause specifies that the

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-value-sr22-f5-report
-      *> rules: [2002-SR-13.16.61.2-22]
+      *> rules: [2002-SR-13.16.61.2-22, 2014-SR-13.18.63.2-25]
       *> source-format: fixed
       *> portable: unverified
       *>---

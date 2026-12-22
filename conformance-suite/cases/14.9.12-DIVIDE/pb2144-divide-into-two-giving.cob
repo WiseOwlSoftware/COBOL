@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb2144-divide-into-two-giving
-      *> rules: [FMT-14.9.12.2]
+      *> rules: [FMT-14.9.12.2, 2014-FMT-14.9.11.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -124,9 +124,11 @@ public sealed class HostRunUnitEndingTests
         """;
 
     /// <summary>COBOL-2002 leaves the same relationship to the implementor (§2002:14.5.1: a run unit may hold non-COBOL modules), and the determination is
-    /// one for both editions (docs/CONFORMANCE.md 2002-DOC-B.1-134): the endings below are §2002:14.5.10 and §2002:14.5.11.</summary>
+    /// one for both editions (docs/CONFORMANCE.md 2002-DOC-B.1-134): the endings below are §2002:14.5.10 and §2002:14.5.11. COBOL-2014
+    /// leaves it open too (§2014:14.6.1 p5; 2014-DOC-A.1-148), with the endings of §2014:14.6.10 and §2014:14.6.11.</summary>
     [Theory]
     [InlineData(2002)]
+    [InlineData(2014)]
     [InlineData(2023)]
     public void StopRunAndFatalCondition_EndTheRunUnitOnly_AndReachTheHostAsOneDocumentedException(int edition)
     {

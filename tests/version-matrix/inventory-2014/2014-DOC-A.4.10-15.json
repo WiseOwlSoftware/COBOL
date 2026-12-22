@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-15",
+ "rule-digest": "1b512189c456",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-15; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1050_reports_share_file; conformance:cases/13.18.46-REPORT/FMT-13_18_46_2; conformance:cases/13.16.44@2002-REPORT-CLAUSE/g2-report-clause-one-each",
+ "notes": "§2014:A.4.10 item 15. Claimed. REPORT clause in the file description: pb1050, FMT-13_18_46_2 and g2-report-clause-one-each change if it were not honored."
+}

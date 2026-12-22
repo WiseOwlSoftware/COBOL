@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb153-set-address-strong-to-unrestricted
-      *> rules: [SR-14.9.39.3-19]
+      *> rules: [SR-14.9.39.3-19, 2014-GR-8.4.2.11.3-2,
+      *>    2014-SR-14.9.35.2-19]
       *> source-format: fixed
       *> portable: unverified
       *>---

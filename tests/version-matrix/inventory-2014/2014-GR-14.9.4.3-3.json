@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.4.3-3",
+ "rule-digest": "6d398f33e2fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ActivationStack.cs#IsAvailable; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#Described; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitCall; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#DescribesOperands; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#NotOnException",
+ "test-ref": "conformance:cases/14.9.4@2014-CALL-statement/2014-GR-14_9_4_3-3; conformance:cases/14.9.4-CALL/pb133_arg_mismatch_checked; conformance:cases/14.9.4-CALL/pb133_arg_mismatch_lenient; conformance:cases/14.9.4-CALL/ec_program_ptr_null; conformance:cases/14.9.4-CALL/pb606_call_not_on_propagated; conformance:cases/14.9.4-CALL/pb2659_call_resources_recursion; conformance:cases/14.6.13.1.3-Fatal-exception-conditions/pb233_call_exception_partition; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_66; conformance:cases/14.9.4-CALL/pb5762-call-by-reference-subscript-bound-2023",
+ "notes": "§2014:14.9.4.3 GR3. Zero-length identifier-1 takes ON EXCEPTION: this case. a) an evaluation exception calls nothing: pb5762. e) recursive call condition: 2002-GR-14_5_12_1_5-T14_66. NULL program-pointer, resources, argument conformance and the ON/NOT ON order: ec_program_ptr_null, pb2659, the pb133 pair, pb233, pb606."
+}

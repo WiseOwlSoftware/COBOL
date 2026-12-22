@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1291_sd_record_from_into_85
-      *> rules: [SR-13.4.6.3-4]
-      *> accept: [85, 2002]
+      *> rules: [SR-13.4.6.3-4, 2014-SR-13.4.5.2-4]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1291 - ISO 13.4.6.3 SR4: "A record description entry associated with file-name-1 shall not

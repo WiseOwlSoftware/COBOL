@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_sync_sign_position
-*> rules: [GR-13.18.55.4-7]
-*> accept: [2002, 2023]
+*> rules: [GR-13.18.55.4-7, 2014-GR-13.18.55.3-2, 2014-GR-13.18.55.3-3,
+*>    2014-GR-13.18.55.3-4, 2014-GR-13.18.55.3-6]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_e_native_approximation
-*> rules: [RV-15.27.3-1, RV-15.6-T21.21, RV-15.27.1-p1]
-*> accept: {from: 2023}
+*> rules: [RV-15.27.3-1, RV-15.6-T21.21, RV-15.27.1-p1,
+*>    2014-RV-15.24.2-1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO §2023:15.27.3 RV1 — FUNCTION E under NATIVE arithmetic: the returned value is an

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1086-inherits-class-not-in-repository
-      *> rules: [SR-11.3.3-2]
+      *> rules: [SR-11.3.3-2, 2014-SR-11.3.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

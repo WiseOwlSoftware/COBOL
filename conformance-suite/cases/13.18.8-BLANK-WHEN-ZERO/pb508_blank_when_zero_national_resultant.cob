@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb508_blank_when_zero_national_resultant
-*> rules: [GR-13.18.8.4-2]
+*> rules: [GR-13.18.8.4-2, 2014-GR-13.18.8.3-2]
 *> source-format: free
 *> portable: unverified
 *>---

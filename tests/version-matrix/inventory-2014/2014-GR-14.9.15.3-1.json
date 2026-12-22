@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.15.3-1",
+ "rule-digest": "f7b3b662deac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+ "test-ref": "conformance:cases/14.8.15@2002-GENERATE-STATEMENT/2002-GR-14_8_15_3-1; conformance:cases/14.8.15@2002-GENERATE-STATEMENT/2002-GR-14_8_15_3-5; conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_06",
+ "notes": "§2014:14.9.15.3 GR1. Arms: one instance per GENERATE (LINE 1, LINE 2); after control break processing (FOOTING before DETAIL B). Page fit is GR6."
+}

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-gu-bit-group-ws-and-cd
       *> rules: [2002-SR-13.16.27.2-1, 2002-SR-13.16.27.2-2,
-      *>    2002-GR-13.16.27.3-1]
-      *> accept: [2002]
+      *>    2002-GR-13.16.27.3-1, 2014-GR-13.18.29.3-1,
+      *>    2014-GR-13.18.29.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> One record in working-storage (W lines).

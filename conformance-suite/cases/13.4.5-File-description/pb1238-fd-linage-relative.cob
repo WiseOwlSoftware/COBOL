@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1238-fd-linage-relative
-*> rules: [SR-13.4.5.3-5, SR-13.4.5.3-7]
+*> rules: [SR-13.4.5.3-5, SR-13.4.5.3-7, 2014-FMT-13.4.4.1,
+*>    2014-SR-13.4.4.2-4, 2014-SR-13.4.4.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

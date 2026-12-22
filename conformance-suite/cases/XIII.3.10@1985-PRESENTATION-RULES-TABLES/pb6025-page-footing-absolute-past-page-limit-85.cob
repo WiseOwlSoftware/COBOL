@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6025-page-footing-absolute-past-page-limit-85
-      *> rules: [1985-GR-XIII.3.10.9-4]
+      *> rules: [1985-GR-XIII.3.10.9-4, 2014-SR-13.18.37.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---
