@@ -32,6 +32,20 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     private string BooleanValueRule => Edition.Edition.CiteRuleFrom2002(
         "§2002:13.16.61.2 SR6", "§2023:13.18.63.3 SR10", y2014: "§2014:13.18.63.2 SR6");
 
+    /// <summary>The rule that says which class of literal a subject takes that is neither national nor boolean, asked when a national or
+    /// boolean literal is written for one: SR2 of a numeric subject; SR4 of an alphabetic, alphanumeric or alphanumeric-edited one; and of
+    /// a numeric-edited one, §2023:13.18.63.3 SR6 and SR7, which COBOL-2023 added: in 2002 and 2014 such an item is of the class its usage
+    /// gives it, so SR4 or, with usage national, SR5 speaks of it.</summary>
+    private string SubjectLiteralRule(PicInfo pic) => pic.Category switch
+    {
+        PicCategory.Numeric => Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR2", "§2023:13.18.63.3 SR2", y2014: "§2014:13.18.63.2 SR2"),
+        PicCategory.NumericEdited when pic.Usage is Usage.National =>
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR5", "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7", y2014: "§2014:13.18.63.2 SR5"),
+        PicCategory.NumericEdited =>
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR4", "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7", y2014: "§2014:13.18.63.2 SR4"),
+        _ => Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR4", "§2023:13.18.63.3 SR4", y2014: "§2014:13.18.63.2 SR4"),
+    };
+
     /// <summary>How a VALUE operand's text reads as a numeric literal (optional sign, digits, one decimal point —
     /// ISO §2023:8.3.3.3.2 fixed-point; the floating-point form's significand likewise, §2023:8.3.3.3.3: the exponent cannot
     /// make a zero significand nonzero): <see cref="NumericLiteralMagnitude.NotNumeric"/> for a quoted, national,
@@ -397,7 +411,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                     when isBoolLit || isNatLit && pic.Category is not PicCategory.NumericEdited:
                 Edition.Error(isNatLit ? DiagnosticCatalog.ValueNationalLiteralRule : DiagnosticCatalog.ValueBooleanLiteralRule,
                     $"{where}: a {(isNatLit ? "national (N\"…\")" : "boolean (B\"…\")")} "
-                    + $"literal may seed only a data item of its own category ({Edition.Edition.CiteRule("§2023:13.18.63.3 SR5", "§2023:13.18.63.3 SR5", y2002: "§2002:13.16.61.2 SR5", y2014: "§2014:13.18.63.2 SR5")}/SR10)");
+                    + $"literal may seed only a data item of its own category ({SubjectLiteralRule(pic)})");
                 break;
             // ── §2023:13.18.63.3 SR2: a NUMERIC subject takes numeric literals (and figurative ZERO) only.
             //    A digits-only alphanumeric literal (or a digits-only ALL "literal" repeated to the digit width) is
