@@ -1,0 +1,85 @@
+      *>--- conformance-case
+      *> id: 2014-GR-13_18_63_3-20
+      *> rules: [2014-GR-13.18.63.3-20]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:13.18.63.3 GR20 (VALUE clause). An output test: the
+      *> program must translate and run at 2014 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by inventory-2014 r15 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> draft 2014-GR-13.18.63.3-20: VALUE operands are assigned
+      *> horizontally then vertically, cyclically, to suppressed items
+      *> too
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S44GR20.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS SYM-X0A SYM-X0D ARE 11 14.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRT ASSIGN TO "s44gr20.rpt".
+           SELECT CHK ASSIGN TO "s44gr20.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRT REPORT IS R-OL.
+       FD  CHK.
+       01  CHK-REC PIC X.
+       WORKING-STORAGE SECTION.
+       01  WS-EOF  PIC X     VALUE "N".
+       01  WS-I    PIC 99    VALUE 0.
+       01  WS-LINE PIC X(40) VALUE SPACES.
+       REPORT SECTION.
+       RD  R-OL PAGE LIMIT 20 LINES.
+       01  DET TYPE DE.
+      *> as many operands as repetitions: assigned in order
+           02  LINE PLUS 1.
+               03  COLUMN 1 PIC X OCCURS 3 TIMES STEP 2
+                   VALUE "A" "B" "C".
+      *> horizontally first, then vertically
+           02  LINE PLUS 1 OCCURS 2 TIMES.
+               03  COLUMN 1 PIC X OCCURS 3 TIMES STEP 2
+                   VALUE "1" "2" "3" "4" "5" "6".
+      *> the same operands again at the next higher level
+           02  LINE PLUS 1 OCCURS 2 TIMES.
+               03  COLUMN 1 PIC X OCCURS 3 TIMES STEP 2
+                   VALUE "D" "E" "F".
+      *> PRESENT WHEN suppresses the first line; its operands are used
+           02  LINE PLUS 1 OCCURS 2 TIMES VARYING K PRESENT WHEN K = 2.
+               03  COLUMN 1 PIC X OCCURS 3 TIMES STEP 2
+                   VALUE "M" "N" "O" "P" "Q" "R".
+       PROCEDURE DIVISION.
+       MAIN.
+           OPEN OUTPUT PRT.
+           INITIATE R-OL.
+           GENERATE DET.
+           TERMINATE R-OL.
+           CLOSE PRT.
+           OPEN INPUT CHK.
+           PERFORM UNTIL WS-EOF = "Y"
+               READ CHK
+                   AT END MOVE "Y" TO WS-EOF
+                   NOT AT END PERFORM TAKE-BYTE
+               END-READ
+           END-PERFORM.
+           CLOSE CHK.
+           PERFORM SHOW-LINE.
+           STOP RUN.
+       TAKE-BYTE.
+           IF CHK-REC = SYM-X0A
+               PERFORM SHOW-LINE
+           ELSE
+               IF CHK-REC NOT = SYM-X0D
+                   ADD 1 TO WS-I
+                   MOVE CHK-REC TO WS-LINE(WS-I:1)
+               END-IF
+           END-IF.
+       SHOW-LINE.
+           IF WS-I > 0
+               DISPLAY "[" WS-LINE(1:WS-I) "]"
+               MOVE SPACES TO WS-LINE
+               MOVE 0 TO WS-I
+           END-IF.

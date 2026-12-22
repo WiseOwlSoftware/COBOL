@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.8.1-2",
+ "rule-digest": "b945684c61c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#ToScaledUnchecked; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs#LowOrderDigitsOfBinary64",
+ "test-ref": "conformance:cases/14.6.8.3-Floating-point-numeric-receiving-data-items/pb1110_float_short_every_landing; conformance:cases/_unassigned/pb623_float_landing_exact_2014; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb1606_float_item_conversion; conformance:cases/13.18.60-USAGE/GR-13_18_60_4-13",
+ "notes": "§2014:14.6.8.1 rule 2. Implementor's manner: the exact binary value, truncated at the receiver's scale (docs/conformance D-FLOAT-TO-FIXED). Arms: FLOAT-SHORT (pb1110 prints 1.00000011920928955078125); FLOAT-LONG's carrier (pb623 COMP-2 B1=.1000000000000000055, the same determination for both); FLOAT-EXTENDED, probe only (draft printed EXT 0.5000000000000000000 and LONG 0.1000000000000000055 for the spelled usages). MATCH at 2014."
+}

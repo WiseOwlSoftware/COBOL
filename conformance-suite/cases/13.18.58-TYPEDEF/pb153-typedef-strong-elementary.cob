@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb153-typedef-strong-elementary
-      *> rules: [SR-13.18.58.3-1]
+      *> rules: [SR-13.18.58.3-1, 2014-SR-13.18.58.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

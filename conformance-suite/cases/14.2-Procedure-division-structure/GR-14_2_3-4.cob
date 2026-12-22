@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_2_3-4
-      *> rules: [GR-14.2.3-4]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.2.3-4, 2014-GR-14.2.3-4]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.2.3 GR4 (Procedure division structure). An output

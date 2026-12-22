@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c15_initial_container_resets_nested
       *> rules: [GR-14.6.2.3.2-1, GR-14.6.2.3.2-2, 1985-GR-X.2.4.2-4, 1985-GR-X.3.1.4-3,
-      *>    2014-GR-11.10.3-3]
+      *>    2014-GR-11.10.3-3, 2014-GR-14.6.2.1.2.1-2,
+      *>    2014-GR-14.6.2.1.2.1-L2.2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

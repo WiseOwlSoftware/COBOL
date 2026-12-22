@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.55.2-2",
+ "rule-digest": "4fd59d7b7e4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
+ "test-ref": "conformance:cases/13.18.55-SYNCHRONIZED/FMT-13_18_55_2; conformance:cases/13.16.53@2002-SYNCHRONIZED-CLAUSE/2002-SR-13_16_53_2-2",
+ "notes": "§2014:13.18.55.2 SR2. One arm: SYNC and SYNCHRONIZED are both accepted, with LEFT, RIGHT and neither; either spelling rejected would stop translation."
+}

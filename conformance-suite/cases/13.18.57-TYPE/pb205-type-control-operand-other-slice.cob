@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb205-type-control-operand-other-slice
-      *> rules: [SR-13.18.57.3-10]
+      *> rules: [SR-13.18.57.3-10, 2014-SR-13.18.57.2-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

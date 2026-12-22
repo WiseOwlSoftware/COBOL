@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_exit_raising_object_sending
-      *> rules: [GR-14.6.13.1.5-1, SR-14.9.14.3-4]
-      *> accept: [2002]
+      *> rules: [GR-14.6.13.1.5-1, SR-14.9.14.3-4, 2014-GR-14.2.3-12,
+      *>    2014-GR-14.6.12.1.4-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.14.3 SR4 — "Identifier-1 is a sending operand."

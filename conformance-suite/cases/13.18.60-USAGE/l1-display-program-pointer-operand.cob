@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-display-program-pointer-operand
-*> rules: [SR-13.18.60.3-8, SR-14.9.11.3-1]
+*> rules: [SR-13.18.60.3-8, SR-14.9.11.3-1, 2014-SR-13.18.60.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

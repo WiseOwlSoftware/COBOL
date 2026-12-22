@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb164_index_group_image
       *> rules: [GR-13.18.60.4-10, GR-14.9.11.4-6, DOC-A.1-211,
-      *>    2014-DOC-A.1-43, 2014-DOC-A.1-194]
+      *>    2014-DOC-A.1-43, 2014-DOC-A.1-194, 2014-GR-13.18.60.3-9]
       *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified

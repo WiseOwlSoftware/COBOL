@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: a42-screen-usage
-*> rules: [SR-13.18.60.3-17]
+*> rules: [SR-13.18.60.3-17, 2014-SR-13.18.60.2-17]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb878_invoke_content_move_rules
-*> rules: [SR-14.8.2.2-2, 2014-GR-9.3.6-L3.4]
+*> rules: [SR-14.8.2.2-2, 2014-GR-9.3.6-L3.4, 2014-SR-14.8.1.1-2]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

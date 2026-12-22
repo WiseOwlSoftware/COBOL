@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1294_report_rolled_unprintable_source
-      *> rules: [GR-13.18.53.4-3, GR-13.18.54.4-6, 2014-DOC-A.4.10-16]
+      *> rules: [GR-13.18.53.4-3, GR-13.18.54.4-6, 2014-DOC-A.4.10-16,
+      *>    2014-GR-13.18.53.3-3]
       *> accept: {from: 2014}
       *> requires: [A.4.11]
       *> source-format: fixed

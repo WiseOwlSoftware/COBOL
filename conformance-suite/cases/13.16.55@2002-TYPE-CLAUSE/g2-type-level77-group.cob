@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-type-level77-group
-      *> rules: [2002-SR-13.16.55.2-7]
+      *> rules: [2002-SR-13.16.55.2-7, 2014-SR-13.18.57.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

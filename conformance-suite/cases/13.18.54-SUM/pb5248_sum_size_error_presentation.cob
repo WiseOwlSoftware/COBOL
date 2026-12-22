@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5248_sum_size_error_presentation
-      *> rules: [GR-13.18.54.4-4]
+      *> rules: [GR-13.18.54.4-4, 2014-GR-13.18.54.3-4]
       *> accept: [85, 2014, 2023]
       *> requires: [A.4.11]
       *> source-format: fixed

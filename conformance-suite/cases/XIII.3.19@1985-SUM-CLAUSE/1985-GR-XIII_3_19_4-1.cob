@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XIII_3_19_4-1
-      *> rules: [1985-GR-XIII.3.19.4-1]
-      *> accept: [85]
+      *> rules: [1985-GR-XIII.3.19.4-1, 2014-SR-13.18.54.2-2]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.19.4 GR1 (THE SUM CLAUSE). An output test: the

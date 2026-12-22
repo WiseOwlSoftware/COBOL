@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb817-set-program-pointer-signature
-*> rules: [GR-13.18.60.4-25, SR-14.9.39.3-22]
+*> rules: [GR-13.18.60.4-25, SR-14.9.39.3-22, 2014-GR-13.18.60.3-24]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.4-L2.3",
+ "rule-digest": "7026ca3cf283",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#ObjectPropagation; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#ObjectApplicable",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_4-L2_3; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_4-L2_3-2",
+ "notes": "§2014:14.6.12.1.4, the EXIT or GOBACK list, item 3. PROPAGATE ON re-raises the object when the activator names its class: 2002-GR-14_5_12_1_4-L2_3; EC-OO-EXCEPTION when it names none applicable: 2002-GR-14_5_12_1_4-L2_3-2. An applicable superclass or interface, a subclass header and FACTORY, in the activator: the draft."
+}

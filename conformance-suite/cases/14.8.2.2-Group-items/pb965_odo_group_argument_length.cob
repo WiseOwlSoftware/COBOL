@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb965_odo_group_argument_length
-*> rules: [SR-14.8.2.2-2, 2014-GR-14.8.1.1-p4]
+*> rules: [SR-14.8.2.2-2, 2014-GR-14.8.1.1-p4, 2014-GR-14.2.3-9]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

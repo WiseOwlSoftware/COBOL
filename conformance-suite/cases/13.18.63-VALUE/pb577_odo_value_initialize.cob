@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb577_odo_value_initialize
-*> rules: [GR-13.18.63.4-6, GR-13.18.63.4-9]
-*> accept: [2002]
+*> rules: [GR-13.18.63.4-6, GR-13.18.63.4-9, 2014-GR-13.18.63.3-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB577 — ISO 13.18.63.4 GR6 and GR9 at the OTHER occasion the VALUE clause takes effect on:

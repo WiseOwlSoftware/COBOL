@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3817-initialize-replacing-restricted-program-pointer
 *> rules: [SR-14.9.20.3-4, GR-14.9.20.4-4, GR-13.18.60.4-25, SR-14.9.39.3-22,
-*>    2014-SR-14.9.19.2-3]
+*>    2014-SR-14.9.19.2-3, 2014-GR-13.18.60.3-24]
 *> source-format: free
 *> portable: unverified
 *>---

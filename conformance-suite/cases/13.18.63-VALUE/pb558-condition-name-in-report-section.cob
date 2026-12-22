@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb558-condition-name-in-report-section
-*> rules: [SR-13.18.63.3-30, 2014-SR-13.18.33.2-4]
+*> rules: [SR-13.18.63.3-30, 2014-SR-13.18.33.2-4,
+*>    2014-SR-13.18.63.2-25]
 *> source-format: free
 *> portable: unverified
 *>---

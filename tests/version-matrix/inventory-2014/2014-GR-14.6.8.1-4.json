@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.8.1-4",
+ "rule-digest": "6b8e4ca0565c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#ToScaledUnchecked; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Store; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StoreNode; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs#LowOrderDigitsOfBinary64",
+ "test-ref": "conformance:cases/_unassigned/pb623_float_landing_exact_2014; conformance:cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/l1c01_move_implied_point; conformance:cases/12.3.6-OBJECT-COMPUTER/pb77_move_past_the_carrier",
+ "notes": "§2014:14.6.8.1 rule 4. Arms: zero fill on both ends (pb623 A1 0000000000016331239353195370.00); low-order truncation (pb623 C1=0.1; l1c01 B [987]); high-order truncation (l1c01 D [345]; pb77 NV-X5=78901). MATCH at 2014."
+}

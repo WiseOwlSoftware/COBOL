@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb496_object_reference_storage
 *> rules: [GR-13.18.60.4-22, DOC-A.1-214, 2014-DOC-A.1-43,
-*>    2014-DOC-A.1-196]
+*>    2014-DOC-A.1-196, 2014-GR-13.18.60.3-21]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

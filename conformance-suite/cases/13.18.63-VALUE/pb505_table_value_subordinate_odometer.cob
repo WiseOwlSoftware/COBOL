@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb505_table_value_subordinate_odometer
 *> rules: [SR-13.18.63.3-18, GR-13.18.63.4-12, GR-13.18.63.4-13,
-*>    GR-13.18.63.4-14]
-*> accept: [2002]
+*>    GR-13.18.63.4-14, 2014-GR-13.18.63.3-12]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

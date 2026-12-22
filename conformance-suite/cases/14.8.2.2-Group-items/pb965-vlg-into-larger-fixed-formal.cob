@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb965-vlg-into-larger-fixed-formal
-*> rules: [SR-14.8.2.2-2]
+*> rules: [SR-14.8.2.2-2, 2014-SR-14.8.1.1-1]
 *> source-format: free
 *> portable: unverified
 *>---

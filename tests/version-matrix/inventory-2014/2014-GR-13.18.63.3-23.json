@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-23",
+ "rule-digest": "80676dcc1120",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-22; conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. Arms: WHEN true takes effect (ON [E]); false omits an INVALID entry (OFF [ ]) and a VALID entry (8 R-FLAG not strict raises nothing)."
+}

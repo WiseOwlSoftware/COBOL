@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1271_report_sum_counter_occurrences
 *> rules: [SR-13.8.6.2.3-1, SR-13.8.6.2.3-2, GR-13.18.54.4-10, 2002-GR-13.16.52.3-10,
-*>    2014-SR-13.8.5.1.3-1, 2014-SR-13.8.5.1.3-2]
+*>    2014-SR-13.8.5.1.3-1, 2014-SR-13.8.5.1.3-2, 2014-GR-13.18.54.3-10]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

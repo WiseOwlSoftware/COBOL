@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c22_returning_three_arms
-      *> rules: [SR-14.2.2-4, 2002-SR-14.1.2-4]
-      *> accept: [2002]
+      *> rules: [SR-14.2.2-4, 2002-SR-14.1.2-4, 2014-SR-14.2.2-4,
+      *>    2014-SR-14.2.2-10, 2014-GR-14.2.3-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.2.2 SR4 — RETURNING in a program definition, a program

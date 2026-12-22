@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.1.2.1-2",
+ "rule-digest": "effe4d436ffa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ByReferenceViolation",
+ "test-ref": "conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-2-2; conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-2; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb1115-function-arg-interface-mismatch",
+ "notes": "§2014:14.8.1.2.1 SR2. Interface formal with another interface-name refused (2-2) and with a class argument (pb1115); the same interface-name passes."
+}

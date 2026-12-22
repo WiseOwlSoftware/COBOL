@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1299-two-page-footings
-*> rules: [SR-13.18.57.3-13]
+*> rules: [SR-13.18.57.3-13, 2014-SR-13.18.57.2-13]
 *> source-format: free
 *> portable: unverified
 *>---

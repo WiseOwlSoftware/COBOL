@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb482-sum-upon-subscripted
-*> rules: [SR-13.18.54.3-7]
+*> rules: [SR-13.18.54.3-7, 2014-SR-13.18.54.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

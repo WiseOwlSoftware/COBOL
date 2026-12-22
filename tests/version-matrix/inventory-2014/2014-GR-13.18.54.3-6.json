@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.54.3-6",
+ "rule-digest": "879741da53ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindRolledValues; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#SumAddition",
+ "test-ref": "conformance:cases/13.18.54@2014-SUM-clause/2014-GR-13_18_54_3-6; conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum01_sum_cd_addends_timing-ws; conformance:cases/13.18.53-SOURCE/pb1294_report_rolled_totals",
+ "notes": "§2014:13.18.54.3 GR6. SUM, SOURCE and VALUE operands completed before the sum is used: g2sum01 and pb1294_report_rolled_totals. A counter that sums one declared after it in the same group: the placed program (X1 sums Y1 sums Z1 and prints 24; declaration order would print 0)."
+}

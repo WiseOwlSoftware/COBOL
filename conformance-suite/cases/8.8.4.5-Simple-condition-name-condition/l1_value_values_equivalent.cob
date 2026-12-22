@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_value_values_equivalent
       *> rules: [GR-8.8.4.5.3-3, SR-13.18.63.3-17,
-      *>    2014-GR-8.8.4.1.4.2-3]
+      *>    2014-GR-8.8.4.1.4.2-3, 2014-SR-13.18.63.2-7]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

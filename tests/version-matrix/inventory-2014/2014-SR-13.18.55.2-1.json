@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.55.2-1",
+ "rule-digest": "f7fe2f51a1cd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs#GateSynchronizedGroup",
+ "test-ref": "conformance:cases/13.18.55-SYNCHRONIZED/sync_group_below_2023; conformance:cases/13.18.55-SYNCHRONIZED/l1_sync_abbrev_group_below_2023; conformance:cases/13.18.55-SYNCHRONIZED/FMT-13_18_55_2",
+ "notes": "§2014:13.18.55.2 SR1. Arms: a group item refused (COBOL0900, the group form being of 2023; it would vanish); an elementary item accepted (FMT-13_18_55_2). National, bit and strongly-typed groups are refused alike (probe)."
+}

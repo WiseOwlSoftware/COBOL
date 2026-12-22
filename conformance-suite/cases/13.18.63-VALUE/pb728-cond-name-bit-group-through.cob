@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb728-cond-name-bit-group-through
-*> rules: [SR-13.18.63.3-29]
+*> rules: [SR-13.18.63.3-29, 2014-SR-13.18.63.2-24]
 *> source-format: free
 *> portable: unverified
 *>---

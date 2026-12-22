@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1-accept-from-undeclared-mnemonic
-      *> rules: [SR-14.9.1.3-2, 2014-GR-8.3.1.1.1.16-p1]
+      *> rules: [SR-14.9.1.3-2, 2014-GR-8.3.1.1.1.16-p1,
+      *>    2014-SR-14.9.1.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

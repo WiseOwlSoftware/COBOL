@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1303_global_typedef_inherited
-*> rules: [GR-13.18.58.4-3, 2014-GR-8.4.5.1.1-p1]
+*> rules: [GR-13.18.58.4-3, 2014-GR-8.4.5.1.1-p1, 2014-GR-13.18.58.3-3]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

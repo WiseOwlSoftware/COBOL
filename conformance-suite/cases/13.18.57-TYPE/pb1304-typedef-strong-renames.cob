@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1304-typedef-strong-renames
-*> rules: [SR-13.18.57.3-3, GR-13.18.58.4-1]
+*> rules: [SR-13.18.57.3-3, GR-13.18.58.4-1, 2014-SR-13.18.57.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

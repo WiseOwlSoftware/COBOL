@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb155-divide-composite-edited
-      *> rules: [SR-14.9.12.3-4]
+      *> rules: [SR-14.9.12.3-4, 2014-SR-14.7.6-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

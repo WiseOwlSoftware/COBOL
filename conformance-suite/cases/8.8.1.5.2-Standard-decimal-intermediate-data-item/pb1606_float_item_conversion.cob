@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1606_float_item_conversion
-*> rules: [GR-8.8.1.5.2-1, 2014-GR-8.8.1.5-p2]
+*> rules: [GR-8.8.1.5.2-1, 2014-GR-8.8.1.5-p2, 2014-GR-14.6.8.1-2]
 *> accept: {from: 2014}
 *> requires: [A.3-1, A.3-3, A.3-22]
 *> source-format: free

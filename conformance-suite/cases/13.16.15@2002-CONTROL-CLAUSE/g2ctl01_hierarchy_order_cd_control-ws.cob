@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2ctl01_hierarchy_order_cd_control-ws
       *> rules: [2002-GR-13.16.15.3-1, 2002-GR-13.16.15.3-3,
-      *>    2014-GR-13.18.16.3-1, 2014-GR-13.18.16.3-3]
+      *>    2014-GR-13.18.16.3-1, 2014-GR-13.18.16.3-3,
+      *>    2014-GR-13.18.57.3-6]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

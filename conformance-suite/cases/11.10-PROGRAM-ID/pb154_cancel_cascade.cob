@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb154_cancel_cascade
 *> rules: [SR-11.10.3-6, GR-13.5.4-2, GR-14.6.2.3.2-3, GR-14.9.5.4-4,
-*>    GR-14.9.5.4-7, 2014-GR-13.5.3-2]
+*>    GR-14.9.5.4-7, 2014-GR-13.5.3-2, 2014-GR-14.6.2.1.2.1-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

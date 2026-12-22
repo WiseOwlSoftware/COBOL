@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2trn02_ec_all
-      *> rules: [2002-GR-7.2.19.3-2, 2014-GR-7.3.20.3-2]
+      *> rules: [2002-GR-7.2.19.3-2, 2014-GR-7.3.20.3-2,
+      *>    2014-GR-14.6.12.1.2-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

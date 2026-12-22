@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb153_restricted_pointer
 *> rules: [SR-13.18.60.3-18, GR-13.18.60.4-23, SR-14.9.3.3-4,
-*>    SR-14.9.3.3-5]
+*>    SR-14.9.3.3-5, 2014-GR-13.18.60.3-22]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

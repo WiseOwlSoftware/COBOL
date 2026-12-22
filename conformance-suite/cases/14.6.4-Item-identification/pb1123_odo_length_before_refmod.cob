@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1123_odo_length_before_refmod
-*> rules: [GR-14.6.4-6]
-*> accept: {from: 2023}
+*> rules: [GR-14.6.4-6, 2014-GR-14.6.4-6]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> PB1123 (reference-modified ODO group arm) - ISO 14.6.4: item identification is the ordered list

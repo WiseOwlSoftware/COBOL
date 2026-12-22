@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1115-function-arg-only-mismatch
 *> rules: [SR-8.4.3.2.3-13, SR-13.7.3-3, GR-14.8.2.3.2-3,
-*>    2014-SR-8.4.2.2.2-13]
+*>    2014-SR-8.4.2.2.2-13, 2014-SR-14.8.1.2.1-3]
 *> source-format: free
 *> portable: unverified
 *>---

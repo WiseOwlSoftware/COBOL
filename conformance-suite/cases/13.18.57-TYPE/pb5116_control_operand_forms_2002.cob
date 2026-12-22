@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5116_control_operand_forms_2002
-      *> rules: [SR-13.18.57.3-11]
+      *> rules: [SR-13.18.57.3-11, 2014-SR-13.18.57.2-11]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

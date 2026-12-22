@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_sync_occurs_and_no_auto_align
 *> rules: [GR-8.5.1.6.4-1, GR-8.5.1.6.4-2, GR-13.18.55.4-8,
-*>    GR-13.18.55.4-10, 2014-GR-8.5.1.5.4-1]
+*>    GR-13.18.55.4-10, 2014-GR-8.5.1.5.4-1, 2014-GR-13.18.55.3-9]
 *> accept: {from: 2002}
 *> requires: [A.3-16]
 *> source-format: free

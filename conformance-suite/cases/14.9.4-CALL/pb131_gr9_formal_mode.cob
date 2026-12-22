@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb131_gr9_formal_mode
 *> rules: [SR-14.9.4.3-15, SR-14.9.4.3-19, SR-14.9.4.3-20,
-*>    GR-14.9.4.4-6, GR-14.9.4.4-9]
-*> accept: [2002, 2023]
+*>    GR-14.9.4.4-6, GR-14.9.4.4-9, 2014-GR-14.2.3-4]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB131 — Format 2's keyword-less argument takes its mode from the CORRESPONDING FORMAL

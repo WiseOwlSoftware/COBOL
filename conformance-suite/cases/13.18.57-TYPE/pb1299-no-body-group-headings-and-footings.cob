@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1299-no-body-group-headings-and-footings
-*> rules: [SR-13.18.57.3-15]
+*> rules: [SR-13.18.57.3-15, 2014-SR-13.18.57.2-15]
 *> source-format: free
 *> portable: unverified
 *>---

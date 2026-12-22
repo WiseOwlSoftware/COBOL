@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.1.2-2",
+ "rule-digest": "058715125c44",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAcceptFromMnemonic",
+ "test-ref": "conformance:cases/14.9.1-ACCEPT/l1-accept-from-undeclared-mnemonic; conformance:cases/14.9.1-ACCEPT/l1-accept-from-output-only-device; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2spn01_device_mnemonic_accept_display",
+ "notes": "§2014:14.9.1.2 SR2. Undeclared mnemonic refused; output-only device refused; SYSIN mnemonic accepted. Passed at 2014."
+}

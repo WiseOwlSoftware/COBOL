@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb74_sdidi_intermediate_prohibited_ec
-*> rules: [GR-8.8.1.5.2-3, GR-14.7.5-8, 2014-GR-11.9.9.2-4]
+*> rules: [GR-8.8.1.5.2-3, GR-14.7.5-8, 2014-GR-11.9.9.2-4,
+*>    2014-GR-14.7.4-9]
 *> accept: {from: 2014}
 *> requires: [A.3-3, A.3-10]
 *> source-format: free

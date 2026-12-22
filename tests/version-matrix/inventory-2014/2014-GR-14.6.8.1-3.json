@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.8.1-3",
+ "rule-digest": "4fdae96a4505",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format; src/WiseOwl.Cobol.Lowering/Verbs/NumericMove.cs#TryBuild",
+ "test-ref": "conformance:cases/14.6.8-Alignment-and-transfer-of-data-into/GR-14_6_8_2-3; conformance:cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/l1c01_move_implied_point",
+ "notes": "§2014:14.6.8.1 rule 3. One arm: a receiver with no point is aligned after its rightmost digit (123.45 to 9(5) shows 123; a point elsewhere gives other digits). MATCH at 2014."
+}

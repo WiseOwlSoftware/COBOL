@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.62.2-2",
+ "rule-digest": "d1c3e31668fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatus",
+ "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-zero-length; conformance:cases/13.18.62-VALIDATE-STATUS/SR-13_18_62_3-2",
+ "notes": "The zero-length literal is refused with COBOL9097 naming SR2 (would compile if broken); control SR-13_18_62_3-2 runs."
+}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7704_type_reference_scope
-*> rules: [SR-8.4.2.2.1-4, 2014-SR-8.4.1.1-4, 2014-SR-8.4.1.1-p1]
+*> rules: [SR-8.4.2.2.1-4, 2014-SR-8.4.1.1-4, 2014-SR-8.4.1.1-p1,
+*>    2014-GR-13.18.58.3-1]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

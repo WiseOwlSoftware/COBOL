@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.54.3-11",
+ "rule-digest": "4a0c630dd01e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#PlanOf; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#ApplyRolled",
+ "test-ref": "conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum04_sum_absent_addend_present_when_odo; conformance:cases/13.18.53-SOURCE/pb1294_report_rolled_totals",
+ "notes": "§2014:13.18.54.3 GR11. Arms: data-name-1 absent by PRESENT WHEN (g2sum04 TP=7 and pb1294 T4 would change); absent by OCCURS DEPENDING (g2sum04 TX2=6 and TX3=2 would change)."
+}

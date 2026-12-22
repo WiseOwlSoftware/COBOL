@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb206-group-value-national-literal
-*> rules: [SR-13.18.63.3-5, SR-13.18.63.3-13]
+*> rules: [SR-13.18.63.3-5, SR-13.18.63.3-13, 2014-SR-13.18.63.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

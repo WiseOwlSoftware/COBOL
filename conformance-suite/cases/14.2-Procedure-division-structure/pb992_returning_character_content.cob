@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb992_returning_character_content
-*> rules: [GR-14.2.3-8]
-*> accept: [2002]
+*> rules: [GR-14.2.3-8, 2014-GR-14.2.3-11]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

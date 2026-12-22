@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb1299_report_group_census_legal
-      *> rules: [SR-13.18.57.3-13, SR-13.18.57.3-14, SR-13.18.57.3-15]
-      *> accept: [85, 2002]
+      *> rules: [SR-13.18.57.3-13, SR-13.18.57.3-14, SR-13.18.57.3-15,
+      *>    2014-SR-13.18.57.2-13, 2014-SR-13.18.57.2-14,
+      *>    2014-SR-13.18.57.2-15]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1299 - the LEGAL side of ISO 13.18.57.3 SR13, SR14 and SR15: each of REPORT HEADING, PAGE HEADING, PAGE FOOTING

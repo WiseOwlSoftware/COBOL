@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-11",
+ "rule-digest": "c81d29334946",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportControlOperands.cs#ControlOperandRef; src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#ReportControlRef; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindGroupType; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports",
+ "test-ref": "conformance:cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-11; conformance:cases/13.18.57-TYPE/pb5116_control_operand_forms_2002; conformance:cases/13.18.57-TYPE/l1-type-ch-operand-omitted-two-controls; conformance:cases/13.18.57-TYPE/l1-type-cf-operand-omitted-final-plus-one; conformance:cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-11-2",
+ "notes": "§2014:13.18.57.2 SR11. CONTROL HEADING with the operand omitted accepted: pb5116_control_operand_forms_2002. Omitted with two CONTROL operands refused: l1-type-ch-operand-omitted-two-controls and l1-type-cf-operand-omitted-final-plus-one. CONTROL FOOTING with the operand omitted, and FINAL omitted with CONTROL IS FINAL: the two placed programs."
+}
