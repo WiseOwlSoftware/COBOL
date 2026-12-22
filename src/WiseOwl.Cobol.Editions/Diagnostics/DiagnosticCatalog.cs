@@ -4290,6 +4290,18 @@ public static class DiagnosticCatalog
         + "value changes. See the conformance statement, section 2 row 26.",
         "ISO §2023:4.2.6 ¶3 / Annex A.3 item 26 / §2023:12.4.5.11.4 GR2", RecognizedNotImplemented,
         Annex: DeclinedAnnex.A3,
+        Title2002: "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2002:12.3.4.11) is a processor-dependent element "
+            + "(§2002:3.1.5; §2002:B.3 item 10) whose §2002:12.3.4.11.3 GR2 medium is a tape drive, and WiseOwl COBOL provides "
+            + "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the "
+            + "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL), and §2002:12.3.4.11.3 GR1 keeps that "
+            + "method out of the record area and the record size, so no program-visible value changes. See the "
+            + "conformance statement, section 2 row 26.",
+        Title2014: "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2014:12.4.4.10) is a processor-dependent element "
+            + "(§2014:3.2.5; §2014:A.3 item 20) whose §2014:12.4.4.10.3 GR2 medium is a tape drive, and WiseOwl COBOL provides "
+            + "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the "
+            + "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL), and §2014:12.4.4.10.3 GR1 keeps that "
+            + "method out of the record area and the record size, so no program-visible value changes. See the "
+            + "conformance statement, section 2 row 26.",
         Title1985: "the STANDARD-1 phrase of the RECORD DELIMITER clause (§1985:VII.2.8) is a hardware dependent "
         + "language element (§1985:I.1.5.2.5.1; §1985:C.3 item 6, \"dependent upon a reel type of device\") whose "
         + "§1985:VII.2.8.3 SR2 medium is a magnetic tape file, and WiseOwl COBOL provides no reel device. The phrase is "

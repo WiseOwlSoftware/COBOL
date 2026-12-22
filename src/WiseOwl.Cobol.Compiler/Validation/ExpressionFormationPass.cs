@@ -75,7 +75,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
         if (ArithmeticFormationRules.StackedNot(ctx) is { } not)
         {
             using var _ = Sink.At(not);
-            Report(ArithmeticFormationRules.StackedNotMessage);
+            Report(ArithmeticFormationRules.StackedNotMessage(edition));
         }
         return true;
     }

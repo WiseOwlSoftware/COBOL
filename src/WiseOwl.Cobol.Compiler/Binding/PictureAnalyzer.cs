@@ -1371,20 +1371,20 @@ public static class PictureAnalyzer
             // representation). The member flows through so the 2014 introduction gate still fires below 2014.
             case "FLOAT-BINARY-128":
                 edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-BINARY-128 (ISO/IEC 60559:2020 binary128, "
-                    + "ISO §2023:13.18.60.4 GR16) is a processor-dependent language element not supported by WiseOwl COBOL "
-                    + "(Annex A.3 item 17): .NET provides no IEEE 754 binary128 type, and GR16 pins the format so a "
+                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR15", "§2023:13.18.60.4 GR16") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
+                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 11", "Annex A.3 item 17") + $"): .NET provides no IEEE 754 binary128 type, and GR16 pins the format so a "
                     + "double-backed approximation would be non-conforming");
                 return Usage.FloatBinary128;
             case "FLOAT-DECIMAL-16":
                 edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-DECIMAL-16 (ISO/IEC 60559:2020 decimal64, "
-                    + "ISO §2023:13.18.60.4 GR17) is a processor-dependent language element not supported by WiseOwl COBOL "
-                    + "(Annex A.3 item 19): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different "
+                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR16", "§2023:13.18.60.4 GR17") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
+                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 13", "Annex A.3 item 19") + $"): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different "
                     + "format)");
                 return Usage.FloatDecimal16;
             case "FLOAT-DECIMAL-34":
                 edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-DECIMAL-34 (ISO/IEC 60559:2020 decimal128, "
-                    + "ISO §2023:13.18.60.4 GR18) is a processor-dependent language element not supported by WiseOwl COBOL "
-                    + "(Annex A.3 item 19): .NET provides no IEEE 754 decimal128 type");
+                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR17", "§2023:13.18.60.4 GR18") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
+                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 13", "Annex A.3 item 19") + $"): .NET provides no IEEE 754 decimal128 type");
                 return Usage.FloatDecimal34;
             case { } other:
                 // The grammar admits nothing else — reaching here is a compiler defect (a new grammar

@@ -1664,7 +1664,8 @@ public sealed record IntoPhraseRules(
     /// without the CORRESPONDING phrase."</summary>
     public static readonly IntoPhraseRules Read = new(
         "READ INTO",
-        new("ISO §2023:14.9.30.4 GR4 b)", "§1985:VII.4.4.4 GR8b", "§1985:VIII.4.5.4 GR8b", "§1985:IX.4.5.4 GR8b"),
+        new("ISO §2023:14.9.30.4 GR4 b)", "§1985:VII.4.4.4 GR8b", "§1985:VIII.4.5.4 GR8b", "§1985:IX.4.5.4 GR8b",
+            Iso2002: "ISO §2002:14.8.29.3 GR4 b)", Iso2014: "ISO §2014:14.9.29.3 GR4 b)"),
         AdmitsRecordLessEntry: true,
         new("ISO §2023:14.9.30.3 SR1", "§1985:VII.4.4.4 GR7", "§1985:VIII.4.5.4 GR7", "§1985:IX.4.5.4 GR7"),
         new("\"If no record description entry or only one record description is subordinate to the file description "
@@ -1678,7 +1679,8 @@ public sealed record IntoPhraseRules(
     /// phrases share one binder and one sender builder rather than one each.</summary>
     public static readonly IntoPhraseRules Return = new(
         "RETURN INTO",
-        new("ISO §2023:14.9.34.4 GR5 b)", "§1985:XI.4.3.4 GR6b"),
+        new("ISO §2023:14.9.34.4 GR5 b)", "§1985:XI.4.3.4 GR6b",
+            Iso2002: "ISO §2002:14.8.32.3 GR5 b)", Iso2014: "ISO §2014:14.9.32.3 GR5 b)"),
         AdmitsRecordLessEntry: false,
         new("ISO §2023:14.9.34.3 SR2", "§1985:XI.4.3.4 GR5"),
         new("\"If only one record description is subordinate to the sort-merge file description entry\""),
