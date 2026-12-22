@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb241_continue_bare_equals_after_zero
-      *> rules: [SR-14.9.9.3-2]
+      *> rules: [SR-14.9.9.3-2, GR-14.9.9.1-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

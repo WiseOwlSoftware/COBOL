@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.5-p2",
+ "rule-digest": "e0a92bbffcd0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/PtrBindBasedAndAddressablesPass.cs#PtrBindBasedAndAddressablesPass; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#CobolPtr",
+ "test-ref": "conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_4-p2; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_4-p3",
+ "editions": "2002,2014,2023",
+ "notes": "Explains why an association may cease; the following sentence 'The association ends' with its three items (§2023:8.6.5) and the ALLOCATE and FREE rules carry the effect. (§2023:8.6.5 'when its implicit data-address pointer is set to a different value')"
+}

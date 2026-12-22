@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.60",
+ "rule-digest": "8b981c99fd18",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#L3",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb1515_io_warning_07_raises_ec; conformance:cases/7.3.25-TURN/l1c33_turn_io_warning_explicit_only",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: nonfatal, status 0x with x nonzero. The lines after each DECL run (they would not if fatal); 07 and 05 are exercised, 02 is probe only."
+}

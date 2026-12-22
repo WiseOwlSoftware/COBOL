@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.1-T2.16",
+ "rule-digest": "a8662af35b09",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/RefModZeroLengthDirectiveProcessor.cs#Process",
+ "test-ref": "conformance:cases/7.3.23-REF-MOD-ZERO-LENGTH/ref_mod_zero_length; conformance:cases/7.3.23-REF-MOD-ZERO-LENGTH/pb1380_renames_ref_mod_zero_length",
+ "editions": "2023",
+ "notes": "Governs the run-time check of compiled reference-modifications (accept from 2023). The table says Compilation while §2023:7.3.23.1 says text manipulation stage; no program distinguishes them (state is positional and applied to compiled statements)."
+}

@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.3.5-p4",
  "rule-digest": "10146c578d8c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#AfterOpeningQuote",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_5-2; conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_5-1; conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-4; conformance:cases/6.2.3-Floating-indicators/pb1492-continuation-no-quotation-symbol; conformance:cases/6.2.3-Floating-indicators/pb1492-continuation-other-quotation-symbol",
+ "editions": "85,2002,2014,2023",
+ "notes": "Arms: comment and blank lines between are skipped (SR-6_3_5-2, [ABC   DEF]); first nonspace is the matching symbol (pb1492 refusals, COBOL2684); text starts after it (SR-6_3_5-1); floating form (SR-6_2_3_2-4). A directive line between is read as the continuation line and refused (probe, fixed and free), as the sentence requires.",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

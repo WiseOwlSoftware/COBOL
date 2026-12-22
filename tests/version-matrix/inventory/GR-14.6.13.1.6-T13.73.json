@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.73",
+ "rule-digest": "865e9049ae61",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#McsInvalidTag; src/WiseOwl.Cobol.Runtime/Messaging/MessagingProtocol.cs#McsInvalidTag",
+ "test-ref": "conformance:cases/14.9.29-RAISE/pb374_ec_mcs_names_raise",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: nonfatal. AFTER RAISE prints after the declarative, which fails if the name is fatal. SEND/RECEIVE raise sites are in MessagingProtocol."
+}

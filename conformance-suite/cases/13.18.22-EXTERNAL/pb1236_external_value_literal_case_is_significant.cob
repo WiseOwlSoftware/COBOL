@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1236_external_value_literal_case_is_significant
-*> rules: [GR-13.18.22.4-6]
+*> rules: [GR-13.18.22.4-6, GR-14.8.4.3-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-46]
 *> source-format: free

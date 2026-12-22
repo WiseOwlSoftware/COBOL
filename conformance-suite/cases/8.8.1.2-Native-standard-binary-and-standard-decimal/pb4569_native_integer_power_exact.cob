@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb4569_native_integer_power_exact
-      *> rules: [DOC-A.1-123, DOC-A.1-179, GR-8.8.1.2-6]
+      *> rules: [DOC-A.1-123, DOC-A.1-179, GR-8.8.1.2-6, GR-8.8.1.3-p1,
+      *>    GR-8.8.1.1-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

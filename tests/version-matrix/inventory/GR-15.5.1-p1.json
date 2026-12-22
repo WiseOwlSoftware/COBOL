@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.5.1-p1",
+ "rule-digest": "ca979b237494",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/IntegerDateForm.cs#DaysInMonth",
+ "test-ref": "conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.5.1. FD-MAX=99991231 for integer date 3067671 and CAL-B=18741016 for 100000 change under another century or 400-year rule. A sweep of 1601..9999 matches the Note's leap rule."
+}

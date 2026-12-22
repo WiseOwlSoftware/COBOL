@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_time_fraction_max_digits
-*> rules: [DOC-A.1-202]
+*> rules: [DOC-A.1-202, GR-15.3.3.2-p2, GR-15.3.3.2-p5]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

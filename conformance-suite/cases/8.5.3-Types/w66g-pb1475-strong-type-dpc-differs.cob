@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: w66g-pb1475-strong-type-dpc-differs
-*> rules: [GR-8.5.3.1-2]
+*> rules: [GR-8.5.3.1-2, GR-8.5.3.1-p6]
 *> source-format: free
 *> portable: unverified
 *>---

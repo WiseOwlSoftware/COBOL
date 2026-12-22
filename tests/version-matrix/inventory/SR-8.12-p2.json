@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.12-p2",
  "rule-digest": "12c32ab66f1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs#IsReserved",
+ "test-ref": "conformance:cases/7.3.11-DEFINE/pb1366-define-name-is-directive-word-exception-name",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.12 p2: every exception-name is refused COBOL2650 as a compilation-variable-name (>>DEFINE EC-SIZE AS 1, pb1366). The ExceptionCatalog's names equal the 160 of Table 13. Probes: EC-USER-x, EC-IMP-x, EC-SIZE-IMP, EC-ALL, EC-USER, EC-IMP, EC-SORT-MERGE-RETURN refused; EC-SIZE stays a data-name outside directives. The second case shows the edition window at 2002.",
  "restricts": "no",
  "identified-as": "other"
 }

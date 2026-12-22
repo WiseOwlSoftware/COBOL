@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.6-p6",
+ "rule-digest": "5069ba08281b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable",
+ "test-ref": "conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_5-p6; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_containing_definition",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.6.6. Cases run at 2023. Last-used state: 2002-GR-8_6_5-p6 (1 then 2). Not activatable while active: pb3121 (line NR-EXC)."
+}

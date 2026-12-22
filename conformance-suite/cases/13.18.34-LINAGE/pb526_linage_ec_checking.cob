@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb526_linage_ec_checking
-*> rules: [GR-13.18.34.4-6]
+*> rules: [GR-13.18.34.4-6, GR-14.6.13.1.6-T13.55]
 *> accept: {from: 2023}
 *> requires: [A.4.11, A.4.12]
 *> source-format: free

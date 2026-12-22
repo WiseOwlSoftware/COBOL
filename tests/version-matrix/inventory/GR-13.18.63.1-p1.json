@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.18.63.1-p1",
+ "rule-digest": "05f87504a888",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#valueClause",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb502_value_range_in_alphabet",
+ "editions": "85,2002,2014,2023",
+ "notes": "Lists the uses of the VALUE clause, each with rules of its own (§2023:13.18.63). retired-witness: conformance:cases/13.18.63-VALUE/pb455_set_false_group_length (the case accepts 2002 only; the range case witnesses the list of uses)"
+}

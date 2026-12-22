@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1359_floating_continuation_free
-*> rules: [GR-6.1-1, SR-6.2.3.2-4, GR-6.5-4, GR-6.5-8, SR-7.2.4.3-8]
-*> accept: [2002]
+*> rules: [GR-6.1-1, SR-6.2.3.2-4, GR-6.5-4, GR-6.5-8, SR-7.2.4.3-8,
+*>    GR-6.4.1-p2, GR-6.2.3.1-T1.3, SR-6.4.2-p2]
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
 >>SOURCE FORMAT FREE

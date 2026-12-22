@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb683_open_sharing_no_other
-*> rules: [GR-9.1.15-1]
+*> rules: [GR-9.1.15-1, GR-9.1.15-p2, GR-9.1.15-p1]
 *> accept: {from: 2023}
 *> requires: [A.4.7]
 *> source-format: free
