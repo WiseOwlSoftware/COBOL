@@ -445,13 +445,13 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
             _names.ScreenReportVaryingCounters(model);
 
             // VARYING SR2 (§2023:13.18.64.3): data-name-1 shall not be defined elsewhere in the source element — the arm over
-            // what ELSE defines the name (the two over other VARYING clauses are ScreenReportVaryingClauses'). A data
-            // item or constant is in ByName; a report group entry, printable item or sum counter is a report section
-            // name of some report of the source element, all of which are described by now.
+            // what ELSE defines the name (the two over other VARYING clauses are ScreenReportVaryingClauses', and a name of
+            // another type is the declaration funnel's). Every entry, constant and report of the source element is described
+            // by now, and every CAPACITY register is declared.
             foreach (var name in model.VaryingNames)
-                if (_d.Symbols.DataNames.DeclaresOwnDataName(name) || _names.IsReportSectionOnlyName(name))
-                    Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"RD '{model.DisplayName}' VARYING '{name}': the counter "
-                        + $"data-name shall not be defined elsewhere in the source element (ISO §2023:13.18.64.3 SR2{Since2002})");
+                if ((_d.Symbols.DefinedElsewhere(null, name) ?? _d.Symbols.CapacityRegisters.Defines(null, name)) is { } elsewhere)
+                    Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"RD '{model.DisplayName}' VARYING '{name}': '{name}' is also {elsewhere}; "
+                        + $"data-name-1 shall not be defined elsewhere in the source element ({VaryingRule(2)})");
 
             // Line width: the FD's fixed RECORD CONTAINS, else the widest NOMINAL field extent — absolute
             // operands at column + width − 1; relative (PLUS) operands walked against the line's horizontal

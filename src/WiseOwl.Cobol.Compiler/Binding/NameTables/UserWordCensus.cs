@@ -37,6 +37,7 @@ internal sealed class UserWordCensus
     public UserWordKind? Record(string word, UserWordKind kind, EditionInfo edition)
     {
         var key = NameKeys.Key(word);
+        if (UserWordKinds.MayShareOneName.Contains(kind)) _sharedName.Add((key, kind));
         if (_firstType.TryAdd(key, kind)) return null;
         var first = _firstType[key];
         return UserWordKinds.MayBeOneWord(first, kind, edition) || !_conflictReported.Add(key) ? null : first;
@@ -65,6 +66,20 @@ internal sealed class UserWordCensus
     private const string LaterExceptions =
         "; the exceptions are a compilation-variable-name, a level-number that matches a paragraph-name or section-name, and the "
         + "constant-name / data-name / property-name / record-key-name / record-name group";
+
+    private readonly HashSet<(CobolName Word, UserWordKind Kind)> _sharedName = [];
+
+    /// <summary>The type that defines <paramref name="word"/> in this source element as a constant-name, property-name or record-key-name, or
+    /// null: the three types of <see cref="UserWordKinds.MayShareOneName"/> whose declarations no data-name table holds. One of them beside a
+    /// data-name is no conflict of types (<see cref="Record"/>), so a rule that a data-name "shall not be defined elsewhere in the source
+    /// element" asks it here (<see cref="SymbolTable.DefinedElsewhere"/>).</summary>
+    public UserWordKind? DefinedBesideDataNames(string word)
+    {
+        var key = NameKeys.Key(word);
+        foreach (var kind in (ReadOnlySpan<UserWordKind>)[UserWordKind.ConstantName, UserWordKind.RecordKeyName, UserWordKind.PropertyName])
+            if (_sharedName.Contains((key, kind))) return kind;
+        return null;
+    }
 
     private readonly Dictionary<(CobolName Word, UserWordKind Kind), int> _unqualifiedDeclarations = [];
 

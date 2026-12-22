@@ -62,6 +62,14 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
                                          || ReferenceEquals(t.WrittenDefinition, table.WrittenDefinition));
     }
 
+    /// <summary>The register half of "defined elsewhere in the source element" for a VARYING clause's data-name-1 (§2023:13.18.64.3 SR2;
+    /// <see cref="SymbolTable.DefinedElsewhere"/> is the other half): what defines <paramref name="name"/>, as the message says it, when a
+    /// dynamic table of this element (of <paramref name="method"/> when it is not null) has a register of that name, else null.</summary>
+    internal string? Defines(OoMethodDataScope? method, string name) =>
+        (method is null ? _capacityRegisters : tiers.Find(method)?.CapacityRegisters) is { } registers
+        && registers.TryGetValue(NameKeys.Key(name), out var tables) && tables.Exists(t => forest.DeclaringDepth(t) == 0)
+            ? "the CAPACITY register of a dynamic-capacity table" : null;
+
     /// <summary>The dynamic tables this element and its methods declare a named CAPACITY register for (this element's own, then each
     /// method's): the registers the record emitter declares.</summary>
     internal IEnumerable<DataItem> DeclaredCapacityRegisterTables =>

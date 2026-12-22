@@ -1490,8 +1490,8 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
     until step 12's `QualifierChains`) and the cross-class hide (`NearerNameOfAnotherClassHides`, until step 13's `NameSet`), so no
     lookup allocates a delegate. `IndexCandidates` takes the reference's `CobolName` (its `Word` is the written spelling), and the
     name set's register row reads `NearestCapacityRegisterTable` as a depth and a line, so neither string-taking member gives a binder
-    symbol (rule (3)). §2023:13.18.38.3 SR30's duplicate stays the element's (`DuplicatesCapacityRegister`): its data-name half is
-    another class's, its register half is `CapacityRegisterNames.DuplicatesRegister`. The three files keep git's rename record (11 rows re-spelled); the row citing the nested
+    symbol (rule (3)). §2023:13.18.38.3 SR30's duplicate stays the element's (`DuplicatesCapacityRegister`): its name half is
+    `SymbolTable.DefinedElsewhere`, its register half is `CapacityRegisterNames.DuplicatesRegister`. The three files keep git's rename record (11 rows re-spelled); the row citing the nested
     `IndexNameTable` was re-sited with `record_verdicts`.
 12. `DataNames`, `ConditionNames`, `QualifierChains`. Built: `QualifierChains` (over `CommunicationNames` and `FileNames`,
     the outermost qualifier's two classes: the one §2023:8.4.2.2.3 SR4 walk `QualifierWalk`, static, and its three starts, a data
@@ -1691,7 +1691,8 @@ cross-phase reporter `ReportItemReferences`.
   from step 3.
 - **The VARYING name rule is asked in two places by design**: the arms within an entry and its subordinates by the flat screen,
   the "elsewhere in the source element" arm (§2023:13.18.64.3 SR2, "Data-name-1 shall not be defined elsewhere in the source
-  element") by the resolver once the element is complete.
+  element") by the resolver once the element is complete. The answer is the element's own, `SymbolTable.DefinedElsewhere`, which the
+  VALIDATE leg of the rule and the CAPACITY phrase's SR30 ask too.
 - **Geometry is pure and reports nothing.** The page-limit and minimum-last-line arithmetic (§2023:13.18.37.3 SR1, "Integer-1 and
   integer-2 shall not exceed the page limit") and the nominal placements the column screen judges (§2023:13.18.14.3 SR8, "they
   shall each be subject to a different PRESENT WHEN clause") are static over the model; the screens that report read them.

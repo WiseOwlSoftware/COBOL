@@ -885,6 +885,7 @@ names, the SPECIAL-NAMES words (alphabet-, class-, locale-, mnemonic-, ordering-
 symbolic-characters, switch condition-names), paragraph- and section-names, the unit's own program-name /
 user-function-name / prototype-name (a contained program under its container's REPOSITORY), the REPOSITORY's own
 specifier words (declared after the paragraph, so a specifier written before `FUNCTION ALL INTRINSIC` is caught),
+the data-names a clause defines (a CAPACITY phrase's, a VARYING clause's) and those of the report group description entries,
 and the OO words (object-class-, interface-, method- and property-names); every type §2023:8.3.2.2 lists is declared
 or exempted with its reason. The membership is ONE function,
 `UserWordDeclarations.IsRepositoryIntrinsic`, asked by the screen, `IntrinsicBinder.KeywordOmittedFunction` (and its
