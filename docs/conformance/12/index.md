@@ -16,5 +16,8 @@ determination it shares, and says how the 2014 item differs where it does. A par
 language element ISO/IEC 1989:2014 does not have does not arise at `--std 2014`. A row with `—` in `Shares` carries a determination
 of its own, derived from the 2014 text and the compiler's behaviour at `--std 2014`.
 
+⚙ **ITEM NUMBERS.** In a determination, "A.1 item *n* (§7)" is an item of the 2023 Annex A.1, answered in section 7; "A.1 item *n*" alone is an
+item of the 2014 Annex A.1, answered in this section.
+
 ⚙ `python scripts/doc_audits.py --check` (`scripts/docchecks/register.py`) holds every row to the 2014 catalog and to section
 7: the key is an item of the annex, the Element cell cites it and opens with its subject, and a `Shares` cell names only rows section 7 carries.
