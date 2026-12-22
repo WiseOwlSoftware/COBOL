@@ -80,6 +80,10 @@ internal sealed class ReportGroupBuild
     public string Undisplaced(ReportRepetitionAxis axis) =>
         string.Join(".", Repetitions.Where(r => StepOn(r, axis) == 0).Select(r => r.Ordinal));
 
+    /// <summary>The enclosing repeating entries with the occurrence of each being bound, outermost first.</summary>
+    public IReadOnlyList<ReportRepetition> RepetitionsHere() =>
+        Repetitions.Count == 0 ? [] : [.. Repetitions.Select(r => new ReportRepetition(r.Entry, r.Spec, r.Ordinal))];
+
     /// <summary>One frame's integer-3 as it acts on <paramref name="axis"/>: its STEP when the entry repeats
     /// on that axis, else 0 (ISO §2023:13.18.38.4 GR12).</summary>
     private static int StepOn(ReportRepetitionFrame f, ReportRepetitionAxis axis) =>
@@ -136,9 +140,10 @@ internal sealed class ReportGroupBuild
     }
 }
 
-/// <summary>One enclosing repeating entry during the replay: its OCCURS clause and the ordinal being bound.</summary>
-internal sealed class ReportRepetitionFrame(ReportOccursSpec spec)
+/// <summary>One enclosing repeating entry during the replay: the entry, its OCCURS clause and the ordinal being bound.</summary>
+internal sealed class ReportRepetitionFrame(Core.ReportGroupEntryContext entry, ReportOccursSpec spec)
 {
+    public Core.ReportGroupEntryContext Entry { get; } = entry;
     public ReportOccursSpec Spec { get; } = spec;
     public int Ordinal { get; set; }
 }
