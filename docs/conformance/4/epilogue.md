@@ -1,10 +1,8 @@
-⚠ **A warning nothing asserts is a warning that can silently stop firing**, and that is why the WARNING band
-needs assertions the corpora structurally cannot make: the negative corpus matches ERROR codes only and the
-`.out` goldens capture stdout, while a warning rides the non-failing compile channel.
-`DocumentedNonSupportWitnessTests` is where those assertions live — it pins the warnings of the facilities still accept-inert on the same
-sources the positive corpus runs (COBOL1578, item 1, MCS, was retired with the facility's implementation; COBOL1580, item 3, VALIDATE, with the statement's). Items 2 and 4 are not exposed to this at all: a refusal fails the
-compile, so item 2's witness is a negative-corpus entry and item 4's 41 witnesses are ordinary negative-corpus entries
-(`a42-*` in `conformance-suite/wiseowl/cases/`), each refusal's expected text naming the construct as well as the code.
+⚠ **A warning nothing asserts is a warning that can silently stop firing.** The negative corpus matches ERROR codes only and the
+`.out` goldens capture stdout, while a warning rides the non-failing compile channel, so the accept-inert elements of §2
+(COBOL1778, COBOL2424) are pinned by `DocumentedNonSupportWitnessTests` on the same sources the positive corpus runs. Item 4 is
+not exposed to this: a refusal fails the compile, so its 41 witnesses are ordinary negative-corpus entries (`a42-*` in
+`conformance-suite/wiseowl/cases/`), each refusal's expected text naming the construct as well as the code.
 
 ⚠ **A.4.10's declined optional items have no item here**, and neither have two modules that are provided: A.4.8 (FORMAT / SELECT WHEN,
 Partial) and A.4.13 (REWRITE FILE / WRITE FILE, Claimed). For those the §5 Annex A.4 row IS the whole of

@@ -2,7 +2,7 @@
       *> id: l1c09_item_ident_func_subscript
       *> rules: [GR-14.6.4-2, GR-14.6.4-4, 2014-GR-14.6.4-2,
       *>    2014-GR-14.6.4-4, 2014-GR-14.6.4-7, GR-14.6.4-p1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.6.4 2) 4) — function evaluation and subscript

@@ -48,6 +48,8 @@ README_FILE = "README.md"
 
 #: The section numbers the readers address (the document's own, `## <n>. …`).
 A3_SECTION = "2"
+#: What a section 2 row's key is before the number of its Annex A.3 item (`DOC-A.3-<n>`, the inventory's rule-id).
+A3_KEY = "DOC-A.3-"
 EXTENSIONS_SECTION = "3.2"
 FACILITIES_SECTION = "4"
 A4_SECTION = "5"
@@ -173,7 +175,7 @@ class AnnexRow(NamedTuple):
 
     key: str            #: the inventory rule-id it discharges, `2002-DOC-B.1-<n>`
     element: str        #: the element: the catalog's subject where the item has one, the item's citation and its words
-    shares: str         #: the 2023 section's row key(s) whose entry it shares (`DOC-A.1-<m>`, `28–30`; `; ` between), or '—'
+    shares: str         #: the 2023 section's row key(s) whose entry it shares (`DOC-A.1-<m>`, `DOC-A.3-<m>`; `; ` between), or '—'
     determination: str  #: WHAT WE DO at the edition: the shared entry's scope there, or the row's own
     pinned: str         #: the spec-derived test-ref(s) that pin an own determination, or '—'
 
@@ -358,9 +360,9 @@ class Conformance:
     # ── the dispositions and the facilities ─────────────────────────────────────────────────────────────────────────
 
     def a3_dispositions(self) -> list[dict[str, str]]:
-        """§2's table: the A.3 item cell (which may name a range, `28–30`), the element, the § citation, the disposition and
+        """§2's table, one row an A.3 item: its key (`DOC-A.3-<n>`), the item's number, the element, the § citation, the disposition and
         the note (a note that holds an unescaped pipe is the rest of the row). A row of fewer than five cells is none."""
-        return [{"items": c[0], "element": c[1], "section": c[2], "disposition": c[3], "note": "|".join(c[4:])}
+        return [{"key": c[0], "item": c[0].removeprefix(A3_KEY), "element": c[1], "section": c[2], "disposition": c[3], "note": "|".join(c[4:])}
                 for c in self.rows(A3_SECTION) if len(c) >= 5]
 
     def a4_dispositions(self) -> list[dict[str, str]]:
@@ -637,12 +639,6 @@ def with_frontmatter(fields: dict, body: str) -> str:
     return f"---\n{head}---\n" + (body + "\n" if body else "")
 
 
-def file_name(key: str) -> str:
-    """The name (without `.md`) of the file an entry keyed `key` is stored in: the key itself, its en dash (an A.3 item
-    range, `28–30`) written as a hyphen so every tracked path stays ASCII."""
-    return key.replace("–", "-")
-
-
 def _read(path: pathlib.Path) -> str:
     return path.read_text(encoding="utf-8")
 
@@ -712,8 +708,8 @@ def _section_from(directory: pathlib.Path, rel: str, findings: list[str], comput
             if len(row) != len(columns):
                 findings.append(f"{where}: {len(row)} cells, and the table has {len(columns)} columns")
             row_key = row[0].strip("`")
-            if file_name(row_key) != key:
-                findings.append(f"{where}: the row's key `{row[0]}` is not its file's name ({file_name(row_key)}.md)")
+            if row_key != key:
+                findings.append(f"{where}: the row's key `{row[0]}` is not its file's name")
             entries.append((natural_key(row_key), Entry(row_key, row_line(row), 0)))
             if body:
                 bodies.append(Entry(row_key, body, 0))

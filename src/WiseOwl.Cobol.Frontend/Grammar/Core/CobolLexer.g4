@@ -397,7 +397,7 @@ COLS        : 'COLS' ;      // COBOL-2002 COLUMN-clause spelling (ISO §2023:13.
 COLUMN      : 'COLUMN' ;
 COLUMNS     : 'COLUMNS' ;   // COBOL-2002 COLUMN-clause spelling (ISO §2023:13.18.14.3 SR1); usable as a user word via cobolWord (§2023:8.9 funnel gates ≥2002)
 COLLATING   : 'COLLATING' ;
-COMMIT      : 'COMMIT' ;       // commit/rollback facility (A.3 items 6-7) - recognized-not-supported
+COMMIT      : 'COMMIT' ;       // commit/rollback facility (§2023:A.3 items 6 and 7)
 COMMON      : 'COMMON' ;
 COMP        : 'COMP' ;
 COMP_1      : 'COMP-1' ;
@@ -630,7 +630,7 @@ REWIND      : 'REWIND' ;
 REVERSED    : 'REVERSED' ;
 RF          : 'RF' ;
 RH          : 'RH' ;
-ROLLBACK    : 'ROLLBACK' ;     // commit/rollback facility (A.3 items 6-7) - recognized-not-supported
+ROLLBACK    : 'ROLLBACK' ;     // commit/rollback facility (§2023:A.3 items 6 and 7)
 ROUNDED     : 'ROUNDED' ;
 RIGHT       : 'RIGHT' ;
 RUN         : 'RUN' ;

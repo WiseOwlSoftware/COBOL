@@ -664,7 +664,7 @@ state (`PhysicalFileTable.State.ClosedWithLock`) and every OPEN that resolves th
 `'07'` this compiler reports for the NO REWIND, REEL/UNIT and FOR REMOVAL phrases as the status of a CLOSE
 that “references a physical file on a non-reel/unit medium”, and Table 14 prints symbol g (which is what
 makes `CLOSE … WITH NO REWIND` answer `'07'`) only in the Non-unit column. The determination is documented
-for users in `docs/CONFORMANCE.md` §7 (Annex A.1 item 24) and §2 rows 28–30 / 33–34.
+for users in `docs/CONFORMANCE.md` §7 (Annex A.1 item 24) and DOC-A.3-28 to DOC-A.3-30 and DOC-A.3-33.
 
 **⛔ THE SAME DETERMINATION GOVERNS THE OPEN STATEMENT'S NO REWIND PHRASE, AND ONE SITE OWNS IT.** §2023:9.1.13.2
 item 6 names *“an OPEN statement with the NO REWIND phrase”* in the same sentence as the three CLOSE phrases,

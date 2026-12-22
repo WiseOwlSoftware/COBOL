@@ -2,7 +2,8 @@
       *> id: pb1515_io_warning_07_raises_ec
       *> rules: [GR-9.1.13.2-6, GR-14.9.49.4-3, GR-14.9.6.4-1,
       *>    GR-14.9.6.4-3, GR-7.3.25.4-4, DOC-A.1-103, GR-9.1.13.1-p4,
-      *>    GR-14.6.13.1.6-T13.60]
+      *>    GR-14.6.13.1.6-T13.60, DOC-A.3-28, DOC-A.3-29,
+      *>    DOC-A.3-30]
       *> accept: {from: 2023}
       *> requires: [A.3-28, A.3-29, A.3-30, A.3-33]
       *> source-format: fixed

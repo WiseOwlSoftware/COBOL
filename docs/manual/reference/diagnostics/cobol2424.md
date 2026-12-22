@@ -19,7 +19,7 @@ sidebar:
 - **Rule:** ISO [§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6) ¶3 / Annex A.3 items 13 and 19 / [§2023:11.9.9](../../../standard/2023/clause-11/#11-9-9)
 - **At `--std 85`:** Floating-point data (the FLOAT-... usages, floating-point literals, floating-point editing and the standard floating-point forms) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
-The FLOAT-DECIMAL clause of the OPTIONS paragraph (ISO [§2023:11.9.9](../../../standard/2023/clause-11/#11-9-9)) is a processor-dependent element ([§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6); Annex A.3 item 13) that is not supported: it sets the default encoding and endianness of the standard decimal floating-point usages, and FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are not provided (Annex A.3 item 19). The clause is accepted and has no effect, because no data item it could apply to can be declared. See the conformance statement, section 2 row 13.
+The FLOAT-DECIMAL clause of the OPTIONS paragraph (ISO [§2023:11.9.9](../../../standard/2023/clause-11/#11-9-9)) is a processor-dependent element ([§2023:4.2.6](../../../standard/2023/clause-4/#4-2-6); Annex A.3 item 13) that is not supported: it sets the default encoding and endianness of the standard decimal floating-point usages, and FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are not provided (Annex A.3 item 19). The clause is accepted and has no effect, because no data item it could apply to can be declared. See the conformance statement, DOC-A.3-13.
 <!-- /generated:summary -->
 
 ## Cause and fix

@@ -49,7 +49,7 @@ itself ([§1985:VI.5.5.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-5-4-g
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **A.4.11** (Annex A.4, optional module): Claimed
+- **A.4.11** (Annex A.4, optional module): Report Writer
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

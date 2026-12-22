@@ -59,7 +59,7 @@ character set ([§1985:VII.3.4.4 GR3](../../../../standard/1985/section-vii/#vii
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **27** (Annex A.3, processor-dependent): The identity-correspondence sets are CLAIMED
+- **DOC-A.3-27** (Annex A.3, processor-dependent): CODE-SET clause
 - **LOCALE** (documented non-support): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
 - **DOC-A.1-110** (Annex A.1, implementor-defined): I-O status 9x — the value of x
 - **DOC-A.1-115** (Annex A.1, implementor-defined): Line sequential character set

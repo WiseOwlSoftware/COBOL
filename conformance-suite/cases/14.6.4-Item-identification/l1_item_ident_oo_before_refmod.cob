@@ -2,7 +2,7 @@
 *> id: l1_item_ident_oo_before_refmod
 *> rules: [GR-14.6.4-3, GR-14.6.4-5, 2014-GR-14.6.4-3, 2014-GR-14.6.4-5,
 *>    GR-14.6.4-p1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:14.6.4 3) 5) — inline method invocation and object property evaluation precede reference modification (7)

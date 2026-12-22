@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_float_binary_default_endianness
-      *> rules: [2014-FMT-11.9.7.1]
+      *> rules: [2014-FMT-11.9.7.1, DOC-A.3-12]
       *> accept: {from: 2014}
       *> requires: [A.3-17]
       *> source-format: fixed
