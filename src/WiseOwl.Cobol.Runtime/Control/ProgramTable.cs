@@ -248,7 +248,7 @@ public sealed class ProgramTable
         // activating element, so its two activator facts stand as they are (the root's, zero and false, at a run unit's start).
         // The frame's pop restores them all.
         var modules = _owner.Modules;
-        modules.PushMain(n.Name, n.Recursive, modules.Running with { Selector = inst, IsCobol85 = inst.IsCobol85 });
+        modules.PushMain(n.Name, n.Recursive, modules.Running with { Selector = inst, Edition = inst.Edition });
         // A GOBACK … RAISING in the MAIN program stages for no activation at all (ModuleStack.ActivatingActivation
         // is −1 for the main frame), so nothing can ever take it — §2023:14.9.18.4 GR3: "A RAISING phrase, if
         // specified, is ignored" (Arm B).
@@ -383,7 +383,7 @@ public sealed class ProgramTable
         _owner.EndForHost();
         throw new RunUnitEndedException(status, abnormal, abnormal
             ? AbnormalTerminationReport(ending.Message)
-            : $"STOP RUN ended the run unit during the host's activation of '{ExternalizedNames.Form(name)}' (ISO §2023:14.9.42.4 6))");
+            : $"STOP RUN ended the run unit during the host's activation of '{ExternalizedNames.Form(name)}' (ISO §2023:14.9.42.4 GR6)");
     }
 
     /// <summary>The §2023:14.9.4.4 GR3 activation boundary every CALL, function activation and host activation crosses
@@ -472,7 +472,7 @@ public sealed class ProgramTable
         // The exception-checking PERFORM's WHEN frames need nothing here: this push IS their boundary
         // (ExceptionEngine.RunTopFrame stops at a frame another activation pushed).
         _owner.Modules.Push(n.Name, _catalog.OutermostName(n), n.ParentPath is not null, n.Recursive || n.IsFunction,
-            new ActivationContext(inst, inst.IsCobol85, activatingExternalMask, activatingApplyCommit));
+            new ActivationContext(inst, inst.Edition, activatingExternalMask, activatingApplyCommit));
         var exc = excState;
         // The AMBIENT checking flags are per SOURCE TEXT, not per run unit: §2023:7.3.25.4 GR6 enables
         // checking "for the procedure division statements and procedure division headers that follow in the

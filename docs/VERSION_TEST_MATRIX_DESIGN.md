@@ -318,7 +318,7 @@ the edition in force has no such rule, the message cites the edition where the r
   `EditionInfo.Choose`, which is a choice of words, not of a citation. A text two editions share is written once at a site (a local
   or constant passed twice) where the site's shape allows.
 - **A rule every edition prints in the same words** (kb/Work PB7540). A message that names a 2023 rule needs no arm for an edition
-  that prints that rule in the same words: every diagnostic record is made through `EditionInfo.CitingInForce` (the binder's
+  that prints that rule in the same words: every diagnostic record is made through `EditionInfo.CitingInForce` (the algorithm is `IsoCitations.Restate`, which the run time shares; callers: the binder's
   `EditionContext.Record`, the front end's `DiagnosticBag`), which at COBOL-2002 and COBOL-2014 rewrites each §2023 citation of the
   message to that edition's. The map is generated (`RuleChains.Iso.g.cs`, by `scripts/spec/iso_rule_chains.py --write` from the three
   transcriptions and rule catalogs): a 2023 rule or sub-item maps to the one rule of the same kind whose normalized text is identical
@@ -432,10 +432,18 @@ the edition in force has no such rule, the message cites the edition where the r
   `CorrespondingOperandRule` take the edition: the sort-merge key rule is `§1985:XI.4.4.3 SR4` / `§1985:XI.4.1.3 SR4` with its own
   letters (a, c, e, f), CORRESPONDING's group rule is `§1985:VI.6.19.3 SR3` (MOVE), `VI.6.6.3 SR1` (ADD), `VI.6.26.3 SR1` (SUBTRACT).
 - **A run-time message cites its edition**. `EditionCitationNet` reads the rendered compile-time diagnostics of
-  the refusals the manifest runs at 85, so it never sees a message the run time builds. A run-time message takes its edition one of two
-  ways. Where only COBOL-85 differs, it asks the executing element's edition through `ExceptionState.EditionRule` (an intrinsic
-  argument breach, the uncovered fatal I-O status, which cites its module's I-O status paragraph, `§1985:VII.1.3.5 p3`). Where every
-  edition's rule differs and the boundary that raises the message has no edition of its own, the call site hands it the citation: a CALL's
+  the refusals the manifest runs, so it never sees a message the run time builds. The run time knows the edition of the element that is
+  running: a program class compiled for an edition before COBOL-2023 says so (`ICobolProgram.Edition`), and each activation frame
+  installs it (`ActivationContext.Edition`, read as `ExceptionState.Edition`). At COBOL-2002 and COBOL-2014 the constructors of the three
+  exceptions a program can end with (`CobolFatalException`, `CobolImplementorFatalException`, `CobolCallException`) restate their message in that
+  edition's numbers (kb/Work PB7733), by the compiler's algorithm (`IsoCitations.Restate`, all or nothing) over a table of the run time's
+  own: `IsoCitations.g.cs`, which `scripts/spec/iso_rule_chains.py --write` fills with every 2023 rule a text of `src/WiseOwl.Cobol.Runtime` or
+  `src/WiseOwl.Cobol.Lowering` cites. A counterpart is derived where the words are the same and stated in
+  `scripts/spec/run-time-citation-arms.json`, read by hand, where they differ (null where the edition has no such rule). `--check` (a step of
+  `build-local`) refuses a citation of the run time that has neither, and a clause named without its edition. So a site writes its 2023
+  citation once, in the canonical form. Only COBOL-85, which has its own words, is chosen at the site, which asks the executing element's edition through `ExceptionState.EditionRule` (an intrinsic
+  argument breach, the uncovered fatal I-O status, which cites its module's I-O status paragraph, `§1985:VII.1.3.5 p3`). Where the
+  call site knows a rule the boundary that raises the message does not, it hands the citation over: a CALL's
   failed activation (`ProgramTable.CallProgram`'s `notFoundRule`, `resourcesRule` and `recursiveCallRule`, read through `CallSiteRules`,
   which `CallEmitter.SiteRulesText` fills with `EditionInfo.CiteRule`: `§1985:X.5.2.4 GR3` / `GR15` at 85, and nothing where the run
   time's own COBOL-2023 text stands).
@@ -445,11 +453,11 @@ the edition in force has no such rule, the message cites the edition where the r
   A run-time message citing only a §2023 clause needs no 1985 arm where a COBOL-85 run never prints it: a construct COBOL-85
   lacks, a checking-gated raise (COBOL-85 enables no checking), a size error the statement consumes, or a .NET invariant
   exception.
-- **A rule whose words live in the runtime takes its citations as data** (kb/Work PB4950 slice 3): `MoveValidity` (Runtime, which has no
+- **A rule whose words live in the runtime takes its citations as data** (kb/Work PB4950 slice 3): `MoveValidity` (Runtime, which takes no
   edition) states Table 16's reasons once, and each of its checks (`Table16Refusal`, `BinaryWidthRefusal`, `FigurativeRefusal`) takes
   a `MoveCitations` and has no other form: the compiler passes `MoveTable16.CitationsOf(edition)` (the 2023 numbers, or §1985:VI.6.19.4
-  GR3a/b/c at 85, and the edition gate's phrase for a cell COBOL-85 lacks), and the run time, which has no edition, passes
-  `MoveCitations.Iso2023` explicitly (`ActivationClauses.MoveViolation`). The functions' argument rules have one place, `IntrinsicCitations.Clause`: at 85 the
+  GR3a/b/c at 85, and the edition gate's phrase for a cell COBOL-85 lacks), and the run time passes
+  the ones of the running element's edition (`ConformanceClauses.InForce`, read by `ActivationClauses.MoveViolation`). The functions' argument rules have one place, `IntrinsicCitations.Clause`: at 85 the
   paragraph of the 1989 Intrinsic Function module (`IntrinsicCatalog.Paragraph1989`, derived from the catalog and matching the
   transcription's headings), and for a function a later edition introduced the 2023 clause with
   the gate's "(targeting COBOL-85)". A construct COBOL-2002 introduced whose rule still fires at 85 (a page width, a multiple COLUMN

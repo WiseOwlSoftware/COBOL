@@ -167,7 +167,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             {
                 EmitExpr Name() => b.Load(b.LocalAt(name));
                 body.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Coalesce(Read(b, RuntimeRefs.MessageOutcome.get_Detail, m),
-                        b.Concat(Name(), b.Constant(Str, " was set to exist by a message control statement and not resumed (ISO 14.6.13.1.3 5)/7))")))),
+                        b.Concat(Name(), b.Constant(Str, " was set to exist by a message control statement and not resumed (ISO §2023:14.6.13.1.3 GR5/GR7)")))),
                     out Local r, () => Read(b, RuntimeRefs.MessageOutcome.get_RaisedFatal, m)));
                 if (gated) body.Add(b.Do(b.Store(b.LocalAt(handled), b.Call(RuntimeRefs.DispatchResult.RanAHandler, null, b.Load(b.LocalAt(r))))));
             }

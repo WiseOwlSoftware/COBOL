@@ -21,7 +21,7 @@ public static class ReturningConformance
     public static string? CallReturningViolation(ActivationDescription receiving, ActivationDescription sending,
         ConformanceClauses? clauses = null)
     {
-        var c = clauses ?? ConformanceClauses.Iso2023;
+        var c = clauses ?? ConformanceClauses.InForce;
         // §2023:14.8.3.3's "Additionally" 4) / 5) are rules of an ELEMENTARY pair; opposite a group, §2023:14.8.3.2 governs, where
         // an ANY LENGTH sending item is as long as its receiver by §2023:13.18.2.4 GR1b (PairViolation).
         bool elementary = ActivationClauses.IsElementaryData(receiving) && ActivationClauses.IsElementaryData(sending);
@@ -51,7 +51,7 @@ public static class ReturningConformance
     public static string? ReturningViolation(ActivationDescription receiving, ActivationDescription sending,
         ConformanceClauses? clauses = null)
     {
-        var c = clauses ?? ConformanceClauses.Iso2023;
+        var c = clauses ?? ConformanceClauses.InForce;
         if (sending.AnyLength)
             return "the returning item is described with the ANY LENGTH clause, which a method invoked through a "
                 + $"universal object reference shall not have (ISO {c.UniversalInvoke})";
@@ -84,7 +84,7 @@ public static class ReturningConformance
         return ObjectReferenceSet.Refusal(UniversalInvokedSender, ActivationClauses.ObjectOperand(receiving),
                 ObjectReferenceSet.Rules2023) is { } why
             ? $"the returning item ({sending}) is described ACTIVE-CLASS and the method is invoked through a UNIVERSAL "
-              + "object reference, so the sending operand is a universal object reference (ISO §2023:14.8.3.3 rule 2 b) 4.), "
+              + "object reference, so the sending operand is a universal object reference (ISO §2023:14.8.3.3 GR2b.4), "
               + $"which is not a valid sending operand of a SET into the receiving item ({receiving}): {why}"
             : null;
     }

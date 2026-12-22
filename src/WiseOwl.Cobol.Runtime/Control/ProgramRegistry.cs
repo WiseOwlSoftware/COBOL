@@ -40,7 +40,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// general form of that distinction.</para>
 /// </summary>
 [GeneratedCodeCallable]
-public sealed class CobolCallException(string message, string ecName = "EC-PROGRAM-IMP") : Exception(message)
+public sealed class CobolCallException(string message, string ecName = "EC-PROGRAM-IMP")
+    : Exception(Exceptions.ExceptionState.CitingInForce(message))
 {
     /// <summary>The Table 13 level-3 exception-name of this failure (uppercase).</summary>
     [GeneratedCodeCallable]

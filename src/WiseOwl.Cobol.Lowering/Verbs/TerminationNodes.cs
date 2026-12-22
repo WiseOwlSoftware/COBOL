@@ -26,7 +26,7 @@ internal static class TerminationNodes
 
     /// <summary>The detail EC-FLOW-GLOBAL-GOBACK carries (§2023:14.9.18.4 GR6), the text's and the tree's.</summary>
     internal const string GlobalGobackDetail =
-        "a GOBACK statement executed within the range of a USE ... GLOBAL declarative procedure of the same program (ISO 14.9.18.4 GR6)";
+        "a GOBACK statement executed within the range of a USE ... GLOBAL declarative procedure of the same program (ISO §2023:14.9.18.4 GR6)";
 
     /// <summary>The detail EC-FLOW-GLOBAL-EXIT carries for <paramref name="statement"/> (§2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2), the text's and the tree's.</summary>
     internal static string GlobalExitDetail(string statement) =>

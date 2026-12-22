@@ -273,7 +273,7 @@ public static class CobolSort
         if (bytes < min || bytes > max)
         {
             ExceptionState.SortMergeReleaseError($"RELEASE for sort file {name}: a {bytes}-byte record is outside "
-                + $"the record range {min} to {max} (ISO §2023:13.18.43.4 GR14 b) / GR19 b))");
+                + $"the record range {min} to {max} (ISO §2023:13.18.43.4 GR14b / GR19b)");
             if (rangeFailsStatement) return false;   // §1985:VII.3.8.4 GR10: unsuccessful, nothing released
         }
         if (f is null) return false;   // no SORT executing: there is no sort file to release to — never a stranded store

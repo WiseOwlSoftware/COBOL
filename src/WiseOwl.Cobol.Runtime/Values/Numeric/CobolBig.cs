@@ -57,13 +57,13 @@ internal readonly struct CobolBig
     // ── construction ────────────────────────────────────────────────────────────────────────────────────────
 
     private static CobolSizeError Overflow() => CobolSizeError.Overflow("a native intermediate exceeds the exact range "
-        + "(|value| >= 10^6145 or an integer past 2^22 bits; ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, "
-        + "A.1 item 179: EC-SIZE-OVERFLOW)");
+        + "(|value| >= 10^6145 or an integer past 2^22 bits; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, "
+        + "CONFORMANCE.md DOC-A.1-179: EC-SIZE-OVERFLOW)");
 
     /// <summary>A power of a base below one in magnitude whose integer would pass the working cap: far below the decimal128 range's
     /// smallest magnitude, 10^-6176 (ISO §2023:8.8.1.5.2 GR2: a nonzero value too small to be contained is EC-SIZE-UNDERFLOW).</summary>
     private static CobolSizeError Underflow() => CobolSizeError.Underflow("a native power is too small to be contained "
-        + "(|value| below 10^-6176; ISO §2023:8.8.1.5.2 r2, §2023:14.7.5 case 5: EC-SIZE-UNDERFLOW)");
+        + "(|value| below 10^-6176; ISO §2023:8.8.1.5.2 GR2, §2023:14.7.5 GR5: EC-SIZE-UNDERFLOW)");
 
     /// <summary>The value <c>value × 10^-scale</c>, range-checked: EC-SIZE-OVERFLOW past <see cref="MaxIntegerDigits"/> integer digits (a
     /// <paramref name="working"/> value is exempt) or <see cref="MaxBits"/> bits.</summary>

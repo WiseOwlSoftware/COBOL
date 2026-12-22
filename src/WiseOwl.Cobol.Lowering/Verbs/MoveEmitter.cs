@@ -346,14 +346,14 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// <summary>Why a GR9 operand's §2023:8.5.1.12 components cannot be composed by THIS implementation — a named
     /// shape, never the generic Tier-C string, because the generic one blames "a dynamic-length /
     /// dynamic-capacity member" and a FIXED group operand has none (that would be a misattribution).
-    /// Both residues are the pre-existing current-extent boundary published as CONFORMANCE.md A.1 item 57, not
+    /// Both residues are the pre-existing current-extent boundary published as CONFORMANCE.md DOC-A.1-57, not
     /// something GR9 introduces.</summary>
     internal static string VarShapeReason(DataItem g, string role) =>
         VariableLengthCompatibility.IsVariableLength(g)
             ? $"{role}, '{g.CobolName ?? g.ClrName}', is a variable-length group whose current extent this "
               + "implementation cannot compose (an OCCURS DEPENDING table inside a dynamic-capacity table's element or "
               + "beneath another table's element, or a member with no character image) "
-              + "— ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12; CONFORMANCE.md A.1 item 57"
+              + "— ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12; CONFORMANCE.md DOC-A.1-57"
             : $"{role}, '{g.CobolName ?? g.ClrName}', is a fixed-length group whose record image this "
               + "implementation cannot lay out in character positions (a USAGE BIT leaf, or a leaf with no "
               + "character image) — ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12.3; DESIGN §4.2";
