@@ -3,6 +3,6 @@
  "rule-digest": "4e213a6b0fd9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IoLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage",
- "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_31",
- "notes": "§2002:14.5.12.1.5 Table 14 row 31 (EC-I-O-LINAGE | Fatal) with §2002:13.16.32.3 GR6 (page size not > 0 sets EC-I-O-LINAGE; data-name value taken at completion of OPEN OUTPUT) and §2002:14.5.12.1.2 GR4 (checking on, no declarative: abnormal termination). Case passes: LINAGE PG-LEN=0, only EC-I-O-LINAGE enabled, run prints BEFORE OPEN and ends (exit 1, 'EC-I-O-LINAGE (fatal)'); a compiler that did not raise it, or raised it non-fatal, would print AFTER OPEN."
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_31; conformance:cases/13.18.34-LINAGE/pb526_linage_ec_checking",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 31 (EC-I-O-LINAGE | Fatal) with §2002:13.16.32.3 GR6 (a page size not greater than zero, taken at the completion of OPEN OUTPUT) and §2002:14.5.12.1.2 GR2. The row's case has a FILE STATUS item, checking on and a declarative on the exception-name: it displays BEFORE OPEN, then DECLARATIVE EC-I-O-LINAGE, and the run unit ends abnormally when the declarative completes, so AFTER OPEN is not displayed. Without the TURN directive the same program displays AFTER OPEN. pb526_linage_ec_checking resumes from the declarative: the name is raised at the OPEN and again at the WRITE."
 }
