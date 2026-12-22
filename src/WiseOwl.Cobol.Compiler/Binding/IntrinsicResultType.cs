@@ -214,42 +214,40 @@ internal static class IntrinsicResultType
     };
 
     /// <summary>
-    /// §2023:15.59.1 / §2023:15.63.1, read in the order the table is written. The argument list is uniform
-    /// (§2023:15.59.3 / §2023:15.63.3), so argument-1 decides the string and index rows while the integer row must consult
-    /// all of them ("ALL arguments integer").
+    /// §2023:15.59.1 / §2023:15.63.1. The rows of the table are CLASSES (§2023:8.5.2.1 Table 2), so the arguments answer through THE
+    /// one class reader, <see cref="IntrinsicArgumentRules.ClassOf"/> projected by <see cref="IntrinsicArgumentRules.TableTwoClass"/>,
+    /// and never through a <see cref="PicCategory"/>, which cannot see two of the rows: an index data item and an index function
+    /// (§2023:8.5.2.8) are carried with category Numeric, and a numeric-edited item is class national "if usage is national".
+    /// <para>The list is uniform in class (§2023:15.59.3 AR2 / §2023:15.63.3 AR2; alphabetic and alphanumeric share a row), so the first
+    /// argument that HAS a class has the list's. A figurative constant takes its class from the context (§2023:8.3.3.6.4 GR4) and
+    /// defers to the arguments after it. When every argument is one, a figurative that is only ever a character value (SPACE, QUOTE,
+    /// HIGH-VALUE, LOW-VALUE: §2023:8.3.3.6.4 GR1, "Otherwise ... represents an alphanumeric character value") makes the function
+    /// alphanumeric, and ZERO alone is "the numeric value '0'" (GR4).</para>
     /// </summary>
     private static IntrinsicType UniformArgumentType(in IntrinsicSig sig, IReadOnlyList<BoundOperand> args, ArithmeticMode arithmetic)
     {
         if (args.Count == 0) return sig.Type;
-        // ⛔ THE INDEX ROW MUST BE TESTED FIRST, AND IT IS NOT A PicCategory. An index data item is PICTURE-less
-        // and this model carries it as `PicInfo.IndexItem` — Category NUMERIC with Usage INDEX (DataBinder.cs;
-        // IntrinsicBinder's own §2023:13.18.60 note says "class index — not category numeric"). Keying the row on a
-        // category would silently route every index argument into the numeric arm, and since an index item has
-        // Scale 0 it would then answer INTEGER — a plausible wrong type rather than a visible failure.
-        if (IsIndexOperand(args[0])) return IntrinsicType.Index;
-        // ⛔ "ARGUMENT-1 DECIDES" IS TRUE ONLY WHEN ARGUMENT-1 HAS A CLASS TO DECIDE WITH.
-        // §2023:8.3.3.6.4 GR4 makes the figurative ZERO the numeric value '0' or the character '0' "depending on
-        // context", so as argument-1 it carries no category and `OperandCategory` answers null — which fell
-        // straight through to the numeric row. `FUNCTION MAX(ZERO "A")` therefore typed its RESULT numeric while
-        // IntrinsicBinder chose the STRING comparison body for the same call, and the two halves of one decision
-        // disagreeing surfaced as "FUNCTION MAX (no numeric render recipe)" at run time.
-        // §2023:15.59.3 AR2 is what makes the repair exact rather than a guess: "All arguments shall be of the same
-        // class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed."
-        // Since the list is uniform, ANY argument that has a category has the list's category — so read the
-        // first one that does, and the neutral figuratives simply take it.
-        return FirstCategory(args) switch
+        CobolClass? uniform = null;
+        bool characterFigurative = false;
+        foreach (var a in args)
         {
-            PicCategory.National => IntrinsicType.National,
-            // Alphabetic folds into Alphanumeric in this model, and both rows return Alphanumeric anyway.
-            PicCategory.Alphanumeric or PicCategory.NumericEdited => IntrinsicType.Alphanumeric,
-            _ => AllIntegerArgs(args, arithmetic) ? IntrinsicType.Integer : IntrinsicType.Numeric,
-        };
-    }
+            uniform = IntrinsicArgumentRules.ClassOf(a);
+            if (uniform is not null) break;
+            characterFigurative |= a is BoundFigurative && IntrinsicArgumentRules.CandidateClasses(a) is { Length: > 0 } candidates
+                && !candidates.Contains(CobolClass.Numeric);
+        }
+        if (uniform is null && characterFigurative) return IntrinsicType.Alphanumeric;
+        return uniform is { } cls ? IntrinsicArgumentRules.TableTwoClass(cls) switch
+        {
+            CobolClass.Index => IntrinsicType.Index,
+            CobolClass.National => IntrinsicType.National,
+            CobolClass.Alphabetic or CobolClass.Alphanumeric => IntrinsicType.Alphanumeric,
+            _ => NumericRow(),
+        } : NumericRow();
 
-    /// <summary>USAGE INDEX — §2023:13.18.60: class INDEX, not class numeric, though this model carries it as a
-    /// PICTURE-less <c>PicInfo.IndexItem</c> whose category reads Numeric.</summary>
-    private static bool IsIndexOperand(BoundOperand op) =>
-        op is BoundFieldOperand { Place.Item.Pic.Usage: Usage.Index };
+        // Only this row reads every argument: "All arguments integer", else "Numeric (some arguments may be integer)".
+        IntrinsicType NumericRow() => AllIntegerArgs(args, arithmetic) ? IntrinsicType.Integer : IntrinsicType.Numeric;
+    }
 
     /// <summary>"Argument-<paramref name="i"/> is of class OR USAGE national" (§2023:15.18.4 RV2's wording; the §15.x.1
     /// "Argument type National" row) — THE one reader, so the result type and the §2023:15.18.3 AR2 argument screen
@@ -261,17 +259,6 @@ internal static class IntrinsicResultType
         i < args.Count
         && (OperandCategory(args[i]) is PicCategory.National
             || IntrinsicArgumentRules.StaticUsageOf(args[i]) is Usage.National);
-
-    /// <summary>The category of the first argument that HAS one — the §2023:15.59.1 / §2023:15.63.1 uniform-argument row
-    /// read through §2023:15.59.3 AR2 (all arguments are of the same class), so a leading class-neutral figurative
-    /// (§2023:8.3.3.6.4 GR4) defers to the arguments that do carry a class instead of collapsing the list to numeric.
-    /// Null when no argument has a static category, which keeps the numeric/integer rows exactly as before.</summary>
-    private static PicCategory? FirstCategory(IReadOnlyList<BoundOperand> args)
-    {
-        foreach (var a in args)
-            if (OperandCategory(a) is { } c) return c;
-        return null;
-    }
 
     /// <summary>
     /// ISO §2023:8.5.2.1 — the data category of a bound OPERAND, TOTAL over the statically categorized
@@ -303,7 +290,7 @@ internal static class IntrinsicResultType
     /// — NOT null. The former null was defended as "the honest answer", and its OWN analysis refuted that: a group
     /// with no GROUP-USAGE clause that is not strongly typed is an alphanumeric group item (§2023:13.18.29.4 GR3), a
     /// fixed, statically-known category that null mis-reported as unknowable. The cost was measured twice:
-    /// <c>FUNCTION MAX(G1 G2)</c> resolved its TYPE through the numeric row (FirstCategory saw nothing) while <c>IsStringOperand</c> chose the string
+    /// <c>FUNCTION MAX(G1 G2)</c> resolved its TYPE through the numeric row while <c>IsStringOperand</c> chose the string
     /// BODY, and the two halves of one decision disagreeing crashed at run time ("no numeric render recipe" —
         /// the shape both sites' comments warn about); and <c>DISPLAY-OF(group)</c> sailed past the
     /// §2023:15.26.3 AR1 class-national screen. A bit or national group never reaches the Alphanumeric fallback: it
