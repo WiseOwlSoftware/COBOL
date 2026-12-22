@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.45",
+ "rule-digest": "a7c52ae54ae7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "test-ref": "conformance:cases/15.51-LOCALE-COMPARE-function/RV-15_51_4-1; conformance:cases/15.51-LOCALE-COMPARE-function/AR-15_51_3-3; conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions",
+ "editions": "2023",
+ "notes": "§2023:15.6 Table 21. Alphabetic, alphanumeric and national pairs with an optional locale, one-character alphanumeric result (CMP-ES, CMP-FR lines). add 2023 to pb64t4_locale_functions (run at 2023, matches)."
+}
