@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.8.2-2",
+ "rule-digest": "6522c28ebfc7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationSignature.cs#InterfaceDifference; src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#UnpairedTable; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#MethodConformanceMismatches; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidateImplements",
+ "test-ref": "conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7760-implements-returning-table-of-one-occurrence; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7760_variable_length_group_lengths; conformance:cases/11.8-OBJECT/pb6236-skeleton-implements-missing-method; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb1051-implements-by-reference-vs-prototype-by-value; conformance:cases/11.8-OBJECT/SR-11_8_3-2",
+ "notes": "§2014:11.8.2 SR2 with §2014:9.3.8.1.2. The object's methods conform to each implemented prototype: refused for a returning item with OCCURS 1 opposite a dynamic-capacity table (pb7760), a missing method (pb6236) and BY REFERENCE against BY VALUE (pb1051); accepted with variable-length groups differing in a fixed length (pb7760_variable_length_group_lengths) and in the conforming form (SR-11_8_3-2)."
+}

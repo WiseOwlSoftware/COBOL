@@ -661,7 +661,7 @@ public sealed class ExternalRepositoryExpansionTests
             var r = Compile(dir, "CLIENTCRATE", ClientOfCrate("CLIENTCRATE"));
             Assert.False(r.Success);
             string refusal = Assert.Single(r.Errors.Concat(r.Warnings), m => m.Contains("COBOL2240"));
-            Assert.Contains("shall not have the same externalized object-class-name", refusal);
+            Assert.Contains("shall not have the same externalized class-name", refusal);
             Assert.Contains("REPOSITORY CLASS 'HOLD-BOX'", refusal);
             Assert.Equal(before, File.ReadAllBytes(file));
             var (exit, stdout, stderr) = Run(Path.Combine(dir, "CLIENTBOX.dll"), dir);   // the first group's class is the one the file still holds
@@ -725,20 +725,24 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // §2023:12.3.8.4 GR5, §2023:10.5 "Residual": a skeleton compiled under another state whose expansion names a class of the group is refused, naming the entry's kind.
-    public void AnImportedSkeletonUnderAnotherCompileState_WhoseExpansionNamesAGroupClass_IsRefused()
+    [Theory]   // §2023:12.3.8.4 GR5, §2023:10.5 "Residual": a skeleton compiled under another state whose expansion names a class of the group is refused, naming the entry's kind.
+    [InlineData(2014, 2023, "(ISO §2023:9.3.12, §2023:12.3.8.4 GR5)")]
+    [InlineData(2002, 2014, "(ISO §2014:9.3.12, §2014:12.3.7.3 GR5)")]
+    [InlineData(2014, 2002, "(ISO §2002:9.3.12, §2002:12.2.7.3 GR5)")]
+    public void AnImportedSkeletonUnderAnotherCompileState_WhoseExpansionNamesAGroupClass_IsRefused(int libraryLevel, int clientLevel, string cite)
     {
         WithDirectory("expansion-foreign-state", dir =>
         {
-            Assert.True(Compile(dir, "LIBX", Box + Hold(), level: 2014).Success);
+            Assert.True(Compile(dir, "LIBX", Box + Hold(), level: libraryLevel).Success);
             string own = Box.Replace("BOX", "LBOX");
             var client = Client("CLIENT3").Replace("CLASS BOX", "CLASS LBOX").Replace("REFERENCE BOX", "REFERENCE LBOX")
                 .Replace("INVOKE BOX", "INVOKE LBOX").Replace("USING BOX", "USING LBOX");
-            var r = Compile(dir, "CLIENT3", own + client, level: 2023);
+            var r = Compile(dir, "CLIENT3", own + client, level: clientLevel);
             Assert.False(r.Success);
             string refusal = Assert.Single(r.Errors, m => m.Contains("COBOL2240"));
             Assert.Contains("REPOSITORY CLASS 'HOLD-BOX'", refusal);
             Assert.Contains("another compile state", refusal);
+            Assert.Contains(cite, refusal);   // the rule of the edition the client is compiled at
         });
     }
 

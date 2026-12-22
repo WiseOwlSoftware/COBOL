@@ -54,6 +54,10 @@ internal interface IStatementSite
     /// activates (a function-identifier with or without the word FUNCTION, §2023:8.4.3.2.4 GR1, or an inline method invocation,
     /// §2023:8.4.3.4.4 GR1b), read without binding or reporting anything; null for any other operand.</summary>
     DataItem? ProbeActivationResult(Antlr4.Runtime.ParserRuleContext activation);
+
+    /// <summary>The intrinsic function <paramref name="reference"/> references, the word FUNCTION written or omitted (§2023:8.4.3.2.3 SR2),
+    /// read without binding or reporting anything; null for a user-defined function and any other node.</summary>
+    IntrinsicSig? ProbeIntrinsic(Antlr4.Runtime.ParserRuleContext reference);
 }
 
 /// <summary>The statement site's answer to <see cref="IStatementSite.MaterializeSegment"/>: the temporary, or none, and

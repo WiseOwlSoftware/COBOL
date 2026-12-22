@@ -533,7 +533,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (re.PROPERTY() is not null && re.propertyName() is { } pn)
             {
                 specifierWords.Add((re, pn.GetText(), UserWordKind.PropertyName));
-                string? propertyExternalized = BindSpecifierExternalizedName(re, "PROPERTY", pn.GetText(), "literal-4");
+                string? propertyExternalized = BindSpecifierExternalizedName(re, "PROPERTY", pn.GetText());
                 Symbols.Properties.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText());   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
                 // §2023:12.3.8.3 SR16: checked once every class's roster is complete (RepositorySpecifierAnswers.CheckPropertySpecifiers, run by BinderDriver).
                 // A refused literal-4 (reported by SR2) leaves nothing to search for: the word is not the name the source gave,
@@ -550,7 +550,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             else if (re.CLASS() is not null && re.className() is { } cn)
             {
                 specifierWords.Add((re, cn.GetText(), UserWordKind.ObjectClassName));
-                string? classExternalized = BindSpecifierExternalizedName(re, "CLASS", cn.GetText(), "literal-1");
+                string? classExternalized = BindSpecifierExternalizedName(re, "CLASS", cn.GetText());
                 bool classLiteralRefused = classExternalized is null;   // SR2 reported it; nothing remains to search for
                 if (classLiteralRefused) Edition.NoteEntryRefusalReported(re);
                 if (re.externalizedNamePhrase() is null) classExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
@@ -570,7 +570,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             else if (re.INTERFACE() is not null && re.interfaceName() is { } inm)
             {
                 specifierWords.Add((re, inm.GetText(), UserWordKind.InterfaceName));
-                string? interfaceExternalized = BindSpecifierExternalizedName(re, "INTERFACE", inm.GetText(), "literal-2");
+                string? interfaceExternalized = BindSpecifierExternalizedName(re, "INTERFACE", inm.GetText());
                 bool interfaceLiteralRefused = interfaceExternalized is null;   // SR2 reported it
                 if (interfaceLiteralRefused) Edition.NoteEntryRefusalReported(re);
                 if (re.externalizedNamePhrase() is null) interfaceExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
@@ -580,7 +580,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     {
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY INTERFACE {inm.GetText()}{(interfaceExternalized is null ? "" : $" AS \"{interfaceExternalized}\"")} names no interface: no "
-                            + $"interface definition of this compilation group is named or externalized \"{interfaceExternalized ?? inm.GetText()}\", and no information "
+                            + $"interface definition of this compilation group is externalized \"{interfaceExternalized ?? inm.GetText()}\", and no information "
                             + $"exists for it in the external repository ({searched}) — {Edition.Edition.CiteRule("§2023:12.3.8.3 SR9", "§2023:12.3.8.3 SR9", y2002: "§2002:12.2.7.2 SR9", y2014: "§2014:12.3.7.2 SR9")}");
                         Edition.NoteEntryRefusalReported(re);
                     }
@@ -591,8 +591,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 specifierWords.Add((re, fn.GetText(), UserWordKind.FunctionPrototypeName));
                 // A refused literal-5 registers NO specifier (the program specifier's posture): the word is
                 // declared, but resolving it by the word would answer REPO-1 about a name the source never gave.
-                if (BindSpecifierExternalizedName(re, "FUNCTION", fn.GetText(), "literal-5") is { } functionExternalized)
-                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, new FunctionSpecifier(fn.GetText(), functionExternalized, re));
+                if (BindSpecifierExternalizedName(re, "FUNCTION", fn.GetText()) is { } functionExternalized)
+                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, new FunctionSpecifier(fn.GetText(), functionExternalized, re.externalizedNamePhrase() is not null, re));
                 else
                 {
                     Symbols.Prototypes.DeclareFunctionSpecifier(fn, re, specifier: null);
@@ -3051,8 +3051,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (isFunctionPointer && restrictedPrototypeName is null && !usageRefused)
             Edition.Error(DiagnosticCatalog.PrototypePointerRestriction, $"{entryWhere}: USAGE FUNCTION-POINTER "
                 + "shall be followed by [TO] function-prototype-name — the operand is not bracketed in the general "
-                + "format (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.58.1", "§2023:13.18.60.2", y2014: "§2014:13.18.60.1") + "), and §2023:13.18.60.4 GR26 takes every function-pointer's signature "
-                + "restriction from it");
+                + "format (ISO " + Edition.Edition.CiteFrom2014("§2014:13.18.60.1", "§2023:13.18.60.2") + "), and "
+                + Edition.Edition.CiteRuleFrom2014("§2014:13.18.60.3 GR25", "§2023:13.18.60.4 GR26") + " takes every function-pointer's "
+                + "signature restriction from it");
 
         // (2) §2023:13.18.60.3 SR18 and SR19 — ONE sentence written twice, so ONE screen: "If {type-name-1 |
         // program-prototype-name-1} is specified, the TYPEDEF clause shall be specified for the subject of the
@@ -3231,10 +3232,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             string? crViolation =
                 level != 1
                     ? "the CONSTANT RECORD clause may be specified only in a data description entry whose "
-                      + "level-number is 1 (ISO §2023:13.16.3 SR6)"
+                      + "level-number is 1 (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR6", "§2023:13.16.3 SR6") + ")"
                 : redefinesTargetName is not null
                     ? "REDEFINES shall not be specified in the same data description entry as the CONSTANT "
-                      + "RECORD clause (ISO " + Edition.Edition.CiteFrom2002("§2002:13.14.2 SR3", "§2023:13.16.3 SR3", y2014: "§2014:13.16.2 SR3") + ")"
+                      + "RECORD clause (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR3", "§2023:13.16.3 SR3") + ")"
                 // ⛔ SR13 ¶1 over the WRITTEN clause set: an `||` chain would list five of the
                 // rule's EIGHT excluded clauses — DYNAMIC LENGTH, select-when and the validation clauses would be
                 // missing, and no amount of care would keep a hand list complete as the grammar grew.

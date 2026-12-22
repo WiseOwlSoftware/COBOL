@@ -124,13 +124,29 @@ internal static class ReportGroupRules
 
     /// <summary>True when <paramref name="tree"/> contains a word terminal spelled <paramref name="word"/>
     /// (case-insensitive) — the VARYING-counter / report-section-name reference scans.</summary>
-    internal static bool HasWord(Antlr4.Runtime.Tree.IParseTree tree, string word)
+    internal static bool HasWord(Antlr4.Runtime.Tree.IParseTree tree, string word) => FindWord(tree, word) is not null;
+
+    /// <summary>The first word terminal of <paramref name="tree"/> spelled <paramref name="word"/>, or null.</summary>
+    private static Antlr4.Runtime.Tree.ITerminalNode? FindWord(Antlr4.Runtime.Tree.IParseTree tree, string word)
     {
-        if (tree is Antlr4.Runtime.Tree.ITerminalNode t)
-            return CobolNames.Same(t.GetText(), word);
+        if (tree is Antlr4.Runtime.Tree.ITerminalNode t) return CobolNames.Same(t.GetText(), word) ? t : null;
         for (int i = 0; i < tree.ChildCount; i++)
-            if (HasWord(tree.GetChild(i), word)) return true;
-        return false;
+            if (FindWord(tree.GetChild(i), word) is { } found) return found;
+        return null;
+    }
+
+    /// <summary>The reference of <paramref name="tree"/> that writes <paramref name="word"/>, as a message names it: the whole reference
+    /// when the word is one of its QUALIFIERS (<c>ITEM-A OF DL</c> refers to ITEM-A, not to DL), else the word itself. Null when the
+    /// tree does not write the word.</summary>
+    internal static string? ReferenceWriting(Antlr4.Runtime.Tree.IParseTree tree, string word)
+    {
+        if (FindWord(tree, word) is not { } found) return null;
+        for (var node = found.Parent; node is not null && !ReferenceEquals(node, tree); node = node.Parent)
+        {
+            if (node is Core.SubscriptPartContext or Core.RefModPartContext) break;   // a reference of its own, inside another's suffix
+            if (node is Core.QualificationContext { Parent.Parent: Core.DataReferenceContext reference }) return WrittenSource.Of(reference);
+        }
+        return word;
     }
 
     /// <summary>THE ONE TYPE READER: the report group type a TYPE clause names (ISO §2023:13.18.57 Format 2 + the SR9

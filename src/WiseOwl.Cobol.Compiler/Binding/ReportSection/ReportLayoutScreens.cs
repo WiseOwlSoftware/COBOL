@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 
@@ -88,38 +89,52 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// <item>e) "If the description of any absolute line appears later than that of a relative line, they shall each
     /// be subject to a different PRESENT WHEN clause."</item>
     /// </list>
-    /// The pairs of a), b) and e) are over WRITTEN entries — each entry's first line, in description order — so the
-    /// repetitions of a repeating entry (§2023:13.18.38.3 SR26's overlap rule) and the operands of a multiple LINE clause
-    /// (SR10 c)) are not compared with each other, and a replay never reports one fault once per repetition.</summary>
+    /// The pairs of a), b) and e) are over the lines the description DEFINES, in the order it defines them: a repeating entry
+    /// "define[s] integer-2 distinct report items" (§2023:13.18.38.4 GR10) and a multiple LINE clause stands for such an entry
+    /// (§2023:13.18.35.4 GR9), so <c>LINE 3 OCCURS 3 TIMES STEP 2</c> and <c>LINE 3 5 7</c> both define lines 3, 5 and 7, and a
+    /// LINE 5 or LINE 6 described after either is out of order. Two lines in different repetitions of one entry
+    /// (<see cref="ReportPageGeometry.RepetitionsApart"/>) are not asked these rules: integer-3 sets them apart, whose rule is
+    /// §2023:13.18.38.3 SR26 ("sufficient to prevent the overlapping of any line … of any two consecutive repetitions"). A
+    /// repetition is a group of lines printed in order, so the whole of it lies beneath the one before, and a line of it on or
+    /// above a line of the one before is an integer-3 too small. e) is about the DESCRIPTION, so an absolute line that merely
+    /// prints after a relative one of the repetition before is no violation. Each fault is reported once per pair of written
+    /// entries, and an integer-3 once per repeating entry, however many lines they define.</summary>
     internal void ScreenReportGroupLines(ReportModel model)
     {
         foreach (var g in model.Groups)
         {
-            var firstLines = new List<ReportLineModel>();
-            foreach (var l in g.Lines)
-                if (l.Entry is not null && !firstLines.Exists(f => ReferenceEquals(f.Entry, l.Entry))) firstLines.Add(l);
+            var lines = LinePlacements(g, model, _ => true, model.Paged ? null : 1).FindAll(p => InDecidingOccurrence(p.Line.Repetitions));
+            var reported = new HashSet<(object?, object?)>();
 
             void Violation(ReportLineModel l, string rule) =>
                 Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.DisplayName}': {rule}");
 
             string LineWords(ReportLineModel l) => l.Kind == ReportLineKindModel.Absolute ? $"LINE {l.Value}" : $"LINE PLUS {l.Value}";
 
-            for (int j = 0; j < firstLines.Count; j++)
+            for (int j = 0; j < lines.Count; j++)
                 for (int i = 0; i < j; i++)
                 {
-                    var li = firstLines[i];
-                    var lj = firstLines[j];
-                    if (DifferentPresentWhen([.. li.PresentWhenCtxs], [.. lj.PresentWhenCtxs])) continue;
+                    var (li, atI) = lines[i];
+                    var (lj, atJ) = lines[j];
+                    if (DifferentPresentWhen(li.PresentWhenCtxs, lj.PresentWhenCtxs)) continue;
+                    if (RepetitionsApart(li.Repetitions, lj.Repetitions) is { } apart)
+                    {
+                        if (StepSetsApart(apart) && atJ <= atI && reported.Add((apart.First.Entry, null)))
+                            StepTooSmall(model, apart.First, atJ == atI ? "a line of one repetition is also a line of the next"
+                                : $"a line of one repetition lies {atI - atJ} below a line of the next");
+                        continue;
+                    }
                     using var at = Edition.At(lj.Entry);
                     bool iAbsolute = li.Kind == ReportLineKindModel.Absolute, jAbsolute = lj.Kind == ReportLineKindModel.Absolute;
-                    if (iAbsolute && jAbsolute && lj.Value < li.Value)
+                    if (!jAbsolute || (iAbsolute && lj.Value > li.Value) || !reported.Add((li.Entry, lj.Entry))) continue;
+                    if (iAbsolute && lj.Value < li.Value)
                         Violation(lj, $"the absolute lines {LineWords(li)} and {LineWords(lj)} of one report group are not in "
                             + "increasing numerical order and are not each subject to a different PRESENT WHEN clause "
                             + $"({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR4", "§2023:13.18.35.3 SR6a", y2002: "§2002:13.16.33.2 SR6a", y2014: "§2014:13.18.35.2 SR6a")})");
-                    else if (iAbsolute && jAbsolute && lj.Value == li.Value)
+                    else if (iAbsolute)
                         Violation(lj, $"the lines {LineWords(li)} and {LineWords(lj)} of one report group overlap and are not "
                             + $"each subject to a different PRESENT WHEN clause ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR4", "§2023:13.18.35.3 SR6b", y2002: "§2002:13.16.33.2 SR6b", y2014: "§2014:13.18.35.2 SR6b")})");
-                    else if (!iAbsolute && jAbsolute)
+                    else
                         Violation(lj, $"the absolute line {LineWords(lj)} is described after the relative line {LineWords(li)} "
                             + "of one report group, and they are not each subject to a different PRESENT WHEN clause "
                             + $"({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR3", "§2023:13.18.35.3 SR6e", y2002: "§2002:13.16.33.2 SR6e", y2014: "§2014:13.18.35.2 SR6e")})");
@@ -240,6 +255,18 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
         }
     }
 
+    /// <summary>§2023:13.18.38.3 SR26, on either axis: "The value of integer-3 shall be sufficient to prevent the overlapping
+    /// of any line (in the case of vertical repetition) or column (in the case of horizontal repetition) of any two consecutive
+    /// repetitions of the associated report item."</summary>
+    private void StepTooSmall(ReportModel model, ReportRepetition repetition, string why)
+    {
+        using var at = Edition.At(repetition.Entry);
+        Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"RD '{model.DisplayName}' entry "
+            + $"'{repetition.Entry.dataName().NameOrNull() ?? "FILLER"}': STEP {repetition.Spec.Step} is not sufficient to prevent the "
+            + $"overlapping of two consecutive repetitions: {why} ("
+            + Edition.Edition.CiteRuleFrom2002("§2002:13.16.36.2 SR23", "§2023:13.18.38.3 SR26", y2014: "§2014:13.18.38.2 SR26") + ")");
+    }
+
     /// <summary>The words both column-placement rules (SR7, SR8) end their message with: the items "shall each be subject to a
     /// different PRESENT WHEN clause", and the citation of <paramref name="rule"/>.</summary>
     private static string ColumnPresentWhenRule(string rule) =>
@@ -253,9 +280,13 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// <item>SR7 — "Within a given report line, any two or more absolute items defined using column numbers that are
     /// not in increasing numerical order shall be subject to a different PRESENT WHEN clause."</item>
     /// <item>SR8 a) — "If any two or more items overlap each other, they shall each be subject to a different
-    /// PRESENT WHEN clause." Two placements of ONE entry are never compared (the repetitions of an OCCURS entry belong to
-    /// the STEP rule of §2023:13.18.38.3 SR26, the out-of-order operands of a multiple COLUMN clause to the SR10 b) screen of
-    /// §2023:13.18.14.3); the operands of one multiple COLUMN clause that overlap are, having one clause between them.</item>
+    /// PRESENT WHEN clause." The operands of one multiple COLUMN clause that overlap are refused here, having one clause
+    /// between them; those that are out of order are the SR10 b) screen's.</item>
+    /// <item>§2023:13.18.38.3 SR26 — integer-3 "shall be sufficient to prevent the overlapping of any … column … of any two
+    /// consecutive repetitions": two items of consecutive repetitions of a STEP'd entry
+    /// (<see cref="ReportPageGeometry.RepetitionsApart"/>) that share a column. An item occupies its own columns and no others,
+    /// so repetitions whose items interleave without sharing one do not overlap; absolute items that interleave are out of order
+    /// all the same (SR7: the items of every repetition are items of the line, §2023:13.18.38.4 GR10).</item>
     /// <item>SR8 b) — "The rightmost column positions of all absolute items shall not exceed the page width."</item>
     /// <item>SR8 c) — "If the report line ends in a set of relative printable items or consists only of such, they shall
     /// not cause the page width to be exceeded unless each of them is subject to a different PRESENT WHEN clause, in
@@ -272,7 +303,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     {
         var all = NominalPlacements(ln);
         if (all.Count == 0) return;
-        const int Sr7 = 7, Sr8a = 81, Sr8b = 82, Sr8c = 83;
+        const int Sr26 = 26, Sr7 = 7, Sr8a = 81, Sr8b = 82, Sr8c = 83;
         string EntryName(ReportFieldModel f) => f.PrintItem.DisplayName;
         bool Report(NominalPlacement a, NominalPlacement? b, int rule, string message)
         {
@@ -295,17 +326,24 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             for (int i = 0; i < j; i++)
             {
                 var pi = all[i];
-                bool sameEntry = pi.Field.Entry is not null && ReferenceEquals(pi.Field.Entry, pj.Field.Entry);
-                if (sameEntry && !ReferenceEquals(pi.Field, pj.Field)) continue;   // two repetitions of one entry
+                bool sameClause = ReferenceEquals(pi.Field, pj.Field), share = pj.Left <= pi.Right && pi.Left <= pj.Right;
                 // Two operands of one multiple COLUMN clause that are not in increasing order are SR10 b)'s, said once
                 // by ScreenReportColumnClauses; only increasing operands that overlap are left for SR8 a).
-                if (sameEntry && pi.Spec.Kind == ReportColumnKindModel.Absolute && pj.Spec.Kind == ReportColumnKindModel.Absolute
+                if (sameClause && pi.Spec.Kind == ReportColumnKindModel.Absolute && pj.Spec.Kind == ReportColumnKindModel.Absolute
                     && pj.Spec.Value <= pi.Spec.Value) continue;
                 var clausesI = PresentWhenClausesOf(pi.Field, Edition.DialectLevel);
                 var clausesJ = PresentWhenClausesOf(pj.Field, Edition.DialectLevel);
                 if (DifferentPresentWhen(clausesI, clausesJ)) continue;
-                // SR7 — absolute items by their written column numbers, in the order they are written.
-                if (!sameEntry && pi.Spec.Kind == ReportColumnKindModel.Absolute && pj.Spec.Kind == ReportColumnKindModel.Absolute
+                // SR26 — said instead of SR7 and SR8 a), whose violation it is the cause of.
+                if (share && RepetitionsApart(pi.Field.Repetitions, pj.Field.Repetitions) is { } apart && StepSetsApart(apart))
+                {
+                    if (reported.Add((apart.First.Entry, null, Sr26)))
+                        StepTooSmall(model, apart.First, $"column {Math.Max(pi.Left, pj.Left)} belongs to '{EntryName(pi.Field)}' in "
+                            + $"one repetition and to '{EntryName(pj.Field)}' in the next");
+                    continue;
+                }
+                // SR7 — absolute items by their column numbers, in the order they are defined.
+                if (!sameClause && pi.Spec.Kind == ReportColumnKindModel.Absolute && pj.Spec.Kind == ReportColumnKindModel.Absolute
                     && pj.Spec.Value <= pi.Spec.Value)
                 {
                     Report(pj, pi, Sr7, $"the absolute items '{EntryName(pi.Field)}' (COLUMN {pi.Spec.Value}) and "
@@ -317,7 +355,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                     continue;
                 }
                 // SR8 a)
-                if (pj.Left <= pi.Right && pi.Left <= pj.Right)
+                if (share)
                     Report(pj, pi, Sr8a, $"the items '{EntryName(pi.Field)}' (columns {pi.Left}-{pi.Right}) and "
                         + $"'{EntryName(pj.Field)}' (columns {pj.Left}-{pj.Right}) overlap and "
                         + Edition.Edition.Cite(

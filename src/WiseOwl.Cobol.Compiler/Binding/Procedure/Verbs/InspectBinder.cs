@@ -45,12 +45,12 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // ("INSPECT of unresolvable item"), which would compile clean and die at run time.
         // KeywordOmittedFunction itself yields to a declared data
         // item, so a genuine subscripted reference still resolves as data below.
-        BoundStatement BindFunctionTarget(BoundOperand fnOperand, string spelling)
+        BoundStatement BindFunctionTarget(BoundOperand fnOperand, string spelling, bool inlineInvocation = false)
         {
             if (modifies)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.FunctionIdentifierReceiving,
-                    $"INSPECT identifier-1 is the function-identifier '{spelling}', but this INSPECT "
+                    $"INSPECT identifier-1 is the {(inlineInvocation ? "inline method invocation" : "function-identifier")} '{spelling}', but this INSPECT "
                     + (ins.inspectConvertingPhrase() is not null
                         ? "CONVERTS it (" + ctx.Edition.Edition.Cite("§1985:VI.6.18.4 GR18",
                               "ISO §2023:14.9.22.2 Format 4, which §2023:14.9.22.4 GR20 executes as a Format 2 over the same identifier-1",
@@ -60,8 +60,11 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                               "§2023:14.9.22.2 Format 2/3, §2023:14.9.22.4 GR7",
                               y2002: "§2002:14.8.21.1 Format 2/3, §2002:14.8.21.3 GR6",
                               y2014: "§2014:14.9.21.1 Format 2/3, §2014:14.9.21.3 GR7") + ")")
-                    + $" — a receiving operand, which {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR3a", "§2023:8.4.3.2.3 SR1", y2002: "§2002:8.4.2.2.2 SR1", y2014: "§2014:8.4.2.2.2 SR1")} bars a function-identifier from. A "
-                    + "function-identifier IS legal as INSPECT identifier-1 in Format 1 (TALLYING only)");
+                    + (inlineInvocation
+                        ? $" — a receiving operand, which {ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.4.2 SR1", "§2023:8.4.3.4.3 SR1", y2014: "§2014:8.4.2.4.2 SR1")} bars an inline method invocation from. An "
+                          + "inline method invocation IS legal as INSPECT identifier-1 in Format 1 (TALLYING only)"
+                        : $" — a receiving operand, which {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR3a", "§2023:8.4.3.2.3 SR1", y2002: "§2002:8.4.2.2.2 SR1", y2014: "§2014:8.4.2.2.2 SR1")} bars a function-identifier from. A "
+                          + "function-identifier IS legal as INSPECT identifier-1 in Format 1 (TALLYING only)"));
             }
             // Format 1: identifier-1 is only READ. It binds as an ordinary sending operand and flows to the
             // emitter's AsString read; nothing stores back, so no Place is needed. ⛔ SR1's usage constraint is NOT
@@ -78,7 +81,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // identifier-1 is a sending operand for TALLYING and a receiving one for REPLACING/CONVERTING,
         // which BindFunctionTarget already partitions — one reading, two identifier formats.
         if (ins.inlineMethodInvocation() is { } imiTarget)
-            return BindFunctionTarget(host.Oo.OoInlineInvocationOperand(imiTarget), WrittenSource.Of(imiTarget));
+            return BindFunctionTarget(host.Oo.OoInlineInvocationOperand(imiTarget), WrittenSource.Of(imiTarget), inlineInvocation: true);
         if (host.Intrinsic.KeywordOmittedFunction(ins.dataReference()) is { } kof)
             return BindFunctionTarget(IntrinsicBinder.OperandOf(kof, functionValue: true), WrittenSource.Of(ins.dataReference()));
         // An INDEX-NAME as identifier-1 (kb/Work R16): INSPECT is none of §2023:13.18.38.3 SR7's five index-name

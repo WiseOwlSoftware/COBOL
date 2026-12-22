@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.3.2-5",
+ "rule-digest": "f539bbe59b0c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/g2002-gr-11-2-3-3-final-class-as-superclass; conformance:cases/11.3-CLASS-ID/pb1505-parameterized-class-inherits-final; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/g2002-gr-11-2-3-3-final-class-not-superclass",
+ "notes": "§2014:11.3.2 SR5. Arms: inheriting a FINAL class refused for a plain class (g2002-gr-11-2-3-3-final-class-as-superclass, COBOL2791) and for a parameterized class (pb1505-parameterized-class-inherits-final); a FINAL class that itself inherits accepted (-final-class-not-superclass). Widen to 2014: the two g2002 cases (refuse-at, accept)."
+}

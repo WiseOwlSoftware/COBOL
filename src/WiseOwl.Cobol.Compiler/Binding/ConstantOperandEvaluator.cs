@@ -152,14 +152,17 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
         // its public boundary. The binder supplies numeric-name resolution (a numeric constant substitutes
         // its literal, §2023:13.10.3 SR2/GR1), routes the evaluator's diagnostics to its own codes, and names the
         // operand source per §2023:13.10.3.
+        bool restsOnRefused = false;
         var evaluator = new CompileTimeExpressionEvaluator(
             edition: owner.Edition.Edition,
-            resolveName: ResolveConstantName,
+            resolveName: word => ResolveConstantName(word, ref restsOnRefused),
             diag: new ConstantEvaluatorDiagnostics(owner),
             vocab: new CtOperandVocabulary(
                 "numeric constant-names substituting them", "ISO " + owner.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR6, SR7", "§2023:13.10.3 SR6, SR7", y2014: "§2014:13.10.2 SR6, SR7") + " / " + owner.Edition.Edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b")),
             decimalPointIsComma: owner.State.Configuration.DecimalPointIsComma);
-        if (evaluator.EvaluateArithmeticOperand(expr, where) is not { } n) return null;
+        // A constant whose value depends on a refused entry has no value of its own: the recovery operand keeps the evaluator quiet
+        // and is never this constant's literal, whose class a reference would then be judged by.
+        if (evaluator.EvaluateArithmeticOperand(expr, where) is not { } n || restsOnRefused) return null;
         // The constant carries the literal AS WRITTEN (§2023:13.10.4 GR1), never a normalized form; its
         // value, where an integer position needs one, is the evaluator's — derived once, from the ONE literal parser.
         return new ConstantDef(name, PicCategory.Numeric, n.Literal,
@@ -174,20 +177,23 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     /// so its value is read the way the written literal's is: through the ONE numeric-literal
     /// normalizer in this program's DECIMAL-POINT mode (§2023:12.3.7.4 GR14a — already screened when the constant was
     /// bound, so no issue can arise here) and the ONE literal parser; it enters the expression in the edition's
-    /// arithmetic mode at the evaluator.</summary>
-    private CtValue? ResolveConstantName(Core.CobolWordContext word)
+    /// arithmetic mode at the evaluator. <paramref name="restsOnRefused"/> is set when the constant has no value because its own entry was
+    /// reported (a circular dependence, a bad operand).</summary>
+    private CtValue? ResolveConstantName(Core.CobolWordContext word, ref bool restsOnRefused)
     {
         // A constant that closes a circular dependence (§2023:13.10.3 SR4/SR5, reported by ReportConstantCycle) or whose
         // own entry failed reads 1 (never 0: a recovered PICTURE repetition or divisor stays legal), so the evaluator
         // adds no second "not a constant-name" error for the same mistake (the compile has already failed — the
         // ExpandPicConstants "(1)" recovery precedent).
-        if (closesCycle(word)) return FailedConstantOperand;
+        if (closesCycle(word)) { restsOnRefused = true; return FailedConstantOperand; }
         if (owner.Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol is { Category: PicCategory.Numeric } d
             && NumericLiteral.Normalize(d.Text, owner.State.Configuration.DecimalPointIsComma, out _) is var canonical
             && !NumericLiteral.IsFloatingPointForm(canonical)
             && CtNumeric.TryParseLiteral(canonical, out var v))
             return CtValue.Numeric(v, d.Text);
-        return owner.Symbols.Constants.IsFailedConstant(word) ? FailedConstantOperand : null;
+        if (!owner.Symbols.Constants.IsFailedConstant(word)) return null;
+        restsOnRefused = true;
+        return FailedConstantOperand;
     }
 
     /// <summary>The recovery operand of a constant whose own entry was reported.</summary>

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.34.3-2",
+ "rule-digest": "53ca30c15290",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#FormattedCurrentDate",
+ "test-ref": "conformance:cases/15.34@2014-FORMATTED-CURRENT-DATE-function/2014-RV-15_34_3-2; conformance:cases/A.1-Implementor-defined-language-element-list/l1_formatted_current_date_accuracy",
+ "notes": "§2014:15.34.3 RV2, accuracy defined in docs/conformance/7/DOC-A.1-87.md. The seventh digit is used (a second or millisecond clock prints N on the first line) and nothing finer is given (the second line); l1 shows the zeros beyond."
+}

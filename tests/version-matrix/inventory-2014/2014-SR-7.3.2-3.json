@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.2-3",
+ "rule-digest": "71c715ed933c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs#FlagDirectiveLine; src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn; src/WiseOwl.Cobol.Editions/CobolSourceText.cs#InlineCommentAt; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/7.3@2014-Compiler-directives/2014-SR-7_3_2-3; conformance:cases/7.3-Compiler-directives/pb1365_turn_directive_in_program_text_area; conformance:cases/7.2@2002-COMPILER-DIRECTIVES/2002-SR-7_2_2-3; conformance:cases/7.3.16-IF/pb5736-if-directive-trailing-semicolon",
+ "notes": "§2014:7.3.2 SR3. A directive is in the program-text area: the placed refusal starts >> in column 7 (COBOL2616, from the indicator rule, §2014:6.2.1). Sequence-area content before it is no part of it: pb1365; an inline comment may follow: 2002-SR-7_2_2-3; other trailing text is refused: pb5736-if-directive-trailing-semicolon."
+}

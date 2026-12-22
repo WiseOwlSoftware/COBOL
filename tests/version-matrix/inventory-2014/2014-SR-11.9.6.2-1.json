@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.9.6.2-1",
+ "rule-digest": "8c11562ca953",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#EntryConventionForbiddenIn",
+ "test-ref": "conformance:cases/11.9.6@2014-ENTRY-CONVENTION-clause/2014-SR-11_9_6_2-1; conformance:cases/8.3.2.2-User-defined-words/l1c06_entry_convention_oo; conformance:cases/11.9.7-ENTRY-CONVENTION/pb232_entry_convention_cobol; conformance:cases/11.9.7-ENTRY-CONVENTION/pb232-entry-convention-contained; conformance:cases/11.9.6@2014-ENTRY-CONVENTION-clause/2014-SR-11_9_6_2-1-2; conformance:cases/11.9.6@2014-ENTRY-CONVENTION-clause/2014-SR-11_9_6_2-1-3; conformance:cases/11.9.6@2014-ENTRY-CONVENTION-clause/2014-SR-11_9_6_2-1-4; conformance:cases/11.9.6@2014-ENTRY-CONVENTION-clause/2014-SR-11_9_6_2-1-5",
+ "notes": "§2014:11.9.6.2 SR1. Accepted in a class and interface (l1c06_entry_convention_oo), an outermost program (pb232_entry_convention_cobol) and in function, function-prototype and program-prototype definitions (the placed program). Refused in a contained program (pb232-entry-convention-contained) and in method, factory and object definitions (placed, COBOL2385)."
+}

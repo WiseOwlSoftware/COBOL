@@ -259,7 +259,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                         ? "the record description entries following a CD entry implicitly redefine its record area "
                           + "(ISO/IEC 1989:2002 A.1.2.2)"
                         : "multiple level 1 entries of one FD or SD are implicit redefinitions of the same area "
-                          + "(ISO §2023:13.18.33.4 GR3)";
+                          + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.33.4 GR3", y2002: "§2002:13.16.31.3 GR3", y2014: "§2014:13.18.33.3 GR3")})";
                     var sharedAt = cls.Members.FirstOrDefault(m => m.RedefinesImplicitly) ?? cls.Canonical;
                     using var __ = binder.Edition.At(sharedAt);
                     binder.Edition.Error(DiagnosticCatalog.ImplicitRecordAreaShape,

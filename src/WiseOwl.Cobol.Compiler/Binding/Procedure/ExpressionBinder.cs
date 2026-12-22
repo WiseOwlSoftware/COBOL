@@ -1104,6 +1104,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // item the grammar spells as one chain (`A OF G AS C`); the property of a view (`P OF U AS C`) is
         // a property and receivable (§2023:8.4.3.9.3 SR6), and a view of a plain name parses as a `nonReceivableIdentifier`.
         if (ctx.Refs.ObjectProperties.IsObjectViewOfQualifiedItem(dref)) return Bar(NonReceivableForm.ObjectView, dref);
+        // §2023:8.4.3.2.3 SR1 — "A function-identifier shall not be specified as a receiving operand" — for one written without the
+        // word FUNCTION (SR2), which parses as a data reference; with the word it is a syntax error at FUNCTION, reported by the
+        // same rule (ParseErrorDiagnoses).
+        if (host.Intrinsic.IsKeywordOmittedFunction(dref))
+            return new(DiagnosticCatalog.FunctionIdentifierReceiving.Code, $"'{WrittenSource.Of(dref)}' is a function-identifier written without "
+                + $"the word FUNCTION ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR2", "§2023:8.4.3.2.3 SR2", y2014: "§2014:8.4.2.2.2 SR2")}), and a function-identifier shall not be "
+                + $"specified as a receiving operand ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR1", "§2023:8.4.3.2.3 SR1", y2014: "§2014:8.4.2.2.2 SR1")})");
         // A constant-name substitutes a LITERAL (ISO §2023:13.10.3 SR2 / §2023:13.10.4 GR1) and a symbolic-character IS one, a
         // figurative constant (§2023:12.3.7.4 GR11a) — a literal can never be a receiving operand; without this the name
         // would fall to Refs.Resolve and fail as merely "unresolved" (a symbolic-character would).
@@ -1135,19 +1142,74 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         if (place is CapacityRegisterPlace cap)
             return new(DiagnosticCatalog.CapacityRegisterReceiving.Code, $"the CAPACITY register '{cap.RegisterItem.DisplayName}' shall not be a "
                 + $"receiving operand except in a SET statement Format 14 ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR32", "§2023:13.18.38.3 SR32")})");
-        // ISO §2023:13.7.3 SR5: "A formal parameter of a function shall not be used as a receiving operand."
-        // A rule over the operand ROLE, so it is asked HERE and every statement's receiver — and §2023:8.4.3.2.4 GR5's
-        // BY-CONTENT choice for an argument — inherits it. The parameter in any reference form (whole or
-        // reference-modified) is barred; an item subordinate to a group parameter is not "a formal parameter" (SR4 b)
-        // of the same clause says "subordinate to" when it means it), and the RETURNING item is no formal parameter.
+        // The rules of the ITEM: a receiver the statement writes asks them here, one it refers to implicitly in ScreenImplicitStores.
+        return ReceivingItemBar(place, WrittenSource.Of(dref), role: null);
+    }
+
+    /// <summary>⛔ MAY THIS ITEM RECEIVE? The two prohibitions over the ITEM a statement stores into, however the statement refers to it:
+    /// a formal parameter of a function (ISO §2023:13.7.3 SR5: "A formal parameter of a function shall not be used as a receiving
+    /// operand") and a data item of a CONSTANT RECORD (§2023:13.18.15.3 SR2). <see cref="ReceivingPlaceBar"/> asks it of the receiver a
+    /// statement writes (<paramref name="role"/> null; §2023:8.4.3.2.4 GR5's BY-CONTENT choice for an argument inherits the
+    /// answer), <see cref="ScreenImplicitStores"/> of the one it does not, whose <paramref name="role"/> the message names.
+    /// <para>A formal parameter is barred in any reference form (whole or reference-modified); an item subordinate to a group
+    /// parameter is not "a formal parameter" (SR4 b) of the same clause says "subordinate to" when it means it), and the RETURNING item
+    /// is no formal parameter.</para></summary>
+    private ReceivingBar? ReceivingItemBar(Place place, string written, string? role)
+    {
         if (ctx.Data.Linkage.IsFunctionFormal(place.Item))
             return new(DiagnosticCatalog.FunctionFormalReceiving.Code,
-                $"'{WrittenSource.Of(dref)}' is a formal parameter of this function and shall not be used as a "
-                + "receiving operand (ISO §2023:13.7.3 SR5); store into the RETURNING item or a WORKING-STORAGE copy");
-        // A CONSTANT RECORD's content cannot be modified — neither the record nor any subordinate may be a
-        // receiving operand (ISO §2023:13.18.15.3 SR2 → COBOL1548; ConstantStoreProhibition).
-        return ConstantStoreProhibition(place, $"receiving operand '{WrittenSource.Of(dref)}'")
+                $"'{written}' is a formal parameter of this function and shall not be used as a receiving operand ("
+                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:13.6.2 SR5", "§2023:13.7.3 SR5", "§2014:13.7.2 SR5") + "); "
+                + (role is null ? "store into the RETURNING item or a WORKING-STORAGE copy"
+                    : $"the statement stores into it as {role}; use the RETURNING item or a WORKING-STORAGE item there"));
+        return ConstantStoreProhibition(place, role is null ? $"receiving operand '{written}'" : $"'{written}', into which the statement stores as {role},")
             is { } constant ? new(DiagnosticCatalog.ConstantAsReceiver.Code, constant) : null;
+    }
+
+    /// <summary>⛔ THE RECEIVERS A STATEMENT DOES NOT WRITE. "Operands may be referenced either explicitly or
+    /// implicitly by a statement" (§2023:14.6.7), and an implicit reference is one to an item whose name "is not written in that
+    /// procedure division statement and it contributes to, or is affected by, the execution of the statement" (§2023:8.4.5): the
+    /// conditional variable of SET condition-name, the FILE STATUS, RELATIVE KEY and DEPENDING ON items of an input-output
+    /// statement's file, the subject of a VALIDATE-STATUS clause, the control data items of a report. Asked by
+    /// <c>StatementBinder.BindStatement</c> of every bound statement, over the one store classification
+    /// (<see cref="BoundStores.SurveyOwnStores"/>), so no verb binder has to remember it. A receiver the statement wrote was refused by
+    /// <see cref="ResolveReceiving(Core.DataReferenceContext)"/> and is not in the bound statement, so it is not reported again. The
+    /// clause that names the item is legal by itself: a RELATIVE KEY item a random access only reads, or a DEPENDING ON item a WRITE
+    /// only reads, is a sending operand.</summary>
+    internal void ScreenImplicitStores(BoundStatement statement)
+    {
+        HashSet<DataItem>? reported = null;   // one report for a formal, and one for a constant record (a table SORT stores the table and its keys)
+        string? clause = null;                // the clause of the file through whose connector the place now asked is stored
+        BoundStores.SurveyOwnStores(statement, stored =>
+        {
+            if (!ctx.Data.Linkage.IsFunctionFormal(stored.Item) && !stored.Item.IsWithinConstantRecord) return;
+            if (!(reported ??= new(ReferenceEqualityComparer.Instance)).Add(stored.Item.IsWithinConstantRecord ? stored.Item.Root : stored.Item)) return;
+            if (ReceivingItemBar(stored, stored.Item.DisplayNameOrMember, clause ?? RoleIn(statement, stored)) is { } bar)
+                ctx.Edition.Error(bar.Code, bar.Message);
+        }, Placed, ctx.Refs.Places.ControlStores);
+
+        IEnumerable<Place> Placed(FileModel file, FileConnectorStore store)
+        {
+            clause = store switch
+            {
+                FileConnectorStore.Status => $"the FILE STATUS item of file '{file.SelectName}'",
+                FileConnectorStore.RelativeKey => $"the RELATIVE KEY item of file '{file.SelectName}'",
+                FileConnectorStore.Depending => $"the DEPENDING ON item of the RECORD clause of file '{file.SelectName}'",
+                _ => null,
+            };
+            foreach (var place in ctx.Refs.Places.ConnectorStores(file, store)) yield return place;
+            clause = null;
+        }
+
+        static string RoleIn(BoundStatement statement, Place stored) => statement switch
+        {
+            BoundSetConditions set when set.Sets.Any(s => ReferenceEquals(s.Parent, stored)) =>
+                $"the conditional variable of condition-name '{set.Sets.First(s => ReferenceEquals(s.Parent, stored)).Condition.DisplayName}'",
+            BoundGenerate or BoundTerminate => "a control data item of a report with a control footing, which takes its prior control",
+            BoundValidate => "the subject of a VALIDATE-STATUS clause",
+            BoundTableSort => "the table it sorts",
+            _ => "a receiving operand",
+        };
     }
 
     /// <summary>The §2023:13.18.15.3 SR2 receiving-operand prohibition for CONSTANT RECORD content — "Neither the data
@@ -1155,8 +1217,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// specified as a receiving data item". The <c>COBOL1548</c> message when the place is (or is subordinate to)
     /// a structured constant (<see cref="DataItem.IsWithinConstantRecord"/>), else null. It REPORTS NOTHING: the receiving
     /// chokepoint reports it, and §2023:8.4.3.2.4 GR5's argument-manner test only asks it.
-    /// <para>⛔ IT HAS EXACTLY ONE CALL SITE, AND THAT IS THE DESIGN: <see cref="ReceivingPlaceBar"/>, the place half of the
-    /// ONE receiving chokepoint's prohibition table. A verb reaches this rule by RESOLVING ITS RECEIVER through
+    /// <para>⛔ IT HAS EXACTLY ONE CALL SITE, AND THAT IS THE DESIGN: <see cref="ReceivingItemBar"/>, the item's own prohibitions, which the
+    /// ONE receiving chokepoint and <see cref="ScreenImplicitStores"/> both ask. A verb reaches this rule by RESOLVING ITS RECEIVER through
     /// <c>ResolveReceiving</c>, never by calling here. INITIALIZE would silently destroy a structured constant at run time if
     /// it resolved identifier-1 with the plain resolver:
     /// a verb whose receiver bypasses <c>ResolveReceiving</c> bypasses this rule AND the others that live beside it, so

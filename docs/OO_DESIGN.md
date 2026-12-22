@@ -404,8 +404,9 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    `CallArgumentViolation` (program, function) or `MatchViolation` then `ParameterViolation`
    (method — the match first, §2023:14.9.23.4 GR7b); the returning arm asks the returning relations. Pair mode —
    `MethodConformanceMismatches` (override, implements, interface) asks `InterfaceDifference` through
-   `OoConformance.InterfaceConformanceDifference`; the property accessor check,
-   `PrototypeSignatures` (§2023:13.7.3 SR2) and the variable-length MOVE element test ask `SignatureDifference` through
+   `OoConformance.InterfaceConformanceDifference`; the property accessor check and
+   `PrototypeSignatures` (§2023:13.7.3 SR2), whose rules list no clauses, ask `OoConformance.DescriptionDifference`, which adds
+   the SYNCHRONIZED clause and a group's subordinate entries; it and the variable-length MOVE element test ask `SignatureDifference` through
    ONE entry, `OoConformance.SignatureDifference(DataItem, DataItem, …)`, which describes both items with
    `ActivationDescriptions.Of` (an item with no description is the same as nothing). There is NO
    `DataItem` comparator: `OoConformance.DescriptionMismatch`, `ContentMismatch`, `ContentValueMismatch`, the literal
@@ -443,8 +444,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    reducing a keyword-less CALL argument before dispatching its shape keeps CALL's boolean arm from passing an
    identifier that reaches a boolean node on a later argument's B-operator BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes
    BY REFERENCE. Pair mode is OUTSIDE the prototype signature classification, in the relation:
-   `MethodConformanceMismatches` (every formal and a non-object RETURNING), the property accessors and
-   `MoveBinder.ElementMovesOf` ask `OoConformance.SignatureDifference`, and an object-reference description carries
+   `MethodConformanceMismatches` (every formal and a non-object RETURNING), the property accessors (through
+   `DescriptionDifference`) and `MoveBinder.ElementMovesOf` ask `OoConformance.SignatureDifference`, and an object-reference description carries
    `ObjectNameIsParameter` (a skeleton's parameter-name; §2023:9.3.8.2.4 makes its identity each expansion's
    question, so a pair that turns on it is admitted, `ActivationSignature.TurnsOnParameterName`). The relation
    settled one difference the comparator carried from §2023:14.8.2.2 SR1's activation reading: a 4-byte alphanumeric group
@@ -469,7 +470,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    name their prototypes. (No partition refinement makes mutually naming prototypes one
    class: under D-RP1 it would admit a prototype `USING TO Q1` for a definition `USING TO Q2` whose formal a
    caller checked against the prototype could not pass BY REFERENCE.) `PrototypeSignatures.Same` asks
-   `OoConformance.SignatureDifference` per formal and returning item (with BY VALUE and OPTIONAL) under plain identity
+   `OoConformance.DescriptionDifference` per formal and returning item (with BY VALUE and OPTIONAL) under plain identity
    equality, so there is no `DataItem` comparator family (`DescriptionMismatch`, `StrongTypeMismatch`,
    `AsIfElementaryGroupMismatch`, `CategoryArmMismatch`, `PictureClauseIdentity.Mismatch` / `MismatchAtAnyLength`,
    `ObjectRefDescriptor.SameDescriptionAs` / `TurnsOnFormal` are deleted); the conformance
@@ -577,7 +578,11 @@ accessor rules each have one home: §2023:11.7.3 SR5 (an explicit accessor for a
 NO GET / NO SET included) in `OoDataBinder.BindPropertyClauses`; §2023:11.7.3 SR6 / SR7 (the header — USING count, the
 RETURNING phrase, an ACTIVE-CLASS formal or returning item) on the BOUND header in `OoDataBinder.BindMethodData`, for
 instance, factory and interface-prototype accessors alike (COBOL2790); §2023:13.18.42.3 SR2/SR3/SR5/SR6
-in `OoDataBinder.BindPropertyClauses` and SR4 in `ResolveOverrides` (COBOL2563). Property REFERENCES (`P OF obj` — the §2023:8.4.3.9.4 GR1–GR3 implicit-INVOKE desugar with
+in `OoDataBinder.BindPropertyClauses` and SR4 in `ResolveOverrides` (COBOL2563), SR3's elementary half in the clause-placement
+table's ElementaryOnly row (`CheckPictureRequiredPass`). `BindPropertyClauses` runs after `BindResolve`, once, over the COMPOSED
+object data: a TYPE or SAME AS clause brings the PROPERTY clauses of the description it names (§2023:13.18.57.4 GR1, §2023:13.18.49.4
+GR1), makes its subject a group and gives it a usage, so before the composition neither the property subjects nor any rule about
+them can be read. Property REFERENCES (`P OF obj` — the §2023:8.4.3.9.4 GR1–GR3 implicit-INVOKE desugar with
 BoundSequence + temps) are live, and their OBJECT is any identifier (§2023:8.4.3.1.2 Format 7 `property-name-1 OF
 identifier-3`; §2023:8.4.3.1.3 SR1): `ObjectPropertyResolver.ResolveObjectProperty`
 (`ObjectPropertyResolver.cs`) takes over at the resolution-failure chokepoint and SPLITS the chain — the head

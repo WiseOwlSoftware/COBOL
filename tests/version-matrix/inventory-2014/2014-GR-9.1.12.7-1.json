@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.7-1",
+ "rule-digest": "e5be81b1e65b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ConflictOnLockedRecord",
+ "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/pb338_read_releases_prior_lock; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate",
+ "notes": "§2014:9.1.12.7 GR1 \"The input-output statement is unsuccessful due to\". Access to a record locked by another connector is 51 (pb338 S-C3=51; file_sharing_mutate REWQ51=51, DELQ51=51)."
+}

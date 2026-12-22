@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.13.2-4",
+ "rule-digest": "bb75159da8ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#ReceivingOperandForms.Rules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#Rules; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#programAddressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#addressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#nonReceivableIdentifier",
+ "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/l1m7-program-address-receiving; conformance:cases/8.4.3.13-Program-address-identifier/pb1551-program-address-move; conformance:cases/8.4.3.13-Program-address-identifier/SR-8_4_3_13_3-4",
+ "notes": "§2014:8.4.2.13.2 SR4. l1m7-program-address-receiving: a SET receiver is refused COBOL3979, one violation; SR-8_4_3_13_3-4 is the sending control."
+}

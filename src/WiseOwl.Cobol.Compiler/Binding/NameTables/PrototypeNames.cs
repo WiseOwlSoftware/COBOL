@@ -361,6 +361,17 @@ internal sealed class PrototypeNames(ElementEntries entries)
                 FunctionEntryOf(key))
             : default;
 
+    /// <summary>The function-prototype-names of this element's scope (§2023:8.4.6.6) whose externalized name is another word, each with
+    /// that name: what a function-prototype-name held in a data item is read through at run time (§2023:8.4.3.12.4 GR1 a). It answers
+    /// for each word what <see cref="FunctionPrototypeNamed"/> answers for the word written in the source.</summary>
+    internal IReadOnlyList<FunctionPrototypeExternalName> RenamedFunctionPrototypes()
+    {
+        var keys = _containingAreFunctions ? _functionWords.Keys.Union(_containingDefinitions.Keys) : _functionWords.Keys;
+        return [.. keys
+            .Select(key => new FunctionPrototypeExternalName(key.Word, _userFunctions.GetValueOrDefault(key)?.Externalized ?? key.Word))
+            .Where(static p => !Runtime.ExternalizedNames.Same(p.Word, p.Externalized))];
+    }
+
     /// <summary>The REPOSITORY entry of the function-specifier in scope declaring <paramref name="key"/> (refused or not), or null when
     /// none does: the declaration a reference answers through on the refusal ledger.</summary>
     private ParserRuleContext? SpecifierEntryOf(CobolName key) =>

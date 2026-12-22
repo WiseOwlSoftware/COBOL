@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.7-1",
+ "rule-digest": "c2427dcfdab9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#ClassesOf; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfItem; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_6-1-2; conformance:cases/8.5.2.8-Index-category/l1c04_index_category_implicit; conformance:cases/8.5.2.8-Index-category/l1c04-implicit-index-move-target; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_8-1",
+ "notes": "§2014:8.5.2.7 GR1. Explicit USAGE INDEX (COMPUTE refused, 2002-GR-8_5_2_6-1-2, COBOL0844) and implicit subordinate of a USAGE INDEX group (l1c04: SET and relation work; MOVE to it refused COBOL0809)."
+}

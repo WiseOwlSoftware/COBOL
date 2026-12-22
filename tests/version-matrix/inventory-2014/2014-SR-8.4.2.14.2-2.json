@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.14.2-2",
+ "rule-digest": "b752d1cb6b06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving",
+ "test-ref": "conformance:cases/8.4.2.13@2002-LINAGE-COUNTER/g2lct02-linage-counter-move-receiving; conformance:cases/8.4.2.13@2002-LINAGE-COUNTER/g2lct03-linage-counter-add-receiving-qualified; conformance:cases/8.4.3.14-LINAGE-COUNTER/SR-8_4_3_14_3-2",
+ "notes": "§2014:8.4.2.14.2 SR2. MOVE and qualified ADD receivers are refused COBOL2026 citing this rule; SR-8_4_3_14_3-2 is the sending control."
+}

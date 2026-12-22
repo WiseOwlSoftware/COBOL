@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.3-2",
+ "rule-digest": "1996553a1757",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadSequential; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode.RelativeKeyOverflow",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_selection_fpi",
+ "notes": "§2014:9.1.12.3 GR2 \"A sequential READ statement is attempted for\". Sequential READ of relative record 10 into a one-digit key is 14 (g2 'REL10 14 Y' would change)."
+}

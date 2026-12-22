@@ -56,7 +56,7 @@ internal static class RepositoryPrototypeBinder
                 resolved.Add((word, new ProgramPrototype(spec.Name, spec.ExternalizedName, details), spec));
             else
             {
-                repository.ReportUnanswered(spec.At, function: false, spec.Name, spec.ExternalizedName, data.Edition);
+                repository.ReportUnanswered(spec.At, function: false, spec.Name, spec.ExternalizedName, spec.ByLiteral, data.Edition);
                 // The refusal's route, for the CALL / CANCEL sentence: the external repository's finding
                 // suppresses REPO-1, so no SR14 refusal exists to cite. The fact is position-independent.
                 if (repository.External.Refused(RepositoryFamily.Program, spec.Name, spec.ExternalizedName))
@@ -78,7 +78,7 @@ internal static class RepositoryPrototypeBinder
     /// <see cref="RepositoryResolver.ResolveFunction"/> as of <paramref name="position"/> (determination D-R3,
     /// DESIGN-external-repository §8.3): §2023:12.3.8.4 GR11 a) / b) keyed by the EXTERNALIZED name -- literal-5 when the specifier
     /// writes <c>AS literal-5</c>, else the name itself (NOTE 2) -- over the definitions specified BEFORE this element and then the
-    /// prototypes, then c) the external repository's entry of that externalized name; when all miss, the function the WORD names
+    /// prototypes, then c) the external repository's entry of that externalized name; when all miss and no literal is written, the function the WORD names
     /// (§2023:8.4.6.7), in the group and then in the repository. No hit is REPO-1 at the specifier (SR10) and leaves the name
     /// unmapped; a definition that FOLLOWS the element and has no prototype is such a name. A hit that is NOT the function the word
     /// names, while a different function does carry the word, warns (COBOL2969): the externalized name wins, as GnuCOBOL's does.
@@ -103,12 +103,12 @@ internal static class RepositoryPrototypeBinder
             // recursive self-call against another function's signature); the self entry below is the target.
             if (table.Prototypes.NamesContainingDefinition(name, function: true)) continue;
             using var _ = data.Edition.At(specifier.At);
-            if (repository.ResolveFunction(name, specifier.ExternalizedName, position) is not { } found)
+            if (repository.ResolveFunction(name, specifier.ExternalizedName, specifier.ByLiteral, position) is not { } found)
             {
-                // None of SR10's three alternatives, nor §2023:8.4.6.7's word, holds: REPO-1 at the specifier
+                // None of SR10's three alternatives, nor §2023:8.4.6.7's word for an entry without a literal, holds: REPO-1 at the specifier
                 // (DESIGN-external-repository §8.3), and the name is no function of the element.
                 resolved.Add((name, null));
-                repository.ReportUnanswered(specifier.At, function: true, name, specifier.ExternalizedName, data.Edition);
+                repository.ReportUnanswered(specifier.At, function: true, name, specifier.ExternalizedName, specifier.ByLiteral, data.Edition);
                 continue;
             }
             resolved.Add((name, found.Signature));

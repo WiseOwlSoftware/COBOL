@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-A.3-p2",
+ "rule-digest": "5ae96ad85bda",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ImplementorNameRegistry.cs#ImplementorNameRegistry",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-A.3-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-A.3-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces the list of Annex A.3; each element is an item, recorded as its 2014-DOC-A.3 row (§2014:A.3 p2)."
+}

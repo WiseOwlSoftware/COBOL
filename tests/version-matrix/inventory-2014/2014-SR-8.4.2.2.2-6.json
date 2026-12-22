@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.2.2-6",
+ "rule-digest": "e385b2b0e5c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#DefinitionPermitsArguments; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#Sr6ArgumentListError; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsic",
+ "test-ref": "conformance:cases/8.4.2.2@2014-Function-identifier/2014-SR-8_4_2_2_2-6; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/g2fni01_paren_after_function_is_its_argument_list; conformance:cases/8.4.3.2-Function-identifier/SR-8_4_3_2_3-6; conformance:cases/8.4.3.2-Function-identifier/pb8-refmod-arg-permitting-function; conformance:cases/8.4.3.3-Reference-modification/pb8_refmod_function_result; conformance:cases/_unassigned/pb61-sr6-udf-prototype-refmod",
+ "notes": "§2014:8.4.2.2.2 SR6. An intrinsic permitting arguments takes the parenthesis: g2fni01, SR-8_4_3_2_3-6, pb8-refmod-arg-permitting-function (COBOL1543). A function permitting none takes a reference modifier: pb8_refmod_function_result. A function-prototype-name permitting arguments: the placed program with an OPTIONAL formal (08 08 09 09; lines 1 and 2 would be 09 if the parenthesis began the next argument of SUM); pb61 refuses the same shape but its function needs an argument."
+}

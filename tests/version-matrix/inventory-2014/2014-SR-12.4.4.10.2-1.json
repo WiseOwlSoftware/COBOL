@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.10.2-1",
+ "rule-digest": "440e49e91141",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ScreenRecordDelimiter",
+ "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_on_fixed_length; conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness",
+ "notes": "§2014:12.4.4.10.2 SR1. The clause is provided for feature-name-1, so the 2002 non-support record does not describe this rule. Arms: fixed records (RECORD CONTAINS 10) refused: pb5844_rd_on_fixed_length gives COBOL7599 citing §2014:12.4.4.10.2 SR1 (its refuse-at list lacks 2014); RECORD VARYING accepted: pb292; no RECORD clause, STANDARD-1 on fixed records, and format-3 RECORD CONTAINS: probe only (refused COBOL7599, refused COBOL7599, accepted)."
+}

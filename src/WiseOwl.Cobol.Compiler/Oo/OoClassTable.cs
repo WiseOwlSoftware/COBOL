@@ -155,6 +155,9 @@ public sealed class OoClassTable
     /// described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY
     /// paragraph").</summary>
     public bool IsParameterized(string name) => _expansionNames.IsParameterized(name);
+
+    /// <summary><see cref="ExpansionNames.SpecifiesParameterized"/>, for the answers a REPOSITORY specifier has.</summary>
+    internal bool SpecifiesParameterized(string word, string? externalized) => _expansionNames.SpecifiesParameterized(word, externalized);
     private readonly ExpansionNames _expansionNames;
 
     /// <summary>The method symbol <paramref name="md"/> declares: a class's instance or factory method, or an interface's method

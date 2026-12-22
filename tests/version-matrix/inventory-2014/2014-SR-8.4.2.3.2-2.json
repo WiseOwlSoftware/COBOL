@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.3.2-2",
+ "rule-digest": "7e50986b04d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ResultRefMod",
+ "test-ref": "conformance:cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-2; conformance:cases/8.4.3.3-Reference-modification/pb8_refmod_function_result; conformance:cases/8.4.3.3-Reference-modification/pb8-refmod-numeric-function; conformance:cases/8.4.3.3-Reference-modification/pb6376_function_group_result_ref_mod",
+ "notes": "§2014:8.4.2.3.2 SR2. Alphanumeric and national functions modified: pb8_refmod_function_result; user function: pb6376. Boolean function: the placed program (1010). Numeric function refused: pb8-refmod-numeric-function (COBOL1629)."
+}

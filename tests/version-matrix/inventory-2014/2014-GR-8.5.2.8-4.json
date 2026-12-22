@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.8-4",
+ "rule-digest": "5bfe74aea790",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_7-5",
+ "notes": "§2014:8.5.2.8 'A national function.' One arm: DISPLAY-OF(NATIONAL-OF(\"ABC\")) prints ABC; were NATIONAL-OF not national the DISPLAY-OF call would be refused (COBOL1546, probed at 2014). Widen the case header to 2014."
+}

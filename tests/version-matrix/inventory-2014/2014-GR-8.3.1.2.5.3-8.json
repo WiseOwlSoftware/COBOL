@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.5.3-8",
+ "rule-digest": "785d453aa756",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/Procedure/SendingValueTemp.cs; src/WiseOwl.Cobol.Lowering/DataDivision/GroupValueSlicer.cs",
+ "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb71_all_national_boolean_figurative",
+ "notes": "Wrong repetition or truncation changes T1-T4 and T14-T17 (ABCABCA, QRQRQ, 10101). Arms: all of the string (length-unspecified T12) and part of it (T14)."
+}

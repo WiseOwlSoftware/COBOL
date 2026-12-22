@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.6-8",
+ "rule-digest": "a5329a57a0ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#Transition; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#WriteOpenModeGuard",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-8; conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_open_mode_48",
+ "notes": "§2014:9.1.12.6 GR8 \"The execution of a WRITE statement is\". Arms: a) sequential access needs extend or output (g2 SEQ-INPUT, SEQ-I-O, RELSEQ-I-O 48); b) random or dynamic needs I-O or output (RELDYN-INPUT, IDXRND-INPUT 48; their I-O lines stay 00)."
+}

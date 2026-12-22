@@ -284,7 +284,7 @@ internal static class OoExpansion
                 using var __ = edition.At(w);
                 edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
                     $"{header} '{name}': the parameter-name '{w.GetText()}' is written as a {SlotKind(w)} — a "
-                    + $"parameter-name may be specified within the definition only where {rules.ClassNameKind} or an "
+                    + $"parameter-name may be specified within the definition only where {edition.Edition.AnObjectClassName} or an "
                     + $"interface-name is permitted ({rules.Placement})");
             }
             foreach (var r in repo.Where(r => r.expandsPhrase() is not null))
@@ -343,7 +343,9 @@ internal static class OoExpansion
                 }
 
             string gr = ExpandsCitations.Expansion(edition.Edition, isInterface);
-            var sk = names.WrittenSkeleton(targetWord);
+            // The target is the definition its own specifier names: by the specifier's literal when it writes one (GR2).
+            var targetAs = ExpansionNames.SpecifierDeclaring(paragraph, target, specifierOnly: true, isInterface: isInterface)?.externalizedNamePhrase();
+            var sk = names.SpecifiedSkeleton(target, targetAs is null ? null : SkeletonIdentity(targetAs, target));
             var usable = sk is not null && sk.IsInterface == isInterface ? sk : ImportedSkeleton(targetWord, isInterface, paragraph);
             if (usable is null)
             {
@@ -354,7 +356,8 @@ internal static class OoExpansion
                         ? $"it is a parameterized {(sk.IsInterface ? "interface" : "class")}, and "
                           + $"{(isInterface ? "an interface-specifier expands a parameterized interface" : "a class-specifier expands a parameterized class")}"
                         : isPlain ? $"it has no USING clause, so there is no formal parameter to replace"
-                        : "no definition of that name is in this compilation group")
+                        : targetAs is null ? "no definition of that name is in this compilation group"
+                        : $"its specifier names \"{SkeletonIdentity(targetAs, target)}\", and no parameterized definition of this compilation group has that externalized name")
                     + $" ({gr})");
                 return null;
             }
@@ -502,11 +505,10 @@ internal static class OoExpansion
     /// <summary>The rules of a parameterized definition's header that <c>AddSkeleton</c> asks, each cited in the edition the program
     /// is compiled under (kb/Work PB4950): the formal's REPOSITORY specifier (<see cref="Declared"/>), the repeated
     /// parameter-name (<see cref="Repeated"/>, a rule from COBOL-2014 only, cited through <c>CiteRuleFrom2014</c> and reported
-    /// only where <c>ParameterNameAppearsOnceInUsingClause</c> is active), where a formal may stand (<see cref="Placement"/>,
-    /// worded with <see cref="ClassNameKind"/>: COBOL-2002 and COBOL-2014 say "class-name", COBOL-2023 "object-class-name") and
+    /// only where <c>ParameterNameAppearsOnceInUsingClause</c> is active), where a formal may stand (<see cref="Placement"/>) and
     /// no EXPANDS phrase in the definition's own REPOSITORY paragraph (<see cref="NoExpands"/>). COBOL-85 has no object
     /// orientation (refused COBOL0900), so a rule of COBOL-2002 stands for it (<c>CiteRuleFrom2002</c>).</summary>
-    private readonly record struct HeaderRules(string Declared, string Repeated, string Placement, string NoExpands, string ClassNameKind)
+    private readonly record struct HeaderRules(string Declared, string Repeated, string Placement, string NoExpands)
     {
         public static HeaderRules Of(EditionInfo e, bool isInterface) => new(
             isInterface ? e.CiteRuleFrom2002("§2002:11.5.2 SR4", "§2023:11.6.3 SR4", y2014: "§2014:11.6.2 SR4")
@@ -515,8 +517,7 @@ internal static class OoExpansion
                         : e.CiteRuleFrom2014("§2014:11.3.2 SR9", "§2023:11.3.3 SR9"),
             isInterface ? e.CiteRuleFrom2002("§2002:11.5.3 GR4", "§2023:11.6.4 GR4", y2014: "§2014:11.6.3 GR4")
                         : e.CiteRuleFrom2002("§2002:11.2.3 GR6", "§2023:11.3.4 GR6", y2014: "§2014:11.3.3 GR6"),
-            e.CiteRuleFrom2002("§2002:12.2.7.2 SR3", "§2023:12.3.8.3 SR3", y2014: "§2014:12.3.7.2 SR3"),
-            e.Choose("a class-name", "an object-class-name", y2002: "a class-name", y2014: "a class-name"));
+            e.CiteRuleFrom2002("§2002:12.2.7.2 SR3", "§2023:12.3.8.3 SR3", y2014: "§2014:12.3.7.2 SR3"));
     }
 
     /// <summary>Whether the terminal <paramref name="t"/> is a user-defined-word occurrence, the one kind of occurrence of a formal
@@ -614,6 +615,9 @@ internal static class OoExpansion
         for (var p = w.Parent; p is not null && p is not Core.StatementContext; p = p.Parent)
         {
             if (p is Core.DataNameContext { Parent: Core.ScreenDescriptionEntryContext }) return "screen-name";
+            // A level-88 entry declares a condition-name in the grammar's one entry-name slot (§2023:13.16.2 Format 3).
+            if (p is Core.DataNameContext { Parent: Core.DataDescriptionEntryContext entry } && entry.levelNumber()?.GetText() is "88")
+                return "condition-name";
             if (DeclarationSlots.TryGetValue(p.GetType(), out var slot)) return slot;
             if (p is Core.DataReferenceContext or Core.ClassNameContext or Core.InterfaceNameContext
                 or Core.RepositoryEntryContext)

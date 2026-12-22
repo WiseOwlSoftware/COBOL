@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.5-p1",
+ "rule-digest": "cce6eb067c64",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoDriver.cs#OoDriver",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-10.5-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-10.5-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence and its NOTE define the term and illustrate it; the requirements are in the rules that use it (§2014:10.5 p1)."
+}

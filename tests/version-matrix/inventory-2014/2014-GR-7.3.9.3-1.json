@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.9.3-1",
+ "rule-digest": "856ecae72655",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine; src/WiseOwl.Cobol.Frontend/Preprocessor/CompilationVariableEvent.cs#DefinitionAt; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantFrom",
+ "test-ref": "conformance:cases/7.3.11-DEFINE/pb1368_constant_from_compilation_variable; conformance:cases/7.3.11-DEFINE/l1c06_define_literal_categories; conformance:cases/7.3.13-EVALUATE/gl2m2_evaldir_directives_in_text; conformance:cases/7.2.7.3@2002-DEFINED-CONDITION/g2dc01_defined_condition; conformance:cases/7.3.11-DEFINE/GR-7_3_11_4-6; conformance:cases/7.3.11-DEFINE/pb1368-constant-from-defined-later",
+ "notes": "§2014:7.3.9.3 GR1. Arms: use in IF (l1c06, one line per category), in EVALUATE (gl2m2 A1 W2-FIRST), in a DEFINE expression (GR-7_3_11_4-6 'VAL2 IS 2'), in a defined condition (g2dc01), in CONSTANT FROM (pb1368 CN=/CA= line); only in text that follows (constant-from-defined-later refused). Use where the category is not permitted is probe only."
+}

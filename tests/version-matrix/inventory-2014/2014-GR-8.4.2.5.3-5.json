@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.5.3-5",
+ "rule-digest": "d71488828755",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBinder.OoApplyObjectView; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.ObjectView",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1425_object_view; conformance:cases/8.4.2.5@2002-Object-view/2002-GR-8_4_2_5_3-5",
+ "notes": "§2014:8.4.2.5.3 GR5. FACTORY ONLY: the exact factory passes (both cases), a subclass's factory viewed AS the superclass's ONLY is handled (pb1425_object_view HANDLED before AFTER-GR5). Both run at 2014."
+}

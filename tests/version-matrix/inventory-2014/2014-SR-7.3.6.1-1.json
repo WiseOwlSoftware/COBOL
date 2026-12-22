@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.6.1-1",
+ "rule-digest": "5b735ea7ed61",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateBoolean; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#BooleanLeaf",
+ "test-ref": "conformance:cases/7.3.6@2014-Compile-time-boolean-expressions/2014-SR-7_3_6_1-1; conformance:cases/7.3.8-Constant-conditional-expression/l1c05-cce-boolean-alnum-operand; conformance:cases/7.3.8-Constant-conditional-expression/l1c05-cce-boolean-numeric-operand; conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-boolean-formation; conformance:cases/7.3.8-Constant-conditional-expression/l1c05_cce_boolean_expression; conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_boolean_operands; conformance:cases/7.3.6@2014-Compile-time-boolean-expressions/2014-SR-7_3_6_1-1-2; conformance:cases/7.3.6@2014-Compile-time-boolean-expressions/2014-SR-7_3_6_1-1-3; conformance:cases/7.3.6@2014-Compile-time-boolean-expressions/2014-SR-7_3_6_1-1-4; conformance:cases/7.3.6@2014-Compile-time-boolean-expressions/2014-SR-7_3_6_1-1-legal",
+ "notes": "§2014:7.3.6.1 SR1. All operands are boolean literals: alphanumeric and numeric operands refused (l1c05-cce-boolean-alnum-operand, -numeric-operand), the WHEN operand too (pb1364-when-after-match-boolean-formation). Formed per §2014:8.8.2: accepted forms in l1c05_cce_boolean_expression, l1c07_evaldir_boolean_operands and the placed parenthesised program; adjacent operands, a trailing operator, B-NOT B-NOT and unbalanced parentheses refused (four placed refusals, COBOL1619)."
+}

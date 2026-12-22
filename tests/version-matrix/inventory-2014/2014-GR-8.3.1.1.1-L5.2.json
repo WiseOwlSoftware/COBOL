@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1-L5.2",
+ "rule-digest": "bf57ac71393f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CallProgram; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Same",
+ "test-ref": "conformance:cases/8.3.1.1@2014-COBOL-words/2014-GR-8_3_1_1_1-L5_2; conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-L5_2; conformance:cases/7.2.8@2002-CALL-CONVENTION-DIRECTIVE/g2cc01_default_cobol_on_overflow; conformance:cases/7.3.9-CALL-CONVENTION/l1c02_call_convention_default; conformance:cases/7.3.9-CALL-CONVENTION/pb1383-call-convention-undefined-name",
+ "notes": "§2014:8.3.1.1.1 last list, item 2. a) COBOL convention implied: program-names in CALL (2002-GR-8_3_1_1_1-L5_2), CANCEL and program-address-identifier (g2cc01), l1c02; specified, naming an outermost program (a compilation unit): the placed program (CALL, CANCEL and ADDRESS OF PROGRAM in mixed case). b) no call-convention-name is defined, so one is refused (pb1383-call-convention-undefined-name)."
+}

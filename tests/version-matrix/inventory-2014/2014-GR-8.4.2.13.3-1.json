@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.13.3-1",
+ "rule-digest": "d264b11303cf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EntryOf; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitSetEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#BindProgramAddress",
+ "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/pb549_program_address_identifier",
+ "notes": "§2014:8.4.2.13.3 GR1. a) identifier content, b) literal and c) prototype each CALL through the pointer made: SUB, SUB, SUB, PROTO."
+}

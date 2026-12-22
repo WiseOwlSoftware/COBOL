@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.4.3-2",
+ "rule-digest": "f5eda9fa4ad0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-12.3.4.3-2",
+ "notes": "CONFORMS on the definitional derivation DRV-2014-GR-12.3.4.3-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. No rule's outcome depends on which computer is the source computer; that the paragraph may be omitted is §2014:12.3.1 (§2014:12.3.4.3 GR2)."
+}
