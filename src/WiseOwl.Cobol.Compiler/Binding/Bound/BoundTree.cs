@@ -1509,13 +1509,18 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     /// <summary>INITIALIZE's implicit elementary MOVE — ISO §2023:14.9.20.4 GR4, "Otherwise, the implicit statement is:
     /// MOVE sending-operand TO receiving-operand."</summary>
     public static readonly ImplicitMovePhrase Initialize =
-        new("INITIALIZE", "ISO §2023:14.9.20.4 GR4") { ValidityAskedByStatement = true, ReceiverIdentifiedFirst = true };
+        new("INITIALIZE", "ISO §2023:14.9.20.4 GR4")
+        {
+            Cite2002 = "ISO §2002:14.8.19.3 GR4", Cite2014 = "ISO §2014:14.9.19.3 GR4",
+            ValidityAskedByStatement = true, ReceiverIdentifiedFirst = true,
+        };
 
     /// <summary>MOVE CORRESPONDING's per-pair move — ISO §2023:14.9.25.4 GR11, "The results are the same as if the user
     /// had referred to each pair of corresponding identifiers in separate MOVE statements." The pair was selected
     /// by §2023:14.7.6 GR2's own MOVE-validity filter, so the screens pass by construction and are asked anyway.</summary>
     public static readonly ImplicitMovePhrase MoveCorresponding =
-        new("MOVE CORRESPONDING", "ISO §2023:14.9.25.4 GR11");
+        new("MOVE CORRESPONDING", "ISO §2023:14.9.25.4 GR11")
+        { Cite2002 = "ISO §2002:14.8.24.3 GR6", Cite2014 = "ISO §2014:14.9.24.3 GR11" };
 
     /// <summary>GOBACK RETURNING's move into the procedure-division RETURNING item — an implementor extension to
     /// §2023:14.9.18 (the ISO general format has no RETURNING phrase); ISO §2023:14.9.18.4 GR2 makes that item's value "the

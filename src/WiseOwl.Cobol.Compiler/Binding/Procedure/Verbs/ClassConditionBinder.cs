@@ -39,7 +39,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
         if (op is BoundFieldOperand fg && StrongTypeModel.IsStrongGroup(fg.Place.Item))
         {
             ctx.Edition.Error(DiagnosticCatalog.StrongClassCondition, "a strongly-typed group item may not appear in a class condition — "
-                + "it has its own unique class and category (ISO §2023:8.8.4.4.3 SR1)");
+                + $"it has its own unique class and category ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.5.2", "§2023:8.8.4.4.3 SR1", y2014: "§2014:8.5.2")})");
             return;
         }
         // §2023:8.8.4.4.2 prints identifier-1: an operand written as an arithmetic expression — an operator, a sign or

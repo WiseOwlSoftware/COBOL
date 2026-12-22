@@ -286,7 +286,7 @@ internal static class OoClassTableBuilder
             {
                 edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
                     $"'{name}' is defined as both a class and an interface — two kinds of entity cannot share one "
-                    + "externalized name (ISO §2023:8.3.2.2)");
+                    + $"externalized name ({edition.Edition.CiteRuleFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1")})");
                 continue;
             }
             if (!table.Names.TryDeclareClass(sym, id.className(0).Start) || !usedCsNames.Add(csName))

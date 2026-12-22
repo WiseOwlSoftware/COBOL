@@ -176,7 +176,7 @@ internal sealed class VersionConformancePass
                 + (_edition.CopyNamesAreUserDefinedWords
                     ? $"a {kind} is a user-defined word, and reserved words form disjoint sets with user-defined words "
                       + "(§1985:IV.4.2.2.1 SR1, SR2; §1985:IV.4.2.2.1.1)"
-                    : $"a {kind} is a system-name, and reserved words shall not be used as system-names (ISO §2023:8.3.2.4.1)"));
+                    : $"a {kind} is a system-name, and reserved words shall not be used as system-names ({_edition.CiteRuleFrom2002("§2002:8.3.1.1 SR1", "§2023:8.3.2.4.1", y2014: "§2014:8.3.1.1")})"));
         }
     }
 
@@ -240,7 +240,7 @@ internal sealed class VersionConformancePass
             case BoundSetObjectRef:
                 Check(Constructs.SetObjectReference2002, "the SET … TO object-reference statement (Format 5)"); break;
             case BoundSetPointerUpDown:
-                Check(Constructs.PointerArithmetic2002, "SET pointer UP/DOWN BY (ISO §2023:14.9.39 Format 10)"); break;
+                Check(Constructs.PointerArithmetic2002, $"SET pointer UP/DOWN BY ({_edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 9", "§2023:14.9.39 Format 10", y2014: "§2014:14.9.35.1 Format 10")})"); break;
             // SET Format 8 (function-pointer-assignment, §2023:14.9.39.2) — a 2014 introduction.
             // BOUND arm for the SetObjectReference2002 reason: the PLAIN form has no grammar rule of its own.
             // `SET fp1 TO fp2` and `SET fp TO NULL` parse as setToStatement, the shape every SET … TO format shares,
@@ -364,7 +364,7 @@ internal sealed class VersionConformancePass
                         cat is InitializeCategory.Numeric ? PicCategory.Numeric : PicCategory.NumericEdited,
                         integerReceiver: cat is InitializeCategory.Numeric,
                         $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY {figText} (the MOVE "
-                        + "ISO §2023:14.9.20.3 SR4 requires to be valid)");
+                        + $"{_edition.CiteRuleFrom2002("§2002:14.8.19.2 SR3", "§2023:14.9.20.3 SR4", y2014: "§2014:14.9.19.2 SR3")} requires to be valid)");
         }
     }
 
@@ -2118,7 +2118,8 @@ internal sealed class VersionConformancePass
         {
             bool save = ctx.setLocaleSource() is null;   // F12 has no Format-11 TO operand
             Check(save ? Constructs.SetSaveLocale2002 : Constructs.SetLocale2002,
-                save ? "SET … TO LOCALE (save-locale, §2023:14.9.39 Format 12)" : "SET LOCALE (set-locale, §2023:14.9.39 Format 11)");
+                save ? $"SET … TO LOCALE (save-locale, {_p._edition.CiteFrom2002("§2002:14.8.35.1 Format 11", "§2023:14.9.39 Format 12", y2014: "§2014:14.9.35.1 Format 12")})"
+                     : $"SET LOCALE (set-locale, {_p._edition.CiteFrom2002("§2002:14.8.35.1 Format 10", "§2023:14.9.39 Format 11", y2014: "§2014:14.9.35.1 Format 11")})");
             return base.VisitChildren(ctx);
         }
 
@@ -2409,7 +2410,7 @@ internal sealed class VersionConformancePass
         /// Format 7.</summary>
         public override object? VisitSetToStatement(CobolParserCore.SetToStatementContext ctx)
         {
-            if (ctx.SpellsAddressPhrase()) Check(Constructs.SetAddress2002, "SET ADDRESS OF (ISO §2023:14.9.39 Format 7)");
+            if (ctx.SpellsAddressPhrase()) Check(Constructs.SetAddress2002, $"SET ADDRESS OF ({_p._edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 7", "§2023:14.9.39 Format 7", y2014: "§2014:14.9.35.1 Format 7")})");
             return base.VisitChildren(ctx);
         }
 
@@ -2420,7 +2421,7 @@ internal sealed class VersionConformancePass
         /// surfaces that take the identifier as an ordinary operand — today the CALL argument (§2023:14.9.4.3 SR3/SR4)
         /// — and for every future surface that spells it through the same rule.</summary>
         public override object? VisitAddressIdentifier(CobolParserCore.AddressIdentifierContext ctx)
-        { Check(Constructs.AddressIdentifier2002, "an address-identifier operand (ISO §2023:8.4.3.1.2 Format 9)"); return base.VisitChildren(ctx); }
+        { Check(Constructs.AddressIdentifier2002, $"an address-identifier operand ({_p._edition.CiteRuleFrom2002("§2002:8.4.2.1.1 Format 9", "§2023:8.4.3.1.2 Format 9", y2014: "§2014:8.4.2.1.1 Format 9")})"); return base.VisitChildren(ctx); }
 
         /// <summary>ALLOCATE (ISO §2023:14.9.3) — a COBOL-2002 introduction. Recognition-based so a below-2002 ALLOCATE
         /// names its edition even when its RETURNING fails to resolve (SR3/0869; the bind-time gate that formerly
@@ -2500,7 +2501,7 @@ internal sealed class VersionConformancePass
             // program prototypes (§2023:8.9 reserves NESTED from 2002). The FMT-14.9.4.2 row carried this as residue
             // and re-measured it: an 85 compile accepted `CALL "X" AS NESTED` silently.
             if (ctx.callAsPhrase() is not null)
-                Check(Constructs.CallAsPhrase2002, "the CALL … AS phrase (ISO §2023:14.9.4.2 Format 2)");
+                Check(Constructs.CallAsPhrase2002, $"the CALL … AS phrase ({_p._edition.CiteRuleFrom2002("§2002:14.8.4.1 Format 3", "§2023:14.9.4.2 Format 2", y2014: "§2014:14.9.4.1 Format 3")})");
             return base.VisitChildren(ctx);
         }
 
@@ -2713,7 +2714,7 @@ internal sealed class VersionConformancePass
         {
             if (ctx.sortUsingPhrase() is null && ctx.sortInputProcedurePhrase() is null
                 && ctx.sortGivingPhrase() is null && ctx.sortOutputProcedurePhrase() is null)
-                Check(Constructs.TableSort2002, "SORT of a table (Format 2, ISO §2023:14.9.40)");
+                Check(Constructs.TableSort2002, $"SORT of a table (Format 2, {_p._edition.CiteRuleFrom2002("§2002:14.8.36", "§2023:14.9.40", y2014: "§2014:14.9.36")})");
             return base.VisitChildren(ctx);
         }
 

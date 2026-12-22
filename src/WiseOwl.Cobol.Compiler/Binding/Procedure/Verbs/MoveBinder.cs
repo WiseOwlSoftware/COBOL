@@ -371,7 +371,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             return new TableElementMove(target, v, s?.Count, r?.Count, null,
                 $"the element moves of the corresponding tables '{sSite.Table.DisplayName}' and "
                 + $"'{rSite.Table.DisplayName}' of a variable-length group MOVE: a table reached through a storage "
-                + "form whose element places this implementation does not build (ISO §2023:14.6.9.2)");
+                + $"form whose element places this implementation does not build ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.5.1.6.3.5.1", "§2023:14.6.9.2")})");
         var elementMove = BindMoveOf(new BoundFieldOperand(sReach.Element), [rReach.Element], ImplicitMovePhrase.TableElement);
         return new TableElementMove(target, v, sReach.Count, rReach.Count, elementMove, null);
     }
@@ -604,7 +604,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         if (held is null)
             ctx.Edition.Error(DiagnosticCatalog.FilePhraseOperand,
                 $"{rules.Statement} {WrittenSource.Of(send)}: this operand has no description the implicit record can take "
-                + "(§2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9)");
+                + $"({ctx.Edition.Edition.CiteFrom2002("§2002:14.8.47.3 GR5, §2002:14.8.33.3 GR8", "§2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9", y2014: "§2014:14.9.47.3 GR6, §2014:14.9.33.3 GR8")})");
         return held;
     }
 

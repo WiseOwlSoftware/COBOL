@@ -618,7 +618,7 @@ public sealed partial class FileControlBinder
         if (!_host.Symbols.Files.DeclaresUnresolvedKeyNamed(file, k.Operand))
             Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': COLLATING SEQUENCE OF "
                 + $"'{written}' — '{written}' is not a RECORD KEY or ALTERNATE RECORD KEY of this file "
-                + "(ISO §2023:12.4.5.7.3 SR4/SR5)");
+                + $"({Edition.Edition.CiteRuleFrom2002("§2002:12.3.4.6.2 SR4/SR5", "§2023:12.4.5.7.3 SR4/SR5", y2014: "§2014:12.4.4.6.2 SR4/SR5")})");
         return null;
     }
 

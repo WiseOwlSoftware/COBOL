@@ -640,7 +640,7 @@ internal sealed class TypeExpansion(DataBinder data)
         if (target.IsConstantRecord)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': the description of SAME AS "
-                + $"target '{targetName}' shall not contain a CONSTANT RECORD clause (ISO §2023:13.18.49.3 SR10)");
+                + $"target '{targetName}' shall not contain a CONSTANT RECORD clause ({data.Edition.Edition.CiteRuleFrom2014("§2014:13.18.49.2 SR10", "§2023:13.18.49.3 SR10")})");
             return false;
         }
         // §2023:13.18.49.3 SR8 (the TYPE clause's SR7 twin) and SR6 (its SR8 twin), through the screens both read.
