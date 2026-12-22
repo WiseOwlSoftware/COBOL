@@ -66,7 +66,7 @@ n-tilde sorts first
 
 (The first run reflects the culture of the machine it ran on.) A .NET host that changes `CultureInfo.CurrentCulture`
 while a run unit is active does not change that run unit's locale: the run unit read the culture once, when it began,
-and Annex A.1 item 120 records that a switch by a non-COBOL runtime module is not utilized, in any locale category. The
-next run unit starts from the culture then in effect.
+and Annex A.1 item 120 records that a switch by a non-COBOL runtime module is not utilized, in any locale category.
+`SET LOCALE LC_ALL TO USER-DEFAULT` after such a change still gives the user default the run unit began with. The next run unit starts from the culture then in effect.
 
 Where the machine has no culture data (the .NET invariant globalization mode), both defaults are the root locale.
