@@ -138,6 +138,9 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
     // line, so a program using the GR15 multi-read pattern sees the whole logical line, not silent loss.
     private string? _remainder;
 
+    /// <summary>The rest of the line the next READ delivers first, not taken (<see cref="TakeRemainder"/>).</summary>
+    internal string? Remainder => _remainder;
+
     /// <summary>The byte anchor of the last line read, -1 when none: the record a §2023:14.9.35.4 GR17 REWRITE replaces.</summary>
     internal long LastStart { get; private set; } = -1;
 

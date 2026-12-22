@@ -557,15 +557,15 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             body.Add(b.LocalDecl(st, b.Call(RuntimeRefs.CobolFile.DeleteFile_String_Boolean, null, key, b.Constant(RuntimeRefs.CobolFile.DeleteFile_String_Boolean.Definition.ParameterTypes[1], df.Override))));
         if (seqIo.EmitStoreFileStatus(df.File) is { } statusStore) body.Add(statusStore);
         // §2023:14.9.10.4 GR20b: the enabled level-3 EC-I-O for the status is set to exist EVEN when the ON
-        // EXCEPTION phrase is written — the phrase suppresses only the declarative dispatch and the fatal
-        // default (GR20c), the same third-flag shape the AT END / INVALID KEY suppressions use. The old
-        // `if (OnException is null)` skip left EXCEPTION-STATUS stale inside imperative-statement-3.
-        //
+        // EXCEPTION phrase is written — the phrase suppresses only the selection of a WHEN phrase or USE declarative and the
+        // fatal default (GR20c; §2023:9.1.13.1, which includes the '05' of an absent file), so EXCEPTION-STATUS is
+        // current inside the statement's phrases.
         body.AddRange(seqIo.EmitUseHook(df.File, "DELETE FILE", out var hook, onExceptionHandled: df.OnException is not null));
         // §2023:9.1.13.1/§2023:14.9.10: ON EXCEPTION runs on an unsuccessful completion; '05' (absent file) is a SUCCESSFUL
-        // completion (GR14) and takes the NOT ON EXCEPTION path — unless a USE declarative (or a WHEN phrase) has
-        // handled the EC-I-O-WARNING that '05' raised, when "the imperative-statement in that phrase is not
-        // executed" (§2023:14.6.13.1.4 2)/3)): the hook's NotPhraseGate, as every other I-O verb's.
+        // completion (GR14) and takes the NOT ON EXCEPTION path (GR21 b). A statement with no ON EXCEPTION phrase leaves the
+        // EC-I-O-WARNING that '05' raised to a WHEN phrase or a USE declarative, and one that ran it means "the
+        // imperative-statement in that phrase is not executed" (§2023:14.6.13.1.4 2)/3)): the hook's NotPhraseGate, as every
+        // other I-O verb's.
         using (debug.OweAfterAction())
             body.AddRange(ConditionalPhrase.Pair(b, statements, IoStatusClass.Unsuccessful(b, b.Load(b.LocalAt(st))), df.OnException, df.NotOnException,
                 new NotPhraseNodes(IoStatusClass.Successful(b, b.Load(b.LocalAt(st))), ComplementsPhrase: false, hook.NotPhraseGate)));

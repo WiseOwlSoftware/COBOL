@@ -2049,7 +2049,7 @@ file, which is its own handle, the handle a CLOSE under commit control kept, and
 `CarryKeptHoldings`, `CarryKeptOver`, `ReleaseKept`, `RetireKept`, `InheritKept`, the nested `KeptGivenBack`, and the hooks
 an organization fills); the OPEN and CLOSE arms that move the hold (`FixedAttributeConflict`, `OpenCore`, `AbandonOpen`,
 `CloseCore`, `SettleDeadOwnersOfTheOpen`); the arms of the whole-file journal under commit control (`JournalCreation`,
-`JournalCapture`, `LeaveTheRemovedFile`, `CreateTheFileAgain`, `AdoptRestored`, `CommitTransaction`,
+`JournalCapture`, `LeaveTheRemovedFile`, `AdoptRestored`, `CommitTransaction`,
 `RollbackTransaction`), whose state is `FileConnector`'s; and the coherent statement entry (`BeginStatement`, `Enter`,
 `InStoreMutex`, `WaitOutsideStatement`).
 *Verdict: not cut further.* The collaborators that had a seam are types already: `StoreHandle` (the handle and its share
