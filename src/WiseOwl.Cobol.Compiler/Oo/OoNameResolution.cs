@@ -71,6 +71,9 @@ internal static class OoNameResolution
             OoNameUnresolved.StandardClassNotDeclared =>
                 $"{where} '{nameWritten}': '{nameWritten}' is the standard class BASE ({EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:16.1", "§2023:16.1", y2014: "§2014:16.1"))}), but {notDeclared} — "
                 + $"add `CLASS {nameWritten}` to the REPOSITORY paragraph",
+            OoNameUnresolved.StandardInterfaceNotDeclared =>
+                $"{where} '{nameWritten}': '{nameWritten}' is an interface of the standard class BASE ({EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:16.1", "§2023:16.2", y2014: "§2014:16.2"))}), but {notDeclared} — "
+                + $"add `INTERFACE {nameWritten}` to the REPOSITORY paragraph",
             OoNameUnresolved.DefinedNotDeclared =>
                 $"{where} '{nameWritten}': {kind} of that name is defined in this compilation group, but {notDeclared}",
             OoNameUnresolved.NotDefined =>

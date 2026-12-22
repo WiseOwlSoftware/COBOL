@@ -22,7 +22,11 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// LOCAL-STORAGE and temporaries, which are locals of the activation; the method body places the functions after its locals
 /// (<see cref="TakeMethodFunctions"/>).</para>
 /// </summary>
-internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter statements)
+/// <param name="ctx">The unit's emission context.</param>
+/// <param name="statements">The one statement emitter, which renders the steps.</param>
+/// <param name="declared">The members of the program classes emitted so far, shared by the run unit's units: a containing program's class is
+/// emitted before its contained programs', so a position it declares is found here and called on its instance.</param>
+internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter statements, Dictionary<PositionEvaluated, MethodRef> declared)
 {
     private readonly Dictionary<PositionEvaluated, MethodRef> _members = new(ReferenceEqualityComparer.Instance);
     private readonly Queue<PositionEvaluated> _unemitted = new();
@@ -43,6 +47,8 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
             }
             return b.CallLocal(function);
         }
+        // a containing program's clause: its class's member, through its instance (GlobalClauseOccurrences)
+        if (declared.TryGetValue(position, out var container)) return tree.Places.CallOnContainer(container);
         if (!_members.TryGetValue(position, out var member))
         {
             // the member returns what the value's read is: its type is the rendered read's
@@ -79,6 +85,14 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
         return body;
     }
 
+    /// <summary>Name the members of the program's clause operands that its contained programs read (<see cref="GlobalClauseOccurrences"/>), which
+    /// its own code may not name.</summary>
+    public void NameGlobal()
+    {
+        foreach (var position in GlobalClauseOccurrences.Of(ctx.Data.Files.Declared, ctx.Data.Forest.Roots).SelectMany(o => o.Positions).OfType<PositionEvaluated>())
+            Call(position);
+    }
+
     /// <summary>The members the unit's code named (<see cref="Call"/>), each running its position's steps and returning its value.</summary>
     public ImmutableArray<EmitMember> TakeMembers(EmitBuilder b)
     {
@@ -93,6 +107,7 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
                 Comments = [b.Stamp(new Comment("a clause operand's subscript, evaluated where its clause reads it (ISO §2002:14.5.4)", CommentPlacement.OwnLine))],
             });
         }
+        foreach (var (position, member) in _members) declared.Add(position, member);
         _members.Clear();
         return members.ToImmutable();
     }

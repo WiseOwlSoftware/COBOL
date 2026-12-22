@@ -572,6 +572,14 @@ internal sealed partial class PlaceTree
         return (type, instance);
     }
 
+    /// <summary>The call of <paramref name="member"/>, an instance method with no parameters that a containing program's class declares, on that program's instance.</summary>
+    public EmitExpr CallOnContainer(MethodRef member)
+    {
+        for (int depth = 1; depth <= _containers.Length; depth++)
+            if (_containers[depth - 1].Equals(member.DeclaringType)) return _b.Call(member, Outer(depth).Instance);
+        throw new InvalidOperationException($"{member.Name} is a member of a class that contains no program of the unit being emitted");
+    }
+
     private Access RootField(RootFieldSegment root) =>
         _cellProperties.TryGetValue(root.MemberClrName, out bool isStatic)
             ? new Access(null, _b.Call(new MethodRef(_self, "get_" + root.MemberClrName, [], StorageTypes.Of(root.Type), isStatic, 0, MethodRole.Getter, [], false),

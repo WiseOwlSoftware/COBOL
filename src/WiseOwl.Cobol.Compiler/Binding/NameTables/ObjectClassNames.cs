@@ -76,6 +76,17 @@ internal sealed class ObjectClassNames
         }
     }
 
+    /// <summary>The interface of the standard class BASE whose externalized name is <paramref name="identity"/> (§2023:16.2), entered
+    /// the first time the group names it, as <see cref="StandardBase"/> is; null when it is neither.</summary>
+    private OoInterfaceSymbol? StandardInterface(CobolName identity)
+    {
+        var found = _table.StandardBase.Implements.Concat(_table.StandardBase.FactoryImplements)
+            .FirstOrDefault(i => NameKeys.Key(i.ExternalizedName) == identity);
+        if (found is not null && _interfaces.TryAdd(NameKeys.Key(found.Name), found))
+            _elements.Entries.Enter(null, NameClass.Interface, found.Name, default, found);
+        return found;
+    }
+
     // ---- declarations (OoClassTableBuilder.Build, the importer) ------------------------------------------------------------
 
     /// <summary>Whether a class of the group carries the name <paramref name="word"/> (a duplicate CLASS-ID or an interface
@@ -127,11 +138,13 @@ internal sealed class ObjectClassNames
             ?? (NameKeys.Key(_table.StandardBase.ExternalizedName) == key ? StandardBase : _importedClasses.GetValueOrDefault(key));
     }
 
-    /// <summary>The interface twin of <see cref="FindByExternalizedName"/> (literal-2).</summary>
+    /// <summary>The interface twin of <see cref="FindByExternalizedName"/> (literal-2): the group's, else one of the standard class
+    /// BASE's two, else one already imported.</summary>
     internal OoInterfaceSymbol? FindInterfaceByExternalizedName(string externalized)
     {
         var key = NameKeys.Key(externalized);
-        return _table.Interfaces.FirstOrDefault(i => NameKeys.Key(i.ExternalizedName) == key) ?? _importedInterfaces.GetValueOrDefault(key);
+        return _table.Interfaces.FirstOrDefault(i => NameKeys.Key(i.ExternalizedName) == key) ?? StandardInterface(key)
+            ?? _importedInterfaces.GetValueOrDefault(key);
     }
 
     /// <summary>⛔ THE IMPORT (DESIGN-external-repository §8.4 step 3; DESIGN-external-repository §10.1): the class whose EXTERNALIZED name is
@@ -159,7 +172,7 @@ internal sealed class ObjectClassNames
 
     /// <summary>The interface twin of <see cref="ImportClass"/> (ISO §2023:12.3.8.3 SR9; DESIGN-external-repository §10.6),
     /// registered here by identity and BEFORE it is completed (its INHERITS list and its prototypes name other interfaces, and
-    /// a prototype may name its own). §16 defines no standard interface, so there is no BASE step.</summary>
+    /// a prototype may name its own). A standard interface (§2023:16.2) answers before the repository is asked, as BASE does.</summary>
     internal OoInterfaceSymbol? ImportInterface(string identity)
     {
         if (FindInterfaceByExternalizedName(identity) is { } known) return known;
@@ -208,9 +221,10 @@ internal sealed class ObjectClassNames
     {
         var cls = want is OoNameWant.Class or OoNameWant.Either ? ClassKeyed(name) : null;
         if (cls is { Origin: OoSymbolOrigin.Standard }) return OoNameUnresolved.StandardClassNotDeclared;
-        bool definedInGroup = cls is not null
-            || (want is OoNameWant.Interface or OoNameWant.Either && InterfaceKeyed(name) is not null);
-        return definedInGroup ? OoNameUnresolved.DefinedNotDeclared : OoNameUnresolved.NotDefined;
+        bool wantsInterface = want is OoNameWant.Interface or OoNameWant.Either;
+        if (cls is not null || wantsInterface && InterfaceKeyed(name) is not null) return OoNameUnresolved.DefinedNotDeclared;
+        return wantsInterface && StandardInterface(NameKeys.Key(name)) is not null
+            ? OoNameUnresolved.StandardInterfaceNotDeclared : OoNameUnresolved.NotDefined;
     }
 
     /// <summary>The NON-DIAGNOSING half of <see cref="Compiler.Oo.OoNameResolution.Resolve"/>, for the sites that PARTITION on "is this word a class-name
@@ -289,8 +303,8 @@ internal sealed class ObjectClassNames
             : FindByExternalizedName(externalized) ?? ImportClass(externalized);
 
     /// <summary>The interface twin of <see cref="ClassSpecified"/>: with the AS phrase (literal-2) the interface whose externalized
-    /// name is the literal, else the group's interface of that name, then the external repository (§16 defines no standard
-    /// interface).</summary>
+    /// name is the literal, else the group's interface of that name, then the standard class BASE's (§2023:16.2) and the external
+    /// repository (<see cref="ImportInterface"/>).</summary>
     private OoInterfaceSymbol? InterfaceSpecified(CobolName word, string? externalized) =>
         externalized is null ? InterfaceKeyed(word.Word) ?? ImportInterface(word.Word)
             : FindInterfaceByExternalizedName(externalized) ?? ImportInterface(externalized);

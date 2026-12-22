@@ -289,7 +289,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             return ObjectRefDescriptor.ObjectClass(name, factory, only) with { DisplayName = nameWritten };
         if (isInterface)
             return ObjectRefDescriptor.Interface(resolved.Interface!.Name).Resolved(resolved.Interface.ExternalizedName,
-                resolved.Interface.Origin is OoSymbolOrigin.Imported ? resolved.Interface.ClrName : null)
+                resolved.Interface.DescribedClrName)
                 with { DisplayName = resolved.Interface.DisplayName };
         // ⛔ The descriptor carries the RESOLVED definition's name, not the word written: a REPOSITORY specifier's
         // `AS literal-1` makes the local word (BOXY) name the class whose externalized name is the literal

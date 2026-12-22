@@ -223,7 +223,7 @@ internal sealed partial class OoEmitter
     private MethodRef InvokedMethod(BoundInvoke inv, OoMethodSymbol m, Place? receiver)
     {
         string name = inv.MethodClrName ?? throw new InvalidOperationException($"OoEmitter: the INVOKE of '{m.Name}' names no C# method");
-        if (inv.ReceiverInterface is { } through) return MethodRefOf(new ModuleType(through.Presenting(m).ClrName), name, m);
+        if (inv.ReceiverInterface is { } through) return MethodRefOf(CarrierTypes.OfInterface(through.Presenting(m).ClrName), name, m);
         if (receiver?.Item.Pic?.ObjectRef is { IsClrInterface: true }) return MethodRefOf(ObjectTypeOf(receiver), name, m, typed: OverriddenRoot(m));
         if (m.Standard is not StandardMethod.None) return MethodRefOf(m.IsFactory ? RuntimeRefs.Types.__FACTORY_BASE : RuntimeRefs.Types.BASE, name, m);
         if (inv.ReceiverClass is { } resolvedIn) return MethodRefOf(DeclaringTypeOf(resolvedIn, m), name, m);

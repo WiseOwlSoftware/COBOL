@@ -17,6 +17,9 @@ public enum OoNameUnresolved
     /// <summary>The standard class BASE (§2023:16.1), not declared by a REPOSITORY class-specifier in scope.</summary>
     StandardClassNotDeclared,
 
+    /// <summary>One of the standard class BASE's two interfaces (§2023:16.2), not declared by a REPOSITORY interface-specifier in scope.</summary>
+    StandardInterfaceNotDeclared,
+
     /// <summary>A class or interface the compilation group defines, not declared in scope.</summary>
     DefinedNotDeclared,
 

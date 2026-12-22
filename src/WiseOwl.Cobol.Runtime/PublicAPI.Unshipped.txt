@@ -2003,3 +2003,7 @@ WiseOwl.Cobol.Runtime.LocaleCollation.LocaleCollation(string? localeTag, string?
 static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events, int dialectLevel) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3, int dialectLevel) -> bool
 virtual WiseOwl.Cobol.Runtime.CobolObject.__Edition.get -> int
+WiseOwl.Cobol.Runtime.IBaseFactoryInterface
+WiseOwl.Cobol.Runtime.IBaseFactoryInterface.__New() -> WiseOwl.Cobol.Runtime.CobolObject?
+WiseOwl.Cobol.Runtime.IBaseInterface
+WiseOwl.Cobol.Runtime.IBaseInterface.__FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?

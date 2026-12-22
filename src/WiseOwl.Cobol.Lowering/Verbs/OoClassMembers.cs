@@ -170,18 +170,18 @@ internal sealed partial class OoEmitter
             b.Convert(b.Load(b.ThisAt(self)), hostType, ConversionKind.Reference, isImplicit: false), args);
     }
 
-    /// <summary>The covariant-return adapters of the IMPLEMENTS conformances of <paramref name="owner"/>'s object half (D-I1), in the type <paramref name="self"/> of
+    /// <summary>The adapters (<see cref="AdapterPair"/>) of the IMPLEMENTS clause of <paramref name="listing"/>'s object or factory half (D-I1), in the type <paramref name="self"/> of
     /// <paramref name="stack"/>'s derivation: each implements the prototype explicitly with the prototype's signature (an adapter is no COBOL method, §2023:6.2 "Anchoring") and
     /// returns the implementing method's result cast to the prototype's type, which rule 5 c) 2. makes an upcast and rule 5 a) an interface-typed value returned as the universal
     /// class, which C# converts only by a cast.</summary>
-    private ImmutableArray<EmitMember> Adapters(EmitBuilder b, OoClassSymbol stack, ModuleType self, OoClassSymbol owner) =>
-        [.. adapters.Where(a => !a.Factory && ReferenceEquals(a.Impl.Owner, owner)).Select(a =>
+    private ImmutableArray<EmitMember> Adapters(EmitBuilder b, OoClassSymbol stack, ModuleType self, OoClassSymbol listing, bool factory) =>
+        [.. adapters.Where(a => a.Factory == factory && ReferenceEquals(a.Class, listing)).Select(a =>
         {
             var parameters = OoSignatureNodes.Parameters(b, a.Proto, null);
             var (returns, nullability) = OoSignatureNodes.Return(a.Proto);
             var call = b.Call(MethodRefOf(DeclaringTypeOf(stack, a.Impl), a.Impl.ClrName, a.Impl), b.Load(b.ThisAt(self)), PassThrough(b, parameters));
             return (EmitMember)b.Stamp(new MethodDecl(a.Proto.ClrName, parameters, returns, nullability, false, Visibility.Private, ForwardingBody(b, call, returns, cast: true), [],
-                new ModuleType(a.Iface.ClrName)));
+                CarrierTypes.OfInterface(a.Iface.ClrName)));
         })];
 
     /// <summary>⛔ THE CLASS-INTERFACE ADAPTERS of the type at <paramref name="position"/> of <paramref name="stack"/>'s emitted derivation (0: the class's own type; k: its

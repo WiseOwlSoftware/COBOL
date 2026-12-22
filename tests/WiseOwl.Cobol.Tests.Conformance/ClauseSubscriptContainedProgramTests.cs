@@ -5,12 +5,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE ONE CLAUSE-SUBSCRIPT FORM WISEOWL COBOL DOES NOT YET BUILD (kb/Work PB7670). A COBOL-2002 clause operand takes a subscript of any
-/// form (§2002:5.1.3; §2002:8.4.1.2.1), and a subscript the direct walk cannot read (a function, a division, a power) is evaluated each
-/// time the clause identifies its operand by a member of the class of the program that declares the clause. A contained program's class
-/// cannot call that member, so a contained program's reference to a GLOBAL file or table whose clause holds such a subscript is refused
-/// with COBOL0899 (reference-shape-not-implemented) at the reference, never compiled into a class that fails to build. The same programs
-/// written with a data-name subscript compile: the refusal is that one form and no other.
+/// ⛔ A CONTAINED PROGRAM READS ITS CONTAINER'S CLAUSE SUBSCRIPT, WHATEVER ITS FORM (kb/Work PB7670). A COBOL-2002 clause operand takes a
+/// subscript of any form (§2002:5.1.3; §2002:8.4.1.2.1), and one the direct walk cannot read (a function, a division, a power, or an item of a
+/// record held in a storage cell) is evaluated by a member of the class of the program that declares the clause, which a contained program's
+/// statement calls. What the programs display is the conformance suite's (<c>pb7670_*</c>); this holds that each form compiles.
 /// </summary>
 public sealed class ClauseSubscriptContainedProgramTests
 {
@@ -69,34 +67,26 @@ public sealed class ClauseSubscriptContainedProgramTests
         """;
 
     [Theory]
+    [InlineData("N")]
     [InlineData("FUNCTION MOD (N, 2) + 1")]
     [InlineData("N * 2 / 2")]
-    public void AGlobalFileReferencedFromAContainedProgram_IsRefusedAtTheReference(string subscript)
+    [InlineData("N ** 2")]
+    public void AGlobalFileAndAGlobalTable_AreReferencedFromAContainedProgram(string subscript)
     {
-        var (ok, diags) = EditionHarness.Compile(GlobalFileProgram(subscript), 2002);
-        Assert.False(ok);
-        Assert.Contains(diags, d => d.Contains("COBOL0899", StringComparison.Ordinal) && d.Contains("WRITE 'SQF'", StringComparison.Ordinal)
-            && d.Contains("PB7670", StringComparison.Ordinal));
-    }
-
-    [Theory]
-    [InlineData("FUNCTION MOD (N, 2) + 1")]
-    [InlineData("N * 2 / 2")]
-    public void AGlobalTableReferencedFromAContainedProgram_IsRefusedAtTheReference(string subscript)
-    {
-        var (ok, diags) = EditionHarness.Compile(GlobalTableProgram(subscript), 2002);
-        Assert.False(ok);
-        Assert.Contains(diags, d => d.Contains("COBOL0899", StringComparison.Ordinal) && d.Contains("'T'", StringComparison.Ordinal)
-            && d.Contains("PB7670", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void TheSameProgramsWithADataNameSubscript_Compile()
-    {
-        foreach (var source in new[] { GlobalFileProgram("N"), GlobalTableProgram("N") })
+        foreach (var source in new[] { GlobalFileProgram(subscript), GlobalTableProgram(subscript) })
         {
             var (ok, diags) = EditionHarness.Compile(source, 2002);
             Assert.True(ok, string.Join(" | ", diags));
         }
+    }
+
+    [Fact]
+    public void ASubscriptInAStorageCell_IsReadFromAContainedProgram()
+    {
+        string source = GlobalFileProgram("N")
+            .Replace("01  N  PIC 9 VALUE 1 IS GLOBAL.", "01  NR.\n                   05  N  PIC 9 VALUE 1.\n               01  P USAGE POINTER.", StringComparison.Ordinal)
+            .Replace("OPEN OUTPUT SQF", "SET P TO ADDRESS OF NR\n                   OPEN OUTPUT SQF", StringComparison.Ordinal);
+        var (ok, diags) = EditionHarness.Compile(source, 2002);
+        Assert.True(ok, string.Join(" | ", diags));
     }
 }
