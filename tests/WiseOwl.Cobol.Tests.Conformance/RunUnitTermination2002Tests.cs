@@ -106,7 +106,7 @@ public sealed class RunUnitTermination2002Tests
 
     /// <summary>§2002:14.8.38.3 GR1 (STOP RUN) and §2002:14.5.11 p1 (a fatal EC-BOUND-SUBSCRIPT, "The runtime system performs all operations that are
     /// possible"): both ends execute §2002:14.5.10 GR1's "implicit CLOSE statement without any phrases ... for each file that is in the open mode". Each program
-    /// holds its file in the sharing with no other mode, so a file it left open would refuse the next run unit's OPEN with '61' (§2002:9.1.12.8 GR1 a);
+    /// holds its file in the sharing with no other mode, so a file it left open would refuse the next run unit's OPEN with '61' (§2002:9.1.12.8 GR1a;
     /// that OPEN is '00' and the file holds the one record written.</summary>
     [Fact]
     public void AStopRunAndAnAbnormalEnd_BothCloseTheOpenFile_BeforeTheNextRunUnitOpensIt()
