@@ -201,4 +201,73 @@ public sealed class RunTimeMessageEditionCitationTests
         if (edition == 85) Assert.DoesNotContain("EC-", stderr, StringComparison.Ordinal);
         else Assert.Contains("EC-I-O-PERMANENT-ERROR (fatal)", stderr, StringComparison.Ordinal);
     }
+
+    /// <summary>A locale-based national comparison over an operand the locale's collating sequence does not order (a lone surrogate).</summary>
+    private const string LocaleIncompatibleSource = """
+               >>TURN EC-LOCALE-INCOMPATIBLE CHECKING ON
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. PB7672L.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               OBJECT-COMPUTER.
+                   PROGRAM COLLATING SEQUENCE FOR NATIONAL IS NAT-LOC.
+               SPECIAL-NAMES.
+                   ALPHABET NAT-LOC FOR NATIONAL IS LOCALE.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 N1 PIC N(2) VALUE NX"D8000041".
+               01 N2 PIC N(2) VALUE N"AB".
+               PROCEDURE DIVISION.
+                   IF N1 < N2
+                       DISPLAY "LESS"
+                   END-IF
+                   STOP RUN.
+        """;
+
+    /// <summary>A comparison under a LOCALE sequence whose named locale is not available.</summary>
+    private const string LocaleMissingSource = """
+               >>TURN EC-LOCALE-MISSING CHECKING ON
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. PB7672M.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               OBJECT-COMPUTER.
+                   PROGRAM COLLATING SEQUENCE IS AN-LOC.
+               SPECIAL-NAMES.
+                   ALPHABET AN-LOC IS LOCALE NOWHERE
+                   LOCALE NOWHERE IS "xx-NOWHERE".
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 A1 PIC X(2) VALUE "AB".
+               01 A2 PIC X(2) VALUE "AC".
+               PROCEDURE DIVISION.
+                   IF A1 < A2
+                       DISPLAY "LESS"
+                   END-IF
+                   STOP RUN.
+        """;
+
+    /// <summary>A LOCALE collating sequence's exception conditions cite the rule of the program's edition (kb/Work PB7672): the compiled
+    /// carrier hands the run time its edition's citations. EC-LOCALE-INCOMPATIBLE for a national comparison: "If the locale does not
+    /// define a collating sequence for all characters of the operands, the EC-LOCALE-INCOMPATIBLE exception condition is set to exist",
+    /// in the national locale-based comparison clause of COBOL-2002 and COBOL-2014 (§2002:8.8.4.1.1.8.2, §2014:8.8.4.1.1.8.2) and
+    /// COBOL-2023's one clause (§2023:8.8.4.2.11). EC-LOCALE-MISSING for a named locale: "If the locale is not found during an operation
+    /// requiring a locale, the EC-LOCALE-MISSING exception condition is set to exist" (§2002:8.2, §2014:8.2, §2023:8.2.1) with the LOCALE
+    /// clause's GR5 (§2002:12.2.6.3, §2014:12.3.6.3, §2023:12.3.7.4). COBOL-85 has no locale.</summary>
+    [Theory]
+    [InlineData(2002, LocaleIncompatibleSource, "EC-LOCALE-INCOMPATIBLE (fatal)", "an ill-formed UTF-16 operand (ISO §2002:8.8.4.1.1.8.2)")]
+    [InlineData(2014, LocaleIncompatibleSource, "EC-LOCALE-INCOMPATIBLE (fatal)", "an ill-formed UTF-16 operand (ISO §2014:8.8.4.1.1.8.2)")]
+    [InlineData(2023, LocaleIncompatibleSource, "EC-LOCALE-INCOMPATIBLE (fatal)", "an ill-formed UTF-16 operand (ISO §2023:8.8.4.2.11)")]
+    [InlineData(2002, LocaleMissingSource, "EC-LOCALE-MISSING (fatal)", "not available in this operating environment (ISO §2002:8.2 / §2002:12.2.6.3 GR5)")]
+    [InlineData(2014, LocaleMissingSource, "EC-LOCALE-MISSING (fatal)", "not available in this operating environment (ISO §2014:8.2 / §2014:12.3.6.3 GR5)")]
+    [InlineData(2023, LocaleMissingSource, "EC-LOCALE-MISSING (fatal)", "not available in this operating environment (ISO §2023:8.2.1 / §2023:12.3.7.4 GR5)")]
+    public void ALocaleSequencesExceptionCondition_CitesTheRuleOfItsEdition(int edition, string source, string condition, string expected)
+    {
+        var (exit, stdout, stderr) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(source);
+        Assert.NotEqual(0, exit);
+        Assert.DoesNotContain("LESS", stdout, StringComparison.Ordinal);
+        Assert.Contains(condition, stderr, StringComparison.Ordinal);
+        Assert.Contains(expected, stderr, StringComparison.Ordinal);
+        if (edition != 2023) Assert.DoesNotContain("§2023", stderr, StringComparison.Ordinal);
+    }
 }

@@ -60,7 +60,9 @@ internal static class ReceivingOperandForms
 
     /// <summary>Every <see cref="NonReceivableForm"/>, with the rule that forbids it. Each message quotes or names its own
     /// clause (cite.py --check: §2023:8.4.3.5.3 SR2, §2023:8.4.3.6.3 SR1, §2023:8.4.3.7.3 SR1, §2023:8.4.3.8.3 SR2, §2023:8.4.3.11.3 SR5,
-    /// §2023:8.4.3.12.3 SR3, §2023:8.4.3.13.3 SR4, §2023:8.4.3.14.3 SR2, §2023:8.4.3.15.3 SR3 — all OK).</summary>
+    /// §2023:8.4.3.12.3 SR3, §2023:8.4.3.13.3 SR4, §2023:8.4.3.14.3 SR2, §2023:8.4.3.15.3 SR3 — all OK), at the edition in force: an
+    /// address-identifier's rule is §2002:8.4.2.11.2 SR5 and §2002:8.4.2.12.2 SR4 at COBOL-2002, §2014:8.4.2.11.2 SR6, §2014:8.4.2.12.2
+    /// SR3 and §2014:8.4.2.13.2 SR4 at COBOL-2014 (kb/Work PB7672).</summary>
     internal static readonly FrozenDictionary<NonReceivableForm, Rule> Rules = new Dictionary<NonReceivableForm, Rule>
     {
         [NonReceivableForm.ObjectView] = new(DiagnosticCatalog.ObjectViewReceiving, (w, _) =>
@@ -79,16 +81,17 @@ internal static class ReceivingOperandForms
         [NonReceivableForm.Super] = new(DiagnosticCatalog.SelfSuperReceiving, (w, ed) =>
             $"'{w}' is written as a receiving operand: SUPER is an identifier format that shall not be specified as a "
             + $"receiving operand ({ed.CiteRule("§2023:8.4.3.8.3 SR2", "§2023:8.4.3.8.3 SR2", y2002: "§2002:8.4.2.8.2 SR2", y2014: "§2014:8.4.2.8.2 SR2")})"),
-        [NonReceivableForm.DataAddress] = new(DiagnosticCatalog.AddressIdentifierReceiving, (w, _) =>
-            $"'{w}' is written as a receiving operand: a data-address-identifier shall not be specified as a "
-            + "receiving operand (ISO §2023:8.4.3.11.3 SR5); only SET's own Format-7 receiver ADDRESS OF data-name-1 "
-            + "stores an address (§2023:14.9.39.2)"),
-        [NonReceivableForm.FunctionAddress] = new(DiagnosticCatalog.AddressIdentifierReceiving, (w, _) =>
+        [NonReceivableForm.DataAddress] = new(DiagnosticCatalog.AddressIdentifierReceiving, (w, ed) =>
+            $"'{w}' is written as a receiving operand: a data-address-identifier shall not be specified as a receiving operand ("
+            + ed.CiteRuleFrom2002("§2002:8.4.2.11.2 SR5", "§2023:8.4.3.11.3 SR5", y2014: "§2014:8.4.2.11.2 SR6")
+            + "); only the SET statement's data-pointer-assignment receiver ADDRESS OF data-name-1 stores an address ("
+            + ed.CiteFrom2002("§2002:14.8.35.1", "§2023:14.9.39.2", y2014: "§2014:14.9.35.1") + ")"),
+        [NonReceivableForm.FunctionAddress] = new(DiagnosticCatalog.AddressIdentifierReceiving, (w, ed) =>
             $"'{w}' is written as a receiving operand: a function-address-identifier shall not be specified as a "
-            + "receiving operand (ISO §2023:8.4.3.12.3 SR3)"),
-        [NonReceivableForm.ProgramAddress] = new(DiagnosticCatalog.AddressIdentifierReceiving, (w, _) =>
+            + $"receiving operand ({ed.CiteRuleFrom2014("§2014:8.4.2.12.2 SR3", "§2023:8.4.3.12.3 SR3")})"),
+        [NonReceivableForm.ProgramAddress] = new(DiagnosticCatalog.AddressIdentifierReceiving, (w, ed) =>
             $"'{w}' is written as a receiving operand: a program-address-identifier shall not be specified as a "
-            + "receiving operand (ISO §2023:8.4.3.13.3 SR4)"),
+            + $"receiving operand ({ed.CiteRuleFrom2002("§2002:8.4.2.12.2 SR4", "§2023:8.4.3.13.3 SR4", y2014: "§2014:8.4.2.13.2 SR4")})"),
         [NonReceivableForm.LinageCounter] = new(DiagnosticCatalog.LinageCounterReceiving, (_, edition) =>
             "LINAGE-COUNTER shall not be referenced as a receiving operand ("
             + edition.CiteRule("§1985:VII.1.3.7", "§2023:8.4.3.14.3 SR2", y2002: "§2002:8.4.2.13.2 SR2", y2014: "§2014:8.4.2.14.2 SR2") + "); only the "

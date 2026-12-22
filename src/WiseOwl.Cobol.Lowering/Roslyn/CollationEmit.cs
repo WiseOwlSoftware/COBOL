@@ -31,11 +31,12 @@ internal static class CollationEmit
                 UShorts(b, t.Codes), UShorts(b, t.Positions), UShorts(b, t.RepByPos), b.Constant(Int, t.NextFree),
                 b.Constant(Char, t.HighValue), b.Constant(Char, t.LowValue));
         // The LOCALE arm: the shared current-locale instance (§2023:12.3.7.4 GR7e — resolved at each use) or a carrier bound to one named locale, the
-        // locale-name's L1-normalized tag, resolved (and EC-LOCALE-MISSING) at use.
+        // locale-name's L1-normalized tag, resolved (and EC-LOCALE-MISSING) at use. A carrier of an edition whose rules for the exception
+        // conditions the sequence sets are not COBOL-2023's carries them (kb/Work PB7672), so the shared instance serves only COBOL-2023's.
         if (locale is { } l)
-            return l.Locale.Tag is not { } tag
+            return l.Locale.Tag is null && l.IncompatibleRule is null && l.MissingRule is null
                 ? b.Call(RuntimeRefs.LocaleCollation.Current.Getter!, null)
-                : b.New(RuntimeRefs.LocaleCollation.New, b.Constant(Str, tag));
+                : b.New(RuntimeRefs.LocaleCollation.New, b.Constant(Str, l.Locale.Tag), b.Constant(Str, l.IncompatibleRule), b.Constant(Str, l.MissingRule));
         throw new InvalidOperationException("an identity alphabet has no carrier — the native fast path emits nothing");
     }
 
