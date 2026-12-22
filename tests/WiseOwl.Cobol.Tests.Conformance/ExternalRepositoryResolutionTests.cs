@@ -64,11 +64,11 @@ public sealed class ExternalRepositoryResolutionTests
         """;
 
     private static CompilerDriver.Result Compile(string dir, string name, string source, IReadOnlyList<string>? repositories = null,
-        IReadOnlyList<string>? references = null, bool update = true, bool check = true)
+        IReadOnlyList<string>? references = null, bool update = true, bool check = true, int edition = 2014)
     {
         Directory.CreateDirectory(dir);
         string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
-        return CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2014), Path.Combine(dir, name + ".dll"),
+        return CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, name + ".dll"),
             SourceFormat: InitialReferenceFormat.Free, RepositoryUpdate: update, RepositoryPaths: repositories,
             ReferencePaths: references, RepositoryCheck: check));
     }
@@ -82,16 +82,18 @@ public sealed class ExternalRepositoryResolutionTests
 
     private static string Codes(CompilerDriver.Result r) => string.Join("\n", r.Errors.Concat(r.Warnings));
 
-    [Fact]   // GR10 c): the details are the entry's, so the CALL is checked at compile time against the definition built apart.
-    public void ACallerIsCheckedAgainstTheEntryInItsOutputDirectory()
+    [Theory]   // GR10 c): the details are the entry's, so the CALL is checked at compile time against the definition built apart (§2002:8.13 stores "all information required for activating programs, functions, or methods and for checking conformance").
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void ACallerIsCheckedAgainstTheEntryInItsOutputDirectory(int edition)
     {
         WithDirectory("repo-c", dir =>
         {
-            Assert.True(Compile(dir, "R2103P", Callee).Success);
-            var refused = Compile(dir, "R2103C", Caller("X"));
+            Assert.True(Compile(dir, "R2103P", Callee, edition: edition).Success);
+            var refused = Compile(dir, "R2103C", Caller("X"), edition: edition);
             Assert.False(refused.Success);
             Assert.Contains("COBOL1688", Codes(refused), StringComparison.Ordinal);
-            var bound = Compile(dir, "R2103C", Caller("A"));
+            var bound = Compile(dir, "R2103C", Caller("A"), edition: edition);
             Assert.True(bound.Success, Codes(bound));
             Assert.True(bound.Inputs.ReadsRepository);
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R2103C.dll"), dir);
@@ -361,16 +363,21 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
-    [Fact]   // REPO-8: an entry built with --repository-update off carries no signature to bind against (§2023:8.13, §2023:9.1).
-    public void AnEntryBuiltWithoutSignatures_IsRepo8()
+    [Theory]   // REPO-8: an entry built with --repository-update off carries no signature to bind against (§2002:8.13, §2023:8.13); built with it on, the same caller binds.
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void AnEntryBuiltWithoutSignatures_IsRepo8(int edition)
     {
         WithDirectory("repo-8", dir =>
         {
-            Assert.True(Compile(dir, "R2103P", Callee, update: false).Success);
-            var r = Compile(dir, "R2103C", Caller("A"));
+            Assert.True(Compile(dir, "R2103P", Callee, update: false, edition: edition).Success);
+            var r = Compile(dir, "R2103C", Caller("A"), edition: edition);
             Assert.False(r.Success);
             Assert.Contains("COBOL5968", Codes(r), StringComparison.Ordinal);
             Assert.DoesNotContain("COBOL5962", Codes(r), StringComparison.Ordinal);
+            Assert.True(Compile(dir, "R2103P", Callee, update: true, edition: edition).Success);
+            var updated = Compile(dir, "R2103C", Caller("A"), edition: edition);
+            Assert.True(updated.Success, Codes(updated));
         });
     }
 
@@ -406,19 +413,21 @@ public sealed class ExternalRepositoryResolutionTests
         });
     }
 
-    [Fact]   // REPO-9 (§2023:9.2): the previous build of the output differs; --repository-check off does not compare.
-    public void ARebuildThatChangesTheSignature_IsRepo9_UnlessCheckingIsOff()
+    [Theory]   // REPO-9 (§2002:8.13, §2023:8.13): the previous build of the output differs; --repository-check off does not compare.
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void ARebuildThatChangesTheSignature_IsRepo9_UnlessCheckingIsOff(int edition)
     {
         WithDirectory("repo-9", dir =>
         {
-            Assert.True(Compile(dir, "R2103P", Callee).Success);
-            var changed = Compile(dir, "R2103P", CalleeChanged);
+            Assert.True(Compile(dir, "R2103P", Callee, edition: edition).Success);
+            var changed = Compile(dir, "R2103P", CalleeChanged, edition: edition);
             Assert.True(changed.Success, Codes(changed));
             Assert.Contains(changed.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal) && w.Contains("USING formal 1", StringComparison.Ordinal));
-            var unchecked_ = Compile(dir, "R2103P", Callee, check: false);
+            var unchecked_ = Compile(dir, "R2103P", Callee, check: false, edition: edition);
             Assert.True(unchecked_.Success);
             Assert.DoesNotContain(unchecked_.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal));
-            var same = Compile(dir, "R2103P", Callee);
+            var same = Compile(dir, "R2103P", Callee, edition: edition);
             Assert.DoesNotContain(same.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal));
         });
     }
@@ -807,6 +816,49 @@ public sealed class ExternalRepositoryResolutionTests
             Assert.True(bound.Inputs.ReadsRepository);
         });
     }
+
+    /// <summary>§2002:8.13: "Whether the information is taken from a prototype or a definition, the information stored in the external
+    /// repository about the signature of a program or a function is the same" (§2023:8.13 says the same). REPO-9 compares the signature an entry
+    /// holds with the one the compilation would store, so a definition compiled over the entry of its prototype, and the prototype over the
+    /// definition's, draw no COBOL5969; the control, a definition whose formal differs, does.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void APrototypeAndItsDefinition_StoreTheSameSignature(int edition)
+    {
+        (string Name, string Prototype, string Definition, string Changed)[] units =
+        [
+            ("R2103P", ProgramPrototypeOnly, Callee, CalleeChanged),
+            ("R2103F", FunctionPrototypeOnly, FunctionDefinition("9(4)"), FunctionDefinition("X(4)")),
+        ];
+        foreach (var (name, prototype, definition, changed) in units)
+            WithDirectory("repo-proto-same", dir =>
+            {
+                CompilerDriver.Result Build(string source)
+                {
+                    var r = Compile(dir, name, source, edition: edition);
+                    Assert.True(r.Success, Codes(r));
+                    return r;
+                }
+                Build(prototype);
+                Assert.DoesNotContain("COBOL5969", Codes(Build(definition)), StringComparison.Ordinal);   // the definition against the prototype's entry
+                Assert.DoesNotContain("COBOL5969", Codes(Build(prototype)), StringComparison.Ordinal);    // the prototype against the definition's
+                Assert.Contains("COBOL5969", Codes(Build(changed)), StringComparison.Ordinal);            // the control: a signature that differs is flagged
+            });
+    }
+
+    private static string FunctionDefinition(string formal) => $"""
+        IDENTIFICATION DIVISION.
+        FUNCTION-ID. R2103F.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 X PIC {formal}.
+        01 R PIC 9(4).
+        PROCEDURE DIVISION USING X RETURNING R.
+            MOVE 1 TO R
+            GOBACK.
+        END FUNCTION R2103F.
+        """;
 
     [Fact]   // §2023:10.6.3 GR1, the function prototype's half: the entry it publishes answers a later FUNCTION specifier (GR11 c)) — and with update off it does not.
     public void AFunctionPrototypeCompiledAlone_PublishesItsSignature_UnlessUpdateIsOff()

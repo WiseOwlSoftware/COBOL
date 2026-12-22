@@ -102,10 +102,12 @@ public sealed class RepositoryCodecTests
         Assert.Equal(["PRTA", "RTONE", "RTTWO"], checkedUnits);
     }
 
-    [Fact]
-    public void TheRecord_StatesTheUnitFactsSection813Lists()
+    [Theory]   // §2002:8.13 lists the same facts as §2023:8.13.
+    [InlineData(2002)]
+    [InlineData(2023)]
+    public void TheRecord_StatesTheUnitFactsSection813Lists(int edition)
     {
-        var comp = Bind(Source, 2023);
+        var comp = Bind(Source, edition);
         var record = RecordOf(comp, comp.Units.Single(u => u.Name == "RTONE"));
         Assert.Equal(WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Program, record.Kind);
         Assert.Equal(RepositoryRecord.CobolEntryConvention, record.EntryConvention);
@@ -238,10 +240,12 @@ public sealed class RepositoryCodecTests
                END PROGRAM ROMAIN.
         """;
 
-    [Fact]
-    public void AClassAndAnInterfaceRecord_StateTheFactsSection813Lists()
+    [Theory]   // §2002:8.13 lists the same facts as §2023:8.13.
+    [InlineData(2002)]
+    [InlineData(2023)]
+    public void AClassAndAnInterfaceRecord_StateTheFactsSection813Lists(int edition)
     {
-        var comp = Bind(OoSource, 2023);
+        var comp = Bind(OoSource, edition);
         var records = OoRecordsOf(comp).Select(r => r.Record).ToList();
         var iface = records.Single(r => r.Kind == WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Interface);
         var cls = records.Single(r => r.Kind == WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Class);
