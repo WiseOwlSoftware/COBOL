@@ -133,6 +133,7 @@ sit inside another conditional statement.
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
+- **D-CALLV** (determination): the --permissive vendor spellings of a Format 1 CALL's USING phrase
 - **DRV-1985-GR-X.2.3.3-3** (signed derivation): unpopulatable-antecedent
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -140,7 +141,6 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-ARGEXPR** (determination): a keyword-less N + 1 in a CALL, INVOKE or inline-invocation argument list is ONE argument (decision R59)
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
-- **D-CALLV** (determination): the --permissive vendor spellings of a Format 1 CALL's USING phrase
 - **D-FLOAT-TO-SDIDI** (determination): Floating-point data item → standard-decimal intermediate data item: the conversion mechanism ([§2023:8.8.1.5.1](../../../../standard/2023/clause-8-8/#8-8-1-5-1))
 - **D-INCOMPATIBLE-DYNAMIC** (determination): Incompatible dynamic-length and dynamic-capacity data ([§2023:14.6.13.2](../../../../standard/2023/clause-14-6/#14-6-13-2) rules 5 and 6)
 - **D-NONCONFORMING-ACTIVATION** (determination): under --conformance-checking off an activation whose argument or returning item does not conform crosses by the MOVE ([§2023:4.2.2](../../../../standard/2023/clause-4/#4-2-2), [§2023:14.2.3 GR9](../../../../standard/2023/clause-14-2/#14-2-3-gr9), [§2023:9.3.6](../../../../standard/2023/clause-9/#9-3-6), PB7521)
