@@ -9,6 +9,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The general format of §2023:12.4.6.2 prints a separator
+      *> period after the APPLY COMMIT clause (kb/Work PB7770).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SAMECMT.
        ENVIRONMENT DIVISION.
@@ -19,7 +21,7 @@
            SELECT FILE-B ASSIGN TO "SAMECB.DAT"
                ORGANIZATION IS SEQUENTIAL.
        I-O-CONTROL.
-           APPLY COMMIT ON FILE-A FILE-B
+           APPLY COMMIT ON FILE-A FILE-B.
            SAME RECORD AREA FOR FILE-A FILE-B.
        DATA DIVISION.
        FILE SECTION.
