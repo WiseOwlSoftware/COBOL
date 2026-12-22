@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7-p7",
+ "rule-digest": "228d6a4c09ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConstantEntryFromPhrase.cs#ConstantEntryFromPhrase; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-p7-subst",
+ "notes": "§2002:7 p7: substitution of a compilation-variable value into a constant entry (step 2b) precedes REPLACE (step 3). PB7673 (fixed on this branch): REPLACE no longer matches a constant entry's FROM name, so the entry keeps the value the variable had. 2002-GR-7-p7-subst (accept 2002: >>DEFINE CV-NUM AS 42, REPLACE ==CV-NUM== BY ==CV-OTHER==, 01 C-NUM CONSTANT FROM CV-NUM) prints 42; the pinned pre-fix build printed 7."
+}
