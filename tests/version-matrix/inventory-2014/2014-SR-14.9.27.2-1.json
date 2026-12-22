@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.27.2-1",
+ "rule-digest": "7de5c758bb20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#PerformBinder.BindPerform; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.Loop",
+ "test-ref": "conformance:cases/14.9.28-PERFORM/l1_perform_test_before_default",
+ "notes": "Arms (inline, out-of-line, VARYING): the DEF columns equal the BEF columns (0) and differ from AFT (1) on each carrier; a TEST AFTER default prints DEF=1. Widen to 2014."
+}

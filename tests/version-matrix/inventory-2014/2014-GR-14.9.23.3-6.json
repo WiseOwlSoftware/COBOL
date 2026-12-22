@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.23.3-6",
+ "rule-digest": "dfe2634e832e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Merge; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#CheckOrder; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#OrderViolations; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge",
+ "test-ref": "conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-6; conformance:cases/14.9.24-MERGE/g2mrgs6-merge-sequence-closes-2023; conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-6-2; conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-6-3; conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-6-4; conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-6-5",
+ "notes": "§2014:14.9.23.3 GR6. Out-of-order records in the second USING file, under DESCENDING and under the statement's COLLATING SEQUENCE raise EC-SORT-MERGE-SEQUENCE; ordered input under DESCENDING and under the sequence raises nothing (five drafts). Suite arm: first file out of native order and every file closed afterwards (g2mrgs6-merge-sequence-closes-2023). Draft: refute/same-055-drafts/2014-GR-14.9.23.3-6/second-file-out-of-order.cob."
+}

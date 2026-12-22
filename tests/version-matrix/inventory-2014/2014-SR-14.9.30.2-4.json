@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.30.2-4",
+ "rule-digest": "d1c3e31668fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindFromPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#FromPhraseRules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease",
+ "test-ref": "conformance:cases/14.9.32-RELEASE/pb348-release-from-zero-length-literal; conformance:cases/14.9.32-RELEASE/SR-14_9_32_3-4",
+ "notes": "A zero-length literal-1 is refused (COBOL1915); a non-empty literal releases (SR-14_9_32_3-4). §2014:14.9.30.2 SR4."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.24.2-11",
+ "rule-digest": "3a0f6596d08c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Bind; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#moveStatement",
+ "test-ref": "conformance:cases/14.9.25-MOVE/l1_move_corr_equivalence",
+ "notes": "CORR and CORRESPONDING give identical receivers; the line SAME=T would become SAME=F (widen header to 2014)."
+}

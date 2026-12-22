@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-16",
+ "rule-digest": "77376040909b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#PreflightReadLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ApplyUnsuccessfulReadPosition; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#InvalidateFilePosition; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Unsuccessful; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RandomReadAbsentOptionalGuard; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom",
+ "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/pb338_read_lock_limit_position; conformance:cases/14.9.30-READ/pb359_unsuccessful_read_start_position",
+ "notes": "A position that survived an unsuccessful READ would change the status line of the following sequential READ; record-area content and key of reference are undefined, nothing to observe. §2014:14.9.29.3 GR16."
+}

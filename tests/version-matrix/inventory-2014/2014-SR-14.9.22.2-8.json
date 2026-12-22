@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.22.2-8",
+ "rule-digest": "21a4843694f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitUniversalInvoke",
+ "test-ref": "conformance:cases/8.3.3.5-National-literals/pb1136_invoke_selector_forms; conformance:cases/14.9.23-INVOKE/pb1136-invoke-identifier-2-boolean; conformance:cases/14.9.23-INVOKE/pb850-invoke-identifier-2-national-edited",
+ "notes": "§2014:14.9.22.2 SR8. Arms: alphanumeric and national items accepted, groups included (selector_forms lines); another category refused (boolean, national-edited: COBOL0866). Positive header needs 2014."
+}

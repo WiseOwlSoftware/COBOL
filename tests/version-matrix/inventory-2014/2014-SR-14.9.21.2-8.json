@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.21.2-8",
+ "rule-digest": "f54f33436164",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindFunctionTarget",
+ "test-ref": "conformance:cases/13.18.15-CONSTANT-RECORD/pb881_constant_record_sending_roles; conformance:cases/14.9.22-INSPECT/pb3665_inspect_omitted_keyword_function_controls",
+ "notes": "§2014:14.9.21.2 SR8 (format 1). One arm: identifier-1 is sending, so a constant record and a function-identifier are accepted; a compiler treating it as receiving would refuse both and pb881's counts and pb3665's M1 line would be lost."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.26.2-7",
+ "rule-digest": "f91cac7b7c1d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#FormatOpenIoRule",
+ "test-ref": "conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/format_file_opened_i_o; conformance:cases/14.8.26@2002-OPEN-STATEMENT/format_file_open_statement_rules",
+ "notes": "OPEN I-O of a FORMAT file refused COBOL7342; OPEN OUTPUT of one accepted (widen the second to 2014)."
+}

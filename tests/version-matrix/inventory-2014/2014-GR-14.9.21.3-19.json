@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-19",
+ "rule-digest": "dbcfeed779c3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsItemCharacters; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhrases; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandIdentification.cs#Identify; src/WiseOwl.Cobol.Compiler/Binding/Bound/ItemIdentification.cs#Freeze",
+ "test-ref": "conformance:cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-18; conformance:cases/14.9.22-INSPECT/pb5119_format3_odo_length; conformance:cases/14.6.4-Item-identification/pb1123_inspect_item_identification_once",
+ "notes": "§2014:14.9.21.3 GR19. Arms: tallying runs first, then replacing (2002-GR-18: count 6 before the A's become X); each format's matching rules apply (same output); identification done once before the tallying half (pb1123 B; ODO length, pb5119). Headers need 2014."
+}

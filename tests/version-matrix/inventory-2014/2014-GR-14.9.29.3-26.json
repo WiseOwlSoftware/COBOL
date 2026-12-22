@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-26",
+ "rule-digest": "3ee4a684689e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+ "test-ref": "conformance:cases/14.9.30-READ/pb344_use_mode_invalid_key_2014",
+ "notes": "Arms: indexed and relative absent OPTIONAL file, a random READ gives 23 and the invalid key transfer (C4=23, C5=INVKEY|23). §2014:14.9.29.3 GR26."
+}

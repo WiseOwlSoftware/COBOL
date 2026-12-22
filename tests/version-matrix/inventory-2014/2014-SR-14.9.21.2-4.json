@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.21.2-4",
+ "rule-digest": "1a0f356bce65",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhrases; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#InspectCharOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AllOrNothingClass.cs#Violated",
+ "test-ref": "conformance:cases/14.9.21@2014-INSPECT-statement/2014-SR-14_9_21_2-4; conformance:cases/14.9.22-INSPECT/pb980-inspect-national-mix; conformance:cases/14.9.22-INSPECT/pb5646-inspect-national-group-literal; conformance:cases/14.9.21@2014-INSPECT-statement/2014-SR-14_9_21_2-4-2; conformance:cases/14.9.21@2014-INSPECT-statement/2014-SR-14_9_21_2-4-3",
+ "notes": "§2014:14.9.21.2 SR4. A boolean operand mixed with a non-boolean one, a national mix through CONVERTING and one through a BEFORE/AFTER delimiter are each refused COBOL2306 (three drafts, each with its single-class control). Suite arms: national mix through literal-3 and beside a national group (pb980-inspect-national-mix, pb5646-inspect-national-group-literal). Draft: drafts/same-054/2014-SR-14.9.21.2-4-boolean.cob."
+}

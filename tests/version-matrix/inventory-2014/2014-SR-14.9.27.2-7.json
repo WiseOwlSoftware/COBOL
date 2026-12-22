@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.27.2-7",
  "rule-digest": "47f8927a38ba",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#CheckVaryingOperandRules",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#CheckVaryingOperandRules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#PerformVaryingBinder.CheckVaryingOperandRules",
  "test-ref": "conformance:cases/14.9.27@2014-PERFORM-statement/2014-SR-14_9_27_2-7; conformance:cases/14.9.28-PERFORM/pb432-varying-operand-rules; conformance:cases/14.9.28-PERFORM/pb7980-varying-by-float-zero; conformance:cases/14.9.28-PERFORM/pb7980_varying_31_digit_literals",
- "notes": "§2014:14.9.27.2 SR7. Arms: BY 0 refused (pb432); a floating-point zero refused (pb7980); BY 0 in the AFTER phrase refused (the placed case); a nonzero 31-decimal literal accepted."
+ "notes": "Arm: BY 0 in a VARYING phrase with no index, refused COBOL2120 (SR7 is the only rule it breaks); ZERO, 0.0 and -0 were refused too (probe). AFTER position: probe only, same check (draft)."
 }
