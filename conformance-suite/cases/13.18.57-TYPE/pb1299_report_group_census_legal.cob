@@ -44,7 +44,7 @@
            03  COLUMN 1 PIC X(2) VALUE "PH".
        01  CHF TYPE CH FINAL LINE 4.
            03  COLUMN 1 PIC X(2) VALUE "HF".
-       01  CHK TYPE CH WS-K LINE PLUS 1.
+       01  CHG TYPE CH WS-K LINE PLUS 1.
            03  COLUMN 1 PIC X(2) VALUE "HK".
        01  D1 TYPE DE LINE PLUS 1.
            03  COLUMN 1 PIC X(2) VALUE "D1".
