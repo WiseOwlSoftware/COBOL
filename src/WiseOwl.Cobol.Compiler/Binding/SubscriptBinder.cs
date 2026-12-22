@@ -188,8 +188,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             $"'{WrittenSource.Of(dref)}': the table '{subject}' sits inside {enclosing} enclosing OCCURS "
             + $"clause{(enclosing == 1 ? "" : "s")}, so the SORT subject writes {enclosing} subscript"
             + $"{(enclosing == 1 ? "" : "s")}, outermost first, and none for '{subject}' itself — the level the "
-            + $"statement sorts; ALL may stand as the rightmost one; {written} written (ISO §2023:8.4.2.3.3 SR3, SR5 e), "
-            + "SR6; §2023:14.9.40.3 SR13).");
+            + $"statement sorts; ALL may stand as the rightmost one; {written} written "
+            + $"({data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.1.2.2 SR3, SR5 d), SR6", "§2023:8.4.2.3.3 SR3, SR5 e), SR6", y2014: "§2014:8.4.1.2.2 SR3, SR5 e), SR6")}; "
+            + $"{data.Edition.Edition.CiteFrom2002("§2002:14.8.36.2 SR13", "§2023:14.9.40.3 SR13", y2014: "§2014:14.9.36.2 SR13")}).");
         return true;
     }
 

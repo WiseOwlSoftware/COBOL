@@ -135,10 +135,15 @@ public sealed record FixedFileAttributes(
     /// the physical file's index order depends on is the weights.
     /// <para>A null sequence is the native ordinal one (§2023:12.4.5.3 GR6 — no applicable COLLATING SEQUENCE
     /// clause), reported as <c>NATIVE</c>. A sequence that cannot be probed answers <c>UNKNOWN</c>, which
-    /// compares equal to itself and so can never manufacture a '39'.</para></summary>
-    public static string Fingerprint(CobolCollation? collation)
+    /// compares equal to itself and so can never manufacture a '39'.</para>
+    /// <para>A declared sequence of a key of class national (<paramref name="national"/>) weighs the key's two-byte character
+    /// positions and an alphanumeric one its bytes, so the same weights (the LOCALE sequence of one locale declared for
+    /// both classes) order the two keys' images differently: the class is part of the identity. The two native
+    /// sequences order the same bytes alike and share <c>NATIVE</c>.</para></summary>
+    public static string Fingerprint(CobolCollation? collation, bool national = false)
     {
         if (collation is null) return "NATIVE";
+        string prefix = national ? "NATIONAL:" : "";
         try
         {
             // FNV-1a over the sequence's position count and the weight of EVERY native character — the 65,536
@@ -153,11 +158,11 @@ public sealed record FixedFileAttributes(
             }
             Mix(collation.PositionCount);
             for (int c = 0; c <= char.MaxValue; c++) Mix(collation.Weight((char)c));
-            return h.ToString("x16", CultureInfo.InvariantCulture);
+            return prefix + h.ToString("x16", CultureInfo.InvariantCulture);
         }
         catch (Exception)   // a sequence that refuses to be probed is not evidence of a conflict
         {
-            return "UNKNOWN";
+            return prefix + "UNKNOWN";
         }
     }
 }

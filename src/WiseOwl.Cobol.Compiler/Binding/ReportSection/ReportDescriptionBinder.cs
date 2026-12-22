@@ -265,7 +265,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             {
                 // NULL is an identifier, not a literal (§2023:8.4.3.10.3 SR1): the ONE refusal, not the literal-shape verdict.
                 using var nullAt = Edition.At(predefinedNull);
-                PredefinedNullRule.Report(Edition, $"{where}, whose literal-1 shall be an alphanumeric literal (ISO §2023:13.18.12.3 SR1),");
+                PredefinedNullRule.Report(Edition, $"{where}, whose literal-1 shall be an alphanumeric literal ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.12.2 SR1", "§2023:13.18.12.3 SR1", y2014: "§2014:13.18.12.2 SR1")}),");
                 return null;
             }
             if (_d.SpecialNames.OperandLiteralClass(lit) != LiteralClass.Alphanumeric)
@@ -294,7 +294,8 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         {
             // LINE-COUNTER / PAGE-COUNTER — the report's registers, numeric: never an alphanumeric data item.
             Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names {WrittenSource.Of(dref)}, a report "
-                + "counter, which is numeric: identifier-1 shall reference an alphanumeric data item (ISO §2023:13.18.12.3 SR2)");
+                + "counter, which is numeric: identifier-1 shall reference an alphanumeric data item "
+                + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.16.12.2 SR2", "§2023:13.18.12.3 SR2", y2014: "§2014:13.18.12.2 SR2")})");
             return null;
         }
         // §1985:XIII.3.6.2 prints `CODE IS literal-1` alone: the identifier-1 form is COBOL-2002's (§2023:13.18.12.2).
@@ -335,7 +336,8 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             // same class ALL N"C" is refused for above.
             Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names {WrittenSource.Of(fig)}, a national symbolic character, "
                 + "whose literal-1 is not an alphanumeric literal: literal-1 shall be an alphanumeric literal "
-                + "(ISO §2023:13.18.12.3 SR1; §2023:12.3.7.4 GR11c)");
+                + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.16.12.2 SR1", "§2023:13.18.12.3 SR1", y2014: "§2014:13.18.12.2 SR1")}; "
+                + $"{Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR11c", "§2023:12.3.7.4 GR11c", y2014: "§2014:12.3.6.3 GR11c")})");
             return null;
         }
         Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names {WrittenSource.Of(fig)}, which is no alphanumeric literal "

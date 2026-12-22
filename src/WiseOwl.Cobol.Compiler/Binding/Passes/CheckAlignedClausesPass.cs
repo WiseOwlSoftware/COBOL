@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
@@ -79,8 +80,8 @@ internal sealed class CheckAlignedClausesPass : IBindPass
             using var _ = binder.Edition.At(item);
             binder.Edition.Error(DiagnosticCatalog.AlignedClauseSubject,
                 $"data item '{item.DisplayName}': the ALIGNED clause may be specified only for a bit "
-                + "group item or an elementary bit data item (ISO §2023:13.18.1.3 SR1) — this entry is "
-                + $"{DescribeAlignedSubject(item)}");
+                + $"group item or an elementary bit data item ({binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.1.2 SR1", "§2023:13.18.1.3 SR1", y2014: "§2014:13.18.1.2 SR1")}) — this entry is "
+                + $"{DescribeAlignedSubject(item, binder.Edition.Edition)}");
             item.IsAligned = false;
         }
     }
@@ -97,15 +98,15 @@ internal sealed class CheckAlignedClausesPass : IBindPass
     /// strongly typed (§2023:8.5.3.1) — that a group inside a STRONG type declaration will be one in every item
     /// described with the type, which no GROUP-USAGE BIT clause can turn into a bit group (§2023:13.18.29.3 SR1), so
     /// the "write GROUP-USAGE BIT" hint would send the programmer to a second refusal.</summary>
-    private static string DescribeAlignedSubject(DataItem item) =>
+    private static string DescribeAlignedSubject(DataItem item, EditionInfo edition) =>
         item.Pic is { Category: PicCategory.Boolean }
-            ? ItemCategory.Face(item) + " — an elementary BIT data item is one described with USAGE BIT "
-              + "(§2023:13.18.60.4 GR5)"
+            ? ItemCategory.Face(item, edition) + " — an elementary BIT data item is one described with USAGE BIT "
+              + $"({edition.CiteFrom2002("§2002:13.16.58.3 GR5", "§2023:13.18.60.4 GR5", y2014: "§2014:13.18.60.3 GR5")})"
         : ItemCategory.GroupKindsOf(item) is not GroupKinds.Alphanumeric
-            ? ItemCategory.Face(item)
+            ? ItemCategory.Face(item, edition)
         : item.DeclaresStrongType || item.IsUnderStrongTypeDeclaration
             ? "a group item of a type declaration with the STRONG phrase — every item described with the type is "
-              + "a strongly-typed group item (ISO §2023:8.5.3.1), which cannot be a bit group item (§2023:13.18.29.3 SR1)"
-        : ItemCategory.Face(item) + " — a bit group item is one described with, or inheriting "
-              + "(§2023:13.16.4 GR1), a GROUP-USAGE BIT clause";
+              + $"a strongly-typed group item ({edition.CiteRuleFrom2002("§2002:8.5.3", "§2023:8.5.3.1", y2014: "§2014:8.5.3")}), which cannot be a bit group item ({edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1")})"
+        : ItemCategory.Face(item, edition) + " — a bit group item is one described with, or inheriting "
+              + $"({edition.CiteFrom2002("§2002:13.14.3 GR1", "§2023:13.16.4 GR1", y2014: "§2014:13.16.3 GR1")}), a GROUP-USAGE BIT clause";
 }

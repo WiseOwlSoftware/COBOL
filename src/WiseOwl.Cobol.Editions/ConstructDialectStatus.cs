@@ -60,6 +60,15 @@ public sealed record ConstructDialectStatus(
     /// relaxation row whose 85 message cites no 1985 rule.</summary>
     public string? Rule1985 { get; init; }
 
+    /// <summary><see cref="Citation"/> as a COBOL-2002 program reads it, on a row whose element COBOL-2002 flags and whose
+    /// <see cref="Citation"/> names a later edition's rule: each edition's refusal cites its own text
+    /// (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a). A later edition is named only as the one that removed the element. Null where
+    /// <see cref="Citation"/> serves.</summary>
+    public string? Citation2002 { get; init; }
+
+    /// <summary><see cref="Citation2002"/>'s COBOL-2014 twin.</summary>
+    public string? Citation2014 { get; init; }
+
     /// <summary>The first edition whose ARCHAIC list names the construct (§2002:G.1, §2014:F.1, §2023:F.1; null = never): from it the
     /// gate flags each use COBOL0903 worded "archaic", until <see cref="ObsoleteIn"/> (the obsolete wording) or
     /// <see cref="RemovedIn"/>. The two lists are kept apart because each edition's text keeps them apart (§2002:3.1.10 and

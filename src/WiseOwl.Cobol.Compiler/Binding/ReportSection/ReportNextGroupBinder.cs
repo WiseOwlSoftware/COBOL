@@ -110,7 +110,7 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
             if (Edition.Edition.Has(2002) && ng.Value > model.VerticalLimit)
                 Violation($"{(absolute ? "integer-1" : "integer-2")} {WrittenSource.Of(ngc.integerOperand())} exceeds {model.VerticalLimitWords}"
                     + "; integer-1 and integer-2 shall not exceed the page limit, or 9999 if the report is not "
-                    + $"divided into pages ({EditionInfo.Designated("§2023:13.18.37.3 SR1")})");
+                    + $"divided into pages ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.35.2 SR1", "§2023:13.18.37.3 SR1", y2014: "§2014:13.18.37.2 SR1")})");
             else if (ExceedsThreeSignificantDigits85(ng.Value))
                 Violation($"{(absolute ? "integer-1" : "integer-2")} {WrittenSource.Of(ngc.integerOperand())} has more than three "
                     + "significant digits; integer-1 and integer-2 must not exceed three significant digits in length "

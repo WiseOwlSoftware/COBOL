@@ -17,6 +17,7 @@
    "FIXED",
    "FREE"
   ],
+  "citation2002": "ISO §2002:7.2.18.1 general format: SOURCE, FIXED and FREE are underlined required words and FORMAT/IS are not, so per §2002:5.1.2 they are optional words and exactly one of FIXED or FREE shall be written; §2002:7.2.18.2 GR1 has no answer for the following text otherwise.",
   "citation": "ISO §2023:7.3.24.2 general format: SOURCE, FIXED and FREE are underlined required words and FORMAT/IS are not, so per §2023:5.2.3 they are optional words and exactly one of FIXED or FREE shall be written; §2023:7.3.24.3 GR1 has no answer for the following text otherwise."
  },
  "introducedIn": 2002,

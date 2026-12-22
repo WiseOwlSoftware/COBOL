@@ -70,11 +70,17 @@ public sealed class FileControlKeyRuleSpecTests
     private static readonly Dictionary<string, (string? Y2002, string? Y2014)> SameWords = new(StringComparer.Ordinal)
     {
         ["§2023:12.4.5.2 SR4"] = (null, "§2014:12.4.4.2 SR4"),
+        ["§2023:12.4.5.2 SR8"] = ("§2002:12.3.4.2 SR9", "§2014:12.4.4.2 SR8"),
+        ["§2023:12.4.5.2 SR9"] = ("§2002:12.3.4.2 SR10", "§2014:12.4.4.2 SR9"),
         ["§2023:12.4.5.2 SR10"] = ("§2002:12.3.4.2 SR11", "§2014:12.4.4.2 SR10"),
+        ["§2023:12.4.5.2 SR11"] = ("§2002:12.3.4.2 SR12", "§2014:12.4.4.2 SR11"),
+        ["§2023:12.4.5.2 SR13"] = ("§2002:12.3.4.2 SR13", "§2014:12.4.4.2 SR12"),
+        ["§2023:12.4.5.6.3 SR3"] = ("§2002:12.3.4.5.2 SR3", "§2014:12.4.4.5.2 SR3"),
+        ["§2023:12.4.5.12.3 SR3"] = ("§2002:12.3.4.12.2 SR3", "§2014:12.4.4.11.2 SR3"),
         ["§2023:12.4.5.6.3 SR2"] = ("§2002:12.3.4.5.2 SR2", "§2014:12.4.4.5.2 SR2"),
         ["§2023:12.4.5.6.3 SR4"] = ("§2002:12.3.4.5.2 SR4", "§2014:12.4.4.5.2 SR4"),
         ["§2023:12.4.5.12.3 SR2"] = ("§2002:12.3.4.12.2 SR2", "§2014:12.4.4.11.2 SR2"),
-        ["§2023:12.4.5.12.3 SR4"] = (null, "§2014:12.4.4.11.2 SR4"),
+        ["§2023:12.4.5.12.3 SR4"] = ("§2002:12.3.4.12.2 SR4", "§2014:12.4.4.11.2 SR4"),
         ["§2023:12.4.5.13.3 SR2"] = ("§2002:12.3.4.13.2 SR2", "§2014:12.4.4.12.2 SR2"),
         ["§2023:12.4.5.13.3 SR3"] = ("§2002:12.3.4.13.2 SR3", "§2014:12.4.4.12.2 SR3"),
         ["§2023:14.9.41.3 SR7"] = ("§2002:14.8.37.2 SR7", "§2014:14.9.37.2 SR7"),
@@ -529,7 +535,7 @@ public sealed class FileControlKeyRuleSpecTests
         {
             int hits = Diagnostics(SortMerge(clauses), edition)
                 .Count(e => e.Contains("COBOL1900", StringComparison.Ordinal)
-                    && e.Contains($"(ISO §2023:12.4.5.2 {rule})", StringComparison.Ordinal));
+                    && e.Contains($"(ISO {CitationAt($"§2023:12.4.5.2 {rule}", edition)})", StringComparison.Ordinal));
             Assert.True(hits == 1, $"[SD + {clauses.Trim()}] @ {edition}: {rule} reported {hits}×, expected 1");
         }
     }
@@ -542,8 +548,8 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in AllEditions.Where(e => e >= 2002))
         {
             var d = Diagnostics(SortMerge("        FILE STATUS IS F-FS\n        RECORD DELIMITER IS STANDARD-1."), edition);
-            Assert.Equal(1, d.Count(e => e.Contains("(ISO §2023:12.4.5.2 SR13)", StringComparison.Ordinal)));
-            Assert.Equal(1, d.Count(e => e.Contains("(ISO §2023:12.4.5.2 SR11)", StringComparison.Ordinal)));
+            Assert.Equal(1, d.Count(e => e.Contains($"(ISO {CitationAt("§2023:12.4.5.2 SR13", edition)})", StringComparison.Ordinal)));
+            Assert.Equal(1, d.Count(e => e.Contains($"(ISO {CitationAt("§2023:12.4.5.2 SR11", edition)})", StringComparison.Ordinal)));
         }
     }
 

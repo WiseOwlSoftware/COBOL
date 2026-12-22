@@ -3664,15 +3664,6 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol1584_1",
-      "page": "docs/manual/reference/diagnostics/cobol1584.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FOK84.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           ALPHABET NAT-ORDER FOR NATIONAL IS NATIVE.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT CUST-FILE ASSIGN TO \"FOK84.DAT\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS DYNAMIC\n               RECORD KEY IS CUST-ID\n               COLLATING SEQUENCE OF CUST-ID IS NAT-ORDER.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  CUST-FILE.\n       01  CUST-RECORD.\n           05  CUST-ID     PIC N(5).\n           05  CUST-NAME   PIC X(7).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT CUST-FILE\n           MOVE N\"12345\" TO CUST-ID\n           MOVE \"NUMBERS\" TO CUST-NAME\n           WRITE CUST-RECORD\n               INVALID KEY DISPLAY \"WRITE FAILED\"\n           END-WRITE\n           MOVE N\"ABCDE\" TO CUST-ID\n           MOVE \"LETTERS\" TO CUST-NAME\n           WRITE CUST-RECORD\n               INVALID KEY DISPLAY \"WRITE FAILED\"\n           END-WRITE\n           CLOSE CUST-FILE\n           OPEN INPUT CUST-FILE\n           PERFORM 2 TIMES\n               READ CUST-FILE NEXT RECORD\n                   AT END DISPLAY \"NO MORE RECORDS\"\n                   NOT AT END DISPLAY CUST-ID \" \" CUST-NAME\n               END-READ\n           END-PERFORM\n           CLOSE CUST-FILE\n           STOP RUN.\n",
-      "expected": "12345 NUMBERS\nABCDE LETTERS\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol1585_1",
       "page": "docs/manual/reference/diagnostics/cobol1585.md",
       "edition": 2002,
@@ -11930,19 +11921,6 @@
       "diagnostics": [
         {
           "code": "COBOL1583",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol1584_0",
-      "page": "docs/manual/reference/diagnostics/cobol1584.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. F1584.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           ALPHABET NAT-ORDER FOR NATIONAL IS N\"A\" N\"B\" N\"C\".\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT CUST-FILE ASSIGN TO \"F1584.DAT\"\n               ORGANIZATION IS INDEXED\n               ACCESS MODE IS DYNAMIC\n               RECORD KEY IS CUST-ID\n               COLLATING SEQUENCE OF CUST-ID IS NAT-ORDER.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  CUST-FILE.\n       01  CUST-RECORD.\n           05  CUST-ID     PIC N(5).\n           05  CUST-NAME   PIC X(10).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT CUST-FILE\n           CLOSE CUST-FILE\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL1584",
           "severity": "error"
         }
       ]

@@ -118,4 +118,42 @@ public sealed class EditionCitationNetDriftTests
         Assert.Contains(cite, line, StringComparison.Ordinal);
         if (edition != "2023") Assert.DoesNotContain("§2023", line, StringComparison.Ordinal);
     }
+
+    /// <summary>⛔ AT 2002 AND 2014 A MESSAGE CITES NO LATER EDITION AT ALL (kb/Work PB7540; P2.3a's "never half in one edition's
+    /// numbers"): its own edition's citation beside a later one is an offence, and so is a later one alone. An edition gate and a
+    /// code with a recorded reason are not.</summary>
+    [Theory]
+    [InlineData("2002", "error COBOL9999: x (ISO §2002:8.5.3)", false)]
+    [InlineData("2002", "error COBOL9999: x (ISO §2023:8.5.3.1)", true)]
+    [InlineData("2002", "error COBOL9999: x (ISO §2002:8.5.3; ISO §2023:8.5.3.1)", true)]
+    [InlineData("2002", "error COBOL9999: x (§2002:8.5.3; §2014:8.5.3)", true)]
+    [InlineData("2002", "error COBOL9999: x (ISO/IEC 1989:2023)", true)]
+    [InlineData("2014", "error COBOL9999: x (ISO §2014:8.5.3; ISO §2023:8.5.3.1)", true)]
+    [InlineData("2014", "error COBOL9999: x (ISO §2014:8.5.3; ISO §2002:8.5.3)", false)]
+    [InlineData("2014", "error COBOL9999: x requires COBOL-2023 (targeting COBOL-2014) (ISO §2023:8.5.3.1)", false)]
+    [InlineData("2002", "warning COBOL0903: x (ISO §2002:G.1 item 1; removed, ISO §2014:E.2 item 19)", false)]
+    public void ALaterEditionCitationAt2002Or2014_IsAnOffence(string edition, string line, bool offends) =>
+        Assert.Equal(offends, EditionCitationNet.OffencesAt([line], edition).Count == 1);
+
+    public static TheoryData<string, string> RecordedReasons()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var (edition, codes) in EditionCitationNet.Recorded)
+            foreach (var code in codes.Keys) data.Add(edition, code);
+        return data;
+    }
+
+    /// <summary>A recorded reason is one a message still needs: its witness refusal draws a line of that code that cites a later
+    /// edition. A code is either recorded or in the open sweep, never both.</summary>
+    [Theory]
+    [MemberData(nameof(RecordedReasons))]
+    public void ARecordedReason_IsStillNeeded(string edition, string code)
+    {
+        var recorded = EditionCitationNet.Recorded[edition][code];
+        Assert.NotEmpty(recorded.Reason);
+        Assert.DoesNotContain(code, EditionCitationNet.OpenSweep[edition]);
+        var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[recorded.Witness], edition);
+        Assert.Contains(result.Errors.Concat(result.Warnings),
+            l => EditionCitationNet.CodeOf(l) == code && EditionCitationNet.CitesALaterEditionAt(l, edition));
+    }
 }

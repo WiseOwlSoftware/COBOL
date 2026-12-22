@@ -70,6 +70,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var indexed = RuntimeRefs.CobolFile.RegisterIndexed;
         list.Add(b.Do(b.Call(indexed, null, key, assign, b.Constant(Int, file.RecordWidth), optional, access, KeySegments(b, primeWindows),
             Bound(indexed, 6, file.VaryMin), Bound(indexed, 7, file.VaryMax), FileRegistrationEmitter.Or(b, indexed, 8, Collation(b, file.PrimeKeyCollation)),
+            FileRegistrationEmitter.Or(b, indexed, 9, NationalSequence(b, file.PrimeKeyCollation)),
             b.Constant(Str, file.SelectName), b.Constant(Int, ctx.Data.DialectLevel))));
         // In the CONNECTOR'S order (ConnectorKeyIndex): the verbs below name a key by that index.
         var registrations = AlternateRegistrations(file);
@@ -82,7 +83,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 continue;
             }
             list.Add(b.Do(b.Call(add, null, UseTierEmitter.FileKey(b, file, ctx.Tree?.Self), KeySegments(b, alternate.Windows), b.Constant(Flag, alternate.Duplicates),
-                FileRegistrationEmitter.Or(b, add, 3, Collation(b, alternate.Collation)), FileRegistrationEmitter.Or(b, add, 4, Suppression(b, alternate.Suppress)))));
+                FileRegistrationEmitter.Or(b, add, 3, Collation(b, alternate.Collation)), FileRegistrationEmitter.Or(b, add, 4, NationalSequence(b, alternate.Collation)),
+                FileRegistrationEmitter.Or(b, add, 5, Suppression(b, alternate.Suppress)))));
         }
         list.AddRange(seqIo.Registration.AreaRegistrations(b, file));   // §2023:14.9.30.4 GR15 + §2023:13.18.13.4 GR2
         return list.ToImmutable();
@@ -122,16 +124,16 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     {
         if (clauseIndex < 0 || file.Organization != FileOrganization.Indexed) return clauseIndex;
         var registrations = AlternateRegistrations(file);
-        var order = new KeyDescriptorOrder(ctx.Data.Configuration.Collating);
+        var order = new KeyDescriptorOrder(ctx.Data.Configuration.Collating, ctx.Data.Configuration.NationalCollating);
         return Enumerable.Range(0, registrations.Count)
             .OrderBy(i => registrations[i], order)
             .ToList().IndexOf(clauseIndex);
     }
 
     /// <summary>The order of <see cref="ConnectorKeyIndex"/> over two keys' physical descriptors: each window's offset, width and whether a layout locates it (a window at a
-    /// fixed position first), the number of windows, DUPLICATES (without first), the collating sequence (the program's, then an alphabet's by its name, then native), and the
+    /// fixed position first), the number of windows, DUPLICATES (without first), the collating sequence (the program's, then an alphabet's by its name, then native; alphanumeric before national), and the
     /// suppression value (an alphanumeric value by its characters, then a national one, then none).</summary>
-    private sealed class KeyDescriptorOrder(AlphabetDef? programCollation) : IComparer<AlternateRegistration?>
+    private sealed class KeyDescriptorOrder(AlphabetDef? programCollation, AlphabetDef? nationalProgramCollation) : IComparer<AlternateRegistration?>
     {
         public int Compare(AlternateRegistration? x, AlternateRegistration? y)
         {
@@ -146,12 +148,14 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             int n = a.Windows.Count.CompareTo(b.Windows.Count);
             if (n == 0) n = a.Duplicates.CompareTo(b.Duplicates);
             if (n == 0) n = CollationRank(a.Collation).CompareTo(CollationRank(b.Collation));
+            if (n == 0) n = (a.Collation is { IsNational: true }).CompareTo(b.Collation is { IsNational: true });
             if (n == 0) n = string.CompareOrdinal(a.Collation?.Phrase, b.Collation?.Phrase);
             if (n == 0) n = SuppressionRank(a.Suppress).CompareTo(SuppressionRank(b.Suppress));
             return n != 0 ? n : string.CompareOrdinal(a.Suppress?.Value, b.Suppress?.Value);
         }
 
-        private int CollationRank(AlphabetDef? def) => def is null ? 2 : ReferenceEquals(def, programCollation) ? 0 : 1;
+        private int CollationRank(AlphabetDef? def) => def is null ? 2
+            : ReferenceEquals(def, def.IsNational ? nationalProgramCollation : programCollation) ? 0 : 1;
 
         private static int SuppressionRank(KeySuppression? s) => s is not { } v ? 2 : v.National ? 1 : 0;
     }
@@ -213,10 +217,14 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         return Binding.Model.RecordLayout.OffsetOf(key, occurrence) is { } off ? (off, null) : null;
     }
 
-    /// <summary>The §2023:12.4.5.7 key collating sequence as a runtime <c>CobolCollation</c> (<see cref="ObjectComputerEmit.CollationOf"/> against the alphanumeric program
-    /// collating sequence), or null for native order, which the registration leaves out.</summary>
+    /// <summary>The §2023:12.4.5.7 key collating sequence as a runtime <c>CobolCollation</c> (<see cref="ObjectComputerEmit.CollationOf"/> against the program
+    /// collating sequence of the alphabet's class), or null for native order, which the registration leaves out.</summary>
     private EmitExpr? Collation(EmitBuilder b, AlphabetDef? def) =>
-        ObjectComputerEmit.CollationOf(b, ctx.RequiredTree("a key's collating sequence"), ctx.Data.Configuration, def, national: false);
+        ObjectComputerEmit.CollationOf(b, ctx.RequiredTree("a key's collating sequence"), ctx.Data.Configuration, def, national: def is { IsNational: true });
+
+    /// <summary>True beside a national key's sequence, which orders the key's national character positions (§2023:12.4.5.7.4 GR3 and GR6); null, left out of
+    /// the registration, for every other key.</summary>
+    private static EmitExpr? NationalSequence(EmitBuilder b, AlphabetDef? def) => def is { IsNational: true } ? b.Constant(Flag, true) : null;
 
     /// <summary>§2023:12.4.5.6.4 GR6's key suppression value, already sized to the key (FileControlBinder.KeySuppressionOf), or null for none: the connector compares key
     /// IMAGES, so a national key's value rides the ONE national serializer (<c>NationalImage.Bytes</c>).</summary>

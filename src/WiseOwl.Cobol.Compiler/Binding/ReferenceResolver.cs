@@ -148,7 +148,7 @@ public sealed class ReferenceResolver
     public ProbeResult? Probe(Core.DataReferenceContext dref) =>
         ResolveImpl(dref, report: false).Place is { } p
             ? new ProbeResult(p.Item, p is RefModPlace rm ? rm.Category : p.Item.OperandPic?.Category,
-                SectionDataItem.NonSectionKind(p))
+                SectionDataItem.NonSectionKind(_data.Edition.Edition, p))
             : null;
 
     /// <summary>The <see cref="DataItem"/> a written data reference names, asked SILENTLY: the §2023:8.4.2.2
@@ -960,11 +960,15 @@ public sealed class ReferenceResolver
         string text = WrittenSource.Of(dref);
         string subject = cap.Register.DisplayNameOrMember;
         string table = cap.Table.DisplayNameOrMember;
+        // The CAPACITY register's rules at the edition in force (OCCURS DYNAMIC is COBOL-2014's).
+        var edition = _data.Edition.Edition;
+        string sr30 = edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30");
+        string sr31 = edition.CiteRuleFrom2014("§2014:13.18.38.2 SR31", "§2023:13.18.38.3 SR31");
         void ReportUnderATable() =>
             _data.Edition.Error(DiagnosticCatalog.CapacityRegisterUnderTable,
                 $"'{text}': '{subject}' is the CAPACITY register of '{table}', which is itself subordinate to a "
-                + "table, so ISO §2023:13.18.38.3 SR30 places the register inside that outer table. ISO §2023:8.4.2.3.3 "
-                + "SR3 and SR5 then require one subscript per enclosing OCCURS clause, and ISO §2023:13.18.38.3 SR31 "
+                + $"table, so {sr30} places the register inside that outer table. "
+                + $"{edition.CiteRuleFrom2014("§2014:8.4.1.2.2 SR3 and SR5", "§2023:8.4.2.3.3 SR3 and SR5")} then require one subscript per enclosing OCCURS clause, and {sr31} "
                 + "forbids subscripting data-name-3 — no reference form is writable. Name the register only on "
                 + "a dynamic-capacity table that has no table ancestor, or read the capacity with FUNCTION "
                 + "LENGTH over the subscripted inner table instead.");
@@ -973,7 +977,7 @@ public sealed class ReferenceResolver
             case CapacityRefFault.Subscripted:
                 _data.Edition.Error(DiagnosticCatalog.CapacityRegisterSubscripted,
                     $"'{text}': '{subject}' is the CAPACITY register of the dynamic-capacity table '{table}' and "
-                    + "ISO §2023:13.18.38.3 SR31 says \"Data-name-3 shall not be subscripted\". Write the register's "
+                    + $"{sr31} says \"Data-name-3 shall not be subscripted\". Write the register's "
                     + "name alone (optionally qualified), and subscript the TABLE's elements instead.");
                 return null;
             case CapacityRefFault.RefModified:
@@ -986,10 +990,10 @@ public sealed class ReferenceResolver
                 string innermost = cap.Register.Parent is { CobolName: { } p }
                     ? $"; the innermost permitted qualifier is '{p}'" : "";
                 _data.Edition.Error(DiagnosticCatalog.CapacityRegisterQualifier,
-                    $"'{text}': the written qualifiers do not name context of '{subject}'. ISO §2023:13.18.38.3 SR30 "
+                    $"'{text}': the written qualifiers do not name context of '{subject}'. {sr30} "
                     + "treats a CAPACITY register \"as though implicitly defined at the same level as the entry "
                     + $"containing the OCCURS clause\", so '{subject}' stands beside '{table}' and its qualifiers "
-                    + $"are the group names above it{innermost}. ISO §2023:8.4.2.2.3 SR4 requires them \"in the order "
+                    + $"are the group names above it{innermost}. {edition.CiteRuleFrom2014("§2014:8.4.1.1.2 SR4", "§2023:8.4.2.2.3 SR4")} requires them \"in the order "
                     + "of successively more inclusive levels in the hierarchy\".");
                 return null;
             case CapacityRefFault.Ambiguous:

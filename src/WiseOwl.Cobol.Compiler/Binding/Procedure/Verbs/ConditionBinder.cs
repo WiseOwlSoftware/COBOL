@@ -168,7 +168,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// operand.</summary>
     internal void ReportAddressIdentifierAsCondition(Core.AddressIdentifierContext address) =>
         ReportNotACondition(WrittenSource.Of(address), "an address-identifier — a data item of class "
-            + "pointer (ISO §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1)");
+            + "pointer ("
+            + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.11.3 GR1", "§2023:8.4.3.11.4 GR1", y2014: "§2014:8.4.2.11.3 GR1") + " / "
+            + ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.12.3 GR1", "§2023:8.4.3.13.4 GR1", y2014: "§2014:8.4.2.13.3 GR1") + ")");
 
     /// <summary>A bare single operand is either a level-88 condition-name (a complete simple condition —
     /// terminates the abbreviation), a switch-status condition-name (§2023:8.8.4.6), a SIMPLE BOOLEAN CONDITION over
@@ -576,7 +578,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             else
                 ctx.Edition.Error(DiagnosticCatalog.UndefinedReference,
                     $"the condition-name '{WrittenSource.Of(dref)}' does not uniquely identify a level-88 — "
-                    + $"{candidates} declarations match{(switchCompetes ? " (the level-88 and a SPECIAL-NAMES switch condition-name, which takes no qualifier, ISO §2023:8.8.4.6.2)" : "")}"
+                    + $"{candidates} declarations match{(switchCompetes ? $" (the level-88 and a SPECIAL-NAMES switch condition-name, which takes no qualifier, {ctx.Edition.Edition.CiteRule("§1985:VI.6.3.1.4", "§2023:8.8.4.6.2", y2002: "§2002:8.8.4.1.5.1", y2014: "§2014:8.8.4.1.5.1")})" : "")}"
                     + (dataRivals == 0 ? "" : $" ({matches.Count} level-88 and {dataRivals} data item{(dataRivals == 1 ? "" : "s")}: condition-names, data-names and record-names are one disjoint set, §1985:IV.4.2.2.1.1)")
                     + $" ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SRL2.1", "§2023:8.4.2.2 Format 2", y2002: "§2002:8.4.1.1 Format 2", y2014: "§2014:8.4.1.1 Format 2")} — qualification shall establish uniqueness). Qualify by the conditional "
                     + "variable or its containing groups");

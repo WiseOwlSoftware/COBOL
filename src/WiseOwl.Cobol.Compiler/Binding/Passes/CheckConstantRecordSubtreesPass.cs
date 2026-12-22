@@ -61,7 +61,7 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
                 binder.Edition.Error(DiagnosticCatalog.ConstantRecordRule,
                     $"'{name}': the ANY LENGTH, BASED, BLANK WHEN ZERO, DYNAMIC LENGTH, select-when, SYNCHRONIZED, and "
                     + "TYPEDEF clauses and validation-clauses shall not be specified in any data description entry "
-                    + "subordinate to a data description entry with the CONSTANT RECORD clause (ISO §2023:13.16.3 SR13); "
+                    + "subordinate to a data description entry with the CONSTANT RECORD clause (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + "); "
                     + $"this entry specifies {DataClauseKinds.Name(excluded)}");
 
             // §2023:13.18.40.3 SR32: a format 2 PICTURE clause shall not be specified in any data item subordinate to a
@@ -69,7 +69,7 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
             if (subordinate && item.Pic is { LocaleEdit: not null })
                 binder.Edition.Error(DiagnosticCatalog.PictureLocaleFormat2Violation,
                     $"'{name}': a format 2 PICTURE clause shall not be specified in any data item subordinate to a data "
-                    + "item described with the CONSTANT RECORD clause (ISO §2023:13.18.40.3 SR32)");
+                    + "item described with the CONSTANT RECORD clause (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.40.2 SR29", "§2023:13.18.40.3 SR32") + ")");
 
             // §2023:13.18.38.3: SR33 bars the dynamic-capacity-table format (Format 4) on the record's items INCLUDING the
             // CONSTANT RECORD item; SR19 bars a Format 2 table, and SR23 the DEPENDING phrase of ANY format (the
@@ -85,7 +85,7 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
                 binder.Edition.Error(DiagnosticCatalog.ConstantRecordRule,
                     $"'{name}': a format 2 OCCURS clause, and the DEPENDING phrase of any OCCURS format, shall not be "
                     + "specified in any data item subordinate to a data item described with the CONSTANT RECORD clause "
-                    + "(ISO §2023:13.18.38.3 SR19, SR23)");
+                    + "(ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.38.2 SR19", "§2023:13.18.38.3 SR19") + ", SR23)");
         }
     }
 

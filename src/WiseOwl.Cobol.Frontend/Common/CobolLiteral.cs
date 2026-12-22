@@ -396,8 +396,10 @@ public static class CobolLiteral
         if (positions <= max) return null;
         (string name, string clause) = cls switch
         {
-            LiteralClass.National => ("national", "§2023:8.3.3.5.3 SR1"),
-            LiteralClass.Boolean => ("boolean", "§2023:8.3.3.4.3 SR1"),
+            LiteralClass.National => ("national", EditionInfo.Of(dialectLevel).CiteFrom2002("§2002:8.3.1.2.4.2 SR1",
+                "§2023:8.3.3.5.3 SR1", y2014: "§2014:8.3.1.2.4.2 SR1")),
+            LiteralClass.Boolean => ("boolean", EditionInfo.Of(dialectLevel).CiteFrom2002("§2002:8.3.1.2.3.2 SR1",
+                "§2023:8.3.3.4.3 SR1", y2014: "§2014:8.3.1.2.3.2 SR1")),
             // 1985 has the alphanumeric (nonnumeric) literal only; the boolean and national classes begin later (kb/Work PB4950).
             _ => ("alphanumeric", EditionInfo.Of(dialectLevel).Cite("§1985:IV.4.2.2.2.1", "§2023:8.3.3.2.3 SR1",
                 y2002: "§2002:8.3.1.2.1.2 SR1",

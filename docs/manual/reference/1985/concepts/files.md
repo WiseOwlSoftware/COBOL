@@ -185,7 +185,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **11** (Annex A.3, processor-dependent): Claimed
 - **33-34** (Annex A.3, processor-dependent): ACCEPTED and executes [§2023:14.9.27.4 GR11](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr11) exactly
-- **41-42** (Annex A.3, processor-dependent): Partial
+- **41-42** (Annex A.3, processor-dependent): Claimed (2002 and later)
 - **D-85-USE-FILE-NAME-SCOPE** (determination): at COBOL-85 a USE statement that names a file excludes that file from the open-mode USE statements of its own program only
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
 - **D-DECLREF** (determination): the declaratives reference boundary: an SR4 violation is an error, an SR3 violation is a warning

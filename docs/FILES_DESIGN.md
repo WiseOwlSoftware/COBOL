@@ -3279,11 +3279,19 @@ key-class-blind (`key-level ?? alphabet-name-1` for every key), so an alphanumer
 re-judged the uniqueness of a national key, and alphabet-name-2 was stored and never read. SR1, SR2 and SR7 are
 syntax rules about the CLAUSE, so `ResolveFileCollating` screens them before any key is resolved, through ONE class
 test (`CollatingAlphabetFault`) — never lazily inside the per-key resolution, where a shadowed alphabet-name-1
-escaped. A NATIVE or UCS-4 national alphabet is the native national sequence and resolves to it; a national
-alphabet defined by literals or LOCALE on a national key is Annex A.3 item 41, not provided, and is declined BY NAME
-through `EditionContext.Declined` (COBOL1584, severity Error — an inert compile would order by a different
-sequence than the one written). Witnesses: `2002/pb1074_file_collating_key_class`,
-`negative/pb1074-file-collating-alphabet-class`, `negative/pb1074-file-collating-national-declined`.
+escaped. A NATIVE or UCS-4 national alphabet is the native national sequence and resolves to it.
+
+**A national key under a declared sequence is compared by its national characters.** A record key is a run of bytes, and a
+national position is two of them, high-order byte first (D-N1). Under the native national sequence the bytes' own order
+is the characters' order, so such a key keeps the ordinal key order. Under a sequence defined by literals or by LOCALE
+the registration passes the sequence with its class (`CobolFile.RegisterIndexed`'s `primeNational`,
+`AddAlternateKey`'s `national`), and `WeightedKeyOrder` decodes the key into characters before it compares: uniqueness,
+READ NEXT order, START and its partial key (§2023:14.9.41.4 GR17), and the bounds a locale's partial key walks by are
+all counted in characters. The recorded identity of the sequence (`FixedFileAttributes.Fingerprint`) holds the class,
+because one LOCALE sequence orders the two classes' key images differently. Witnesses:
+`cases/12.4.5.7-COLLATING-SEQUENCE/pb1074_file_collating_key_class`, `pb1074-file-collating-alphabet-class`,
+`pb7695_national_literal_key_sequence`, `pb7695_national_locale_key_sequence`, and the unit tests
+`WeightedKeyOrderNationalTests`.
 
 ## The SUPPRESS WHEN literal-1 — a literal POSITION, sized to the key at bind time
 

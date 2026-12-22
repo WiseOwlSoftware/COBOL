@@ -70,7 +70,7 @@ public sealed partial class DataBinder
             : $"condition-name '{conditionName}'";
         Edition.Error(DiagnosticCatalog.ValueClausePlacement, $"{subject}: a format {(format5 ? 5 : 3)} VALUE "
             + $"clause shall not be specified in any data description entry subordinate to '"
-            + $"{constantRecord.DisplayName}', which contains the CONSTANT RECORD clause (ISO §2023:13.18.63.3 SR25)");
+            + $"{constantRecord.DisplayName}', which contains the CONSTANT RECORD clause ({Edition.Edition.CiteRuleFrom2014("§2014:13.18.63.2 SR9", "§2023:13.18.63.3 SR25")})");
     }
 
     /// <summary>The subject itself or the nearest entry it is subordinate to that satisfies

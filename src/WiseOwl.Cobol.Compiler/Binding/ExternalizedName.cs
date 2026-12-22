@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -68,8 +69,12 @@ internal static class ExternalizedName
         Func<Core.CobolWordContext, ConstantReading> constants, EditionContext edition, LiteralEnvironment env) =>
         clause.externalizedNamePhrase() is { } asPhrase
             ? Screen(asPhrase, constants, edition, DiagnosticCatalog.ExternalClauseAsLiteral,
-                $"{subject} IS EXTERNAL AS {Written(asPhrase)}", "literal-1", "ISO §2023:13.18.22.3 SR3", env,
-                rejectZeroLength: true)
+                $"{subject} IS EXTERNAL AS {Written(asPhrase)}", "literal-1",
+                edition.Edition.CiteRuleFrom2002("§2002:13.16.20.2 SR3", "§2023:13.18.22.3 SR3", y2014: "§2014:13.18.22.2 SR3"), env,
+                rejectZeroLength: true,
+                // COBOL-2002's SR3 does not name the zero-length literal: that literal-1 is not one is the literal's own
+                // rule (§2002:8.3.1.2.1.2 SR1).
+                zeroLengthRule: edition.Edition.CiteRuleFrom2002("§2002:13.16.20.2 SR3; §2002:8.3.1.2.1.2 SR1", "§2023:13.18.22.3 SR3", y2014: "§2014:13.18.22.2 SR3"))
             : null;
 
     /// <summary>Screen one AS phrase's operand against its clause's syntax rule and return the externalized name it
@@ -88,7 +93,7 @@ internal static class ExternalizedName
     public static string? Screen(
         Core.ExternalizedNamePhraseContext phrase, Func<Core.CobolWordContext, ConstantReading> constants, EditionContext edition,
         DiagnosticDescriptor code, string where, string tag, string rule, LiteralEnvironment env,
-        bool rejectZeroLength = true)
+        bool rejectZeroLength = true, string? zeroLengthRule = null)
     {
         void Reject(string why) => edition.Error(code, $"{where}: {why}");
 
@@ -99,7 +104,7 @@ internal static class ExternalizedName
             switch (reading.Kind)
             {
                 case ConstantReadingKind.NotAConstant:
-                    Reject($"{ConstantReading.NotAConstantMessage(tag, word.GetText())} ({rule})");
+                    Reject($"{ConstantReading.NotAConstantMessage(edition.Edition, tag, word.GetText())} ({rule})");
                     return null;
                 case ConstantReadingKind.Refused:
                     return null;   // the constant entry reported its own fault
@@ -108,7 +113,7 @@ internal static class ExternalizedName
             {
                 Reject($"{tag} is the constant-name '{word.GetText()}', which stands for a "
                        + $"{ItemCategory.CategoryName(reading.Value.Category)} literal; {rule} admits an "
-                       + "alphanumeric or national literal (ISO §2023:13.10.3 SR2 admits a constant-name only where a "
+                       + $"alphanumeric or national literal ({edition.Edition.CiteRuleFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")} admits a constant-name only where a "
                        + "literal of its class and category is specified)");
                 return null;
             }
@@ -118,7 +123,7 @@ internal static class ExternalizedName
         if (operand is not { } value) return null;
         if (rejectZeroLength && value.Value.Length == 0)
         {
-            Reject($"{tag} shall not be a zero-length literal ({rule})");
+            Reject($"{tag} shall not be a zero-length literal ({zeroLengthRule ?? rule})");
             return null;
         }
         return Form(value.Value, edition, where, tag, rejectZeroLength);
@@ -182,6 +187,11 @@ internal static class ExternalizedName
     /// zero-length name, which nothing can name; where the clause itself refuses a zero-length literal
     /// (<paramref name="zeroLengthRefused"/> — every clause but §2023:11.3.3's CLASS-ID) the formation rule refuses it
     /// too (COBOL2643) rather than create a program no CALL can reach.</summary>
+    /// <summary>The rule that leaves the formation of an AS phrase's externalized name to the implementor, at the edition
+    /// in force.</summary>
+    private static string FormationRule(EditionInfo edition) =>
+        edition.CiteRuleFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1");
+
     private static string? Form(string written, EditionContext edition, string where, string tag,
         bool zeroLengthRefused)
     {
@@ -193,13 +203,13 @@ internal static class ExternalizedName
         {
             edition.Error(DiagnosticCatalog.ExternalizedNameAllSpaces,
                 $"{where}: {tag} is all spaces, and an externalized name is formed without its leading and trailing "
-                + "spaces, so it forms the zero-length name, which no CALL, CANCEL or INVOKE can name (ISO §2023:8.3.2.2; "
+                + $"spaces, so it forms the zero-length name, which no CALL, CANCEL or INVOKE can name ({FormationRule(edition.Edition)}; "
                 + "the formation rule is documented as DOC-A.1-68)");
             return null;
         }
         edition.Warning(DiagnosticCatalog.ExternalizedNameSpaces,
             $"{where}: {tag} has leading or trailing spaces, which are not part of an externalized name — the name "
-            + $"externalized is \"{formed}\" (ISO §2023:8.3.2.2; the formation rule is documented as DOC-A.1-68)");
+            + $"externalized is \"{formed}\" ({FormationRule(edition.Edition)}; the formation rule is documented as DOC-A.1-68)");
         return formed;
     }
 }
