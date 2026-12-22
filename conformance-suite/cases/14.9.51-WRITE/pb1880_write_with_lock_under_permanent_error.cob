@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1880_write_with_lock_under_permanent_error
-*> rules: [DOC-A.1-105, GR-14.9.51.4-11]
+*> rules: [DOC-A.1-105, GR-14.9.51.4-11, GR-9.1.13.1-p3, GR-9.1.13.1-p6]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
