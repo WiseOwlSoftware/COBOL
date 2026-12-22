@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7716-highest-algebraic-standard-arithmetic
-      *> rules: [AR-15.43.3-2]
+      *> rules: [AR-15.43.3-2, 2014-AR-15.39.2-2]
       *> source-format: fixed
       *>---
       *> §2014:15.39.2 AR2: "If standard arithmetic is in effect,

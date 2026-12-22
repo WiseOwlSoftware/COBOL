@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-sin-class-numeric
-      *> rules: [AR-15.82.3-1]
+      *> rules: [AR-15.82.3-1, 2014-RV-15.6-T22.71]
       *> source-format: fixed
       *> portable: unverified
       *>---

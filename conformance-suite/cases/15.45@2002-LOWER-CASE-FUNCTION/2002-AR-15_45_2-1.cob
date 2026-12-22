@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_45_2-1
-      *> rules: [2002-AR-15.45.2-1]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.45.2-1, 2014-RV-15.6-T22.47]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.45.2 AR1 (LOWER-CASE function). An output test: the

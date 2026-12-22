@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.15",
+ "rule-digest": "7b0393b94496",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#DECIMAL_ENCODING",
+ "test-ref": "conformance:cases/8@2014-Language-fundamentals/2014-SR-8_10-T1_15",
+ "notes": "§2014:8.10, DECIMAL-ENCODING. Arms: keyword in the FLOAT-DECIMAL clause and user-defined word elsewhere: this case. Keyword in USAGE: only with a FLOAT-DECIMAL usage, which is not claimed."
+}

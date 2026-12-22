@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.5.3-2",
+ "rule-digest": "a2b285cebbd5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundAllLiteral; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#SpliceInto; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#WriteFill; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#ValueInitializer",
+ "test-ref": "conformance:cases/8.3.1.2.5@2002-FIGURATIVE-CONSTANT-VALUES/g2002_figurative_all_literal_length; conformance:cases/8.3.1.2.5@2002-FIGURATIVE-CONSTANT-VALUES/2002-GR-8_3_1_2_5_3-2; conformance:cases/8.3.3.6-Figurative-constant-values/pb7710_all_literal_value_of_dynamic_length_item",
+ "notes": "§2014:8.3.1.2.5.3 GR2. a) concatenation is one character: g2002 lines 1-2; b) repeated and truncated in VALUE and with associated items: g2002 V5/J5 lines; c) one character otherwise: 2002-GR-8_3_1_2_5_3-2; d) ALL literal length: g2002, and on a dynamic-length VALUE pb7710 (the source text would display)."
+}

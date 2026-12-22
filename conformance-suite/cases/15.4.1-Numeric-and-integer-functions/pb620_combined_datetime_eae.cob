@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb620_combined_datetime_eae
-*> rules: [RV-15.4.1-1, AR-15.17.3-2, RV-15.17.4-1]
+*> rules: [RV-15.4.1-1, AR-15.17.3-2, RV-15.17.4-1, 2014-RV-15.4.1-p3]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

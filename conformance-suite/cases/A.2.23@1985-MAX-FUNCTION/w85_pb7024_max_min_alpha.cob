@@ -2,8 +2,9 @@
       *> id: w85_pb7024_max_min_alpha
       *> rules: [1989-GR-A.2.23.1-T1.1, 1989-GR-A.2.23.1-T1.2,
       *>    1989-GR-A.2.27.1-T1.1, 1989-GR-A.2.27.1-T1.2,
-      *>    1989-GR-A.2.27.1-p1, 1989-GR-A.2.4-p6, 1989-AR-A.2.2-2]
-      *> accept: [85]
+      *>    1989-GR-A.2.27.1-p1, 1989-GR-A.2.4-p6, 1989-AR-A.2.2-2,
+      *>    2014-RV-15.6-T22.49, 2014-RV-15.6-T22.53]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> The MAX and MIN functions' table rows 1 and 2 (rows

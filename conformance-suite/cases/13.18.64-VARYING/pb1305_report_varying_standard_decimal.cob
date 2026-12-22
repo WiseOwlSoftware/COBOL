@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1305_report_varying_standard_decimal
-*> rules: [GR-13.18.64.4-5, FMT-13.18.64.2]
+*> rules: [GR-13.18.64.4-5, FMT-13.18.64.2, 2014-GR-14.6.12.1.5-T14.102]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

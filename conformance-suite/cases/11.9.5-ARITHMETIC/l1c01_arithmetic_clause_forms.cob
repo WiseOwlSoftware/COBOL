@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c01_arithmetic_clause_forms
-      *> rules: [FMT-11.9.5.1]
+      *> rules: [FMT-11.9.5.1, 2014-SR-8.10-T1.65]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

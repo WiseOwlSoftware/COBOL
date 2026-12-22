@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7702-address-of-restricted-pointer-to-null
-*> rules: [SR-14.9.39.3-19]
+*> rules: [SR-14.9.39.3-19, 2014-SR-14.9.35.2-19]
 *> source-format: free
 *> portable: unverified
 *>---

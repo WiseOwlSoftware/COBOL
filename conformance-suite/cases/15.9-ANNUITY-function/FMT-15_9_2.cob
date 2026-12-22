@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-15_9_2
-      *> rules: [FMT-15.9.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-15.9.2, 2014-RV-15.6-T22.3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.9.2 (ANNUITY function). An output test: the program

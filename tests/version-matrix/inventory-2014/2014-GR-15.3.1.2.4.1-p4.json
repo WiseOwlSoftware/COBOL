@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.2.4.1-p4",
+ "rule-digest": "f937a3f79032",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Analyze",
+ "test-ref": "conformance:cases/15.3.1.2.4@2014-Offset-time-formats/2014-GR-15_3_1_2_4_1-3",
+ "notes": "§2014:15.3.1.2.4.1. Arms: zero sign with zero hours and minutes accepted - ZERO-SIGN-0000=0000; nonzero hours rejected - ZERO-SIGN-0100=0009; nonzero minutes rejected - ZERO-SIGN-0001=0011; extended form accepted - EXT-ZERO-SIGN=0000; extended form with nonzero hours rejected - probe only (timefmt.cob EXTZERO=011)."
+}

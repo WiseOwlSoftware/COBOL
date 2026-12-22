@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.3-p4",
+ "rule-digest": "893321a251ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.Describe; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.EmitFormatted; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Analyze",
+ "test-ref": "conformance:cases/_unassigned/l1_fdt_rules_2014",
+ "notes": "§2014:15.3.1.3. Arms: T appears in the data, basic and extended - A3-LOCAL and ORD-E; data without T at that position rejected - probe only (timefmt.cob NOT-T=009)."
+}

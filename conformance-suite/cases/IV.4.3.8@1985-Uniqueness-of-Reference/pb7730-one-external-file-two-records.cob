@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7730-one-external-file-two-records
-      *> rules: [1985-SR-IV.4.3.8.1-p2, 2002-SR-8.4.1.1-p3]
+      *> rules: [1985-SR-IV.4.3.8.1-p2, 2002-SR-8.4.1.1-p3,
+      *>    2014-SR-8.4.1-p3]
       *> source-format: fixed
       *>---
       *> kb/Work PB7730. §1985:IV.4.3.8.1 p2: "the same data-name must

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.6-L3.5",
+ "rule-digest": "1fd0bb17dc7c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationMatch.cs#ContentMatchViolation; src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#ActivationClauses.MaySet",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb1051_method_by_value_match; conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/14.9.23-INVOKE/pb1051-by-value-argument-by-reference-formal",
+ "notes": "§2014:9.3.6 match rule 5. a) a BY REFERENCE formal does not match a value argument: pb1051-by-value-argument-by-reference-formal; b) OMITTED cannot be passed by value; c) pointer and object formals: pb1051_method_by_value (PTR KEPT, OTH KEPT lines); NULL by value: probe only; an index item is not admitted by value (§2014:14.9.22.2 SR15); d) MOVE-receivable numerics: the pb1051 value cases; a truncating literal still binds: probe only."
+}

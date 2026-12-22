@@ -1,0 +1,64 @@
+      *>--- conformance-case
+      *> id: 2014-GR-15_3_1_2_1_2-p4
+      *> rules: [2014-GR-15.3.1.2.1.2-p4]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:15.3.1.2.1.2 p4 (Common time formats). An output test:
+      *> the program must translate and run at 2014 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by inventory-2014 repair-r2 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 R PIC 9(3).
+       01 S PIC 9(5),99.
+       01 T PIC X(30).
+       PROCEDURE DIVISION.
+       MAIN.
+           MOVE FUNCTION FORMATTED-TIME("hh:mm:ss,ss" 45296,5) TO T
+           DISPLAY "EXT=[" FUNCTION TRIM(T) "]"
+           MOVE FUNCTION FORMATTED-TIME("hhmmss,ss" 45296,5) TO T
+           DISPLAY "BAS=[" FUNCTION TRIM(T) "]"
+           MOVE FUNCTION TEST-FORMATTED-DATETIME("hh:mm:ss,s"
+               "12:34:56.5") TO R
+           DISPLAY "PERIODDATA=" R
+           MOVE FUNCTION TEST-FORMATTED-DATETIME("hhmmss,s" "1234565")
+               TO R
+           DISPLAY "B-OK=" R
+           MOVE FUNCTION TEST-FORMATTED-DATETIME("hhmmss,s" "123456,5")
+               TO R
+           DISPLAY "B-SEPDATA=" R
+           MOVE FUNCTION TEST-FORMATTED-DATETIME("hh:mm:ss,s"
+               "12:34:56,5") TO R
+           DISPLAY "E-OK=" R
+           MOVE FUNCTION SECONDS-FROM-FORMATTED-TIME(
+               "hh:mm:ss,ss" "12:34:56,50") TO S
+           DISPLAY "SFT=" S
+           MOVE FUNCTION FORMATTED-DATETIME(
+               "YYYY-MM-DDThh:mm:ss,s+hh:mm" 143951 45296,5 60) TO T
+           DISPLAY "DT=" T
+           MOVE FUNCTION FORMATTED-CURRENT-DATE(
+               "YYYY-MM-DDThh:mm:ss,s") TO T
+           DISPLAY "CUR=" T(20:1)
+           CALL "P1C"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P1C.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 T PIC X(30).
+       PROCEDURE DIVISION.
+       MAIN.
+           MOVE FUNCTION FORMATTED-TIME("hh:mm:ss,s" 45296,5) TO T
+           DISPLAY "CONTAINED=" T
+           EXIT PROGRAM.
+       END PROGRAM P1C.
+       END PROGRAM P1.

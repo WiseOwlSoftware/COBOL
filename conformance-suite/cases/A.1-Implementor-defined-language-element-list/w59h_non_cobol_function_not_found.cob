@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: w59h_non_cobol_function_not_found
-*> rules: [DOC-A.1-88, 2014-GR-8.4.2.2.3-6]
+*> rules: [DOC-A.1-88, 2014-GR-8.4.2.2.3-6, 2014-GR-14.6.12.1.5-T14.31]
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1133_recursive_container_dynamic_initial
-*> rules: [GR-14.6.2.3.2-L2.7]
+*> rules: [GR-14.6.2.3.2-L2.7, 2014-GR-8.6.3-p12]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

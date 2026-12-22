@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb538-sync-left-right-differ
-*> rules: [GR-8.5.3.1-1, GR-13.18.55.4-4, GR-13.18.55.4-5]
+*> rules: [GR-8.5.3.1-1, GR-13.18.55.4-4, GR-13.18.55.4-5,
+*>    2014-GR-8.5.3-p6]
 *> source-format: free
 *> portable: unverified
 *>---

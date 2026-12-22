@@ -1,0 +1,129 @@
+      *>--- conformance-case
+      *> id: 2014-GR-9_3_6-L3_3
+      *> rules: [2014-GR-9.3.6-L3.3]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:9.3.6 GRL3.3 (Objects). An output test: the program must
+      *> translate and run at 2014 and DISPLAY exactly the lines its
+      *> .out holds, the outcome the rule requires. Placed from written
+      *> and run by inventory-2014 repair-r2 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-OO CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MX.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "USD" WITH PICTURE SYMBOL "$"
+           LOCALE LA IS "en-US"
+           LOCALE LB IS "de-DE".
+       REPOSITORY.
+           CLASS MXC
+           CLASS MXD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 U USAGE OBJECT REFERENCE.
+       01 V USAGE OBJECT REFERENCE.
+       01 C PIC $$9.
+       01 Z PIC ZZ9.
+       01 Q PIC ZZ9,99.
+       01 L1 PIC $Z9.99 LOCALE IS LA SIZE IS 8.
+       01 L2 PIC $Z9.99 LOCALE IS LB SIZE IS 8.
+       01 L3 PIC $Z9.99 LOCALE IS LA SIZE IS 9.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       H SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO.
+       H-P.
+           DISPLAY "NOMATCH " FUNCTION TRIM (FUNCTION EXCEPTION-STATUS).
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       M SECTION.
+       MP.
+           INVOKE MXC "NEW" RETURNING U
+           INVOKE MXD "NEW" RETURNING V
+           DISPLAY "CURRENCY"
+           INVOKE U "TC" USING C
+           INVOKE V "TC" USING C
+           DISPLAY "DECIMAL-POINT"
+           INVOKE U "TQ" USING Q
+           INVOKE V "TQ" USING Q
+           DISPLAY "LOCALE"
+           INVOKE U "TL" USING L1
+           INVOKE U "TL" USING L2
+           INVOKE U "TL" USING L3
+           DISPLAY "END"
+           STOP RUN.
+       END PROGRAM MX.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. MXC INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "USD" WITH PICTURE SYMBOL "$"
+           LOCALE LX IS "en-US".
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. TC.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC $$9.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TC".
+       END METHOD TC.
+       METHOD-ID. TQ.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC ZZ9,99.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TQ".
+       END METHOD TQ.
+       METHOD-ID. TL.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC $Z9.99 LOCALE IS LX SIZE IS 8.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TL".
+       END METHOD TL.
+       METHOD-ID. TA.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TA".
+       END METHOD TA.
+       END OBJECT.
+       END CLASS MXC.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. MXD INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "CAD" WITH PICTURE SYMBOL "$"
+           DECIMAL-POINT IS COMMA.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. TC.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC $$9.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TC OF D".
+       END METHOD TC.
+       METHOD-ID. TQ.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC ZZ9,99.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TQ OF D".
+       END METHOD TQ.
+       END OBJECT.
+       END CLASS MXD.

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-8",
+ "rule-digest": "9a28059bd1e2",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-8; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder",
+ "test-ref": "conformance:cases/_unassigned/pb647_float_landing_mode_2014; conformance:cases/11.9.6-DEFAULT-ROUNDED/options_default_rounded",
+ "notes": "§2014:A.3 item 8. The MODE phrase is claimed: pb647 and options_default_rounded."
+}

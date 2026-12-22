@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.2-p1",
+ "rule-digest": "b5390e39293e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_2-p1",
+ "notes": "§2014:10.2 p1. Witness: pb988_end_markers is one group holding all six unit kinds, and it stops compiling if one kind is rejected. Arms: program prototype, function prototype, function definition, outermost program with a nested program, class, interface: all pb988_end_markers; two outermost programs in one group: 2002-GR-10_2-p1. Draft 2014-10.2-six ran the same kinds at 2014."
+}

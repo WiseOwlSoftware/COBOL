@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: ca36_search_range_dispatch
-*> rules: [GR-14.9.37.4-1, 2014-GR-14.9.34.3-1]
+*> rules: [GR-14.9.37.4-1, 2014-GR-14.9.34.3-1,
+*>    2014-GR-14.6.12.1.5-T14.90]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

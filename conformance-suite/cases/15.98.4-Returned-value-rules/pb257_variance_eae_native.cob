@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb257_variance_eae_native
       *> rules: [RV-15.98.4-1, 1989-RV-A.2.45.4-1, 1989-RV-A.2.45.4-2,
-      *>    1989-RV-A.2.45.4-3, 2014-RV-15.91.3-1]
+      *>    1989-RV-A.2.45.4-3, 2014-RV-15.91.3-1, 2014-RV-15.6-T22.85]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
