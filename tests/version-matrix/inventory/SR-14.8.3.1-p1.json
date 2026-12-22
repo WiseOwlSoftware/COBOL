@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-14.8.3.1-p1",
  "rule-digest": "b3a109f2552f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall; src/WiseOwl.Cobol.Runtime/Control/ActivationConformance.cs#Admit; src/WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#RegisterUnit",
+ "test-ref": "conformance:cases/14.8.3-Returning-items/pb7917_call_returning_one_side_checked; conformance:cases/14.8.3-Returning-items/pb7917_call_returning_one_side_unchecked_calling; conformance:cases/14.8.3-Returning-items/pb7917_call_returning_one_side_unchecked_called; conformance:cases/14.8.3-Returning-items/pb7917_call_returning_pointer_one_side; conformance:cases/14.8.3-Returning-items/pb7917-call-nested-returning-call-alone; conformance:cases/14.8.3-Returning-items/pb7917-call-nested-returning-header-alone",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.8.3.1 p1: a returning item in the activating statement if and only if the activated element's procedure division header has one. Compile time, where the callee's signature is known (AS NESTED, a program prototype): CallBinder.BindCall refuses either half COBOL1736, and an inline invocation of a method with no RETURNING is COBOL2139; a function reference specifies its returning item implicitly. Run time, where it is not (a name in an identifier, a literal, a program-pointer): ActivationConformance.Admit compares the presence of the two returning items before their descriptions and raises EC-PROGRAM-ARG-MISMATCH when checking for it is enabled in both elements (§2023:14.9.4.4 GR3 d); kb/Work PB7917); the registrar registers a RETURNING item whose description states nothing (a pointer), so a null entry means the header has no RETURNING. With checking off in either element the call proceeds (docs/conformance/4/RETURNING-MISMATCH.md). Cases: checked in both directions by name, literal and program-pointer with their control, unchecked in the calling and in the called program, pointer and index returning items.",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"
