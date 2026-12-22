@@ -3,6 +3,6 @@
  "rule-digest": "862313809dcb",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#OoEmitter.EmitInvoke; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#UniversalAnswer",
- "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_5-L2_1; conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/pb7811_covariant_override_universal_2002",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_5-L2_1; conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/pb7811_covariant_override_universal_2002; conformance:cases/9.3@2002-Objects/pb7812_interface_method_by_name_2002",
  "notes": "§2002:9.3.5 resolution step 1: class C defines GREET (OVERRIDE) and its parent P also does; INVOKE OBJ \"GREET\" prints CHILD GREET, not PARENT GREET. Passes at 2002."
 }

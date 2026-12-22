@@ -190,12 +190,18 @@ public static class ActivationDescriptions
     {
         var described = Of(item, classes: null, edition);
         if (described is not { Shape: ActivationShape.AlphanumericGroup }) return described;
-        int length = described.Positions;
+        return AsElementary(item, described.Positions, ActivationShape.AsIfElementaryGroup);
+    }
+
+    /// <summary>The elementary item <c>PIC X(<paramref name="length"/>) USAGE DISPLAY</c> with none of the other clauses, which an alphanumeric group
+    /// of that length is equivalent to (§2023:9.3.8.2.3).</summary>
+    private static ActivationDescription AsElementary(DataItem item, int length, ActivationShape shape)
+    {
         var asIf = new PicInfo(PicCategory.Alphanumeric, Usage.Display, length, Digits: 0, Scale: 0, Signed: false);
         var picture = PictureClauseIdentity.Of(new string('X', length), '$', "$", decimalPointIsComma: false);
         return new ActivationDescription
         {
-            Shape = ActivationShape.AsIfElementaryGroup,
+            Shape = shape,
             Category = ActivationCategory.Alphanumeric,
             Usage = nameof(Usage.Display),
             Clauses = ClausesOf(item, asIf, picture.Key, Invariant(length)),
@@ -203,6 +209,21 @@ public static class ActivationDescriptions
             AnyLengthClauses = ClausesAtAnyLength(item, asIf, "X"),
             Positions = length,
         };
+    }
+
+    /// <summary>⛔ THE PARAMETER OF THE OTHER KIND a conforming method of the name can have where <paramref name="formal"/> stands
+    /// (<see cref="OoMethodSymbol.ParameterKinds"/>), for the §2023:9.3.6 match of an argument with it: the elementary <c>PIC X(n)</c> item an
+    /// alphanumeric group is equivalent to (§2023:9.3.8.2.3), and an alphanumeric group for an elementary item described exactly so. Null when no conforming
+    /// method has another kind there: every other description is the same in all (rules 2 and 3).</summary>
+    public static ActivationDescription? OfOtherKind(OoFormal formal, EditionInfo edition)
+    {
+        if (formal.ByValue || Of(formal.Item, classes: null, edition) is not { } described) return null;
+        if (described.Shape is ActivationShape.AlphanumericGroup)
+            return With(AsElementary(formal.Item, described.Positions, ActivationShape.Elementary) with { Table16 = Table16Category.Alphanumeric }, formal.Optional, byValue: false);
+        if (described.Shape is not ActivationShape.Elementary || formal.Item.Justified
+            || described.Clauses != AsElementary(formal.Item, described.Positions, ActivationShape.Elementary).Clauses) return null;
+        return With(new ActivationDescription { Shape = ActivationShape.AlphanumericGroup, Category = ActivationCategory.Alphanumeric, Positions = described.Positions },
+            formal.Optional, byValue: false);
     }
 
     /// <summary>The description of a REFERENCE-MODIFIED argument — the unique data item ISO §2023:8.4.3.3.4 GR5 creates, which

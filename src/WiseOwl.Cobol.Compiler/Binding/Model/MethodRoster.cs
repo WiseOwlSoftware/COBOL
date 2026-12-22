@@ -54,10 +54,17 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, IReadOnlyList<O
     /// OVERRIDE (§2023:11.7.3 SR4a). An interface presents one prototype per name.</summary>
     public IReadOnlyList<OoMethodSymbol> Candidates(ExternalizedMethodName key)
     {
-        if (Class is not { } cls) return Find(key) is { } prototype ? [prototype] : [];
+        bool factory = Factory;
+        return Class is { } cls ? Distinct(cls.Lineage().Select(c => c.OwnMethod(key, factory))) : Find(key) is { } prototype ? [prototype] : [];
+    }
+
+    /// <summary>The methods of <paramref name="inspected"/>, the classes' own methods of one name in the order they are inspected, that an
+    /// invocation can bind (<see cref="Candidates"/>).</summary>
+    internal static IReadOnlyList<OoMethodSymbol> Distinct(IEnumerable<OoMethodSymbol?> inspected)
+    {
         var candidates = new List<OoMethodSymbol>();
-        foreach (var c in cls.Lineage())
-            if (c.OwnMethod(key, Factory) is { } m && !candidates.Exists(earlier => earlier.ResolutionSignature == m.ResolutionSignature)
+        foreach (var own in inspected)
+            if (own is { } m && !candidates.Exists(earlier => earlier.ResolutionSignature == m.ResolutionSignature)
                 && (m.Standard is StandardMethod.None || candidates.Count == 0))   // BASE's New and FactoryObject have a call of their own, and no method of another signature conforms to their ACTIVE-CLASS result
                 candidates.Add(m);
         return candidates;

@@ -111,9 +111,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                         $"the object-property reference {where} is a RECEIVING operand but the class has no "
                         + $"SET property method ({ctx.Edition.Edition.CiteRule("§2023:8.4.3.9.3 SR4", "§2023:8.4.3.9.3 SR4", y2002: "§2002:8.4.2.9.2 SR4", y2014: "§2014:8.4.2.9.2 SR4")} — WITH NO SET, or no accessor defined)");
                 else
-                    close.AddRange(IdentifiedSteps(new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
+                    close.AddRange(IdentifiedSteps(WithAccessorInvocation(new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
-                        null, op.OwnerClrNameOf(op.Set), op.Set)));
+                        null, op.OwnerClrNameOf(op.Set), op.Set))));
             }
             if (op.Interleaved) brackets.Add(new ReceiverBracket(new PropertyReceiverKey(op.Temp),[.. open.Select(Operand)], [.. close.Select(Operand)]));
             else
@@ -157,7 +157,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     }
 
     private IReadOnlyList<BoundStatement> GetInvoke(OoPendingPropertyOp op, OoMethodSymbol get, Place? receiver) =>
-        IdentifiedSteps(new BoundInvoke(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get));
+        IdentifiedSteps(WithAccessorInvocation(new BoundInvoke(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get)));
 
     /// <summary>⛔ AN INVOKE'S ITEM IDENTIFICATION, ONCE, AT THE BEGINNING (ISO §2023:14.9.23.4 GR7 a: "Arithmetic-expression-1,
     /// boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item
@@ -1094,17 +1094,16 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // ⛔ §2023:9.3.6 MATCH RULES 1, 6 AND 7 ARE ASKED WHATEVER THE SUBOPTION SAYS (kb/Work PB7520): the suboption suppresses the
         // conformance check above (§2023:4.2.2), never the run-time resolution (§2023:14.9.23.4 GR7b), so a shortfall or a missing
         // RETURNING item compiled with the checking off locates no method, as each argument's non-match does (OoBindInvocationArg).
-        bool matches = WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(
-            WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, ctx.Edition.DialectLevel);
+        bool matches = ResolvesByMatch;
         string? invocationNoMatch = null;
-        void Unmatched(string why)
+        void Unmatched(string why, bool elsewhere = false)
         {
             if (!matches || invocationNoMatch is not null) return;
             invocationNoMatch = why;
             ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
                 $"{site.Verb} \"{m.DisplayName}\": the invocation does not match the method"
                 + (host.Params.ChecksConformance ? "" : " (its conformance is not checked: --conformance-checking off, ISO §2023:4.2.2)")
-                + $", {NothingLocated} ("
+                + $", {NothingLocated(elsewhere)} ("
                 + $"{ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)", y2014: "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)")}): {why}");
         }
         if (!ParameterConformance.ArgumentCountConforms(formals, argCtxs.Count, f => f.Optional))
@@ -1195,7 +1194,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             string? returningNoMatch = ReturningMatchViolation(m.Binding!.Returning!, rp, invokedWith);
             if (matches && returningNoMatch is not null)
-                Unmatched(returningNoMatch);
+                Unmatched(returningNoMatch, elsewhere: _resolvedByObject && m.ReturnsVaryingObject);
             retPlace = rp;
             // ⛔ A RETURNING ITEM THAT MATCHES BUT DOES NOT CONFORM (kb/Work PB7521) — compiled only under --conformance-checking off — has no
             // §2023:14.8.3.3 delivery: that rule's delivery is the identity of two items of one description. The relation the standard does state
@@ -1317,6 +1316,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)), and the INVOKE raises EC-OO-METHOD when it runs, with the checking on or off.
         BoundInvokeArg Located(BoundInvokeArg bound, ArgumentVerdict verdict, string shown)
         {
+            bound = bound with { OfOtherKind = verdict.OfOtherKind };
+            bound = bound with { ConvertedForOtherKind = OtherKindOf(bound, oof) };
             if (verdict.NoMatch is not { } noMatch) return bound with { MatchesExactly = bound.WriteBack || verdict.Exact };
             ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
                 $"{verb} \"{methodName}\": USING argument '{shown}' "
@@ -1324,7 +1325,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     ? $"conforms to formal parameter '{formal.DisplayName}' but does not match it"
                     : $"does not match formal parameter '{formal.DisplayName}' (its conformance is not checked: "
                       + "--conformance-checking off, ISO §2023:4.2.2)")
-                + $", {NothingLocated} "
+                + $", {NothingLocated(verdict.OfOtherKind is not MethodMatch.None)} "
                 + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)", y2014: "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)")}): {noMatch}");
             return bound with { NoMatch = noMatch };
         }
@@ -1672,7 +1673,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                             : ""));
                     return null;
                 }
-                return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: true), verdict, argText);
+                return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: true),
+                    verdict with { OfOtherKind = ByReferenceMatchOfOtherKind(place, oof) }, argText);
             }
 
             // Effective BY CONTENT (§2023:14.8.2.3.3 / §2023:14.8.2.2 SR2): the ONE activation entry CALL and a function ask too,
@@ -2420,11 +2422,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch,
                 ctx.Edition.DialectLevel))
             return default;
-        return ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses, ctx.Edition.Edition) is { } a
-               && ActivationDescriptions.OfFormal(formal, host.OoClasses, ctx.Edition.Edition) is { } f
-            ? new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, ConformanceChapter.Of(ctx.Edition.Edition)),
-                SameDescription(formal, argument))
-            : default;
+        if (ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses, ctx.Edition.Edition) is not { } a
+            || ActivationDescriptions.OfFormal(formal, host.OoClasses, ctx.Edition.Edition) is not { } f) return default;
+        var clauses = ConformanceChapter.Of(ctx.Edition.Edition);
+        var ofOtherKind = !_resolvedByObject || ActivationDescriptions.OfOtherKind(formal, ctx.Edition.Edition) is not { } other
+                || WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, other, clauses) is not null ? MethodMatch.None
+            : argument.Value is not BoundNumericLiteral { FunctionValue: false } && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, other, clauses) is null ? MethodMatch.Exact
+            : MethodMatch.Match;
+        return new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, clauses), SameDescription(formal, argument), ofOtherKind);
     }
 
     /// <summary>Whether an argument passed by content or by value is an EXACT match of its formal (§2023:9.3.6, the three criteria after match
@@ -2456,8 +2461,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// null at COBOL-2002, which binds by name). Method resolution is a general rule of the run time, which no compile option
     /// turns off (kb/Work PB7520); an elementary BY REFERENCE pair that does not match also fails its conformance, so both are
     /// set. <paramref name="Exact"/> is whether an argument passed by content or by value that matches is an exact match
-    /// (<see cref="SameDescription"/>); one passed by reference always is (§2023:9.3.6).</summary>
-    internal readonly record struct ArgumentVerdict(string? Refusal, string? NoMatch, bool Exact = false)
+    /// (<see cref="SameDescription"/>); one passed by reference always is (§2023:9.3.6). <paramref name="OfOtherKind"/> is how the argument meets
+    /// the parameter of a method of the name whose parameter is of the other kind (<see cref="ActivationDescriptions.OfOtherKind"/>), asked when the class of the object makes the search.</summary>
+    internal readonly record struct ArgumentVerdict(string? Refusal, string? NoMatch, bool Exact = false, MethodMatch OfOtherKind = MethodMatch.None)
     {
         /// <summary>The verdict of a pair that matches, or whose refusal is <paramref name="refusal"/>.</summary>
         public static ArgumentVerdict Refused(string? refusal) => new(refusal, null);

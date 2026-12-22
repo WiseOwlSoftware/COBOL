@@ -20,106 +20,116 @@ internal sealed partial class OoBinder
     /// for any other receiver.</summary>
     private readonly record struct MethodSearch(OoClassSymbol? Class, OoInterfaceSymbol? Interface, bool Factory, OoClassSymbol? Containing);
 
-    /// <summary>Set while an invocation that matches no method of the described class is bound and an object of another class has one it matches.</summary>
-    private bool _matchedElsewhere;
+    /// <summary>Set while the invocation being bound also states how it meets the methods of the name another class can have (<see cref="BoundInvoke.Invocation"/>),
+    /// because the class of its object is not known here.</summary>
+    private bool _resolvedByObject;
 
-    /// <summary>What an invocation does that matches no method of the described class, as its warning says it (COBOL9508, §2023:9.3.6 6)).</summary>
-    private string NothingLocated => _matchedElsewhere
+    /// <summary>Set while <see cref="OoBindSearchedInvoke"/> asks how the invocation meets one of several methods, by binding it without a word.</summary>
+    private bool _asking;
+
+    /// <summary>What an invocation does that does not match the method it is bound to, as its warning says it (COBOL9508, §2023:9.3.6 6)):
+    /// <paramref name="elsewhere"/> when an object of another class can have a method it matches.</summary>
+    private static string NothingLocated(bool elsewhere) => elsewhere
         ? "so the statement raises EC-OO-METHOD unless the object is of a class whose other method of the name matches"
         : "so no method is located and the statement raises EC-OO-METHOD each time it runs";
 
-    /// <summary>Bind the invocation to the method §2023:9.3.6 selects. <paramref name="named"/> is the first method of the name, the one
-    /// COBOL-2002 binds (§2002:9.3.5) and the one every diagnostic of an invocation that matches none is about. Where the searched
-    /// class, or a class of the compilation whose object the receiver may reference, has more than one candidate
-    /// (<see cref="MethodRoster.Candidates"/>), the search is made on each of them:
-    /// the selected method is bound for the described class, and <see cref="BoundInvoke.RuntimeClasses"/> carries each class
-    /// an object of which binds another.</summary>
+    /// <summary>Whether §2023:9.3.6 resolves a method by the match of its signature at the edition in force; COBOL-2002 binds by the name (§2002:9.3.5).</summary>
+    private bool ResolvesByMatch => WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(
+        WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, ctx.Edition.DialectLevel);
+
+    /// <summary>⛔ Bind the invocation to the method §2023:9.3.6 selects. "It is the class of the actual object referenced at runtime that is used in resolving
+    /// a method invocation to a particular method implementation", so the object's class makes the search, in its CLR member of the name, and this
+    /// half does two things. It makes the same search of the DESCRIBED class (<see cref="MethodRoster.Resolve"/> over its
+    /// <see cref="MethodRoster.Candidates"/>), whose answer the conformance rules, the marshaling and every diagnostic are about;
+    /// <paramref name="named"/>, the first method of the name, stands where it has none. And it states how the invocation meets each
+    /// method another class can have (<see cref="WithInvocation"/>), unless no other class can be the object's: a class-name, a reference described with
+    /// ONLY, a FINAL class, and object-class-name-1 OF SUPER, whose search no runtime class changes (§2023:8.4.3.8.4 GR4).</summary>
     private BoundStatement OoBindSearchedInvoke(InvocationSite site, OoMethodSymbol named, MethodSearch search, InvokeForm form,
         Place? receiver, ObjectRefDescriptor invokedWith)
     {
-        var key = named.RosterKey;
-        bool super = form is InvokeForm.Super or InvokeForm.SuperOf;
-        IReadOnlyList<OoMethodSymbol> candidates = search.Class is { } searched ? MethodRoster.Of(searched, search.Factory).Candidates(key) : [named];
-        var subclasses = super || form is InvokeForm.Factory || invokedWith.Only ? [] : RuntimeClassesOf(search, key);
-        if (candidates.Count <= 1 && subclasses.Count == 0)
+        var candidates = search.Class is { } searched ? MethodRoster.Of(searched, search.Factory).Candidates(named.RosterKey) : [named];
+        // The search is made here and nowhere else: SUPER in a FINAL class has no entry a subclass could answer otherwise (OoClassSymbol.SuperEntries).
+        bool madeHere = form is InvokeForm.SuperOf || form is InvokeForm.Super && search.Containing!.IsFinal;
+        bool classKnown = madeHere || form is InvokeForm.Factory || form is InvokeForm.Instance && invokedWith.Only
+            || form is InvokeForm.Self or InvokeForm.Instance && (search.Containing ?? search.Class) is { IsFinal: true };
+        _resolvedByObject = ResolvesByMatch && !classKnown;
+        try
         {
-            if (super) search.Containing!.RecordSuperSelection(named, unqualified: form is InvokeForm.Super);
-            return OoBindResolvedInvoke(site, named, form, receiver, invokedWith);
+            var asked = new Dictionary<OoMethodSymbol, MethodMatch>(ReferenceEqualityComparer.Instance);
+            var selected = candidates.Count > 1 ? MethodRoster.Resolve(candidates, m => asked.TryGetValue(m, out var known) ? known : asked[m] = Ask(m)) ?? named : named;
+            if (form is InvokeForm.Super or InvokeForm.SuperOf) search.Containing!.RecordSuperSelection(selected, unqualified: form is InvokeForm.Super);
+            var bound = OoBindResolvedInvoke(site, selected, form, receiver, invokedWith);
+            if (madeHere || bound is not BoundInvoke invoke) return bound;
+            invoke = invoke with { Presented = named };
+            return _resolvedByObject || candidates.Count > 1 ? WithInvocation(invoke, selected, site.Args.Count) : invoke;
         }
+        finally { _resolvedByObject = false; }
 
-        var asked = new Dictionary<OoMethodSymbol, MethodMatch>(ReferenceEqualityComparer.Instance);
         MethodMatch Ask(OoMethodSymbol m)
         {
-            if (asked.TryGetValue(m, out var known)) return known;
             var mark = host.Window.Mark;
             BoundStatement probe;
+            _asking = true;
             using (ctx.Edition.Probing()) probe = OoBindResolvedInvoke(site, m, form, receiver, invokedWith);
+            _asking = false;
             host.Window.Discard(mark);
-            return asked[m] = probe is not BoundInvoke { NoMatch: null } met ? MethodMatch.None
+            return probe is not BoundInvoke { NoMatch: null } met ? MethodMatch.None
                 : (met.Args ?? []).All(a => a.MatchesExactly) ? MethodMatch.Exact : MethodMatch.Match;
         }
+    }
 
-        var selected = MethodRoster.Resolve(candidates, Ask) ?? named;
-        // What C# dispatch of the name runs on an object of the described class: the selected method, or one that stands above it, and then
-        // the call names the selected method's own body.
-        bool dispatched = search.Class is not { } described
-            || (super ? ReferenceEquals(selected, named) : ReferenceEquals(described.SelfCallReach(0, key, search.Factory), selected));
-        if (search.Containing is { } containing)
+    /// <summary><paramref name="invoke"/>, bound to <paramref name="m"/>, with what it tells the class of the object
+    /// (<see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>): how each argument meets its parameter in <paramref name="m"/> and in a method whose parameter is of the other kind, and the
+    /// returning item. An invocation that does not match <paramref name="m"/> is made all the same when a method of another class can match it, and carries why;
+    /// one that no method can match stays as it is, and raises EC-OO-METHOD here (<see cref="BoundInvoke.NoMatch"/>).</summary>
+    private BoundInvoke WithInvocation(BoundInvoke invoke, OoMethodSymbol m, int written)
+    {
+        if (!m.TakesInvocation) return invoke;
+        var args = invoke.Args ?? [];
+        if (invoke.NoMatch is not null
+            && (!_resolvedByObject || args.Any(a => a.NoMatch is not null && a.OfOtherKind is MethodMatch.None)
+                || invoke.InvocationNoMatch is not null && !(m.ReturnsVaryingObject && invoke.Returning is not null
+                    && ParameterConformance.ArgumentCountConforms(m.Binding!.Formals, written, f => f.Optional)))) return invoke;
+        string kinds = m.ParameterKinds;
+        string Met(char kind) => string.Concat(args.Select((a, i) => Verdict(kinds[i] is WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind || kinds[i] == kind
+            ? a.NoMatch is not null ? MethodMatch.None : a.MatchesExactly ? MethodMatch.Exact : MethodMatch.Match : a.OfOtherKind)));
+        return invoke with
         {
-            if (!dispatched) form = InvokeForm.SuperOf;   // the body itself, as object-class-name-1 OF SUPER reaches one
-            if (super || !dispatched) containing.RecordSuperSelection(selected, unqualified: form is InvokeForm.Super);
-        }
-        var answers = subclasses.Select(cls => MethodRoster.Resolve(MethodRoster.Of(cls, search.Factory).Candidates(key), Ask)).ToList();
-        _matchedElsewhere = answers.Exists(a => a is not null);
-        var bound = OoBindResolvedInvoke(site, selected, form, receiver, invokedWith);
-        _matchedElsewhere = false;
-        if (bound is not BoundInvoke invoke) return bound;
-        if (!dispatched && search.Containing is null) invoke = invoke with { Reach = Reached(search.Class!, selected, search.Factory) };
+            Invocation = new(Met(WiseOwl.Cobol.Runtime.MethodInvocation.ElementaryKind), Met(WiseOwl.Cobol.Runtime.MethodInvocation.GroupKind),
+                m.ReturnsVaryingObject && invoke.Returning is { } receiving ? ActivationDescriptions.OfPlace(receiving, host.OoClasses, ctx.Edition.Edition) : null, invoke.NoMatch),
+            Args = [.. args.Select(a => a.NoMatch is null ? a : a with { NoMatch = null, Formal = a.ConvertedForOtherKind ?? a.Formal, ConvertedForOtherKind = null })],
+            InvocationNoMatch = null,
+        };
 
-        // The classes whose object binds another method than the one this call then runs there (a subclass first, as its test is the narrower).
-        var differing = new List<OoClassSymbol>();
-        var arms = new List<RuntimeClassInvoke>();
-        foreach (var (cls, answer) in subclasses.Zip(answers))
+        static char Verdict(MethodMatch match) => match switch
         {
-            var runs = dispatched ? cls.SelfCallReach(0, key, search.Factory) : selected;
-            if (invoke.NoMatch is not null ? answer is not null : !ReferenceEquals(answer, runs)) differing.Add(cls);
-            arms.Add(new RuntimeClassInvoke(cls, search.Factory, answer is null
-                ? invoke with { InvocationNoMatch = $"no method \"{named.DisplayName}\" an object of class '{cls.DisplayName}' has matches the invocation ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:9.3.6 6)", "§2023:9.3.6 6)")})" }
-                : ToMethod(answer) with { Reach = Reached(cls, answer, search.Factory), ReceiverClass = cls }));
-        }
-        return differing.Count == 0 ? invoke
-            : invoke with { RuntimeClasses = [.. arms.Where(a => differing.Exists(a.Class.ConformsTo))] };
-
-        // The same operands crossing to another method of the name: §2023:11.7.3 SR9 gives the two the same parameters, but for an
-        // alphanumeric group opposite an elementary item of its length, which cross in one form.
-        BoundInvoke ToMethod(OoMethodSymbol m) => invoke with
-        {
-            Method = m, MethodClrName = m.ClrName, OwnerClrName = m.ProfileOwnerClrName, ReturningSource = m.Binding!.Returning,
-            Args = [.. (invoke.Args ?? []).Select((a, i) => a with { Formal = m.Binding!.Formals[i].Item, NoMatch = null })],
-            InvocationNoMatch = null, ReturningVia = null,
+            MethodMatch.Exact => WiseOwl.Cobol.Runtime.MethodInvocation.Exact,
+            MethodMatch.Match => WiseOwl.Cobol.Runtime.MethodInvocation.Match,
+            _ => WiseOwl.Cobol.Runtime.MethodInvocation.NoMatch,
         };
     }
 
-    /// <summary>How an object of <paramref name="cls"/> is made to run <paramref name="m"/>, whose SUPER target is recorded when C# dispatch of the
-    /// name runs another there.</summary>
-    private static MethodReach Reached(OoClassSymbol cls, OoMethodSymbol m, bool factory)
-    {
-        bool target = !ReferenceEquals(cls.SelfCallReach(0, m.RosterKey, factory), m);
-        if (target) OoClassTable.RecordTarget(cls, m);
-        return new MethodReach(cls, target);
-    }
+    /// <summary><paramref name="invoke"/> of a property method, whose temporary has the description of the method's parameter or returning item (§2023:8.4.3.9.4 GR1, GR2), with what it
+    /// tells the class of the object: each argument is of its own parameter's kind, and passed by reference meets no other.</summary>
+    private BoundInvoke WithAccessorInvocation(BoundInvoke invoke) =>
+        ResolvesByMatch ? WithInvocation(invoke with { Args = invoke.Args?.Select(a => a with { MatchesExactly = true }).ToList() }, invoke.Method!, invoke.Args?.Count ?? 0) : invoke;
 
-    /// <summary>The classes of the compilation, a subclass before its superclasses, an object of which the receiver may reference beside the
-    /// described class's own, and which have more than one method the invocation can bind (§2023:9.3.6: "it is the class of the
-    /// actual object referenced at runtime that is used in resolving a method invocation"): the subclasses of the searched class,
-    /// or the classes that implement the interface.</summary>
-    private List<OoClassSymbol> RuntimeClassesOf(MethodSearch search, ExternalizedMethodName key)
+    /// <summary>How the argument <paramref name="argument"/>, passed by reference, meets a parameter of the other kind than <paramref name="formal"/>
+    /// (<see cref="ActivationDescriptions.OfOtherKind"/>): exactly or not at all (§2023:9.3.6: "All parameters passed by reference are exact matches").</summary>
+    private MethodMatch ByReferenceMatchOfOtherKind(Place argument, OoFormal formal) =>
+        _resolvedByObject && ActivationDescriptions.OfOtherKind(formal, ctx.Edition.Edition) is { } other
+        && ActivationDescriptions.OfPlace(argument, host.OoClasses, ctx.Edition.Edition) is { } a
+        && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, other, ConformanceChapter.Of(ctx.Edition.Edition)) is null ? MethodMatch.Exact : MethodMatch.None;
+
+    /// <summary>The item whose description the value of a BY CONTENT argument is converted to for a parameter of the other kind than
+    /// <paramref name="formal"/>, or null when the two values are the same: an alphanumeric sending operand fills the positions of a group and of an
+    /// elementary alphanumeric item alike, and any other is converted for an elementary item and moved to a group as it stands (§2023:14.9.25.4 GR4).</summary>
+    private DataItem? OtherKindOf(BoundInvokeArg argument, OoFormal formal)
     {
-        if (host.OoClasses is not { } table) return [];
-        return [.. table.Classes.Concat(table.ImportedClasses)
-            .Where(c => search.Class is { } described ? !ReferenceEquals(c, described) && c.ConformsTo(described)
-                : search.Interface is { } iface && ObjectReferenceFacts.ImplementsClosure(c, search.Factory).Contains(iface))
-            .Where(c => MethodRoster.Of(c, search.Factory).Candidates(key).Count > 1)
-            .OrderByDescending(c => c.Lineage().Count())];
+        if (_asking || !argument.ByContent || argument.OfOtherKind is MethodMatch.None || argument.ContentFill is not null
+            || argument.StringLiteral is { Category: PicCategory.Alphanumeric }) return null;
+        if (argument.Source is { } source && (source is RefModPlace || source.DescribedItem is not { } item || item.IsPlainGroup
+                || item.Pic is { Usage: Usage.Display, Category: PicCategory.Alphanumeric })) return null;
+        return ctx.Data.Temps.ForArgumentOfOtherKind(formal.Item);
     }
 }

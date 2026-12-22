@@ -10,7 +10,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// ⛔ THE METHOD ABI AS NODES (kb/Work PB7251 wave C1; ISO §2023:9.3.8.2.1, §2023:13.18.2.4 GR1b): the one place the signature of an object-oriented method is stated as
 /// <see cref="EmitType"/>s and <see cref="ParameterDecl"/>s, for the class method, the interface prototype, the class interface member, the SUPER entry and the covariant adapter alike,
 /// so none of them can drift from another. Each formal crosses as the triple <c>ManagedPointer&lt;T&gt; carrier, CellPointer? area, bool omitted</c> (OO_DESIGN D6; §2023:14.9.23.4 GR9: a
-/// by-reference value has no omitted state, so the pair is the state), and an ANY LENGTH RETURNING item adds the activator's receiver length as one trailing <c>int</c>.
+/// by-reference value has no omitted state, so the pair is the state), an ANY LENGTH RETURNING item adds the activator's receiver length as one trailing <c>int</c>, and a method whose name can stand for several
+/// signatures takes the invocation last (<see cref="InvocationParam"/>).
 /// </summary>
 internal static class OoSignatureNodes
 {
@@ -35,25 +36,22 @@ internal static class OoSignatureNodes
     public static EmitType FormalCrossingType(DataItem formal) =>
         OoEmitter.OoIsActiveClassFormal(formal) ? new NullableType(RuntimeRefs.Types.CobolObject) : CrossingType(formal);
 
-    /// <summary>⛔ THE C# RETURN TYPE OF A METHOD and whether that type is a C# interface: <see cref="CrossingType"/> of its RETURNING item, except for the rule-5 pairs C# cannot
-    /// override covariantly. §2023:9.3.8.2.3 GR5 admits in interface-1 a returning item that conforms to interface-2's, and an OVERRIDE is such an interface-1 (§2023:11.7.3 SR9): a
-    /// method whose RETURNING item crosses as a C# INTERFACE overriding a method whose C# return type is a CLASS has no C# spelling of its own (CS0508), so that override keeps the
-    /// overridden method's return type and converts at the <c>return</c>; the question is asked of the overridden method's PROJECTED type, so a chain of such overrides stays on
-    /// one type. A method of the standard class BASE is the runtime's virtual member, typed the universal class (§2023:16.2), whatever its ACTIVE-CLASS returning item says. A
-    /// method with no RETURNING item returns <c>void</c>.</summary>
-    public static (EmitType Type, bool IsInterface) ReturnProjection(OoMethodSymbol m)
+    /// <summary>⛔ THE C# RETURN TYPE OF A METHOD: <see cref="CrossingType"/> of its RETURNING item, except that a method whose returning item is an object reference returns
+    /// the type of the method at the root of its override chain (<see cref="OoMethodSymbol.OverriddenRoot"/>). §2023:9.3.8.2.3 GR5 admits in it a returning item that conforms to the
+    /// overridden method's (§2023:11.7.3 SR9), and the CLR member the two share answers with either: a class whose method and an inherited one differ in their returning items
+    /// presents both under that member (<see cref="MethodInvocation"/>), so the member's type is the one every method of the chain conforms to, and the activating
+    /// element narrows the object it receives. A method of the standard class BASE is the runtime's virtual member, typed the universal class (§2023:16.2), whatever its
+    /// ACTIVE-CLASS returning item says. A method with no RETURNING item returns <c>void</c>.</summary>
+    public static EmitType ReturnProjection(OoMethodSymbol m)
     {
-        if (m.Standard is not StandardMethod.None) return (new NullableType(RuntimeRefs.Types.CobolObject), false);
-        if (m.Binding!.Returning is not { } ret) return (Void, false);
-        bool isInterface = ret.Pic is { ObjectRef: { IsClrInterface: true } };
-        if (isInterface && m.OverrideOf is { } baseM && ReturnProjection(baseM) is { IsInterface: false } kept && !EmitTypeText.Is(kept.Type, Primitive.Void))
-            return kept;
-        return (CrossingType(ret), isInterface);
+        if (m.Standard is not StandardMethod.None) return new NullableType(RuntimeRefs.Types.CobolObject);
+        if (m.Binding!.Returning is not { } ret) return Void;
+        return m is { ReturnsVaryingObject: true, OverrideOf: not null } ? ReturnProjection(m.OverriddenRoot) : CrossingType(ret);
     }
 
     /// <summary>The return type of <paramref name="m"/> and its nullability: a possibly null return is the annotation of the declaration, never part of the type (rule D10).</summary>
     public static (EmitType Type, Nullability Nullability) Return(OoMethodSymbol m) =>
-        ReturnProjection(m).Type is NullableType nullable ? (nullable.Inner, Nullability.Nullable) : (ReturnProjection(m).Type, Nullability.Oblivious);
+        ReturnProjection(m) is var type && type is NullableType nullable ? (nullable.Inner, Nullability.Nullable) : (type, Nullability.Oblivious);
 
     /// <summary>The abstract slot of <paramref name="m"/> an interface states: the signature of <paramref name="typed"/> (the method itself, or the root of its override chain whose
     /// return type the interface member takes), public, no body.</summary>
@@ -64,7 +62,11 @@ internal static class OoSignatureNodes
             { Slot = MethodSlot.Abstract, HidesInherited = hides }), record);
     }
 
-    /// <summary>The formals of <paramref name="m"/> as parameters: the carrier, the area and the omitted flag of each, then the receiver length. With the method's repository
+    /// <summary>The trailing parameter in which an invocation states how it meets every method of the name the object's class can have (§2023:9.3.6;
+    /// <see cref="OoMethodSymbol.TakesInvocation"/>). Optional: a .NET caller binds by the name, as COBOL-2002 does.</summary>
+    public const string InvocationParam = "__invocation";
+
+    /// <summary>The formals of <paramref name="m"/> as parameters: the carrier, the area and the omitted flag of each, then the receiver length and the invocation. With the method's repository
     /// <paramref name="record"/> each formal's attributes sit on its carrier, the one that names the formal (DESIGN-external-repository §6.2 "Anchoring").</summary>
     public static ImmutableArray<ParameterDecl> Parameters(EmitBuilder b, OoMethodSymbol m, MethodRecord? record)
     {
@@ -82,6 +84,8 @@ internal static class OoSignatureNodes
             parameters.Add(b.Stamp(new ParameterDecl(f.OmittedFlag, Flag, Nullability.Oblivious, null)));
         }
         if (OoEmitter.OoReturnsAnyLength(m)) parameters.Add(b.Stamp(new ParameterDecl(OoEmitter.RetLenParam, Int, Nullability.Oblivious, null)));
+        if (m.TakesInvocation)
+            parameters.Add(b.Stamp(new ParameterDecl(InvocationParam, RuntimeRefs.Types.MethodInvocation, Nullability.Nullable, b.Constant(RuntimeRefs.Types.MethodInvocation, null))));
         return parameters.ToImmutable();
     }
 

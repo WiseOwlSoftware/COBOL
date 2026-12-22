@@ -229,7 +229,7 @@ public sealed class OoClassTable
     /// reaches the method's SUPER TARGET in the type that holds its definition.</item>
     /// <item>Each SUPER entry of a class of its lineage (<see cref="OoClassSymbol.SuperEntries"/>): GR3 bases an unqualified
     /// SUPER's search on the methods of the runtime class, ignoring the containing class and its subclasses
-    /// (<see cref="OoClassSymbol.SuperSearchAnswer"/>). Where this class's answer differs from what reaches its own type from below
+    /// (<see cref="OoClassSymbol.SuperSearchMethods"/>). Where this class's answer differs from what reaches its own type from below
     /// (<see cref="OoClassSymbol.SuperEntryBelow"/>), a diamond's second arm above all, its own type overrides the entry with its
     /// answer (<see cref="OoClassSymbol.RecordSuperEntryOverride"/>), which it reaches the same way.</item>
     /// </list>
@@ -245,15 +245,20 @@ public sealed class OoClassTable
             var stack = new List<OoClassSymbol> { cls };
             stack.AddRange(cls.CopiedSuperclasses().Select(c => c.CopySource ?? c));
             for (int i = 0; i < stack.Count; i++)
+            {
                 foreach (var selected in stack[i].SuperSelections)
                     Reach(cls, i, selected);
+                foreach (var (key, factory) in stack[i].SuperEntries)   // an entry resolves among them where its class's definitions are emitted
+                    foreach (var m in stack[i].SuperEntryDefaults(key, factory))
+                        Reach(cls, i, m);
+            }
             foreach (var containing in cls.Lineage().Skip(1))
                 foreach (var (key, factory) in containing.SuperEntries)
                 {
-                    if (cls.SuperSearchAnswer(containing, key, factory) is not { } answer
-                        || ReferenceEquals(answer, cls.SuperEntryBelow(containing, key, factory))) continue;
-                    cls.RecordSuperEntryOverride(new SuperEntryOverride(containing, key, factory, answer));
-                    Reach(cls, 0, answer);
+                    var answers = cls.SuperSearchMethods(containing, key, factory);
+                    if (answers.Count == 0 || answers.SequenceEqual(cls.SuperEntryBelow(containing, key, factory), ReferenceEqualityComparer.Instance)) continue;
+                    cls.RecordSuperEntryOverride(new SuperEntryOverride(containing, key, factory, answers));
+                    foreach (var answer in answers) Reach(cls, 0, answer);
                 }
             foreach (bool factory in new[] { false, true })
                 foreach (var key in cls.NamesAnsweredHere(factory))
@@ -261,7 +266,7 @@ public sealed class OoClassTable
                     if (UniversalAnswer(cls, key, factory, edition) is not { } methods) continue;
                     cls.RecordUniversalSearch(factory, methods);
                     foreach (var m in methods)
-                        if (!ReferenceEquals(cls.SelfCallReach(0, key, factory), m)) Reach(cls, 0, m);
+                        if (methods.Count > 1 || !ReferenceEquals(cls.SelfCallReach(0, key, factory), m)) Reach(cls, 0, m);
                 }
         }
 
@@ -305,9 +310,8 @@ public sealed class OoClassTable
 
     /// <summary>Make the definition of <paramref name="method"/> callable on an object of <paramref name="cls"/> whatever C# dispatch of
     /// its name would run there: the type that holds the definition renders its SUPER target
-    /// (<see cref="OoClassSymbol.SuperTargets"/>). What an INVOKE needs whose method resolution binds a method another one of the
-    /// name stands above (§2023:9.3.6).</summary>
-    internal static void RecordTarget(OoClassSymbol cls, OoMethodSymbol method)
+    /// (<see cref="OoClassSymbol.SuperTargets"/>).</summary>
+    private static void RecordTarget(OoClassSymbol cls, OoMethodSymbol method)
     {
         var (host, at) = cls.DefinitionSite(method.Owner);
         if (host.Origin is not OoSymbolOrigin.Source) return;

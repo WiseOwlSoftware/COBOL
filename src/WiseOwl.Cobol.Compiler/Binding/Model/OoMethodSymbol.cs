@@ -187,4 +187,32 @@ public sealed record OoMethodSymbol
     /// <c>OverrideResolver.DescribeSignatures</c> once every formal is described and before any body binds; read by
     /// <see cref="MethodRoster.Candidates"/>.</summary>
     public string ResolutionSignature { get; internal set; } = "";
+
+    /// <summary>⛔ WHERE THE SIGNATURES OF TWO CONFORMING METHODS OF THIS NAME CAN DIFFER, parameter by parameter
+    /// (<see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>): an alphanumeric group and an elementary alphanumeric item are equivalent to the
+    /// conformance between interfaces (§2023:9.3.8.2.3, §2002:9.3.7.1.2) and distinct to method resolution (§2023:9.3.5.3 6)); every
+    /// other parameter has one description in every method of the name. The answer is the same for every method that shares
+    /// this one's CLR member, whichever kind its own parameter has.</summary>
+    public string ParameterKinds => string.Concat(Binding!.Formals.Select(f =>
+        f.ByValue ? WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind
+        : f.Item is { IsPlainGroup: true, IsImageCapable: true, CurrentExtentImageCapable: false } && !StrongTypeModel.IsStrongGroup(f.Item)
+            ? WiseOwl.Cobol.Runtime.MethodInvocation.GroupKind
+        : f.Item is { IsGroup: false, IsAnyLength: false, IsDynamicLength: false, Pic: { Category: PicCategory.Alphanumeric, EditMask: null, Usage: Usage.Display } }
+            ? WiseOwl.Cobol.Runtime.MethodInvocation.ElementaryKind
+        : WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind));
+
+    /// <summary>Whether the method's returning item is an object reference, which another method of the name can describe by a subclass, an
+    /// implementing class or an inheriting interface (§2023:9.3.8.2.3 rule 5).</summary>
+    public bool ReturnsVaryingObject => Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference };
+
+    /// <summary>The method at the root of this one's override chain: the one reached through every <see cref="OverrideOf"/> that overrides
+    /// nothing (this method itself when it overrides nothing). It declares the CLR member all of them share.</summary>
+    public OoMethodSymbol OverriddenRoot => OverrideOf is { } overridden ? overridden.OverriddenRoot : this;
+
+    /// <summary>⛔ WHETHER THE METHOD'S CLR MEMBER TAKES THE INVOCATION (<see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>), its last parameter: exactly
+    /// when a class can have a second method of the name with another signature, so that the class of the object has a choice to
+    /// make (§2023:9.3.6). It is part of the method ABI, alike at every edition and for every method that shares the member; a method that overrides
+    /// one of the standard class BASE has the runtime's member, which takes none.</summary>
+    public bool TakesInvocation => OverriddenRoot.Origin is not OoSymbolOrigin.Standard && Binding is not null
+        && (ReturnsVaryingObject || ParameterKinds.Any(k => k is not WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind));
 }
