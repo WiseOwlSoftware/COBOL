@@ -359,6 +359,7 @@ internal static class OoClassTableBuilder
         // Resolve the superclass links AFTER all classes are registered (a base may be defined later in the file): every
         // class-name the INHERITS clause writes, in the order written (§2002:9.3.9 — a subclass "inherits from one or more
         // classes"). A name written twice is §2023:11.3.3 SR7 (ScreenInheritsNames) and links once.
+        var linkedAt = new Dictionary<(OoClassSymbol Sub, OoClassSymbol Super), int>();   // which className() of the CLASS-ID paragraph made each link
         foreach (var sym in table.Classes) LinkSuperclasses(sym);
         void LinkSuperclasses(OoClassSymbol sym)
         {
@@ -376,6 +377,7 @@ internal static class OoClassTableBuilder
                         edition.Edition.CiteRuleFrom2002("§2002:11.2.2 SR2", "§2023:11.3.3 SR2", y2014: "§2014:11.3.2 SR2")).Class
                     is not { } baseSym) continue;
                 sym.AddSuperclass(baseSym);
+                linkedAt.TryAdd((sym, baseSym), k + 1);
                 if (baseSym.IsFinal)
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
                         $"class '{sym.DisplayName}': INHERITS FROM '{written[k].GetText()}', which is declared FINAL; object-class-name-2 "
@@ -406,15 +408,35 @@ internal static class OoClassTableBuilder
             }
         foreach (var (sym, through, chain) in onCycle)
         {
-            using var atClass = edition.At(sources.Of(sym).classIdParagraph().className(1));   // the INHERITS clause (a linked class has one)
+            int written = linkedAt[(sym, through)];
+            using var atClass = edition.At(sources.Of(sym).classIdParagraph().className(written));   // the name in the INHERITS clause
             edition.Error(DiagnosticCatalog.InheritsClauseRule, chain.Count == 1
-                ? $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}' names the class itself; object-class-name-2 "
+                ? InheritedExpansionOfItself(sym, written)
+                  ?? $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}' names the class itself; object-class-name-2 "
                   + $"shall not be the name of the class declared by this class definition ({edition.Edition.CiteRule("§2023:11.3.3 SR3", "§2023:11.3.3 SR3", y2002: "§2002:11.2.2 SR3", y2014: "§2014:11.3.2 SR3")})"
                 : $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}', which inherits from '{sym.DisplayName}' (the chain "
                   + $"{string.Join(" -> ", chain)}); object-class-name-2 shall not inherit from object-class-name-1 "
                   + $"directly or indirectly ({edition.Edition.CiteRule("§2023:11.3.3 SR4", "§2023:11.3.3 SR4", y2002: "§2002:11.2.2 SR4", y2014: "§2014:11.3.2 SR4")})");
         }
         foreach (var (sym, _, _) in onCycle) sym.CutSuperclasses();
+
+        // An expansion that inherits from itself because the DEFINITION it expands names it in its INHERITS clause (not because an actual
+        // parameter does): the fault is the definition's, and the message names the definition. COBOL-2002 has the rule in words, the
+        // second sentence of §2002:11.2.2 SR4; the later editions have no such sentence, and there the class the expansion declares
+        // (§2023:12.3.8.4 GR5) names itself (§2023:11.3.3 SR3). Null when the class is no such expansion.
+        string? InheritedExpansionOfItself(OoClassSymbol sym, int written)
+        {
+            if (sources.ExpansionOf(sym)?.Skeleton is not { } skeleton) return null;
+            var definition = ((Core.ClassDefinitionContext)skeleton.Ctx).classIdParagraph();
+            var named = definition.className(written);
+            if (ObjectClassNames.NamesOneOf(named, definition.ooParameterName()) || ObjectClassNames.NamesOneOf(named, [definition.className(0)]))
+                return null;
+            string later = $", so '{sym.DisplayName}' would inherit from itself; object-class-name-2 shall not be the name of the class declared "
+                + $"by this class definition ({edition.Edition.CiteRuleFrom2002("§2002:11.2.2 SR3", "§2023:11.3.3 SR3", y2014: "§2014:11.3.2 SR3")})";
+            return $"parameterized class '{skeleton.Name}': INHERITS FROM '{named.GetText()}', a class that expands '{skeleton.Name}'"
+                + edition.Edition.CiteFrom2002("; class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or "
+                    + "indirectly (ISO §2002:11.2.2 SR4)", later, y2014: later);
+        }
 
         // ⛔ THE EMITTED BASES AND THE CARRIED CLASSES: each class of several superclasses derives its emitted
         // halves from one of them (ChooseEmittedBase) and carries every other class of its lineage as a COPY of its definitions
