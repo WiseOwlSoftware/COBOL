@@ -3246,8 +3246,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // CONSTANT RECORD same-entry shape checks (P10 Step 15; the IsBased discipline — a violation reports and
         // clears the flag so the item binds as ordinary storage under an already-failed compile). §2023:13.16.3 SR6:
         // level-01 entries only; SR3: REDEFINES excluded; SR13: ANY LENGTH / BASED / BLANK WHEN ZERO /
-        // SYNCHRONIZED / TYPEDEF excluded same-entry (the subordinate-entry half of SR13 is CheckConstantRecordSubtrees,
-        // where the parent chain and the TYPE clones exist); SR13 ¶2: with EXTERNAL, a strongly-typed TYPE clause is required.
+        // SYNCHRONIZED / TYPEDEF excluded same-entry (the subordinate entries, and a clause a TYPE or SAME AS clause
+        // brings into this one, are CheckConstantRecordSubtrees', where the composed description exists); SR13 ¶2: with EXTERNAL, a strongly-typed TYPE clause is required.
         if (isConstantRecord)
         {
             string? crViolation =
@@ -3279,14 +3279,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 Edition.Error(DiagnosticCatalog.ConstantRecordRule, $"{entryWhere}: {crViolation}");
                 isConstantRecord = false;
             }
-            // §2023:13.18.40.3 SR32 (same-entry half): a format 2 PICTURE clause shall not be specified in a data item
-            // described with the CONSTANT RECORD clause. Its OWN rule and code (the rule lives in §2023:13.18.40.3,
-            // not §2023:13.16.3, so not ConstantRecordRule); the subordinate half checks in BindEntries, where the
-            // parent chain exists.
-            if (isConstantRecord && pic is { LocaleEdit: not null })
-                Edition.Error(DiagnosticCatalog.PictureLocaleFormat2Violation, $"{entryWhere}: a format 2 PICTURE "
-                    + "clause shall not be specified in a data item described with the CONSTANT RECORD clause "
-                    + "(ISO " + Edition.Edition.CiteFrom2014("§2014:13.18.40.2 SR29", "§2023:13.18.40.3 SR32") + ")");
         }
         // The EXTERNAL clause's `AS literal-1` (ISO §2023:13.18.22.2) — read by the ONE reading the file
         // description entry shares (ExternalizedName.AsLiteralOf), screened by §2023:13.18.22.3 SR3. A
