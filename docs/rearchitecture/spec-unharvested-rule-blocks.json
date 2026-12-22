@@ -23745,7 +23745,16 @@
      "unit": "22",
      "digest": "d16954b62d16",
      "order": 0,
-     "disposition": "pending"
+     "disposition": "restates",
+     "rules": [
+      "AR-15.3-p8"
+     ],
+     "same-as": {
+      "edition": 2014,
+      "clause": "A.2",
+      "digest": "d16954b62d16",
+      "order": 0
+     }
     },
     {
      "unit": "23",
