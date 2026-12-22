@@ -116,6 +116,15 @@ public readonly record struct EditionInfo
     /// identity key built from it, never per site.</summary>
     public bool TypeEquivalenceComparesStrongAndExternal => Year >= 2023;
 
+    /// <summary>⛔ WHETHER "THE SAME ... CLAUSES" INCLUDES THE ALIGNED CLAUSE (kb/Work PB7701): every rule that lists the clauses two
+    /// data descriptions shall have in common names ALIGNED from COBOL-2023 (type equivalence §2023:8.5.3.1, the method match
+    /// §2023:9.3.6, the interface conformance §2023:9.3.8.2.3 GR3 and GR6, and as "ALIGN" the BY REFERENCE argument §2023:14.8.2.3.2
+    /// and the returning item §2023:14.8.3.3). COBOL-2002 and COBOL-2014 have the clause and none of their lists names it
+    /// (§2002:8.5.3 p6, §2002:9.3.7.1.2 GR3 and GR6, §2002:14.7.1.2.1, §2002:14.7.2.2; §2014:8.5.3, §2014:9.3.6, §2014:9.3.8.1.2,
+    /// §2014:14.8.1.2.1, §2014:14.8.2.2), so two descriptions that differ only in it are the same there. Read by
+    /// <c>ActivationDescriptions</c> and <c>StrongTypeModel</c>, which build the two identities, never per site.</summary>
+    public bool ClauseIdentityComparesAligned => Year >= 2023;
+
     /// <summary>⛔ THE ONE HOME OF THE EXCESS ARM OF THE DIGIT CAPACITY: the descriptor a count of
     /// <paramref name="digits"/> digit positions earns when it passes <see cref="MaxDigits"/> — more than 31 is
     /// <see cref="Diagnostics.DiagnosticCatalog.DigitCapacityOver31"/> at every edition, 19–31 at COBOL-85 is

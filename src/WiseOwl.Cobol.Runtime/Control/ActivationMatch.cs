@@ -80,13 +80,12 @@ public static class ActivationMatch
         if (!string.Equals(argument.Category, formal.Category, StringComparison.Ordinal))
             return $"the argument ({argument}) and the formal parameter ({formal}) are not of the same class and "
                 + "category (ISO §2023:9.3.6 match rule 3 c))";
-        // 3 e) the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses
+        // 3 e) the same ALIGNED (from COBOL-2023), ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses
         // (3 e) 1./2. folded into the PICTURE identity, 3. the LOCALE), the ANY LENGTH item read as above.
         return ActivationClauses.SameClausesAtFormalLength(argument, formal)
             ? null
-            : $"the argument ({argument}) and the formal parameter ({formal}) are not described with the same ALIGNED, "
-              + "ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses (ISO §2023:9.3.6 "
-              + "match rule 3 e))" + ActivationClauses.ClauseDifference(argument, formal, clauses);
+            : $"the argument ({argument}) and the formal parameter ({formal}) are not described with the same "
+              + $"{clauses.InterfaceClauses} clauses (ISO §2023:9.3.6 match rule 3 e))" + ActivationClauses.ClauseDifference(argument, formal, clauses);
     }
 
     /// <summary>⛔ THE TYPED LANE'S RUN-TIME ANSWER TO A STATIC NON-MATCH (kb/Work PB7491): an INVOKE whose arguments conform to the method the

@@ -237,9 +237,9 @@ public static class ArgumentConformance
         // "If the formal parameter is of class pointer or an object reference described without the ACTIVE-CLASS phrase,
         // the conformance rules shall be the same as if a SET statement were performed in the activating runtime element
         // with the argument as the sending operand and the corresponding formal parameter as the receiving operand." The
-        // predefined NULL is the one value a SET sends there (§2023:14.9.39.3 Formats 5, 7, 8, 9); it is no MOVE operand.
+        // predefined NULL is the one value a SET sends there (MaySet's NULL arm); it is no MOVE operand.
         if (ActivationClauses.SetClass(formal) is { } setClass and not ActivationCategory.Index)
-            return argument.Shape is ActivationShape.PredefinedNull || ActivationClauses.MaySet(setClass, formal, argument) ? null
+            return ActivationClauses.MaySet(setClass, formal, argument) ? null
                 : $"the argument ({argument}) is not a valid sending operand of a SET into the formal parameter ({formal}) "
                   + $"(ISO {c.ByContent})";
         if (argument.Shape is ActivationShape.PredefinedNull)

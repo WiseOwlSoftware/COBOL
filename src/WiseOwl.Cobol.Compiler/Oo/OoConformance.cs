@@ -480,13 +480,15 @@ public static class OoConformance
     /// classes of restricted prototype pointers) and the identity conversion of a variable-length MOVE's corresponding
     /// elementary tables (<c>MoveBinder.ElementMovesOf</c>). There is no <c>DataItem</c> comparator beside it.
     /// A restricted program- or function-pointer is compared by the prototype its TO phrase names, by every asker.
+    /// These askers' rules list no clauses, so ALIGNED is compared at every edition
+    /// (<see cref="ActivationDescriptions.Of"/>'s <c>everyClause</c>); <see cref="InterfaceConformanceDifference"/>'s rules list them.
     /// Null when the two are the same description, else the difference with the two sides named
     /// by <paramref name="firstRole"/> and <paramref name="secondRole"/>.</summary>
     public static string? SignatureDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
     {
-        if (ActivationDescriptions.Of(first, classes: null, edition) is not { } a)
+        if (ActivationDescriptions.Of(first, classes: null, edition, everyClause: true) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
-        if (ActivationDescriptions.Of(second, classes: null, edition) is not { } b)
+        if (ActivationDescriptions.Of(second, classes: null, edition, everyClause: true) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
         return ActivationSignature.SignatureDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole);
     }

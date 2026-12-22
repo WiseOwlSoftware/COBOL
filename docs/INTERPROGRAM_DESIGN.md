@@ -988,7 +988,12 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   character-string. `PictureAnalyzer.Analyze` attaches `PicInfo.Clause` (`PictureClauseIdentity`) to every analyzed
   profile; the activation description's clause key carries it for every category (so `PIC A(5)` is not `PIC X(5)`), the §2023:8.5.3.1
   profile compare gets it through `PicInfo` record equality, and the non-PICTURE clauses ALIGNED / DYNAMIC LENGTH
-  are clauses of that key and of the `DescriptionClauses` predicate the §2023:8.5.3.1 compare reads. The LOCALE phrase compares the external identification AS
+  are clauses of that key and of the `DescriptionClauses` predicate the §2023:8.5.3.1 compare reads. ⛔ ALIGNED IS IN THESE LISTS FROM
+  COBOL-2023 ONLY: §2002:8.5.3, §2002:9.3.7.1.2, §2002:14.7.1.2.1 and §2002:14.7.2.2, and §2014:8.5.3, §2014:9.3.6, §2014:9.3.8.1.2,
+  §2014:14.8.1.2.1 and §2014:14.8.2.2, do not name it (`EditionInfo.ClauseIdentityComparesAligned`). It is therefore no text of the key but the
+  description's `ActivationDescription.Aligned` (`AlignedIdentity`): `NotCompared` in a description made at an edition whose lists
+  lack it, which agrees with any other, so a run-time crossing and one between two editions need no edition of their own. The rules
+  that ask for "the same data description" (a property's pair, a prototype and its definition) compare it at every edition. The LOCALE phrase compares the external identification AS
   WRITTEN (`LocaleSymbol.SameExternalIdentificationAs` — literal values ordinal, a word case-insensitively), never
   the L1-normalized tag that selects the locale at run time.
   ⛔ The same fact governs how a picture is EDITED across the boundary (§2023:12.3.7.4 GR14b): a formal
