@@ -178,13 +178,15 @@ internal sealed class RecordArea
     /// space character. If record-name-1 is specified implicitly or explicitly as national, a space is defined to be
     /// the national space character" — and not the area's category: an FD that carries a national record
     /// description AND an alphanumeric one writes each with its own space.</para></summary>
-    public string TrimRecordEnd(string image, bool national)
+    /// <param name="alphanumericSpace">The alphanumeric space character of <paramref name="image"/>: the native one, except for a record already in the
+    /// coded character set of a CODE-SET clause (<see cref="RecordFormat.MediumSpace"/>).</param>
+    public string TrimRecordEnd(string image, bool national, char alphanumericSpace = ' ')
     {
         // §2023:14.9.51.4 GR22: a DEPENDING-phrase file keeps the record at data-name-1's length — GR21's strip does not apply.
         if (LengthFromDepending) return image;
         // GR21's "spaces" are the alphanumeric SPACE CHARACTER only — <c>TrimEnd</c> would strip every Unicode White_Space
         // character too, so a trailing U+00A0 (a member of the line sequential character set, DOC-A.1-115) would vanish.
-        if (!national) return image.TrimEnd(' ');
+        if (!national) return image.TrimEnd(alphanumericSpace);
         int n = image.Length & ~1;                                  // whole national positions only
         while (n >= 2 && image[n - 2] == '\0' && image[n - 1] == ' ') n -= 2;
         return image[..n];
