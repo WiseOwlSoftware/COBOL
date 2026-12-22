@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-5.4-3",
+ "rule-digest": "c2c2961fbdaa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#PositionUse",
+ "test-ref": "conformance:cases/5@2002-Description-techniques/2002-GR-5_4-3-2",
+ "notes": "§2002:5.4 GR3b with §2002:8.4.1.2.3 GR1b. The arithmetic-expression subscript is accepted when integral (B) and sets EC-BOUND-SUBSCRIPT otherwise; the run unit ends fatally after B, so only B is displayed."
+}

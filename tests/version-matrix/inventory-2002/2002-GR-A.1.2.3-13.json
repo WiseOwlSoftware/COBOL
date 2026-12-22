@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-13",
+ "rule-digest": "a9bc47a34626",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#AcceptMessageCount",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-13-2",
+ "notes": "§2002:A.1.2.3 GR13: a queue the MCS does not know leaves status key 20 after ACCEPT MESSAGE COUNT. The message control system is implementor-defined, so the program writes the definition file it needs (mcs.json in the run directory) itself; the displayed lines depend on the rule."
+}

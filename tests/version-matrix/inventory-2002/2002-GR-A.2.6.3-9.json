@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-9",
+ "rule-digest": "e4ad8b5cd452",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControl.cs#MessageControl.IndicatorOf; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Send",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-9-2",
+ "notes": "§2002:A.2.6.3 GR9 with Table A.1 row 60 and Table A.3: an indicator value other than 1, 2 or 3 acts as 0 (indicator 7 with FROM: count 0); with no FROM and indicator 7 the status is 60 and nothing is sent; indicator 2 completes the message; a lone EMI with no FROM transmits the indicator and completes a message (count 2). The cited case never reaches SEND. MessageControl.IndicatorOf maps only 1 to 3; Send answers 60 when the indicator is none and FROM is absent."
+}

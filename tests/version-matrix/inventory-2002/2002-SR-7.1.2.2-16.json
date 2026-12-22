@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-7.1.2.2-16",
+ "rule-digest": "5769f9c02112",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
+ "test-ref": "conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-SR-7_1_2_2-16-2",
+ "notes": "§2002:7.1.2.2 SR16 (literal as partial-word in COPY REPLACING LEADING). Refusal draft: LEADING ==\"PFX-\"== is refused COBOL2572 at the COPY line; the same program with ==PFX-== (control) compiles and runs. The BY-side literal form is refused the same way (draft lit2). ScreenOperandPair refuses a literal in either partial-word operand. The cited positive case never reached the rule."
+}

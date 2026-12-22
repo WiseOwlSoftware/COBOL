@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2-p8",
+ "rule-digest": "adc081d215b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#MarginR",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-SR-6_2-p8-2",
+ "notes": "§2002:6.2 p8 (text beyond margin R). Statements written past position 72 are not executed: only A and B are displayed; a compiler reading past margin R would also display the junk."
+}

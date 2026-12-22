@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-C.2.1-T1.19",
+ "rule-digest": "fe31c1b68d7c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.C2002Letters",
+ "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_19-2",
+ "notes": "§2002:C.2.1 Table 1 row 19 (Georgian) with §2002:8.1.2.1 GR4a: the range ends U+10A0, U+10C5, U+10D0, U+10F6 are extended letters, each a distinct name X<c>Y (2002 Annex D holds no Georgian pair, so no two fold together). The cited case uses ASCII names only. C2002Letters holds every range of the row (checked against the spec table)."
+}

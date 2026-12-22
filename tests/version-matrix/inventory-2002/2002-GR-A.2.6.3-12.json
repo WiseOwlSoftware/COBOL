@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-12",
+ "rule-digest": "5988c3959c7e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.ScreenSendAdvancing; src/WiseOwl.Cobol.Runtime/Communication/McsStore.cs#McsStore.Transmit",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-12-2",
+ "notes": "§2002:A.2.6.3 GR12: ADVANCING is ignored for a device without vertical positioning. SEND ... AFTER ADVANCING 3 LINES and BEFORE ADVANCING PAGE leave DEV.out as three consecutive messages with no blank line or page mark (devices have no vertical positioning: docs/conformance/3.3, 2002-DOC-B.3-22). The cited case never shows the device. ScreenSendAdvancing accepts the phrase; McsStore.Transmit writes no positioning."
+}

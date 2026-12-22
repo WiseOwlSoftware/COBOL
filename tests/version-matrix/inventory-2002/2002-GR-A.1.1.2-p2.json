@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.1.2-p2",
+ "rule-digest": "3c76ba07aa69",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#BindEntry",
+ "test-ref": "conformance:cases/A.1.1@2002-Communication-section/2002-GR-A_1_1_2-p2-2",
+ "notes": "§2002:A.1.1.2 p2 (CD record descriptions are ordinary hierarchical data descriptions). Subordinate groups, FILLER and OCCURS in an 87-position CD record are bound and addressable: ABC, 42 and XY are stored and read back."
+}

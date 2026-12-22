@@ -1,0 +1,22 @@
+      *>--- conformance-case
+      *> id: 2002-GR-C_2_1-T1_24-2
+      *> rules: [2002-GR-C.2.1-T1.24]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:C.2.1 Table 1 row 24 (?). An output test: the program
+      *> must translate and run at 2002 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from
+      *> written and run by inventory-2002 w4 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HANGUL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X가Y PIC 9 VALUE 0.
+       01 X힣Y PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+           DISPLAY X가Y.
+           DISPLAY X힣Y.
+           STOP RUN.

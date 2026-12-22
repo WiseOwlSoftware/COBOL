@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-D.2.1-1",
+ "rule-digest": "7c57830f1610",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/CobolNames.Table.cs#CobolNames.D2002Mappings",
+ "test-ref": "conformance:cases/D.2@2002-Rules/2002-GR-D_2_1-1-2",
+ "notes": "§2002:D.2.1 GR1 with §2002:8.1.2.1 GR4c: Latin pairs 00C4/00E4, 0100/0101, 01FA/01FB, 1E00/1E01, 1EA0/1EA1 each fold, so a name declared in capitals is referenced in lowercase. The cited case uses basic letters only. CobolNames.D2002Mappings carries the Latin pairs. The pair (0130,0069) is not applied: GR4c folds to the corresponding lowercase extended letter, and docs/conformance/7/DOC-A.1-20.md records the owner decision."
+}

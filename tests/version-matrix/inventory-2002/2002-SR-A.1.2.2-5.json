@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.1.2.2-5",
+ "rule-digest": "547a8a9f8b7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#CheckRecords",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-5-2",
+ "notes": "§2002:A.1.2.2 SR5 (VALUE only in the first record). Refusal draft: COBOL6169 at REC-2 of an input CD; the control with VALUE on the first record compiles and runs."
+}

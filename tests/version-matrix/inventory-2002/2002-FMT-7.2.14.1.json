@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-7.2.14.1",
+ "rule-digest": "78aff1530e4a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#LeapSecondDirectiveProcessor",
+ "test-ref": "conformance:cases/7.2.14@2002-LEAP-SECOND-directive/2002-FMT-7_2_14_1-2",
+ "notes": "§2002:7.2.14.1 (LEAP-SECOND directive format). Refusal draft COBOL1911 at >>LEAP-SECOND MAYBE; the control with ON runs and prints OK. The bare form >>LEAP-SECOND (ON not underlined, so implied) is also accepted (draft leap-fmt-bare). The placed 2002-FMT-7_2_14_1 case only accepts ON and OFF."
+}

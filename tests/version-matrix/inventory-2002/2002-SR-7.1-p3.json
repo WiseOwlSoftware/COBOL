@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-7.1-p3",
+ "rule-digest": "84bf4612b88e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-SR-7_1-p3-2",
+ "notes": "§2002:7.1 p3 (REPLACE checked after the COPY replacing phrase). The program prints R-OK only if the REPLACE statement created by COPY REPLACING is recognized and then applied; a compiler that checks REPLACE syntax before COPY replacing would not. ApplyReplaceStatements runs after the copy expansion. The citing case passes with a REPLACE valid unreplaced."
+}

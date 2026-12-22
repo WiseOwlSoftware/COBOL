@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-10.2-1",
+ "rule-digest": "6711bbeed912",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_2-1-2",
+ "notes": "§2002:10.2 SR1 (item 1 of the ordered list of divisions: identification division first). Refusal draft COBOL0001 at the leading ENVIRONMENT DIVISION; the control with the divisions in order runs. The grammar admits the divisions only in the listed order."
+}

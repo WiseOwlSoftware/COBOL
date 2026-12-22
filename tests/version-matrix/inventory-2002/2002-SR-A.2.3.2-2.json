@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.2.3.2-2",
+ "rule-digest": "817cf2c6973a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#BindPath",
+ "test-ref": "conformance:cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-2-2",
+ "notes": "§2002:A.2.3.2 SR2: the cd-name of the ENABLE format must be a CD of the format the phrase names. ENABLE I-O TERMINAL naming an input CD is refused COBOL6170 at --std 2002 quoting SR2; the control names the CD of the right format and runs. The cited case is only the legal form behind a flag. ResolveCommunicationCd (BindPath) refuses a cd-name of the wrong format."
+}

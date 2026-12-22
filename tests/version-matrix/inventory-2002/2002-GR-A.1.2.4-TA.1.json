@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.4-TA.1",
+ "rule-digest": "575852a4aac9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/CommunicationArea.cs#CommunicationArea.SetStatus",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_4-TA_1-2",
+ "notes": "§2002:A.1.2.4 Table A.1 rows 60 and 70 with §2002:A.1.2.5 Table A.2: SEND with no indicator and text length 0 gives status 60; PURGE with no portion gives 70 and error key 4; SEND gives 00. Existing 2002 cases show 00, 10, 15, 20, 30, 50, 80; none shows 60 or 70. CommunicationArea.SetStatus stores the key. 9x is implementor-defined and not shown."
+}

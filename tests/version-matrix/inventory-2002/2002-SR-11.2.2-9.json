@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-11.2.2-9",
+ "rule-digest": "e180fb74a81e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Expand",
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-SR-11_2_2-9-2",
+ "notes": "§2002:11.2.2 SR9 (parameter-name declared in the class repository). Refusal draft COBOL2239 at CLASS-ID. Box USING Elem with no repository entry for Elem; the control (Elem in the repository) compiles and runs. The citing case 2002-SR-11_2_2-9 is only the conforming form. OoExpansion.Expand checks each USING parameter against the repository."
+}
