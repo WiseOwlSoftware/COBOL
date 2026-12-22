@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.23.1-p2",
  "rule-digest": "2cddacd77171",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15.23-DATE-TO-YYYYMMDD-function/FMT-15_23_2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.23.1 p2: the case passes the function to MOD, refused for a numeric function (§2023:8.4.3.2.3 SR11, COBOL1627).",
  "facility": "function:DATE-TO-YYYYMMDD"
 }

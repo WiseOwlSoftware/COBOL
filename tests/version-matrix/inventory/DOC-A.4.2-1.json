@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.2-1",
  "rule-digest": "e7310a9407f5",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportAcceptScreen",
+ "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-exception",
+ "editions": "2014,2023",
+ "notes": "Screen handling is not claimed (docs/conformance/5/A.4.2.md); §2023:A.4.1 admits an optional element's syntax only when claimed. COBOL1707 names screen format 3 (bare, positioned, exception phrases).",
  "enumerates": "none"
 }

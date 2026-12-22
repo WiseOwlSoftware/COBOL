@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.14-10",
  "rule-digest": "d27961a5db97",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.14; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution.Advise",
+ "test-ref": "conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default; conformance:cases/14.9.49-USE/pb7243-validate-first-condition-when; conformance:cases/13.18.64-VARYING/pb5577-validate-varying-default-noninteger; conformance:cases/A.4.14-VALIDATE/ec_validate_names_every_position",
+ "editions": "2014,2023",
+ "notes": "Claimed. The three cases: conditions that arise and select USE or WHEN. The every-position program: the EC-VALIDATE names in RAISE, WHEN, GOBACK RAISING, EXIT PROGRAM RAISING, USE and TURN. The procedure division header position cannot hold the name: §2023:14.2.2 SR7 (COBOL0858), covered by SR-14.2.2-7.",
  "enumerates": "none"
 }

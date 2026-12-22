@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.21.1-p2",
  "rule-digest": "327acfafb145",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15.53-LOCALE-TIME-function/AR-15_53_3-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.21.1 p2: the case moves FUNCTION CURRENT-DATE to PIC X(21); a national function is refused there (COBOL0819).",
  "facility": "function:CURRENT-DATE"
 }

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-tan-two-arguments
-      *> rules: [FMT-15.89.2, AR-15.3-p1]
+      *> rules: [FMT-15.89.2, AR-15.3-p1, RV-15.6-T21.83]
       *> source-format: fixed
       *> portable: unverified
       *>---

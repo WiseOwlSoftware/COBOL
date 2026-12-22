@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.7-4",
  "rule-digest": "1e9eb5ca958b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.7; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapLockMode; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadSetsRecordLock",
+ "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1_read_lock_mode_governs",
+ "editions": "2014,2023",
+ "notes": "Claimed; LOCK MODE IS AUTOMATIC makes the plain READ of the second connector 51; without the clause it is 00.",
  "enumerates": "none"
 }
