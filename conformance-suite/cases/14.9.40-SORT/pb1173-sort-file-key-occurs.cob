@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1173-sort-file-key-occurs
-*> rules: [SR-14.9.40.3-6]
+*> rules: [SR-14.9.40.3-6,
+*>    2002-SR-14.8.36.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

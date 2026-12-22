@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1270_report_or_page_upper_limit
-*> rules: [GR-13.18.57.4-7]
+*> rules: [GR-13.18.57.4-7,
+*>    2002-GR-13.16.55.3-7]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified
