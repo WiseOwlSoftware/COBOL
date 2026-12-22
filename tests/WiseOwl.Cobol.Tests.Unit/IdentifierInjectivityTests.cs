@@ -79,13 +79,19 @@ public sealed class IdentifierInjectivityTests
 
     /// <summary>The standard class BASE's factory is a runtime type, so the convention and the runtime's class name are
     /// one contract: the emitted <c>FACTORY OF BASE</c> type and every BASE-derived factory's base type
-    /// are the name <see cref="NamingConvention.FactoryClassName"/> gives the class-name BASE.</summary>
+    /// are the name <see cref="NamingConvention.FactoryClassName"/> gives the class-name BASE. The compiler names BASE's four types
+    /// by names no class or interface of a group takes (kb/Work PB7686).</summary>
     [Fact]
     public void TheRuntimeBaseFactory_IsTheConventionsNameForBase()
     {
-        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.__FACTORY_BASE).Name, OoStandardClasses.BaseFactoryClrName);
-        Assert.Equal(OoStandardClasses.BaseFactoryClrName,
+        Assert.Equal(OoStandardClasses.BaseClrName, "global::" + typeof(WiseOwl.Cobol.Runtime.BASE).FullName);
+        Assert.Equal("global::" + typeof(WiseOwl.Cobol.Runtime.__FACTORY_BASE).FullName, OoStandardClasses.BaseFactoryClrName);
+        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.__FACTORY_BASE).Name,
             ObjectRefDescriptor.ActiveClass(OoStandardClasses.BaseName, factory: true).ClrTypeName);
+        Assert.Equal(OoStandardClasses.BaseInterfaceClrName, typeof(WiseOwl.Cobol.Runtime.IBaseInterface).Name);
+        Assert.Equal(OoStandardClasses.BaseFactoryInterfaceClrName, typeof(WiseOwl.Cobol.Runtime.IBaseFactoryInterface).Name);
+        foreach (string name in new[] { OoStandardClasses.BaseInterfaceClrName, OoStandardClasses.BaseFactoryInterfaceClrName })
+            Assert.NotEqual(name, DataItem.WordIdentifier(name));
     }
 
     /// <summary>Annex A.1 item 121 (docs/CONFORMANCE.md DOC-A.1-121; ISO §2023:11.7.4 GR1a, "the name is

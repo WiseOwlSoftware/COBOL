@@ -107,8 +107,8 @@
     statement takes the activation site a RESUME needs (§2023:14.9.33.4 GR2 a)): an input-output statement on the file
     (`StatementValidation.ScreenEvaluatedClauseOccurrences`), a GENERATE or TERMINATE of the report, and a reference under or over the
     occurs-depending table (`ReferenceResolver`, `DataBinder.EvaluatedOdoItems`). An exception condition the evaluation raises is raised
-    in that statement. Not yet built: a contained program's reference to a GLOBAL file or table whose clause holds such a subscript is
-    refused with COBOL0899 (kb/Work PB7670).
+    in that statement. A contained program's reference to a GLOBAL file or table evaluates the subscript in the member of the program that
+    declares the clause, called on that program's instance (`GlobalClauseOccurrences`, kb/Work PB7670).
   Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
   `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ResolveClauseOccurrence` (the positions of a subscript of any form,
   `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`,

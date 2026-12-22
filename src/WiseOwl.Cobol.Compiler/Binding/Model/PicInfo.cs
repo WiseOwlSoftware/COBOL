@@ -1062,6 +1062,11 @@ public sealed record PicInfo(
     /// drives the <c>f</c> literal suffix and the <c>(float)</c> store cast; every other float usage is double.</summary>
     public bool IsSingle => Usage is Usage.Float or Usage.FloatShort or Usage.FloatBinary32;
 
+    /// <summary>The digits a floating-point item has when a MOVE rule counts "the number of digits in the receiving operand" (§2002:14.8.24.3 GR4b.3.b): the
+    /// longest decimal integer of which every value is held exactly, 7 digits in a binary32 item (its integers are exact to 2^24) and 15 in a binary64 one
+    /// (to 2^53). The description gives none, so this is the implementation's determination (docs/conformance/3.10).</summary>
+    public int FloatIntegerDigits => IsSingle ? 7 : 15;
+
     /// <summary>A numeric item held as an IEEE BINARY float: binary32 when <see cref="IsSingle"/> (COMP-1 / FLOAT-SHORT /
     /// FLOAT-BINARY-32), else binary64 (COMP-2 / FLOAT-LONG / FLOAT-BINARY-64, and FLOAT-EXTENDED, whose representation
     /// "is implementor-defined", §2023:13.18.60.4 GR21, and has no .NET quad). FLOAT-BINARY-128 is processor-dependent non-support (rejected at ParseUsage, COBOL1564)

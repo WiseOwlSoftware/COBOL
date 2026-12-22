@@ -197,11 +197,8 @@ performVaryingAfter
 // `statementBlock*` restored the zero case and `IF X = 1 END-IF` compiled to an empty C# block in silence.
 // The ELSE arm is the same rule: the bracket encloses `ELSE statement-2` as a UNIT, so writing ELSE obliges
 // statement-2. Pinned by RequiredImperativeStatementDriftTests (no `statementBlock*` may reappear in any .g4).
-// ⚠ DETERMINATION (kb/Work PB396, owner-overturnable): the two formats stay ONE rule, so `END_IF?` also admits
-// `IF X = 1 NEXT SENTENCE END-IF` — a Format-2 body under a Format-1 terminator that no single printed format
-// shows. It is ACCEPTED, unchanged, and behaves per §2023:14.9.19.4 GR4: the combination is a cross-format latitude
-// question, not the cardinality slip this rule fixes, and rejecting it would newly refuse source that eight
-// editions of this compiler have compiled. Recorded rather than silently inherited from the quantifier.
+// The two formats are ONE rule, so `END_IF?` also parses `IF X = 1 NEXT SENTENCE END-IF`, which neither format prints (and
+// which §1985:VI.6.16.3 SR3 forbids): VersionConformancePass.VisitIfStatement refuses it at every edition (COBOL7486).
 ifStatement
     : IF condition THEN?
       statementBlock

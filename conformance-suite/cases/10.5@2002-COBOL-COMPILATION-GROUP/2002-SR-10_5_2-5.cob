@@ -8,7 +8,9 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995). The definition of
+      *> ADDTWO has the prototype's DECIMAL-POINT clause, which is part
+      *> of the signature SR2 requires to be the same (§2002:8.13).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ADDTWO IS PROTOTYPE.
        ENVIRONMENT DIVISION.
@@ -43,6 +45,10 @@
        END PROGRAM MAINPROG.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ADDTWO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           DECIMAL-POINT IS COMMA.
        DATA DIVISION.
        LINKAGE SECTION.
        01 A PIC 9(3).

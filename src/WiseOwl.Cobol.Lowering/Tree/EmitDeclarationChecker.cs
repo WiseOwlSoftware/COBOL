@@ -267,7 +267,8 @@ internal static class EmitDeclarationChecker
             if (!types.TryGetValue(m.QualifiedName, out var decl)) return new(false, null);
             bool Matches(string name, IEnumerable<EmitType> parameters) => name == method.Name
                 && parameters.Select(t => EmitTypeText.Format(t, TypeTextParts.Dump)).SequenceEqual(method.ParameterTypes.Select(t => EmitTypeText.Format(t, TypeTextParts.Dump)));
-            if (decl.Methods.FirstOrDefault(x => Matches(x.Name, x.Parameters.Select(p => p.SignatureType))) is { } declared)
+            // an explicit implementation is its interface's member (D16), never the slot of the same name beside it
+            if (decl.Methods.FirstOrDefault(x => x.ExplicitInterface is null && Matches(x.Name, x.Parameters.Select(p => p.SignatureType))) is { } declared)
                 return new(true, declared.Slot is MethodSlot.Virtual or MethodSlot.Override ? declared.Visibility : null);
             if (decl.Properties.FirstOrDefault(x => Matches(x.GetterName, [])) is { } property)
                 return new(true, property.Slot is MethodSlot.Virtual or MethodSlot.Override ? property.Visibility : null);
@@ -805,6 +806,23 @@ internal static class EmitDeclarationChecker
             // the interfaces this type implements: the listed ones and everything they inherit
             if (type.Kind == TypeDeclKind.Interface) return;   // an interface states a contract, and implements none of it (D21)
             var closure = new Dictionary<string, ImmutableArray<InterfaceMember>>(StringComparer.Ordinal);
+            // those a listed interface of the module inherits (an INTERFACE-ID that INHERITS FROM BaseInterface, §2023:16.2): the type may implement their members explicitly (D16).
+            // D17 does not ask for them: a carried class's interface inherits one that the class's runtime base class implements.
+            var throughModule = new Dictionary<string, ImmutableArray<InterfaceMember>>(StringComparer.Ordinal);
+            var walked = new HashSet<string>(StringComparer.Ordinal);
+            void Walk(ModuleType face)
+            {
+                if (!walked.Add(face.QualifiedName) || !types.TryGetValue(face.QualifiedName, out var d)) return;
+                foreach (var inherited in d.Interfaces)
+                    if (inherited is ModuleType m) Walk(m);
+                    else if (inherited is RuntimeType r && RuntimeInterfaceMembers.Declared(r.Type) is { } own)
+                    {
+                        throughModule[RuntimeInterfaceMembers.Key(r.Type)] = own;
+                        foreach (string key in RuntimeInterfaceMembers.Bases(r.Type) ?? [])
+                            if (RuntimeInterfaceMembers.DeclaredByKey(key) is { } above) throughModule[key] = above;
+                    }
+            }
+            foreach (var face in type.Interfaces.OfType<ModuleType>()) Walk(face);
             foreach (var listed in type.Interfaces.OfType<RuntimeType>())
             {
                 if (RuntimeInterfaceMembers.Bases(listed.Type) is not { } bases || RuntimeInterfaceMembers.Declared(listed.Type) is not { } own)
@@ -824,7 +842,7 @@ internal static class EmitDeclarationChecker
                 string key = RuntimeInterfaceMembers.Key(via.Type), where = At(via.Type.Name + "." + name);
                 if (isStatic) Report(node, where, $"D16: the explicit implementation of {key}.{name} is static");
                 if (visibility != Visibility.Private) Report(node, where, $"D16: the explicit implementation of {key}.{name} has an access of its own");
-                if (!closure.TryGetValue(key, out var members))
+                if (!closure.TryGetValue(key, out var members) && !throughModule.TryGetValue(key, out members))
                 {
                     Report(node, where, $"D16: the type implements {key}.{name} explicitly but neither lists {key} nor lists an interface that inherits it");
                     return;

@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </list>
 /// What is compared is the information the clause lists that decides what a caller compiled against: the parameters and the returning
 /// item of a program, a function and each method, by the ONE signature comparison (<see cref="PrototypeSignatures.FirstDifference"/>), the
-/// RAISING phrases, and a class's or an interface's FINAL phrase, superclasses, interfaces and methods (its object properties are
+/// unit's other signature facts (<see cref="UnitSignatureFacts"/>), each method's RAISING phrase, and a class's or an interface's FINAL phrase, superclasses, interfaces and methods (its object properties are
 /// methods: their accessors). An expansion's own staleness is <see cref="ExpansionPlacementPass"/>'s.
 /// <para>A difference is REPO-9, a WARNING: a signature change is a normal event, this compilation is the update, and §2023:10.6.2
 /// SR2 / SR3's "shall" is scoped to one compilation group. The cost is one prefetched read of the previous output when it
@@ -83,9 +83,9 @@ internal static class RepositoryCheck
         }
     }
 
-    /// <summary>The units of the group the check compares. A class or an interface, and a RAISING phrase, is read through the record the
+    /// <summary>The units of the group the check compares. A class or an interface is read through the record the
     /// group would publish (<see cref="RepositoryCodec"/>), which is never written over a tree the binder refused: a group with an error
-    /// compares the signatures of its programs and functions only.</summary>
+    /// compares its programs and functions only, without their RAISING phrases.</summary>
     private static IEnumerable<Subject> Subjects(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, OoClassTable table,
         SourceMap sources, BindSession session)
     {
@@ -94,7 +94,7 @@ internal static class RepositoryCheck
             yield return new Subject(unit.IsFunction ? RepositoryFamily.Function : RepositoryFamily.Program, unit.ExternalizedName,
                 $"the {(unit.IsFunction ? "function" : "program")}{(unit.IsPrototype ? " prototype" : "")} {unit.WrittenName}", sources.NameOf(unit),
                 (record, decoded) => PrototypeSignatures.FirstDifference(session.Binders.SignatureOf(unit), decoded.Signature)
-                    ?? (encodes && RaisingDiffers(RepositoryCodec.Of(unit, session.Binders.Of(unit).Data).Raising, record.Raising) ? "the RAISING phrase" : null));
+                    ?? UnitSignatureFacts.FirstDifference(RepositoryCodec.SignatureFactsOf(unit, session.Binders.Of(unit).Data), UnitSignatureFacts.Of(record), raising: encodes));
         if (!encodes) yield break;
         foreach (var cls in classes.Where(c => sources.ExpansionOf(c.Symbol) is null))
             yield return OfRecord(RepositoryFamily.Class, "class", cls.Symbol.Name, cls.Symbol.ExternalizedName, sources.Of(cls.Symbol).classIdParagraph(),
@@ -114,6 +114,7 @@ internal static class RepositoryCheck
     {
         var (a, b) = (mine.Class!, theirs.Class!);
         if (a.Final != b.Final) return "the FINAL phrase";
+        if (UnitSignatureFacts.FirstDifference(UnitSignatureFacts.Of(mine), UnitSignatureFacts.Of(theirs)) is { } fact) return fact;
         if (!a.Superclasses.Select(CobolNames.Fold).SequenceEqual(b.Superclasses.Select(CobolNames.Fold))) return "the superclasses";
         if (!SameNames(a.Implements, b.Implements))
             return mine.Kind is RepositoryUnitKind.Interface ? "the inherited interfaces" : "the interfaces the object implements";
@@ -128,7 +129,7 @@ internal static class RepositoryCheck
             if (left.Count != right.Count) return $"the presence of {what}";
             foreach (var (m, n) in left.Zip(right))
                 if ((m.Record.Final != n.Record.Final ? "the FINAL phrase" : PrototypeSignatures.FirstDifference(m.Signature, n.Signature)
-                        ?? (RaisingDiffers(m.Record.Raising, n.Record.Raising) ? "the RAISING phrase" : null)) is { } difference)
+                        ?? (UnitSignatureFacts.RaisingDiffers(m.Record.Raising, n.Record.Raising) ? "the RAISING phrase" : null)) is { } difference)
                     return $"{difference} of {what}";
         }
         return null;
@@ -145,14 +146,6 @@ internal static class RepositoryCheck
             _ => "method ",
         } + $"\"{m.ExternalizedName}\"";
     }
-
-    /// <summary>Whether two RAISING phrases name different exceptions (§2023:8.13: "the exceptions that may be raised by the runtime
-    /// element"). The order they are written in says nothing.</summary>
-    private static bool RaisingDiffers(IEnumerable<RaisingRecord> mine, IEnumerable<RaisingRecord> theirs) =>
-        !Folded(mine).SetEquals(Folded(theirs));
-
-    private static HashSet<RaisingRecord> Folded(IEnumerable<RaisingRecord> raising) =>
-        [.. raising.Select(r => r with { Identity = CobolNames.Fold(r.Identity) })];
 
     /// <summary>The kind of unit an index row or a record describes, a definition and its prototype alike, or null for a kind the check
     /// does not compare: an expansion and a parameterized definition (§10.5).</summary>

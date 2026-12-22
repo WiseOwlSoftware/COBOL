@@ -311,14 +311,7 @@ public sealed class ReferenceResolver
             // a RESUME lands after (§2023:14.9.33.4 GR2 a); StatementBinder.BindClauseOccurrences).
             if (report && Site is not null && answer.Place is { } place)
             {
-                // A containing program's GLOBAL table evaluates the steps in a member of ITS class, which this program's class cannot call.
-                if (_data.ContainerTableEvaluatedAtReference(place.Item) is { } table)
-                {
-                    _data.ReportContainedEvaluatedSubscript($"'{WrittenSource.Of(dref)}'", $"the occurs-depending table '{table.DisplayNameOrMember}'",
-                        "data item");
-                    return RefResolution.Refused(WrittenSource.Of(dref));
-                }
-                if (_data.EvaluatedOdoItems.Contains(place.Item))
+                if (_data.EvaluatedOdoItems.Contains(place.Item) || _data.IsUnderContainerTableEvaluatedAtReference(place.Item))
                     _data.Procedure.OperandEvaluations.Advance(_data.Procedure.OperandEvaluations.Current + 1);
             }
             return answer;

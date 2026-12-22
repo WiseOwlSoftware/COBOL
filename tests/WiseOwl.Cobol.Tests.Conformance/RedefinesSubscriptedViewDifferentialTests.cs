@@ -88,13 +88,11 @@ public sealed class RedefinesSubscriptedViewDifferentialTests
     /// <summary>NEXT SENTENCE transfers to the implicit CONTINUE after the current sentence's period. BOTH cases
     /// write it in the THEN phrase, so the rule under test is §2023:14.9.19.4 GR4 twice: the first executes it (the
     /// statement that trails the IF in the SAME sentence is skipped and the FOLLOWING sentence runs — the IF is
-    /// closed by END-IF, because NEXT SENTENCE followed by a statement inside one THEN phrase matches neither
-    /// §2023:14.9.19.2 format and is refused, COBOL2269; END-IF over a Format-2 body is the
-    /// DESIGN-frontend-grammar §3.11 determination), and in the second the condition is FALSE, so GR5 ignores the THEN phrase and the ELSE arm
+    /// nested in one closed by END-IF, because an IF that has NEXT SENTENCE has no END-IF of its own, §2023:14.9.19.2,
+    /// COBOL7486), and in the second the condition is FALSE, so GR5 ignores the THEN phrase and the ELSE arm
     /// runs. The IF branches are both exercised; the NEXT SENTENCE PLACEMENT is one arm, and the other —
     /// NEXT SENTENCE in an ELSE phrase, §2023:14.9.19.4 GR6 — is measured by the spec-derived golden
-    /// conformance-suite/cases/14.9.19-IF/pb414_next_sentence_last_sentence_inline.cob. Compiled at COBOL-2002:
-    /// at COBOL-85 an IF with END-IF may not have the NEXT SENTENCE phrase (§1985:VI.6.16.3 SR3, COBOL7486).</summary>
+    /// conformance-suite/cases/14.9.19-IF/pb414_next_sentence_last_sentence_inline.cob. Compiled at COBOL-2002.</summary>
     [Fact]
     public void NextSentence_SkipsTrailOfOwnSentence()
         => DifferentialGolden.Assert(edition: 2002, source: """
@@ -105,7 +103,11 @@ public sealed class RedefinesSubscriptedViewDifferentialTests
             01 W PIC 9 VALUE 1.
             PROCEDURE DIVISION.
             MAIN-PARA.
-                IF W = 1 NEXT SENTENCE END-IF
+                IF W = 1
+                    IF W = 1 NEXT SENTENCE ELSE DISPLAY "INNER-ELSE"
+                ELSE
+                    DISPLAY "OUTER-ELSE"
+                END-IF
                     DISPLAY "TRUE-TAIL".
                 DISPLAY "SENTENCE-2".
                 MOVE 2 TO W.

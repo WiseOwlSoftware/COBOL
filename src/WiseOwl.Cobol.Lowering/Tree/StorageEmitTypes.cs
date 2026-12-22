@@ -42,7 +42,16 @@ internal static class CarrierTypes
     {
         StandardClass.Base => RuntimeRefs.Types.BASE,
         StandardClass.BaseFactory => RuntimeRefs.Types.__FACTORY_BASE,
-        _ => cls.TypeName == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject : new ModuleType(cls.TypeName),
+        _ => cls.TypeName == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject : OfInterface(cls.TypeName),
+    };
+
+    /// <summary>The tree type an interface's emitted name <paramref name="clrName"/> names: one of the standard class BASE's two interfaces (§2023:16.2) is the runtime's,
+    /// whose name no emitted type has (<see cref="OoStandardClasses.BaseInterfaceClrName"/>); every other is a type of the module or an imported one it names.</summary>
+    public static EmitType OfInterface(string clrName) => clrName switch
+    {
+        OoStandardClasses.BaseInterfaceClrName => RuntimeRefs.Types.IBaseInterface,
+        OoStandardClasses.BaseFactoryInterfaceClrName => RuntimeRefs.Types.IBaseFactoryInterface,
+        _ => new ModuleType(clrName),
     };
 }
 

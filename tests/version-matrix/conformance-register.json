@@ -2589,7 +2589,8 @@
   "D-VARYING-COUNTERS",
   "D-VGB",
   "D-WRITE-NO-END-OF-PAGE",
-  "D-WRT1"
+  "D-WRT1",
+  "D-ZERO-RECORD-NAME"
  ],
  "derivations": [
   {

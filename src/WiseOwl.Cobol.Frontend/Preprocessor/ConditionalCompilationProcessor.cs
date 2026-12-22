@@ -617,9 +617,16 @@ public static partial class ConditionalCompilationProcessor
                         }
                         // A recognized ISO §2023:7.3 directive with no downstream stage: CONSUME it (the program
                         // compiles with the default behaviour) — the roster is the construct catalogue rows, never a
-                        // hand-kept name set. An UNRECOGNIZED >> word is left in place when
-                        // emitting so it surfaces downstream (catching typos like >>IFF).
-                        else emit = CompilerDirectiveCatalog.IsDirective(keyword) ? "" : line;
+                        // hand-kept name set. A >> word that is no directive's (a typo like >>IFF, or >>IMP,
+                        // which this implementor defines no directive for) is refused here and the line consumed.
+                        // COBOL-85 has no directives: there a line that begins with >> is program text (§1985:III.2 GRL4.3),
+                        // which a REPLACE statement may match, so it stays.
+                        else if (!_edition.HasCompilerDirectives && !CompilerDirectiveCatalog.IsDirective(keyword)) emit = line;
+                        else
+                        {
+                            if (!CompilerDirectiveCatalog.IsDirective(keyword)) _diag.UnknownDirective(keyword);
+                            emit = "";
+                        }
                         break;
                 }
                 _encounters.Add(new StateEncounter(_renderBase + output.Count, changesState));
@@ -1134,7 +1141,7 @@ public static partial class ConditionalCompilationProcessor
     /// <summary>The upper-cased directive keyword and its operand, through the ONE compiler-directive line parse
     /// (<see cref="CompilerDirectiveLine"/>) — which is also what removes a §2023:7.3.3 SR3/SR4 trailing
     /// inline comment, so <c>&gt;&gt;IF X *&gt; why</c> reaches the evaluator as <c>X</c>. A line that is not a
-    /// directive (a bare <c>&gt;&gt;</c>) yields an empty keyword and falls through to the unrecognized arm.</summary>
+    /// directive (a bare <c>&gt;&gt;</c>) yields an empty keyword, which is no directive's.</summary>
     private static (string keyword, string rest) SplitDirective(string trimmed) =>
         CompilerDirectiveLine.TryParse(trimmed, out var d) ? (d.Word, d.Operand) : ("", "");
 
@@ -1318,6 +1325,15 @@ public static partial class ConditionalCompilationProcessor
         ///.</summary>
         public void Structure(string message) =>
             Emit(Editions.Diagnostics.DiagnosticCatalog.DirectiveStructureViolation.Code, message);
+
+        /// <summary>COBOL9509 — the word after the compiler directive indicator is no directive's; empty when there is none.</summary>
+        public void UnknownDirective(string word) =>
+            Emit(Editions.Diagnostics.DiagnosticCatalog.UnknownCompilerDirective.Code,
+                (word.Length == 0 ? "the compiler directive indicator >> is followed by no directive word"
+                    : word == "IMP" ? ">>IMP: the word IMP is reserved for a directive the implementor defines, and WiseOwl COBOL defines none"
+                    : $">>{word} is not a compiler directive")
+                + " (ISO " + edition.CiteFrom2002("§2002:7.2.2", "§2023:7.3.3", y2014: "§2014:7.3.2")
+                + (word == "IMP" ? " SR9" : " SR6") + ")");
 
         public void Malformed(string where, string text) => Emit(Editions.Diagnostics.DiagnosticCatalog.DirectiveExpressionViolation.Code,
             $"{where}: malformed compile-time expression '{text}' (ISO §2023:7.3.6 / §2023:7.3.7 / §2023:7.3.8)");

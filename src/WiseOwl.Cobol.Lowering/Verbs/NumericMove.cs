@@ -60,8 +60,8 @@ internal static class NumericMove
     /// <summary>The fill of an alphanumeric figurative constant or an <c>ALL literal</c> holding a non-digit into an elementary numeric receiver (<see cref="MoveKind.FigurativeToNumericImage"/>,
     /// the pre-2023 construct §2023:14.9.25.3 SR5 removed, permitted through 2014 by Annex E.2 item 1): the fill characters repeated to the receiver's width
     /// (§2023:8.3.3.6.4 GR2) are its character image, stored as they are into a receiver that holds its image, and decoded through the item's own byte form
-    /// (<see cref="NumValue.CarrierOfImage"/>) into a fixed-point native carrier: the value its storage bytes would hold if the fill characters were laid over them, the
-    /// deterministic one of the undefined result (§1985:VI.6.4.7). A floating-point receiver has no character image to fill, so its store is the loud statement that names
+    /// (<see cref="NumValue.CarrierOfImage"/>) into a native carrier, fixed-point or floating-point: the value its storage bytes would hold if the fill characters were laid over them, the
+    /// deterministic one of the undefined result (§1985:VI.6.4.7). A receiver whose operand is not numeric takes the loud statement that names
     /// <paramref name="fillCite"/>, the rule the sender's provenance blames. MoveClassifier gives this kind only to those two senders: any other is a drift of the two, and throws.</summary>
     public static EmitStmt BuildFillImage(EmitContext ctx, Place target, BoundOperand sender, string fillCite)
     {
@@ -77,8 +77,8 @@ internal static class NumericMove
             _ => throw new InvalidOperationException($"MoveKind.FigurativeToNumericImage with a non-fill source ({sender.GetType().Name}): MoveClassifier and this store have drifted"),
         };
         if (PlaceFacts.HoldsNumericImage(target)) return tree.Places.Write(target, image);
-        if (target.Item.OperandPic is not { Category: PicCategory.Numeric, IsFloat: false })
-            return EmitText.LoudStmt(b, $"MOVE of {fillCite} into the numeric item '{target.Item.CobolName}' without image-backed storage (a floating-point or Tier-A "
+        if (target.Item.OperandPic is not { Category: PicCategory.Numeric })
+            return EmitText.LoudStmt(b, $"MOVE of {fillCite} into the numeric item '{target.Item.CobolName}' without image-backed storage (a Tier-A "
                 + "shared-storage receiver has no character image to fill)");
         var carrier = NumValue.CarrierOfImage(b, tree.Places, image, target.Item)
             ?? throw new InvalidOperationException($"the carrier of the numeric item '{target.Item.CobolName}' decoded from a fill image has no tree");

@@ -93,12 +93,12 @@ WiseOwl COBOL implements the IF statement as the standard defines it, with no im
 ## Editions
 
 <!-- generated:editions -->
-Of this entry's 7 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 0 and removes 1.
+Of this entry's 7 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 1 and removes 0.
 The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
 
-### Removed in 2023
+### Changed in 2023
 
-- [§1985:VI.6.16.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-16-3-sr3): 1985: "If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified."; 2023: no clause prints the restriction on the IF statement; [§2023:14.9.19.3 SR3](../../../../standard/2023/clause-14-9-19/#14-9-19-3-sr3) states only that the ELSE NEXT SENTENCE phrase may be omitted before the terminal separator period, and [§2023:F.1 item 2](../../../../standard/2023/annex-f/#f-1) lists the NEXT SENTENCE phrase of IF as archaic. The same source is accepted from 2002.
+- [§1985:VI.6.16.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-16-3-sr3): 1985 forbids NEXT SENTENCE with END-IF in a syntax rule; 2023 forbids it by its general formats: Format 1 (delimited) ends in END-IF and takes statements only, and Format 2 (historic), which takes NEXT SENTENCE, has no END-IF. The same source is refused at every edition. Now [§2023:14.9.19.2](../../../../standard/2023/clause-14-9-19/#14-9-19-2).
 <!-- /generated:editions -->
 
 ## Examples

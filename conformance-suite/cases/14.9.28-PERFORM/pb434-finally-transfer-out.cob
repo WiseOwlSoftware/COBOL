@@ -26,7 +26,11 @@
                EXIT PARAGRAPH
                EXIT SECTION
                GOBACK
-               IF 1 = 1 NEXT SENTENCE END-IF
+               IF 1 = 1
+                   IF 1 = 1 NEXT SENTENCE ELSE CONTINUE
+               ELSE
+                   CONTINUE
+               END-IF
            END-PERFORM
            DISPLAY "DONE".
            STOP RUN.

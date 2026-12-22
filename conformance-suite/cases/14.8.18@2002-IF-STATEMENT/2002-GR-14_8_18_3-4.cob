@@ -8,7 +8,11 @@
       *> must translate and run at 2002 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from the
       *> confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995). The IF that
+      *> has NEXT SENTENCE is Format 2, which has no END-IF
+      *> (14.8.18.1): the second ELSE ends it, and the END-IF is the
+      *> outer IF's (14.8.18.2 SR2), so the DISPLAY after it is in the
+      *> same sentence and is skipped.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NXTSEN.
        DATA DIVISION.
@@ -16,7 +20,11 @@
        01 A PIC 9 VALUE 1.
        PROCEDURE DIVISION.
            DISPLAY "START".
-           IF A = 1 NEXT SENTENCE ELSE DISPLAY "ELSE-TAKEN" END-IF
+           IF A = 1
+               IF A = 1 NEXT SENTENCE ELSE DISPLAY "ELSE-TAKEN"
+           ELSE
+               DISPLAY "OUTER-ELSE"
+           END-IF
            DISPLAY "SKIPPED".
            DISPLAY "END".
            STOP RUN.

@@ -441,8 +441,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var members = new EmitBuilder();
         using var memberFamily = members.Family(EmitFamily.ObjectOrientedUnits);
         var instSelf = new ModuleType(cls.Symbol.ClrName);
-        var instExtras = new List<EmitMember>(Adapters(members, cls.Symbol, instSelf, cls.Symbol));
-        foreach (var c in implementedHere) instExtras.AddRange(Adapters(members, cls.Symbol, instSelf, c));
+        var instExtras = new List<EmitMember>(Adapters(members, cls.Symbol, instSelf, cls.Symbol, factory: false));
+        foreach (var c in implementedHere) instExtras.AddRange(Adapters(members, cls.Symbol, instSelf, c, factory: false));
         instExtras.AddRange(ClassInterfaceAdapters(members, cls.Symbol, 0, instSelf, factory: false));   // §2002:11.2.2 SR7: one name, two inherited prototypes
         // §2023:16.2.2.2 GR1 — FactoryObject "determines the class of the object": the runtime BASE reads it from this
         // override, and the most-derived class's override is the runtime class's factory. Only a class that has
@@ -492,7 +492,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             InstanceClassTypeOverride(members, cls.Symbol.ClrName),
             EditionOverride(members, cls.Data.DialectLevel),
         };
-        extras.AddRange(ClassInterfaceAdapters(members, cls.Symbol, 0, new ModuleType(cls.Symbol.FactoryClrName), factory: true));
+        var facSelf = new ModuleType(cls.Symbol.FactoryClrName);
+        foreach (var c in implementedHere.Prepend(cls.Symbol)) extras.AddRange(Adapters(members, cls.Symbol, facSelf, c, factory: true));
+        extras.AddRange(ClassInterfaceAdapters(members, cls.Symbol, 0, facSelf, factory: true));
         // New's creation step (§2023:16.2.1.2 GR1), exactly when the class has BaseFactoryInterface through INHERITS
         // (§2023:16.2; §2023:9.3.9): a covariant override of __FACTORY_BASE.__Create, so New invoked on a subclass's factory —
         // or through SELF in an inherited factory method — creates the RUNTIME factory's class. The generated
@@ -595,7 +597,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// (<see cref="CarrierTypes.OfClass"/> names them the same way), every other a class of the module or an imported one the module names.</summary>
     private static EmitType ClassNamed(string name) =>
         name == ObjectRefDescriptor.UniversalClrName ? RuntimeRefs.Types.CobolObject
-        : name == DataItem.WordIdentifier(OoStandardClasses.BaseName) ? RuntimeRefs.Types.BASE
+        : name == OoStandardClasses.BaseClrName ? RuntimeRefs.Types.BASE
         : name == OoStandardClasses.BaseFactoryClrName ? RuntimeRefs.Types.__FACTORY_BASE
         : new ModuleType(name);
 
@@ -625,7 +627,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var members = new EmitBuilder();
             using var memberFamily = members.Family(EmitFamily.ObjectOrientedUnits);
             var self = new ModuleType(factory ? NamingConvention.FactoryClassName(type) : type);
-            List<EmitMember> adapterExtras = [.. factory ? [] : implementedHere.SelectMany(c => Adapters(members, cls, self, c)),
+            List<EmitMember> adapterExtras = [.. implementedHere.SelectMany(c => Adapters(members, cls, self, c, factory)),
                 .. ClassInterfaceAdapters(members, cls, k + 1, self, factory)];
             // A copy of an imported class: its factory type, initialized before any of its methods runs (RunUnit.FactoryObject), verifies the
             // deployed class still carries the definition the copy was made from (docs/OO_DESIGN.md, "A copy of an imported class", R2).
@@ -688,7 +690,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 // METHOD-ID m of its owner (§2023:9.3.8.2.1): the signature of the method's own type, its return type that of the root of its override chain
                 members.Add(OoSignatureNodes.Abstract(b, m, OverriddenRoot(m), record: null, hides: hidden.Contains(m.RosterKey)));
             }
-            types.Add(b.Stamp(new TypeDecl(name, TypeDeclKind.Interface, Visibility.Public, [.. baseNames.Select(n => (EmitType)new ModuleType(n))], members.ToImmutable(), [])));
+            types.Add(b.Stamp(new TypeDecl(name, TypeDeclKind.Interface, Visibility.Public, [.. baseNames.Select(CarrierTypes.OfInterface)], members.ToImmutable(), [])));
         }
         return types.ToImmutable();
     }
@@ -797,7 +799,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var typeBuilder = Ctx.Tree!.Builder;
         using var family = typeBuilder.Family(EmitFamily.ObjectOrientedUnits);
         return typeBuilder.Stamp(new TypeDecl(csName, sealedType ? TypeDeclKind.SealedClass : TypeDeclKind.Class, Visibility.Public,
-            [.. interfaces.Select(i => (EmitType)new ModuleType(i))], classMembers.ToImmutable(), [.. typeAttributes.Select(a => RepositoryAttributeNodes.Node(typeBuilder, a))]) { BaseType = baseType });
+            [.. interfaces.Select(CarrierTypes.OfInterface)], classMembers.ToImmutable(), [.. typeAttributes.Select(a => RepositoryAttributeNodes.Node(typeBuilder, a))]) { BaseType = baseType });
     }
 
     /// <summary>The factory singleton class of the class an INVOKE names by class-name (the New and Factory forms): the
@@ -1403,7 +1405,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         // no [CobolMethod] here (§2023:6.2 "Anchoring": a reader skips a CLR method without one).
         foreach (var presented in iface.PresentedInherited)
             members.Add(Prototype(presented, methodRecord: null, hides: true));
-        return b.Stamp(new TypeDecl(iface.ClrName, TypeDeclKind.Interface, Visibility.Public, [.. iface.Inherits.Select(i => (EmitType)new ModuleType(i.ClrName))],
+        return b.Stamp(new TypeDecl(iface.ClrName, TypeDeclKind.Interface, Visibility.Public, [.. iface.Inherits.Select(i => CarrierTypes.OfInterface(i.ClrName))],
             members.ToImmutable(), attributes.ToImmutable()));
     }
 
