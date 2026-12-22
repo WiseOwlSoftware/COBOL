@@ -293,6 +293,19 @@ public static partial class ConditionalCompilationProcessor
             var block = new List<string>();
             var blockOrigins = new List<LineOrigin>();
             string openStatementText = "";   // the text of a COPY / REPLACE statement still open at a directive line (§2023:7.3.3 SR8b)
+            // The run of ordinary lines omitted since the last directive line, as written: the false path's text, which shall
+            // still be syntactically correct (FalsePathSyntax; §2023:7.2.1).
+            var omitted = new List<string>();
+            var omittedOrigins = new List<LineOrigin>();
+
+            void JudgeOmitted()
+            {
+                if (omitted.Count == 0) return;
+                if (_bag is not null)
+                    FalsePathSyntax.Check(new MappedText(string.Join('\n', omitted), omittedOrigins.ToArray()), _copy, _edition, _bag);
+                omitted.Clear();
+                omittedOrigins.Clear();
+            }
 
             // The text of the COPY / REPLACE statement a directive line would interrupt: what was carried from the last
             // directive line plus the block accumulated since.
@@ -356,10 +369,20 @@ public static partial class ConditionalCompilationProcessor
                             + ">>EVALUATE and its first >>WHEN (ISO §2023:7.3.13.2)");
                     }
                     if (_stack.Count == 0 || _stack.Peek().Emitting) { block.Add(line); blockOrigins.Add(origin); }   // accumulate; COPY expands at Flush
-                    else { Flush(); output.Add(""); outputOrigins.Add(origin.AsOmitted()); }                           // omitted ordinary line (ISO §2023:7.3.16.4 GR 3, §2023:7.3.13.4 GR 4 and 5), marked so a diagnostic never asks of its text
+                    else
+                    {
+                        // An omitted ordinary line (ISO §2023:7.3.16.4 GR 3, §2023:7.3.13.4 GR 4 and 5), marked so a diagnostic
+                        // never asks of its text; its own text is judged with the rest of the run (JudgeOmitted).
+                        Flush();
+                        output.Add("");
+                        outputOrigins.Add(origin.AsOmitted());
+                        omitted.Add(line);
+                        omittedOrigins.Add(origin);
+                    }
                     continue;
                 }
 
+                JudgeOmitted();   // a directive line ends the run of omitted lines before it
                 // §2023:7.3.3 SR8b: a compiler directive is not specified "within a source text manipulation
                 // statement". The block flushed below ends at this line, so a COPY or REPLACE statement still open at the
                 // end of it (no separator period yet) has this directive inside it. The question is asked of the text
@@ -605,6 +628,7 @@ public static partial class ConditionalCompilationProcessor
             }
 
             Flush();
+            JudgeOmitted();
             // An implicit op keyed after the last encounter (§2023:14.9.28.4 GR14: the POP ALL before an END PERFORM no directive
             // and no library text follows) still acts on the LISTING state of the lines after it, which this stage records for
             // the listing.

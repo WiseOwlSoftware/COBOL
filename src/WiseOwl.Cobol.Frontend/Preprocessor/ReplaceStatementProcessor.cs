@@ -47,6 +47,9 @@ internal static class ReplaceStatementProcessor
         // offsets in the text, so the text between two REPLACE statements is applied in the pieces each scope leaves.
         int[] scopeEnds = edition.ReplaceScopeEndsWithSeparatelyCompiledProgram ? SeparatelyCompiledProgramEnds(text, edition) : [];
         int nextEnd = 0;
+        // Step 2b substituted each constant entry's compilation variable before this step runs (§2002:7.1; §2014:7.2;
+        // §2023:7.2.1), so the FROM operands are no text-words for these replacing actions to match.
+        var substituted = ConstantEntryFromPhrase.SubstitutedOperands(text, edition);
 
         void ApplyActive(int from, int to)
         {
@@ -55,14 +58,16 @@ internal static class ReplaceStatementProcessor
                 if (scopeEnds[nextEnd] > from)
                 {
                     w.AppendMapped(ApplyReplacements(mapped.Slice(from, scopeEnds[nextEnd] - from), states.Active,
-                        ReplaceResultRule, edition, TextCarrier.DebugLine.HoldsLineAt(text, from), diagnostics, formats, Shifted(matched, from)));
+                        ReplaceResultRule, edition, TextCarrier.DebugLine.HoldsLineAt(text, from), diagnostics, formats, Shifted(matched, from),
+                        Within(substituted, from)));
                     from = scopeEnds[nextEnd];
                 }
                 states.EndScope();
             }
             if (to > from)
                 w.AppendMapped(ApplyReplacements(mapped.Slice(from, to - from), states.Active, ReplaceResultRule, edition,
-                    TextCarrier.DebugLine.HoldsLineAt(text, from), diagnostics, formats, Shifted(matched, from)));
+                    TextCarrier.DebugLine.HoldsLineAt(text, from), diagnostics, formats, Shifted(matched, from),
+                    Within(substituted, from)));
         }
 
         while (pos < text.Length)
@@ -265,6 +270,11 @@ internal static class ReplaceStatementProcessor
     /// <summary>A match observer for a slice that begins at <paramref name="from"/> of the text <paramref name="matched"/>
     /// observes: the slice's offsets shifted to that text's. Null when there is no observer (no listing).</summary>
     private static Action<int>? Shifted(Action<int>? matched, int from) => matched is null ? null : at => matched(from + at);
+
+    /// <summary>The substituted FROM operands (<see cref="ConstantEntryFromPhrase.SubstitutedOperands"/>) of a slice that
+    /// begins at <paramref name="from"/>, asked by the slice's own offsets. Null when the text holds none.</summary>
+    private static Func<int, bool>? Within(IReadOnlySet<int> substituted, int from) =>
+        substituted.Count == 0 ? null : at => substituted.Contains(from + at);
 
     /// <summary>Where each line of <paramref name="text"/> lands in the text <see cref="ApplyReplaceStatements"/>
     /// makes of it: element <c>i</c> is the 0-based RESULTANT line holding input line <c>i</c>. A
