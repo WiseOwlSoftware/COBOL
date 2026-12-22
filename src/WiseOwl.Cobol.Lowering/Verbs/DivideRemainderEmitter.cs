@@ -249,7 +249,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         if (subsidiary.Dec && (dividend.Wide || dividend.Exact || divisor.Wide || divisor.Exact))
             subsidiary = new NumX(K.ExactFromDec(subsidiary.Node, null), 0, Exact: true);
         quotients = new Quotients(dividend, divisor, subsidiary,
-            mode => mode == CobolRounding.Truncation || truncated.Dec || truncated.Real ? truncated : QuotientAt(mode));
+            mode => mode == CobolRounding.Truncation || truncated.Dec || truncated.Real || truncated.Exact ? truncated : QuotientAt(mode));
         return run.ToImmutable();
     }
 
@@ -312,7 +312,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     {
         var (entry, _, _, leading) = K.FloatResultantEntry(truncated);
         var held = B.Call(entry, null, [.. leading, Mode(CobolRounding.Truncation), Flag(pic.IsSingle)]);
-        if (truncated.Real)
+        if (truncated.Real || truncated.Exact)   // an exact quotient lands in the item once, as a binary64 one does
         {
             var real = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), new PrimitiveType(Primitive.Double));
             var held64 = B.LocalDecl(real, held);
