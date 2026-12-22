@@ -29855,7 +29855,7 @@ When a numeric or integer function does not have an equivalent arithmetic expres
 
 The date conversion functions shall use the Gregorian calendar as described in ISO 8601-1:2019, 4.2.1.
 
-Note A leap year is a year whose year number is divisible by four an integral number of times. However, a year divisible by one hundred an integral number of times is not a leap year unless its year number is divisible by four hundred an integral number of times.
+   Note A leap year is a year whose year number is divisible by four an integral number of times. However, a year divisible by one hundred an integral number of times is not a leap year unless its year number is divisible by four hundred an integral number of times.
 
 <a id="section-15-5-2"></a>
 #### 15.5.2 Integer date form
@@ -31562,7 +31562,7 @@ The type of this function depends upon the argument types as follows:
 
 NOTE &nbsp;&nbsp; The types of arguments that are permitted for this function are limited because of the rules that specify the form of the returned value that are associated with the mode of arithmetic that is in effect.
 
-The content of any numeric data item can be set exactly to the highest algebraic value permitted for it using the SET statement, regardless of the mode of arithmetic that is in effect.
+   The content of any numeric data item can be set exactly to the highest algebraic value permitted for it using the SET statement, regardless of the mode of arithmetic that is in effect.
 
 <a id="section-15-43-2"></a>
 #### 15.43.2 General format
@@ -32183,9 +32183,9 @@ The type of this function depends upon the argument types as follows:
 
 NOTE The types of arguments that are permitted for this function are limited because of the rules that specify the form of the returned value that is associated with the mode of arithmetic that is in effect.
 
-The content of any signed numeric data item can be set exactly to the lowest algebraic value permitted for it using the SET statement, regardless of the mode of arithmetic that is in effect.
+   The content of any signed numeric data item can be set exactly to the lowest algebraic value permitted for it using the SET statement, regardless of the mode of arithmetic that is in effect.
 
-The content of any unsigned numeric data item can be set by any number of constructs to the exact lowest algebraic value permitted for unsigned items, precisely because that value is always zero.
+   The content of any unsigned numeric data item can be set by any number of constructs to the exact lowest algebraic value permitted for unsigned items, precisely because that value is always zero.
 
 <a id="section-15-58-2"></a>
 #### 15.58.2 General format
