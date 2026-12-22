@@ -7497,6 +7497,1378 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w4.jsonl"
   },
   {
+   "key": "DRV-2014-AR-15.3-p2",
+   "arm": "informative",
+   "names": "describes the standard's list of argument types: \"The types of argument are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-3.2.9-1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of nonstandard extensions: \"documented language elements not defined in this International Standard\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-3.2.9-2",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of nonstandard extensions: \"for which different functionality is implemented\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-3.4-1",
+   "arm": "definitional",
+   "names": "defines which runtime modules a conforming run unit of the user's program is composed of",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-3.4-2",
+   "arm": "definitional",
+   "names": "defines what makes the user's run unit a conforming run unit",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-6.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's classification of indicators: \"Each indicator is classified as either\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-6.2.1-p3",
+   "arm": "informative",
+   "names": "describes the standard's classification of fixed indicators: \"are not COBOL characters from the COBOL character repertoire\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.1-T1.5",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of CALL-CONVENTION directives that change how a name is mapped is empty: COBOL is the only convention-name the compiler accepts, and it is the default (§2014:7.3.8.2 GR1)",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's compiler directing facility: \"The compiler directing facility consists of compiler directing statements\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.1-p6",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-200",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.2.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's cross-reference for undefined terms: \"have the meaning defined in 8, Language fundamentals\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.3.3-3",
+   "arm": "unpopulatable-antecedent",
+   "names": "the implementation's directive words are a closed set and IMP is not one of them, so no IMP directive is defined and >>IMP is refused (COBOL9509)",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-7.3.8.2-3",
+   "arm": "informative",
+   "names": "describes the standard's latitude left to the implementor for CALL-CONVENTION: \"may also be used by the implementor to determine\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary: \"The character set concepts in COBOL are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1-p3",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary: \"used in defining the syntax of the language\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's term for the memory character set: \"set of characters used in the memory of the computer\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.1-p4",
+   "arm": "informative",
+   "names": "describes the standard's terminology for runtime character sets: \"coded character set references both the alphanumeric\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.1-p5",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of mixed alphanumeric and national recognition modes this implementation provides is empty: every alphanumeric position is one UTF-16 code unit of the single coded set and no option reads it otherwise (register item DOC-A.1-38)",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.1-p6",
+   "arm": "informative",
+   "names": "describes the standard's independence from character encodings: \"specification is independent of the encoding used\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.1-p17",
+   "arm": "unpopulatable-antecedent",
+   "names": "source text is decoded to UTF-16 before lexing, both runtime classes are the one UTF-16 set, and no option, directive or environment variable selects another (register items DOC-A.1-31 and DOC-A.1-37)",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.1.2.1-5",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of COBOL-repertoire characters this implementation cannot represent graphically is empty: source text and data are UTF-16, which encodes every repertoire character",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-T1.3",
+   "arm": "informative",
+   "names": "describes the standard's table of locale categories: \"Formats of informative and diagnostic messages\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-T1.5",
+   "arm": "informative",
+   "names": "describes the standard's table of locale categories: \"LC_NUMERIC | Numeric formatting\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's locale vocabulary and its category table: \"provides a specification of cultural elements\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-p2",
+   "arm": "informative",
+   "names": "describes the standard's source of locale category and field names: \"are specified in ISO/IEC 9945:2009\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-p4",
+   "arm": "informative",
+   "names": "describes the standard's system-default and user-default locale terms: \"called a system-default locale\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2-p14",
+   "arm": "informative",
+   "names": "explains 2014-GR-8.2-T1.7: \"categories and cultural elements not used by COBOL\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2.1-T1",
+   "arm": "informative",
+   "names": "describes the standard's table of locale field names: \"international currency symbol currency_symbol local currency symbol mon_decimal_point\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.2.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's introduction of the locale field names: \"field names are referenced in the COBOL specification\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's classification of lexical elements: \"lexical elements are character-strings and separators\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.1-L4.2",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of call-convention-names is COBOL alone: >>CALL-CONVENTION with any other word is COBOL1911, so call-convention-name-1 is never specified",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary: \"a COBOL word that is supplied by the user\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's list of the kinds of user-defined word: \"The types of user-defined words are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.2.1-p1",
+   "arm": "unpopulatable-antecedent",
+   "names": "WiseOwl defines no call-convention-name: the admissible set of >>CALL-CONVENTION is COBOL alone, which the format writes as an alternative of its own, and any other word is COBOL1911",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.2.3-p1",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-127",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.2.5-p1",
+   "arm": "unpopulatable-antecedent",
+   "names": "WiseOwl defines no entry-convention-name: ENTRY-CONVENTION admits COBOL alone, which the 2014 format writes as an alternative of its own beside entry-convention-name-1, and any other word is COBOL2385",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.1.3-p3",
+   "arm": "informative",
+   "names": "describes the standard's classification of reserved words: \"The types of reserved words\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.2-p1",
+   "arm": "informative",
+   "names": "explains 2014-GR-8.3.1.2.1.3-2: \"Each literal possesses a class and category\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.3.1.3-p1",
+   "arm": "informative",
+   "names": "explains 2014-SR-13.18.40.2-2: \"An explanation of the picture character-string\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of references: \"Additional forms of reference are identifiers and condition-names\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.2.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's term identifier: \"An identifier is a sequence of character-strings and separators\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.4-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of explicit and implicit references: \"Such references may be explicit or implicit references\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.4-p2",
+   "arm": "informative",
+   "names": "describes the standard's definition of explicit reference: \"when the name of the item is written\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.4-p3",
+   "arm": "informative",
+   "names": "describes the standard's definition of implicit reference: \"when the name of the data item is not written\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.4-p4",
+   "arm": "informative",
+   "names": "describes the standard's permission to name implicitly referenced data items: \"may specify the name of a data item as an explicit reference\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.4.5-p6",
+   "arm": "informative",
+   "names": "describes the standard's organization of name conventions: \"Specific conventions for declarations and references\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's language elements for files: \"language elements for describing physical aspects of a file\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.5.4-2",
+   "arm": "informative",
+   "names": "explains 2014-GR-8.5.1.5.4-p5: \"organizing the data suitably without the use of the SYNCHRONIZED clause\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.5.4-p1",
+   "arm": "informative",
+   "names": "explains 2014-GR-8.5.1.5.4-p5: \"need not respect these natural boundaries\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.5.4-p2",
+   "arm": "informative",
+   "names": "explains 2014-GR-8.5.1.5.4-p5: \"may be facilitated if the data is stored\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.5.4-p3",
+   "arm": "informative",
+   "names": "describes the standard's definition of the term synchronized: \"are defined to be synchronized\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.6-p1",
+   "arm": "informative",
+   "names": "describes the standard's overview of tables: \"Repetitive data may be described in COBOL as a table\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.6-p2",
+   "arm": "informative",
+   "names": "describes the standard's terms for the capacity of a table: \"capacity of a table is the number of occurrences\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.6.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's definition of a fixed-capacity table: \"physical and logical capacities are the same\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.6.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's definition of an occurs-depending table: \"physical capacity is fixed at compile time\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8-p1",
+   "arm": "informative",
+   "names": "describes the standard's term variable-length data item: \"refers to either a dynamic-capacity table or a dynamic-length elementary item\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8-p2",
+   "arm": "informative",
+   "names": "describes the standard's term fixed-length data item: \"is referred to as a fixed-length data item\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-1",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"an object instance containing the data item is finalized\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-2",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"the program containing the data item is an INITIAL program\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-3",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"the program containing the data item is a main program\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-4",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"the program containing the data item is a called program and a CANCEL is executed\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-5",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"the program containing the data item encounters a fatal exception\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-6",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"the variable-length data item is explicitly or implicitly reduced in size\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-7",
+   "arm": "informative",
+   "names": "describes the standard's list of the moments at which variable-length storage may be freed: \"variable-length data item is overwritten with a new value\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.8.2-p4",
+   "arm": "informative",
+   "names": "describes the standard's latitude on the time of freeing: \"are freed is implementor-defined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2-p6",
+   "arm": "informative",
+   "names": "describes the standard's convention for reading a class or category name: \"Use of the name of a data class or data category in the rules of COBOL\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category alphabetic: \"Such an item is referred to as an alphabetic data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.2-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category alphanumeric: \"Such an item is referred to as an alphanumeric data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.3-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category alphanumeric-edited: \"Such an item is referred to as an alphanumeric-edited data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.4-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category boolean: \"Such an item is referred to as a boolean data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.7-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category index: \"Such an item is referred to as an index data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.8-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category national: \"Such an item is referred to as a national data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.9-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category national-edited: \"Such an item is referred to as a national-edited data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.10-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category numeric: \"Such an item is referred to as a numeric data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.2.11-p2",
+   "arm": "informative",
+   "names": "describes the standard's term for an item of category numeric-edited: \"Such an item is referred to as a numeric-edited data item.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.6.3-p9",
+   "arm": "informative",
+   "names": "describes the standard's cross-references to the object clauses: \"Further details are specified in 9.3.1\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.8.1.3.6-p1",
+   "arm": "informative",
+   "names": "describes the standard's notation for the exponentiation rules: \"the operands and operator are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.8.1.4.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's notation for the exponentiation rules: \"the operands and operator are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.8.1.5.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's notation for the exponentiation rules: \"the operands and operator are\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.1-1",
+   "arm": "informative",
+   "names": "describes the standard's list of the physical features of a file: \"grouping of logical records within the physical limitations\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.1-2",
+   "arm": "informative",
+   "names": "describes the standard's list of the physical features of a file: \"means by which the file shall be identified\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's description of the physical aspects of a file: \"describe the data as it appears on the input or output media\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.1-p3",
+   "arm": "informative",
+   "names": "describes the standard's distinction between physical and logical records: \"important to distinguish between a physical record and a logical record\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.1-p4",
+   "arm": "informative",
+   "names": "describes the standard's definition of a physical record: \"A physical record is a physical unit of information\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's term file connector: \"is a conceptual entity used by the run unit\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.7.2-p3",
+   "arm": "informative",
+   "names": "describes the standard's latitude on relative record storage: \"may be different from the number of bytes in the description of that record\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.10-p1",
+   "arm": "informative",
+   "names": "describes the standard's conceptual entity, the current volume pointer: \"is a conceptual entity used in this document\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.12-2",
+   "arm": "unpopulatable-antecedent",
+   "names": "no condition is implementor-specified: the successful status values the runtime can set are 00, 02, 04, 05, 06, 07 and 09, none a 0x letter status",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.12.2-1",
+   "arm": "unpopulatable-antecedent",
+   "names": "no implementor-defined 0x condition exists: the successful status values the runtime can set are 00, 02, 04, 05, 06, 07 and 09, none with a letter",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.14-p3",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-75",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.19-p1",
+   "arm": "definitional",
+   "names": "defines which files of the user's program are report files",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.3.5-p1",
+   "arm": "informative",
+   "names": "describes the standard's introduction of polymorphism: \"supports two types of polymorphism\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.3.5.2-2",
+   "arm": "unpopulatable-antecedent",
+   "names": "the calling-convention set is closed at one member, COBOL, on both sides: >>CALL-CONVENTION admits only COBOL (COBOL1911) and ENTRY-CONVENTION only COBOL (COBOL2385), so two signatures never differ in this component",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r8.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.3.6-L3.2",
+   "arm": "unpopulatable-antecedent",
+   "names": "the calling-convention set is closed at one member, COBOL, on both sides of an invocation: >>CALL-CONVENTION admits only COBOL (COBOL1911) and ENTRY-CONVENTION only COBOL (COBOL2385)",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.3.8-p1",
+   "arm": "informative",
+   "names": "describes the standard's use of the term conformance: \"used in this document with several different meanings\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.3.14-p1",
+   "arm": "informative",
+   "names": "describes the standard's term object life cycle: \"life cycle for an object begins when it is created\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-10.4-p5",
+   "arm": "informative",
+   "names": "explains 2014-GR-14.9.5.3-4: \"executable code resulting from compilation of a contained source unit\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-10.5-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary term source element: \"A source element is a source unit excluding any contained source units\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-10.5-p2",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary term runtime element: \"A runtime element is the result of successful compilation\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-11.10.3-5",
+   "arm": "informative",
+   "names": "describes the standard's cross-reference to clause 8.6.5: \"Additional rules concerning initial and recursive programs are given\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r8.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-12.3.4.3-1",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of SOURCE-COMPUTER clauses with any effect is empty: the 2014 format holds computer-name-1 alone, which names no configuration in this one-target implementation",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-12.3.4.3-2",
+   "arm": "definitional",
+   "names": "defines the source computer of the user's source unit when no SOURCE-COMPUTER paragraph applies to it: \"the computer on which the source unit is being compiled is the source computer\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r8.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-12.3.4.3-3",
+   "arm": "definitional",
+   "names": "defines the source computer of the user's source unit when the paragraph names no computer, a term no rule's outcome reads",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-12.4.4.8.3-2",
+   "arm": "unpopulatable-antecedent",
+   "names": "the one runtime supports record locking on every host, so no processor without record locking exists for a program of this implementation",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.4-p1",
+   "arm": "informative",
+   "names": "describes the standard's file section and its purpose: \"The purpose of the file section\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.4.4-p1",
+   "arm": "informative",
+   "names": "describes the standard's file section hierarchy: \"represents the highest level of organization\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.18.10.3-3",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of run-time consumers of a physical record size is empty: BLOCK CONTAINS sizes nothing and OPEN does not validate the physical record size",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.18.10.3-4",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of run-time consumers of a physical record size is empty: BLOCK CONTAINS sizes nothing and OPEN does not validate the physical record size",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.18.16.3-6",
+   "arm": "definitional",
+   "names": "defines a property of the user's CONTROL operand: data-name-1 does not name a zero-length group",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.18.49.3-4",
+   "arm": "unpopulatable-antecedent",
+   "names": "data-name-1 is only an elementary item (elementary subject) or a level 1 group (subordinate to nothing), 2014:13.18.49.2 SR7, refused otherwise by COBOL1556",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-13.18.63.3-10",
+   "arm": "informative",
+   "names": "describes the standard's location of the range rules: \"is described in 14.7.7, THROUGH phrase\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.2.3-7",
+   "arm": "undefined-in-rule",
+   "names": "\"initial value of the returning item, data-name-2, is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.2.3-13",
+   "arm": "indistinguishable-consequent",
+   "names": "2014-DOC-A.1-122",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.5-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of procedural statements: \"Statement names are identified in table 13\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.5.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's index of conditional phrases: \"conditional phrases are specified in table 13\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.5.2.2-p3",
+   "arm": "informative",
+   "names": "describes the standard's term for a contained statement: \"is also referred to as a nested statement\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's runtime module terminology: \"A runtime module results from compiling a compilation unit\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.3-p6",
+   "arm": "informative",
+   "names": "describes the standard's term next executable statement: \"is used to refer to the next COBOL statement\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.3-p8",
+   "arm": "undefined-in-rule",
+   "names": "\"In these cases the flow of control is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.6-p1",
+   "arm": "informative",
+   "names": "describes the standard's locale identification concept: \"the process of identifying a specific locale\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.7-p1",
+   "arm": "informative",
+   "names": "describes the standard's vocabulary of sending and receiving operands: \"sending operand if its contents prior to the execution\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.8-p1",
+   "arm": "informative",
+   "names": "describes the standard's lead-in to the alignment rules: \"information is aligned and transferred into receiving data items\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.8.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's term floating-point numeric data item: \"A floating-point numeric data item is a data item described with\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.9-p1",
+   "arm": "informative",
+   "names": "describes the standard's lead-in to the overlapping-operand rules: \"do not provide for a specific result in the following circumstances\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.9-p2",
+   "arm": "informative",
+   "names": "describes the standard's warning about overlapping receiving operands: \"there may be unexpected results among those receiving operands\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.9-p3",
+   "arm": "undefined-in-rule",
+   "names": "\"the results of the operation are undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.12.1-p6",
+   "arm": "unpopulatable-antecedent",
+   "names": "the exception catalog holds no level-3 EC-IMP- name and synthesizes none, so no implementor-defined exception condition exists",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.12.1.5-p1",
+   "arm": "informative",
+   "names": "describes the standard's table of exception-names: \"is a list of the exception-names\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.12.1.5-p2",
+   "arm": "informative",
+   "names": "describes the standard's Table 14 column headed Exception-name: \"The exception-name associated with an exception condition\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.6.12.1.5-p4",
+   "arm": "informative",
+   "names": "describes the standard's Table 14 column headed Description: \"A brief description of what the exception condition means\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.7-p1",
+   "arm": "informative",
+   "names": "describes the standard's clause on common phrases: \"This clause provides a description of the common phrases\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.7.8-p1",
+   "arm": "informative",
+   "names": "explains 2014-GR-14.7.8.2-1: \"to continue to attempt to obtain access\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.8.1.2-p1",
+   "arm": "informative",
+   "names": "explains 2014-SR-14.8.1.2.1-L2.2: \"conformance rules for elementary items depend\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.8.2-p3",
+   "arm": "informative",
+   "names": "explains 2014-SR-14.8.2.1-p1: \"rules for conformance between the sending operand\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.3.3-8",
+   "arm": "undefined-in-rule",
+   "names": "\"the content of the allocated storage is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.5.3-11",
+   "arm": "undefined-in-rule",
+   "names": "\"the result of referencing the program-pointer in a subsequent CALL statement is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.10.3-11",
+   "arm": "unpopulatable-antecedent",
+   "names": "every DISPLAY destination is standard output or standard error (CONSOLE, SYSOUT, SYSERR), both line devices",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.19.3-8",
+   "arm": "undefined-in-rule",
+   "names": "\"the result of the execution of this statement is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.23.3-10",
+   "arm": "definitional",
+   "names": "defines which statements a user's MERGE output procedure may execute on file-name-2 and file-name-3",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.23.3-11",
+   "arm": "definitional",
+   "names": "defines which statements a user's USE procedure may execute on the MERGE files while the MERGE runs",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.26.3-10",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of storage media that permit rewinding is empty: sequential connectors are the non-unit category and relative and indexed ones are non-sequential",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.26.3-17",
+   "arm": "unpopulatable-antecedent",
+   "names": "no supported physical file has reels or units: connectors report only the non-unit and non-sequential categories",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.27.3-11",
+   "arm": "undefined-in-rule",
+   "names": "\"The results of executing the following sequence of PERFORM statements are undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.29.3-3",
+   "arm": "undefined-in-rule",
+   "names": "\"is undefined at the completion of the execution of the READ statement\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.29.3-18",
+   "arm": "definitional",
+   "names": "defines the kind of physical file the user's run unit must supply to a READ with the PREVIOUS phrase",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.32.3-2",
+   "arm": "undefined-in-rule",
+   "names": "\"is undefined at the completion of the execution of the RETURN statement\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.34.3-5",
+   "arm": "definitional",
+   "names": "defines the state the user's table keys and WHEN references must be in when a SEARCH ALL starts",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.36.3-4",
+   "arm": "undefined-in-rule",
+   "names": "\"the relative order of the contents of these table elements is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-14.9.36.3-6",
+   "arm": "informative",
+   "names": "explains 2014-GR-12.4.4.3-3: \"Additional rules affecting the execution of the SORT statement\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.1-1",
+   "arm": "informative",
+   "names": "describes the standard's list of what each function definition contains: \"the name and description of the function\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.1-2",
+   "arm": "informative",
+   "names": "describes the standard's list of what each function definition contains: \"the type of the function\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.1-3",
+   "arm": "informative",
+   "names": "describes the standard's list of what each function definition contains: \"the general format of the function\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.1-4",
+   "arm": "informative",
+   "names": "describes the standard's list of what each function definition contains: \"the arguments, if any\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.1-5",
+   "arm": "informative",
+   "names": "describes the standard's list of what each function definition contains: \"the returned value.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.3.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's introduction of the date and time formats: \"date, time, and combined date and time formats described below\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.3.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's term subfield: \"are considered subfields of the format\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.3.1.2-p2",
+   "arm": "informative",
+   "names": "describes the standard's name for the shared part of the time formats: \"are referred to as 'common time format'\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.4.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's device of an equivalent arithmetic expression: \"the rules may contain an equivalent arithmetic expression\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.6-p1",
+   "arm": "informative",
+   "names": "describes the standard's summary table of functions: \"summarizes the functions that are available\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.6-p2",
+   "arm": "informative",
+   "names": "describes the standard's columns of Table 22: \"column defines argument type and\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.6-p3",
+   "arm": "informative",
+   "names": "describes the standard's abbreviations used in Table 22: \"Type means a type declaration\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.6-p4",
+   "arm": "informative",
+   "names": "describes the standard's notation Num and Int in Table 22: \"Num in the arguments column includes Int\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-15.6-p7",
+   "arm": "informative",
+   "names": "describes the standard's synopsis column of Table 22: \"additional details are specified in the definition of the function\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's list of implementor-defined elements: \"These terms have the following meaning\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.1-p2",
+   "arm": "informative",
+   "names": "describes the standard's editorial form of the Annex A.1 items: \"provide a paraphrase of the normative detailed specification\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.2-19",
+   "arm": "undefined-in-rule",
+   "names": "\"the initial value of the data item is undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.2-32",
+   "arm": "undefined-in-rule",
+   "names": "\"The results of the execution of a MOVE statement are undefined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's list of undefined elements: \"a list of the COBOL language elements\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.3-18",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of DISPLAY devices on which positioning is not applicable is empty: CONSOLE, SYSOUT and SYSERR are character streams that take the line advance, and the screen format is refused",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's term processor: \"hardware and associated software used to translate\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.3-p2",
+   "arm": "informative",
+   "names": "describes the standard's list of processor-dependent elements: \"The following is a list of the COBOL language elements\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.4-p2",
+   "arm": "informative",
+   "names": "describes the standard's statement of how far optionality reaches: \"syntax rules, general rules, other rules, exception conditions\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-A.4-p4",
+   "arm": "informative",
+   "names": "describes the standard's application of Annex A.1 to optional elements: \"apply for all supported optional language elements\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-B.2-p1",
+   "arm": "informative",
+   "names": "describes the standard's notation for code values and ranges: \"A range of characters is specified in the form\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-B.3.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's list of characters taken from TR 10176 Annex A: \"The following list presents the characters identified\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-C-p1",
+   "arm": "informative",
+   "names": "describes the standard's annex on case mapping: \"This annex shows the mapping of uppercase letters\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-C.1-1",
+   "arm": "informative",
+   "names": "describes the standard's Ummmm notation for code values: \"represents a code value that identifies a letter\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-C.1-2",
+   "arm": "informative",
+   "names": "describes the standard's notation for a case-mapping pair: \"denotes a mapping of an uppercase letter\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-RV-15.4.1-2",
+   "arm": "informative",
+   "names": "explains 2014-RV-15.4.1-1: \"result of an equivalent arithmetic expression is implementor-defined\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-RV-15.4.1-p4",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-92",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-RV-15.4.1-p7",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-92",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-6.3-p1",
+   "arm": "informative",
+   "names": "describes the standard's figure of the fixed-form line: \"is depicted in Figure 1\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-7.3.10.2-1",
+   "arm": "informative",
+   "names": "describes the standard's names operand-1, operand-2 and operand-3 for the later syntax rules: \"For descriptive purposes in these syntax rules, operand-1 refers to literal-1\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-7.3.10.2-10",
+   "arm": "informative",
+   "names": "describes the standard's names for the operands of EVALUATE and WHEN: \"Literal-1, arithmetic-expression-1, and boolean-expression-1 are selection subjects.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.3.1.1.3-1",
+   "arm": "informative",
+   "names": "describes the standard's own reserved word list, the first characters: \"shall not begin with the digits\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.3.1.1.3-2",
+   "arm": "informative",
+   "names": "describes the standard's own reserved word list, the minimum letters: \"shall be composed of at least two basic letters\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.3.1.1.3-3",
+   "arm": "informative",
+   "names": "describes the standard's own reserved word list, the hyphenated prefixes: \"shall not begin with 1 or 2 letters\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.3.1.1.3-4",
+   "arm": "informative",
+   "names": "describes the standard's own reserved word list, the consecutive hyphens: \"Reserved words shall not be formed\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.3.1.1.3-p2",
+   "arm": "informative",
+   "names": "describes the standard's reserved word formation: \"rules apply to the formation of reserved words\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.4.2.1.2-9",
+   "arm": "informative",
+   "names": "explains 2014-SR-8.4.2.10.2-1: \"is defined in 8.4.2.10, NULL address pointer\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.4.2.2.2-12",
+   "arm": "unpopulatable-antecedent",
+   "names": "Every 2014 position requiring an unsigned integer operand that could be a function-identifier is a screen LINE or COLUMN operand, and screen handling is not provided",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.4.5.9-p1",
+   "arm": "indistinguishable-consequent",
+   "names": "2014-SR-8.4.5.3-p1",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.7.5.2-1",
+   "arm": "informative",
+   "names": "describes the standard's names for its two groups of relational operators: \"Format 1 specifies simple relational operators.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-8.7.5.2-2",
+   "arm": "informative",
+   "names": "describes the standard's names for its two groups of relational operators: \"Format 2 specifies extended relational operators.\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-13.18.40.5-p1",
+   "arm": "informative",
+   "names": "describes the standard's precedence tables: \"additional Syntax Rules or General Rules may apply further restrictions\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-B.1-p1",
+   "arm": "informative",
+   "names": "describes the standard's annex listing the characters for user-defined words: \"This annex presents the repertoire of characters\"",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
    "key": "DRV-DOC-A.1-19",
    "arm": "indistinguishable-consequent",
    "names": "GR-14.9.5.4-7",

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_8_4_1_1_6_2-p4-2
-      *> rules: [2002-GR-8.8.4.1.1.6.2-p4]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.8.4.1.1.6.2-p4, 2014-GR-8.8.4.1.1.6.2-p4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.1.1.6.2 p4. A1 (1:1) splits a surrogate pair, a

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6-p1",
+ "rule-digest": "7b71794f61eb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#DataBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.6-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.1.6-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph gives an overview of tables and their three kinds and points to the clauses that define them (§2014:8.5.1.6 p1); the behaviour is carried by the OCCURS clause and subscripting rules."
+}

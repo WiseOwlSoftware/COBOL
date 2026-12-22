@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: 2014-GR-7_1-T1_10-flag-native-stage
-*> rules: [2014-GR-7.1-T1.10]
+*> rules: [2014-GR-7.1-T1.10, 2014-GR-7.1-p2]
 *> accept: [2014]
 *> source-format: free
 *>---

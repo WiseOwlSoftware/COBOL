@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.3-p2",
+ "rule-digest": "3344757c0257",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.2.3-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.2.3-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The one sentence gives the name that other rules use for an item of category alphanumeric-edited and requires nothing; which items are of the category is carried by 2014-GR-13.18.40.3-7 (PICTURE symbols) and 2014-GR-8.5.2-T3.2 (class), and each use of the name has its own requirement (§2014:8.5.2.3 p2)."
+}

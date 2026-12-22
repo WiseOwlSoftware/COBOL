@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.2-p2",
+ "rule-digest": "7617c73405b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-15.3.1.2-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-15.3.1.2-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence names the part of the specifications shared by the formats (§2014:15.3.1.2 p2); the subclauses on common time formats carry the obligations."
+}

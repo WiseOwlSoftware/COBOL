@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-12.4.4.7.1",
+ "rule-digest": "f37010b20730",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveClauseOccurrence; src/WiseOwl.Cobol.Compiler/Binding/SubscriptedClauseOperand.cs#FileStatus; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceTable.cs#FileStatusOf; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+ "test-ref": "conformance:cases/12.4.5.8-FILE-STATUS/FMT-12_4_5_8_2; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_at_end_transfer; conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fsq01_qualified_file_status; conformance:cases/12.4.4.7@2014-FILE-STATUS-clause/2014-SR-12_4_4_7_2-1; conformance:cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85",
+ "notes": "§2014:12.4.4.7.1 FILE STATUS IS data-name-1 (only STATUS underlined). Arms: FILE and IS written (FMT case's status lines); IS omitted (g2_read_at_end_transfer R1 00 and AE 10); qualified data-name-1 (g2fsq01 O1-O4); subscripted refused (2014-SR case, COBOL2024); FILE omitted: probe only. All run at 2014."
+}

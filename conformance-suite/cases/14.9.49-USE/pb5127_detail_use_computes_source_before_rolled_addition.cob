@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5127_detail_use_computes_source_before_rolled_addition
-      *> rules: [GR-14.9.49.4-9, GR-13.18.54.4-7]
+      *> rules: [GR-14.9.49.4-9, GR-13.18.54.4-7, 2014-GR-14.9.45.3-9]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

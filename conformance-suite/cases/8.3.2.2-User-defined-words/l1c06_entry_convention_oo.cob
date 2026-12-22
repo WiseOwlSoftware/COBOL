@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c06_entry_convention_oo
-      *> rules: [GR-8.3.2.2-L4.2, GR-11.9.7.4-2]
+      *> rules: [GR-8.3.2.2-L4.2, GR-11.9.7.4-2, 2014-GR-11.9.6.3-4]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

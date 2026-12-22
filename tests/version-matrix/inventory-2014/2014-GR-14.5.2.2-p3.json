@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.5.2.2-p3",
+ "rule-digest": "c770c76f4f84",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#ConditionalStatements",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.5.2.2-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.5.2.2-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence gives a contained statement a second name; how the scope of a contained statement ends is items 1 to 4 and p2 of the same clause (§2014:14.5.2.2 p3)."
+}

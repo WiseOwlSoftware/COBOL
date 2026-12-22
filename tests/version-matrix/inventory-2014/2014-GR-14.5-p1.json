@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.5-p1",
+ "rule-digest": "eafa929dbab2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#ConditionalStatements",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.5-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.5-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence defines the term procedural statement and points at Table 13; whether a statement exists and what follows its verb is that statement's own general format (§2014:14.5 p1)."
+}

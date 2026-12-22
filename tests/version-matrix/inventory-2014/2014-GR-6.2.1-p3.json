@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.2.1-p3",
+ "rule-digest": "6c2337a10f5d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-6.2.1-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-6.2.1-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says what kind of character a fixed indicator is, and its NOTE says equivalence of alphanumeric and national characters is neither required nor precluded (§2014:6.2.1 p3), so any treatment satisfies it. Which characters indicate what is carried by the indicator table rows."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.5.4-p1",
+ "rule-digest": "2446227f6328",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs#DataBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.5.4-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.1.5.4-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The first sentence describes computer memories and the second permits storage that ignores natural boundaries, so no storage layout violates it; an implementor that aligns specially is bound by 2014-GR-8.5.1.5.4-p5 (§2014:8.5.1.5.4 p1)."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002-feature-mnemonic-in-set
-      *> rules: [2002-SR-12.2.6.2-6]
+      *> rules: [2002-SR-12.2.6.2-6, 2014-SR-12.3.6.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.55.3-10",
+ "rule-digest": "12633243d31b",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Synchronized; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs#InheritSynchronized",
+ "test-ref": "conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/l1_dns_a1_196_sync_file_record_stream",
+ "notes": "§2014:13.18.55.3 GR10. Optional rules for synchronizing file records (§2014:A.1 item 178) are not provided (DOC-A.1-196, numbered by the 2023 list; a 2014 entry is missing). There is no syntax to refuse; the case shows no slack and runs at 2014 as expected (its accept list lacks 2014)."
+}

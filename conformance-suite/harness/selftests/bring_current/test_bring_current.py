@@ -2,6 +2,7 @@
 """What a change of the suite's cases leaves out of date, as `bring_current.py` finds it (kb/Work PB7511): the editions
 whose status readings must be read again and the tests each compiler's measurement owes a verdict."""
 import sys
+import threading
 from pathlib import Path
 
 import selftest_cases
@@ -66,6 +67,28 @@ def case_02_a_complete_edition_owes_the_verdict_of_each_new_test_and_drops_each_
                  "verdict is not owed", owed, {"gnucobol": {"85": {"t1", "t2"}, "2002": {"t1"}}})
     if sys.platform == "win32":
         expect.equal("a Windows path as WSL mounts it", T.wsl_path(Path("E:/COBOL/x")), "/mnt/e/COBOL/x")
+
+
+def case_03_the_editions_run_at_the_same_time_within_one_budget_of_jobs(expect):
+    together = threading.Barrier(2, timeout=30)   # broken, and so an error, if one edition waits for the other
+    ran = T.side_by_side(["85", "2002"], 9, lambda edition, jobs: (together.wait() >= 0, edition, jobs))
+    expect.equal("each edition's result is its own, with its share of the jobs", ran, {"85": (True, "85", 4), "2002": (True, "2002", 4)})
+    expect.equal("an edition has a job even when there are more editions than jobs",
+                 T.side_by_side(["85", "2002"], 1, lambda _, jobs: jobs), {"85": 1, "2002": 1})
+    expect.equal("no edition: nothing runs", T.side_by_side([], 8, lambda *_: 1 / 0), {})
+    ended = []
+
+    def one_fails(edition, _):
+        if edition == "85":
+            raise SystemExit("the run at 85 failed")
+        ended.append(edition)
+
+    try:
+        T.side_by_side(["85", "2002"], 2, one_fails)
+        raised = None
+    except SystemExit as e:
+        raised = str(e)
+    expect.equal("a failed run is raised after the others ended", (raised, ended), ("the run at 85 failed", ["2002"]))
 
 
 if __name__ == "__main__":

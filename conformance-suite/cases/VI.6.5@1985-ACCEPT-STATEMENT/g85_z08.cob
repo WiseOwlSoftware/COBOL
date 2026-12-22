@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_z08
       *> rules: [1985-GR-VI.6.5.4-2, 1985-GR-VI.6.5.4-3,
-      *>    1985-GR-VI.6.5.4-4, 2014-DOC-A.1-5]
+      *>    1985-GR-VI.6.5.4-4, 2014-DOC-A.1-5, 2014-GR-14.9.1.3-2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> stdin: g85_z08.in

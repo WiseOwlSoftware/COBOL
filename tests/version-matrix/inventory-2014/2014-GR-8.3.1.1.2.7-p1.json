@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.2.7-p1",
+ "rule-digest": "08368495028e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames.Lookup",
+ "test-ref": "conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature",
+ "notes": "§2014:8.3.1.1.2.7 p1. A feature-name identifies a device feature: C01 writes a form feed and CSP suppresses spacing in the produced file; a feature-name that lost its feature changes the output file. The case accepts 2014 and its standard output MATCHes at --std 2014 (the output file is the suite runner's comparison)."
+}

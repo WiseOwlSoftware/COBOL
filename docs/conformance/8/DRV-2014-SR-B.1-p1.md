@@ -1,0 +1,3 @@
+---
+cells: ["DRV-2014-SR-B.1-p1", "informative", "describes the standard's annex listing the characters for user-defined words: \"This annex presents the repertoire of characters\"", "The paragraph says what the annex presents and which languages its characters can write (§2014:B.1 p1). The requirement that user-defined words be formed from this repertoire is 2014-GR-8.1.2.1-4, so nothing here can be violated on its own. The independent refuter of the row upheld that it states no obligation a program can observe.", "claude: 2026-12-22", "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"]
+---
