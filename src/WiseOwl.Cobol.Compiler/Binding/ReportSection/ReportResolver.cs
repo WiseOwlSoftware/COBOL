@@ -441,6 +441,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
             // §2023:8.4.2.3.3 SR8 — no sum counter, LINE-COUNTER or PAGE-COUNTER as a report section subscript, asked once
             // every report is described (a sum counter may belong to a later report description).
             _names.ScreenReportSubscripts(model);
+            _names.ScreenReportVaryingCounters(model);
 
             // VARYING SR2 (§2023:13.18.64.3): data-name-1 shall not be defined elsewhere in the source element — the arm over
             // what ELSE defines the name (the two over other VARYING clauses are ScreenReportVaryingClauses'). A data
