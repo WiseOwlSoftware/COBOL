@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.2-p1",
+ "rule-digest": "70453436e96c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#SortEmitter",
+ "test-ref": "conformance:cases/14.9.34-RETURN/SR-14_9_34_3-1; conformance:cases/9.1.13.2-Successful-completion/l1_read_alt_dup_walk",
+ "editions": "85,2002,2014,2023",
+ "notes": "Sort arm: SR-14_9_34_3-1 returns KEY 1 to 3 and then END through AT END. File arm: l1_read_alt_dup_walk prints A5-ATEND=10 and B5-ATEND=10. The condition ending with the SORT (the same SD sorted twice reaches at end twice) matches at 2023 in the draft."
+}

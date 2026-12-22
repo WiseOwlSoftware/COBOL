@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.107",
+ "rule-digest": "3e1697fbdc00",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.9.9-CONTINUE/ec_range_search",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-RANGE: the EC-RANGE TURN or USE covers the raised EC-RANGE-SEARCH-INDEX, named in the case's output."
+}

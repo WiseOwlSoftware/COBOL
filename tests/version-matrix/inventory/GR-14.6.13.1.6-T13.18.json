@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.18",
+ "rule-digest": "cd0e10fe906c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/7.3.25-TURN/pb7675_turn_level2_ec_data_overflow",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-DATA: the EC-DATA TURN or USE covers the raised EC-DATA-INCOMPATIBLE, named in the case's output."
+}

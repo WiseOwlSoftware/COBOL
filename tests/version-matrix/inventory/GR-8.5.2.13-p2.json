@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.13-p2",
+ "rule-digest": "1f424db22309",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "test-ref": "conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_13-1; conformance:cases/8.5.2.13-Numeric-edited-category/pb509_blank_when_zero_relation",
+ "editions": "2002,2014,2023",
+ "notes": "The sentence only names the items of the category (numeric-edited data item); it obliges nothing by itself. Its effect is carried by GR-8.5.2.13-1..2 (§2023:8.5.2.13 GR1 \"described as numeric-edited by its PICTURE\")."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.8-p2",
+ "rule-digest": "671562d02c18",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#IsCollatedThroughRange; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#BindWhenItem; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#MembershipTest",
+ "test-ref": "conformance:cases/13.18.63-VALUE/ec_range_invalid",
+ "editions": "2002,2014,2023",
+ "notes": "Introduces the range literal-1 through literal-2; the set of values is stated by the rows GR-14.7.8-1 (numeric, endpoints included) and GR-14.7.8-2 (alphanumeric and national). (§2023:14.7.8)"
+}

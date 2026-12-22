@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.1",
+ "rule-digest": "e2180880233b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/7.3.25-TURN/GR-7_3_25_4-2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-ALL: the EC-ALL TURN or USE covers the raised EC-SIZE, named in the case's output."
+}
