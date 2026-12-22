@@ -320,7 +320,9 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
                 $"the {(end == 0 ? "first" : "second")} operand of the range-expression "
                 + $"'{WrittenSource.Of(range)}' is of class {IntrinsicArgumentRules.Name(c)}; {ctx.Edition.Edition.CiteRule("§2023:14.9.13.3 SR4", "§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")} "
-                + "excludes class boolean, message-tag, object and pointer from a range-expression");
+                + ctx.Edition.Edition.CiteFrom2002("excludes class boolean, object and pointer from a range-expression",
+                    "excludes class boolean, message-tag, object and pointer from a range-expression",   // class message-tag is COBOL-2023's
+                    y2014: "excludes class boolean, object and pointer from a range-expression"));
         }
         // SR4, first half — the same class. Reported only when neither end is already excluded, so one written
         // range cannot draw two diagnostics about the same operand.
