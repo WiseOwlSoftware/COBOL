@@ -1017,9 +1017,9 @@ Golden `pb638_unsigned_wide_item_as_integer_argument`.
 intrinsic (a negative FACTORIAL argument, a zero MOD or REM divisor, a date or day out of range, an ACOS argument past 1, a CHAR
 ordinal outside the collating sequence, a NUMVAL text that is not a number, an integer argument that is not an integer, an ALL subscript
 over no occurrences) calls `ExceptionEngine.ArgumentError` or one of its two text twins, and that one place decides what the breach does.
-It reads `ExceptionEngine.IsCobol85`, which the activation boundary (`ProgramTable.ActivateMain` / `CallProgram`)
-installs from `ICobolProgram.IsCobol85` and restores on return, exactly as it installs the nonfatal selector. A program
-class compiled for COBOL-85 overrides it to `true` (`ProgramEmitter`): there the result "of such a reference is undefined" (§1989:A.2.2
+It reads `ExceptionEngine.IsCobol85`, the answer of `ExceptionEngine.Edition`, which the activation boundary (`ProgramTable.ActivateMain` / `CallProgram`)
+installs from `ICobolProgram.Edition` and restores on return, exactly as it installs the nonfatal selector. A program
+class compiled for an edition before COBOL-2023 overrides it with that edition (`ProgramClassEmitter`): at COBOL-85 the result "of such a reference is undefined" (§1989:A.2.2
 p3) and the Correction Amendment's clarification "allows an implementation of amended third Standard COBOL to terminate processing"
 (§1993:p.B-46), so the run unit is terminated with the message (`CobolImplementorFatalException`, no exception condition, COBOL-85 having
 none). A later edition takes the interface default and the breach is EC-ARGUMENT-FUNCTION (§2002:15.2 AR13, §2014:15.3 AR13, §2023:15.3
@@ -1032,7 +1032,7 @@ descriptor form of the constraints is not built, because most are not ranges). D
 `pb6019_argument_breach_85` (FACTORIAL), `pb6019_argument_breach_text_85` (CHAR, the text twin).
 
 **THE MESSAGE CITES THE ELEMENT'S EDITION.** A breach message names the rule broken through
-`ExceptionEngine.EditionRule(rule1985, later)`, the run-time twin of `EditionInfo.CiteRule` and a reader of the same `IsCobol85`: at
+`ExceptionEngine.EditionRule(rule1985, later)`, the run-time twin of `EditionInfo.CiteRule` and a reader of the same `Edition`: at
 COBOL-85 the 1989 amendment's rule (`FACTORIAL argument -1 violates §1989:A.2.14.3 AR1`, the general intakes §1989:A.2.2 p3 / AR4 / p5),
 after it the COBOL-2023 rule exactly as written before. A rule the COMPILER hands the run time, a binary64 domain screen's, is chosen
 where it is emitted: the catalog row carries `DomainRule` (the 2023 rule) and `DomainRule1989` (the 1989 rule's NUMBER only), and

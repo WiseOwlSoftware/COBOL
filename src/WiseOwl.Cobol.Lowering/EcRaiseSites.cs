@@ -158,7 +158,7 @@ internal sealed partial class EcEmitter
     {
         var info = CataloguedLevel3(ecName);
         var b = B;
-        string standard = $"{info.Name} was set to exist and not resumed (ISO 14.6.13.1.3 5)/7))";
+        string standard = $"{info.Name} was set to exist and not resumed (ISO §2023:14.6.13.1.3 GR5/GR7)";
         return Select(() => b.Constant(StrT, info.Name), info.IsFatal
             ? () => FatalTermination(() => b.Constant(StrT, info.Name),
                 () => detail is null ? b.Constant(StrT, standard) : b.Concat(detail(), b.Constant(StrT, " — " + standard)))
@@ -366,7 +366,7 @@ internal sealed partial class EcEmitter
             b.Constant(StrT, r.WithLocation ? "RAISE" : null), b.Constant(StrT, r.WithLocation ? r.Location : null))), "§2023:14.9.29.4 GR1 — raise + EXCEPTION-OBJECT null");
         // Nonfatal: handled-or-not, execution continues after the RAISE (§2023:14.6.13.1.4 #3/#4).
         var selection = Select(() => b.Constant(StrT, r.EcName), r.Fatal
-            ? () => FatalTermination(() => b.Constant(StrT, r.EcName), () => b.Constant(StrT, "raised by RAISE and not resumed (ISO 14.6.13.1.3 #5/#7)"))
+            ? () => FatalTermination(() => b.Constant(StrT, r.EcName), () => b.Constant(StrT, "raised by RAISE and not resumed (ISO §2023:14.6.13.1.3 GR5/GR7)"))
             : null, out _);
         return Lowered.Through([set, .. selection]);
     }
@@ -395,7 +395,7 @@ internal sealed partial class EcEmitter
         return Lowered.Through([b.If(b.Unary(UnaryOp.Not, inGlobalRange), b.Block(Unwind()),
             b.Block(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.MarkDeclarativesNotNormal, null, b.Convert(b.Load(b.FieldAt(b.Load(b.ThisAt(tree.Self)),
                 new FieldRef(tree.Self, DispatchState.UseActiveField, new ArrayType(BoolT), false))), ObjectT, ConversionKind.Reference, isImplicit: false))),
-                "GR1: within a global declarative's scope of execution RESUME ≡ CONTINUE — executed, so not normal completion (§2023:14.6.13.1.2 1))")))]);
+                "GR1: within a global declarative's scope of execution RESUME ≡ CONTINUE — executed, so not normal completion (§2023:14.6.13.1.2 GR1)")))]);
     }
 
     // ── The EC-SIZE family over the checked-arithmetic shape (§2023:14.7.5 ↔ Table 13) ───────────────────────
@@ -416,7 +416,7 @@ internal sealed partial class EcEmitter
                 {
                     // The message decoration reads the statement name back from the status Set just recorded: the ONE channel, rather than a second baked literal.
                     var statement = b.NewLocal("__szs", StrT);
-                    return b.Concat(b.Constant(StrT, "size error and not resumed (ISO 14.7.5; 14.6.13.1.3 #5/#7)"),
+                    return b.Concat(b.Constant(StrT, "size error and not resumed (ISO §2023:14.7.5; §2023:14.6.13.1.3 GR5/GR7)"),
                         b.Conditional(b.IsPattern(b.Call(RuntimeRefs.ExceptionState.get_LastStatement, null), b.PropertyPattern(), statement),
                             b.Concat(b.Constant(StrT, " in "), b.Call(RuntimeRefs.String.TrimEnd_None, b.Load(b.LocalAt(statement)))), b.Constant(StrT, "")));
                 }), out _));

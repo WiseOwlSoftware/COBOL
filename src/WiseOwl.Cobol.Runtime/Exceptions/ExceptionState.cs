@@ -551,23 +551,36 @@ public sealed class ExceptionEngine
 
     /// <summary>True while the executing ACTIVATION is a COBOL-85 runtime element: the running activation's
     /// <see cref="ActivationContext.IsCobol85"/>, pushed with its frame by the activation boundary (<c>ProgramTable</c>) from
-    /// <see cref="ICobolProgram.IsCobol85"/>, so a CALLed element of another edition answers by its own text. It is a property of
+    /// <see cref="ICobolProgram.Edition"/>, so a CALLed element of another edition answers by its own text. It is a property of
     /// the element's EDITION, never checking state: no PUSH ALL clears it and no TURN sets it (COBOL-85 has no exception
     /// conditions), which is why it is not a <see cref="CheckingFlags"/> field. Its readers are the run-time answers that differ by
     /// edition, and only those: <see cref="ArgumentError(string)"/> (what a broken argument rule does), <see cref="RefModViolation"/>
     /// (a reference modification out of range terminates without naming an exception condition) and <see cref="EditionRule"/>
     /// (which edition's rule a run-time message cites).</summary>
+    [EditionDerived]
     public bool IsCobol85 => _activations.Running.IsCobol85;
+
+    /// <summary>The edition the executing ACTIVATION was compiled for (85, 2002, 2014 or 2023; 0 before the run unit's first
+    /// activation): <see cref="ActivationContext.Edition"/>. Every exception a COBOL program ends with states its message in it
+    /// (<see cref="CitingInForce"/>).</summary>
+    public int Edition => _activations.Running.Edition;
+
+    /// <summary>⛔ A RUN-TIME MESSAGE IN THE EXECUTING ELEMENT'S EDITION, asked by the constructors of the exceptions a run unit
+    /// can end with (<see cref="CobolFatalException"/>, <see cref="CobolImplementorFatalException"/>, <see cref="CobolCallException"/>),
+    /// so a site names the 2023 rule once and no path misses the choice: at COBOL-2002 and COBOL-2014 each citation becomes that
+    /// edition's (<see cref="IsoCitations.InForce"/>). The run-time twin of the compiler's <c>EditionInfo.CitingInForce</c>.</summary>
+    internal string CitingInForce(string message) => IsoCitations.InForce(Edition, message);
 
     /// <summary>⛔ THE RULE A RUN-TIME MESSAGE CITES, IN THE EXECUTING ELEMENT'S EDITION: <paramref name="rule1985"/>
     /// — a rule of ANSI X3.23-1985 or of its 1989 intrinsic-function amendment, printed bare in its edition form
     /// (<c>§1989:A.2.14.3 AR1</c>, <c>§1985:IV.4.3.8.4.4 GR4</c>) — when the activation is a COBOL-85 element (<see cref="IsCobol85"/>),
-    /// otherwise <paramref name="later"/> exactly as the site writes it (its <c>ISO </c> designation included). The run-time twin of
+    /// otherwise <paramref name="later"/> as the site writes it (its <c>ISO </c> designation included), a 2023 rule that
+    /// <see cref="CitingInForce"/> restates at COBOL-2002 and COBOL-2014. The run-time twin of
     /// the compiler's <c>EditionInfo.CiteRule</c>: a message the run time builds (a function body's value check, the ref-mod range
     /// test) names its rule through this, so a COBOL-85 run is never sent to a 2023 clause; a rule the COMPILER supplies to the run
     /// time (a catalog row's domain rule) is chosen by <c>EditionInfo.CiteRule</c> where it is emitted. The drift test
     /// <c>RuntimeMessageEditionDriftTests</c> refuses a breach message of a 1989 function that cites a later clause directly.</summary>
-    public string EditionRule(string rule1985, string later) => IsCobol85 ? rule1985 : later;
+    public string EditionRule(string rule1985, string later) => IsoCitations.Choose(Edition, rule1985, later);
 
     /// <summary>⛔ THE ONE ANSWER TO AN INTRINSIC ARGUMENT WHOSE VALUE BREAKS ITS FUNCTION'S ARGUMENT RULES: every
     /// run-time value check of every intrinsic function (a negative FACTORIAL argument, a date out of range, a zero divisor, an
@@ -2608,10 +2621,18 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.IsCobol85"/>
+    [EditionDerived]
     public static bool IsCobol85 => E.IsCobol85;
+
+    /// <inheritdoc cref="ExceptionEngine.Edition"/>
+    internal static int Edition => E.Edition;
 
     /// <inheritdoc cref="ExceptionEngine.EditionRule"/>
     public static string EditionRule(string rule1985, string later) => E.EditionRule(rule1985, later);
+
+    /// <summary><see cref="ExceptionEngine.CitingInForce"/> of the run unit in progress; the message itself where there is none (a
+    /// host's own use of a runtime type), which this does not establish.</summary>
+    internal static string CitingInForce(string message) => RunUnit.TryCurrent?.Exceptions.CitingInForce(message) ?? message;
 
     /// <inheritdoc cref="ExceptionEngine.ArgumentError"/>
     public static long ArgumentError(string detail) => E.ArgumentError(detail);

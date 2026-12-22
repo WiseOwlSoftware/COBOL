@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public class CobolFatalException(string ecName, string detail)
-    : Exception($"{ecName} (fatal): {detail}")
+    : Exception($"{ecName} (fatal): {ExceptionState.CitingInForce(detail)}")
 {
     /// <summary>The level-3 exception-name (uppercase) that terminated the run unit.</summary>
     [GeneratedCodeCallable]

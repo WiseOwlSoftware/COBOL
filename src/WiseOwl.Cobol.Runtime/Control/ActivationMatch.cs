@@ -37,7 +37,7 @@ public static class ActivationMatch
     [GeneratedCodeCallable]
     public static bool Matches(ActivationDescription argument, object? value, ActivationDescription formal,
         CobolObject receiver) =>
-        MatchViolation(argument, formal, ConformanceClauses.Iso2023) is null
+        MatchViolation(argument, formal, ConformanceClauses.InForce) is null
         && (argument.Shape is ActivationShape.Omitted
             || formal is not { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass }
             || ActiveClassValueMatches(value, formal.Factory, receiver));
@@ -59,33 +59,32 @@ public static class ActivationMatch
         // 3 a) "is specified with the BY REFERENCE phrase" — a BY VALUE formal never matches.
         if (formal.ByValue)
             return $"the formal parameter ({formal}) is specified BY VALUE, and a parameter passed by reference matches "
-                + "only a BY REFERENCE formal parameter (ISO §2023:9.3.6 match rule 3 a))";
+                + "only a BY REFERENCE formal parameter (ISO §2023:9.3.6 GRL3.3a)";
         // 3 b) "if the passed parameter is specified with the OMITTED phrase, shall be specified with the OPTIONAL
         // phrase. No further checking is performed on this parameter".
         if (argument.Shape is ActivationShape.Omitted)
             return formal.Optional ? null
                 : $"the argument is OMITTED and the formal parameter ({formal}) is not described with the OPTIONAL "
-                  + "phrase (ISO §2023:9.3.6 match rule 3 b))";
+                  + "phrase (ISO §2023:9.3.6 GRL3.3b)";
         // 3 c) "is the same class and category": an object reference opposite an object reference only.
         if ((formal.Shape is ActivationShape.ObjectReference) != (argument.Shape is ActivationShape.ObjectReference))
             return $"the argument ({argument}) and the formal parameter ({formal}) are not of the same class and "
-                + "category (ISO §2023:9.3.6 match rule 3 c))";
+                + "category (ISO §2023:9.3.6 GRL3.3c)";
         // 3 d) 1.–3.: the same description; an ACTIVE-CLASS formal's 4./5. is the value half (see Matches).
         if (formal.Shape is ActivationShape.ObjectReference)
             return formal.ObjectKind is ObjectReferenceKind.ActiveClass
                    || ActivationClauses.SameObjectReferenceDescription(argument, formal)
                 ? null
-                : $"the argument ({argument}) is not described as the formal parameter ({formal}) is (ISO §2023:9.3.6 match "
-                  + "rule 3 d))";
+                : $"the argument ({argument}) is not described as the formal parameter ({formal}) is (ISO §2023:9.3.6 GRL3.3d)";
         if (!string.Equals(argument.Category, formal.Category, StringComparison.Ordinal))
             return $"the argument ({argument}) and the formal parameter ({formal}) are not of the same class and "
-                + "category (ISO §2023:9.3.6 match rule 3 c))";
+                + "category (ISO §2023:9.3.6 GRL3.3c)";
         // 3 e) the same ALIGNED (from COBOL-2023), ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses
         // (3 e) 1./2. folded into the PICTURE identity, 3. the LOCALE), the ANY LENGTH item read as above.
         return ActivationClauses.SameClausesAtFormalLength(argument, formal)
             ? null
             : $"the argument ({argument}) and the formal parameter ({formal}) are not described with the same "
-              + $"{clauses.InterfaceClauses} clauses (ISO §2023:9.3.6 match rule 3 e))" + ActivationClauses.ClauseDifference(argument, formal, clauses);
+              + $"{clauses.InterfaceClauses} clauses (ISO §2023:9.3.6 GRL3.3e)" + ActivationClauses.ClauseDifference(argument, formal, clauses);
     }
 
     /// <summary>⛔ THE TYPED LANE'S RUN-TIME ANSWER TO A STATIC NON-MATCH (kb/Work PB7491): an INVOKE whose arguments conform to the method the
@@ -97,7 +96,7 @@ public static class ActivationMatch
     [GeneratedCodeCallable]
     public static void NoMatchingMethod(string method, string reason) =>
         throw ExceptionState.OoMethodViolation(
-            $"INVOKE \"{method}\": no method of that name matches the invocation (ISO §2023:9.3.6 6); §2023:14.9.23.4 GR7b): {reason}");
+            $"INVOKE \"{method}\": no method of that name matches the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b): {reason}");
 
     /// <summary>ISO §2023:9.3.6 match rule 3 d) 4./5. evaluated on the argument's VALUE: the class "specified in the
     /// invocation" is the class of the object the method is invoked on (§2023:9.3.6: "it is the class of the actual object
@@ -124,15 +123,16 @@ public static class ActivationMatch
     /// SR18), asked before this. Null when <paramref name="argument"/> matches, else the reason.</summary>
     public static string? ContentMatchViolation(ActivationDescription argument, ActivationDescription formal)
     {
-        string rule = formal.ByValue ? "5" : "4";
+        (string set, string move) = formal.ByValue ? ("§2023:9.3.6 GRL3.5c", "§2023:9.3.6 GRL3.5d")
+            : ("§2023:9.3.6 GRL3.4c", "§2023:9.3.6 GRL3.4d");
         if (ActivationClauses.SetClass(formal) is { } setClass)
             return ActivationClauses.MaySet(setClass, formal, argument)
                 ? null
                 : $"the formal parameter ({formal}) may not be the receiving item of a SET statement with the argument "
-                  + $"({argument}) as the sending item (ISO §2023:9.3.6 match rule {rule} c))";
-        return ActivationClauses.MoveViolation(argument, formal, ConformanceClauses.Iso2023) is { } why
+                  + $"({argument}) as the sending item (ISO {set})";
+        return ActivationClauses.MoveViolation(argument, formal, ConformanceClauses.InForce) is { } why
             ? $"the formal parameter ({formal}) may not be the receiving item of a MOVE statement with the argument "
-              + $"({argument}) as the sending item (ISO §2023:9.3.6 match rule {rule} d)): {why}"
+              + $"({argument}) as the sending item (ISO {move}): {why}"
             : null;
     }
 
@@ -149,5 +149,5 @@ public static class ActivationMatch
     public static bool ReturningMatches(ActivationDescription receiving, ActivationDescription sending) =>
         ActivationClauses.SetClass(receiving) is { } setClass
             ? ActivationClauses.MaySet(setClass, receiving, sending)
-            : ActivationClauses.MoveViolation(sending, receiving, ConformanceClauses.Iso2023) is null;
+            : ActivationClauses.MoveViolation(sending, receiving, ConformanceClauses.InForce) is null;
 }

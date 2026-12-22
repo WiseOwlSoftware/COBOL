@@ -44,7 +44,7 @@ public abstract class CobolObject
         throw ExceptionState.OoMethodViolation(
             DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, __Edition)
                 ? $"INVOKE: the runtime class '{GetType().Name}' implements no method named '{name}' that matches "
-                  + "the invocation (ISO §2023:9.3.6 6); §2023:14.9.23.4 GR7b)"
+                  + "the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b)"
                 : $"INVOKE: the runtime class '{GetType().Name}' implements no method named '{name}' "
                   + "(ISO §2002:9.3.5 GRL2.2; §2002:14.8.22.3 GR7b)");
 

@@ -378,7 +378,7 @@ public static partial class CobolEdit
             // The image's own digits fit the mask, so the round trip drops none and the mode is moot.
             string expected = FormatFloatCore(NormalizeFloat(negative ? -s : s, e - m.SigScale, m, CobolRounding.Truncation), m, blankWhenZero, out _);
             if (expected != image)
-                incompatible = $"the content '{image}' is not a possible result of editing into {picture} (a de-editing MOVE, ISO 14.6.13.2 rule 4)";
+                incompatible = $"the content '{image}' is not a possible result of editing into {picture} (a de-editing MOVE, ISO §2023:14.6.13.2 GR4)";
         }
         // The significand's digits fit Int128 (≤ 36 digits, SR15).
         Int128 sig = (Int128)s;

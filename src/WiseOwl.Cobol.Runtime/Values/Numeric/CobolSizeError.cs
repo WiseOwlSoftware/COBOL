@@ -74,7 +74,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// scaled carrier, signed and unsigned (<c>CobolNum.RescaleChecked</c>, <c>CobolNum.RescaleCheckedU</c>).</summary>
     internal static CobolSizeError AlignmentTruncation(int toScale) =>
         Truncation($"radix point alignment to {toScale} fraction digits is further from zero "
-            + "than permitted for the receiving data item (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION; the "
+            + "than permitted for the receiving data item (ISO §2023:14.7.5 GR3 — EC-SIZE-TRUNCATION; the "
             + "receiver is left unchanged)");
 
     /// <summary>A checked final transfer of <paramref name="value"/> (a phrase: "the product", "a float result") that no
@@ -89,7 +89,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// holds: §2023:14.7.5 case 5, EC-SIZE-OVERFLOW, checked because the implementor defines the intermediate's range to be
     /// checked (DOC-A.1-179). The ONE wording of the scaled, standard-decimal, float and 256-bit lanes' intermediate raise.</summary>
     internal static CobolSizeError IntermediateOverflow(string what) =>
-        Overflow($"{what} (ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, A.1 item 179: "
+        Overflow($"{what} (ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, CONFORMANCE.md DOC-A.1-179: "
             + "EC-SIZE-OVERFLOW)");
 
     /// <summary>A quotient past the native <see cref="Int128"/> carrier at its result scale (<see cref="IntermediateOverflow"/>):
@@ -146,7 +146,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// ends and the program continues (§1985:VI.6.4.2 p3). Until then the scaled lane
     /// answered 0 and the binary64 lane ±Infinity (or NaN), and the run went on with that value.</summary>
     public static CobolSizeError ZeroDivide() =>
-        new("a zero divisor in a divide operation (ISO §2023:14.7.5 case 2)", ExceptionCatalog.SizeZeroDivide);
+        new("a zero divisor in a divide operation (ISO §2023:14.7.5 GR2)", ExceptionCatalog.SizeZeroDivide);
 
     /// <summary>A value further from zero than a FLOATING-POINT receiving item's format permits, with no SIZE ERROR
     /// phrase to offer — §2023:14.7.5 case 3, EC-SIZE-TRUNCATION by no-phrase rule 4, the float twin of the fixed-point
@@ -154,5 +154,5 @@ public sealed class CobolSizeError : CobolFatalException
     /// crossing COMPUTE into a floating-point formal (<c>CobolArgAdapt.LandForFormal</c>).</summary>
     public static CobolSizeError FloatTruncation(bool single) =>
         new($"the value is further from zero than the {(single ? "binary32" : "binary64")} floating-point receiving item "
-            + "permits (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION)", ExceptionCatalog.SizeTruncation);
+            + "permits (ISO §2023:14.7.5 GR3 — EC-SIZE-TRUNCATION)", ExceptionCatalog.SizeTruncation);
 }

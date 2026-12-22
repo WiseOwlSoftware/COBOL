@@ -116,7 +116,7 @@ internal sealed partial class OoEmitter
             if (inv.Form is InvokeForm.Instance && inv.Receiver is { } nullable)
                 body.Add(b.Commented(b.Do(RequireNonNull(b, tree.Places.Read(nullable), ObjectTypeOf(nullable))), "§2023:14.9.23.4 GR5"));
             body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ActivationMatch.NoMatchingMethod, null, b.Constant(Str, m.DisplayName), b.Constant(Str, noMatch))),
-                "§2023:9.3.6 6); §2023:14.9.23.4 GR7b — no method matches: EC-OO-METHOD"));
+                "§2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b — no method matches: EC-OO-METHOD"));
             return body.ToImmutable();
         }
         int id = Ctx.Names.Ordinal(NameSequence.Invoke);

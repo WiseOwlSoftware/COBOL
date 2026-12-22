@@ -38,7 +38,7 @@ public static class ArgumentConformance
         ConformanceClauses? clauses = null)
     {
         if (argument.Shape is ActivationShape.Omitted) return null;
-        var c = clauses ?? ConformanceClauses.Iso2023;
+        var c = clauses ?? ConformanceClauses.InForce;
         // The match already required the same type-NAME of a strongly-typed group (§2023:8.5.2.1: it is the class and
         // category) and the same class of every other pair, so what §2023:14.8.2.2 still asks is the type's §2023:8.5.3.1
         // equivalence, the §2023:8.5.1.12 compatibility and rule 1's sizes — the ONE group arm the CALL lane asks too.
@@ -125,7 +125,7 @@ public static class ArgumentConformance
         ActivationDescription formal, bool specifiedProgram, ConformanceClauses? clauses = null)
     {
         if (argument.Shape is ActivationShape.Omitted) return null;
-        var c = clauses ?? ConformanceClauses.Iso2023;
+        var c = clauses ?? ConformanceClauses.InForce;
         return mode is CobolPassMode.Reference
             ? ByReferenceViolation(argument, formal, specifiedProgram, c)
             : ByContentViolation(argument, formal, specifiedProgram, c);
@@ -172,7 +172,7 @@ public static class ArgumentConformance
     public static string? NonMatchingParameterViolation(ActivationDescription argument, ActivationDescription formal,
         string noMatch, ConformanceClauses? clauses = null) =>
         !formal.ByValue && argument.Shape is not ActivationShape.Omitted && (IsGroup(argument) || IsGroup(formal))
-            ? ByReferenceViolation(argument, formal, specifiedProgram: true, clauses ?? ConformanceClauses.Iso2023)
+            ? ByReferenceViolation(argument, formal, specifiedProgram: true, clauses ?? ConformanceClauses.InForce)
             : noMatch;
 
     /// <summary>Whether §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's LENGTH sentence governs a pair: two items treated as
@@ -367,6 +367,6 @@ public static class ArgumentConformance
         && argument.Shape is ActivationShape.ObjectReference
             ? $"the formal parameter ({formal}) is described ACTIVE-CLASS and the method is invoked through a UNIVERSAL "
               + "object reference, which is neither SELF, SUPER, an ACTIVE-CLASS reference nor an object-class-name or "
-              + $"ONLY reference, so the argument ({argument}) cannot conform (ISO {(clauses ?? ConformanceClauses.Iso2023).ByReference} rule 4)"
+              + $"ONLY reference, so the argument ({argument}) cannot conform (ISO {(clauses ?? ConformanceClauses.InForce).ByReference} rule 4)"
             : null;
 }

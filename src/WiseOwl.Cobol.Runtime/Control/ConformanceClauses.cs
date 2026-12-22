@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// NULL, the group MOVE, the SET rules, arithmetic expressions, the universal INVOKE's conformance rule), so no reason writes a
 /// designator of its own. A rule an edition lacks (COBOL-2002 has no variable-length group: dynamic-length items and
 /// dynamic-capacity tables came with COBOL-2014) is cited at the edition that introduced it, never at COBOL-2023's number.
-/// The compiler picks its edition's instance (<c>ConformanceChapter.Of</c> in the compiler's binding model); the run time, which
-/// has no edition, asks <see cref="Iso2023"/>; the COBOL-2002 name-bound relation
+/// The compiler picks its edition's instance (<c>ConformanceChapter.Of</c> in the compiler's binding model); the run time asks
+/// <see cref="InForce"/>, the running element's; the COBOL-2002 name-bound relation
 /// (<see cref="ArgumentConformance.NameBoundParameterViolation"/>) is §2002's by definition and asks <see cref="Iso2002"/>.
 /// </summary>
 [GeneratedCodeCallable]
@@ -191,6 +191,15 @@ public sealed class ConformanceClauses
         interfaceClauses: "ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE", interfaceStrongTypeRule: "§2014:9.3.8.1.2 GR7",
         move: MoveCitations.Iso2014, moveClass: "§2014:14.9.24.2 SR1", moveStrongType: "§2014:14.9.24.2 SR2 / §2014:8.5.3.2",
         moveVariableLength: "§2014:14.9.24.2 SR9");
+
+    /// <summary>The table of the running element's edition (<see cref="Exceptions.ExceptionEngine.Edition"/>), which the reasons a
+    /// run-time activation check gives cite.</summary>
+    internal static ConformanceClauses InForce => Exceptions.ExceptionState.Edition switch
+    {
+        2002 => Iso2002,
+        2014 => Iso2014,
+        _ => Iso2023,
+    };
 
     /// <summary>COBOL-2023, §2023:14.8.2 and §2023:14.8.3: "the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN,
     /// and USAGE clauses" (§2023:14.8.2.3.2).</summary>

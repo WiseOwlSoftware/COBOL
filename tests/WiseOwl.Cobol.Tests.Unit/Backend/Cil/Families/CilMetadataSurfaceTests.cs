@@ -106,28 +106,28 @@ public sealed class CilMetadataSurfaceTests
         });
     }
 
-    /// <summary>The explicit implementation of <c>ICobolProgram.get_IsCobol85</c> (a program compiled under
-    /// an edition before 2002 says so at the activation boundary) is a MethodImpl row the C# back end writes below COBOL 2002
-    /// and not from it; srm and cecil write the same rows, at 85 and at 2002, as the C# back end's image shows them.</summary>
+    /// <summary>The explicit implementation of <c>ICobolProgram.get_Edition</c> (a program compiled under
+    /// an edition before COBOL-2023 names it at the activation boundary) is a MethodImpl row the C# back end writes below COBOL-2023
+    /// and not at it; srm and cecil write the same rows as the C# back end's image shows them.</summary>
     [Theory]
     [InlineData("cil5x85", 1)]
-    [InlineData("cil5x02", 0)]
-    public void TheIsCobol85MethodImpl_IsTheCSharpBackEnds_At85And2002(string name, int rows)
+    [InlineData("cil5x02", 1)]
+    public void TheEditionMethodImpl_IsTheCSharpBackEnds_AtEachEdition(string name, int rows)
     {
         CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
         CilWitness.WithEach(witness, CilWitness.All, compilations =>
         {
             foreach (CilCompilation c in compilations) Assert.True(c.Result.Success, CilWitness.Describe(c));
-            List<string> expected = IsCobol85Impls(compilations[0].Dll);
+            List<string> expected = EditionImpls(compilations[0].Dll);
             Assert.Equal(rows, expected.Count);
             foreach (CilCompilation c in compilations.Skip(1))
-                Assert.Equal(expected, IsCobol85Impls(c.Dll));
+                Assert.Equal(expected, EditionImpls(c.Dll));
         });
     }
 
-    /// <summary>The MethodImpl rows whose declaration is <c>ICobolProgram.get_IsCobol85</c>, as
+    /// <summary>The MethodImpl rows whose declaration is <c>ICobolProgram.get_Edition</c>, as
     /// <c>class: body (signature) implements declaration</c>.</summary>
-    private static List<string> IsCobol85Impls(string path)
+    private static List<string> EditionImpls(string path)
     {
         using var metadata = new CilMetadata(path);
         MetadataReader md = metadata.Reader;
@@ -139,10 +139,10 @@ public sealed class CilMetadataSurfaceTests
                 if (impl.MethodDeclaration.Kind is not HandleKind.MemberReference) continue;
                 MemberReference declaration = md.GetMemberReference((MemberReferenceHandle)impl.MethodDeclaration);
                 string interfaceName = declaration.Parent.Kind is HandleKind.TypeReference ? CilMetadata.FullName(md, (TypeReferenceHandle)declaration.Parent) : "?";
-                if (interfaceName != typeof(WiseOwl.Cobol.Runtime.ICobolProgram).FullName || md.GetString(declaration.Name) != "get_IsCobol85") continue;
+                if (interfaceName != typeof(WiseOwl.Cobol.Runtime.ICobolProgram).FullName || md.GetString(declaration.Name) != "get_Edition") continue;
                 MethodDefinition body = md.GetMethodDefinition((MethodDefinitionHandle)impl.MethodBody);
                 rows.Add($"{CilMetadata.FullName(md, t)}: {md.GetString(body.Name)} ({CilMetadata.MethodSignature(md, body.Signature)}, {body.Attributes}) "
-                    + $"implements {interfaceName}::get_IsCobol85 ({CilMetadata.MemberSignature(md, declaration.Signature)})");
+                    + $"implements {interfaceName}::get_Edition ({CilMetadata.MemberSignature(md, declaration.Signature)})");
             }
         return rows;
     }
