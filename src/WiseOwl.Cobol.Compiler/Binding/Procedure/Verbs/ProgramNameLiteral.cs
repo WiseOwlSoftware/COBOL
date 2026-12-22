@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
@@ -15,15 +14,15 @@ internal enum ProgramNameFault
     /// <summary>The literal forms a program-name.</summary>
     None,
 
-    /// <summary>The operand is not an alphanumeric or national literal: a numeric or boolean literal, a figurative
-    /// constant (a symbolic-character included), or a constant-name that substitutes one of them.</summary>
+    /// <summary>The operand is not an alphanumeric or national literal: a numeric or boolean literal, <c>ALL</c> of a boolean
+    /// literal, NULL, or a constant-name that substitutes one of them.</summary>
     NotAlphanumericOrNational,
 
     /// <summary>The literal is zero-length.</summary>
     ZeroLength,
 
-    /// <summary>The literal is one its edition gate refuses (<see cref="BoundStringLiteral.IsRefused"/>): its gate is its one
-    /// report, and no program-name rule judges it (kb/Work PB7431).</summary>
+    /// <summary>The literal is one its edition gate refuses (<see cref="BoundStringLiteral.IsRefused"/>), or one its own binder
+    /// refused: that is its one report, and no program-name rule judges it (kb/Work PB7431).</summary>
     RefusedLiteral,
 }
 
@@ -63,14 +62,16 @@ internal static class ProgramNameLiteral
         expr.LiteralAliasOf(reference) is { } alias ? new(expr.AliasOperand(alias), alias.Word) : null;
 
     /// <summary>The program-name <paramref name="operand"/> forms, or the fault that keeps it from naming one. A
-    /// boolean, numeric or figurative operand is not "an alphanumeric or national literal"; a hexadecimal literal is
+    /// boolean or numeric operand is not "an alphanumeric or national literal"; a hexadecimal literal is
     /// §2023:8.3.3.2 Format 2 of an alphanumeric one and a concatenation expression has already folded (§2023:8.8.3.3 GR3).
+    /// A figurative constant stands for a literal here (§2023:8.3.3.6.3 SR1), since none of the rules prohibits one, and names
+    /// the program its characters spell (<see cref="LiteralCharacters"/>): <c>ALL "SUB"</c> is the program SUB.
     /// A literal of spaces only is NOT zero-length and stays legal: it forms the empty name, which the run-time
     /// locate reports as EC-PROGRAM-NOT-FOUND.</summary>
     public static (string? Name, ProgramNameFault Fault) Form(BoundOperand? operand, int editionYear) =>
-        operand is BoundStringLiteral { IsRefused: true } ? (null, ProgramNameFault.RefusedLiteral)
-        : operand is not BoundStringLiteral { Category: PicCategory.Alphanumeric or PicCategory.National } literal
-            ? (null, ProgramNameFault.NotAlphanumericOrNational)
-        : literal.Value.Length == 0 ? (null, ProgramNameFault.ZeroLength)
-        : (ExternalizedNames.FormInEdition(literal.Value, editionYear), ProgramNameFault.None);
+        operand is BoundStringLiteral { IsRefused: true } or BoundAllLiteral { IsRefused: true } or BoundOperandError
+            ? (null, ProgramNameFault.RefusedLiteral)
+        : LiteralCharacters.OfCharacterClass(operand) is not { } characters ? (null, ProgramNameFault.NotAlphanumericOrNational)
+        : characters.Length == 0 ? (null, ProgramNameFault.ZeroLength)
+        : (ExternalizedNames.FormInEdition(characters, editionYear), ProgramNameFault.None);
 }

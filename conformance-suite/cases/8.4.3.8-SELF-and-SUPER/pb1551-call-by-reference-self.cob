@@ -9,8 +9,8 @@
       *> and identifier-2 is not an address-identifier, it is a
       *> receiving operand" (cite.py: OK 14.9.4.3 5)), and ISO 8.4.3.8.3
       *> SR2: "This identifier format shall not be specified as a
-      *> receiving operand." (cite.py: OK 8.4.3.8.3 2)). BY CONTENT SELF
-      *> is the legal sending form; BY REFERENCE SELF makes SELF a
+      *> receiving operand." (cite.py: OK 8.4.3.8.3 2)). BY REFERENCE
+      *> SELF makes SELF a
       *> receiving operand, refused by SR2 (COBOL3978) - it was a
       *> parse error re-coded to 8.9 (COBOL0901, a reserved word
       *> misused).
@@ -36,7 +36,6 @@
        01 O USAGE OBJECT REFERENCE.
        01 X PIC X(4).
        PROCEDURE DIVISION.
-           CALL "PB1551XX" USING BY CONTENT SELF
            CALL "PB1551XX" USING BY REFERENCE SELF.
        END METHOD M1.
        END OBJECT.

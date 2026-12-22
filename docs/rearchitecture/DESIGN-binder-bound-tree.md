@@ -961,6 +961,8 @@ public sealed record PositionLocalElement(LocalVector Vector, int Index) : Posit
 public sealed record PositionBinary(Position Left, PositionOperator Op, Position Right) : Position;   // + - *
 public sealed record PositionNegate(Position Operand) : Position;
 public sealed record PositionGroup(Position Inner) : Position;     // a WRITTEN parenthesis, kept so the order is the source's
+public sealed record PositionLiteralExpression(Position Value, LiteralOperands Operands, long? Integer, bool? IsPositive) : Position;
+        // numeric literals alone, with a division or a decimal or floating-point literal: what it is written with, beside where its value is read
 public sealed record PositionPointerOffset(string PointerField) : Position;   // CobolPtr.OffsetOf(pointer), a BASED displacement
 public sealed record PositionPointerDynBase(string PointerField) : Position;   // CobolPtr.DynBaseOf(pointer), its ordinal twin
 public sealed record PositionOffset(Position Origin, IReadOnlyList<OffsetTerm> Terms) : Position;
@@ -1006,7 +1008,11 @@ positions arithmetic expressions. The node set is the set of shapes that RENDER 
 arithmetic expression (a function-identifier, `/`, `**`, a decimal literal, a scaled operand inside a compound, a
 floating-point or group operand, the figurative ZERO) is bound by the ONE `ExpressionBinder.BindExpr` into the §2023:15.4
 position temporary (`BoundPositionValue`) and is then a `PositionItemRead` of that temporary. The
-integrality rule of §2023:8.4.2.3.4 GR1b is therefore asked once, of the result.
+integrality rule of §2023:8.4.2.3.4 GR1b is therefore asked once, of the result. An expression of numeric literals alone (`T (4 / 2)`,
+`T (1.5 + 0.5)`) is a `PositionLiteralExpression`, read from the parse tree by `LiteralExpressionReader`: its value is a constant when
+every arithmetic mode computes the same integer, and the temporary's read otherwise (`T (7 / 2)`). It keeps what the expression is
+written with, because the rules that place a bit data item on a byte boundary ask that and not the value (`BitAlignmentRule.Admits`):
+fixed-point literals and no exponentiation, and in COBOL-2023's CALL, INVOKE and function-identifier a positive integer result.
 
 Two structural questions are answered by the node, never by text: `Position.ConstantValue` (the compile-time value of
 a position built only from constants, an offset included — what the §2023:14.9.4.3 SR6 / SR8 bit-alignment proof asks of

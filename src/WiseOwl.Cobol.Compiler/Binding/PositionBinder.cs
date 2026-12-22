@@ -278,6 +278,9 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// reading (<see cref="WrittenListReader.SegmentsOf"/>) — is refused here by name (COBOL2363) and never reaches
     /// the statement site. That is what lets a function-identifier, <c>**</c>, a decimal literal and every
     /// future arithmetic form share ONE route with no per-token edit.</para>
+    /// <para>An expression of numeric literals alone is read by <see cref="LiteralExpressionReader"/> instead when every arithmetic mode
+    /// computes the same integer for it, and otherwise keeps what it is written with beside the temporary's read
+    /// (<see cref="PositionLiteralExpression"/>).</para>
     /// <para>Null when there is no site (a data-division resolver, which no statement owns) or the site refuses or defers
     /// the position — in every such case the caller's loud posture stands; a deferral marks the resolution
     /// (<see cref="ReferenceResolver.SegmentDeferred"/>), so its null is a deferral, not a refusal.</para></summary>
@@ -287,6 +290,15 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // function-bearing position would activate TWICE (once per probe+commit). The probe's Place is discarded
         // after its Item is read, so the dummy occurrence is never emitted.
         if (refs.Probing) return new PositionConstant(1);
+        // ⛔ AN EXPRESSION OF NUMERIC LITERALS ALONE HAS A VALUE NOW, and the rules of a bit data item's position ask what it is written
+        // with (Position.LiteralOperands): it is read here, before the temporary, with or without a statement to hold one.
+        var literals = seg.Operand?.arithmeticExpression() is { } written ? LiteralExpressionReader.Read(written, data) : null;
+        if (literals is { Integer: { } integer, EveryModeAgrees: true } known)
+        {
+            if (refs.Site is not null)
+                foreach (var name in known.ConstantNames) data.State.ResolvedOperands.RecordConstant(name);
+            return new PositionLiteralExpression(new PositionConstant(integer), known.Operands, integer, known.IsPositiveInteger);
+        }
         var tokens = seg.Tokens;
         if (refs.Site is not { } site || tokens.Count == 0) return null;
         // A reference the declarations cut is read without its list by every reader (ReadWritten), so a
@@ -308,7 +320,8 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         }
         var value = site.MaterializeSegment(expr, position, tokens[0].Line);
         if (value.Unbuilt) refs.SegmentDeferred = true;
-        return value.Temp is { } temp ? PositionRead(temp, position) : null;
+        if (value.Temp is not { } temp || PositionRead(temp, position) is not { } read) return null;
+        return literals is { } of ? new PositionLiteralExpression(read, of.Operands, of.Integer, of.IsPositiveInteger) : read;
     }
 
     /// <summary>The COBOL2363 text for a position that is not an arithmetic expression — the

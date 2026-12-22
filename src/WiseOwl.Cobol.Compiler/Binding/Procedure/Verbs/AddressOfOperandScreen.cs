@@ -129,7 +129,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         {
             Place proof = operand.RefMod is { } rm ? new RefModPlace(place, rm.Start, rm.Length) : place;
             var rule = BitAlignmentRule.For(BitAlignmentStatement.AddressOf, ctx.Edition.Edition.Year);
-            var start = ParameterConformance.BitStartOf(proof, rule.WholeRefMod);
+            var start = ParameterConformance.BitStartOf(proof, rule);
             switch (start.Fault)
             {
                 case ParameterConformance.BitStartFault.NonLiteralRefMod:
