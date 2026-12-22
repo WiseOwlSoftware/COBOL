@@ -111,9 +111,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                         $"the object-property reference {where} is a RECEIVING operand but the class has no "
                         + $"SET property method ({ctx.Edition.Edition.CiteRule("§2023:8.4.3.9.3 SR4", "§2023:8.4.3.9.3 SR4", y2002: "§2002:8.4.2.9.2 SR4", y2014: "§2014:8.4.2.9.2 SR4")} — WITH NO SET, or no accessor defined)");
                 else
-                    close.AddRange(IdentifiedSteps(new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
+                    close.AddRange(IdentifiedSteps(WithAccessorInvocation(op, new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
-                        null, op.OwnerClrNameOf(op.Set), op.Set)));
+                        null, op.OwnerClrNameOf(op.Set), op.Set))));
             }
             if (op.Interleaved) brackets.Add(new ReceiverBracket(new PropertyReceiverKey(op.Temp),[.. open.Select(Operand)], [.. close.Select(Operand)]));
             else
@@ -157,7 +157,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     }
 
     private IReadOnlyList<BoundStatement> GetInvoke(OoPendingPropertyOp op, OoMethodSymbol get, Place? receiver) =>
-        IdentifiedSteps(new BoundInvoke(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get));
+        IdentifiedSteps(WithAccessorInvocation(op, new BoundInvoke(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get)));
 
     /// <summary>⛔ AN INVOKE'S ITEM IDENTIFICATION, ONCE, AT THE BEGINNING (ISO §2023:14.9.23.4 GR7 a: "Arithmetic-expression-1,
     /// boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item
@@ -479,18 +479,20 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             // An unqualified SUPER is GR3's search on the runtime class, a qualified one GR4's on object-class-name-1 (§2023:8.4.3.8.4).
             var selfForm = !isSuper ? InvokeForm.Self : superQualifier is null ? InvokeForm.Super : InvokeForm.SuperOf;
-            if (isSuper) cur.RecordSuperSelection(sm, unqualified: selfForm is InvokeForm.Super);   // what the SUPER call must reach (OoClassTable.ResolveSuperCalls)
             // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS — the
             // description every invocation-dependent conformance rule reads (OoConformance.InvokedThroughActiveClass).
-            var selfView = ObjectRefDescriptor.ActiveClass(cur.Name, factory: false) with { Carried = cur.IsCarried };
+            var selfView = cur.ActiveClass(factory: false);
             // A method of the standard class BASE through SELF/SUPER: the object it runs on is the current object,
             // whose class is the containing class or a subclass of it — exactly the §2023:13.18.60.2 ACTIVE-CLASS
             // description, and exactly what §2023:16.2's `active-class` returning items mean. So New in a factory method
             // creates the ACTIVE class (§2023:16.2.1.2 GR1 through the polymorphic factory, SR4 f); SUPER restricts the
             // SEARCH (§2023:8.4.3.8.4 GR3), and the method found is still BASE's, running on the same object.
             if (sm.Standard is not StandardMethod.None)
+            {
+                if (isSuper) cur.RecordSuperSelection(sm, unqualified: selfForm is InvokeForm.Super);   // what the SUPER call must reach (OoClassTable.ResolveSuperCalls)
                 return OoBindStandardInvoke(site, sm, selfForm, receiver: null, receiverClass: null, selfView);
-            return OoBindResolvedInvoke(site, sm, selfForm, null, selfView);
+            }
+            return OoBindSearchedInvoke(site, sm, new MethodSearch(searchRoot, null, host.OoInFactory, cur), selfForm, null, selfView);
         }
         // The predefined NULL, the one term left (a function-identifier was bound as a computed receiver): the INVOKE
         // statement's alone, because the inline form refuses it before it gets here (§2023:8.4.3.4.3 SR2).
@@ -843,7 +845,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             var classView = cls.Described(factory: false, only: true);
             if (fm.Standard is not StandardMethod.None)
                 return OoBindStandardInvoke(site, fm, InvokeForm.New, receiver: null, cls, classView);
-            var bound = OoBindResolvedInvoke(site, fm, InvokeForm.Factory, null, classView);
+            var bound = OoBindSearchedInvoke(site, fm, new MethodSearch(cls, null, Factory: true, null), InvokeForm.Factory, null, classView);
             return bound is BoundInvoke bi ? bi with { ClassClrName = cls.ClrName, ReceiverClass = cls } : bound;
         }
         if (IsStandardNew(method))
@@ -989,7 +991,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + "its INHERITS closure) does not declare a method named '" + method + "' "
                     + $"(ISO {InvokeSyntaxRule("SR4e")})");
             }
-            var ibound = OoBindResolvedInvoke(site, proto, InvokeForm.Instance, receiver, rdesc);
+            var ibound = OoBindSearchedInvoke(site, proto, new MethodSearch(null, recvIface, Factory: false, null), InvokeForm.Instance, receiver, rdesc);
             return ibound is BoundInvoke ibi ? ibi with { OwnerClrName = recvIface.ClrName, ReceiverInterface = recvIface } : ibound;
         }
         if (host.OoClasses?.Names.ClassOf(rdesc) is not { } cls)
@@ -1038,7 +1040,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return OoBindStandardInvoke(site, m, InvokeForm.Instance, receiver, cls, rdesc with { Factory = false });
         // A factory-object receiver's argument PROFILES live in the FACTORY singleton type, not the instance class:
         // OoMethodSymbol.ProfileOwnerClrName (the method's IsFactory) names it for every call form.
-        var resolved = OoBindResolvedInvoke(site, m, InvokeForm.Instance, receiver, rdesc);
+        var resolved = OoBindSearchedInvoke(site, m, new MethodSearch(cls, null, rdesc.Factory, null), InvokeForm.Instance, receiver, rdesc);
         return resolved is BoundInvoke typed ? typed with { ReceiverClass = cls } : resolved;
     }
 
@@ -1092,17 +1094,16 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // ⛔ §2023:9.3.6 MATCH RULES 1, 6 AND 7 ARE ASKED WHATEVER THE SUBOPTION SAYS (kb/Work PB7520): the suboption suppresses the
         // conformance check above (§2023:4.2.2), never the run-time resolution (§2023:14.9.23.4 GR7b), so a shortfall or a missing
         // RETURNING item compiled with the checking off locates no method, as each argument's non-match does (OoBindInvocationArg).
-        bool matches = WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(
-            WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, ctx.Edition.DialectLevel);
+        bool matches = ResolvesByMatch;
         string? invocationNoMatch = null;
-        void Unmatched(string why)
+        void Unmatched(string why, bool elsewhere = false)
         {
             if (!matches || invocationNoMatch is not null) return;
             invocationNoMatch = why;
             ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
                 $"{site.Verb} \"{m.DisplayName}\": the invocation does not match the method"
                 + (host.Params.ChecksConformance ? "" : " (its conformance is not checked: --conformance-checking off, ISO §2023:4.2.2)")
-                + $", so no method is located and the statement raises EC-OO-METHOD each time it runs ("
+                + $", {NothingLocated(elsewhere)} ("
                 + $"{ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)", y2014: "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)")}): {why}");
         }
         if (!ParameterConformance.ArgumentCountConforms(formals, argCtxs.Count, f => f.Optional))
@@ -1193,7 +1194,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             string? returningNoMatch = ReturningMatchViolation(m.Binding!.Returning!, rp, invokedWith);
             if (matches && returningNoMatch is not null)
-                Unmatched(returningNoMatch);
+                Unmatched(returningNoMatch, elsewhere: _resolvedByObject && m.ReturningVaries);
             retPlace = rp;
             // ⛔ A RETURNING ITEM THAT MATCHES BUT DOES NOT CONFORM (kb/Work PB7521) — compiled only under --conformance-checking off — has no
             // §2023:14.8.3.3 delivery: that rule's delivery is the identity of two items of one description. The relation the standard does state
@@ -1297,7 +1298,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// <summary>An omitted argument's slot — spelled OMITTED or trailing-omitted; no source, no
     /// write-back (§2023:14.9.23.4 GR9: the omitted-argument condition is true in the invoked method).</summary>
     private static BoundInvokeArg OmittedArg(DataItem formal) =>
-        new(formal, null, null, null, WriteBack: false) { Omitted = true };
+        new(formal, null, null, null, WriteBack: false) { Omitted = true, MatchesExactly = true };   // §2023:9.3.6 rules 3 b), 4 b), 5 b)
 
     /// <summary>Bind ONE INVOKE argument against its positional formal — the conformance RULE is selected
     /// by the EFFECTIVE passing mode (§2023:14.9.23.4 GR6): BY REFERENCE takes §2023:14.8.2.3.2 strict identity (with
@@ -1313,16 +1314,18 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         void Err(string msg) => ctx.Edition.Error(DiagnosticCatalog.InvokeArgumentNotConforming, $"{verb} \"{methodName}\": {msg}");
         // ⛔ AN ARGUMENT THAT DOES NOT MATCH IS NEVER BOUND TO THE METHOD (kb/Work PB7491, PB7520): the statement compiles, the method is
         // never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)), and the INVOKE raises EC-OO-METHOD when it runs, with the checking on or off.
-        BoundInvokeArg Located(BoundInvokeArg bound, string? noMatch, string shown)
+        BoundInvokeArg Located(BoundInvokeArg bound, ArgumentVerdict verdict, string shown)
         {
-            if (noMatch is null) return bound;
+            bound = bound with { OfOtherKind = verdict.OfOtherKind };
+            bound = bound with { ConvertedForOtherKind = OtherKindOf(bound, oof) };
+            if (verdict.NoMatch is not { } noMatch) return bound with { MatchesExactly = bound.WriteBack || verdict.Exact };
             ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
                 $"{verb} \"{methodName}\": USING argument '{shown}' "
                 + (host.Params.ChecksConformance
                     ? $"conforms to formal parameter '{formal.DisplayName}' but does not match it"
                     : $"does not match formal parameter '{formal.DisplayName}' (its conformance is not checked: "
                       + "--conformance-checking off, ISO §2023:4.2.2)")
-                + ", so no method is located and the statement raises EC-OO-METHOD each time it runs "
+                + $", {NothingLocated(verdict.OfOtherKind is not MethodMatch.None)} "
                 + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)", y2014: "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)")}): {noMatch}");
             return bound with { NoMatch = noMatch };
         }
@@ -1397,7 +1400,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + $"formal parameter '{formal.DisplayName}': {awhy}");
                 return null;
             }
-            return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true) { Address = ao };
+            return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
+            {
+                Address = ao,
+                MatchesExactly = addressMode is CobolPassMode.Reference || SameDescription(oof,
+                    new BoundCallArg(addressMode, null, null) { DataAddress = ao.Data, ProgramAddress = ao.Program }),
+            };
         }
 
         // ⛔ SELF IS AN IDENTIFIER-5. §2023:8.4.3.8 makes it an identifier format whose only role bar is
@@ -1439,7 +1447,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 selfConforms = false;
             }
             return selfConforms
-                ? new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true) { SelfObject = true }
+                ? new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
+                    { SelfObject = true, MatchesExactly = formal.Pic.ObjectRef is { Kind: ObjectRefKind.ActiveClass, Factory: false } }
                 : null;
         }
 
@@ -1664,7 +1673,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                             : ""));
                     return null;
                 }
-                return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: true), verdict.NoMatch, argText);
+                return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: true),
+                    verdict with { OfOtherKind = ByReferenceMatchOfOtherKind(place, oof) }, argText);
             }
 
             // Effective BY CONTENT (§2023:14.8.2.3.3 / §2023:14.8.2.2 SR2): the ONE activation entry CALL and a function ask too,
@@ -1682,7 +1692,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // §2023:14.8.2.3.3 rule 2a is "the same as for a COMPUTE statement", and a COMPUTE takes any numeric sender
             // in either direction: the INVOKE marshalling carries the fixed-point⇄float and float⇄float CONTENT
             // conversions (OoEmitter's float landing through FloatResultant).
-            return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: false, ByContent: true), contentVerdict.NoMatch,
+            return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: false, ByContent: true), contentVerdict,
                 argText);
         }
 
@@ -1710,7 +1720,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return null;
             }
             return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                { ContentBool = bound }, boolVerdict.NoMatch, WrittenSource.Of(bx));
+                { ContentBool = bound }, boolVerdict, WrittenSource.Of(bx));
         }
 
         // A SOLE reference / numeric literal / inline invocation was taken above. A parenthesized expression the boolean
@@ -1730,7 +1740,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return null;
             }
             return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                { ContentExpr = expr, ContentFunctionValue = functionValue }, exprVerdict.NoMatch, WrittenSource.Of(ax));
+                { ContentExpr = expr, ContentFunctionValue = functionValue }, exprVerdict, WrittenSource.Of(ax));
         }
 
         // ── literal-2 (ISO §2023:14.9.23.2) — BY CONTENT, because a literal never meets SR9 (§2023:14.9.23.4 GR6a.2) ──
@@ -1772,7 +1782,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     return null;
                 }
                 return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                    { ContentBool = new BoundBoolLiteral(boolLit.Value) }, boolLitVerdict.NoMatch, literalText);
+                    { ContentBool = new BoundBoolLiteral(boolLit.Value) }, boolLitVerdict, literalText);
             case BoundStringLiteral textLit:
                 // An ALPHANUMERIC literal — plain or hexadecimal (§2023:8.3.3.2 makes X"…" a FORMAT of the alphanumeric
                 // literal) — or a NATIONAL one (§2023:8.3.3.5): the §2023:14.8.2.3.3 verdict the CALL and function activations
@@ -1786,7 +1796,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 }
                 // The BOUND literal crosses, category and all: a national literal is usage NATIONAL, which the
                 // emitter's group arm reads through the one sending codec.
-                return Located(new BoundInvokeArg(formal, null, null, textLit, WriteBack: false, ByContent: true), textVerdict.NoMatch,
+                return Located(new BoundInvokeArg(formal, null, null, textLit, WriteBack: false, ByContent: true), textVerdict,
                     literalText);
             case BoundNumericLiteral numLit:
                 var numVerdict = ContentArgumentVerdict(oof, LiteralArg(numLit));
@@ -1801,7 +1811,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // unsigned integer into PIC X — `-5` keeps no sign there, §2023:14.9.25.4 GR6, and `12.5` edits into a
                 // numeric-edited mask). A GROUP formal is §2023:14.9.25.4 GR4's group move, which the emitter sends through the one
                 // sending codec as the digits of the literal (docs/CONFORMANCE.md D-B4).
-                return Located(new BoundInvokeArg(formal, null, numLit.Text, null, WriteBack: false, ByContent: true), numVerdict.NoMatch,
+                return Located(new BoundInvokeArg(formal, null, numLit.Text, null, WriteBack: false, ByContent: true), numVerdict,
                     numLit.Text);
             case BoundPredefinedNull:
                 // ⛔ NULL IS AN IDENTIFIER, identifier-5: §2023:8.4.3.1.3 SR7 lists the
@@ -1829,7 +1839,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     return null;
                 }
                 return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                    { PredefinedNull = true }, nullVerdict.NoMatch, "NULL");
+                    { PredefinedNull = true }, nullVerdict, "NULL");
             case BoundFigurative or BoundAllLiteral:
                 // ⛔ A FIGURATIVE CONSTANT IS literal-2 TOO: §2023:8.3.3.6.3 SR1 — "A figurative constant
                 // may be used whenever 'literal' appears in a format" — and this switch refused every one but NULL as
@@ -1847,7 +1857,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // lanes ask them through the same method.
                 host.Params.GateFigurativeEdition(formal, literal2, $"{verb} \"{methodName}\" argument");
                 return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                    { ContentFill = literal2 }, fillVerdict.NoMatch, literalText);
+                    { ContentFill = literal2 }, fillVerdict, literalText);
             case BoundOperandError { IsUnbuilt: false }:
                 return null;   // refused, and the rule it breaks reported where the operand was bound
         }
@@ -2359,9 +2369,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// <item><b>Resolution</b> (<see cref="ArgumentVerdict.NoMatch"/>): §2023:14.9.23.4 GR7b locates the method for every INVOKE
     /// by §2023:9.3.6 at run time (<see cref="ActivationMatch.MatchViolation"/>). A CONFORMING argument that does not match — an
     /// alphanumeric group opposite an elementary alphanumeric formal, which §2023:14.8.2.2 rule 1 admits and match rule 3 e)'s
-    /// clause identity does not (kb/Work PB7491) — is legal source whose execution raises EC-OO-METHOD (§2023:9.3.6 6)): every
-    /// method of the name has this formal (method names are unique per class, OO_DESIGN D9, and an override has its method's
-    /// signature), so it never matches, as the universal switch answers the same pair at run time.</item>
+    /// clause identity does not (kb/Work PB7491) — is legal source whose execution raises EC-OO-METHOD (§2023:9.3.6 6)) when
+    /// no other method of the name that the search inspects matches (<see cref="OoBindSearchedInvoke"/>), as the universal
+    /// switch answers the same pair at run time.</item>
     /// </list>
     /// An ACTIVE-CLASS formal's 3 d) 4./5. is a condition on the invocation, answered statically by §2023:14.8.2.3.2 rule 4 with
     /// <paramref name="invokedWith"/> (<see cref="OoConformance.ActiveClassFormalMismatch"/>), where the universal switch asks it of
@@ -2412,10 +2422,35 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch,
                 ctx.Edition.DialectLevel))
             return default;
+        if (ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses, ctx.Edition.Edition) is not { } a
+            || ActivationDescriptions.OfFormal(formal, host.OoClasses, ctx.Edition.Edition) is not { } f) return default;
+        var clauses = ConformanceChapter.Of(ctx.Edition.Edition);
+        var ofOtherKind = !_resolvedByObject || ActivationDescriptions.OfOtherKind(formal, ctx.Edition.Edition) is not { } other
+                || WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, other, clauses) is not null ? MethodMatch.None
+            : argument.Value is not BoundNumericLiteral { FunctionValue: false } && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, other, clauses) is null ? MethodMatch.Exact
+            : MethodMatch.Match;
+        return new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, clauses), SameDescription(formal, argument), ofOtherKind);
+    }
+
+    /// <summary>Whether an argument passed by content or by value is an EXACT match of its formal (§2023:9.3.6, the three criteria after match
+    /// rule 7): the same class and category, the same object reference description, or the same clauses. They are the identities match
+    /// rule 3 c) to e) states for an argument passed by reference, so that relation is asked. A literal is described as the
+    /// paragraph after the criteria says: a numeric one as an unedited DISPLAY item of its digits, sign and decimal point; any other as an
+    /// item with no PICTURE clause, which is a group's description and never an elementary item's.</summary>
+    private bool SameDescription(OoFormal formal, BoundCallArg argument)
+    {
+        if (argument.Value is BoundNumericLiteral { FunctionValue: false } literal)
+        {
+            string text = literal.Text;
+            int point = text.IndexOf('.');
+            return formal.Item is { BlankWhenZero: false, Pic: { Category: PicCategory.Numeric, Usage: Usage.Display } pic }
+                && pic.Signed == (text[0] is '+' or '-')
+                && pic.Digits == text.Count(char.IsAsciiDigit)
+                && pic.Scale == (point < 0 ? 0 : text.Length - point - 1);
+        }
         return ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses, ctx.Edition.Edition) is { } a
-               && ActivationDescriptions.OfFormal(formal, host.OoClasses, ctx.Edition.Edition) is { } f
-            ? new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, ConformanceChapter.Of(ctx.Edition.Edition)))
-            : default;
+            && ActivationDescriptions.OfFormal(formal, host.OoClasses, ctx.Edition.Edition) is { } f
+            && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f with { ByValue = false }, ConformanceChapter.Of(ctx.Edition.Edition)) is null;
     }
 
     /// <summary>The typed lane's two answers for one argument (<see cref="ByReferenceArgumentVerdict"/>,
@@ -2425,8 +2460,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// match rule 3, 4 or 5, so no method is located and the statement raises EC-OO-METHOD when it runs (null when it matches;
     /// null at COBOL-2002, which binds by name). Method resolution is a general rule of the run time, which no compile option
     /// turns off (kb/Work PB7520); an elementary BY REFERENCE pair that does not match also fails its conformance, so both are
-    /// set.</summary>
-    internal readonly record struct ArgumentVerdict(string? Refusal, string? NoMatch)
+    /// set. <paramref name="Exact"/> is whether an argument passed by content or by value that matches is an exact match
+    /// (<see cref="SameDescription"/>); one passed by reference always is (§2023:9.3.6). <paramref name="OfOtherKind"/> is how the argument meets
+    /// the parameter of a method of the name whose parameter is of the other kind (<see cref="ActivationDescriptions.OfOtherKind"/>), asked when the class of the object makes the search.</summary>
+    internal readonly record struct ArgumentVerdict(string? Refusal, string? NoMatch, bool Exact = false, MethodMatch OfOtherKind = MethodMatch.None)
     {
         /// <summary>The verdict of a pair that matches, or whose refusal is <paramref name="refusal"/>.</summary>
         public static ArgumentVerdict Refused(string? refusal) => new(refusal, null);

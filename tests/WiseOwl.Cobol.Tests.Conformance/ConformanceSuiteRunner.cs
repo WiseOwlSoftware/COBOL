@@ -338,7 +338,7 @@ internal static class ConformanceSuiteRunner
     }
 
     /// <summary>A WiseOwl test's WiseOwl compile options (<c>wiseowl/options/</c>, which the generator validates),
-    /// applied as the <c>cobol</c> command's <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>, <c>--repository-update</c>, <c>--conformance-checking</c>, <c>--listing</c> and (a build step's alone) <c>--std</c>
+    /// applied as the <c>cobol</c> command's <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>, <c>--repository-update</c>, <c>--repository-definitions</c>, <c>--conformance-checking</c>, <c>--listing</c> and (a build step's alone) <c>--std</c>
     /// apply them.</summary>
     private static CompilerDriver.Options WithWiseOwlOptions(CompilerDriver.Options options,
         IReadOnlyDictionary<string, string> wiseOwlOptions)
@@ -357,6 +357,7 @@ internal static class ConformanceSuiteRunner
                         + string.Join(", ", WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayFormOption.OptionSpellings)),
                 "flag-extensions" => options with { FlagExtensions = options.FlagExtensions || value == "on" },
                 "repository-update" => options with { RepositoryUpdate = value == "on" },
+                "repository-definitions" => options with { RepositoryDefinitions = value == "on" },
                 "conformance-checking" => options with { ConformanceChecking = value == "on" },
                 // the text listing at its default destination, the assembly's path without its extension: <id>.lst in the run
                 // directory, where the program may read it (kb/Work PB5926)

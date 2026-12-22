@@ -8687,8 +8687,8 @@ public static class DiagnosticCatalog
     /// definition") and p3 (the same of an interface definition), a plain syntax error; from COBOL-2014 the scope rule asks
     /// unique method resolution signatures (§2014:8.4.5.4, §2023:8.4.6.5), and two methods of one name distinguished by their
     /// signatures are parametric polymorphism (§2014:9.3.5.2, §2023:9.3.5.3), an OPTIONAL element (§2014:A.4.9 item 3,
-    /// §2023:A.4.10 item 3) this implementation does not claim (docs/CONFORMANCE.md §5, row A.4.10): the implemented method
-    /// resolution signature is the method NAME alone, so a second definition of a name is refused through
+    /// §2023:A.4.10 item 3) this implementation does not claim (docs/CONFORMANCE.md §5, row A.4.10): a definition has one method of a
+    /// name, so a second definition of a name is refused through
     /// <c>EditionContext.Declined</c>, which reads <see cref="DiagnosticDescriptor.Title2002"/> at COBOL-2002 (kb/Work PB7671).</summary>
     public static readonly DiagnosticDescriptor ParametricPolymorphismDeclined = new(
         "COBOL0822", "parametric-polymorphism-declined", DiagnosticSeverity.Error,
@@ -8697,7 +8697,7 @@ public static class DiagnosticCatalog
         + "definition shall have unique method resolution signatures within that object class definition\"), and methods "
         + "of one name distinguished by their method resolution signatures are parametric polymorphism (§2023:9.3.5.3, "
         + "method overloading), an OPTIONAL element (§2023:4.2.7; Annex A.4.10 item 3) whose support WiseOwl COBOL does "
-        + "not claim: the method resolution signature is the method name alone, so a method-name is defined once per "
+        + "not claim, so a method-name is defined once per "
         + "definition. See the conformance statement, section 5.",
         "ISO §2023:8.4.6.5 / §2023:4.2.7 / Annex A.4.10 item 3 / §2023:9.3.5.3 / §2002:8.4.5.4", DeclinedOptionalElement, Annex: DeclinedAnnex.A4,
         No1985Rule: No1985Oo,
@@ -8710,8 +8710,8 @@ public static class DiagnosticCatalog
             + "interface: methods of the same method resolution signature break §2014:8.4.5.4 (\"The methods declared in a class "
             + "definition shall have unique method resolution signatures within that class definition\"), and methods of one "
             + "name distinguished by their method resolution signatures are parametric polymorphism (§2014:9.3.5.2, method "
-            + "overloading), an OPTIONAL element (§2014:3.2.6; Annex A.4.9 item 3) whose support WiseOwl COBOL does not claim: "
-            + "the method resolution signature is the method name alone, so a method-name is defined once per definition. "
+            + "overloading), an OPTIONAL element (§2014:3.2.6; Annex A.4.9 item 3) whose support WiseOwl COBOL does not claim, "
+            + "so a method-name is defined once per definition. "
             + "See the conformance statement, section 5.");
 
     /// <summary>COBOL4212 — a method prototype (an interface's METHOD-ID) carries the OVERRIDE phrase (§2023:11.7.3 SR2)
@@ -9823,8 +9823,11 @@ public static class DiagnosticCatalog
     /// the method's formal parameters (§2023:14.9.23.3 SR5c, so the source is legal) but whose BY REFERENCE argument does not
     /// MATCH its formal parameter under §2023:9.3.6 match rule 3 — an alphanumeric group passed to an elementary alphanumeric
     /// formal, or the reverse, which §2023:14.8.2.2 SR1 admits and match rule 3 e)'s clause identity does not. The method is
-    /// located by §2023:9.3.6 at run time (§2023:14.9.23.4 GR7b), every method of that name has the formal parameters the
-    /// compiler sees, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491). An advisory, never a refusal:
+    /// located by §2023:9.3.6 at run time (§2023:14.9.23.4 GR7b), and no method of that name in the class the receiver is described with
+    /// or its superclasses matches, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491), or, when a subclass
+    /// of the compilation has another method of the name that matches, unless the object is of it (kb/Work PB7810). Through a reference described
+    /// with an interface-name it is also given for an invocation that matches the prototype and no method of a class of the compilation that implements the
+    /// interface, because the class of the object binds the method (kb/Work PB7818). An advisory, never a refusal:
     /// the source conforms and does what the standard says.</summary>
     public static readonly DiagnosticDescriptor InvokeArgumentNeverMatches = new(
         "COBOL9508", "invoke-argument-never-matches", DiagnosticSeverity.Warning,
@@ -9835,7 +9838,9 @@ public static class DiagnosticCatalog
         + "USAGE clauses\" (§2023:9.3.6 match rule 3 e)). An alphanumeric group has none of those clauses, so it never "
         + "matches an elementary formal parameter, and an elementary argument never matches a group formal parameter. The "
         + "method is located by those rules when the statement runs (§2023:14.9.23.4 GR7b), no method of that name matches, "
-        + "and the EC-OO-METHOD exception condition is set to exist each time (§2023:9.3.6 resolution step 6). Describe the "
+        + "and the EC-OO-METHOD exception condition is set to exist each time (§2023:9.3.6 resolution step 6). Through an "
+        + "object reference described with an interface-name, the class of the object locates the method, so an argument that matches the prototype "
+        + "may match no method of a class that implements the interface. Describe the "
         + "argument and the formal parameter alike (both groups, or both elementary with the same clauses), or pass the "
         + "argument BY CONTENT, whose match is a MOVE's validity (§2023:9.3.6 match rule 4 d)).",
         "ISO §2023:9.3.6; §2023:14.9.23.4 GR7b",
