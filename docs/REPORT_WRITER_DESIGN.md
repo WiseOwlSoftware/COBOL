@@ -656,8 +656,10 @@ off-by-one through every later counter check.
   counter is scanned too; the names are the report-section-EXCLUSIVE ones of EVERY report description, each
   written entry's data-name — a name also in ordinary storage resolves there and is exempt); SR17 — GROUP INDICATE ⊥ PRESENT WHEN in one entry; VARYING SR1 — the entry needs OCCURS / multiple
   LINE / multiple COLUMN — all three LIVE vehicles;
-  SR2 — the counter shall not be defined elsewhere (a name twice in one entry, a name an enclosing entry defines, a
-  data item or report section name — `ScreenReportVaryingClauses` and `ResolveReports`, once per written entry); SR3 —
+  SR2 — the counter shall not be defined elsewhere (a name twice in one entry or a name an enclosing entry defines,
+  `ScreenReportVaryingClauses`, once per written entry; a data item, report section entry, constant, record key or CAPACITY
+  register, `ResolveReports` through `SymbolTable.DefinedElsewhere`; a word of any other type, COBOL2692 at the declaration
+  funnel, which the counter and every report group entry's data-name are announced through, §2023:8.3.2.2); SR3 —
   the counter shall not appear in its own FROM. A counter named in SOURCE, a subscript, FROM or BY resolves through
   the symbol table with `ReferenceResolver.VaryingScope` as its site (§2023:13.18.64.4 GR4 NOTE; see the VARYING bullet above).
 - **The §2023:13.15.3 CLAUSE-PRESENCE family = COBOL2247** (`report-entry-clause-presence`, one bundled code),
