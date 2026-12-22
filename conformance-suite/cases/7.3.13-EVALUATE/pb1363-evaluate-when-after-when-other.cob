@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1363-evaluate-when-after-when-other
-*> rules: [SR-7.3.13.3-9, FMT-7.3.13.2]
+*> rules: [SR-7.3.13.3-9, FMT-7.3.13.2, 2014-FMT-7.3.10.1]
 *> source-format: free
 *> portable: unverified
 *>---

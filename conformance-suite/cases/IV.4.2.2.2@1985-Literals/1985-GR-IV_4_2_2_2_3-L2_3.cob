@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-IV_4_2_2_2_3-L2_3
-      *> rules: [1985-GR-IV.4.2.2.2.3-L2.3]
-      *> accept: [85]
+      *> rules: [1985-GR-IV.4.2.2.2.3-L2.3, 2014-FMT-13.2.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.2.3 GRL2.3 (Literals). An output test: the

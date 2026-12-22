@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_18_54_3-1
-      *> rules: [SR-13.18.54.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.54.3-1, 2014-FMT-13.18.54.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.54.3 SR1 (SUM clause). An output test: the program

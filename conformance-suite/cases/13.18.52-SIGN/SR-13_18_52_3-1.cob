@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-13_18_52_3-1
-      *> rules: [SR-13.18.52.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.52.3-1, 2014-FMT-13.16.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.52.3 SR1 (SIGN clause). An output test: the program

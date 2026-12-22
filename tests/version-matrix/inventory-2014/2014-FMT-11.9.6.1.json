@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-11.9.6.1",
+ "rule-digest": "f5c09a1765fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#entryConventionClause; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder.ScreenEntryConvention",
+ "test-ref": "conformance:cases/11.9.7-ENTRY-CONVENTION/GR-11_9_7_4-1; conformance:cases/11.9.7-ENTRY-CONVENTION/FMT-11_9_7_2; conformance:cases/11.9.7-ENTRY-CONVENTION/pb232-entry-convention-name",
+ "notes": "Format read at §2014:11.9.6.1. Arms: COBOL with IS: GR-11_9_7_4-1 would stop compiling; IS omitted: FMT-11_9_7_2; entry-convention-name-1: the implementor defines none, pb232-entry-convention-name pins COBOL2385 (§2014:11.9.6.3 GR3 leaves the meaning to the implementor)."
+}

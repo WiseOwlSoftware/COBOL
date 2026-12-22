@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb510-sign-condition-zeroes
-*> rules: []
+*> rules: [2014-FMT-8.8.4.1.6.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_iofd_two_argument_format
-*> rules: [FMT-15.48.2, 2014-RV-15.6-T22.38]
+*> rules: [FMT-15.48.2, 2014-RV-15.6-T22.38, 2014-FMT-15.44.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

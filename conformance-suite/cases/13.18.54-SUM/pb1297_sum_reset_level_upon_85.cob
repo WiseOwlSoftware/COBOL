@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1297_sum_reset_level_upon_85
-      *> rules: [GR-13.18.54.4-2, GR-13.18.54.4-7]
+      *> rules: [GR-13.18.54.4-2, GR-13.18.54.4-7, 2014-DOC-A.4.10-17]
       *> accept: {from: 2014}
       *> requires: [A.4.11]
       *> source-format: fixed

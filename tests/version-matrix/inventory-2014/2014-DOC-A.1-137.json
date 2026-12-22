@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-137",
+ "rule-digest": "75fbcc4b06a7",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-137; src/WiseOwl.Cobol.Frontend/Preprocessor/PhysicalLines.cs#Read; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#COMMENT_TEXT; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#STR_BODY",
+ "test-ref": "conformance:cases/6.5-Logical-conversion/pb1496_lone_cr_is_a_character",
+ "notes": "§2014:A.1 item 137. A lone CR that ended a line would change the literal length lines. MATCH at 2014."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4420-kelvin-sign-name-is-a-word-of-its-own
-      *> rules: [GR-8.1.3.2-4]
+      *> rules: [GR-8.1.3.2-4, 2014-GR-C.2-p1]
       *> accept: {from: 2002}
       *> requires: [A.4.6]
       *> source-format: fixed

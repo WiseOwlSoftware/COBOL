@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb578_advancing_page_eop_overflow
       *> rules: [GR-8.4.3.14.4-2, GR-13.18.34.4-7, GR-14.9.51.4-27,
-      *>    2002-GR-8.4.2.13.3-2, 2002-GR-13.16.32.3-7]
-      *> accept: [2002]
+      *>    2002-GR-8.4.2.13.3-2, 2002-GR-13.16.32.3-7,
+      *>    2014-FMT-14.9.47.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
        >>TURN EC-I-O-EOP-OVERFLOW CHECKING ON

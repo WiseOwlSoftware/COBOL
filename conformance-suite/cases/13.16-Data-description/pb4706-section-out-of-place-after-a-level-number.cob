@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4706-section-out-of-place-after-a-level-number
-      *> rules: [FMT-13.16.2]
+      *> rules: [FMT-13.16.2, 2014-FMT-13.2.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

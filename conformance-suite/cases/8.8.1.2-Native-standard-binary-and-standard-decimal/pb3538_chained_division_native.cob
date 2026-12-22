@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3538_chained_division_native
-      *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2, GR-14.7.5-5]
+      *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2, GR-14.7.5-5,
+      *>    2014-DOC-A.1-112]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

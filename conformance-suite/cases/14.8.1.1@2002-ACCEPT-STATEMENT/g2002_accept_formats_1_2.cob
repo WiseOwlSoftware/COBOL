@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002_accept_formats_1_2
-      *> rules: [2002-FMT-14.8.1.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.8.1.1, 2014-DOC-A.1-2, 2014-FMT-14.9.1.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-191",
+ "rule-digest": "86bcd2b4516b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-191; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth",
+ "test-ref": "conformance:cases/8.1.2-Computer-s-coded-character-set/l1_usage_display_character_size",
+ "notes": "§2014:A.1 item 191. Another size changes the LENGTH lines. MATCH at 2014."
+}

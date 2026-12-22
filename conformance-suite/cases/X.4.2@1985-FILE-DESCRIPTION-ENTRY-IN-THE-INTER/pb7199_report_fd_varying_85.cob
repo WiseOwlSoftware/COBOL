@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7199_report_fd_varying_85
-      *> rules: [1985-FMT-X.4.2.2]
-      *> accept: [85]
+      *> rules: [1985-FMT-X.4.2.2, 2014-FMT-13.4.4.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:X.4.2.2 prints the file description entry of a report

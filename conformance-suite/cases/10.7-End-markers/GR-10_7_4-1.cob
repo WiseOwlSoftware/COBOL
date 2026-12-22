@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-10_7_4-1
-      *> rules: [GR-10.7.4-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-10.7.4-1, 2014-FMT-13.16.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:10.7.4 GR1 (End markers). An output test: the program

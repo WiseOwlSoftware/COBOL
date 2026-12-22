@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: external_file_status_below
-*> rules: []
+*> rules: [2014-FMT-12.4.4.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

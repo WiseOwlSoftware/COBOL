@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1284_renames_bit_whole_bytes
-*> rules: [SR-13.18.45.3-10]
-*> accept: [2002]
+*> rules: [SR-13.18.45.3-10, 2014-FMT-13.18.60.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

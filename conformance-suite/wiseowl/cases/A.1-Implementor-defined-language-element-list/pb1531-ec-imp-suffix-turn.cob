@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1531-ec-imp-suffix-turn
-      *> rules: [DOC-A.1-99]
+      *> rules: [DOC-A.1-99, 2014-DOC-A.1-90]
       *> source-format: fixed
       *> portable: unverified
       *>---

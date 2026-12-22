@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: w85_pb7024_pin_record_delimiter
       *> rules: [1985-SR-VII.2.8.3-1, 1985-SR-VII.2.8.3-2,
-      *>    1985-GR-VII.2.8.4-6]
-      *> accept: [85]
+      *>    1985-GR-VII.2.8.4-6, 2014-FMT-12.4.4.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

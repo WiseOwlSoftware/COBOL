@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5171-currency-sign-twice
-      *> rules: [FMT-12.3.7.2]
+      *> rules: [FMT-12.3.7.2, 2014-FMT-12.3.6.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

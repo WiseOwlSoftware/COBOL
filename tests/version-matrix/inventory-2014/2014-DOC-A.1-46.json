@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-46",
+ "rule-digest": "c3f1092f3411",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-46; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.Display.cs#ParameterText; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine; src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#GetEnvironmentVariable",
+ "test-ref": "conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/g2df04_parameter_environment",
+ "notes": "§2014:A.1 item 46. g2df04 matches at 2014: it reads the environment, and an unset variable leaves the name undefined. A value of more than 31 digits is refused with COBOL0801."
+}

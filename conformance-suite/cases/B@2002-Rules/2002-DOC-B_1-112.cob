@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-DOC-B_1-112
-      *> rules: [2002-DOC-B.1-112]
-      *> accept: [2002]
+      *> rules: [2002-DOC-B.1-112, 2014-DOC-A.1-126]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:B.1 (RANDOM function (subset of the domain of

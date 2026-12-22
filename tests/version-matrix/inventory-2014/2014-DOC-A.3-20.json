@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-20",
+ "rule-digest": "4b154f0c5e33",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-20; src/WiseOwl.Cobol.Compiler/Binding/EditionContext.cs#EditionContext.Declined",
+ "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; conformance-test:DocumentedNonSupportWitnessTests.RecordDelimiterStandard1_NamedNonSupportWarning_PinnedToSpec",
+ "notes": "§2014:A.3 item 20. STANDARD-1 is accepted without effect with warning COBOL1778: pb292 runs with its expected output at 2014; the unit test has a 2014 row for the warning (read, not run)."
+}

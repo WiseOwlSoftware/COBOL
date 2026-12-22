@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-6",
+ "rule-digest": "cf37ca8beb1e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-6; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindCodeClause",
+ "test-ref": "conformance:cases/_unassigned/pb1292_rd_code_identifier_forms_85; conformance:cases/13.18.12-CODE/pb5788_code_record_is_code_alone",
+ "notes": "§2014:A.4.10 item 6. Claimed. CODE clause: the record prefixes written by pb1292 and pb5788 disappear if CODE were ignored."
+}

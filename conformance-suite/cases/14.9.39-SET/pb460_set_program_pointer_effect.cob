@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb460_set_program_pointer_effect
-*> rules: [GR-14.9.39.4-17, DOC-A.1-175, DOC-A.1-217, 2002-GR-14.8.35.3-14]
-*> accept: [2002]
+*> rules: [GR-14.9.39.4-17, DOC-A.1-175, DOC-A.1-217, 2002-GR-14.8.35.3-14,
+*>    2014-DOC-A.1-156, 2014-DOC-A.1-199]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

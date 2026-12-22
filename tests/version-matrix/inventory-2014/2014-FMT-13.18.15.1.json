@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.15.1",
+ "rule-digest": "1a8793fa5c8e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#constantRecordClause",
+ "test-ref": "conformance:cases/13.18.15@2014-CONSTANT-RECORD-clause/2014-FMT-13_18_15_1; conformance:cases/13.18.15-CONSTANT-RECORD/l1c04_constant_record_ws_ls; conformance:cases/13.18.15@2014-CONSTANT-RECORD-clause/2014-FMT-13_18_15_1-2",
+ "notes": "§2014:13.18.15.1 general format. Arms by suite case: l1c04_constant_record_ws_ls [acc]. Arms by placed program: 13.18.15.1-constant-alone-refused (refused, COBOL0001) [CONSTANT without RECORD]; 13.18.15.1-record-alone-refused (refused, COBOL1941) [RECORD without CONSTANT]."
+}

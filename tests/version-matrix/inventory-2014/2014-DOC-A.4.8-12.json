@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.8-12",
+ "rule-digest": "4ec4337fc33a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.8-12; src/WiseOwl.Cobol.Runtime/Globalization/MonetaryFacts.cs#MonetaryFacts",
+ "test-ref": "conformance:cases/15.68.3-Argument-rules/pb64t6_numvalc_locale",
+ "notes": "§2014:A.4.8 item 12. Claimed: NUMVAL-C with a LOCALE phrase; the values change if the locale monetary facts were ignored."
+}

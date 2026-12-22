@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_usage_binary_storage
-*> rules: [GR-13.18.60.4-4, DOC-A.1-205]
-*> accept: {from: 2023}
+*> rules: [GR-13.18.60.4-4, DOC-A.1-205, 2014-DOC-A.1-43,
+*>    2014-DOC-A.1-187, 2014-DOC-A.1-190]
+*> accept: {from: 2014}
 *> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified

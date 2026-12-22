@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1p5_interface_inherits_multiple
-      *> rules: [GR-11.6.4-2, 2002-GR-11.5.3-2]
-      *> accept: [2002]
+      *> rules: [GR-11.6.4-2, 2002-GR-11.5.3-2, 2014-DOC-A.4.9-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:11.6.4 GR2 — INHERITS names several interfaces and the

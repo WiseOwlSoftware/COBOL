@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1226-rd-without-report-group
-*> rules: [FMT-13.2.1, FMT-13.8.2]
+*> rules: [FMT-13.2.1, FMT-13.8.2, 2014-FMT-13.2.1]
 *> source-format: free
 *> portable: unverified
 *>---

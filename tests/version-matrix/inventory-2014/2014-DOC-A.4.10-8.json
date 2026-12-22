@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-8",
+ "rule-digest": "6314634f9a58",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-8; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportControlOperands.cs#ControlOperandRef; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportSectionBinder",
+ "test-ref": "conformance:cases/13.18.16-CONTROL/pb5128_footing_page_groups_control_values; conformance:cases/14.9.16-GENERATE/pb1131_control_break_collating_85",
+ "notes": "§2014:A.4.10 item 8. Claimed. CONTROL clause: the control heading and footing lines at each break in pb5128 and pb1131 disappear without it."
+}

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1294_report_rolled_repeating
 *> rules: [SR-13.18.54.3-4, GR-13.18.54.4-7, GR-13.18.54.4-8,
-*>    2014-SR-13.18.54.2-4, 2014-GR-13.18.54.3-7, 2014-SR-8.4.1.2.2-5]
+*>    2014-SR-13.18.54.2-4, 2014-GR-13.18.54.3-7, 2014-SR-8.4.1.2.2-5,
+*>    2014-DOC-A.4.10-12, 2014-DOC-A.4.10-16]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

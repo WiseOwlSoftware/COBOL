@@ -2,8 +2,8 @@
       *> id: pb7608-report-synonym-spellings-2002
       *> rules: [2002-SR-13.16.33.2-2, 2002-FMT-13.16.33.1,
       *>    2002-SR-13.16.14.2-1, 2002-SR-13.16.15.2-1,
-      *>    2002-SR-13.16.51.2-1]
-      *> accept: [2002]
+      *>    2002-SR-13.16.51.2-1, 2014-FMT-13.18.53.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7608 - a synonym of a report clause's keyword may be

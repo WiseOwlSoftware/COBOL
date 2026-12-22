@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-DOC-B_1-148
-      *> rules: [2002-DOC-B.1-148]
+      *> rules: [2002-DOC-B.1-148, 2014-DOC-A.1-165]
       *> source-format: fixed
       *> portable: unverified
       *>---

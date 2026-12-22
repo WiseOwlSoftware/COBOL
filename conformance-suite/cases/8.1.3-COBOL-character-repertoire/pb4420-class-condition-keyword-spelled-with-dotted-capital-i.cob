@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4420-class-condition-keyword-spelled-with-dotted-capital-i
-      *> rules: [GR-8.1.3.2-3, GR-8.1.3.2-4]
+      *> rules: [GR-8.1.3.2-3, GR-8.1.3.2-4, 2014-FMT-8.8.4.1.3.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

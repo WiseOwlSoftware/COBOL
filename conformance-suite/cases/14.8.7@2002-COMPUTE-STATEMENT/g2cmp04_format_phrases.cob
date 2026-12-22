@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2cmp04_format_phrases
-      *> rules: [2002-FMT-14.8.7.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.8.7.1, 2014-FMT-14.9.7.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: 2002-DOC-B_1-53-3
-*> rules: [2002-DOC-B.1-53]
+*> rules: [2002-DOC-B.1-53, 2014-DOC-A.1-65]
 *> source-format: free
 *>---
 *> §2002:B.1 item 53 with docs/conformance DOC-A.1-72: two programs of one compilation group

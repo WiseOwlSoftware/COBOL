@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-DOC-B_1-181
-      *> rules: [2002-DOC-B.1-181, 2002-GR-14.8.45.3-12]
-      *> accept: [2002]
+      *> rules: [2002-DOC-B.1-181, 2002-GR-14.8.45.3-12,
+      *>    2014-DOC-A.1-200]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:B.1 item 181 (USE statement: the action taken after the

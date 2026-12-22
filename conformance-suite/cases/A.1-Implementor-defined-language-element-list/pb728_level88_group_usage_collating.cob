@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb728_level88_group_usage_collating
-*> rules: [DOC-A.1-203]
-*> accept: [2002]
+*> rules: [DOC-A.1-203, 2014-DOC-A.1-185]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

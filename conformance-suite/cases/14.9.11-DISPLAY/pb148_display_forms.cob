@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb148_display_forms
-*> rules: [GR-14.9.11.4-1, GR-14.9.11.4-6, DOC-A.1-56]
-*> accept: [2002]
+*> rules: [GR-14.9.11.4-1, GR-14.9.11.4-6, DOC-A.1-56, 2014-DOC-A.1-48]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

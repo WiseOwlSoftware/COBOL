@@ -3,8 +3,8 @@
       *> rules: [SR-8.7.5.2-2, FMT-8.7.5.1, FMT-8.8.4.2.2,
       *>    1985-GR-VI.6.3.1.1-T1.1, 1985-GR-VI.6.3.1.1-T1.2,
       *>    1985-GR-VI.6.3.1.1-T1.3, 1985-GR-VI.6.3.1.1-T1.4,
-      *>    1985-GR-VI.6.3.1.1-T1.5]
-      *> accept: [85]
+      *>    1985-GR-VI.6.3.1.1-T1.5, 2014-FMT-8.7.5.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1034. ISO 1989:2023 8.8.4.2.2 Format 1 (General-relation), read off the RENDERED page (PDF p217,

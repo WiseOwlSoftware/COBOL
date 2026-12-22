@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5203-add-giving-one-operand
-      *> rules: [FMT-14.9.2.2]
+      *> rules: [FMT-14.9.2.2, 2014-FMT-14.9.2.1]
       *> source-format: fixed
       *>---
       *> ISO 14.9.2.2 Format 2 (and 1985 VI.6.6.2 Format 2) prints a

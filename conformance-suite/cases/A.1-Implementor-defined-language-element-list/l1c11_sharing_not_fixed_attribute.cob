@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c11_sharing_not_fixed_attribute
-      *> rules: [DOC-A.1-78, 2002-DOC-B.1-59, 2014-GR-9.1.6-p1]
+      *> rules: [DOC-A.1-78, 2002-DOC-B.1-59, 2014-GR-9.1.6-p1,
+      *>    2014-DOC-A.1-71]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

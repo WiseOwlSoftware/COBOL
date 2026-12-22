@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb124-trim-all-below-2023
-*> rules: [FMT-15.96.2]
+*> rules: [FMT-15.96.2, 2014-FMT-15.89.1]
 *> source-format: free
 *> portable: unverified
 *>---
