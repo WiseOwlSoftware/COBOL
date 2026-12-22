@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.Bound;        // BoundOperand, BoundExpr: a compared operand
 using WiseOwl.Cobol.Compiler.Binding.Model;        // PicInfo / Usage / UsageFamilies
 using WiseOwl.Cobol.Frontend.Parsing;              // CobolParserCore
 
@@ -183,6 +184,22 @@ internal static class NativeArithmeticOperations
 
     /// <summary>Whether an operand of this description makes its operation use native arithmetic (§2002:8.8.1.3).</summary>
     internal static bool IsNativeOperand(PicInfo? pic) => pic is { } p && IsNativeUsage(p.Usage);
+
+    /// <summary>⛔ WHETHER A COMPARED OPERAND IS ONE "FOR WHICH NATIVE ARITHMETIC APPLIES": "one or both of the operands is an
+    /// operand for which native arithmetic applies, the comparison proceeds by the rules of native arithmetic regardless of the mode
+    /// of arithmetic in effect" (§2002:8.8.4.1.1.3, §2014:8.8.4.1.1.3). It is an item of a native usage
+    /// (<see cref="IsNativeOperand(PicInfo?)"/>), an expression or function evaluated by native arithmetic
+    /// (<see cref="BoundExpr.NativeArithmeticOperation"/>), or the intermediate item that holds the value of one
+    /// (<see cref="DataItem.HoldsNativeArithmeticValue"/>). An item of a standard floating-point usage (FLOAT-BINARY-64 ...) is none:
+    /// §2014:8.8.1.3 does not name it. Asked by the one numeric comparison of the emitter
+    /// (<c>ConditionRenderer.NumericRelationalNode</c>), so a relation, an EVALUATE pair and a condition-name share the answer.</summary>
+    public static bool IsNativeOperand(BoundOperand operand) => operand switch
+    {
+        BoundFieldOperand { Place.Item: var item } => item.HoldsNativeArithmeticValue || IsNativeOperand(item.OperandPic),
+        BoundComputedOperand { Expr: var expression } =>
+            expression.NativeArithmeticOperation is true || expression is BoundNumRef { Place.Item: var item } && IsNativeOperand(item.OperandPic),
+        _ => false,
+    };
 
     /// <summary>Whether <paramref name="operation"/>'s own operands (<see cref="OperandsOf"/>) include a native one, each
     /// reference described by <paramref name="picOf"/>.</summary>
