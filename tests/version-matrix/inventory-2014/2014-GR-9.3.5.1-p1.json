@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.5.1-p1",
+ "rule-digest": "a31e6519577b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder",
+ "test-ref": "conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/g2mid01-override-same-name-superclass",
+ "notes": "§2014:9.3.5.1. Binding by the declared class of the reference would print I AM X twice instead of I AM Y then I AM X."
+}

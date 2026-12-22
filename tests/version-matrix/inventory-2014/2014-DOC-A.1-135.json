@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-135",
+ "rule-digest": "11a8fbbdfc81",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-135; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#RunUnitLockMax; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PreflightNewLock; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#TotalRunUnitLocks",
+ "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/l1c13_run_unit_lock_max_53",
+ "notes": "§2014:A.1 item 135. The case shows 255 locks granted to a run unit and status 53 for the next; another ceiling changes one of those lines."
+}

@@ -121,8 +121,8 @@ order: 3
    * the **EC-VALIDATE** family (§2023:14.6.13.1.6 Table 13): **EC-VALIDATE-FORMAT**, **EC-VALIDATE-CONTENT** and **EC-VALIDATE-RELATION**
      are raised by the statement's stage five and **EC-VALIDATE-VARYING** where a VARYING counter is set; each resolves as an ordinary
      exception-name.
-   An obsolete optional element (§2023:4.2.13). ⚠ `PRESENT WHEN` and `VARYING` are **shared** with report writer,
-   which IS claimed (Annex A.4.11 items 14 and 20; §5 records it *Partial* with both implemented) — the two legs
+   An optional element, obsolete in 2023 (§2023:4.2.13; §2014:F.2 does not list it). ⚠ `PRESENT WHEN` and `VARYING` are **shared** with report writer,
+   which IS claimed (Annex A.4.11 items 14 and 20; §5 records it *Claimed*) — the two legs
    are told apart by WHERE the clause is written, and the report-group forms are untouched.
    ⚖ The **`CLASS` clause (§2023:13.18.11)** belongs to this facility by **owner decision**. Annex A.4 never lists it under any optional module and it is the only clause of the group
    carrying no "obsolete feature" NOTE, so the standard leaves the disposition open; the deciding ground is §2023:13.16.2 itself,

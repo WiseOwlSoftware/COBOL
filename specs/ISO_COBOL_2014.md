@@ -25760,11 +25760,13 @@ Table 22 — Table of functions (Continued)
 | LOCALE-COMPARE | Alph1 or<br>Anum1 or<br>Nat1,<br>Alph2 or<br>Anum2, or<br>Nat2, Loc3 | Anum | A character indicating the result of comparing argument-1 to argument-2 using an ordering defined by a locale specified in argument-3 |
 | LOCALE-DATE | Anum1 or<br>Nat1,<br>Loc2 | Anum | A character string containing a date specified by argument-1 in a format specified by argument-2 and a locale identified by argument-2 |
 | LOCALE-TIME | Anum1 or<br>Nat1,<br>Loc2 | Anum | A character string containing a time specified by argument-1 in a format specified by a locale identified by argument-2 |
-| LOCAL-TIME-FROM-SECONDS | Num1, Loc2 | Anum | A character-string containing a time specified by argument-1, in a format specified by a locale identified by argument-2 |
+| LOCALE-TIME-FROM-SECONDS | Num1, Loc2 | Anum | A character-string containing a time specified by argument-1, in a format specified by a locale identified by argument-2 |
 | LOG | Num1 | Num | Natural logarithm of argument-1 |
 | LOG10 | Num1 | Num | Logarithm to base 10 of argument-1 |
 | LOWER-CASE | Alph1 or<br>Anum1 or<br>Nat1 | Depends<br>upon<br>argument<sup>a</sup> | A character string with any uppercase letters in argument-1 set to lowercase |
 | LOWEST-ALGEBRAIC | Anum1 or<br>Int1 or<br>Nat1 or<br>Num1 | Int<br>Num | Lowest algebraic value that may be represented in argument-1. |
+
+> ⚠ **CORRECTED — see the Errata (C2).** The standard prints `LOCAL-TIME-FROM-SECONDS` in this table (page 662); the function is LOCALE-TIME-FROM-SECONDS everywhere else. Corrected to `LOCALE-TIME-FROM-SECONDS`.
 
 ## Page 663
 
@@ -29689,7 +29691,9 @@ The following is a list of the COBOL language elements within this International
 
 9\) The USAGE BINARY clause is dependent on the capabilities of the processor.
 
-10\) The usages BINARY-CHAR, BINARY-SHORT, BINARY-LONG, and BINARY-EXTENDED are dependent on the capabilities of the processor.
+10\) The usages BINARY-CHAR, BINARY-SHORT, BINARY-LONG, and BINARY-DOUBLE are dependent on the capabilities of the processor.
+
+> ⚠ **CORRECTED — see the Errata (C3).** The standard prints `BINARY-EXTENDED` in this item (page 782), a usage the standard does not have. Corrected to `BINARY-DOUBLE`.
 
 11\) The usages FLOAT-BINARY-32, FLOAT-BINARY-64 and FLOAT-BINARY-128 are dependent on the capabilities of the processor.
 
@@ -39234,3 +39238,25 @@ standard remains authoritative: where this transcription and the published stand
 
 A wrong digit, read on the rendered page (printed folio 659). Rule 1 of the same clause prints the same expression with `8` in
 that position, and rule 4 prints the value with it.
+
+### C2 · page 662 · 15.6, Table 22, Table of functions · `LOCAL-TIME-FROM-SECONDS` → `LOCALE-TIME-FROM-SECONDS`
+
+| | |
+|---|---|
+| **Printed** | `LOCAL-TIME-FROM-SECONDS` |
+| **This transcription** | `LOCALE-TIME-FROM-SECONDS` |
+
+The table's name column drops the `E` of `LOCALE`, read on the rendered page. The clause that defines the function (15.50, its
+title and its general format), the list of intrinsic function names in 8.11, Annex D, the table of contents and the index all have
+LOCALE-TIME-FROM-SECONDS. ISO/IEC 1989:2023 repeats the misprint in its own table.
+
+### C3 · page 782 · A.3, item 10 · `BINARY-EXTENDED` → `BINARY-DOUBLE`
+
+| | |
+|---|---|
+| **Printed** | `BINARY-EXTENDED` |
+| **This transcription** | `BINARY-DOUBLE` |
+
+Read on the rendered page (printed folio 758). BINARY-EXTENDED appears nowhere else in the standard: neither the USAGE clause's
+general format nor a word list has it. 13.18.60.3 general rule 11 names the same four usages with BINARY-DOUBLE in that place, as do
+the corresponding items of ISO/IEC 1989:2002 (B.3 item 4) and ISO/IEC 1989:2023 (A.3 item 16).

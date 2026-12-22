@@ -27,5 +27,4 @@ cross-reference, the clause the item points at. `python scripts/doc_audits.py --
 cell opens with its subject and cites it, and a `Shares` cell names only rows section 7 carries.
 
 The 2002 items not here: an item whose facility WiseOwl COBOL does not implement carries DOCUMENTED-NON-SUPPORT in the
-traceability inventory and needs no determination; and item 181 (the action after a USE procedure for a fatal exception
-condition) waits for the adjudication kb/Work PB5727 holds.
+traceability inventory and needs no determination.

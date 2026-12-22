@@ -1358,7 +1358,7 @@ public static partial class ConditionalCompilationProcessor
         /// <see cref="FlagOptions.Warning"/>, the compiler's <c>FlagConformancePass</c> reports for the bound options too.</summary>
         public void FlagWarning(FlagOption option, string where, SourceLocation at)
         {
-            if (bag is not null) new BagSink(bag, at).Report(FlagOptions.Warning(option, where));
+            if (bag is not null) new BagSink(bag, at).Report(FlagOptions.Warning(option, where, edition));
         }
 
         /// <summary>COBOL1567 / COBOL2773 — the §2023:8.3.2.1 word length and word characters of a directive-carried

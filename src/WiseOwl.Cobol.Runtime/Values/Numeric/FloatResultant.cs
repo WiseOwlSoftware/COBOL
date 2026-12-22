@@ -134,27 +134,27 @@ public static class FloatResultant
     /// <summary>The raising landing of a binary64 intermediate.</summary>
     [GeneratedCodeCallable]
     public static double FromRealOrRaise(double v, CobolRounding mode, bool single, bool underflowIsSizeError) =>
-        TryFromReal(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
+        TryFromReal(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an exact scaled value.</summary>
     [GeneratedCodeCallable]
     public static double FromScaledOrRaise(Int128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError) =>
-        TryFromScaled(unscaled, scale, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
+        TryFromScaled(unscaled, scale, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an exact UNSIGNED-wide scaled value.</summary>
     [GeneratedCodeCallable]
     public static double FromUnsignedScaledOrRaise(UInt128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError) =>
-        TryFromUnsignedScaled(unscaled, scale, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
+        TryFromUnsignedScaled(unscaled, scale, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an SDIDI.</summary>
     [GeneratedCodeCallable]
     public static double FromDecOrRaise(CobolDec v, CobolRounding mode, bool single, bool underflowIsSizeError) =>
-        TryFromDec(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
+        TryFromDec(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an exact native value.</summary>
     [GeneratedCodeCallable]
     public static double FromExactOrRaise(CobolExact v, CobolRounding mode, bool single, bool underflowIsSizeError) =>
-        TryFromExact(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
+        TryFromExact(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     // ── The rounding ─────────────────────────────────────────────────────────────────────────────────────────
 

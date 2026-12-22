@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-3",
+ "rule-digest": "326230bd9f9d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-3; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportSectionBinder",
+ "test-ref": "conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries; conformance:cases/13.18.16-CONTROL/pb5128_footing_page_groups_control_values",
+ "notes": "§2014:A.4.10 item 3. Claimed. Report section: the line placement and group order of pb1270 and pb5128 change."
+}

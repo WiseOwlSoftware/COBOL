@@ -125,7 +125,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 - **usage-comp-4** (nonstandard extension): USAGE COMP-4 / COMPUTATIONAL-4, binary
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Claimed
 - **DOC-A.1-148** (Annex A.1, implementor-defined): RECORD clause — whether format 3 (RECORD CONTAINS integer-4 TO integer-5) produces fixed-length or variable-length records
 - **DOC-A.1-205** (Annex A.1, implementor-defined): USAGE BINARY clause — computer storage allocation, alignment and representation of data
 - **DOC-A.1-209** (Annex A.1, implementor-defined): USAGE DISPLAY — size and representation of characters
@@ -240,6 +240,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - [COBOL2168](../../../../reference/diagnostics/cobol2168/) (error): §2023:13.16.3 SR10: "The VALUE clause shall not be specified for data items of class index, message-tag, object, or…
 - [COBOL2198](../../../../reference/diagnostics/cobol2198/) (error): A USAGE clause associated with a report group item specifies neither DISPLAY nor NATIONAL.
 - [COBOL2405](../../../../reference/diagnostics/cobol2405/) (error): A BLANK WHEN ZERO, JUSTIFIED or (COBOL-85) SYNCHRONIZED clause was specified for an item whose category or usage the…
+- [COBOL4733](../../../../reference/diagnostics/cobol4733/) (error): ISO §2023:13.18.60.2 general format: the SIGNED / UNSIGNED choice is printed only on the BINARY-CHAR, BINARY-SHORT…
 - [COBOL6979](../../../../reference/diagnostics/cobol6979/) (error): §1985:VI.5.14.3 SR5: "An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation…
 <!-- /generated:diagnostics -->
 

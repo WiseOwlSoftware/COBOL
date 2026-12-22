@@ -39,7 +39,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// live clock they cannot fail on a seconds value above 59.</para>
 ///
 /// <para>Editions: the directive's floor is 2002 (the construct catalogue leap-second-directive-2002). FORMATTED-CURRENT-DATE
-/// is a 2014 intrinsic (IntrinsicCatalog), so the 2002 arms read ACCEPT TIME and CURRENT-DATE only.</para>
+/// is a 2014 intrinsic (IntrinsicCatalog), so the 2002 arms read ACCEPT TIME and CURRENT-DATE only. COBOL-2014 states GR2 and GR3 at
+/// §2014:7.3.15.3 and asks the determination at §2014:A.1 item 102.</para>
 /// </summary>
 public sealed class LeapSecondReportedSecondsPinTests
 {
@@ -110,6 +111,11 @@ public sealed class LeapSecondReportedSecondsPinTests
         AssertReportedSeconds("L1G4PIN", ">>LEAP-SECOND");
 
     [Fact]
+    public void ReportedSeconds_On_2014_LastTickBeforeLeapSecond_NeverExceeds59() =>
+        // §2014:7.3.15.3 GR2 with §2014:A.1 item 102: every source of the edition, FORMATTED-CURRENT-DATE included.
+        AssertReportedSeconds("L1G4P4N", ">>LEAP-SECOND ON", dialectLevel: 2014);
+
+    [Fact]
     public void ReportedSeconds_On_2002_LastTickBeforeLeapSecond_NeverExceeds59() =>
         // GR2 at the directive's 2002 floor: ACCEPT TIME and CURRENT-DATE (FORMATTED-CURRENT-DATE is 2014+).
         AssertReportedSeconds("L1G4P2N", ">>LEAP-SECOND ON", dialectLevel: 2002);
@@ -128,4 +134,40 @@ public sealed class LeapSecondReportedSecondsPinTests
     public void ReportedSeconds_SpecifiedOff_2002_LastTickBeforeLeapSecond_NeverExceeds59() =>
         // GR3 specified OFF at the directive's 2002 floor: ACCEPT TIME and CURRENT-DATE.
         AssertReportedSeconds("L1G4P2F", ">>LEAP-SECOND OFF", dialectLevel: 2002);
+
+    /// <summary>§2014:15.75.2 RV4 (§2023:15.80.3 RV4): the determination (the LEAP-SECOND item of Annex A.1) is that SECONDS-PAST-MIDNIGHT never
+    /// returns 86,400 or more, even with ON in effect. At the last tick before the leap second it returns 23 * 3600 + 59 * 60 + 59.9999999 =
+    /// 86399.9999999; a function that rounded the tick up, or counted the leap second, would return 86,400.</summary>
+    [Theory]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void SecondsPastMidnight_On_LastTickBeforeLeapSecond_StaysBelow86400(int edition)
+    {
+        string dir = ScratchDirectory.Create("spm86400");
+        try
+        {
+            string dll = Path.Combine(dir, "LEAPSPM.dll");
+            string src = CompiledProgramCache.StageSource(Path.Combine(dir, "LEAPSPM.cob"), """
+                >>LEAP-SECOND ON
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. LEAPSPM.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 S   PIC 9(5)V9(7).
+                01 S-E PIC 9(5).9(7).
+                PROCEDURE DIVISION.
+                    COMPUTE S = FUNCTION SECONDS-PAST-MIDNIGHT
+                    MOVE S TO S-E
+                    DISPLAY S-E
+                    STOP RUN.
+                """);
+            var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), dll, SourceFormat: InitialReferenceFormat.Free));
+            Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
+            var (ok, stdout, detail) = CutRunner.Run(dll, dir, null,
+                new Dictionary<string, string?> { [WiseOwl.Cobol.Runtime.IO.SystemClock.PinVariable] = LastTickBeforeLeapSecond });
+            Assert.True(ok, detail);
+            Assert.Equal("86399.9999999", stdout);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 }

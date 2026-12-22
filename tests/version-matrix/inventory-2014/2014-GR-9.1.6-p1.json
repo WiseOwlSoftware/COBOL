@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.6-p1",
+ "rule-digest": "608d28e54828",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedConnector",
+ "test-ref": "conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict_ix; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_literal_key_sequence; conformance:cases/A.1-Implementor-defined-language-element-list/l1c11_sharing_not_fixed_attribute",
+ "notes": "§2014:9.1.6. Letting an OPEN disagree with a stored attribute would turn the 39 lines into success. Arms: organization, record type and size: open_fixed_attribute_conflict; prime and alternate keys: the _ix case; collating sequence: pb7695; sharing is not a fixed attribute (documented): l1c11; code set, physical record size and record delimiter: outside the validated set the implementor defines (docs/conformance/7/DOC-A.1-129.md)."
+}

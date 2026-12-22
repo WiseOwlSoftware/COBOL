@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.28-p1",
+ "rule-digest": "1e237e24f4f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#EcFunctions.LocationN; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#WithLocation",
+ "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2tn05_with_location; conformance:cases/15.26@2002-EXCEPTION-LOCATION-N-function/2002-RV-15_26_2-2; conformance:cases/15.26@2002-EXCEPTION-LOCATION-N-function/2002-RV-15_26_2-2-2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_26-p1",
+ "notes": "§2014:15.28 p1. Arms: the implementor-defined location of the statement is part of the value: g2tn05_with_location (N-LINE-ID PRESENT); the value is national: 2002-RV-15_26-p1 (a MOVE to an alphanumeric item refused COBOL0819) and 2002-RV-15_26_2-2; program and section parts: 2002-RV-15_26_2-2-2."
+}

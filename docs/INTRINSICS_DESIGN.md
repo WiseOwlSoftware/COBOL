@@ -89,7 +89,7 @@ The row now carries `IntrinsicResultRule` — seven spec-derived shapes covering
 
 **Rejected alternatives.** Treating LENGTH OF == FUNCTION LENGTH — wrong for COMP/COMP-3/national where byte size != char positions. Storing a runtime byte length — reintroduces byte bookkeeping.
 
-### D8. Per-edition gating (G1): availability is a catalog/registry COLUMN (IntroducedIn/RemovedIn from `docs/VERSION_CHANGE_REFERENCE.md`), enforced by the binder against `--std` with a specific diagnostic — the co-equal obligation to implementing the behavior. An intrinsic function's `IntroducedIn` is held to `tests/version-matrix/intrinsic-introductions.json` — each edition's own new-function list, committed with its source passage because the 2002 and 2009 drafts are not tracked — by `IntrinsicIntroductionDriftTests` (ABS is a 2002 function, not 2014); a new function adds its name to the list of the edition whose standard introduces it, and the test fails until the catalog row agrees.
+### D8. Per-edition gating (G1): availability is an edition window (IntroducedIn/RemovedIn from `docs/VERSION_CHANGE_REFERENCE.md`), enforced by the binder against `--std` with a specific diagnostic — the co-equal obligation to implementing the behavior. An intrinsic function's window is `IntrinsicFunctionNames`' (`WiseOwl.Cobol.Editions`), the one list of the function names by edition: the catalog's `Window` is read from it, and so is the COPY REPLACING operand screen of the front end, which cannot see the catalog. Its introductions are held to `tests/version-matrix/intrinsic-introductions.json` — each edition's own new-function list, committed with its source passage because the 2002 and 2009 drafts are not tracked — by `IntrinsicIntroductionDriftTests` (ABS is a 2002 function, not 2014); and each edition's whole list to that edition's §8.11. A new function adds its name to both lists of the edition whose standard introduces it; a catalog row without a name there fails at start.
 
 **Rationale.** The intrinsic library is one of the most edition-varying surfaces in the standard: the FUNCTION facility postdates base COBOL-85, and 2002/2014/2023 each add (and occasionally remove or alter) functions, special registers, and figuratives (e.g. NULL). The mission is four compilers in one executable (ISO COBOL 1985 / 2002 / 2014 / 2023). Every edition-varying construct carries TWO co-equal obligations: (1) the complete per-edition ISO-spec behavior in every edition that HAS it; (2) the correct DIAGNOSTIC in every edition that LACKS it (not-yet-introduced or removed) — "FUNCTION X requires COBOL-yyyy; current --std is yyyy". Tests (NIST etc.) only VERIFY; they never SCOPE. Window data comes from `docs/VERSION_CHANGE_REFERENCE.md`, the 130-row edition-change checklist (2002→2023 deltas ONLY — it has NO 85→2002 rows; derive 85↔2002 gating from the 2002 standard / the ISO2023_CONFORMANCE_PLAN M2 catalog). The version test matrix (`docs/VERSION_TEST_MATRIX_DESIGN.md`, the (construct × edition) matrix; Phase 0 done) gains a (function × edition) row per catalog entry: compiles+behaves inside the window, rejected-with-diagnostic outside it.
 
@@ -122,9 +122,9 @@ THE CATALOG (declarative, in WiseOwl.Cobol.Compiler.Binding):
   enum ArgArity     { Fixed, OptionalTrailing, Variadic }                          // §2023:15.3
   enum IntrinsicBind { Fold, Runtime }                                             // compile-time vs runtime call
   readonly record struct IntrinsicSig(string Name, IntrinsicType Type, PicCategory ResultCategory,
-      ArgArity Arity, int MinArgs, int? MaxArgs, IntrinsicBind Bind,
-      int IntroducedIn, int? RemovedIn);  // edition window (85/2002/2014/2023) from docs/VERSION_CHANGE_REFERENCE.md;
-      // the binder rejects a FUNCTION outside its window for the year of Options.Edition with a per-edition diagnostic (D8)
+      ArgArity Arity, int MinArgs, int? MaxArgs, IntrinsicBind Bind);
+      // Window: the edition window (85/2002/2014/2023) of IntrinsicFunctionNames; the binder rejects a FUNCTION outside it
+      // for the year of Options.Edition with a per-edition diagnostic (D8)
       // ⛔ The row names NO runtime member: Name is the function's identity and every consumer keys on it —
       // the bound layer's carrier rules and the lowering's arms, which name each body they emit through a nameof-anchored
       // IntrinsicBody constant (IntrinsicBody.Factorial, Lowering/Emit/IntrinsicBodies.cs).
@@ -1017,9 +1017,9 @@ Golden `pb638_unsigned_wide_item_as_integer_argument`.
 intrinsic (a negative FACTORIAL argument, a zero MOD or REM divisor, a date or day out of range, an ACOS argument past 1, a CHAR
 ordinal outside the collating sequence, a NUMVAL text that is not a number, an integer argument that is not an integer, an ALL subscript
 over no occurrences) calls `ExceptionEngine.ArgumentError` or one of its two text twins, and that one place decides what the breach does.
-It reads `ExceptionEngine.IsCobol85`, which the activation boundary (`ProgramTable.ActivateMain` / `CallProgram`)
-installs from `ICobolProgram.IsCobol85` and restores on return, exactly as it installs the nonfatal selector. A program
-class compiled for COBOL-85 overrides it to `true` (`ProgramEmitter`): there the result "of such a reference is undefined" (§1989:A.2.2
+It reads `ExceptionEngine.IsCobol85`, the answer of `ExceptionEngine.Edition`, which the activation boundary (`ProgramTable.ActivateMain` / `CallProgram`)
+installs from `ICobolProgram.Edition` and restores on return, exactly as it installs the nonfatal selector. A program
+class compiled for an edition before COBOL-2023 overrides it with that edition (`ProgramClassEmitter`): at COBOL-85 the result "of such a reference is undefined" (§1989:A.2.2
 p3) and the Correction Amendment's clarification "allows an implementation of amended third Standard COBOL to terminate processing"
 (§1993:p.B-46), so the run unit is terminated with the message (`CobolImplementorFatalException`, no exception condition, COBOL-85 having
 none). A later edition takes the interface default and the breach is EC-ARGUMENT-FUNCTION (§2002:15.2 AR13, §2014:15.3 AR13, §2023:15.3
@@ -1032,7 +1032,7 @@ descriptor form of the constraints is not built, because most are not ranges). D
 `pb6019_argument_breach_85` (FACTORIAL), `pb6019_argument_breach_text_85` (CHAR, the text twin).
 
 **THE MESSAGE CITES THE ELEMENT'S EDITION.** A breach message names the rule broken through
-`ExceptionEngine.EditionRule(rule1985, later)`, the run-time twin of `EditionInfo.CiteRule` and a reader of the same `IsCobol85`: at
+`ExceptionEngine.EditionRule(rule1985, later)`, the run-time twin of `EditionInfo.CiteRule` and a reader of the same `Edition`: at
 COBOL-85 the 1989 amendment's rule (`FACTORIAL argument -1 violates §1989:A.2.14.3 AR1`, the general intakes §1989:A.2.2 p3 / AR4 / p5),
 after it the COBOL-2023 rule exactly as written before. A rule the COMPILER hands the run time, a binary64 domain screen's, is chosen
 where it is emitted: the catalog row carries `DomainRule` (the 2023 rule) and `DomainRule1989` (the 1989 rule's NUMBER only), and

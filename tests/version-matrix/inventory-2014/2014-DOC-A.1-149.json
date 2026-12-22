@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-149",
+ "rule-digest": "dec0ce6ba6cd",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-149; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Begin; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Locale",
+ "test-ref": "unit:RunUnitStateDriftTests.EveryMember_IsFreshInTheNextRunUnit",
+ "notes": "§2014:A.1 item 149. Each run unit holds its own locale state: the host's culture is unchanged after SET LOCALE, and the next run unit starts from the host's defaults."
+}

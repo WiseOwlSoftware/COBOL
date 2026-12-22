@@ -735,7 +735,8 @@ reads `lineage.spanned`, the band rule of DESIGN-spec-conformance-review.md sect
 block, qualified by the year, `cases/<clause>@1985-<Name>/` (`VI.6.18@1985-INSPECT-STATEMENT`), so the 1985 numbering
 is never read as 2023's. An older rule speaks for its own band only: a test whose requirement several editions print in the same words
 is one program that names each edition's rule (`rules: [2002-SR-14.8.35.2-19, 2014-SR-14.9.35.2-19]`, `accept: [2002, 2014]`). Every
-edition it is judged at has one of its rules, and every rule has one of its editions (`Inputs.absent_at`). The completeness report counts the newest edition's rows; an older edition's rules and GAP are
+edition it is judged at has one of its rules, and every rule has one of its editions (`Inputs.absent_at`): an edition at which the program is judged, or one whose text refuses it (its `wiseowl/diagnostics/` entry), where the refusal is
+what witnesses that edition's rule. A 2023 rule may be absent at an edition only where that edition's own rule is named beside it. The completeness report counts the newest edition's rows; an older edition's rules and GAP are
 its own view's (`inventory_view.py --summary`). The 1985 audit's checked drafts are placed by one script,
 `scripts/spec/place_witnesses.py`, from the confirmation pass's records: each judged again on the build through the
 harness, an output draft an accepted test at 85 and a refused draft a WiseOwl refusal recording the code the compiler

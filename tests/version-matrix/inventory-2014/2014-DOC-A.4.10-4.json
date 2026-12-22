@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-4",
+ "rule-digest": "787b1d8e314b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-4; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#ReportDescriptionBinder",
+ "test-ref": "conformance:cases/13.18.39-PAGE/pb5242_report_description_2002_forms; conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries",
+ "notes": "§2014:A.4.10 item 4. Claimed. Report description entry: its page phrases govern where the lines of pb5242 and pb1270 print."
+}

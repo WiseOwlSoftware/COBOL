@@ -115,6 +115,15 @@ public sealed class CurrentDateOffsetPinTests
     public void CurrentDateAt2002_ReportsTheTrueOffset(string programId, string clock, string expected) =>
         AssertCurrentDateUnderClock(programId, clock, expected, edition: 2002);
 
+    /// <summary>The determination at COBOL-2014: §2014:15.18.2 RV1 prints the 2002 positions and ranges.</summary>
+    [Theory]
+    [InlineData("DDCDP144", "2014-08-31T10:20:30.45+14:00", "2014083110203045+1400")]
+    [InlineData("DDCDM144", "2014-08-31T10:20:30.45-14:00", "2014083110203045-1400")]
+    [InlineData("DDCDP134", "2014-08-31T10:20:30.45+13:00", "2014083110203045+1300")]
+    [InlineData("DDCDM934", "2014-08-31T10:20:30.45-09:30", "2014083110203045-0930")]
+    public void CurrentDateAt2014_ReportsTheTrueOffset(string programId, string clock, string expected) =>
+        AssertCurrentDateUnderClock(programId, clock, expected, edition: 2014);
+
     [Fact]
     public void CurrentDate_InRangeOffsets_ConformOutright_PinnedToSpec()
     {

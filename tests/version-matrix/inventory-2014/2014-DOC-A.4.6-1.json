@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.6-1",
+ "rule-digest": "54a89a6bbf02",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.6-1; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder",
+ "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate; conformance:cases/9.1.13.2-Successful-completion/pb1515_io_status_07_sharing_conflict",
+ "notes": "§2014:A.4.6 item 1. Claimed: file sharing; the status lines of the two cases change if a sharing conflict were not detected."
+}

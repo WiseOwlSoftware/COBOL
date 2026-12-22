@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
 
@@ -117,14 +118,199 @@ public sealed class RunUnitScopeHostTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    [Fact]
-    public void ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData() =>
+    /// <summary>The rules are the same at each edition that has classes: §2002:14.5.1 and §2014:14.6.1 p1 call the run
+    /// unit an independent entity in the words of §2023:14.6.1.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData(int edition) =>
         Assert.Equal(
             "RUN 1\n" +
             "SW1 OFF\n" +
             "COUNT 1\n" +
             "RUN 2\n" +
             "SW1 OFF\n" +
-            "COUNT 1", RunTwice("RUSCOPE", Program, 2002));
+            "COUNT 1", RunTwice("RUSCOPE", Program, edition));
 
+    /// <summary>A recursive program, so its working storage is static and still refers to what it holds when the program has returned:
+    /// only the end of the run unit lets the storage go. One activation per kind: an ALLOCATE with no FREE, an instance object, a
+    /// dynamic-capacity table and a dynamic-length item, each of 40,000,000 characters.</summary>
+    private const string Holder = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. HTERM IS RECURSIVE.
+              *> §2014:14.6.10 GR2, GR3, GR5: what normal run unit termination
+              *> releases. A recursive program's working-storage is static, so
+              *> the items below still refer to the storage when the program
+              *> has returned; only the end of the run unit lets it go. Called
+              *> by HTERMHOST.cs, once per kind of storage.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               REPOSITORY.
+                   CLASS HTERMC.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01  P  USAGE POINTER.
+               01  O  USAGE OBJECT REFERENCE HTERMC.
+               01  G.
+                   05  T PIC X(1000) OCCURS DYNAMIC CAPACITY IN C
+                         FROM 1 TO 40000.
+               01  L  PIC X DYNAMIC LENGTH.
+               LOCAL-STORAGE SECTION.
+               01  W.
+                   05  WE PIC X(1000) OCCURS 40000 TIMES VALUE "W".
+               LINKAGE SECTION.
+               01  K  PIC 9.
+               PROCEDURE DIVISION USING K.
+               P1.
+                   EVALUATE K
+                       WHEN 1
+                           ALLOCATE 40000000 CHARACTERS INITIALIZED
+                               RETURNING P
+                       WHEN 2
+                           INVOKE HTERMC "NEW" RETURNING O
+                       WHEN 3
+                           MOVE "X" TO T (40000)
+                       WHEN 4
+                           MOVE W TO L
+                   END-EVALUATE
+                   GOBACK.
+               END PROGRAM HTERM.
+
+               IDENTIFICATION DIVISION.
+               CLASS-ID. HTERMC INHERITS FROM BASE.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               REPOSITORY.
+                   CLASS BASE.
+               IDENTIFICATION DIVISION.
+               OBJECT.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01  B.
+                   05  BE PIC X(1000) OCCURS 40000 TIMES.
+               PROCEDURE DIVISION.
+               END OBJECT.
+               END CLASS HTERMC.
+        """;
+
+    /// <summary>A program that reads the collating order of the current locale, switches to the system default and reads it again,
+    /// and ends with the system default current.</summary>
+    private const string LocaleLeaver = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. HLOCEND.
+              *> §2014:14.6.10 GR4 with the determination DOC-A.1-168
+              *> (§2014:A.1 item 149): the locale is reset at the end. The
+              *> program ends with the system default current; a second run unit
+              *> of the same process starts in the user default again.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               OBJECT-COMPUTER. GENERIC-BOX
+                   PROGRAM COLLATING SEQUENCE IS LOC.
+               SPECIAL-NAMES.
+                   ALPHABET LOC IS LOCALE.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01  NT PIC X(2) VALUE "ñu".
+               01  NZ PIC X(2) VALUE "nz".
+               PROCEDURE DIVISION.
+               P1.
+                   PERFORM SHOW-ORDER
+                   SET LOCALE LC_ALL TO SYSTEM-DEFAULT
+                   PERFORM SHOW-ORDER
+                   GOBACK.
+               SHOW-ORDER.
+                   IF NT < NZ
+                       DISPLAY "N-TILDE-FIRST"
+                   ELSE
+                       DISPLAY "NZ-FIRST"
+                   END-IF.
+               END PROGRAM HLOCEND.
+        """;
+
+    /// <summary>The host: each kind of storage in a run unit of its own, the managed heap measured while the run unit is active (the
+    /// control: without it RELEASED proves nothing) and after its end; then the locale program twice, in two run units.</summary>
+    private const string TerminationHost = """
+        using System;
+        using System.Globalization;
+        using System.Runtime.CompilerServices;
+        using WiseOwl.Cobol.Runtime;
+
+        // §2014:14.6.10 GR2 to GR5. Each kind of storage in a run unit of its own: after the program has returned and the run unit is
+        // still active the 40,000,000 characters must be held (the control: without it RELEASED proves nothing); after the end they must not be.
+        public static class HTermHost
+        {
+            private static readonly string[] Kinds = { "", "ALLOCATE", "OBJECT", "DYNAMIC TABLE", "DYNAMIC LENGTH" };
+
+            private static long Live()
+            {
+                for (int i = 0; i < 3; i++) { GC.Collect(); GC.WaitForPendingFinalizers(); }
+                return GC.GetTotalMemory(true);
+            }
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            private static bool HeldDuring(long kind, long before)
+            {
+                bool held = false;
+                RunUnit.Run(_ => { Activate(kind); held = Live() - before > 20_000_000; });
+                return held;
+            }
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            private static void Activate(long kind) => Cobol.HTERM.HTERM.Call(ref kind);
+
+            public static int Main()
+            {
+                for (long kind = 1; kind <= 4; kind++)
+                {
+                    long before = Live();
+                    bool during = HeldDuring(kind, before);
+                    bool after = Live() - before > 20_000_000;
+                    Console.WriteLine($"{Kinds[kind]}: {(during ? "HELD" : "NOT HELD")}, THEN {(after ? "KEPT" : "RELEASED")}");
+                }
+                CultureInfo culture = CultureInfo.CurrentCulture;
+                for (int run = 1; run <= 2; run++)
+                    RunUnit.Run(_ => Cobol.HLOCEND.HLOCEND.Call());
+                Console.WriteLine("HOST CULTURE " + (culture.Equals(CultureInfo.CurrentCulture) ? "UNCHANGED" : "CHANGED"));
+                return 0;
+            }
+        }
+        """;
+
+    /// <summary>What a normal run unit termination releases (§2014:14.6.10): GR2, "Any storage obtained with an ALLOCATE statement and not
+    /// yet released by a FREE statement is released"; GR3, "All instance objects are destroyed"; GR5, the resources of "dynamic-capacity tables
+    /// or dynamic-length elementary items are freed"; and GR4 with the determination docs/CONFORMANCE.md DOC-A.1-168, the locale is reset:
+    /// the second run unit starts in the user default again (es-ES, where "nz" precedes "ñu"; the system default de-DE has the other
+    /// order). The host's own culture is not changed. §2014:14.6.11 p1 asks the same operations of an abnormal end, as far as they are
+    /// possible.</summary>
+    [Fact]
+    public void NormalTermination_ReleasesTheRunUnitsStorage_AndResetsItsLocale()
+    {
+        string dir = ScratchDirectory.Create("ruterm");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "HTERM", Holder, 2014, InitialReferenceFormat.Fixed);
+            NonCobolElement.CompileCobol(dir, "HLOCEND", LocaleLeaver, 2014, InitialReferenceFormat.Fixed);
+            NonCobolElement.CompileCSharp(dir, "HTERMHOST", TerminationHost, "HTERM", "HTERM", "HLOCEND");
+            var env = new Dictionary<string, string?>
+            {
+                [WiseOwl.Cobol.Runtime.LocaleState.UserDefaultVariable] = "es-ES",
+                [WiseOwl.Cobol.Runtime.LocaleState.SystemDefaultVariable] = "de-DE",
+            };
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "HTERMHOST.dll"), dir, env: env);
+            Assert.Equal(
+                "ALLOCATE: HELD, THEN RELEASED\n" +
+                "OBJECT: HELD, THEN RELEASED\n" +
+                "DYNAMIC TABLE: HELD, THEN RELEASED\n" +
+                "DYNAMIC LENGTH: HELD, THEN RELEASED\n" +
+                "NZ-FIRST\n" +
+                "N-TILDE-FIRST\n" +
+                "NZ-FIRST\n" +
+                "N-TILDE-FIRST\n" +
+                "HOST CULTURE UNCHANGED", stdout);
+            Assert.Equal(0, exit);
+            Assert.Equal("", stderr);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 }

@@ -50,19 +50,19 @@ public sealed class IndexAmountMessageHeadTests
     [Fact]
     public void SetIndexTo_NonInteger_NamesTheIndexAssignmentPhrase() =>
         AssertFatal(Program("PB4212A", "EC-BOUND-SUBSCRIPT", "01 N PIC S9V9 VALUE 1.5.", "SET IX TO N."),
-            "EC-BOUND-SUBSCRIPT (fatal): SET index-name TO — a non-integer value (ISO 14.9.39.4 GR2 a) 1. a)");
+            "EC-BOUND-SUBSCRIPT (fatal): SET index-name TO — a non-integer value (ISO §2023:14.9.39.4 GR2a.1.a)");
 
     /// <summary>§2023:14.9.39.4 GR3: UP BY a non-integer arithmetic-expression-2.</summary>
     [Fact]
     public void SetIndexUpBy_NonInteger_NamesTheUpByPhrase() =>
         AssertFatal(Program("PB4212B", "EC-BOUND-SUBSCRIPT", "01 N PIC S9V9 VALUE 1.5.", "SET IX UP BY N."),
-            "EC-BOUND-SUBSCRIPT (fatal): SET index-name UP BY — a non-integer amount (ISO 14.9.39.4 GR3)");
+            "EC-BOUND-SUBSCRIPT (fatal): SET index-name UP BY — a non-integer amount (ISO §2023:14.9.39.4 GR3)");
 
     /// <summary>§2023:14.9.39.4 GR3: DOWN BY a non-integer arithmetic-expression-2.</summary>
     [Fact]
     public void SetIndexDownBy_NonInteger_NamesTheDownByPhrase() =>
         AssertFatal(Program("PB4212C", "EC-BOUND-SUBSCRIPT", "01 N PIC S9V9 VALUE 1.5.", "SET IX DOWN BY N."),
-            "EC-BOUND-SUBSCRIPT (fatal): SET index-name DOWN BY — a non-integer amount (ISO 14.9.39.4 GR3)");
+            "EC-BOUND-SUBSCRIPT (fatal): SET index-name DOWN BY — a non-integer amount (ISO §2023:14.9.39.4 GR3)");
 
     /// <summary>§2023:14.9.28.3 SR4a admits a 31-digit integer data item as the FROM operand; a value past the implementor
     /// index range (§2023:13.18.38.4 GR2) is EC-RANGE-INDEX when the index is initialized.</summary>

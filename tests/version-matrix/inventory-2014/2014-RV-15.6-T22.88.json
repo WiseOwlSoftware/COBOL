@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.88",
+ "rule-digest": "92fd6d29f826",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_65-T1_1-2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_77-2",
+ "notes": "§2014:15.6 Table 22 row 88 (footnote a). A function of an alphabetic argument typed alphabetic would refuse 2002-RV-15_65-T1_1-2's MOVE FUNCTION REVERSE to a numeric item (the control MOVE of an alphabetic item is COBOL0819). Arms: REVERSE: 2002-RV-15_65-T1_1-2; UPPER-CASE, LOWER-CASE, TRIM, MAX, MIN: probe only (argcls compiles all of them)."
+}

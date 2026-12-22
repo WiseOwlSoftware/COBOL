@@ -248,7 +248,7 @@ public static partial class CobolNum
     /// lane (ISO §2023:14.7.5 case 3 + no-phrase rule 4).</summary>
     private static CobolSizeError SizeTruncation(in NumProfile receiver) =>
         CobolSizeError.Truncation($"the value is further from zero than the {receiver.Digits}-digit receiving item permits "
-            + "(ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION)");
+            + "(ISO §2023:14.7.5 GR3 — EC-SIZE-TRUNCATION)");
 
     // ── ⛔ THE RECEIVER'S CAPACITY DISCIPLINE: ONE truncating commit and ONE checked commit over a value
     // already ALIGNED at the receiver's scale. The capacity of a receiver is a property of its NumProfile, never of the

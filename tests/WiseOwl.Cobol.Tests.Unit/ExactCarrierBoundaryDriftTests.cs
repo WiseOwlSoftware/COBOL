@@ -47,7 +47,7 @@ public sealed class ExactCarrierBoundaryDriftTests
         var e = Assert.Throws<CobolSizeError>(() => AtBoundary(which));
         Assert.Equal("EC-SIZE-OVERFLOW", e.EcName);
         Assert.Contains("outside the Int128 carrier's range", e.Message);
-        Assert.Contains("§2023:14.7.5 rule 5", e.Message);
+        Assert.Contains("§2023:14.7.5 GR5", e.Message);
     }
 
     private static Int128 AtBoundary(string which) => which switch

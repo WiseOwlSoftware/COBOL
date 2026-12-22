@@ -300,7 +300,7 @@ public static partial class CobolNum
     /// two copies of it would be two things to keep in step for no reason.</summary>
     private const string Rule2Detail =
         "the content of a numeric sending item is not valid for its data description "
-        + "(ISO §2023:14.6.13.2 rule 2 — it would evaluate to false in a numeric class condition)";
+        + "(ISO §2023:14.6.13.2 GR2 — it would evaluate to false in a numeric class condition)";
 
     /// <inheritdoc cref="ParseImageSending(string, in NumProfile)"/>
     [GeneratedCodeCallable]

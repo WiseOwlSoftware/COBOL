@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-21",
+ "rule-digest": "d93015feea21",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-21; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#FirstOfRank; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#CharAt",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c02_char_locale_tie",
+ "notes": "§2014:A.1 item 21. The case MATCHes at 2014; another member of the rank changes the C1 and C2 lines."
+}

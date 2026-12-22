@@ -5,6 +5,7 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
 
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
@@ -31,6 +32,12 @@ public sealed record ParagraphPeriod(GeneralFormat Format, string Printed, Type?
     public string PrintedIn(EditionInfo edition) =>
         edition.Cite(Printed1985 ?? Printed, Printed, y2002: Printed2002, y2014: Printed2014);
 
+    /// <summary>How many sentences the format prints, each closed by a period of its own: one, and a second from COBOL-2023, whose
+    /// I-O-CONTROL format prints the <see cref="OwnSentence"/> clause as one (§2023:12.4.6.2). In a format whose clauses have a bracket
+    /// of their own inside the bracket that holds the period, a sentence may be written as its period alone.</summary>
+    [EditionDerived]
+    public int SentencesIn(EditionInfo edition) => OwnSentence is not null && edition.Year >= 2023 ? 2 : 1;
+
     /// <summary>The rule that binds the punctuation a format prints, in the edition in force: §2023:5.2.1, and at COBOL-85
     /// §1985:IV.4.2.1 SR3 (the separator period "must be used only to indicate the end of a sentence, or as shown in formats").</summary>
     public static string PunctuationRule(EditionInfo edition) => edition.Cite("§1985:IV.4.2.1 SR3", "§2023:5.2.1", y2002: "§2002:5.1", y2014: "§2014:5.2");
@@ -55,7 +62,7 @@ public sealed record ParagraphSentence(IReadOnlyList<ParserRuleContext> Entries,
 /// prediction can commit to the paragraph, and a reserved word after the name is named in the paragraph's format.
 /// The period the syntax rules require (§2023:12.3.5.3 SR1, §2023:12.3.6.3 SR4: it goes only with nothing written) is the
 /// same COBOL3408 here.
-/// <c>ParagraphPeriodDriftTests</c> holds every grammar rule that writes <c>DOT?</c> to a row here, so a paragraph
+/// <c>ParagraphPeriodDriftTests</c> holds every grammar rule that writes <c>DOT?</c> or <c>DOT*</c> to a row here, so a paragraph
 /// that gains the shape cannot parse into silence.</para>
 /// </summary>
 public static class ParagraphPeriods
@@ -69,7 +76,8 @@ public static class ParagraphPeriods
             [typeof(Core.IoControlParagraphContext)] = new(GeneralFormat.IoControlParagraph,
                 "one separator period after the run of SAME clauses, and one after the APPLY COMMIT clause, which is "
                 + "a sentence of its own", typeof(Core.ApplyCommitClauseContext),
-                // §2002:12.3.5.1 and §2014:12.4.5.1: `I-O-CONTROL. [ [ { same-clause } … ] . ]`, no APPLY COMMIT clause.
+                // §2002:12.3.5.1 and §2014:12.4.5.1: `I-O-CONTROL. [ [ { same-clause } … ] . ]`, no APPLY COMMIT clause; §1985:VII.2.10.2:
+                // `I-O-CONTROL. [ [ RERUN … ] … [ SAME … ] … [ MULTIPLE FILE … ] … . ]`.
                 Printed2002: "one separator period, closing the paragraph after its last clause", Printed2014: null,
                 Printed1985: "one separator period, closing the paragraph after its last clause"),
             // §2023:12.3.7.2: `SPECIAL-NAMES. [clauses] … .` — §2023:12.3.7.3 SR31 lets one period go only when no clause is written.
@@ -104,9 +112,8 @@ public static class ParagraphPeriods
         }.ToFrozenDictionary();
 
     /// <summary>The paragraph's sentences in source order: the entries between its header's period and each later
-    /// separator period. The header is the paragraph's first two children (the paragraph name and its period); a
-    /// sentence with no entries — SPECIAL-NAMES' full empty spelling <c>SPECIAL-NAMES. .</c>, §2023:12.3.7.3 SR31 — is
-    /// skipped, because it is the one spelling the format prints with a period and no clause.</summary>
+    /// separator period. The header is the paragraph's first two children (the paragraph name and its period). A
+    /// sentence with no entries is a lone period, which <see cref="LonePeriods"/> reads.</summary>
     public static IReadOnlyList<ParagraphSentence> Sentences(ParserRuleContext paragraph)
     {
         var sentences = new List<ParagraphSentence>();
@@ -128,32 +135,30 @@ public static class ParagraphPeriods
         return sentences;
     }
 
-    /// <summary>The second separator period of a paragraph that writes NO entry (<c>SOURCE-COMPUTER. .</c>), or null. The
-    /// spelling §2023:12.3.5.3 SR1, §2023:12.3.6.3 SR4 and §2023:12.3.7.3 SR31 let a paragraph write by omitting nothing
-    /// (the 2002 text's 12.2.4.2 SR1, 12.2.5.2 SR4 and 12.2.6.2 SR27 the same); the 1985 formats (§1985:VI.4.3.2,
-    /// §1985:VI.4.4.2, §1985:VI.4.5.2) print that period INSIDE the bracket that holds the entries, so it comes only with
-    /// one. The one reader of the lone period, for the edition gate.</summary>
-    public static ITerminalNode? LonePeriod(ParserRuleContext paragraph)
+    /// <summary>The separator periods after the header's that close NO entry, in source order: each follows the header's period or
+    /// another period (<c>SOURCE-COMPUTER. .</c>, <c>I-O-CONTROL. SAME AREA FOR F1 F2. .</c>). A format admits one for each sentence it
+    /// prints and the paragraph leaves empty (<see cref="ParagraphPeriod.SentencesIn"/>): in I-O-CONTROL (§2023:12.4.6.2, §2002:12.3.5.1,
+    /// §2014:12.4.5.1, §1985:VII.2.10.2) and the 1985 SPECIAL-NAMES paragraph (§1985:VI.4.5.2) because every clause has a bracket of its
+    /// own inside the bracket that holds the period, and in SOURCE-COMPUTER, OBJECT-COMPUTER and SPECIAL-NAMES from 2002 because the
+    /// period stands outside the brackets (§2023:12.3.5.3 SR1, §2023:12.3.6.3 SR4 and §2023:12.3.7.3 SR31 let one go; the 2002 text's
+    /// 12.2.4.2 SR1, 12.2.5.2 SR4 and 12.2.6.2 SR27 the same). The 1985 SOURCE-COMPUTER and OBJECT-COMPUTER formats (§1985:VI.4.3.2,
+    /// §1985:VI.4.4.2) print an UNBRACKETED computer-name inside that bracket, so there the period comes only with the name, which
+    /// <c>VersionConformancePass</c>'s edition gate reads here. The one reader of a lone period.</summary>
+    public static IReadOnlyList<ITerminalNode> LonePeriods(ParserRuleContext paragraph)
     {
-        ITerminalNode? lone = null;
+        List<ITerminalNode>? lone = null;
         for (int i = 2; i < paragraph.ChildCount; i++)
-        {
-            switch (paragraph.GetChild(i))
-            {
-                case ParserRuleContext:
-                    return null;   // an entry is written: its period is the format's own
-                case ITerminalNode period when period.Symbol.Type == CobolLexer.DOT:
-                    lone ??= period;
-                    break;
-            }
-        }
-        return lone;
+            if (paragraph.GetChild(i) is ITerminalNode { Symbol.Type: CobolLexer.DOT } period && paragraph.GetChild(i - 1) is ITerminalNode)
+                (lone ??= []).Add(period);
+        return lone ?? [];
     }
+
+    /// <summary>Whether <paramref name="entry"/> is the clause <paramref name="row"/> prints as a sentence of its own.</summary>
+    public static bool IsOwnClause(ParagraphPeriod row, ParserRuleContext entry)
+        => row.OwnSentence is { } own && entry.ChildCount == 1 && entry.GetChild(0).GetType() == own;
 
     /// <summary>Whether <paramref name="sentence"/> is the clause <paramref name="row"/> prints as a sentence of its
     /// own: exactly one entry, whose single child is that clause.</summary>
     public static bool IsOwnSentence(ParagraphPeriod row, ParagraphSentence sentence)
-        => row.OwnSentence is { } own
-           && sentence.Entries is [{ ChildCount: 1 } entry]
-           && entry.GetChild(0).GetType() == own;
+        => sentence.Entries is [var entry] && IsOwnClause(row, entry);
 }

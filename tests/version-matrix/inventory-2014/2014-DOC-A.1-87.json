@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-87",
+ "rule-digest": "d83716415d0d",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-87; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#DecodeHex",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c12_hex_alphanumeric_every_group; conformance:cases/8.3.3.2-Alphanumeric-literals/r03-hex-literal-digit-grouping",
+ "notes": "§2014:A.1 item 87. Condition absent: an odd digit count is refused (COBOL1635) at 2014."
+}

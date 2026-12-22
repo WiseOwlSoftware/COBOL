@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// One collation element of WiseOwl COBOL's derived multi-level collation table: the (primary, secondary, tertiary)
 /// weight triple of the Unicode Collation Algorithm (UTS #10) — the same three-level shape ISO/IEC 14651's Common
 /// Template Table uses — plus the element's VARIABLE marking, which decides its treatment under
-/// <see cref="AlternateHandling.Shifted"/> (space, punctuation and symbols are variable; letters and digits are not).
+/// <see cref="AlternateHandling.Shifted"/> (<see cref="MaxVariable"/> says which groups are variable; letters and digits never are).
 /// <para>Weights are DERIVED values, not raw source values: the generator re-scales every primary by
 /// <c>1 &lt;&lt; CollationTable.PrimaryShift</c> so a tailoring can place a character strictly between two adjacent root
 /// primaries (Spanish ñ between n and o) without renumbering the table; secondaries and tertiaries carry the
@@ -109,11 +109,13 @@ public enum CaseFirst
 /// <summary>The LAST reordering group whose elements are VARIABLE under <see cref="AlternateHandling.Shifted"/> (UTS #35
 /// <c>maxVariable</c>; the BCP 47 key <c>kv</c>): <see cref="Punct"/> — spaces and punctuation, the CLDR default and the
 /// derived table's own variable marking; <see cref="Space"/> narrows it to whitespace; <see cref="Symbol"/> adds the
-/// (non-currency) symbols; <see cref="Currency"/> adds the currency signs too (the UCA/DUCET default set).</summary>
+/// (non-currency) symbols; <see cref="Currency"/> adds the currency signs too. <see cref="Ducet"/> is no CLDR setting: it is the set the
+/// DUCET marks variable, which ends inside the symbol group (<see cref="ReorderGroup.LastDucetVariable"/>).</summary>
 public enum MaxVariable
 {
     Space = 0,
     Punct = 1,
     Symbol = 2,
     Currency = 3,
+    Ducet = 4,
 }

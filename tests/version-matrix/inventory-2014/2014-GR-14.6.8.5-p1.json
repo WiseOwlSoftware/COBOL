@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.8.5-p1",
+ "rule-digest": "4fa24b84d5b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Store",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_8-6; conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_omitted_national_boolean; conformance:cases/13.18.32-JUSTIFIED/boolean_data",
+ "notes": "§2014:14.6.8.5 p1. Arms: zero fill and right truncation (2002-GR-14_5_8-6 10100 and 110); JUSTIFIED alignment (l1c16 BJ [0011] and [1101]); usage bit receiver (boolean_data FLAG=0101)."
+}

@@ -3,6 +3,6 @@
  "rule-digest": "ccd2cee2664c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs",
- "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002u-pic-cd-case-length-currency; conformance:cases/13.16.38@2002-PICTURE-clause/2002-SR-13_16_38_2-3",
- "notes": "§2002:13.16.38.2 SR3: in a CD record zz9.99 edits 5.5 to '  5.50', x(3) holds 'ABC' and uuU9 (PICTURE SYMBOL 'U' for EUR) edits 12 to ' EUR12', size 6 by §2002:13.16.38.3 GR13d; the --std 2002 run equals the derived .out."
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002u-pic-cd-case-length-currency; conformance:cases/13.16.38@2002-PICTURE-clause/2002-SR-13_16_38_2-3; conformance:cases/12.3.7-SPECIAL-NAMES/pb7765_currency_extended_letter_case; conformance:cases/13.18.40-PICTURE/pb7765-currency-circled-letter-case-partner",
+ "notes": "§2002:13.16.38.2 SR3: in a CD record zz9.99 edits 5.5 to '  5.50', x(3) holds 'ABC' and uuU9 (PICTURE SYMBOL 'U' for EUR) edits 12 to ' EUR12', size 6 by §2002:13.16.38.3 GR13d; the --std 2002 run equals the derived .out. 'All lowercase letters in character-string-1 are equivalent to their corresponding uppercase representations': an extended letter used as the currency symbol is written in either case (pb7765_currency_extended_letter_case); a character outside the repertoire is no letter (pb7765-currency-circled-letter-case-partner)."
 }

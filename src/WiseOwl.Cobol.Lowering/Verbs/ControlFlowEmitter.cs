@@ -447,7 +447,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     private static ImmutableArray<EmitStmt> RangeCheckedFrom(EmitBuilder b, PerformVarying v, VaryingLevel lv, EmitExpr landed) =>
         v.CheckIndexRange && lv.FromKind is VaryingOperandKind.Identifier
             ? [b.Do(b.Call(RuntimeRefs.ExceptionState.PerformVaryingIndexError, null, landed,
-                b.Constant(new PrimitiveType(Primitive.String), "PERFORM VARYING index-name initialized from a non-positive item (ISO 14.9.28.4 GR3)")))]
+                b.Constant(new PrimitiveType(Primitive.String), "PERFORM VARYING index-name initialized from a non-positive item (ISO §2023:14.9.28.4 GR3)")))]
             : [];
 
     /// <summary>Augment a PERFORM VARYING (or AFTER) level's induction variable by its BY operand (GR13), the variable identified as it is augmented (GR12) — an object-property variable's

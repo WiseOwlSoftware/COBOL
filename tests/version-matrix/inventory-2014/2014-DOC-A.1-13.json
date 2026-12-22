@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-13",
+ "rule-digest": "5ea448dac5eb",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-13; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProbeSiblingModule",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/w59h_non_cobol_names_not_found; conformance:cases/7.3.9-CALL-CONVENTION/pb1383-call-convention-undefined-name",
+ "notes": "§2014:A.1 item 13. Condition absent. w59h MATCHes at 2014 (a non-COBOL module is not found); pb1383 is refused with COBOL1911."
+}

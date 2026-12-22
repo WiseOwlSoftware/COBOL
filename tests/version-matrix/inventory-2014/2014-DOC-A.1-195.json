@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-195",
+ "rule-digest": "64241e05cdc9",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-195; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo; src/WiseOwl.Cobol.Runtime/Values/Text/NationalImage.cs#Bytes",
+ "test-ref": "conformance:cases/8.1.2-Computer-s-coded-character-set/l1c04_national_uniform_bytes; conformance:cases/13.18.40-PICTURE/pb646_national_form_numeric_bytes; conformance:cases/8.1.2-Computer-s-coded-character-set/l1_usage_display_character_size",
+ "notes": "§2014:A.1 item 195. Another encoding or byte order changes the byte lines. MATCH at 2014."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.1-25",
+ "rule-digest": "306517155ed8",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-25; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.56-TO/a42-screen-to",
+ "notes": "§2014:A.4.1 item 25. Not claimed; the clause is refused by name at 2014. Accepting the TO clause would remove the 'COBOL1560: the TO clause' diagnostic of a42-screen-to. docs/conformance/4/SCREEN.md and docs/conformance/5/A.4.2.md (2023 numbering) record screen handling as not claimed."
+}

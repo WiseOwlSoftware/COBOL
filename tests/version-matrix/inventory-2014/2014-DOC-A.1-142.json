@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-142",
+ "rule-digest": "f6b481d2ceac",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-142; src/WiseOwl.Cobol.Compiler/Binding/Repository/ImportedOoSymbols.cs#Class",
+ "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2104_import_class_under_another_word; conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2104_expand_skeleton_from_repository; conformance:cases/8.3.2.2-User-defined-words/pb974_repository_as_phrase",
+ "notes": "§2014:A.1 item 142. All three MATCH at 2014 (multi-module cases built in manifest order); another class resolution changes their lines or fails the build."
+}

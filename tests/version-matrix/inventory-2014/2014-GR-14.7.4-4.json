@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.4-4",
+ "rule-digest": "99c853e04a57",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant",
+ "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_float_underflow_by_edition; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_standard_float_underflow",
+ "notes": "§2014:14.7.4 GR4. Floating-point numeric-edited receiver: the by_edition E1 line; standard binary floating-point usage: the standard_float B1 line (would read STORED). Standard decimal usages are not provided (COBOL1564)."
+}

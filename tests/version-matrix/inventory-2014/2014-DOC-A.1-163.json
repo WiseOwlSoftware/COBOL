@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-163",
+ "rule-digest": "b39d920f2acc",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-163; src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#SingleByteCodePage; src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#EbcdicCodePage; src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#Ascii",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets; conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets_85; conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic",
+ "notes": "§2014:A.1 item 163. All three MATCH at 2014; another set, order or correspondence changes the sorted and converted lines."
+}

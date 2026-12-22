@@ -290,9 +290,10 @@ public sealed class WrittenKindRefusalTests
     }
 
     /// <summary>The rule itself (<c>ReservedWords.AdmitsAsKeyword</c>): false only for a word a table proves a LATER
-    /// edition introduced (the §2023:8.9 flags, or a §2023:8.10 row's <c>Introduced</c>); true for a reserved word, for one an older
-    /// edition reserved and this one dropped (WORDS at 2023, COBOL and PHYSICAL, which 2023 formats still underline), for
-    /// one in neither table and for one whose §2023:8.9 row may not reject.</summary>
+    /// edition introduced (the §2023:8.9 flags, a §2023:8.10 row's <c>Introduced</c>, or the introduction of the one format that prints a
+    /// word no list holds: PHYSICAL, §2014:15.46.1); true for a reserved word, for one an older
+    /// edition reserved and this one dropped (WORDS at 2023, COBOL, which a 2023 format still underlines), for
+    /// one in no table and for one whose §2023:8.9 row may not reject.</summary>
     [Theory]
     [InlineData("B-AND", 85, false)]
     [InlineData("B-AND", 2002, true)]
@@ -303,6 +304,9 @@ public sealed class WrittenKindRefusalTests
     [InlineData("WORDS", 2023, true)]
     [InlineData("COBOL", 2023, true)]
     [InlineData("PHYSICAL", 2023, true)]
+    [InlineData("PHYSICAL", 2014, true)]
+    [InlineData("PHYSICAL", 2002, false)]
+    [InlineData("physical", 2002, false)]
     [InlineData("PHYSICAL", 85, false)]
     [InlineData("NO-SUCH-WORD", 85, true)]
     // The §2023:8.10 context-sensitive words, from the edition of their first listing (ContextSensitiveWordEntry.Introduced):
@@ -325,6 +329,18 @@ public sealed class WrittenKindRefusalTests
     [InlineData("MULTIPLE", 85, true)]
     public void AKeywordIsNamedUnlessALaterEditionIntroducedIt(string word, int edition, bool expected)
         => Assert.Equal(expected, WiseOwl.Cobol.Editions.ReservedWords.AdmitsAsKeyword(word, edition));
+
+    /// <summary>A word of the no-list table is in neither list: a word one of them holds has its introduction there.</summary>
+    [Fact]
+    public void AFormatWordInNoList_IsInNeitherList()
+    {
+        Assert.NotEmpty(WiseOwl.Cobol.Editions.ReservedWords.FormatWordsInNoList);
+        Assert.All(WiseOwl.Cobol.Editions.ReservedWords.FormatWordsInNoList.Keys, w =>
+        {
+            Assert.Null(WiseOwl.Cobol.Editions.ReservedWords.Find(w));
+            Assert.Null(WiseOwl.Cobol.Editions.ContextSensitiveWords.Find(w));
+        });
+    }
 
     /// <summary>The controls: each keeps the diagnosis it had, and none draws COBOL5506.</summary>
     [Theory]
@@ -377,6 +393,19 @@ public sealed class WrittenKindRefusalTests
             .ToList();
         Assert.True(unnamed.Count == 0, $"literal tokens with no §2023:8.3.3.1 category: {string.Join(", ", unnamed)}");
     }
+
+    /// <summary>The form a malformed function call is told of is the edition's own format: the PHYSICAL phrase is offered from COBOL-2014
+    /// (§2002:15.39.1 <c>( argument-1 )</c>, §2014:15.46.1 <c>( argument-1 [ PHYSICAL ] )</c>), and TRIM's argument-2 at COBOL-2023
+    /// (§2014:15.89.1, §2023:15.96.2).</summary>
+    [Theory]
+    [InlineData(2002, "LENGTH(W-X W-N)", "FUNCTION LENGTH takes argument-1 (ISO §2002:15.39.1)")]
+    [InlineData(2014, "LENGTH(W-X W-N)", "FUNCTION LENGTH takes argument-1 [PHYSICAL] (ISO §2014:15.46.1)")]
+    [InlineData(2023, "LENGTH(W-X W-N)", "FUNCTION LENGTH takes argument-1 [PHYSICAL] (ISO §2023:15.50.2)")]
+    [InlineData(2014, "TRIM(W-X LEADING TRAILING)", "FUNCTION TRIM takes argument-1 [LEADING|TRAILING], in that order (ISO §2014:15.89.1)")]
+    [InlineData(2023, "TRIM(W-X LEADING TRAILING)", "FUNCTION TRIM takes argument-1 [LEADING|TRAILING] [argument-2]…, in that order (ISO §2023:15.96.2)")]
+    public void AFunctionsForm_IsTheEditionsOwn(int edition, string call, string expected) =>
+        Assert.Contains(Compile(Head + Table + $"       PROCEDURE DIVISION.\n       MAIN-P.\n           DISPLAY FUNCTION {call}.\n           STOP RUN.\n", edition),
+            e => e.Contains(expected, StringComparison.Ordinal));
 
     private static IReadOnlyList<string> Compile(string source, int edition)
     {

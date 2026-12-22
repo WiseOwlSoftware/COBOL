@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-55",
+ "rule-digest": "a6de2655181b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-55; src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString; src/WiseOwl.Cobol.Compiler/Binding/Model/DynamicLengthStructure.cs#DynamicLengthStructure",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb1053_dynamic_members_both_sides; conformance:cases/A.1-Implementor-defined-language-element-list/pb3441_dynamic_national_member_record; conformance:cases/_unassigned/pb1562_fixed_clause_file_second_description",
+ "notes": "§2014:A.1 item 55. All three MATCH at 2014; a length field or delimiter in the record image changes them."
+}

@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 4,
   "primaryShift": 4,
   "ucaVersion": "17.0.0",
   "sourceTag": "CLDR allkeys_CLDR.txt (UCA 17.0.0) + UCD 17.0.0",
@@ -13,7 +13,7 @@
     "FractionalUCA.txt": "591153cea3a1c33d69cf6ebefd3a7cd667bfb86a59ad2b5597b88c666bd6d521",
     "PropertyValueAliases.txt": "64e9a5f76f7a1e8b5a47d6a1f9a26522a251208f5276bdfa1559dac7cf2e827a"
   },
-  "outputSha256": "2af58d955d3a8b6f856ae38170249bac3250aee49964f198d2f553ac27aa0165",
+  "outputSha256": "207a35b54ba33ed6aa618ff6235b3baf3f6c2e4d37dfa2091ee1b43e896f86b6",
   "stats": {
     "entries": 39761,
     "singleMappings": 38787,
@@ -32,8 +32,8 @@
     "decimalDigitRuns": 77,
     "canonicalDecompositions": 2081,
     "maxDecompositionLength": 4,
-    "rawBytes": 644469,
-    "compressedBytes": 230559
+    "rawBytes": 644815,
+    "compressedBytes": 230522
   },
   "implicitRanges": [
     {
@@ -202,17 +202,20 @@
     {
       "codes": "space",
       "firstPrimary": "0x0201",
-      "lastPrimary": "0x0209"
+      "lastPrimary": "0x0209",
+      "lastDucetVariable": "0x0209"
     },
     {
       "codes": "punct",
       "firstPrimary": "0x020A",
-      "lastPrimary": "0x04E0"
+      "lastPrimary": "0x04E0",
+      "lastDucetVariable": "0x04E0"
     },
     {
       "codes": "symbol",
       "firstPrimary": "0x04E1",
-      "lastPrimary": "0x21AE"
+      "lastPrimary": "0x21AE",
+      "lastDucetVariable": "0x2190"
     },
     {
       "codes": "currency",

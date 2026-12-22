@@ -558,9 +558,9 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             {
                 EmitStmt raise = b.Do(b.Call(RuntimeRefs.ExceptionState.FlowUseError, null, b.Concat(
                     b.Constant(Str, "USE declarative "), b.Call(RuntimeRefs.Int32.ToString_, b.AddressOf(b.ParamAt(0, "__id", Int))),
-                    b.Constant(Str, " is already active (ISO 14.9.49.4 GR2 - a USE procedure activated during its own execution)"))));
+                    b.Constant(Str, " is already active (ISO §2023:14.9.49.4 GR2 - a USE procedure activated during its own execution)"))));
                 body.Add(b.If(b.Load(Slot()), b.Block(handlers ? b.If(IsDeclarative(decls), b.Block(raise)) : raise,
-                    b.Commented(Decline(), "not re-invoked — the §2023:14.6.13.1.3 #8 outcome when checking is off"))));
+                    b.Commented(Decline(), "not re-invoked — the §2023:14.6.13.1.3 GR8 outcome when checking is off"))));
             }
             else body.Add(b.If(b.Load(Slot()), b.Block(b.Commented(Decline(), "ISO §2023:14.9.49.4 GR2 — an active USE procedure is not re-invoked"))));
             body.Add(Set(b, Slot(), b.Constant(Bool, true)));
@@ -603,13 +603,13 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                     var action = b.NewLocal("__act", Int);
                     var enter = b.Call(RuntimeRefs.ExceptionState.EnterDeclarative, null, Scope());
                     body.Add(b.Commented(b.LocalDecl(token, handlers ? b.Conditional(IsDeclarative(decls), enter, b.Constant(Int, -1)) : enter),
-                        "the declarative's activation record (§2023:14.6.13.1.2 1))"));
+                        "the declarative's activation record (§2023:14.6.13.1.2 GR1)"));
                     body.Add(b.LocalDecl(action));
                     var fellOff = b.Conditional(b.Call(RuntimeRefs.ExceptionState.DeclarativeNotNormal, null, b.Load(b.LocalAt(token))),
                         b.Constant(Int, DispatchResult.NotNormal), normal);
                     body.Add(b.Try(
                         b.Block(Dispatch(), b.Commented(Set(b, b.LocalAt(action), fellOff),
-                            "fell off its end: normal completion unless a fatal exception occurred within its scope (§2023:14.6.13.1.2 1))")),
+                            "fell off its end: normal completion unless a fatal exception occurred within its scope (§2023:14.6.13.1.2 GR1)")),
                         [
                             b.Catch(RuntimeRefs.Types.ResumeSignal, signal, null, b.Block(b.Commented(Set(b, b.LocalAt(action), Resumed()), "RESUME (§2023:14.9.33) — the resume action"))),
                             // EXIT PROGRAM / GOBACK (and an automatic propagation's return) leave the declarative by the element's

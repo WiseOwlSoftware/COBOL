@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.23.3-12",
+ "rule-digest": "6ced94536773",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#SortEmitter.RuleFor; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#SortEmitter.EmitGivingFile; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#SortEmitter.EmitImplicitOpen; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort.Rewind",
+ "test-ref": "conformance:cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving; conformance:cases/14.8.23@2002-MERGE-STATEMENT/pb5612_merge_giving_open_fatal_2002; conformance:cases/14.9.24-MERGE/pb7720_giving_open_conflict_other_file_written; conformance:cases/14.9.40-SORT/pb993_sort_merge_transfer_termination",
+ "notes": "§2014:14.9.23.3 GR12. All records written, relative key: pb994; file already open (EC-SORT-MERGE-FILE-OPEN): pb5612; a nonfatal implicit OPEN with a completing USE is processed and every GIVING file written: pb7720; fatal OPEN bypass, termination without USE, SHARING WITH NO OTHER: pb993 legs. Variable record sizes kept and the open-mode termination with checking off: probe only."
+}

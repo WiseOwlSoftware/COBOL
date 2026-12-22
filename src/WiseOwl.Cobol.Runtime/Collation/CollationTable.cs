@@ -684,7 +684,7 @@ public sealed class CollationTable
     }
 
     /// <summary>Decode a table blob written by <c>generate-collation-table.py</c> ("CNCT", u32 raw length, raw-deflate
-    /// payload; format 3 - the elements with their case bits, the mappings, the Unicode data, the reordering groups and
+    /// payload; format 4 - the elements with their case bits, the mappings, the Unicode data, the reordering groups and
     /// the decimal-digit runs). Public so a test can round-trip a regenerated file without touching the resource.</summary>
     public static CollationTable Decode(ReadOnlySpan<byte> blob, string name)
     {
@@ -697,7 +697,7 @@ public sealed class CollationTable
 
         var r = new Reader(raw);
         int format = r.U16();
-        if (format != 3) throw new InvalidDataException($"collation table: unsupported format {format} (this runtime reads format 3)");
+        if (format != 4) throw new InvalidDataException($"collation table: unsupported format {format} (this runtime reads format 4)");
         int shift = r.U8();
         string version = r.Str();
         string sourceTag = r.Str();
@@ -763,8 +763,8 @@ public sealed class CollationTable
         for (int i = 0; i < groupCount; i++)
         {
             string codes = r.Str();
-            int lo = r.U16(), hi = r.U16();
-            groups[i] = new ReorderGroup([.. codes.Split(' ', StringSplitOptions.RemoveEmptyEntries)], lo << shift, hi << shift);
+            int lo = r.U16(), hi = r.U16(), ducetLast = r.U16();
+            groups[i] = new ReorderGroup([.. codes.Split(' ', StringSplitOptions.RemoveEmptyEntries)], lo << shift, hi << shift, ducetLast << shift);
         }
         int digitRunCount = r.U16();
         var digitRuns = new int[digitRunCount];
@@ -798,8 +798,15 @@ public sealed class CollationTable
 /// <c>currency</c>, <c>digit</c>).</param>
 /// <param name="FirstPrimary">The lowest primary weight of a member.</param>
 /// <param name="LastPrimary">The highest primary weight of a member.</param>
-public readonly record struct ReorderGroup(ImmutableArray<string> Codes, int FirstPrimary, int LastPrimary)
+/// <param name="LastDucetVariable">The highest primary weight of a member the DUCET marks variable, 0 when it marks none. Those
+/// members come first in their group (the generator verifies it): all of <c>space</c> and <c>punct</c>, and <c>symbol</c>
+/// up to the modifier letters that end it. What <see cref="MaxVariable.Ducet"/> reads.</param>
+public readonly record struct ReorderGroup(ImmutableArray<string> Codes, int FirstPrimary, int LastPrimary, int LastDucetVariable)
 {
+    /// <summary>The group on another primary scale, which keeps the order of its members.</summary>
+    internal ReorderGroup On(Func<int, int> primary) =>
+        new(Codes, primary(FirstPrimary), primary(LastPrimary), LastDucetVariable == 0 ? 0 : primary(LastDucetVariable));
+
     /// <summary>The group's first (canonical) reorder code.</summary>
     public string Code => Codes[0];
 

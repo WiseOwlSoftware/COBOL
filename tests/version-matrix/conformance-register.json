@@ -1,5 +1,5 @@
 {
- "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 carries each §7 row's key and the first 64 characters of its determination, enough for every schema determination-prefix; the prose behind it is not data and is not here. determinations carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the unfalsifiable-under-determination arm names (kb/Work PB5831). olderAnnexes carries each row of an older edition's annex register (§10, §11): its key (the rule-id it determines), its section, the keys it shares and its entry's lead.",
+ "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 carries each §7 row's key and the first 64 characters of its determination, enough for every schema determination-prefix; the prose behind it is not data and is not here. determinations carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the unfalsifiable-under-determination arm names (kb/Work PB5831). olderAnnexes carries each row of an older edition's annex register (§10 to §14): its key (the rule-id it determines), its section, the keys it shares and its entry's lead.",
  "annexA1": [
   {
    "key": "DOC-A.1-1",
@@ -135,7 +135,7 @@
   },
   {
    "key": "DOC-A.1-38",
-   "lead": "Not provided — and no character needs it.** Every UTF-16 BMP cha"
+   "lead": "Condition absent: the capability is not provided, and no charact"
   },
   {
    "key": "DOC-A.1-39",
@@ -151,7 +151,7 @@
   },
   {
    "key": "DOC-A.1-43",
-   "lead": "A currency symbol outside the COBOL character repertoire is equi"
+   "lead": "The item covers the characters **outside the COBOL character rep"
   },
   {
    "key": "DOC-A.1-44",
@@ -367,7 +367,7 @@
   },
   {
    "key": "DOC-A.1-100",
-   "lead": "Provided: 20 of Table 13's 22 EC-level-2-IMP names are valid exc"
+   "lead": "Provided: 21 of Table 13's 22 EC-level-2-IMP names are valid exc"
   },
   {
    "key": "DOC-A.1-101",
@@ -407,7 +407,7 @@
   },
   {
    "key": "DOC-A.1-110",
-   "lead": "WiseOwl COBOL defines two implementor-defined I-O statuses. `'90"
+   "lead": "WiseOwl COBOL defines two implementor-defined I-O statuses at CO"
   },
   {
    "key": "DOC-A.1-111",
@@ -915,9 +915,10 @@
    "key": "2002-DOC-B.1-10",
    "section": "10",
    "shares": [
-    "DOC-A.1-10"
+    "DOC-A.1-10",
+    "DOC-A.1-73"
    ],
-   "lead": "Shared with A.1 item 10** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 10 and A.1 item 73** (§7): that determinati"
   },
   {
    "key": "2002-DOC-B.1-11",
@@ -1673,6 +1674,22 @@
    "lead": "Shared with A.1 item 148** (§7): that determination is WiseOwl C"
   },
   {
+   "key": "2002-DOC-B.1-117",
+   "section": "10",
+   "shares": [
+    "DOC-A.1-149"
+   ],
+   "lead": "Shared with A.1 item 149** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2002-DOC-B.1-118",
+   "section": "10",
+   "shares": [
+    "DOC-A.1-150"
+   ],
+   "lead": "Shared with A.1 item 150** (§7): that determination is WiseOwl C"
+  },
+  {
    "key": "2002-DOC-B.1-119",
    "section": "10",
    "shares": [
@@ -2404,6 +2421,2677 @@
     "44"
    ],
    "lead": "Shared with A.3 item 44** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.1-1",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-1"
+   ],
+   "lead": "Shared with A.1 item 1** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-2",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-2"
+   ],
+   "lead": "Shared with A.1 item 2** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-3",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-4",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-5",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-5"
+   ],
+   "lead": "Shared with A.1 item 5** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-6",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-6"
+   ],
+   "lead": "Shared with A.1 item 6** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-7",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-7"
+   ],
+   "lead": "Not provided** at `--std 2014`. **Shared with A.1 item 7** (§7):"
+  },
+  {
+   "key": "2014-DOC-A.1-8",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-8"
+   ],
+   "lead": "Shared with A.1 item 8** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-9",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-9"
+   ],
+   "lead": "Shared with A.1 item 9** (§7): that determination is WiseOwl COB"
+  },
+  {
+   "key": "2014-DOC-A.1-10",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-10",
+    "DOC-A.1-73"
+   ],
+   "lead": "Shared with A.1 item 10 and A.1 item 73** (§7): that determinati"
+  },
+  {
+   "key": "2014-DOC-A.1-11",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-12",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-12"
+   ],
+   "lead": "Shared with A.1 item 12** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-13",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-13"
+   ],
+   "lead": "Shared with A.1 item 13** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-14",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-14"
+   ],
+   "lead": "Shared with A.1 item 14** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-15",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-15"
+   ],
+   "lead": "Shared with A.1 item 15** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-16",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-16"
+   ],
+   "lead": "Shared with A.1 item 16** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-17",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-17"
+   ],
+   "lead": "Shared with A.1 item 17** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-18",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-18"
+   ],
+   "lead": "Shared with A.1 item 18** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-19",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-19"
+   ],
+   "lead": "Shared with A.1 item 19** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-20",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-20"
+   ],
+   "lead": "Shared with A.1 item 20** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-21",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-21"
+   ],
+   "lead": "Shared with A.1 item 21** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-22",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-22"
+   ],
+   "lead": "Shared with A.1 item 22** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-23",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-23"
+   ],
+   "lead": "Shared with A.1 item 23** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-24",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-24"
+   ],
+   "lead": "Shared with A.1 item 24** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-25",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-25"
+   ],
+   "lead": "Shared with A.1 item 25** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-26",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-26"
+   ],
+   "lead": "Shared with A.1 item 26** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-27",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-28",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-30"
+   ],
+   "lead": "Shared with A.1 item 30** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-29",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-31"
+   ],
+   "lead": "Shared with A.1 item 31** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-30",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-32"
+   ],
+   "lead": "Shared with A.1 item 32** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-31",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-33"
+   ],
+   "lead": "Shared with A.1 item 33** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-32",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-34"
+   ],
+   "lead": "Shared with A.1 item 34** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-33",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-35"
+   ],
+   "lead": "Shared with A.1 item 35** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-34",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-36"
+   ],
+   "lead": "Shared with A.1 item 36** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-35",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-37"
+   ],
+   "lead": "Shared with A.1 item 37** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-36",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-38"
+   ],
+   "lead": "Shared with A.1 item 38** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-37",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-40"
+   ],
+   "lead": "Shared with A.1 item 40** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-38",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-39",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-42"
+   ],
+   "lead": "Shared with A.1 item 42** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-40",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-43"
+   ],
+   "lead": "Shared with A.1 item 43** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-41",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-44"
+   ],
+   "lead": "Shared with A.1 item 44** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-42",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-43",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-46"
+   ],
+   "lead": "Shared with A.1 item 46** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-44",
+   "section": "12",
+   "shares": [],
+   "lead": "Not required. **The feature the item depends on is processor-dep"
+  },
+  {
+   "key": "2014-DOC-A.1-45",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-48"
+   ],
+   "lead": "Shared with A.1 item 48** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-46",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-49"
+   ],
+   "lead": "Shared with A.1 item 49** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-47",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-52"
+   ],
+   "lead": "Shared with A.1 item 52** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-48",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-56"
+   ],
+   "lead": "Shared with A.1 item 56** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-49",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-57"
+   ],
+   "lead": "Shared with A.1 item 57** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-50",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-58"
+   ],
+   "lead": "Shared with A.1 item 58** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-51",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-59"
+   ],
+   "lead": "Shared with A.1 item 59** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-52",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-60"
+   ],
+   "lead": "Shared with A.1 item 60** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-53",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-61"
+   ],
+   "lead": "Shared with A.1 item 61** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-54",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-62"
+   ],
+   "lead": "Shared with A.1 item 62** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-55",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-63"
+   ],
+   "lead": "Shared with A.1 item 63** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-56",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-64"
+   ],
+   "lead": "Shared with A.1 item 64** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-57",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-65"
+   ],
+   "lead": "Shared with A.1 item 65** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-58",
+   "section": "12",
+   "shares": [],
+   "lead": "Under ARITHMETIC IS STANDARD at `--std 2014`, the implementor-de"
+  },
+  {
+   "key": "2014-DOC-A.1-59",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-66"
+   ],
+   "lead": "Shared with A.1 item 66** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-60",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-67"
+   ],
+   "lead": "Shared with A.1 item 67** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-61",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-68"
+   ],
+   "lead": "Shared with A.1 item 68** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-62",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-69"
+   ],
+   "lead": "Shared with A.1 item 69** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-63",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-70"
+   ],
+   "lead": "Shared with A.1 item 70** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-64",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-71"
+   ],
+   "lead": "Shared with A.1 item 71** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-65",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-72"
+   ],
+   "lead": "Shared with A.1 item 72** (§7): the consistency rule stated ther"
+  },
+  {
+   "key": "2014-DOC-A.1-66",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-73"
+   ],
+   "lead": "Shared with A.1 item 73** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-67",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-74"
+   ],
+   "lead": "Shared with A.1 item 74** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-68",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-75"
+   ],
+   "lead": "Shared with A.1 item 75** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-69",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-76"
+   ],
+   "lead": "Shared with A.1 item 76** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-70",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-77"
+   ],
+   "lead": "Shared with A.1 item 77** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-71",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-78"
+   ],
+   "lead": "Shared with A.1 item 78** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-72",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-79"
+   ],
+   "lead": "Shared with A.1 item 79** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-73",
+   "section": "12",
+   "shares": [],
+   "lead": "A compile-time warning, COBOL7390, for each flagged construct; t"
+  },
+  {
+   "key": "2014-DOC-A.1-74",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-81"
+   ],
+   "lead": "Shared with A.1 item 81** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-75",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-82"
+   ],
+   "lead": "Shared with A.1 item 82** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-76",
+   "section": "12",
+   "shares": [],
+   "lead": "Not required. **The clause belongs to screen handling, an option"
+  },
+  {
+   "key": "2014-DOC-A.1-77",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-84"
+   ],
+   "lead": "Shared with A.1 item 84** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-78",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-85"
+   ],
+   "lead": "Shared with A.1 item 85** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-79",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-86"
+   ],
+   "lead": "Shared with A.1 item 86** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-80",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-87"
+   ],
+   "lead": "Shared with A.1 item 87** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-81",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-88"
+   ],
+   "lead": "Condition absent. **Shared with A.1 item 88** (§7): that determi"
+  },
+  {
+   "key": "2014-DOC-A.1-82",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-89"
+   ],
+   "lead": "Shared with A.1 item 89** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-83",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-90"
+   ],
+   "lead": "Shared with A.1 item 90** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-84",
+   "section": "12",
+   "shares": [],
+   "lead": "Not provided. **Function keys belong to screen handling, an opti"
+  },
+  {
+   "key": "2014-DOC-A.1-85",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-92"
+   ],
+   "lead": "Shared with A.1 item 92** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-86",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-95"
+   ],
+   "lead": "Shared with A.1 item 95** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-87",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-96"
+   ],
+   "lead": "Condition absent. **Shared with A.1 item 96** (§7): that determi"
+  },
+  {
+   "key": "2014-DOC-A.1-88",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-97"
+   ],
+   "lead": "Shared with A.1 item 97** (§7): that determination is WiseOwl CO"
+  },
+  {
+   "key": "2014-DOC-A.1-89",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-98"
+   ],
+   "lead": "Condition absent. **Shared with A.1 item 98** (§7): that determi"
+  },
+  {
+   "key": "2014-DOC-A.1-90",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-99"
+   ],
+   "lead": "Not provided. **Shared with A.1 item 99** (§7): that determinati"
+  },
+  {
+   "key": "2014-DOC-A.1-91",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-100"
+   ],
+   "lead": "Shared with A.1 item 100** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-92",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-101"
+   ],
+   "lead": "Shared with A.1 item 101** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-93",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-102"
+   ],
+   "lead": "Shared with A.1 item 102** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-94",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-103"
+   ],
+   "lead": "Shared with A.1 item 103** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-95",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-104"
+   ],
+   "lead": "Shared with A.1 item 104** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-96",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-105"
+   ],
+   "lead": "Shared with A.1 item 105** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-97",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-106"
+   ],
+   "lead": "Not provided** at `--std 2014`. **Shared with A.1 item 106** (§7"
+  },
+  {
+   "key": "2014-DOC-A.1-98",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-107"
+   ],
+   "lead": "Shared with A.1 item 107** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-99",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-108"
+   ],
+   "lead": "Shared with A.1 item 108** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-100",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-109"
+   ],
+   "lead": "Shared with A.1 item 109** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-101",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-110"
+   ],
+   "lead": "Shared with A.1 item 110** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-102",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-111"
+   ],
+   "lead": "Shared with A.1 item 111** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-103",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-112"
+   ],
+   "lead": "Shared with A.1 item 112** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-104",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-113"
+   ],
+   "lead": "Shared with A.1 item 113** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-105",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-116"
+   ],
+   "lead": "Shared with A.1 item 116** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-106",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-117"
+   ],
+   "lead": "Shared with A.1 item 117** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-107",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-118"
+   ],
+   "lead": "Shared with A.1 item 118** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-108",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-119"
+   ],
+   "lead": "Shared with A.1 item 119** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-109",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-120"
+   ],
+   "lead": "Shared with A.1 item 120** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-110",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-121"
+   ],
+   "lead": "Shared with A.1 item 121** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-111",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-122"
+   ],
+   "lead": "Shared with A.1 item 122** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-112",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-123"
+   ],
+   "lead": "Shared with A.1 item 123** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-113",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-124"
+   ],
+   "lead": "Shared with A.1 item 124** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-114",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-125"
+   ],
+   "lead": "Shared with A.1 item 125** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-115",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-126"
+   ],
+   "lead": "Shared with A.1 item 126** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-116",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-127"
+   ],
+   "lead": "Shared with A.1 item 127** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-117",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-128"
+   ],
+   "lead": "Shared with A.1 item 128** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-118",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-129"
+   ],
+   "lead": "Shared with A.1 item 129** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-119",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-130"
+   ],
+   "lead": "Shared with A.1 item 130** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-120",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-131"
+   ],
+   "lead": "Shared with A.1 item 131** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-121",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-138"
+   ],
+   "lead": "Shared with A.1 item 138** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-122",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-141"
+   ],
+   "lead": "Shared with A.1 item 141** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-123",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-142"
+   ],
+   "lead": "Shared with A.1 item 142** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-124",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-143"
+   ],
+   "lead": "Shared with A.1 item 143** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-125",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-144"
+   ],
+   "lead": "Shared with A.1 item 144** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-126",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-145"
+   ],
+   "lead": "Shared with A.1 item 145** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-127",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-146"
+   ],
+   "lead": "Shared with A.1 item 146** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-128",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-147"
+   ],
+   "lead": "Shared with A.1 item 147** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-129",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-148"
+   ],
+   "lead": "Shared with A.1 item 148** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-130",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-149"
+   ],
+   "lead": "Shared with A.1 item 149** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-131",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-150"
+   ],
+   "lead": "Shared with A.1 item 150** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-132",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-151"
+   ],
+   "lead": "Shared with A.1 item 151** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-133",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-152"
+   ],
+   "lead": "Shared with A.1 item 152** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-134",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-153"
+   ],
+   "lead": "Shared with A.1 item 153** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-135",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-154"
+   ],
+   "lead": "Shared with A.1 item 154** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-136",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-155"
+   ],
+   "lead": "Shared with A.1 item 155** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-137",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-156"
+   ],
+   "lead": "Shared with A.1 item 156** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-138",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-157"
+   ],
+   "lead": "Shared with A.1 item 157** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-139",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-158"
+   ],
+   "lead": "Shared with A.1 item 158** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-140",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-159"
+   ],
+   "lead": "Shared with A.1 item 159** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-141",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-160"
+   ],
+   "lead": "Shared with A.1 item 160** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-142",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-161"
+   ],
+   "lead": "Shared with A.1 item 161** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-143",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-162"
+   ],
+   "lead": "Shared with A.1 item 162** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-144",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-163"
+   ],
+   "lead": "Shared with A.1 item 163** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-145",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-164"
+   ],
+   "lead": "Shared with A.1 item 164** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-146",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-165"
+   ],
+   "lead": "Shared with A.1 item 165** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-147",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-166"
+   ],
+   "lead": "Shared with A.1 item 166** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-148",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-167"
+   ],
+   "lead": "Shared with A.1 item 167** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-149",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-168"
+   ],
+   "lead": "Shared with A.1 item 168** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-150",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-169"
+   ],
+   "lead": "Shared with A.1 item 169** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-151",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-170"
+   ],
+   "lead": "Shared with A.1 item 170** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-152",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-171"
+   ],
+   "lead": "Shared with A.1 item 171** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-153",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-154",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-173"
+   ],
+   "lead": "Shared with A.1 item 173** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-155",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-174"
+   ],
+   "lead": "Shared with A.1 item 174** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-156",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-175"
+   ],
+   "lead": "Shared with A.1 item 175** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-157",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-176"
+   ],
+   "lead": "Shared with A.1 item 176** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-158",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-177"
+   ],
+   "lead": "Shared with A.1 item 177** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-159",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-178"
+   ],
+   "lead": "Shared with A.1 item 178** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-160",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-179"
+   ],
+   "lead": "Shared with A.1 item 179** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-161",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-181"
+   ],
+   "lead": "Shared with A.1 item 181** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-162",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-182"
+   ],
+   "lead": "Shared with A.1 item 182** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-163",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-183"
+   ],
+   "lead": "Shared with A.1 item 183** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-164",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-184"
+   ],
+   "lead": "Shared with A.1 item 184** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-165",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-185"
+   ],
+   "lead": "Shared with A.1 item 185** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-166",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-186"
+   ],
+   "lead": "Shared with A.1 item 186** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-167",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-187"
+   ],
+   "lead": "Shared with A.1 item 187** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-168",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-188"
+   ],
+   "lead": "Shared with A.1 item 188** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-169",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-189"
+   ],
+   "lead": "Shared with A.1 item 189** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-170",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-190"
+   ],
+   "lead": "Shared with A.1 item 190** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-171",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-191"
+   ],
+   "lead": "Shared with A.1 item 191** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-172",
+   "section": "12",
+   "shares": [],
+   "lead": "A standard intermediate data item is held as a decimal significa"
+  },
+  {
+   "key": "2014-DOC-A.1-173",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-192"
+   ],
+   "lead": "Shared with A.1 item 192** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-174",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-193"
+   ],
+   "lead": "Not provided** at `--std 2014`. **Shared with A.1 item 193** (§7"
+  },
+  {
+   "key": "2014-DOC-A.1-175",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-194"
+   ],
+   "lead": "Shared with A.1 item 194** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-176",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-191"
+   ],
+   "lead": "Shared with A.1 item 191** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-177",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-195"
+   ],
+   "lead": "Shared with A.1 item 195** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-178",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-196"
+   ],
+   "lead": "Not provided** at `--std 2014`. **Shared with A.1 item 196** (§7"
+  },
+  {
+   "key": "2014-DOC-A.1-179",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-197"
+   ],
+   "lead": "Shared with A.1 item 197** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-180",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-198"
+   ],
+   "lead": "Shared with A.1 item 198** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-181",
+   "section": "12",
+   "shares": [],
+   "lead": "Not claimed; does not arise.** The item belongs to screen handli"
+  },
+  {
+   "key": "2014-DOC-A.1-182",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-200"
+   ],
+   "lead": "Shared with A.1 item 200** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-183",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-201"
+   ],
+   "lead": "Shared with A.1 item 201** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-184",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-202"
+   ],
+   "lead": "Shared with A.1 item 202** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-185",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-203"
+   ],
+   "lead": "Shared with A.1 item 203** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-186",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-204"
+   ],
+   "lead": "Shared with A.1 item 204** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-187",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-205"
+   ],
+   "lead": "Shared with A.1 item 205** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-188",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-206"
+   ],
+   "lead": "Shared with A.1 item 206** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-189",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-207"
+   ],
+   "lead": "Shared with A.1 item 207** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-190",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-208"
+   ],
+   "lead": "Shared with A.1 item 208** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-191",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-209"
+   ],
+   "lead": "Shared with A.1 item 209** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-192",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-207"
+   ],
+   "lead": "Shared with A.1 item 207** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-193",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-210"
+   ],
+   "lead": "Shared with A.1 item 210** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-194",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-211"
+   ],
+   "lead": "Shared with A.1 item 211** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-195",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-213"
+   ],
+   "lead": "Shared with A.1 item 213** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-196",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-214"
+   ],
+   "lead": "Shared with A.1 item 214** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-197",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-215"
+   ],
+   "lead": "Shared with A.1 item 215** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-198",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-216"
+   ],
+   "lead": "Shared with A.1 item 216** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-199",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-217"
+   ],
+   "lead": "Shared with A.1 item 217** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-200",
+   "section": "12",
+   "shares": [],
+   "lead": "WiseOwl COBOL TERMINATES the run unit abnormally when checking f"
+  },
+  {
+   "key": "2014-DOC-A.1-201",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-219"
+   ],
+   "lead": "Shared with A.1 item 219** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-202",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-220"
+   ],
+   "lead": "Shared with A.1 item 220** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-203",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-221"
+   ],
+   "lead": "Shared with A.1 item 221** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.1-204",
+   "section": "12",
+   "shares": [
+    "DOC-A.1-222"
+   ],
+   "lead": "Shared with A.1 item 222** (§7): that determination is WiseOwl C"
+  },
+  {
+   "key": "2014-DOC-A.3-1",
+   "section": "13",
+   "shares": [
+    "1"
+   ],
+   "lead": "Shared with A.3 item 1** (§2): that disposition is WiseOwl COBOL"
+  },
+  {
+   "key": "2014-DOC-A.3-2",
+   "section": "13",
+   "shares": [
+    "2"
+   ],
+   "lead": "Shared with A.3 item 2** (§2): that disposition, not claimed, is"
+  },
+  {
+   "key": "2014-DOC-A.3-3",
+   "section": "13",
+   "shares": [
+    "3"
+   ],
+   "lead": "Shared with A.3 item 3** (§2): that disposition is WiseOwl COBOL"
+  },
+  {
+   "key": "2014-DOC-A.3-4",
+   "section": "13",
+   "shares": [
+    "9"
+   ],
+   "lead": "Shared with A.3 item 9** (§2): that disposition is WiseOwl COBOL"
+  },
+  {
+   "key": "2014-DOC-A.3-5",
+   "section": "13",
+   "shares": [
+    "10"
+   ],
+   "lead": "Shared with A.3 item 10** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-6",
+   "section": "13",
+   "shares": [
+    "12"
+   ],
+   "lead": "Shared with A.3 item 12** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-7",
+   "section": "13",
+   "shares": [
+    "13"
+   ],
+   "lead": "Shared with A.3 item 13** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-8",
+   "section": "13",
+   "shares": [
+    "14"
+   ],
+   "lead": "Shared with A.3 item 14** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-9",
+   "section": "13",
+   "shares": [
+    "15"
+   ],
+   "lead": "Shared with A.3 item 15** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-10",
+   "section": "13",
+   "shares": [
+    "16"
+   ],
+   "lead": "Shared with A.3 item 16** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-11",
+   "section": "13",
+   "shares": [
+    "17"
+   ],
+   "lead": "Shared with A.3 item 17** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-12",
+   "section": "13",
+   "shares": [
+    "18"
+   ],
+   "lead": "Shared with A.3 item 18** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-13",
+   "section": "13",
+   "shares": [
+    "19"
+   ],
+   "lead": "Shared with A.3 item 19** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-14",
+   "section": "13",
+   "shares": [
+    "20–21"
+   ],
+   "lead": "Shared with A.3 items 20 to 21** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-15",
+   "section": "13",
+   "shares": [
+    "20–21"
+   ],
+   "lead": "Shared with A.3 items 20 to 21** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-16",
+   "section": "13",
+   "shares": [
+    "22"
+   ],
+   "lead": "Shared with A.3 item 22** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-17",
+   "section": "13",
+   "shares": [
+    "23"
+   ],
+   "lead": "Shared with A.3 item 23** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-20",
+   "section": "13",
+   "shares": [
+    "26"
+   ],
+   "lead": "Shared with A.3 item 26** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-21",
+   "section": "13",
+   "shares": [
+    "27"
+   ],
+   "lead": "Shared with A.3 item 27** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-22",
+   "section": "13",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 items 28 to 30** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-23",
+   "section": "13",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 items 28 to 30** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-24",
+   "section": "13",
+   "shares": [
+    "28–30"
+   ],
+   "lead": "Shared with A.3 items 28 to 30** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-25",
+   "section": "13",
+   "shares": [
+    "31"
+   ],
+   "lead": "Shared with A.3 item 31** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-26",
+   "section": "13",
+   "shares": [
+    "32"
+   ],
+   "lead": "Shared with A.3 item 32** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-27",
+   "section": "13",
+   "shares": [
+    "33–34"
+   ],
+   "lead": "Shared with A.3 items 33 to 34** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-28",
+   "section": "13",
+   "shares": [
+    "33–34"
+   ],
+   "lead": "Shared with A.3 items 33 to 34** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-29",
+   "section": "13",
+   "shares": [
+    "35"
+   ],
+   "lead": "Shared with A.3 item 35** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-30",
+   "section": "13",
+   "shares": [
+    "36"
+   ],
+   "lead": "Shared with A.3 item 36** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-31",
+   "section": "13",
+   "shares": [
+    "37"
+   ],
+   "lead": "Shared with A.3 item 37** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-32",
+   "section": "13",
+   "shares": [
+    "38"
+   ],
+   "lead": "Shared with A.3 item 38** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-33",
+   "section": "13",
+   "shares": [
+    "39"
+   ],
+   "lead": "Shared with A.3 item 39** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-34",
+   "section": "13",
+   "shares": [
+    "40"
+   ],
+   "lead": "Shared with A.3 item 40** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-35",
+   "section": "13",
+   "shares": [
+    "41–42"
+   ],
+   "lead": "Shared with A.3 items 41 to 42** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-36",
+   "section": "13",
+   "shares": [
+    "41–42"
+   ],
+   "lead": "Shared with A.3 items 41 to 42** (§2): that disposition is WiseO"
+  },
+  {
+   "key": "2014-DOC-A.3-37",
+   "section": "13",
+   "shares": [
+    "43"
+   ],
+   "lead": "Shared with A.3 item 43** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-38",
+   "section": "13",
+   "shares": [
+    "44"
+   ],
+   "lead": "Shared with A.3 item 44** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-39",
+   "section": "13",
+   "shares": [
+    "45"
+   ],
+   "lead": "Shared with A.3 item 45** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.3-40",
+   "section": "13",
+   "shares": [
+    "46"
+   ],
+   "lead": "Shared with A.3 item 46** (§2): that disposition is WiseOwl COBO"
+  },
+  {
+   "key": "2014-DOC-A.4-p3",
+   "section": "14",
+   "shares": [],
+   "lead": "Provided.** This section identifies, item by item, the optional "
+  },
+  {
+   "key": "2014-DOC-A.4.1-1",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-2",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-3",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-4",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-5",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-6",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-7",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-8",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-9",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-10",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-11",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-12",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-13",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-14",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-15",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-16",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-17",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-18",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-19",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-20",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-21",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-22",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-23",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-24",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-25",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.1-26",
+   "section": "14",
+   "shares": [
+    "A.4.2"
+   ],
+   "lead": "Not claimed.** Shared with A.4.2 (§5): screen handling is refuse"
+  },
+  {
+   "key": "2014-DOC-A.4.2-1",
+   "section": "14",
+   "shares": [],
+   "lead": "Claimed.** ARITHMETIC IS STANDARD (§2014:11.9.4) is provided. Th"
+  },
+  {
+   "key": "2014-DOC-A.4.3-1",
+   "section": "14",
+   "shares": [
+    "A.4.4"
+   ],
+   "lead": "Shared with A.4.4** (§5): claimed at `--std 2014`. No program ca"
+  },
+  {
+   "key": "2014-DOC-A.4.3-2",
+   "section": "14",
+   "shares": [
+    "A.4.4"
+   ],
+   "lead": "Shared with A.4.4** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.3-3",
+   "section": "14",
+   "shares": [
+    "A.4.4"
+   ],
+   "lead": "Shared with A.4.4** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.4-1",
+   "section": "14",
+   "shares": [
+    "A.4.5"
+   ],
+   "lead": "Shared with A.4.5** (§5): claimed at `--std 2014`, for categorie"
+  },
+  {
+   "key": "2014-DOC-A.4.5-1",
+   "section": "14",
+   "shares": [
+    "A.4.6"
+   ],
+   "lead": "Shared with A.4.6** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-1",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-2",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-3",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-4",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-5",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-6",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.6-7",
+   "section": "14",
+   "shares": [
+    "A.4.7"
+   ],
+   "lead": "Shared with A.4.7** (§5): claimed at `--std 2014`. No program ca"
+  },
+  {
+   "key": "2014-DOC-A.4.7-1",
+   "section": "14",
+   "shares": [
+    "A.4.8"
+   ],
+   "lead": "Shared with A.4.8** (§5): partial at `--std 2014`, with that row"
+  },
+  {
+   "key": "2014-DOC-A.4.7-2",
+   "section": "14",
+   "shares": [
+    "A.4.8"
+   ],
+   "lead": "Shared with A.4.8** (§5): the clause is claimed at `--std 2014` "
+  },
+  {
+   "key": "2014-DOC-A.4.8-1",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`. No program ca"
+  },
+  {
+   "key": "2014-DOC-A.4.8-2",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-3",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-4",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-5",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-6",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-7",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-8",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-9",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-10",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-11",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-12",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.8-13",
+   "section": "14",
+   "shares": [
+    "A.4.9"
+   ],
+   "lead": "Shared with A.4.9** (§5): claimed at `--std 2014`."
+  },
+  {
+   "key": "2014-DOC-A.4.9-1",
+   "section": "14",
+   "shares": [
+    "A.4.10"
+   ],
+   "lead": "Claimed.** Shared with A.4.10 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.9-2",
+   "section": "14",
+   "shares": [
+    "A.4.10"
+   ],
+   "lead": "Claimed.** Shared with A.4.10 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.9-3",
+   "section": "14",
+   "shares": [
+    "A.4.10"
+   ],
+   "lead": "Not claimed.** Shared with A.4.10 (§5): a second method of one n"
+  },
+  {
+   "key": "2014-DOC-A.4.10-1",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-2",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-3",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-4",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-5",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-6",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-7",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-8",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-9",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-10",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-11",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-12",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-13",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-14",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-15",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-16",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-17",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-18",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-19",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-20",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-21",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-22",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-23",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-24",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.10-25",
+   "section": "14",
+   "shares": [
+    "A.4.11"
+   ],
+   "lead": "Claimed.** Shared with A.4.11 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.11-1",
+   "section": "14",
+   "shares": [
+    "A.4.12"
+   ],
+   "lead": "Claimed.** Shared with A.4.12 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.12-1",
+   "section": "14",
+   "shares": [
+    "A.4.13"
+   ],
+   "lead": "Claimed.** Shared with A.4.13 (§5). At `--std 2014` the REWRITE "
+  },
+  {
+   "key": "2014-DOC-A.4.12-2",
+   "section": "14",
+   "shares": [
+    "A.4.13"
+   ],
+   "lead": "Claimed.** Shared with A.4.13 (§5). At `--std 2014` the WRITE st"
+  },
+  {
+   "key": "2014-DOC-A.4.13-1",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-2",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-3",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-4",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-5",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-6",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-7",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-8",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-9",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
+  },
+  {
+   "key": "2014-DOC-A.4.13-10",
+   "section": "14",
+   "shares": [
+    "A.4.14"
+   ],
+   "lead": "Claimed.** Shared with A.4.14 (§5): the support that row describ"
   }
  ],
  "determinations": [
@@ -3677,7 +6365,7 @@
   {
    "key": "DRV-2002-GR-8.1.1-p5",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of mixed alphanumeric and national recognition modes this implementation provides is empty: every alphanumeric position is one UTF-16 code unit of the single coded set and no option reads it otherwise (DOC-A.1-38)",
+   "names": "the set of mixed alphanumeric and national recognition modes this implementation provides is empty: every alphanumeric position is one UTF-16 code unit of the single coded set and no option reads it otherwise (A.1 item 38)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
@@ -3691,14 +6379,14 @@
   {
    "key": "DRV-2002-GR-8.1.1-p10",
    "arm": "unpopulatable-antecedent",
-   "names": "source text is decoded to UTF-16 before lexing, both runtime classes are the one UTF-16 BMP set, and no option, directive or environment variable selects another (DOC-A.1-31, DOC-A.1-37)",
+   "names": "source text is decoded to UTF-16 before lexing, both runtime classes are the one UTF-16 BMP set, and no option, directive or environment variable selects another (A.1 item 31, A.1 item 37)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
   {
    "key": "DRV-2002-GR-8.1.2.1-5",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of COBOL-repertoire characters this implementation cannot represent graphically is empty: source text and alphanumeric and national items are UTF-16 (ISO/IEC 10646), which encodes every repertoire character (DOC-A.1-25)",
+   "names": "the set of COBOL-repertoire characters this implementation cannot represent graphically is empty: source text and alphanumeric and national items are UTF-16 (ISO/IEC 10646), which encodes every repertoire character (A.1 item 25)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
@@ -4279,7 +6967,7 @@
   {
    "key": "DRV-2002-GR-14.5.12.1-p6",
    "arm": "unpopulatable-antecedent",
-   "names": "the closed ExceptionCatalog table holds no level-3 EC-IMP- name and TryGet synthesizes none (DOC-A.1-99)",
+   "names": "the closed ExceptionCatalog table holds no level-3 EC-IMP- name and TryGet synthesizes none (A.1 item 99)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
@@ -5081,6 +7769,7 @@
    "COBOL1672",
    "COBOL1716",
    "COBOL1718",
+   "COBOL1720",
    "COBOL1778",
    "COBOL1802",
    "COBOL1803",
@@ -5097,6 +7786,8 @@
    "COBOL0902",
    "COBOL1559",
    "COBOL1560",
+   "COBOL1561",
+   "COBOL1563",
    "COBOL1581",
    "COBOL1630",
    "COBOL1690",

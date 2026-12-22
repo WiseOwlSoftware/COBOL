@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.1.1-p1",
+ "rule-digest": "15b21d1f8d24",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
+ "notes": "§2014:15.3.1.1.1 p1. CAL-B=18741016 changes if the eight-character basic form were wrong. Lowercase y or d in the format refused (COBOL1631): probe only."
+}

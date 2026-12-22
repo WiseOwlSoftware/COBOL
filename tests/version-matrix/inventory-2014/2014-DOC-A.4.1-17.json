@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.1-17",
+ "rule-digest": "886ea66a9e04",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-17; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.36-LOWLIGHT/a42-screen-lowlight",
+ "notes": "§2014:A.4.1 item 17. Not claimed; the clause is refused by name at 2014. Accepting the LOWLIGHT clause would remove the 'COBOL1560: the LOWLIGHT clause' diagnostic of a42-screen-lowlight. docs/conformance/4/SCREEN.md and docs/conformance/5/A.4.2.md (2023 numbering) record screen handling as not claimed."
+}
