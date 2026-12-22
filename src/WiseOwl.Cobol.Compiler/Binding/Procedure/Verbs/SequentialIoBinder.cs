@@ -445,6 +445,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
     /// (<see cref="FileModel.StatementFormatEntries"/>) for the registration to plan, and refused by name when no plan describes it (COBOL7344).</summary>
     private int? NameFormatEntry(FileModel file, Place operand, string verb)
     {
+        if (file.ConvertsByStatementOperand && verb != "READ") return NameConvertedEntry(file, operand, verb);
         if (!file.FormatsByStatementOperand) return null;
         var edition = ctx.Edition;
         string phrase = verb == "READ" ? "INTO" : "FROM";
@@ -462,6 +463,20 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         return file.StatementFormatEntryIndex(entry!);
     }
 
+    /// <summary>⛔ THE DESCRIPTION A WRITE OR REWRITE STATEMENT'S RECORD IS CONVERTED BY WHEN THE FILE HAS A CODE-SET CLAUSE AND NO RECORD DESCRIPTION ENTRY (ISO
+    /// §2023:13.18.13.4 GR4): the FROM operand's, whose items of usage display alphabet-name-1 converts and no other. Null when every item is of usage display: the
+    /// record is then converted whole, whatever its layout. An operand that mixes usages and has an item with no fixed place is refused by name (COBOL7344).</summary>
+    private int? NameConvertedEntry(FileModel file, Place operand, string verb)
+    {
+        var entry = FormatEntryOf(operand) ?? RefModEntry(PicCategory.National, Usage.National);   // positions of a usage bit item: like a national item's, bytes no alphabet converts
+        if (RecordPlans.HoldsOnlyDisplayItems(entry)) return null;
+        if (RecordPlans.UnplaceableReason(entry) is not { } why) return file.StatementFormatEntryIndex(entry);
+        ctx.Edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+            $"this {verb} names a FROM operand with an item of a usage other than display, and file '{file.DisplayName}' has a CODE-SET clause and no record description entry, "
+            + $"so the items to convert are those of the operand's entry ({RecordFormatCitations.CodeSetGeneral(ctx.Edition.DialectLevel, "GR4")}): '{entry.DisplayName}' {why}");
+        return null;
+    }
+
     /// <summary>The data description entry GR2c selects for a statement's INTO or FROM operand: the item the operand denotes, or, for a reference-modified operand, the
     /// unique data item reference modification creates (§2023:8.4.3.3.4 GR5, GR6: "the same class, category, and usage as that defined for identifier-1", with the numeric and
     /// edited categories alphanumeric, or national under usage national), held as an elementary item of run-time length, which is what the operand's slice is. Null for the
@@ -472,14 +487,17 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         {
             var usage = ItemCategory.UsageOf(rm.Inner.Item) ?? Usage.Display;
             if (usage is Usage.Bit) return null;
-            return new DataItem
-            {
-                Level = 1, CobolName = "__REFMOD-ENTRY", ClrName = "__refModEntry", IsDynamicLength = true,
-                Pic = new PicInfo(rm.Category, usage is Usage.National ? Usage.National : Usage.Display, Length: 0, Digits: 0, Scale: 0, Signed: false),
-            };
+            return RefModEntry(rm.Category, usage is Usage.National ? Usage.National : Usage.Display);
         }
         return operand.DenotedItem;
     }
+
+    /// <summary>An elementary item of run-time length, which is what a reference-modified operand's slice is.</summary>
+    private static DataItem RefModEntry(PicCategory category, Usage usage) => new()
+    {
+        Level = 1, CobolName = "__REFMOD-ENTRY", ClrName = "__refModEntry", IsDynamicLength = true,
+        Pic = new PicInfo(category, usage, Length: 0, Digits: 0, Scale: 0, Signed: false),
+    };
 
     /// <summary>The §2023:14.9.51.3 SR18 test — does this WRITE's print-control phrase name the PAGE operand?
     /// One operand per statement (§2023:14.9.51.2 Format 1 prints one), so this is one nullable check.</summary>
