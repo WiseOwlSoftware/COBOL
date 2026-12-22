@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-13",
+ "rule-digest": "a64411e27f5c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.ProbeSiblingModule; docs/CONFORMANCE.md#2002-DOC-B.1-13",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/w59h_non_cobol_names_not_found",
+ "notes": "§2002:B.1 item 13 (§2002:14.8.4 GR3b) conditional on calling non-COBOL programs; entry 10/2002-DOC-B.1-13.md: condition absent, a non-COBOL module name is a program not found. w59h (accept 2002) MATCH at --std 2002: CALL-NOT-FOUND. The ON OVERFLOW (format 1) form gives the same outcome by the reader's probe (not a case)."
+}

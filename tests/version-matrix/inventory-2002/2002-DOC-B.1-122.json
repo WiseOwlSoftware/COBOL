@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-122",
+ "rule-digest": "3f3cf8c62148",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PhysicalFileTable.PreflightNewLock; docs/CONFORMANCE.md#2002-DOC-B.1-122",
+ "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/pb338_read_lock_limit_position; unit:CobolFileLockTests.RunUnitLockLimit_256thRunUnitLock_Is53",
+ "notes": "§2002:B.1 item 122 (cite OK): maximum shall be at least one, documented. Entry 10/2002-DOC-B.1-122.md: 15 per connector, 255 per run unit. pb338 (accept 2002) MATCH at --std 2002: the 16th lock is status 54 and no position is set (X-16=54, X-NXT=46); the run-unit 255 is shown by the unit test only. The placed 2002-DOC-B_1-122 case passes but never reaches a lock limit (audit WEAK), so it is not cited."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.4-p1",
+ "rule-digest": "fa9c2d8850ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfBinder",
+ "test-ref": "conformance:cases/9@2002-I-O-objects-and-user-defined/2002-GR-9_4-p1-2",
+ "notes": "§2002:9.4 p1: the recursive attribute of a user-defined function; the existing case showed only RETURNING and invocation."
+}

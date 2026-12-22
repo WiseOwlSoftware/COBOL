@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.5.3-3",
+ "rule-digest": "614eaf05c585",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Transfer",
+ "test-ref": "conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-portion-survives; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-32",
+ "notes": "§2002:A.2.5.3 GR3. g2002-disable-portion-survives passes at 2002: BUF is filled with asterisks, RECEIVE of HELLOWORLD gives HELLOWORLD********** (left aligned, remaining positions unchanged, no space fill); 2002-GR-A_1_2_3-32 passes with a 5-character message in an X(10) area, length 0005. Transfer returns text concatenated with the unchanged tail of the receiving item."
+}

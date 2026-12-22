@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.2.6.3-4",
+ "rule-digest": "44e034073bc4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#SwitchStore",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-4-2",
+ "notes": "§2002:12.2.6.3 GR4: run-unit scope of an external switch, shown across two programs."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.2.6.2-5",
+ "rule-digest": "36ad3e848bf7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/MnemonicRegistry.cs#MnemonicRegistry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#AcceptDisplayBinder",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-5",
+ "notes": "§2002:12.2.6.2 SR5: the switch mnemonic outside SET is refused COBOL2243 citing SR5/SR7; the permitted SET use is shown by nested_special_names_inheritance."
+}

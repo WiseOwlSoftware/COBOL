@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-D.2.1-2",
+ "rule-digest": "fdf9f06e0e24",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/CobolNames.Table.cs#CobolNames.D2002Mappings; src/WiseOwl.Cobol.Runtime/CobolNames.cs#CobolNames.Fold",
+ "test-ref": "conformance:cases/D.2@2002-Rules/2002-GR-D_2_1-2",
+ "notes": "§2002:D.2.1 GR2 Greek case pairs (0391,03B1), (0392,03B2), (03A3,03C3), (03A9,03C9), (0386,03AC). Case ran at --std 2002 and matched: ALPHA-BETA-SIGMA-OMEGA-TONOS declared in capitals and referenced in lowercase is the same name (§2002:8.1.2.1 GR4c); without the mapping the reference is undefined and compilation fails. The table is CobolNames.D2002Mappings, folded by CobolNames.Fold(int, int)."
+}

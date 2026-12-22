@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.12-p4",
+ "rule-digest": "b64f7b0b1ce3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_12-p4-2",
+ "notes": "§2002:9.3.12 p4: the shared-instance half; the shall-not half (same name, different actual) is refused COBOL2240 citing §2002:9.3.12 by the same code (probe 2002-GR-9.3.12-p4-refuse)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.5-L2.2",
+ "rule-digest": "34834e208ebd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#MethodRoster.FindInherited",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_5-L2_2-2",
+ "notes": "§2002:9.3.5 GR L2.2: the INHERITS order obligation, shown by two classes inheriting the same two parents in opposite order."
+}

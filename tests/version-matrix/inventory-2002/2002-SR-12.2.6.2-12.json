@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.2.6.2-12",
+ "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#classDefinitionClause",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-12",
+ "notes": "§2002:12.2.6.2 SR12: THRU/THROUGH equivalence; both forms give the same class test results."
+}

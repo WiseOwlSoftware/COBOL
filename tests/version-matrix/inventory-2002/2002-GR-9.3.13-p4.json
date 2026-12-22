@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.13-p4",
+ "rule-digest": "eda00725e360",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_13-p4-2",
+ "notes": "§2002:9.3.13 p4 shall-not half refused COBOL2240; the same-actual control is the accepted half."
+}

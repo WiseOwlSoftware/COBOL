@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-C.2.1-T1.12",
+ "rule-digest": "68fb799ef1b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire",
+ "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_12",
+ "notes": "§2002:C.2.1 Table 1 row 12 with §2002:8.1.2.1 GR4a (checked): a character of Annex C is an extended letter if it exists in the implementor-defined compile-time set (UTF-16 here, docs 2002-GR-8.1.2.1-4), so a word may hold it. Case run at --std 2002: MATCH. The case declares X-(U+0B85) (0B85-0B8A) and displays OK. Code: the 2002 table CobolCharacterRepertoire.Edition2002 (drift unit AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial covers every range); a missing range would refuse the data-name."
+}

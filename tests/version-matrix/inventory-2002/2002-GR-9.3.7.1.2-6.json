@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1.2-6",
+ "rule-digest": "0a93e4e284d5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.MethodConformanceMismatches; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceConformanceDifference",
+ "test-ref": "conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-6-2",
+ "notes": "§2002:9.3.7.1.2 GR6: isolates the RETURNING arm (the formals match); refused COBOL0841 citing rules 3/6. BLANK WHEN ZERO and USAGE variants refuse likewise."
+}

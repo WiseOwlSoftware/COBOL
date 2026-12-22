@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-C.2.1-T1.8",
+ "rule-digest": "704649fe2491",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#C2002Letters; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf",
+ "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_8",
+ "notes": "§2002:C.2.1 Table 1 row 8 (Bengali 0985-098C, 0993-09A8 ...). Case ran at --std 2002 and matched: WS-U+0985U+0995 accepted and displayed. §2002:8.1.2.1 GR4a: a character in Annex C is an extended letter if it exists in the implementor-defined compile-time coded character set; WiseOwl's set is Unicode, so every Table 1 character is accepted at --std 2002 (a character outside the table, U+05BE, is refused COBOL2773: probe neg-05be)."
+}
