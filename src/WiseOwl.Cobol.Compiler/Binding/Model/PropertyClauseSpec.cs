@@ -9,4 +9,6 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="NoSet">WITH NO SET — §2023:13.18.42.4 GR2's counterpart for the SET accessor; §2023:13.18.42.3 SR5 REQUIRES it
 /// for an item in or under a CONSTANT RECORD.</param>
 /// <param name="IsFinal">IS FINAL — the accessors may not be overridden.</param>
-public sealed record PropertyClauseSpec(bool NoGet, bool NoSet, bool IsFinal);
+/// <param name="PlacementRefused">The clause was refused where it is written (§2023:13.18.42.3 SR1), so a copy a TYPE or SAME AS
+/// clause makes of it is not refused a second time.</param>
+public sealed record PropertyClauseSpec(bool NoGet, bool NoSet, bool IsFinal, bool PlacementRefused = false);

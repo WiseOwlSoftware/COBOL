@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.42.2-10",
  "rule-digest": "b177a1a7b17f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ValuePlacement.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckValuePlacementPass.cs#ScreenItemValue",
  "test-ref": "conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-value-in-subject; conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-value-subordinate; conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-record-storage; conformance:cases/13.16.42@2002-REDEFINES-clause/2002-SR-13_16_42_2-10",
- "notes": "§2002:13.16.42.2 SR10: VALUE on a CD-record REDEFINES subject and on its level-10 subordinate each drew COBOL2406 at --std 2002, and an 88 under a redefinition was accepted and true (C3-CD=TRUE, MATCH)."
+ "notes": "§2002:13.16.42.2 SR10: VALUE on a CD-record REDEFINES subject and on its level-10 subordinate each drew COBOL2406 at --std 2002, and an 88 under a redefinition was accepted and true (C3-CD=TRUE, MATCH). kb/Work PB7891: the site moved to CheckValuePlacementPass. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ValuePlacement.cs (the site moved to CheckValuePlacementPass, PB7891)"
 }

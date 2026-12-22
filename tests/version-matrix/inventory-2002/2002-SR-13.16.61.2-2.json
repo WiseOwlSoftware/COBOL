@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.61.2-2",
  "rule-digest": "6c51c1d4ff81",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateNumericValue; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateNumericValue; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#SubjectLiteralRule",
  "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-2; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-2-legal",
- "notes": "§2002:13.16.61.2 SR2: literals \"have a value that is within the range of values indicated by the PICTURE clause or the USAGE clause\", with zero in each 'P' position. 2002-SR-13_16_61_2-2 (sidecar refuse-at [2002], COBOL1625) refused at 2002 for VALUE 123 on PIC 9(2); the -legal control runs MATCH with 99PP VALUE 4500 and VPP9 VALUE .009 admitted and used. ValidateNumericValue raises ValueNumericOutOfRange. The nonzero-P-position refusal leg is shown only by the reader's probe (sr2-p-ws.cob), not by a suite case."
+ "notes": "§2002:13.16.61.2 SR2: literals \"have a value that is within the range of values indicated by the PICTURE clause or the USAGE clause\", with zero in each 'P' position. 2002-SR-13_16_61_2-2 (sidecar refuse-at [2002], COBOL1625) refused at 2002 for VALUE 123 on PIC 9(2); the -legal control runs MATCH with 99PP VALUE 4500 and VPP9 VALUE .009 admitted and used. ValidateNumericValue raises ValueNumericOutOfRange. The nonzero-P-position refusal leg is shown only by the reader's probe (sr2-p-ws.cob), not by a suite case. kb/Work PB7893: the refusal of a national or boolean literal cites this rule for the subjects it governs (ValueClauseScreenTests.NationalOrBooleanLiteral_OfAnotherClass_CitesTheRuleOfTheSubject)."
 }
