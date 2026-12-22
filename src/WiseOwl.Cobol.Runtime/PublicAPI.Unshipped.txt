@@ -1514,6 +1514,8 @@ static WiseOwl.Cobol.Runtime.CobolBool.FromCharacters(string? v) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.MoveSending(string? v) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.Store(string? value, int width, bool justifiedRight) -> string!
 static WiseOwl.Cobol.Runtime.CobolContiguousLayout.Of(int runWidth, System.ReadOnlySpan<int> fixedAt, System.ReadOnlySpan<int> maxSize, System.ReadOnlySpan<int> layoutCodes, System.ReadOnlySpan<int> tableWidth, WiseOwl.Cobol.Runtime.OdoTail odo) -> WiseOwl.Cobol.Runtime.CobolContiguousLayout!
+static WiseOwl.Cobol.Runtime.CobolDate.CombinedDatetimeDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, long integerDate, WiseOwl.Cobol.Runtime.CobolDec seconds, bool leapSecond = false) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.CobolDate.CombinedDatetimeWhole(long integerDate, System.Int128 secUnscaled, int secScale, bool leapSecond = false) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolDate.DateOfInteger(long integerDate, bool unbounded = false) -> long
 static WiseOwl.Cobol.Runtime.CobolDate.DayOfInteger(long integerDate, bool unbounded = false) -> long
 static WiseOwl.Cobol.Runtime.CobolDate.IntegerOfDate(long yyyymmdd, bool unbounded = false) -> long

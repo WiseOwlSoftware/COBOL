@@ -203,6 +203,7 @@ internal static class DateBody
 {
     internal const string CombinedDatetime = nameof(CobolDate.CombinedDatetime);
     internal const string CombinedDatetimeDec = nameof(CobolDate.CombinedDatetimeDec);
+    internal const string CombinedDatetimeWhole = nameof(CobolDate.CombinedDatetimeWhole);
     internal const string CurrentDate = nameof(CobolDate.CurrentDate);
     internal const string DateOfInteger = nameof(CobolDate.DateOfInteger);
     internal const string DateToYyyymmdd = nameof(CobolDate.DateToYyyymmdd);

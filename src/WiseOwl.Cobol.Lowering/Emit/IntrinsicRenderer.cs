@@ -197,7 +197,10 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // the 35-digit value this arm keeps whole. AlignedOperands reads that argument unlowered. A genuine SDIDI or binary64 operand still
         // answers null there, so those lists keep the SDIDI and float bodies. Under a standard mode RenderDec has already returned (the
         // family is always-SDIDI there), so this arm is the native one.
-        else if (IntrinsicCarrierRules.CrossAligningFunctions.Contains(sig.Name) && AlignmentMayLeaveCarrier(ic)
+        // ⛔ MOD, REM, MAX AND MIN TAKE THIS ARM TOO (IntrinsicCarrierRules.ValueStandsAtTheCommonScale). REM of a 31-digit dividend and a
+        // divisor of 8 fraction digits is a value below the divisor (§2023:15.77.4 RV1), and MAX of the same pair is the content of the
+        // 31-digit item (§2023:15.59.4 RV1): each stands in its receiver, and only its common-scale image leaves the Int128 carrier.
+        else if (IntrinsicCarrierRules.ValueStandsAtTheCommonScale(sig.Name) && !ic.ComparesStrings && AlignmentMayLeaveCarrier(ic)
             && RenderWholeAligned(ic) is { } wideAligned)
             return wideAligned;
         else if (AnyDecRaw(ic) && RenderDec(ic) is { } decNative)
@@ -246,7 +249,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // ROUNDED MODE AWAY-FROM-ZERO stored 0.0 where NUMVAL-F of the same text stores 0.1) - the double rounding and
         // the receiver-dependent value this note removes, left standing at the cap. The SDIDI holds the selected
         // argument exactly at its own digits whatever the receiver, and its store rounds once.
-        if (sig.Name is "MAX" or "MIN" && SelectionPastReceiverHeadroom(ic)
+        if (sig.Name is "MAX" or "MIN" && SelectionLandingLosesTheValue(ic)
             && RenderDec(ic) is { } decHeadroom)
             return decHeadroom;
         // ⛔ AND THE LANE IS A FACT ABOUT THE ARGUMENT RUN, NOT ABOUT ONE ARGUMENT.
@@ -334,11 +337,11 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                 // argument-1 having the greatest value") does not allow. The receiver-bound result keeps the
                 // store-cap (§2023:14.9.25.4 GR6 high-order truncation semantics, the receiver's own capacity finishing
                 // the job). A selection whose common scale s EXCEEDS the receiver's headroom never reaches this arm:
-                // SelectionPastReceiverHeadroom routes it to the SDIDI above, so the cap below never cuts a digit of
-                // the selected value (the cap would truncate it before the receiver's ROUNDED phrase). A
-                // receiverless/float context keeps the common scale and stays LOUD past the escape boundary — a
-                // capped value inside a comparison would silently compare the wrong number (a
-                // receiver-blind scale is wrong in both directions). A FLOATING-POINT edited receiver is the
+                // SelectionLandingLosesTheValue routes it to the SDIDI above, so the cap below never cuts a digit of
+                // the selected value (the cap would truncate it before the receiver's ROUNDED phrase), and neither does a
+                // list whose common scale may take the selected value past the Int128 carrier (AlignmentMayLeaveCarrier). A
+                // receiverless/float context keeps the common scale, where a capped value inside a comparison would silently
+                // compare the wrong number (a receiver-blind scale is wrong in both directions). A FLOATING-POINT edited receiver is the
                 // float context too: its Scale is only the mask's hint (ReceiverContext.RoundsAtItsScale).
                 bool store = num.Receiver.RoundsAtItsScale;
                 int to = store ? num.Receiver.WorkingScale(s) : s;
@@ -478,17 +481,24 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             {
                 // ⛔ ARGUMENT-2 IS TAKEN EXACTLY, NEVER LANDED. §2023:15.17.3 AR2 requires only
                 // "standard numeric time form", which §2023:15.5.5 defines by MAGNITUDE — no fraction-digit limit —
-                // so a receiver-derived working scale has nothing to round to and §2023:15.4.1 r1 makes the returned
-                // value EQUAL the §2023:15.17.4 RV1 expression. A Dec/float argument-2 never reaches here at all: it
-                // is claimed by RenderDec's own arm under either arithmetic mode, which is what lets this arm
-                // consume the operand at its OWN scale.
+                // so a receiver-derived working scale has nothing to round to. A Dec/float argument-2 never reaches here at all: it
+                // is claimed by RenderDec's own arm, which is what lets this arm consume the operand at its OWN scale. A
+                // standard mode never does either: there the value is the §2023:15.17.4 RV1 expression evaluated in the intermediate
+                // (§2023:15.4.1 RV1), whose addition rounds a date beside more than 27 fraction digits (IntrinsicCarrierRules.StandardValueFixedByRule).
                 // ⛔ THE UNSIGNED-WIDE LANE ENTERS THE Int128 RUNTIME PARAMETER THROUGH THE ONE FUNNEL: a 16-byte unsigned
                 // COMP-5 argument-2 is a `NumX.U` (UInt128), which converts to no Int128 parameter, so the call was a CS1503 on a program
                 // §2023:15.17.3 AR2 admits (it constrains the VALUE, never the USAGE). SecondsArg takes FORMATTED-TIME's seconds the same way.
                 NumX t = NumericRenderer.DeU(RawArg(ic, 1));
                 // A trailing-P argument (negative scale) is whole seconds first (the runtime's WholeSecondsAtScale), so
-                // the exact result is read at max(scale, 0) + 5.
-                return new NumX(DateN(DateBody.CombinedDatetime, [IntArg(ic, 0), t.Node, Int(t.Scale)], LeapSecondFlag), Math.Max(0, t.Scale) + 5);
+                // the exact result is read at max(scale, 0) + 5. The seven integer digits of the last integer date (§2023:15.5.2) stand
+                // beside those fraction digits: past the carrier's 38 the exact value is formed at its own run-time scale instead
+                // (seconds PIC V9(31) beside a date is 43 digits).
+                EmitExpr[] args = [IntArg(ic, 0), t.Node, Int(t.Scale)];
+                const int integerDateDigits = 7;
+                int scale = Math.Max(0, t.Scale) + 5;
+                return scale + integerDateDigits <= PicInfo.ScaledCarrierDigits
+                    ? new NumX(DateN(DateBody.CombinedDatetime, args, LeapSecondFlag), scale)
+                    : new NumX(DateN(DateBody.CombinedDatetimeWhole, args, LeapSecondFlag), 0, Exact: true);
             }
             case "INTEGER-OF-FORMATTED-DATE":                                   // §2023:15.48 — analyze a2 per format a1 → integer date
                 return new NumX(DateN(DateBody.IntegerOfFormattedDate, [Str(ic.Args[0]), Str(ic.Args[1])], LeapSecondFlag), 0);
@@ -1383,15 +1393,18 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     private NumX? RenderWholeAligned(BoundIntrinsicCall ic) =>
         IntrinsicCarrierBodies.Of(ic.Sig.Name)?.WholeAligned is { } body ? Exact(body, ExactValueArgList(ic), null) : null;
 
-    /// <summary>Would landing this MAX/MIN selection at its arguments' common scale overrun the receiver-bound Int128 headroom
-    /// (<see cref="ReceiverContext.WorkingScale"/>)? Then the landing would truncate the selected value before the receiver's
-    /// ROUNDED phrase, so the selection takes the SDIDI instead. Asked only of a fixed-point
-    /// receiver (<see cref="ReceiverContext.RoundsAtItsScale"/>, the same test the landing uses) and an all-exact list; a
-    /// float argument has its own lanes.</summary>
+    /// <summary>Would landing this MAX/MIN selection at its arguments' common scale lose the selected value? Either the common scale
+    /// overruns a fixed-point receiver's Int128 headroom (<see cref="ReceiverContext.WorkingScale"/>;
+    /// <see cref="ReceiverContext.RoundsAtItsScale"/>, the same test the landing uses), and the landing would truncate the value before the
+    /// receiver's ROUNDED phrase, or it takes the value past the Int128 carrier whatever receives it
+    /// (<see cref="AlignmentMayLeaveCarrier"/>: a 31-digit integer beside 8 fraction digits). The selection then takes the exact lane.
+    /// Asked of an all-exact list; a float argument has its own lanes.</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question — of the RAW operands' scales.</remarks>
-    private bool SelectionPastReceiverHeadroom(BoundIntrinsicCall ic) =>
-        ic.Sig.Name is "MAX" or "MIN" && !ic.ComparesStrings && num.Receiver.RoundsAtItsScale && !AnyRealArgument(ic)
-        && OperandShapes(ic).Select(x => x.Scale).DefaultIfEmpty(0).Max() is var s && num.Receiver.WorkingScale(s) < s;
+    private bool SelectionLandingLosesTheValue(BoundIntrinsicCall ic) =>
+        ic.Sig.Name is "MAX" or "MIN" && !ic.ComparesStrings && !AnyRealArgument(ic)
+        && (AlignmentMayLeaveCarrier(ic)
+            || (num.Receiver.RoundsAtItsScale && OperandShapes(ic).Select(x => x.Scale).DefaultIfEmpty(0).Max() is var s
+                && num.Receiver.WorkingScale(s) < s));
 
     /// <summary>Does any argument arrive on the SDIDI carrier (a native integer power)?</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question; the rendered text is discarded.</remarks>
@@ -1451,7 +1464,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // ⛔ UNDER ARITHMETIC IS STANDARD EVERY BODY HERE IS THE VALUE: the exact family's documented equivalence with
         // the SDIDI evaluation is a 34-digit one, and the standard intermediate data item truncates each operation to 32 digits
         // (§2002:8.8.1.3.2), so SUM (10 ** 30, .5, .25) is 10 ** 30 + .7 there and 10 ** 30 + .75 exactly.
-        if (!num.StandardIntermediate && !alwaysSdidi && !AnyDecOrRealRaw(ic) && !ArgumentRoundsAtLift(ic) && !SelectionPastReceiverHeadroom(ic))
+        if (!num.StandardIntermediate && !alwaysSdidi && !AnyDecOrRealRaw(ic) && !ArgumentRoundsAtLift(ic) && !SelectionLandingLosesTheValue(ic))
             return null;
         // An ORD-MAX or ORD-MIN whose arguments are compared as strings has no SDIDI body: its arm is the string one in RenderNum's
         // switch (the carrier-body table is keyed on the function, so the string form is excluded by its fact, not its key).
@@ -1475,7 +1488,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// ic.Args[1]: no argument-2 is injected under LOCALE), and at COBOL-85 argument-2's content is not screened
     /// (BoundIntrinsicCall.CurrencyContentUnrestricted).</para>
     /// <para>COMBINED-DATETIME (§2023:15.17.4 RV1's EAE <c>argument-1 + (argument-2 / 100000)</c>): the one §2023:15.4.1 r1
-    /// function that stays on the landing intake. Argument-2 carries no fraction-digit limit (§2023:15.17.3 AR2 → §2023:15.5.5's
+    /// function whose argument-1 stays on the landing intake. Argument-2 carries no fraction-digit limit (§2023:15.17.3 AR2 → §2023:15.5.5's
     /// magnitude-only "standard numeric time form"), so a landing at max(receiver scale, 6) would truncate it and the function would stop equalling
     /// its own EAE; argument-1 keeps the NARROW intake because §2023:15.5.2 genuinely bounds the integer date form.</para>
     /// <para>⛔ UNDER NATIVE ARITHMETIC THE ARGUMENTS ENTER AS THEIR EXACT VALUES (DOC-A.1-123). The native bodies
@@ -1512,7 +1525,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             IntrinsicCarrierBodies.SdidiIntake.NumvalC => BodyN(body.Body, [Str(ic.Args[0]), Str(ic.Args[1])], CommaFlag, AnycaseFlag(ic), DigitCapFlag, AnycaseClassification(ic),
                 Flag("contentUnrestricted", ic.CurrencyContentUnrestricted)),
             IntrinsicCarrierBodies.SdidiIntake.NumvalF => BodyN(body.Body, [mode, Str(ic.Args[0])], CommaFlag, DigitCapFlag, ExponentRulesFlags),
-            IntrinsicCarrierBodies.SdidiIntake.CombinedDatetime => DateN(body.Body, [mode, IntArg(ic, 0), DecArg(ic, 1)], LeapSecondFlag),
+            IntrinsicCarrierBodies.SdidiIntake.CombinedDatetime => DateN(body.Body, [arithmetic, IntArg(ic, 0), DecArg(ic, 1)], LeapSecondFlag),
             IntrinsicCarrierBodies.SdidiIntake.Dec => Body(body.Body, DecArg(ic, 0)),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticDec => Body(body.Body, arithmetic, DecArg(ic, 0)),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticInt => Body(body.Body, arithmetic, IntArg(ic, 0)),

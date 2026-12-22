@@ -2461,7 +2461,6 @@ static WiseOwl.Cobol.Runtime.CobolClass.IsInCodedSet(string? s, WiseOwl.Cobol.Ru
 static WiseOwl.Cobol.Runtime.CobolClass.IsNumeric(string? s) -> bool
 static WiseOwl.Cobol.Runtime.CobolClass.IsNumericZoned(string? s, int signMode, bool leading, WiseOwl.Cobol.Runtime.SignEncoding encoding) -> bool
 static WiseOwl.Cobol.Runtime.CobolDate.CombinedDatetime(long integerDate, System.Int128 secUnscaled, int secScale, bool leapSecond = false) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolDate.CombinedDatetimeDec(WiseOwl.Cobol.Runtime.CobolRounding mode, long integerDate, WiseOwl.Cobol.Runtime.CobolDec seconds, bool leapSecond = false) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDate.CurrentDate() -> string!
 static WiseOwl.Cobol.Runtime.CobolDate.DateOfInteger(long integerDate) -> long
 static WiseOwl.Cobol.Runtime.CobolDate.DateToYyyymmdd(long date, long off = 50) -> long
