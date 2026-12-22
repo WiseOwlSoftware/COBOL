@@ -1,8 +1,8 @@
-Cobol.oolater.OLD::<__SUPER_3_OLD___GET_N>g____MDispatch|6_0 default int32(int32, int32, boolean, valuetype Cobol.oolater.OLD/<>c__DisplayClass6_0&) @ oolater.cob (40,12)-(40,24) Member
+Cobol.oolater.OLD::<__SUPER_3_OLD___GET_N>g____MDispatch|8_0 default int32(int32, int32, boolean, valuetype Cobol.oolater.OLD/<>c__DisplayClass8_0&) @ oolater.cob (40,12)-(40,24) Member
   roslyn: [System.Runtime]System.Int128::op_Implicit default valuetype [System.Runtime]System.Int128(int64) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolNum::Store default valuetype [System.Runtime]System.Int128(valuetype [System.Runtime]System.Int128, int32, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile&, valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding) ; [System.Runtime]System.Int128::op_Explicit default int64(valuetype [System.Runtime]System.Int128) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.MethodReturn::.ctor instance default void()
   cil:    
-Cobol.oolater.OLD::<__SUPER_3_OLD___GET_N>g____MDispatch|6_0 default int32(int32, int32, boolean, valuetype Cobol.oolater.OLD/<>c__DisplayClass6_0&) @ oolater.cob (40,12)-(40,24) Field
-  roslyn: field Cobol.oolater.OLD::_P_0 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.oolater.OLD/<>c__DisplayClass6_0::LK : int64
+Cobol.oolater.OLD::<__SUPER_3_OLD___GET_N>g____MDispatch|8_0 default int32(int32, int32, boolean, valuetype Cobol.oolater.OLD/<>c__DisplayClass8_0&) @ oolater.cob (40,12)-(40,24) Field
+  roslyn: field Cobol.oolater.OLD::_P_0 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.oolater.OLD/<>c__DisplayClass8_0::LK : int64
   cil:    
 Cobol.oolater.OLD::<__SUPER_3_OLD___GET_N>g____MDispatch|0_0 instance default int32(int32, int32, boolean, valuetype Cobol.oolater.OLD/<>c__DisplayClass0_0&) @ oolater.cob (40,12)-(40,24) Member
   roslyn: 
