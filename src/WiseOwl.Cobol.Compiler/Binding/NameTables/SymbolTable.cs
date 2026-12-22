@@ -435,12 +435,17 @@ public sealed class SymbolTable
     /// also the rule behind a TYPEDEF clone's own DEPENDING ON counter (a tree walk, so a clone's members off the name index are
     /// found). Counted like every candidate set.
     /// </summary>
-    internal NameCandidates<DataItem> IdentifyEntryClauseOperand(DataItem subject, WrittenDataName operand, Scope scope)
+    internal NameCandidates<DataItem> IdentifyEntryClauseOperand(DataItem subject, WrittenDataName operand, Scope scope) =>
+        Recorded(EntryClauseCandidates(subject, operand.Name, operand.Qualifiers, scope), operand);
+
+    /// <summary>The one walk of §2023:8.4.2.2.1 SR5 (<see cref="IdentifyEntryClauseOperand"/> states it), for a clause operand the model keeps and
+    /// for a name in a clause the procedure phase binds (<see cref="IdentifyDataName(WrittenQualifiedName, bool)"/>).</summary>
+    private NameCandidates<DataItem> EntryClauseCandidates(DataItem subject, string name, IReadOnlyList<string> qualifiers, Scope scope)
     {
         if (ClauseOperandsTakeImplicitQualifiers)
             for (DataItem? group = subject.Parent; group is not null; group = group.Parent)
-                if (SubtreeCandidates(group, operand.Name, operand.Qualifiers) is { Count: > 0 } within) return Recorded(within, operand);
-        return Recorded(DataNameCandidates(operand.Name, operand.Qualifiers, scope), operand);
+                if (SubtreeCandidates(group, name, qualifiers) is { Count: > 0 } within) return within;
+        return DataNameCandidates(name, qualifiers, scope);
     }
 
     /// <summary>The candidate set of data-name-1 of <paramref name="table"/>'s OCCURS ... DEPENDING ON phrase:
@@ -652,8 +657,8 @@ public sealed class SymbolTable
     }
 
     /// <summary>⛔ WHETHER A NAME REFERENCED IN A DATA DESCRIPTION ENTRY CLAUSE TAKES THE GROUPS ABOVE ITS SUBJECT AS IMPLICIT
-    /// QUALIFIERS: the ONE edition test of that rule, asked by <see cref="IdentifyEntryClauseOperand"/> (OCCURS ...
-    /// DEPENDING ON, SAME AS) and <see cref="IdentifyRegionOperand"/> (OCCURS KEY, RENAMES). It is ISO/IEC 1989:2002's change
+    /// QUALIFIERS: the ONE edition test of that rule, asked by <see cref="EntryClauseCandidates"/> (OCCURS ...
+    /// DEPENDING ON, SAME AS, the validation-clauses) and <see cref="IdentifyRegionOperand"/> (OCCURS KEY, RENAMES). It is ISO/IEC 1989:2002's change
     /// (§2002:F.2, item 67: "Data-names referenced in a data description entry need not be qualified when they are defined in the same
     /// group as the subject of the entry"), carried on by §2023:8.4.2.2.1 SR5. §1985:IV.4.3.8.1 SR3 has only the exception "in the case
     /// of redefinition": every other explicitly referenced name must be made unique by qualification, so below 2002 the whole scope's
@@ -671,9 +676,16 @@ public sealed class SymbolTable
     /// (the index-name's <see cref="IdentifyIndexName"/>, the condition-name's <see cref="IdentifyConditionName"/>).
     /// <paramref name="report"/> is <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s:
     /// listing step 7b records the occurrence here when it is true and the set has one member. Pure: it reports nothing.
+    /// <para>A name in a data description entry clause the procedure phase binds (<see cref="ProcedureBindState.ActiveClauseSubject"/>) takes the
+    /// groups above the clause's subject as implicit qualifiers first (<see cref="EntryClauseCandidates"/>).</para>
     /// </summary>
-    internal NameCandidates<DataItem> IdentifyDataName(WrittenQualifiedName written, bool report) =>
-        IdentifyDataName(written, _data.ActiveScope, report);
+    internal NameCandidates<DataItem> IdentifyDataName(WrittenQualifiedName written, bool report)
+    {
+        if (_data.Procedure.ActiveClauseSubject.Current is not { } subject) return IdentifyDataName(written, _data.ActiveScope, report);
+        var candidates = EntryClauseCandidates(subject, written.Name, written.QualifierWords, _data.ActiveScope);
+        if (report && candidates.Single is { } one) RecordData(one, written, report);
+        return candidates;
+    }
 
     /// <summary>
     /// ⭐ THE LOOKUP OF A DATA DIVISION CLAUSE'S WRITTEN DATA-NAME (§2023:8.4.2.2.2 Format 1; docs/rearchitecture/DESIGN-listing.md

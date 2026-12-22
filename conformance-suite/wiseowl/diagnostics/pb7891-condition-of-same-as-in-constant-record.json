@@ -1,0 +1,1 @@
+{"refuse-at": ["2014", "2023"], "expect": "COBOL2406: condition-name 'S-A': a format 3 VALUE clause shall not be specified in any data description entry subordinate to 'R', which contains the CONSTANT RECORD clause"}

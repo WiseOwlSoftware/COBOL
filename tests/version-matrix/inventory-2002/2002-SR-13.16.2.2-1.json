@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.2.2-1",
  "rule-digest": "dc5525124238",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData; src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderBinder.cs#SweepAnyLength",
- "test-ref": "conformance:cases/13.18.2-ANY-LENGTH/SR-13_18_2_3-2",
- "notes": "Own verdict from the read lineage-reads-2002/u-13.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-13.18.2.3-2, witnessed at 2002 by the cases test-ref names. The read: The normative sentence is identical; only the informative NOTE differs ('cannot' / 'may not', 'International Standard' / 'Working Draft'). Linkage only, so no CD reach. The twin's witness refuses at 2002 and the probes show every other leg at 2002. Cited: §2002:13.16.2.2 SR1."
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData; src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderBinder.cs#SweepAnyLength; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckAnyLengthPlacementPass.cs#CheckAnyLengthPlacementPass",
+ "test-ref": "conformance:cases/13.18.2-ANY-LENGTH/SR-13_18_2_3-2; conformance:cases/13.18.2-ANY-LENGTH/pb7891-same-as-any-length-in-working-storage; conformance:cases/13.18.2-ANY-LENGTH/pb7891-same-as-any-length-subordinate",
+ "notes": "Own verdict from the read lineage-reads-2002/u-13.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-13.18.2.3-2, witnessed at 2002 by the cases test-ref names. The read: The normative sentence is identical; only the informative NOTE differs ('cannot' / 'may not', 'International Standard' / 'Working Draft'). Linkage only, so no CD reach. The twin's witness refuses at 2002 and the probes show every other leg at 2002. Cited: §2002:13.16.2.2 SR1. kb/Work PB7891: asked of the composed entry, so an ANY LENGTH clause that a SAME AS clause brings to a wrong place is refused."
 }

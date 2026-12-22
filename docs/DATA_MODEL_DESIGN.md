@@ -208,6 +208,10 @@ outcome is implementor-defined and the value is stored (D-SET-INDEX-UNCHECKED), 
 
 **⛔ WHICH ENTRY A CONDITION-NAME MAY BE ASSOCIATED WITH IS A RULE, AND IT IS ITS OWN PASS**. ISO §2023:13.16.3 SR24 carries two obligations beyond the VALUE decoding above: the condition-name entries "shall immediately follow the entry describing the item with which the condition-name is associated", and the associated entry may not be one of EIGHT lettered shapes (another level 88; a level 66; an alphanumeric group containing items of a usage other than display; a group containing items described with JUSTIFIED or SYNCHRONIZED; a data item of class index, message-tag, object or pointer; an ANY LENGTH item; a STRONG type declaration or a group subordinate to one; a variable-length group). None of it had a site: `BindCondition` hung the `Condition88` off whatever item the caller passed and the caller passed `stack.Peek()` unconditionally. TWO of the failures were worse than permissive — a level-66 alias never enters the level stack, so `66 R1 RENAMES A THRU B.` followed by `88 COND-R VALUE "CD".` bound COND-R to the PRECEDING `05 B` and answered about it; and an 88 with an empty stack was dropped silently and surfaced as a RUN-TIME `NotImplementedCobolFeatureException`. **THREE STRUCTURAL DECISIONS.** (1) `BindEntries` tracks `lastDescribed` — SR24's own subject, the entry the 88 IMMEDIATELY FOLLOWS — instead of the level stack's top; the two coincide for every entry that enters the hierarchy and diverge exactly for the entries that do not (a 66 alias, a §2023:13.10 constant entry, and the start of a section), which is where the wrong answers were. `BindRenames` returns its alias for that reason. (2) The exclusions are ONE TABLE — `CheckConditionNameAssociationsPass.Sr24Exclusions`, one row per letter in the standard's order carrying the standard's words — not eight scattered tests, so a ninth exclusion is a row; `ConditionalVariableExclusion` returns the first matching row and the diagnostic quotes it. (3) It is a POST-BIND PASS (`CheckConditionNameAssociations`, `DataBinder.ConditionName.cs`, registered in `BindPipeline` at `PassPhase.UsageResolved`) and cannot be a test inside `BindCondition`: four of the eight exclusions ask about the conditional variable's SUBORDINATES, and a condition-name on a group is written BEFORE them, so `parent.Children` is still empty at bind time. The association is RECORDED where source order is known and ADJUDICATED once the forest is complete — which is also what carries the two shapes `ConformanceForest` cannot reach, a level-66 alias and an association with no item at all. Exclusion e) resolves its class question through §2023:13.18.60.3 SR4's own predicate (`Sr4PhraseOf`), because SR4's six USAGE phrases produce exactly SR24 e)'s four classes and §2023:13.18.60.3 SR11 states the same prohibition in the other direction; g) shares `DataItem.IsUnderStrongTypeDeclaration` with §2023:13.18.60.3 SR14, whose second arm is the same words; h) delegates to `DataItem.HasVariableLengthSubordinate`, which IS §2023:8.5.1.12.1's definition — a group with a dynamic-length elementary item or a dynamic-capacity table subordinate, **not** an occurs-depending-on group. Diagnostics **1976** (an excluded conditional variable, naming the letter) and **1977** (no conditional variable at all). UNGATED across the four editions: COBOL-85's own condition-name rule states the same exclusions for every shape COBOL-85 can write, and the later letters name constructs their own introduction gates already refuse. Goldens: 20 negatives `negative/pb488-*` (one per arm, each verified to carry its diagnostic at every edition it names) and the over-rejection positives `2023/pb488_condition_name_associations_ok` + `85/pb488_condition_name_associations_ok_85`.
 
+**The same pass asks §2023:13.18.63.3 SR1 of the level 88 entries SR24 does not speak of** (`ScreenValueSubject`, COBOL1703). SR1 is a rule of every
+VALUE format, so it governs a content-validation entry that writes no condition-name, and any level 88 entry a TYPE or SAME AS clause brings into a
+strongly-typed or variable-length group.
+
 **⛔ WHAT A CONSTANT RECORD'S SUBTREE MAY NOT CONTAIN IS A POSITIONAL RULE, ASKED OF THE COMPOSED FOREST**.
 §2023:13.16.3 SR13 (the excluded clauses), §2023:13.18.40.3 SR32 (no format 2 PICTURE) and §2023:13.18.38.3 SR19 / SR23 / SR33 (no
 DEPENDING phrase, no dynamic-capacity table) all say "any data item subordinate to" a CONSTANT RECORD. They are one
@@ -359,18 +363,17 @@ then it lacked USAGE INDEX, which SR9 does not name and SR10 does (`77 I USAGE I
 compiled at every edition and seeded the index item). §2023:13.18.63.4 GR4 initializes the object and pointer classes
 to null with no clause written, so the prohibition costs nothing.
 
-**⛔ THE VALUE CLAUSE'S PLACEMENT RULES ARE ONE SCREEN** (`DataBinder.ValuePlacement`,
+**⛔ THE VALUE CLAUSE'S PLACEMENT RULES ARE ONE SCREEN** (`Passes/CheckValuePlacementPass.cs`,
 **COBOL2406**). §2023:13.18.63.3 SR12 (format 1; SR16 carries it into format 2) bars a VALUE clause in an entry
 that contains a REDEFINES clause or is subordinate to one; SR25 bars a format 3, 4 or 5 VALUE clause in or under
-a CONSTANT RECORD entry. Both ask one question of the entry's ancestor chain, so both are asked at the moment the
-chain exists — `BindEntries` right after an entry is attached (formats 1/2), `BindCondition` for a level-88
-(format 3) — per WRITTEN entry, so a TYPE clone never re-reports. SR12 keys on the WRITTEN clause
+a CONSTANT RECORD entry. Both ask one question of the entry's ancestor chain, so one pass asks both, right after
+`ExpandTypes`, of the composed forest: a VALUE clause or a level-88 entry that a TYPE or SAME AS clause brings in stands
+"as though" coded in place (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1) and is refused at the entry that wrote the clause;
+a violation wholly inside a type declaration is reported there once. SR12 keys on the WRITTEN clause
 (`RedefinesTargetName`), never the storage fact: the redefined ANCHOR keeps its VALUE, an FD's implicit
 redefinitions and a SAME RECORD AREA record write no clause, and a level-88 under a REDEFINES entry is format 3,
 which SR24 does not bring under SR12. SR25's format-4 leg is vacuous under today's grammar (a report group entry
-admits no CONSTANT RECORD clause) and its format-5 leg belongs to the declined VALIDATE facility. Before the
-screen both shapes compiled clean: a redefining entry's VALUE was silently discarded (a REDEFINES view never
-seeds the storage it shares), and a condition-name under a CONSTANT RECORD was live.
+admits no CONSTANT RECORD clause); its format-5 leg is a content-validation entry, a level-88 entry too.
 
 **⛔ §2023:13.18.63.3 SR2/SR3 ARE ALL-FORMATS RULES, AND ONE FUNNEL ASKS THEM FOR EVERY FORMAT**
 `ValueLiteralScreen.ScreenValueLiteral` is the ONE literal screen — SR2's class half (`ValidateValueCategory`),

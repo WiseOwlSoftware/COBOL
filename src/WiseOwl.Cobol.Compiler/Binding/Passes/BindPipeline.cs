@@ -34,6 +34,8 @@ internal static class BindPipeline
         new LinkImplicitRecordAreasPass(),
         new CheckGlobalNameUniquenessPass(),
         new CheckConstantRecordSubtreesPass(),
+        new CheckValuePlacementPass(),
+        new CheckAnyLengthPlacementPass(),
         new UsageInheritancePass(),
         new CheckUsageDeclarationsPass(),
         new CheckAlignedClausesPass(),

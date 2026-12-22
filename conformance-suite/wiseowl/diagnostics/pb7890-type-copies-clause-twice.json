@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2423: 'A': TYPE 'T' codes a description in this entry that has the same clause"}
