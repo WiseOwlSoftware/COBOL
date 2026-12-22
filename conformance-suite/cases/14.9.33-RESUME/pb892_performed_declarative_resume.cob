@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb892_performed_declarative_resume
-*> rules: [GR-14.9.33.4-2]
-*> accept: [2002]
+*> rules: [GR-14.9.33.4-2, 2014-GR-14.9.31.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB892 - RESUME in a declarative that a PERFORM in the

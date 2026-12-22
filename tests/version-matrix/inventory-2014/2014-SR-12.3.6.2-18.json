@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-18",
+ "rule-digest": "a775211240be",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#CurrencyOperandOf",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb791-currency-figurative-literal-7-bare; conformance:cases/12.3.7-SPECIAL-NAMES/pb791-currency-figurative-literal-7-picture-symbol; conformance:cases/12.3.7-SPECIAL-NAMES/pb791-currency-null-literal-7; conformance:cases/12.3.7-SPECIAL-NAMES/pb791-currency-boolean-literal-7; conformance:cases/12.3.7-SPECIAL-NAMES/SR-12_3_7_3-18",
+ "notes": "§2014:12.3.6.2 SR18: figurative, NULL and boolean literal-7 are refused in both forms (run at 2014). The 2014 hexadecimal restriction is SR19, a separate row."
+}

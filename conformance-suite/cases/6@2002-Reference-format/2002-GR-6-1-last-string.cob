@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-GR-6-1-last-string
-*> rules: [2002-GR-6-1]
-*> accept: [2002]
+*> rules: [2002-GR-6-1, 2014-GR-6.1-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> §2002:6 GR1 d): the last character-string of a compilation group is

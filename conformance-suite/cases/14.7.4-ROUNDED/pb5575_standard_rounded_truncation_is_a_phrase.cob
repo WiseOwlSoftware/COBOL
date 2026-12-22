@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5575_standard_rounded_truncation_is_a_phrase
-      *> rules: [GR-14.7.4.3-2]
+      *> rules: [GR-14.7.4.3-2, 2014-GR-8.8.1.3.1.3.1-3]
       *> accept: [2014]
       *> source-format: fixed
       *>---

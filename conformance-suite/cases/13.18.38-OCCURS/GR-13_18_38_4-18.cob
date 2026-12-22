@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-13_18_38_4-18
-      *> rules: [GR-13.18.38.4-18]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.38.4-18, 2014-GR-8.5.1.6.3.4-p1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.38.4 GR18 (OCCURS clause). An output test: the

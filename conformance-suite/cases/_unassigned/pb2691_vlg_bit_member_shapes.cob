@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2691_vlg_bit_member_shapes
-*> rules: []
+*> rules: [2014-GR-8.5.1.9.2-p3]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

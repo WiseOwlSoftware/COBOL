@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1366-define-name-is-directive-word-imp
-*> rules: [SR-7.3.3-9]
+*> rules: [SR-7.3.3-9, 2014-SR-7.3.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

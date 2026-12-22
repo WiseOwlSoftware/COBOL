@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: float_compare
-*> rules: [GR-8.8.4.2.1-1]
-*> accept: [2002]
+*> rules: [GR-8.8.4.2.1-1, 2014-GR-8.8.4.1.1.3-p2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.2.1-1",
+ "rule-digest": "88a84b640233",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#ReadSourceText; src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs#Decode; src/WiseOwl.Cobol.Frontend/Diagnostics/SourceTextFindings.cs#SourceTextFindings.Read",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_encoding_per_file_bom; conformance:cases/A.1-Implementor-defined-language-element-list/l1_encoding_unmarked_non_utf8_is_latin1; conformance:cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters",
+ "notes": "§2014:8.1.2.1 GR1. The implementor mapping (Unicode by BOM, Latin-1 fallback) is shown by the two encoding cases: literal characters print differently under another mapping; extended letters pb1402. No second source coded set, so no correspondence to observe."
+}

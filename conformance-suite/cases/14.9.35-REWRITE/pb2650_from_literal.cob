@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb2650_from_literal
-*> rules: [GR-14.9.35.4-7, FMT-14.9.32.2, FMT-14.9.35.2, FMT-14.9.51.2]
-*> accept: [2002]
+*> rules: [GR-14.9.35.4-7, FMT-14.9.32.2, FMT-14.9.35.2, FMT-14.9.51.2,
+*>    2014-GR-14.9.30.3-4, 2014-GR-14.9.33.3-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-property-implicit-accessor-arms
       *> rules: [2002-SR-13.16.40.2-1, 2002-GR-13.16.40.3-1,
-      *>     2002-GR-13.16.40.3-2]
-      *> accept: [2002]
+      *>     2002-GR-13.16.40.3-2, 2014-GR-13.18.42.3-1,
+      *>    2014-GR-13.18.42.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.40.2 SR1 - "The PROPERTY clause may be specified

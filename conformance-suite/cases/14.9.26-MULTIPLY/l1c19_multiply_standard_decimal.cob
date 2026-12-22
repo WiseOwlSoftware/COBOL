@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c19_multiply_standard_decimal
-      *> rules: [GR-14.9.26.4-3]
+      *> rules: [GR-14.9.26.4-3, 2014-GR-14.9.25.3-3,
+      *>    2014-GR-8.8.1.5.2-p1, 2014-GR-8.8.1.5.1-p1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

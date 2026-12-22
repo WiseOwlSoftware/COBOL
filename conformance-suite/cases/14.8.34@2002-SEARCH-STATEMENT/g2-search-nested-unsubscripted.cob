@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-search-nested-unsubscripted
-      *> rules: [2002-SR-14.8.34.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.34.2-1, 2014-SR-14.9.34.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.34.2 SR1 - "Identifier-1 shall not be subscripted

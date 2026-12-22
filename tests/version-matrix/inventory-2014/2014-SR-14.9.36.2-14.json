@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.36.2-14",
+ "rule-digest": "08d27a4e3a6f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortKeyAdmission.cs#SortKeyAdmission.Violation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBinder",
+ "test-ref": "conformance:cases/14.9.40-SORT/pb1173-sort-table-key-outside-table; conformance:cases/14.9.40-SORT/pb1173-sort-table-key-subscripted; conformance:cases/14.9.40-SORT/pb1173-sort-table-key-boolean; conformance:cases/14.9.40-SORT/pb1173-sort-table-key-variable-group; conformance:cases/14.9.40-SORT/pb1173-sort-table-key-inner-occurs; conformance:cases/14.9.40-SORT/sort_table_format2; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-SR-14_8_36_2-14-pointer; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-SR-14_8_36_2-14-object; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-SR-14_8_36_2-14-legal",
+ "notes": "Dropping a key screen would accept one of the refusal programs. Arms: a) outside the table: pb1173-outside-table; b) subscripted: pb1173-subscripted; c) boolean: pb1173-boolean, pointer and object: the 2002-SR-14_8_36_2-14 cases; d) variable-length group: pb1173-variable-group, occurs-depending group: probe only (COBOL1757); e) under an inner OCCURS: pb1173-inner-occurs."
+}

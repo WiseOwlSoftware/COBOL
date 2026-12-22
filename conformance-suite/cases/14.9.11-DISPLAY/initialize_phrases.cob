@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: initialize_phrases
 *> rules: [GR-14.9.11.4-4, GR-14.9.11.4-6, SR-14.9.20.3-8,
-*>    GR-14.9.20.4-5, GR-14.9.20.4-6, GR-14.9.20.4-8, FMT-14.9.20.2]
-*> accept: [2002]
+*>    GR-14.9.20.4-5, GR-14.9.20.4-6, GR-14.9.20.4-8, FMT-14.9.20.2,
+*>    2014-GR-14.9.19.3-5]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.20 — COBOL-2002 INITIALIZE phrases: WITH FILLER, {ALL|category-name} TO VALUE,

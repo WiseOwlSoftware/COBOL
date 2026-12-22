@@ -1,1 +1,1 @@
-{"refuse-at": ["2014", "2023"], "expect": "COBOL1965"}
+{"refuse-at": ["2014", "2023"], "expect": "COBOL1965: SEARCH ALL 'E': 'G (IX)' specifies a variable-length group"}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.4-p3",
+ "rule-digest": "51ab5e9f9b9c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_4-p3; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_4-p3-legal",
+ "notes": "§2014:8.4.5.4 p3. Arms: two prototypes of one name in an interface refused (p3, COBOL0822); distinct names accepted and implemented (p3-legal). An inheriting interface repeating an inherited signature is subject to §2014:11.7.2 and judged there."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5386_arith_receiver_identified_at_store
-      *> rules: [GR-14.7.7-4]
+      *> rules: [GR-14.7.7-4, 2014-GR-14.7.6-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.9.1-p1",
+ "rule-digest": "6bc47159eac5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#GroupCompatibility.Walk",
+ "test-ref": "conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-position; conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation",
+ "notes": "Dynamic items at different byte positions are refused and at equal positions compare (§2014:8.5.1.9.1)."
+}

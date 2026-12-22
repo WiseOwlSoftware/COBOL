@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c07_evaldir_fmt2_truth
-      *> rules: [GR-7.3.13.4-8, GR-7.3.13.4-9, GR-7.3.13.4-10]
-      *> accept: [2002]
+      *> rules: [GR-7.3.13.4-8, GR-7.3.13.4-9, GR-7.3.13.4-10,
+      *>    2014-GR-7.3.4-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

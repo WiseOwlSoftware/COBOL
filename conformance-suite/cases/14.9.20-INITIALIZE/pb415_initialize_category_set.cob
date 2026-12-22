@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb415_initialize_category_set
 *> rules: [GR-14.9.20.4-2, GR-14.9.20.4-5, GR-14.9.20.4-6,
-*>    FMT-14.9.20.2]
-*> accept: [2002]
+*>    FMT-14.9.20.2, 2014-GR-14.9.19.3-5]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

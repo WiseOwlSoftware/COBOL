@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1173-sort-file-key-dynamic-length
-*> rules: [SR-14.9.24.3-4, SR-14.9.40.3-6]
+*> rules: [SR-14.9.24.3-4, SR-14.9.40.3-6, 2014-SR-14.9.36.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

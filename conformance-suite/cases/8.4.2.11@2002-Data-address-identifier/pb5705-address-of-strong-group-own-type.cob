@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5705-address-of-strong-group-own-type
-      *> rules: [2002-SR-8.4.2.11.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.11.2-4, 2014-SR-8.4.2.11.2-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5705. §2002:8.4.2.11.2 SR4: "If identifier-1 references a

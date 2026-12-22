@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2acp01_chronological_items
-      *> rules: [2002-GR-14.8.1.3-7, 2002-GR-14.8.1.3-8, 2002-GR-14.8.1.3-9, 2002-GR-14.8.1.3-10, 2002-GR-14.8.1.3-12]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.1.3-7, 2002-GR-14.8.1.3-8, 2002-GR-14.8.1.3-9, 2002-GR-14.8.1.3-10, 2002-GR-14.8.1.3-12,
+      *>    2014-GR-14.9.1.3-7, 2014-SR-8.3.2-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.1.3 GR6 - format 2 transfers the conceptual item

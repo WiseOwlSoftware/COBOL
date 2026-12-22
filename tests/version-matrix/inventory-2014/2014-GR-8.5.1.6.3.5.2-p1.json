@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.5.2-p1",
+ "rule-digest": "839452565c1e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/VarGroupComparison.cs#VarGroupComparison.Compare; src/WiseOwl.Cobol.Runtime/Values/VarGroupComparison.cs#VarGroupComparison.CompareElements",
+ "test-ref": "conformance:cases/8.5.1.6.3.5@2014-Operations-on-entire-tables/2014-GR-8_5_1_6_3_5_2-p1; conformance:cases/_unassigned/pb2496_vlg_dynamic_element_tables; conformance:cases/_unassigned/pb2689_vlg_element_measured_length",
+ "notes": "§2014:8.5.1.6.3.5.2 p1. Comparison and MOVE with a second dynamic table, an occurs-depending table (the DO lines and the O line) and a fixed table: this case; two dynamic tables also pb2496, pb2689."
+}

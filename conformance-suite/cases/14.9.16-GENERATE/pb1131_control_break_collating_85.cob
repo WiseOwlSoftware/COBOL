@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1131_control_break_collating_85
-      *> rules: [GR-14.9.16.4-3]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.16.4-3, 2014-GR-12.3.5.3-11]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1131 - a CONTROL break is sensed by the program's own

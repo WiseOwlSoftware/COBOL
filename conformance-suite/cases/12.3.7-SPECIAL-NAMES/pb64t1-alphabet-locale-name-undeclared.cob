@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb64t1-alphabet-locale-name-undeclared
-*> rules: [SR-12.3.7.3-24]
+*> rules: [SR-12.3.7.3-24, 2014-SR-12.3.6.2-24]
 *> source-format: free
 *> portable: unverified
 *>---

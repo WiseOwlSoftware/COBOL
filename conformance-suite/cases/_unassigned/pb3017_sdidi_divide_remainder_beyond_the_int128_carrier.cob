@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3017_sdidi_divide_remainder_beyond_the_int128_carrier
-*> rules: []
-*> accept: {from: 2023}
+*> rules: [2014-GR-14.9.11.3-1, 2014-GR-14.9.11.3-7]
+*> accept: {from: 2014}
 *> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified

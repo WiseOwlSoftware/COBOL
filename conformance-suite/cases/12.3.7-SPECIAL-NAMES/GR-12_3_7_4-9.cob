@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-12_3_7_4-9
-      *> rules: [GR-12.3.7.4-9]
-      *> accept: {from: 2023}
+      *> rules: [GR-12.3.7.4-9, 2014-GR-12.3.6.3-9]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.3.7.4 GR9 (SPECIAL-NAMES paragraph). An output test:

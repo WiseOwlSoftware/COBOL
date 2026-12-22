@@ -1,0 +1,37 @@
+      *>--- conformance-case
+      *> id: 2014-GR-8_5_1_9_2-p1
+      *> rules: [2014-GR-8.5.1.9.2-p1, 2014-GR-8.5.1.9-p3]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:8.5.1.9.2 p1; §2014:8.5.1.9 p3 (Variable-length groups).
+      *> An output test: the program must translate and run at 2014 and
+      *> DISPLAY exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from written and run by inventory-2014
+      *> repair-r1 by scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 G1.
+          05 A PIC X(3) VALUE "abc".
+          05 AR REDEFINES A.
+             10 AR1 PIC X OCCURS 3.
+          05 D PIC X DYNAMIC LENGTH LIMIT 20.
+          05 T PIC X(2) OCCURS DYNAMIC CAPACITY IN TC.
+          05 Z PIC X VALUE "z".
+       01 G2.
+          05 B PIC X(3).
+          05 E PIC X DYNAMIC LENGTH LIMIT 5.
+          05 U PIC X(2) OCCURS DYNAMIC CAPACITY IN UC.
+          05 Y PIC X.
+       01 N PIC 9.
+       PROCEDURE DIVISION.
+       MAIN.
+           MOVE "longish value" TO D
+           MOVE "t1" TO T(1) MOVE "t2" TO T(2)
+           MOVE G1 TO G2
+           MOVE UC TO N
+           DISPLAY "[" B "][" E "][" N "][" U(1) U(2) "][" Y "]"
+           STOP RUN.

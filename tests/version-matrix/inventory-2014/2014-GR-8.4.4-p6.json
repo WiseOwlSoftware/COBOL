@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.4-p6",
+ "rule-digest": "6efc05780991",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/PlaceTablePass.cs#PlaceTablePass",
+ "test-ref": "conformance:cases/13.18.27-GLOBAL/pb4454_contained_io_on_global_file_clause_operands; conformance:cases/13.18.27-GLOBAL/pb4454_global_file_operand_beside_intermediate_same_name; conformance:cases/13.18.27-GLOBAL/pb4454_contained_io_on_global_file_assign_using",
+ "notes": "§2014:8.4.4 p6. If an implicit reference resolved in the referencing program, pb4454's owner would show 0000 or old keys, lengths and status. Arms: resolved in the declaring element though the contained program cannot name it (clause_operands); a same name declared in between is ignored (beside_intermediate_same_name); ASSIGN USING (assign_using). NOTE 2 is informative."
+}

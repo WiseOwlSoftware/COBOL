@@ -51,7 +51,7 @@ public sealed class CallAbiFloatLandingTests
     public void FixedPointArgument_LandsInAFloatLongFormalAsItsValue()
     {
         var arg = new CobolArg(CobolPassMode.Content, ManagedPointer<long>.Cell(1250L), Fixed(5, 2));
-        var landed = CobolArgAdapt.LandForFormal<double>(arg, FloatLong, 0, checking: false);
+        var landed = CobolArgAdapt.LandForFormal<double>(arg, FloatLong, 0, checking: false, underflowIsSizeError: false);
         Assert.Equal(12.5d, Assert.IsType<ManagedPointer<double>>(landed.Carrier).Value);
         Assert.Equal(FloatLong, landed.Num);
         // …and the callee's adoption of the landed record is the identity.
@@ -65,7 +65,7 @@ public sealed class CallAbiFloatLandingTests
     public void FixedPointArgument_LandsInAFloatShortFormalTruncated()
     {
         var arg = new CobolArg(CobolPassMode.Content, ManagedPointer<long>.Cell(1L), Fixed(2, 1));
-        var landed = CobolArgAdapt.LandForFormal<float>(arg, FloatShort, 0, checking: false);
+        var landed = CobolArgAdapt.LandForFormal<float>(arg, FloatShort, 0, checking: false, underflowIsSizeError: false);
         float v = Assert.IsType<ManagedPointer<float>>(landed.Carrier).Value;
         Assert.True((double)v < 0.1d, "the landed binary32 is not above 0.1");
         Assert.Equal(MathF.BitDecrement(0.1f), v);
@@ -95,7 +95,7 @@ public sealed class CallAbiFloatLandingTests
         var args = new[] { new CobolArg(CobolPassMode.Value, arg.Carrier, Fixed(7, arg.Scale)) };
         Assert.Equal(1.5d, CobolArgAdapt.NumValue<double>(args, 0, FloatLong, 0).Value);
         Assert.Equal(1.5d, Assert.IsType<ManagedPointer<double>>(
-            CobolArgAdapt.LandForFormal<double>(args[0], FloatLong, 0, checking: false).Carrier).Value);
+            CobolArgAdapt.LandForFormal<double>(args[0], FloatLong, 0, checking: false, underflowIsSizeError: false).Carrier).Value);
     }
 
     /// <summary>The 16-byte UNSIGNED container reaches 2^128 − 1, past every signed carrier (kb/Work R10): its value
@@ -104,7 +104,7 @@ public sealed class CallAbiFloatLandingTests
     public void UnsignedWideArgument_LandsAsItsMagnitude()
     {
         var arg = new CobolArg(CobolPassMode.Content, ManagedPointer<UInt128>.Cell((UInt128)1 << 127), Fixed(31, 0));
-        var landed = CobolArgAdapt.LandForFormal<double>(arg, FloatLong, 0, checking: false);
+        var landed = CobolArgAdapt.LandForFormal<double>(arg, FloatLong, 0, checking: false, underflowIsSizeError: false);
         Assert.Equal(Math.Pow(2, 127), Assert.IsType<ManagedPointer<double>>(landed.Carrier).Value);
     }
 
@@ -116,9 +116,9 @@ public sealed class CallAbiFloatLandingTests
     public void ValuePastTheFormat_RaisesUnderChecking_AndLandsAtMaxValueWithout()
     {
         var arg = new CobolArg(CobolPassMode.Content, ManagedPointer<double>.Cell(1e300d), FloatLong);
-        var ex = Assert.Throws<CobolSizeError>(() => CobolArgAdapt.LandForFormal<float>(arg, FloatShort, 0, checking: true));
+        var ex = Assert.Throws<CobolSizeError>(() => CobolArgAdapt.LandForFormal<float>(arg, FloatShort, 0, checking: true, underflowIsSizeError: false));
         Assert.Equal("EC-SIZE-TRUNCATION", ex.EcName);
-        var landed = CobolArgAdapt.LandForFormal<float>(arg, FloatShort, 0, checking: false);
+        var landed = CobolArgAdapt.LandForFormal<float>(arg, FloatShort, 0, checking: false, underflowIsSizeError: false);
         Assert.Equal(float.MaxValue, Assert.IsType<ManagedPointer<float>>(landed.Carrier).Value);
     }
 

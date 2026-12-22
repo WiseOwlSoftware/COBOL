@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5386_set_receiver_identified_at_store
-      *> rules: [GR-14.9.39.4-2]
+      *> rules: [GR-14.9.39.4-2, 2014-GR-14.9.35.3-2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

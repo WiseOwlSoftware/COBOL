@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1499_interface_return_covariance
-*> rules: [GR-9.3.8.2.3-5]
-*> accept: [2002]
+*> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1499 -- ISO 9.3.8.2.3 rule 5 a) (cite.py --check 9.3.8.2.3 "If the returning item in interface-2 is

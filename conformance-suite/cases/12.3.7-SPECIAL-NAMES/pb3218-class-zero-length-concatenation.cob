@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3218-class-zero-length-concatenation
-*> rules: [SR-12.3.7.3-11]
+*> rules: [SR-12.3.7.3-11, 2014-SR-12.3.6.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

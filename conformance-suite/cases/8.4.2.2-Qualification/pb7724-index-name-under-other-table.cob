@@ -1,0 +1,23 @@
+*>--- conformance-case
+*> id: pb7724-index-name-under-other-table
+*> rules: [SR-8.4.2.2.3-6]
+*> source-format: free
+*> portable: unverified
+*>---
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7724IX.
+      *> 8.4.2.2.3 SR6 (2014 8.4.1.1.2 SR6): "The qualification of an index-name may include
+      *> the name of the table with which the index-name is associated, as well as any name by
+      *> which that table may be qualified."  IX is the index of T, and U is neither.  COBOL-2002
+      *> gives the qualified index-name its general format alone (8.4.1.1.1 Format 3).
+      *> The refusal cites the rule of the edition in force (kb/Work PB7724).
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 G.
+          05 T PIC X OCCURS 3 INDEXED BY IX.
+       01 U.
+          05 V PIC X.
+       PROCEDURE DIVISION.
+       MAIN.
+           SET IX OF U TO 1.
+           STOP RUN.

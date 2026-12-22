@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb895_zero_length_literal
-*> rules: [GR-8.3.3.2.4-4]
+*> rules: [GR-8.3.3.2.4-4, 2014-SR-8.3.1.2-p2]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

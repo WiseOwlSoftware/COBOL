@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: v56_reldec_float_sdidi
-*> rules: [GR-8.8.1.5.2-1]
+*> rules: [GR-8.8.1.5.2-1, 2014-GR-8.8.4.1.1.3-p5]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

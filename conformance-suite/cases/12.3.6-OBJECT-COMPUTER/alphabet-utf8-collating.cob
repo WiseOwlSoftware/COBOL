@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: alphabet-utf8-collating
-*> rules: [SR-12.3.6.3-2]
+*> rules: [SR-12.3.6.3-2, 2014-GR-12.3.6.3-7]
 *> source-format: free
 *> portable: unverified
 *>---

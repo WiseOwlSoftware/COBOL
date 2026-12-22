@@ -318,8 +318,9 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   single-precision-float MOVE receiver raises when a FINITE source casts to ±Inf (cast-based, `double.IsFinite(src)
   && float.IsInfinity((float)src)` — never a MaxValue compare, since a double in `(float.MaxValue, ~3.4028e38]`
   rounds to a finite `float.MaxValue`). An arithmetic ±Inf store (`NumericStoreEmitter.StoreArith`) stays a bare cast
-  (a valid §2023:14.6.8.3 GR1 result, never this EC); a double receiver cannot overflow from a finite double. Both ECs
-  apply to EVERY floating-point usage in the typed-native model (all map to IEEE binary) — mandatory for the standard
+  (a valid §2023:14.6.8.3 GR1 result, never this EC); a double receiver cannot overflow from a finite double. EC-DATA-NOT-FINITE
+  is for the standard floating-point usages alone, as §2023:14.6.13.2 GR3 is written (`SendingRefRules.FloatChecked`); EC-DATA-OVERFLOW
+  applies to every floating-point receiver in the typed-native model (all map to IEEE binary) — mandatory for the standard
   usages (FLOAT-BINARY/-DECIMAL), an implementor determination for FLOAT-SHORT/-LONG/-EXTENDED and COMP-1/COMP-2 (see
   `CONFORMANCE.md §3`). Goldens `2023/ec_data_not_finite` (both chokepoints + all exemptions) and `2023/ec_data_overflow`.
 - **RAISING propagation = an UNCONDITIONAL staging slot + a pickup that owns the whole raise.** GOBACK / EXIT

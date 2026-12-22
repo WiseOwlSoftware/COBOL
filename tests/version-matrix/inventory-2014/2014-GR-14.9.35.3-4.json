@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-4",
+ "rule-digest": "b564d9a2bf90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolIndex.cs#CobolIndex.Augment; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#AugmentSetTarget",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-GR-14_9_35_3-4; conformance:cases/14.9.39-SET/pb459_set_index_amount_ec; conformance:cases/14.9.39-SET/pb459_set_index_amount_guards; conformance:cases/14.9.39-SET/pb459_set_index_overflow_unchanged",
+ "notes": "§2014:14.9.35.3 GR4. a) DOWN BY outside the range leaves the index unchanged (BACK-TO=0001): this case; UP BY: pb459_set_index_overflow_unchanged; EC-RANGE-INDEX set: pb459_set_index_amount_ec. b) a value beyond the table is kept: pb459_set_index_amount_guards."
+}

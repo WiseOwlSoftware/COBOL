@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.37.2-4",
+ "rule-digest": "303b47a4981d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#KeyedIoBinder.BindStart",
+ "test-ref": "conformance:cases/14.9.41-START/pb354-start-occurs-operand-indexed; conformance:cases/14.9.41-START/l1_start_relative_key_item",
+ "notes": "Accepting a subscripted key would compile pb354-start-occurs-operand-indexed. Arms: data-name-1 on an indexed file: pb354-indexed; data-name-1 on a relative file: probe only (refused, draft SR4-rel); record-key-name-1: probe only (refused, draft SR4-source)."
+}

@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb5600-flag-native-arithmetic-onoff
 *> rules: [2002-FMT-7.2.12.1, 2002-SR-7.2.12.2-1, 2002-GR-7.2.12.3-1, 2002-GR-7.2.12.3-2, 2002-GR-7.2.12.3-3,
-*>    2002-GR-7.2.3-4]
-*> accept: [2002]
+*>    2002-GR-7.2.3-4, 2014-GR-7.3.13.3-1, 2014-GR-7.3.13.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> kb/Work PB5600. The FLAG-NATIVE-ARITHMETIC directive of §2002:7.2.12 prints `>> FLAG-NATIVE-ARITHMETIC { ON | OFF }`

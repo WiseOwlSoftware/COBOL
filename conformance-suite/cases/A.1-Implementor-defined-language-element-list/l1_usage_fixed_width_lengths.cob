@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_usage_fixed_width_lengths
-*> rules: [DOC-A.1-207]
-*> accept: {from: 2023}
+*> rules: [DOC-A.1-207, 2014-GR-8.5.1-p1]
+*> accept: {from: 2014}
 *> requires: [A.3-16, A.3-22]
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb2076_universal_returning_move_match
-*> rules: [GR-9.3.6-L2.6, GR-9.3.6-L3.6, GR-9.3.6-L3.7, SR-14.9.25.3-10]
+*> rules: [GR-9.3.6-L2.6, GR-9.3.6-L3.6, GR-9.3.6-L3.7, SR-14.9.25.3-10,
+*>    2014-GR-9.3.6-L3.7]
 *> accept: {from: 2014}
 *> requires: [A.3-16, A.4.12]
 *> source-format: free

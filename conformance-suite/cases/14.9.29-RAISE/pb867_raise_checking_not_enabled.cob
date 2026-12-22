@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb867_raise_checking_not_enabled
-      *> rules: [GR-14.9.29.4-1]
-      *> accept: [2002]
+      *> rules: [GR-14.9.29.4-1, 2014-GR-14.9.28.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB867 - RAISE EXCEPTION of a condition whose checking

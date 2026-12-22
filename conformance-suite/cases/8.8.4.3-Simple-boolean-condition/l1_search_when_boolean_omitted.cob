@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_search_when_boolean_omitted
-      *> rules: [GR-8.8.4.3.4-2, SR-14.9.37.3-6]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.8.4.3.4-2, SR-14.9.37.3-6, 2014-SR-14.9.34.2-4]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.37.3 SR6 — the two §2023:8.8.4 sub-forms that need a

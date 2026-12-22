@@ -292,7 +292,8 @@ internal sealed partial class OoEmitter
             NumX fv = a.Source is { } lsrc ? Num.AsNum(new BoundFieldOperand(lsrc), ReceiverContext.None)
                 : a.ContentExpr is { } fex ? FormalValue(fex, fpF)
                 : UnscaledLit(a.NumericLiteral!);
-            var landed = new NumNodes(b).FloatResultantStore(fv, CobolRounding.Truncation, fpF.IsSingle, ecState.SizeTruncationChecking);
+            var landed = new NumNodes(b).FloatResultantStore(fv, CobolRounding.Truncation, fpF.IsSingle, ecState.SizeTruncationChecking,
+                FloatUnderflow.IsSizeError(Ctx, fpF, phrase: false));
             var carrierType = CarrierTypes.Of(fpF.Carrier);
             var algebraic = b.Convert(landed, carrierType, EmitTypeText.Is(carrierType, Primitive.Double) ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked);
             return stringCarried ? NumValue.ImageOfCarrier(b, algebraic, a.Formal, Required(profile, a)) : algebraic;
@@ -575,7 +576,7 @@ internal sealed partial class OoEmitter
     /// TRANSFER into a resultant of the formal's description (<see cref="ReceiverContext.Of"/>), never receiver-less at the 6-digit working scale. Checking is the ambient EC-SIZE
     /// state.</summary>
     private NumX FormalValue(BoundExpr expr, PicInfo formalPic) =>
-        Num.Render(expr, ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks), outermost: true);
+        Num.Render(expr, ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks, FloatUnderflow.IsSizeError(Ctx, formalPic, phrase: false)), outermost: true);
 
     /// <summary>The stored unscaled VALUE a literal-2 or arithmetic-expression-1 argument takes in a fixed-point numeric method formal: §2023:14.2.3 GR9's "COMPUTE statement without
     /// the ROUNDED phrase", the ONE numeric store (<see cref="NumericRenderer.StoreNode"/> — its SDIDI lane and raising kernel) into the formal's scale through the OWNER's profile,

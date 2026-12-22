@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.6.3-12",
+ "rule-digest": "59771e7c597f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CodedCharacterSet; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindClass; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#LiteralPhraseOperand",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb976_class_for_phrase_rules; conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in; conformance:cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent",
+ "notes": "§2014:12.3.6.3 GR12: numeric and literal members, IN sets, multi-character literals and a descending THRU each flip a YES/NO line if mishandled."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.33.3-6",
+ "rule-digest": "447595b28b2e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindFromPhrase; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/g2rw07_from_move_then_rewrite; conformance:cases/14.9.35-REWRITE/pb2650_from_literal",
+ "notes": "§2014:14.9.33.3 GR6. Arms: identifier-1 by MOVE rules: g2rw07 M1/M2; literal and figurative: g2rw07 M3/S1 and pb2650 F= lines."
+}

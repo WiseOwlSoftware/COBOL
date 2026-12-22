@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb452-program-pointer-to-without-typedef
-*> rules: [SR-13.18.60.3-19, GR-13.18.60.4-25, SR-14.9.39.3-22]
+*> rules: [SR-13.18.60.3-19, GR-13.18.60.4-25, SR-14.9.39.3-22,
+*>    2014-SR-13.18.60.2-19]
 *> source-format: free
 *> portable: unverified
 *>---

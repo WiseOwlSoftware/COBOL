@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: dyn_capacity_bounds
-*> rules: [GR-13.18.38.4-17, SR-14.9.39.3-30]
+*> rules: [GR-13.18.38.4-17, SR-14.9.39.3-30, 2014-SR-8.10-T1.11]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

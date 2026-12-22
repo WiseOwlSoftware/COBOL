@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_delete_invalid_key_transfer
       *> rules: [GR-9.1.14-2, GR-9.1.14-3, GR-9.1.14-L2.1,
-      *>    GR-9.1.14-L2.2, GR-14.9.10.4-11]
+      *>    GR-9.1.14-L2.2, GR-14.9.10.4-11, 2014-GR-14.9.9.3-11]
       *> accept: {from: 85}
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed

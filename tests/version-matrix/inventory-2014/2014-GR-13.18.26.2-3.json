@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.26.2-3",
+ "rule-digest": "1d305895209b",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full",
+ "notes": "FULL is a screen clause; SCREEN SECTION is not claimed (docs/conformance/4/SCREEN.md) and a42-screen-full is refused at 2014 with COBOL1560."
+}

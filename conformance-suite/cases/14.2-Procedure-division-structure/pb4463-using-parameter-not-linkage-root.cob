@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4463-using-parameter-not-linkage-root
-*> rules: [SR-14.2.2-1]
+*> rules: [SR-14.2.2-1, 2014-SR-14.2.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

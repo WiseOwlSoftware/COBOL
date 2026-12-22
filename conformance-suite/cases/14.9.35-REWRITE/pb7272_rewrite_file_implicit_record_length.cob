@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7272_rewrite_file_implicit_record_length
-      *> rules: [GR-14.9.35.4-9, GR-14.9.35.4-16, SR-14.9.35.3-8]
+      *> rules: [GR-14.9.35.4-9, GR-14.9.35.4-16, SR-14.9.35.3-8,
+      *>    2014-GR-14.9.33.3-8]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

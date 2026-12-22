@@ -2,8 +2,10 @@
       *> id: pb528_picture_composition_legal_85
       *> rules: [SR-13.18.40.3-2, SR-13.18.40.3-16, SR-13.18.40.3-18,
       *>    SR-13.18.40.3-19, SR-13.18.40.3-21, SR-13.18.40.3-24,
-      *>    SR-13.18.40.3-26, 1985-SR-IV.4.2.2.3-p1]
-      *> accept: [85]
+      *>    SR-13.18.40.3-26, 1985-SR-IV.4.2.2.3-p1,
+      *>    2014-SR-13.18.40.2-2, 2014-GR-13.18.40.3-12,
+      *>    2014-GR-13.18.40.3-13]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB528 - THE DRIFT TEST OVER THE LEGAL SHAPES. Closing the 13.18.40.3 composition gap means

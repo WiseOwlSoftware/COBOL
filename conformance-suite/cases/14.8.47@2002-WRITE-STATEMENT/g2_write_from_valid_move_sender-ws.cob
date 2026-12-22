@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_write_from_valid_move_sender-ws
-      *> rules: [2002-SR-14.8.47.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.47.2-6, 2014-GR-14.9.47.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> Derived from g2_write_from_valid_move_sender: its entries and

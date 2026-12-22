@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb965_vlg_into_fixed_boundary
-*> rules: [GR-14.2.3-8, SR-14.8.2.2-2]
+*> rules: [GR-14.2.3-8, SR-14.8.2.2-2, 2014-GR-8.5.1.9.2-p3]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

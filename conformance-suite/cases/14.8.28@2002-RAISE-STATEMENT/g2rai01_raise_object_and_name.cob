@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2rai01_raise_object_and_name
       *> rules: [2002-GR-14.8.28.3-1, 2002-GR-14.8.28.3-2,
-      *>    2002-GR-14.8.28.3-3, 2002-SR-14.8.28.2-2]
-      *> accept: [2002]
+      *>    2002-GR-14.8.28.3-3, 2002-SR-14.8.28.2-2,
+      *>    2014-GR-14.9.28.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.28.2 SR2 - "Identifier-1 shall be an object

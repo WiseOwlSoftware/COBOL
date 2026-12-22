@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb344_read_previous_indexed_2014
-*> rules: [GR-14.9.30.4-21]
+*> rules: [GR-14.9.30.4-21, 2014-GR-14.9.29.3-19]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

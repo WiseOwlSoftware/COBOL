@@ -473,9 +473,11 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         var formal = p.DescribedItem;
         var landingPic = formal is null ? null : NumericLandingPic(formal);
         EmitExpr? landing =
-            // the numeric COMPUTE's carrier: CarrierLanding<T>.Instance as the CarrierLanding the parameter takes (an upcast, which C# and the IL leave implicit)
+            // the numeric COMPUTE's carrier: CarrierLanding<T>.Instance, or .UnderflowChecked where the edition makes an underflow into the formal a size error
+            // (FloatUnderflow), as the CarrierLanding the parameter takes (an upcast, which C# and the IL leave implicit)
             landingPic is { } pic
-                ? b.Convert(b.Load(b.FieldAt(null, RuntimeRefs.CarrierLanding_1.Instance.On(CarrierTypes.Of(pic.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
+                ? b.Convert(b.Load(b.FieldAt(null, (FloatUnderflow.IsSizeError(ctx, pic, phrase: false) ? RuntimeRefs.CarrierLanding_1.UnderflowChecked : RuntimeRefs.CarrierLanding_1.Instance)
+                    .On(CarrierTypes.Of(pic.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
             : formal is not null && IsMovedFormal(formal) ? b.Convert(MoveLandingNode(b, formal), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
             : null;
         return RegisteredBoundary(b, formal, length, description, landing);

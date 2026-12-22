@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5612_sort_io_status_fatal_by_edition
-*> rules: [GR-14.9.40.4-15]
+*> rules: [GR-14.9.40.4-15, 2014-GR-14.9.36.3-15]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

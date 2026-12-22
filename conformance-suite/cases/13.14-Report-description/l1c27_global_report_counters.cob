@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c27_global_report_counters
-      *> rules: [GR-13.14.4-1]
-      *> accept: [85, 2002]
+      *> rules: [GR-13.14.4-1, 2014-GR-8.4.5.1.1-p1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.14.4 GR1 — a GLOBAL report's groups and counters are

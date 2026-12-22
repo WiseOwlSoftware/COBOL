@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c18_merge_assign_using_association
-      *> rules: [GR-14.9.24.4-14]
-      *> accept: [2002]
+      *> rules: [GR-14.9.24.4-14, 2014-GR-14.9.23.3-14]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

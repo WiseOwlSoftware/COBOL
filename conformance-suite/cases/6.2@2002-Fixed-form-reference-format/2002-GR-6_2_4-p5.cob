@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-6_2_4-p5
-      *> rules: [2002-GR-6.2.4-p5]
-      *> accept: [2002]
+      *> rules: [2002-GR-6.2.4-p5, 2014-GR-6.3.4-p5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:6.2.4 p5 (Fixed-form reference format). An output test:

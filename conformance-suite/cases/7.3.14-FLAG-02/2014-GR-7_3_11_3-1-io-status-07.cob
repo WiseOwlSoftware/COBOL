@@ -1,0 +1,29 @@
+*>--- conformance-case
+*> id: 2014-GR-7_3_11_3-1-io-status-07
+*> rules: [GR-7.3.14.4-1, 2014-GR-7.3.11.3-1]
+*> accept: {from: 2014}
+*> source-format: free
+*>---
+*> The FLAG-02 warning mechanism "flags the incompatibilities potentially affecting existing programs for the selected option"
+*> (§2014:7.3.11.3 GR1, §2023:7.3.14.4 GR1), for I-O-STATUS-07: GR4 c) a CLOSE statement that specifies WITH NO REWIND is flagged.
+*> The warning changes no result.
+*> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN: "5".
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FLGOPT.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT SF ASSIGN TO "flgoptc.dat".
+DATA DIVISION.
+FILE SECTION.
+FD SF.
+01 SF-REC PIC X(5).
+WORKING-STORAGE SECTION.
+01 R PIC X VALUE "5".
+PROCEDURE DIVISION.
+MAIN-P.
+>>FLAG-02 I-O-STATUS-07 ON
+    OPEN OUTPUT SF
+    CLOSE SF WITH NO REWIND
+    DISPLAY R
+    STOP RUN.

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: dyn_capacity_set
-*> rules: [SR-14.9.39.3-29, SR-14.9.39.3-30, GR-14.9.39.4-30]
+*> rules: [SR-14.9.39.3-29, SR-14.9.39.3-30, GR-14.9.39.4-30,
+*>    2014-GR-8.5.1.6.3.3-p1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

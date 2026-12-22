@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb892_inline_invocation_resume
-*> rules: [GR-8.4.3.4.4-2, GR-14.9.18.4-1, GR-14.9.33.4-2]
+*> rules: [GR-8.4.3.4.4-2, GR-14.9.18.4-1, GR-14.9.33.4-2,
+*>    2014-GR-14.9.31.3-2]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

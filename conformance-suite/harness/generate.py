@@ -348,6 +348,19 @@ class Inputs:
             return lineage.spanned(ed, self.schema) if credited else [ed.spelling]
         return self.schema.split(self.rows[rule_id].get("editions", ""), self.schema.editions_sep)
 
+    def absent_at(self, rules: list[str], editions: Iterable[str], partly: bool = False) -> list[tuple[str, str]]:
+        """The (edition, rule) pairs that a test of `rules` judged at `editions` may not have. A rule of the newest edition's
+        catalog exists at every one of them. An older edition's rule speaks for its own band, so a test that several editions
+        print in the same words names each edition's rule: every edition has one of the test's rules, and every rule has one
+        of the test's editions. In `_unassigned/` (`partly`) an edition may have none: its rule is not assigned yet."""
+        judged = list(editions)
+        out = []
+        for e in judged:
+            absent = [r for r in rules if e not in self.band(r)]
+            spoken_for = partly or len(absent) < len(rules)
+            out += [(e, r) for r in absent if not (spoken_for and r in self.older and set(judged) & set(self.band(r)))]
+        return out
+
     def read_credited(self) -> frozenset[str]:
         """The rules of the older edition some upheld SAME read pairs a newer rule with (`read_credit`): the one set `band` and the
         obligations' continuation (`obligations.continuation`) both read."""
@@ -1151,11 +1164,8 @@ def check_cases(reader: Reader) -> None:
                 where = f"{m.group('clause')} of {year}" if year else m.group("clause")
                 reader.refuse(rel, 1, f"filed under clause {where}, which none of its rules belongs to (move it to the "
                                       f"clause of its rules; an older edition's rule to its own clause, `<clause>@<year>`)")
-        for e in case.accept:
-            for r in known:
-                if e not in inputs.band(r):
-                    reader.refuse(rel, 1, f"accepted at {e}, where {r} does not exist (its band is "
-                                          f"{','.join(inputs.band(r))})")
+        for e, r in inputs.absent_at(known, case.accept, partly=case.folder == UNASSIGNED):
+            reader.refuse(rel, 1, f"accepted at {e}, where {r} does not exist (its band is {','.join(inputs.band(r))})")
         # The construct registry: f(case, V) of VERSION_TEST_MATRIX_DESIGN.md §2.
         # The facilities it stands on (§3.5): the construct rows it declares and the facility of each rule it witnesses.
         for problem in placement.refusals(case.accept, case.constructs, known, inputs.rows, inputs.facilities):
@@ -1345,13 +1355,16 @@ def _check_band_against_constructs(reader: Reader, case: Case, known: list[str],
     START FIRST/LAST on a RELATIVE file was dated 2014 and its INDEXED and SEQUENTIAL twins 2002, one registry row
     for all three). A band that begins later than EVERY construct the test names is a conservative guess nothing had
     contradicted, or a rule that really arrived later than its construct; the row's `notes` name the construct when
-    it is the second, which is the stated difference this check accepts.
+    it is the second, which is the stated difference this check accepts. An older edition's rule dates nothing: its band is
+    its own edition, whichever edition introduced what it says.
     """
     inputs = reader.inputs
     if not windows:
         return
     latest = placement.introduced(windows, inputs.facilities)
     for r in known:
+        if r in inputs.older:
+            continue
         band = inputs.band(r)
         if not band or int(band[0]) <= latest:
             continue
@@ -1381,16 +1394,11 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
             elif kind not in SYNTAX_RULE_KINDS + ("GR",):
                 reader.refuse(rel, 1, f"flag syntax witnessing {r}: only syntax rules and general formats are "
                                       f"syntax violations (§3.2)")
-    # Each edition it is flagged at: inside every rule's band, or outside a construct's window (the construct does
-    # not exist there, so using it is the violation: f(case, V) = REJECT).
-    for e in flag.at:
-        outside = [c for c, w in windows.items() if e not in w]
-        if outside:
-            continue
-        for r in known:
-            if e not in inputs.band(r):
-                reader.refuse(rel, 1, f"flagged at {e}, where {r} does not exist (its band is "
-                                      f"{','.join(inputs.band(r))}) and none of its constructs is absent")
+    # Each edition it is flagged at: inside the band of its rules (`Inputs.absent_at`), or outside a construct's window (the
+    # construct does not exist there, so using it is the violation: f(case, V) = REJECT).
+    for e, r in inputs.absent_at(known, [e for e in flag.at if all(e in w for w in windows.values())]):
+        reader.refuse(rel, 1, f"flagged at {e}, where {r} does not exist (its band is "
+                              f"{','.join(inputs.band(r))}) and none of its constructs is absent")
     # Every flagged test has a control, accepted at every edition it is flagged at (§3.2, §9).
     if case.control is None:
         reader.refuse(rel, 1, "a flagged test names its control, the same program with the violation removed (§3.2)")
@@ -2549,6 +2557,10 @@ def self_test() -> int:
                        _fixed(["id: older-band", "rules: [1985-GR-VI.1.1.4-1]", "accept: [85, 2002]",
                                "source-format: fixed"], _PROGRAM),
                        "accepted at 2002, where 1985-GR-VI.1.1.4-1 does not exist (its band is 85)"),
+        "an older rule at none of its editions": (
+            "cases/VI.1.1@1985-Rule/older-absent.cob",
+            _fixed(["id: older-absent", "rules: [1985-GR-VI.1.1.4-1, GR-1.1.1-1]", "accept: [2002]", "source-format: fixed"],
+                   _PROGRAM), "accepted at 2002, where 1985-GR-VI.1.1.4-1 does not exist (its band is 85)"),
         "older rule, newer folder": ("cases/1.1.1-Rule/older-here.cob",
                                      _fixed(["id: older-here", "rules: [1985-GR-VI.1.1.4-1]", "accept: [85]",
                                              "source-format: fixed"], _PROGRAM),
@@ -2847,6 +2859,9 @@ def self_test() -> int:
     base["cases/1.1.1-Rule/rough.cob"] = _fixed(["id: rough", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                  "portable: unverified", "source-format: fixed"], _PROGRAM)
     base["cases/1.1.1-Rule/rough.out"] = "x\n"
+    base["cases/VI.1.1@1985-Rule/two-editions.cob"] = _fixed(
+        ["id: two-editions", "rules: [1985-GR-VI.1.1.4-1, GR-1.1.1-1]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM)
+    base["cases/VI.1.1@1985-Rule/two-editions.out"] = "OK ABC  0\n"
     base["cases/1.1.1@2002-Rule/qualified-ok.cob"] = _fixed(
         ["id: qualified-ok", "rules: [GR-1.1.1-7@2002]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM)
     base["cases/1.1.1@2002-Rule/qualified-ok.out"] = "OK ABC  0\n"

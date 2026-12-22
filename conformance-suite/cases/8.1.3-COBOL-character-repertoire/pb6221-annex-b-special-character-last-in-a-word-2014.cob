@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6221-annex-b-special-character-last-in-a-word-2014
-*> rules: [GR-8.1.3.2-4]
+*> rules: [GR-8.1.3.2-4, 2014-GR-8.1.2.1-4]
 *> source-format: free
 *> portable: unverified
 *>---

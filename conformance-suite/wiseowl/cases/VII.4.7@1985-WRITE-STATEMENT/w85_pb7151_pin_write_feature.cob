@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb7151_pin_write_feature
-      *> rules: [1985-SR-VII.4.7.3-6]
-      *> accept: [85, 2002]
+      *> rules: [1985-SR-VII.4.7.3-6, 2014-GR-14.9.47.3-22]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *> output-file: {name: w85pb7151.prt,

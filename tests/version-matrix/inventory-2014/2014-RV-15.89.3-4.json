@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.89.3-4",
+ "rule-digest": "f0c8b55b9dcb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Trim",
+ "test-ref": "conformance:cases/15.96.4-Returned-value-rules/l1_trim_zero_length_result_2014",
+ "notes": "§2014:15.89.3 RV4. Arms: all spaces, with and without LEADING or TRAILING (ALLSP, LEAD, TRAIL = 00); zero-length argument (ZEROL=00)."
+}

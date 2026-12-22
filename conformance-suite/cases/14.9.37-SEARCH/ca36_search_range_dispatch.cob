@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ca36_search_range_dispatch
-*> rules: [GR-14.9.37.4-1]
-*> accept: [2002]
+*> rules: [GR-14.9.37.4-1, 2014-GR-14.9.34.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       >>TURN EC-RANGE CHECKING ON

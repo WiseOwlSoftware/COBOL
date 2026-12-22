@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5658_same_as_subscripted_refused
-      *> rules: [2002-SR-13.16.47.2-1]
+      *> rules: [2002-SR-13.16.47.2-1, 2014-SR-13.18.49.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---
