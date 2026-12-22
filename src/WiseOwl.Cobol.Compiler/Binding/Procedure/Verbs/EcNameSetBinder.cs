@@ -77,7 +77,9 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
 
         if (enabled.Count == 0) return bound;
         ctx.EcState.Checked = true;
-        if (enabled.Any(e => e.File is not null)) ctx.EcState.IoChecked = true;   // a name an I-O statement's after-verb hook raises
+        // The names an after-verb hook raises: the EC-I-O family, of a file or of the run unit's files together (COMMIT, ROLLBACK), and what
+        // else a statement pairs with its file (StatementRaiseDeclarations.KeySequenceRaise).
+        if (enabled.Any(e => e.File is not null || e.Ec.StartsWith("EC-I-O", StringComparison.Ordinal))) ctx.EcState.IoChecked = true;
         // §2023:15.32.3 RV3: the recorded name comes from Table 12's 'Statement name' column, resolved from the
         // statement KIND (the parse rule) — the first TOKEN gave GO where Table 12 requires GO TO, and no token
         // can repair it because TO is an optional word (`GO PARA.` never spells one). kb/Work R04.
