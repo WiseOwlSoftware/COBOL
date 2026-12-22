@@ -286,9 +286,12 @@ WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.DataSource.get -> strin
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.Line.get -> int?
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.LocaleCollationException(string! dataSource, int? line, string! reason, System.Exception? inner = null) -> void
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.Reason.get -> string!
+WiseOwl.Cobol.Runtime.Collation.MaxVariable.Ducet = 4 -> WiseOwl.Cobol.Runtime.Collation.MaxVariable
 WiseOwl.Cobol.Runtime.Collation.ReorderGroup.Codes.get -> System.Collections.Immutable.ImmutableArray<string!>
-WiseOwl.Cobol.Runtime.Collation.ReorderGroup.Deconstruct(out System.Collections.Immutable.ImmutableArray<string!> Codes, out int FirstPrimary, out int LastPrimary) -> void
-WiseOwl.Cobol.Runtime.Collation.ReorderGroup.ReorderGroup(System.Collections.Immutable.ImmutableArray<string!> Codes, int FirstPrimary, int LastPrimary) -> void
+WiseOwl.Cobol.Runtime.Collation.ReorderGroup.Deconstruct(out System.Collections.Immutable.ImmutableArray<string!> Codes, out int FirstPrimary, out int LastPrimary, out int LastDucetVariable) -> void
+WiseOwl.Cobol.Runtime.Collation.ReorderGroup.LastDucetVariable.get -> int
+WiseOwl.Cobol.Runtime.Collation.ReorderGroup.LastDucetVariable.init -> void
+WiseOwl.Cobol.Runtime.Collation.ReorderGroup.ReorderGroup(System.Collections.Immutable.ImmutableArray<string!> Codes, int FirstPrimary, int LastPrimary, int LastDucetVariable) -> void
 WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entries.get -> System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entry!>
 WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entry.CodePoints.get -> System.Collections.Immutable.ImmutableArray<int>
 WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entry.Deconstruct(out System.Collections.Immutable.ImmutableArray<int> CodePoints, out System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Collation.CollationElement> Elements, out int Line) -> void

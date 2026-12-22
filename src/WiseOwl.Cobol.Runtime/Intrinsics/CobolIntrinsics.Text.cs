@@ -736,7 +736,7 @@ public static partial class CobolIntrinsics
     /// (<c>LocaleCollation.TrimForLocale</c>), never a second copy. Note it is not a plain trim: <c>"    "</c>
     /// becomes <c>" "</c>, not <c>""</c>.</para>
     /// <para><b>The alternate handling is SHIFTED</b>, at every level: that is the ISO/IEC 14651 default the
-    /// default ordering table names — variable elements (space, punctuation, symbols) ignored through level 3
+    /// default ordering table names — variable elements (space, punctuation, symbols other than currency signs) ignored through level 3
     /// and weighted at level 4 — so <c>"a-b"</c> and <c>"ab"</c> compare equal at levels 1–3 and differ at 4.</para>
     /// </remarks>
     [GeneratedCodeCallable]
