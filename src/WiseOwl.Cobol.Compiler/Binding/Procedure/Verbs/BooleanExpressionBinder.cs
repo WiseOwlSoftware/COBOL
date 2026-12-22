@@ -140,7 +140,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     internal BoundBoolExpr? BindSoleBooleanOperand(Core.ArithmeticExpressionContext? whole)
     {
         if (SoleOperand.Unparenthesized(whole) is not { } expr) return null;
-        if (SoleOperand.DataRef(expr) is { } dref && !(host.Expr.LiteralAliasOf(dref) is null && host.Intrinsic.KeywordOmittedFunctionName(dref) is not null))
+        if (SoleOperand.DataRef(expr) is { } dref && !(host.Expr.LiteralAliasOf(dref) is null && host.SendingId.NamesTemporary(dref)))
         {
             // A constant-name is NOT a data item: "the effect of specifying constant-name-1 … is as if literal-1 … were
             // written where constant-name-1 is written" (§2023:13.10.4 GR1), and it "may be used anywhere that a format

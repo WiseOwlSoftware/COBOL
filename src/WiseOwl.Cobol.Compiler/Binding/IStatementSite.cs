@@ -46,6 +46,10 @@ internal interface IStatementSite
     PropertyReceiver? BindPropertyObject(Core.PropertyObjectContext propertyObject, Core.CobolWordContext? superQualifier,
         bool probe);
 
+    /// <summary>The same question of identifier-3 written as a data reference that may be a function-identifier without the word FUNCTION
+    /// (§2023:8.4.3.2.3 SR2): <paramref name="isFunction"/> is false, and nothing was bound, when it names no function.</summary>
+    PropertyReceiver? BindPropertyFunction(Core.DataReferenceContext written, bool probe, out bool isFunction);
+
     /// <summary>The object view (§2023:8.4.3.5) of an already resolved <paramref name="subject"/>, written as <paramref name="written"/>;
     /// null having reported.</summary>
     Place? ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written);

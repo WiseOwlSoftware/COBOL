@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -37,19 +38,28 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder
         : OfFormat(FormatOf(identifier), site);
 
     /// <summary>The operand of an identifier that references a TEMPORARY item — a function-identifier in either spelling, an inline method
-    /// invocation, an object-view, SELF, an address-identifier — or null when it is a data reference that names no function.</summary>
+    /// invocation, an object-view, SELF, an address-identifier, a counter register — or null when it is a reference to a declared item.</summary>
     internal BoundOperand? Temporary(Core.SendingIdentifierContext identifier, string site) =>
-        identifier.dataReference() is { } dref ? KeywordOmitted(dref) : OfFormat(FormatOf(identifier), site);
+        identifier.dataReference() is { } dref ? TemporaryNamed(dref) : OfFormat(FormatOf(identifier), site);
 
     /// <summary><see cref="Temporary(Core.SendingIdentifierContext, string)"/> for a position the grammar writes as an expression: the
     /// expression's sole primary, or null when it consists of anything but an identifier that references a temporary item.</summary>
     internal BoundOperand? Temporary(Core.ArithmeticExpressionContext? expression) =>
-        SoleOperand.DataRef(expression) is { } dref ? KeywordOmitted(dref)
+        SoleOperand.DataRef(expression) is { } dref ? TemporaryNamed(dref)
         : SoleOperand.TemporaryIdentifier(expression) is { } identifier ? OfFormat(identifier, "") : null;
 
-    /// <summary>A data reference that is a function-identifier written without the word FUNCTION (§2023:8.4.3.2.3 SR2), else null.</summary>
-    private BoundOperand? KeywordOmitted(Core.DataReferenceContext dref) =>
-        host.Intrinsic.KeywordOmittedFunction(dref) is { } function ? IntrinsicBinder.OperandOf(function, functionValue: true) : null;
+    /// <summary>The two data references that name a temporary item: a function-identifier written without the word FUNCTION
+    /// (§2023:8.4.3.2.3 SR2), and a counter register, "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1).
+    /// Null for every other.</summary>
+    private BoundOperand? TemporaryNamed(Core.DataReferenceContext dref) =>
+        dref.Register() != SpecialRegister.None ? host.Expr.FieldOperand(dref)
+        : host.Intrinsic.KeywordOmittedFunction(dref) is { } function ? IntrinsicBinder.OperandOf(function, functionValue: true) : null;
+
+    /// <summary>Whether <see cref="Temporary(Core.ArithmeticExpressionContext)"/> has an operand for the data reference <paramref name="dref"/>,
+    /// asked before anything is bound and with no diagnostic: an argument or an operand it is true of is no item an arm about declared
+    /// items may resolve.</summary>
+    internal bool NamesTemporary(Core.DataReferenceContext dref) =>
+        dref.Register() != SpecialRegister.None || host.Intrinsic.KeywordOmittedFunctionName(dref) is not null;
 
     /// <summary><see cref="Bind(Core.SendingOperandContext, string)"/>, with the name of the function the operand is a
     /// function-identifier of (null for every other operand) for a statement whose rule is written about "a function-identifier".</summary>
@@ -57,7 +67,7 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder
     {
         functionName = null;
         if (operand.sendingIdentifier() is not { } identifier || Temporary(identifier, site) is not { } temporary) return Bind(operand, site);
-        functionName = identifier.functionCall()?.functionName()?.Start ?? identifier.dataReference()?.cobolWord()?.Start;
+        functionName = identifier.functionCall()?.functionName()?.Start ?? (identifier.dataReference() is { } dref && dref.Register() == SpecialRegister.None ? dref.cobolWord()?.Start : null);
         return temporary;
     }
 

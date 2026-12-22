@@ -210,8 +210,9 @@ internal static class SetNodes
         var tree = ctx.RequiredTree("SET ... TO LOCALE");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Locale);
-        // The handle is a SavedLocalePointer, stored into the data-pointer's ManagedPointer: a reference conversion to the base.
-        var saved = b.Convert(b.Call(RuntimeRefs.LocaleState.Save, LocaleStateOf(b), b.Constant(Bool, s.UserDefault)), RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference, true);
+        // The handle is a SavedLocalePointer, stored into the data-pointer's ManagedPointer: a reference conversion to the base, explicit because the store is a call
+        // argument where the pointer's address is taken (its record is a storage cell).
+        var saved = b.Convert(b.Call(RuntimeRefs.LocaleState.Save, LocaleStateOf(b), b.Constant(Bool, s.UserDefault)), RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference);
         return tree.Places.Write(s.Target, saved);
     }
 
