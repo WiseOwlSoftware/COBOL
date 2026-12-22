@@ -204,9 +204,20 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         var (profile, atoms) = PlaceDescription(rp);
         return b.New(RuntimeRefs.CobolArg.New, Mode(CobolPassMode.Reference), AsPointer(carrier), NullableProfileOf(profile), atoms ?? b.Constant(AtomArray, null),
             b.Constant(Int, BoundaryLength(rp)),
-            description is null ? b.Constant(RuntimeRefs.Types.ActivationDescription, null) : ActivationDescriptionTree.Of(description),
+            description is null ? b.Constant(RuntimeRefs.Types.ActivationDescription, null) : ReceiverDescription(rp, description),
             (rp.DescribedItem is { } g && ActivationCrossing.LeafCarried(g) ? ArgumentAreaNode(rp) : null) ?? b.Constant(RuntimeRefs.Types.CellPointer, null),
             b.Constant(NullableSending, null));
+    }
+
+    /// <summary>⛔ THE DESCRIPTION OF A RETURNING ITEM COMPARED AT RUN TIME (a CALL located by name, a universal INVOKE): <paramref name="description"/> as the binder built it,
+    /// and for a reference-modified receiver at its EVALUATED length (§2023:8.4.3.3.4 GR5c, the twin of an argument's), which §2023:14.8.3.2 compares with the returning
+    /// item's. The binder's own measure of a slice whose length is a run-time value is its maximum extent (docs/conformance D-RM1 a)).</summary>
+    internal EmitExpr ReceiverDescription(Place receiver, ActivationDescription description)
+    {
+        var built = ActivationDescriptionTree.Of(description);
+        return receiver is RefModPlace slice
+            ? B.CloneWith(built, B.PropertyInit(RuntimeRefs.ActivationDescription.Positions, Tree.Places.SlicePositions(slice)))
+            : built;
     }
 
     // ── The EC-PROGRAM arms ────────────────────────────────────────────────────────────────────
