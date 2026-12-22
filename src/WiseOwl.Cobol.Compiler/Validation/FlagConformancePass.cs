@@ -506,7 +506,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         if (_resolved.PairsOf(ctx).Any(pair => pair.Sending is BoundFieldOperand { Place: var sending }
                 && ReferenceEquals(sending.Item, pair.Receiving.Item)
                 && MoveToSameNameFlaggable(sending.Item, operandsRefModified: sending is RefModPlace || pair.Receiving is RefModPlace))
-            || ctx.dataReference() is { } from && ctx.receivingIdentifier()?.dataReference() is { } to
+            || ctx.sendingIdentifier()?.dataReference() is { } from && ctx.receivingIdentifier()?.dataReference() is { } to
                 && _resolved.ItemOf(from) is { } group && ReferenceEquals(group, _resolved.ItemOf(to))
                 && MoveToSameNameFlaggable(group, operandsRefModified: false))
             Flag(FlagOption.Flag02MoveToSameName, ctx.Start.Line,

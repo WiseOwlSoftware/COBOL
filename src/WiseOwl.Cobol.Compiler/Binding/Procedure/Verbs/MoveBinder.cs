@@ -178,7 +178,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     public BoundStatement Bind(Core.MoveStatementContext move)
     {
         if (move.CORRESPONDING() is not null || move.CORR() is not null)   // Format 2 — BOTH tokens (§2023:14.9.25.3 SR11)
-            return corr.Bind(CorrVerb.Move, move.dataReference(), move.receivingIdentifier(), CobolRounding.Truncation, rounded: false, null);
+            return corr.Bind(CorrVerb.Move, move.sendingIdentifier(), move.receivingIdentifier(), CobolRounding.Truncation, rounded: false, null);
         // ⛔ THE MESSAGE DOES NOT NAME "MOVE CORRESPONDING". The shape `MOVE <sending> CORRESPONDING id-3 TO
         // id-4` is one §2023:14.9.25.2 prints no format for. Format 2 is handled whole at the
         // CORRESPONDING test above, so what remains here is a defensive arm over the one printed receiving

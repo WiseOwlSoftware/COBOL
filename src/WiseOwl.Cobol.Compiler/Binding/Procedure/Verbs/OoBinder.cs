@@ -312,10 +312,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // identifier-2: it "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2), so it is asked of
         // the ONE literal-alias resolution BEFORE the identifier-2 arm (`INVOKE C K` must not draw SR3's
         // COBOL0866 as though K were a data item).
-        var methodRef = inv.invokeMethodName().dataReference();
+        var selector = inv.invokeMethodName().sendingOperand();
+        var methodRef = selector.dataReference();
         var methodAlias = methodRef is null ? null : host.Expr.LiteralAliasOf(methodRef);
-        if (methodAlias is null && methodRef is { } mref)
+        if (methodAlias is null && selector.literal() is null)
         {
+            string methodWritten = WrittenSource.Of(selector);
             // §2023:14.9.23.3 SR3: "If object-class-name-1 is specified, literal-1 shall be specified" — asked BEFORE the
             // receiver resolves as identifier-1, because a class-name is not a data item and resolving it as one
             // drew the resolver's false "is not defined". A data-name shadows a class-name, so the
@@ -325,7 +327,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (computedReceiver is null && atom?.dataReference() is { } cref && ctx.Refs.Probe(cref) is null
                 && host.OoClasses?.Names.Lookup(cref, cref, OoNameWant.Class) is { Class: not null } or { IsFormal: true })
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE {WrittenSource.Of(cref)} {WrittenSource.Of(mref)}: when {ClassOperand} is specified, literal-1 "
+                    $"INVOKE {WrittenSource.Of(cref)} {methodWritten}: when {ClassOperand} is specified, literal-1 "
                     + $"shall be specified (ISO {InvokeSyntaxRule("SR3")}) — identifier-2 may be specified only when identifier-1 "
                     + "is a universal object reference (SR7)");
             // a reference that did not resolve is the resolver's diagnostic, never SR7's.
@@ -339,9 +341,20 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     "INVOKE: identifier-2 (a method name held in a data item) is permitted only when "
                     + "identifier-1 is a UNIVERSAL object reference (ISO §2023:14.9.23.3 SR7)");
             }
+            // identifier-2 is a function-identifier, an inline method invocation (its temporary item, evaluated at the beginning of the
+            // statement: §2023:14.9.23.4 GR7a), an identifier of class object or pointer (which SR8 refuses) or a data reference.
+            Place? msrc;
+            BoundOperand? computedName = selector.classObjectOrPointerIdentifier() is { } classed
+                ? host.AddressId.ClassObjectOrPointerOperand(classed, "INVOKE")
+                : host.Expr.ComputedIdentifier(selector.functionCall(), selector.inlineMethodInvocation(), methodRef);
+            if (computedName is not null)
+            {
+                if (computedName is BoundOperandError) return BoundRejected.Reported(ctx.Edition);
+                msrc = host.Expr.ComputedCharacterItem(computedName, "methodname");
+            }
             // The resolver reported (or, for a deferred shape, PlaceOrReported reported) why it did not resolve —
             // a second "not resolvable to storage" error on top named no rule.
-            if (host.Expr.ResolveSending(mref).PlaceOrReported(ctx.Edition) is not { } msrc)
+            else if ((msrc = host.Expr.ResolveSending(methodRef!).PlaceOrReported(ctx.Edition)) is null)
                 return BoundRejected.Reported(ctx.Edition);
             // §2023:14.9.23.3 SR8: "Identifier-2 shall reference an alphanumeric or national data item" — a CATEGORY
             // rule (§2023:8.5.2.1), asked of the ONE category screen: an alphanumeric group is "class and
@@ -350,15 +363,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // alphanumeric data item") are none of them; a reference-modified view takes §2023:8.4.3.3.4 GR6's category.
             // The run-time selector (CobolObject.NormalizeMethodName) takes the item's character value whichever of
             // the two classes it is.
-            if (!ItemCategory.IsAlphanumericOrNational(msrc, ctx.Edition.Edition))
+            if (msrc is null || !ItemCategory.IsAlphanumericOrNational(msrc, ctx.Edition.Edition))
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE: identifier-2 ('{WrittenSource.Of(mref)}') shall reference an alphanumeric or national data "
+                    $"INVOKE: identifier-2 ('{methodWritten}') shall reference an alphanumeric or national data "
                     + "item (ISO §2023:14.9.23.3 SR8)");
             }
             return OoBindUniversalInvoke(site, urecv!, methodLiteral: null, methodSource: msrc);
         }
-        string? methodName = methodAlias is { } alias ? OoMethodNameOf(alias) : OoMethodNameOf(inv.invokeMethodName().literal());
+        string? methodName = methodAlias is { } alias ? OoMethodNameOf(alias) : OoMethodNameOf(selector.literal());
         if (methodName is null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid,
