@@ -2313,10 +2313,7 @@ public static class DiagnosticCatalog
         + "usages (\"The usages binary-char, binary-short, binary-long, and binary-double define integer numeric "
         + "data items\"). A sign on any other usage is the PICTURE's (symbol S) or the SIGN clause's.",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR12",
-        No1985Rule: "The SIGNED and UNSIGNED phrases of the USAGE clause, which belong to the fixed-width binary usages BINARY- "
-            + "CHAR, BINARY-SHORT, BINARY-LONG and BINARY-DOUBLE, are not in ANSI X3.23-1985, whose USAGE clause names "
-            + "BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL only (§1985:VI.5.14.2), so there is no 1985 "
-            + "rule to cite (the phrases begin in COBOL-2002).");
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageNoSignPhraseScope = new(
         "COBOL1565", "usage-no-sign-phrase-scope", DiagnosticSeverity.Error,
         "ISO §2023:13.18.60.2 general format: the WITH NO SIGN phrase is printed only on the PACKED-DECIMAL line of the "
@@ -2324,9 +2321,7 @@ public static class DiagnosticCatalog
         + "alone: \"If the WITH NO SIGN phrase is specified the representation of the data item in the storage of "
         + "the computer reserves no storage for representing any sign value.\"",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR11",
-        No1985Rule: "The WITH NO SIGN phrase of the USAGE clause is not in ANSI X3.23-1985, whose USAGE clause names BINARY, "
-            + "COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL with no sign phrase (§1985:VI.5.14.2), so there is no "
-            + "1985 rule about the usages it may follow (the phrase begins in COBOL-2023).");
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageEndiannessPhraseScope = new(
         "COBOL1716", "usage-endianness-phrase-scope", DiagnosticSeverity.Error,
         "ISO §2023:13.18.60.2 general format: the endianness-phrase is written only with the standard floating-point "
@@ -2338,7 +2333,7 @@ public static class DiagnosticCatalog
         + "-EXTENDED) are outside both — GR13/GR21 leave their representation to the implementor, and WiseOwl COBOL "
         + "pins them big-endian (Annex A.1 item 48).",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR19c-d",
-        No1985Rule: No1985Binary);
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageEncodingPhraseScope = new(
         "COBOL1717", "usage-encoding-phrase-scope", DiagnosticSeverity.Error,
         "ISO §2023:13.18.60.2 general format: the encoding-phrase is written only with the standard DECIMAL "
@@ -2348,7 +2343,7 @@ public static class DiagnosticCatalog
         + "described with any standard decimal floating-point usage is the binary encoding as specified in "
         + "ISO/IEC 60559:2020, 3.5.\"",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR20",
-        No1985Rule: No1985Binary);
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageFloatFormatPhraseRepeated = new(
         "COBOL1718", "usage-float-format-phrase-repeated", DiagnosticSeverity.Error,
         "ISO §2023:5.2.6.4, Choice indicators: \"When enclosed by brackets, zero or more of the alternatives "
