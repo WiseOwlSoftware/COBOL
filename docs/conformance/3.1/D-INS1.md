@@ -1,5 +1,6 @@
 - **D-INS1 — an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter (§2023:14.9.22.4 GR13,
-  Annex A.2 item 21 d)).** `cite.py --check 14.9.22.4 "If identifier-1, identifier-3, or identifier-4 occupies the same
+  §2014:14.9.21.3 GR13,
+  Annex A.2 item 21 d) in both editions).** `cite.py --check 14.9.22.4 "If identifier-1, identifier-3, or identifier-4 occupies the same
   storage area as identifier-2, the result of the execution of this statement is undefined"` → OK 13); `cite.py --check
   A.2 "occupies the same storage area as the TALLYING identifier"` → OK 21) d). **Determination:** the operands of
   one TALLYING phrase list are taken in source order, and each operand's count is computed from the state of the
