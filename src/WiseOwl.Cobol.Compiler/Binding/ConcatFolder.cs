@@ -173,8 +173,9 @@ internal static class ConcatFolder
         if (k.Category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean))
         {
             report?.Error(DiagnosticCatalog.AllLiteralClass, $"'ALL {word}': constant-name {word} is a numeric literal "
-                + "— the literal-1 of an ALL figurative shall be an alphanumeric, boolean, or national literal (ISO "
-                + "§2023:8.3.3.6.3 SR2; §2023:13.10.3 SR2)");
+                + "— the literal-1 of an ALL figurative shall be an alphanumeric, boolean, or national literal ("
+                + $"{report!.Edition.CiteRuleFrom2002("§2002:8.3.1.2.5.2 SR2", "§2023:8.3.3.6.3 SR2", y2014: "§2014:8.3.1.2.5.2 SR2")}; "
+                + $"{report!.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})");
             return new Folded(PicCategory.Alphanumeric, k.Text);
         }
         if (CobolLiteral.IsZeroLength(k.RawText)) ReportZeroLength(Spelling(fig), report);
@@ -388,14 +389,17 @@ internal static class ConcatFolder
             {
                 report?.Error(DiagnosticCatalog.ConcatSymbolicCharacterInSpecialNames, $"'{word}' is a "
                     + "symbolic-character figurative constant; a SPECIAL-NAMES literal-1 … literal-6 or literal-9 shall "
-                    + "specify none, as a concatenation-expression operand included (ISO §2023:12.3.7.3 SR11)");
+                    + "specify none, as a concatenation-expression operand included ("
+                    + $"{report!.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR11", "§2023:12.3.7.3 SR11", y2014: "§2014:12.3.6.2 SR11")})");
                 return Term.Refusal(word);
             }
             if (env.SymbolicOf(op.cobolWord()) is { } sym) return Term.Symbolic(sym.Value, sym.National, word);
         }
         report?.Error(DiagnosticCatalog.ConcatOperandNotLiteral, $"'{word}' is not a literal — a concatenation-expression "
             + "operand is a literal or a figurative constant, and the only words that stand for one are a constant-name "
-            + "(ISO §2023:13.10.3 SR2) and a symbolic-character (§2023:12.3.7.4 GR11) — ISO §2023:8.8.3.1");
+            + $"({report!.Edition.CiteRuleFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")}) and a symbolic-character "
+            + $"({report!.Edition.CiteFrom2002("§2002:12.2.6.3 GR11", "§2023:12.3.7.4 GR11", y2014: "§2014:12.3.6.3 GR11")}) — "
+            + $"{report!.Edition.CiteRuleFrom2002("§2002:8.8.3.1", "§2023:8.8.3.1", y2014: "§2014:8.8.3.1")}");
         return Term.Refusal(word);
     }
 
