@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.12-p3",
+ "rule-digest": "8c61ca610e67",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Messaging/MessagingProtocol.cs#End; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate",
+ "test-ref": "unit:MessagingPeerTests.ARunUnitThatEndsWithAnActiveMessageAnswersItWithTheTerminationException; unit:MessagingProtocolTests.AServerEndingWithAnActiveMessageRepliesTheTerminationExceptionAndSpacesAndUnpublishes",
+ "editions": "2023",
+ "notes": "§2023:14.6.12: an abnormal end answers each active message with EC-MCS-ABNORMAL-TERMINATION and spaces of the RECEIVE item's size (theory row abnormal=true). That an abnormal end of a run unit passes \"abnormal\" (RunUnit.cs, Messaging.End) is shown by reading the code, not by a test."
+}

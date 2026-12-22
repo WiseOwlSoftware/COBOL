@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1133_recursive_container_file_section
-*> rules: [GR-14.6.2.3.2-3, GR-14.6.2.3.2-L2.3]
-*> accept: [2002]
+*> rules: [GR-14.6.2.3.2-3, GR-14.6.2.3.2-L2.3, GR-14.6.2.3.2-p3]
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
       *> kb/Work PB1133 - A RECURSIVE PROGRAM THAT CONTAINS PROGRAMS MAY DECLARE A FILE SECTION.

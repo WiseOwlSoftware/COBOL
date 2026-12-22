@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: doc_a1_17_call_other_effects
-*> rules: [DOC-A.1-17]
+*> rules: [DOC-A.1-17, GR-14.6.13.1.6-T13.25, GR-14.6.13.1.1-p3]
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free

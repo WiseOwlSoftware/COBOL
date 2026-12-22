@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3338_ec_flow_apply_commit_under_sort
-*> rules: [GR-12.4.6.3.4-4, GR-12.4.6.3.4-5]
+*> rules: [GR-12.4.6.3.4-4, GR-12.4.6.3.4-5, GR-14.6.13.1.6-T13.31]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
