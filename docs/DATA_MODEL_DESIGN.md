@@ -1224,8 +1224,8 @@ parsed-mask value type `CobolEdit.FloatMask` (parsed per call from the picture l
 carries — no per-item static field; the parse is a few dozen characters and the image store dominates) and the
 entry points `FormatFloatStore(value, picture, mode, …)` (an Int128+scale, a `CobolDec` or a `double` sender — the
 UNCHECKED store; the caller names the landing: a MOVE passes TRUNCATION, the no-phrase arithmetic store the
-receiver's own §2023:14.7.4.3 mode), `TryFormatFloat(…, out image, mode)` (the CHECKED arithmetic store — false on either
-divergence and on a PROHIBITED-inexact significand, §2023:14.7.4.3 GR7),
+receiver's own §2023:14.7.4.3 mode), `TryFormatFloat(…, out image, mode, underflowIsSizeError, …)` (the CHECKED arithmetic store — false on
+overflow, on underflow where the edition makes it a size error (`FloatUnderflow`, the lowering's one statement of that rule), and on a PROHIBITED-inexact significand, §2023:14.7.4.3 GR7),
 `DeEditFloat(image, picture, …, blankWhenZero) → CobolDec` (an all-spaces image of a BLANK WHEN ZERO item is zero,
 §2023:13.18.8.4 GR3; under EC-DATA-INCOMPATIBLE checking the de-edited value is re-rendered through `FormatFloatCore` with the
 item's BLANK WHEN ZERO and must reproduce the image — the fixed-point `DeEdit`'s round trip, so an un-normalized
