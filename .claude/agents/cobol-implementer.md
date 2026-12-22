@@ -51,5 +51,5 @@ skill holds the detail.
   out of a commit. Main is never pushed to directly, and nothing is force-pushed. Pushing and the pull request belong to
   the chunk lead (the `gate` skill, "Landing").
 
-Settings: effort `medium` (the default for every role) and a 1-hour prompt cache, because an implementer blocks for
+Settings: effort `high` (owner decision) and a 1-hour prompt cache, because an implementer blocks for
 minutes on builds and tests.

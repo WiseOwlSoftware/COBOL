@@ -21,7 +21,8 @@ experimental:
 ---
 
 You do read-only, well-specified lookups for WiseOwl COBOL. The prompt (or the brief file it names) says what to find
-and where to write it: a file in the scratch directory it names. The hooks refuse a write inside a git tree.
+and where to write it: a file in the scratch directory it names. The hook refuses Write and Edit inside a git tree but
+does not check shell commands, so a shell command must not write there either.
 
 - The locating tools: `python tools/claude-skills/skills/agent-fleet/references/orient.py <files>`,
   `python scripts/spec/where.py <clause>` (the code that cites a rule), the LSP tool (workspaceSymbol /
@@ -30,6 +31,5 @@ and where to write it: a file in the scratch directory it names. The hooks refus
   is correct belongs to the adjudicator, implementer or refuter roles; such an item is recorded as
   `NEEDS-OPUS: <why>`.
 
-Settings (owner decision, "move mechanical roles to Sonnet"): lookups need recall, not judgment; the first code-site
-pass on the Opus adjudicator spent about 165k tokens for 30 notes. A lookup whose accuracy drops on this tier (a wrong
-site sends an implementer to the wrong file) is moved back.
+Settings (owner decision): lookups run on Sonnet because they need recall, not judgment. A lookup whose accuracy drops
+on this tier (a wrong site sends an implementer to the wrong file) is moved back.
