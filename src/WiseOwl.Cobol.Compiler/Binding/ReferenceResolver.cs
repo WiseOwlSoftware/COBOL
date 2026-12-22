@@ -874,8 +874,9 @@ public sealed class ReferenceResolver
         var written = ReadWritten(dref);
         // The nearest declaring element's reached registers, or the nearest register at all when the qualifiers reach none, so the
         // qualifier fault is stated about it (the one choice, shared with the data division's clause operands).
-        if (_data.Symbols.NearestCapacityRegister(tables, name, written.Qualifiers) is not var (table, reached)
-            || table.OccursSpec?.CapacityRegister is not { } reg) return null;
+        if (_data.Symbols.NearestCapacityRegister(tables, name, written.Qualifiers) is not { } nearest
+            || nearest.Table.OccursSpec?.CapacityRegister is not { } reg) return null;
+        var (table, reached) = nearest;
         var place = CapacityRegisterPlaceOf(table);
         var fault =
               written.SubscriptGroup is not null                     ? CapacityRefFault.Subscripted
