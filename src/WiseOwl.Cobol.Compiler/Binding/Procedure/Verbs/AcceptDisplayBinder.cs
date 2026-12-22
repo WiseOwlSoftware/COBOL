@@ -302,11 +302,13 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
                 Core.FunctionCallContext fc => () => host.Intrinsic.IntrinsicOperand(fc),
                 // §2023:14.9.11.3 SR1's operand-1 is an identifier: §2023:8.4.3.1.2 Format 4 too.
                 Core.InlineMethodInvocationContext imi => () => host.Oo.OoInlineInvocationOperand(imi),
+                // Formats 6 and 9 too: identifiers of class object and pointer, which the operand-class gate below refuses.
+                Core.ClassObjectOrPointerIdentifierContext id => () => host.AddressId.ClassObjectOrPointerOperand(id, "DISPLAY"),
                 _ => null,
             };
             if (bind is null) continue;
             var op = order.Operand(bind);
-            string text = child.GetText();
+            string text = child is Core.ClassObjectOrPointerIdentifierContext classed ? WrittenSource.Of(classed) : child.GetText();
             // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts (kb/Work R16 — this compiled
             // clean and aborted at run time before).
             if (child is Core.DataReferenceContext && host.Expr.ScreenIndexNameOperand(op, text, "DISPLAY"))

@@ -354,15 +354,17 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// REDEFINES, one diagnostic (kb/Work PB7390).</para></summary>
     private static string? Sr12Sr14Violation(DataItem subject, DataItem target, EditionInfo edition)
     {
+        // Class message-tag is COBOL-2023's; the 2002 and 2014 rules name the other two classes.
+        string classes = edition.CiteFrom2002("object or pointer", "object, message-tag, or pointer", y2014: "object or pointer");
         if (PointerObjectClass(subject))
             return $"'{subject.DisplayNameOrMember}' is the subject of a REDEFINES entry but is of "
-                + $"class object, message-tag, or pointer ({edition.CiteRule("§2023:13.18.44.3 SR12", "§2023:13.18.44.3 SR12", y2002: "§2002:13.16.42.2 SR13", y2014: "§2014:13.18.44.2 SR12")})";
+                + $"class {classes} ({edition.CiteRule("§2023:13.18.44.3 SR12", "§2023:13.18.44.3 SR12", y2002: "§2002:13.16.42.2 SR13", y2014: "§2014:13.18.44.2 SR12")})";
         if (StrongTypeModel.IsStrongGroup(subject))
             return $"'{subject.DisplayNameOrMember}' is the subject of a REDEFINES entry but is a "
                 + $"strongly-typed group item ({edition.CiteRule("§2023:13.18.44.3 SR12", "§2023:13.18.44.3 SR12", y2002: "§2002:13.16.42.2 SR13", y2014: "§2014:13.18.44.2 SR12")})";
         if (PointerObjectClass(target))
             return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is of class "
-                + $"object, message-tag, or pointer ({edition.CiteRule("§2023:13.18.44.3 SR14", "§2023:13.18.44.3 SR14", y2002: "§2002:13.16.42.2 SR14", y2014: "§2014:13.18.44.2 SR14")})";
+                + $"{classes} ({edition.CiteRule("§2023:13.18.44.3 SR14", "§2023:13.18.44.3 SR14", y2002: "§2002:13.16.42.2 SR14", y2014: "§2014:13.18.44.2 SR14")})";
         if (!ReferenceEquals(StrongTypeModel.StrongRoot(subject), StrongTypeModel.StrongRoot(target)))
             return null;   // redefined from outside its strong subtree: §2023:13.18.57.3 SR4's (COBOL5991), above
         if (StrongTypeModel.IsStrongGroup(target))

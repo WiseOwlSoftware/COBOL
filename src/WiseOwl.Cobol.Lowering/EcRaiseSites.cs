@@ -376,7 +376,7 @@ internal sealed partial class EcEmitter
     /// the equivalent of the execution of a CONTINUE statement." A declarative may PERFORM a LOCAL declarative or any other procedure (§2023:14.9.49.3 SR4), so a RESUME that SR2 let through statically can still be executed while a
     /// GLOBAL declarative is active, and it must then fall through. The "scope of execution of a global declarative" is exactly §2023:14.9.18.4 GR6's
     /// "within the range of a declarative procedure whose USE statement contains the GLOBAL phrase", so the ONE test is <see cref="TerminationNodes.InGlobalDeclarativeRange"/> (the
-    /// per-program-instance <c>__useActive[global ids]</c>); a unit declaring no GLOBAL declarative emits the unconditional unwind. The RESUME was EXECUTED even when it continues, so the declaratives of THIS program that
+    /// <c>__useActive[global ids]</c> of the program instance, or of the method's activation); a unit declaring no GLOBAL declarative emits the unconditional unwind. The RESUME was EXECUTED even when it continues, so the declaratives of THIS program that
     /// are open have not completed normally (§2023:14.6.13.1.2 1: "a RESUME … that is specified in this … program is executed"): the no-op arm marks their activation records, and the declarative
     /// falls off its end as <see cref="DispatchResult.NotNormal"/>.</para></summary>
     public Lowered EmitResume(BoundResume r)
@@ -390,11 +390,10 @@ internal sealed partial class EcEmitter
         // (X3.23-1985 USE FOR DEBUGGING general rules 5 d and 6 c).
         ImmutableArray<EmitStmt> Unwind() =>
             [.. dispatch.OwedBeforeTransferNodes(), Note(b.Throw(b.New(RuntimeRefs.ResumeSignal.New, b.Constant(IntT, r.TargetPc))), why)];
-        if (ctx.Tree is not { } tree || TerminationNodes.InGlobalDeclarativeRange(b, tree, ctx.Element) is not { } inGlobalRange)
+        if (ctx.Tree is not { } tree || TerminationNodes.InGlobalDeclarativeRange(b, tree, dispatch, ctx.Element) is not { } inGlobalRange)
             return Lowered.Transfer(Unwind());
         return Lowered.Through([b.If(b.Unary(UnaryOp.Not, inGlobalRange), b.Block(Unwind()),
-            b.Block(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.MarkDeclarativesNotNormal, null, b.Convert(b.Load(b.FieldAt(b.Load(b.ThisAt(tree.Self)),
-                new FieldRef(tree.Self, DispatchState.UseActiveField, new ArrayType(BoolT), false))), ObjectT, ConversionKind.Reference, isImplicit: false))),
+            b.Block(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.MarkDeclarativesNotNormal, null, b.Convert(dispatch.UseGuards(b, tree.Self), ObjectT, ConversionKind.Reference, isImplicit: false))),
                 "GR1: within a global declarative's scope of execution RESUME ≡ CONTINUE — executed, so not normal completion (§2023:14.6.13.1.2 GR1)")))]);
     }
 

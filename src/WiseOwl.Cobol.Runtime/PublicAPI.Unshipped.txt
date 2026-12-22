@@ -1731,6 +1731,7 @@ static WiseOwl.Cobol.Runtime.CobolNum.IsNegative(long value) -> bool
 static WiseOwl.Cobol.Runtime.CobolNum.IsNegative(ulong value) -> bool
 static WiseOwl.Cobol.Runtime.CobolNum.NestedQuotientScale(int receiverScale, int precision) -> int
 static WiseOwl.Cobol.Runtime.CobolNum.ParseDeviceDecimal(string! window, in WiseOwl.Cobol.Runtime.NumProfile receiver, bool commaMode) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolNum.ParseImageSelector(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(System.Int128 unscaled, int scale) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(WiseOwl.Cobol.Runtime.CobolDec value) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(double value) -> System.Int128

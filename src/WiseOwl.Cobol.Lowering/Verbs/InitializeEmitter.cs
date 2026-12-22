@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// a shape it builds nothing for refused by <see cref="UnbuiltPlaceException"/>), a <see cref="For"/> per OCCURS dimension and an if / else-if chain per per-occurrence select. The implicit MOVE
 /// is the MOVE family's (<see cref="MoveEmitter.Emit"/>).
 /// </summary>
-internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, DebugTriggerEmitter debug, DispatchState dispatch) : IInitializeActionVisitor<ImmutableArray<EmitStmt>>
+internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, DebugTriggerEmitter debug, DispatchState dispatch, PtrEmitter ptr) : IInitializeActionVisitor<ImmutableArray<EmitStmt>>
 {
     private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -98,7 +98,12 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // pointer family (§2023:14.9.39 Format 7), OoEmitter's Format-5 cast-and-copy for an object-reference
         // receiver (§2023:14.9.39.4 GR9, "reference copy"). §2023:14.9.20.3 SR3 has already refused literal-1 and SR4
         // the category mismatch, so the pair is a valid SET by the time it reaches here.
-        var source = Places.Read(s.Source);
+        var source = s.Source switch
+        {
+            BoundFieldOperand field => Places.Read(field.Place),
+            BoundAddressOperand address => ptr.AddressOperand(address),
+            var other => throw new InvalidOperationException($"internal: an implicit SET takes a data item or an address-identifier, not {other.GetType().Name}"),
+        };
         if (s.Target.Item.Pic is { Category: PicCategory.ObjectReference })
         {
             var to = CarrierTypes.Of(s.Target.Item.Carrier);

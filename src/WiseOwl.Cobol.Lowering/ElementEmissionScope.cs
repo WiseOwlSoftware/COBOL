@@ -46,8 +46,8 @@ internal enum EmittedElementKind
 /// PERFORM.</param>
 /// <param name="UnitHasResume">The element contains a RESUME statement, so a PERFORM that enters a declarative needs its
 /// §2023:14.9.33.4 GR2b landing; an element without RESUME emits byte-identical PERFORMs.</param>
-/// <param name="GlobalDeclIds">The <c>__useActive</c> ids of the element's <c>USE … GLOBAL</c> declaratives; empty for a
-/// method, which is contained in no source element with a procedure division (§2023:14.2.2 SR12/SR13).</param>
+/// <param name="GlobalDeclIds">The <c>__useActive</c> ids of the element's <c>USE … GLOBAL</c> declaratives, a method's
+/// own included (§2023:14.2.2 SR10 admits declaratives in a method definition).</param>
 /// <param name="DispatchName">The dispatch-method name the statement emitters call for a bounded range: <c>__Dispatch</c> for a
 /// program's instance method, <c>__MDispatch</c> in a method body, whose dispatcher is a local function of the method (OO
 /// deep-dive D3/D6).</param>
@@ -143,7 +143,7 @@ internal sealed record ElementEmissionScope(
             UnitHasResume = bound.Ec?.HasResume ?? false,
             // §2023:14.9.18.4 GR6: the GLOBAL declaratives' __useActive slots, so a GOBACK can ask at run time
             // whether it is executing within one's RANGE.
-            GlobalDeclIds = bound.Declaratives is { } gds ? [.. Enumerable.Range(0, gds.Count).Where(i => gds[i].Global)] : [],
+            GlobalDeclIds = GlobalIds(bound.Declaratives ?? []),
             // A debugging section compiled under WITH DEBUGGING MODE activates the DEBUG-ITEM registers (DebugSubRegisters) even
             // when none of its operands is a trigger (USE FOR DEBUGGING ON DEBUG-ITEM, kb/Work PB7367), and its body reads them.
             DebugActive = bound.DebugSubjects is { Count: > 0 } || bound.DebugTargets is { Count: > 0 } || bound.DebugSubRegisters is { Count: > 0 },
@@ -208,7 +208,7 @@ internal sealed record ElementEmissionScope(
         var method = half with
         {
             Kind = EmittedElementKind.Method,
-            GlobalDeclIds = [],
+            GlobalDeclIds = GlobalIds(decls),
             DispatchName = MethodDispatch,
             Propagation = AutomaticPropagation.Of(m.Checking.AutomaticPropagation, inMethod: true),
             PdRaisingObjectCsTypes = EcState.RaisingObjectCsTypes(m.Binding!.RaisingObjects),
@@ -225,21 +225,10 @@ internal sealed record ElementEmissionScope(
         };
     }
 
-    /// <summary>ISO §2023:14.9.18.4 GR6's run-time question, rendered — "is one of THIS program's GLOBAL declarative
-    /// procedures currently activated and not yet returned", i.e. is the executing statement within its RANGE —
-    /// or null when the element declares no GLOBAL declarative and the test can never be true.
-    /// <para>⛔ IT IS THE SAME ARRAY §2023:14.9.49.4 GR2's re-entrancy guard uses, and that is the point:
-    /// "within the range of a declarative procedure" is a DYNAMIC relation — a declarative may PERFORM
-    /// arbitrary procedures — so no bind-time "is this paragraph inside a declarative" test can answer it, and
-    /// <c>__RunUse</c> already maintains exactly the activated-and-not-yet-returned flag the rule asks for.
-    /// "Specified in the same program as the GOBACK statement" comes free: the array is per program instance,
-    /// and a container's GLOBAL declarative selected on behalf of a contained program (GR4 b)) runs in the
-    /// CONTAINER's instance.</para>
-    /// <para>It is the ONE test of "within a global declarative's range" for BOTH rules that ask it: §2023:14.9.18.4 GR6's
-    /// EC-FLOW-GLOBAL-GOBACK (<c>CallEmitter.EmitGoback</c>) and §2023:14.9.33.4 GR1's RESUME-is-CONTINUE
-    /// (<c>EcEmitter.EmitResume</c>).</para></summary>
-    public string? InGlobalDeclarativeRangeTest =>
-        GlobalDeclIds.Count == 0 ? null : string.Join(" || ", GlobalDeclIds.Select(i => $"{DispatchState.UseActiveField}[{i}]"));
+    /// <summary>The ids of the GLOBAL ones among an element's <paramref name="declaratives"/>, in the numbering of its USE re-entrancy guards
+    /// (<see cref="TerminationNodes.InGlobalDeclarativeRange"/>).</summary>
+    private static IReadOnlyList<int> GlobalIds(IReadOnlyList<BoundDeclarative> declaratives) =>
+        [.. Enumerable.Range(0, declaratives.Count).Where(i => declaratives[i].Global)];
 
     /// <summary>⛔ THE AREA A WHOLE FORMAL OF THIS SOURCE ELEMENT OCCUPIES, when <paramref name="p"/> is one (ISO §2023:14.2.3
     /// GR8): where a forward of it BY REFERENCE finds its argument's area, so an area formal of the next activation is laid over the same

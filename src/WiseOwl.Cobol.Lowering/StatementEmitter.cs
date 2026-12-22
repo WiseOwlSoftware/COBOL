@@ -345,16 +345,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundAllocate n) => Lowered.Through(_ptr.EmitAllocate(n));                     // ALLOCATE §2023:14.9.3
     public Lowered Visit(BoundFree n) => Lowered.Through(_ptr.EmitFree(n));                             // FREE §2023:14.9.15
 
-    public Lowered Visit(BoundMethodReturn n)
-    {
-        // method GOBACK/EXIT METHOD (D8). GR1b (§2023:14.9.18.4): the RAISING stages BEFORE the throw; the entry's
-        // catch(MethodReturn) still delivers the RETURNING local + copy-outs, so the INVOKE-site pickup sees the
-        // exception only AFTER the result — the result-before-exception ordering for free (D-EO6).
-        ImmutableArray<EmitStmt> staging = n.Raising is { } mrr ? [_call.RaisingStage(mrr)] : [];
-        var b = _ctx.NodeBuilder;
-        using var family = b.Family(Tree.EmitFamily.Termination);
-        return Lowered.Transfer([.. staging, .. _dispatchState.ReturnToActivatorNodes(b, "terminate the METHOD only — at the method entry (ISO §2023:14.9.18.4 GR4)", inMethod: true)]);
-    }
+    public Lowered Visit(BoundMethodReturn n) => Lowered.Transfer(_call.EmitMethodReturn(n));   // EXIT METHOD, a method's GOBACK
 
     // ── Exception-condition model (ISO §2023:7.3.25 / §2023:14.9.29 / §2023:14.9.33 / §2023:14.9.39) ─────────────────────────────
     public Lowered Visit(BoundRaiseObject n) => _ecEmit.EmitRaiseObject(n);   // EC-OO (§2023:14.9.29; §2023:14.6.13.1.5)

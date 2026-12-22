@@ -175,6 +175,7 @@ TOTAL= 47
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL0844](../../../../reference/diagnostics/cobol0844/) (error): An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric.
 - [COBOL1675](../../../../reference/diagnostics/cobol1675/) (error): An arithmetic statement's resultant identifier is not of a category its syntax rule admits.
 - [COBOL1689](../../../../reference/diagnostics/cobol1689/) (error): An arithmetic statement's operand does not fit the format its phrases select.
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
@@ -184,7 +185,7 @@ TOTAL= 47
 ## Proven by
 
 <!-- generated:proven-by -->
-10 conformance-suite test(s) name a rule of this entry in their header:
+11 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.2-ADD/pb6096-add-corr-two-receivers`
 - `conformance-suite/cases/14.9.2-ADD/pb6113-add-no-receiver`
@@ -196,4 +197,5 @@ TOTAL= 47
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb5814_add_corresponding_subscript_once_85`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_operand_kinds_85`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_size_error_forms_85`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb8105-add-operand-literal-85`
 <!-- /generated:proven-by -->

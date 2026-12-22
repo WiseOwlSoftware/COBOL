@@ -118,7 +118,8 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// <summary>Emit <c>GO TO … DEPENDING ON sel</c> (ISO §2023:14.9.17 Format 2; GR2): a 1-based selector picks a pc; an out-of-range value transfers nowhere and falls through to the
     /// next statement. The selector "shall reference a numeric elementary data item that is an integer" (§2023:14.9.17.3 SR1) and is read through the ONE integer landing, so a P-scaled or
     /// unsigned-wide item selects by VALUE, and narrowed through the SATURATING <c>CobolNum.Position32</c>, so a value past <c>int</c> stays outside 1..n and falls through (a plain cast
-    /// would wrap 4294967297 to 1 and go to procedure-name-1). X3.23-1985 USE FOR DEBUGGING (VCR 7.17): an in-range transfer is DEBUG-CONTENTS SPACES, DEBUG-LINE the statement's own line.
+    /// would wrap 4294967297 to 1 and go to procedure-name-1). Content that is not numeric transfers nowhere either when checking for EC-DATA-INCOMPATIBLE is off, whatever digits it holds
+    /// (<see cref="SendingRef.GoToSelector"/>; D-INCOMPATIBLE-FIXED for 1985). X3.23-1985 USE FOR DEBUGGING (VCR 7.17): an in-range transfer is DEBUG-CONTENTS SPACES, DEBUG-LINE the statement's own line.
     /// <para>The in-range arm is the transfer, and its jump is the dispatcher-transfer idiom, not a <c>break</c>: the statement's own selector switch is a breakable, so a break would leave
     /// the SELECTOR and the transfer would be silently discarded. The after-statement debugging sections of the statements enclosing this one run on that arm only (the fall-through arm
     /// reaches their ordinary fires; X3.23-1985 general rules 5 d and 6 c; <see cref="DebugTriggerEmitter.LandBeforeTransfer"/>).</para></summary>
@@ -128,7 +129,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         using var family = b.Family(EmitFamily.AlterAndGoToDepending);
         int id = ctx.Names.Ordinal(NameSequence.Depending);
         var selector = b.NewLocal(NameStems.DependingSelector.At(id), Int);
-        var declare = b.LocalDecl(selector, NumericRenderer.HostInt32Node(num.AsNum(d.Selector, ReceiverContext.None)));
+        var declare = b.LocalDecl(selector, NumericRenderer.HostInt32Node(num.AsNum(d.Selector, ReceiverContext.None, SendingRef.GoToSelector)));
         var sections = ImmutableArray.CreateBuilder<SwitchSection>();
         for (int k = 0; k < d.Targets.Count; k++)
             sections.Add(b.Section([k + 1], b.Block([.. Cause("Transfer", d.SourceLine), dispatch.SetPcNode(d.Targets[k])])));   // this section's break is the SELECTOR switch's own

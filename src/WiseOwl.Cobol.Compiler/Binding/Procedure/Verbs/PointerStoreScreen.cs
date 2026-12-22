@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
@@ -95,14 +96,7 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
                 // an unrestricted program-pointer is associated with no program-prototype (§2023:14.8.2.3.2 says the same in
                 // the argument-passing direction). A prototype name the unit's tables do not hold was refused where it was
                 // declared, and raises no second fault here (PrototypeSignatures.Differ).
-                string? targetProto = receiver.Pic.RestrictedPrototypeName, senderProto = sender.Pic?.RestrictedPrototypeName;
-                return PrototypeSignatures.ProgramPointerStore(PrototypeSignatures.ProgramPointerRegime.Set,
-                        targetProto, ctx.Symbols.Prototypes.ProgramSignatureOf(receiver), senderProto, ctx.Symbols.Prototypes.ProgramSignatureOf(sender))
-                    is PrototypeSignatures.ProgramPointerStoreFault.None
-                    ? null
-                    : $"the receiving program-pointer is restricted to program-prototype '{targetProto}' and the sender "
-                      + $"{(senderProto is null ? "is unrestricted" : $"to '{senderProto}'")}, so the associated "
-                      + "program-prototypes do not have the same signature (ISO §2023:14.9.39.3 SR22; §2023:13.18.60.4 GR25)";
+                return ProgramPointerAssignmentReason(receiver, sender.Pic?.RestrictedPrototypeName, ctx.Symbols.Prototypes.ProgramSignatureOf(sender));
             case PicCategory.FunctionPointer:
                 string? rp = receiver.Pic.RestrictedPrototypeName, sp = sender.Pic?.RestrictedPrototypeName;
                 return !PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(receiver), ctx.Symbols.Prototypes.FunctionSignatureOf(sender)) ? null
@@ -114,6 +108,31 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
                 return null;
         }
     }
+
+    /// <summary>SR22 over a program-pointer <paramref name="receiver"/> and a sender known by its restriction: a program-pointer
+    /// item's TO phrase, or the program-prototype a program-address-identifier names (§2023:8.4.3.13.4 GR3).</summary>
+    private string? ProgramPointerAssignmentReason(DataItem receiver, string? senderProto, CalleeSignature? senderSignature)
+    {
+        string? targetProto = receiver.Pic?.RestrictedPrototypeName;
+        return PrototypeSignatures.ProgramPointerStore(PrototypeSignatures.ProgramPointerRegime.Set,
+                targetProto, ctx.Symbols.Prototypes.ProgramSignatureOf(receiver), senderProto, senderSignature)
+            is PrototypeSignatures.ProgramPointerStoreFault.None
+            ? null
+            : $"the receiving program-pointer is restricted to program-prototype '{targetProto}' and the sender "
+              + $"{(senderProto is null ? "is unrestricted" : $"to '{senderProto}'")}, so the associated "
+              + "program-prototypes do not have the same signature (ISO §2023:14.9.39.3 SR22; §2023:13.18.60.4 GR25)";
+    }
+
+    /// <summary>The sender of an implicit SET as a message names it: a data item, or an address-identifier.</summary>
+    internal static string SenderText(BoundOperand sender) => sender switch
+    {
+        BoundFieldOperand field => $"'{field.Place.Item.DisplayName}'",
+        BoundAddressOperand { Data: { } data } => $"ADDRESS OF '{data.Item.DisplayName}'",
+        BoundAddressOperand { Program: { Prototype: { } prototype } } => $"ADDRESS OF PROGRAM {prototype}",
+        BoundAddressOperand { Program: { NamePlace: { } name } } => $"ADDRESS OF PROGRAM '{name.Item.DisplayName}'",
+        BoundAddressOperand { Program: { NameLiteral: { } literal } } => $"ADDRESS OF PROGRAM \"{literal}\"",
+        _ => throw new InvalidOperationException($"internal: {sender.GetType().Name} is no sender of an implicit SET"),
+    };
 
     /// <summary>⛔ THE §2023:14.9.39.3 VERDICT FOR A STORE THAT IS AN IMPLICIT SET, NOT A WRITTEN ONE — INITIALIZE …
     /// REPLACING <c>{DATA|PROGRAM|FUNCTION}-POINTER | OBJECT-REFERENCE</c> DATA BY identifier-2.
@@ -131,18 +150,25 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
     /// INITIALIZE operand the user wrote and is otherwise unfindable.
     /// A NULL sender never reaches here (it is a <c>BoundPredefinedNull</c>, not a place). True when the store is valid;
     /// otherwise the error is reported and false returned.</summary>
-    internal bool ScreenImplicitSet(Place receiver, Place sender, string statement)
+    internal bool ScreenImplicitSet(Place receiver, BoundOperand sender, string statement)
     {
         string recvName = receiver.Item.DisplayName;
-        string sendName = sender.Item.DisplayName;
-        string implicitSet = $"{statement} — the implicit SET '{recvName}' TO '{sendName}' ({ctx.Edition.Edition.CiteRule("§2023:14.9.20.4 GR4", "§2023:14.9.20.4 GR4", y2002: "§2002:14.8.19.3 GR4", y2014: "§2014:14.9.19.3 GR4")})";
+        var address = sender as BoundAddressOperand;
+        var item = (sender as BoundFieldOperand)?.Place.Item;
+        // An address-identifier of another category than the receiver's was refused at the phrase (SR4's category agreement).
+        if (address is not null && address.Category != receiver.Item.Pic?.Category) return false;
+        string implicitSet = $"{statement} — the implicit SET '{recvName}' TO {SenderText(sender)} ({ctx.Edition.Edition.CiteRule("§2023:14.9.20.4 GR4", "§2023:14.9.20.4 GR4", y2002: "§2002:14.8.19.3 GR4", y2014: "§2014:14.9.19.3 GR4")})";
         if (receiver.Item.Pic?.Category is PicCategory.Pointer)
             return ScreenPointerReceiverRestriction(receiver, recvName,
-                StrongTypeModel.PointerRestriction(sender.Item), sendName, addressSender: false, implicitSet);
+                address?.Data is { } data ? StrongTypeModel.AddressOfRestriction(data.Item) : StrongTypeModel.PointerRestriction(item!),
+                (address?.Data?.Item ?? item!).DisplayName, addressSender: address is not null, implicitSet);
         if (receiver.Item.Pic is { Category: PicCategory.ObjectReference } rpic
-            && sender.Item.Pic is { Category: PicCategory.ObjectReference } spic)
+            && item?.Pic is { Category: PicCategory.ObjectReference } spic)
             return host.Oo.ScreenObjectRefAssignment(spic, rpic, implicitSet);
-        if (PointerAssignmentReason(receiver.Item, sender.Item) is not { } why) return true;
+        string? fault = address?.Program is { } program
+            ? ProgramPointerAssignmentReason(receiver.Item, program.Prototype, ctx.Symbols.Prototypes.ProgramSignatureOf(program))
+            : PointerAssignmentReason(receiver.Item, item!);
+        if (fault is not { } why) return true;
         ctx.Edition.Error(DiagnosticCatalog.PrototypePointerSignature, $"{implicitSet}: {why}");
         return false;
     }
