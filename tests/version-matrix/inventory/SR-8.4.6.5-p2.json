@@ -3,7 +3,7 @@
  "rule-digest": "6a0e2b8d2b0c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs",
- "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism; conformance:cases/8.4.6.5-Scope-of-method-names/SR-8_4_6_5-p2; conformance:cases/11.3-CLASS-ID/SR-8_4_6-parameterized-class; conformance:cases/11.4-FACTORY/SR-8_4_6_5-p2-factory-instance",
+ "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism; conformance:cases/8.4.6.5-Scope-of-method-names/SR-8_4_6_5-p2; conformance:cases/8.4.6.5-Scope-of-method-names/SR-8_4_6-parameterized-class; conformance:cases/8.4.6.5-Scope-of-method-names/SR-8_4_6_5-p2-factory-instance",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.4.6.5: a second method of one name and signature in one half is refused, a subclass overrides with the superclass signature, and a factory and instance pair of one name is legal (determination D-FACTORY-INSTANCE-METHOD-NAMES, PB7659).",
  "restricts": "yes",

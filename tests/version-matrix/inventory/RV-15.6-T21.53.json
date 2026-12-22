@@ -4,6 +4,6 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IsNationalArgument",
  "test-ref": "conformance:cases/15.3-Arguments/pb124_alphabetic_class; conformance:cases/15.2-Types-of-functions/pb124_index_function; conformance:cases/15.39.3-Argument-rules/pb15_result_type_follows_argument; conformance:cases/15.59.4-Returned-value-rules/max_min_leftmost_tie; conformance:cases/15.59.4-Returned-value-rules/pb65_selection_alignment",
- "editions": "2023",
+ "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Alphabetic, alphanumeric, index, integer, national and numeric lists; the value is the greatest argument."
 }
