@@ -154,7 +154,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             ? ctx.Edition.Edition.Cite("", "ISO §2023:14.9.51.3 SR12", y2002: "ISO §2002:14.8.47.2 SR12", y2014: "ISO §2014:14.9.47.2 SR12")
             : ctx.Edition.Edition.Cite("", "ISO §2023:14.9.35.3 SR11", y2002: "ISO §2002:14.8.33.2 SR11", y2014: "ISO §2014:14.9.33.2 SR10");
         if (!ctx.Validation.ResolveFile(fileName, verb, out file!, statementRule: statementRule)) return false;
-        if (host.Move.BindFilePhraseRecord(rules, file, from) is not { } implicitRecord) return false;
+        if (host.Move.BindFilePhraseRecord(rules, file, from, out var sending) is not { } implicitRecord) return false;
+        ScreenFormatFromOperand(file, sending, verb);
         record = implicitRecord;
         return true;
     }
@@ -274,7 +275,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // The file's positioning is a property of the PROGRAM (any WRITE of it names ADVANCING), not of the history of the run.
         if (advancing is not null) file.WrittenWithAdvancing = true;
         var fromMove = bindFrom();
-        ScreenFormatFromOperand(file, fromMove, "WRITE");
+        ScreenFormatFromOperand(file, fromMove?.Source, "WRITE");
         int? writeEntry = NameFormatEntry(file, record, "WRITE");
         return new BoundWrite(file, record, fromMove,
             advancing, UnsupportedOrg(file, "WRITE"), atEop, notAtEop)
@@ -404,7 +405,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             rinvalid = keyedIo.KeyedInvalidPhrase(rw.conditionalPhrases());
         }
         var rewriteFrom = bindFrom();
-        ScreenFormatFromOperand(file, rewriteFrom, "REWRITE");
+        ScreenFormatFromOperand(file, rewriteFrom?.Source, "REWRITE");
         int? rewriteEntry = NameFormatEntry(file, record, "REWRITE");
         return new BoundRewrite(file, record, rewriteFrom,
             UnsupportedOrg(file, "REWRITE"))
@@ -415,10 +416,13 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
     /// specified in a record description entry associated with a file description entry in which a FORMAT clause is specified or in the data
     /// description entry of the identifier specified in a FROM phrase in a REWRITE or WRITE statement referencing that file description
     /// entry", and "Data items of class index, message-tag, object, and pointer shall not be specified" in either (ISO §2023:13.18.24.3 SR2,
-    /// SR3; ISO/IEC 1989:2002 §13.16.22.2). The identifier's entry is its own description and the entries beneath it. A literal has none.</summary>
-    private void ScreenFormatFromOperand(FileModel file, BoundMove? from, string verb)
+    /// SR3; ISO/IEC 1989:2002 §13.16.22.2). The identifier's entry is its own description and the entries beneath it. A literal has none. Both forms of the
+    /// statements reference the entry, record-name-1 through its record and FILE file-name-1 by name, so both operands are asked (<paramref name="from"/>: the implicit
+    /// MOVE's sender, or <see cref="MoveBinder.BindFilePhraseRecord"/>'s). A record of the file itself is not asked again: the rule about the record description
+    /// entries reports it where it is written (<see cref="Passes.ResolveRecordFormatPass"/>).</summary>
+    private void ScreenFormatFromOperand(FileModel file, BoundOperand? from, string verb)
     {
-        if (file.Format is null || from?.Source is not BoundFieldOperand { Place.Item: { } item }) return;
+        if (file.Format is null || from is not BoundFieldOperand { Place.Item: { } item } || file.HoldsRecord(item.Root)) return;
         int level = ctx.Edition.DialectLevel;
         if (item.Renames is not null)
             ctx.Edition.Error(DiagnosticCatalog.FormatClauseViolation,
