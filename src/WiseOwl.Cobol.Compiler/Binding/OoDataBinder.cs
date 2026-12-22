@@ -421,6 +421,12 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             m.Accessor != '\0' ? ProcedureHeaderOwner.PropertyMethod : ProcedureHeaderOwner.Method, header, prefix: where + ": ");
     }
 
+    /// <summary>The GET accessor's header rule at the edition in force.</summary>
+    private string GetAccessorRule => Edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR6", "§2023:11.7.3 SR6", y2014: "§2014:11.7.2 SR6");
+
+    /// <summary>The SET accessor's header rule at the edition in force.</summary>
+    private string SetAccessorRule => Edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR7", "§2023:11.7.3 SR7", y2014: "§2014:11.7.2 SR7");
+
     /// <summary>ISO §2023:11.7.3 SR6 / SR7 — the header a GET or SET PROPERTY method shall have, asked of the BOUND header:
     /// every METHOD-ID with the GET or SET phrase passes here — a class's instance and factory
     /// methods and an interface's prototypes alike — and nowhere else. SR6: "If the GET phrase is specified, then the
@@ -441,18 +447,18 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         string? fault = get
             ? usingCount > 0 || !m.HasReturning
                 ? "a get property method shall have no USING phrase parameters specified in the procedure division "
-                  + "header and shall have a single RETURNING phrase (ISO §2023:11.7.3 SR6)"
+                  + $"header and shall have a single RETURNING phrase ({GetAccessorRule})"
               : activeClassBanned && IsActiveClassReference(b.Returning)
                 ? "the returning item of a get property method shall not be an object reference described with the "
-                  + "ACTIVE-CLASS phrase (ISO §2023:11.7.3 SR6)"
+                  + $"ACTIVE-CLASS phrase ({GetAccessorRule})"
               : null
             : usingCount != 1 || m.HasReturning
                 ? "a set property method shall have a single USING parameter specified in the procedure division header "
                   + $"and no RETURNING phrase — this one has {usingCount} USING parameter(s)"
-                  + (m.HasReturning ? " and a RETURNING phrase" : "") + " (ISO §2023:11.7.3 SR7)"
+                  + (m.HasReturning ? " and a RETURNING phrase" : "") + $" ({SetAccessorRule})"
               : activeClassBanned && b.Formals.Count == 1 && IsActiveClassReference(b.Formals[0].Item)
                 ? "the USING parameter of a set property method shall not be an object reference described with the "
-                  + "ACTIVE-CLASS phrase (ISO §2023:11.7.3 SR7)"
+                  + $"ACTIVE-CLASS phrase ({SetAccessorRule})"
               : null;
         if (fault is not null)
         {

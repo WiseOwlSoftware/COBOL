@@ -71,7 +71,7 @@ internal static class OverrideResolver
                         $"class '{sym.DisplayName}'{(factory ? " (FACTORY)" : "")}: property subject '{accessor.PropertyName}': "
                         + $"superclass '{b.DisplayName}' already defines a property of that name; the data-name for the subject "
                         + "of the entry shall not be the same as a property-name defined in a superclass "
-                        + "(ISO §2023:13.18.42.3 SR4)");
+                        + $"({edition.Edition.CiteRuleFrom2002("§2002:13.16.40.2 SR4", "§2023:13.18.42.3 SR4", y2014: "§2014:13.18.42.2 SR4")})");
                     break;
                 }
         }
