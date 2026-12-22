@@ -505,7 +505,7 @@ internal sealed partial class CallEmitter
             BoundFieldOperand f => f.Place.DescribedItem?.Pic?.Category is PicCategory.Numeric or PicCategory.NumericEdited,
             _ => false,
         };
-        if (!numeric) return NewSending(chars, image);
+        if (!numeric) return NewSending(chars, image, nationalGroup: MoveClassifier.IsNationalGroupSender(op));
         bool computed = op is BoundNumericLiteral { FunctionValue: true };
         NumX x = num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric);
         return x.Real ? NewSending(chars, image, real: ToReal(x.Node), computed: computed)
@@ -513,17 +513,17 @@ internal sealed partial class CallEmitter
             : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);
     }
 
-    /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed)</c>, every argument stated, as a
+    /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed, NationalGroup)</c>, every argument stated, as a
     /// <c>MoveSending?</c> (the argument's <c>Sending</c>).</summary>
     private EmitExpr NewSending(EmitExpr characters, EmitExpr? image, bool group = false, bool fill = false, (EmitExpr Unscaled, int Scale)? value = null,
-        EmitExpr? real = null, bool computed = false)
+        EmitExpr? real = null, bool computed = false, bool nationalGroup = false)
     {
         var b = B;
         bool numeric = value is not null || real is not null;
         var sending = b.New(RuntimeRefs.MoveSending.New, characters, b.Constant(Bool, group), b.Constant(Bool, fill), b.Constant(Bool, numeric),
             value is { } v ? v.Unscaled : b.Default(Wide), b.Constant(Int, value?.Scale ?? 0),
             real is null ? b.Constant(NullableReal, null) : b.New(RuntimeRefs.Nullable_1.New.On(Real), real),
-            image ?? b.Constant(Text, null), b.Constant(Bool, false), b.Constant(Bool, computed));
+            image ?? b.Constant(Text, null), b.Constant(Bool, false), b.Constant(Bool, computed), b.Constant(Bool, nationalGroup));
         return b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.MoveSending), sending);
     }
 

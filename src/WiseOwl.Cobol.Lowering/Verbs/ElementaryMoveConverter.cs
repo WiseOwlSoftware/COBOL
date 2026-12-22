@@ -265,6 +265,8 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         // is a receiving operand, alignment and any necessary space filling shall take place as defined in 14.6.8".
         if (pic.IsCharacterEdited)
         {
+            if (MoveClassifier.IsNationalGroupSender(source))   // GR6: "no editing or de-editing takes place"
+                return AlphanumericMove.Fit(b, SendingCharacters(source, target), width(), target.Justified);
             // A figurative or ALL-literal source supplies the fill §2023:8.3.3.6.4 GR2 computes — repeated to the
             // receiver's size — as the EDIT's sending characters, which the data positions then consume in
             // order while each insertion position takes its own character. The figurative fill is the
