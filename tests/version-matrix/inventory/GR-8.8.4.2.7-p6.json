@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.7-p6",
+ "rule-digest": "1a1e4f72a91d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Resolve",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_7-p6-zero",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.8.4.2.7. Zero-length operands under a locale."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.9-p1",
+ "rule-digest": "76d48959eb54",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalCore; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#CollationField",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/SR-12_3_6_3-2; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-5",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.8.4.2.9. National operands under a national alphabet."
+}

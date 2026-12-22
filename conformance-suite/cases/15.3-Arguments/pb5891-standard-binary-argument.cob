@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5891-standard-binary-argument
-      *> rules: [AR-15.3-6]
+      *> rules: [AR-15.3-6, GR-8.8.1.4.1-p2, GR-8.8.1.4.4-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

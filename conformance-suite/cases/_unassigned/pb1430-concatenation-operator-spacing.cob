@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1430-concatenation-operator-spacing
-*> rules: []
+*> rules: [SR-8.7.3-p1]
 *> source-format: free
 *> portable: unverified
 *>---
