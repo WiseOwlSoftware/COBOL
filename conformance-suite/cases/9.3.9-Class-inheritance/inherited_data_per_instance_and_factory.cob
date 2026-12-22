@@ -44,8 +44,6 @@
            INVOKE S12C "BUMPAAA"
            INVOKE C1 "OPAAA"
            INVOKE C1 "OPBBB"
-           INVOKE C1 "OPBBB"
-           INVOKE C1 "CLBBB"
            INVOKE C1 "CLBBB"
            INVOKE C1 "CLAAA"
            STOP RUN.
