@@ -773,12 +773,16 @@ public sealed class DataItem
         "BLANK WHEN ZERO (ISO §2023:13.18.8) — in neither GR-1 exclusion list")]
     public bool BlankWhenZero { get; set; }
 
-    /// <summary>Whether the entry specifies one of the validation-clauses (§2023:13.16.2: CLASS, DEFAULT, DESTINATION, INVALID, PRESENT
-    /// WHEN, VARYING, VALIDATE-STATUS). The clauses themselves are <see cref="ClauseFacts"/>'s, for the VALIDATE statement; this is what a
-    /// rule about the COMPOSED entry asks (§2023:13.16.3 SR13 of an entry subordinate to a CONSTANT RECORD, kb/Work PB7705).</summary>
-    [DescriptionCopy(DescriptionCopyKind.Clause,
-        "the validation-clauses (ISO §2023:13.16.2) — in neither GR-1 exclusion list")]
-    public bool HasValidationClauses { get; set; }
+    /// <summary>The validation-clauses that describe the item (§2023:13.16.2: CLASS, DEFAULT, DESTINATION, INVALID, PRESENT WHEN, VARYING,
+    /// VALIDATE-STATUS) and the content-validation entries that follow its entry, or null when there are none. A field of the description like
+    /// every other clause, so the one description copy carries it.</summary>
+    [DescriptionCopy(DescriptionCopyKind.EntryOnly,
+        "the validation-clauses (ISO §2023:13.16.2) — in neither GR-1 exclusion list; a temporary is the operand of no VALIDATE statement")]
+    internal ValidationClauses? Validation { get; set; }
+
+    /// <summary>Whether one of the validation-clauses describes the item: what a rule about the COMPOSED entry asks (§2023:13.16.3 SR13 of an
+    /// entry subordinate to a CONSTANT RECORD, kb/Work PB7705).</summary>
+    public bool HasValidationClauses => Validation is { Written.Count: > 0 };
 
     /// <summary>The form of the SYNCHRONIZED clause that describes the item (ISO §2023:13.18.55), or null when none does.
     /// Changes no offset and no width (the one-byte natural boundary, docs/CONFORMANCE.md DOC-A.1-195/197), so it is

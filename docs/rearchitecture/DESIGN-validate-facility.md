@@ -197,9 +197,27 @@ level-3 names, so a directive or declarative naming it covers whichever are rais
 
 The parse side is `Grammar/Core/CobolValidation.g4` (`validationClause`, `validateValidPhrase`, `validateStatusClause`), imported by the
 parser with the per-edition predicates kept; its printed keywords are those of the cited formats.
-Each clause is captured with its entry in `DataBinder` (`ClauseFacts.RecordValidationClauses`, `ClauseFacts.RecordContentEntry`; the format-5
+Each clause is captured with its entry in `DataBinder` as `DataItem.Validation` (`ValidationClauses`: one ordered list, `Written`, of every
+clause of the group, of which the named clauses are readings, and the content-validation entries that follow the entry; the format-5
 entry's placement by `DataBinder.ValuePlacement`, §2023:13.18.63.3 SR25). The statement's syntax rules SR1 to SR5 (§2002:14.8.46.2) are
 screened by `ValidateBinder`; SR3 (a VALIDATE-STATUS clause in identifier-1 that references identifier-1 or an item within it) is COBOL4779.
+
+**Clauses a TYPE or SAME AS clause copies.** §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 (§2014:13.18.57.3 GR1, §2014:13.18.49.3 GR1;
+§2002:13.16.55.3 GR1, §2002:13.16.47.3 GR1) exclude none of the validation clauses, so each travels "as though the data description
+identified by type-name-1 had been coded in place". `Validation` is a field of the item, carried by the one description copy
+(`DataBinder.CopyEntryDescription`, `ValidationClauses.Compose`), the list whole: a clause added to the group is copied without being named.
+The type's clauses stand where the TYPE clause stands, which orders the VALIDATE-STATUS clauses (§2023:13.18.62.4 GR5); INVALID clauses of
+both apply; a clause the general format has once that both the subject and the type write is COBOL2423, since the subject's own wins for
+VALUE and BASED alone (§2023:13.18.57.4 GR3, GR4). The content-validation entries are copied with the condition-names
+(`TypeExpansion.CloneConditions`). `ClauseFacts.SettleValidationClauses` then lists, in data-division order, the entries that have storage
+(`ValidationClauseEntries`) and, apart, those of the type declarations (`ValidationClauseDeclarations`), which no VALIDATE statement reaches
+(§2023:13.18.58.4 GR2).
+A name in a copied clause is bound in the copy: `DataBinder.EnterEntryClauseOf` makes the groups above the clause's subject implicit
+qualifiers (§2023:8.4.2.2.1 SR5), so `INVALID WHEN KD = "A"` of a type names the KD of the same copy, however many entries the type
+describes, and the same holds of an entry written directly. The rule is about data-names; a condition-name two copies share stays
+ambiguous. The screen asks a type declaration what its own text decides (`ValidateBinder.Decides`: a clause whose names are all members of
+the declaration) and each copy the rest: SR4 of VALIDATE-STATUS, a name outside the type, the level of a PRESENT WHEN subject. A copy whose
+source was refused is refused without a second message.
 
 **VALIDATE-STATUS (stage five).** `ValidateBinder.ScreenStatus` asks each clause's syntax rules once per entry (SR1 by the MOVE statement's own
 screen, SR2, SR3, the ON phrase's duplicate stage; `ScreenStatusTarget` SR5 to SR8), and `ScreenStatusOperands` asks SR4 (some VALIDATE statement
@@ -219,9 +237,9 @@ OCCURS takes one status per occurrence (GR8).
   COBOL1710 retired, the EC-VALIDATE names resolve. NOT in S1 (DEFAULT is a clause, so it comes with its clause): the DEFAULT value
   of §2023:13.18.17 (S2) and the edited-picture format check (S4).
 - **S2 (BUILT)** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
-  captures the clauses with their entry (`ClauseFacts.RecordValidationClauses`); `ValidateBinder.ScreenClauses` asks their syntax rules once
+  captures the clauses with their entry (`DataItem.Validation`); `ValidateBinder.ScreenClauses` asks their syntax rules once
   per entry at the start of the procedure phase, in the scope of the source element that declares the entry (a method's own items for a
-  method's entry, the object's for the object's, even inside a method's VALIDATE; `DataBinder.EnterScopeOf`), and each
+  method's entry, the object's for the object's, even inside a method's VALIDATE; `DataBinder.EnterEntryClauseOf`), and each
   statement's stage two resolves the operands in the same scope (DEFAULT SR1 and DESTINATION SR3 are COBOL9097, SR3 asking every
   data-name of identifier-1, its subscripts' and reference modifier's included; DEFAULT SR2 and DESTINATION SR1 are the
   MOVE statement's own screen, `MoveBinder.ScreenImplicitMove`); a second DEFAULT or DESTINATION in one entry is COBOL2423 (the
