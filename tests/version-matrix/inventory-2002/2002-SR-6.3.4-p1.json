@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.3.4-p1",
+ "rule-digest": "f822a6a31750",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#Rewrite; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#TryEmitFloatingDebugging",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_4-p1; conformance:cases/6.1.2@2002-FLOATING-INDICATORS/g2-floating-debugging-indicator-after-spaces-no-mode",
+ "notes": "§2002:6.3.4 p1 (checked). Case passes at 2002: with WITH DEBUGGING MODE an indented (six spaces) >>D DISPLAY \"DEBUG\" line is compiled and the next line DISPLAY \"END\" is not part of it (START, DEBUG, END); the g2 case shows the indicator at column 1 and after spaces read as a debugging line (a comment without the mode)."
+}

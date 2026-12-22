@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-24",
+ "rule-digest": "81e7237a9b10",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#CommunicationFormats; src/WiseOwl.Cobol.Runtime/Communication/CommunicationArea.cs#CommunicationArea.SetReceived",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-24",
+ "notes": "§2002:A.1.2.3 GR24 (input-output CD area of 33 positions: date 1-6, time 7-14, terminal 15-26, text length 27-30, end key 31, status key 32-33). CommunicationFormats.InputOutput lists those widths in order; CommunicationArea.SetReceived writes them at those positions. 2002-GR-A_1_2_3-24 passes at 2002: a 33-character record moved in is read back by the clause-defined items at exactly positions 15-26 (TERMINAL-A01), 31 (3), 32-33 (15), 1-6 (240131), 7-14 (12345678), 27-30 (42). If a position or width were wrong, a line would change."
+}

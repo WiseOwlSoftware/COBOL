@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-3",
+ "rule-digest": "da2605bcefd8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.ConvertLine",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-3",
+ "notes": "§2002:6.4 GR3: COMPUTE N = 2 *> 30 + 1 / + 4 yields 6 (passes), so the inline comment became spaces and the line continued; a kept comment would give 37. Code: FixedFormConverter.ConvertLine, FreeFormConverter.Convert."
+}

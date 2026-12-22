@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2-p7",
+ "rule-digest": "86a2b94b0060",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.Indicator",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-SR-6_2-p7",
+ "notes": "§2002:6.2 p7 and §2002:6.1.1: the indicator area is position 7. Case 2002-SR-6_2-p7 (accept 2002, MATCH at --std 2002): '*' and '/' in position 7 make comment lines (not executed), a space makes source; output LINE ONE, LINE TWO."
+}

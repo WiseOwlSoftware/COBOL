@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.6.1-p1",
+ "rule-digest": "4f18fd5c2e5c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6.2.6@2002-Comments/2002-SR-6_2_6_1-p1",
+ "notes": "§2002:6.2.6.1 p1 'A comment line is identified by either a fixed comment indicator or a floating comment indicator ... may be written as any line of a compilation group.' The case has * and *> comment lines (first line of the group, between header paragraphs, last line, indented *>) carrying DISPLAY text; output A, B only (run at 2002 MATCH)."
+}

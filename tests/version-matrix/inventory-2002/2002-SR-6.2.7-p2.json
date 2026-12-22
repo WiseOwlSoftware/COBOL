@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.7-p2",
+ "rule-digest": "367819327ffc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/DebuggingLineSyntax.cs#DebuggingLineSyntax.ReportMisplaced; src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLinePlacement.cs#DebuggingLinePlacements.At",
+ "test-ref": "conformance:cases/6.2.7@2002-DEBUGGING-LINES/pb7450-debugging-line-before-source-computer; conformance:cases/6.2.7@2002-DEBUGGING-LINES/pb7450-debugging-line-between-source-and-object-computer; conformance:cases/6.2.7@2002-DEBUGGING-LINES/suite02-debugging-line-after-source-computer",
+ "notes": "§2002:6.2.7 p2 'A debugging line is permitted anywhere in a compilation unit after the SOURCE-COMPUTER paragraph.' The reader's defect (no diagnostic for a D line in the IDENTIFICATION DIVISION) is fixed in the pinned build: a D line before the SOURCE-COMPUTER paragraph is refused with COBOL9469 (pb7450-debugging-line-before-source-computer, sidecar refuse-at 2002, error at (16,8)); my draft drafts/w3s04/2002-SR-6.2.7-p2-ident.cob with the D line in the IDENTIFICATION DIVISION is refused the same way. The two accepted-position cases (between SOURCE- and OBJECT-COMPUTER, after SOURCE-COMPUTER) run MATCH at 2002."
+}

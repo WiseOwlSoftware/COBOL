@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2-p4",
+ "rule-digest": "ba5e120b3c2e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.ProgramTextStart; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.IsAreaAOffset",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-SR-6_2-p4",
+ "notes": "§2002:6.2 p4: margin A lies between positions 7 and 8. Case 2002-SR-6_2-p4 (accept 2002, MATCH at --std 2002): IDENTIFICATION DIVISION., PROGRAM-ID., '01' and the paragraph names MAIN-PARA./SUB-PARA. all begin in position 8; text starting one position right would lose its first character."
+}

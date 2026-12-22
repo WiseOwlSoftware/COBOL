@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-22",
+ "rule-digest": "86cb7bce1377",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SetErrorKeys; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SetOutput; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SendToDestinations",
+ "test-ref": "conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-output-already-and-path; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-output-count-range; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-22",
+ "notes": "§2002:A.1.2.3 GR22: on an error the status key and each ERROR KEY occurrence up to and including the one the count names are updated, values per Table A.2 (§2002:A.1.2.5: 0 none, 1 unknown, 2 disabled, 5 already enabled/disabled). g2002-disable-output-already-and-path passes: repeated DISABLE gives key 5, unknown D9 gives 1 (keys '51', '01'), SEND to disabled gives 2. g2002-disable-output-count-range passes: with count 2 of 3 the third occurrence is untouched ('00' status, then 220 and 550 once the count is 3), so the update stops at the occurrence the count names. 2002-GR-A_1_2_3-22 passes: a count of 0 names no occurrence, so ERR1 keeps its value and status is 30. SetErrorKeys loops 1..count."
+}

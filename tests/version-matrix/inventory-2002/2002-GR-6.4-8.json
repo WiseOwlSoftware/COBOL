@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-8",
+ "rule-digest": "8c114d29adce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-8",
+ "notes": "§2002:6.4 GR8: free-form lines (after >>SOURCE FORMAT IS FREE, column 1) are copied unchanged: FREE LINE ONE / TWO (passes). Code: FreeFormConverter.Convert."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.4-p1",
+ "rule-digest": "3f4d49b348f5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-p1",
+ "notes": "§2002:6.2.4 p1: an entry or statement of several character-strings may continue by starting later words, literals or picture strings on a subsequent line. Case 2002-SR-6_2_4-p1 ran at 2002 and matched (HELLO WORLD): the data entry for WS-X (PIC and VALUE on their own lines) and the DISPLAY operands on later lines, with no continuation indicator, form one entry and one statement."
+}

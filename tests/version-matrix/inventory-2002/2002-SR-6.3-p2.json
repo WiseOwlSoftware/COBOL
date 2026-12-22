@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.3-p2",
+ "rule-digest": "a5dbe0e6fbfd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-SR-6_3-p2",
+ "notes": "§2002:6.3 p2 'The entire free-form line constitutes the program-text area of the line.' Text from column 1 is program text and the floating indicator *> ends a line's text; output FREE-OK COL1 (run at 2002 MATCH)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.1.2.2-13",
+ "rule-digest": "4c93e9a324a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#BuildArea; src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#AddSlot",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-13",
+ "notes": "§2002:A.1.2.2 SR13 'There is no restriction on the value of the data item referenced by data-name-1.' Case: output CD with DESTINATION TABLE OCCURS 2; MOVE 9999 TO OUT-COUNT (DESTINATION COUNT) displays 9999; passes at --std 2002. The code gives the field a plain unsigned PIC 9(4) with no value check; the 1985 'level 1 must be 1' sentence has no 2002 counterpart."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.3.3-p1",
+ "rule-digest": "b08d75e778a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_3-p1",
+ "notes": "§2002:6.3.3 p1 (checked). Case passes at 2002 in free form: the inline comment of DISPLAY \"A\" *> DISPLAY \"B\". *\" junk runs to the end of the line (the quote and period inside are comment-text), then DISPLAY \"C\" runs; output A, C."
+}

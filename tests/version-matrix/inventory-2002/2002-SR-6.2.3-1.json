@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.3-1",
+ "rule-digest": "9d53bc27166e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#ConvertLine; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_3-1",
+ "notes": "§2002:6.2.3 SR1: comment-text of a fixed-indicator comment line is unrestricted. Case 2002-SR-6_2_3-1 ran at 2002 and matched: a * line holding unbalanced quotes and non-COBOL text between statements is discarded (output LINE ONE/LINE TWO/LINE THREE; a parsed comment would fail compilation or print the commented DISPLAY)."
+}

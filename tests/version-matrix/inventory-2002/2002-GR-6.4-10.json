@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-10",
+ "rule-digest": "954514631442",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-10",
+ "notes": "§2002:6.4 GR10: three lines DIS / -PL / -AY iterate step 1 for each next line, each joining the latest logical line: DISPLAY \"OK\" (passes; stopping after one continuation would leave PL AY). Code: LogicalLineBuilder.Add, FixedFormConverter.Convert loop."
+}

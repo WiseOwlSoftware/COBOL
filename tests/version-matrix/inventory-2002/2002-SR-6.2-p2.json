@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2-p2",
+ "rule-digest": "9717e77707a1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.SequenceArea; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.ConvertLine",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-SR-6_2-p2",
+ "notes": "§2002:6.2 p2: margin L is immediately left of the leftmost character position, so positions are counted from the first character of the line. Case 2002-SR-6_2-p2 (accept 2002, MATCH at --std 2002): sequence-area text 'STOP. ' and 'DISPLA' in positions 1-6 is not read as program text, and the position-7 '*' of a line is read from position 7, so the count starts at position 1. A different origin would shift the indicator and fail every line of the program."
+}
