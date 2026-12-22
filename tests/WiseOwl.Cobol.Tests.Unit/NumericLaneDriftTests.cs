@@ -234,4 +234,18 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     [InlineData((int)NumericLane.Scaled, (int)NumericLane.Binary64, false, true, (int)NumericLane.Sdidi)]
     public void Combine_FollowsTheRule(int left, int right, bool floatReceiver, bool decimalEngine, int expected) =>
         Assert.Equal((NumericLane)expected, NumericLanes.Combine((NumericLane)left, (NumericLane)right, floatReceiver, decimalEngine));
+
+    /// <summary>The sum of an ADD or SUBTRACT statement under native arithmetic (§2023:14.9.2.4 GR4): an operand or a set of resultants
+    /// of a listed floating-point usage is binary64; two scaled or wide operands keep the scaled forms; a function's value and a
+    /// standard floating-point item, which the rule does not except, are the run-time-scaled exact value.</summary>
+    [Theory]
+    [InlineData((int)NumericLane.Scaled, (int)NumericLane.Scaled, false, (int)NumericLane.Scaled)]
+    [InlineData((int)NumericLane.Scaled, (int)NumericLane.Wide, false, (int)NumericLane.Scaled)]
+    [InlineData((int)NumericLane.Scaled, (int)NumericLane.Sdidi, false, (int)NumericLane.Exact)]
+    [InlineData((int)NumericLane.Approximation, (int)NumericLane.Scaled, false, (int)NumericLane.Exact)]
+    [InlineData((int)NumericLane.Exact, (int)NumericLane.Exact, false, (int)NumericLane.Exact)]
+    [InlineData((int)NumericLane.Exact, (int)NumericLane.Binary64, false, (int)NumericLane.Binary64)]
+    [InlineData((int)NumericLane.Scaled, (int)NumericLane.Scaled, true, (int)NumericLane.Binary64)]
+    public void Sum_KeepsEveryDigitUnlessAListedFloatUsageIsPresent(int left, int right, bool listedFloatReceiver, int expected) =>
+        Assert.Equal((NumericLane)expected, NumericLanes.Sum((NumericLane)left, (NumericLane)right, listedFloatReceiver));
 }

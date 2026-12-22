@@ -244,6 +244,7 @@ WiseOwl.Cobol.Runtime.CobolDynTable<T>.CreatedAs<TState>(TState state, System.Fu
 WiseOwl.Cobol.Runtime.CobolDynTable<T>.CurrentOccurrencesAs<TState, TOut>(TState state, System.Func<T, TState, TOut>! map) -> TOut[]!
 WiseOwl.Cobol.Runtime.CobolDynTable<T>.Recreated<TPart>(System.Collections.Generic.IReadOnlyList<TPart>! parts, TPart blank, System.Func<T, TPart, T>! store) -> WiseOwl.Cobol.Runtime.CobolDynTable<T>!
 WiseOwl.Cobol.Runtime.CobolExact
+WiseOwl.Cobol.Runtime.CobolExact.AsSumOperand(bool binaryResultants) -> WiseOwl.Cobol.Runtime.CobolExact
 WiseOwl.Cobol.Runtime.CobolExact.CobolExact() -> void
 WiseOwl.Cobol.Runtime.CobolExact.Image.get -> WiseOwl.Cobol.Runtime.CobolDec
 WiseOwl.Cobol.Runtime.CobolExact.ImageWithPrecision.get -> WiseOwl.Cobol.Runtime.CobolDecWithPrecision
@@ -1548,6 +1549,7 @@ static WiseOwl.Cobol.Runtime.CobolExact.FromDec(WiseOwl.Cobol.Runtime.CobolDec v
 static WiseOwl.Cobol.Runtime.CobolExact.FromDec(WiseOwl.Cobol.Runtime.CobolDecWithPrecision value) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.FromUnsigned(System.UInt128 unscaled, int scale) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.FromWide(WiseOwl.Cobol.Runtime.CobolWide value, int scale, int? precision = null) -> WiseOwl.Cobol.Runtime.CobolExact
+static WiseOwl.Cobol.Runtime.CobolExact.FromStandardFloat(double value) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.Mul(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.Negate(WiseOwl.Cobol.Runtime.CobolExact a) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.Pow(WiseOwl.Cobol.Runtime.CobolExact b, System.Int128 e) -> WiseOwl.Cobol.Runtime.CobolExact

@@ -44,6 +44,20 @@ internal static partial class NumericLanes
         return NumericLane.Scaled;
     }
 
+    /// <summary>⛔ THE LANE OF ONE ADDITION OR SUBTRACTION OF AN ADD OR SUBTRACT STATEMENT UNDER NATIVE ARITHMETIC
+    /// (<c>NumericRenderer.SumCore</c>), which is not <see cref="Combine"/>, the operation of an arithmetic expression: §2023:14.9.2.4 GR4 and
+    /// §2023:14.9.44.4 GR4 require "enough places … so as not to lose any significant digits" unless an operand has a usage they list.
+    /// <see cref="NumericLane.Binary64"/> here is an item of a listed floating-point usage, and <paramref name="listedFloatReceiver"/> says that
+    /// every resultant is floating-point and none of a standard floating-point usage; the sum is then binary64 (D16). Two scaled or wide
+    /// operands keep the form the digit law gives them (<see cref="Additive"/>), and every other pair, a standard floating-point item's or a
+    /// function's value among them, is the run-time-scaled exact value.</summary>
+    internal static NumericLane Sum(NumericLane left, NumericLane right, bool listedFloatReceiver)
+    {
+        if (listedFloatReceiver || left == NumericLane.Binary64 || right == NumericLane.Binary64) return NumericLane.Binary64;
+        return left is NumericLane.Scaled or NumericLane.Wide && right is NumericLane.Scaled or NumericLane.Wide
+            ? NumericLane.Scaled : NumericLane.Exact;
+    }
+
     /// <summary>The lane of a power (<c>NumericRenderer.Power</c> dispatches on it and the bound lane walk's <c>PowerLane</c> reads it): the SDIDI under a decimal engine (§2023:8.8.1.5.4); natively an exponent that is an integer BY VALUE
     /// (<see cref="IsIntegerByValue"/>) over a base that is no binary64 is the EXACT power, whose compile-time
     /// form for a literal exponent is <see cref="LiteralPower"/>'s; every other power is the engine's binary64, a float item's content
