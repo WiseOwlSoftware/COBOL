@@ -80,20 +80,25 @@ internal sealed class CheckPictureRequiredPass : IBindPass
     /// subdivided, are called elementary items", so the test is <see cref="DataItem.HasSubordinates"/>, never
     /// <see cref="DataItem.IsElementary"/> (which is DEFINED as <c>Pic is not null</c> and would make the PICTURE
     /// row circular).
-    /// <para>Reported over <see cref="DataBinder.ConformanceForest"/> (a defective TYPEDEF template is named once, at the
-    /// entry the programmer must change) and RECOVERED over <see cref="DataBinder.CompositionForest"/> (every clone
+    /// <para>Reported over every entry the programmer wrote: <see cref="DataBinder.ConformanceForest"/>'s (a defective TYPEDEF
+    /// template is named once, at the entry the programmer must change) and the subject of a TYPE clause, which a group type makes
+    /// a group (§2023:13.18.57.4 GR2 a), for the clauses the subject's own entry writes (<c>01 G TYPE T PROPERTY.</c>); a clause its type
+    /// declaration also carries was reported there, and a copied member (<see cref="DataItem.ClonedFrom"/>) reproduces an entry this walk
+    /// meets. RECOVERED over <see cref="DataBinder.CompositionForest"/> (every clone
     /// <c>ExpandTypes</c> made is repaired too). The recovery clears the clause, never the subordinates: for
     /// PICTURE that makes the entry the group its hierarchy declares (the model cannot hold an
     /// entry that is both), and for JUSTIFIED / BLANK WHEN ZERO it drops a flag no group consumer may read.</para></summary>
     private static void CheckElementaryOnlyClauses(DataBinder binder)
     {
-        foreach (var item in binder.ConformanceForest())
+        foreach (var item in binder.CompositionForest())
         {
-            if (!item.HasSubordinates) continue;
+            if (!item.HasSubordinates || item.ClonedFrom is not null) continue;
+            var written = ElementaryOnlyClausesOn(item);
+            if (item.TypeDeclaration is { } declaration) written &= ~ElementaryOnlyClausesOn(declaration);
             foreach (var rule in ClausePlacementRules.Rules)
             {
                 if (rule.Kind is not ClausePlacementKind.ElementaryOnly) continue;
-                var present = ElementaryOnlyClausesOn(item) & rule.Clauses;
+                var present = written & rule.Clauses;
                 if (present == DataClauseKind.None) continue;
                 int n = item.Children.Count;
                 using var _ = binder.Edition.At(item);
