@@ -220,11 +220,15 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// ROUNDED phrase has not been specified" is rounded to 31 digits first (<see cref="SidiRoundedNode"/>); with ROUNDED the receiver
     /// rounds the whole 32-digit item itself (§2002:14.6.3). Whether the phrase is written is <see cref="ReceiverContext.Rounded"/>,
     /// never the mode: ROUNDED MODE IS TRUNCATION is a written phrase whose mode is no phrase's (§2014:8.8.1.3.1.3.1 situation 3: "for
-    /// which the ROUNDED phrase has not been specified").</summary>
+    /// which the ROUNDED phrase has not been specified"). The receiver's form plays no part: a floating-point numeric-edited one keeps
+    /// fewer digits than the 31, and 1.9999…95 of 32 digits is 2 there too. A binary floating-point one makes the statement's arithmetic
+    /// native (§2002:8.8.1.3), so its value is no standard intermediate data item.</summary>
     private NumX SidiAtTransfer(NumX x, in ReceiverContext rcv, bool outermost) =>
-        outermost && x.Dec && rcv.RoundsAtItsScale && !rcv.Rounded
-            ? x with { Node = SidiRoundedNode(x) }
-            : x;
+        outermost && !rcv.Receiverless && !rcv.Rounded ? SidiMovedUnrounded(x) : x;
+
+    /// <summary>The value of a standard intermediate data item as it is moved to a resultant without the ROUNDED phrase (<see cref="SidiAtTransfer"/>), for a
+    /// transfer whose own emitter owns the landing: the REPORT SECTION's implicit COMPUTE (§2002:13.16.51.3 GR2).</summary>
+    internal NumX SidiMovedUnrounded(NumX x) => x.Dec ? x with { Node = SidiRoundedNode(x) } : x;
 
     /// <summary>⛔ THE TRANSFER OF AN EXACT WIDE VALUE INTO ONE FIXED-POINT RECEIVER: the value moved to the
     /// receiver's <paramref name="toScale"/> and rounded ONCE with <paramref name="mode"/> (<c>CobolWide.ToUnscaled</c>), with the
