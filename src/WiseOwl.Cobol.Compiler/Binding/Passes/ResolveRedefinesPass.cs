@@ -374,8 +374,10 @@ internal sealed class ResolveRedefinesPass : IBindPass
     }
 
     /// <summary>The first entry of <paramref name="scope"/> after <paramref name="target"/> and before the subject that
-    /// DEFINES storage (§2023:13.18.44.3 SR10) — an entry with no REDEFINES clause of its own; null when the pair is adjacent
-    /// or only redefinitions lie between them (several redefinitions of one area are the clause's whole purpose, SR7).</summary>
+    /// DEFINES storage (§2023:13.18.44.3 SR10) — an entry with no REDEFINES clause of its own that is not a based entry; null when the
+    /// pair is adjacent or only such entries lie between them. Several redefinitions of one area are the clause's whole purpose
+    /// (SR7), and a based entry is "a template that is dynamically associated with storage" (§2023:13.18.5.4 GR1), whether the BASED
+    /// clause is its own or comes from its TYPE or SAME AS operand, so it defines no storage area.</summary>
     private static DataItem? FirstInterveningStorage(DataItem item, DataItem target, IReadOnlyList<DataItem> scope)
     {
         bool afterTarget = false;
@@ -383,7 +385,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         {
             if (ReferenceEquals(entry, item)) return null;
             if (ReferenceEquals(entry, target)) { afterTarget = true; continue; }
-            if (afterTarget && entry.RedefinesTargetName is null && !entry.IsCompilerTemp
+            if (afterTarget && entry.RedefinesTargetName is null && !entry.IsBased && !entry.IsCompilerTemp
                 && (item.Parent is not null || entry.Section == item.Section))
                 return entry;
         }
