@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1510_intermediate_rounding_truncation_signed_tail
-*> rules: [GR-11.9.11.2-3]
+*> rules: [GR-11.9.11.2-3, SR-8.10-T3.27]
 *> accept: {from: 2023}
 *> requires: [A.3-3, A.3-10]
 *> source-format: free

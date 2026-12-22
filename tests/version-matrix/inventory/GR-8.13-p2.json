@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.13-p2",
+ "rule-digest": "75318b086087",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#PrototypeSignatures; src/WiseOwl.Cobol.Compiler/Binding/UnitSignatureFacts.cs#UnitSignatureFacts",
+ "test-ref": "unit:ExternalRepositoryCheckTests.APrototypeThatDiffersFromAPublishedDefinition_IsFlagged; unit:ExternalRepositoryCheckTests.ADefinitionThatDiffersFromAnotherOutputsEntry_IsFlagged",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.13 p2. The first sentence names the term. The stored signature is the same from a prototype or a definition: at 2023 an equal prototype over a definition entry (program, function) and a definition over a function-prototype entry draw no COBOL5969 (the AssertSilent lines). Probe: DECIMAL-POINT IS COMMA on both sides is silent."
+}
