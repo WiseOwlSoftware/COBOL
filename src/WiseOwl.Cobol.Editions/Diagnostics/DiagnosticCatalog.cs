@@ -3416,10 +3416,10 @@ public static class DiagnosticCatalog
         "An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2 — "
         + "alphabet-name-1 / alphabet-name-2 shall reference an alphabet defining an alphanumeric / national coded "
         + "character set (a LOCALE alphabet is COBOL1669; a class mismatch or an undeclared name is named here); "
-        + "each class at most once (§2023:5.2.6.4) — or names a coded character set whose on-medium representation differs "
-        + "from the native encoding, which this processor does not provide (Annex A §2023:A.3 item 27 — the CODE-SET clause "
-        + "is dependent upon a device capable of supporting the specified code; documented non-support, the conformance statement, "
-        + "section 2 row 27: NATIVE and the identity-correspondence sets STANDARD-1 / STANDARD-2 / UTF-16 are supported).",
+        + "each class at most once (§2023:5.2.6.4) — or names a coded character set that WiseOwl COBOL provides no representation of on "
+        + "a medium (Annex A §2023:A.3 item 27 — the CODE-SET clause is dependent upon a device capable of supporting the specified "
+        + "code; the conformance statement, DOC-A.3-27). The code sets provided are NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the ASCII and "
+        + "EBCDIC code-names.",
         "ISO §2023:13.18.13.3; Annex A §2023:A.3 item 27",
         Rule1985: "§1985:VII.3.4.3 SR1 / §1985:VII.3.4.3 SR2 / §1985:C.3");
     public static readonly DiagnosticDescriptor PictureLocaleFormat2Violation = new(
@@ -4205,11 +4205,11 @@ public static class DiagnosticCatalog
     //    every site routes through `EditionContext.Declined(descriptor, seen)`, never a local strictness test
     //    and never a second helper (feedback_one_mechanism_per_job).
     //
-    //    • ACCEPT-INERT (Warning) — COBOL1778. The facility is ADDITIVE: the program still means what it says with it
-    //      absent (a RECORD DELIMITER selects a framing §2023:12.4.5.11.4 GR1 forbids the program from seeing), so the
-    //      program COMPILES, RUNS, and the facility is inert. 1778 (RECORD DELIMITER, A.3 item 26) is PROCESSOR-DEPENDENT
-    //      (1578, the asynchronous messaging facility, and 1579, commit and rollback, A.3 items 4 and 6-7, are retired),
-    //      and §2023:4.2.6 ¶3 makes the warning MANDATORY: "shall provide a warning mechanism at compile time to indicate
+    //    • ACCEPT-INERT (Warning) — COBOL1778, COBOL2424, COBOL9540. The element is ADDITIVE: the program still means what it
+    //      says with it absent (a RECORD DELIMITER selects a framing §2023:12.4.5.11.4 GR1 forbids the program from seeing;
+    //      FLOAT-DECIMAL applies to items that cannot be declared; a CONTINUE AFTER literal finer than a millisecond is
+    //      truncated by §2023:14.9.9.4 GR1 itself), so the program COMPILES, RUNS, and the element is inert. The three are
+    //      PROCESSOR-DEPENDENT (A.3 items 26, 13 and 8), and §2023:4.2.6 ¶3 makes the warning MANDATORY: "shall provide a warning mechanism at compile time to indicate
     //      use of syntactically-detectable processor-dependent language elements not supported". There the warning IS
     //      the obligation; the descriptor's `Annex` datum names the licence, and `PostureClause` derives the § from it so
     //      that no site writes the clause by hand.
@@ -4281,7 +4281,7 @@ public static class DiagnosticCatalog
     //    · STANDARD-1 is PROCESSOR-DEPENDENT — Annex A.3 item 26, "The STANDARD-1 phrase of the RECORD DELIMITER clause
     //      is dependent upon a reel type of device" (§1985:C.3 says the same), and §2023:12.4.5.11.4 GR2 spells the
     //      dependency as a requirement on the run: "If STANDARD-1 is specified, the external medium shall be a tape
-    //      drive." WiseOwl COBOL provides no reel device (docs/CONFORMANCE.md §2 rows 28-30, 33-34), so it is declined
+    //      drive." WiseOwl COBOL provides no reel device (docs/CONFORMANCE.md DOC-A.3-28 to DOC-A.3-30 and DOC-A.3-33), so it is declined
     //      ACCEPT-INERT with COBOL1778: §2023:12.4.5.11.4 GR1 keeps any method out of the record area, so the file still
     //      round-trips through the implementor's method, and §2023:4.2.6 ¶3 makes the warning the obligation.
     //      §1985:I.1.5.2.5.1 is the 1985 licence ("Language elements that pertain to specific hardware components for
@@ -4300,7 +4300,7 @@ public static class DiagnosticCatalog
         + "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the "
         + "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL, Annex A.1 item 151), and "
         + "§2023:12.4.5.11.4 GR1 keeps that method out of the record area and the record size, so no program-visible "
-        + "value changes. See the conformance statement, section 2 row 26.",
+        + "value changes. See the conformance statement, DOC-A.3-26.",
         "ISO §2023:4.2.6 ¶3 / Annex A.3 item 26 / §2023:12.4.5.11.4 GR2", RecognizedNotImplemented,
         Annex: DeclinedAnnex.A3,
         Title2002: "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2002:12.3.4.11) is a processor-dependent element "
@@ -4308,19 +4308,19 @@ public static class DiagnosticCatalog
             + "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the "
             + "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL), and §2002:12.3.4.11.3 GR1 keeps that "
             + "method out of the record area and the record size, so no program-visible value changes. See the "
-            + "conformance statement, section 2 row 26.",
+            + "conformance statement, DOC-A.3-26.",
         Title2014: "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2014:12.4.4.10) is a processor-dependent element "
             + "(§2014:3.2.5; §2014:A.3 item 20) whose §2014:12.4.4.10.3 GR2 medium is a tape drive, and WiseOwl COBOL provides "
             + "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the "
             + "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL), and §2014:12.4.4.10.3 GR1 keeps that "
             + "method out of the record area and the record size, so no program-visible value changes. See the "
-            + "conformance statement, section 2 row 26.",
+            + "conformance statement, DOC-A.3-26.",
         Title1985: "the STANDARD-1 phrase of the RECORD DELIMITER clause (§1985:VII.2.8) is a hardware dependent "
         + "language element (§1985:I.1.5.2.5.1; §1985:C.3 item 6, \"dependent upon a reel type of device\") whose "
         + "§1985:VII.2.8.3 SR2 medium is a magnetic tape file, and WiseOwl COBOL provides no reel device. The phrase is "
         + "ACCEPTED and has no effect: the file's variable-length records keep the implementor's method (the 4-byte length "
         + "prefix of BINARY-SEQUENTIAL), and §1985:VII.2.8.4 GR1 keeps that method out of the record area and the record "
-        + "size, so no program-visible value changes. See the conformance statement, section 2 row 26.",
+        + "size, so no program-visible value changes. See the conformance statement, DOC-A.3-26.",
         Rule1985: "§1985:I.1.5.2.5.1 / §1985:VII.2.8.3 SR2 / §1985:VII.2.8.4 GR1");
 
     /// <summary>COBOL7598 — the RECORD DELIMITER clause names a word that is no implementor-name of the clause, or one whose
@@ -7967,7 +7967,7 @@ public static class DiagnosticCatalog
         + "(§2023:4.2.6; Annex A.3 item 13) that is not supported: it sets the default encoding and endianness of the "
         + "standard decimal floating-point usages, and FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are not provided "
         + "(Annex A.3 item 19). The clause is accepted and has no effect, because no data item it could apply to "
-        + "can be declared. See the conformance statement, section 2 row 13.",
+        + "can be declared. See the conformance statement, DOC-A.3-13.",
         "ISO §2023:4.2.6 ¶3 / Annex A.3 items 13 and 19 / §2023:11.9.9", RecognizedNotImplemented,
         Annex: DeclinedAnnex.A3,
         No1985Rule: No1985Float,
@@ -7975,7 +7975,7 @@ public static class DiagnosticCatalog
             + "(§2014:3.2.5; §2014:A.3 item 7) that is not supported: it sets the default encoding and endianness of the "
             + "standard decimal floating-point usages, and FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are not provided "
             + "(§2014:A.3 item 13). The clause is accepted and has no effect, because no data item it could apply to "
-            + "can be declared. See the conformance statement, section 2 row 13.");
+            + "can be declared. See the conformance statement, DOC-A.3-13.");
 
     /// <summary>A general format that prints ONE figurative spelling as a KEYWORD was written with a sibling
     /// spelling — <c>BLANK WHEN ZEROS</c>, <c>IF X IS ZEROES</c>, <c>INITIALIZE ALL TO BINARY ZERO</c>. ZERO,
@@ -11209,6 +11209,20 @@ public static class DiagnosticCatalog
         + "an intrinsic-function-name in the intrinsic format of a function-specifier in the REPOSITORY paragraph.\" Write FUNCTION SUM.",
         "ISO §2023:13.18.54.3 SR9; ISO/IEC 1989:2014 §13.18.54.2 SR9",
         No1985Rule: No1985Repository);
+
+    /// <summary>COBOL9540 — a CONTINUE AFTER interval written as a numeric literal finer than a millisecond (§2023:14.9.9.4 GR1), the warning
+    /// §2023:4.2.6 ¶3 asks for where a processor-dependent element is used beyond the support claimed. GR1 leaves the fraction digits m of the
+    /// interval to the implementor ("Any value of m that is greater than 2 is processor-dependent"), Annex A.3
+    /// item 8 lists the precision, and WiseOwl COBOL provides m = 3. A warning: the statement suspends for the interval in whole
+    /// milliseconds, which is GR1's own truncation.</summary>
+    public static readonly DiagnosticDescriptor ContinueIntervalPrecision = new(
+        "COBOL9540", "continue-after-interval-precision", DiagnosticSeverity.Warning,
+        "The interval of CONTINUE AFTER is a numeric literal with a nonzero digit after the third decimal place. The precision of "
+        + "the interval is a processor-dependent element (§2023:4.2.6; Annex A.3 item 8), and WiseOwl COBOL provides milliseconds: the "
+        + "digits after the third are truncated, as §2023:14.9.9.4 GR1 stores the interval. See the conformance statement, DOC-A.3-8.",
+        "ISO §2023:4.2.6 ¶3 / Annex A.3 item 8 / §2023:14.9.9.4 GR1", RecognizedNotImplemented,
+        Annex: DeclinedAnnex.A3,
+        No1985Rule: "The AFTER phrase of CONTINUE is not in ANSI X3.23-1985, whose CONTINUE statement is the word alone, so the 1985 text has no rule of it.");
 
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// CONTINUE AFTER's runtime lanes (ISO §2023:14.9.9.4 GR1) — the legs no stdout golden can pin:
 /// the NON-FINITE intervals (`(long)double.NaN` saturates to 0, so a NaN interval is read as zero seconds on
 /// purpose, and pins that none of them is the fatal EC-DATA-NOT-FINITE), the raise REPORT the emitted §2023:14.6.13.1.4
-/// dispatch consumes, the exact truncation contract, and the saturation of a huge interval to the maximum
+/// dispatch consumes, the exact truncation to milliseconds (m = 3, DOC-A.1-39), and the saturation of a huge interval to the maximum
 /// meaningful value on EVERY carrier the interval can evaluate on. A suspension is OBSERVED through
 /// <see cref="CobolTiming.SuspensionObserver"/>, never timed (no test asserts a wall clock, and a
 /// 86,400-second pause is the very thing under test).
@@ -68,22 +68,39 @@ public sealed class CobolTimingTests
     }
 
     [Fact]
-    public void ScaledLane_TruncatedZero_DoesNotSuspend_EvenWhenTheDoubleImageIsOne()
+    public void ScaledLane_TruncatedZero_DoesNotSuspend_EvenWhenTheDoubleImageIsAMillisecond()
     {
-        // 0.99999999999999999 (17 nines) converts to exactly 1.0 in binary64, while the exact truncation, taken from
-        // the unscaled value in its own domain, is 0 (GR1's implicit COMPUTE without ROUNDED). The suspension must
+        // 0.00099999999999999999999 converts to exactly 0.001 in binary64, while the exact truncation to three fraction digits, taken
+        // from the unscaled value in its own domain, is 0 (GR1's implicit COMPUTE without ROUNDED). The suspension must
         // follow the EXACT value.
-        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter((Int128)99_999_999_999_999_999, 17, checkLessThanZero: true)));
+        Assert.Equal(0.001, 0.00099999999999999999999);
+        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter((Int128)99_999_999_999_999_999_999m, 23, checkLessThanZero: true)));
         Assert.Empty(suspensions);   // the EXACT truncation (0) decides — no suspension, observed not timed
     }
 
     [Fact]
-    public void PositiveInterval_SuspendsForItsTruncatedSeconds()
+    public void PositiveInterval_SuspendsForItsTruncatedMilliseconds()
     {
         // The observer's control arm: a real interval IS reported, so an empty list above means "did not suspend",
         // not "the seam is disconnected".
-        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(2.9, checkLessThanZero: true)));
-        Assert.Equal([2000], suspensions);   // GR1: truncated toward zero, no ROUNDED
+        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(2.9375, checkLessThanZero: true)));
+        Assert.Equal([2937], suspensions);   // GR1: truncated toward zero after m = 3 digits, no ROUNDED
+    }
+
+    /// <summary>GR1's implicit COMPUTE stores the interval, so a binary64 interval is cut after three digits where a COMPUTE of the same
+    /// item cuts it: at its exact value. The binary64 nearest 2.9 is below 2.9 (2899 ms), the one nearest 0.001 above it (1 ms), and
+    /// no value under a millisecond suspends.</summary>
+    [Theory]
+    [InlineData(2.9, 2899)]
+    [InlineData(0.5, 500)]
+    [InlineData(0.001, 1)]
+    [InlineData(0.0009, 0)]
+    [InlineData(double.Epsilon, 0)]
+    [InlineData(86399.9999, 86_399_999)]
+    public void Binary64Lane_IsCutAtItsExactValue(double seconds, int expectedMs)
+    {
+        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(seconds, checkLessThanZero: false)));
+        Assert.Equal(expectedMs == 0 ? [] : new List<int> { expectedMs }, suspensions);
     }
 
     /// <summary>§2023:14.9.9.4 GR1: an interval above the maximum meaningful value suspends for exactly
@@ -120,24 +137,28 @@ public sealed class CobolTimingTests
     }
 
     [Theory]
-    [InlineData("2900", 3, 2000)]            // 2.900 truncates toward zero
+    [InlineData("2900", 3, 2900)]
+    [InlineData("29009", 4, 2900)]           // 2.9009 truncates toward zero
+    [InlineData("5", 1, 500)]
+    [InlineData("1", 3, 1)]
+    [InlineData("86399999", 3, 86_399_999)]  // the last interval below the maximum
     [InlineData("86400", 0, MaxMs)]          // exactly the maximum
     [InlineData("2", -3, 2_000_000)]         // trailing P: 2 x 10^3 = 2000 s, under the maximum
-    public void ScaledLane_InRange_SuspendsForItsTruncatedSeconds(string unscaled, int scale, int expectedMs)
+    public void ScaledLane_InRange_SuspendsForItsTruncatedMilliseconds(string unscaled, int scale, int expectedMs)
     {
         var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(Int128.Parse(unscaled), scale, checkLessThanZero: false)));
         Assert.Equal([expectedMs], suspensions);
     }
 
-    /// <summary>GR1a/GR1b on the scaled lane: the sign is the unscaled value's, so -0.5 (which truncates to 0 s) still
+    /// <summary>GR1a/GR1b on the scaled lane: the sign is the unscaled value's, so -0.0005 (which truncates to 0) still
     /// raises the nonfatal condition when checked and does nothing when not.</summary>
     [Fact]
     public void ScaledLane_NegativeFraction_RaisesWhenChecked_AndNeverSuspends()
     {
         var suspensions = Observe(() =>
         {
-            Assert.True(CobolTiming.ContinueAfter((Int128)(-5), 1, checkLessThanZero: true));
-            Assert.False(CobolTiming.ContinueAfter((Int128)(-5), 1, checkLessThanZero: false));
+            Assert.True(CobolTiming.ContinueAfter((Int128)(-5), 4, checkLessThanZero: true));
+            Assert.False(CobolTiming.ContinueAfter((Int128)(-5), 4, checkLessThanZero: false));
             Assert.False(CobolTiming.ContinueAfter(Int128.MinValue, 0, checkLessThanZero: false));
         });
         Assert.Empty(suspensions);
@@ -159,9 +180,10 @@ public sealed class CobolTimingTests
     }
 
     [Theory]
-    [InlineData("2900", 3, 2000)]
-    [InlineData("5", 1, 0)]                                      // 0.5 truncates to 0 s: no suspension
-    public void UnsignedWideLane_InRange_SuspendsForItsTruncatedSeconds(string unscaled, int scale, int expectedMs)
+    [InlineData("2900", 3, 2900)]
+    [InlineData("3", 0, 3000)]
+    [InlineData("5", 4, 0)]                                      // 0.0005 truncates to 0: no suspension
+    public void UnsignedWideLane_InRange_SuspendsForItsTruncatedMilliseconds(string unscaled, int scale, int expectedMs)
     {
         var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(UInt128.Parse(unscaled), scale, checkLessThanZero: false)));
         Assert.Equal(expectedMs == 0 ? [] : new List<int> { expectedMs }, suspensions);
@@ -188,13 +210,14 @@ public sealed class CobolTimingTests
     {
         var suspensions = Observe(() =>
         {
-            Assert.False(CobolTiming.ContinueAfter(new CobolDec(29, -1), checkLessThanZero: true));              // 2.9 -> 2 s
-            Assert.False(CobolTiming.ContinueAfter(new CobolDec(999, -3), checkLessThanZero: true));             // 0.999 -> 0 s
+            Assert.False(CobolTiming.ContinueAfter(new CobolDec(29, -1), checkLessThanZero: true));              // 2.9 -> 2900 ms
+            Assert.False(CobolTiming.ContinueAfter(new CobolDec(9999, -4), checkLessThanZero: true));            // 0.9999 -> 999 ms
+            Assert.False(CobolTiming.ContinueAfter(new CobolDec(999, -6), checkLessThanZero: true));             // 0.000999 -> 0
             Assert.False(CobolTiming.ContinueAfter(new CobolDec(0, 0), checkLessThanZero: true));
             Assert.True(CobolTiming.ContinueAfter(new CobolDec(-5, -1), checkLessThanZero: true));               // -0.5: GR1b
             Assert.False(CobolTiming.ContinueAfter(new CobolDec(-1, 40), checkLessThanZero: false));             // -10^40: GR1a, no suspension
         });
-        Assert.Equal([2000], suspensions);
+        Assert.Equal([2900, 999], suspensions);
     }
 
     /// <summary>⛔ THE EMITTED CALL IS TOTAL OVER EVERY CARRIER A NumX CAN BE (the
@@ -232,9 +255,9 @@ public sealed class CobolTimingTests
     /// literal, a PIC 9(20) item, a PIC 9(31) item, a scaled item, a product the planner lifts to the SDIDI
     /// (BIG * BIG = 2^128), a 16-byte unsigned COMP-5 item set to 2^128 - 1 through its alphanumeric image — is compiled
     /// and ACTIVATED IN PROCESS with the suspension observer installed, so the test sees every pause the run unit
-    /// would take. Each is above the maximum meaningful value (§2023:14.9.9.4 GR1), so each is exactly 86,400 s; the last
-    /// two statements are an in-range interval (3.9 s truncates to 3) and a below-maximum product, the control arm
-    /// that says the observer was connected.</summary>
+    /// would take. Each is above the maximum meaningful value (§2023:14.9.9.4 GR1), so each is exactly 86,400 s; the last four
+    /// statements are in-range intervals (a scaled item, a literal finer than a millisecond, a COMP-2 item and a
+    /// function's approximation), the control arm that says the observer was connected.</summary>
     [Fact]
     public void CompiledProgram_EveryLaneSuspendsForTheMaximum_NeverForTheWrappedValue()
     {
@@ -250,6 +273,7 @@ public sealed class CobolTimingTests
             01 U     PIC 9(31) COMP-5.
             01 UX    REDEFINES U PIC X(16).
             01 SMALL PIC 9V9 VALUE 3.9.
+            01 REAL-S COMP-2 VALUE 0.25.
             PROCEDURE DIVISION.
                 MOVE HIGH-VALUES TO UX.
                 CONTINUE AFTER 18446744073709551616 SECONDS.
@@ -261,10 +285,13 @@ public sealed class CobolTimingTests
                 CONTINUE AFTER SM ** 70 SECONDS.
                 CONTINUE AFTER U SECONDS.
                 CONTINUE AFTER SMALL SECONDS.
+                CONTINUE AFTER 0.0129 SECONDS.
+                CONTINUE AFTER REAL-S SECONDS.
+                CONTINUE AFTER FUNCTION EXP10 (-2) SECONDS.
                 STOP RUN.
             """;
         var suspensions = RunObserved(source, "pb1529_e2e");
-        Assert.Equal([MaxMs, MaxMs, MaxMs, MaxMs, MaxMs, MaxMs, MaxMs, MaxMs, 3000], suspensions);
+        Assert.Equal([MaxMs, MaxMs, MaxMs, MaxMs, MaxMs, MaxMs, MaxMs, MaxMs, 3900, 12, 250, 10], suspensions);
     }
 
     /// <summary>The same program under STANDARD-DECIMAL arithmetic: every expression is lifted to the SDIDI, whose
@@ -289,7 +316,7 @@ public sealed class CobolTimingTests
                 CONTINUE AFTER 1.5 SECONDS.
                 STOP RUN.
             """;
-        Assert.Equal([MaxMs, MaxMs, MaxMs, 1000], RunObserved(source, "pb1529_sdi"));
+        Assert.Equal([MaxMs, MaxMs, MaxMs, 1500], RunObserved(source, "pb1529_sdi"));
     }
 
     /// <summary>Compile <paramref name="source"/> (COBOL-2023) and activate its program in this process, returning
