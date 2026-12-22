@@ -12,7 +12,10 @@
   the last position written, and a position between the old end and the pointer is a space — the character
   §2023:14.9.39.4 GR39 gives every position a dynamic-length item grows by. **Rejected reading:** the CURRENT length,
   which makes an empty dynamic-length item unwritable by STRING (every character an overflow) and makes UNSTRING
-  examine zero characters. Written once for the emitters (`ReceivingStore.DynamicReceivingSize`, beside the one
+  examine zero characters. An ACCEPT into a dynamic-length item whose current length is zero therefore stores the transferred content, and the
+  item's length becomes that content's (§2014:8.5.1.7.3, §2023:8.5.1.10.4: *"The new length of the dynamic-length elementary item is determined by
+  the length of new content"*; COBOL-2002 has no dynamic-length item): the last sentence of §2014:14.9.1.3 GR4b and §2023:14.9.1.4 GR4b is for
+  zero-length items of the other kinds. Written once for the emitters (`ReceivingStore.DynamicReceivingSize`, beside the one
   elementary character receiving store `ReceivingStore.Characters`) and read through the ONE receiver-size reader
   `ReceivingStore.CharacterPositions` — by ACCEPT format 1's device transfer (which also answers an
   ANY LENGTH receiver's size with its argument's, §2023:13.18.2.4 GR1b) and by UNSTRING's examination size
