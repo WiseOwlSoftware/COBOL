@@ -63,13 +63,15 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// phrase (<c>NumericRenderer.SidiAtTransfer</c>).
 /// </param>
 /// <param name="UnderflowIsSizeError">
-/// Whether a nonzero value a floating-point resultant would hold as zero is this statement's size error condition
-/// (<c>FloatUnderflow.IsSizeError</c>), for the final transfer of an exact value (<c>NumericRenderer.Settle</c>).
+/// Who makes the final transfer of an exact value into a floating-point resultant. Null for an arithmetic statement's resultant: its store
+/// does (<c>NumericStoreEmitter.FloatStore</c>, which must tell an underflow from any other failure), so <c>NumericRenderer.Settle</c>
+/// leaves the value exact. Else the render does, for an argument crossing, which has no such store, and this is whether a nonzero value the
+/// resultant would hold as zero is the size error condition there (<c>FloatUnderflow.IsSizeError</c>).
 /// </param>
 internal readonly record struct ReceiverContext(
     int Scale, bool Real, CobolRounding Rounding, SizeChecks Checks, int IntegerDigits = 0,
     bool Receiverless = false, bool FloatEdited = false, bool Single = false, int FloatSignificandDigits = 0,
-    bool KeepsSignificance = false, bool Rounded = false, bool UnderflowIsSizeError = false)
+    bool KeepsSignificance = false, bool Rounded = false, bool? UnderflowIsSizeError = null)
 {
     /// <summary>⛔ THE ONE PREDICATE "THIS RESULTANT IS FLOATING-POINT": a binary64 or binary32 item (every FLOAT usage, COMP-1, COMP-2:
     /// <see cref="Real"/>) or a floating-point numeric-edited item (<see cref="FloatEdited"/>). <see cref="RoundsAtItsScale"/> is its
@@ -92,7 +94,7 @@ internal readonly record struct ReceiverContext(
     /// fraction digits, a floating-point formal in binary64 — and never at the receiver-less working scale, which
     /// silently dropped the digits the formal could hold. Two lanes, one rule: before this factory the arithmetic
     /// statement and the argument crossing each derived the context, and the crossing derived none.</para></summary>
-    public static ReceiverContext Of(PicInfo? pic, CobolRounding rounding, bool rounded, SizeChecks checks, bool underflowIsSizeError)
+    public static ReceiverContext Of(PicInfo? pic, CobolRounding rounding, bool rounded, SizeChecks checks, bool? underflowIsSizeError)
     {
         int scale = pic?.ReceiverScale() ?? 0;
         return new ReceiverContext(scale, pic is { IsFloat: true }, rounding, checks,

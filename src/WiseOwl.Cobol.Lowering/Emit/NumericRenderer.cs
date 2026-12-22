@@ -196,7 +196,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     ///         ROUNDED to the final transfer only, and the receiver's own rounding must see every digit.</item>
     ///   <item><b>The final transfer to a FLOAT receiver</b> (<paramref name="outermost"/>, <see cref="ReceiverContext.LandsAsBinary64"/>)
     ///         - the exact value is rounded ONCE into the binary64 or binary32 item by the receiver's mode, from ALL
-    ///         its digits (<c>FloatResultant.FromExact</c>): a float item's content selected by MAX keeps its 41-digit expansion to
+    ///         its digits (<c>FloatResultant.FromExact</c>): by the resultant's store, or here for an argument crossing
+    ///         (<see cref="ReceiverContext.UnderflowIsSizeError"/>). A float item's content selected by MAX keeps its 41-digit expansion to
     ///         the item, where the SDIDI's 34 digits (truncated) sat one binary64 below it.</item>
     ///   <item><b>Anything else</b> (a receiver-less render, a float-edited receiver, an intermediate with no transfer) - it is
     ///         lowered to the SDIDI by ROUND-TO-ODD (<see cref="LowerWide"/>), exactly the intermediate a nested product
@@ -212,7 +213,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         return !x.Wide && !x.Exact ? SidiAtTransfer(x, rcv, outermost)
             : outermost && rcv.RoundsAtItsScale ? TransferWide(x, rcv.Scale, rcv.Rounding, LandingTaken(rcv))
             : outermost && rcv.LandsAsBinary64
-                ? new NumX(K.ExactToBinary64(ExactOperandNode(x), rcv.Rounding, rcv.Single, LandingTaken(rcv), rcv.UnderflowIsSizeError), 0, Real: true)
+                ? rcv.UnderflowIsSizeError is { } underflow
+                    ? new NumX(K.ExactToBinary64(ExactOperandNode(x), rcv.Rounding, rcv.Single, LandingTaken(rcv), underflow), 0, Real: true)
+                    : new NumX(ExactOperandNode(x), 0, Exact: true)   // the resultant's store makes the transfer
             : LowerWide(x);
     }
 

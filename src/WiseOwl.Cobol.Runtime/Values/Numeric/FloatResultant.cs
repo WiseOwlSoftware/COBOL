@@ -117,6 +117,7 @@ public static class FloatResultant
         Unchecked(LandExactValue(v, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
+    [GeneratedCodeCallable]
     public static bool TryFromExact(CobolExact v, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
         landed = LandExactValue(v, mode, single, out Outcome o);
