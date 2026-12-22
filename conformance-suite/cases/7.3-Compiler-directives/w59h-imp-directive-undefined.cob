@@ -13,8 +13,8 @@
       *>     reserved for use by the implementor." -> OK 7.3.3 9)
       *> THIS PROGRAM IS THE WITNESS: a >>IMP line is not a compiler
       *> directive this implementation recognizes (CompilerDirectiveCatalog
-      *> has no IMP row), so it is left in the text and refused, at every
-      *> edition, as the syntax error it is. Directive at COLUMN 8.
+      *> has no IMP row), so it is refused by name, COBOL9509, from
+      *> 2002 on. COBOL-85 has no compiler directives. Directive at COLUMN 8.
        >>IMP W59H-OPTION
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W59HIMP.

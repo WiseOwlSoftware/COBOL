@@ -15,9 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `next-sentence-with-end-if`
-- **Rule:** [§1985:VI.6.16.3 SR3](../../../standard/1985/section-vi-6/#vi-6-16-3-sr3)
+- **Rule:** ISO [§2023:14.9.19.2](../../../standard/2023/clause-14-9-19/#14-9-19-2)
+- **At `--std 85`:** [§1985:VI.6.16.3 SR3](../../../standard/1985/section-vi-6/#vi-6-16-3-sr3)
 
-An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase. "If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified." ([§1985:VI.6.16.3 SR3](../../../standard/1985/section-vi-6/#vi-6-16-3-sr3))
+An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase. Only the historic format of the IF statement takes NEXT SENTENCE, and it has no END-IF.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -25,7 +26,8 @@ An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase. "If th
 <!-- hand:cause -->
 An IF statement ends with the END-IF phrase and also writes NEXT SENTENCE as one of its branches.
 [§1985:VI.6.16.3 SR3](../../../standard/1985/section-vi-6/#vi-6-16-3-sr3): "If the END-IF phrase is specified, the NEXT
-SENTENCE phrase must not be specified." NEXT SENTENCE sends control past the next separator period, which can lie well
+SENTENCE phrase must not be specified." From COBOL 2002 the general formats say the same
+([§2023:14.9.19.2](../../../standard/2023/clause-14-9-19/#14-9-19-2)): the format that takes NEXT SENTENCE has no END-IF. NEXT SENTENCE sends control past the next separator period, which can lie well
 beyond the END-IF, so the two phrases pull in different directions.
 
 To fix it, write CONTINUE in place of NEXT SENTENCE: CONTINUE does nothing, and control goes on after the END-IF. Or, if

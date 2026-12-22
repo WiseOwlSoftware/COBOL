@@ -5,8 +5,9 @@
       "source": "catalog",
       "id": "next-sentence-with-end-if",
       "severity": "error",
-      "title": "An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase. \"If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified.\" (§1985:VI.6.16.3 SR3)",
-      "rule": "§1985:VI.6.16.3 SR3"
+      "title": "An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase. Only the historic format of the IF statement takes NEXT SENTENCE, and it has no END-IF.",
+      "rule": "ISO §2023:14.9.19.2",
+      "rule1985": "§1985:VI.6.16.3 SR3"
     }
   ]
 }

@@ -5,8 +5,9 @@
       *> source-format: fixed
       *>---
       *> kb/Work PB414 - NEXT SENTENCE inside an inline PERFORM in the LAST sentence of a paragraph, both arms,
-      *> at --std 2002 (NEXT SENTENCE is flagged ARCHAIC with COBOL0903 at 2023 only; at --std 85 these IFs are
-      *> refused, because each has END-IF: §1985:VI.6.16.3 SR3, COBOL7486, kb/Work PB5798).
+      *> at --std 2002. An IF that has NEXT SENTENCE is Format 2 (historic), which has no END-IF (14.9.19.2), and
+      *> an inline PERFORM holds imperative statements only, so each is nested in a Format 1 IF: the second
+      *> ELSE ends the inner IF and the END-IF is the outer one's (14.9.19.3 SR2).
       *>
       *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN:
       *> 14.9.19.4 GR4 - "If condition-1 is true and NEXT SENTENCE is specified in the THEN phrase, the ELSE
@@ -35,7 +36,11 @@
            MOVE 0 TO K
            PERFORM UNTIL K > 3
                ADD 1 TO K
-               IF K = 2 NEXT SENTENCE END-IF
+               IF K > 0
+                   IF K = 2 NEXT SENTENCE ELSE CONTINUE
+               ELSE
+                   CONTINUE
+               END-IF
                MOVE K TO K-E
                DISPLAY "GR4-IT " K-E
            END-PERFORM
@@ -44,7 +49,11 @@
            MOVE 0 TO K
            PERFORM UNTIL K > 3
                ADD 1 TO K
-               IF K NOT = 2 CONTINUE ELSE NEXT SENTENCE END-IF
+               IF K > 0
+                   IF K NOT = 2 CONTINUE ELSE NEXT SENTENCE
+               ELSE
+                   CONTINUE
+               END-IF
                MOVE K TO K-E
                DISPLAY "GR6-IT " K-E
            END-PERFORM
@@ -53,7 +62,11 @@
            MOVE 0 TO K
            PERFORM UNTIL K > 3
                ADD 1 TO K
-               IF K = 2 NEXT SENTENCE END-IF
+               IF K > 0
+                   IF K = 2 NEXT SENTENCE ELSE CONTINUE
+               ELSE
+                   CONTINUE
+               END-IF
                MOVE K TO K-E
                DISPLAY "CTL-IT " K-E
            END-PERFORM
