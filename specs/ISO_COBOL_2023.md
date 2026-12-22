@@ -11019,21 +11019,21 @@ The executable code resulting from compilation of a contained source unit is con
 
 A source element is a source unit excluding any contained source units.
 
-```cobol
-NOTE   In the example:
-          PROGRAM-ID.  A.
-             ...
-          PROGRAM-ID.  B.
-          ...
-             PROGRAM-ID.  C.
+   NOTE   In the example:
 
-             ...
-             END PROGRAM C.
-          END PROGRAM B.
-       END PROGRAM A.
+```cobol
+PROGRAM-ID.  A.
+  ...
+  PROGRAM-ID.  B.
+  ...
+    PROGRAM-ID.  C.
+    ...
+    END PROGRAM C.
+  END PROGRAM B.
+END PROGRAM A.
 ```
 
-Program B is directly contained in Program A; Program C is directly contained in Program B; and Program C is indirectly contained in Program A. Program C is a source element; Program B, devoid of Program C, is a source element; and Program A, devoid of programs B and C, is a source element.
+   Program B is directly contained in Program A; Program C is directly contained in Program B; and Program C is indirectly contained in Program A. Program C is a source element; Program B, devoid of Program C, is a source element; and Program A, devoid of programs B and C, is a source element.
 
 
 
