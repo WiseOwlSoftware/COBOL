@@ -42,7 +42,8 @@ refused from then on.
 
 IDENTITY (`--carry <editions>`): a unit or a block with no disposition whose words (its digest) are a decided unit's or
 block's of a named edition, in a clause of the same subject (`subject`), takes that disposition, its entry naming the
-source as `same-as` (text_units.SAME_AS), which the dispositions audit re-checks (`text_units.same_as_refusal`). Taken
+source as `same-as` (text_units.SAME_AS; a source that was itself carried passes on the unit IT names, so every entry
+names the one that was decided by reading and holds the refuter's record), which the dispositions audit re-checks (`text_units.same_as_refusal`). Taken
 only when every source of the same words agrees, and a `restates` only when each rule it names has a row of the same
 words, kind and subject here; what is not taken is printed with why, and is decided by reading. The blocks are carried
 first, since a block's disposition decides which of its text is units.
@@ -507,7 +508,8 @@ def carry_blocks(new: Edition, sources: list[Edition]) -> tuple[dict[str, dict],
             continue
         year, c, b = found[0]
         info |= {k: b[k] for k in ("disposition", "kind") if k in b} | {
-            "digest": dg, text_units.SAME_AS: {"edition": year, "clause": c, "digest": dg}}
+            "digest": dg, text_units.SAME_AS: b.get(text_units.SAME_AS)
+            or {"edition": year, "clause": c, "digest": dg}}
     return blocks, left
 
 
@@ -531,7 +533,8 @@ def carry(new: Edition, sources: list[Edition], row_id) -> tuple[dict[str, dict[
     def entry(u, order: int, s: Edition, clause: str, at: int, e: dict, **more) -> dict:
         return {"unit": u.label, "digest": u.digest, "order": order, "disposition": e["disposition"],
                 **({"class": e["class"]} if e.get("class") else {}), **more,
-                text_units.SAME_AS: {"edition": s.year, "clause": clause, "digest": u.digest, "order": at}}
+                text_units.SAME_AS: e.get(text_units.SAME_AS)
+                or {"edition": s.year, "clause": clause, "digest": u.digest, "order": at}}
     for clause, us in new.units.items():
         for u, order in text_units.keyed(us):
             if (kept := new.decided.get(clause, {}).get((u.digest, order))) and kept["disposition"] != text_units.PENDING:
