@@ -267,7 +267,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
               + " is not declared in the SCREEN SECTION, "
               + $"so this is {format1}, which prints no exception phrase — only {screenFormat}, "
               + "prints [NOT] ON EXCEPTION — and the phrase may be syntactically associated with no statement open here "
-              + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.4.2.2 p2", "§2023:14.5.3.3", y2014: "§2014:14.5.2.2 p2")})"
+              + $"({ctx.Edition.Edition.CiteRule("§1985:IV.6.4.3", "§2023:14.5.3.3", y2002: "§2002:14.4.2.2 p2", y2014: "§2014:14.5.2.2 p2")})"
             : null;
 
     public BoundStatement BindDisplay(Core.DisplayStatementContext display)
