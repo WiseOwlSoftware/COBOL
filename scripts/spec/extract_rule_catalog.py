@@ -622,8 +622,8 @@ class IsoEdition:
     function_clause: str = "15"
     #: Are the paragraphs after a numbered rule measured on the PDF (decision PB5448 point 4)? Then
     #: `scripts/spec/data/margin-levels-<year>.json` records each one's printed level (measure_margin_levels.py), a
-    #: level-0 paragraph is a unit, and a paragraph the data does not hold fails `--check`. 2002's are (its PDF's text
-    #: layer gives each line's position); 2023's are not, and stay in their rules' text.
+    #: level-0 paragraph is a unit, and a paragraph the data does not hold fails `--check`. Every held
+    #: ISO edition's are; a new one's are not until its measurement is recorded, and stay in their rules' text.
     margins_measured: bool = False
 
     def normative(self, clause: str) -> bool:
@@ -751,7 +751,7 @@ ISO: dict[int, IsoEdition] = {
         },
         conventions=frozenset({"5.3.2", "5.3.3", "5.3.4", "5.3.5"}),
         toc=toc_pattern("linked"), toc_lists="rule blocks", edition_rows=False,
-        normative_annexes="ABC"),
+        normative_annexes="ABC", margins_measured=True),
     2002: IsoEdition(
         year=2002, rule_annexes="A", doc_list="B.1",
         excluded_blocks={
