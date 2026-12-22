@@ -1,9 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.Json;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -23,28 +21,29 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <c>scripts/docchecks/reference.py</c> extracts both to <c>tests/doc-facts/reference-examples.json</c>, holds the file
 /// to the pages, and holds each diagnostics page's examples to its own code; this test compiles each at the edition and in
 /// the reference format the page states. No compiler test opens the Markdown.
+/// <para>The family is partitioned (<see cref="TestPartitioning"/>): xUnit runs one class serially, and a serial class that compiles
+/// and runs every example outlasts the rest of the leg.</para>
 /// </summary>
-public sealed class ReferenceExamplesTests
+/// <typeparam name="TSlot">This partition's slot.</typeparam>
+public abstract class ReferenceExamplesTestsBase<TSlot>
+    where TSlot : ITestPartitionSlot
 {
-    private static JsonElement Extract => DocFacts.Load("reference-examples.json");
+    /// <summary>Partition count: each holds a 16th of the examples, whatever their number.</summary>
+    public const int Partitions = 16;
 
-    public static IEnumerable<object[]> Examples() => Names("examples");
+    /// <summary>Every example that runs.</summary>
+    [PartitionedRowSource(nameof(Examples))]
+    public static IEnumerable<object[]> AllExamples() => ReferenceExamples.Names(ReferenceExamples.Running);
 
-    public static IEnumerable<object[]> DiagnosticExamples() => Names("diagnostic_examples");
+    /// <summary>This partition's share of the examples that run.</summary>
+    public static IEnumerable<object[]> Examples() => TestPartitioning.SliceRows<TSlot>(AllExamples(), Partitions);
 
-    private static IEnumerable<object[]> Names(string kind) =>
-        Extract.GetProperty(kind).EnumerateArray().Select(e => new object[] { e.GetProperty("name").GetString()! });
+    /// <summary>Every example that draws a diagnostic.</summary>
+    [PartitionedRowSource(nameof(DiagnosticExamples))]
+    public static IEnumerable<object[]> AllDiagnosticExamples() => ReferenceExamples.Names(ReferenceExamples.Drawing);
 
-    private static JsonElement Example(string kind, string name) =>
-        Extract.GetProperty(kind).EnumerateArray().Single(e => e.GetProperty("name").GetString() == name);
-
-    private static InitialReferenceFormat FormatOf(JsonElement example, string name) =>
-        example.GetProperty("format").GetString() switch
-        {
-            "fixed" => InitialReferenceFormat.Fixed,
-            "free" => InitialReferenceFormat.Free,
-            var other => throw new InvalidOperationException($"{name}: format '{other}' is neither fixed nor free"),
-        };
+    /// <summary>This partition's share of the examples that draw a diagnostic.</summary>
+    public static IEnumerable<object[]> DiagnosticExamples() => TestPartitioning.SliceRows<TSlot>(AllDiagnosticExamples(), Partitions);
 
     /// <summary>The diagnostics a compilation reported that a reader sees as a finding: its errors and warnings (an
     /// <see cref="DiagnosticSeverity.Info"/> record is a compiler stage's note, not a finding).</summary>
@@ -58,20 +57,18 @@ public sealed class ReferenceExamplesTests
     [MemberData(nameof(Examples))]
     public void AReferenceExample_CompilesAtItsEdition_AndDisplaysThePagesOutput(string name)
     {
-        var example = Example("examples", name);
+        var example = ReferenceExamples.Example(ReferenceExamples.Running, name);
         string page = example.GetProperty("page").GetString()!;
         int edition = example.GetProperty("edition").GetInt32();
         bool clean = example.TryGetProperty("clean", out var c) && c.GetBoolean();
-        var (compiled, findings, compileDetail, ran, stdout, runDetail) = EditionHarness.CompileStaged(
-            example.GetProperty("source").GetString()!, edition, permissive: false, copybooks: null, flagExtensions: false,
+        var (compiled, findings, compileDetail, ran, stdout, runDetail) = ReferenceExamples.Compile(example, name,
             static (dir, r) =>
             {
                 if (!r.Success)
                     return (false, Findings(r), $"{r.Status}: {string.Join("\n", r.Errors)}", false, "", "");
                 var (ok, output, detail) = CutRunner.Run(Path.Combine(dir, "prog.dll"), dir);
                 return (true, Findings(r), "", ok, output, detail);
-            },
-            FormatOf(example, name));
+            });
         Assert.True(compiled, $"{page}: {name} does not compile at --std {edition}: {compileDetail}");
         if (clean)
             Assert.True(findings.Count == 0,
@@ -85,7 +82,7 @@ public sealed class ReferenceExamplesTests
     [MemberData(nameof(DiagnosticExamples))]
     public void ADiagnosticExample_ReportsExactlyItsCodes_AtTheirSeverity(string name)
     {
-        var example = Example("diagnostic_examples", name);
+        var example = ReferenceExamples.Example(ReferenceExamples.Drawing, name);
         string page = example.GetProperty("page").GetString()!;
         int edition = example.GetProperty("edition").GetInt32();
         var expected = example.GetProperty("diagnostics").EnumerateArray()
@@ -95,9 +92,7 @@ public sealed class ReferenceExamplesTests
                 "warning" => DiagnosticSeverity.Warning,
                 var other => throw new InvalidOperationException($"{name}: severity '{other}' is neither error nor warning"),
             })).ToList();
-        var (success, findings) = EditionHarness.CompileStaged(
-            example.GetProperty("source").GetString()!, edition, permissive: false, copybooks: null, flagExtensions: false,
-            static (_, r) => (r.Success, Findings(r)), FormatOf(example, name));
+        var (success, findings) = ReferenceExamples.Compile(example, name, static (_, r) => (r.Success, Findings(r)));
         string reported = Describe(findings);
 
         // Exactly its codes: each expected code is reported at its severity, and no other code is reported.
@@ -116,14 +111,77 @@ public sealed class ReferenceExamplesTests
                 : $"{page}: {name} draws only warnings, so it must still compile at --std {edition}, but it failed: {reported}");
     }
 
-    /// <summary>The extract holds at least the MOVE page's example: an empty file would make the theory above vacuous.</summary>
-    [Fact]
-    public void TheReferenceExamples_AreNotEmpty() =>
-        Assert.NotEmpty(Examples());
-
-    /// <summary>The diagnostics reference's worked templates draw their codes: an empty list would make the diagnostic
-    /// theory vacuous.</summary>
-    [Fact]
-    public void TheDiagnosticExamples_AreNotEmpty() =>
-        Assert.NotEmpty(DiagnosticExamples());
 }
+
+/// <summary>The partitions run every example: both kinds have examples, and each slot has its class.</summary>
+public sealed class ReferenceExamplesTestsCoverage
+{
+    [Fact]
+    public void ThePartitions_HoldEveryExampleOnce()
+    {
+        var slots = typeof(ReferenceExamplesTestsCoverage).Assembly.GetTypes()
+            .Where(t => t.BaseType is { IsGenericType: true } b && b.GetGenericTypeDefinition() == typeof(ReferenceExamplesTestsBase<>))
+            .Select(t => t.BaseType!).ToList();
+        foreach (var (sliced, all) in new[]
+        {
+            (nameof(ReferenceExamplesTestsBase<Slot0>.Examples), ReferenceExamplesTestsBase<Slot0>.AllExamples()),
+            (nameof(ReferenceExamplesTestsBase<Slot0>.DiagnosticExamples), ReferenceExamplesTestsBase<Slot0>.AllDiagnosticExamples()),
+        })
+        {
+            var expected = all.Select(row => (string)row[0]).Order(StringComparer.Ordinal).ToList();
+            Assert.NotEmpty(expected);
+            Assert.Equal(expected, slots.SelectMany(t => (IEnumerable<object[]>)t.GetMethod(sliced)!.Invoke(null, null)!)
+                .Select(row => (string)row[0]).Order(StringComparer.Ordinal));
+        }
+    }
+}
+
+// The partitions, each its own xUnit collection.
+
+/// <summary>Reference-examples partition 0 of <see cref="ReferenceExamplesTestsBase{TSlot}.Partitions"/>.</summary>
+public sealed class ReferenceExamplesTests_P0 : ReferenceExamplesTestsBase<Slot0>;
+
+/// <summary>Reference-examples partition 1.</summary>
+public sealed class ReferenceExamplesTests_P1 : ReferenceExamplesTestsBase<Slot1>;
+
+/// <summary>Reference-examples partition 2.</summary>
+public sealed class ReferenceExamplesTests_P2 : ReferenceExamplesTestsBase<Slot2>;
+
+/// <summary>Reference-examples partition 3.</summary>
+public sealed class ReferenceExamplesTests_P3 : ReferenceExamplesTestsBase<Slot3>;
+
+/// <summary>Reference-examples partition 4.</summary>
+public sealed class ReferenceExamplesTests_P4 : ReferenceExamplesTestsBase<Slot4>;
+
+/// <summary>Reference-examples partition 5.</summary>
+public sealed class ReferenceExamplesTests_P5 : ReferenceExamplesTestsBase<Slot5>;
+
+/// <summary>Reference-examples partition 6.</summary>
+public sealed class ReferenceExamplesTests_P6 : ReferenceExamplesTestsBase<Slot6>;
+
+/// <summary>Reference-examples partition 7.</summary>
+public sealed class ReferenceExamplesTests_P7 : ReferenceExamplesTestsBase<Slot7>;
+
+/// <summary>Reference-examples partition 8.</summary>
+public sealed class ReferenceExamplesTests_P8 : ReferenceExamplesTestsBase<Slot8>;
+
+/// <summary>Reference-examples partition 9.</summary>
+public sealed class ReferenceExamplesTests_P9 : ReferenceExamplesTestsBase<Slot9>;
+
+/// <summary>Reference-examples partition 10.</summary>
+public sealed class ReferenceExamplesTests_P10 : ReferenceExamplesTestsBase<Slot10>;
+
+/// <summary>Reference-examples partition 11.</summary>
+public sealed class ReferenceExamplesTests_P11 : ReferenceExamplesTestsBase<Slot11>;
+
+/// <summary>Reference-examples partition 12.</summary>
+public sealed class ReferenceExamplesTests_P12 : ReferenceExamplesTestsBase<Slot12>;
+
+/// <summary>Reference-examples partition 13.</summary>
+public sealed class ReferenceExamplesTests_P13 : ReferenceExamplesTestsBase<Slot13>;
+
+/// <summary>Reference-examples partition 14.</summary>
+public sealed class ReferenceExamplesTests_P14 : ReferenceExamplesTestsBase<Slot14>;
+
+/// <summary>Reference-examples partition 15.</summary>
+public sealed class ReferenceExamplesTests_P15 : ReferenceExamplesTestsBase<Slot15>;
