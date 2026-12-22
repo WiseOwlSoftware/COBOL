@@ -85,7 +85,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
                     $"SET '{cap.Register.DisplayName}' {SetCapacityKinds.Text(kind)} {integer1}: {why} ({bound.Rule})");
             }
         }
-        return new BoundSetCapacity(place.Table, host.Expr.BindIndexWindowExpr(amount), kind);
+        return new BoundSetCapacity(place.Table, host.Expr.BindExpr(amount), kind);
     }
 
     /// <summary>⛔ BOTH ARMS OF FORMAT 16 ARE ONE BIND. <c>[ SIZE OF ]</c> is a bracket, so
@@ -127,7 +127,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
         // Below COBOL-2023 Format 16 is no statement of the edition: its gate, on the node, is its one report, and none of
         // Format 16's own rules (SR33, SR34) is asked (the gate first and alone; kb/Work PB7430).
         if (ctx.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.SetDynLengthSize2023))
-            return new BoundSetSize(p, host.Expr.BindIndexWindowExpr(amount), p.Item.DynMaxSize);
+            return new BoundSetSize(p, host.Expr.BindExpr(amount), p.Item.DynMaxSize);
         if (!p.Item.IsDynamicLength)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetSizeTargetNotDynamicLength,
@@ -149,6 +149,6 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
                     $"SET {(explicitSizeOf ? "SIZE OF " : "")}'{p.Item.DisplayName}' TO {integer2}: {why} ({bound.Rule})");
             }
         }
-        return new BoundSetSize(p, host.Expr.BindIndexWindowExpr(amount), p.Item.DynMaxSize);
+        return new BoundSetSize(p, host.Expr.BindExpr(amount), p.Item.DynMaxSize);
     }
 }

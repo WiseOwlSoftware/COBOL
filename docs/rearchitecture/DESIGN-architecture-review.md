@@ -486,7 +486,7 @@ concern binder lands). No row keeps its rule code on `DataBinder`: four rows sch
 `ResolveReports`, `CallBindExternalAndGlobal` and `OoRouteMethodRedefinesBackings` call `ReportSectionBinder`,
 `LinkageBinder` and `OoDataBinder`). The rows run under the
 `PassPhase` watermark (`Passes/IBindPass.cs:23`: None, TypesExpanded, UsageResolved, SignResolved,
-RedefinesClassified, StrongTypeChecked, OccursResolved, FilesResolved, FileRecordsScreened, ReportsResolved,
+RedefinesClassified, StrongTypeChecked, CapacityRegistersMinted, OccursResolved, FilesResolved, FileRecordsScreened, ReportsResolved,
 ExternalAndGlobalBound, StorageCellsClaimed, StaticStorageRouted, FileRecordImageLeavesMarked, ProcedureBound, UsageCollected,
 StorageComputed, PlacesBuilt, EditionConformanceChecked); §2023:12.3's configuration facts ("The configuration section specifies aspects of the data
 processing system that are dependent on the specific system", §2023:12.3.1) in `Switches` (now `SpecialNamesBinder`) and the I-O-CONTROL
@@ -825,7 +825,7 @@ public or internal collection of its own, and a slice's mutator is called only f
 - `ForestSlice` (`State.Forest`): `Roots`, `WorkingStorageRoots`, `LocalStorageRoots`, the name tables `ByName` and
   `Conditions`, the element's own index declarations (`OwnIndexes`) and type declarations (`TypeDeclarations`) in order, and
   `ScreenNames` (the index-names, CAPACITY register names and type-names are the symbol table's since listing step 6b, kb/Work
-  PB5932, the register read gated: a lookup before `OccursResolved` throws), and the inheritance
+  PB5932, the register read gated: a lookup before `CapacityRegistersMinted` throws), and the inheritance
   tier of a container's GLOBAL names (`DeclaringDepth`, `InheritsGlobalData`, `DeclaresOwnDataName`, which read the tier and
   so live beside it). Its writers are the declaration walk (`DataBinder.RegisterName`, `RegisterCondition`, `BindEntries`,
   `InheritGlobalSubtree`, the post-build TYPE copies through the same funnel) and `DynamicResolvePass`, and one LATE door,

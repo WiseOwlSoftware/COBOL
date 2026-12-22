@@ -95,6 +95,12 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
 
     private bool IsDeclaredConstant(CobolName key) => ConstantNamesFor(key)?.Declared.ContainsKey(key) == true;
 
+    /// <summary>Whether the source element of <paramref name="method"/> (this element when null) itself declares a constant entry named
+    /// <paramref name="name"/>: the constant half of §2023:13.18.38.3 SR30's duplicate (<see cref="SymbolTable.DuplicatesCapacityRegister"/>).
+    /// A container's GLOBAL constant is defined in another source element, and the register hides it.</summary>
+    internal bool DeclaresInElement(string name, OoMethodDataScope? method) =>
+        (method is null ? _ownConstants : tiers.Find(method)?.Constants)?.Declared.ContainsKey(NameKeys.Key(name)) == true;
+
     /// <summary>Is <paramref name="name"/> a constant-name here at all: a constant entry of the element it is read in
     /// (<see cref="IsDeclaredConstant"/>) or a GLOBAL one inherited from a container (§2023:13.18.27.4 GR1; bound at the
     /// inheritance)? A PURE question: unlike the constant arm of <c>SymbolTable.Identify</c> it binds nothing. The reporter of an

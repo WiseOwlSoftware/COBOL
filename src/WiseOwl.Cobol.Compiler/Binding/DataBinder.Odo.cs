@@ -37,7 +37,7 @@ public sealed partial class DataBinder
     {
         if (table.OccursSpec is not { DependingOperand: { } operand } spec) return null;
         if (spec.Depending is { } recorded) return recorded;
-        return Symbols.IdentifyEntryClauseOperand(table, operand, ScopeOf(table.Root)).Single is { } dep
+        return Symbols.IdentifyDependingOperand(table, operand, ScopeOf(table.Root)).Single is { } dep
                && DependingAdmission.Of(table, dep, spec.DependingOccurrence).Admitted
             ? dep : null;
     }
