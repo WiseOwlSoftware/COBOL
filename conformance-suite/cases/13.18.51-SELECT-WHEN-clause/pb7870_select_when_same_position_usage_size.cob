@@ -21,7 +21,8 @@
       *> PIC XX.
       *> File F has a CODE-SET clause, so WRITE FILE evaluates its
       *> conditions (GR1): "Axyz" and "1xyz" are each selected (00);
-      *> "2xyz" makes neither condition true (45, GR4).
+      *> "2xyz" makes neither condition true (45, GR4), and the USE
+      *> procedure ends the run.
       *> Why it can fail: a compiler that also compares the category,
       *> or that gives a group no usage, refuses the program.
        IDENTIFICATION DIVISION.
@@ -96,6 +97,14 @@
        01  FS PIC XX.
        01  SRC PIC X(4).
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       F-ERROR SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON F.
+       F-ERROR-1.
+           DISPLAY "2 " FS.
+           STOP RUN.
+       END DECLARATIVES.
+       MAIN-1 SECTION.
        MAIN.
            OPEN OUTPUT F
            MOVE "Axyz" TO SRC
@@ -106,6 +115,5 @@
            DISPLAY "1 " FS
            MOVE "2xyz" TO SRC
            WRITE FILE F FROM SRC
-           DISPLAY "2 " FS
-           CLOSE F
+           DISPLAY "NOT REACHED"
            STOP RUN.

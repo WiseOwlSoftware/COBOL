@@ -743,7 +743,7 @@
   },
   {
    "key": "DOC-A.1-195",
-   "lead": "WiseOwl COBOL performs NO physical alignment for SYNCHRONIZED an"
+   "lead": "An item that occupies whole bytes is laid out as it is without t"
   },
   {
    "key": "DOC-A.1-196",
@@ -751,7 +751,7 @@
   },
   {
    "key": "DOC-A.1-197",
-   "lead": "The item is positioned exactly where it would be without the cla"
+   "lead": "The item begins at the byte immediately after the preceding item"
   },
   {
    "key": "DOC-A.1-198",
@@ -5238,6 +5238,7 @@
   "D-RW-85",
   "D-RW-NEXT-GROUP-SUM-SIZE-CONTROL",
   "D-RW-PAGE-ADVANCE-CONTROLS",
+  "D-SELECT-WHEN-USAGE",
   "D-SEQ",
   "D-SET17",
   "D-SET-INDEX-UNCHECKED",
