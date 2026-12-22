@@ -1038,7 +1038,9 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   whole `ActivationDescription` (below) — which the activating element sends on the
   returning `CobolArg` (`CobolArg.Length` beside `Num`/`Layout`; `CallEmitter.BoundaryLength` is the one measure, in
   `CallArgumentNodes.BoundaryImage`'s unit) and the activated unit REGISTERS beside its formal counts (`ProgramRegistry.Register(…,
-  returning:)`, `CallEmitter.RegisteredReturning`). `ProgramTable.CallProgram` compares them with
+  returning:)`, `CallEmitter.RegisteredReturning`). `ActivationConformance.Admit` first compares their PRESENCE: §2023:14.8.3.1 has a
+  returning item in the activating statement "if and only if" the header has one, so a RETURNING item that states nothing (a pointer) is
+  registered as an unstated one and a null registration means the header has none. It then compares them with
   `BoundaryItem.ReturningViolation` before the activation — when both sides state a description, §2023:14.8.3 whole
   (`ReturningConformance.CallReturningViolation`: the §2023:14.8.3.2 group rules, the §2023:14.8.3.3 clause identity and its ANY
   LENGTH rules 4 / 5, the one `ReturningConformance` core a universal INVOKE asks too); otherwise numeric-vs-character
