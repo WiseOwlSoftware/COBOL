@@ -21,6 +21,13 @@ public abstract class ManagedPointer
     /// carrier type is a SUBCLASS of the receiver's). False when it cannot — a pair no conformance rule admits.</summary>
     internal virtual bool TryAssign(object? value) => false;
 
+    /// <summary>The CLR type the referenced storage is described by when it is an object reference (the class or interface of its description, <see cref="CobolObject"/> for a
+    /// universal one), null for every other carrier.</summary>
+    internal virtual Type? ObjectReferenceType => null;
+
+    /// <summary>The reference an object-reference carrier (<see cref="ObjectReferenceType"/>) holds, read without its static type.</summary>
+    internal virtual object? ObjectReferenceValue => null;
+
     /// <summary>True for the NULL carrier.</summary>
     [GeneratedCodeCallable]
     public virtual bool IsNull => false;
@@ -146,6 +153,11 @@ public sealed class ManagedPointer<T> : ManagedPointer
         if (value is null && default(T) is null) { Value = default!; return true; }
         return false;
     }
+
+    internal override Type? ObjectReferenceType =>
+        typeof(T).IsInterface || typeof(CobolObject).IsAssignableFrom(typeof(T)) ? typeof(T) : null;
+
+    internal override object? ObjectReferenceValue => ObjectReferenceType is null ? null : _get();
 
     /// <summary>The referenced storage's current value (get) / store into the referenced storage (set).</summary>
     [GeneratedCodeCallable]

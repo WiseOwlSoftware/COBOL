@@ -317,7 +317,8 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   realized as a RAW (unwrapped) read at exactly the exempt sites, named by `SendingRef` (above): a **class
   condition** and a **sign condition** pass `ClassCondition` / `SignCondition` (a sign operand's whole sub-tree, via
   the re-entrant `NumericRenderer._sending`), a **same-usage MOVE** (source and receiver share the same `Usage` —
-  endianness is a separate phrase, not a Usage value) passes `SameUsageMove`, and **VALIDATE** will pass `Validate`
+  endianness is a separate phrase, not a Usage value; an argument passed BY CONTENT or BY VALUE is a COMPUTE's operand and
+  is not exempt) passes `SameUsageMove`, and **VALIDATE** will pass `Validate`
   once its emitter lands (documented no-op today). Note the two lists differ — `SignCondition` and `SameUsageMove`
   suppress rule 3's wrap and NOT rule 2's. **EC-DATA-OVERFLOW (§2023:14.9.25.4 GR6d.4.a)** is MOVE-only: `CobolFloat.StoreSingleChecked` at the
   single-precision-float MOVE receiver raises when a FINITE source casts to ±Inf (cast-based, `double.IsFinite(src)
