@@ -320,8 +320,8 @@ public sealed class DataItem
     /// <summary>True once any TYPE clause in the source unit — on a storage item or on a member of another type
     /// declaration — references this TYPE DECLARATION: the antecedent of ISO §2023:8.4.2.2.1 SR4's exemption ("Any
     /// other definition of the name is subordinate to a type declaration entry for which the type-name is not
-    /// referenced in any TYPE clause in the source unit"). Written by <c>TypeExpansion.ExpandType</c>, which every TYPE
-    /// clause passes through.</summary>
+    /// referenced in any TYPE clause in the source unit"). Written by <c>ExpandTypesPass.Run</c>
+    /// of the element that declares it, from its own TYPE clauses and those of the programs it contains.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a fact about the type DECLARATION's references, never a clause of the entry")]
     public bool ReferencedByTypeClause { get; set; }
@@ -772,6 +772,13 @@ public sealed class DataItem
     [DescriptionCopy(DescriptionCopyKind.Clause,
         "BLANK WHEN ZERO (ISO §2023:13.18.8) — in neither GR-1 exclusion list")]
     public bool BlankWhenZero { get; set; }
+
+    /// <summary>Whether the entry specifies one of the validation-clauses (§2023:13.16.2: CLASS, DEFAULT, DESTINATION, INVALID, PRESENT
+    /// WHEN, VARYING, VALIDATE-STATUS). The clauses themselves are <see cref="ClauseFacts"/>'s, for the VALIDATE statement; this is what a
+    /// rule about the COMPOSED entry asks (§2023:13.16.3 SR13 of an entry subordinate to a CONSTANT RECORD, kb/Work PB7705).</summary>
+    [DescriptionCopy(DescriptionCopyKind.Clause,
+        "the validation-clauses (ISO §2023:13.16.2) — in neither GR-1 exclusion list")]
+    public bool HasValidationClauses { get; set; }
 
     /// <summary>The form of the SYNCHRONIZED clause that describes the item (ISO §2023:13.18.55), or null when none does.
     /// Changes no offset and no width (the one-byte natural boundary, docs/CONFORMANCE.md DOC-A.1-195/197), so it is
