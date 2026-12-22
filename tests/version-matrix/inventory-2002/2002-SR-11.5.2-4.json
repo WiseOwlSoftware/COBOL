@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-11.5.2-4",
+ "rule-digest": "ef6fc0987c41",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Expand",
+ "test-ref": "conformance:cases/11.6-INTERFACE-ID/pb759-parameter-not-in-repository; conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-SR-11_5_2-4",
+ "notes": "§2002:11.5.2 SR4 (checked). Refusal obligation. pb759-parameter-not-in-repository (sidecar refuse-at 2002, 2014, 2023): at --std 2002 exits 65 with COBOL2239 'INTERFACE-ID PB759NRI USING: the parameter-name T is not declared by a class-specifier or interface-specifier in the REPOSITORY paragraph of this interface definition (ISO §2002:11.5.2 SR4)'. My draft 2002-SR-11.5.2-4-refuse.cob gives the same. Control: citing case 2002-SR-11_5_2-4 (CLASS T declared in the interface's REPOSITORY) passes at 2002. Code: AddSkeleton inside OoExpansion.Expand."
+}

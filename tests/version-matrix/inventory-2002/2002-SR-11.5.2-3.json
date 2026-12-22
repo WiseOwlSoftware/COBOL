@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-11.5.2-3",
+ "rule-digest": "d028eca868fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.6-INTERFACE-ID/l1c15-interface-inherits-cyclic; conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-SR-11_5_2-3",
+ "notes": "§2002:11.5.2 SR3 (checked). Refusal obligation. l1c15-interface-inherits-cyclic (sidecar refuse-at 2002, 2014, 2023): re-run at --std 2002 exits 65 with COBOL2791 'INHERITS graph is cyclic ... (ISO §2002:11.5.2 SR3)' for the indirect cycle A->B->A. My drafts 2002-SR-11.5.2-3-refuse.cob (indirect) and -refuse-self.cob (direct) are refused the same way. Conforming control: the citing case 2002-SR-11_5_2-3 (IDERIV inherits IBASE, acyclic) compiles and prints 042/007."
+}

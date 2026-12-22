@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-10.1-p3",
+ "rule-digest": "14cb6d119849",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_1-p3",
+ "notes": "§2002:10.1 p3: a compilation unit may contain one or more source units. Case passes at 2002: outermost OUTER contains two source units INNER1 and INNER2, both reached by CALL. programUnit has nestedProgram* so one or many are accepted."
+}

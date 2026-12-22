@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.1.1.4-3",
+ "rule-digest": "bfdda3049d81",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWord",
+ "test-ref": "conformance:cases/7.1.1@2002-Text-manipulation-elements/2002-GR-7_1_1_4-3",
+ "notes": "§2002:7.1.1.4 GR3: any other contiguous sequence of COBOL characters bounded by separators is a text-word (comments and the word COPY excepted). Case: REPLACE ==MSGW== BY ==\"ABC\"== with data names MSGW and ONE-MSGW; prints ABC then XYZ at 2002 (MATCH): MSGW is a whole word replaced, ONE-MSGW is one word (hyphen is no separator) so is untouched. A tokenizer splitting at hyphens would print ABC for both. Comment exclusion is shown by the 7.1.1.2 p2 case. The COPY exception is not separately shown (word-1 may not be COPY, 7.1.2.2 SR10, another row)."
+}

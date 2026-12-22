@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.1.3.3-4",
+ "rule-digest": "1eecac8ef969",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ReplaceStates",
+ "test-ref": "conformance:cases/7.1.3@2002-REPLACE-STATEMENT/2002-GR-7_1_3_3-4; conformance:cases/7.1.3@2002-REPLACE-STATEMENT/g2-replace-debugging-line-no-mode",
+ "notes": "§2002:7.1.3.3 GR4 states active, inactive (LIFO queue), cancelled (cite checked). Case: REPLACE AAA, REPLACE ALSO BBB (first pushed inactive, expanded statement active), DISPLAY BBB shows SECOND, REPLACE LAST OFF pops the inactive statement and DISPLAY AAA shows FIRST; without the queue pop AAA is not replaced and the program does not compile. ReplaceStates keeps _active and a Stack _inactive with the GR6/GR7 transitions. The refuter's 2002-only point (a REPLACE on a debugging line is encountered, §2002:7.1.3.2 SR1 and 6.2.7) is witnessed by g2-replace-debugging-line-no-mode (D-line REPLACE processed without DEBUGGING MODE). Both run at --std 2002: MATCH."
+}

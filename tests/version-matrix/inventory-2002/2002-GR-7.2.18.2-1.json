@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.18.2-1",
+ "rule-digest": "ffe58fcbdc12",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#FormatSegments; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/7.2.18@2002-SOURCE-FORMAT-DIRECTIVE/2002-GR-7_2_18_2-1; conformance:cases/_unassigned/pb4298_floating_debugging_free",
+ "notes": "§2002:7.2.18.2 GR1: text after the directive is fixed or free form until the next one. 2002-GR-7_2_18_2-1 (MATCH at 2002) prints FREE-TAIL and FREE AGAIN from column-1 free-form lines and FIXED FORM from a sequence-numbered fixed line; it fails if either switch is ignored. The refuter's debugging-line scope (D indicator in fixed form, §2002:6.2.7; >>D in free form, §2002:6.3.4) holds at 2002: draft drafts/w2s10/2002-GR-7.2.18.2-1_debugging.cob (D line, switch to FREE, >>D lines, back to FIXED, WITH DEBUGGING MODE) prints all six lines (MATCH); _unassigned/pb4298_floating_debugging_free (accept 2002, starts with >>SOURCE FORMAT FREE) also MATCHes. Placing the debugging draft is recommended; the rule's core is witnessed."
+}

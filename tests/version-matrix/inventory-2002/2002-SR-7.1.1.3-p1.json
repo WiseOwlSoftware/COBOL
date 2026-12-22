@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-7.1.1.3-p1",
+ "rule-digest": "f07cd327b605",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.1.1@2002-Text-manipulation-elements/2002-SR-7_1_1_3-p1",
+ "notes": "§2002:7.1.1.3 p1: pseudo-text is any sequence of ZERO or more text-words, comments and separator spaces between == delimiters, as an operand of REPLACE. Case: REPLACE ==NOISE-WORD== BY ==== (zero text-words) plus a second pair; prints HELLO, DONE at 2002 (MATCH). A one-or-more reading would refuse the empty pseudo-text-2. Code: ScreenOperandPair requires a text-word only of pseudo-text-1 (7.1.2.2 SR6 / 7.1.3.2 SR3 rows), not of pseudo-text-2."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.3-p1",
+ "rule-digest": "f24b05596c61",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#TryAddFactoryMethod",
+ "test-ref": "conformance:cases/11@2002-Identification-division/2002-GR-11_3-p1",
+ "notes": "§2002:11.3 p1 (checked). Case passes at --std 2002 (MATCH): HELLO is declared under FACTORY, and INVOKE GREETER \"HELLO\" on the class name reaches it only if the FACTORY paragraph introduced the factory definition; if the paragraph were read as an instance definition the class-name invoke would be refused. Code: Build's AddMethods puts factoryParagraph methods in the factory roster (TryAddFactoryMethod)."
+}

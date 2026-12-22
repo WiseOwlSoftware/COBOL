@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.5-p1",
+ "rule-digest": "81c9c29cf47d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-GR-11_5_3-1; conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-SR-11_5_2-3",
+ "notes": "§2002:11.5 p1 (checked). The citing case 2002-GR-11_5-p1 passes but only displays a literal (it would pass if INTERFACE-ID were ignored), so it is not the witness. 2002-GR-11_5_3-1 (passes, accept 2002): INTERFACE-ID names SHAPE and gives it method DRAW, a class implements it and an object reference typed to the interface invokes DRAW (CIRCLE DRAWN). 2002-SR-11_5_2-3 (passes): the INHERITS attribute is assigned, GETVAL and GETTWO are reached through an IDERIV reference (042/007). Both break if the interface definition were not introduced, named and given its attributes."
+}

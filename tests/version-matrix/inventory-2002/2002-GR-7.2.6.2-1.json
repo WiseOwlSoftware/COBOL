@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.6.2-1",
+ "rule-digest": "cca1200d90c3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvaluateBoolean",
+ "test-ref": "conformance:cases/7.2.6@2002-Compile-time-boolean-expressions/2002-GR-7_2_6_2-1",
+ "notes": "§2002:7.2.6.2 GR1 evaluation as in §2002:8.8.2 (GR6 b precedence NOT, AND, XOR, OR; GR6 a parentheses; GR6 c left to right; GR7 right extension with boolean zeros) (8.8.2 GR6 cite checked). Case: B\"1\" B-OR B\"1\" B-AND B\"0\" = B\"1\" is true only with AND before OR (left to right gives 0); B-NOT B\"0\" B-AND B\"0\" = B\"0\" true only with NOT before AND. MATCH at --std 2002. My extra draft (drafts/w2s08/2002-GR-7.2.6.2-1.cob) shows XOR before OR, AND before XOR, parentheses first and B\"1\" B-OR B\"01\" = B\"11\" (extension): MATCH."
+}

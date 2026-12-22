@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.2-p1",
+ "rule-digest": "c5f1363b3439",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_2-p1; conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_2-p4",
+ "notes": "§2002:10.2 p1: a source unit begins with an identification division and ends with an end marker or the end of the compilation group, and includes contained source units. Case 2002-GR-10_2-p1 passes at 2002: PROG-A ends at END PROGRAM, PROG-B has no end marker and ends at the end of the group (a compiler requiring the marker would refuse it). Nested inclusion is shown by 2002-GR-10_3-p1. endProgramHeader is optional only on the outermost programUnit, matching the text. Class/method/interface units are covered by their own definitions (CobolOO.g4)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-11.8.2-1",
+ "rule-digest": "0a8c6c278fcb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#optionsParagraph",
+ "test-ref": "conformance:cases/11.8@2002-OPTIONS-paragraph/2002-SR-11_8_2-1; conformance:cases/11.9-OPTIONS/pb1508_options_period_bracket; conformance:cases/11.9-OPTIONS/l1c20-options-clause-no-period",
+ "notes": "§2002:11.8.2 SR1 (checked): one separator period may be omitted only when no clause is specified. Grammar `OPTIONS DOT (optionsClause+ DOT | DOT)?` accepts bare `OPTIONS.` and `OPTIONS. .`, and requires the terminating period once a clause is written. At --std 2002 on the pinned build: 2002-SR-11_8_2-1 (bare `OPTIONS.`, one period) MATCH; pb1508_options_period_bracket (accept 2002) MATCH for `OPTIONS. .` and the period on its own line; l1c20-options-clause-no-period (sidecar refuse-at 2002) refused COBOL0307; my probe np1.cob (`OPTIONS ARITHMETIC IS NATIVE.`, first period missing) refused COBOL0307. A compiler demanding both periods would fail the first case; one dropping the clause period would not refuse l1c20."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-10.3-p4",
+ "rule-digest": "4f45d1fb8994",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep; src/WiseOwl.Cobol.Compiler/Binding/InheritedGlobals.cs#InheritedGlobals",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_3-p4",
+ "notes": "§2002:10.3 p4: a contained source unit may reference resources of its containing unit per 8.4.5. Case run at --std 2002: INNER displays OUTER's GLOBAL item SHARED-ITEM, output HELLO matches; had the compiler not made the container's GLOBAL name visible, INNER would not compile. InheritStep seeds the container's global names into the contained unit before its data phase."
+}

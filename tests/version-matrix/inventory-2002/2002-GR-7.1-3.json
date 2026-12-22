@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.1-3",
+ "rule-digest": "406f09001830",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_1-3",
+ "notes": "§2002:7.1 GR3: REPLACE actions applied in order over the conditionally-processed group. Case prints AAA then BBB: the second REPLACE of ==VAL-X== supersedes the first, so an ignored or reordered REPLACE would print AAA twice or fail to compile. ApplyReplaceStatements runs after the COPY and conditional-compilation driver."
+}
