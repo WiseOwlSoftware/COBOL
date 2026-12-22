@@ -190,6 +190,16 @@ internal static class StatementRaiseDeclarations
     /// <summary>The EC-I-O family, once per file <see cref="IoFilesOf"/> names.</summary>
     internal static readonly FileRaise IoRaise = new(IoFilesOf, IoNames);
 
+    /// <summary>⛔ THE LOCALE CONDITIONS AN INPUT-OUTPUT STATEMENT ON A FILE WITH A LOCALE-BASED KEY SEQUENCE SETS ITSELF
+    /// (<see cref="ExceptionCatalog.KeySequenceMaskNames"/>): the connector answers each with an unsuccessful I-O status, which
+    /// §2023:9.1.13.1 places "prior to the execution of any applicable exception processing statements", so the condition is
+    /// raised by the statement's after-verb hook with the EC-I-O family and not by the statement's ambient guard, which
+    /// would run the procedure with the status item not yet stored. Paired with the file, whose per-statement mask
+    /// (<c>EcEmitter.IoMaskFor</c>) then carries the names; TURN names no file for them (§2023:7.3.25.3), so
+    /// their checking is that of the directive that names none.</summary>
+    internal static readonly FileRaise KeySequenceRaise =
+        new(s => IoFilesOf(s).Where(f => f.OrdersKeysByLocale), ExceptionCatalog.KeySequenceMaskNames);
+
     /// <summary>The statement-shape declarations — one row per node kind that raises through its own shape. A row is the
     /// PRECISE form (the raise site is a precondition of the engine call the node emits, so the guard binds exactly
     /// there); a name with no node kind to key on is AMBIENT instead (<see cref="AmbientRaises"/>).</summary>
@@ -483,6 +493,9 @@ internal static class StatementRaiseDeclarations
                     yield return (n, null);
         foreach (var file in IoRaise.FilesOf(node))
             foreach (string n in IoRaise.Names)
+                yield return (n, file);
+        foreach (var file in KeySequenceRaise.FilesOf(node))
+            foreach (string n in KeySequenceRaise.Names)
                 yield return (n, file);
         foreach (string n in OperandRaisableNames(node))
             yield return (n, null);
