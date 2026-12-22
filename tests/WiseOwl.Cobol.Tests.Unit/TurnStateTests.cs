@@ -46,6 +46,33 @@ public sealed class TurnStateTests
         Assert.False(ts.Enabled("EC-I-O-WARNING", null, 10));   // GR3 also excludes WARNING
     }
 
+    /// <summary>A hierarchy name expands to the exception-names of the edition the group is compiled for (§2002:7.2.19.3 GR2/GR3
+    /// over §2002:14.5.12.1's list; §2014:7.3.20.3 GR3 over §2014:14.6.12.1's): the EC-DATA level-3 names of 2002 are
+    /// CONVERSION, IMP, INCOMPATIBLE and PTR-NULL, and §2014 adds NOT-FINITE and OVERFLOW; EC-BOUND-OVERFLOW and
+    /// EC-I-O-RECORD-CONTENT are later names too. The compile-time fold and the run-time profile answer alike (kb/Work PB7675).</summary>
+    [Theory]
+    [InlineData(2002, "EC-DATA", "EC-DATA-INCOMPATIBLE", true)]
+    [InlineData(2002, "EC-DATA", "EC-DATA-CONVERSION", true)]
+    [InlineData(2002, "EC-DATA", "EC-DATA-OVERFLOW", false)]
+    [InlineData(2002, "EC-DATA", "EC-DATA-NOT-FINITE", false)]
+    [InlineData(2002, "EC-ALL", "EC-DATA-OVERFLOW", false)]
+    [InlineData(2002, "EC-ALL", "EC-BOUND-OVERFLOW", false)]
+    [InlineData(2002, "EC-ALL", "EC-BOUND-SUBSCRIPT", true)]
+    [InlineData(2002, "EC-ALL", "EC-USER-ANYTHING", true)]
+    [InlineData(2014, "EC-DATA", "EC-DATA-OVERFLOW", true)]
+    [InlineData(2014, "EC-ALL", "EC-BOUND-OVERFLOW", true)]
+    [InlineData(2014, "EC-I-O", "EC-I-O-RECORD-CONTENT", false)]
+    [InlineData(2014, "EC-ALL", "EC-FLOW-COMMIT", false)]
+    [InlineData(2023, "EC-I-O", "EC-I-O-RECORD-CONTENT", true)]
+    [InlineData(2023, "EC-DATA", "EC-DATA-OVERFLOW", true)]
+    public void HierarchyName_ExpandsToTheEditionsOwnNames(int dialectLevel, string directive, string level3, bool covered)
+    {
+        var ts = TurnState.Build([new TurnEvent(5, [(directive, null)], On: true, WithLocation: false)], new EditionContext(dialectLevel));
+        Assert.Equal(covered, ts.Enabled(level3, null, 10));
+        Assert.Equal(covered, ts.ProfileAt(10).Enabled(level3));
+        Assert.Equal(covered, EcCheckingProfile.Of(ts.ProfileAt(10).Encoded).Enabled(level3));   // the wire form keeps the edition
+    }
+
     [Fact]   // GR5: a directive applies to SUCCEEDING statements only — strict line comparison.
     public void Directive_AppliesToSucceedingStatementsOnly()
     {

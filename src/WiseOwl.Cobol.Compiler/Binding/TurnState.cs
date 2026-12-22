@@ -61,10 +61,16 @@ public sealed class TurnState
 
     private readonly List<Ev> _events = [];
 
-    /// <summary>The empty state — no TURN directives; every query is disabled (GR1 default).</summary>
-    public static readonly TurnState Empty = new();
+    /// <summary>The edition the group is compiled for (its <c>--std</c> year): a hierarchy name in a directive expands to that
+    /// edition's own exception-names (<see cref="ExceptionCatalog.DirectiveCovers"/>; §2002:7.2.19.3 GR2/GR3).</summary>
+    private readonly int _dialectLevel;
 
-    private TurnState() { }
+    private TurnState(int dialectLevel) => _dialectLevel = dialectLevel;
+
+    /// <summary>The state of a group with no TURN directive in the edition <paramref name="dialectLevel"/>: every query is disabled
+    /// (GR1 default). It carries the edition because an exception-checking PERFORM's implicit enable
+    /// (<see cref="WithImplicitEnable"/>) adds events to it, and a level-2 name there expands to that edition's names.</summary>
+    public static TurnState None(int dialectLevel) => new(dialectLevel);
 
     /// <summary>Build the state from the frontend's directive events. The names in an event are ALREADY resolved:
     /// §2023:7.3.25.3 SR2 (a name shall be one of the §2023:14.6.13.1 names, here or in an edition that has it) is a syntax
@@ -75,9 +81,9 @@ public sealed class TurnState
     /// raised.</summary>
     public static TurnState Build(IReadOnlyList<TurnEvent>? events, EditionContext edition)
     {
-        if (events is null || events.Count == 0) return Empty;
+        if (events is null || events.Count == 0) return None(edition.DialectLevel);
         var timeline = DirectiveTimeline<TurnEvent>.Of(events);   // the PUSH/POP history
-        var s = new TurnState();
+        var s = new TurnState(edition.DialectLevel);
         for (int k = 0; k < timeline.Count; k++)
         {
             var ev = timeline[k];
@@ -113,7 +119,7 @@ public sealed class TurnState
     /// wave.)</summary>
     public TurnState WithImplicitEnable(IEnumerable<(string Ec, FileModel? File)> names, bool withLocation, int imp1Line)
     {
-        var s = new TurnState();
+        var s = new TurnState(_dialectLevel);
         foreach (var e in _events) if (e.Line < imp1Line) s._events.Add(e);   // pre-imp-1 directives (line-sorted)
         foreach (var (ec, file) in names)
             if (!Enabled(ec, file, imp1Line))   // GR14 implicit ON only when not already enabled (else GR22 persists)
@@ -137,7 +143,7 @@ public sealed class TurnState
     /// which is what keeps the fold's line-sorted invariant meaningful rather than flattening the state.</para></summary>
     public TurnState WithAllDisabledFrom(int handlerLine)
     {
-        var s = new TurnState();
+        var s = new TurnState(_dialectLevel);
         foreach (var e in _events) if (e.Line < handlerLine) s._events.Add(e);
         // Inclusive: a handler statement can START on the first WHEN's own line and must bind under the floor
         // (kb/Work R14 — the same same-line rule as the GR14 enable, in the disabling direction).
@@ -210,13 +216,13 @@ public sealed class TurnState
         return last;
     }
 
-    /// <summary>Does directive name <paramref name="evName"/> cover level-3 <paramref name="level3"/>?
+    /// <summary>Does directive name <paramref name="evName"/> cover level-3 <paramref name="level3"/> in the group's edition?
     /// The §2023:7.3.25.4 GR2/GR3/GR4 expansion, owned by <see cref="ExceptionCatalog.DirectiveCovers"/> — the
     /// RUNTIME fold (<see cref="EcCheckingProfile"/>, which answers the same question about a name chosen at
     /// run time) walks the identical rule, and a second copy here is how the two would drift.
     /// </summary>
-    private static bool NameMatches(string evName, string level3) =>
-        ExceptionCatalog.DirectiveCovers(evName, level3);
+    private bool NameMatches(string evName, string level3) =>
+        ExceptionCatalog.DirectiveCovers(evName, level3, _dialectLevel);
 
     /// <summary>The §2023:7.3.25 checking state that governs the statement starting on <paramref name="statementLine"/>,
     /// as a RUNTIME-queryable profile — the carrier for §2023:14.9.18.4 GR1b, whose enablement question is asked in
@@ -242,6 +248,6 @@ public sealed class TurnState
             evs.RemoveAll(x => CobolNames.Same(x.Ec, e.Ec));
             evs.Add((e.Ec, e.On));
         }
-        return evs is null ? EcCheckingProfile.None : EcCheckingProfile.FromEvents(evs);
+        return evs is null ? EcCheckingProfile.None : EcCheckingProfile.FromEvents(evs, _dialectLevel);
     }
 }

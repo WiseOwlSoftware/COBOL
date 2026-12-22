@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// (§2023:14.2.1/§2023:14.2.2 — per-method reset via EcLoadPdRaising); the seven bits accumulate the emitter's
 /// <see cref="EcFeatures"/> gating summary in ctor order.
 /// </summary>
-internal sealed class EcBindState
+internal sealed class EcBindState(int dialectLevel)
 {
-    /// <summary>The compilation group's source-ordered &gt;&gt;TURN fold (§2023:7.3.25).</summary>
-    public TurnState Turn { get; set; } = TurnState.Empty;
+    /// <summary>The compilation group's source-ordered &gt;&gt;TURN fold (§2023:7.3.25), in the group's edition.</summary>
+    public TurnState Turn { get; set; } = TurnState.None(dialectLevel);
 
     /// <summary>The compilation group's POSITION-RULED directive sites (ISO §2023:7.3.20.3 SR4, §2023:7.3.22.3 SR4,
     /// §2023:7.3.25.3 SR5 — where each &gt;&gt;TURN / &gt;&gt;PUSH / &gt;&gt;POP was written, in the final line
