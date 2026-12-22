@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: b3_item_3_characters
-*> rules: [SR-B.3-3, SR-B.3-p255, SR-B.3-p256]
+*> rules: [SR-B.3-3, SR-B.3-p255, SR-B.3-p256, SR-B.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

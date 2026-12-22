@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: smallest_algebraic
-*> rules: [RV-15.83.4-2, FMT-15.83.2]
+*> rules: [RV-15.83.4-2, FMT-15.83.2, RV-15.83.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

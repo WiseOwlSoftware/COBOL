@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: intrinsics_smallest_algebraic
-*> rules: [RV-15.83.4-2, AR-15.83.3-1, FMT-15.83.2, RV-15.6-T21.77]
+*> rules: [RV-15.83.4-2, AR-15.83.3-1, FMT-15.83.2, RV-15.6-T21.77,
+*>    RV-15.83.1-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-16]
 *> source-format: free
