@@ -199,12 +199,12 @@ internal static class EmitDeclarationChecker
         "try", "typeof", "uint", "ulong", "unchecked", "unsafe", "ushort", "using", "virtual", "void", "volatile", "while",
     ], StringComparer.Ordinal);
 
-    internal static void Check(Dictionary<string, TypeDecl> types, ModuleDecl module, List<EmitTreeFinding> findings)
+    internal static void Check(DeclaredTypes types, ModuleDecl module, List<EmitTreeFinding> findings)
     {
         foreach (var top in module.Types)
             if (top.Visibility == Visibility.Private) findings.Add(new(top.Origin, null, top.Name, "D2: a top-level type is private"));
         Attributes(module.AssemblyAttributes, findings, "module " + module.Name);
-        foreach (var (qualified, type) in types) new TypeRules(types, findings, qualified, type).Run();
+        foreach (var (qualified, type) in types) new TypeRules(types.In(qualified), findings, qualified, type).Run();
     }
 
     /// <summary>The getter of <paramref name="property"/> as the method it is: <c>get_Name</c>, no parameters, the property's type, staticness and visibility.</summary>
@@ -223,7 +223,7 @@ internal static class EmitDeclarationChecker
     /// <summary>⛔ Whether <paramref name="ancestor"/> is a proper base class of <paramref name="type"/> (rules B17, D23): the module classes of its base chain, then the runtime class that ends
     /// it and the runtime classes that class derives from, by the runtime's metadata (<see cref="RuntimeClassMembers"/>). Null when the chain reaches a class the module only
     /// names (an OO class of another assembly, EmitModule.OoTypes) before it answers: Roslyn reads that class, and the IL emitter refuses a module that names one.</summary>
-    internal static bool? IsProperBase(Dictionary<string, TypeDecl> types, TypeDecl type, EmitType ancestor)
+    internal static bool? IsProperBase(DeclaredTypes types, TypeDecl type, EmitType ancestor)
     {
         int steps = 0;
         for (var up = type.BaseType; up is not null && steps++ <= types.Count;)
@@ -239,7 +239,7 @@ internal static class EmitDeclarationChecker
     /// <summary>⛔ Whether a value of <paramref name="type"/> converts to <paramref name="target"/> by an implicit reference conversion (a covariant return, D23; ECMA-334 clause
     /// 10.2.8): to <c>object</c>; a class to a base class or to an interface it or a base implements; an interface to an interface it inherits; a runtime type by the runtime's
     /// metadata. Null where the answer lies in a type the module only names (an OO class or interface of another assembly, EmitModule.OoTypes).</summary>
-    internal static bool? ConvertsByReference(Dictionary<string, TypeDecl> types, EmitType type, EmitType target)
+    internal static bool? ConvertsByReference(DeclaredTypes types, EmitType type, EmitType target)
     {
         if (EmitTypeText.Same(type, target) || EmitTypeText.Is(target, Primitive.Object)) return true;
         if (type is RuntimeType r) return target is RuntimeType t && RuntimeClassMembers.ConvertsByReference(r.Type, t.Type);
@@ -260,7 +260,7 @@ internal static class EmitDeclarationChecker
     /// <summary>The access of the virtual, non-final method <paramref name="method"/> names, as an override states it (<see cref="Overridable.Access"/> null when it names no method
     /// that may be overridden): a module class's virtual slot or override, or a runtime class's virtual member (a runtime <c>protected internal</c> member is overridden as
     /// protected from this assembly). Unknown (<see cref="Overridable.Known"/> false) for a method of a class the module only names, or one its text members may declare.</summary>
-    internal static Overridable OverridableAccess(Dictionary<string, TypeDecl> types, MethodRef method)
+    internal static Overridable OverridableAccess(DeclaredTypes types, MethodRef method)
     {
         if (method.DeclaringType is ModuleType m)
         {
@@ -282,7 +282,7 @@ internal static class EmitDeclarationChecker
 
     /// <summary>Whether the class <paramref name="baseType"/> has a constructor of no parameters a derived class may call: a module class that declares none or one, or a runtime class
     /// with a public or protected one.</summary>
-    internal static bool HasParameterlessConstructor(Dictionary<string, TypeDecl> types, EmitType baseType) => baseType switch
+    internal static bool HasParameterlessConstructor(DeclaredTypes types, EmitType baseType) => baseType switch
     {
         // a class the module only names (EmitModule.OoTypes) is Roslyn's to read
         ModuleType m => !types.TryGetValue(m.QualifiedName, out var decl) || decl.Constructors.IsEmpty || decl.Constructors.Any(c => c.Parameters.IsEmpty && c.Visibility != Visibility.Private),
@@ -503,7 +503,7 @@ internal static class EmitDeclarationChecker
         };
     }
 
-    private sealed class TypeRules(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string qualified, TypeDecl type)
+    private sealed class TypeRules(DeclaredTypes types, List<EmitTreeFinding> findings, string qualified, TypeDecl type)
     {
         private void Report(EmitNode node, string where, string message) => findings.Add(new(node.Origin, null, where, message));
 
@@ -968,7 +968,7 @@ internal static class EmitDeclarationChecker
             var visiting = new HashSet<string>(StringComparer.Ordinal);
             bool Holds(EmitType t) => t switch
             {
-                ModuleType m => m.QualifiedName == qualified || (types.TryGetValue(m.QualifiedName, out var inner) && inner.Kind == TypeDeclKind.RecordStruct && Contains(inner, m.QualifiedName)),
+                ModuleType m => types.KeyOf(m.QualifiedName) == qualified || (types.TryGetValue(m.QualifiedName, out var inner) && inner.Kind == TypeDeclKind.RecordStruct && Contains(inner, m.QualifiedName)),
                 GenericInstance g => g.Args.Any(Holds),
                 _ => false,
             };
@@ -999,7 +999,7 @@ internal static class EmitDeclarationChecker
         {
             var member = Domain.Of(memberVisibility, qualified).Intersect(TypeDomain(qualified));
             foreach (string named in ModuleTypesIn(declared))
-                if (types.ContainsKey(named) && !TypeDomain(named).Contains(member))
+                if (types.ContainsKey(named) && !TypeDomain(types.KeyOf(named)).Contains(member))
                     Report(node, where, $"D14: the {what} names {named}, which is less accessible than the member");
         }
 
