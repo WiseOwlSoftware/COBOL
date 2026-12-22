@@ -132,7 +132,8 @@ def furniture(year: int) -> re.Pattern[str]:
 # lines inside rule blocks, 37 distinct, and every single one is a group label (zero false positives). The
 # optional `#` prefix is matched so a transcription that heading-ifies one is absorbed rather than obeyed; those
 # are reported as transcription defects to repair (see `heading_labels` below), never silently tolerated.
-GROUP_LABEL = re.compile(r"^(?:#{1,6}\s+)?(?P<label>[A-Z][A-Z0-9 \-/&,]*)\s*$")
+# A FORMATS label may print its "and" in lowercase (§2014:13.18.63.2, page 440: "FORMATS 3, 4, and 5").
+GROUP_LABEL = re.compile(r"^(?:#{1,6}\s+)?(?P<label>[A-Z][A-Z0-9 \-/&,]*|FORMATS (?:\d+,? )+and \d+)\s*$")
 # A top-level rule ordinal at the start of a line. The transcription uses BOTH "1)" and "1." — an earlier version
 # matched only "1)" and silently dropped every rule in §2023:8.8.3.2, §2023:11.9.11.2, §2023:13.18.24.3 and §2023:14.9.30.3. The
 # completeness self-check is what surfaced it; without it the denominator would have been quietly short.
@@ -216,7 +217,7 @@ INDENTED_ORDINAL = re.compile(r"^\s+(?P<n>\d+)\\?[.)]\s")
 # 8.8.4.6.3 and 8.8.4.7.4, each headed "General rule(s)"; §2002:8.8.1.3.1.3 "Rounding rules" (when a standard intermediate
 # data item is rounded) became §2023:11.9.11.2's General rules of the INTERMEDIATE ROUNDING clause, and 2023's own
 # intermediate-data-item lists (§2023:8.8.1.4.2, 8.8.1.5.2) are admitted as GR. A taxonomy clause headed "Rules"
-# (§2002:5.2, §2023:5.3) stays out through `IsoEdition.excluded_blocks`, which `extract` honours before it opens a block.
+# (§2002:5.2, §2014:5.3, §2023:5.3) stays out through `IsoEdition.excluded_blocks`, which `extract` honours before it opens a block.
 KINDS = {
     "syntax rule": "SR",
     "general rule": "GR",
@@ -224,7 +225,7 @@ KINDS = {
     "returned value rule": "RV", "returned value": "RV",
     "editing rule": "GR",       # §2023:13.18.40.5 — typed by §2023:5.3.3, not a new kind
     "precedence rule": "SR",    # §2023:13.18.40.6 — typed by §2023:5.3.2, not a new kind
-    "rounding rule": "GR",      # §2002:8.8.1.3.1.3 — a general rule by §2002:5.2.2, as §2023:11.9.11.2
+    "rounding rule": "GR",      # §2002:8.8.1.3.1.3, §2014:8.8.1.3.1.3.1-.4 — general rules by §2002:5.2.2, as §2023:11.9.11.2
     "rule": "GR",               # §2002:8.8.4.1.4.2, 8.8.4.1.5.2, 8.8.4.1.6.2 — as §2023:8.8.4.5.3-8.8.4.7.4
 }
 
@@ -252,6 +253,9 @@ def canonical_title(title: str) -> str:
     t = re.sub(r"\brules\b", "rule", t)
     t = re.sub(r"\barguments\b", "argument", t)
     t = re.sub(r"\bvalues\b", "value", t)      # §2023:15.69.4 "Returned values rules" — a THIRD pluralisation axis
+    # 2014 prints 2002's one "Rounding rules" clause as one per rounding mode (§2014:8.8.1.3.1.3.1, "Rounding rules for
+    # INTERMEDIATE ROUNDING IS NEAREST-AWAY-FROM-ZERO"): the same kind of block, qualified.
+    t = re.sub(r"^rounding rule for .+$", "rounding rule", t)
     return t
 
 
@@ -765,6 +769,9 @@ ISO: dict[int, IsoEdition] = {
                    "KINDS types them.",
         },
         known_empty_blocks={
+            "8.8.1.3.1.3": "'Rounding rules for standard arithmetic' is one sentence that points to §2014:11.9.9; its rules "
+                           "live in the SUB-CLAUSES §2014:8.8.1.3.1.3.1 to 8.8.1.3.1.3.4, one for each rounding mode, "
+                           "each typed GR.",
             "15.4": "its numbered rules live in the SUB-CLAUSE §2014:15.4.1 'Numeric and integer functions', whose prose "
                     "heading KINDS does not recognise; this heading resolves to RV and yields nothing of its own.",
             "13.18.40.5": "the PICTURE precedence rules are unnumbered prose and Table 11 and Table 12: typed SR by "
