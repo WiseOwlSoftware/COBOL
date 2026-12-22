@@ -3,6 +3,6 @@
  "rule-digest": "16b4a482bec8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#SameDescription; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.MethodSearch.cs#OoBindSearchedInvoke",
- "test-ref": "conformance:cases/9.3.6-Method-invocation/pb7810_search_two_superclasses",
- "notes": "§2014:9.3.6 exact-match criterion, same class and category: SameDescription asks match rule 3 c) of the argument passed by content or by value; every argument that is an exact match in this case meets it. The exact-match criteria decide between the methods of several inherited classes (steps 1 and 2 come before 3 and 4), beside ranking the methods of one class, which parametric polymorphism would add (COBOL0822). kb/Work PB7810."
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb7810_search_two_superclasses; conformance:cases/9.3.6-Method-invocation/pb7810_search_class_of_a_literal",
+ "notes": "§2014:9.3.6 exact-match criterion, same class and category: SameDescription asks match rule 3 c) of the argument passed by content or by value. pb7810_search_class_of_a_literal separates it: \"ABCD\" is an exact match of the group method in either INHERITS order (G-M, G-M), while B\"1010\", equally without a PICTURE clause and of class boolean, and the numeric literal 1234 are exact matches of neither, so the first class of the INHERITS clause is bound (E-M, G-M). The exact-match criteria decide between the methods of several inherited classes (steps 1 and 2 come before 3 and 4), beside ranking the methods of one class, which parametric polymorphism would add (COBOL0822). kb/Work PB7810."
 }
