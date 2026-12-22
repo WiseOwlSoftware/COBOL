@@ -1128,9 +1128,20 @@ Pipeline/TextStages.cs`):
 ```
 PhysicalLines.Read (line entry: terminators, tabs, --nist archive markers) → NormalizeToFreeFormMapped (§2023:6.5, main source)
   → ConditionalCompilationProcessor.Manipulate, INTERLEAVED with CopyProcessor (§2023:7.2.1; library text normalized by
-    the same §2023:6.5 walker) → NistPreprocessor (if --nist) → DirectiveSiteProcessor → TurnDirectiveProcessor
+    the same §2023:6.5 walker; for each text: select the lines, then COPY's REPLACING, and REPLACE last over the whole)
+  → NistPreprocessor (if --nist) → DirectiveSiteProcessor → TurnDirectiveProcessor
   → PropagateDirectiveProcessor → RefModZeroLengthDirectiveProcessor → FlagDirectiveProcessor → COBOL-WORDS / LEAP-SECOND
 ```
+
+**One mechanism selects the lines, and it runs before either replacing step** (kb/Work PB7902; determination
+D-FALSE-PATH-NOT-COMPARED). `ConditionalCompilationProcessor.Run.Render` omits the lines of every false path; what it returns
+for a library text is what the COPY statement's REPLACING phrase then compares (`Run.RenderCopybook` →
+`CopyProcessor.Replace`), and what it returns for the compilation group is what the REPLACE statements compare. Neither
+replacing step has a filter of its own, and a line of a false path takes part in neither. A consumed directive line and an
+omitted line stay a line of their own in the text (`LineOrigin.StandsAlone`), so `ReplacingMatcher.ApplyReplacements` writes
+one that lies inside a match back on its own line after the replacement: a DEFINE line keeps standing between the text before
+it and the text after it, and the listing still knows each omitted line. COBOL-85 has no conditional compilation, so there
+the library text is replaced first and read as the text it then is.
 
 Every stage after the COPY/conditional-compilation merge is line-count preserving (asserted). The three `{ ON | OFF }`
 toggle stages (PROPAGATE, REF-MOD-ZERO-LENGTH, LEAP-SECOND) share ONE collection loop, `OnOffDirectiveStage.Collect`,
@@ -1585,8 +1596,9 @@ code:
     recovered tree places ops the pass did not run with (the bootstrap below). Only the
     converged pass's diagnostics are reported. The encounter lines are exact across COPY (the driver tracks the
     output-frame line at which each copybook's expansion is spliced — `ExpandCopiesOneLevel` hands the splice
-    offset to the callback) and across REPLACE (`ReplaceStatementProcessor.ReplaceLineMap` runs the REPLACE pass over
-    line-index origins; a line REPLACE removed or joined maps to where that text now starts).
+    offset to the callback), across a COPY statement's REPLACING phrase (`Run.ReplaceSelected`) and across REPLACE
+    (`ReplaceStatementProcessor.ReplaceLineMap`): both ask `ReplacingMatcher.LineMap`, which runs the replacing pass over
+    line-index origins; a line a replacement removed or joined maps to where that text now starts.
   - **the reference-format normalizer's state** — the SOURCE FORMAT in force (§2023:7.3.22.4 GR2: ALL includes it), the one
     pushable state settled before every other stage, because the §2023:6.5 logical conversion reads the PHYSICAL lines in
     order with the format as state. The same fixed point covers it, keyed in the normalizer's own frame:
