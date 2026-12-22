@@ -2763,8 +2763,8 @@ public static class DiagnosticCatalog
         Rule1985: "§1985:X.5.1 GR4");
     /// <summary>COBOL2747 — a formal parameter of a FUNCTION is used as a receiving operand. ISO
     /// §2023:13.7.3 SR5: "A formal parameter of a function shall not be used as a receiving operand." The prohibition is
-    /// over the operand ROLE, so it is one arm of <c>ExpressionBinder.ReceivingPlaceBar</c> and every statement's
-    /// receiver inherits it. The parameter is barred in any reference form (whole, or a reference-modified part); an
+    /// over the operand ROLE, so it is one arm of <c>ExpressionBinder.ReceivingItemBar</c>, asked of every receiver a
+    /// statement writes and of every one it refers to implicitly. The parameter is barred in any reference form (whole, or a reference-modified part); an
     /// item subordinate to a group parameter is not "a formal parameter" (the same clause's SR4 b) says "subordinate to"
     /// when it means it), and the function's RETURNING item stays a legal receiver.</summary>
     public static readonly DiagnosticDescriptor FunctionFormalReceiving = new(
@@ -2772,8 +2772,10 @@ public static class DiagnosticCatalog
         "A formal parameter of a FUNCTION is written where the statement MODIFIES the operand. ISO §2023:13.7.3 SR5: \"A "
         + "formal parameter of a function shall not be used as a receiving operand.\" The prohibition covers the "
         + "parameter in any reference form (whole, or a reference-modified part) and every statement's receiving "
-        + "position (MOVE, arithmetic, STRING INTO, READ INTO, SET, INITIALIZE, a BY REFERENCE argument …). Compute "
-        + "into the RETURNING item, or into a WORKING-STORAGE copy of the parameter.",
+        + "position (MOVE, arithmetic, STRING INTO, READ INTO, SET, INITIALIZE, a BY REFERENCE argument …), a position the "
+        + "statement does not write included: the conditional variable of SET condition-name, the FILE STATUS, RELATIVE KEY "
+        + "or RECORD … DEPENDING ON item an input-output statement stores into, the subject of a VALIDATE-STATUS clause, a "
+        + "control data item of a report with a control footing. Compute into the RETURNING item, or into a WORKING-STORAGE copy of the parameter.",
         "ISO §2023:13.7.3 SR5",
         No1985Rule: No1985Function);
     /// <summary>ISO §2023:14.9.4.3 SR23 — literal-2 shall be a NUMERIC literal when it, or its corresponding
