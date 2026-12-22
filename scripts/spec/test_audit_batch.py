@@ -145,11 +145,11 @@ def main() -> int:
               "§1985:VI.6.18.4 GR2" in rtext and "14.9.21 INSPECT statement" in rtext and "13.18.38 OCCURS clause" in rtext)
         est = A.Pass(root / "run7", "route")
         A.write_plan(est, [it for _c, it in rby.values()])
-        per_cached, _how = A.per_request_usd(est, {"model": "claude-opus-5-5"}, list(est.items()))
+        per_cached, _how = A.per_request_usd(est, {"model": "claude-opus-5-6"}, list(est.items()))
         whole = sum(len(A.prompt_text("route", it)) for it in est.items().values()) / len(est.items())
         check("the estimate before a canary prices the cached system a write once and a read after (review "
               "w20261922c R1-4): it differs from pricing the whole prompt as input",
-              abs(per_cached - usd("claude-opus-5-5", int(whole / A.CHARS_PER_TOKEN), A.EST_OUTPUT_TOKENS["route"])) > 1e-9)
+              abs(per_cached - usd("claude-opus-5-6", int(whole / A.CHARS_PER_TOKEN), A.EST_OUTPUT_TOKENS["route"])) > 1e-9)
         layers = {k: A.prompt_parts("route", it) for k, (_c, it) in rby.items()}
         check("every route request shares one system text, the 2023 clause list, and its own part is its clause",
               len({sh for sh, _g, _o in layers.values()}) == 1
@@ -157,9 +157,11 @@ def main() -> int:
               and "§1985:VI.6.18.4 GR2" in layers["X3.23-1985 VI.6.18"][2]
               and "14.9.21 INSPECT" not in layers["X3.23-1985 VI.6.18"][2] and layers["X3.23-1985 VI.6.18"][1] == "")
         check("a cache write costs twice the input price and a read a twentieth, at the batch discount",
-              abs(usd("claude-opus-5-5", 0, 0, 1_000_000, 0) - 4.0) < 1e-9
-              and abs(usd("claude-opus-5-5", 0, 0, 0, 1_000_000) - 0.1) < 1e-9
-              and abs(usd("claude-opus-5-5", 1_000_000, 0) - 2.0) < 1e-9)
+              abs(usd("claude-opus-5-6", 0, 0, 1_000_000, 0) - 4.0) < 1e-9
+              and abs(usd("claude-opus-5-6", 0, 0, 0, 1_000_000) - 0.1) < 1e-9
+              and abs(usd("claude-opus-5-6", 1_000_000, 0) - 2.0) < 1e-9)
+        check("a run recorded on Opus 5.5 is still priced: its state.json keeps the model it started on",
+              abs(usd("claude-opus-5-5", 1_000_000, 1_000_000, 1_000_000, 1_000_000) - 16.1) < 1e-9)
         from types import SimpleNamespace  # noqa: PLC0415
         cached_reply = SimpleNamespace(usage=SimpleNamespace(input_tokens=700, output_tokens=900,
                                                              cache_creation_input_tokens=7000, cache_read_input_tokens=0))
@@ -259,7 +261,7 @@ def main() -> int:
         req = fake.created[0]["requests"][0]
         content = req["params"]["messages"][0]["content"]
         check("a request is text only, Opus, its rule and its candidates' ids in the prompt",
-              all(c["type"] == "text" for c in content) and req["params"]["model"] == "claude-opus-5-5"
+              all(c["type"] == "text" for c in content) and req["params"]["model"] == "claude-opus-5-6"
               and "§1985:VI.5.8.3 SR1" in content[-1]["text"]
               and any("[SR-13.18.38.3-1]" in c["text"] for c in content))
         ttl = {"type": "ephemeral", "ttl": "1h"}
@@ -286,7 +288,7 @@ def main() -> int:
               [c["id"] for v in A.plan_verify(state6) for c in v["candidates"]] == [c_b["id"]])
         trio = [dict(word_item, id=f"1985-GR-VI.6.18.4-{n}") for n in (11, 12, 13)]
         shared = A.shared_groups("map", trio)
-        req3 = A.request("map", "c3", trio[0], "claude-opus-5-5", [], shared)
+        req3 = A.request("map", "c3", trio[0], "claude-opus-5-6", [], shared)
         check("a clause block CACHE_MIN_SHARERS requests share is cached, and one fewer share is not",
               len(shared) == 1 and req3["params"]["messages"][0]["content"][0].get("cache_control") == ttl
               and A.shared_groups("map", trio[:2]) == set())
@@ -327,7 +329,7 @@ def main() -> int:
         check("every item is answered and a stored answer is never overwritten",
               "answered 3" in out and first["answer"]["verdict"] == "SAME")
         st = json.loads((state / "map" / "state.json").read_text(encoding="utf-8"))
-        billed = 4 * usd("claude-opus-5-5", 3000, 800)   # the canary's 2 replies, the full submit's 1, the retry's 1
+        billed = 4 * usd("claude-opus-5-6", 3000, 800)   # the canary's 2 replies, the full submit's 1, the retry's 1
         check("the cost so far counts every billed reply, the retried item's refused first reply too",
               len(st["usage"]) == 4 and abs(A.Pass(state, "map").batches.cost_so_far(st) - billed) < 1e-9)
         check("the key is never printed or stored, the account recorded as the one unlabeled key",
@@ -861,7 +863,7 @@ def main() -> int:
               "of that 1985 clause) and carries the rule, its near rules and the decision in its own part",
               "Tallying counts" in cparts[1] and "Tallying counts" not in cparts[2]
               and "THE ADJUDICATOR'S DECISION" in cparts[2] and f"[{inspect_rule}]" in cparts[2]
-              and A.request("recheck", "c", cit, "claude-opus-5-5", [], set())["params"]["output_config"]
+              and A.request("recheck", "c", cit, "claude-opus-5-6", [], set())["params"]["output_config"]
               == {"effort": "max"})
         rechecked = {"verdict": "CHANGED", "rules_2023": ["GR-14.9.21.4-2"], "rules_1985": [], "exception": {},
                      "differs": {"1985": "character", "2023": "position"}, "reason": "the unit changed"}
@@ -1170,7 +1172,7 @@ def main() -> int:
         fake3.ended.add("msgbatch_2")
         fake3.results_by_id["msgbatch_2"] = [succeeded("map-a", "{}", input_tokens=3000, output_tokens=800)]
         run_.collect(cst, client(fake3), lambda m, msg, b: None)
-        both = usd("claude-opus-5-5", 3000, 8000) + usd("claude-opus-5-5", 3000, 800)
+        both = usd("claude-opus-5-6", 3000, 8000) + usd("claude-opus-5-6", 3000, 800)
         check("a cut-off reply and its retry are both in the cost so far",
               abs(run_.cost_so_far(cst) - both) < 1e-9 and sorted(cst["usage"]) == ["msgbatch_1/map-a", "msgbatch_2/map-a"])
         cst["batches"][1]["collected"] = False   # a crash after the usage, before the batch was marked collected
