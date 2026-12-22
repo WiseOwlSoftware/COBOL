@@ -118,7 +118,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-B3** (determination): the usage of a boolean literal is DISPLAY, so a MOVE of one to a group deposits its '0'/'1' characters
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
-- **D-FLOAT-EC-DATA** (determination): EC-DATA-NOT-FINITE / EC-DATA-OVERFLOW applied to EVERY floating-point usage ([§2023:14.6.13.2 GR3](../../../../standard/2023/clause-14-6/#14-6-13-2-gr3) / [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) d)4.a)
+- **D-FLOAT-EC-DATA** (determination): which floating-point usages EC-DATA-NOT-FINITE and EC-DATA-OVERFLOW apply to ([§2023:14.6.13.2 GR3](../../../../standard/2023/clause-14-6/#14-6-13-2-gr3) / [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) d)4.a)
 - **D-INCOMPATIBLE-FIXED** (determination): Incompatible data in a fixed-point numeric sending operand ([§2023:14.6.13.2 GR2](../../../../standard/2023/clause-14-6/#14-6-13-2-gr2))
 - **D-N8** (determination): a group sender into a national DYNAMIC LENGTH receiver
 - **D-USAGE-BIT** (determination): USAGE BIT — alignment and representation of data ([§2023:13.18.60.4 GR5](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr5) · [§2023:8.5.1.6.3](../../../../standard/2023/clause-8-5/#8-5-1-6-3))
