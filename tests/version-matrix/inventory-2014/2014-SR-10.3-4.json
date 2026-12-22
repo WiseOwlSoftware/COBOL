@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.3-4",
+ "rule-digest": "32f31ced0888",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10@2014-Structured-compilation-group/2014-SR-10_3-4; conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_2-3-2; conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_2-4",
+ "notes": "§2014:10.3 SR4. The procedure division ahead of the data division is refused (2002-SR-10_2-3-2) and ahead of the environment division (the placed program, COBOL0001); the listed order runs (2002-SR-10_2-4)."
+}

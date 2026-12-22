@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.5.2-2",
+ "rule-digest": "3ad7eeffc970",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#allLiteral; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#GateFormat; src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#AllLiteral",
+ "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb71_all_national_boolean_figurative; conformance:cases/8.3.3.6-Figurative-constant-values/pb71-all-literal-zero-length; conformance:cases/8.3.1.2.5@2002-FIGURATIVE-CONSTANT-VALUES/g2002-all-literal-numeric; conformance:cases/8.3.1.2.5@2002-FIGURATIVE-CONSTANT-VALUES/g2002-all-literal-figurative",
+ "notes": "§2014:8.3.1.2.5.2 SR2. Alphanumeric, national, boolean and concatenation forms of literal-1 accepted (pb71_all, T1-T18). Zero length refused (pb71-all-literal-zero-length, COBOL1648). A numeric literal-1 refused (g2002-all-literal-numeric) and a figurative literal-1 refused (g2002-all-literal-figurative), both COBOL5506."
+}

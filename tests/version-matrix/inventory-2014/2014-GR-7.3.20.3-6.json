@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.20.3-6",
+ "rule-digest": "51c36e50ad78",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#WithLocation; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#LastLocation",
+ "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2tn05_with_location; conformance:cases/7.3.25-TURN/turn-location-unspecified",
+ "notes": "Arms: WITH LOCATION supplies EXCEPTION-LOCATION, -N and EXCEPTION-STATEMENT (g2tn05); without it the implementor's choice is 'not available' (turn-location-unspecified, DOC-A.1-204 variant; ran at 2014 and printed the not-available output). Widen g2tn05 to 2014."
+}

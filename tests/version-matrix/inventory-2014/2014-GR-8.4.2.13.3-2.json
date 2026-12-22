@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.13.3-2",
+ "rule-digest": "b2cd0e6e5244",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.EntryOf; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EntryOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#BindProgramAddress",
+ "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/l1c23_program_address_outermost",
+ "notes": "§2014:8.4.2.13.3 GR2. Outermost only (N-NULL for a contained program) and the externalized name (EXT-P through AS, P-NULL by the PROGRAM-ID word). No non-COBOL program is supported."
+}

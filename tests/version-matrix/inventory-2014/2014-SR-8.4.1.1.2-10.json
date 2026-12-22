@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.1.2-10",
+ "rule-digest": "560a5326eadc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1049-unqualified-counter-two-reports; conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_3-10; conformance:cases/8.4.2.2-Qualification/pb1456_counter_in_source_expression; conformance:cases/8.4.2.2-Qualification/pb1456_other_report_counters_85; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-8",
+ "notes": "§2014:8.4.1.1.2 SR10. Arms: unqualified PAGE-COUNTER in the procedure division with two RDs refused (pb1049, COBOL2729; accepted if the sentence broke); qualified accepted (SR-8_4_2_2_3-10 'A=   3'/'B=   5'); unqualified with one RD accepted (2002-SR-8_4_1_2_2-8, DISPLAY ELEM(PAGE-COUNTER)); implicit qualification in the report section (counter_in_source_expression prints 101 then 101 in column 5 while R1's counter is 40); another report's counter qualified by report-name (other_report_counters '40 02')."
+}

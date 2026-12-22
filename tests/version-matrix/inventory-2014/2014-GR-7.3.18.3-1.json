@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.18.3-1",
+ "rule-digest": "b316551e63ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/PropagateDirectiveProcessor.cs#Process; src/WiseOwl.Cobol.Compiler/Binding/OnOffDirectiveState.cs#IsOnAt",
+ "test-ref": "conformance:cases/7.3.18@2014-PROPAGATE-directive/2014-GR-7_3_18_3-1; conformance:cases/7.3.21-PROPAGATE/w73d2_pb1119_propagate_on; conformance:cases/7.3.18@2014-PROPAGATE-directive/2014-GR-7_3_18_3-1-2; conformance:cases/7.3.18@2014-PROPAGATE-directive/2014-GR-7_3_18_3-1-3",
+ "notes": "§2014:7.3.18.3 GR1. PROPAGATE ON, specified or implied, makes the following functions, methods and programs propagate. Programs under ON: w73d2 (the run ends otherwise); a function, a method and a bare >>PROPAGATE: the three placed programs."
+}

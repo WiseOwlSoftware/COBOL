@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.8.1.2-4",
+ "rule-digest": "581cf0947357",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#MethodConformanceMismatches",
+ "test-ref": "conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-returning-absent-in-impl; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-returning-extra-in-impl; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb1012_strong_type_override_factory",
+ "notes": "§2014:9.3.8.1.2 GR4: either refusal program would compile. Arms: RETURNING absent in interface-1; present only in interface-1; present in both accepted."
+}

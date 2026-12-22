@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.10.2-9",
+ "rule-digest": "b76d346a3a8f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#PhraseFrame",
+ "test-ref": "conformance:cases/7.3.13-EVALUATE/pb1363-evaluate-closed-in-library-text; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-SR-7_2_10_2-9; conformance:cases/7.3.13-EVALUATE/gl2m2_evaldir_directives_in_text",
+ "notes": "§2014:7.3.10.2 SR9. Arms: END-EVALUATE in other text than its EVALUATE is refused (pb1363, COBOL2649: opened in source, closed in library); a nested EVALUATE in text-1 or text-2 is a new directive (2002-SR-7_2_10_2-9, gl2m2 NESTED-EVAL lines); opened in library and closed in source is probe only."
+}

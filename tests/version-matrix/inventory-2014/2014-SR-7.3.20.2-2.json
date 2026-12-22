@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.20.2-2",
+ "rule-digest": "272212cf2904",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn; src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#TryGet; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/7.3.20@2014-TURN-directive/2014-SR-7_3_20_2-2; conformance:cases/7.3.25-TURN/pb5703_turn_exception_name_2014_set; conformance:cases/7.3.25-TURN/pb2740-omitted-branch-turn-unknown-name; conformance:cases/7.3.25-TURN/pb2740-omitted-branch-turn-name-below-2023; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/2002-SR-7_2_19_2-2",
+ "notes": "§2014:7.3.20.2 SR2. 2014's exception-names are accepted (pb5703); unknown and 2023-only names refused (the pb2740 pair); no verification that a file-name is used (2002-SR-7_2_19_2-2) nor that a user-defined exception-name is used (the placed program, OK)."
+}

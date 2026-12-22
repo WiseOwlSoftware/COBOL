@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.3.3-7",
+ "rule-digest": "6af7705bdea8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BOOL_BODY; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#IsZeroLength",
+ "test-ref": "conformance:cases/8.3.1.2.3@2014-Boolean-literals/2014-GR-8_3_1_2_3_3-7",
+ "notes": "§2014:8.3.1.2.3.3 GR7. A BX literal with no hexadecimal digits, both quotation symbols, is zero length: FUNCTION LENGTH 0, and B\"1\" & BX\"\" & B\"1\" stores 1100."
+}

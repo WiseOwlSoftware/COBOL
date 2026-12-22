@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.4-6",
+ "rule-digest": "e4496583c8fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#CanBeZeroLengthItem; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#NeedsLengthFreeze; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.9.25-MOVE/pb425_zero_length_item_move; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-5-2; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-5",
+ "notes": "§2014:8.5.4 item 6. One arm: a function returning a zero-length value: 2002-GR-8_5_4-5-2 prints LEN 0 for NATIONAL-OF of an empty group (LEN NOT 0 if it returned a character); pb425 FN-ZL. Widen the 2002 case to 2014."
+}

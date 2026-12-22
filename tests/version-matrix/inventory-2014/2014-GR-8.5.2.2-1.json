@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.2-1",
+ "rule-digest": "8e44e9c2114a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_2-1; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_3-1",
+ "notes": "§2014:8.5.2.2 GR1. PIC X and PIC AX9 behave as alphanumeric receivers: [AB   ], [123  ], [Q  ], [ABCDE]; a numeric or edited reading would change them."
+}

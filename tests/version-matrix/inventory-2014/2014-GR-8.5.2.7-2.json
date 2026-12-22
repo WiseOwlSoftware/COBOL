@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.7-2",
+ "rule-digest": "426521d6af06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.ResultCategory; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_6-2; conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_6-2-legal",
+ "notes": "§2014:8.5.2.7 GR2. A function returning USAGE INDEX is an index function: COMPUTE N = FUNCTION IDXF + 1 is refused (COBOL0844), which a numeric function would not be; 2-legal shows SET of an index to it is accepted."
+}

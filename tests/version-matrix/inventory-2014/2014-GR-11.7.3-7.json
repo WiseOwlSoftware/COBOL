@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.7.3-7",
+ "rule-digest": "0fff51e35831",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/GR-11_7_4-7; conformance:cases/8.4.3.9-Object-property/oo_property_explicit_ref; conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/2002-GR-11_6_3-7",
+ "notes": "§2014:11.7.3 GR7. SET PROPERTY is the set method of property-name-1: 2002-GR-11_6_3-7 (MOVE to the property stores 21*2), oo_property_explicit_ref, GR-11_7_4-7."
+}

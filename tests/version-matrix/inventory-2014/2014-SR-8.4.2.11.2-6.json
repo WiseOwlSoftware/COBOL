@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.11.2-6",
+ "rule-digest": "bb75159da8ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandForms.cs#Rules; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataAddressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#addressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#receivingIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setToReceiver",
+ "test-ref": "conformance:cases/8.4.3.11-Data-address-identifier/gn1-data-address-receiving-initialize; conformance:cases/8.4.3.11-Data-address-identifier/gn1-data-address-receiving-set-up-by; conformance:cases/8.4.3.11-Data-address-identifier/SR-8_4_3_11_3-5",
+ "notes": "§2014:8.4.2.11.2 SR6. gn1-data-address-receiving-initialize: ADDRESS OF as an INITIALIZE receiver is refused COBOL3979 citing this rule, one violation; it would compile if the receiving-form table broke. SR-8_4_3_11_3-5 is the sending control. The SET UP BY case is a parse refusal (COBOL0001), supporting only."
+}

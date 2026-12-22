@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.1.2-10",
+ "rule-digest": "f09e93616ef3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#addressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataAddressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#programAddressIdentifier",
+ "test-ref": "conformance:cases/8.4.2.1@2002-Identifier/2002-SR-8_4_2_1_2-10; conformance:cases/8.4.2.1@2002-Identifier/g2idf02_address_identifier_formats; conformance:cases/8.4.3.1-Identifier/SR-8_4_3_1_3-10",
+ "notes": "§2014:8.4.2.1.2 SR10. Arms: data-address-identifier (DA-EQ / DA-NE lines); program-address-identifier (PP-SET)."
+}

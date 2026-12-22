@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.1-9",
+ "rule-digest": "169c1d547150",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#CheckedRelational",
+ "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-9; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_11-p2",
+ "notes": "§2014:8.8.4.1.1 SR9. Object with object: EQUAL/SAME for two NULLs; 2002-GR-8_8_4_1_1_11-p2 prints SAME then NOT SAME for two instances. MATCH at 2014; widen both."
+}

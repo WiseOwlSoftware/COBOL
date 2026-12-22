@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.3.3-5",
+ "rule-digest": "4cfd8bc776f1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.Decode",
+ "test-ref": "conformance:cases/8.3.1.2.3@2002-BOOLEAN-LITERALS/2002-GR-8_3_1_2_3_3-4",
+ "notes": "§2014:8.3.1.2.3.3 GR5. All sixteen digits 0-F are compared with their four-bit B literals; one wrong table entry changes its line."
+}

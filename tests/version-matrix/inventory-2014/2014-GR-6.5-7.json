@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.5-7",
+ "rule-digest": "8c114d29adce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#NormalizeToFreeFormMapped; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#NormalizeCopybookMapped",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-8; conformance:cases/6-Reference-format/GR-6_5-7; conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format",
+ "notes": "§2014:6.5 item 7. Free-form lines are copied, in source and library text: their DISPLAY lines would be lost or misread as fixed."
+}

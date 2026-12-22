@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1-5",
+ "rule-digest": "1a927ffa677c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#UserWordDeclarations.DeclareUserWord",
+ "test-ref": "conformance:cases/8.3.1@2014-Character-strings/2014-SR-8_3_1_1-5; conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-5; conformance:cases/8.3.2-COBOL-words/pb65-repository-intrinsic-name-as-data-name; conformance:cases/8.3.2-COBOL-words/pb65-repository-all-intrinsic-name-as-user-word; conformance:cases/8.3.1@2014-Character-strings/2014-SR-8_3_1_1-5-2; conformance:cases/8.3.1@2014-Character-strings/2014-SR-8_3_1_1-5-3; conformance:cases/8.3.1@2014-Character-strings/2014-SR-8_3_1_1-5-4; conformance:cases/8.3.1@2014-Character-strings/2014-SR-8_3_1_1-5-legal",
+ "notes": "§2014:8.3.1.1 SR5. An intrinsic-function-name may be a user-defined word or system-name except LENGTH, RANDOM, SIGN and SUM (four placed refusals, COBOL0901) and names given in the REPOSITORY (the two pb65 records). Accepted: 2002-SR-8_3_1_1-5 (REVERSE) and the placed program (the other names as data-names, two as computer-names)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.10-1",
+ "rule-digest": "01d1c1dfe642",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#BlankWhenZeroViolation",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_9-1; conformance:cases/8.5.2.12-Numeric-category/l1c04_numeric_category_bwz",
+ "notes": "§2014:8.5.2.10 item 1. Arms: numeric PICTURE without BLANK WHEN ZERO is numeric (ADD 5, IS NUMERIC: [ 17], NUMERIC); with the clause it is not (B shows [   ] at zero). Widen 2002-GR-8_5_2_9-1 to 2014."
+}

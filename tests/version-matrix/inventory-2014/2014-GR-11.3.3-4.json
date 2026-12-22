@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.3.3-4",
+ "rule-digest": "2c5eb0e8a7cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#Lineage; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#CopiedSuperclasses",
+ "test-ref": "conformance:cases/11.3@2014-CLASS-ID-paragraph/2014-GR-11_3_3-4; conformance:cases/11.3-CLASS-ID/oo-inherits-diamond; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance",
+ "notes": "§2014:11.3.3 GR4. A class inherited more than once indirectly has one copy of its data: instance data (oo-inherits-diamond C SEES X1; pb5580_multiple_inheritance C GETA AAAA) and factory data (the placed program; with two copies a line prints \"--\")."
+}

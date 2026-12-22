@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.5.3-3",
+ "rule-digest": "0db19d0dcb21",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#objectComputerParagraph",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb373_object_computer_name_inert; conformance:cases/12.3.5-SOURCE-COMPUTER/pb78_object_computer_optional_name",
+ "notes": "§2014:12.3.5.3 GR3. A clause without computer-name-1 takes the documented default object computer (docs/conformance/12/2014-DOC-A.1-115): pb373 NO-NAME=SAME; pb78 accepts the paragraph without the name."
+}

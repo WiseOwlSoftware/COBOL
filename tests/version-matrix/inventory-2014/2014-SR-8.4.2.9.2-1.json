@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.9.2-1",
+ "rule-digest": "eda999577bef",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/PropertyNames.cs#DeclarePropertySpecifier; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty",
+ "test-ref": "conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/g2opr01_property_named_in_repository; conformance:cases/8.4.2.9@2002-OBJECT-PROPERTY/g2opr02-property-not-in-repository",
+ "notes": "§2014:8.4.2.9.2 SR1. Specified: g2opr01 prints BAL=1234 at 2014. Not specified: g2opr02 (the same program without PROPERTY BAL) is refused COBOL0843 citing §2014:8.4.2.9.2 SR1; it would compile if the screen broke."
+}

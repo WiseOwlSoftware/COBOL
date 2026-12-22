@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.8.1.2-1",
+ "rule-digest": "bb6aae50902a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#MethodConformanceMismatches",
+ "test-ref": "conformance:cases/9.3.8.1@2014-Conformance-for-object-orientation/2014-GR-9_3_8_1_2-1; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb1051-implements-by-reference-vs-prototype-by-value; conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/9.3.8.2-Conformance-for-object-orientation/GR-9_3_8_2_3-1",
+ "notes": "§2014:9.3.8.1.2 GR1. Number of parameters: the placed refusal (an override with one parameter for two, COBOL0829) against its control. BY REFERENCE/BY VALUE consistency: pb1051-implements-by-reference-vs-prototype-by-value; the same on both sides accepted: pb1051_method_by_value, GR-9_3_8_2_3-1."
+}

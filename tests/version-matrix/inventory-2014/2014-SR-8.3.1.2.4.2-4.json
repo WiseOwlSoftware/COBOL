@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.4.2-4",
+ "rule-digest": "82982ec04a01",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#RepertoireViolation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#NAT_BODY; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#Screen",
+ "test-ref": "conformance:cases/8.3.3.5-National-literals/w73a-hex-national-literal-non-hex-digit; conformance:cases/8.3.1.2.4@2002-NATIONAL-LITERALS/g2002_national_literal_hex_forms",
+ "notes": "Accepting G in NX\"00G1\" loses the pinned COBOL2630 (refuse-at 2014, message cites §2014:8.3.1.2.4.2 SR4; the line also draws COBOL1627). Arms: refusal w73a; valid digits in the g2002 hex forms (accepts 2014)."
+}

@@ -3,6 +3,6 @@
  "rule-digest": "b543658e2e3b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ApplyRecordDelimiter",
- "test-ref": "conformance:cases/12.4.4.10@2014-RECORD-DELIMITER-clause/2014-GR-12_4_4_10_3-4",
+ "test-ref": "conformance:wiseowl/cases/12.4.4.10@2014-RECORD-DELIMITER-clause/2014-GR-12_4_4_10_3-4",
  "notes": "§2014:12.4.4.10.3 GR6. Three file control entries name one physical file with two delimiters; each OPEN uses the clause of its own entry: the LINE READER and B 02 lines would change otherwise."
 }
