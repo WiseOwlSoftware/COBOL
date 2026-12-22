@@ -186,7 +186,10 @@ public static class PictureAnalyzer
             if (cs == up) continue;
             edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE character-string {picture} — {where}: it uses two "
                 + $"different currency symbols ('{cs}' and '{up}'); a PICTURE character-string may contain one "
-                + "currency symbol kind (ISO §2023:13.18.40.3 SR24 / r28)");
+                + "currency symbol kind ("
+                + edition.Edition.CiteRule("§1985:VI.5.9.3 SR2", "§2023:13.18.40.3 SR24 / r28",
+                    y2002: "§2002:13.16.38.2 SR20 / §2002:13.16.38.2 SR25", y2014: "§2014:13.18.40.2 SR21 / §2014:13.18.40.2 SR26")
+                + ")");
             return PicInfo.Recovery();
         }
         string currencyString = cs == '\0' ? "$" : currencySet[cs].Text;

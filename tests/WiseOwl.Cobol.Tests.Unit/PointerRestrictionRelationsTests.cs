@@ -150,7 +150,7 @@ public sealed class PointerRestrictionRelationsTests
         Assert.True(Returning(formal, argument));
         Assert.True(Set(formal, argument));
         // A method §2023:9.3.6 bound asks it too (3 e) proved only the USAGE clause).
-        Assert.Null(ActivationMatch.MatchViolation(argument, formal));
+        Assert.Null(ActivationMatch.MatchViolation(argument, formal, ConformanceClauses.Iso2023));
         Assert.NotNull(ArgumentConformance.ParameterViolation(argument, formal));
     }
 

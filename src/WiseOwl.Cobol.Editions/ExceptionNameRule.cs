@@ -34,7 +34,8 @@ public static class ExceptionNameRule
     /// <summary>Resolve <paramref name="raw"/> against the §2023:14.6.13.1 catalog (and the open EC-USER- family,
     /// §2023:14.6.13.1.1). False with <see cref="DiagnosticCatalog.EcNameUnknown"/> (COBOL0711) when it is neither;
     /// <paramref name="where"/> names the construct that wrote it (<c>&gt;&gt;TURN</c>, <c>RAISE</c>, …).</summary>
-    public static bool TryGet(string raw, string where, out EcInfo info, out ExceptionNameViolation violation)
+    public static bool TryGet(string raw, string where, EditionInfo edition, out EcInfo info,
+        out ExceptionNameViolation violation)
     {
         if (ExceptionCatalog.TryGet(raw, out info))
         {
@@ -42,8 +43,9 @@ public static class ExceptionNameRule
             return true;
         }
         violation = new ExceptionNameViolation(DiagnosticCatalog.EcNameUnknown,
-            $"{where}: '{raw}' is not an exception-name of ISO/IEC 1989 §2023:14.6.13.1 (and not a valid EC-USER- name; "
-            + "this implementation defines no EC-IMP- name, DOC-A.1-99)");
+            $"{where}: '{raw}' is not an exception-name of ISO/IEC 1989 "
+            + $"{edition.CiteFrom2002("§2002:14.5.12.1", "§2023:14.6.13.1", y2014: "§2014:14.6.12.1")} (and not a valid "
+            + "EC-USER- name; this implementation defines no EC-IMP- name, DOC-A.1-99)");
         return false;
     }
 
@@ -86,7 +88,7 @@ public static class ExceptionNameRule
     /// write it, through this, so a program written for 2002 enables, catches and reads the name its own standard defines, and the next
     /// edition-dependent name is one row of <see cref="EarlierNames"/>.</summary>
     public static string NameInEdition(string name, int dialectLevel) =>
-        EarlierNames.TryGetValue(name, out string? earlier) && TryGet(name, "NameInEdition", out var info, out _)
+        EarlierNames.TryGetValue(name, out string? earlier) && TryGet(name, "NameInEdition", EditionInfo.Of(dialectLevel), out var info, out _)
         && new EditionWindow(info.IntroducedIn).StatusAt(dialectLevel) == ConstructAvailability.NotYetIntroduced
             ? earlier
             : name;

@@ -547,7 +547,8 @@ public static class OoConformance
     /// <paramref name="table"/> null means no class table in the group, where no SET rule is checked (the
     /// <see cref="ObjectRefAssignmentMismatch(OoClassTable?, PicInfo, PicInfo, bool)"/> convention).</summary>
     public static string? ActiveClassFormalMismatch(OoClassTable? table, ObjectRefDescriptor formal,
-        ObjectRefDescriptor arg, ObjectRefDescriptor invokedWith, bool byReference, string setRules)
+        ObjectRefDescriptor arg, ObjectRefDescriptor invokedWith, bool byReference, string setRules,
+        WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
     {
         string factory = formal.Factory ? "with" : "without";
         if (byReference)
@@ -565,7 +566,7 @@ public static class OoConformance
                 + $"ACTIVE-CLASS reference {factory} FACTORY, with the method invoked with SELF, SUPER or an "
                 + $"ACTIVE-CLASS reference, or b) described with an object-class-name and ONLY, {factory} FACTORY, with "
                 + "the method invoked with that object-class-name or a reference described with it and ONLY "
-                + "(ISO §2023:14.8.2.3.2 rule 4)";
+                + $"(ISO {clauses.ByReference} rule 4)";
         }
         string? why1 = !InvokedThroughActiveClass(invokedWith)
             ? "the method is not invoked with SELF, SUPER or an ACTIVE-CLASS reference"
@@ -580,7 +581,7 @@ public static class OoConformance
         if (why2 is null) return null;
         return $"the formal parameter is described ACTIVE-CLASS ({factory} FACTORY) and the argument is "
             + $"{arg.Spelled}, invoked with {invokedWith.Spelled} — neither alternative holds: 1) {why1}; "
-            + $"2) {why2} (ISO §2023:14.8.2.3.3)";
+            + $"2) {why2} (ISO {clauses.ByContent})";
     }
 
     /// <summary>ISO §2023:14.8.3.3 rule 2 — the SENDING operand of a returning item's delivery. A returning item not
@@ -607,10 +608,10 @@ public static class OoConformance
     /// (<see cref="ActiveClassFormalMismatch"/>; <paramref name="invokedWith"/> is null for a CALL, whose formals are never
     /// ACTIVE-CLASS). Null when conformant.</summary>
     public static string? ObjectReferenceContentMismatch(OoClassTable? classes, PicInfo formal, PicInfo argument,
-        ObjectRefDescriptor? invokedWith, string setRules) =>
+        ObjectRefDescriptor? invokedWith, string setRules, WiseOwl.Cobol.Runtime.ConformanceClauses clauses) =>
         formal.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass && invokedWith is { } invocation
             ? ActiveClassFormalMismatch(classes, activeClass, argument.ObjectRef ?? ObjectRefDescriptor.Universal, invocation,
-                byReference: false, setRules)
+                byReference: false, setRules, clauses)
             : ObjectRefAssignmentMismatch(classes, argument, formal, setRules);
 
 
