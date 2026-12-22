@@ -3,6 +3,6 @@
  "rule-digest": "1e675e9f3937",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
- "test-ref": "conformance:wiseowl/cases/11.8.4@2002-ARITHMETIC-CLAUSE/wo2002-arithmetic-native-technique; conformance:cases/11.9.5-ARITHMETIC/sum_clause_native_technique",
- "notes": "§2002:11.8.4.2 GR1: NATIVE selects the implementor's techniques (documented DOC-A.1-123, exact intermediate). The contained NATIVE program gives 9 where the enclosing STANDARD program gives 0 (32-digit intermediate). The SUM clause uses the native technique too (sum_clause_native_technique)."
+ "test-ref": "conformance:wiseowl/cases/11.8.4@2002-ARITHMETIC-CLAUSE/wo2002-arithmetic-native-technique; conformance:cases/11.9.4@2014-ARITHMETIC-clause/2014-GR-11_9_4_2-1",
+ "notes": "§2002:11.8.4.2 GR1: NATIVE selects the implementor's techniques (documented DOC-A.1-123, exact intermediate). The contained NATIVE program gives 9 where the enclosing STANDARD program gives 0 (32-digit intermediate). The SUM clause uses the native technique too (2014-GR-11_9_4_2-1)."
 }
