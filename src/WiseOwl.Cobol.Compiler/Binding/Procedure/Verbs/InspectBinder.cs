@@ -185,8 +185,9 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 foreach (var governing in (ReadOnlySpan<CobolClass>)[CobolClass.Boolean, CobolClass.National])
                     if (AllOrNothingClass.Violated(ctx.Edition.Edition, governing, all, triggers))
                     {
+                        string rule = ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.21.2 SR4", "§2023:14.9.22.3 SR4", y2014: "§2014:14.9.21.2 SR4");
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandClassMix, $"INSPECT '{WrittenSource.Of(ins.dataReference(), "identifier-1")}' "
-                            + AllOrNothingClass.Offence(governing, "ISO §2023:14.9.22.3 SR4") + " (ISO §2023:14.9.22.3 SR4)");
+                            + AllOrNothingClass.Offence(governing, rule) + $" ({rule})");
                     }
             }
             return bound;

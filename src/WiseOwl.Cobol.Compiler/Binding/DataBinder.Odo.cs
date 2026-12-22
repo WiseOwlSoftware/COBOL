@@ -183,11 +183,11 @@ public sealed partial class DataBinder
                 int r = Rank(ph);
                 if (r == last)
                     Refuse(ph, $"the {names[r]} phrase is written twice; Format 4 prints each of its phrases once "
-                        + "(ISO §2023:13.18.38.2: OCCURS DYNAMIC [ CAPACITY IN data-name-3 ] [ FROM integer-4 ] "
+                        + $"({Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.1", "§2023:13.18.38.2")}: OCCURS DYNAMIC [ CAPACITY IN data-name-3 ] [ FROM integer-4 ] "
                         + "[ TO integer-5 ] [ INITIALIZED ])");
                 else if (r < last)
                     Refuse(ph, $"the {names[r]} phrase is written after the {names[last]} phrase; Format 4 prints "
-                        + "CAPACITY IN, FROM, TO, INITIALIZED in that order (ISO §2023:13.18.38.2), and \"The words, "
+                        + $"CAPACITY IN, FROM, TO, INITIALIZED in that order ({Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.1", "§2023:13.18.38.2")}), and \"The words, "
                         + "phrases, clauses, punctuation, and operands in each general format shall be written in the "
                         + $"compilation group in the sequence given in the general format\" ({EditionInfo.Designated(Edition.Edition.FormatSequenceRule)})");
                 last = Math.Max(last, r);
@@ -228,7 +228,7 @@ public sealed partial class DataBinder
         Edition.Error(DiagnosticCatalog.OccursDynamicBoundAboveMaximum,
             $"OCCURS DYNAMIC {which} {v}: the value exceeds this implementation's maximum of "
             + $"{WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences:N0} for integer-4 and integer-5 "
-            + "(WiseOwl COBOL's conformance statement, DOC-A.1-60); ISO §2023:13.18.38.3 SR29: \"Their values shall not exceed this maximum "
+            + $"(WiseOwl COBOL's conformance statement, DOC-A.1-60); {Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR29", "§2023:13.18.38.3 SR29")}: \"Their values shall not exceed this maximum "
             + "value.\"");
         return null;
     }

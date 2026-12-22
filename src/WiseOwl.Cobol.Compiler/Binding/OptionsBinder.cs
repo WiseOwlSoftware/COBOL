@@ -112,11 +112,13 @@ internal static class OptionsBinder
             edition.Error(DiagnosticCatalog.EntryConventionViolation, $"the ENTRY-CONVENTION clause is specified in "
                 + $"{element} — it may be specified only in a class, function, function-prototype, interface or "
                 + "program-prototype definition, or a program definition that is not contained within another "
-                + "program (ISO §2023:11.9.7.3 SR1)");
+                + $"program ({edition.Edition.CiteRuleFrom2002("§2002:11.8.5.2 SR1", "§2023:11.9.7.3 SR1", y2014: "§2014:11.9.6.2 SR1")})");
         if (!CobolNames.Same(name, "COBOL"))
             edition.Error(DiagnosticCatalog.EntryConventionViolation, $"ENTRY-CONVENTION IS {name}: this "
                 + "implementation defines no entry-convention-name — the meaning of one is implementor-defined "
-                + "(ISO §2023:11.9.7.4 GR3) and the only convention provided is COBOL (Annex A.1 item 64)");
+                + $"({edition.Edition.CiteRuleFrom2002("§2002:11.8.5.3 GR2", "§2023:11.9.7.4 GR3", y2014: "§2014:11.9.6.3 GR3")}) and the only convention provided is COBOL "
+                // The item of the implementor-defined list, under each edition's own number.
+                + $"({edition.Edition.Choose("Annex B.1 item 44", "Annex A.1 item 64", y2002: "Annex B.1 item 44", y2014: "Annex A.1 item 56")})");
     }
 
     /// <summary>The source element §2023:11.9.7.3 SR1 leaves out that <paramref name="ec"/> is written in, or null when

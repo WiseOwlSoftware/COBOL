@@ -234,7 +234,7 @@ internal sealed partial class OoBinder
         {
             ctx.Edition.Error(DiagnosticCatalog.InlineInvocationReceiver,
                 "an inline method invocation's identifier-1 shall be of class object; the predefined object "
-                + "reference NULL shall not be specified (ISO §2023:8.4.3.4.3 SR2)");
+                + $"reference NULL shall not be specified ({InlineReceiverRule})");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation through NULL");
         }
         // The universal half asks the diagnostic-free PROBE's item, never a committing resolution: identifier-1 is
@@ -251,7 +251,7 @@ internal sealed partial class OoBinder
         Place? chained = null;
         if (OoBindComputedAtom(target) is { } computed
             && (chained = OoObjectReferenceTemporary(computed, target, DiagnosticCatalog.InlineInvocationReceiver.Code,
-                "an inline method invocation's identifier-1 shall be of class object (ISO §2023:8.4.3.4.3 SR2)")) is null)
+                $"an inline method invocation's identifier-1 shall be of class object ({InlineReceiverRule})")) is null)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation through a non-object identifier-1");
         // The receiver AS WRITTEN (spaces kept), which every diagnostic about a chained receiver names — never the
         // compiler's temporary.
@@ -276,7 +276,10 @@ internal sealed partial class OoBinder
                 ctx.Edition.Error(DiagnosticCatalog.InlineInvocationReceiver,
                     $"the inline method invocation '{WrittenSource.Of(seg)}': literal-1 (the method name) shall be a "
                     + "non-zero-length literal of class alphanumeric or national, or a constant-name that stands for "
-                    + "one (ISO §2023:8.4.3.4.2; §2023:8.4.3.4.3 SR3 → §2023:14.9.23.3 SR2; §2023:13.10.3 SR2)");
+                    + $"one ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.4.1", "§2023:8.4.3.4.2", y2014: "§2014:8.4.2.4.1")}; "
+                    + $"{ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.4.2 SR3", "§2023:8.4.3.4.3 SR3", y2014: "§2014:8.4.2.4.2 SR3")} → "
+                    + $"{ctx.Edition.Edition.CiteFrom2002("§2002:14.8.22.2 SR2", "§2023:14.9.23.3 SR2", y2014: "§2014:14.9.22.2 SR2")}; "
+                    + $"{ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation method name");
             }
             var site = InvocationSite.OfInlineSegment(seg);
@@ -431,6 +434,10 @@ internal sealed partial class OoBinder
             ? WiseOwl.Cobol.Runtime.ExternalizedNames.Form(name)
             : null;
 
+    /// <summary>An inline method invocation's identifier-1 rule at the edition in force.</summary>
+    private string InlineReceiverRule => ctx.Edition.Edition.CiteRuleFrom2002(
+        "§2002:8.4.2.4.2 SR2", "§2023:8.4.3.4.3 SR2", y2014: "§2014:8.4.2.4.2 SR2");
+
     /// <summary>The universal half of §2023:8.4.3.4.3 SR2 — "Identifier-1 shall be of class object; neither the predefined
     /// object reference NULL nor a universal object reference shall be specified" — asked of ONE receiver, the
     /// written first one or a chained segment's temporary alike, so the two can never disagree.
@@ -442,8 +449,8 @@ internal sealed partial class OoBinder
             return null;
         ctx.Edition.Error(DiagnosticCatalog.InlineInvocationReceiver,
             $"the inline method invocation through '{written}': a UNIVERSAL object reference shall "
-            + "not be specified as identifier-1 (ISO §2023:8.4.3.4.3 SR2) — use an INVOKE statement, whose "
-            + "§2023:14.9.23.4 GR7c dynamic path carries the runtime conformance check");
+            + $"not be specified as identifier-1 ({InlineReceiverRule}) — use an INVOKE statement, whose "
+            + $"{InvokeGeneralRule("GR7c")} dynamic path carries the runtime conformance check");
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation through a universal object reference");
     }
 

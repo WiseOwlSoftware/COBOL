@@ -121,7 +121,7 @@ internal static class AssignTargetRule
             // NULL is an identifier, not a literal (§2023:8.4.3.10.3 SR1) — the ONE refusal, not the literal-shape verdict.
             using var _ = edition.At(nn);
             PredefinedNullRule.Report(edition, "literal-1 of the ASSIGN clause, which shall be an alphanumeric "
-                + "literal (ISO §2023:12.4.5.2 SR4),");
+                + $"literal ({edition.Edition.CiteRuleFrom2002("§2002:12.3.4.2 SR4", "§2023:12.4.5.2 SR4", y2014: "§2014:12.4.4.2 SR4")}),");
             return "";
         }
         else if (nn.figurativeConstant() is not null)
@@ -174,8 +174,10 @@ internal static class AssignTargetRule
             : reading.Value.Value.Length == 0 ? $"shall not be a zero-length literal; the constant-name '{spelling}' stands for a zero-length literal"
             : null;
         if (fault is null) return reading.Value.Value;
-        Report(edition, word, $"ASSIGN TO {spelling}: literal-1 {fault} (ISO §2023:12.4.5.2 SR4; §2023:13.10.3 SR2 admits a "
-            + "constant-name only where a literal of its class and category is specified, and §2023:13.10.4 GR1 makes it "
+        Report(edition, word, $"ASSIGN TO {spelling}: literal-1 {fault} ({edition.Edition.CiteRuleFrom2002("§2002:12.3.4.2 SR4", "§2023:12.4.5.2 SR4", y2014: "§2014:12.4.4.2 SR4")}; "
+            + $"{edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")} admits a "
+            + "constant-name only where a literal of its class and category is specified, and "
+            + $"{edition.Edition.CiteFrom2002("§2002:13.9.3 GR1", "§2023:13.10.4 GR1", y2014: "§2014:13.10.3 GR1")} makes it "
             + "\"as if literal-1 … were written\")");
         return "";
     }

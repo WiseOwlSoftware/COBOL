@@ -230,17 +230,18 @@ internal sealed class TypeExpansion(DataBinder data)
     private sealed record CompositionClause(string Keyword, string SourceNoun,
         DiagnosticDescriptor SuperordinateCode, string SuperordinateRule,
         DiagnosticDescriptor Level77Code, string Level77Rule,
-        DiagnosticDescriptor ObjectReferenceCode, string ObjectReferenceRule)
+        DiagnosticDescriptor ObjectReferenceCode, Func<EditionInfo, string> ObjectReferenceRule)
     {
         internal static readonly CompositionClause Type = new("TYPE", "type",
             DiagnosticCatalog.TypeSuperordinateUsageClause, "§2023:13.18.57.3 SR5",
             DiagnosticCatalog.TypeLevel77NotElementary, "§2023:13.18.57.3 SR7",
-            DiagnosticCatalog.TypeObjectReferenceFileSection, "§2023:13.18.57.3 SR8");
+            DiagnosticCatalog.TypeObjectReferenceFileSection,
+            edition => edition.CiteRuleFrom2002("§2002:13.16.55.2 SR8", "§2023:13.18.57.3 SR8", y2014: "§2014:13.18.57.2 SR8"));
 
         internal static readonly CompositionClause SameAs = new("SAME AS", "data-name-1",
             DiagnosticCatalog.SameAsEntryRule, "§2023:13.18.49.3 SR9",
             DiagnosticCatalog.SameAsEntryRule, "§2023:13.18.49.3 SR8",
-            DiagnosticCatalog.SameAsReferencedEntry, "§2023:13.18.49.3 SR6");
+            DiagnosticCatalog.SameAsReferencedEntry, _ => EditionInfo.Designated("§2023:13.18.49.3 SR6"));
     }
 
     /// <summary>§2023:13.18.57.3 SR5 / §2023:13.18.49.3 SR9: "No group item to which the subject of the entry is subordinate
@@ -269,7 +270,7 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         if (!item.IsInFileSectionRecord || !HasObjectReferenceLeaf(source)) return false;
         data.Edition.Error(clause.ObjectReferenceCode, $"'{subject}': a {clause.Keyword} clause in the file section shall not reference "
-            + $"'{sourceName}', whose description contains a USAGE OBJECT REFERENCE data item ({EditionInfo.Designated(clause.ObjectReferenceRule)})");
+            + $"'{sourceName}', whose description contains a USAGE OBJECT REFERENCE data item ({clause.ObjectReferenceRule(data.Edition.Edition)})");
         return true;
     }
 
@@ -365,21 +366,22 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         string? rule =
             BasedResidence.ResidenceFault(subject.Level, subject.Section, isTypeDeclaration: false) is { } why
-                ? $"{why}: \"{BasedResidence.Sentence}\" ({EditionInfo.Designated(BasedResidence.Rule)})"
+                ? $"{why}: \"{BasedResidence.SentenceIn(data.Edition.Edition)}\" ({EditionInfo.Designated(BasedResidence.RuleIn(data.Edition.Edition))})"
             : subject.Property is not null
                 ? "the PROPERTY clause shall not be specified in the same data description entry as a BASED clause "
-                  + "(ISO §2023:13.16.3 SR21a)"
+                  + $"({data.Edition.Edition.CiteRuleFrom2002("§2002:13.14.2 SR19a", "§2023:13.16.3 SR21a", y2014: "§2014:13.16.2 SR21a")})"
             : subject.HasExternalClause
                 ? "the EXTERNAL clause shall not be specified in the same data description entry as the BASED "
-                  + "clause (ISO §2023:13.16.3 SR5)"
+                  + $"clause ({data.Edition.Edition.CiteRuleFrom2002("§2002:13.14.2 SR5", "§2023:13.16.3 SR5", y2014: "§2014:13.16.2 SR5")})"
             : subject.IsConstantRecord
                 ? "the BASED clause shall not be specified in the same data description entry with the CONSTANT "
-                  + "RECORD clause (ISO " + data.Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + ")"
+                  + $"RECORD clause ({data.Edition.Edition.CiteRuleFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13")})"
             : null;
         if (rule is null) return;
         data.Edition.Error(DiagnosticCatalog.ComposedBasedPlacement, $"'{subject.DisplayName}': {via} brings "
             + "a BASED clause into this entry — the effect is as though the referenced description had been coded "
-            + $"in place (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1") + $" / §2023:13.18.49.4 GR1) — but {rule}");
+            + $"in place ({data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1")} / "
+            + $"{data.Edition.Edition.CiteFrom2002("§2002:13.16.47.3 GR1", "§2023:13.18.49.4 GR1", y2014: "§2014:13.18.49.3 GR1")}) — but {rule}");
         subject.IsBased = false;
     }
 

@@ -562,7 +562,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY CLASS {cn.GetText()}{(classExternalized is null ? "" : $" AS \"{classExternalized}\"")} names no class: no class "
                             + $"definition of this compilation group is externalized \"{classExternalized ?? cn.GetText()}\", and no information exists for it "
-                            + $"in the external repository ({searched}) — ISO §2023:12.3.8.3 SR6");
+                            + $"in the external repository ({searched}) — "
+                            + Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.2 SR6", "§2023:12.3.8.3 SR6", y2014: "§2014:12.3.7.2 SR6"));
                         Edition.NoteEntryRefusalReported(re);
                     }
             }
@@ -3393,7 +3394,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 Edition.Error(DiagnosticCatalog.AnyLengthPictureForm, $"{entryWhere}: the ANY LENGTH clause requires a PICTURE whose "
                     + "character-string is exactly one instance of the picture symbol 'N', 'X', or '1' "
-                    + $"(ISO §2023:13.18.2.3 SR1{(pictureText is null ? "; no PICTURE clause is specified" : $"; PICTURE {pictureText}")})");
+                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.16.2.2 SR4", "§2023:13.18.2.3 SR1", y2014: "§2014:13.18.2.2 SR1")}"
+                    + $"{(pictureText is null ? "; no PICTURE clause is specified" : $"; PICTURE {pictureText}")})");
                 isAnyLength = false;
             }
             // §2023:13.16.3 SR17: with ANY LENGTH the only other clauses permitted are level-number, entry-name,
