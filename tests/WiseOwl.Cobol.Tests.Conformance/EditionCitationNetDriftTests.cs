@@ -91,7 +91,8 @@ public sealed class EditionCitationNetDriftTests
     /// MODE clause, "the LOCK MODE clause shall be specified in the file control entry for file-name-1" (§2002:14.8.26.2 SR6,
     /// §2014:14.9.26.2 SR6, §2023:14.9.27.3 SR8); and an INHERITS name no REPOSITORY entry declares, "Class-name-2 shall be the name of a
     /// class specified in the REPOSITORY paragraph of this source element" (§2002:11.2.2 SR2, §2014:11.3.2 SR2, §2023:11.3.3 SR2);
-    /// and the general format of a migration-flagging directive (kb/Work PB7766).</summary>
+    /// and the general format of a migration-flagging directive (kb/Work PB7766); and "National literals may be continued only with a
+    /// floating literal continuation indicator" (§2002:6.2.4 p6, §2014:6.3.4 p6, §2023:6.3.5 SR2; kb/Work PB7780).</summary>
     [Theory]
     [InlineData("2002-SR-8_4_2_2_2-8", "2002", "COBOL1554", "(ISO §2002:8.4.2.2.2 SR8)")]
     [InlineData("udf-by-value-arg-class", "2002", "COBOL1554", "(ISO §2002:8.4.2.2.2 SR8)")]
@@ -118,6 +119,9 @@ public sealed class EditionCitationNetDriftTests
     [InlineData("pb5600-flag-native-arithmetic-option-word", "2014", "COBOL1622", "(ISO §2014:7.3.13.1)")]
     [InlineData("pb1374-flag02-all-repeated", "2014", "COBOL1622", "(ISO §2014:7.3.11.1)")]
     [InlineData("pb1374-flag02-all-repeated", "2023", "COBOL1622", "(ISO §2023:7.3.14.2)")]
+    [InlineData("pb1492-national-literal-fixed-continuation", "2002", "COBOL2685", "(ISO §2002:6.2.4 p6)")]
+    [InlineData("pb1492-national-literal-fixed-continuation", "2014", "COBOL2685", "(ISO §2014:6.3.4 p6)")]
+    [InlineData("pb1492-national-literal-fixed-continuation", "2023", "COBOL2685", "(ISO §2023:6.3.5 SR2)")]
     public void ARuleTheEditionNumbersItsOwnWay_IsCitedByItsNumberThere(string id, string edition, string code, string cite)
     {
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[id], edition);
