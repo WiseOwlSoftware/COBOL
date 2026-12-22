@@ -1235,7 +1235,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         string nameWritten = WrittenSource.Of(word);
         if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.LiteralRefusedProgramSpecifier(name))) return null;   // reported at the specifier
         ctx.Edition.Error(DiagnosticCatalog.ProgramPrototypeUndeclared,
-            $"{verb} {nameWritten}: '{nameWritten}' is not a program prototype — {ctx.Symbols.Prototypes.WhyNoPrototype(name)}{alsoNot}");
+            $"{verb} {nameWritten}: '{nameWritten}' is not a program prototype — {ctx.Symbols.Prototypes.WhyNoPrototype(name, ctx.Edition.Edition)}{alsoNot}");
         return null;
     }
 

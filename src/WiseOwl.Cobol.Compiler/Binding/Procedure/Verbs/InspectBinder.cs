@@ -427,17 +427,17 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ SR3's last sentence, asked of every literal position: "Literal-1, literal-2,
     /// literal-3, literal-4, or literal-5 shall not be a zero-length literal" — a zero-length literal has no
     /// character to tally, replace or convert, and as a BEFORE/AFTER delimiter it silently changed the answer
-    /// (BEFORE '' counted the whole item). Edition-invariant: the rule names no edition.</summary>
+    /// (BEFORE '' counted the whole item). The sentence begins in SR3 with §2014:14.9.21.2; at 2002 no alphanumeric literal is
+    /// of zero length (§2002:8.3.1.2.1.2 SR1), and at 1985 a nonnumeric one is not (§1985:IV.4.2.2.2.1).</summary>
     private BoundOperand ScreenZeroLength(BoundOperand literal, Core.SendingOperandContext c) =>
         literal is BoundStringLiteral { Value.Length: 0 }
             ? BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                 $"INSPECT operand '{WrittenSource.Of(c)}' is a zero-length literal, which "
                 + ctx.Edition.Edition.Cite(
                     "a nonnumeric literal is not: it is 1 through 160 characters in length (§1985:IV.4.2.2.2.1)",
-                    "literal-1 through literal-5 shall not be (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + ")",
+                    "literal-1 through literal-5 shall not be (ISO §2023:14.9.22.3 SR3)",
                     y2002: "an alphanumeric literal is not: its length \"shall be greater than zero\" (ISO §2002:8.3.1.2.1.2 SR1)",
-                    y2014: "literal-1 through literal-5 are refused by this compiler (§2014:14.9.21.2 SR3 prints no zero-length rule "
-                        + "for them; the zero-length literal is §2014:8.3.1.2)"),
+                    y2014: "literal-1 through literal-5 shall not be (ISO §2014:14.9.21.2 SR3)"),
                 $"INSPECT operand '{WrittenSource.Of(c)}' ({EditionInfo.Designated(InspectLiteralRule)})")
             : literal;
 

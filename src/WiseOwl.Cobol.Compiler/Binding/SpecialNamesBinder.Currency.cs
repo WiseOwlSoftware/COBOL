@@ -247,7 +247,7 @@ public sealed partial class SpecialNamesBinder
         if (literal7.Text.Trim().Length == 0)
         {
             Edition.Error(DiagnosticCatalog.CurrencySignLiteralRule, "CURRENCY SIGN: the currency string shall contain at least one "
-                + "non-space character (ISO §2023:12.3.7.3 SR23a)");
+                + "non-space character (" + Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR20a", "§2023:12.3.7.3 SR23a", y2014: "§2014:12.3.6.2 SR23a") + ")");
             return false;
         }
         // SR23 b is a compile-time limitation on the characters of a currency string, which SR19's NOTE 1 says

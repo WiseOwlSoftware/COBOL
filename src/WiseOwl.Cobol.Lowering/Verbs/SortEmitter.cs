@@ -631,9 +631,11 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     internal enum Disposition { Continue, Terminate, Bypass }
 
     /// <summary>A transfer rule: the disposition of a FATAL and of a NONFATAL unsuccessful status, each split on
-    /// whether an applicable USE procedure ran and completed normally.</summary>
+    /// whether an applicable USE procedure ran and completed normally. <paramref name="NotOpenStatus"/> is the one fatal status
+    /// that continues whatever the cell says: the status the as-if statement has because the implicit OPEN left the
+    /// connector unopened and the verb's rules went on "as if the exception did not exist".</summary>
     internal readonly record struct TransferRule(Disposition FatalCompleted, Disposition FatalOtherwise,
-        Disposition NonfatalCompleted, Disposition NonfatalOtherwise)
+        Disposition NonfatalCompleted, Disposition NonfatalOtherwise, string? NotOpenStatus = null)
     {
         public bool NeedsCompletion => FatalCompleted != FatalOtherwise || NonfatalCompleted != NonfatalOtherwise;
     }
@@ -678,6 +680,13 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     /// <item>MERGE GIVING WRITE — §2023:14.9.24.4 GR12b: "If an exception condition exists as a result of this implicit
     ///   WRITE statement and there is an applicable USE procedure that completes normally, the MERGE continues
     ///   execution, otherwise the MERGE statement is terminated" — fatal and nonfatal alike.</item>
+    /// <item>GIVING CLOSE of both verbs, SORT GIVING WRITE — the status of a connector that is not open ('42', '48') continues.
+    ///   Only an implicit OPEN whose exception the rules set aside leaves the loop with an unopened connector: §2023:14.9.24.4 GR12a
+    ///   has it "processed as if the exception did not exist", and §2023:14.9.40.4 GR15 has "the SORT statement continues". Ending the
+    ///   statement on the '42' or '48' that same exception causes would give it the effect the rule denies it, and the
+    ///   other GIVING files would lose the records GR12 / GR15 write "on each file". (MERGE GIVING WRITE needs no such
+    ///   cell: GR12b names every exception of the WRITE.) Any other fatal status keeps the default. The USING half
+    ///   has none: with a file unread there is no complete result to go on to (§2023:14.9.40.4 GR12b ends the SORT in those words).</item>
     /// <item>The WRITE boundary ('24'/'34') — both verbs close the file (GR15 / MERGE GR12 closing paragraphs); it
     ///   is tested at the WRITE site before this table, because it is specific to one status value.</item>
     /// </list>
@@ -701,6 +710,8 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             (true, TransferIo.UsingOpen) => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, unhandledNonfatal),
             (true, TransferIo.GivingOpen) => new(Disposition.Bypass, Disposition.Terminate, Disposition.Continue, Disposition.Continue),
             (true, TransferIo.GivingWrite) => new(Disposition.Continue, Disposition.Terminate, Disposition.Continue, unhandledNonfatal),
+            (false, TransferIo.GivingWrite) => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, Disposition.Continue, NotOpenStatus: "48"),
+            (_, TransferIo.GivingClose) => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, Disposition.Continue, NotOpenStatus: "42"),
             _ => new(Disposition.Terminate, Disposition.Terminate, Disposition.Continue, Disposition.Continue),
         };
     }
@@ -790,7 +801,13 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         var nonfatal = Render(rule.NonfatalCompleted, rule.NonfatalOtherwise, hook.Used, tx);
         string tag = $"{(tx.Merge ? "MERGE" : "SORT")} {io} — the implicit-transfer rule (kb/Work PB993)";
         var otherwise = nonfatal is { } n ? b.Block(b.If(IoStatusClass.Unsuccessful(b, status), b.Block(n))) : null;
-        if (fatal is { } f) disposition.Add(b.Commented(b.If(IoStatusClass.Fatal(b, status), b.Block(f), otherwise), tag));
+        if (fatal is { } f)
+        {
+            var ends = IoStatusClass.Fatal(b, status);
+            if (rule.NotOpenStatus is { } notOpen)
+                ends = b.Logical(LogicalOp.AndAlso, ends, b.Call(RuntimeRefs.String.op_Inequality, null, status, b.Constant(Str, notOpen)));
+            disposition.Add(b.Commented(b.If(ends, b.Block(f), otherwise), tag));
+        }
         else if (otherwise is not null) disposition.Add(b.Commented(otherwise.Statements[0], tag));
         return disposition.ToImmutable();
     }

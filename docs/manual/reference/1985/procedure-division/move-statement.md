@@ -144,6 +144,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-INCOMPATIBLE-FIXED** (determination): Incompatible data in a fixed-point numeric sending operand ([§2023:14.6.13.2 GR2](../../../../standard/2023/clause-14-6/#14-6-13-2-gr2))
 - **D-N8** (determination): a group sender into a national DYNAMIC LENGTH receiver
+- **D-NATIONAL-GROUP-TO-NUMERIC-EDITED** (determination): a national group item moved to a numeric-edited item is edited ([§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6); [§2014:14.9.24.3 GR6](../../../../standard/2014/clause-14-9-24/#14-9-24-3-gr6); [§2002:14.8.24.3 GR4](../../../../standard/2002/clause-14-8-24/#14-8-24-3-gr4))
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **D-RELCLASS** (determination): a relation outside [§2023:8.8.4.2.1](../../../../standard/2023/clause-8-8/#8-8-4-2-1)'s "Comparisons are defined for the following:" list is refused
 - **D-USAGE-BIT** (determination): USAGE BIT — alignment and representation of data ([§2023:13.18.60.4 GR5](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr5) · [§2023:8.5.1.6.3](../../../../standard/2023/clause-8-5/#8-5-1-6-3))
