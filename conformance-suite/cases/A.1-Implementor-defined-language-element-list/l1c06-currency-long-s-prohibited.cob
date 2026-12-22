@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c06-currency-long-s-prohibited
-      *> rules: [DOC-A.1-44]
+      *> rules: [DOC-A.1-44, GR-8.1.2-p18]
       *> source-format: fixed
       *> portable: unverified
       *>---

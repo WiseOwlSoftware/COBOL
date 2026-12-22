@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.1-T2.7",
+ "rule-digest": "3537c187632c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#Process",
+ "test-ref": "unit:FlagDirectiveTests.Compile_Flag14ReadPreviousOn_EmitsCobol1621; unit:FlagDirectiveTests.Compile_Flag14ReadPreviousOff_EmitsNoFlagWarning",
+ "editions": "2023",
+ "notes": "§2023:7.1 table: FLAG-14 flags compiled statements (compilation stage)."
+}

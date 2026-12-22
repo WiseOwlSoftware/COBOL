@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p13",
+ "rule-digest": "48cfe81aa163",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-32; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+ "test-ref": "conformance:cases/8.1-Character-sets/GR-8_1_2-p13; conformance:cases/8.1-Character-sets/GR-8_1_2-p13-2; conformance:cases/8.1-Character-sets/GR-8_1_2-p13-3",
+ "editions": "2014,2023",
+ "notes": "National SPACE, QUOTE, ZERO, fill, B, 0, CR (run at 2023: MATCH). National - + * / , . D B and suppressed digit: probe only (draft, MATCH). A national $ picture is refused (COBOL2883, §2023:12.3.7.3 SR28). retired-witness: conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values_national (it accepts 2002, which the rule does not have: a 2023 copy witnesses it)"
+}

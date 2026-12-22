@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.1-T2.6",
+ "rule-digest": "5b490b03ab26",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#Process",
+ "test-ref": "unit:FlagDirectiveTests.Compile_Flag02IoStatus07On_EmitsCobol1620_OnEachPhraseSpelling",
+ "editions": "2014,2023",
+ "notes": "§2023:7.1 table: FLAG-02 flags compiled constructs, so it acts at the compilation stage; the unit test gets COBOL1620 on a CLOSE phrase."
+}
