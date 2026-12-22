@@ -3,9 +3,9 @@
  "rule-digest": "613b38a8af3f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Scan",
- "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1359-floating-on-fixed-continuation; unit:LogicalLineBuilderTests.FloatingIndicator_OnAFixedContinuationLine_IsDiagnosed; conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-5",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1359-floating-on-fixed-continuation; unit:LogicalLineBuilderTests.FloatingIndicator_OnAFixedContinuationLine_IsDiagnosed; conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-5; conformance:cases/6.2.3-Floating-indicators/pb7780_floating_on_separator_continuation; conformance:cases/6.2.3-Floating-indicators/pb7780-floating-after-continued-literal; unit:LogicalLineBuilderTests.FloatingIndicator_WhereTheHyphenContinuesNoLiteral_IsAccepted",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB1359 landed: a floating literal continuation indicator on a line that holds the fixed continuation indicator (a hyphen in column 7) is COBOL2686. retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatProcessor.LogicalLineBuilder.cs#Scan (the extract of ReferenceFormatProcessor (kb/Work PB2328): the member moved verbatim to the file of the type that holds it now (LogicalLineConverter, FixedFormConverter, FreeFormConverter, LogicalLineBuilder); the same code)",
+ "notes": "kb/Work PB1359, PB7780: a floating literal continuation indicator on a line whose column 7 hyphen continues a LITERAL is COBOL2686, also where the indicator ends a second literal of that line. A hyphen that continues a COBOL word (2002, 2014) or the text after a separator is no fixed literal continuation indicator, and the floating indicator is accepted on its line. retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatProcessor.LogicalLineBuilder.cs#Scan (the extract of ReferenceFormatProcessor (kb/Work PB2328): the member moved verbatim to the file of the type that holds it now (LogicalLineConverter, FixedFormConverter, FreeFormConverter, LogicalLineBuilder); the same code)",
  "restricts": "yes",
  "restricts-by": "shall not",
  "identified-as": "syntax-rule"
