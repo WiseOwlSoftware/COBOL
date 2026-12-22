@@ -329,7 +329,7 @@ public static partial class ConstructRegistry
         new("user-function-invocation-2002", "a user-defined function reference (FUNCTION function-prototype-name)", 2002, null, null, "COBOL0900", "ISO §2023:8.4.3.2 function-identifier / §2023:9.4 user-defined functions / §2023:12.3.8.4 GR12; §2023:8.4.3.2.4 GR1"),
         new("user-word-as-2002", "the word AS as a user-defined word", 85, 2002, null, "COBOL0901", "§2023:8.9: a user-defined word at COBOL-85, reserved from COBOL-2002"),
         new("user-word-b-and-2002", "the word B-AND as a user-defined word", 85, 2002, null, "COBOL0901", "§2023:8.9: a user-defined word at COBOL-85, reserved from COBOL-2002"),
-        new("user-word-character-removed-2023", "a character Annex B permitted in this position before COBOL-2023", 2002, 2023, null, "COBOL0902", "ISO §2023:8.3.2.1; Annex B.3 item 3; Annex E.2 item 4 (037A deleted, 30FB made medial)"),
+        new("user-word-character-removed-2023", "a character Annex B permitted in this position before COBOL-2023", 2002, 2023, null, "COBOL0902", "ISO §2023:8.3.2.1; Annex B.3 items 2 and 3; for 037A (deleted) and 30FB (made medial) Annex E.2 item 4"),
         new("user-word-commit-2023", "the word COMMIT as a user-defined word", 85, 2023, null, "COBOL0901", "§2023:8.9: a user-defined word before COBOL-2023, which reserves it (Annex E.2 item 25)"),
         new("user-word-constant-2002", "the word CONSTANT as a user-defined word", 85, 2002, null, "COBOL0901", "§2023:8.9: a user-defined word at COBOL-85, reserved from COBOL-2002"),
         new("user-word-editing-2023", "the word EDITING as a user-defined word", 85, 2023, null, "COBOL0901", "§2023:8.9: a user-defined word before COBOL-2023, which reserves it (Annex E.2 item 25)"),

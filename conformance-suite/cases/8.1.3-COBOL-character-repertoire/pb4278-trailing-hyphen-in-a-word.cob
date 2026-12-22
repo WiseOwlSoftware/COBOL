@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4278-trailing-hyphen-in-a-word
-      *> rules: [GR-8.1.3.2-4]
+      *> rules: [GR-8.1.3.2-4, SR-B.3-3, SR-B.3-p255]
       *> source-format: fixed
       *> portable: unverified
       *>---

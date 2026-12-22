@@ -15,7 +15,7 @@
 *>    SR-B.3-p238, SR-B.3-p239, SR-B.3-p240, SR-B.3-p241, SR-B.3-p242, SR-B.3-p243, SR-B.3-p244,
 *>    SR-B.3-p245, SR-B.3-p246, SR-B.3-p247, SR-B.3-p248, SR-B.3-p249, SR-B.3-p250, SR-B.3-p251,
 *>    SR-B.3-p252, SR-B.3-p253, SR-B.3-p254]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

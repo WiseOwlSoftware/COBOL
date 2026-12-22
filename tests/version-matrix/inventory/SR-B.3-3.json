@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-B.3-3",
  "rule-digest": "f9dd359f1072",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#B3Medial; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#PositionOf; src/WiseOwl.Cobol.Frontend/Parsing/WordCharacterScreen.cs#RunOnTree; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#SeparatorPositionViolation",
+ "test-ref": "conformance:cases/B.3-Characters-permitted-in-user-defined-words/b3_item_3_characters; conformance:cases/B.3-Characters-permitted-in-user-defined-words/b3-item-3-character-first; conformance:cases/B.3-Characters-permitted-in-user-defined-words/pb1402-katakana-middle-dot-last; unit:AnnexBCDriftTests.AnnexBList_EqualsTheSpec; conformance:cases/8.1.3-COBOL-character-repertoire/pb4278-leading-hyphen-in-a-word; conformance:cases/8.1.3-COBOL-character-repertoire/pb4278-trailing-hyphen-in-a-word; conformance:cases/8.1.3-COBOL-character-repertoire/pb4234-leading-underscore-in-a-word; conformance:cases/8.1.3-COBOL-character-repertoire/pb4234-trailing-underscore-in-a-word",
+ "editions": "2023",
+ "notes": "§2023:B.3 item 3 permits the characters neither first nor last: the program writes them inside its data-names; the program is refused if one is not accepted there. A row of more than 400 characters is written with the ends and middle of each range; AnnexBList_EqualsTheSpec compares every code point of the item with the table. The katakana middle dot is refused as the first and as the last character (b3-item-3-character-first, pb1402-katakana-middle-dot-last). The hyphen and the underscore are refused as the first and as the last character (the pb4278 and pb4234 cases).",
  "restricts": "yes",
  "restricts-by": "are permitted",
  "identified-as": "syntax-rule"
