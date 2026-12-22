@@ -359,18 +359,17 @@ then it lacked USAGE INDEX, which SR9 does not name and SR10 does (`77 I USAGE I
 compiled at every edition and seeded the index item). §2023:13.18.63.4 GR4 initializes the object and pointer classes
 to null with no clause written, so the prohibition costs nothing.
 
-**⛔ THE VALUE CLAUSE'S PLACEMENT RULES ARE ONE SCREEN** (`DataBinder.ValuePlacement`,
+**⛔ THE VALUE CLAUSE'S PLACEMENT RULES ARE ONE SCREEN** (`Passes/CheckValuePlacementPass.cs`,
 **COBOL2406**). §2023:13.18.63.3 SR12 (format 1; SR16 carries it into format 2) bars a VALUE clause in an entry
 that contains a REDEFINES clause or is subordinate to one; SR25 bars a format 3, 4 or 5 VALUE clause in or under
-a CONSTANT RECORD entry. Both ask one question of the entry's ancestor chain, so both are asked at the moment the
-chain exists — `BindEntries` right after an entry is attached (formats 1/2), `BindCondition` for a level-88
-(format 3) — per WRITTEN entry, so a TYPE clone never re-reports. SR12 keys on the WRITTEN clause
+a CONSTANT RECORD entry. Both ask one question of the entry's ancestor chain, so one pass asks both, right after
+`ExpandTypes`, of the composed forest: a VALUE clause or a level-88 entry that a TYPE or SAME AS clause brings in stands
+"as though" coded in place (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1) and is refused at the entry that wrote the clause;
+a violation wholly inside a type declaration is reported there once. SR12 keys on the WRITTEN clause
 (`RedefinesTargetName`), never the storage fact: the redefined ANCHOR keeps its VALUE, an FD's implicit
 redefinitions and a SAME RECORD AREA record write no clause, and a level-88 under a REDEFINES entry is format 3,
 which SR24 does not bring under SR12. SR25's format-4 leg is vacuous under today's grammar (a report group entry
-admits no CONSTANT RECORD clause) and its format-5 leg belongs to the declined VALIDATE facility. Before the
-screen both shapes compiled clean: a redefining entry's VALUE was silently discarded (a REDEFINES view never
-seeds the storage it shares), and a condition-name under a CONSTANT RECORD was live.
+admits no CONSTANT RECORD clause); its format-5 leg is a content-validation entry, a level-88 entry too.
 
 **⛔ §2023:13.18.63.3 SR2/SR3 ARE ALL-FORMATS RULES, AND ONE FUNNEL ASKS THEM FOR EVERY FORMAT**
 `ValueLiteralScreen.ScreenValueLiteral` is the ONE literal screen — SR2's class half (`ValidateValueCategory`),

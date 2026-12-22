@@ -964,10 +964,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     + $"sections ({Edition.Edition.CiteRuleFrom2014("§2014:13.18.15.2 SR1", "§2023:13.18.15.3 SR1")})");
             // (The subordinate halves — §2023:13.16.3 SR13's excluded clauses, §2023:13.18.40.3 SR32 and §2023:13.18.38.3 SR19/SR23/SR33
             // — are asked of the COMPOSED forest by CheckConstantRecordSubtrees, so a TYPE or SAME AS clone is asked too.)
-            // §2023:13.18.63.3 SR12/SR16 — the VALUE clause's PLACEMENT, asked here because the ancestor chain exists
-            // only once the entry is attached (DataBinder.ValuePlacement;
-            // its format-3 twin, SR25, is asked by BindCondition).
-            ScreenItemValuePlacement(item);
+            // (The VALUE clause's placement, §2023:13.18.63.3 SR12/SR16/SR25, is asked of the composed forest too, by CheckValuePlacement.)
             stack.Push(item);
             lastDescribed = item;   // ISO §2023:13.16.3 SR24's "the entry describing the item", for a following 88
             // A TYPEDEF template's items (root + subordinates) are NOT globally referenceable (ISO §2023:13.18.58.4 GR1) —
@@ -1957,10 +1954,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Parent = parent,
             DeclaredAt = new(entry.Start.Line, entry.Start.Column),
         };
-        // §2023:13.18.63.3 SR25 — a format 3 or format 5 VALUE clause under a CONSTANT RECORD entry (DataBinder.ValuePlacement,
-        // the ONE placement screen): the rule names formats 3, 4 and 5 itself.
-        ScreenConditionValuePlacement(name, parent, format5: validPhrase is not null);
-
         if (entry.dataDescriptionBody().dataDescriptionClauses() is { } clauses)
             foreach (var clause in clauses.dataDescriptionClause())
                 if (clause.valueClause() is { } value)
