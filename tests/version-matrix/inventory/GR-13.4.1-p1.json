@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.4.1-p1",
+ "rule-digest": "61370aaebcf3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileSection",
+ "test-ref": "conformance:cases/13.4.5-File-description/GR-13_4_5_4-3; conformance:cases/13.4.6-Sort-merge-file-description/GR-13_4_6_4-1",
+ "editions": "2002,2014,2023",
+ "notes": "States the purpose of the file section; its content is carried by the FD and SD entry rules. (§2023:13.4.5.3 SR1 \"File-name-1 shall be specified in a file control entry\")"
+}

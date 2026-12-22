@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.8.5-p1",
+ "rule-digest": "a49cc0e9f1ce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate",
+ "test-ref": "conformance:cases/13.14-Report-description/GR-13_14_4-1; conformance:cases/13.15-Report-group-description/GR-13_15_4-3; conformance:cases/13.18.14-COLUMN/rw_present_when; conformance:cases/13.8-Report-section/report_group_placed_whole",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:13.8.5: a level-1 entry with subordinates forming printable lines (GR-13_15_4-3); the group is placed as a block (GR-13_14_4-1, rw_present_when); a group of several lines that does not fit moves whole, and a group with no entry or no LINE prints nothing (report_group_placed_whole)."
+}
