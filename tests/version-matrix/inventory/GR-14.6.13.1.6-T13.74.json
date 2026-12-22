@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.74",
+ "rule-digest": "a5fad26c8edc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#McsMessageLength; src/WiseOwl.Cobol.Runtime/Messaging/MessagingProtocol.cs#McsMessageLength",
+ "test-ref": "conformance:cases/14.9.29-RAISE/pb374_ec_mcs_names_raise; unit:MessagingProcessTests.AMessageLongerThanTheServersMaxLength_IsEcMcsMessageLength_BeforeAnyServerIsLookedFor",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: nonfatal. DONE prints after the WHEN phrase, which fails if the name is fatal; SEND raises it for an over-long message."
+}

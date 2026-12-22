@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: external-file-status-externality-at-2023
-*> rules: []
+*> rules: [GR-14.8.4.2-p1]
 *> source-format: free
 *> portable: unverified
 *>---

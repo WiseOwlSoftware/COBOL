@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3149_ec_mcs_no_requester_table13
-      *> rules: []
+      *> rules: [GR-14.6.13.1.6-T13.75, GR-14.6.13.1.6-T13.78]
       *> accept: {from: 2023}
       *> requires: [A.3-4]
       *> source-format: fixed

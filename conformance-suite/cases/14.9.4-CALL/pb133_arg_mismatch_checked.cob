@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb133_arg_mismatch_checked
-*> rules: [GR-14.9.4.4-3]
+*> rules: [GR-14.9.4.4-3, GR-14.8.1-p2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

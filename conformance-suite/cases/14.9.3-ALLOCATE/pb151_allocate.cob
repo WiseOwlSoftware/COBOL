@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb151_allocate
-*> rules: [GR-14.9.3.4-1, GR-14.9.3.4-2, GR-14.9.3.4-4, GR-14.9.3.4-5]
+*> rules: [GR-14.9.3.4-1, GR-14.9.3.4-2, GR-14.9.3.4-4, GR-14.9.3.4-5,
+*>    GR-14.6.13.1.6-T13.152]
 *> accept: {from: 2023}
 *> requires: [A.3-22]
 *> source-format: free

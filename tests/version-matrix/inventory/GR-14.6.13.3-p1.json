@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.3-p1",
+ "rule-digest": "d0ef475cd8b9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate",
+ "test-ref": "conformance:cases/14.6.13.1.3-Fatal-exception-conditions/pb233_call_exception_partition; conformance:cases/14.9.23-INVOKE/w68r_pb1138_method_external_check; conformance:cases/8.6.7-Sharing-data-items/ec_external_format_conflict; conformance:cases/14.6.13-Exception-condition-handling/GR-14_6_13_3-p1",
+ "editions": "2023",
+ "notes": "Arms: CALL (pb233 DECL-PROG, B-ON), function (pb233 DECL-FUNC, D-AFTER), method (pb1138 HANDLED lines); resources released and execution continues (format_conflict: BAD= then GOOD-OK)."
+}
