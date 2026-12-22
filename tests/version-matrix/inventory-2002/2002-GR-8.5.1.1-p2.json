@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.1-p2",
+ "rule-digest": "5a91828724d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry",
+ "test-ref": "conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_1-p2; conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_1-p1",
+ "notes": "§2002:8.5.1.1 p2: a data description entry is a level-number, a data-name if required, and independent clauses; input and output statements refer to logical records. 8_5_1_1-p2 displays ABC-+42 only if an entry with no data-name, a FILLER entry and their VALUE clauses are accepted; 8_5_1_1-p1 writes and reads three records one record at a time. Both MATCH at 2002."
+}

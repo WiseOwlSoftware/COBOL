@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.11-p1",
+ "rule-digest": "83da376935f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#NoteEnding",
+ "test-ref": "conformance-test:RunUnitTermination2002Tests.AStopRunAndAnAbnormalEnd_BothCloseTheOpenFile_BeforeTheNextRunUnitOpensIt",
+ "notes": "§2002:14.5.11 p1: \"The runtime system performs all operations that are possible.\" At --std 2002 a fatal EC-BOUND-SUBSCRIPT ends the run unit with a file open; the next run unit opens that file, which the first held SHARING WITH NO OTHER, and reads its record, as after STOP RUN. Code: both endings run RunUnit.Terminate."
+}

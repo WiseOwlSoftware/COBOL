@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-92",
+ "rule-digest": "cf74dd982a8b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-92; src/WiseOwl.Cobol.Runtime/Globalization/LocaleIdentification.cs#LocaleIdentification; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#LocaleFacts",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb2763_locale_modifier_availability",
+ "notes": "§2002:B.1 item 92 (required, need not be documented; 8.2). The entry shares DOC-A.1-119. The case passes at --std 2002: its output turns on the determined locale naming and availability (es_ES@nosuchmod raises EC-LOCALE-MISSING; es_ES@traditional and es_ES collate \"ch\" against \"cz\" differently)."
+}

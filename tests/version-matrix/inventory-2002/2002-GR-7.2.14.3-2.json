@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.14.3-2",
+ "rule-digest": "b1fd672da219",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#LeapSecondDirectiveProcessor",
+ "test-ref": "conformance-test:LeapSecondReportedSecondsPinTests.ReportedSeconds_On_2002_LastTickBeforeLeapSecond_NeverExceeds59",
+ "notes": "§2002:7.2.14.3 GR2: under ON the implementor defines whether a value above 59 seconds is reported, and DOC-A.1-111 says none is. The test compiles at 2002 with the clock at the last tick before a leap second and finds 59; a compiler that reported 60 fails it."
+}

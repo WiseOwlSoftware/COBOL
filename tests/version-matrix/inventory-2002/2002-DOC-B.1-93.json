@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-93",
+ "rule-digest": "4e2e32caaf05",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-93; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "test-ref": "conformance-test:DefaultLocaleDeterminationTests.AHostCultureSwitchDuringARunUnit_IsNotUtilized_ButTheNextRunUnitStartsFromIt",
+ "notes": "§2002:B.1 item 93 (§2002:8.2), shared with DOC-A.1-120: a switch by a non-COBOL module is not utilized. A C# host changes its culture from es-ES to de-DE inside a run unit; the program compiled at --std 2002 keeps the Spanish order, also after SET LOCALE TO USER-DEFAULT."
+}

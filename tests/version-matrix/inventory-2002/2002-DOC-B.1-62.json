@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-62",
+ "rule-digest": "8c9cbfef1d91",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-62; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#FromParsed",
+ "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-62",
+ "notes": "Conforms by observation: the draft passes at --std 2002 (1.0E+999 and 1.0E-999 keep their values). The twin's extreme-value cases accept from 2023 only; pb99-floating-literal-range refuses FLOAT-item VALUE ranges and shows nothing about the permitted literal range at 2002."
+}

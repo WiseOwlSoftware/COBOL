@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-96",
+ "rule-digest": "fa9cf0bd3747",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-96; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Widen; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolExact.cs#Pow",
+ "test-ref": "conformance:cases/15.4.1-Numeric-and-integer-functions/pb125_factorial_native_size; conformance:cases/11.9.5-ARITHMETIC/l1_native_arith_lane_and_rounding; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb4592_exact_past_the_wide_form",
+ "notes": "§2002:B.1 item 96 (required; the internal procedure need not be documented). All three pass at --std 2002 and their output turns on the determined intermediate: the FACTORIAL size edge, exactness at 2^53+1 against the binary64 lane, and exact results past the wide form."
+}

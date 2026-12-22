@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-28",
+ "rule-digest": "5024404d1eca",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-28; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#FileControlBinder.MapLockMode; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.Unlock",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2rd-format-arms; conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_random_lock_phrase_manual; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-10",
+ "notes": "§2002:B.3 item 28 (checked): the entry claims LOCK MODE and the record locking phrases. All three cases MATCH at 2002 on the pinned build; the REWRITE case's LOCKA=00 then REWB=51 depends on the record lock being held. A probe of WRITE/READ/REWRITE/DELETE with RETRY and WITH [NO] LOCK plus UNLOCK under LOCK ON MULTIPLE RECORDS compiled and returned 00 throughout (drafts/w4s10/locks.cob)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-14.8.36.2-6",
+ "rule-digest": "776ea97a0031",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortKeyAdmission.cs#Violation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys",
+ "test-ref": "conformance:cases/14.9.24-MERGE/pb1173-sort-file-key-not-in-record; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-SR-14_8_36_2-6; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-SR-14_8_36_2-6-legal; conformance:cases/14.9.24-MERGE/pb1173_sort_key_second_record; conformance:cases/14.9.24-MERGE/pb1173-sort-file-key-boolean; conformance:cases/14.9.40-SORT/pb1173-sort-file-key-pointer; conformance:cases/14.9.24-MERGE/pb1173-sort-file-key-odo-group; conformance:cases/14.9.40-SORT/pb1173-sort-file-key-occurs; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-SR-14_8_36_2-6-minimum-record",
+ "notes": "§2002:14.8.36.2 SR6: a) a key outside the file's records is refused; b), e) a qualified key in one record is the same bytes in all; c) boolean and pointer keys are refused (no object reference can be in the file section, §2002:13.16.58.2 SR14); d) a variable-length key is refused; f) a key under OCCURS is refused; g) a key beyond the minimum size of a RECORD VARYING file is refused."
+}

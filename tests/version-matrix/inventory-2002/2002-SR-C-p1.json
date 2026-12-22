@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-C-p1",
+ "rule-digest": "b0ce231e4fe0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.IsWordCharacter",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-SR-C-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-SR-C-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The three sentences say what the annex presents, which classes of characters its repertoire includes and which languages they can write. The requirement that user-defined words be formed from this repertoire is carried by 2002-GR-8.1.2.1-4 and the Annex C.2 rows, so nothing here can be violated on its own (§2002:C p1)."
+}

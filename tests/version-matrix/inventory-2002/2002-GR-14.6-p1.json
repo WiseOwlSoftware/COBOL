@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6-p1",
+ "rule-digest": "a381768dbb66",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#roundedPhrase",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.6-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.6-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The single sentence announces what clause 14.6 covers. It imposes no behaviour; the phrases have their own rules in the subclauses, such as 2002-GR-14.6.8.2-4. See §2002:14.6 p1."
+}

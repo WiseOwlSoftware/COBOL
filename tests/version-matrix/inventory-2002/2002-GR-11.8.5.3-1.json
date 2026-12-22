@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.8.5.3-1",
+ "rule-digest": "b64c27fd7105",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ScreenEntryConvention",
+ "test-ref": "conformance:wiseowl/cases/11.8.5@2002-ENTRY-CONVENTION-CLAUSE/2002-GR-11_8_5_3-1-2",
+ "notes": "Conforms by reading: the only name accepted is COBOL, which is the convention applied (OptionsBinder.ScreenEntryConvention). The citing case never writes the clause. The draft writes ENTRY-CONVENTION IS COBOL in the called program and matches at 2002 on the pinned build (IN SUB 1, 42, IN SUB 2, 79); place it over or beside the citing case. Limit: the default convention is also COBOL, so the draft fails a compiler that refuses the clause or activates the element by another convention, not one that ignores the clause."
+}

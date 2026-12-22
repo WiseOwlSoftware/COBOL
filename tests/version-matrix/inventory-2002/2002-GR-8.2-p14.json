@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p14",
+ "rule-digest": "b4dc917eb8c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/LocaleCategorySet.cs#LocaleCategorySet",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.2-p14",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.2-p14 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says LC_ALL may hold more than COBOL uses, which is a permission: including extra elements or none both satisfy it, and a program reaches only what COBOL uses. What LC_ALL must cover is stated by 2002-GR-8.2-T1.7. See §2002:8.2 p14, \"may include categories and cultural elements not used by COBOL\"."
+}

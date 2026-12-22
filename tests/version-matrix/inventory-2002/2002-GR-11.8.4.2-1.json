@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.8.4.2-1",
+ "rule-digest": "1e675e9f3937",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
+ "test-ref": "conformance:wiseowl/cases/11.8.4@2002-ARITHMETIC-CLAUSE/wo2002-arithmetic-native-technique",
+ "notes": "§2002:11.8.4.2 GR1: NATIVE selects the implementor's techniques (documented DOC-A.1-123, exact intermediate). The contained NATIVE program gives 9 where the enclosing STANDARD program gives 0 (32-digit intermediate)."
+}

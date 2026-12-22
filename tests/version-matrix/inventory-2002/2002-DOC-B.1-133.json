@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-133",
+ "rule-digest": "b0e7942a0207",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-133; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#Retry; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop",
+ "test-ref": "unit:RunUnitProcessBoundaryTests.TheRetryIntervalAndTheMaximumTimeOutOfA2002Program_AreTheDocumentedOnes",
+ "notes": "§2002:B.1 item 133 (§2002:14.6.8.2 GR2), shared with DOC-A.1-166: the maximum meaningful time-out is 0 and no attempt is made in the period. In a program compiled at --std 2002 RETRY FOR 30 SECONDS makes no further attempt and no wait, against another run unit and against its own connector, and ends 61; the runtime's wait seam counts the waits, so no clock is read."
+}

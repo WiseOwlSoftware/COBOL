@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.2.2-p1",
+ "rule-digest": "90bfbebd2cb8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-GR-6_2_2-p1",
+ "notes": "§2002:6.2.2 p1: the indicator area identifies the type of a source line. Case passes at --std 2002: the character in position 7 alone decides that the * and / lines (one holding STOP RUN) are comments and the space lines are source; a wrong reading changes the displayed lines. KindOf classifies the line from that character."
+}

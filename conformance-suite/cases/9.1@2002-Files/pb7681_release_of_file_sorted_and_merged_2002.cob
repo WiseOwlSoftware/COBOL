@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7681_release_of_file_sorted_and_merged_2002
       *> rules: [2002-SR-9.1.17-p2, 2002-GR-9.1.16-p1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

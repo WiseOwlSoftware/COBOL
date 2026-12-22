@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1.2.1-5",
+ "rule-digest": "886c52eabc58",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs#SourceTextDecoder.Decode",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.1.2.1-5",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-8.1.2.1-5 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. GR5 permits substitute graphics only when an implementation lacks a graphic for some repertoire character. None is lacking, and DOC-A.1-25 states there are no substitute graphics, so no program can reach the antecedent. §2002:8.1.2.1 GR5."
+}

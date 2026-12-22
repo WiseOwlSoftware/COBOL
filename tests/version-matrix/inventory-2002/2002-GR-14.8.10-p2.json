@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.10-p2",
+ "rule-digest": "b87dbdb62571",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#ScreenFormatOf; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportDisplayScreen",
+ "test-ref": "conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal",
+ "notes": "§2002:B.3 item 1 makes the screen format of DISPLAY processor-dependent and §2002:3.1.5 says unclaimed elements need not be implemented; WiseOwl does not claim it (docs/conformance/11/2002-DOC-B.3-1.md). a42-display-screen-minimal (refuse-at 2002) run at --std 2002: refused with COBOL1707 (screen format) and COBOL1560."
+}

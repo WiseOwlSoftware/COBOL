@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.2-p2",
+ "rule-digest": "ec09aec49542",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ScreenRefModLiterals",
+ "test-ref": "conformance:cases/_unassigned/pb1707-refmod-literal-out-of-range; conformance:cases/A.1-Implementor-defined-language-element-list/l1_fatal_ec_runtime_detection",
+ "notes": "§2002:14.5.12.1.2 p2 (B.1 item 50, DOC-A.1-69). At --std 2002 pb1707 (checking off) is refused COBOL2670, a compile-time detection with no code produced; l1_fatal (MATCH) shows that with checking on the constant violations compile and are raised at run time."
+}

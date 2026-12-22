@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-15.5-p2",
+ "rule-digest": "f496d80d8447",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.TryGet",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-15.5-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-15.5-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is a lead-in that says what the 'arguments' and 'type' columns of Table 22 mean. It requires nothing of a program or an implementation; argument and function types are required by each function's own clause. Checked at §2002:15.5 p2."
+}

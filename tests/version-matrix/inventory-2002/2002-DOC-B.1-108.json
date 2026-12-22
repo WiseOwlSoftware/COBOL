@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-108",
+ "rule-digest": "94f3144cee75",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-108; src/WiseOwl.Cobol.Compiler/Binding/Model/HostSurface.cs#HostSurface; src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs#HostEntryEmitter",
+ "test-ref": "conformance-test:HostEntryTests.AHost_CallsTheGeneratedEntries_LandingExactlyAndDecodingByTheValidityRule",
+ "notes": "§2002:B.1 item 108 (§2002:14.1.3 GR13), shared with DOC-A.1-141: a .NET host activates a unit through its generated Call. The --std 2002 row lands and reads back numeric, decimal, alphanumeric, pointer, group and OPTIONAL parameters and a function's RETURNING value, and gets the documented refusals (range, length, sign, alias, null)."
+}

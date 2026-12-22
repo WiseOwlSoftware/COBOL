@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.1.3-7",
+ "rule-digest": "e64492710e2c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#ActivatedFormalEmitter.ReturningDelivery",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.1.3-7",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2002-GR-14.1.3-7 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row reads that the initial value of the returning item, data-name-2, is undefined (§2002:14.1.3 GR7). No content is required before the activated element stores into it, so no program output can contradict the rule. The value returned at exit is carried by 2002-GR-14.1.3-6."
+}

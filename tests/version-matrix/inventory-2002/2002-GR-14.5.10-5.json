@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.10-5",
+ "rule-digest": "6816a81466c2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.Begin; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.Locale",
+ "test-ref": "unit:RunUnitStateDriftTests.EveryMember_IsFreshInTheNextRunUnit",
+ "notes": "§2002:14.5.10 GR5: whether the locale is reset at run-unit termination is the implementor's, and DOC-A.1-168 determines that it always is. The test runs a second run unit in the same process and finds every member of the run unit's state, the locale among them, fresh. The runtime is one for every edition. The refuter's host probe, compiled at 2002, shows the same: SET LOCALE in the first run unit does not reach the second."
+}

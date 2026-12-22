@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7681_release_in_method_sorted_in_another_2002
       *> rules: [2002-SR-9.1.17-p2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

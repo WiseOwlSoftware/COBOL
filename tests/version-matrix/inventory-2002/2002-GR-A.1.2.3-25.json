@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-25",
+ "rule-digest": "9cbccd5a9390",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.InitialArea",
+ "test-ref": "conformance:wiseowl/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/wo2002-mcs-scheduled-first-receive",
+ "notes": "§2002:A.1.2.3 GR25: in a scheduled program the first RECEIVE on the INITIAL CD returns the head message of the scheduling terminal (ALPHA), not another terminal's; InitialArea records the scheduling terminal. Scheduling is the implementor's (WISEOWL_COBOL_MCS_SCHEDULED)."
+}

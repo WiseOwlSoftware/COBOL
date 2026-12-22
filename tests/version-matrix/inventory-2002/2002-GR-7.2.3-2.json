@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.3-2",
+ "rule-digest": "7ae0ce8056e2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#TurnDirectiveProcessor.Process",
+ "test-ref": "conformance:cases/7.2@2002-COMPILER-DIRECTIVES/2002-GR-7_2_3-2; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2trn06_off_disables_following; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2trn04_on_enables_following",
+ "notes": "§2002:7.2.3 GR2: directives act in the text manipulation stage (order per 7.1) or the compilation stage, where they are processed in the order encountered in the structured compilation group. 7_2_3-2 shows DEFINE/IF in encounter order (X-ONE then X-TWO). g2trn04 and g2trn06 interleave TURN ON and OFF (compilation stage), and each displayed exception status follows the latest directive preceding the statement, so another processing order changes a line."
+}

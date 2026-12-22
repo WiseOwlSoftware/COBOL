@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.13-p3",
+ "rule-digest": "75318b086087",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#PrototypeSignatures",
+ "test-ref": "conformance-test:ExternalRepositoryResolutionTests.APrototypeAndItsDefinition_StoreTheSameSignature",
+ "notes": "§2002:8.13 p3: the signature stored for a program or function \"is the same\" whether taken from a prototype or a definition. At --std 2002 a definition compiled over its prototype's entry, and the prototype over the definition's, draw no COBOL5969; a definition with a different formal does. Code: PrototypeSignatures builds both signatures."
+}

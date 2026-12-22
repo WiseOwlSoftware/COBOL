@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.1-p6",
+ "rule-digest": "26dbf9a68a81",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.Preprocess; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_1-p6",
+ "notes": "§2002:7.1 p6: references to a compilation group after text manipulation are to the structured group, which holds the lines used in the compilation stage. The case displays FINAL only when the compilation stage sees the copied item and the REPLACE-rewritten DISPLAY operand. The text stages return the resultant text after COPY, conditional processing and REPLACE."
+}

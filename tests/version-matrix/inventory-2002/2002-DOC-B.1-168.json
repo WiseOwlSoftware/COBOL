@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-168",
+ "rule-digest": "34ad06888a29",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-168; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#WithLocation",
+ "test-ref": "conformance:cases/7.3.25-TURN/turn-location-unspecified; conformance:cases/15.25@2002-EXCEPTION-LOCATION-function/2002-RV-15_25_2-1-2",
+ "notes": "§2002:7.2.19.3 GR5: availability of location information without LOCATION is the implementor's. Both run at 2002 (the first against its 204=not-available output): EXCEPTION-LOCATION returns one space after a condition enabled without LOCATION."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.5.1.1-p1",
+ "rule-digest": "6820e6be6d91",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#assignClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blockContainsClause",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.5.1.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.5.1.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The single sentence says that COBOL has language elements for the physical aspects of a file, with two examples. It requires nothing of a program or compiler; the external name and record grouping requirements are stated by the file control entry, the BLOCK CONTAINS clause and 9.1, under their own rows. See §2002:8.5.1.1 p1."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-60",
+ "rule-digest": "45e6921d1c93",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-60; src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#FlagConformancePass; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs#FlagDirectiveLine",
+ "test-ref": "unit:Flag85DirectiveTests.Flag85_EachOption_FlagsItsConstruct_AndOnlyThat",
+ "notes": "§2002:7.2.11.3 GR1 (the warning mechanism). The unit test compiles at 2002 and counts one COBOL7390 per flagged construct and none when off; the suite case's run at --std 2002 also showed the warnings on stderr."
+}

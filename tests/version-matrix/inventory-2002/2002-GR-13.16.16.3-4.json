@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.16.3-4",
+ "rule-digest": "c1ae2c8ad0c3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.BindElement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.DefaultApplies; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.TryHoldDefault",
+ "test-ref": "conformance:cases/13.18.17-DEFAULT/pb7606-default-all-spaces-edited-and-mixed-group; conformance:cases/13.16.16@2002-DEFAULT-clause/2002-GR-13_16_16_3-4",
+ "notes": "§2002:13.16.16.3 GR4: with NONE, all spaces or an elementary item invalid on format makes DESTINATION ignored. pb7606 (E2 numeric-edited and G6 group, DEFAULT NONE, all spaces: destinations keep dashes) and the 2002 case (X(5) NONE: all spaces keeps ABCDE, HELLO is moved) MATCH at --std 2002. The earlier overturning repro p9 now prints [---] three times."
+}

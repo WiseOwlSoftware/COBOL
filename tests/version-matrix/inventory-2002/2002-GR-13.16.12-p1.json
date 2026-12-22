@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.12-p1",
+ "rule-digest": "691f308f57c2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#ReportDescriptionBinder.BindCodeClause",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1050_reports_share_file",
+ "notes": "§2002:13.16.12 p1: CODE characters 'can be used for separating multiple reports written to the same file'. The case writes reports R-A and R-B to one file with CODE A- and B- and reads the file back: the records are told apart only by the codes, so ignoring the clause changes the output. MATCH at --std 2002. The printer-device half of the sentence is a permission for the user."
+}

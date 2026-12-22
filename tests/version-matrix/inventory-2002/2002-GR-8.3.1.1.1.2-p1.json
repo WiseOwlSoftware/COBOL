@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.2-p1",
+ "rule-digest": "f2910315a99a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/CommunicationNames.cs#CommunicationNames",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_2-p1-2",
+ "notes": "The cited case declares CD-IN but never references the cd-name, so its output does not depend on the sentence. Code conforms by reading and by the draft: two input CDs, ACCEPT cd MESSAGE COUNT naming each in turn sets status key 20 (unknown queue, Table A.1) in that CD's area only; prints 'A=20 B=ZZ' then 'A=ZZ B=20', ran MATCH at --std 2002 on the pinned build (COBOL0903 obsolete warnings only). The placed header needs requires: [communication-facility-removed-2014] and accept: [2002]."
+}

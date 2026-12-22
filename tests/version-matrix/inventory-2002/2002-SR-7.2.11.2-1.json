@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-7.2.11.2-1",
+ "rule-digest": "eaa086b42799",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DirectivePlacementPass.cs#DirectivePlacementPass.Run",
+ "test-ref": "conformance:cases/7.2.11@2002-FLAG-85/2002-SR-7_2_11_2-1-inside-statement; unit:Flag85DirectiveTests.FlagDirectives_InsideAStatementWarn_BetweenClausesAndStatementsDoNot",
+ "notes": "§2002:7.2.11.2 SR1: FLAG-85 inside a DISPLAY statement is warned naming its line; between clauses and between statements it draws no warning (the unit test). The registry row's placement rule is BetweenClauses."
+}

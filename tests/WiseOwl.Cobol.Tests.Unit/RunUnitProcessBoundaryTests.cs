@@ -44,7 +44,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
         private readonly string _root = ScratchDirectory.Create("pb2485-");
         private readonly Dictionary<string, string> _built = [];
 
-        internal string Build(string name, string source)
+        internal string Build(string name, string source, int edition = 2023)
         {
             lock (_built)
             {
@@ -55,7 +55,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
                 dll = Path.Combine(dir, name + ".dll");
                 File.WriteAllText(src, source);
                 var result = CompilerDriver.Compile(new CompilerDriver.Options(
-                    src, EditionInfo.Of(2023), dll, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+                    src, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
                 Assert.True(result.Success, $"{name} did not compile: {result.Status}: {string.Join("\n", result.Errors)}");
                 _built[name] = dll;
                 return dll;
@@ -568,5 +568,204 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
         Assert.Equal("CLOSED 00", holder.ExpectLine());
         Assert.Equal("OPEN 00", retrying.ExpectLine());
         Assert.Equal(0, retrying.WaitForExit());
+    }
+
+    // ── 7. RETRY in a COBOL-2002 program (§2002:14.6.8.2) ───────────────────────────────────────────────────────────────
+
+    private delegate void Entry(ref string argument);
+
+    /// <summary>§2002:14.6.8.2 GR1: "Arithmetic-expression-1 specifies the number of times after the initial failure that the MSCS shall attempt to gain access to the
+    /// locked resource and complete the requested input-output operation", and an expression that is no integer "is rounded up to the next
+    /// whole number"; GR4 a): a zero or negative one makes no further attempt. The compiled OPEN asks for a file this process holds
+    /// through a registry of its own, another run unit to the program. The runtime waits one interval before each further attempt
+    /// (docs/CONFORMANCE.md DOC-A.1-165), and the seam that reports the waits counts them. A holder that never lets go leaves '61'
+    /// (§2002:9.1.12.8 GR1) after exactly <paramref name="attempts"/> of them, and one that lets go before the last attempt has it
+    /// "complete the requested input-output operation", so the last attempt is really made.</summary>
+    [Theory]
+    [InlineData("3", 3)]
+    [InlineData("1.5", 2)]
+    [InlineData("0.5", 1)]
+    [InlineData("WS-N / 2", 3)]      // WS-N is 5: 2.5 rounds up
+    [InlineData("WS-N - 3", 2)]
+    [InlineData("WS-N - 5", 0)]      // GR4 a): zero
+    [InlineData("WS-N - 6.5", 0)]    // GR4 a): negative
+    public void TheRetryTimesOfA2002Program_AreTheFurtherAttempts_RoundedUp(string expression, int attempts)
+    {
+        var open = OpenAt2002("RT" + string.Concat(expression.Where(char.IsAsciiLetterOrDigit)), $"RETRY {expression} TIMES ");
+        Assert.Equal(("61", attempts), AskWhileHeld(open, releaseBeforeAttempt: null));
+        if (attempts > 0) Assert.Equal(("00", attempts), AskWhileHeld(open, releaseBeforeAttempt: attempts));
+    }
+
+    /// <summary>§2002:14.6.8.2 GR3: "If the FOREVER phrase is specified, the MSCS shall attempt to gain access to a locked resource until the input-output
+    /// operation has been completed": the holder lets go before the fortieth further attempt, and that attempt completes the OPEN. GR4 a), the
+    /// same holding met with no RETRY phrase: '61' with no further attempt.</summary>
+    [Fact]
+    public void ARetryForeverOfA2002Program_AttemptsUntilTheOpenCompletes_AndNoRetryPhraseMakesNoFurtherAttempt()
+    {
+        Assert.Equal(("00", 40), AskWhileHeld(OpenAt2002("RTFOREVER", "RETRY FOREVER "), releaseBeforeAttempt: 40));
+        Assert.Equal(("61", 0), AskWhileHeld(OpenAt2002("RTNONE", ""), releaseBeforeAttempt: null));
+    }
+
+    /// <summary>The two determinations §2002:14.6.8.2 asks of the implementor, in a COBOL-2002 program. GR1, the interval (docs/CONFORMANCE.md
+    /// 2002-DOC-B.1-132, DOC-A.1-165): 100 milliseconds before each attempt against a holder outside the run unit, none against one inside it. GR2, the
+    /// maximum meaningful time-out (2002-DOC-B.1-133, DOC-A.1-166): zero, so FOR 30 SECONDS makes no further attempt and does not wait, whoever
+    /// the holder is. The seam reports the length of every wait, so no clock is read.</summary>
+    [Fact]
+    public async Task TheRetryIntervalAndTheMaximumTimeOutOfA2002Program_AreTheDocumentedOnes()
+    {
+        Assert.Equal(("61", 3), AskWhileHeld(OpenAt2002("RTINTERVAL", "RETRY 3 TIMES "), releaseBeforeAttempt: null));
+        Assert.Equal(("61", 0), AskWhileHeld(OpenAt2002("RTSECONDS", "RETRY FOR 30 SECONDS "), releaseBeforeAttempt: null));
+
+        // The holder is another file connector of the program itself: nothing waits, neither for the time nor for the count.
+        foreach (var (id, retry) in new[] { ("RTOWNSEC", "RETRY FOR 30 SECONDS "), ("RTOWNTIMES", "RETRY 1000 TIMES ") })
+        {
+            SeedFile("shared.dat");
+            string argument = SharedFile.PadRight(240);
+            int waits = 0;
+            var open = OpenAt2002(id, retry, ownHolder: true);
+            await Task.Run(() =>
+            {
+                FileRegistry.PauseObserver.Value = _ => waits++;
+                open(ref argument);
+            });
+            Assert.Equal(("61", 0), (argument.TrimEnd(), waits));
+        }
+    }
+
+    /// <summary>The host entry of a COBOL-2002 program that opens the file its argument names, I-O, with the <paramref name="retry"/> phrase, and
+    /// returns the I-O status in the argument. With <paramref name="ownHolder"/> another file connector of the program holds the file first.</summary>
+    private Entry OpenAt2002(string id, string retry, bool ownHolder = false)
+    {
+        string dll = _programs.Build("pb2485_" + id, Cobol(
+            "       IDENTIFICATION DIVISION.",
+            $"       PROGRAM-ID. {id}.",
+            "       ENVIRONMENT DIVISION.",
+            "       INPUT-OUTPUT SECTION.",
+            "       FILE-CONTROL.",
+            "           SELECT F ASSIGN USING FNAME",
+            "               ORGANIZATION IS SEQUENTIAL FILE STATUS IS ST.",
+            "           SELECT H ASSIGN USING FNAME",
+            "               ORGANIZATION IS SEQUENTIAL SHARING WITH NO OTHER.",
+            "       DATA DIVISION.",
+            "       FILE SECTION.",
+            "       FD F.",
+            "       01 REC PIC X(8).",
+            "       FD H.",
+            "       01 H-REC PIC X(8).",
+            "       WORKING-STORAGE SECTION.",
+            "       01 WS-N PIC 9 VALUE 5.",
+            "       01 ST PIC XX.",
+            "       01 FNAME PIC X(240).",
+            "       LINKAGE SECTION.",
+            "       01 LG PIC X(240).",
+            "       PROCEDURE DIVISION USING LG.",
+            "       M1.",
+            "           MOVE LG TO FNAME.",
+            ownHolder ? "           OPEN I-O H." : "           CONTINUE.",
+            $"           OPEN I-O {retry}F.",
+            "           MOVE ST TO LG.",
+            "           IF ST = \"00\" CLOSE F END-IF.",
+            ownHolder ? "           CLOSE H." : "           CONTINUE.",
+            "           GOBACK."), edition: 2002);
+        return ScratchDirectory.LoadAssembly(dll).GetTypes()
+            .Single(t => t.Name == id && t.GetMethod("Call") is not null).GetMethod("Call")!.CreateDelegate<Entry>();
+    }
+
+    /// <summary>Run <paramref name="open"/> while a registry of this process, another run unit to it, holds the shared file in the sharing with no
+    /// other mode; the holder closes the file before the program's further attempt <paramref name="releaseBeforeAttempt"/> (null: never). Returns the I-O
+    /// status and the number of further attempts.</summary>
+    private (string Status, int Attempts) AskWhileHeld(Entry open, int? releaseBeforeAttempt)
+    {
+        SeedFile("shared.dat");
+        var holder = new FileRegistry();
+        holder.Register("A", SharedFile, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
+        holder.RegisterSharing("A", FileSharing.NoOther, FileLockMode.None, multiple: false);
+        string argument = SharedFile.PadRight(240);
+        int waits = 0;
+        try
+        {
+            holder.OpenStatic("A", FileOpenMode.IO);
+            Assert.Equal(FileStatusCode.Success, holder.Status("A"));
+            // The run unit and the seam are both per async flow. The runaway guard ends a retry the holder's release did not.
+            Task.Run(() =>
+            {
+                FileRegistry.PauseObserver.Value = interval =>
+                {
+                    Assert.Equal(TimeSpan.FromMilliseconds(100), interval);   // docs/CONFORMANCE.md DOC-A.1-165
+                    if (++waits == releaseBeforeAttempt) holder.Close("A");
+                    if (waits > 1000) throw new InvalidOperationException("the RETRY did not end");
+                };
+                open(ref argument);
+            }).GetAwaiter().GetResult();
+        }
+        finally { holder.CloseAll(); }
+        return (argument.TrimEnd(), waits);
+    }
+
+    /// <summary>§2002:14.8.47.3 GR15: "The RETRY phrase is used to control the behavior of the WRITE statement for files opened for file sharing for the case where
+    /// resources needed to write a record are locked by another run unit. The I-O status is set in accordance with the rules in 14.6.8, RETRY phrase." The
+    /// resource is the end of the shared file, where the holder's process has a record it has not committed (docs/CONFORMANCE.md
+    /// DOC-A.1-152: a record a live transaction holds answers as a locked one). The COBOL-2002 program's WRITE is '51' with no RETRY phrase (§2002:14.6.8.2 GR4a) and
+    /// '51' when the holder outlasts RETRY 2 TIMES (GR4 b); WRITE ... RETRY FOREVER (GR3) is '00' once the holder commits, "as if the file
+    /// sharing or record operation conflict had never occurred", and the file has each run unit's record once. ⚠ The holder commits only after the
+    /// program printed <c>TRYING</c>, before its last WRITE: a first attempt that came after the commit would succeed at once, so that WRITE can
+    /// pass for the wrong reason but never fail for one.</summary>
+    [Fact]
+    public void AWriteRetryOfA2002Program_WaitsForTheOtherRunUnitsRecord_AndIsStatus51WhenItOutlasts()
+    {
+        SeedFile("shared.dat");
+        string holderDll = _programs.Build("pb2485_holder_commit", Cobol(
+            "       IDENTIFICATION DIVISION.",
+            "       PROGRAM-ID. PB2485HCM.",
+            "       ENVIRONMENT DIVISION.",
+            "       INPUT-OUTPUT SECTION.",
+            "       FILE-CONTROL.",
+            "           SELECT F ASSIGN TO \"shared.dat\" ORGANIZATION IS SEQUENTIAL",
+            "               SHARING WITH ALL OTHER FILE STATUS IS ST.",
+            "       I-O-CONTROL.",
+            "           APPLY COMMIT ON F.",
+            "       DATA DIVISION.",
+            "       FILE SECTION.",
+            "       FD F.",
+            "       01 REC PIC X(8).",
+            "       WORKING-STORAGE SECTION.",
+            "       01 ST PIC XX.",
+            "       01 CMD PIC X(8).",
+            "       PROCEDURE DIVISION.",
+            "       MAIN.",
+            "           OPEN EXTEND F.",
+            "           MOVE \"HOLDER--\" TO REC.",
+            "           WRITE REC.",
+            "           DISPLAY \"HELD \" ST.",
+            "           ACCEPT CMD.",
+            "           COMMIT.",
+            "           DISPLAY \"COMMITTED\".",
+            "           STOP RUN."));
+        string writerDll = _programs.Build("pb2485_write_retry_2002", Prober("PB2485WR2", fileStatus: true, declarative: false,
+        [
+            "           OPEN EXTEND F.",
+            "           DISPLAY \"OPEN \" ST.",
+            "           MOVE \"WRITER--\" TO REC.",
+            "           WRITE REC.",
+            "           DISPLAY \"WRITE \" ST.",
+            "           WRITE REC RETRY 2 TIMES.",
+            "           DISPLAY \"TIMES \" ST.",
+            "           DISPLAY \"TRYING\".",
+            "           WRITE REC RETRY FOREVER.",
+            "           DISPLAY \"FOREVER \" ST.",
+            "           CLOSE F.",
+        ], sharing: "ALL OTHER"), edition: 2002);
+        using var holder = StartHolder(holderDll);
+        using var writer = StartExpecting(writerDll, "OPEN 00");
+        Assert.Equal("WRITE 51", writer.ExpectLine());
+        Assert.Equal("TIMES 51", writer.ExpectLine());
+        Assert.Equal("TRYING", writer.ExpectLine());
+
+        holder.Send("COMMIT");
+        Assert.Equal("COMMITTED", holder.ExpectLine());
+        Assert.Equal("FOREVER 00", writer.ExpectLine());
+        writer.ExpectCleanExit();
+        holder.ExpectCleanExit();
+        Assert.Equal(Seed + "HOLDER--WRITER--", File.ReadAllText(SharedFile));
     }
 }

@@ -1,7 +1,6 @@
       *>--- conformance-case
       *> id: pb7522-padding-varying-subscript-2002
-      *> rules: [2002-SR-12.3.4.10.2-2, 2002-GR-12.3.4.10.3-3,
-      *>     2002-SR-8.4.1.2.2-5]
+      *> rules: [2002-SR-12.3.4.10.2-2, 2002-SR-8.4.1.2.2-5]
       *> accept: [2002]
       *> source-format: fixed
       *>---

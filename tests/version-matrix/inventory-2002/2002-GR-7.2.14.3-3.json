@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.14.3-3",
+ "rule-digest": "a037fade5e68",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#LeapSecondDirectiveProcessor",
+ "test-ref": "conformance:cases/7.2.14@2002-LEAP-SECOND-directive/2002-GR-7_2_14_3-3; conformance-test:LeapSecondReportedSecondsPinTests.ReportedSeconds_SpecifiedOff_2002_LastTickBeforeLeapSecond_NeverExceeds59; unit:WhenCompiledStampTests.WhenCompiled_LeapSecondOff_LastTickBeforeLeapSecond_Bakes59",
+ "notes": "§2002:7.2.14.3 GR3: under OFF no second above 59 from ACCEPT TIME, CURRENT-DATE or WHEN-COMPILED. The pins hold the clock at the last tick before the 2016 leap second; the sources are .NET DateTime values, whose seconds are 0-59."
+}

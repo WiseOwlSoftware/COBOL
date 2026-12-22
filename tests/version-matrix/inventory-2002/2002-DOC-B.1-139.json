@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-139",
+ "rule-digest": "33854a22fa59",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-139; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#RecordFormatRegistration",
+ "test-ref": "conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_without_code_set_or_format_has_no_effect",
+ "notes": "§2002:B.1 item 139 (13.16.49.3 GR5), determination DOC-A.1-173 with its --std 2002 arm. Case accepted from 2002, run at --std 2002 on pin6: MATCH; a record no SELECT WHEN selects, in a file with neither CODE-SET nor FORMAT, writes and reads with status 00, where an effective clause would give 45."
+}

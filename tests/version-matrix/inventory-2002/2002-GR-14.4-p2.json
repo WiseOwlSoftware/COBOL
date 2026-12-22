@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.4-p2",
+ "rule-digest": "dccaad245130",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#ConditionalStatements.IsConditional; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#UseStatementBinder.DeclBindUse",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14_4-p2; conformance:cases/14@2002-Procedure-division/2002-GR-14_4-p3",
+ "notes": "§2002:14.4 p2: declarative statements act during the processing of other statements, imperative ones unconditionally, conditional ones on a truth value. 14_4-p2 shows DISPLAY running unconditionally and IF's operand running only on a true condition (NOT SHOWN absent); 14_4-p3 shows a USE declarative acting during a READ. Both MATCH at --std 2002."
+}

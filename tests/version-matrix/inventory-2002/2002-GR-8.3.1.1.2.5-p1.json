@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.2.5-p1",
+ "rule-digest": "f289ae8a09fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder.ScreenEntryConvention",
+ "test-ref": "conformance:wiseowl/cases/11.8.5@2002-ENTRY-CONVENTION-CLAUSE/wo2002-entry-convention-cobol",
+ "notes": "§2002:8.3.1.1.2.5 p1: an entry-convention-name identifies the attributes needed to enter a program. 2002-DOC-B.1-44 names the one entry-convention-name, COBOL, and DOC-A.1-64 its attributes. The case compiles ENTRY-CONVENTION IS COBOL at 2002 and calls the program so marked BY REFERENCE and BY CONTENT; another linkage would change its lines."
+}

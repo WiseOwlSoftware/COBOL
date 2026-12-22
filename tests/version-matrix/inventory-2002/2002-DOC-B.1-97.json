@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-97",
+ "rule-digest": "5ca3270393ed",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-97; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#HasFraction; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#CobolPosition",
+ "test-ref": "conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/pb7522-clause-subscript-resume-2002; conformance:cases/14.9.39-SET/pb459_set_index_amount_guards",
+ "notes": "§2002:5.4 item 3a and 3c. Both pass at --std 2002: the expression 3 / 2 used as a subscript is no integer (EC-BOUND-SUBSCRIPT), and a SET amount of 1.5 is refused while 2.0 is taken, so the test is on the value, as DOC-A.1-124 says. A further 2002 probe (drafts/w4s08/2002-DOC-B.1-97) matched for float, expression, data-item, ref-mod and intrinsic-argument forms."
+}

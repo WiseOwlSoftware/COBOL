@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.15.3-6",
+ "rule-digest": "f44e1c48c470",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#ReportGroupRules.ControlOperandShapeViolation",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-13.16.15.3-6",
+ "notes": "CONFORMS on the definitional derivation DRV-2002-GR-13.16.15.3-6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The general rule 'Data-name-1 shall not reference a zero-length group item' restricts the user's program and states no exception condition or result for a violation. A zero-length group can be reached (a variable-length record of no bytes), and what a control break then does is what the rule leaves without a stated result. See §2002:13.16.15.3 GR6."
+}

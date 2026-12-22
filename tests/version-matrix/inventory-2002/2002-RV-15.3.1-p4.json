@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.3.1-p4",
+ "rule-digest": "a22875cc3ad4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#IntrinsicCarrierRules; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.DeviceForm",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-RV-15.3.1-p4",
+ "notes": "CONFORMS on the unfalsifiable-under-determination derivation DRV-2002-RV-15.3.1-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The characteristics and representation of a returned value under native arithmetic are left to the implementor, and the determination is recorded as register item DOC-A.1-92, shared with 2002-DOC-B.1-71. Under that meaning of the term, whatever description and representation a compiler gives the value is the one the implementor defined, so no program can fail on this row (§2002:15.3.1 p4). The derivation is contingent on that determination."
+}

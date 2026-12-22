@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.8.1.3.1-1",
+ "rule-digest": "ca894fead6bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#NumericRenderer.SidiOperand; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.ToSidi",
+ "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/pb5575-rt-std-arith-32-digit-truncation",
+ "notes": "§2002:8.8.1.3.1 GR1: every operand is converted into a standard intermediate data item (32 digits, §2002:8.8.1.3.1.1), so a 2002 operand keeps its value. The case runs under ARITHMETIC IS STANDARD and its POW lines depend on a 31-digit operand (PB PIC 9V9(30)) entering exactly: a lossy conversion changes them. SidiOperand passes operands of at most 32 digits unchanged and cuts wider ones through ToSidi."
+}

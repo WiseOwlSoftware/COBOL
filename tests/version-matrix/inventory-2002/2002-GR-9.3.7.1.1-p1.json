@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1.1-p1",
+ "rule-digest": "4374dc676af3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#OoClassSymbol.FactoryMethods; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateImplements",
+ "test-ref": "conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_1-p1; conformance:cases/9.3@2002-Objects/2002-GR-9_3_5-2",
+ "notes": "§2002:9.3.7.1.1 p1: an interface includes inherited methods, and a class has a factory interface and an instance interface. 9_3_7_1_1-p1 invokes an inherited factory method (INHERITED). 9_3_5-2 has SHOW in both FACTORY and OBJECT and prints FACTORY SHOW for the class-name and INSTANCE SHOW for the object; merging the two interfaces would change the output. Both match at --std 2002."
+}

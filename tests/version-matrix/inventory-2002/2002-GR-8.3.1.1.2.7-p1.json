@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.2.7-p1",
+ "rule-digest": "08368495028e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames.Lookup",
+ "test-ref": "conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature",
+ "notes": "§2002:8.3.1.1.2.7 p1 (a feature-name identifies a feature of an input-output device). Run at --std 2002 with its output-file: C01 writes a form feed (channel 1 of the print device) and CSP a bare carriage return; the produced w85pb7151.prt equals the .exp. A compiler that did not identify those device features would write other control characters (DOC-A.1-190)."
+}

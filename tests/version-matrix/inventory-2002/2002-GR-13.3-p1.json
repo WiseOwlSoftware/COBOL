@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.3-p1",
+ "rule-digest": "61370aaebcf3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileSection",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-13.3-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-13.3-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence states what the file section is for and requires nothing by itself. The section's structure is required by its general format and its content by the FD and SD entry rules, which have their own rows (§2002:13.3 p1)."
+}

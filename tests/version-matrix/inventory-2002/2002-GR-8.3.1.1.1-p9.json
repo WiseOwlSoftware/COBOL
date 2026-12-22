@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1-p9",
+ "rule-digest": "7527feb91f21",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames",
+ "test-ref": "conformance:cases/11.8.5@2002-ENTRY-CONVENTION-CLAUSE/g2002_entry_convention_default_names",
+ "notes": "§2002:8.3.1.1.1 p9: the mapping of a word to an externalized name is the implementor's, and DOC-A.1-68 determines it (the word's spelling, compared without regard to case). In the case PROGRAM-ID G2ECVSUB, with no AS phrase, is reached by three spellings as one instance; a compiler that mangled the word or compared case would not find it."
+}

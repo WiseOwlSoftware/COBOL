@@ -235,6 +235,35 @@ public sealed class Flag85DirectiveTests
     }
 
     [Fact]
+    public void Flag85_OneOptionOff_LeavesTheOthersOn_GR2()
+    {
+        string directives = ">>FLAG-85 ALL ON\n       >>FLAG-85 NUMVAL OFF";
+        Assert.Equal(0, Flags("COBOL7390", Compile(Program(directives, "COMPUTE N = FUNCTION NUMVAL(SHORTA)."))));
+        Assert.Equal(1, Flags("COBOL7390", Compile(Program(directives, "DIVIDE S BY 3 GIVING US REMAINDER N."))));
+    }
+
+    /// <summary>§2002:7.2.11.2 SR1 and §2002:7.2.12.2 SR1: the directive "may be specified only between clauses in divisions
+    /// other than the procedure division and only between statements in the procedure division". Inside a statement it draws
+    /// one COBOL2344 warning; between two clauses of an entry and between two statements it draws none.</summary>
+    [Theory]
+    [InlineData(">>FLAG-85 ALL OFF", "§2002:7.2.11.2 SR1")]
+    [InlineData(">>FLAG-NATIVE-ARITHMETIC OFF", "§2002:7.2.12.2 SR1")]
+    public void FlagDirectives_InsideAStatementWarn_BetweenClausesAndStatementsDoNot(string directive, string rule)
+    {
+        string Source(bool inside) =>
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB5600P.\n       DATA DIVISION.\n" +
+            "       WORKING-STORAGE SECTION.\n       01 A PIC 99\n       " + directive + "\n           VALUE 1.\n" +
+            "       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY \"OK\"\n       " + directive + "\n" +
+            "           DISPLAY\n" + (inside ? "       " + directive + "\n" : "") +
+            "             \"OK\"\n           STOP RUN.\n";
+        var warned = Compile(Source(inside: true)).Where(w => w.Contains("COBOL2344", StringComparison.Ordinal)).ToList();
+        string only = Assert.Single(warned);
+        Assert.Contains(rule, only, StringComparison.Ordinal);
+        Assert.Contains("DISPLAY statement", only, StringComparison.Ordinal);
+        Assert.DoesNotContain(Compile(Source(inside: false)), w => w.Contains("COBOL2344", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Flag85_Standard1AndStandard2_FlagTheirAlphabetClause()   // GR4 i, j
     {
         static string Source(string directive, string clause) =>

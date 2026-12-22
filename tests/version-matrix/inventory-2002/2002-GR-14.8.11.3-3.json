@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.11.3-3",
+ "rule-digest": "608b6f8f7689",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#ArithmeticBinder.BindDivide",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.11.3-3",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.8.11.3-3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row only says where further rules for DIVIDE are printed (overlapping operands, incompatible data, ROUNDED, SIZE ERROR, arithmetic statements). Each of those requirements is carried by the rules of the named clauses, so no compiler behaviour can make this sentence false. Cite §2002:14.8.11.3 GR3."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p1",
+ "rule-digest": "4f81401b2859",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.2-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.2-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The two sentences say what a locale is and introduce the table that groups cultural elements into named categories. Neither asks a behaviour of a program or a compiler beyond what each table row (2002-GR-8.2-T1.1 to T1.7) and the rules of §2002:14.5.6 state. See §2002:8.2 p1, \"A locale provides a specification of cultural elements for use at runtime\"."
+}

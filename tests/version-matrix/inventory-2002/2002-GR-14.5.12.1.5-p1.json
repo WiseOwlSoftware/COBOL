@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-p1",
+ "rule-digest": "1f7fa6422e7b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.5.12.1.5-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.5.12.1.5-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The two sentences say what Table 14 is and that the column meanings follow. They require nothing of a program or a compiler; each name and category is required by its own Table 14 row (for example 2002-GR-14.5.12.1.5-T14.12). See §2002:14.5.12.1.5 p1."
+}

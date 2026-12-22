@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.5-p1",
+ "rule-digest": "416800ebd651",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SendToDestinations",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-A.1.2.5-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-A.1.2.5-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Both sentences introduce Table A.2 and say how to read its X marks. Which error key value each statement can leave is the table itself, rowed and tested as 2002-GR-A.1.2.5-TA.2. §2002:A.1.2.5 p1."
+}

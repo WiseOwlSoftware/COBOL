@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: wo2002-entry-convention-cobol
-      *> rules: [2002-DOC-B.1-44, 2002-GR-11.8.5.3-2]
+      *> rules: [2002-DOC-B.1-44, 2002-GR-11.8.5.3-2,
+      *>    2002-FMT-11.8.5.1]
       *> accept: [2002]
       *> source-format: fixed
       *> portable: unverified

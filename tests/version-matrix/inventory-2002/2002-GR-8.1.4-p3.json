@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.1.4-p3",
+ "rule-digest": "62cc0b81ce3d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.Current; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleManager.cs#LocaleManager.CurrentLocale",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2002:8.1.4 p3: the ordering of a locale is determined at runtime. The case compares the same two values under one PROGRAM COLLATING SEQUENCE locale alphabet and the result flips when SET LOCALE LC_COLLATE executes; a compile-time binding would print the same verdict throughout. LocaleManager.CurrentLocale reads the run unit's current locale at each use."
+}

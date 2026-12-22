@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.6.8-p1",
+ "rule-digest": "986a5328eda3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.6.8-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.6.8-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence states the purpose of the RETRY phrase. Whether and how often the MSCS retries is required by 2002-GR-14.6.8.2-1 to 2002-GR-14.6.8.2-4, which a compiler can break; this sentence adds nothing to them. See §2002:14.6.8 p1."
+}

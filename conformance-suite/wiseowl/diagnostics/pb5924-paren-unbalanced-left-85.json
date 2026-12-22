@@ -1,1 +1,1 @@
-{"refuse-at": ["85"], "expect": "missing token before"}
+{"refuse-at": ["85", "2002"], "expect": "missing token before"}

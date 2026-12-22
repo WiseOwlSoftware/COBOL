@@ -4,22 +4,25 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:7.2.12.3 GR4 (FLAG-NATIVE-ARITHMETIC directive). An
-      *> output test: the program must translate and run at 2002 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WRONG
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
-       >>FLAG-NATIVE-ARITHMETIC ON
+      *> §2002:7.2.12.3 GR4: "If native arithmetic is in effect, no flagging
+      *> of native arithmetic occurs." ARITHMETIC IS NATIVE with the
+      *> directive ON, and ADD B TO R with B of usage binary-long, the
+      *> operation that is flagged under standard arithmetic. A suite case
+      *> states no absence of a warning, so Flag85DirectiveTests asserts that
+      *> none is raised; this case pins the program's result, 07.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. FLAGNAT.
+       PROGRAM-ID. FLAGNAT4.
        OPTIONS.
            ARITHMETIC IS NATIVE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 X PIC 99.
-       01  X-E PIC Z9.
+       01 B USAGE BINARY-LONG VALUE 7.
+       01 R PIC 99 VALUE 0.
+       01 R-E PIC Z9.
        PROCEDURE DIVISION.
-           COMPUTE X = 7 * 6
-           MOVE X TO X-E
-           DISPLAY X-E
+       MAIN-PARA.
+       >>FLAG-NATIVE-ARITHMETIC ON
+           ADD B TO R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

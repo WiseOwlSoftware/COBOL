@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.7-p1",
+ "rule-digest": "18aaa9046a1d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MoveBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.5.7-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.5.7-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row defines sending and receiving operand, says operands may be referenced explicitly or implicitly, and says each statement's rules state which operands are which. It requires nothing of a program or compiler; the obligations are the statement rules it points to, such as those of MOVE and ADD. See §2002:14.5.7 p1."
+}

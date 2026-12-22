@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.25-p1",
+ "rule-digest": "79a72bf7b87b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#ReportWriterBinder",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_25-p1",
+ "notes": "§2002:8.3.1.1.1.25 p1: \"A report-name identifies a report described in a report description entry within the report section\". Two reports; only R-ONE is GENERATEd, and LINE-COUNTER OF R-ONE and OF R-TWO print 2 and 0 (run at 2002, match)."
+}

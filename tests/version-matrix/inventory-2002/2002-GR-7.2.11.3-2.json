@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.11.3-2",
+ "rule-digest": "9c72783e823d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagState.cs#FlagState",
+ "test-ref": "conformance:cases/7.2.11@2002-FLAG-85/2002-GR-7_2_11_3-2-follows; unit:Flag85DirectiveTests.Flag85_OneOptionOff_LeavesTheOthersOn_GR2; unit:Flag85DirectiveTests.Flag85_AllOff_TurnsEveryOptionOff_GR2; unit:Flag85DirectiveTests.Fold_OffByDefault_OnAfterTheDirective_AllOffResets",
+ "notes": "§2002:7.2.11.3 GR2: ON enables the option for the text that follows until that option or all options are turned off: NUMVAL OFF leaves DIVIDE flagged, ALL OFF ends all. One compilation is one compilation group, so its end ends the fold."
+}

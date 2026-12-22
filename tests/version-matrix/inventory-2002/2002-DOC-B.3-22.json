@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-22",
+ "rule-digest": "1a79b723e384",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-22; src/WiseOwl.Cobol.Runtime/Communication/McsStore.cs#McsStore.Transmit",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-12-2",
+ "notes": "§2002:B.3 item 22; §2002:3.1.5 (claimed support is documented, absence specified). Entry: claimed with the communication facility; vertical positioning is not applicable and the MCS ignores ADVANCING. Run at --std 2002, output matched: after SEND AFTER ADVANCING 3 LINES, BEFORE ADVANCING PAGE and a plain SEND the device file holds three adjacent lines [HELLO] [WORLD] [AGAIN], with no blank line or form feed (obsolete-element warnings COBOL0903 only)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.46.3-2",
+ "rule-digest": "6ea39fbde208",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.ExpandMembers",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-format-stage",
+ "notes": "§2002:14.8.46.3 GR2: the operand's elements are identifier-1 and every data item subordinate to it. The case is accepted at 2002 and raises EC-VALIDATE-FORMAT for an invalid subordinate item; a compiler that took identifier-1 alone would raise nothing."
+}

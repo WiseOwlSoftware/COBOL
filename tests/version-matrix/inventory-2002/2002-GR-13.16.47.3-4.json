@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.47.3-4",
+ "rule-digest": "59dc6b360994",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAsEntry",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-13.16.47.3-4",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-13.16.47.3-4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. GR4 needs data-name-1 to be subordinate to a group item while the subject is a group. SR7 says 'Data-name-1 shall reference an elementary item or a level 1 group item' (§2002:13.16.47.2 SR7); an elementary one gives an elementary subject and a level 1 group has no containing group. The compiler refuses every other target, including a level 05 group built by TYPE, so no program reaches the rule."
+}

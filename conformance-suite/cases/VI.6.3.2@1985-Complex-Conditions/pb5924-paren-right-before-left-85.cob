@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5924-paren-right-before-left-85
-      *> rules: [1985-SR-VI.6.3.2.3-p3]
+      *> rules: [1985-SR-VI.6.3.2.3-p3,
+      *>    2002-SR-8.8.4.2.3-p2]
       *> source-format: fixed
       *> portable: unverified
       *>---

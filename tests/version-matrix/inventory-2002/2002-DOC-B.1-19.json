@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-19",
+ "rule-digest": "6317b8631d5f",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-19; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-DOC-B.1-19",
+ "notes": "CONFORMS on the indistinguishable-consequent derivation DRV-2002-DOC-B.1-19 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Item 19 documents the effect of CANCEL on a program other than a COBOL program (§2002:14.8.5.3 GR10), and the determination is that there is none. No non-COBOL program can be called or registered in this implementation and CANCEL resolves its target without a locate step (ProgramTable.Cancel, probe: false), so a foreign name takes the same path as a never-called one, whose result 2002-GR-14.8.5.3-7 states: no action is taken and control passes to the next statement. The determination is shared with A.1 item 19, closed the same way by DRV-DOC-A.1-19."
+}

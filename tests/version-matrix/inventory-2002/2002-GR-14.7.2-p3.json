@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.7.2-p3",
+ "rule-digest": "f63375222b7e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.7.2-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.7.2-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says which of two rule sets applies, and the NOTE says a bit or national group counts as elementary. Both only introduce 14.7.2.1, whose antecedent is an alphanumeric group operand, and 14.7.2.2, whose rows carry the elementary requirements including the bit and national group matches. No behaviour can break the lead-in without breaking one of those rows. Checked §2002:14.7.2."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.4.1-p1",
+ "rule-digest": "3a8c7c3ca95c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#StatementEmitter",
+ "test-ref": "conformance:cases/14.4@2002-Procedural-statements-and-sentences/2002-GR-14_4_1-p1",
+ "notes": "§2002:14.4.1 p1: a conditional phrase specifies the action taken on the truth value resulting from a conditional statement. The case's two ADDs run ON SIZE ERROR when the size error occurs and NOT ON SIZE ERROR when it does not; either phrase taken on the wrong truth value changes the output. MATCH at --std 2002."
+}

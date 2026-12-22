@@ -468,6 +468,30 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         static bool IsActiveClassReference(DataItem? item) => item?.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass };
     }
 
+    /// <summary>The PROPERTY subjects <see cref="BindPropertyClauses"/> gave accessors.</summary>
+    private readonly List<DataItem> _propertySubjects = [];
+
+    /// <summary>SR3's qualification half again, over the FINISHED object (or factory) data: a TYPE or SAME AS clause gives its
+    /// subject subordinates (§2023:13.18.57.4 GR1), and only a type declaration's own are left out of the uniqueness of a name
+    /// (§2023:8.4.2.2.1 SR4), so a name that was unique among the written entries may need qualification among the described ones. Runs
+    /// after <c>BindResolve</c>, which composes them.</summary>
+    internal void CheckPropertySubjectNames(OoClassSymbol cls, bool factory)
+    {
+        var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(DataItem.SelfAndDescendantsOf).ToList();
+        foreach (var subject in _propertySubjects.Where(s => LinkageNames.NeedsQualificationAmong(s, objectItems)))
+        {
+            using var _ = Edition.At(subject);
+            Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"class '{cls.DisplayName}'{(factory ? " (FACTORY)" : "")}: property subject "
+                + $"'{subject.DisplayName}': {QualificationFault(subject, factory)}");
+        }
+    }
+
+    private static string QualificationFault(DataItem subject, bool factory) =>
+        $"the name '{subject.DisplayName}' is not unique in the {(factory ? "factory" : "object")} data, so a "
+            + "reference to it requires qualification; the PROPERTY clause may be specified only for an "
+            + "elementary item whose name does not require qualification for uniqueness of reference "
+            + "(ISO §2023:13.18.42.3 SR3)";
+
     /// <summary>SYNTHESIZE the accessor method symbols (D-P1 — the PINNED §2023:11.7.4 GR1a implementor naming
     /// <c>__GET_&lt;P&gt;</c>/<c>__SET_&lt;P&gt;</c>) for every OBJECT/FACTORY working-storage item that carries a
     /// PROPERTY clause (§2023:13.18.42): GET returns the SUBJECT item's description; SET takes one formal of it. The
@@ -487,6 +511,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// (§2023:13.18.42.4 GR3 — a FINAL clause's accessors are FINAL), so it runs before that pass for every class.</para></summary>
     internal void BindPropertyClauses(OoClassSymbol cls, bool factory)
     {
+        _propertySubjects.Clear();
         string where = $"class '{cls.DisplayName}'{(factory ? " (FACTORY)" : "")}";
         // The object (or factory) data — this binder's roots that are not a METHOD's (IsObjectData), in
         // working storage (SR1 has refused every other placement at BindEntry, where the clause stays recorded).
@@ -510,11 +535,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                     ? (ReferenceEquals(table, subject) ? "it is" : $"it is subordinate to '{table.DisplayName}', which is")
                       + " described with an OCCURS clause; the PROPERTY clause shall not be specified for data items "
                       + "subject to an OCCURS clause (ISO §2023:13.18.42.3 SR2)"
-                : LinkageNames.NeedsQualificationAmong(subject, objectItems)
-                    ? $"the name '{subject.DisplayName}' is not unique in the {(factory ? "factory" : "object")} data, so a "
-                      + "reference to it requires qualification; the PROPERTY clause may be specified only for an "
-                      + "elementary item whose name does not require qualification for uniqueness of reference "
-                      + "(ISO §2023:13.18.42.3 SR3)"
+                : LinkageNames.NeedsQualificationAmong(subject, objectItems) ? QualificationFault(subject, factory)
                 : subject.IsWithinConstantRecord && !pc.NoSet
                     ? "it is in a CONSTANT RECORD, which cannot be stored into, and the clause does not say WITH NO "
                       + "SET; if the PROPERTY clause is specified in a data item described with the CONSTANT RECORD "
@@ -530,6 +551,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{where}: property subject '{subject.DisplayName}': {fault}");
                 continue;
             }
+            _propertySubjects.Add(subject);   // asked again of the finished forest (CheckPropertySubjectNames)
             data.Words.DeclareUserWord(subjName, UserWordKind.PropertyName);   // §2023:8.3.2.2 — the one declaration funnel
             // §2023:13.18.42.3 SR4 (a superclass's property-name) is asked by OverrideResolver.ResolveOverrides once EVERY roster of
             // the group is complete — asked here, it saw a base's clause accessors only when the base was bound first.

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-T1.2",
+ "rule-digest": "1ee7f417017d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.UpperCase",
+ "test-ref": "conformance:cases/8.2@2002-Locales/2002-GR-8_2-T1_2-2",
+ "notes": "§2002:8.2 Table 1: locale category LC_CTYPE governs character classification and case conversion. A program under CHARACTER CLASSIFICATION IS LOCALE is called after SET LOCALE LC_CTYPE to en-US, after the other categories are switched to tr-TR, and after LC_CTYPE is switched to tr-TR; the case of the letter i turns Turkish only in the last."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-171",
+ "rule-digest": "c360cc13ae7b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-171; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth",
+ "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-171",
+ "notes": "Length and SIGNED=UNSIGNED are shown at 2002 by g2002_cd_record_fixed_width_usages (passes), but no 2002-accepting case shows the binary representation (two's complement, big-endian); l1_usage_fixed_width_lengths shows only the float image and accepts from 2023. Draft passes on pin6 and shows binary and float byte images."
+}
