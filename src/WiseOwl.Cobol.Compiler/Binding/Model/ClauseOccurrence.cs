@@ -78,8 +78,8 @@ public sealed class ClauseOccurrence
 
     /// <summary>The data items the subscripts read when the occurrence is identified: a contained program's input-output statement on a GLOBAL
     /// file identifies the occurrence too (§2002:12.3.4.7.3 GR1's NOTE), so these join the items its place table holds
-    /// (<c>FileModel.ClauseOperandItems</c>). A pending occurrence and an evaluated position name none: a contained program's reference
-    /// to a file whose clause holds one is refused (COBOL0899, <c>StatementBinder.ScreenContainedClauseOccurrences</c>).</summary>
+    /// (<c>FileModel.ClauseOperandItems</c>). A pending occurrence and an evaluated position name none: a member of the declaring program's class
+    /// reads them (<see cref="GlobalClauseOccurrences"/>).</summary>
     public IEnumerable<DataItem> ItemsRead => _positions?.SelectMany(ItemsReadBy) ?? [];
 
     private static IEnumerable<DataItem> ItemsReadBy(Position position) => position switch

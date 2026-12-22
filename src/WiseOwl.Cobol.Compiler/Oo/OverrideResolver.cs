@@ -182,9 +182,11 @@ internal static class OverrideResolver
                 foreach (var proto in ObjectReferenceFacts.ImplementsClosure(cls, factory).SelectMany(table.Names.AllPrototypes))
                     if (MethodRoster.Of(cls, factory).Find(proto.RosterKey) is { } impl)
                     {
-                        // An imported interface's prototype is in no roster above; it joins the slot of the method that implements it,
-                        // under the name the built assembly gave it.
-                        if (proto.Origin is OoSymbolOrigin.Imported) Add(proto, "");
+                        // A standard or imported interface's prototype is in no roster above; it joins the slot of the method that
+                        // implements it, under the name the runtime or the built assembly gave it. A prototype of the group that a
+                        // standard or imported class's method implements joins that method's slot the same way.
+                        if (proto.HasFixedClrName) Add(proto, "");
+                        if (impl.HasFixedClrName) Add(impl, "");
                         if (parent.ContainsKey(impl) && parent.ContainsKey(proto)) Join(impl, proto);
                     }
 

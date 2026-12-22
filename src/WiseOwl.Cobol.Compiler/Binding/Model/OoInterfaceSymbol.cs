@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 public sealed class OoInterfaceSymbol
 {
     /// <summary>An interface of origin <paramref name="origin"/>: <see cref="OoSymbolOrigin.Source"/> (an INTERFACE-ID of this group,
-    /// whose definition the bind session's source map holds) or <see cref="OoSymbolOrigin.Imported"/> (ISO §16 defines
-    /// no standard interface).</summary>
+    /// whose definition the bind session's source map holds), <see cref="OoSymbolOrigin.Standard"/> (the two interfaces of the
+    /// standard class BASE, ISO §2023:16.2; <see cref="OoStandardClasses"/>) or <see cref="OoSymbolOrigin.Imported"/>.</summary>
     public OoInterfaceSymbol(string name, string clrName, OoSymbolOrigin origin)
     {
         (Name, ExternalizedName, ClrName, Origin) = (name, name, clrName, origin);
@@ -22,7 +22,7 @@ public sealed class OoInterfaceSymbol
     public string Name { get; }
 
     /// <summary><see cref="Name"/> as the declaring token wrote it (<c>CobolWordRule.WrittenSpelling</c>) for a definition of this group; null
-    /// for a standard or imported interface, which no word of this group declares.</summary>
+    /// for an imported interface, which no word of this group declares; for a standard one the name ISO §2023:16.2 prints.</summary>
     public string? WrittenName { get; init; }
 
     /// <summary>The name a diagnostic prints: <see cref="WrittenName"/> when the declaring token wrote the word otherwise than its
@@ -41,13 +41,18 @@ public sealed class OoInterfaceSymbol
     /// <summary>The CLR type name of the interface — the module's ABI, the same for every backend.</summary>
     public string ClrName { get; }
     /// <summary>Where this symbol came from (<see cref="OoSymbolOrigin"/>): <see cref="OoSymbolOrigin.Source"/> (its INTERFACE-ID
-    /// definition and what made it an expansion are in the bind session's <c>SourceMap</c>) or <see cref="OoSymbolOrigin.Imported"/>;
-    /// ISO §16 defines no standard interface.</summary>
+    /// definition and what made it an expansion are in the bind session's <c>SourceMap</c>), <see cref="OoSymbolOrigin.Standard"/>
+    /// (ISO §2023:16.2) or <see cref="OoSymbolOrigin.Imported"/>.</summary>
     public OoSymbolOrigin Origin { get; }
 
     /// <summary>The assembly an <see cref="OoSymbolOrigin.Imported"/> interface was taken from (DESIGN-external-repository §10.6);
     /// null for a source one. Its <see cref="ClrName"/> is the type's full name under <c>global::</c>.</summary>
     public ImportedFrom? Imported { get; init; }
+
+    /// <summary>The CLR type name an object-reference description of this interface carries (<see cref="ObjectRefDescriptor.ClrName"/>):
+    /// null for one of the group, whose type name is its word's.</summary>
+    internal string? DescribedClrName => Origin is OoSymbolOrigin.Source ? null : ClrName;
+
     public List<OoInterfaceSymbol> Inherits { get; } = [];
 
     /// <summary>The emitted C# types a COBOL reference to THIS interface selects when the rule asks whether an

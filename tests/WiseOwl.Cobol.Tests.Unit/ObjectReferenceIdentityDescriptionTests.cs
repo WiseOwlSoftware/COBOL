@@ -88,7 +88,8 @@ public sealed class ObjectReferenceIdentityDescriptionTests
         var d = ActivationDescriptions.Of(item, classes, EditionInfo.Latest)!;
         Assert.Equal(CobolNames.Fold("PB2104-ACCOUNT"), d.ObjectName);
         Assert.Equal([CobolNames.Fold("PB2104-ACCOUNT"), CobolNames.Fold("BASE")], d.ObjectClasses!);
-        Assert.Equal([CobolNames.Fold("PB2104-SPEAKER")], d.ObjectInterfaces!);
+        // K1's own IMPLEMENTS, then BASE's (§2023:16.2; §2023:11.8.4 GR2c).
+        Assert.Equal([CobolNames.Fold("PB2104-SPEAKER"), CobolNames.Fold("BaseInterface")], d.ObjectInterfaces!);
     }
 
     [Fact]
@@ -117,7 +118,7 @@ public sealed class ObjectReferenceIdentityDescriptionTests
         var operand = ObjectReferenceFacts.SetOperand(classes, item.Pic!.ObjectRef!.Value);
         Assert.Equal("K1", operand.Name);
         Assert.Equal(["K1", "BASE"], operand.Classes);
-        Assert.Equal(["I1"], operand.Interfaces);
+        Assert.Equal(["I1", OoClassTable.ImportedInterfaceKey("BaseInterface")], operand.Interfaces);   // BASE's (§2023:16.2)
     }
 
     /// <summary>The descriptions the backend renders are the builder's, written at bind time: P2104D publishes a

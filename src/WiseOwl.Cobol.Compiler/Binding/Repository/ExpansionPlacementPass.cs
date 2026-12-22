@@ -83,7 +83,12 @@ internal static class ExpansionPlacementPass
                 _ => new(c.ExternalizedName, RecordOf(c)),
             };
         ExpansionKey.Named NamedOfInterface(OoInterfaceSymbol i) =>
-            i.Origin is OoSymbolOrigin.Imported ? new(i.ExternalizedName, i.Record) : new(i.ExternalizedName, RecordOf(i));
+            i.Origin switch
+            {
+                OoSymbolOrigin.Standard => new(i.ExternalizedName, null),
+                OoSymbolOrigin.Imported => new(i.ExternalizedName, i.Record),
+                _ => new(i.ExternalizedName, RecordOf(i)),
+            };
 
         ResolutionRecord Resolution(Core.RepositoryEntryContext specifier) => CarriedDefinitions.Resolution(table, elements, specifier);
 

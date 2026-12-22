@@ -38,9 +38,13 @@ public static class OoStandardClasses
     /// <summary>The name of the standard class (§2023:16.1). Case-insensitive like every class-name (§2023:8.3.2.2).</summary>
     public const string BaseName = "BASE";
 
+    /// <summary>The runtime type of BASE's objects by its full name, as an imported class's is (<c>NamingConvention.ImportedTypeName</c>):
+    /// a class the group defines under the name BASE has the emitted name <c>BASE</c>, and is another type.</summary>
+    public const string BaseClrName = "global::WiseOwl.Cobol.Runtime." + BaseName;
+
     /// <summary>The runtime type of BASE's factory object, <c>WiseOwl.Cobol.Runtime.__FACTORY_BASE</c> — the emitted-type
-    /// convention's name for the class-name BASE, never a second spelling of it.</summary>
-    public static readonly string BaseFactoryClrName = NamingConvention.FactoryClassName(DataItem.WordIdentifier(BaseName));
+    /// convention's name for <see cref="BaseClrName"/>, never a second spelling of it.</summary>
+    public static readonly string BaseFactoryClrName = NamingConvention.FactoryClassName(BaseClrName);
 
     /// <summary>The method-name of BaseFactoryInterface's factory method, as §2023:16.2 spells it (method-names compare
     /// case-insensitively, §2023:8.3.2.2, so <c>INVOKE C "NEW"</c> names it).</summary>
@@ -63,12 +67,29 @@ public static class OoStandardClasses
     /// be named like its enclosing type (CS0542), so the slot's name is one no class-name spells.</summary>
     public const string FactoryObjectClrName = "__FactoryObject";
 
-    /// <summary>Build one compilation group's symbol for the standard class BASE, with its §2023:16.2 method rosters.
+    /// <summary>The interface-name of BASE's factory interface, as §2023:16.2 prints it.</summary>
+    public const string BaseFactoryInterfaceName = "BaseFactoryInterface";
+
+    /// <summary>The interface-name of BASE's object interface, as §2023:16.2 prints it.</summary>
+    public const string BaseInterfaceName = "BaseInterface";
+
+    /// <summary>The runtime type of BaseFactoryInterface, <c>WiseOwl.Cobol.Runtime.IBaseFactoryInterface</c>. An emitted type's name
+    /// is its word's upper-case fold (<c>DataItem.WordIdentifier</c>), which this is not, so an interface of the group spelled like
+    /// the standard one never takes its type's name.</summary>
+    public const string BaseFactoryInterfaceClrName = "IBaseFactoryInterface";
+
+    /// <summary>The runtime type of BaseInterface, <c>WiseOwl.Cobol.Runtime.IBaseInterface</c>, a name no emitted type has, as
+    /// <see cref="BaseFactoryInterfaceClrName"/> is.</summary>
+    public const string BaseInterfaceClrName = "IBaseInterface";
+
+    /// <summary>Build one compilation group's symbol for the standard class BASE, with its §2023:16.2 method rosters and the two
+    /// interfaces its halves implement (§2023:16.2: "The implementation of the BASE class shall be described with an IMPLEMENTS
+    /// clause that references the interface defined here").
     /// One per <c>OoClassTable</c> (never a shared static): a group's pass-1 marks overrides against it,
     /// and a symbol shared across compilations would carry one group's facts into the next.</summary>
     public static OoClassSymbol BuildBase()
     {
-        var cls = new OoClassSymbol(BaseName, DataItem.WordIdentifier(BaseName), OoSymbolOrigin.Standard);
+        var cls = new OoClassSymbol(BaseName, BaseClrName, OoSymbolOrigin.Standard);
 
         // §2023:16.2 BaseFactoryInterface: `Method-id. New. … 01 outObject usage object reference active-class.
         // Procedure division returning outObject.` No formal parameters.
@@ -79,8 +100,38 @@ public static class OoStandardClasses
         // active-class. Procedure division returning outFactory.` No formal parameters.
         cls.TryAddMethod(Standard(cls, FactoryObjectMethodName, StandardMethod.FactoryObject, factory: false,
             returning: ObjectRefDescriptor.ActiveClass(BaseName, factory: true), returningName: "outFactory"));
+        cls.FactoryImplements.Add(BuildInterface(BaseFactoryInterfaceName, BaseFactoryInterfaceClrName, cls.FactoryMethods));
+        cls.Implements.Add(BuildInterface(BaseInterfaceName, BaseInterfaceClrName, cls.Methods));
         return cls;
     }
+
+    /// <summary>One of the two standard interfaces: a prototype for each method of <paramref name="methods"/> (BASE's half that
+    /// implements it), under the member name the runtime gives that method. Its key is its identity's
+    /// (<c>OoClassTable.ImportedInterfaceKey</c>), as an imported interface's is, so an interface of the group with the same word is
+    /// never taken for it.</summary>
+    private static OoInterfaceSymbol BuildInterface(string name, string clrName, IReadOnlyList<OoMethodSymbol> methods)
+    {
+        var iface = new OoInterfaceSymbol(Oo.OoClassTable.ImportedInterfaceKey(name), clrName, OoSymbolOrigin.Standard)
+        {
+            WrittenName = name,
+            ExternalizedName = name,
+        };
+        foreach (var m in methods)
+            // A prototype has no owner and is no implementation: a call through the interface is an ordinary interface call.
+            iface.TryAddPrototype(new OoMethodSymbol(m.Name, hasUsing: false, hasReturning: true, OoSymbolOrigin.Standard)
+            {
+                ClrName = m.ClrName,
+                Binding = new OoMethodBinding
+                {
+                    Returning = ReturningItem(m.Binding!.Returning!.CobolName!,
+                        ObjectRefDescriptor.ActiveClass(containing: null, factory: m.Standard is StandardMethod.FactoryObject)),
+                },
+            });
+        return iface;
+    }
+
+    private static DataItem ReturningItem(string name, ObjectRefDescriptor described) =>
+        new() { Level = 1, CobolName = name, ClrName = name, Pic = PicInfo.ObjectReferenceItem(described) };
 
     private static OoMethodSymbol Standard(OoClassSymbol owner, string name, StandardMethod which, bool factory,
         ObjectRefDescriptor returning, string returningName)
@@ -93,16 +144,7 @@ public static class OoStandardClasses
             ClrName = which is StandardMethod.New ? NewClrName : FactoryObjectClrName,
             Owner = owner, IsFactory = factory, Standard = which,
         };
-        m.Binding = new OoMethodBinding
-        {
-            Returning = new DataItem
-            {
-                Level = 1,
-                CobolName = returningName,
-                ClrName = returningName,
-                Pic = PicInfo.ObjectReferenceItem(returning),
-            },
-        };
+        m.Binding = new OoMethodBinding { Returning = ReturningItem(returningName, returning) };
         return m;
     }
 }

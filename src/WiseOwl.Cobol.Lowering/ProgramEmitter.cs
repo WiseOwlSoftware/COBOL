@@ -44,6 +44,9 @@ internal sealed class ProgramEmitter
     /// each successive compilation its OWN capture.</summary>
     private readonly Lazy<string> _whenCompiledStamp;
 
+    /// <summary>The clause-subscript members of the classes emitted so far (<see cref="ClauseSubscriptMembers"/>), which a contained program calls.</summary>
+    private readonly Dictionary<PositionEvaluated, MethodRef> _clauseSubscriptMembers = new(ReferenceEqualityComparer.Instance);
+
     /// <param name="inputs">The compilation's ambient-input record. The WHEN-COMPILED capture reads
     /// the compile clock THROUGH it, and only on first use — a compilation that never renders WHEN-COMPILED never
     /// reads the clock, so its output is a function of its inputs alone.</param>
@@ -76,7 +79,7 @@ internal sealed class ProgramEmitter
         string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
         IReadOnlyList<DataItem>? classRegisters = null)
         => Current = new UnitEmitters(data, places, _names, _atoms, _dispatchState, _ecState, _oo,
-            _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), selfType, unitType, referenceBridges, cellBridges, classRegisters);
+            _clauseSubscriptMembers, _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), selfType, unitType, referenceBridges, cellBridges, classRegisters);
 
     /// <summary>The containing programs of a unit whose innermost container is <paramref name="container"/>, nearest first, each with its class's qualified name: the
     /// classes that declare the profiles of the GLOBAL items the unit references (<see cref="TreeEmission.ProfileOwners"/>).</summary>

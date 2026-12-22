@@ -19,6 +19,28 @@ namespace WiseOwl.Cobol.Runtime;
 // factory, so no emit site has a BASE arm. A generated factory that inherits this one hides the accessor with `new`.
 #pragma warning disable CA1707 // the underscore is the emitted factory-type convention, not a style choice
 
+/// <summary>§2023:16.2's BaseInterface, the object interface of the standard class BASE: <see cref="BASE"/> implements it, and so
+/// may a class of the compilation, whose FactoryObject method then takes the member's name.</summary>
+[GeneratedCodeCallable]
+public interface IBaseInterface
+{
+    /// <summary>The method prototype FactoryObject. Its returning item, an object reference FACTORY OF ACTIVE-CLASS, crosses as the
+    /// universal object type.</summary>
+    [GeneratedCodeCallable]
+    CobolObject? __FactoryObject();
+}
+
+/// <summary>§2023:16.2's BaseFactoryInterface, the factory interface of the standard class BASE: <see cref="__FACTORY_BASE"/>
+/// implements it, and so may the factory object of a class of the compilation.</summary>
+[GeneratedCodeCallable]
+public interface IBaseFactoryInterface
+{
+    /// <summary>The method prototype New. Its returning item, an object reference ACTIVE-CLASS, crosses as the universal object
+    /// type.</summary>
+    [GeneratedCodeCallable]
+    CobolObject? __New();
+}
+
 /// <summary>
 /// The OBJECT half of the standard class BASE — ISO/IEC 1989:2023 §2023:16.1: "A standard class BASE shall be provided
 /// by the implementation. It may be used as the root of a class hierarchy to provide standard object life-cycle
@@ -28,7 +50,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// §2023:16.2's NOTE — "The standard class BASE need not be implemented in COBOL" — is what this class is.
 /// </summary>
 [GeneratedCodeCallable]
-public class BASE : CobolObject
+public class BASE : CobolObject, IBaseInterface
 {
     /// <summary>The parameterless constructor generated code calls (kb/Work PB6850).</summary>
     [GeneratedCodeCallable]
@@ -82,7 +104,7 @@ public class BASE : CobolObject
 /// instance object is created as the result of the NEW method being invoked on a factory object."
 /// </summary>
 [GeneratedCodeCallable]
-public class __FACTORY_BASE : CobolObject
+public class __FACTORY_BASE : CobolObject, IBaseFactoryInterface
 {
     /// <summary>The parameterless constructor generated code calls (kb/Work PB6850).</summary>
     [GeneratedCodeCallable]
@@ -186,9 +208,9 @@ public class __FACTORY_BASE : CobolObject
 /// generated dispatch decides the same question by (kb/Work PB7676).</para></summary>
 internal static class StandardMethodCrossing
 {
-    /// <summary>The standard class BASE as an ACTIVE-CLASS description's class facts: §2023:16.1 gives it no superclass, and
-    /// no source element can name the formal interfaces of §2023:16.2, so it implements none a SET could relate — the
-    /// compiler's own symbol for BASE (<c>OoStandardClasses.BuildBase</c>) carries none either.</summary>
+    /// <summary>The standard class BASE as an ACTIVE-CLASS description's class facts: §2023:16.1 gives it no superclass, and its
+    /// objects implement BaseInterface, its factory object BaseFactoryInterface (§2023:16.2), as the compiler's own symbol for BASE
+    /// (<c>OoStandardClasses.BuildBase</c>) says.</summary>
     private static readonly string[] BaseClass = [CobolNames.Fold("BASE")];
 
     /// <summary>§2023:16.2 BaseFactoryInterface's New: <c>01 outObject usage object reference active-class.</c></summary>
@@ -201,7 +223,8 @@ internal static class StandardMethodCrossing
     private static ActivationDescription ActiveClass(bool factory) => new()
     {
         Shape = ActivationShape.ObjectReference, Category = ActivationCategory.Object,
-        ObjectKind = ObjectReferenceKind.ActiveClass, Factory = factory, ObjectClasses = BaseClass, ObjectInterfaces = [],
+        ObjectKind = ObjectReferenceKind.ActiveClass, Factory = factory, ObjectClasses = BaseClass,
+        ObjectInterfaces = [CobolNames.Fold(factory ? "BaseFactoryInterface" : "BaseInterface")],
     };
 
     /// <summary>Is the standard method whose returning item is <paramref name="methodReturning"/> BOUND to this invocation of
