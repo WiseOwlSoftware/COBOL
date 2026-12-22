@@ -137,7 +137,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   INTERMEDIATE ROUNDING mode, because §2023:8.8.1.5.2 GR1 rounds "the operand value [that] cannot be expressed
 >   exactly in an SDIDI" by 11.9.11: a COMP-2 holding 0.1 enters as
 >   0.1000000000000000055511151231257827, not 0.1, and under PROHIBITED an inexact one raises
->   EC-SIZE-TRUNCATION; Infinity ⇒ EC-SIZE-OVERFLOW, NaN ⇒ the invalid-operation EC-DATA-INCOMPATIBLE. The
+>   EC-SIZE-TRUNCATION; Infinity ⇒ EC-SIZE-OVERFLOW, a signaling NaN ⇒ the invalid-operation EC-DATA-INCOMPATIBLE and a quiet one the quiet NaN `CobolDec.NaN` (D-FLOAT-TO-SDIDI). The
 >   same value is what a MOVE and a native landing see, so `COMPUTE D = F`, `COMPUTE D = F + 0` and `MOVE F TO D` store one value; a float item that is the WHOLE
 >   expression is converted at the store (`NumericStoreEmitter.StoreArith`), an operand beside an operator at
 >   `DecOperand`. An engine-produced APPROXIMATION (a floating-math function's returned value, a function of approximations only, a non-integer power) is
@@ -303,6 +303,10 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   binder's `BinderContext.Options` and the emitter's `EmitContext.CurrentOptions`. In `IF FL > 1 AND D / 3 * 3 = 20`
 >   the first relation's operation is native and the second's standard (EQ, as it is alone); a bound function keeps the
 >   arithmetic it was bound under (`BoundIntrinsicCall.Arithmetic`), which the sending temporary reads.
+>   **The comparison has an arithmetic of its own**: "If one or both of the operands of the comparison are data items for which
+>   native arithmetic applies, the comparison shall be done by the rules for native arithmetic" (§2002:8.8.4.1.1.3,
+>   §2014:8.8.4.1.1.3), so `FL = 0.1` compares binary64 values and `D / T * T = BL` does not round its left side to 31 digits.
+>   `ConditionRenderer.NumericRelationalNode` pushes it, asking `NativeArithmeticOperations.IsNativeOperand` of each side.
 >   The
 >   `arithmetic-standard-2002` dual-window row emits 0900 below 2002, the 0903 obsolete flag at 2014, and 0807
 >   at 2023 (error strict / warning permissive).
@@ -443,8 +447,9 @@ for a scaled/SDIDI carrier, the binary64 intermediate for a `Real` one — is ro
 format under the receiver's §2023:14.7.4.3 mode (implied TRUNCATION by rule 2, rules 3–10 alike; PROHIBITED an exactness
 test), and under ON SIZE ERROR / EC-SIZE checking a value past the format's largest finite magnitude after that
 rounding is §2023:14.7.5 case 3 (EC-SIZE-TRUNCATION, receiver unchanged). An EXACT native value (`CobolExact`: a selected float item's
-41-digit content, an exact sum, a power) lands in a float receiver from ALL its digits, once (`FloatResultant.FromExact`, handed the
-final transfer by `NumericRenderer.Settle` when `ReceiverContext.LandsAsBinary64`): the SDIDI's 34-digit image of it,
+41-digit content, an exact sum, a power) lands in a float receiver from ALL its digits, once (`FloatResultant.FromExact`): `NumericRenderer.Settle` leaves the
+value exact when `ReceiverContext.LandsAsBinary64` and the statement's store (`NumericStoreEmitter.FloatStore`) makes the transfer, telling an
+underflow from a value too large; an argument crossing, which has no such store, transfers in `Settle`. The SDIDI's 34-digit image of it,
 truncated, sat one binary64 below the item. A binary64 intermediate lands in a binary64
 receiver unchanged under every mode. **The binary64 lane's operations are checked like the scaled lane's** where
 size-error checking is enabled (`CobolFloat.AddChecked`/`SubChecked`/`MulChecked`/`DivChecked`,

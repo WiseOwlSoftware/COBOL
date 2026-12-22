@@ -79,10 +79,6 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
     /// (<paramref name="inSizeError"/>), none in the unchecked fast path.</summary>
     public SizeChecks TakenBy(bool inSizeError) => inSizeError && ecState.SizeScope is { } scope ? scope.Checks : SizeChecks.None;
 
-    /// <summary>Whether a nonzero value the floating-point resultant <paramref name="receiver"/> would hold as zero is the size error condition of the statement being
-    /// built (<see cref="FloatUnderflow"/>).</summary>
-    public bool UnderflowIsSizeError(PicInfo? receiver) => FloatUnderflow.IsSizeError(ctx, receiver, ecState.SizeScope is { Phrase: true });
-
     /// <summary>The size-error catch pair (factored so the outer statement try and every per-receiver <see cref="GuardedStore"/> emit the identical discipline).
     /// <para>⛔ A statement WITHOUT a SIZE ERROR phrase catches only the conditions it TAKES (<see cref="SizeScope.OnlyNames"/>): the enabled names, and §2023:14.7.4.3 GR7's
     /// keep, which the rule makes whether or not checking is enabled (the condition is latched, the receiver stays, and the EC-SIZE handling then finds the name not enabled

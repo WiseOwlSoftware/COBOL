@@ -167,6 +167,31 @@ public static class CobolFloat
         return v;
     }
 
+    /// <summary>⛔ THE OPERAND OF STANDARD-DECIMAL ARITHMETIC THAT IS A SIGNALING NaN: "the EC-DATA-INCOMPATIBLE exception condition is
+    /// set to exist when an operand, or a combination of operands, results in the signaling of an 'invalid operation' state"
+    /// (§2014:8.8.1.5, §2023:8.8.1.5.1). It is no size error (§2014:14.7.4 and §2023:14.7.5 name none), so a SIZE ERROR phrase does not
+    /// take it. With checking for it off the statement goes on with the quiet NaN such an operation gives. A binary32 item's value arrives by
+    /// <see cref="WidenContent"/>, which keeps its NaN signaling. A standard floating-point item's NaN has met
+    /// EC-DATA-NOT-FINITE before, when that is checked (<see cref="Sending(double)"/>, §2023:14.6.13.2 GR3).</summary>
+    [GeneratedCodeCallable]
+    public static double SignalInvalid(double v)
+    {
+        if (double.IsNaN(v) && CobolFloatClass.Is(v, FloatClassTest.SignalingNaN)) ExceptionState.DataIncompatibleError(SignalingOperand);
+        return v;
+    }
+
+    /// <summary>A binary32 item's content as a binary64 of the same value and the same kind of NaN. The hardware's conversion makes a signaling
+    /// NaN quiet, so an operand of standard-decimal arithmetic is widened here (<see cref="SignalInvalid"/> then sees which it is).</summary>
+    [GeneratedCodeCallable]
+    public static double WidenContent(float v) =>
+        float.IsNaN(v) && CobolFloatClass.Is(v, FloatClassTest.SignalingNaN) ? BitConverter.UInt64BitsToDouble(SignalingNaN64) : v;
+
+    /// <summary>A binary64 signaling NaN: the greatest exponent, the quiet bit clear and a nonzero fraction.</summary>
+    private const ulong SignalingNaN64 = 0x7FF0_0000_0000_0001;
+
+    private const string SignalingOperand =
+        "a signaling NaN operand in standard-decimal arithmetic (ISO §2023:8.8.1.5.1 — the ISO/IEC 60559 invalid-operation state)";
+
     /// <summary>The checked store of a MOVE algebraic value that is a FIXED-POINT scaled sender into a SINGLE-precision
     /// receiver, converted ONCE by <see cref="ScaledToSingle"/>. A scaled value is never
     /// ±Infinity, so an infinite result IS the overflow past the single-precision range (§2023:14.9.25.4 GR6d.4.a).</summary>
