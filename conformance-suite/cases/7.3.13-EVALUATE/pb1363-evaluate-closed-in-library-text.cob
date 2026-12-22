@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1363-evaluate-closed-in-library-text
-*> rules: [SR-7.3.13.3-9, FMT-7.3.13.2]
+*> rules: [SR-7.3.13.3-9, FMT-7.3.13.2, 2014-SR-7.3.10.2-9]
 *> files: [PB1363EV.cpy]
 *> source-format: free
 *> portable: unverified

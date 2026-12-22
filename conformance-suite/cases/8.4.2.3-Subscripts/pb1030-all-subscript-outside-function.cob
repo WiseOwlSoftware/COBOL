@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1030-all-subscript-outside-function
-*> rules: [SR-8.4.2.3.3-6]
+*> rules: [SR-8.4.2.3.3-6, 2014-SR-8.4.1.2.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

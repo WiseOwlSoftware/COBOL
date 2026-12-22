@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1425-super-operand
-*> rules: [SR-8.4.3.8.3-3, FMT-8.4.3.8.2]
+*> rules: [SR-8.4.3.8.3-3, FMT-8.4.3.8.2, 2014-SR-8.4.2.8.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

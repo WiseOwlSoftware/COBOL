@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-12_3_4_11_3-4
-      *> rules: [2002-GR-12.3.4.11.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.3.4.11.3-4, 2014-FMT-12.4.4.10.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.11.3 GR4 (RECORD DELIMITER clause). An output

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-5.5-3",
+ "rule-digest": "7a2202469ede",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.SubscriptSegments.cs#BindPositionTemporary; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Value; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitPositionValue",
+ "test-ref": "conformance:cases/5.5-Integer-operands/pb1890_position_expression_exact; conformance:cases/5.5-Integer-operands/pb1890_position_expression_standard_decimal",
+ "notes": "§2014:5.5 GR3. a) native exact-value definition: the CAUGHT lines of pb1890_exact would vanish if the value were truncated first. b) standard arithmetic: pb1890 standard-decimal (SD-SUB=77). ARITHMETIC IS STANDARD probed with the same output; STANDARD-BINARY is refused as unsupported (COBOL0806)."
+}

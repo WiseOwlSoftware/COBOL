@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.10-p1",
+ "rule-digest": "8cfeb3408411",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.1.10-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-9.1.10-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The first sentence introduces a device of the document's own specification and the second lists the statements that affect it; the effects are required by 2014-GR-14.9.26.3-17 (OPEN), 2014-GR-14.9.6.3-3 (CLOSE), 2014-GR-14.9.29.3-21 (READ) and 2014-GR-14.9.47.3-21 (WRITE) (§2014:9.1.10 p1)."
+}

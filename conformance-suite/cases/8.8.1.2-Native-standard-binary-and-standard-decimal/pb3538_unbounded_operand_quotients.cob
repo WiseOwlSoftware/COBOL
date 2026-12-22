@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3538_unbounded_operand_quotients
-      *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2]
+      *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2, 2014-GR-11.9.9.2-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

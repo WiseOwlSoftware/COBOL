@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1358-replace-not-preceded-by-space
-*> rules: [SR-7.2.4.3-2]
+*> rules: [SR-7.2.4.3-2, 2014-SR-7.2.3.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

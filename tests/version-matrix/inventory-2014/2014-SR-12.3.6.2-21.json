@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-21",
+ "rule-digest": "6e13c5affe1e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency",
+ "test-ref": "conformance:cases/_unassigned/currency-sign-r21-symbol-rebound; conformance:cases/A.1-Implementor-defined-language-element-list/l1c06-currency-non-cobol-equivalent-rebound; conformance:cases/12.3.7-SPECIAL-NAMES/pb5707-currency-picture-symbol-literal-8-repeated",
+ "notes": "§2014:12.3.6.2 SR21. Run at --std 2014: different strings under one or equivalent symbol are refused (COBOL0891); identical strings are accepted. A break would accept the rebound cases or refuse pb5707. Arms: different strings refused: rebound; non-basic-letter case-equivalent symbols: l1c06; identical strings accepted (same symbol): pb5707; identical strings under case-variant U/u: probe only."
+}

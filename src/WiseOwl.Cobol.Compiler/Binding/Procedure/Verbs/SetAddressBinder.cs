@@ -81,7 +81,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
                     + "the two do not have the same signature (ISO §2023:14.9.39.3 SR20)");
             }
         }
-        return new BoundSetFunctionAddress(targets, operand.NameLiteral, operand.NamePlace, expectedFormals);
+        return new BoundSetFunctionAddress(targets, operand.NameLiteral, operand.NamePlace, expectedFormals,
+            operand.NamePlace is null ? [] : host.AddressId.RenamedFunctionPrototypes());
     }
 
     /// <summary>The run-time signature granularity of §2023:14.9.39.4 GR14 for a receiver restricted to a prototype of
@@ -129,7 +130,9 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                     $"SET {written} TO ENTRY {lit.Spelling}: the ENTRY literal shall be an alphanumeric or national "
-                    + "literal, not zero-length, naming a program (ISO §2023:8.4.3.13.3 SR2 / §2023:8.3.2.2)");
+                    + "literal, not zero-length, naming a program "
+                    + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.12.2 SR2 / §2002:8.3.1.1.1", "§2023:8.4.3.13.3 SR2 / §2023:8.3.2.2",
+                        y2014: "§2014:8.4.2.13.2 SR2 / §2014:8.3.1.1.1")})");
             }
             return RestrictedReceiverRefusesEntry(targets, written, lit.Spelling)
                 ? BoundRejected.Reported(ctx.Edition)

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1418_function_argument_manner
 *> rules: [SR-8.4.3.2.3-8, SR-8.4.3.2.3-13, GR-8.4.3.2.4-5,
-*>    2014-SR-8.4.2.2.2-13]
+*>    2014-SR-8.4.2.2.2-13, 2014-GR-8.4.2.2.3-5, 2014-GR-8.6.6-3,
+*>    2014-GR-8.6.6-1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

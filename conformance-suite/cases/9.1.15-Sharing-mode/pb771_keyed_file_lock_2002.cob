@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb771_keyed_file_lock_2002
-*> rules: [GR-9.1.15-1, GR-9.1.15-2, GR-9.1.15-3, 2014-FMT-12.4.4.1]
+*> rules: [GR-9.1.15-1, GR-9.1.15-2, GR-9.1.15-3, 2014-FMT-12.4.4.1,
+*>    2014-GR-9.1.14-1, 2014-GR-9.1.14-3, 2014-GR-9.1.12.8-1]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

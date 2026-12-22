@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.3.3-5",
+ "rule-digest": "94382ff481f0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStates; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/pb1357_replace_also_last; conformance:cases/7.2.4-REPLACE/pb5277_replace_scope_compilation_group",
+ "notes": "§2014:7.2.3.3 GR5. Arms: active until made inactive or canceled (pb1357); until the end of the compilation group, across programs (pb5277: the second program still prints A). Both pass at --std 2014."
+}

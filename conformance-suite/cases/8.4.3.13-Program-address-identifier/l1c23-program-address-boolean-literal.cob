@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1c23-program-address-boolean-literal
-*> rules: [SR-8.4.3.13.3-2]
+*> rules: [SR-8.4.3.13.3-2, 2014-SR-8.4.2.13.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

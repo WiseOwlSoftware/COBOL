@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-8_4_1_2_3-1
-      *> rules: [2002-GR-8.4.1.2.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.4.1.2.3-1, 2014-SR-8.4.1.2.2-4,
+      *>    2014-GR-8.4.1.2.3-1, 2014-SR-8.4.1.2.2-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.1.2.3 GR1 (Subscripts). An output test: the program

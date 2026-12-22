@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5856-accept-binary-packed-window
-*> rules: [GR-14.9.1.4-4, 2014-DOC-A.1-1]
+*> rules: [GR-14.9.1.4-4, 2014-DOC-A.1-1, 2014-GR-14.9.1.3-1]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

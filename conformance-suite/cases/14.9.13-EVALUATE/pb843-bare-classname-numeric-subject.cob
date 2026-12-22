@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb843-bare-classname-numeric-subject
-*> rules: [SR-14.9.13.3-5]
+*> rules: [SR-14.9.13.3-5, 2014-SR-8.8.4.1.3.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

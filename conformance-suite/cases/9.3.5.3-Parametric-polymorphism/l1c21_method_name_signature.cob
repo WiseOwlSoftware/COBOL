@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c21_method_name_signature
-      *> rules: [GR-9.3.5.3-1]
-      *> accept: [2002]
+      *> rules: [GR-9.3.5.3-1, 2014-GR-9.3.5.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:9.3.5.3 GR1 — the method NAME is part of the signature

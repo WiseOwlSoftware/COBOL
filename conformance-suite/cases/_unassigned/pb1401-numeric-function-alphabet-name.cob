@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1401-numeric-function-alphabet-name
-*> rules: []
+*> rules: [2014-SR-8.8.4.1.3.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

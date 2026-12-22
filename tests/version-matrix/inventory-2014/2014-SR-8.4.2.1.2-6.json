@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.1.2-6",
+ "rule-digest": "ec5883b1837c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBindObjectView; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#ObjectView; src/WiseOwl.Cobol.Compiler/Binding/CompilerTemps.cs#ForObjectView; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectView; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectReferenceAtom; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitObjectView",
+ "test-ref": "conformance:cases/8.4.2.1@2002-Identifier/2002-SR-8_4_2_1_2-6; conformance:cases/8.4.3.1-Identifier/pb1425_object_view; conformance:cases/8.4.3.1-Identifier/SR-8_4_3_1_3-6",
+ "notes": "§2014:8.4.2.1.2 SR6: object-view per §2014:8.4.2.5 as an identifier (NULL VIEW; pb1425_object_view lines VD-OBJ and HANDLED=EC-OO-CONFORMANCE)."
+}

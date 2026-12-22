@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_8_4_4_3-2
-      *> rules: [SR-8.8.4.4.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.8.4.4.3-2, 2014-SR-8.8.4.1.3.2-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.4.3 SR2 (Simple class condition). An output test:

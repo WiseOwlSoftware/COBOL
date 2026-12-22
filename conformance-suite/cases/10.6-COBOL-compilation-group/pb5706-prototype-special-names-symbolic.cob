@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5706-prototype-special-names-symbolic
-*> rules: [SR-10.6.2-4, 2002-SR-10.5.2-5]
+*> rules: [SR-10.6.2-4, 2002-SR-10.5.2-5, 2014-SR-10.6.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.2.2-6",
+ "rule-digest": "a618ccf56ac1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ResolveTableOperand; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ReadTableSubjectSubscripts; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#MaterializePosition; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IllegalPositionMessage",
+ "test-ref": "conformance:cases/8.4.1.2@2014-Subscripts/2014-SR-8_4_1_2_2-6; conformance:cases/8.4.1.2@2002-Subscripts/2002-GR-8_4_1_2_3-1; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-all-function-and-sort; conformance:cases/8.4.2.3-Subscripts/pb1055_table_sort_nested_subject; conformance:cases/8.4.2.3-Subscripts/pb1030-all-subscript-outside-function; conformance:cases/8.4.2.3-Subscripts/pb1473-table-sort-all-not-rightmost; conformance:cases/8.4.1.2@2014-Subscripts/2014-SR-8_4_1_2_2-6-2",
+ "notes": "§2014:8.4.1.2.2 SR6. ALL in an intrinsic argument: 2002-GR-8_4_1_2_3-1, g2-subscript-all-function-and-sort. Rightmost in a table SORT: pb1055. Only subscript of a table SORT: the placed output program. Outside those: pb1030 (COBOL2363); not rightmost in SORT: pb1473; in a user-defined function's argument: the placed refusal (COBOL2363)."
+}

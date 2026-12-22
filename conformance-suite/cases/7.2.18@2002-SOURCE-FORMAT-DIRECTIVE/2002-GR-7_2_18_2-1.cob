@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_2_18_2-1
-      *> rules: [2002-GR-7.2.18.2-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.2.18.2-1, 2014-GR-7.3.19.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.18.2 GR1 (SOURCE FORMAT directive). An output test:

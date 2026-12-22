@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.8.2-3",
+ "rule-digest": "524f7603f502",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.PropertyObject.cs#OoBindPropertyObject; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoPredefinedSearchRoot; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.OoIdentifier.cs#OoBindSelfOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindByReceiver; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#QualifiedSuperClass; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#BindRaise",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1425_object_property_identifier; conformance:cases/8.4.3.8-SELF-and-SUPER/oo_super; conformance:cases/8.4.3.1-Identifier/pb1425_qualified_super; conformance:cases/8.4.3.8-SELF-and-SUPER/pb1425-super-operand",
+ "notes": "§2014:8.4.2.8.2 SR3. Object of a property (BAL OF SUPER), of INVOKE (oo_super), of an inline invocation (pb1425_qualified_super, PB1425B OF SUPER :: \"NAME\"); any other position refused (pb1425-super-operand, IF O = SUPER, COBOL2900). All run at 2014."
+}

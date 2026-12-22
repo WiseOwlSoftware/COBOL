@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5580_super_reaches_shadowed_method
-      *> rules: [2002-GR-8.4.2.8.3-3, 2002-GR-8.4.2.8.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.4.2.8.3-3, 2002-GR-8.4.2.8.3-4,
+      *>    2014-GR-8.4.2.8.3-3, 2014-GR-8.4.2.8.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5580 - a SUPER whose method a class of several

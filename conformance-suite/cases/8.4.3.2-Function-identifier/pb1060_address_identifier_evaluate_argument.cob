@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb1060_address_identifier_evaluate_argument
 *> rules: [SR-8.4.3.2.3-8, SR-8.4.3.2.3-10, SR-14.9.13.3-7, GR-14.9.13.4-3, AR-15.14.3-1,
-*>    AR-15.50.3-1, 2002-AR-15.39.2-1]
-*> accept: [2002]
+*>    AR-15.50.3-1, 2002-AR-15.39.2-1, 2014-SR-8.4.2.2.2-10]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

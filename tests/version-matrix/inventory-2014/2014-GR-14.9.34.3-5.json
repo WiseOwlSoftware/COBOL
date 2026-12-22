@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.34.3-5",
+ "rule-digest": "36cd32937bf3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#EmitSearch",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.34.3-5",
+ "notes": "CONFORMS on the definitional derivation DRV-2014-GR-14.9.34.3-5 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The conditions bind the user's program and data, not the implementation (§2014:14.9.34.3 GR5). What happens when they are violated is carried by 2014-GR-14.9.34.3-6 and what happens when they hold by 2014-GR-14.9.34.3-1 and 2014-GR-14.9.34.3-9."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1360-evaluate-operand-continued
-      *> rules: [SR-7.3.3-1, SR-7.3.13.3-2]
+      *> rules: [SR-7.3.3-1, SR-7.3.13.3-2, 2014-SR-7.3.10.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

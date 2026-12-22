@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb225_float_class_conditions
 *> rules: [SR-8.8.4.4.3-6, SR-8.8.4.4.3-7, GR-8.8.4.4.4-3,
-*>    FMT-8.8.4.4.2, 2014-GR-8.8.4.1.3.3-3, 2014-FMT-8.8.4.1.3.1]
+*>    FMT-8.8.4.4.2, 2014-GR-8.8.4.1.3.3-3, 2014-FMT-8.8.4.1.3.1,
+*>    2014-SR-8.8.4.1.3.2-6, 2014-SR-8.8.4.1.3.2-7, 2014-SR-11.9.7.2-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

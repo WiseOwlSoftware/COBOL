@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1406-concat-figurative-pair-class
-*> rules: [SR-8.8.3.2-1, GR-8.8.3.3-1]
+*> rules: [SR-8.8.3.2-1, GR-8.8.3.3-1, 2014-GR-8.8.3.3-1]
 *> source-format: free
 *> portable: unverified
 *>---

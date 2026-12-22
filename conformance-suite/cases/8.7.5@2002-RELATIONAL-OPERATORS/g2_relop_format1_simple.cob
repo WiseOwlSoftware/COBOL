@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2_relop_format1_simple
-      *> rules: [2002-SR-8.7.5.2-2, 2002-SR-8.7.5.2-5]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.7.5.2-2, 2002-SR-8.7.5.2-5,
+      *>    2014-SR-8.7.5.2-4, 2014-SR-8.7.5.2-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.7.5.2 SR2 - "Format 1 specifies simple relational

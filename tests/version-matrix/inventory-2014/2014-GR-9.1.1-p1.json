@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.1-p1",
+ "rule-digest": "e28a941acf8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.1.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-9.1.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says what the physical aspects of a file are and introduces the list of two that follows (2014-GR-9.1.1-1 and -2); it states no behaviour (§2014:9.1.1 p1)."
+}

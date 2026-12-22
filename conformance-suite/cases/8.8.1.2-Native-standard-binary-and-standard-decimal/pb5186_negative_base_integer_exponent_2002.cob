@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5186_negative_base_integer_exponent_2002
-      *> rules: [GR-8.8.1.2-6]
+      *> rules: [GR-8.8.1.2-6, 2014-GR-8.8.1.1-6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

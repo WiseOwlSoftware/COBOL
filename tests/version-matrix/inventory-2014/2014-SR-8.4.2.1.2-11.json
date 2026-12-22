@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.1.2-11",
+ "rule-digest": "ade40a054b57",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#LinageFileOf; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/l1c15_linage_counter_qualified; conformance:cases/8.4.3.1-Identifier/SR-8_4_3_1_3-11",
+ "notes": "§2014:8.4.2.1.2 SR11: LINAGE-COUNTER qualified per §2014:8.4.1.1 (each file's own counter; resolving the wrong file changes the values)."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2imi04-inline-invocation-returning-any-length
-      *> rules: [2002-SR-8.4.2.4.2-4]
+      *> rules: [2002-SR-8.4.2.4.2-4, 2014-SR-8.4.2.4.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1c32-relation-boolean-literal
-*> rules: [SR-8.8.4.2.3-3]
+*> rules: [SR-8.8.4.2.3-3, 2014-SR-8.8.4.1.1.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

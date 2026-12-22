@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.2-6",
+ "rule-digest": "d22f1d00665b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs#IsReserved; src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Editions/DirectiveOperandSyntax.cs; src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "test-ref": "conformance:cases/7.3.11-DEFINE/pb5599_define_name_flag_85; conformance:cases/7.3.11-DEFINE/pb5599_define_name_push; conformance:cases/7.3.11-DEFINE/pb5703_define_name_2014_exception_name",
+ "notes": "§2014:7.3.2 SR6 with §2014:8.12. Arms: a §2014:8.12 word is a directive word (FLAG-85 as a variable name, COBOL2650); a 2014 exception-name likewise (pb5703); a word 2014 does not list (PUSH, EQUATE) is an ordinary user-defined word (pb5599_define_name_push prints PUSH/EQUATE; the 2023 list would refuse PUSH). The first and third carry an .out for another edition and are refusals at 2014."
+}

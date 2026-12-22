@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb225-float-class-not-standard-float
-*> rules: [SR-8.8.4.4.3-7]
+*> rules: [SR-8.8.4.4.3-7, 2014-SR-8.8.4.1.3.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

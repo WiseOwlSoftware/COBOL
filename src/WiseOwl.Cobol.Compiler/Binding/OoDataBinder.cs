@@ -279,7 +279,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // subordinate rules at all ("the object referenced by this data item shall implement interface-1").
             Edition.Error(interfacePhrase, $"{where} names the interface '{nameWritten}' with "
                 + (factory && only ? "the FACTORY OF and ONLY phrases" : factory ? "the FACTORY OF phrase" : "the ONLY phrase")
-                + " — those phrases belong to the object-class-name-1 alternative of the general format; the "
+                + $" — those phrases belong to the {Edition.Edition.ObjectClassName}-1 alternative of the general format; the "
                 + $"interface-name-1 alternative carries neither ({interfaceRule})");
         if (resolved.IsFormal) return ObjectRefDescriptor.FormalParameter(name, isInterface, factory, only) with { DisplayName = nameWritten };
         if (!resolved.Ok)

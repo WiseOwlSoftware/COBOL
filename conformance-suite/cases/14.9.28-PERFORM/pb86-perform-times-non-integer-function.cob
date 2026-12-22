@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb86-perform-times-non-integer-function
-*> rules: [SR-14.9.28.3-2]
+*> rules: [SR-14.9.28.3-2, 2014-SR-5.5-2]
 *> source-format: free
 *> portable: unverified
 *>---

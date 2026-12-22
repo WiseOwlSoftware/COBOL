@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1359-floating-continuation-no-quotation-symbol
-*> rules: [SR-6.2.3.2-6, 2014-GR-6.3.4-p5]
+*> rules: [SR-6.2.3.2-6, 2014-GR-6.3.4-p5, 2014-SR-6.2.2.1-6]
 *> source-format: free
 *> portable: unverified
 *>---

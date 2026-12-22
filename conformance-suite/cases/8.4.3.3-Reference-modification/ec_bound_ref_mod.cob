@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ec_bound_ref_mod
 *> rules: [GR-8.4.3.3.4-4, GR-8.4.3.3.4-5, 2002-GR-8.4.2.3.3-5,
-*>    2014-GR-8.4.2.3.3-5]
+*>    2014-GR-8.4.2.3.3-5, 2014-GR-8.4.2.3.3-4]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

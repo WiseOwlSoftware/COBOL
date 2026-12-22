@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1165_active_class_returning_subclass
-*> rules: [GR-9.3.6-L3.6, GR-14.8.3.3-2, 2014-SR-14.8.2.2-2]
+*> rules: [GR-9.3.6-L3.6, GR-14.8.3.3-2, 2014-SR-14.8.2.2-2,
+*>    2014-GR-9.3.6-L3.6]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

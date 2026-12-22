@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.2-5",
+ "rule-digest": "11a57475607e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#Violations; src/WiseOwl.Cobol.Frontend/Parsing/LiteralTokens.cs#Types; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#HEX_BODY",
+ "test-ref": "conformance:cases/8.3@2014-Lexical-elements/2014-SR-8_3_2-5; conformance:cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-5; conformance:cases/8.3.5-Separators/pb5160_apostrophe_quotation_symbol; conformance:cases/8.3.3.4-Boolean-literals/l1c02_boolean_literal_forms; conformance:cases/8.3.3.5-National-literals/l1c19_national_literal_quotes_class; conformance:cases/8.3-Lexical-elements/SR-8_3_5-6; conformance:cases/8.3.3.2-Alphanumeric-literals/r03_hexadecimal_national_and_boolean_literals; conformance:cases/8.3.5-Separators/w73a-literal-delimiter-not-separated; conformance:cases/8.3@2014-Lexical-elements/2014-SR-8_3_2-5-2",
+ "notes": "§2014:8.3.2 SR5. Both quotation symbols: pb5160, 2002-SR-8_3_2-5. X, B, BX, N, NX opening delimiters: 2002-SR-8_3_2-5, l1c02, l1c19, r03 (NX'). Closing delimiter followed by space, comma, semicolon, period, right parenthesis: 2002-SR-8_3_2-5; by a pseudo-text delimiter: SR-8_3_5-6; matching closer: l1c19 Q3. Opening delimiter preceded by a space or parenthesis, and closing delimiter followed by a separator: the two placed refusals (COBOL2633, one violation each); w73a-literal-delimiter-not-separated holds three violations under one code."
+}

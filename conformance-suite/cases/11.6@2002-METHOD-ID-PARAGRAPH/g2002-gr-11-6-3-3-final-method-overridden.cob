@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002-gr-11-6-3-3-final-method-overridden
-      *> rules: [2002-GR-11.6.3-3]
+      *> rules: [2002-GR-11.6.3-3, 2014-GR-11.7.3-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

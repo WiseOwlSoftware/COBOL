@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_4_3_9_4-3
-      *> rules: [GR-8.4.3.9.4-3]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.4.3.9.4-3, 2014-GR-8.4.2.9.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.9.4 GR3 (Object property). An output test: the

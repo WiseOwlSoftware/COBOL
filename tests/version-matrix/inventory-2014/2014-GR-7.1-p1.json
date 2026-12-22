@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.1-p1",
+ "rule-digest": "ff56704e03a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-7.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-7.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence lists the parts of the facility that clause 7 specifies (§2014:7.1 p1); each statement and directive is required by its own rows."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1368-constant-from-defined-later
-*> rules: [GR-7.3.11.4-1, SR-13.10.3-8]
+*> rules: [GR-7.3.11.4-1, SR-13.10.3-8, 2014-GR-7.3.9.3-1]
 *> source-format: free
 *> portable: unverified
 *>---

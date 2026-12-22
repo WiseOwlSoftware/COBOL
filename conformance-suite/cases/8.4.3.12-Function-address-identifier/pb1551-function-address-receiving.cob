@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1551-function-address-receiving
-      *> rules: [SR-8.4.3.12.3-3]
+      *> rules: [SR-8.4.3.12.3-3, 2014-SR-8.4.2.12.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

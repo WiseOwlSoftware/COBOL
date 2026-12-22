@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1615_literal_over_160_positions
-      *> rules: [SR-8.3.3.2.3-1]
+      *> rules: [SR-8.3.3.2.3-1, 2014-SR-8.3.1.2.1.2-1]
       *> constructs: [literal-length-8191-2014]
       *> accept: {from: 2014}
       *> source-format: fixed

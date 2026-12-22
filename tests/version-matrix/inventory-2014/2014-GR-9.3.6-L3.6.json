@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.6-L3.6",
+ "rule-digest": "d3b7ee30865c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectRefAssignmentMismatch; src/WiseOwl.Cobol.Runtime/Control/ActivationMatch.cs#ReturningMatches; src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#MaySet",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb1165_active_class_returning_subclass; conformance:cases/9.3.6-Method-invocation/pb2076_universal_returning_move_match; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-2",
+ "notes": "§2014:9.3.6 GRL3.6: the DERIVED, dpu=ok and ix=ok lines or the EC-OO-METHOD lines would change. Arms: object reference SET-able (pb1165) and not (2002-SR-14_7_2_2-2, FACTORY mismatch refused); POINTER both ways and INDEX both ways (pb2076, RP and RI lines)."
+}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_instance_data
-*> rules: [GR-16.2.1.2-1]
-*> accept: [2002]
+*> rules: [GR-16.2.1.2-1, 2014-GR-16.2.1-p1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 1989:2023 §2023:11.2/§2023:11.7 (OO COBOL) — typed-native object data is PER-INSTANCE (ADR §7): a class's

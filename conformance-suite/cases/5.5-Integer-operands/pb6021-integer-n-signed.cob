@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6021-integer-n-signed
-*> rules: [SR-5.5-1]
+*> rules: [SR-5.5-1, 2014-SR-5.5-1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1503-property-no-get-plus-explicit-get
-*> rules: [SR-11.7.3-5]
+*> rules: [SR-11.7.3-5, 2014-SR-11.7.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

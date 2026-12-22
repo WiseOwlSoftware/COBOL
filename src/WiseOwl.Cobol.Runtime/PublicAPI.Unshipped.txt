@@ -1832,6 +1832,7 @@ static WiseOwl.Cobol.Runtime.ExternalFileDescriptor.operator ==(WiseOwl.Cobol.Ru
 static WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.operator !=(WiseOwl.Cobol.Runtime.ExternalRecordDescriptor? left, WiseOwl.Cobol.Runtime.ExternalRecordDescriptor? right) -> bool
 static WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.operator ==(WiseOwl.Cobol.Runtime.ExternalRecordDescriptor? left, WiseOwl.Cobol.Runtime.ExternalRecordDescriptor? right) -> bool
 static WiseOwl.Cobol.Runtime.ExternalizedNames.FormInEdition(string? value, int dialectLevel) -> string!
+static WiseOwl.Cobol.Runtime.ExternalizedNames.OfFunctionPrototype(string? content, string![]! prototypes) -> string!
 static WiseOwl.Cobol.Runtime.FloatResultant.FromDecOrRaise(WiseOwl.Cobol.Runtime.CobolDec v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError) -> double
 static WiseOwl.Cobol.Runtime.FloatResultant.FromExact(WiseOwl.Cobol.Runtime.CobolExact v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double
 static WiseOwl.Cobol.Runtime.FloatResultant.FromExactOrRaise(WiseOwl.Cobol.Runtime.CobolExact v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError) -> double

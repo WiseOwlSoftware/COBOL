@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.7.2-2",
+ "rule-digest": "a5d0403a94e5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindByReceiver; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindNullInvoke",
+ "test-ref": "conformance:cases/14.9.23-INVOKE/pb1136_invoke_null_receiver; conformance:cases/14.9.23-INVOKE/pb1136-invoke-null-identifier-2; conformance:cases/8.4.3.7-NULL-object-reference/pb1137_invoke_argument_forms",
+ "notes": "§2014:8.4.2.7.2 SR2. Class object and object reference: NULL is INVOKE's identifier-1 and an argument (pb1136_invoke_null_receiver, pb1137_invoke_argument_forms); not universal: identifier-2 through NULL is refused (pb1136-invoke-null-identifier-2). All run at 2014."
+}

@@ -1,0 +1,1 @@
+{"refuse-at": ["85"], "expect": "COBOL5506: unexpected '.'. The separator period ends the CALL statement where an operand is still due: expected a user-defined word, BY, CONTENT or REFERENCE (§1985:IV.2.1.4)"}

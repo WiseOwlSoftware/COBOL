@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb50_figurative_zero_position_expressions
-*> rules: [GR-8.4.2.3.4-1, SR-8.4.3.3.3-4]
-*> accept: {from: 2023}
+*> rules: [GR-8.4.2.3.4-1, SR-8.4.3.3.3-4, 2014-SR-8.4.2.3.2-4]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO 8.8.1.1: "An arithmetic expression may be ... an identifier

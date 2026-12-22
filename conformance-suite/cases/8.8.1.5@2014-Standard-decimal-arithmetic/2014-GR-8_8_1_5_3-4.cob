@@ -1,0 +1,30 @@
+      *>--- conformance-case
+      *> id: 2014-GR-8_8_1_5_3-4
+      *> rules: [2014-GR-8.8.1.5.3-4]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:8.8.1.5.3 GR4 (Standard-decimal arithmetic). An output
+      *> test: the program must translate and run at 2014 and DISPLAY
+      *> exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from written and run by inventory-2014 r7 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       >>TURN EC-SIZE CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SDZZ.
+       OPTIONS.
+           ARITHMETIC IS STANDARD-DECIMAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 A PIC 9 VALUE 0.
+       01 B PIC 9 VALUE 0.
+       01 X PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+           COMPUTE X = A ** B
+               ON SIZE ERROR
+                   DISPLAY "SIZE [" FUNCTION EXCEPTION-STATUS "]"
+               NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
+           END-COMPUTE
+           DISPLAY "X=" X
+           STOP RUN.

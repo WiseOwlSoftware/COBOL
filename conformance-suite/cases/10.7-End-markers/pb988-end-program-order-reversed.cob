@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb988-end-program-order-reversed
-      *> rules: [SR-10.7.3-3]
+      *> rules: [SR-10.7.3-3, 2014-SR-10.7.2-1, 2014-SR-10.7.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

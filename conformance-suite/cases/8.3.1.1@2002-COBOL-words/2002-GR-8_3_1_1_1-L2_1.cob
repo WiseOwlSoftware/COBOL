@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_3_1_1_1-L2_1
-      *> rules: [2002-GR-8.3.1.1.1-L2.1]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.3.1.1.1-L2.1, 2014-GR-8.3.1.1.1-L2.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.1.1 GRL2.1 (COBOL words). An output test: the

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1_2_2-7
-      *> rules: [2002-SR-8.4.1.2.2-7]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.1.2.2-7, 2014-SR-8.4.1.2.2-7,
+      *>    2014-SR-8.4.1.2.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.1.2.2 SR7 (Subscripts). An output test: the program

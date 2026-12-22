@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5844_rd_on_fixed_length
-      *> rules: [SR-12.4.5.11.3-1]
+      *> rules: [SR-12.4.5.11.3-1, 2014-SR-12.4.4.10.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

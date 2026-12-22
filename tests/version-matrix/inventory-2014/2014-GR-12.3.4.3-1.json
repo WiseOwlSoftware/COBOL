@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.4.3-1",
+ "rule-digest": "de1a3322ccf8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-12.3.4.3-1",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-12.3.4.3-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule carries the clauses of SOURCE-COMPUTER to the source unit and its contained units (§2014:12.3.4.3 GR1). The 2014 format has no clause but computer-name-1, and no rule's outcome depends on which computer is named, so nothing is carried that a program can observe."
+}

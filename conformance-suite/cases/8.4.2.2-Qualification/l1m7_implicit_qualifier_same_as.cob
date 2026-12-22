@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1m7_implicit_qualifier_same_as
-      *> rules: [SR-8.4.2.2.1-5]
-      *> accept: [2002]
+      *> rules: [SR-8.4.2.2.1-5, 2014-SR-8.4.1.1-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

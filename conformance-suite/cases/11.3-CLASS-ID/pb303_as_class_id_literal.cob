@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb303_as_class_id_literal
-*> rules: [SR-11.3.3-1, FMT-11.3.2]
+*> rules: [SR-11.3.3-1, FMT-11.3.2, 2014-SR-11.3.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

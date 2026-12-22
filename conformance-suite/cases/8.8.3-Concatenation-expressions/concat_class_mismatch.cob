@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: concat_class_mismatch
-*> rules: [SR-8.8.3.2-1]
+*> rules: [SR-8.8.3.2-1, 2014-SR-8.8.3.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

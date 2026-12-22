@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: func-omitted-arg
-*> rules: [SR-8.4.3.2.3-7]
+*> rules: [SR-8.4.3.2.3-7, 2014-SR-8.4.2.2.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

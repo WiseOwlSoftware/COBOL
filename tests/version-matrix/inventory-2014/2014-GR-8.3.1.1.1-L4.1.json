@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1-L4.1",
+ "rule-digest": "d13279f447f4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.NormalizeMethodName",
+ "test-ref": "conformance:cases/8.3.1.1@2014-COBOL-words/2014-GR-8_3_1_1_1-L4_1; conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-L4_1-2; conformance:cases/8.3.2.2-User-defined-words/w67q_pb1405_universal_externalized_name",
+ "notes": "§2014:8.3.1.1.1. A method-name in a universal INVOKE maps as a COBOL word when the COBOL convention is implied (2002-GR-8_3_1_1_1-L4_1-2; w67q, the AS name in any case) or specified by >>CALL-CONVENTION COBOL (the placed program, HELLO). An inline invocation cannot use a universal reference (§2014:8.4.2.4.2 SR2)."
+}

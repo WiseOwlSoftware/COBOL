@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_2_10_2-9
-      *> rules: [2002-SR-7.2.10.2-9]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.2.10.2-9, 2014-SR-7.3.10.2-9]
+      *> accept: [2002, 2014]
       *> files: [NESTCPY.cpy]
       *> source-format: fixed
       *>---

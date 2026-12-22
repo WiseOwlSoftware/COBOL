@@ -9,7 +9,7 @@
       *> §2014:7.2.2.2 SR11: a text-word of 65,535 characters in
       *> pseudo-text and in library text is accepted and replaced.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SR7221114.
+       PROGRAM-ID. P.
        PROCEDURE DIVISION.
            COPY LB65535 REPLACING ==
            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"-

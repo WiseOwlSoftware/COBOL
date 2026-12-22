@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2014-FMT-8_8_4_2_4_1
-      *> rules: [2014-FMT-8.8.4.2.4.1]
+      *> rules: [2014-FMT-8.8.4.2.4.1, 2014-SR-8.8.4.2.4-1,
+      *>    2014-SR-8.8.4.2.4-2]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

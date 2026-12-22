@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-copy-resultant-spacing
-      *> rules: [2002-GR-7.1.2.3-12]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.1.2.3-12, 2014-GR-7.2.2.3-8,
+      *>    2014-GR-7.2.2.3-12]
+      *> accept: [2002, 2014]
       *> files: [G2CRSP.cpy]
       *> source-format: fixed
       *> portable: unverified

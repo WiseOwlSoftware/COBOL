@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c15_linage_counter_qualified
-      *> rules: [SR-8.4.3.1.3-11]
-      *> accept: [85, 2002]
+      *> rules: [SR-8.4.3.1.3-11, 2014-SR-8.4.2.1.2-11]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.4.3.1.3 SR11 — qualified-linage-counter (OF / IN

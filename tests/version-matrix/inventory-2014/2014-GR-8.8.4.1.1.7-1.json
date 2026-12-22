@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.7-1",
+ "rule-digest": "b96a086f67de",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalCore; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Equal; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands",
+ "test-ref": "conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-GR-8_8_4_1_1_7-1; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_7-1; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_8-1",
+ "notes": "§2014:8.8.4.1.1.7 GR1. Positionwise equality from the leftmost to the rightmost position: 2002-GR-8_8_4_1_1_7-1 (differs at the right), GR-8_8_4_2_8-1 (at the left). Two zero-length operands are equal: the placed program (ZL-EQ T, ZL-NE F)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.6-3",
+ "rule-digest": "87d65ce16bdf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedConnector.AccessedRecordRefusal; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.RewriteRecord",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-3; conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-3-2; conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_read_gate",
+ "notes": "§2014:9.1.12.6 GR3 \"For a mass storage file in the\". Arms: REWRITE (6-3 43); DELETE (6-3-2 NOREAD=43); an intervening statement after the READ (pb140_read_gate DEL1=43)."
+}

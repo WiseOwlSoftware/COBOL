@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-7_2_3_4-6
-      *> rules: [GR-7.2.3.4-6]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.2.3.4-6, 2014-GR-7.2.2.3-6]
+      *> accept: {from: 2014}
       *> files: [PSTMT.cpy, WSDATA.cpy]
       *> source-format: fixed
       *>---

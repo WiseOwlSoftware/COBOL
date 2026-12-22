@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1m8_counters_dummy_suppressed
-      *> rules: [GR-8.4.3.15.4-5]
-      *> accept: [85, 2002]
+      *> rules: [GR-8.4.3.15.4-5, 2014-GR-8.4.2.15.3-5]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.4.3.15.4 GR5 — PAGE-COUNTER/LINE-COUNTER unaffected by a

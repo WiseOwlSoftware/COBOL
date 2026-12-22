@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-inspect-length-and-scan
-      *> rules: [2002-GR-14.8.21.3-1, 2002-GR-14.8.21.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.21.3-1, 2002-GR-14.8.21.3-2,
+      *>    2014-GR-14.9.21.3-1, 2014-GR-14.9.21.3-11]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.21.3 GR1 - "For the purpose of determining its

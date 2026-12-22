@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3224-set-function-address-external-first
-*> rules: [SR-14.9.39.3-20]
+*> rules: [SR-14.9.39.3-20, 2014-GR-8.4.2.12.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

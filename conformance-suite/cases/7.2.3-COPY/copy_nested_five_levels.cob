@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: copy_nested_five_levels
-*> rules: [GR-7.2.3.4-7]
-*> accept: {from: 2023}
+*> rules: [GR-7.2.3.4-7, 2014-SR-7.2.2.2-1, 2014-GR-7.2.2.3-7]
+*> accept: {from: 2014}
 *> files: [r34lvl2.cpy, r34lvl3.cpy, r34lvl4.cpy, r34lvl5.cpy]
 *> source-format: free
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c20-options-clause-no-period
-      *> rules: [SR-11.9.3-1, 2014-FMT-11.9.1]
+      *> rules: [SR-11.9.3-1, 2014-FMT-11.9.1, 2014-SR-11.9.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

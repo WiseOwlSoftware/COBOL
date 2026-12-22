@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.3.2-6",
+ "rule-digest": "1e4c0fde27f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidateMultipleInheritance",
+ "test-ref": "conformance:cases/11.3@2014-CLASS-ID-paragraph/2014-SR-11_3_2-6; conformance:cases/11.3-CLASS-ID/oo-inherits-diamond; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580-final-inherited-twice; conformance:cases/11.3-CLASS-ID/pb1505_final_method_through_intermediates; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance",
+ "notes": "§2014:11.3.2 SR6. Two different same-named methods, one FINAL, are refused for instance methods (pb5580-final-inherited-twice) and factory methods (the placed program, COBOL2791); one FINAL method reached through two classes is accepted (pb5580_multiple_inheritance TAG, oo-inherits-diamond), and through a chain (pb1505_final_method_through_intermediates)."
+}

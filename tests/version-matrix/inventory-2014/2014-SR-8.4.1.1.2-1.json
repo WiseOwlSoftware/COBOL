@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.1.2-1",
+ "rule-digest": "8b00ef79bf49",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs#QualifiedNameClasses; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous; src/WiseOwl.Cobol.Compiler/Binding/NameTables/IndexNames.cs#IndexCandidates",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/qualified-ambiguous-match; conformance:cases/8.4.2.2-Qualification/pb567_condition_name_qualification; conformance:cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-1",
+ "notes": "Arms: enough qualifiers accepted (pb567, accepts 2014); a partial qualification still ambiguous refused (qualified-ambiguous-match, refuse-at 2014); no qualification refused (2002-SR-8_4_1_1_2-1, needs refuse-at 2014)."
+}

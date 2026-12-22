@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.12.3-3",
+ "rule-digest": "f2c8d42e1fed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#Same; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs#BindSetFunctionAddress",
+ "test-ref": "conformance:cases/8.4.3.12-Function-address-identifier/GR-8_4_3_12_4-3; conformance:cases/14.9.39-SET/pb3224-set-function-address-external-first",
+ "notes": "§2014:8.4.2.12.3 GR3. pb3224-set-function-address-external-first: ADDRESS OF FUNCTION NSZERO sent to pointers restricted to another signature is refused COBOL1959; GR-8_4_3_12_4-3: the same prototype is accepted by a restricted pointer. pb452-set-function-pointer-signature does not reach this arm (pointer-to-pointer SET only)."
+}

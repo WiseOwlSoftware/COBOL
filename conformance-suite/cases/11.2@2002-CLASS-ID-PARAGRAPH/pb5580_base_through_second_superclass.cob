@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5580_base_through_second_superclass
-      *> rules: [2002-GR-11.2.3-2, 2002-GR-11.2.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-11.2.3-2, 2002-GR-11.2.3-4, 2014-GR-11.3.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5580 - a class whose SECOND superclass alone brings

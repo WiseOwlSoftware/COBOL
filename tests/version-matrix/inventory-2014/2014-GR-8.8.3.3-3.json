@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.3.3-3",
+ "rule-digest": "1d7a56d02f06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs; src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#BindEntry",
+ "test-ref": "conformance:cases/8.8.3-Concatenation-expressions/literal_concat; conformance:cases/8.8.3-Concatenation-expressions/pb1406_concat_word_operands; conformance:cases/8.3.3.2-Alphanumeric-literals/pb1078_assign_hex_and_concat_literal",
+ "notes": "§2014:8.8.3.3 GR3. Positions: VALUE, 88, MOVE, DISPLAY, relation, FUNCTION argument, EVALUATE WHEN (literal_concat); CLASS clause and constant entry (pb1406 words); ASSIGN (pb1078). A position that refused a concatenation expression would fail to compile. STRING, INSPECT, UNSTRING, INITIALIZE REPLACING, CALL, ALPHABET probed accepted. All MATCH at 2014; widen literal_concat."
+}

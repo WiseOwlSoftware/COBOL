@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.4-5",
+ "rule-digest": "100db9c2745c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ZeroLengthItemRoute; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#CurrentRecordLength",
+ "test-ref": "conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record; conformance:cases/8.5.4-Zero-length-items/pb1409_read_into_zero_length_record_takes_the_literal_substitution; conformance:cases/13.18.43-RECORD/pb721_zero_length_record_2002",
+ "notes": "§2014:8.5.4 item 5. Arms: variable-length format (pb721 SQ and RL, RECORD IS VARYING FROM 0: LEN=0000 and spaces); fixed-or-variable format (pb1409, RECORD CONTAINS 0 TO 10: READ INTO shows the zero-length substitution 1[  /  ]). Widen both to 2014."
+}

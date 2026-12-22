@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1012-strong-type-factory-strong-one-side
-      *> rules: [GR-9.3.8.2.3-7]
+      *> rules: [GR-9.3.8.2.3-7, 2014-GR-9.3.8.1.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.6.2-1",
+ "rule-digest": "cca1200d90c3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvaluateBoolean",
+ "test-ref": "conformance:cases/7.3.6@2014-Compile-time-boolean-expressions/2014-GR-7_3_6_2-1; conformance:cases/7.2.6@2002-Compile-time-boolean-expressions/2002-GR-7_2_6_2-1; conformance:cases/7.3.8-Constant-conditional-expression/l1c05_cce_boolean_expression; conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_boolean_operands",
+ "notes": "§2014:7.3.6.2 GR1. Precedence and evaluation of §2014:8.8.2. B-AND before B-OR and B-NOT before B-AND: 2002-GR-7_2_6_2-1; B-XOR before B-OR: l1c05 B5 and l1c07 E; B-AND before B-XOR, parentheses first and the shorter operand extended on the right with zeros: the placed program's four lines."
+}

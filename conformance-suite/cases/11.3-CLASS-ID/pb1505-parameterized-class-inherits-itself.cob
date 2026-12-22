@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1505-parameterized-class-inherits-itself
-*> rules: [SR-11.3.3-3]
+*> rules: [SR-11.3.3-3, 2014-SR-11.3.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.9.4.2-5",
+ "rule-digest": "51727e5abf48",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#BindParagraph; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Produce; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#Arithmetic",
+ "test-ref": "conformance:cases/11.9.5-ARITHMETIC/l1_native_arith_lane_and_rounding",
+ "notes": "§2014:11.9.4.2 GR5. No ARITHMETIC clause anywhere means NATIVE: l1_native_arith_lane_and_rounding writes none, and its output changes when ARITHMETIC IS STANDARD-DECIMAL is added. The containing-element condition is GR1 of §2014:11.9.3."
+}

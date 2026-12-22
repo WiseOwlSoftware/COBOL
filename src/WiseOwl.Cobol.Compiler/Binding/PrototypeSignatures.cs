@@ -152,7 +152,8 @@ internal static class PrototypeSignatures
     /// the formal parameters and the returning item in the corresponding function definition or program
     /// definition", the description §2023:8.13 stores as the signature's "description of the parameters". Three parts:
     /// <list type="bullet">
-    /// <item>the item's OWN description — <see cref="OoConformance.SignatureDifference"/>, the ONE pair-mode relation
+    /// <item>the item's OWN description — <see cref="OoConformance.DescriptionDifference"/>, which asks its SYNCHRONIZED clause
+    /// beside <see cref="OoConformance.SignatureDifference"/>, the ONE pair-mode relation
     /// (class and category, the clause identity, ANY LENGTH and the LOCALE identification, the object-reference phrases,
     /// the strong type, a variable-length group's matching information; a bit / national group is the elementary
     /// <c>PIC 1(m)</c> / <c>N(m)</c> item §2023:13.18.29.4 GR1b / GR2 b) treat it as, and an alphanumeric group is never
@@ -181,7 +182,7 @@ internal static class PrototypeSignatures
     /// carry the same address there.</item>
     /// </list></summary>
     private static bool SameDescription(DataItem a, DataItem b) =>
-        OoConformance.SignatureDifference(a, b, "prototype's item", "definition's item", DescriptionReading) is null
+        OoConformance.DescriptionDifference(a, b, "prototype's item", "definition's item", DescriptionReading) is null
         && string.Equals(PointerTypeOf(a), PointerTypeOf(b), StringComparison.Ordinal)
         && (!DescribedBySubordinates(a) || !DescribedBySubordinates(b) || StrongTypeModel.SameElementaryLayout(a, b, DescriptionReading));
 
@@ -295,7 +296,7 @@ internal static class PrototypeSignatures
     /// <item>a strongly-typed group — its §2023:8.5.3.1 type identity;</item>
     /// <item>a variable-length or an alphanumeric group — its shape and length (with the layout, which settles §2023:8.5.1.12's
     /// compatibility: two identical layouts are compatible);</item>
-    /// <item>any other, a restricted class pointer included — ANY LENGTH, the category, the §2023:9.3.6 3 e) clause identity
+    /// <item>any other, a restricted class pointer included — ANY LENGTH, the category, its SYNCHRONIZED clause, the §2023:9.3.6 3 e) clause identity
     /// (a pointer's TO phrase by the prototype or type it names, never what it may contain), a typed
     /// restricted pointer's type declaration (<c>PointerTypeOf</c>, §2023:8.13) and the LOCALE external identification.</item>
     /// </list>
@@ -325,6 +326,7 @@ internal static class PrototypeSignatures
             // declaration a typed one references (PointerType, as SameDescription compares it).
             _ => (d.AnyLength ? "ANY LENGTH " : "") + d.Category + " " + d.Clauses
                  + (d.Aligned is AlignedIdentity.Specified ? " ALIGNED" : "")
+                 + (item.Synchronized is { } phrase ? " SYNCHRONIZED " + phrase : "")
                  + (d.PointerType is { } pointerType ? " POINTER-TYPE " + pointerType : "")
                  + (d.LocaleExternal is { } locale ? (d.LocaleFromLiteral ? " LOCALE L:" + locale : " LOCALE W:" + CobolNames.Fold(locale)) : ""),
         };

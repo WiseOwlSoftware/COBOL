@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6330-abbrev-after-boolean-function-relation
-      *> rules: [SR-8.8.4.12.3-1]
+      *> rules: [SR-8.8.4.12.3-1, 2014-SR-8.8.4.2.4.2-1]
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.12.3 SR1: "Relation-condition-1 shall not be a

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_8_4_1_1-10
-      *> rules: [2002-SR-8.8.4.1.1-10]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.8.4.1.1-10, 2014-SR-8.8.4.1.1-10]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.1.1 SR10 (Simple conditions). An output test: the

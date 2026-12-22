@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1496-free-form-line-256
-*> rules: [SR-6.1-3, DOC-A.1-157, 2014-DOC-A.1-138]
+*> rules: [SR-6.1-3, DOC-A.1-157, 2014-DOC-A.1-138, 2014-SR-6.1-3]
 *> source-format: free
 *> portable: unverified
 *>---

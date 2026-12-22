@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.2-3",
+ "rule-digest": "70150cfa6e5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoEnvironmentRules.cs#Screen; src/WiseOwl.Cobol.Compiler/Oo/OoDriver.cs",
+ "test-ref": "conformance:cases/12.2@2002-CONFIGURATION-SECTION/g2cfg01_factory_source_computer; conformance:cases/12.2@2002-CONFIGURATION-SECTION/g2cfg02_factory_object_computer; conformance:cases/12.2@2002-CONFIGURATION-SECTION/g2cfg03_factory_repository; conformance:cases/12.2@2002-CONFIGURATION-SECTION/g2cfg04_instance_source_computer; conformance:cases/12.2@2002-CONFIGURATION-SECTION/g2cfg05_instance_object_computer; conformance:cases/12.2@2002-CONFIGURATION-SECTION/g2cfg06_instance_repository; conformance:cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-3-legal; conformance:cases/12.3-Configuration-section/SR-12_3_3-3",
+ "notes": "§2014:12.3.2 SR3. Each of the three paragraphs in a factory (g2cfg01 to g2cfg03) and in an instance definition (g2cfg04 to g2cfg06) is refused COBOL2644 at 2014 (refuse-at widens); accept side 2002-SR-12_2_2-3-legal and SR-12_3_3-3 (the class definition's own paragraphs)."
+}

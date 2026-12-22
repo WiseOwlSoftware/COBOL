@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.9.6.3-3",
+ "rule-digest": "946478a3b63c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ScreenEntryConvention",
+ "test-ref": "conformance:cases/11.9.7-ENTRY-CONVENTION/pb232-entry-convention-name; conformance:cases/11.9.7-ENTRY-CONVENTION/pb232_entry_convention_cobol",
+ "notes": "§2014:11.9.6.3 GR3. WiseOwl defines no entry-convention-name-1 (docs/conformance/7/DOC-A.1-64, shared at 2014 by 2014-DOC-A.1-56), so none has a meaning: pb232-entry-convention-name is refused at 2014 with COBOL2385 citing this rule; accepting the name would lose that diagnostic. Control: pb232_entry_convention_cobol."
+}

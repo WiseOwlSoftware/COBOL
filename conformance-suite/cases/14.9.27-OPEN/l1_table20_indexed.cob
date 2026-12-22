@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_table20_indexed
-      *> rules: [GR-14.9.27.4-8, GR-14.9.35.4-3, GR-14.9.41.4-1]
-      *> accept: [2002, 2023]
+      *> rules: [GR-14.9.27.4-8, GR-14.9.35.4-3, GR-14.9.41.4-1,
+      *>    2014-GR-9.1.12.6-9]
+      *> accept: {from: 2002}
       *> requires: [A.3-31, A.3-32, A.3-34, A.3-35]
       *> source-format: fixed
       *> portable: unverified

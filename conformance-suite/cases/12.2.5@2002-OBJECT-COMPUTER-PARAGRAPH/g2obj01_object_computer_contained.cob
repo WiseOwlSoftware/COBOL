@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2obj01_object_computer_contained
-      *> rules: [2002-GR-12.2.5.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.2.5.3-1, 2014-GR-12.3.3-1,
+      *>    2014-GR-12.3.5.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.2.5.3 GR1 - "All clauses of the OBJECT-COMPUTER

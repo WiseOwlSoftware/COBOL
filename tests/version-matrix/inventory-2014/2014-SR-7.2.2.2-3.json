@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2.2.2-3",
+ "rule-digest": "7641637cf7a4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-40; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyTextLocator.cs#LocateInLibrary",
+ "test-ref": "conformance:wiseowl/cases/7.2.3-COPY/pb1355_library_text_located; conformance:cases/7.2.3-COPY/SR-7_2_3_3-3",
+ "notes": "§2014:7.2.2.2 SR3. A constraint on the library; the documented location order names one file per text-name, and pb1355 would print another file's text if it did not."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb922-exception-object-receiving
-*> rules: [SR-8.4.3.6.3-1, SR-8.4.3.6.3-2]
+*> rules: [SR-8.4.3.6.3-1, SR-8.4.3.6.3-2, 2014-SR-8.4.2.6.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-12_4_5_13_4-1
-      *> rules: [GR-12.4.5.13.4-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-12.4.5.13.4-1, 2014-FMT-12.4.4.12.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.13.4 GR1 (RELATIVE KEY clause). An output test:

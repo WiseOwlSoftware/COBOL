@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1400_group_usage_operand_class
-*> rules: [GR-8.5.2.5-3, GR-8.5.2.10-3]
-*> accept: [2002]
+*> rules: [GR-8.5.2.5-3, GR-8.5.2.10-3, 2014-GR-8.5.2.4-3,
+*>    2014-GR-8.5.2.8-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

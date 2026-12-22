@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb590-boolean-class-usage-bit
-*> rules: [SR-8.8.4.4.3-3]
+*> rules: [SR-8.8.4.4.3-3, 2014-SR-8.8.4.1.3.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

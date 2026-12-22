@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1425-object-view-subject
-*> rules: [SR-8.4.3.5.3-1]
+*> rules: [SR-8.4.3.5.3-1, 2014-SR-8.4.2.5.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

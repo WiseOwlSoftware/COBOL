@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1496_lone_cr_is_a_character
-*> rules: [GR-6.5-9, DOC-A.1-156, 2014-DOC-A.1-137]
+*> rules: [GR-6.5-9, DOC-A.1-156, 2014-DOC-A.1-137, 2014-SR-6.1-3]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

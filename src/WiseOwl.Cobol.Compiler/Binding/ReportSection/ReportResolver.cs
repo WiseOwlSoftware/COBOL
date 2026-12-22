@@ -109,7 +109,8 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
             if (!ambiguous
                 && !_d.ReportReferences.ReportEntryReferenceRefused(default, $"{where} '{code.Written}'", codeOperand.Name, codeOperand.Qualifiers, inReportSection: true))
                 Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names '{code.Written}', which does not resolve "
-                    + "to a data item (ISO §2023:8.4.2.1; identifier-1 of §2023:13.18.12.2)");
+                    + $"to a data item ({Edition.Edition.CiteRuleFrom2002("§2002:8.4.1; identifier-1 of §2002:13.16.12.1",
+                        "§2023:8.4.2.1; identifier-1 of §2023:13.18.12.2", y2014: "§2014:8.4.1; identifier-1 of §2014:13.18.12.1")})");
             return;
         }
         // A reference-modified identifier-1 references the §2023:8.4.3.3.4 GR5 unique data item, which GR6 c) makes alphanumeric
@@ -441,6 +442,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
             // §2023:8.4.2.3.3 SR8 — no sum counter, LINE-COUNTER or PAGE-COUNTER as a report section subscript, asked once
             // every report is described (a sum counter may belong to a later report description).
             _names.ScreenReportSubscripts(model);
+            _names.ScreenReportVaryingCounters(model);
 
             // VARYING SR2 (§2023:13.18.64.3): data-name-1 shall not be defined elsewhere in the source element — the arm over
             // what ELSE defines the name (the two over other VARYING clauses are ScreenReportVaryingClauses'). A data

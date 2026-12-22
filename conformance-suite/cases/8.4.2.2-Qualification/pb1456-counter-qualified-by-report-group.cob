@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1456-counter-qualified-by-report-group
-*> rules: [SR-8.4.2.2.3-9, SR-8.4.3.15.3-2]
+*> rules: [SR-8.4.2.2.3-9, SR-8.4.3.15.3-2, 2014-SR-8.4.2.15.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

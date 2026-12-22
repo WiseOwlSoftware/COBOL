@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.1.4-2",
+ "rule-digest": "43a1488e42b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#LiteralEnd",
+ "test-ref": "conformance:cases/7.2.1@2014-Text-manipulation-elements/2014-GR-7_2_1_4-2; conformance:cases/7.1.1@2002-Text-manipulation-elements/2002-GR-7_1_1_4-2; conformance:cases/7.2.2.5-Text-words/pb1354_copy_header_2002; conformance:cases/7.2.2-Text-manipulation-elements/GR-7_2_2_5-2",
+ "notes": "§2014:7.2.1.4 item 2. A literal with its delimiters is one text-word. Alphanumeric: 2002-GR-7_1_1_4-2 (HI inside \"SAY HI\" would be replaced otherwise) and GR-7_2_2_5-2; hexadecimal: pb1354_copy_header_2002; national, boolean and BX: the placed program (CD / 01 / 0101 / AB)."
+}

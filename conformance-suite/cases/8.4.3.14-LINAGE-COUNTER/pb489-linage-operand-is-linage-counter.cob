@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb489-linage-operand-is-linage-counter
-*> rules: [SR-8.4.3.14.3-1, GR-13.18.34.4-7, FMT-13.18.34.2]
+*> rules: [SR-8.4.3.14.3-1, GR-13.18.34.4-7, FMT-13.18.34.2,
+*>    2014-SR-8.4.2.14.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

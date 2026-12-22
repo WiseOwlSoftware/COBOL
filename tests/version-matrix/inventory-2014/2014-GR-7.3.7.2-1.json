@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.7.2-1",
+ "rule-digest": "d18443efa563",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvalCceOr; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvalCceAnd; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvalCceNot",
+ "test-ref": "conformance:cases/7.3.7@2014-Constant-conditional-expression/2014-GR-7_3_7_2-1; conformance:cases/7.2.7@2002-CONSTANT-CONDITIONAL-EXPRESSION/2002-GR-7_2_7_2-1; conformance:cases/7.3.8-Constant-conditional-expression/pb1371-cce-not-not",
+ "notes": "§2014:7.3.7.2 GR1. AND before OR and parentheses first: 2002-GR-7_2_7_2-1; NOT NOT refused: pb1371-cce-not-not; NOT binds tighter than AND and OR: the placed program (N1-F, N2-T, N3-T)."
+}

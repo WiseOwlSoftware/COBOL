@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_8_4_8_4-2
-      *> rules: [GR-8.8.4.8.4-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.8.4.8.4-2, 2014-GR-8.8.4.1.7.3-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.8.4 GR2 (Simple omitted argument condition). An

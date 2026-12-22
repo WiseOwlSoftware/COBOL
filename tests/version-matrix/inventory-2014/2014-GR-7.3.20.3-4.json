@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.20.3-4",
+ "rule-digest": "8fd1a00844a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#After; src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#Process",
+ "test-ref": "conformance:cases/7.3.25-TURN/pb963_turn_file_name_arms; conformance:cases/7.3.25-TURN/l1c33_turn_within_statement",
+ "notes": "Arms: a TURN inside a READ does not apply to that READ or its AT END phrase (pb963 '7 F1 [ ]') and does apply to the nested and following statements ('7 F1 INNER', '8 F1'). Widen l1c33 to 2014."
+}

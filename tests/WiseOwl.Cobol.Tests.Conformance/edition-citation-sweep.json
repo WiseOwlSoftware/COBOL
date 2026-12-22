@@ -9,10 +9,6 @@
         "reason": "The message names the later edition that removed the element it warns of, and cites that edition's record of the removal.",
         "witness": "pb5070-padding-literal-two-characters"
       },
-      "COBOL1565": {
-        "reason": "The WITH NO SIGN phrase is COBOL-2023's alone, so the rule it breaks has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
-        "witness": "pb3517-no-sign-phrase-on-binary-usage"
-      },
       "COBOL1566": {
         "reason": "The WITH NO SIGN phrase is COBOL-2023's alone, so the rule it breaks has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
         "witness": "pb570-group-no-sign-signed-picture"
@@ -42,10 +38,6 @@
       "COBOL0903": {
         "reason": "The message names the later edition that removed the element it warns of, and cites that edition's record of the removal.",
         "witness": "pb5600-flag85-trailing-text"
-      },
-      "COBOL1565": {
-        "reason": "The WITH NO SIGN phrase is COBOL-2023's alone, so the rule it breaks has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",
-        "witness": "pb3517-no-sign-phrase-on-binary-usage"
       },
       "COBOL1566": {
         "reason": "The WITH NO SIGN phrase is COBOL-2023's alone, so the rule it breaks has no number in an earlier edition; the phrase's own edition gate refuses it beside this message.",

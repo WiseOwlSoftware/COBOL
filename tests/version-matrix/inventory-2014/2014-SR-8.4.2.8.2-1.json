@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.8.2-1",
+ "rule-digest": "137be14d97b3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindByReceiver",
+ "test-ref": "conformance:cases/8.4.2.8@2014-SELF-and-SUPER/2014-SR-8_4_2_8_2-1; conformance:cases/8.4.3.8-SELF-and-SUPER/pb4444-invoke-self-outside-method-position; conformance:cases/8.4.3.8-SELF-and-SUPER/pb388-set-object-ref-self-outside-method; conformance:cases/8.4.3.8-SELF-and-SUPER/pb4652-relation-self-outside-method-position; conformance:cases/8.4.3.8-SELF-and-SUPER/pb4652-object-view-self-outside-method-position; conformance:cases/8.4.3.8-SELF-and-SUPER/pb4652-raise-self-outside-method-position",
+ "notes": "§2014:8.4.2.8.2 SR1. SELF outside a method refused: the pb4444, pb388 and pb4652 cases. SUPER outside a method refused: the placed refusal (COBOL6002); the control calls SUPER from a method."
+}

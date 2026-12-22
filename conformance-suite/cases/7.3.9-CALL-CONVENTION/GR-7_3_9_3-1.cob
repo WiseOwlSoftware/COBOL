@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-7_3_9_3-1
-      *> rules: [GR-7.3.9.3-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.3.9.3-1, 2014-GR-7.3.8.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.3.9.3 GR1 (CALL-CONVENTION directive). An output test:

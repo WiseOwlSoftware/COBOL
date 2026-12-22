@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-integer-of-date-fraction
-*> rules: []
+*> rules: [2014-AR-15.42.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

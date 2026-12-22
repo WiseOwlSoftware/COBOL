@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.2.2.1-1",
+ "rule-digest": "64cae027c749",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ScanProgramText; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter",
+ "test-ref": "conformance:cases/6-Reference-format/pb1493_floating_comment_fixed; conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free; conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-1",
+ "notes": "§2014:6.2.2.1 SR1. A *> directly followed by text is a comment in fixed (pb1493 fixed, W-D line) and free form (pb1493 free): a compiler needing a written space would fail to translate them."
+}

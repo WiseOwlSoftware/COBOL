@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-B.2-p1",
+ "rule-digest": "72f1d1a3b586",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.IsWordCharacter",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-B.2-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-B.2-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph says how the lists and ranges of the annex are written and adds two notes (§2014:B.2 p1); the characters themselves are carried by the rows of the lists."
+}

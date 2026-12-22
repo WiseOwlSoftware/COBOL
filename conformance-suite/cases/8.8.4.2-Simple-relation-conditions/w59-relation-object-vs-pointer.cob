@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: w59-relation-object-vs-pointer
-*> rules: [SR-8.8.4.2.3-5]
+*> rules: [SR-8.8.4.2.3-5, 2014-SR-8.8.4.1.1.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2_relation_formats
-      *> rules: [2002-FMT-8.8.4.1.1.1, 2014-FMT-8.8.4.1.1.1]
+      *> rules: [2002-FMT-8.8.4.1.1.1, 2014-FMT-8.8.4.1.1.1,
+      *>    2014-GR-8.8.4.1.1.10-2, 2014-GR-8.8.2-8]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

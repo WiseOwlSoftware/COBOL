@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-6_4-6
-      *> rules: [2002-GR-6.4-6]
-      *> accept: [2002]
+      *> rules: [2002-GR-6.4-6, 2014-GR-6.5-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:6.4 GR6 (Reference format). An output test: the program

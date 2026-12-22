@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1425-property-object-null
-*> rules: [SR-8.4.3.9.3-2, FMT-8.4.3.9.2]
+*> rules: [SR-8.4.3.9.3-2, FMT-8.4.3.9.2, 2014-SR-8.4.2.9.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

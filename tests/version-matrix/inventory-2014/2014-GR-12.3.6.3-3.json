@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.6.3-3",
+ "rule-digest": "5883f1354dd9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet; src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs#AlterSwitchEmitter",
+ "test-ref": "conformance:cases/14.9.39-SET/GR-14_9_39_4-5; conformance:cases/12.3.7-SPECIAL-NAMES/SR-12_3_7_3-5; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-4-2",
+ "notes": "§2014:12.3.6.3 GR3. SET mnemonic alters the switch: a SET that did nothing would change ON-TRUE/OFF-TRUE in GR-14_9_39_4-5. Implementor arm (which switches SET may name): every switch-name; 2002-GR-12_2_6_3-4-2 sets SWITCH-33."
+}

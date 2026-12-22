@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-copy-replacing-word-operands
       *> rules: [2002-SR-7.1.2.2-10, 2002-GR-7.1.2.3-8,
-      *>    2014-SR-7.2.2.2-10]
+      *>    2014-SR-7.2.2.2-10, 2014-GR-7.2.2.3-8, 2014-GR-7.2.2.3-9]
       *> accept: [2002, 2014]
       *> files: [G2CWA.cpy]
       *> source-format: fixed

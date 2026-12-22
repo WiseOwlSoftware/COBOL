@@ -6,7 +6,7 @@
       *>---
       *> §2002:14.8.24.2 SR4 (MOVE statement). A refusal: the rule
       *> forbids line 7 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL5506 there; a compiler that accepts it fails.
+      *> 2002 with COBOL1632 there; a compiler that accepts it fails.
       *> Placed from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.

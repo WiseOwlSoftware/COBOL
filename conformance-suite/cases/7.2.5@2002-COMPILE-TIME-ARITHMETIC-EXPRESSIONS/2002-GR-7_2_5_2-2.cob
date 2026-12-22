@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_2_5_2-2
-      *> rules: [2002-GR-7.2.5.2-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.2.5.2-2, 2014-GR-7.3.5.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.5.2 GR2 (Compile-time arithmetic expressions). An

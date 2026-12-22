@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_3_3_6_4-10
-      *> rules: [GR-8.3.3.6.4-10]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.3.3.6.4-10, 2014-GR-8.3.1.2.5.3-9]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.3.3.6.4 GR10 (Figurative constant values). An output

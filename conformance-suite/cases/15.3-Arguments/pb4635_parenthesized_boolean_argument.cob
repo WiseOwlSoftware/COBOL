@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4635_parenthesized_boolean_argument
-*> rules: [AR-15.3-3, AR-15.45.3-1]
-*> accept: {from: 2023}
+*> rules: [AR-15.3-3, AR-15.45.3-1, 2014-SR-8.3.2-4]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB4635 review R2-1. ISO §2023:8.4.3.2.3 SR8: "Argument-1 shall be an identifier, a literal, a boolean expression, or an

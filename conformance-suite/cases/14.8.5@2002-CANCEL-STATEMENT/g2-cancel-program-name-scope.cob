@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-cancel-program-name-scope
-      *> rules: [2002-GR-14.8.5.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.5.3-2, 2014-SR-8.4.5.2-3,
+      *>    2014-SR-8.4.5.2-1, 2014-SR-8.4.5.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.5.3 GR2 - "The program-name is used by the runtime

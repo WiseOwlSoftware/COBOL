@@ -1,0 +1,1 @@
+{"refuse-at": ["85"], "expect": "COBOL5506: cannot parse construct near 'TIMES'. The word TIMES is not expected here: expected an integer literal (§1985:IV.2.1)"}

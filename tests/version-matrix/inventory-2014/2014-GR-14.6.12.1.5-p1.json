@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-p1",
+ "rule-digest": "1f7fa6422e7b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.6.12.1.5-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.6.12.1.5-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces Table 14; every exception-name, with its category and condition, is a row of the table and an inventory row of its own (§2014:14.6.12.1.5 p1)."
+}

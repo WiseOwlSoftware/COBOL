@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1425-inline-function-receiver-universal
-*> rules: [GR-8.4.3.4.4-1]
+*> rules: [GR-8.4.3.4.4-1, 2014-SR-8.4.2.4.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

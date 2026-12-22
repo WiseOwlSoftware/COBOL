@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1051-implements-by-reference-vs-prototype-by-value
-*> rules: [GR-9.3.8.2.3-1, SR-11.8.3-2]
+*> rules: [GR-9.3.8.2.3-1, SR-11.8.3-2, 2014-SR-11.8.2-2,
+*>    2014-GR-9.3.8.1.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

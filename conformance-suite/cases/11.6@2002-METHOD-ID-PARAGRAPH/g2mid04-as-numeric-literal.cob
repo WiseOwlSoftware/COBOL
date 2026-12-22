@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2mid04-as-numeric-literal
-      *> rules: [2002-SR-11.6.2-1]
+      *> rules: [2002-SR-11.6.2-1, 2014-SR-11.7.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

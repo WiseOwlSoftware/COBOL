@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-test-numval-f-numeric-item
-*> rules: [AR-15.95.3-1]
+*> rules: [AR-15.95.3-1, 2014-RV-15.6-T22.82]
 *> source-format: free
 *> portable: unverified
 *>---
