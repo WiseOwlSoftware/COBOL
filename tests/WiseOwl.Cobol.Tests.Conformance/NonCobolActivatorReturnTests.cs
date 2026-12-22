@@ -67,9 +67,11 @@ public sealed class NonCobolActivatorReturnTests
         """;
 
     /// <summary>§2002:14.8.13.3 GR4 is the EXIT statement's own copy of the rule at COBOL-2002: "If the activating runtime element is a non-COBOL element,
-    /// execution continues in the activating element in an implementor-defined fashion" (docs/CONFORMANCE.md 2002-DOC-B.1-45: the same fashion).</summary>
+    /// execution continues in the activating element in an implementor-defined fashion" (docs/CONFORMANCE.md 2002-DOC-B.1-45: the same fashion).
+    /// §2014:14.9.13.3 GR4 is the same sentence.</summary>
     [Theory]
     [InlineData(2002)]
+    [InlineData(2014)]
     [InlineData(2023)]
     public void GobackAndExitProgram_ReturnToANonCobolHost_WhichContinuesAtItsCallSite(int edition)
     {
@@ -96,9 +98,11 @@ public sealed class NonCobolActivatorReturnTests
 
     /// <summary>The function format of the same rule (§2002:14.8.13.3 GR4 stands under formats 2, 3 and 4): EXIT FUNCTION ends the function, the host's
     /// <c>Call</c> returns the RETURNING item's value and the host continues at its call site. A method has no such leg: a .NET host
-    /// activates programs and functions only (docs/CONFORMANCE.md DOC-A.1-141).</summary>
-    [Fact]
-    public void ExitFunctionAt2002_ReturnsItsValueToANonCobolHost_WhichContinuesAtItsCallSite()
+    /// activates programs and functions only (docs/CONFORMANCE.md DOC-A.1-141). COBOL-2014 states the rule at §2014:14.9.13.3 GR4.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void ExitFunction_ReturnsItsValueToANonCobolHost_WhichContinuesAtItsCallSite(int edition)
     {
         string dir = ScratchDirectory.Create("l1hostfn");
         try
@@ -118,8 +122,8 @@ public sealed class NonCobolActivatorReturnTests
                     MOVE 99 TO R.
                     DISPLAY "NOT REACHED AFTER EXIT FUNCTION".
                 END FUNCTION L1HSTFN.
-                """, 2002);
-            NonCobolElement.CompileCobol(dir, "L1HSTEP", ExitProgramSub, 2002);   // a program's module, whose runtime configuration the host takes
+                """, edition);
+            NonCobolElement.CompileCobol(dir, "L1HSTEP", ExitProgramSub, edition);   // a program's module, whose runtime configuration the host takes
             NonCobolElement.CompileCSharp(dir, "L1HSTHOSTF", """
                 using System;
 

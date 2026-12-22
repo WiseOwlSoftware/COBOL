@@ -137,13 +137,16 @@ public sealed class NonCobolActivatorLinkageTests
     /// <summary>The four optional formals the second call passes as <c>null</c>, after LN.</summary>
     private const string OmittedTail = "LB OMITTED\nLP OMITTED\nLK OMITTED\nLF OMITTED\n";
 
-    [Fact]
-    public void ANetHost_CallsTheEntry_WhichGuaranteesLinkageAccessAndOmitsANullOptionalFormal()
+    /// <summary>The determination is one for COBOL-2014 (§2014:A.1 item 105) and COBOL-2023.</summary>
+    [Theory]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void ANetHost_CallsTheEntry_WhichGuaranteesLinkageAccessAndOmitsANullOptionalFormal(int edition)
     {
         string dir = ScratchDirectory.Create("a116host");
         try
         {
-            NonCobolElement.CompileCobol(dir, "A116LNK", Program);
+            NonCobolElement.CompileCobol(dir, "A116LNK", Program, edition);
             NonCobolElement.CompileCSharp(dir, "A116HOST", Host, "A116LNK", "A116LNK");
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "A116HOST.dll"), dir);
             Assert.Equal(

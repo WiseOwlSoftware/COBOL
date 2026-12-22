@@ -25,7 +25,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// source + references must produce a byte-identical assembly.</para>
 /// <para>The <c>&gt;&gt;LEAP-SECOND</c> facts (§2023:7.3.17.4 GR2 / GR3, Annex A.1 item 111): WHEN-COMPILED is the one
 /// GR2/GR3 source whose clock the COMPILER reads, so its leap-second pin lives here, through the same seam; the
-/// three run-time sources are pinned by <c>LeapSecondReportedSecondsPinTests</c> in the Conformance assembly.</para>
+/// three run-time sources are pinned by <c>LeapSecondReportedSecondsPinTests</c> in the Conformance assembly. At COBOL-2014
+/// the two rules are §2014:7.3.15.3 GR2 ("the implementor defines whether a value greater than 59 may be reported") and
+/// GR3 ("a value greater than 59 shall not be reported"), with the determination of §2014:A.1 item 102.</para>
 /// </summary>
 [Collection("process-globals")]   // CompilationInputs.CompileClock is a PROCESS-global static this
                                   // class sets-and-restores, as does CurrentDateOffsetDeterminationTests: run in
@@ -151,6 +153,7 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
 
     [Theory]
     [InlineData(2002)]
+    [InlineData(2014)]
     [InlineData(2023)]
     public void WhenCompiled_LeapSecondOn_LastTickBeforeLeapSecond_Bakes59(int dialectLevel) =>
         // GR2 + A.1 item 111, ON SPECIFIED: the determination is "never > 59, maximum 59" (DOC-A.1-111), so the
@@ -159,6 +162,7 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
 
     [Theory]
     [InlineData(2002)]
+    [InlineData(2014)]
     [InlineData(2023)]
     public void WhenCompiled_LeapSecondImpliedOn_BareDirective_LastTickBeforeLeapSecond_Bakes59(int dialectLevel) =>
         // GR2's "or implied" arm: a bare >>LEAP-SECOND selects ON, which §2023:7.3.17.2 prints un-underlined (an optional
@@ -167,6 +171,7 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
 
     [Theory]
     [InlineData(2002)]
+    [InlineData(2014)]
     [InlineData(2023)]
     public void WhenCompiled_LeapSecondOff_LastTickBeforeLeapSecond_Bakes59(int dialectLevel) =>
         // GR3, OFF SPECIFIED: "a value greater than 59 shall not be reported in the seconds position of the value
@@ -175,6 +180,7 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
 
     [Theory]
     [InlineData(2002)]
+    [InlineData(2014)]
     [InlineData(2023)]
     public void WhenCompiled_LeapSecondImpliedOff_LastTickBeforeLeapSecond_Bakes59(int dialectLevel) =>
         // GR3 with GR1's implied OFF: no directive at all (cite.py --check 7.3.17.4 → OK 1)). Compiled in free form
