@@ -726,7 +726,7 @@ with identifier-3's evaluation into the identified-object temporary and the GET 
 (`MOVE X (1:L) TO P OF R (I)` raised R's EC-BOUND-SUBSCRIPT first; golden `2002/pb370_move_property_receiver_order`).
 The bracket's steps and that question read the same `OoPendingPropertyOp` members (`IdentifiedReceiver`,
 `GetsBefore`). The freeze is placed on the pending list at the point the sender finished binding
-(`SendingValueTemp.Positioned`, the one placement `ArgumentOrder` uses for a function argument too - a scalar argument through
+(`SendingValueTemp.Positioned`, the one placement `OperandOrder` uses for a function argument too - a scalar argument through
 `Materialize`, a table(ALL) argument as a compiler-temporary TABLE of its elements through `MaterializeTableAll`, whose
 `BoundHoldTableAll` pre-op copies them in §2023:15.3's order), so it also
 precedes a receiver's pre-ops at N > 1. A NUMERIC function-identifier's temporary is described for the MOVE's receivers by the ONE description of the
@@ -1115,6 +1115,19 @@ their own: MOVE in COBOL-85, where "any length evaluation or subscripting associ
 before the data is moved to the respective data item" (§1985:VI.6.19.4 GR2), and INITIALIZE's implicit statement per identifier-1
 (§2023:14.9.20.4 GR3; at 85 §1985:VI.6.17.4 GR2, "as if a series of MOVE statements had been written", with §1985:VI.6.19.4 GR2, the
 "otherwise specified" of §1985:IV.4.3.8: docs/conformance/3/D-INIT85.md).
+
+**The value of a sending operand is part of its evaluation.** §2023:14.9.4.4 GR3a sets "evaluated" (identifier-2, whose value is passed)
+apart from "item identification is done" (identifier-3, passed by reference), and a function's value "is determined when the function is
+referenced at runtime" (§2023:8.4.3.2.4 GR1). A user-defined function's activation, an inline method invocation and a property's get method
+are pre-ops of the statement, so an operand to their left that the statement reads in place would be read after them. The binder of every
+statement, expression and relation that has a list of sending operands therefore binds them through one `OperandOrder.Sequence`
+(`host.OperandOrder.Operands()`): it notes where each operand's pre-ops end, and an operand that a later operand's pre-ops would overtake is
+held in an intermediate result item stored at that place (item by item in an expression; a function by holding its arguments, and by its value
+when it reads the clock, the random sequence or the current locale). A list whose operands activate nothing holds nothing. The binder asks
+its operand rules of the operands as written and builds its node from the held ones (`Sequence.Of`). A receiving operand and a BY REFERENCE
+argument are identified and not held; the second and later operands of AND and OR keep their own evaluation window (§2023:8.8.4.13 GR2);
+an arithmetic receiver is identified at its store. A property that an invocation, an object view or a computed position reads is fetched
+immediately ahead of that step (`OperandEvaluationWindow.PlacePropertyGetsAtArgument`), so it moves with the operand.
 
 **One mechanism, in the bound tree.** An identification point is two bound facts and nothing rendered:
 

@@ -56,7 +56,7 @@ internal sealed class ProcedureBindState
     ///   <item>a function-bearing subscript or reference-modifier segment's §2023:15.4 temporary store
     ///         (<c>StatementBinder.BindPositionTemporary</c>);</item>
     ///   <item>a function argument's held value and its object-property GETs, placed at the argument's position by
-    ///         <c>ArgumentOrder</c> (§2023:8.4.3.2.4 GR2).</item>
+    ///         <c>OperandOrder</c> (§2023:8.4.3.2.4 GR2).</item>
     /// </list>
     /// <para>⛔ ONE QUEUE, NOT TWO, AND THAT IS A CORRECTNESS REQUIREMENT rather than tidiness: the two kinds INTERLEAVE. A
     /// function subscript inside a user-function argument — <c>FUNCTION F(W-E(FUNCTION INTEGER(3)))</c> — registers the

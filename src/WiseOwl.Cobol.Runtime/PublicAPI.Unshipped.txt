@@ -1702,8 +1702,7 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.Variance(WiseOwl.Cobol.Runtime.Cobo
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Variance(params System.ReadOnlySpan<double> xs) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.VarianceDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.CobolDec> xs) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.VarianceExact(WiseOwl.Cobol.Runtime.CobolRounding mode, params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.CobolExact> xs) -> WiseOwl.Cobol.Runtime.CobolExact
-static WiseOwl.Cobol.Runtime.CobolLocale.HeldCollate(WiseOwl.Cobol.Runtime.ManagedPointer? held) -> string!
-static WiseOwl.Cobol.Runtime.CobolLocale.HeldTime(WiseOwl.Cobol.Runtime.ManagedPointer? held) -> string!
+static WiseOwl.Cobol.Runtime.CobolLocale.HeldTag(WiseOwl.Cobol.Runtime.ManagedPointer? held, WiseOwl.Cobol.Runtime.LocaleCategory category) -> string!
 static WiseOwl.Cobol.Runtime.CobolLocaleEdit.ConformsToPicture(string! content, string! picture, string? localeTag, bool blankWhenZero = false) -> bool
 static WiseOwl.Cobol.Runtime.CobolModule.Name(WiseOwl.Cobol.Runtime.ModuleNameKeyword keyword) -> string!
 static WiseOwl.Cobol.Runtime.CobolNames.HasEditionSpelling(int dialectLevel) -> bool

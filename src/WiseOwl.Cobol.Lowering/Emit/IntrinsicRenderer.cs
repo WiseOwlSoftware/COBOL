@@ -2002,7 +2002,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// locale's L1-normalized tag literal, the category's tag of the locale the statement held before the arguments were evaluated
     /// (<see cref="BoundIntrinsicCall.HeldLocale"/>), or <c>null</c> for the current-locale form.</summary>
     private EmitExpr LocaleTagArg(BoundIntrinsicCall ic) => ic.HeldLocale is { } held
-        ? LocaleB(ic.Sig.Name is "LOCALE-COMPARE" ? LocaleBody.HeldCollate : LocaleBody.HeldTime, ctx.RequiredTree("a held locale").Places.Read(held))
+        ? LocaleB(LocaleBody.HeldTag, ctx.RequiredTree("a held locale").Places.Read(held),
+            B.Constant(RuntimeRefs.Types.LocaleCategory, (int)(ic.CurrentLocaleCategory
+                ?? throw new InvalidOperationException($"FUNCTION {ic.Sig.Name} holds a locale and reads no category of it"))))
         : N.SOrNull(ic.Locale.Tag);
 
     /// <summary>LOCALE-TIME-FROM-SECONDS (§2023:15.54): the seconds argument through the ONE <see cref="SecondsArg"/> pair

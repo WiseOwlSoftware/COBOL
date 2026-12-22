@@ -693,9 +693,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // keyword-omitted forms all call this): a result the binder FOLDED to a literal says so, because the written operand is a function-identifier and the syntax rules judge what was written.
         // ⛔ AND THE ONE POINT WHERE §2023:8.4.3.2.4 GR2's LEFT-TO-RIGHT ARGUMENT ORDER IS SETTLED: the window
         // records every argument operand bound while the call binds, and Settle freezes each one that a later
-        // argument's function activation would otherwise overtake (ArgumentOrder).
-        using var window = host.ArgOrder.Open();
-        var result = window.Settle(BindFunctionResult(word, written, argCtxs));
+        // argument's function activation would otherwise overtake (OperandOrder).
+        using var window = host.OperandOrder.Open();
+        // ⛔ AND THE ONE POINT WHERE A LOCALE-DEPENDENT FUNCTION'S LOCALE IS IDENTIFIED (§2023:14.6.4 step 1), before its arguments (HoldLocale).
+        int beforeArguments = ctx.Data.Procedure.PendingPreOps.Mark();
+        var result = window.Settle(HoldLocale(BindFunctionResult(word, written, argCtxs), beforeArguments));
         // A folded result's CHARACTER image is the literal form of the value, spelled with the unit's decimal separator
         // (§2023:12.3.7.4 GR14a): HIGHEST-ALGEBRAIC of a PIC 9V99 item displays 9,99 under DECIMAL-POINT IS COMMA.
         if (result is BoundNumLiteral folded)
@@ -992,10 +994,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // value must then be 4, not 4.0.
         if (IntrinsicResultType.IntegerRowArguments(sig, args, ctx.Options.Arithmetic) is var scaleZero && !ReferenceEquals(scaleZero, args))
         {
-            // The argument window keys its entries by the operand AS BOUND (§2023:8.4.3.2.4 GR2, ArgumentOrder): each operand the rewrite
+            // The argument window keys its entries by the operand AS BOUND (§2023:8.4.3.2.4 GR2, OperandOrder): each operand the rewrite
             // replaced says so, or it is never frozen against a later argument's activation.
             for (int i = 0; i < args.Count; i++)
-                if (!ReferenceEquals(args[i], scaleZero[i])) host.ArgOrder.Rebind(args[i], scaleZero[i]);
+                if (!ReferenceEquals(args[i], scaleZero[i])) host.OperandOrder.Rebind(args[i], scaleZero[i]);
             args = [.. scaleZero];
         }
 
@@ -1272,8 +1274,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (RowArityRefused(sig, argCtxs.Count, IntrinsicCitations.Rule(ctx.Edition.Edition, LocaleFunctionClause(sig.Name))))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         var operands = new List<BoundOperand>(operandCount);
-        var pending = ctx.Data.Procedure.PendingPreOps;
-        int beforeArguments = pending.Mark();
         for (int at = 0; at < operandCount; at++) operands.Add(BindArgOperand(argCtxs[at]));
         var locale = LocaleRef.Current;
         if (argCtxs.Count > operandCount)
@@ -1304,24 +1304,25 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // date/time results is run-time-determined (§2023:15.52.4 RV3 / §2023:15.53.4 RV3 / §2023:15.54.4 RV3) — the returned
         // CobolString carries its own length, and the receiving context (a MOVE, a reference modification) bounds
         // it at run time, exactly as every dynamic-length result already does.
-        return PhraseCall(sig, operands) with { Locale = locale, HeldLocale = locale.Named is null ? HoldLocale(pending, beforeArguments, sig) : null };
+        return PhraseCall(sig, operands) with { Locale = locale };
     }
 
-    /// <summary>⛔ LOCALE IDENTIFICATION PRECEDES FUNCTION EVALUATION (§2002:14.5.4; §2023:14.6.4): a LOCALE function written without
-    /// locale-name-1 uses "the current locale" (§2002:15.41.3 RV1), and item identification of its function-identifier identifies that locale
-    /// before it evaluates the function, arguments and all. An argument that activates a function (its activation registered after
-    /// <paramref name="beforeArguments"/>) can switch the locale (§2002:14.5.6 item 3, item 9), so the locale is saved, ahead of those
-    /// activations, into a data-pointer temporary the call reads; with no activation among the arguments the locale current at the call is
-    /// the identified one and nothing is held. Null, reported, when the temporary has no place.</summary>
-    private Place? HoldLocale(DrainQueue<BoundStatement> pending, int beforeArguments, IntrinsicSig sig)
+    /// <summary>⛔ LOCALE IDENTIFICATION PRECEDES FUNCTION EVALUATION (§2002:14.5.4; §2014:14.6.4; §2023:14.6.4), for every function whose value
+    /// depends on the current locale (<see cref="BoundIntrinsicCall.CurrentLocaleCategory"/>, the one list of them): item identification of a
+    /// function-identifier identifies that locale before it evaluates the function, arguments and all. An argument that activates a function
+    /// (its activation registered after <paramref name="beforeArguments"/>) can switch the locale (§2023:14.6.6 GR3, GR9), so the locale is saved,
+    /// ahead of those activations, into a data-pointer temporary the call reads; with no activation among the arguments the locale current at the
+    /// call is the identified one and nothing is held.</summary>
+    private BoundExpr HoldLocale(BoundExpr result, int beforeArguments)
     {
-        if (!pending.AnyAfter(beforeArguments)) return null;
+        var pending = ctx.Data.Procedure.PendingPreOps;
+        if (result is not BoundIntrinsicCall { CurrentLocaleCategory: not null } call || !pending.AnyAfter(beforeArguments)) return result;
         var model = new DataItem { Level = 1, CobolName = "__LOCHELD", ClrName = "__locheld", Pic = PicInfo.PointerItem() };
-        var temp = ctx.Data.Temps.Create(model, "__LOCHELD-", "__locheld", sig.Name);
+        var temp = ctx.Data.Temps.Create(model, "__LOCHELD-", "__locheld", call.Sig.Name);
         if (ctx.Refs.Places.ResolveItem(temp) is not { } held)
-            throw new InvalidOperationException($"FUNCTION {sig.Name}: the data-pointer temporary that holds its locale has no place");
+            throw new InvalidOperationException($"FUNCTION {call.Sig.Name}: the data-pointer temporary that holds its locale has no place");
         pending.InsertAt(beforeArguments, new BoundSaveLocale(held, UserDefault: false));
-        return held;
+        return call with { HeldLocale = held };
     }
 
     /// <summary>UPPER-CASE / LOWER-CASE with the LOCALE phrase (§2023:15.97.2 / §2023:15.57.2 — <c>( argument-1 [ LOCALE
@@ -3272,7 +3273,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         var before = host.Window.Mark;
         var operand = BindArgOperandCore(a, activationArgument);
-        host.ArgOrder.Record(operand, before);   // §2023:8.4.3.2.4 GR2 — the window settles the order (ArgumentOrder)
+        host.OperandOrder.Record(operand, before);   // §2023:8.4.3.2.4 GR2 — the window settles the order (OperandOrder)
         return operand;
     }
 
@@ -3646,11 +3647,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         // ⛔ AN ALL ARGUMENT IS AN ARGUMENT OF THE LIST LIKE ANY OTHER: §2023:15.3 makes it "as if each table element ...
         // were specified", each evaluated at its place in the argument list (§2023:8.4.3.2.4 GR2), so the window records it and a later
-        // argument's activation holds it (ArgumentOrder.Hold -> SendingValueTemp.MaterializeTableAll) - it is not enumerated
+        // argument's activation holds it (OperandOrder.Hold -> SendingValueTemp.MaterializeTableAll) - it is not enumerated
         // where the call renders, after the activation.
         var operand = new BoundFieldOperand(new TableAllPlace(element, indices, counts));
         args.Add(operand);
-        host.ArgOrder.Record(operand, before);
+        host.OperandOrder.Record(operand, before);
         return true;
     }
 

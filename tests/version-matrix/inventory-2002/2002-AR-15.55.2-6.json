@@ -3,6 +3,6 @@
  "rule-digest": "90b6a99a2080",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindNumvalCFamily; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs#CobolIntrinsics.NumvalCLocaleDec",
- "test-ref": "conformance:cases/15.55@2002-NUMVAL-C-FUNCTION/2002-AR-15_55_2-6; conformance:cases/15.68.3-Argument-rules/pb64t6_numvalc_locale",
+ "test-ref": "conformance:cases/15.55@2002-NUMVAL-C-FUNCTION/2002-AR-15_55_2-6; conformance:cases/15.68.3-Argument-rules/pb64t6_numvalc_locale; conformance:cases/14.6-Execution/pb7990-numval-c-locale-identified-before-argument",
  "notes": "§2002:15.55.2 AR6 (checked). AR-2-6 case passes at 2002: LOCALE with space-padded digit strings (item 7). pb64t6_numvalc_locale (accept 2002) passes at 2002 and shows the locale items: current-locale format, parentheses negative, int_curr_symbol match, ANYCASE fold, and EC-LOCALE-MISSING raised for an unavailable locale. The lineage refuter's alphabetic-argument-1 refusal does not reproduce: NUMVAL-C(SA LOCALE) with PIC A is accepted at 2002 (drafts/w4s06/ar6-alpha-loc.cob)."
 }

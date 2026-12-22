@@ -258,15 +258,29 @@ public sealed class SymbolTable
                 yield return word;
     }
 
+    /// <summary>⛔ THE ONE ANSWER TO "IS THIS DATA-NAME DEFINED ELSEWHERE IN THE SOURCE ELEMENT?", for the data-names a clause defines
+    /// implicitly: a VARYING clause's data-name-1 (§2023:13.18.64.3 SR2, in a report group description entry and in a data description entry)
+    /// and a CAPACITY phrase's data-name-3 (§2023:13.18.38.3 SR30). What defines <paramref name="name"/>, as the message says it, in the
+    /// source element of <paramref name="method"/> (this element when null), or null: a data item, a report section entry, or one of the
+    /// types that §2023:8.3.2.2 exception 3 lets share a data-name's word (a constant-name, record-key-name or property-name), which is a
+    /// definition of the word all the same. A word of any OTHER type is §2023:8.3.2.2's conflict, which the declaration funnel refuses
+    /// (<see cref="UserWordDeclarations.DeclareUserWord"/>), so the clause announces its data-name there too. A container's GLOBAL name is
+    /// defined in ANOTHER source element, which this element's declaration hides (§2023:8.4.6.2.1 GR3). Asked once every entry and
+    /// constant of the element is bound. The registers of the CAPACITY phrases are <see cref="CapacityRegisterNames"/>'.</summary>
+    internal string? DefinedElsewhere(OoMethodSymbol? method, string name)
+    {
+        if (DataNames.DeclaresInElement(name, method?.DataScope)) return "a data item";
+        if (method is null && Declared.IsReportSectionOnlyName(name)) return "a report group description entry";
+        var words = method is null ? _data.OwnWords : _data.Elements?.CensusOf(method);
+        return words?.DefinedBesideDataNames(name) is { } kind ? $"a {kind.Spelling(_data.Edition.Edition)}" : null;
+    }
+
     /// <summary>§2023:13.18.38.3 SR30, "Data-name-3 shall not be defined elsewhere in the source element": whether a register named
-    /// <paramref name="name"/> on <paramref name="table"/> duplicates a data-name or a constant-name of its source element (this element's own,
-    /// or the method's when the table is a method's) or the register of another written entry
-    /// (<see cref="CapacityRegisterNames.DuplicatesRegister"/>). A container's GLOBAL name is defined in ANOTHER source element, which
-    /// this element's declaration hides (§2023:8.4.6.2.1 GR3). A question across three classes, so the
-    /// element's table asks it.</summary>
-    internal bool DuplicatesCapacityRegister(OoMethodDataScope? method, string name, DataItem table) =>
-        DataNames.DeclaresInElement(name, method) || Constants.DeclaresInElement(name, method)
-            || CapacityRegisters.DuplicatesRegister(method, name, table);
+    /// <paramref name="name"/> on <paramref name="table"/> is defined elsewhere (<see cref="DefinedElsewhere"/>, in this element or in
+    /// <paramref name="method"/> when the table is a method's) or is the register of another written entry
+    /// (<see cref="CapacityRegisterNames.DuplicatesRegister"/>).</summary>
+    internal bool DuplicatesCapacityRegister(OoMethodSymbol? method, string name, DataItem table) =>
+        DefinedElsewhere(method, name) is not null || CapacityRegisters.DuplicatesRegister(method?.DataScope, name, table);
 
     /// <summary>
     /// THE lookup from a written name to a symbol of an element's tables (docs/rearchitecture/DESIGN-listing.md section 6.7.1; an

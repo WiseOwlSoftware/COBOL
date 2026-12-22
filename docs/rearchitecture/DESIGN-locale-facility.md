@@ -818,11 +818,17 @@ Three consequences the design must carry:
    function-identifier runs "1) locale identification 2) function evaluation" (§2002:14.5.4; §2023:14.6.4), and the
    arguments are evaluated within step 2, so a function written without locale-name-1 uses the locale current
    before its arguments run, whatever an argument's function activation switches it to (§2002:14.5.6 items 3 and 9).
-   Where an argument activates a function, `IntrinsicBinder.HoldLocale` saves the locale into a data-pointer
-   temporary ahead of that activation (`BoundSaveLocale`) and the call reads its category from the save
-   (`BoundIntrinsicCall.HeldLocale`, `CobolLocale.HeldTime` / `HeldCollate`); otherwise the runtime reads the
-   current locale at the call, which is then the same locale. LOCALE-COMPARE (§4.8) takes the same hold.
-   Witness: `cases/14.6-Execution/pb7609-locale-identified-before-arguments` (kb/Work PB7609).
+   `BoundIntrinsicCall.CurrentLocaleCategory` is the one list of the functions this governs and of the category each
+   reads: LOCALE-COMPARE (§4.8), the three date and time functions, and NUMVAL-C and TEST-NUMVAL-C with the LOCALE
+   keyword and no locale-name (§2023:15.68.3 AR5a). Where an argument activates a function, `IntrinsicBinder.HoldLocale`,
+   asked at the one point every bound function passes, saves the locale into a data-pointer temporary ahead of that
+   activation (`BoundSaveLocale`) and the call reads its category from the save (`BoundIntrinsicCall.HeldLocale`,
+   `CobolLocale.HeldTag`); otherwise the runtime reads the current locale at the call, which is then the same locale.
+   Not governed, because the text gives each its own time: the case functions' character classification (the activation
+   of the runtime element, §2023:14.6.6 GR2), the collating functions under an alphabet of the current locale ("the
+   locale current at the time the collating sequence is used at runtime", §2023:12.3.6.4 GR12) and the editing and
+   de-editing of a LOCALE picture (§2023:14.6.6 GR6). Witnesses: `cases/14.6-Execution/pb7609-locale-identified-before-arguments`
+   and `pb7990-numval-c-locale-identified-before-argument` (kb/Work PB7609, PB7990).
 
 **⚖ DETERMINATION L10 — `d_fmt` and `t_fmt`.** ISO 9945's `d_fmt` is the culture's short date and `t_fmt` its
 `%H:%M:%S` time. WiseOwl COBOL maps `d_fmt` → `CultureInfo.DateTimeFormat.ShortDatePattern` and `t_fmt` →

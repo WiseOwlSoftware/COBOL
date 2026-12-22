@@ -82,10 +82,15 @@ public sealed record TableValueDim(DataItem Owner, int? Max, bool Dynamic)
     /// <summary>The §2023:13.18.63.3 SR22/SR23 subject: "an OCCURS clause with a DYNAMIC phrase but no TO phrase".</summary>
     public bool DynamicWithoutTo => Dynamic && Max is null;
 
-    /// <summary>The ceiling §2023:13.18.63.3 SR20/SR21 measure a subscript against — <see cref="Max"/>, or, for a
-    /// DYNAMIC table the OCCURS clause gives no expected capacity, this implementation's §2023:8.5.1.9.1 maximum
-    /// capacity (<see cref="TableValueOdometer.MaxDynamicCapacity"/>: the standard supplies no number there).</summary>
-    public int Ceiling => Max ?? TableValueOdometer.MaxDynamicCapacity;
+    /// <summary>⛔ THE CEILING §2023:13.18.63.3 SR20/SR21 MEASURE A SUBSCRIPT AGAINST: "the maximum number of occurrences specified in the OCCURS
+    /// clause", which a fixed or occurs-depending table has (<see cref="Max"/>) and a dynamic-capacity one does not. §2023:8.4.2.3.4 GR2 parts the
+    /// two: the highest permissible occurrence number "of a fixed-capacity or occurs-depending table is the maximum number of occurrences of the
+    /// item as specified in the associated OCCURS clause", and that of a dynamic-capacity table "is implementor-defined". The TO phrase of its
+    /// OCCURS clause gives only the expected capacity, "which may be exceeded" (§2023:8.5.1.9.1), and §2023:13.18.63.4 GR16 a) says what a
+    /// subscript-2 above it does ("If the value of subscript-2 lies outside this range, the initial capacity is unchanged"), so a subscript above
+    /// the expected capacity breaks no rule. This implementation's number is <c>CobolDynTable.MaxOccurrences</c> (DOC-A.1-60).</summary>
+    public int Ceiling => Dynamic ? WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences
+        : Max ?? throw new InvalidOperationException($"'{Owner.DisplayName}': a table that is not dynamic-capacity has no maximum number of occurrences");
 }
 
 /// <summary>ONE WELL-FORMED Format-2 (table) VALUE phrase, resolved: the run of table elements it initializes in
@@ -294,6 +299,22 @@ public static class TableValueRuns
         return runs;
     }
 
+    /// <summary>The highest occurrence of <paramref name="table"/> some phrase of a table VALUE at or beneath it names at the table's own dimension
+    /// (<paramref name="level"/> OCCURS levels lie above it), 0 when none does. It lies above the initial capacity where subscript-2 is above
+    /// the expected capacity (§2023:13.18.63.4 GR16 a) leaves the capacity unchanged), and an occurrence a statement creates up to it still takes
+    /// "the literal in the VALUE clause that corresponds to the occurrence being initialized" (§2023:14.9.20.4 GR6 a) 3).</summary>
+    public static int Reach(DataItem table, int level)
+    {
+        if (!table.ContainsTableValue) return 0;
+        var plans = new List<TableValuePlan>();
+        Collect(table, plans);
+        int reach = 0;
+        foreach (var plan in plans)
+            if (level < plan.Dims.Count)
+                foreach (var p in plan.Phrases) reach = Math.Max(reach, Math.Max(p.From[level], p.To[level]));
+        return reach;
+    }
+
     private static void Collect(DataItem item, List<TableValuePlan> plans)
     {
         if (item.TableValuePlan is { } plan) plans.Add(plan);
@@ -307,15 +328,6 @@ public static class TableValueRuns
 /// then calls this; nothing else computes a table element's initial value.</summary>
 public static class TableValueOdometer
 {
-    /// <summary>⛔ THE §2023:8.5.1.9.1 MAXIMUM CAPACITY of a dynamic-capacity table, as this implementation defines it:
-    /// "The actual limit for the current capacity imposed by the implementor and by current resource availability
-    /// is referred to as the maximum capacity." A DYNAMIC table declared without an OCCURS TO phrase specifies NO
-    /// maximum number of occurrences, so §2023:13.18.63.3 SR21's ceiling sentence has no operand for that dimension —
-    /// this number stands in its place, and a Format-2 VALUE whose subscript-2 exceeds it is rejected rather than
-    /// silently materialized. (Without a ceiling the §2023:13.18.63.4 GR12 fill has none either: the pre-existing
-    /// single-dimension loop ran from subscript-1 to subscript-2 with no bound at all.)</summary>
-    public const int MaxDynamicCapacity = 1_000_000;
-
     /// <summary>§2023:13.18.63.4 GR14 — "If the TO phrase is not specified, it is as if the TO phrase were specified
     /// with each subscript-2 as the maximum number of occurrences, or, in the case of a dynamic-capacity table,
     /// the expected number of occurrences, of the table associated with each corresponding subscript-1." Returns
@@ -365,10 +377,71 @@ public static class TableValueOdometer
             if (spec.Literals.Count == 0) continue;
             var from = new Subscripts([.. spec.From]);
             var to = spec.To is { } tl ? new Subscripts([.. tl]) : DefaultTo(dims);
-            if (to is not { } stop || ElementCount(dims, from, stop) is not { } count) continue;
-            phrases.Add(new TableValuePhrase(from, stop, count, spec.Literals));
+            if (to is not { } stop || !IsRun(dims, from, stop)) continue;
+            int at = 0;   // the literal the run begins with (GR13's cycle goes on across the runs of one phrase)
+            foreach (var (first, last) in Runs(dims, from, stop))
+            {
+                if (ElementCount(dims, first, last) is not { } count)
+                    throw new InvalidOperationException("a run of a well-formed table VALUE phrase counts no elements");
+                phrases.Add(new TableValuePhrase(first, last, count, at == 0 ? spec.Literals : [.. spec.Literals.Skip(at), .. spec.Literals.Take(at)]));
+                at = (int)((at + count % spec.Literals.Count) % spec.Literals.Count);
+            }
         }
         return phrases;
+    }
+
+    /// <summary>⛔ THE RUNS ONE PHRASE NAMES, in fill order: itself, unless a subscript lies above the expected capacity of a dynamic-capacity
+    /// dimension the fill carries through (§2023:13.18.63.3 SR20/SR21 admit one: <see cref="TableValueDim.Ceiling"/>). The fill's count is
+    /// mixed-radix in the expected capacities, so such a row is a run of its own:
+    /// <para>· a FROM row that begins at or past the expected capacity: the subscript is not below the number GR12 carries at, so the fill
+    /// takes its elements and then carries.</para>
+    /// <para>· the TO row: GR13 repeats the literals "until the table element identified by subscript-2 is initialized", so in the last row the
+    /// fill goes on to subscript-2 and does not carry at the expected capacity, which would pass over that element and never return to it.</para>
+    /// At the most inclusive dimension where the tuples differ no run is split: the fill only counts up to subscript-2 there.</summary>
+    private static List<(Subscripts First, Subscripts Last)> Runs(IReadOnlyList<TableValueDim> dims, Subscripts from, Subscripts to)
+    {
+        int n = dims.Count;
+        int[] first = [.. Enumerable.Range(0, n).Select(i => from[i])], last = [.. Enumerable.Range(0, n).Select(i => to[i])];
+        var ahead = new List<(Subscripts, Subscripts)>();
+        while (AboveExpected(first) is { } k)
+        {
+            int[] rowEnd = [.. first[..(k + 1)], .. dims.Skip(k + 1).Select(d => d.Ceiling)];
+            for (int j = k + 1; j < n; j++) rowEnd[j] = dims[j].Max ?? rowEnd[j];
+            ahead.Add((new Subscripts([.. first]), new Subscripts([.. rowEnd])));
+            Step(rowEnd, dims);
+            first = rowEnd;
+        }
+        var behind = new List<(Subscripts, Subscripts)>();
+        while (AboveExpected(last) is { } k)
+        {
+            int[] rowStart = [.. last[..k], .. Enumerable.Repeat(1, n - k)];
+            behind.Add((new Subscripts([.. rowStart]), new Subscripts([.. last])));
+            last = Before(rowStart);
+        }
+        behind.Reverse();
+        return [.. ahead, (new Subscripts(first), new Subscripts(last)), .. behind];
+
+        // The least inclusive dimension, below the first one where the tuples differ, whose subscript is above its expected capacity.
+        int? AboveExpected(int[] tuple)
+        {
+            int split = 0;
+            while (split < n - 1 && first[split] == last[split]) split++;
+            for (int k = n - 1; k > split; k--)
+                if (dims[k].Max is { } max && tuple[k] > max) return k;
+            return null;
+        }
+
+        // The element before a row's first one: the borrow Step's carry undoes.
+        int[] Before(int[] tuple)
+        {
+            int[] a = [.. tuple];
+            for (int k = n - 1; k >= 0; k--)
+            {
+                if (a[k] > 1) { a[k]--; break; }
+                a[k] = dims[k].Max ?? 1;
+            }
+            return a;
+        }
     }
 
     /// <summary>§2023:13.18.63.3 SR23's antecedent at one LEVEL: the index of the first dimension LESS inclusive than
@@ -399,14 +472,7 @@ public static class TableValueOdometer
     /// A count beyond <see cref="long.MaxValue"/> saturates there.</para></summary>
     public static long? ElementCount(IReadOnlyList<TableValueDim> dims, Subscripts from, Subscripts to)
     {
-        if (from.Count != dims.Count || to.Count != dims.Count) return null;                  // SR20 / SR21 count
-        for (int k = 0; k < dims.Count; k++)
-        {
-            int ceiling = dims[k].Ceiling;
-            if (from[k] < 1 || from[k] > ceiling || to[k] < 1 || to[k] > ceiling) return null;   // SR20 / SR21 range
-            if (from[k] != to[k] && UnboundedBelow(dims, k) is not null) return null;             // SR23
-        }
-        if (Subscripts.Compare(to, from) < 0) return null;                                          // SR21 order
+        if (!IsRun(dims, from, to)) return null;
 
         // TO minus FROM, digit by digit from the least inclusive dimension, borrowing from the next more inclusive
         // one. Every resulting digit is non-negative, so the weighted sum only grows and saturates honestly. No
@@ -418,12 +484,26 @@ public static class TableValueOdometer
         {
             int digit = to[k] - from[k] - borrow;
             borrow = 0;
-            if (digit < 0) { digit += dims[k].Ceiling; borrow = 1; }
+            if (digit < 0) { digit += dims[k].Max ?? 0; borrow = 1; }
             distance = SaturatingAdd(distance, SaturatingMultiply(digit, weight));
             if (dims[k].Max is not { } max) break;   // every more inclusive digit is zero (SR23)
             weight = SaturatingMultiply(weight, max);
         }
         return SaturatingAdd(distance, 1);
+    }
+
+    /// <summary>Whether the <paramref name="from"/> and <paramref name="to"/> tuples name a run of table elements: §2023:13.18.63.3 SR20/SR21's
+    /// count, range and order, and SR23's equal levels above a dimension with no expected capacity.</summary>
+    private static bool IsRun(IReadOnlyList<TableValueDim> dims, Subscripts from, Subscripts to)
+    {
+        if (from.Count != dims.Count || to.Count != dims.Count) return false;                     // SR20 / SR21 count
+        for (int k = 0; k < dims.Count; k++)
+        {
+            int ceiling = dims[k].Ceiling;
+            if (from[k] < 1 || from[k] > ceiling || to[k] < 1 || to[k] > ceiling) return false;   // SR20 / SR21 range
+            if (from[k] != to[k] && UnboundedBelow(dims, k) is not null) return false;             // SR23
+        }
+        return Subscripts.Compare(to, from) >= 0;                                                   // SR21 order
     }
 
     private static long SaturatingMultiply(long a, long b) => TableValuePlan.SaturatingMultiply(a, b);

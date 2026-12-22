@@ -1611,23 +1611,31 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
 
     private BoundExpr BindChain(IParseTree node, OperandContext context)
     {
-        BoundExpr? acc = null;
-        char op = '+';
+        // The operands are evaluated left to right (§2023:14.6.4 GR7) and the operations follow them: `A + FUNCTION F` adds the A of
+        // before F's activation (OperandOrder.Sequence).
+        var order = host.OperandOrder.Operands();
+        List<BoundExpr> operands = [];
+        List<char> operators = [];
         foreach (var child in StatementBinder.Children(node))
         {
-            if (child is Core.AddOpContext or Core.MulOpContext) op = child.GetText()[0];
-            else { var x = BindExprCore(child, context); acc = acc is null ? x : new BoundBinary(acc, op, x); }
+            if (child is Core.AddOpContext or Core.MulOpContext) { operators.Add(child.GetText()[0]); continue; }
+            operands.Add(order.Expr(() => BindExprCore(child, context)));
         }
-        return acc ?? new BoundNumLiteral("0");
+        if (operands.Count == 0) return new BoundNumLiteral("0");
+        BoundExpr acc = order.Of(operands[0]);
+        for (int i = 1; i < operands.Count; i++) acc = new BoundBinary(acc, operators[i - 1], order.Of(operands[i]));
+        return acc;
     }
 
     private BoundExpr BindPower(Core.PowerExpressionContext p, OperandContext context)
     {
         var bases = p.unaryExpression();
-        BoundExpr acc = BindExprCore(bases[0], context);
+        var order = host.OperandOrder.Operands();   // §2023:14.6.4 GR7, as in BindChain
+        var operands = bases.Select(b => order.Expr(() => BindExprCore(b, context))).ToList();
+        BoundExpr acc = order.Of(operands[0]);
         // Which edition's negative-base rule the power obeys: §1985:VI.6.2.3 GR5c at 85, §2023:8.8.1.2 GR6c from 2002.
         bool realRoots = !DialectBehaviors.IsActive(DialectBehavior.NegativeBaseRequiresIntegerExponent, ctx.Edition.Edition.Year);
-        for (int i = 1; i < bases.Length; i++) acc = new BoundPower(acc, BindExprCore(bases[i], context), realRoots);
+        for (int i = 1; i < operands.Count; i++) acc = new BoundPower(acc, order.Of(operands[i]), realRoots);
         return acc;
     }
 
