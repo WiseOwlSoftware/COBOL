@@ -694,10 +694,26 @@ public sealed record BoundIntrinsicCall(
     /// other function.</summary>
     public LocaleRef Locale { get; init; } = LocaleRef.Current;
 
-    /// <summary>A LOCALE function written without locale-name-1 whose arguments activate a function: the data-pointer temporary into which the
-    /// statement saved the locale before those arguments were evaluated (a <see cref="BoundSaveLocale"/> registered ahead of their activations),
-    /// so the function uses the locale identified for it, not one an argument switched to. Locale identification is the first step of the
-    /// identifier's item identification, function evaluation the second (§2002:14.5.4; §2023:14.6.4). Null for every other call.</summary>
+    /// <summary>⛔ THE LOCALE CATEGORY THIS CALL READS FROM THE LOCALE ITEM IDENTIFICATION IDENTIFIES (§2023:14.6.4 step 1), or null for a call that
+    /// reads none: LC_COLLATE for LOCALE-COMPARE (§2023:14.6.6 GR7), LC_TIME for the LOCALE date and time functions (§2023:14.6.6 GR8;
+    /// §2023:15.54.4 RV1), LC_MONETARY for NUMVAL-C and TEST-NUMVAL-C with the LOCALE keyword (§2023:15.68.3 AR5a), each when no locale-name-1 was
+    /// written. The one list the binder's hold and the renderer's locale argument ask.
+    /// <para>No other function is here, by the text. UPPER-CASE and LOWER-CASE name their locale or use the character classification, which is fixed
+    /// at the activation of the runtime element (§2023:14.6.6 GR2), as the ANYCASE keyword's folding does. The functions of the program collating
+    /// sequence (MAX, MIN, ORD-MAX, ORD-MIN, ORD, CHAR, CHAR-NATIONAL) compare by "the locale current at the time the collating sequence is used
+    /// at runtime" (§2023:12.3.6.4 GR12), a time of its own, as the editing of a LOCALE picture is (§2023:14.6.6 GR6).</para></summary>
+    public LocaleCategory? CurrentLocaleCategory => Locale.Named is not null ? null : Sig.Name switch
+    {
+        "LOCALE-COMPARE" => LocaleCategory.Collate,
+        "LOCALE-DATE" or "LOCALE-TIME" or "LOCALE-TIME-FROM-SECONDS" => LocaleCategory.Time,
+        "NUMVAL-C" or "TEST-NUMVAL-C" when LocaleWritten => LocaleCategory.Monetary,
+        _ => null,
+    };
+
+    /// <summary>A call that reads the current locale (<see cref="CurrentLocaleCategory"/>) and whose arguments activate a function: the data-pointer
+    /// temporary into which the statement saved the locale before those arguments were evaluated (a <see cref="BoundSaveLocale"/> registered ahead
+    /// of their activations), so the function uses the locale identified for it, not one an argument switched to (§2002:14.5.4; §2023:14.6.4).
+    /// Null for every other call.</summary>
     public Place? HeldLocale { get; init; }
 
     /// <summary>NUMVAL-C / TEST-NUMVAL-C: the LOCALE KEYWORD was written (§2023:15.68.2 — <c>argument-1 LOCALE
