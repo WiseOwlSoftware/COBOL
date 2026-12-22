@@ -3,7 +3,7 @@
  "rule-digest": "9901887f7752",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep",
- "test-ref": "conformance:cases/13.18.27-GLOBAL/GR-13_18_27_4-3; conformance:cases/13.18.58-TYPEDEF/pb1303_global_typedef_inherited; conformance:cases/13.14-Report-description/l1c27_global_report_counters; conformance:cases/8.4.5.1@2002-Local-and-global-names/2002-GR-8_4_5_1_1-p1",
+ "test-ref": "conformance:cases/13.18.27-GLOBAL/GR-13_18_27_4-3; conformance:cases/13.18.58-TYPEDEF/pb1303_global_typedef_inherited; conformance:cases/13.14-Report-description/l1c27_global_report_counters",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.4.6.2.2: GLOBAL file, record and subordinates (GR-13_18_27_4-3), constant (pb1045), type-name (pb1303), report (l1c27); the accept-2002 cases MATCH at 2023. Probed: subordinate data, index and 88s; factory and object data visible in methods. Screen-names: the screen module is not claimed (COBOL1560)."
 }
