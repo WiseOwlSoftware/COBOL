@@ -1236,7 +1236,7 @@ mode (TRUNCATION for a MOVE, §2023:14.6.8.4 GR2; the receiver's ROUNDED [MODE] 
 applicable rounding specifications"), then render — no float on the store path (a binary64 sender enters
 through `CobolDec.FromBinary64ToOdd`, its exact value). (8) the MOVE overflow "undefined" content is PINNED to the saturated extreme image
 (all-nines significand at the maximum exponent, the value's sign) — a CONFORMANCE.md determination; MOVE
-underflow is the rule-8 zero image with no exception; the arithmetic store raises the size error on BOTH
+underflow is the rule-8 zero image with no exception; the arithmetic store raises the size error on overflow at every edition and on underflow by the edition's rule (`FloatUnderflow`)
 (receiver unchanged), and names EC-SIZE-TRUNCATION like every sibling receiver arm. (9) the §2023:15.43.4 / §2023:15.58.4 RV1 well-formedness rule is enforced AT THE FUNCTION REFERENCE:
 `HIGHEST-ALGEBRAIC` of a mask whose extreme exceeds the mode's intermediate (binary64 under NATIVE, decimal128
 under STANDARD-DECIMAL) is a diagnostic; the returned values are the all-nines-significand extremes (LOWEST = 0

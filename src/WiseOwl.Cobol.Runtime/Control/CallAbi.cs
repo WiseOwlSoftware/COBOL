@@ -231,16 +231,23 @@ public abstract class CarrierLanding
 }
 
 /// <summary>The <see cref="CarrierLanding"/> of a numeric formal whose CLR carrier is <typeparamref name="T"/> (the
-/// compiler's <c>PicInfo.Carrier</c>, the same type argument the compile-time landing is emitted with). One stateless
-/// instance per carrier type (<see cref="Instance"/>).</summary>
+/// compiler's <c>PicInfo.Carrier</c>, the same type argument the compile-time landing is emitted with). Its stateless
+/// instances per carrier type are <see cref="Instance"/> and <see cref="UnderflowChecked"/>.</summary>
 [GeneratedCodeCallable]
 public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.Numerics.INumberBase<T>
 {
     /// <summary>The one instance per carrier type.</summary>
     [GeneratedCodeCallable]
-    public static readonly CarrierLanding<T> Instance = new();
+    public static readonly CarrierLanding<T> Instance = new(underflowIsSizeError: false);
 
-    private CarrierLanding() { }
+    /// <summary>The instance of a floating-point formal for which a nonzero argument it would hold as zero is the size error
+    /// condition of the crossing's COMPUTE (§2014:14.7.4 no-phrase rules 5 and 6; the compiler's <c>FloatUnderflow</c>).</summary>
+    [GeneratedCodeCallable]
+    public static readonly CarrierLanding<T> UnderflowChecked = new(underflowIsSizeError: true);
+
+    private readonly bool underflowIsSizeError;
+
+    private CarrierLanding(bool underflowIsSizeError) => this.underflowIsSizeError = underflowIsSizeError;
 
     /// <inheritdoc/>
     /// <remarks>The formal's scale is its profile's <see cref="NumProfile.FractionScale"/>: the compiler emits the profile
@@ -248,7 +255,7 @@ public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.
     /// lane's <c>CobolArgAdapt.Land</c>), so the rescale target and the capacity discipline cannot disagree. A formal that
     /// states no profile has no COMPUTE to perform.</remarks>
     public override CobolArg Land(in CobolArg arg, NumProfile? formal, bool checking) =>
-        formal is { } f ? CobolArgAdapt.LandForFormal<T>(arg, f, f.FractionScale, checking) : arg;
+        formal is { } f ? CobolArgAdapt.LandForFormal<T>(arg, f, f.FractionScale, checking, underflowIsSizeError) : arg;
 }
 
 /// <summary>
@@ -744,21 +751,21 @@ public static class CobolArgAdapt
     /// binary32 formal takes no double rounding), and a value past the format's range the §2023:14.7.5
     /// case-3 size error. <paramref name="checking"/> selects the disposition as <see cref="LandScalar"/>'s does:
     /// EC-SIZE-TRUNCATION raises (<see cref="CobolSizeError.FloatTruncation"/>) on the activating side when
-    /// enabled, and the no-phrase unchecked landing stands otherwise (CONFORMANCE.md DOC-A.1-70). Null when the
+    /// enabled (with <paramref name="underflowIsSizeError"/>, for a nonzero value the formal would hold as zero too), and the no-phrase unchecked landing stands otherwise (CONFORMANCE.md DOC-A.1-70). Null when the
     /// carrier is outside the numeric vocabulary. The landed binary64 is exact in a binary32 formal's carrier.</summary>
-    private static double? LandFloat(in CobolArg a, in NumProfile formal, bool checking)
+    private static double? LandFloat(in CobolArg a, in NumProfile formal, bool checking, bool underflowIsSizeError = false)
     {
         bool single = formal.ByteForm is NumericByteForm.Ieee32;
         const CobolRounding Mode = CobolRounding.Truncation;   // "without the ROUNDED phrase"
-        double Real(double v) => checking ? FloatResultant.FromRealOrRaise(v, Mode, single) : FloatResultant.FromReal(v, Mode, single);
+        double Real(double v) => checking ? FloatResultant.FromRealOrRaise(v, Mode, single, underflowIsSizeError) : FloatResultant.FromReal(v, Mode, single);
         double Scaled(Int128 u, int scale) =>
-            checking ? FloatResultant.FromScaledOrRaise(u, scale, Mode, single) : FloatResultant.FromScaled(u, scale, Mode, single);
+            checking ? FloatResultant.FromScaledOrRaise(u, scale, Mode, single, underflowIsSizeError) : FloatResultant.FromScaled(u, scale, Mode, single);
         return a.Carrier switch
         {
             { } rp when ReadRealCell(rp) is { } rv => Real(rv),
             // The 16-byte unsigned container reaches 2^128 − 1, past every signed carrier (kb/Work R10): its own lane.
             ManagedPointer<UInt128> up => checking
-                ? FloatResultant.FromUnsignedScaledOrRaise(up.Value, a.Scale, Mode, single)
+                ? FloatResultant.FromUnsignedScaledOrRaise(up.Value, a.Scale, Mode, single, underflowIsSizeError)
                 : FloatResultant.FromUnsignedScaled(up.Value, a.Scale, Mode, single),
             { } np when ReadNumericCell(np) is { } nv => Scaled(nv, a.Scale),
             // An image-carried argument's carrier is its STORAGE image — the float lane's IEEE bytes
@@ -802,7 +809,7 @@ public static class CobolArgAdapt
     /// same-carrier same-scale argument and aliases it (§2023:14.2.3 GR9's "treated … as if it were passed by
     /// reference") rather than converting it a second time.</typeparam>
     [GeneratedCodeCallable]
-    public static CobolArg LandForFormal<T>(CobolArg arg, NumProfile formal, int formalScale, bool checking)
+    public static CobolArg LandForFormal<T>(CobolArg arg, NumProfile formal, int formalScale, bool checking, bool underflowIsSizeError)
         where T : struct, System.Numerics.INumberBase<T>
     {
         // OMITTED (§2023:14.9.4.4 GR11): there is no argument to be the COMPUTE's sending operand.
@@ -811,7 +818,7 @@ public static class CobolArgAdapt
         // binary64 that is exact in the formal's own carrier, never an Int128 through a zero-digit profile.
         if (IsFloatFormal(formal))
         {
-            if (LandFloat(arg, formal, checking) is not { } fv) return arg;
+            if (LandFloat(arg, formal, checking, underflowIsSizeError) is not { } fv) return arg;
             T floatLanded = T.CreateTruncating(fv);
             return arg.Carrier is ManagedPointer<T> sameFloat && sameFloat.Value == floatLanded
                 ? arg with { Num = formal }

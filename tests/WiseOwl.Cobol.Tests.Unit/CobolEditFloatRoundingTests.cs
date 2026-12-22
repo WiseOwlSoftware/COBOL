@@ -41,10 +41,31 @@ public sealed class CobolEditFloatRoundingTests
     [InlineData(-9996, 3, CobolRounding.NearestAwayFromZero, "-1.00E+01")]
     public void TryFormatFloat_RoundsTheSignificandByTheMode(long unscaled, int scale, CobolRounding mode, string expected)
     {
-        Assert.True(CobolEdit.TryFormatFloat(unscaled, scale, Mask, out string image, mode));
+        Assert.True(CobolEdit.TryFormatFloat(unscaled, scale, Mask, out string image, mode, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
         Assert.Equal(expected, image);
         // The unchecked landing agrees (it differs only in not reporting).
         Assert.Equal(expected, CobolEdit.FormatFloatStore(unscaled, scale, Mask, mode));
+    }
+
+    /// <summary>Below the smallest nonzero value of <c>+9.99E+99</c>, 1.00E-99, the mode chooses between zero and that value (§2023:14.7.4.3 GR3
+    /// to GR10); a nonzero value it rounds to zero is §2023:14.7.5 case 4, refused exactly when the caller's edition makes it a size error.</summary>
+    [Theory]
+    [InlineData(6, 1, CobolRounding.NearestAwayFromZero, "+1.00E-99")]     // 0.6 of the smallest: nearer to it
+    [InlineData(-6, 1, CobolRounding.NearestAwayFromZero, "-1.00E-99")]
+    [InlineData(5, 1, CobolRounding.NearestAwayFromZero, "+1.00E-99")]     // the tie, away from zero
+    [InlineData(5, 1, CobolRounding.NearestTowardZero, null)]
+    [InlineData(5, 1, CobolRounding.NearestEven, null)]                    // zero is the even one
+    [InlineData(4, 1, CobolRounding.NearestAwayFromZero, null)]
+    [InlineData(1, 9, CobolRounding.AwayFromZero, "+1.00E-99")]
+    [InlineData(1, 9, CobolRounding.TowardGreater, "+1.00E-99")]
+    [InlineData(-1, 9, CobolRounding.TowardGreater, null)]
+    [InlineData(9, 1, CobolRounding.Truncation, null)]
+    public void TryFormatFloat_BelowTheSmallestValueTheModeChooses(int significand, int scale, CobolRounding mode, string? stored)
+    {
+        var value = new CobolDec(significand, -99 - scale);
+        Assert.Equal(stored is not null, CobolEdit.TryFormatFloat(value, Mask, out _, mode, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.True(CobolEdit.TryFormatFloat(value, Mask, out string image, mode, underflowIsSizeError: false, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.Equal(stored ?? "+0.00E+00", image);
     }
 
     /// <summary>A MOVE (TRUNCATION) never rounds — the MOVE disposition is the one that was always right.</summary>
@@ -58,8 +79,8 @@ public sealed class CobolEditFloatRoundingTests
     [Fact]
     public void Prohibited_IsASizeErrorOnlyWhenInexact()
     {
-        Assert.False(CobolEdit.TryFormatFloat(1234, 3, Mask, out _, CobolRounding.Prohibited));
-        Assert.True(CobolEdit.TryFormatFloat(1230, 3, Mask, out string exact, CobolRounding.Prohibited));
+        Assert.False(CobolEdit.TryFormatFloat(1234, 3, Mask, out _, CobolRounding.Prohibited, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.True(CobolEdit.TryFormatFloat(1230, 3, Mask, out string exact, CobolRounding.Prohibited, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
         Assert.Equal("+1.23E+00", exact);
         Assert.True(Assert.Throws<CobolSizeError>(
             () => CobolEdit.FormatFloatStore(1234, 3, Mask, CobolRounding.Prohibited)).IsProhibitedInexact);
@@ -72,8 +93,8 @@ public sealed class CobolEditFloatRoundingTests
     public void ACarryPastTheExponentCapacity_IsASizeErrorAfterRounding()
     {
         const string OneDigitExponent = "+9.99E+9";
-        Assert.False(CobolEdit.TryFormatFloat(9995000000, 0, OneDigitExponent, out _, CobolRounding.NearestAwayFromZero));
-        Assert.True(CobolEdit.TryFormatFloat(9995000000, 0, OneDigitExponent, out string image, CobolRounding.Truncation));
+        Assert.False(CobolEdit.TryFormatFloat(9995000000, 0, OneDigitExponent, out _, CobolRounding.NearestAwayFromZero, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.True(CobolEdit.TryFormatFloat(9995000000, 0, OneDigitExponent, out string image, CobolRounding.Truncation, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
         Assert.Equal("+9.99E+9", image);
     }
 
@@ -82,9 +103,9 @@ public sealed class CobolEditFloatRoundingTests
     [Fact]
     public void TheDecAndDoubleSendersRoundLikeTheScaledOne()
     {
-        Assert.True(CobolEdit.TryFormatFloat(new CobolDec(1235, -3), Mask, out string d, CobolRounding.NearestAwayFromZero));
+        Assert.True(CobolEdit.TryFormatFloat(new CobolDec(1235, -3), Mask, out string d, CobolRounding.NearestAwayFromZero, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
         Assert.Equal("+1.24E+00", d);
-        Assert.True(CobolEdit.TryFormatFloat(1.235, Mask, out string r, CobolRounding.NearestAwayFromZero));
+        Assert.True(CobolEdit.TryFormatFloat(1.235, Mask, out string r, CobolRounding.NearestAwayFromZero, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
         Assert.Equal("+1.24E+00", r);
     }
 }

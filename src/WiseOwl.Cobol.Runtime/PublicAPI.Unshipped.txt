@@ -1721,8 +1721,8 @@ static WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.operator !=(WiseOwl.Cobol.
 static WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.operator ==(WiseOwl.Cobol.Runtime.ExternalRecordDescriptor? left, WiseOwl.Cobol.Runtime.ExternalRecordDescriptor? right) -> bool
 static WiseOwl.Cobol.Runtime.ExternalizedNames.FormInEdition(string? value, int dialectLevel) -> string!
 static WiseOwl.Cobol.Runtime.FloatResultant.FromExact(WiseOwl.Cobol.Runtime.CobolExact v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double
-static WiseOwl.Cobol.Runtime.FloatResultant.FromExactOrRaise(WiseOwl.Cobol.Runtime.CobolExact v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double
-static WiseOwl.Cobol.Runtime.FloatResultant.TryFromExact(WiseOwl.Cobol.Runtime.CobolExact v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, out double landed) -> bool
+static WiseOwl.Cobol.Runtime.FloatResultant.FromExactOrRaise(WiseOwl.Cobol.Runtime.CobolExact v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError) -> double
+static WiseOwl.Cobol.Runtime.FloatResultant.TryFromExact(WiseOwl.Cobol.Runtime.CobolExact v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError, out double landed) -> bool
 static WiseOwl.Cobol.Runtime.FunctionValueField.Max(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.FunctionValueField> arguments) -> WiseOwl.Cobol.Runtime.FunctionValueField
 static WiseOwl.Cobol.Runtime.FunctionValueField.Median(WiseOwl.Cobol.Runtime.CobolRounding mode, params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.FunctionValueField> arguments) -> WiseOwl.Cobol.Runtime.FunctionValueField
 static WiseOwl.Cobol.Runtime.FunctionValueField.MedianStandard(WiseOwl.Cobol.Runtime.CobolRounding mode, params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.FunctionValueField> arguments) -> WiseOwl.Cobol.Runtime.FunctionValueField
@@ -2001,6 +2001,19 @@ WiseOwl.Cobol.Runtime.DialectBehavior.MoveToBooleanContentUnchecked = 92 -> Wise
 WiseOwl.Cobol.Runtime.LocaleCollation.LocaleCollation(string? localeTag, string? incompatibleRule, string? missingRule) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolArgAdapt.LandForFormal<T>(WiseOwl.Cobol.Runtime.CobolArg arg, WiseOwl.Cobol.Runtime.NumProfile formal, int formalScale, bool checking) -> WiseOwl.Cobol.Runtime.CobolArg
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(WiseOwl.Cobol.Runtime.CobolDec value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(System.Int128 value, int valueScale, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(double value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloatU(System.UInt128 value, int valueScale, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero = false, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.FromDecOrRaise(WiseOwl.Cobol.Runtime.CobolDec v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double
+*REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.FromRealOrRaise(double v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double
+*REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.FromScaledOrRaise(System.Int128 unscaled, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double
+*REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.FromUnsignedScaledOrRaise(System.UInt128 unscaled, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double
+*REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.TryFromDec(WiseOwl.Cobol.Runtime.CobolDec v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, out double landed) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.TryFromReal(double v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, out double landed) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.TryFromScaled(System.Int128 unscaled, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, out double landed) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.TryFromUnsignedScaled(System.UInt128 unscaled, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, out double landed) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events, int dialectLevel) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3, int dialectLevel) -> bool
 virtual WiseOwl.Cobol.Runtime.CobolObject.__Edition.get -> int
@@ -2010,3 +2023,21 @@ WiseOwl.Cobol.Runtime.IBaseInterface
 WiseOwl.Cobol.Runtime.IBaseInterface.__FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.ConformanceClauses.InterfaceConformance.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.InterfaceStrongTypeRule.get -> string!
+static WiseOwl.Cobol.Runtime.CobolArgAdapt.LandForFormal<T>(WiseOwl.Cobol.Runtime.CobolArg arg, WiseOwl.Cobol.Runtime.NumProfile formal, int formalScale, bool checking, bool underflowIsSizeError) -> WiseOwl.Cobol.Runtime.CobolArg
+static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(WiseOwl.Cobol.Runtime.CobolDec value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> bool
+static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(System.Int128 value, int valueScale, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> bool
+static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloat(double value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> bool
+static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloatU(System.UInt128 value, int valueScale, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> bool
+static WiseOwl.Cobol.Runtime.FloatResultant.FromDecOrRaise(WiseOwl.Cobol.Runtime.CobolDec v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError) -> double
+static WiseOwl.Cobol.Runtime.FloatResultant.FromRealOrRaise(double v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError) -> double
+static WiseOwl.Cobol.Runtime.FloatResultant.FromScaledOrRaise(System.Int128 unscaled, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError) -> double
+static WiseOwl.Cobol.Runtime.FloatResultant.FromUnsignedScaledOrRaise(System.UInt128 unscaled, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError) -> double
+static WiseOwl.Cobol.Runtime.FloatResultant.TryFromDec(WiseOwl.Cobol.Runtime.CobolDec v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError, out double landed) -> bool
+static WiseOwl.Cobol.Runtime.FloatResultant.TryFromReal(double v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError, out double landed) -> bool
+static WiseOwl.Cobol.Runtime.FloatResultant.TryFromScaled(System.Int128 unscaled, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError, out double landed) -> bool
+static WiseOwl.Cobol.Runtime.FloatResultant.TryFromUnsignedScaled(System.UInt128 unscaled, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError, out double landed) -> bool
+static readonly WiseOwl.Cobol.Runtime.CarrierLanding<T>.UnderflowChecked -> WiseOwl.Cobol.Runtime.CarrierLanding<T>!
+static WiseOwl.Cobol.Runtime.CobolEdit.RoundWithinSdidi(WiseOwl.Cobol.Runtime.CobolDec value, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null) -> WiseOwl.Cobol.Runtime.CobolDec
+WiseOwl.Cobol.Runtime.DialectBehavior.FloatUnderflowIsSizeError = 93 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.FloatUnderflowNeedsSizeErrorPhrase = 94 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.RoundedResultMayExceedSdidi = 95 -> WiseOwl.Cobol.Runtime.DialectBehavior
