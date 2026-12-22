@@ -108,10 +108,10 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// every verb that uses one sender in more than one place.</summary>
     internal SendingValueTemp SendingValue => _sendingValue ??= new SendingValueTemp(Ctx);
 
-    private ArgumentOrder? _argumentOrder;
+    private OperandOrder? _operandOrder;
     /// <summary>The ONE §2023:8.4.3.2.4 GR2 left-to-right argument order — shared by the intrinsic
     /// call and the user-defined activation.</summary>
-    internal ArgumentOrder ArgOrder => _argumentOrder ??= new ArgumentOrder(Ctx, SendingValue, Window);
+    internal OperandOrder OperandOrder => _operandOrder ??= new OperandOrder(Ctx, SendingValue, Window);
 
     private ConditionBinder? _conditionBinder;
     internal ConditionBinder Cond => _conditionBinder ??= new ConditionBinder(Ctx, this);
@@ -227,8 +227,8 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
 
     /// <summary>The view of a qualified data item written as one chain (<c>A OF G AS C</c>, §2023:8.4.3.1.4 GR1a before c)),
     /// bound by the OO binder like every object view.</summary>
-    Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written) =>
-        Oo.OoApplyObjectView(subject, view, written);
+    Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written, int subjectProperties) =>
+        Oo.OoApplyObjectView(subject, view, written, subjectProperties);
 
     /// <summary>The signature probe of the binder that owns each activation.</summary>
     DataItem? IStatementSite.ProbeActivationResult(Antlr4.Runtime.ParserRuleContext activation) => activation switch

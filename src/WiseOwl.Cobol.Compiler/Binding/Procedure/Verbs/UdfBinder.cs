@@ -27,7 +27,7 @@ using Core = CobolParserCore;
 /// Argument evaluation order (§2023:8.4.3.2.4 GR2 — left to right, nested function-identifiers allowed): a nested
 /// call registers while its consumer's arguments bind, so it precedes the consumer in the sequence, and an
 /// EARLIER argument that only reads state is stored into an intermediate result item before a later argument's
-/// activation can change it (<see cref="ArgumentOrder"/>). A hoist is EXACT only where the reference is unconditionally
+/// activation can change it (<see cref="OperandOrder"/>). A hoist is EXACT only where the reference is unconditionally
 /// evaluated exactly once per statement execution; every conditionally- or repeatedly-evaluated CONDITION
 /// window (a PERFORM UNTIL/VARYING UNTIL condition, a SEARCH WHEN, an EVALUATE object term, a non-first
 /// AND/OR operand) instead drains its suffix into a per-evaluation <see cref="BoundUdfEvaluated"/> wrapper
@@ -176,8 +176,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.4.3.2.3 SR9 below where the formal is known.
         // ⛔ §2023:8.4.3.2.4 GR2 — the arguments evaluate "individually in the order specified in the list of arguments, from
         // left to right": the window records each operand and the pre-ops it registered, and Freeze below stores an
-        // earlier argument's value before a later argument's activation can change it (ArgumentOrder).
-        using var order = host.ArgOrder.Open();
+        // earlier argument's value before a later argument's activation can change it (OperandOrder).
+        using var order = host.OperandOrder.Open();
         var operands = new List<BoundOperand?>();
         foreach (var a in argCtxs)
             operands.Add(a.OMITTED() is not null ? null : host.Intrinsic.BindArgOperand(a, activationArgument: true));

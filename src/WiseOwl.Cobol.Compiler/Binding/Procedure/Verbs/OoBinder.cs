@@ -1108,13 +1108,26 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (!ParameterConformance.ArgumentCountConforms(formals, argCtxs.Count, f => f.Optional))
             Unmatched($"the invocation has {argCtxs.Count} argument(s) and the method {formals.Count} formal parameter(s), of which "
                 + "only trailing OPTIONAL ones may be omitted (ISO §2023:9.3.6 match rule 1)");
+        // §2023:14.9.23.4 GR7a: identifier-1 and the arguments "are evaluated … at the beginning of the execution of the INVOKE statement", left to
+        // right (§2023:14.6.4 GR7): one that crosses by value is held against a later one's activation.
+        var order = host.OperandOrder.Operands();
+        if (receiver is not null) order.Item(() => receiver);
         var args = new List<BoundInvokeArg>(formals.Count);
         for (int i = 0; i < argCtxs.Count; i++)
         {
+            var before = host.Window.Mark;
             if (OoBindInvocationArg(argCtxs[i], formals[i], m.DisplayName, site.Verb, invokedWith) is not { } a)
                 return BoundRejected.Reported(ctx.Edition);
             args.Add(a);
+            int at = i;
+            order.Bound(before, a.WriteBack ? null : h => args[at] = a with
+            {
+                Source = a.Source is { } source ? h.Item(source) : null,
+                ContentExpr = a.ContentExpr is { } expr ? h.Expr(expr) : null,
+                ContentBool = a.ContentBool is { } boolean ? h.Boolean(boolean) : null,
+            });
         }
+        order.Settle();
         // The trailing omitted arguments (§2023:14.9.23.4 GR9 — "or a trailing argument is omitted"): each takes its
         // positional slot explicitly, so the emitter renders one argument pair per formal and never infers arity.
         for (int i = argCtxs.Count; i < formals.Count; i++)
@@ -1159,7 +1172,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
                 return new BoundUnsupported($"the inline method invocation of \"{m.DisplayName}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
-            return Identified(new BoundInvoke(form, null, receiver, m.ClrName, tempPlace, args, m.Binding!.Returning,
+            return Identified(new BoundInvoke(form, null, order.Of(receiver), m.ClrName, tempPlace, args, m.Binding!.Returning,
                 m.ProfileOwnerClrName, m) { InvocationNoMatch = invocationNoMatch });
         }
         if (retRef is not null && m.Binding!.Returning is null)
@@ -1206,7 +1219,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 && ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocation(m.Binding!.Returning!, m.Name)) is { } via)
                 returningVia = via;
         }
-        return Identified(new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m)
+        return Identified(new BoundInvoke(form, null, order.Of(receiver), m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m)
             { InvocationNoMatch = invocationNoMatch, ReturningVia = returningVia });
     }
 
@@ -1875,6 +1888,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         System.Diagnostics.Debug.Assert(!site.ReturningImplicit,
             "a universal receiver reached the inline-invocation path past the §2023:8.4.3.4.3 SR2 screen");
         var argCtxs = site.Args;
+        var order = host.OperandOrder.Operands();   // identifier-1 and identifier-2 before the arguments (§2023:14.9.23.4 GR7a; §2023:14.6.4 GR7)
+        order.Item(() => receiver);
+        order.Item(() => methodSource);
         var args = new List<BoundUniversalArg>(argCtxs.Count);
         foreach (var a in argCtxs)
         {
@@ -1923,7 +1939,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + "is implicitly BY REFERENCE)");
             }
             // The receiving chokepoint reports every null it returns (a second diagnostic here only repeated it).
-            if (host.Expr.ResolveReceiving(dref) is not { } p)
+            if (order.Receiving(() => host.Expr.ResolveReceiving(dref)) is not { } p)
                 return BoundRejected.Reported(ctx.Edition);
             // SR9 and SR12 over identifier-3 — with no GR6 a) 2. fallback here (SR6), a special register or a
             // compiler temporary is refused rather than passed BY CONTENT.
@@ -1968,7 +1984,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         // GR2a/§2023:8.3.2.2: the selector is a user-defined word — normalize the LITERAL at bind time through the SAME
         // mapping the identifier-2 value takes at run time and every case label is built from (OoMethodSymbol.DispatchKey).
-        return Identified(new BoundInvokeUniversal(receiver, methodLiteral is null ? null : WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(methodLiteral), methodSource,
+        return Identified(new BoundInvokeUniversal(order.Of(receiver), methodLiteral is null ? null : WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(methodLiteral), order.Of(methodSource),
             args, retPlace, retDesc));
     }
 

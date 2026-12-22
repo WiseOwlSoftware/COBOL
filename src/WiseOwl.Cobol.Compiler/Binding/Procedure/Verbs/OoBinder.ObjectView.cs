@@ -35,6 +35,7 @@ internal sealed partial class OoBinder
     internal BoundExpr OoBindObjectView(Core.ObjectViewContext ov)
     {
         // The INTRODUCTION gate fires on RECOGNITION in the VersionConformancePass parse arm (VisitObjectView).
+        var beforeSubject = host.Window.Mark;
         var term = ov.objectReferenceTerm();
         string written = WrittenSource.Of(term);
         if (term.selfAndSuper() is { } viewSelf && UnreservedPredefinedObjectRefusal(viewSelf) is { } unreserved)
@@ -78,6 +79,7 @@ internal sealed partial class OoBinder
             source = place;
         }
 
+        host.Window.PlacePropertyGetsAtArgument(beforeSubject);   // identifier-1's own value is taken before the view of it
         return OoApplyViewPhrases(source, written, ov);
     }
 
@@ -107,8 +109,9 @@ internal sealed partial class OoBinder
     /// <summary>The resolver's view edge (<see cref="IStatementSite.ApplyObjectView"/>): the object-view of a qualified data
     /// item written as one chain, <c>A OF G AS C</c> (§2023:8.4.3.1.4 GR1a before c)), over the item already resolved.
     /// §2023:8.4.3.5.3 SR1 asks identifier-1's class here as it does for every other subject. <paramref name="subjectWritten"/>
-    /// is identifier-1 as written, which a refusal names. Null having reported.</summary>
-    internal Place? OoApplyObjectView(Place subject, Core.ObjectViewContext ov, Core.DataReferenceContext subjectWritten)
+    /// is identifier-1 as written, which a refusal names; <paramref name="subjectProperties"/> is the property-op mark from before it was resolved. Null having
+    /// reported.</summary>
+    internal Place? OoApplyObjectView(Place subject, Core.ObjectViewContext ov, Core.DataReferenceContext subjectWritten, int subjectProperties)
     {
         string written = WrittenSource.Of(subjectWritten);
         if (subject.Item.Pic is not { Category: PicCategory.ObjectReference })
@@ -116,6 +119,7 @@ internal sealed partial class OoBinder
             _ = RefuseViewSubject(written, "identifier-1 is not of class object (it is not an object reference)");
             return null;
         }
+        ctx.Data.Procedure.PendingPreOps.AddRange(OoDrainPropertyGets(subjectProperties));   // a subscript's property, before the view
         return OoApplyViewPhrases(subject, written, ov) is BoundNumRef { Place: var viewed } ? viewed : null;
     }
 

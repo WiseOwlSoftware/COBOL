@@ -270,11 +270,21 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
 
         // The FROM phrase is an implicit MOVE and is BOUND as one (§2023:14.9.51.4 GR5a; §2023:14.9.51.3 SR6),
         // so it carries the MOVE statement's syntax rules and the storage facts codegen needs.
-        var advancing = BindAdvancing(adv);
-        // The file's positioning is a property of the PROGRAM (any WRITE of it names ADVANCING), not of the history of the run.
-        if (advancing is not null) file.WrittenWithAdvancing = true;
+        // It is executed before the WRITE without the phrase of GR5 b), so an activation the ADVANCING operand makes follows
+        // it: the MOVE then goes to the pre-ops, ahead of the activation (§2023:14.6.4 GR7).
         var fromMove = bindFrom();
         ScreenFormatFromOperand(file, fromMove, "WRITE");
+        var beforeAdvancing = host.Window.Mark;
+        var advancing = BindAdvancing(adv);
+        host.Window.PlacePropertyGetsAtArgument(beforeAdvancing);
+        var pending = ctx.Data.Procedure.PendingPreOps;
+        if (fromMove is not null && pending.AnyAfter(beforeAdvancing.PreOps))
+        {
+            pending.InsertAt(beforeAdvancing.PreOps, [fromMove]);
+            fromMove = null;
+        }
+        // The file's positioning is a property of the PROGRAM (any WRITE of it names ADVANCING), not of the history of the run.
+        if (advancing is not null) file.WrittenWithAdvancing = true;
         int? writeEntry = NameFormatEntry(file, record, "WRITE");
         return new BoundWrite(file, record, fromMove,
             advancing, UnsupportedOrg(file, "WRITE"), atEop, notAtEop)

@@ -896,7 +896,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   activation is a statement-scoped PRE-op, hoisted ahead of the statement that reads its result, so an earlier argument
   that merely reads state (an identifier, an arithmetic expression, an intrinsic result, a subscripted item) is not
   rendered AFTER a later argument's activation has changed it. ONE mechanism orders both function kinds:
-  `ArgumentOrder.Window` is opened around an argument list by `IntrinsicBinder.BindIntrinsicCore` (the one point every
+  `OperandOrder.Window` is opened around an argument list by `IntrinsicBinder.BindIntrinsicCore` (the one point every
   intrinsic result passes) and by `UdfBinder.UdfActivate`, `IntrinsicBinder.BindArgOperand` records each operand with
   the pending pre-op range it registered, and when a LATER argument registered pre-ops every earlier argument whose
   value is read at the activation is stored into the §2023:14.9.25.4 GR1 intermediate result item
@@ -904,7 +904,8 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   and a BY REFERENCE identifier of a user function (§2023:8.4.3.2.4 GR6a: values are "made available … at the time control is
   transferred") are not frozen. A table(ALL) argument (§2023:15.3 AR14 is an argument of the list too: it is recorded where
   `IntrinsicBinder.TryBindAllArgument` builds it and held as a table of its elements (`SendingValueTemp.MaterializeTableAll`,
-  `BoundHoldTableAll`; INTRINSICS_DESIGN.md).
+  `BoundHoldTableAll`; INTRINSICS_DESIGN.md). The operands of a statement are ordered by the same class (`OperandOrder.Sequence`,
+  DESIGN-binder-bound-tree.md §3.10).
 - Argument/parameter count mismatch → EC-PROGRAM-ARG-MISMATCH (when checking enabled) or diagnostic; a missing parameter behaves as omitted.
 - **Argument DESCRIPTION conformance is ONE rule set, written once, for CALL, the function-identifier and INVOKE
   (§2023:14.9.4.3 SR25 / §2023:8.4.3.2.3 SR13 → §2023:14.8.2).** Wherever the activated

@@ -51,7 +51,7 @@ SMALLER SURFACES (one approach each, dependency named): figurative constants mod
 
 **⛔ THE TYPE COLUMN IS A RULE, NOT A SCALAR — and this decision was silently false for a year.** Twenty §15 functions do not have a constant type: their own §15.x.1 clause carries a table whose left column is an ARGUMENT property and whose right column is the function type ("The type of this function depends on the type of argument-1 as follows"). A scalar column cannot express that, so each such function needed a hand-written exception in the binder — and only five ever got one, in **two separate name lists** (CA25's `RuntimeMethod is "UpperCase" or "LowerCase" or "Reverse"`, V54's `Name is "MAX" or "MIN"`). The other ten stayed mislabelled, every one a silent under-rejection: a national result labelled alphanumeric passes the §2023:14.9.25.3 Table-16 MOVE guard instead of being rejected by it. **Three mechanisms decided one property, so "the single source of result-category truth" named a file that was not one.**
 
-The row now carries `IntrinsicResultRule` — seven spec-derived shapes covering all twenty functions (`FollowsArgument1` alone covers ten) — and `IntrinsicResultType.Resolve` is the ONE reader, called from the generic bind path **and from every bespoke one**, and its answer is stored on the node (`BoundIntrinsicCall.ResultType`, asked once when the call is built from its arguments as written) — every later reader reads the node, because `ArgumentOrder.Window.Settle` swaps a frozen argument for its compiler temporary (§2023:8.4.3.2.4 GR2) and a type re-resolved from the swapped arguments differed from the call as written. That last clause is load-bearing: TRIM and SUBSTITUTE parse phrase keywords and build their own bound node, so a correct catalog row left them wrong until their construction sites read the rule too — the two-arm dispatch in its silent form, with the fix present and every test green.
+The row now carries `IntrinsicResultRule` — seven spec-derived shapes covering all twenty functions (`FollowsArgument1` alone covers ten) — and `IntrinsicResultType.Resolve` is the ONE reader, called from the generic bind path **and from every bespoke one**, and its answer is stored on the node (`BoundIntrinsicCall.ResultType`, asked once when the call is built from its arguments as written) — every later reader reads the node, because `OperandOrder.Window.Settle` swaps a frozen argument for its compiler temporary (§2023:8.4.3.2.4 GR2) and a type re-resolved from the swapped arguments differed from the call as written. That last clause is load-bearing: TRIM and SUBSTITUTE parse phrase keywords and build their own bound node, so a correct catalog row left them wrong until their construction sites read the rule too — the two-arm dispatch in its silent form, with the fix present and every test green.
 
 **The resolved type is also the function's §2023:14.9.25.3 Table-16 ROW as a MOVE sender (kb/Work PB73, adjudicated).** §2023:15.2 GR5 gives an INTEGER function "no digits to the right of the decimal point" and item 4 gives a NUMERIC function only "an operational sign"; §2023:8.4.3.2.3 SR11 says a numeric function is never an integer operand "even though a particular reference … might yield an integer value". So `MoveBinder` builds the intrinsic sender's `Table16Operand` with `IsNonInteger = ResultCategory is Numeric && !IntrinsicResultType.IsIntegerOperand(call)` — the ONE integer classifier, resolved per call, so `MAX(3 -14 8)` is the Integer row and `MAX(1.5 2)` the Noninteger one — and Table 16 refuses a NUMERIC function into an alphanumeric / national / boolean / alphabetic receiver (COBOL0819) exactly as it refuses a noninteger literal or item. `--permissive` keeps the earlier admission with a warning (the CONFORMANCE.md item-92 text form). Before this the computed-sender arm carried `IsNonInteger: false` for every function, an under-rejection.
 
@@ -287,7 +287,7 @@ The keyword-omitted reference form (D2 — no grammar alternative of its own) pa
 `UdfBinder.UdfBindCall` binds its arguments through the same `BindArgOperand` — ONE argument pipeline; the former
 hand-rolled per-segment recursive-descent parser is deleted. That pipeline is also where §2023:8.4.3.2.4 GR2's LEFT-TO-RIGHT
 argument order is settled for every function: `BindArgOperand` records each bound operand into the
-`ArgumentOrder` window `BindIntrinsicCore` opened, and `Settle` stores an earlier argument into an intermediate result
+`OperandOrder` window `BindIntrinsicCore` opened, and `Settle` stores an earlier argument into an intermediate result
 item when a later argument's user-function activation would otherwise be evaluated first (see
 INTERPROGRAM_DESIGN.md).
 
@@ -640,14 +640,14 @@ result keeps the shortest round-trip image (`CobolFloat.Display`), as a floating
 reads the call at `ReceiverContext.None`, so the text never depends on a receiver.
 
 **A HELD argument is described as the unheld one is.** §2023:8.4.3.2.4 GR2 orders the arguments' evaluation and nothing else, so
-`ArgumentOrder.Window.Settle` holds each earlier argument of an intrinsic call that a later argument's user-defined activation could
+`OperandOrder.Window.Settle` holds each earlier argument of an intrinsic call that a later argument's user-defined activation could
 change, and the held call must answer, for DISPLAY, `LENGTH` and `BYTE-LENGTH`, what the unheld one answers. Two shapes carried a description a
 numeric intermediate result item does not: (1) an argument that is an arithmetic expression or a `Value`-form function is held in a
 `FunctionValueSeparator`-flagged temporary, and `FunctionDeviceText.Field` describes THAT temporary by its value (`ValueField`), as it
 describes the argument it replaced, never by the temporary's own digits (`LENGTH (MAX (A * B, UDF (A)))` was 8 where `LENGTH (MAX (A * B, 3))` was 4);
 (2) a nested function whose returned value copies an argument's item (`FunctionDeviceForm.Argument`: ABS, MAX, MIN, MEDIAN, MEAN)
 cannot be held as a value, because the copy's description is chosen at run time by which argument it
-copies, so `ArgumentOrder.Hold` holds the nested call's own arguments (recursively) at the nested argument's place and the call is read
+copies, so `OperandOrder.Hold` holds the nested call's own arguments (recursively) at the nested argument's place and the call is read
 over them (`ReadsArgumentDescriptions` names every `FunctionDeviceForm`, so a new form must say which kind it is). DATE-OF-INTEGER and
 DAY-OF-INTEGER (`FixedDigits`) are described by digits no argument decides, so they ARE held as a value, at their place (a fatal
 EC-ARGUMENT-FUNCTION of an earlier argument is raised before a later activation, GR2), and the held temporary carries the digits
@@ -658,14 +658,14 @@ conformance golden `pb4124_held_function_argument_keeps_description` over six me
 
 **A table(ALL) argument is an argument of the list, and has a held form.** §2023:15.3 AR14 makes `T (ALL)` "as if each table element
 associated with that subscript position were specified", each evaluated at its place in the list (§2023:8.4.3.2.4 GR2). The operand is not
-enumerated where the call renders but is a recorded operand of the `ArgumentOrder` window, so `MAX (T (ALL), UDF (X))` read T AFTER the
+enumerated where the call renders but is a recorded operand of the `OperandOrder` window, so `MAX (T (ALL), UDF (X))` read T AFTER the
 activation and a nested call naming the ALL could not be held (`LENGTH (MAX (MAX (T (ALL), 1), UDF (X)))` answered 4 where the unheld form
 answered 8). `IntrinsicBinder.TryBindAllArgument` now records the operand it builds, and when a later argument registered pre-ops
-`ArgumentOrder.StoreAt` holds it with `SendingValueTemp.MaterializeTableAll`: a PRE-op `BoundHoldTableAll` copies the elements the
+`OperandOrder.StoreAt` holds it with `SendingValueTemp.MaterializeTableAll`: a PRE-op `BoundHoldTableAll` copies the elements the
 enumeration yields, in §2023:15.3's order and by the ordinary identity MOVE, into a compiler-temporary TABLE of the element's own description
 (`CompilerTemps.CreateTable`), and the call's operand becomes a `TableAllPlace` over that table. Everything downstream is therefore
 what it was for the source table: the lane an element is read in (`AllArgs<CobolDec>`, `<double>`, `<string>`, the Int128 alignment), the
-description `FunctionDeviceText.Field` gives a selecting function's result, and the `ArgumentOrder.Hold` recursion into a nested selecting
+description `FunctionDeviceText.Field` gives a selecting function's result, and the `OperandOrder.Hold` recursion into a nested selecting
 call. The held table is ONE flat level in enumeration order whatever the number of ALL levels: a fixed table when every range is fixed
 (`TableAllPlace.StaticCount` elements); a fixed table at the product of the levels' maxima, with the counted number of elements in a numeric
 temporary the held enumeration ranges over (`AllCount.Odo`, minimum 0), when a level is OCCURS DEPENDING (it never allocates more than the
@@ -1092,7 +1092,7 @@ bound are `Binding/ArgumentPolynomial.cs` (`Polynomial`, `PolynomialAtom`, `Exac
    FORMATTED-CURRENT-DATE, WHEN-COMPILED and the EXCEPTION- family; `ArgumentsOrCurrentYear`: DATE-TO-YYYYMMDD, DAY-TO-YYYYDDD and
    YEAR-TO-YYYY written without argument-3, whose default is FUNCTION NUMVAL (FUNCTION CURRENT-DATE (1:4)), §2023:15.100.3 AR5), every catalogued function has a source, and a call whose arguments hold an impure call is impure too. Within one
    evaluation two reads of one place read one value: a user-defined function's activation runs before the statement (or before each
-   evaluation of its window), and an earlier argument it could change is held in a temporary of its own (`ArgumentOrder`), a different
+   evaluation of its window), and an earlier argument it could change is held in a temporary of its own (`OperandOrder`), a different
    place; a user function's result is a temporary of its own at every reference.
 2. **The polynomial.** `+`, `-` and unary `-` add, subtract and negate; `*` multiplies; a quotient by a nonzero literal c is the product by
    `1/c`; a power to a non-negative integer literal n (n <= 64) is the n-th power. A quotient by an item, a function or an expression is

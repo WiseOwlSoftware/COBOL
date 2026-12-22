@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ISO §2023:15.59.1's result-type table keys the type of <c>FUNCTION MAX</c> on its arguments ("All
 /// arguments integer" is Integer, "Numeric (some arguments may be integer)" is Numeric), and §2023:8.4.3.2.4 GR2 only
 /// orders their evaluation. A later argument that activates a user-defined function makes the binder hold each
-/// earlier argument in a compiler temporary (<c>ArgumentOrder.Window.Settle</c>), and an arithmetic expression held in
+/// earlier argument in a compiler temporary (<c>OperandOrder.Window.Settle</c>), and an arithmetic expression held in
 /// a scale-0 temporary is an integer DATA ITEM where the expression it replaced was not — so a type re-read from the
 /// settled arguments made <c>FUNCTION MAX (A * B, 5)</c> and <c>FUNCTION MAX (A * B, FUNCTION F (A))</c> two different
 /// types, and an integer-only position (§2023:14.9.28.3 SR2, §2023:8.4.3.2.3 SR11) accepted the second and refused the first.

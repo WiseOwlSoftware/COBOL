@@ -81,12 +81,13 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         {
             // A fully-stated relation establishes the subject + operator for any following abbreviated relation in the
             // sequence (ISO §2023:8.8.4.12.4 GR1 — "the last preceding stated subject … and the last stated operator").
-            BoundOperand subject = ComparisonOperand(operands[0]);
+            var order = host.OperandOrder.Operands();   // §2023:14.6.4 GR7: the relation's operands are evaluated left to right
+            BoundOperand subject = order.Operand(() => ComparisonOperand(operands[0]));
             RelationalOperator op = RelationalOperators.Of(opCtx);
             carry.Subject = subject;
             carry.SubjectNode = operands[0].valueOperand();
             carry.Op = op;
-            BoundOperand right = ComparisonOperand(operands[1]);
+            BoundOperand right = order.Operand(() => ComparisonOperand(operands[1]));
             // §2023:8.8.4.12.3 SR1 is decided HERE, on the relation's operand class, where the carry is seeded.
             carry.BooleanRelation = BooleanExpressionBinder.IsBooleanClassOperand(subject) || BooleanExpressionBinder.IsBooleanClassOperand(right);
             // ⛔ THE OBJECT-REFERENCE (§2023:8.8.4.2.2 Format 3 / §2023:8.8.4.2.3 SR5) AND DATA-POINTER (§2023:8.8.4.2.16) BANDS ARE NOT
@@ -99,7 +100,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             // `EVALUATE P WHEN X` — the second of which would reach the BACKEND and fail as a raw C# CS1503.
             // SEARCH WHEN, PERFORM UNTIL and the abbreviated-relation path are screened by the same checkpoint. The class-boolean band
             // (COBOL5995) is the checkpoint's too, for a boolean-expression relation as for this one.
-            return WrittenRelational(subject, op, right);
+            return WrittenRelational(HeldBefore(order, subject), op, right);
         }
 
         // A bare single operand — resolve as a sole-operand condition (88 / switch / simple-boolean / abbreviated).
@@ -165,6 +166,16 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"strongly-typed group comparison over {unbuilt}");
         }
         return new BoundRelational(left, op, right);
+    }
+
+    /// <summary>The first operand of a relation whose operands <paramref name="order"/> took, held where the second one's activation would
+    /// overtake it (<see cref="OperandOrder.Sequence"/>). The §2023:8.8.4.2 operand rules read through the held item to the operand
+    /// written (<see cref="Written"/>).</summary>
+    internal BoundOperand HeldBefore(OperandOrder.Sequence order, BoundOperand first)
+    {
+        var held = order.Of(first);
+        if (!ReferenceEquals(held, first)) RecordIntermediate(held, Written(first));
+        return held;
     }
 
     /// <summary>The OTHER comparison node's construction, through the SAME checkpoint. An EVALUATE

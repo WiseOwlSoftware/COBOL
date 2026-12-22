@@ -38,9 +38,11 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         var delims = new BoundOperand?[n];
         var bySize = new bool[n];
         var hasPhrase = new bool[n];
+        var order = host.OperandOrder.Operands();   // each sending operand and its delimiter, as written (§2023:14.6.4 GR7)
         for (int i = 0; i < n; i++)
         {
-            values[i] = StrUnstrOperand(phrases[i].strUnstrOperand(), "STRING sending operand");
+            int at = i;
+            values[i] = order.Operand(() => StrUnstrOperand(phrases[at].strUnstrOperand(), "STRING sending operand"));
             if (BeginsWithAllWord(phrases[i].strUnstrOperand(), values[i]))   // SR2 — literal-1 shall not be a figurative beginning with the word ALL (a bare symbolic character is not)
                 values[i] = BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                     $"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}' is a figurative constant that "
@@ -60,7 +62,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             if (phrases[i].delimitedByPhrase() is not { } dp) continue;
             hasPhrase[i] = true;
             if (dp.SIZE() is not null) { bySize[i] = true; continue; }
-            var d = StrUnstrOperand(dp.strUnstrOperand(), "STRING delimiter");
+            var d = order.Operand(() => StrUnstrOperand(dp.strUnstrOperand(), "STRING delimiter"));
             // SR2 — literal-2 shall not be an ALL figurative; the grammar's (ALL)? token is not in the ISO format.
             if (dp.ALL() is not null || BeginsWithAllWord(dp.strUnstrOperand(), d))
                 d = BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
@@ -102,7 +104,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // receiver-side rules live ONCE: §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER (an integer-data-item context) and SR3
         // refuses LINE-COUNTER, §2023:13.10.4 GR1 refuses a constant-name, §2023:8.4.3.6.3 SR1 refuses EXCEPTION-OBJECT. The
         // sending resolver these sites used knew none of them.
-        if (host.Expr.ResolveReceiving(st.stringIntoPhrase().receivingIdentifier()) is not { } into)
+        if (order.Receiving(() => host.Expr.ResolveReceiving(st.stringIntoPhrase().receivingIdentifier())) is not { } into)
             return new BoundUnsupported("STRING INTO operand");   // the chokepoint reported it — not a deferral
         string intoText = WrittenSource.Of(st.stringIntoPhrase().receivingIdentifier());
         // §2023:14.9.43.3 SR4–SR6, SR11 — bind-time rejections (each is refused at bind, not by a run-time loud stage on ILLEGAL
@@ -144,7 +146,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         Place? pointer = null;
         if (st.stringWithPointer()?.receivingIdentifier() is { } pd)
         {
-            if (host.Expr.ResolveReceiving(pd) is not { } pp)
+            if (order.Receiving(() => host.Expr.ResolveReceiving(pd)) is not { } pp)
                 return new BoundUnsupported("STRING POINTER operand");   // identifier-4 is a receiver — the chokepoint reported it
             if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.StringPointer, pp, WrittenSource.Of(pd)))
                 return BoundRejected.Reported(ctx.Edition);
@@ -160,12 +162,13 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         ctx.Data.Procedure.ClaimInterleavedReceiver(into, pointer);
         // ⛔ §2023:14.6.4 GR7 — every identifier of the statement is identified ONCE, in source order (each sending and its delimiter,
         // identifier-3, identifier-4), as the statement's first operation, so a subscript naming the receiver or the pointer keeps the
-        // value it had at the start. The identification point is a pre-op of the statement (BoundIdentify).
+        // value it had at the start. The identification point is a pre-op of the statement (BoundIdentify), after the activations of the
+        // operands; a sending operand a later one's activation would overtake is held before it (OperandOrder.Sequence).
         var identification = new OperandIdentification(ctx.Data);
         var identifiedSendings = sendings.Select(x => x with
         {
-            Value = identification.Identify(x.Value),
-            Delimiter = x.Delimiter is null ? null : identification.Identify(x.Delimiter),
+            Value = identification.Identify(order.Of(x.Value)),
+            Delimiter = identification.IdentifyOptional(order.Of(x.Delimiter)),
         }).ToList();
         var identifiedInto = identification.Identify(into);
         var identifiedPointer = identification.IdentifyOptional(pointer);
@@ -199,7 +202,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     {
         // DA4: the sender is an identifier, so it may be a function-identifier (§2023:14.9.48.2 + §2023:8.4.3.1.2 Format 1).
         string senderText = WrittenSource.Of(un.strUnstrSender());
-        var source = StrUnstrSender(un.strUnstrSender(), $"UNSTRING source '{senderText}'");
+        var order = host.OperandOrder.Operands();   // identifier-1 and the delimiters, as written (§2023:14.6.4 GR7)
+        var source = order.Operand(() => StrUnstrSender(un.strUnstrSender(), $"UNSTRING source '{senderText}'"));
         if (source is BoundOperandError) return new BoundUnsupported($"UNSTRING source '{senderText}'");
         // ⛔ identifier-1 IS AN IDENTIFIER, NOT A LITERAL SLOT. §2023:13.10.3 SR2 lets a constant-name stand
         // "anywhere that a format specifies a literal", and the UNSTRING format specifies identifier-1 only (SR8: "the
@@ -233,7 +237,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             foreach (var item in dp.unstringDelimiterItem())
             {
                 bool all = item.ALL() is not null;
-                var v = StrUnstrOperand(item.strUnstrOperand(), "UNSTRING delimiter");
+                var v = order.Operand(() => StrUnstrOperand(item.strUnstrOperand(), "UNSTRING delimiter"));
                 // SR1 — literal-1 and literal-2 shall be neither a figurative constant that begins with the word ALL
                 // nor a zero-length literal. `ALL ALL ","` and `ALL ALL SPACES` are the ALL phrase
                 // followed by exactly such a figurative; the fold below would otherwise read both ALLs as one.
@@ -273,7 +277,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         foreach (var t in un.unstringIntoPhrase().unstringIntoTarget())   // ONE INTO, then the receivers (§2023:14.9.48.2)
         {
             var drefs = t.receivingIdentifier();
-            if (host.Expr.ResolveReceiving(drefs[0]) is not { } target)
+            if (order.Receiving(() => host.Expr.ResolveReceiving(drefs[0])) is not { } target)
                 return new BoundUnsupported("UNSTRING INTO operand");   // identifier-4 is a receiver — the chokepoint reported it
             // SR4 — identifier-4 shall be (usage display + category alphabetic/alphanumeric/numeric) or (usage
             // national + category national/numeric). A fixed-length group (SR10) and a reference-modified slice
@@ -310,7 +314,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             Place? delimIn = null, countIn = null;
             if (hasDelim)
             {
-                if (host.Expr.ResolveReceiving(drefs[next]) is not { } d5)
+                if (order.Receiving(() => host.Expr.ResolveReceiving(drefs[next])) is not { } d5)
                     return new BoundUnsupported("UNSTRING DELIMITER IN operand");   // identifier-5 is a receiver — the chokepoint reported it
                 // identifier-5 is SR2's fourth name — the delimiter RECEIVER shares the
                 // category rule, not SR4's receiver list.
@@ -325,7 +329,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             }
             if (hasCount)
             {
-                if (host.Expr.ResolveReceiving(drefs[next]) is not { } c6)
+                if (order.Receiving(() => host.Expr.ResolveReceiving(drefs[next])) is not { } c6)
                     return new BoundUnsupported("UNSTRING COUNT IN operand");   // identifier-6 is a receiver — the chokepoint reported it
                 if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringCountIn, c6, WrittenSource.Of(drefs[next])))
                     return BoundRejected.Reported(ctx.Edition);
@@ -363,7 +367,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         Place? pointer = null;
         if (un.unstringWithPointer()?.receivingIdentifier() is { } pd)
         {
-            if (host.Expr.ResolveReceiving(pd) is not { } pp)
+            if (order.Receiving(() => host.Expr.ResolveReceiving(pd)) is not { } pp)
                 return new BoundUnsupported("UNSTRING POINTER operand");   // identifier-7 is a receiver — the chokepoint reported it
             if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringPointer, pp, WrittenSource.Of(pd)))
                 return BoundRejected.Reported(ctx.Edition);
@@ -375,7 +379,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         Place? tallying = null;
         if (un.unstringTallying()?.receivingIdentifier() is { } td)
         {
-            if (host.Expr.ResolveReceiving(td) is not { } tp)
+            if (order.Receiving(() => host.Expr.ResolveReceiving(td)) is not { } tp)
                 return new BoundUnsupported("UNSTRING TALLYING operand");   // identifier-8 is a receiver — the chokepoint reported it
             if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringTallying, tp, WrittenSource.Of(td)))
                 return BoundRejected.Reported(ctx.Edition);
@@ -416,8 +420,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // §2023:14.9.48.4 states no other timing, so `UNSTRING S INTO I UE(I)` stores into UE(1), the occurrence I named before the
         // first store changed it. The implicit MOVEs are retargeted onto the identified places.
         var identification = new OperandIdentification(ctx.Data);
-        var identifiedSource = identification.Identify(source);
-        var identifiedDelims = delims.Select(d => d with { Value = identification.Identify(d.Value) }).ToList();
+        var identifiedSource = identification.Identify(order.Of(source));
+        var identifiedDelims = delims.Select(d => d with { Value = identification.Identify(order.Of(d.Value)) }).ToList();
         var identifiedReceivers = new List<BoundUnstringReceiver>(receivers.Count);
         foreach (var r in receivers)
         {

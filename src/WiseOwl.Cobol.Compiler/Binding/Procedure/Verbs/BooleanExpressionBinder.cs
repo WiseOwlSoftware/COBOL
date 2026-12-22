@@ -30,15 +30,29 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// a leaf operand via <see cref="BindBoolOperandValue"/>; B-NOT with the ALL-fold (§2023:8.3.3.6.4 — ALL is
     /// positionless, so flip the pattern); a binary op via <see cref="MakeBoolBinary"/> (rule 4 — not both operands
     /// ALL); and a shift via <see cref="BindBoolShiftSuffix"/> (rule 5).</summary>
-    internal BoundBoolExpr BindBoolExpr(Core.BooleanExpressionContext ctx) =>
-        BooleanExpressionResolver.Resolve<BoundBoolExpr>(
+    internal BoundBoolExpr BindBoolExpr(Core.BooleanExpressionContext ctx)
+    {
+        // The operands and the shift counts are evaluated left to right (§2023:14.6.4 GR7), whatever order the operations take them in: they are
+        // bound first, as written, and the resolver combines them (OperandOrder.Sequence).
+        var order = host.OperandOrder.Operands();
+        var leaves = new Dictionary<Core.ValueOperandContext, BoundBoolExpr>();
+        var counts = new Dictionary<Core.BooleanShiftSuffixContext, BoundExpr>();
+        void Bind(Antlr4.Runtime.Tree.IParseTree node)
+        {
+            if (node is Core.ValueOperandContext leaf) leaves[leaf] = order.Boolean(() => BindBoolOperandValue(leaf));
+            else if (node is Core.BooleanShiftSuffixContext shift) counts[shift] = order.Expr(() => host.Expr.BindExpr(shift.arithmeticExpression()));
+            else for (int i = 0; i < node.ChildCount; i++) Bind(node.GetChild(i));
+        }
+        Bind(ctx);
+        return BooleanExpressionResolver.Resolve<BoundBoolExpr>(
             ctx,
-            leaf: BindBoolOperandValue,
+            leaf: leaf => order.Of(leaves[leaf]),
             // The fold CLEARS IsAllLiteral: `B-NOT ALL B"1"` does not "consist solely of the ALL literal"
             // and is not itself the first operand rule 5 names.
             not: inner => inner is BoundBoolAll all ? new BoundBoolAll(FlipBits(all.Bits)) : new BoundBoolNot(inner),
             binary: MakeBoolBinary,
-            shift: BindBoolShiftSuffix);
+            shift: (operand, suffix) => BindBoolShiftSuffix(operand, suffix, counts[suffix], order.Of(counts[suffix])));
+    }
 
     /// <summary>Apply one boolean shift suffix (<c>(B-SHIFT-L|R|LC|RC) integer</c>) to <paramref name="operand"/>
     /// (ISO §2023:8.8.2 GR8, COBOL-2023). Rule 5 has two halves: the first operand shall not be the figurative ALL
@@ -49,7 +63,9 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// is <see cref="ArithmeticFormationRules.ShiftCountNotSoleOperand"/>'s, reported by ExpressionFormationPass
     /// (COBOL1719); a malformed count is not asked the integer question too, so it draws one diagnostic. The 2023
     /// introduction is gated in the VersionConformancePass parse arm, so there is no binder-side edition gate here.</summary>
-    private BoundBoolExpr BindBoolShiftSuffix(BoundBoolExpr operand, Core.BooleanShiftSuffixContext suf)
+    /// <param name="count">The second operand as written, which the rules are asked of.</param>
+    /// <param name="heldCount">The second operand as the shift reads it (<see cref="OperandOrder.Sequence.Of{T}"/>).</param>
+    private BoundBoolExpr BindBoolShiftSuffix(BoundBoolExpr operand, Core.BooleanShiftSuffixContext suf, BoundExpr count, BoundExpr heldCount)
     {
         var kind = suf.B_SHIFT_LC() is not null ? BoolShiftKind.LeftCircular
                  : suf.B_SHIFT_RC() is not null ? BoolShiftKind.RightCircular
@@ -58,7 +74,6 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         if (operand is BoundBoolAll { IsAllLiteral: true })   // NOT figurative ZERO — a disjoint §2023:8.8.2 operand
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "the first operand of a boolean shift operation shall not be the "
                 + "figurative constant ALL literal (ISO §2023:8.8.2 SR5)");
-        var count = host.Expr.BindExpr(suf.arithmeticExpression());
         if (count is not BoundExprError && ArithmeticFormationRules.ShiftCountNotSoleOperand(suf) is null
             && !IntrinsicResultType.IsIntegerOperand(count))
             ctx.Edition.Error(DiagnosticCatalog.BooleanShiftCountNotInteger, $"the second operand of a boolean shift operation shall be an integer "
@@ -66,7 +81,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
                 + "is an integer literal (no decimal point, §2023:8.3.3.3.2), an integer data item, or an integer-type "
                 + "function (ISO §2023:5.5 2); a numeric function is not one even when its value is integral, "
                 + "§2023:8.4.3.2.3 SR11)");
-        return new BoundBoolShift(operand, kind, count);
+        return new BoundBoolShift(operand, kind, heldCount);
     }
 
     /// <summary>Rule 4 (§2023:8.8.2 :9364): both operands of a binary boolean op shall not both be ALL "literal".</summary>
@@ -324,9 +339,10 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         // 14h.4b. A B-op-free relation operand rides its own channel here regardless.
         if (opCtx is not null && be.Length >= 2)
         {
-            BoundOperand left = BindBoolOrValueOperand(be[0]);
+            var order = host.OperandOrder.Operands();   // §2023:14.6.4 GR7
+            BoundOperand left = order.Operand(() => BindBoolOrValueOperand(be[0]));
             RelationalOperator op = RelationalOperators.Of(opCtx);
-            BoundOperand right = BindBoolOrValueOperand(be[1]);
+            BoundOperand right = order.Operand(() => BindBoolOrValueOperand(be[1]));
             // A relation of boolean expressions is a boolean relation (§2023:8.8.4.2.2 Format 2): no abbreviation follows
             // it (§2023:8.8.4.12.3 SR1). The carry holds no subject — the relation is not one an
             // abbreviation may insert from — and says why, so the refusal names the rule.
@@ -334,7 +350,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             // ⛔ The Format 2 rules themselves (equality only; a boolean operand against a boolean operand or ZERO) are the ONE
             // relation checkpoint's, StatementValidation.CheckRelationalOperands (COBOL5995), which RelationConditionBinder.WrittenRelational reaches:
             // written here too they drew a second diagnostic for one fault.
-            return cond.Relation.WrittenRelational(left, op, right);
+            return cond.Relation.WrittenRelational(cond.Relation.HeldBefore(order, left), op, right);
         }
         // A bare boolean expression ⇒ a simple boolean condition (§2023:8.8.4.3).
         if (HasBoolOp(be[0])) return BindSimpleBooleanCondition(BindBoolExpr(be[0]));

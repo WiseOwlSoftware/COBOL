@@ -39,7 +39,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
     private AbbreviatedConditionBinder? _abbreviated;
     /// <summary>The abbreviated combined relation condition and the partial expressions of EVALUATE (ISO §2023:8.8.4.12).</summary>
-    internal AbbreviatedConditionBinder Abbreviated => _abbreviated ??= new AbbreviatedConditionBinder(ctx, this);
+    internal AbbreviatedConditionBinder Abbreviated => _abbreviated ??= new AbbreviatedConditionBinder(ctx, host, this);
 
     private ClassConditionBinder? _class;
     /// <summary>The class condition, its operand screen and a user-defined class-name (ISO §2023:8.8.4.3).</summary>

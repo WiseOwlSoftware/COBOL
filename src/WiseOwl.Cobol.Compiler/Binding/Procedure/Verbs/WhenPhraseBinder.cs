@@ -667,11 +667,13 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// same code.</para></summary>
     private BoundRangeObject? BindRangeObject(Core.ValueRangeContext range)
     {
-        var lo = EvaluateOperands.BindValueOperand(host, range.valueOperand(0));
-        var (hi, alphabetWord) = BindRangeHigh(range);
+        var order = host.OperandOrder.Operands();   // left-part, then right-part (§2023:14.6.4 GR7)
+        var lo = order.Operand(() => EvaluateOperands.BindValueOperand(host, range.valueOperand(0)));
+        Core.CobolWordContext? alphabetWord = null;
+        var hi = order.Operand(() => { (var high, alphabetWord) = BindRangeHigh(range); return high; });
         if (!ScreenRangeOperands(range, lo, hi)) return null;
         var rangeClass = CollatingSelection.ThroughRangeClass(lo, hi);
-        return new BoundRangeObject(lo, hi, rangeClass, RangeAlphabet(alphabetWord, rangeClass));
+        return new BoundRangeObject(host.Cond.Relation.HeldBefore(order, lo), hi, rangeClass, RangeAlphabet(alphabetWord, rangeClass));
     }
 
     /// <summary>The range's <c>IN alphabet-name-1</c> phrase (ISO §2023:14.9.13.2's range-expression), screened by

@@ -200,6 +200,11 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
 
     private BoundStatement BindPhraseOperands(BoundOperand targetOperand, Core.InspectStatementContext ins)
     {
+        // The operands as written, left to right (§2023:14.6.4 GR7). Identifier-1 is bound already; it is a sending operand where the
+        // statement does not store into it (§2023:14.9.22.3 SR8).
+        var order = host.OperandOrder.Operands();
+        _ = ins.inspectReplacingPhrase() is null && ins.inspectConvertingPhrase() is null
+            ? order.Operand(() => targetOperand) : order.Receiving(() => targetOperand);
         bool backward = ins.BACKWARD() is not null;   // inspect-backward-2023: the pass owns the edition gate (Exec Step E)
 
         var tallying = new List<BoundInspectTally>();
@@ -215,7 +220,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 // §2023:13.10.4 GR1, EXCEPTION-OBJECT by §2023:8.4.3.6.3 SR1. The sending resolver used here before knew
                 // none of them, so a legal PAGE-COUNTER counter fell out as an unresolved name and became a
                 // COBOL1756 run-time abort — the chokepoint's other arm, unfixed.
-                if (host.Expr.ResolveReceiving(item.receivingIdentifier()) is not { } counter)
+                if (order.Receiving(() => host.Expr.ResolveReceiving(item.receivingIdentifier())) is not { } counter)
                     return new BoundUnsupported("INSPECT TALLYING count operand");   // the chokepoint reported it — not a deferral
                 ctx.Validation.CheckInspectTallyCounter(counter);   // SR5 — pure check; binding continues
                 // The grammar spells the printed phrase: ONE FOR per counter, each CHARACTERS / ALL / LEADING
@@ -225,7 +230,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 {
                     if (cp.CHARACTERS() is not null)
                     {
-                        var (cBefore, cAfter) = InspectDelimiters(cp.inspectDelimiters());
+                        var (cBefore, cAfter) = InspectDelimiters(order, cp.inspectDelimiters());
                         tallying.Add(new BoundInspectTally(counter, InspectTallyKind.Characters, null, cBefore, cAfter));
                         continue;
                     }
@@ -238,8 +243,9 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                     InspectTallyKind kind = cp.ALL() is not null ? InspectTallyKind.All : InspectTallyKind.Leading;
                     foreach (var operand in cp.inspectCountOperand())
                     {
-                        var (before, after) = InspectDelimiters(operand.inspectDelimiters());
-                        tallying.Add(new BoundInspectTally(counter, kind, InspectCharOperand(operand.sendingOperand()).Op, before, after));
+                        var comparand = InspectCharOperand(order, operand.sendingOperand()).Op;
+                        var (before, after) = InspectDelimiters(order, operand.inspectDelimiters());
+                        tallying.Add(new BoundInspectTally(counter, kind, comparand, before, after));
                     }
                 }
             }
@@ -253,8 +259,8 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             {
                 if (item.CHARACTERS() is not null)
                 {
-                    var (cBefore, cAfter) = InspectDelimiters(item.inspectDelimiters());
-                    var (rep, repFigurative) = InspectCharOperand(item.sendingOperand());
+                    var (rep, repFigurative) = InspectCharOperand(order, item.sendingOperand());
+                    var (cBefore, cAfter) = InspectDelimiters(order, item.inspectDelimiters());
                     ctx.Validation.CheckInspectCharactersReplacement(rep);   // SR7 — pure check
                     replacing.Add(new BoundInspectReplace(InspectReplaceKind.Characters, null, rep, cBefore, cAfter, repFigurative));
                     continue;
@@ -269,9 +275,9 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
 
                 foreach (var pair in item.inspectReplacingPair())
                 {
-                    var (before, after) = InspectDelimiters(pair.inspectDelimiters());
-                    var pattern = InspectCharOperand(pair.sendingOperand(0));
-                    var replacement = InspectCharOperand(pair.sendingOperand(1));
+                    var pattern = InspectCharOperand(order, pair.sendingOperand(0));
+                    var replacement = InspectCharOperand(order, pair.sendingOperand(1));
+                    var (before, after) = InspectDelimiters(order, pair.inspectDelimiters());
                     // SR6 / GR14: a figurative literal-3 "is expanded or contracted to be the size of literal-1", and
                     // GR14 says the same of identifier-3 — whose size is a RUN-TIME fact for a function-identifier or a
                     // dynamic-length item. So the runtime sizes it, for every pattern shape alike (a
@@ -304,15 +310,15 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                         + $"an identifier or a literal ({ctx.Edition.Edition.CiteRule("§1985:VI.6.18.3 SR3", "§2023:14.9.22.2", y2002: "§2002:14.8.21.1", y2014: "§2014:14.9.21.1")}), and an alphabet-name is neither "
                         + "(the CONVERTING-alphabet form is a GnuCOBOL extension). Write the character "
                         + "strings, or a data item holding them");
-            var from = InspectCharOperand(conv.sendingOperand(0));
+            var from = InspectCharOperand(order, conv.sendingOperand(0));
             // Literal-5 is the ONE INSPECT literal SR3 does not bar from beginning with the word ALL.
-            var to = InspectCharOperand(conv.sendingOperand(1), literal5: true);
+            var to = InspectCharOperand(order, conv.sendingOperand(1), literal5: true);
             // SR9 / GR22: a figurative literal-5 takes literal-4's / identifier-6's size — at RUN time, the same
             // reason as SR6 above; a figurative literal-4 is SR3's one character.
             ctx.Validation.CheckInspectLiteralSizes(from, to, converting: true);   // SR9 — pure check
             ctx.Validation.CheckInspectConvertingRepeatedCharacter(from.Op);   // §1985 SR10 — pure check, --std 85 only
             // The after-before-phrase is the ONE inspectDelimiters rule the other two formats use.
-            var (before, after) = InspectDelimiters(conv.inspectDelimiters());
+            var (before, after) = InspectDelimiters(order, conv.inspectDelimiters());
             converting = new BoundInspectConvert(from.Op, to.Op, before, after, to.Figurative);
         }
 
@@ -325,32 +331,32 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // subscript that names a TALLYING counter (`YE(J) … TALLYING J`) still addresses the item the statement identified when the replaced image
         // is stored, and a REPLACING operand `T(ND)` reads the occurrence ND named BEFORE the tally incremented it.
         var identification = new OperandIdentification(ctx.Data);
-        var identifiedTarget = identification.Identify(targetOperand);
+        var identifiedTarget = identification.Identify(order.Of(targetOperand));
         var identifiedTallying = new List<BoundInspectTally>(tallying.Count);
         foreach (var t in tallying)
         {
             var counter = identification.Identify(t.Counter);
-            var pattern = identification.IdentifyOptional(t.Pattern);
-            var before = identification.IdentifyOptional(t.Before);
-            var after = identification.IdentifyOptional(t.After);
+            var pattern = identification.IdentifyOptional(order.Of(t.Pattern));
+            var before = identification.IdentifyOptional(order.Of(t.Before));
+            var after = identification.IdentifyOptional(order.Of(t.After));
             identifiedTallying.Add(t with { Counter = counter, Pattern = pattern, Before = before, After = after });
         }
         var identifiedReplacing = new List<BoundInspectReplace>(replacing.Count);
         foreach (var r in replacing)
         {
-            var pattern = identification.IdentifyOptional(r.Pattern);
-            var replacement = identification.Identify(r.Replacement);
-            var before = identification.IdentifyOptional(r.Before);
-            var after = identification.IdentifyOptional(r.After);
+            var pattern = identification.IdentifyOptional(order.Of(r.Pattern));
+            var replacement = identification.Identify(order.Of(r.Replacement));
+            var before = identification.IdentifyOptional(order.Of(r.Before));
+            var after = identification.IdentifyOptional(order.Of(r.After));
             identifiedReplacing.Add(r with { Pattern = pattern, Replacement = replacement, Before = before, After = after });
         }
         BoundInspectConvert? identifiedConverting = null;
         if (converting is { } cv)
         {
-            var from = identification.Identify(cv.From);
-            var to = identification.Identify(cv.To);
-            var before = identification.IdentifyOptional(cv.Before);
-            var after = identification.IdentifyOptional(cv.After);
+            var from = identification.Identify(order.Of(cv.From));
+            var to = identification.Identify(order.Of(cv.To));
+            var before = identification.IdentifyOptional(order.Of(cv.Before));
+            var after = identification.IdentifyOptional(order.Of(cv.After));
             identifiedConverting = cv with { From = from, To = to, Before = before, After = after };
         }
         identification.Queue();
@@ -360,18 +366,18 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Bind a per-operand BEFORE/AFTER delimiter pair (ISO §2023:14.9.22.2 after-before-phrase; both may
     /// appear on one operand, in either order — disambiguated by token index, since the grammar's two alternatives
     /// share the merged BEFORE/AFTER accessors). INITIAL is a noise word.</summary>
-    private (BoundOperand? Before, BoundOperand? After) InspectDelimiters(Core.InspectDelimitersContext? c)
+    private (BoundOperand? Before, BoundOperand? After) InspectDelimiters(OperandOrder.Sequence order, Core.InspectDelimitersContext? c)
     {
         if (c is null) return (null, null);
         var chars = c.sendingOperand();
         if (c.BEFORE() is { } b && c.AFTER() is { } a)
         {
-            var first = InspectCharOperand(chars[0]).Op;
-            var second = InspectCharOperand(chars[1]).Op;
+            var first = InspectCharOperand(order, chars[0]).Op;
+            var second = InspectCharOperand(order, chars[1]).Op;
             return b.Symbol.TokenIndex < a.Symbol.TokenIndex ? (first, second) : (second, first);
         }
-        if (c.BEFORE() is not null) return (InspectCharOperand(chars[0]).Op, null);
-        if (c.AFTER() is not null) return (null, InspectCharOperand(chars[0]).Op);
+        if (c.BEFORE() is not null) return (InspectCharOperand(order, chars[0]).Op, null);
+        if (c.AFTER() is not null) return (null, InspectCharOperand(order, chars[0]).Op);
         return (null, null);
     }
 
@@ -386,9 +392,11 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// an identifier reads its FULL raw image at run time (GR5/GR6 — no trimming; GR4d de-signs a signed numeric
     /// operand at the read). <c>Figurative</c> reports the figurative origin so SR6/SR9 can expand a replacement
     /// to the pattern size.</summary>
-    private (BoundOperand Op, bool Figurative) InspectCharOperand(Core.SendingOperandContext c, bool literal5 = false)
+    private (BoundOperand Op, bool Figurative) InspectCharOperand(OperandOrder.Sequence order, Core.SendingOperandContext c, bool literal5 = false)
     {
-        var bound = InspectCharOperandOf(c, literal5);
+        bool figurative = false;
+        var op = order.Operand(() => { (var read, figurative) = InspectCharOperandOf(c, literal5); return read; });
+        var bound = (Op: op, Figurative: figurative);
         // ⛔ SR3: "when identifier-1 is of class boolean, the figurative constant is of class boolean and only the
         // figurative constant ZERO may be specified" — every other figurative, a symbolic-character
         // and the ALL-literal literal-5 included, is a syntax error, not a character the runtime then guesses at.
