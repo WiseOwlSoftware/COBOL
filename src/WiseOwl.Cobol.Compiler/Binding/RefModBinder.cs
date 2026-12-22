@@ -269,7 +269,8 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         if (omittedLength || length is not { } len) return null;
         if (len == 0 && !allowZeroLength)
             return "a zero length is not a positive nonzero integer ("
-                + LengthRule(edition) + "; REF-MOD-ZERO-LENGTH is not on)";
+                + LengthRule(edition) + (ConstructRegistry.IsAvailable(edition, Constructs.RefModZeroLength2023)
+                    ? "; REF-MOD-ZERO-LENGTH is not on)" : ")");   // the directive that permits it begins in COBOL-2023 (kb/Work PB7772)
         // (written `len > size - s2 + 1`, never `s2 + len - 1 > size`: a literal near Int128's top would wrap the sum;
         // s2 is within 1..size here, so the rewritten form cannot overflow)
         if (len > 0 && (start is { } s2 ? len > size - s2 + 1 : len > size))

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-12.2.6.2-27",
  "rule-digest": "aa39b566bbbb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#specialNamesParagraph; src/WiseOwl.Cobol.Frontend/Cst/ParagraphPeriods.cs#LonePeriod",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#specialNamesParagraph; src/WiseOwl.Cobol.Frontend/Cst/ParagraphPeriods.cs#LonePeriods",
  "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-27",
- "notes": "§2002:12.2.6.2 SR27 (checked): one separator period may be omitted when no clause is specified. Case `SPECIAL-NAMES.` with one period ran at --std 2002: MATCH; a compiler demanding both periods would fail on it. sn-lone.cob (`SPECIAL-NAMES. .`) is accepted, and a clause without its closing period is refused COBOL3408 (sn-clause-noperiod.cob), so the omission is allowed only when no clause is written."
+ "notes": "§2002:12.2.6.2 SR27 (checked): one separator period may be omitted when no clause is specified. Case `SPECIAL-NAMES.` with one period ran at --std 2002: MATCH; a compiler demanding both periods would fail on it. sn-lone.cob (`SPECIAL-NAMES. .`) is accepted, and a clause without its closing period is refused COBOL3408 (sn-clause-noperiod.cob), so the omission is allowed only when no clause is written. retired-witness: src/WiseOwl.Cobol.Frontend/Cst/ParagraphPeriods.cs#LonePeriod (renamed LonePeriods: a paragraph may have more than one, kb/Work PB7770)"
 }

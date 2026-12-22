@@ -318,12 +318,17 @@ relativeKeyClause
 // I-O-CONTROL. §2023:12.4.6.2 prints `I-O-CONTROL. [[apply-commit-clause].] [[{same-clause}…].]` (rendered, PDF p363 /
 // folio 333): the run of SAME clauses (with COBOL-85's RERUN and MULTIPLE FILE clauses, superset-parsed) is ONE
 // sentence closed by ONE separator period, and the APPLY COMMIT clause, when written, is a sentence of its own (SQ206A
-// writes two SAME clauses before one period). The `DOT?` after every clause is a PUNCTUATION SUPERSET kept so the
-// misplaced period is refused BY NAME rather than as a bare parse error: ClosedFormatPass reads this rule's periods
-// through ParagraphPeriods (a period that splits the sentence → COBOL3407, the closing period missing →
-// COBOL3408; kb/Work PB2727), and ParagraphPeriodDriftTests holds every rule that writes `DOT?` to a row there.
+// writes two SAME clauses before one period). Each group's clauses have a bracket of their own INSIDE the bracket that holds
+// the period, so a group may be written as its period alone: `I-O-CONTROL. .` is a spelling of the format, and with the two
+// groups of 2023 so are `I-O-CONTROL. . .` and one group's sentence beside the other group's lone period (§2023:5.2.6.2). The
+// 2002 and 2014 formats print one such group (§2002:12.3.5.1, §2014:12.4.5.1; rendered), and so does 1985's, every clause
+// bracketed inside the bracket (§1985:VII.2.10.2, §1985:IV.2.1.4; rendered; kb/Work PB7770).
+// The `DOT*` after the header and after every clause is a PUNCTUATION SUPERSET kept so the misplaced period is refused BY NAME
+// rather than as a bare parse error: ClosedFormatPass reads this rule's periods through ParagraphPeriods (a period that splits
+// a sentence, or one more than the edition's format prints → COBOL3407; a sentence's closing period missing → COBOL3408;
+// kb/Work PB2727), and ParagraphPeriodDriftTests holds every rule that writes `DOT?` or `DOT*` to a row there.
 ioControlParagraph
-    : I_O_CONTROL DOT (ioControlClause DOT?)*
+    : I_O_CONTROL DOT DOT* (ioControlClause DOT*)*
     ;
 
 // ISO §2023:12.4.6.3.2 — APPLY COMMIT ON [ [ file-name-1 ] [ identifier-1 ] ] … (kb/Work PB3338).

@@ -2219,20 +2219,15 @@ internal sealed class VersionConformancePass
                 DiagnosticCatalog.ComputerNameIsImplementorName.IsoSection));
         }
 
-        /// <summary>SPECIAL-NAMES followed by a second period and no clause; see <see cref="GateLonePeriod"/>.</summary>
-        public override object? VisitSpecialNamesParagraph(CobolParserCore.SpecialNamesParagraphContext ctx)
-        {
-            GateLonePeriod(ctx, "SPECIAL-NAMES");
-            return base.VisitChildren(ctx);
-        }
-
-        /// <summary>The second separator period of a configuration paragraph that writes no entry: the 1985 formats
-        /// (§1985:VI.4.3.2, §1985:VI.4.4.2, §1985:VI.4.5.2) print it inside the bracket that holds the entries, and the 2002
-        /// formats print it outside, with a syntax rule letting it go when nothing is written. Read through
-        /// the one reader, <see cref="ParagraphPeriods.LonePeriod"/>.</summary>
+        /// <summary>The second separator period of a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that writes no entry: the 1985
+        /// formats (§1985:VI.4.3.2, §1985:VI.4.4.2) print it inside the bracket that holds an unbracketed computer-name, and the 2002
+        /// formats print it outside, with a syntax rule letting it go when nothing is written. The 1985 SPECIAL-NAMES and I-O-CONTROL
+        /// formats (§1985:VI.4.5.2, §1985:VII.2.10.2) bracket every clause inside the bracket that holds the period, so the period
+        /// alone is a spelling of them (§1985:IV.2.1.4) and is not gated. Read through
+        /// the one reader, <see cref="ParagraphPeriods.LonePeriods"/>.</summary>
         private void GateLonePeriod(Antlr4.Runtime.ParserRuleContext paragraph, string name)
         {
-            if (ParagraphPeriods.LonePeriod(paragraph) is not { } period) return;
+            if (ParagraphPeriods.LonePeriods(paragraph) is not [var period, ..]) return;
             using var _ = Sink.At(period.Symbol);
             Check(Constructs.ConfigurationParagraphLonePeriod2002, $"{name} followed by a second separator period and no entry");
         }
