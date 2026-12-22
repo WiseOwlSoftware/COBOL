@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7931_combined_datetime_long_fraction
-*> rules: [RV-15.17.4-1, RV-15.4.1-1]
+*> rules: [RV-15.17.4-1, RV-15.4.1-1, RV-15.4.1-p3]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

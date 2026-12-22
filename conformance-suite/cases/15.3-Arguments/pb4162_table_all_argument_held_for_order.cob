@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4162_table_all_argument_held_for_order
-*> rules: [GR-8.4.3.2.4-2, AR-15.3-14, DOC-A.1-92, RV-15.6-T21.65,
-*>    RV-15.6-T21.66]
+*> rules: [GR-8.4.3.2.4-2, AR-15.3-14, DOC-A.1-92,
+*>    RV-15.6-T21.65, RV-15.6-T21.66, AR-15.3-p6, AR-15.3-p8]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
