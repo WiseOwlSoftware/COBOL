@@ -447,8 +447,9 @@ for a scaled/SDIDI carrier, the binary64 intermediate for a `Real` one — is ro
 format under the receiver's §2023:14.7.4.3 mode (implied TRUNCATION by rule 2, rules 3–10 alike; PROHIBITED an exactness
 test), and under ON SIZE ERROR / EC-SIZE checking a value past the format's largest finite magnitude after that
 rounding is §2023:14.7.5 case 3 (EC-SIZE-TRUNCATION, receiver unchanged). An EXACT native value (`CobolExact`: a selected float item's
-41-digit content, an exact sum, a power) lands in a float receiver from ALL its digits, once (`FloatResultant.FromExact`, handed the
-final transfer by `NumericRenderer.Settle` when `ReceiverContext.LandsAsBinary64`): the SDIDI's 34-digit image of it,
+41-digit content, an exact sum, a power) lands in a float receiver from ALL its digits, once (`FloatResultant.FromExact`): `NumericRenderer.Settle` leaves the
+value exact when `ReceiverContext.LandsAsBinary64` and the statement's store (`NumericStoreEmitter.FloatStore`) makes the transfer, telling an
+underflow from a value too large; an argument crossing, which has no such store, transfers in `Settle`. The SDIDI's 34-digit image of it,
 truncated, sat one binary64 below the item. A binary64 intermediate lands in a binary64
 receiver unchanged under every mode. **The binary64 lane's operations are checked like the scaled lane's** where
 size-error checking is enabled (`CobolFloat.AddChecked`/`SubChecked`/`MulChecked`/`DivChecked`,
