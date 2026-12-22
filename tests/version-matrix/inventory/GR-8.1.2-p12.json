@@ -3,7 +3,7 @@
  "rule-digest": "82d7d7d935d8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; docs/CONFORMANCE.md#DOC-A.1-32",
- "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values; conformance:wiseowl/cases/8.1.2-Computer-s-coded-character-set/GR-8_1_2-p12-digit",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values_2023; conformance:wiseowl/cases/8.1.2-Computer-s-coded-character-set/GR-8_1_2-p12-digit",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.1.2: ZERO and the '0' insertion are ORD 49 (add 2023). The stored numeric digit 0 is probe only (ORD 49)."
 }
