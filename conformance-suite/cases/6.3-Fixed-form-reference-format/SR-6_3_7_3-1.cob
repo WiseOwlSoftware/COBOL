@@ -10,7 +10,11 @@
       *> literal continuation indicator." The marked line has both.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SR63731.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W PIC X(4).
        PROCEDURE DIVISION.
-<<         DISPLAY "AB"- *> comment
-               "CD".
+<<         MOVE "AB"- *> comment
+               "CD" TO W.
+           DISPLAY W.
            STOP RUN.
