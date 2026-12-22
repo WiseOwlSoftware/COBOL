@@ -893,6 +893,27 @@ def refuter_records(path: str, root: pathlib.Path = REPO) -> tuple[dict, ...] | 
     return tuple(json.loads(ln) for ln in file.read_text(encoding="utf-8").splitlines() if ln.strip())
 
 
+#: The manifest's switch that says its `restates` and `not-a-rule` entries decided by reading still await their
+#: refuter's pass: DATA, set when an edition's units are first decided (2014) and removed when the records are imported.
+AWAITING_REFUTER = "awaiting-refuter"
+
+
+def awaiting_refuter(manifest: pathlib.Path) -> bool:
+    """Whether `manifest` says its reading-decided entries await their refuter (`AWAITING_REFUTER`)."""
+    return manifest.exists() and bool(json.loads(manifest.read_text(encoding="utf-8")).get(AWAITING_REFUTER))
+
+
+@functools.lru_cache(maxsize=None)
+def source_of(year: int) -> "text_units.Source | None":
+    """The held ISO edition `year` as a `same-as` entry of another edition's manifest reads it (text_units.Source): its
+    committed dispositions and the words of its committed catalog's rows; None for an edition with no ISO reader."""
+    if year not in ISO:
+        return None
+    declared, blocks = manifest_of(ISO[year])
+    return text_units.Source(text_units.decided(blocks), declared,
+                             {r["id"]: text_units.digest(r["text"]) for r in inventory_schema.edition(year).rules()})
+
+
 def unit_context(year: int, rules: list[dict]) -> "text_units.Context":
     """What the dispositions audit of `year`'s units checks a decided disposition against (text_units.Context), read from
     the edition's catalog rows `rules`: their ids, the openings of their sentences (the shape guard), whether their text
@@ -917,7 +938,9 @@ def unit_context(year: int, rules: list[dict]) -> "text_units.Context":
 
     return text_units.Context(row_ids={r["id"] for r in rules}, shapes=text_units.openings(texts),
                               verbal=text_units.verbal_forms(year), named=named, resolves=resolves,
-                              records=refuter_records)
+                              records=refuter_records, source=source_of,
+                              words={r["id"]: text_units.digest(r["text"]) for r in rules},
+                              awaiting=awaiting_refuter(UNHARVESTED_OF[year]))
 
 
 def measured_peers_of(ed: IsoEdition) -> set[str]:
@@ -1647,7 +1670,8 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     said = Counter(u.shape for us in units.values() for u in us)
     say(f"✓ {sum(said.values())} units of unnumbered text in {len(units)} clauses ("
         + ", ".join(f"{n} {shape}" for shape, n in sorted(said.items())) + "), each with its disposition: "
-        f"{text_units.pending(paragraph_blocks)} pending, {sum(1 for r in rules if r.get('shape'))} rows"
+        f"{text_units.pending(paragraph_blocks)} pending, {sum(1 for r in rules if r.get('shape'))} rows, "
+        f"{text_units.awaiting(paragraph_blocks)} kept out by a reading no refuter has judged"
         if not paragraph_defects else
         f"\n⛔ {len(paragraph_defects)} REFUSAL(S) OF THE DISPOSITIONS OF THE UNITS OF UNNUMBERED TEXT "
         "(text_units.audit; `extract_rule_catalog.py` without --check enters a new unit pending):\n      "
@@ -1692,10 +1716,15 @@ def findings_summary(findings: list[Finding]) -> list[str]:
 PENDING_UNITS = "pending-units"
 
 
-def catalog_document(ed: IsoEdition, cat: IsoCatalog, units_pending: int = 0) -> dict[str, Any]:
+#: The `outside-denominator` key that counts the units kept out by a `restates` or `not-a-rule` no refuter has judged.
+AWAITING_UNITS = "units-awaiting-refuter"
+
+
+def catalog_document(ed: IsoEdition, cat: IsoCatalog, units_pending: int = 0, units_awaiting: int = 0) -> dict[str, Any]:
     """The committed catalog of `ed`: its source, its counts, its parse gaps, its findings (an unreconciled edition's;
     a reconciled one fails `--check` on any, so it records none), what its count leaves out, and its rows.
-    `units_pending` is the manifest's count of units awaiting a disposition (text_units.pending)."""
+    `units_pending` is the manifest's count of units awaiting a disposition (text_units.pending), `units_awaiting` its
+    count of units kept out of the rows by a reader alone (text_units.awaiting)."""
     doc: dict[str, Any] = {"generated_from": ed.spec.relative_to(REPO).as_posix(), "rule_count": len(cat.rules),
                            "blocks": cat.blocks, "parse_gaps": cat.parse_gaps}
     if not ed.reconciled:
@@ -1709,6 +1738,8 @@ def catalog_document(ed: IsoEdition, cat: IsoCatalog, units_pending: int = 0) ->
     if cat.pending or untyped or units_pending:
         doc[OUTSIDE] = {"pending-clauses": [ed.label(s) for s in cat.pending], "untyped-headings": untyped,
                         PENDING_UNITS: units_pending}
+    if units_awaiting:
+        doc.setdefault(OUTSIDE, {})[AWAITING_UNITS] = units_awaiting
     doc["rules"] = cat.rules
     return doc
 
@@ -1779,7 +1810,7 @@ def main_iso(ed: IsoEdition, args: argparse.Namespace) -> int:
     # general-format text in specs/ISO_COBOL_2023.md made without regenerating it leaves the catalog carrying the old
     # text (FMT-7.3.15.2, FMT-13.18.35.2, FMT-14.9.38.2). So `--check` compares the transcription with the manifests
     # and with the file it writes.
-    doc = catalog_document(ed, cat, text_units.pending(paragraph_blocks))
+    doc = catalog_document(ed, cat, text_units.pending(paragraph_blocks), text_units.awaiting(paragraph_blocks))
     stale: list[str] = []
     if ed.catalog.exists():
         old = json.loads(ed.catalog.read_text(encoding="utf-8"))
