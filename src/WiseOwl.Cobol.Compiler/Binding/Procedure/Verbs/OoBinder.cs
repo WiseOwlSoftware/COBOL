@@ -462,13 +462,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // roster selection above used, so the printed rule is derived, never chosen per arm.
                 string selfRule = (isSuper, host.OoInFactory) switch
                 {
-                    (false, true) => "§2023:14.9.23.3 SR4 f) — literal-1 shall be the name of a method contained in the factory "
+                    (false, true) => $"{InvokeRule("SR4 f)")} — literal-1 shall be the name of a method contained in the factory "
                                      + "interface of the class containing the INVOKE statement",
-                    (false, false) => "§2023:14.9.23.3 SR4g — literal-1 shall be the name of a method contained in the instance "
+                    (false, false) => $"{InvokeRule("SR4 g)")} — literal-1 shall be the name of a method contained in the instance "
                                       + "interface of the class containing the INVOKE statement",
-                    (true, true) => "§2023:14.9.23.3 SR4h — literal-1 shall be the name of a method contained in the factory "
+                    (true, true) => $"{InvokeRule("SR4 h)")} — literal-1 shall be the name of a method contained in the factory "
                                     + "interface of a class inherited by the class containing the INVOKE statement",
-                    (true, false) => "§2023:14.9.23.3 SR4i — literal-1 shall be the name of a method contained in the instance "
+                    (true, false) => $"{InvokeRule("SR4 i)")} — literal-1 shall be the name of a method contained in the instance "
                                      + "interface of a class inherited by the class containing the INVOKE statement",
                 };
                 if (host.OoInFactory && IsStandardNew(methodName))
@@ -644,6 +644,18 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         return true;   // a numeric literal-2 (SR16 asked above)
     }
 
+    /// <summary>INVOKE's syntax rule <paramref name="sr"/> at the edition in force; 2002, 2014 and 2023 give these rules the
+    /// same numbers under their own clause.</summary>
+    private string InvokeRule(string sr) => ctx.Edition.Edition.CiteRuleFrom2002(
+        $"§2002:14.8.22.2 {sr}", $"§2023:14.9.23.3 {sr}", y2014: $"§2014:14.9.22.2 {sr}");
+
+    /// <summary>INVOKE's general rule <paramref name="gr"/> at the edition in force (no "ISO " prefix, for a list).</summary>
+    private string InvokeGeneralRule(string gr) => ctx.Edition.Edition.CiteFrom2002(
+        $"§2002:14.8.22.3 {gr}", $"§2023:14.9.23.4 {gr}", y2014: $"§2014:14.9.22.3 {gr}");
+
+    /// <summary>BASE's factory interface (the standard classes' clause) at the edition in force.</summary>
+    private string StandardClassesRule => ctx.Edition.Edition.CiteRuleFrom2002("§2002:16.1", "§2023:16.2", y2014: "§2014:16.2");
+
     /// <summary>§2023:14.9.23.3 SR16 — "If literal-2 or its corresponding formal parameter is specified with the BY VALUE
     /// phrase, literal-2 shall be a numeric literal" — reported for <paramref name="literal"/> as written (a constant-name
     /// or symbolic-character names what it stands for). One code on every receiver: the typed lane and the NULL
@@ -651,7 +663,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private void ReportByValueLiteral(string subject, string literal) =>
         ctx.Edition.Error(DiagnosticCatalog.InvokeByValueLiteralNotNumeric,
             $"{subject}: BY VALUE {literal}: literal-2 shall be a numeric literal when it or its corresponding formal "
-            + "parameter is specified with the BY VALUE phrase (ISO §2023:14.9.23.3 SR16)");
+            + $"parameter is specified with the BY VALUE phrase ({InvokeRule("SR16")})");
 
     /// <summary>§2023:14.9.23.3 SR10 — "Identifier-3 shall not reference a data item defined in the file or working-storage
     /// section of a factory or instance object" — reported for the argument <paramref name="written"/> on every receiver:
@@ -660,7 +672,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private void ReportObjectDataByReference(string subject, string written, string remedy) =>
         ctx.Edition.Error(DiagnosticCatalog.InvokeObjectDataByReference,
             $"{subject}: the BY REFERENCE argument '{written}' is OBJECT (factory/instance) data, which may not cross "
-            + $"an INVOKE by reference (ISO §2023:14.9.23.3 SR10); {remedy}");
+            + $"an INVOKE by reference ({InvokeRule("SR10")}); {remedy}");
 
     /// <summary>§2023:14.9.23.3 SR17 — "Literal-2 shall not be a zero-length literal" — over a literal-2 already mapped by the
     /// one literal mapping; asked by the typed lane's literal arm and the NULL receiver's screen. False having
@@ -669,8 +681,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     {
         if (literal2 is not BoundStringLiteral { Value.Length: 0 }) return true;
         ctx.Edition.Error(DiagnosticCatalog.InvokeArgumentZeroLengthLiteral,
-            $"{subject} {written} is a zero-length literal; ISO §2023:14.9.23.3 SR17: \"Literal-2 shall not be a zero-length "
-            + "literal\"");
+            $"{subject} {written} is a zero-length literal; " + ctx.Edition.Edition.CiteFrom2002(
+                // COBOL-2002's INVOKE has no rule of its own for it: the literal's own rule forbids a zero-length literal.
+                "ISO §2002:8.3.1.2.1.2 SR1: an alphanumeric literal's length \"shall be greater than zero\"",
+                "ISO §2023:14.9.23.3 SR17: \"Literal-2 shall not be a zero-length literal\"",
+                y2014: "ISO §2014:14.9.22.2 SR17: \"Literal-2 shall not be a zero-length literal\""));
         return false;
     }
 
@@ -687,7 +702,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         ctx.Edition.Error(DiagnosticCatalog.InvokeByValueOperandClass,
             $"{subject}: BY VALUE operand '{written}' is of class "
             + $"{IntrinsicArgumentRules.ClassNameOf(operand, valueClass)}; "
-            + "ISO §2023:14.9.23.3 SR15 admits only class message-tag, numeric, object or pointer by value");
+            + ctx.Edition.Edition.CiteFrom2002(
+                "ISO §2002:14.8.22.2 SR15 admits only class numeric, object or pointer by value",
+                "ISO §2023:14.9.23.3 SR15 admits only class message-tag, numeric, object or pointer by value",
+                y2014: "ISO §2014:14.9.22.2 SR15 admits only class numeric, object or pointer by value"));
         return false;
     }
 
@@ -736,7 +754,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + (named is null ? "not a class this source element may reference"
                         : cur.Base is null ? $"not inherited — class '{cur.DisplayName}' has no INHERITS clause"
                         : $"not a class the INHERITS clause of '{cur.DisplayName}' names ({string.Join(", ", cur.Superclasses.Select(s => $"'{s.DisplayName}'"))})")
-                    + " (ISO §2023:8.4.3.8.3 SR4 — object-class-name-1 shall be the name of a class specified in the "
+                    + $" ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.8.2 SR4", "§2023:8.4.3.8.3 SR4", y2014: "§2014:8.4.2.8.2 SR4")} — object-class-name-1 shall be the name of a class specified in the "
                     + "INHERITS clause of the containing class definition)");
                 return null;
             }
@@ -822,11 +840,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         if (IsStandardNew(method))
             return NewWithoutBase($"INVOKE {cls.DisplayName} \"{method}\"", cls,
-                "§2023:14.9.23.3 SR3 — literal-1 shall be the name of a method defined in the factory interface of object-class-name-1");
+                $"{InvokeRule("SR3")} — literal-1 shall be the name of a method defined in the factory interface of object-class-name-1");
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
             $"INVOKE {cls.DisplayName} \"{method}\": class '{cls.DisplayName}' (and its inheritance chain) does not "
-            + "define a FACTORY method named '" + method + "' (ISO §2023:14.9.23.3 SR3 — literal-1 shall name "
-            + "a method of the factory interface; the runtime analog is EC-OO-METHOD, §2023:14.9.23.4 GR7b)");
+            + "define a FACTORY method named '" + method + $"' ({InvokeRule("SR3")} — literal-1 shall name "
+            + $"a method of the factory interface; the runtime analog is EC-OO-METHOD, {InvokeGeneralRule("GR7b")})");
     }
 
     /// <summary>True when <paramref name="method"/> names BaseFactoryInterface's New (§2023:16.2; method-names compare
@@ -836,13 +854,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         CobolNames.Same(method, OoStandardClasses.NewMethodName);
 
     /// <summary>COBOL2448: New named through a factory object whose class does not inherit the standard class
-    /// BASE. <paramref name="rule"/> is the §2023:14.9.23.3 rule the receiver form is governed by (SR3, SR4 a/c/f/h).</summary>
+    /// BASE. <paramref name="rule"/> is the rule of INVOKE the receiver form is governed by (SR3, SR4 a/c/f/h), already cited
+    /// at the edition in force.</summary>
     private BoundStatement NewWithoutBase(string where, OoClassSymbol cls, string rule) =>
         BoundRejected.Report(ctx.Edition, DiagnosticCatalog.NewWithoutBase,
             $"{where}: class '{cls.DisplayName}' does not inherit from the standard class BASE, so its factory interface "
-            + "has no method New — New belongs to BASE's factory interface, BaseFactoryInterface (ISO §2023:16.2), and a "
-            + "class has it only through INHERITS (§2023:9.3.9); write `INHERITS FROM BASE` in its CLASS-ID paragraph "
-            + $"(or in a superclass's) with `CLASS BASE` in that class's REPOSITORY paragraph ({EditionInfo.Designated(rule)})");
+            + "has no method New — New belongs to BASE's factory interface, BaseFactoryInterface ({StandardClassesRule}), and a "
+            + $"class has it only through INHERITS ({ctx.Edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")}); write `INHERITS FROM BASE` in its CLASS-ID paragraph "
+            + $"(or in a superclass's) with `CLASS BASE` in that class's REPOSITORY paragraph ({rule})");
 
     /// <summary>Bind an invocation of a method of the standard class BASE (ISO §2023:16.2) — New or FactoryObject. Their
     /// §2023:16.2 signatures take no parameters and return an item described with ACTIVE-CLASS (New: <c>object reference
@@ -981,13 +1000,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // the same two facts the roster lookup above used, never written per arm.
         string typedRule = (rdesc.Kind is ObjectRefKind.ActiveClass, rdesc.Factory) switch
         {
-            (false, true) => "§2023:14.9.23.3 SR4 a) — literal-1 shall be the name of a method contained in the factory interface of "
+            (false, true) => $"{InvokeRule("SR4 a)")} — literal-1 shall be the name of a method contained in the factory interface of "
                              + "that object-class-name",
-            (false, false) => "§2023:14.9.23.3 SR4b — literal-1 shall be the name of a method contained in the instance interface "
+            (false, false) => $"{InvokeRule("SR4 b)")} — literal-1 shall be the name of a method contained in the instance interface "
                               + "of that object-class-name",
-            (true, true) => "§2023:14.9.23.3 SR4 c) — literal-1 shall be the name of a method contained in the factory interface of "
+            (true, true) => $"{InvokeRule("SR4 c)")} — literal-1 shall be the name of a method contained in the factory interface of "
                             + "the class containing the INVOKE statement",
-            (true, false) => "§2023:14.9.23.3 SR4d — literal-1 shall be the name of a method contained in the instance interface "
+            (true, false) => $"{InvokeRule("SR4 d)")} — literal-1 shall be the name of a method contained in the instance interface "
                              + "of the class containing the INVOKE statement",
         };
         if (m is null && rdesc.Factory && IsStandardNew(method))
@@ -1003,8 +1022,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
                 $"INVOKE '{recvName}' \"{method}\": class '{cls.DisplayName}' (and its inheritance "
                 + $"chain) does not define {(rdesc.Factory ? "a factory" : "an instance")} method named '"
-                + method + $"' ({EditionInfo.Designated(typedRule)}; compile-time for a typed receiver — the runtime analog is "
-                + $"EC-OO-METHOD, §2023:14.9.23.4 GR7b){hint}");
+                + method + $"' ({typedRule}; compile-time for a typed receiver — the runtime analog is "
+                + $"EC-OO-METHOD, {InvokeGeneralRule("GR7b")}){hint}");
         }
         // A method of the standard class BASE through a typed reference: the object it runs on is described by the
         // receiver itself (its class, ONLY or not, or ACTIVE-CLASS), which is what §2023:16.2's `active-class` means for
@@ -1113,7 +1132,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationNoReturning,
                     $"the inline method invocation of \"{m.DisplayName}\": the method's procedure division header "
                     + "declares no RETURNING item, so there is no temporary data item for the invocation to "
-                    + "reference (ISO §2023:8.4.3.4.1; §2023:8.4.3.4.4 GR1 b))");
+                    + $"reference ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.4", "§2023:8.4.3.4.1", y2014: "§2014:8.4.2.4")}; "
+                    + $"{ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.4.3 GR1 b)", "§2023:8.4.3.4.4 GR1 b)", y2014: "§2014:8.4.2.4.3 GR1 b)")})");
             }
             if (retModel.IsAnyLength)
             {
