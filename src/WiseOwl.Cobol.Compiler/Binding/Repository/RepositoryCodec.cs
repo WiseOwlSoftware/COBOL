@@ -77,7 +77,7 @@ internal static class RepositoryCodec
             List(symbol.Implements.Select(i => i.ExternalizedName)),
             List(symbol.FactoryImplements.Select(i => i.ExternalizedName)), symbol.FactoryClrName, PropertiesOf(methods), methods, symbol.ClrName,
             symbol.EmittedBase is { } b && !ReferenceEquals(b, symbol.Base) ? b.ExternalizedName : null, definition);
-        return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Class : RepositoryUnitKind.Expansion, symbol.Name, symbol.ExternalizedName,
+        return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Class : RepositoryUnitKind.Expansion, symbol.DeclaredName, symbol.ExternalizedName,
             RepositoryRecord.CobolEntryConvention, data.State.Configuration.DecimalPointIsComma, Currencies(data), RecordList<RaisingRecord>.Empty, RecordList<FormalRecord>.Empty, null,
             encoder.TypeDeclarations, encoder.Structures, encoder.Prototypes, facts, Expansion: expansion);
     }
@@ -90,7 +90,7 @@ internal static class RepositoryCodec
         RecordList<MethodRecord> methods = List(iface.Prototypes.Select(encoder.Method));
         var facts = new ClassRecord(Final: false, RecordList<string>.Empty, Carried: false, RecordList<string>.Empty, RecordList<string>.Empty, List(iface.Inherits.Select(i => i.ExternalizedName)),
             RecordList<string>.Empty, FactoryType: null, PropertiesOf(methods), methods, iface.ClrName);
-        return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Interface : RepositoryUnitKind.Expansion, iface.Name, iface.ExternalizedName,
+        return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Interface : RepositoryUnitKind.Expansion, iface.DeclaredName, iface.ExternalizedName,
             RepositoryRecord.CobolEntryConvention, data.State.Configuration.DecimalPointIsComma, Currencies(data), RecordList<RaisingRecord>.Empty, RecordList<FormalRecord>.Empty, null,
             encoder.TypeDeclarations, encoder.Structures, encoder.Prototypes, facts, Expansion: expansion);
     }
@@ -175,7 +175,7 @@ internal static class RepositoryCodec
                 ? (import ? table.Names.ImportInterface(identity) : table.Names.FindInterfaceByExternalizedName(identity)) is { } iface
                     ? new IdentityName(iface.Name, iface.DescribedClrName) : null
                 : (import ? table.Names.ImportClass(identity) : table.Names.FindByExternalizedName(identity)) is { } cls
-                    ? new IdentityName(cls.Name, cls.Origin is OoSymbolOrigin.Imported ? cls.ClrName : null, cls.IsCarried) : null;
+                    ? new IdentityName(cls.Name, cls.DescribedClrName, cls.IsCarried) : null;
             if (name is { } found) names[(isInterface, identity)] = found;
             else unanswered.Add((isInterface, identity));
         }

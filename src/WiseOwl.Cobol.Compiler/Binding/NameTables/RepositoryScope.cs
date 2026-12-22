@@ -130,6 +130,9 @@ internal sealed class RepositoryScope
             string? ext = re.externalizedNamePhrase() is { } asPhrase
                 ? ExternalizedName.Peek(asPhrase, k => PreBindConstants.Identify(k, variables), dialectLevel)
                 : null;
+            // An expansion is the class of its externalized name (§2023:9.3.12), which is its word when no literal states another: never
+            // the definition some CLASS-ID of the group gives the word to.
+            if (ext is null && re.expandsPhrase() is not null) ext = ExpansionNames.DeclaredWord(re)?.GetText();
             if (re.className() is { } cn) classes.TryAdd(NameKeys.Key(cn.GetText()), new Target(ext, re));
             else if (re.interfaceName() is { } inm) interfaces.TryAdd(NameKeys.Key(inm.GetText()), new Target(ext, re));
         }
