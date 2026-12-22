@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7925-linage-counter-several-receivers
       *> rules: [GR-8.4.3.14.4-1, GR-14.9.25.4-1]
-      *> accept: {from: 85}
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:8.4.3.14.4 GR1 (§1985:VII.1.3.7): LINAGE-COUNTER
@@ -12,11 +12,11 @@
       *> several items stores in each what a MOVE to that item
       *> alone does (§2023:14.9.25.4 GR1).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB7925PA.
+       PROGRAM-ID. PB7925PD.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT LF ASSIGN TO "PB7925PA".
+           SELECT LF ASSIGN TO "PB7925PD".
        DATA DIVISION.
        FILE SECTION.
        FD  LF LINAGE IS 10 LINES.

@@ -559,7 +559,7 @@ identifier (§2023:8.4.3.1.2 Format 1) that references a temporary elementary it
 classes it by its RESULT — the ONE integer classifier (`IntrinsicResultType.IsIntegerOperand`) and the ONE operand
 category reader — rather than refusing it as "not a data item": an integer function meets "an integer data item",
 a numeric one is refused under §2023:8.4.3.2.3 SR11 (the sending rows GO TO DEPENDING and WRITE
-ADVANCING parse `functionCall | inlineMethodInvocation | dataReference`). Positions whose rule also admits a LITERAL or a function
+ADVANCING parse `sendingIdentifier`, bound by `SendingIdentifierBinder`). Positions whose rule also admits a LITERAL or a function
 (PERFORM … TIMES, the STOP/GOBACK status) keep their bound-shape screens above; an arithmetic-expression position
 is §2023:8.8.1.1's.
 
@@ -867,10 +867,10 @@ three shapes never reached.
 §2023:8.4.3.13.3 SR1 print the same sentence — "Identifier-1 shall be of category alphanumeric or national" — and
 `AddressIdentifierBinder.ScreenAddressName` asks it of the data item, through `ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)` (the
 `Place` form reads a reference-modified view's §2023:8.4.3.3.4 GR6 category). Neither site tests the raw
-`Item.Pic?.Category`, which is null for a GROUP and alphanumeric for a PIC A item. Identifier-1 is any identifier format too, so both grammar rules take `functionCall | inlineMethodInvocation
-| dataReference` (`functionAddressIdentifier` is its own rule, as `programAddressIdentifier` is);
-`AddressNameOfIdentifier` binds such an operand once and yields its returned temporary (an intrinsic's character result
-is materialized by `SendingValueTemp`; one folded to a literal is the compile-time name). The emitter reads every such
+`Item.Pic?.Category`, which is null for a GROUP and alphanumeric for a PIC A item. Identifier-1 is any identifier format too, so both grammar rules take `sendingIdentifier` (DESIGN-frontend-grammar.md §3.15; `functionAddressIdentifier` is its own rule, as `programAddressIdentifier` is);
+`SendingIdentifierBinder.NameOf` yields the returned temporary of such an operand (an intrinsic's character result
+is materialized by `SendingValueTemp`; one folded to a literal is the compile-time name), for these two and for INVOKE's
+identifier-2 and the report CODE clause. The emitter reads every such
 name through `PtrEmitter.NameImage`, the operand's character image, because a group's `Read` is its record struct.
 
 **A strongly-typed group's class is its type-name outside a function argument.**

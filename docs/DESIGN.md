@@ -231,7 +231,9 @@ keyword-less SELF, SUPER or view whose BY REFERENCE is implied reaches the same 
 formats that are never a receiving operand (an object-view, SELF, SUPER, NULL, an address-identifier) parsed only so
 `ResolveReceiving` can refuse it by the row of `ReceivingOperandForms` that names its §2023:8.4.3 rule — the same table the
 data-reference screens (LINAGE-COUNTER, LINE-COUNTER, EXCEPTION-OBJECT, the view of a qualified item) report from. The computed formats (function-identifier, inline invocation) stay
-out of the purely receiving rules by construction.
+out of the purely receiving rules by construction. Its twin is the SENDING identifier: every position that only reads
+`identifier-n` parses the one `sendingIdentifier`, `SendingIdentifierBinder` resolves the format, and the statement's own rule
+judges the bound operand (DESIGN-frontend-grammar.md §3.15).
 A deferral's message states no violated rule; the refusal
 constructors are private, and the binder returns no `BoundNop` after a report or on a failure-guarded arm (a genuine
 no-op on a guarded arm is marked `// no-op:`). (2) **Bind success ⇒ emit MUST

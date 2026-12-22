@@ -6,7 +6,7 @@
       *> The refusal beside pb7925-linage-counter-several-receivers.
       *> ISO §2023:14.9.4.3 SR1 asks an alphanumeric, national or
       *> program-pointer data item as the target of CALL
-      *> (§1985:X.5.2.3 SR1: an alphanumeric data item), and
+      *> (§1985:X.5.2.3 SR2: an alphanumeric data item), and
       *> LINAGE-COUNTER is of class and category numeric.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7925PB.
