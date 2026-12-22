@@ -75,12 +75,12 @@ public readonly record struct EditionInfo
     /// 2014 a character outside the edition's COBOL character repertoire is in no text-word.</summary>
     public bool TextWordsAreCobolCharacters => Year < 2014;
 
-    /// <summary>Whether the identifier operands of a COPY REPLACING phrase (text-1 and text-2) keep the subscript restriction of
-    /// §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9: "If subscripting is specified, it shall not include any arithmetic expressions as
-    /// subscripts with the exception of a single literal or identifier, or an identifier plus or minus an integer". COBOL-2023 removed the
-    /// operand form (Annex E.2), so its text holds no such rule; <c>--permissive</c> keeps accepting the removed form under the
-    /// 2014 rule, as the word operand's SR10 does.</summary>
-    public bool ReplacingIdentifierSubscriptsRestricted => Year is 2002 or 2014 || (Year == 2023 && Permissive);
+    /// <summary>Whether the identifier operands of a COPY REPLACING phrase (text-1 and text-2) keep the restrictions of
+    /// §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9: five of the identifier formats only, in the operand and inside it, intrinsic function
+    /// references only, and no arithmetic expression as a subscript "with the exception of a single literal or identifier, or an
+    /// identifier plus or minus an integer". COBOL-2023 removed the operand form (Annex E.2), so its text holds no such rule;
+    /// <c>--permissive</c> keeps accepting the removed form under the 2014 rule, as the word operand's SR10 does.</summary>
+    public bool ReplacingIdentifierFormatsRestricted => Year is 2002 or 2014 || (Year == 2023 && Permissive);
 
     /// <summary>⛔ WHETHER AN ALPHABETIC ITEM STANDS WHEREVER AN ALPHANUMERIC OPERAND DOES: COBOL-2002 says "An alphabetic
     /// data item may be specified wherever an elementary alphanumeric data item is permitted as an operand. Where an alphabetic data

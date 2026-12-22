@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2cta01_formation_in_range
-      *> rules: [2002-SR-7.2.5.1-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.2.5.1-1, 2014-SR-7.3.5.1-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -29,6 +29,10 @@
       *>   C4=099 100 / 7 = 14.285714285714285714285714285714 (32
       *>         digits, truncated); * 7 = 99.999999999999999999999999
       *>         999998; integer part 99 (GR2). Rounding gives 100.
+      *> AT 2014 the range is the same (§2014:7.3.5.1 SR1c,
+      *>   §2014:8.8.1.3.1.1), and a result has 34 digits, rounded
+      *>   NEAREST-AWAY-FROM-ZERO (§2014:7.3.5.2 GR1, §2014:11.9.9.2
+      *>   GR4a): C4=100 (14.28...1429 * 7 = 100.000...03).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CTA01.
        DATA DIVISION.

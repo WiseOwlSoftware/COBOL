@@ -477,7 +477,10 @@ public static class DiagnosticCatalog
         + "syntax rule 6: \"None of the phrases ADVANCING, AT END, NEXT, NOT AT END, or PREVIOUS shall be "
         + "specified if ACCESS MODE RANDOM is specified in the file control entry for file-name-1.\" "
         + "ISO §2023:14.9.30.3 syntax rule 7: \"The phrase PREVIOUS shall not be specified if FILE ORGANIZATION "
-        + "LINE SEQUENTIAL is specified in the file control entry for file-name-1.\" And the READ general "
+        + "LINE SEQUENTIAL is specified in the file control entry for file-name-1.\" COBOL-2002 and COBOL-2014 have no "
+        + "line sequential file; there READ PREVIOUS of a file with RECORD DELIMITER IS LINE-SEQUENTIAL is a limit of this "
+        + "implementation (the conformance statement, section 7, DOC-A.1-150; the phrase is processor-dependent, §2002:B.3 item 25 and "
+        + "§2014:A.3 item 33). And the READ general "
         + "format itself: §2023:14.9.30.2 Format 1 has no INVALID KEY bracket, and §2023:14.9.30.4 GR19: \"An implicit or "
         + "explicit NEXT phrase or a PREVIOUS phrase results in a sequential read: otherwise, the read is a "
         + "random read and the rules for format 2 apply.\" makes a READ that binds sequential a Format-1 read, so "
@@ -3670,12 +3673,12 @@ public static class DiagnosticCatalog
         + "with the quotation symbol.", "ISO §2023:6.3.5 2)",
         No1985Rule: No1985National);
 
-    /// <summary>COBOL2686 — a floating literal continuation indicator on a line that holds the fixed continuation
-    /// indicator. §2023:6.2.3.2 SR5.</summary>
+    /// <summary>COBOL2686 — a floating literal continuation indicator on a line whose fixed continuation indicator
+    /// continues a literal. §2023:6.2.3.2 SR5.</summary>
     public static readonly DiagnosticDescriptor FloatingContinuationOnFixedContinuation = new(
         "COBOL2686", "floating-continuation-on-fixed-continuation", DiagnosticSeverity.Error,
-        "A line with the fixed continuation indicator (a hyphen in column 7) ends in a floating literal continuation "
-        + "indicator. ISO §2023:6.2.3.2 SR5: \"A floating literal continuation indicator shall not be specified on a line "
+        "A line whose fixed continuation indicator (a hyphen in column 7) continues a literal ends in a floating literal "
+        + "continuation indicator. ISO §2023:6.2.3.2 SR5: \"A floating literal continuation indicator shall not be specified on a line "
         + "that contains a fixed literal continuation indicator.\" Continue the literal with one form only.",
         "ISO §2023:6.2.3.2 SR5",
         No1985Rule: No1985Floating);
@@ -3984,6 +3987,8 @@ public static class DiagnosticCatalog
     /// <summary>COBOL2572 — a COPY REPLACING or REPLACE operand whose CONTENT breaks the operand syntax rules.
     /// The rules are written twice, word for word — §2023:7.2.3.3 SR6/SR9/SR10/SR11/SR12/SR13 (COPY) and
     /// §2023:7.2.4.3 SR3/SR9/SR10/SR5/SR6/SR7 (REPLACE) — and checked by ONE screen (ReplacingOperandReader.ScreenOperandPair).
+    /// The identifier operands of COPY that COBOL-2002 and COBOL-2014 admit have §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9 besides
+    /// (OperandScreen.Identifier); COBOL-2023 has no such operand.
     /// Before, an empty or comma-only pseudo-text-1 was silently dropped, a multi-word partial-word used only its first
     /// word, and a literal partial-word, a directive line inside pseudo-text or an over-long text-word compiled.</summary>
     public static readonly DiagnosticDescriptor ReplacingOperandContent = new(
@@ -3991,8 +3996,10 @@ public static class DiagnosticCatalog
         "A REPLACING operand of a COPY or REPLACE statement breaks an operand syntax rule: pseudo-text-1 holds no "
         + "text-word other than a separator comma or semicolon; partial-word-1 is not exactly one text-word, or "
         + "partial-word-2 more than one; a partial-word is an alphanumeric, boolean or national literal; a compiler "
-        + "directive line is written inside an operand; or a text-word is longer than 65,535 characters.",
-        "ISO §2023:7.2.3.3 SR6 / SR9–SR13; §2023:7.2.4.3 SR3 / SR5–SR7 / SR9 / SR10",
+        + "directive line is written inside an operand; or a text-word is longer than 65,535 characters. At COBOL-2002 and "
+        + "COBOL-2014 also: an identifier operand of COPY holds a function reference that is not intrinsic, an identifier of a "
+        + "format the rule does not list, or a subscript that is an arithmetic expression.",
+        "ISO §2023:7.2.3.3 SR6 / SR9–SR13; §2023:7.2.4.3 SR3 / SR5–SR7 / SR9 / SR10; §2002:7.1.2.2 SR9; §2014:7.2.2.2 SR9",
         Rule1985: "§1985:XII.2.3 SR3 / §1985:XII.3.3 SR3 / §1985:XII.2.3 SR9 / §1985:XII.3.3 SR7 / §1985:III.2 / §1985:XII.2.3 SR8 / §1985:XII.3.3 SR6");
 
     /// <summary>COBOL2573 — a pseudo-text delimiter that is not separated as §2023:8.3.5 SR6 requires:

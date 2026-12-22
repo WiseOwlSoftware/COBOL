@@ -52,7 +52,7 @@ internal static class ReplacingOperandReader
     /// SOURCE origins. One instance per statement, so the edition gate of the LEADING / TRAILING phrases
     /// reports once per statement. <paramref name="edition"/> is the edition the operands are judged at: the limit of a
     /// text-word (<see cref="EditionInfo.MaxTextWordLength"/>), what a text-word is made of
-    /// (<see cref="EditionInfo.TextWordsAreCobolCharacters"/>) and the identifier operand's subscript rule.</summary>
+    /// (<see cref="EditionInfo.TextWordsAreCobolCharacters"/>) and the identifier operand's rules.</summary>
     internal sealed class OperandScreen(OperandRules rules, DiagnosticBag? diagnostics, MappedText mapped, EditionInfo edition)
     {
         private bool _partialWordGated;
@@ -194,19 +194,32 @@ internal static class ReplacingOperandReader
             }
         }
 
-        /// <summary>COBOL2572 — a subscript of a text-1 or text-2 identifier that is an arithmetic expression: "If subscripting is
-        /// specified, it shall not include any arithmetic expressions as subscripts with the exception of a single literal or identifier,
-        /// or an identifier plus or minus an integer" (§2002:7.1.2.2 SR9; §2014:7.2.2.2 SR9).</summary>
+        /// <summary>COBOL2572 — a text-1 or text-2 identifier that breaks §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9: it is, or holds in a
+        /// subscript, a reference modifier or an argument, an identifier of a format the rule does not list or a function reference that
+        /// is not intrinsic (<see cref="ReplacingIdentifierFormats"/>), or a subscript is an arithmetic expression
+        /// (<see cref="ReplacingIdentifierSubscripts"/>). The operand is judged on its words; pseudo-text has no such rule.</summary>
         public void Identifier(IReadOnlyList<TextWord> words)
         {
-            if (diagnostics is null || Rules.Statement != "COPY" || !edition.ReplacingIdentifierSubscriptsRestricted) return;
-            if (ReplacingIdentifierSubscripts.FirstArithmeticSubscript(words) is not var (start, end)) return;
-            const string from2014 = "§2014:7.2.2.2 SR9";   // the restriction holds at 2002 and 2014 (ReplacingIdentifierSubscriptsRestricted)
-            Content(start, edition.Cite(from2014, from2014, y2002: "§2002:7.1.2.2 SR9", y2014: from2014),
+            if (diagnostics is null || Rules.Statement != "COPY" || !edition.ReplacingIdentifierFormatsRestricted) return;
+            const string from2014 = "§2014:7.2.2.2 SR9";   // the rule holds at 2002 and 2014 (ReplacingIdentifierFormatsRestricted)
+            string citation = edition.Cite(from2014, from2014, y2002: "§2002:7.1.2.2 SR9", y2014: from2014);
+            if (ReplacingIdentifierFormats.FirstOtherFormat(words, edition) is { } other)
+                Content(other.Start, citation,
+                    other.IsFunctionReference ? "Function identifiers in text-1 or text-2 shall be intrinsic function references only"
+                    : other.Start == words[0].Start ? "Text-1 and text-2 shall be one of the following formats of identifiers: " + AdmittedFormats
+                    : "The format of any identifier specified in subscripts, reference modifiers, or function arguments shall be: a "
+                        + AdmittedFormats,
+                    other.What + "; write the operand as ==pseudo-text==");
+            if (ReplacingIdentifierSubscripts.FirstArithmeticSubscript(words, edition) is not var (start, end)) return;
+            Content(start, citation,
                 "If subscripting is specified, it shall not include any arithmetic expressions as subscripts with the exception of a "
                 + "single literal or identifier, or an identifier plus or minus an integer",
                 $"the subscript '{words[0].Source[start..end].TrimSpaces()}' is an arithmetic expression");
         }
+
+        /// <summary>The five identifier formats of SR9, which the 2002 and 2014 texts print the same.</summary>
+        private const string AdmittedFormats = "function-identifier, qualified-data-name-with-subscripts, reference-modification, "
+            + "qualified-linage-counter, or qualified-report-counter";
 
         /// <summary>COBOL2573 — a pseudo-text delimiter not separated as §2023:8.3.5 SR6 requires.</summary>
         public void Delimiter(int at, string what)
