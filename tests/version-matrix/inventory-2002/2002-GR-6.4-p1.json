@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-p1",
+ "rule-digest": "34c7faadec3d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter.NormalizeToFreeFormMapped",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-p1-2",
+ "notes": "§2002:6.4 p1 (no maximum length of the converted text). A logical line over 300 positions compiles and prints all 300 characters; a compiler that applied the free-form 255 limit after conversion would refuse it."
+}

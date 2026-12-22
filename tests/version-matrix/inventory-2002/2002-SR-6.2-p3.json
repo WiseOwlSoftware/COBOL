@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2-p3",
+ "rule-digest": "ee92e303635a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.IndicatorColumn; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-SR-6_2-p3",
+ "notes": "§2002:6.2 p3: margin C lies between positions 6 and 7. Case 2002-SR-6_2-p3 (accept 2002, MATCH at --std 2002; the D line draws only the COBOL0903 obsolescence warning): '*' and 'D' in position 7 act as indicators, 'SEQ007' in positions 1-6 does not; a margin one position either way would read a sequence character as the indicator or text as sequence number."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.1.2-T1.3",
+ "rule-digest": "ce271e8a97ef",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.ContinueFloating; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.AfterOpeningQuote",
+ "test-ref": "conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "notes": "§2002:6.1.2 Table 1 row 3 (the floating indicators are the quotation symbol and hyphen) continues an unterminated literal that has the same quotation symbol in its opening delimiter. Witness: pb1359_floating_continuation_fixed and _free (accept 2002, both run at --std 2002, MATCH): \"ABC\"-/\"DEF\" gives ABCDEF, an apostrophe literal 'IT''S'- gives IT'S OK, national N\"AB\"- continues (national literals only by the floating form, §2002:6.2.4), spaces before the indicator are kept. The cited case 2002-GR-6_1_2-T1_3 passes but uses the FIXED indicator (hyphen in column 7), so it does not reach this row and is not named as the witness."
+}

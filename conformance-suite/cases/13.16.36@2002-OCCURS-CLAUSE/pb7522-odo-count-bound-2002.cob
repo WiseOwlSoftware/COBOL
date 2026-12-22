@@ -3,7 +3,6 @@
       *> rules: [2002-GR-13.16.36.3-7]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7522 - the OCCURS DEPENDING ON object CNT(I) is read at
       *> each reference to the table, and its value "shall fall within the

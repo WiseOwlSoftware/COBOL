@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.3.3-p4",
+ "rule-digest": "a8db0e43ddd6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_3-p4; conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free",
+ "notes": "§2002:6.3.3 p4 (checked). Case passes at 2002 under >>SOURCE FORMAT IS FREE: a comment line and an inline comment are both accepted and ignored (OK, DONE); pb1493_floating_comment_free (source-format free, accept 2002) also shows both kinds, including a comment line between PIC and its character-string."
+}

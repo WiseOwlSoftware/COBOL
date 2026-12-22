@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-12.2.7.1",
+ "rule-digest": "54e08913b786",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Configuration.cs#DataBinder.BindIntrinsicSpecifier; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Configuration.cs#DataBinder.ScreenIntrinsicFunctionName",
+ "test-ref": "conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-FMT-12_2_7_1; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/pb7658_repository_intrinsic_2002_names; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/pb7658-repository-intrinsic-name-of-later-edition",
+ "notes": "§2002:12.2.7.1 intrinsic function-specifier takes intrinsic-function-names, which §2002:8.11 lists (cite checked: 'The following is the list of intrinsic function names'). The read's defect is fixed in the pinned build: FUNCTION FORMATTED-DATE INTRINSIC and FUNCTION TRIM INTRINSIC are refused at 2002 with COBOL1502 (introduced by 2014) and FUNCTION NO-SUCH-FUNC INTRINSIC with COBOL1501 (probes fd.cob, ns.cob; sidecar of pb7658-repository-intrinsic-name-of-later-edition has refuse-at 2002). 2002 names (UPPER-CASE REVERSE ABS MOD) are accepted and callable without FUNCTION; the two accepted cases pass at 2002. The class, interface, program and property specifier shapes are exercised by the sibling rows of this paragraph."
+}

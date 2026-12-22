@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.5-p1",
+ "rule-digest": "cea062d9da89",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.__CobolInvoke; src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#MethodRoster.Find",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_5-p1",
+ "notes": "§2002:9.3.5 p1: the bound method depends on the runtime class of the object, not the static class of the reference. Case: PET is typed ANIMAL, holds a DOG; INVOKE PET \"SPEAK\" prints DOG (passes at --std 2002; an ANIMAL-bound compiler would print ANIMAL). I also ran an inline method invocation (PET :: \"SPEAK\") and an object-property reference (SND OF PET, GET PROPERTY overridden in DOG) on the same shape at 2002: both printed DOG (draft drafts/w1s06/2002-GR-9.3.5-p1.cob). Code: emitted classes override virtually and chain through __CobolInvoke; roster lookup walks the lineage."
+}

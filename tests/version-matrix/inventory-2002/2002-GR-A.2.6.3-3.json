@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-3",
+ "rule-digest": "18c2614ce539",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Send",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-3-2",
+ "notes": "§2002:A.2.6.3 GR3: the text length gives the characters transferred; a length over the size of identifier-1 is status 50 and transfers nothing (Table A.1); length 0 transfers no characters. TL 5 transfers HELLO (00), TL 11 over size 10 is 50, TL 2 then a closing TL 0 EMI gives HE. The cited case passes with or without the rule (destination unknown). MessageControlSession.Send checks the text length."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.1.1-T1.4",
+ "rule-digest": "aeed0952f3cf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf; src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#DebuggingLineRewriter.Rewrite",
+ "test-ref": "conformance:cases/6.1@2002-Indicators/2002-GR-6_1_1-T1_4; conformance:cases/12.2.4@2002-SOURCE-COMPUTER-PARAGRAPH/g2002_debugging_lines_are_comments",
+ "notes": "§2002:6.1.1 Table 1 row 4: lower-case d is a debugging indicator. Case 2002-GR-6_1_1-T1_4 (accept 2002) passes at --std 2002: a column-7 d line is compiled under WITH DEBUGGING MODE (DEBUG LINE printed); a compiler not knowing d would refuse or drop the line. KindOf has the arm D or d. Without WITH DEBUGGING MODE the debugging lines are comments: g2002_debugging_lines_are_comments (accept 2002) passes (refuter w3 r-s01-s02: the T1 case alone runs only with the mode, so a compiler reading the indicator as a plain source line would pass it; the second case closes that)."
+}

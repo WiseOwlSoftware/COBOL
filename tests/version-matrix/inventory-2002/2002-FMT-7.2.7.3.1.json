@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-7.2.7.3.1",
+ "rule-digest": "6db0461a5174",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvalDefined; src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs#CompilerDirectiveWords.IsReserved",
+ "test-ref": "conformance:cases/7.2.7.3@2002-DEFINED-CONDITION/2002-FMT-7_2_7_3_1",
+ "notes": "§2002:7.2.7.3.1 format 'compilation-variable-name-1 IS [NOT] DEFINED' with 7.2.7.3.2 SR1 (name not a compiler-directive reserved word; cite checked). Case: IS DEFINED true for a defined name, IS NOT DEFINED true for an undefined one and false for a defined one; MATCH at --std 2002. The reader's two defects re-run on the pinned build and gone: '>>IF POP IS NOT DEFINED' accepted at 2002 (POP is not in the 2002 §8.12 list; prints POP-UNDEF), '>>DEFINE PUSH' with '>>IF PUSH IS DEFINED' accepted (PUSH-DEF), and '>>DEFINE FLAG-85' with '>>IF FLAG-85 IS DEFINED' refused COBOL2650 citing §2002:8.12 and §2002:7.2.7.3.2 SR1 (FLAG-85 is in the 2002 list). Copies in drafts/w2s08/r5*.cob."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-p2",
+ "rule-digest": "ed7fcbcdec73",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-10",
+ "notes": "§2002:6.4 p2: lines are examined in order, each appended to the latest logical line already built; DIS+PL+AY joined in order gives DISPLAY and runs (passes; a different order would give a different word). The case 2002-GR-6_4-p2 itself (COPY order) was judged WEAK by the audit and is not the witness. The lead-in's content is the sequential order carried by GR7/GR9/GR10."
+}

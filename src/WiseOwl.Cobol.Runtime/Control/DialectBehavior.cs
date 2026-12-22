@@ -800,8 +800,8 @@ public enum DialectBehavior
     /// except between the first numeric digit and the last digit that precedes a letter 'E'"), so "1E+1 234" conforms from 2014,
     /// and so does " . 5", whose space after a lone decimal point comes before the first digit; §2002:15.56.2 has no such rule,
     /// its figure admits spaces only around the significand and `n`, and at 2002 the space ends `n` and the '2' after it is in
-    /// error (6), and the space after the lone point is itself in error (3: the `. digit` alternative wants the digit at once). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
-    /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
+    /// error (6), and the space after the lone point is itself in error (3: the `. digit` alternative wants the digit at once). Both editions are QUOTED. The consumers are <c>NumvalFArgumentRules</c> (read by <c>IntrinsicRenderer</c>'s NUMVAL-F and
+    /// TEST-NUMVAL-F arms and by <c>AcceptNodes</c> for an ACCEPT into a floating-point item) and <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
     NumvalFExponentRules = 85,
     /// <summary>§2014:15.39.3 RV1 — "When argument-1 is a floating-point numeric-edited item, the data description entry with which
     /// argument-1 is described shall be such that, if argument-1 contained the positive value furthest from zero that is permitted

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.3.3-1",
+ "rule-digest": "21b9343b126a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#SetPath; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#SetOutput",
+ "test-ref": "conformance:cases/A.2.3@2002-ENABLE-statement/2002-GR-A_2_3_3-1-2",
+ "notes": "§2002:A.2.3.3 GR1: ENABLE of an endpoint already connected takes no action: status 15 (error key 5 for OUTPUT), and a later SEND still delivers (Q1 count 1). Shown for OUTPUT, INPUT, INPUT TERMINAL and I-O TERMINAL. The cited case guards ENABLE behind a flag. SetPath/SetOutput return 15 for a connected endpoint."
+}

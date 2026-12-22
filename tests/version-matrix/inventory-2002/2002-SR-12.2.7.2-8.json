@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.2.7.2-8",
+ "rule-digest": "56ff5f42c510",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/RepositoryScope.cs#RepositoryScope.Build",
+ "test-ref": "conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-SR-12_2_7_2-8-2",
+ "notes": "§2002:12.2.7.2 SR8: the self specifier is ignored, shown by an AS name that would otherwise be refused; RepositoryScope.Build puts the containing definition in scope whatever an inner entry wrote."
+}

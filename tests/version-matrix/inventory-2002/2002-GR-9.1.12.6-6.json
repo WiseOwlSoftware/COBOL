@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.6-6",
+ "rule-digest": "31e6a5079953",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-6; conformance:cases/14.9.30-READ/pb359_unsuccessful_read_start_position",
+ "notes": "§2002:9.1.12.6 GR6 (cite.py OK): a sequential READ with no valid next record established because a) the preceding START or b) the preceding READ was unsuccessful gets '46'. Both cases ran at --std 2002 and MATCH. 2002-GR-9_1_12_6-6: the READ after the at-end READ (10) answers 46 (b). pb359 (accept 85, 2002): a failed START (23) then a READ answers 46 (a), and the READ-after-failed-READ leg too. Without the rule those READs would read a record or answer 10, so the output changes. My own draft drafts/w1s01/2002-GR-9.1.12.6-6.cob (START FIRST on an empty sequential file and START = on a relative file, then READ -> 46) also MATCHES. Code: SequentialReadGuard answers 46 when the last READ was unsuccessful; ReadSequential in the relative and indexed connectors answers 46 when the file position is invalid after a failed START."
+}

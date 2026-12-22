@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-10",
+ "rule-digest": "acbb67cec224",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-10; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#FileControlBinder.ResolveAssignUsing",
+ "test-ref": "conformance:cases/B@2002-Rules/2002-DOC-B_1-10",
+ "notes": "§2002:B.1 item 10 with §2002:12.3.4 GR4: the meaning of the ASSIGN USING operand is implementor-defined and documented (DOC-A.1-10): the content of data-name-1 names the file, trailing spaces are not part of the name, and a blank content is I-O status 31 at OPEN. The case shows BLANK 31, OPENA 00, OPENB 00 and READ HELLO. No 2002-accepted case reaches it. FileControlBinder.ResolveAssignUsing binds the operand."
+}

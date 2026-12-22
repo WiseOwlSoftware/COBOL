@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:A.2.2.1: DISABLE INPUT [TERMINAL], I-O TERMINAL or OUTPUT
       *> cd-name-1, each against the CD its syntax rules ask for, compiled

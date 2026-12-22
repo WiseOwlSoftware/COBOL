@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-26",
+ "rule-digest": "7ac69e48257d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/CommunicationArea.cs#CommunicationArea.SetReceived",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-26-2",
+ "notes": "§2002:A.1.2.3 GR26: the input-output CD's message date item is updated only by the MCS as part of RECEIVE. The case seeds a message dated 851231, shows RECEIVE sets it, and that a user value 111111 survives SEND, PURGE, DISABLE and ENABLE. The cited case 2002-GR-A_1_2_3-26 prints only FUNCTION LENGTH of the item and passes if the rule were ignored. CommunicationArea.SetReceived writes the date at RECEIVE only."
+}

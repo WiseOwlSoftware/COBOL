@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.3.3-5",
+ "rule-digest": "61b37fd76679",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#SetOutput",
+ "test-ref": "conformance:cases/A.2.3@2002-ENABLE-statement/2002-GR-A_2_3_3-5-2",
+ "notes": "§2002:A.2.3.3 GR5: ENABLE OUTPUT enables the destinations 1 up to and including the occurrence the destination count names. D1-D3 disabled, ENABLE with count 2, SEND to three gives status 10 with error keys 0 0 2 and queue counts 1 1 0; ENABLE with count 3 then gives 15 and keys 5 5 0. Accepted cases enable only count 1. SetOutput loops occurrences 1 to count."
+}

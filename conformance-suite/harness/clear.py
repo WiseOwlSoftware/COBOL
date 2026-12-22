@@ -62,6 +62,24 @@ def strip_mark(text: str) -> str:
     return MARK.sub("", text, count=1)
 
 
+CASE_ID = re.compile(r"^\s*\*> id: (\S+)", re.M)
+POSITION = re.compile(r"\((\d+),(\d+)\)")
+
+
+def sidecar_after_strip(text: str, sidecar: str) -> str | None:
+    """The test's diagnostics sidecar (wiseowl/diagnostics/<id>.json) with every `(line,col)` position past the mark moved
+    up one line, because stripping the mark removes a line above the source the position names; None when the mark is
+    absent or no position moves. The positions are those of the compiler's diagnostics, so the sidecar's line follows the
+    source's."""
+    m = MARK.search(text)
+    if m is None:
+        return None
+    mark_line = text.count("\n", 0, m.start()) + 1
+    moved = POSITION.sub(lambda p: f"({int(p.group(1)) - 1},{p.group(2)})" if int(p.group(1)) > mark_line else p.group(0),
+                         sidecar)
+    return None if moved == sidecar else moved
+
+
 def refusals(output: str) -> list[tuple[str, int, str]]:
     """Every `REFUSED <path>:<line>: <reason>` line of one `generate.py --check` run, its path relative to the suite."""
     return [(path.removeprefix("conformance-suite/"), int(n), why)
@@ -91,11 +109,22 @@ def clear(files: list[Path], suite: Path, check: Callable[[], str],
     cleared = {p: True for p in files}
     reasons: dict[Path, str] = {}
     measured: set[str] = set()   # the editions whose reading was made since the marks last changed
+    sidecars: dict[Path, tuple[Path, bytes]] = {}   # a cleared test's sidecar whose positions moved: (its path, its bytes)
     for p in files:
-        p.write_bytes(strip_mark(orig[p].decode("utf-8")).encode("utf-8"))
+        text = orig[p].decode("utf-8")
+        if (cid := CASE_ID.search(text)) and (sc := suite / "wiseowl" / "diagnostics" / f"{cid.group(1)}.json").is_file():
+            before = sc.read_bytes()
+            if (moved := sidecar_after_strip(text, before.decode("utf-8"))) is not None:
+                sidecars[p] = (sc, before)
+                sc.write_bytes(moved.encode("utf-8"))
+        p.write_bytes(strip_mark(text).encode("utf-8"))
     while True:
         out = check()
-        found = refusals(out)
+        # A cleared test whose recorded verdict the baseline lacks is reported against its baseline file as an out-of-date
+        # record, not a refusal of the test (measurements.unbaselined_verdicts): `measurements.py record` (bring_current.py)
+        # writes a cleared test's verdict into the baseline, and it can only do so once the test is cleared, so the check
+        # must not hold the clearing back for it.
+        found = [r for r in refusals(out) if not r[0].startswith("baselines/")]
         if not found:
             return [p for p in files if cleared[p]], reasons
         if measure is not None and (owed := status_owed(found) - measured):
@@ -116,6 +145,8 @@ def clear(files: list[Path], suite: Path, check: Callable[[], str],
             for q in targets:
                 if q in cleared and cleared[q]:
                     q.write_bytes(orig[q])
+                    if q in sidecars:
+                        sidecars[q][0].write_bytes(sidecars[q][1])
                     cleared[q] = False
                     reasons[q] = why
                     hit += 1

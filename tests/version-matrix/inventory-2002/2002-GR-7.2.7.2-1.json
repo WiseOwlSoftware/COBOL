@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.7.2-1",
+ "rule-digest": "d18443efa563",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvalCceOr; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvalCceAnd; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvalCceNot",
+ "test-ref": "conformance:cases/7.2.7@2002-CONSTANT-CONDITIONAL-EXPRESSION/2002-GR-7_2_7_2-1",
+ "notes": "§2002:7.2.7.2 GR1 complex conditions evaluated per §2002:8.8.4.2 (cite checked). Case: VAL = 1 OR VAL = 2 AND VAL = 3 is true (AND before OR; left to right would be false) and (VAL = 1 OR VAL = 2) AND VAL = 3 is false (parentheses first). The NOT line of the case does not tell NOT-first from NOT-last (both true), so the case witnesses AND/OR/parenthesis precedence only. MATCH at --std 2002. EvalCceOr/And/Not layer NOT over AND over OR."
+}

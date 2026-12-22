@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.3.1-p4",
+ "rule-digest": "b7dfa4925fe4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_1-p4",
+ "notes": "§2002:6.3.1 p4 (checked). Case passes at 2002 in free form: \"HELLO, \"- then a *> comment line, a zero-length line, then \"WORLD\" displays HELLO, WORLD; a compiler that let a comment or blank line end the literal part would refuse or print differently."
+}

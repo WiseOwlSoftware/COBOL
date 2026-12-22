@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.4.3-1",
+ "rule-digest": "d2ad067dd464",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveFunction",
+ "test-ref": "conformance:cases/11.4@2002-FUNCTION-ID-paragraph/2002-GR-11_4_3-1-2",
+ "notes": "§2002:11.4.3 GR1 (externalized function name). FUNCTION TWICE, whose repository literal \"DBLEXT\" matches DOUBLE-IT AS \"DBLEXT\", prints 0042; the citing case uses the same word in repository and definition so it passes if the literal were ignored. ResolveFunction resolves through the externalized name."
+}

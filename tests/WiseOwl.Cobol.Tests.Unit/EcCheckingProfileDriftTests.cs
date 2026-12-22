@@ -41,7 +41,7 @@ public sealed class EcCheckingProfileDriftTests
         Assert.True(kinds.Count >= 3,
             "expected at least the CALL, INVOKE and universal-INVOKE activating nodes; found "
             + string.Join(", ", kinds.Select(t => t.Name)));
-        var profile = EcCheckingProfile.FromEvents([("EC-USER", true)]);
+        var profile = EcCheckingProfile.FromEvents([("EC-USER", true)], 2023);
         foreach (var t in kinds)
         {
             var blank = (IProfiledStatement)System.Runtime.CompilerServices
@@ -52,16 +52,21 @@ public sealed class EcCheckingProfileDriftTests
         }
     }
 
-    /// <summary>(3) THE AGREEMENT. For every directive shape and every catalogued level-3 name, the runtime
+    /// <summary>(3) THE AGREEMENT. For every edition, every directive shape and every catalogued level-3 name, the runtime
     /// profile answers exactly what the compile-time fold answers. Two folds over one rule is how a hierarchy
-    /// expansion (EC-ALL / a level-2 family / EC-I-O-WARNING's explicit-only carve-out, §2023:7.3.25.4 GR2/GR3/GR4)
-    /// comes to mean different things on the two sides of an activation boundary.</summary>
-    [Fact]
-    public void TheRuntimeProfileAgreesWithTheCompileTimeFold_ForEveryCatalogedName()
+    /// expansion (EC-ALL / a level-2 family / EC-I-O-WARNING's explicit-only carve-out, §2023:7.3.25.4 GR2/GR3/GR4, over
+    /// the edition's own list of names, §2002:7.2.19.3 GR3) comes to mean different things on the two sides of an
+    /// activation boundary.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void TheRuntimeProfileAgreesWithTheCompileTimeFold_ForEveryCatalogedName(int dialectLevel)
     {
-        string[] names = [ExceptionCatalog.EcAll, "EC-USER", "EC-I-O", "EC-SIZE", "EC-I-O-WARNING",
+        string[] names = [ExceptionCatalog.EcAll, "EC-USER", "EC-I-O", "EC-SIZE", "EC-DATA", "EC-BOUND",
                           "EC-SIZE-OVERFLOW", "EC-USER-Q", "EC-RAISING", "EC-RAISING-NOT-SPECIFIED"];
-        var edition = new EditionContext(2023);
+        if (dialectLevel >= 2023) names = [.. names, "EC-I-O-WARNING"];
+        var edition = new EditionContext(dialectLevel);
         var level3 = ExceptionCatalog.Level3Rows.Select(r => r.Name).Concat(["EC-USER-Q", "EC-USER-Z"]).ToList();
         Assert.NotEmpty(level3);   // a vacuous agreement is not agreement (feedback_green_gates_arent_evidence)
 

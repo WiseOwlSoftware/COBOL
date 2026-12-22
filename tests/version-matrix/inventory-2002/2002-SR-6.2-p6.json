@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2-p6",
+ "rule-digest": "4b6b41526730",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.SequenceArea",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-SR-6_2-p6",
+ "notes": "§2002:6.2 p6 and §2002:6.2.1: positions 1-6 are the sequence number area, any character allowed. Case 2002-SR-6_2-p6 (accept 2002, MATCH at --std 2002) puts '*' in position 6 ('ABCDE*') and '*****D' in positions 1-6, each followed by a space indicator: the lines are source lines and print LINE 2, 3, 4; a sequence area read as indicator or comment would drop them."
+}

@@ -2351,7 +2351,7 @@ static WiseOwl.Cobol.Runtime.AcceptSource.DayOfWeek() -> long
 static WiseOwl.Cobol.Runtime.AcceptSource.DayYYYYDDD() -> long
 static WiseOwl.Cobol.Runtime.AcceptSource.Device(int width) -> string!
 static WiseOwl.Cobol.Runtime.AcceptSource.DeviceBoolean(int width) -> string!
-static WiseOwl.Cobol.Runtime.AcceptSource.DeviceFloat(bool single) -> double
+static WiseOwl.Cobol.Runtime.AcceptSource.DeviceFloat(bool single, int exponentDigits, bool embeddedSpacesIgnored) -> double
 static WiseOwl.Cobol.Runtime.AcceptSource.Time() -> long
 static WiseOwl.Cobol.Runtime.ActivationDescription.Omitted.get -> WiseOwl.Cobol.Runtime.ActivationDescription!
 static WiseOwl.Cobol.Runtime.ActivationDescription.operator !=(WiseOwl.Cobol.Runtime.ActivationDescription? left, WiseOwl.Cobol.Runtime.ActivationDescription? right) -> bool
@@ -2651,8 +2651,8 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalCDec(string! text, string! cu
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalCLocaleDec(string! text, string? localeTag, bool anycase = false, int digitCap = 31) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalDec(string! text, bool commaMode = false, int digitCap = 31, bool spacesBeforeFirstDigitIgnored = true) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalF(string! text, int scale, bool commaMode = false, int digitCap = 31, bool checkedLanding = false) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalFDouble(string! text, bool commaMode = false, int digitCap = 31) -> double
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalFSingle(string! text, bool commaMode = false, int digitCap = 31) -> double
+static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalFDouble(string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, bool embeddedSpacesIgnored = true) -> double
+static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalFSingle(string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, bool embeddedSpacesIgnored = true) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Ord(string! s) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Ord(string! s, WiseOwl.Cobol.Runtime.CobolCollation! collation) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.OrdMax(params System.Int128[]! xs) -> long

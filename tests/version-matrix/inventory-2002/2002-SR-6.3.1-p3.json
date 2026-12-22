@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.3.1-p3",
+ "rule-digest": "d994da07df5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_1-p3-2",
+ "notes": "§2002:6.3.1 p3 (a multiple-character free-form separator on one line). The == delimiter split over two free-form lines is refused; the control with the delimiters whole compiles and runs (it prints B, the replaced text)."
+}

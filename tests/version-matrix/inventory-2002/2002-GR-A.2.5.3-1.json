@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.5.3-1",
+ "rule-digest": "f06676fc6c70",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Receive",
+ "test-ref": "conformance:cases/A.2.5@2002-RECEIVE-STATEMENT/2002-GR-A_2_5_3-1-2",
+ "notes": "§2002:A.2.5.3 GR1: the sub-queue names in the CD (data-name-2 to data-name-4) designate the queue structure the RECEIVE takes from. Queue A holds sub-queue B (M1, M2) and sub-queue C (M3). RECEIVE naming A/C first returns M3, then A/B returns M1, then A/C finds no data; a compiler that ignored the sub-queue names and took the next message of A would return M1 first. The queue level alone is reached by 2002-GR-A_1_2_3-5 and g2002-amc-count-of-structure. Receive reads the queue path from the CD area (area.QueuePath) and takes from that structure."
+}

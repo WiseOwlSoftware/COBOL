@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.2.6.2-5",
+ "rule-digest": "edfec203aef7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.ScreenSendAdvancing",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-SR-A_2_6_2-5-legal-2",
+ "notes": "§2002:A.2.6.2 SR5: mnemonic-name-1 of ADVANCING shall be defined in SPECIAL-NAMES as a feature-name. C01 IS TOP-PAGE: SEND ... AFTER ADVANCING TOP-PAGE is accepted and runs. The cited refusal case names an alphabet-name and is refused COBOL1639 as not a data item, which does not reach SR5. Which names are feature-names is the implementor's; the compiler classes device and switch names as not feature-names, so a refusal draft would rest on that choice and is not placed. CommunicationBinder.ScreenSendAdvancing resolves the mnemonic-name."
+}

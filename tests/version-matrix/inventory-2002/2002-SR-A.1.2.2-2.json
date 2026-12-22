@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.1.2.2-2",
+ "rule-digest": "f039563d8109",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#ScreenInitialClause",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-2-2",
+ "notes": "§2002:A.1.2.2 SR2 (INITIAL with a USING header). Refusal draft (the USING half of the rule): COBOL6169 at the header; the control without USING compiles and runs."
+}

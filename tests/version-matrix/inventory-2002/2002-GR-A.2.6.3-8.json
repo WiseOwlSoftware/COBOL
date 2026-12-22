@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-8",
+ "rule-digest": "be01d9336b98",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Send",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-8-2",
+ "notes": "§2002:A.2.6.3 GR8: a portion released to the MCS is completed only by a later SEND of the run unit. SEND portion gives 00; MESSAGE COUNT stays 0 across two ACCEPT COUNT and a RECEIVE of an empty queue; after SEND WITH EMI count is 1 and RECEIVE returns HELLOWORLD length 10. The cited case never runs SEND. MessageControlSession.Send hands each portion to Dialogue.Release, which enqueues only on EMI or EGI."
+}

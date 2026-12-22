@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.2.6.2-1",
+ "rule-digest": "d26bb8f2ff0a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.ResolveCommunicationCd; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.SendRule",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-SR-A_2_6_2-1-legal; conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-SR-A_2_6_2-1",
+ "notes": "§2002:A.2.6.2 SR1 'Cd-name-1 shall reference an output CD or input-output CD.' Refusal case SEND on an input CD: COBOL6170 at --std 2002 (exit 65, sidecar refuse-at 2002); the -legal case (output CD) passes with its .out. A probe SEND on a FOR I-O CD is also accepted (exit 0)."
+}

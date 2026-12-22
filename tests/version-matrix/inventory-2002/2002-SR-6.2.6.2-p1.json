@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.6.2-p1",
+ "rule-digest": "45668226ba7b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#ReferenceFormatDiagnostics.OnCommentAfterFloatingContinuation; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6.2.6@2002-Comments/2002-SR-6_2_6_2-p1-2",
+ "notes": "§2002:6.2.6.2 p1 (fixed-form inline comment not on a line with a floating continuation indicator). Refusal draft: COBOL2689 at the line of the floating indicator plus *>; the control (comments on other lines) compiles and runs. The only other refusing case is a free-form one governed by §2002:6.3.3.2."
+}

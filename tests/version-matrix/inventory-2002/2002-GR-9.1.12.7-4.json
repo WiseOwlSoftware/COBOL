@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.7-4",
+ "rule-digest": "5909d2c90c7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PreflightNewLock",
+ "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/pb338_read_lock_limit_position",
+ "notes": "§2002:9.1.12.7 GR4 (cite.py OK): '54' when this file connector already holds the maximum number of locks allowed. §2002:12.3.4.8.3 GR7 (cite.py OK) has the implementor specify it, documented as 15 in docs/conformance/7/DOC-A.1-155.md. pb338_read_lock_limit_position (accept 2002, 2023) MATCHES at --std 2002: the 16th lock on a connector answers 54 on sequential, relative and indexed reads (R-16, I-16, X-16 = 54) and the next sequential READ answers 46. Without the rule the READ would answer 00. The cited case 2002-GR-9_1_12_7-4 shows only 00 and 10 and does not reach the rule. Code: PreflightNewLock returns ConnectorLockLimit when the connector holds ConnectorLockMax locks."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.9.3-2",
+ "rule-digest": "69dda84cdace",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramNameScope.cs#FirstVisible; src/WiseOwl.Cobol.Runtime/Control/ProgramNameScope.cs#CommonProgramReferable",
+ "test-ref": "conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/g2-program-id-common-sibling-call; conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/2002-GR-11_9_3-2",
+ "notes": "§2002:11.9.3 GR2 (checked): a common program is contained in another program but may be called from programs other than its container (scope per §2002:8.4.5.2 SR2, checked). g2-program-id-common-sibling-call (accept 2002) MATCHes at 2002: sibling G2COMA calls common G2COMB (B FROM SIBA, COUNT 2). It reaches the rule: with COMMON removed (my control ctl-common.cob) the sibling CALL fails 'program not found in the run unit' (EC-PROGRAM-NOT-FOUND). 2002-GR-11_9_3-2 also MATCHes. The refuter's COMMON RECURSIVE case (8.4.5.2 SR2 exception) also runs right: my draft common-recursive.cob (callers SIBP and DEEPP, contained in INNERC) prints TOP N=3. Code: ProgramNameScope.FirstVisible arm 3 admits a sibling-of-container common program, CommonProgramReferable excludes the common program and its contained programs unless it is recursive."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-4",
+ "rule-digest": "a5b972028e64",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Send; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SendToDestinations",
+ "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-4",
+ "notes": "§2002:A.2.6.3 GR4: \"the content of the status key data item of the area referenced by cd-name-1 is updated by the MCS\". The case presets STATUS KEY to \"XX\", executes SEND ... WITH EMI and passes at --std 2002 only if the MCS overwrote it (prints UPDATED); had the compiler left the key alone it would print NOT UPDATED. Code: Send returns the status the area then carries (00 Ok, 20 Unknown, 50, 60 per Table A.1). Also observed in draft 2002-GR-A.2.6.3-4 (OK 00 / UNKNOWN 20 for an unknown destination)."
+}

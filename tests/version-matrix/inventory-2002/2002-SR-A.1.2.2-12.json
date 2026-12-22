@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.1.2.2-12",
+ "rule-digest": "6a57b8426a78",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#BuildArea",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-12-2",
+ "notes": "§2002:A.1.2.2 SR12 (subscript required with DESTINATION TABLE). Refusal draft: COBOL2270 at the unsubscripted ERR-KEY; the control with ERR-KEY (1) compiles and runs."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-11.2.2-3",
+ "rule-digest": "ff39dc27adfc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.3-CLASS-ID/pb1505-class-inherits-itself; conformance:cases/11.3-CLASS-ID/pb1505-parameterized-class-inherits-itself",
+ "notes": "§2002:11.2.2 SR3 (cite.py OK). Both cases (sidecar refuse-at includes 2002) are refused at --std 2002 with COBOL2791 citing §2002:11.2.2 SR3. The overturn on the second name is stale on the pinned build: draft mi-second-self.cob (INHERITS FROM CB KDD inside class KDD) is refused COBOL2791 SR3 at 2002. The cited positive case 2002-SR-11_2_2-3 would pass without the rule and is not used."
+}

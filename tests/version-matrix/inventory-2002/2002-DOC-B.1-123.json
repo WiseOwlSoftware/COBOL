@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-123",
+ "rule-digest": "75fbcc4b06a7",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-123; src/WiseOwl.Cobol.Frontend/Preprocessor/PhysicalLines.cs#PhysicalLines.Read",
+ "test-ref": "conformance:cases/B@2002-Rules/2002-DOC-B_1-123",
+ "notes": "§2002:B.1 item 123 with §2002:6 rule 3b: the treatment of control characters in free-form source is implementor-defined and documented (DOC-A.1-156): only LF (or CR LF) ends a line, and a lone CR is a character of a comment or of a literal, also on a >>D debugging line. A lone CR inside a *> comment does not end it (the DISPLAY after it does not run), and inside a literal it counts as one character (LENGTH 3), also on a >>D line under WITH DEBUGGING MODE. The program switches to free form with >>SOURCE FORMAT IS FREE. No 2002 case holds a lone CR. PhysicalLines.Read splits lines at LF only."
+}

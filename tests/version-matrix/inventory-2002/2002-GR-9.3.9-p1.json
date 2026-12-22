@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.9-p1",
+ "rule-digest": "c8a9043b69f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#OverrideResolver.ResolveOverrides; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#OoClassTable",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_9-p1",
+ "notes": "§2002:9.3.9 p1: a subclass has all methods and all data definitions of its superclasses, transitively. Cited case at --std 2002: SUBC has no members of its own, INVOKE OBJ \"GREET\" on a SUBC instance runs SUPERC's method, which displays SUPERC's object data MSG: SUPER GREET / HELLO. Without inheritance of both method and data the output differs. My draft drafts/w1s07/2002-GR-9.3.9-p2-instance-data.cob also runs a method inherited through two levels (KT from KS from KP) and prints T1=6."
+}

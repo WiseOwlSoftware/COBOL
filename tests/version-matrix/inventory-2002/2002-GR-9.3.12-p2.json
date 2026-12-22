@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.12-p2",
+ "rule-digest": "3074d6f82ca9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_12-p2",
+ "notes": "§2002:9.3.12 p2 (cite checked). Case passes at 2002: INVOKE ECLS \"GREET\" runs the factory method the skeleton declares, then DISPLAY DONE; the expansion is bound, emitted and invoked as any class. OoExpansion makes the expansion a source-equivalent class definition."
+}

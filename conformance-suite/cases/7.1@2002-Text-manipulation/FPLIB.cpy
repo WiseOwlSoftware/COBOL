@@ -1,0 +1,1 @@
+       01 W-OPEN PIC X(4) VALUE "OPEN".

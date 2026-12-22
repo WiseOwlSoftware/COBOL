@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-6",
+ "rule-digest": "ff0cdad9ea7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.AddSourceLine",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-6",
+ "notes": "§2002:6.4 GR6: source-indicator lines with sequence area SEQ001/ABCDEF keep only the program-text area: AB / CD (passes); copying cols 1-6 would break the program. Code: AddSourceLine passes the program-text area to LogicalLineBuilder.Add."
+}

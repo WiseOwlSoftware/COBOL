@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.1.2-T1.2",
+ "rule-digest": "a585fcd99667",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveLine.cs#CompilerDirectiveLine.TryParse; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.CheckNoDirective",
+ "test-ref": "conformance:cases/6.1@2002-Indicators/2002-GR-6_1_2-T1_2",
+ "notes": "§2002:6.1.2 Table 1 row 2: '>>' marks a compiler-directive line when followed by a compiler-directive word, with or without an intervening space. The case (accept 2002, run at --std 2002, MATCH) has '>>DEFINE', '>> IF', '>>ELSE', '>> END-IF': both spellings; if either were not read as a directive the program would not compile, and a mis-evaluated IF would print DIRECTIVE IGNORED. Code reads the directive line in CompilerDirectiveLine.TryParse."
+}

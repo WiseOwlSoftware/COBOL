@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.2.5.2-1",
+ "rule-digest": "3b772e4fb50c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.BindReceive",
+ "test-ref": "conformance:cases/A.2.5@2002-RECEIVE-STATEMENT/2002-SR-A_2_5_2-1-2",
+ "notes": "§2002:A.2.5.2 SR1: RECEIVE names a CD that is an input or input-output CD. RECEIVE of an output CD is refused COBOL6170 at the violating line; the preceding RECEIVE of an input CD is accepted, and the program without the violating line runs. The cited case holds only the legal RECEIVE. CommunicationBinder.BindReceive refuses it."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-C-p3",
+ "rule-digest": "28f943abf6b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire",
+ "test-ref": "conformance:cases/C@2002-Rules/2002-SR-C-p3",
+ "notes": "§2002:C p3: the basic letters, digits, hyphen and underscore are the basic characters permitted in user-defined words (checked quote in §2002:C). Case run at --std 2002: MATCH; WS_COUNT-1, WS-COUNT_1, WS_TOTAL_2 and MAIN_PARA-1 are accepted and used (output 05, 07, 012); underscore in a word is new in 2002 (§2002 annex item 138). The extended-letter half is carried by §2002:8.1.2.1 GR4 (its own row)."
+}

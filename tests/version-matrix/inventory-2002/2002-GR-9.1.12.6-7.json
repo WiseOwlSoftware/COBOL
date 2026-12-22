@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12.6-7",
+ "rule-digest": "33e8e795f04b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#Transition",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-7-2",
+ "notes": "§2002:9.1.12.6 GR7: the START arm (START on closed/OUTPUT -> 47) that no other 2002 case reaches; READ on OUTPUT -> 47; START on INPUT and I-O -> 00. OpenModeMachine.Transition answers 47 for Read and Start unless the connector is open input or I-O."
+}

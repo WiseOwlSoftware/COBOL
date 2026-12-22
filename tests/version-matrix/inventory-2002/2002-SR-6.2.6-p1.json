@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.6-p1",
+ "rule-digest": "427cd3f60274",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_6-p1",
+ "notes": "§2002:6.2.6 p1 'Any combination of characters ... may be included in comment-text.' The case's comment text holds an unbalanced quote, brackets, symbols and a DISPLAY \"BAD\" fragment, in a fixed comment line and in an inline comment; the program compiles and prints OK (run at 2002 MATCH). Comment text is discarded unexamined."
+}

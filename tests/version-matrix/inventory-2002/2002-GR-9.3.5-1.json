@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.5-1",
+ "rule-digest": "f294017c054e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindInvoke",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_5-1-2",
+ "notes": "§2002:9.3.5 GR1: invocation through an object reference to the factory object resolves to a factory method; invocation through the class-name is the separate paragraph."
+}

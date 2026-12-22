@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.2.4.2-1",
+ "rule-digest": "793a4a38b23e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Cst/ParagraphPeriods.cs#ParagraphPeriods; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#sourceComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ClosedFormatPass",
+ "test-ref": "conformance:cases/12.2.4@2002-SOURCE-COMPUTER-PARAGRAPH/2002-SR-12_2_4_2-1",
+ "notes": "§2002:12.2.4.2 SR1 (checked): with neither computer-name-1 nor DEBUGGING MODE the second period may be omitted. Case `SOURCE-COMPUTER.` with ONE period then DATA DIVISION ran at --std 2002: MATCH (a compiler requiring both periods would fail to parse it). The converse also holds: with a name or the clause the period is required (sc-name-noperiod.cob and sc-dbg-noperiod.cob refused COBOL3408 citing §2002:12.2.4.1; sc-lone.cob `SOURCE-COMPUTER. .` accepted). The reader's defect (name-less DEBUGGING MODE refused) is fixed on the pin."
+}

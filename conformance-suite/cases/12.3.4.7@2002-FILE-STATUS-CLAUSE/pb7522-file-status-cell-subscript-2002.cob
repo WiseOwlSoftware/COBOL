@@ -4,7 +4,6 @@
       *>    2002-GR-14.5.4-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7522 - the FILE STATUS operand FS (I) is subscripted
       *> by an item of a record passed BY REFERENCE: W, which holds I,

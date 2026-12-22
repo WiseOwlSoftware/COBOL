@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.2.6-p2",
+ "rule-digest": "9e8d909e9b7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-GR-6_2_6-p2",
+ "notes": "§2002:6.2.6 p2 'Comments serve only as documentation and have no effect on the meaning of the compilation group.' The case has commented-out duplicate WS-X, DISPLAY and STOP RUN as fixed comment lines and inline comments; were any effective the output would not be A, FIRST, LAST. Run at 2002 MATCH. Comment lines are discarded by FixedFormConverter and inline comments by LogicalLineBuilder.Add before tokenising."
+}

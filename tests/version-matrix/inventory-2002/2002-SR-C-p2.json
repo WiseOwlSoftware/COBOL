@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-C-p2",
+ "rule-digest": "5094fe324a23",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire",
+ "test-ref": "conformance:cases/C@2002-Rules/2002-SR-C-p2",
+ "notes": "§2002:C p2 adds MIDDLE DOT (00B7), listed in §2002:C.2.2 as a special character; §2002:8.1.2.1 GR4a includes it in the extended letters when the compile-time set holds it, and GR4b bars it only as first or last character. Case run at --std 2002: MATCH. CEL(U+00B7)LA and CELLA are two items (output AMB PT / SENSE, then CANVI / SENSE), so the character is accepted inside a word and kept distinct; refusal at the end of a word is COBOL2773 (pb5702 cases cited by 2002-GR-8.1.2.1-4). The audit's UNDECIDED question is answered by GR4a: inclusion depends on the compile-time set, which WiseOwl defines as UTF-16."
+}

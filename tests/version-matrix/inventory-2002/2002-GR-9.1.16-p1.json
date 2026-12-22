@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.16-p1",
+ "rule-digest": "7f84b01f854d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort.Sort",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_16-p1-2",
+ "notes": "§2002:9.1.16 p1: distinct out-of-order keys reach the SORT stage that the earlier case (two identical records, count only) did not; the compiler sorts them."
+}

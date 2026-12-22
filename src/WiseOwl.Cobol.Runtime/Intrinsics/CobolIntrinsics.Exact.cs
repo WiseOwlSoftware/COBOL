@@ -480,11 +480,13 @@ public static partial class CobolIntrinsics
     /// <see cref="NumvalFDouble"/> would round twice — a text a hair above a binary32 midpoint lands ON that
     /// midpoint in binary64 and the cast then ties to even. The result is returned as the binary64 that holds the
     /// binary32 EXACTLY, so the caller's <c>(float)</c> cast is exact (the <see cref="FloatResultant"/>
-    /// convention). Same scan and reject projection as <see cref="NumvalFDouble"/>.</summary>
+    /// convention). Same scan and reject projection as <see cref="NumvalFDouble"/>; <paramref name="exponentDigits"/> and
+    /// <paramref name="embeddedSpacesIgnored"/> are the edition's argument rules (<see cref="NvfScan"/>).</summary>
     [CorrectlyRounded]
-    public static double NumvalFSingle(string text, bool commaMode = false, int digitCap = 31)
+    public static double NumvalFSingle(string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4,
+                                       bool embeddedSpacesIgnored = true)
     {
-        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits: 4, embeddedSpacesIgnored: true, capacityExponent: null);
+        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits, embeddedSpacesIgnored, capacityExponent: null);
         if (p.ErrPos != 0) return (double)NumvalFReject(p, text, digitCap);
         // The scan accumulates a NON-NEGATIVE magnitude below 10^digitCap (the cap is tested BEFORE each digit and
         // is at most 34), so negating it is total: Int128.MinValue is unreachable here;
@@ -500,11 +502,13 @@ public static partial class CobolIntrinsics
     /// same number. The conversion is <see cref="CobolFloat.ScaledToDouble"/>, the ONE correctly rounded scaled→binary64
     /// conversion (as <see cref="NumvalFSingle"/> is <see cref="CobolFloat.ScaledToSingle"/>) — never a
     /// multiply chain of two roundings; a magnitude past binary64 is ±Infinity. Same scan, same reject projection as the
-    /// twins.</summary>
+    /// twins; <paramref name="exponentDigits"/> and <paramref name="embeddedSpacesIgnored"/> are the edition's argument rules
+    /// (<see cref="NvfScan"/>).</summary>
     [CorrectlyRounded]
-    public static double NumvalFDouble(string text, bool commaMode = false, int digitCap = 31)
+    public static double NumvalFDouble(string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4,
+                                       bool embeddedSpacesIgnored = true)
     {
-        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits: 4, embeddedSpacesIgnored: true, capacityExponent: null);
+        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits, embeddedSpacesIgnored, capacityExponent: null);
         if (p.ErrPos != 0) return (double)NumvalFReject(p, text, digitCap);
         // A non-negative magnitude below 10^digitCap, so the negation is total (see NumvalFSingle).
         return CobolFloat.ScaledToDouble(p.Neg ? -p.Unscaled : p.Unscaled, p.Frac - p.Exp);

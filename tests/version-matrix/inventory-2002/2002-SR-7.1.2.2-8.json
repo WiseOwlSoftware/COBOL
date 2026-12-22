@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-7.1.2.2-8",
+ "rule-digest": "a53b5f30d57f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor",
+ "test-ref": "conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-SR-7_1_2_2-8",
+ "notes": "§2002:7.1.2.2 SR8: character-strings within pseudo-text may be continued per reference format. Case: fixed-form COPY MSGCPY REPLACING ==PLACEHOLDER== BY ==\"HELLO then a fixed continuation line -    \"WORLD\"==; prints HELLOWORLD at 2002 (MATCH); without continuation support the literal would be unterminated. Free-form (floating continuation indicator) checked by my draft E:/Temp/claude/s/863822338700/scratchpad/inv2002r5/waves/w2/drafts/w2s07/2002-SR-7.1.2.2-8-free.cob (prints HELLOWORLD, MATCH, not placed). Logical-line conversion joins continuation lines before COPY processing, so pseudo-text sees whole words."
+}

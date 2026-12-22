@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A-p3",
+ "rule-digest": "ee522c8e1dc3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#BindSection",
+ "test-ref": "conformance:cases/A@2002-Rules/2002-SR-A-p3; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-1",
+ "notes": "§2002:A p3 'The communications facility may be used only in a program definition.' Case 2002-SR-A-p3 (sidecar refuse-at 2002, expect COBOL6169) puts a COMMUNICATION SECTION in a FUNCTION-ID definition: the pinned build at --std 2002 refuses it with COBOL6169 quoting the rule, exit 65. Control: 2002-SR_A_1_2_2-1 (CD in a program definition) runs and matches. BindSection tests host.UnitIsFunction and errors; the read's earlier probes (not rerun) show class instance and method definitions refused with COBOL1519."
+}

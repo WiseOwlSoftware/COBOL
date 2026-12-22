@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.3.3-2",
+ "rule-digest": "50adac460198",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#SetPath",
+ "test-ref": "conformance:cases/A.2.3@2002-ENABLE-statement/2002-GR-A_2_3_3-2-2",
+ "notes": "§2002:A.2.3.3 GR2: ENABLE INPUT with a queue name and blank sub-queues enables all the associated sources of the queue structure. After DISABLE INPUT Q1 and ENABLE INPUT Q1, a SEND to two destinations reaches both sub-queues S1 and S2 (1 1). Existing accepted cases enable one named queue/sub-queue only. SetPath's Input case sets queue and sub-queue paths through SetQueuePaths."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.14-p7",
+ "rule-digest": "41b89e474bac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_14-p7-2",
+ "notes": "§2002:9.1.14 p7: concurrent connectors from different programs of one run unit (different run units cannot be tested in one program)."
+}

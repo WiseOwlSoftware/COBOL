@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.4-p6",
+ "rule-digest": "36db148916cf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnNationalFixedContinuation",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-p6; conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-p6-legal",
+ "notes": "§2002:6.2.4 p6: national literals may be continued only with a floating literal continuation indicator. Refusal case 2002-SR-6_2_4-p6 (hyphen continuation of N\"...\"; sidecar refuse-at 2002, expect COBOL2685) witnesses the prohibition; 2002-SR-6_2_4-p6-legal ran at 2002 and matched (CONTINUED OK, LENGTH OK: floating continuation of a national literal in a VALUE and in FUNCTION LENGTH). ContinueFixed reports OnNationalFixedContinuation for a fixed continuation of a national literal. I ran only the legal twin; the refusal rests on its sidecar and the code read."
+}

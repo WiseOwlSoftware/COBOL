@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-1",
+ "rule-digest": "1937f8d5669e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter.NormalizeToFreeFormMapped",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-1",
+ "notes": "§2002:6.4 GR1: case switches with >>SOURCE FORMAT IS FREE mid-program; the following column-1 free lines compile and DISPLAY FIXED/FREE/DONE (passes at --std 2002), so the directive set the mode and was discarded. Code: NormalizeToFreeFormMapped splits the text into format segments and marks the directive line discarded."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-106",
+ "rule-digest": "d48ec70649cf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Padding.cs#FileControlBinder.CapturePadding; docs/CONFORMANCE.md#2002-DOC-B.1-106",
+ "test-ref": "conformance:cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2pad01_padding_operands_and_null_facility",
+ "notes": "§2002:B.1 item 106 is conditional on a device requiring padding; entry 10/2002-DOC-B.1-106.md says the condition is absent (no blocking model). §2002:12.3.4.10.3 GR2 (cite OK): padding is not created or recognised where not applicable. g2pad01 (accept 2002) MATCH at --std 2002: records made solely of the padding character are read back, none ignored or inserted."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-12.2.7.2-12",
+ "rule-digest": "d48e2a77b2fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#UserWordDeclarations.DeclareUserWord",
+ "test-ref": "conformance:cases/8.3.2-COBOL-words/pb65-repository-intrinsic-name-as-data-name",
+ "notes": "§2002:12.2.7.2 SR12: a name given in FUNCTION name INTRINSIC shall not be a user-defined word in scope. The citing case 2002-SR-12_2_7_2-12 does NOT witness it (it declares LOWER-CASE, which the REPOSITORY does not list, so it passes if the rule is ignored). Witness instead: pb65-repository-intrinsic-name-as-data-name (sidecar refuse-at 2002, COBOL1649) run at 2002 refuses HIGHEST-ALGEBRAIC declared as a table under FUNCTION HIGHEST-ALGEBRAIC INTRINSIC; the message cites §2002:12.2.7.2 SR12. My probe probes/sr12.cob (FUNCTION UPPER-CASE INTRINSIC plus 01 UPPER-CASE) is refused COBOL1649; control probes/sr12c.cob (REVERSE listed, UPPER-CASE declared) compiles. That case's rules header names the 2023 rule, so its sidecar is the witness, not its header."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2-p5",
+ "rule-digest": "fdcab3562714",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.MarginRIndex; src/WiseOwl.Cobol.Frontend/Common/MarginRCut.cs#MarginRCut",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb2555_text_past_margin_r_is_ignored",
+ "notes": "§2002:6.2 p5: margin R is right of the program-text area's rightmost position, 'a fixed position defined by the implementor'. The implementor's position is documented (docs/conformance/7/DOC-A.1-158.md, 2002-DOC-B.1-125): position 72. Witness pb2555_text_past_margin_r_is_ignored (accept [85, 2002], MATCH at --std 2002): a literal \"B\" at positions 74+ is not read, output is A. The cited case 2002-SR-6_2-p5 passes but keeps all text inside columns 8-72 and does not reach margin R (its own header says so); l1_margin_r_program_text_area is accept from 2023 only so it is not used. The 2002 text leaves the column to the implementor and the choice is documented, so no owner question remains."
+}

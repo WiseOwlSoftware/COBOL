@@ -452,6 +452,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         // object it runs on; each half names the other half's type, so the run-time relation can ask an ACTIVE-CLASS
         // formal's question of either (CobolObject.__FactoryClassType / __InstanceClassType).
         instExtras.Add(FactoryClassTypeOverride(members, cls.Symbol.FactoryClrName));
+        instExtras.Add(EditionOverride(members, cls.Data.DialectLevel));   // the edition the run time's BASE methods resolve by (kb/Work PB7676)
         if (lifeCycle) instExtras.Add(FactoryOfClassOverride(members, cls.Symbol.FactoryClrName));   // FactoryObject (ISO §2023:16.2.2.2 GR1)
         // The class's repository record (ISO §2023:8.13; DESIGN-external-repository §6.2): its [CobolUnit] always, and with
         // --repository-update on its facts and tables on this type, each method's on its CLR method, each property's on the
@@ -489,6 +490,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         {
             FactoryInstance(members, cls.Symbol.FactoryClrName, hides: cls.Symbol.Base is not null),
             InstanceClassTypeOverride(members, cls.Symbol.ClrName),
+            EditionOverride(members, cls.Data.DialectLevel),
         };
         extras.AddRange(ClassInterfaceAdapters(members, cls.Symbol, 0, new ModuleType(cls.Symbol.FactoryClrName), factory: true));
         // New's creation step (§2023:16.2.1.2 GR1), exactly when the class has BaseFactoryInterface through INHERITS

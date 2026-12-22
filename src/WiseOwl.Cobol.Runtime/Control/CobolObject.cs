@@ -36,11 +36,27 @@ public abstract class CobolObject
     /// <paramref name="returning"/> is null exactly when the INVOKE had no RETURNING.</summary>
     /// <para>EC-OO-METHOD is raised when checking for it is enabled at the INVOKE; unchecked, the run unit terminates with no
     /// condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>).</para>
+    /// <para>COBOL-2002 resolves by the method-name alone (<see cref="DialectBehavior.MethodResolutionBySignatureMatch"/>), so
+    /// there reaching this root means no class of the hierarchy defines a method of that name at all (§2002:9.3.5 GRL2.2;
+    /// §2002:14.8.22.3 GR7b); the run-time class's <see cref="__Edition"/> says which rule the message names.</para>
     [GeneratedCodeCallable]
     public virtual void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning) =>
         throw ExceptionState.OoMethodViolation(
-            $"INVOKE: the runtime class '{GetType().Name}' implements no method named '{name}' that matches "
-            + "the invocation (ISO §2023:9.3.6 6); §2023:14.9.23.4 GR7b)");
+            DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, __Edition)
+                ? $"INVOKE: the runtime class '{GetType().Name}' implements no method named '{name}' that matches "
+                  + "the invocation (ISO §2023:9.3.6 6); §2023:14.9.23.4 GR7b)"
+                : $"INVOKE: the runtime class '{GetType().Name}' implements no method named '{name}' "
+                  + "(ISO §2002:9.3.5 GRL2.2; §2002:14.8.22.3 GR7b)");
+
+    /// <summary>The ISO edition (85, 2002, 2014 or 2023: the year <see cref="DialectBehaviors.IsActive"/> takes) the object's
+    /// RUN-TIME class was compiled for — overridden by both halves of every emitted class, so the most-derived override is
+    /// the run-time class's. A generated class's universal dispatch decides by its own compile's edition whether a method is
+    /// bound by its name alone (§2002:9.3.5) or only when the invocation matches it (§2023:9.3.6); the standard class BASE's
+    /// New and FactoryObject (§2023:16.2), which the runtime implements and every BASE-derived class inherits, ask the same
+    /// question of the class they are invoked through (<see cref="StandardMethodCrossing.Binds"/>). An object of no compiled
+    /// class — a plain BASE object, or BASE's own factory — answers the newest edition.</summary>
+    [GeneratedCodeCallable]
+    protected internal virtual int __Edition => 2023;
 
     /// <summary>The FACTORY type of the class this INSTANCE object belongs to — overridden by every emitted instance class,
     /// so the most-derived override is the object's run-time class's. Null for a factory object (whose own type is

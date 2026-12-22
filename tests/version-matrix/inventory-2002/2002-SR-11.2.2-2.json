@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-11.2.2-2",
+ "rule-digest": "445d99c180fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.3-CLASS-ID/pb1086-inherits-class-not-in-repository",
+ "notes": "§2002:11.2.2 SR2 (cite.py OK). pb1086 (sidecar refuse-at 2002, 2014, 2023) is refused at --std 2002 with COBOL0821 (INHERITS FROM names a class not in the REPOSITORY paragraph). The overturn is stale on the pinned build: multiple inheritance is accepted (draft mi-ok.cob prints MCB, MCC) and the SECOND name is checked too (draft mi-second-notrepo.cob: INHERITS FROM CB CC with CC absent from REPOSITORY gives COBOL0821 on CC at 2002). The cited positive case 2002-SR-11_2_2-2 would pass without the rule and is not the witness. Drafts under E:/Temp/claude/s/863822338700/scratchpad/inv2002r5/waves/w2/drafts/w2s01/."
+}

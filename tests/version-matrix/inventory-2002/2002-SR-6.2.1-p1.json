@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.1-p1",
+ "rule-digest": "1bc495c24703",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#SequenceArea; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#ConvertLine",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_1-p1",
+ "notes": "§2002:6.2.1 p1: the sequence number area holds any character of the coded character set, in no required order, not unique. Case 2002-SR-6_2_1-p1 ran at --std 2002 and matched its .out (SEQ OK, 3): positions 1-6 hold ABC\"D*, %$#@!?, zzzzzz, 999999, -*/D., and 000100 repeated and out of order; a compiler that read any of those as an indicator, comment or text would fail. FixedFormLine.SequenceArea is the first six positions and the converter reads the indicator only from position 7."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-10.2-4",
+ "rule-digest": "32f31ced0888",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_2-3-2",
+ "notes": "§2002:10.2 SR4 (item 4, procedure division, of the ordered list of divisions). Refusal draft COBOL0001 at a DATA DIVISION written after the PROCEDURE DIVISION; the control in the listed order runs. One program witnesses items 3 and 4, which fix the data and procedure divisions relative to each other."
+}

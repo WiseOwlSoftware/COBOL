@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-9",
+ "rule-digest": "46e494bb7516",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-9; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "notes": "§2002:6.4 GR9: fixed-form continuation after a floating indicator appends after the opening quotation symbol with the spaces before the indicator kept: [AB  CD12], HELLO WORLD (passes); free-form witness pb1359_floating_continuation_free (accept 2002, passes). Code: LogicalLineBuilder.Add."
+}

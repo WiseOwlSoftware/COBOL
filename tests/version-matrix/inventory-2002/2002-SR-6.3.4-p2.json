@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.3.4-p2",
+ "rule-digest": "2b9f9bd1622f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#Rewrite; src/WiseOwl.Cobol.Frontend/Pipeline/DebuggingLineSyntax.cs#ReportMisplaced",
+ "test-ref": "conformance:cases/6.2.7@2002-DEBUGGING-LINES/suite02-debugging-line-after-source-computer; conformance:cases/6.3.4@2002-DEBUGGING-LINES/pb7450-floating-debugging-line-before-source-computer; conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_4-p1",
+ "notes": "§2002:6.3.4 p2 (checked). The reader's defect is fixed on the pinned build: a free-form >>D line in the IDENTIFICATION DIVISION (pb7450-floating-debugging-line-before-source-computer, sidecar refuse-at 2002) is refused with COBOL9469 at 14,1 (I ran it, exit 65), and >>D lines after SOURCE-COMPUTER compile (2002-SR-6_3_4-p1 passes; fixed-form control suite02-debugging-line-after-source-computer passes). The text says a debugging line may be written after SOURCE-COMPUTER; refusing before it reads the permission as exclusive, as §2002:6.2.7 does (permitted anywhere after)."
+}
