@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.1-T1.10",
+ "rule-digest": "e2bd4367f908",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#FlagDirectiveProcessor.Process",
+ "test-ref": "conformance:cases/7.1@2014-General/2014-GR-7_1-T1_10-flag-native-stage",
+ "notes": "§2014:7.1 Table 1 row 10. FLAG-NATIVE-ARITHMETIC flags an ADD that only the REPLACE statement produces, so it acts on the text the manipulation stage has made."
+}
