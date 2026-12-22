@@ -870,7 +870,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                         : $"{calleeWhere} specifies a RETURNING item but the activated program's procedure "
                           + $"division header declares none ({ReturningGeneral})");
             else if (returning is { } rr && calleeSig.Returning is { } cr
-                     && (host.Params.ReturningConformanceReason(cr, rr.Item)
+                     && (host.Params.ReturningConformanceReason(cr, rr)
                          ?? ParameterConformance.ReturningCarrierResidue(cr, rr, ctx.Edition.Edition)) is { } rwhy)
                 ctx.Edition.Error(DiagnosticCatalog.CallReturningConformance,
                     $"{calleeWhere} RETURNING '{rr.Item.DisplayName}' does not conform to the activated "

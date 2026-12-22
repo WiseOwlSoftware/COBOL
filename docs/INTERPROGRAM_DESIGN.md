@@ -1081,7 +1081,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   length and description), the binder describes every operand of such a CALL (`BoundCallArg.Description`,
   `BoundCallProgram.ReturningDescription`), and a CALL site that checks it states them through ONE wrapper around every
   argument shape (`CallEmitter.Described`: `Length` and `Description`; a reference-modified argument's description takes
-  the evaluated slice's positions), so an unchecked program's emitted text does not change. ONE length measure on both
+  the evaluated slice's positions, and a reference-modified RETURNING item's likewise, `CallEmitter.ReceiverDescription`), so an unchecked program's emitted text does not change. ONE length measure on both
   sides: `CallEmitter.ArgumentLength`, the item's BYTE-LENGTH (`DataItem.ImageWidth`). `ProgramTable.CallProgram`
   decides WHICH elementary rule applies — rule 2 for "a program for which there is a program-specifier in the
   REPOSITORY paragraph of the activating element", rule 1 otherwise — from the program it actually reached and the

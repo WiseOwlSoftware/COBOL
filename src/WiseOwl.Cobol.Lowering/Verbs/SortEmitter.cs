@@ -364,14 +364,15 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             record.AddRange(EmitSuccessfulTransfer(input, () => Status(input), TransferIo.UsingRead, tx));
             // GR12 b) / MERGE GR7 b): a record READ larger than the SD's largest record — or, for a
             // variable-length SD, smaller than its smallest — is EC-SORT-MERGE-RELEASE, tested by the runtime
-            // against the size the record had when READ (LastReadLength: the frame length on a varying input
-            // file, the record width on a fixed one); a fixed SD passes min 0. Fixed SD: the
+            // against the number of bytes in the record that is read (CobolFile.RecordReadLength), which the READ's own
+            // truncation to the USING file's maximum (§2023:14.9.30.4 GR14) does not lower: SR5 / MERGE SR3 keep that maximum
+            // within the SD's, so the truncated size could never fail the test (D-SMA). A fixed SD passes min 0. Fixed SD: the
             // short record space-fills right to the fixed length — with the national space when the USING file's
             // own record description says so (§2023:14.9.40.4 GR7a / §2023:14.9.24.4 GR2a), else the alphanumeric one
             // (GR7 c) / GR2 c)); FileModel.ShortRecordFillNational is the one test; varying SD:
             // each record releases at the size it was READ (GR12b; Read pads the area). The varying arm releases
-            // the CURRENT RECORD itself (RecordArea.CurrentRecord — the area image sliced to LastReadLength
-            // whenever the record fits the area, and the whole record when a variable-length record reaches past
+            // the CURRENT RECORD itself (RecordArea.CurrentRecord — the record as the as-if READ obtained it, truncated to
+            // the USING file's maximum, and whole when a variable-length record reaches past
             // the character area, determination D-FRA), WITH the extent table it was read with
             // (D-FRA (v)), so a variable-length record crosses the sort exactly as it crossed the file.
             var (min, max) = RecordRange(varying, sdWidth);
@@ -387,11 +388,11 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
                 record.Add(b.Commented(Tree.Places.WriteRecordAreaImage(sdArea, Filled()), $"USING record of '{input.CobolName}' into SD record"));
                 slots = Tree.Places.GroupLeaves(sdArea);
             }
-            var lastRead = b.Call(RuntimeRefs.CobolFile.LastReadLength, null, Key(input));
+            var readSize = b.Call(RuntimeRefs.CobolFile.RecordReadLength, null, Key(input));
             record.Add(varying is not null
-                ? b.Do(b.Call(release, null, Key(sdFile), b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, Key(input)), lastRead, b.Constant(Int, min), b.Constant(Int, max),
+                ? b.Do(b.Call(release, null, Key(sdFile), b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, Key(input)), readSize, b.Constant(Int, min), b.Constant(Int, max),
                     b.Call(RuntimeRefs.CobolFile.CurrentRecordExtents, null, Key(input)), slots))
-                : b.Do(b.Call(release, null, Key(sdFile), Filled(), lastRead, b.Constant(Int, min), b.Constant(Int, max), b.Omitted(release, 5), slots)));
+                : b.Do(b.Call(release, null, Key(sdFile), Filled(), readSize, b.Constant(Int, min), b.Constant(Int, max), b.Omitted(release, 5), slots)));
             return record.ToImmutable();
         }
         // The record the loop retrieves is the loop's own: the out variable its condition declares.
