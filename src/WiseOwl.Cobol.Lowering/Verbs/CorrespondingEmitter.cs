@@ -62,7 +62,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
                 foreach (var p in c.Pairs)
                 {
                     using var arithmetic = p.NativeArithmeticOperation is { } native ? ctx.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;
-                    stores.AddRange(arith.StoreInPlace(new Receiver(p.Target, c.Rounding, c.Rounded), op, num.FieldNum(p.Source), ise));
+                    stores.AddRange(arith.StoreInPlace(new Receiver(p.Target, c.Rounding, c.Rounded), op, num.SumOperand(p.Source), ise));
                 }
                 return stores.ToImmutable();
             });
