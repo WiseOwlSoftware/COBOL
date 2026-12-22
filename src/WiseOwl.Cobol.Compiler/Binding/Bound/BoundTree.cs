@@ -2204,8 +2204,11 @@ public sealed record BoundSetMessageTag(Place Target, Place? Source, bool ToNull
 /// and the execution of the SET statement is terminated".</summary>
 /// <param name="ExpectedFormals">The receiving items' declared function-prototype's formal count — the run-time
 /// signature the located function is screened against. Every receiver carries the SAME one: SR20 requires it.</param>
+/// <param name="Prototypes">For the GR1 a form, the function-prototype-names in scope whose externalized name is another word, each
+/// followed by that name: the content of identifier-1 is a function-prototype-name, and the function is located by the externalized
+/// name the REPOSITORY gives it. Empty for a compile-time name, which is that name already.</param>
 public sealed record BoundSetFunctionAddress(IReadOnlyList<Place> Targets, string? NameLiteral, Place? NamePlace,
-    int ExpectedFormals) : BoundStatement;
+    int ExpectedFormals, IReadOnlyList<string> Prototypes) : BoundStatement;
 
 /// <summary><c>SET pointer… {UP|DOWN} BY integer</c> (ISO §2023:14.9.39 Format 10; 2002+): the address moves by
 /// bytes (GR20 — character positions in this model); NULL → EC-DATA-PTR-NULL at runtime (GR18).</summary>
