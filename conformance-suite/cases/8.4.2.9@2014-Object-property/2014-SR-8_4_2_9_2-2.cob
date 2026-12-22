@@ -6,7 +6,7 @@
       *>---
       *> §2014:8.4.2.9.2 SR2 (Object property). A refusal: the rule
       *> forbids line 13 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1639 there; a compiler that accepts it fails.
+      *> 2014 with COBOL0843 there; a compiler that accepts it fails.
       *> Placed from written and run by inventory-2014 r6 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
