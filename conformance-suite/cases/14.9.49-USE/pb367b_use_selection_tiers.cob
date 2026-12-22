@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb367b_use_selection_tiers
-*> rules: [GR-14.9.49.4-3, GR-14.9.49.1-p1]
+*> rules: [GR-14.9.49.4-3, GR-14.9.49.1-p1, GR-14.6.13.1.6-p3]
 *> accept: {from: 2023}
 *> requires: [A.4.4, A.4.9]
 *> source-format: free

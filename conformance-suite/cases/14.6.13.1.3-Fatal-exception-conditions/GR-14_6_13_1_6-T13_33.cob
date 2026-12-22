@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: GR-14_6_13_1_6-T13_33
-      *> rules: [GR-14.6.13.1.3-5]
+      *> rules: [GR-14.6.13.1.3-5, GR-14.6.13.1.6-T13.33]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

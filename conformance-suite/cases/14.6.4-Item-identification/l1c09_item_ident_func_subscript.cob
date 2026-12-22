@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c09_item_ident_func_subscript
-      *> rules: [GR-14.6.4-2, GR-14.6.4-4]
-      *> accept: [2002]
+      *> rules: [GR-14.6.4-2, GR-14.6.4-4, GR-14.6.4-p1]
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.6.4 2) 4) — function evaluation and subscript
