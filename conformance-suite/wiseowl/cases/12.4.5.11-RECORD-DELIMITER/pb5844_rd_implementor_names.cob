@@ -56,6 +56,10 @@
       *> the 2002 text states no line sequential file, so the 2002
       *> output is the 85 output
       *> (pb5844_rd_implementor_names.2002.out).
+      *> 2014 states the same rule (§2014:12.4.4.10.3 GR1) and "There
+      *> are three organizations: sequential, relative, and indexed"
+      *> (§2014:9.1.6), so the 2014 output is the 2002 output
+      *> (pb5844_rd_implementor_names.2014.out).
       *> At 2023 the B and L lines differ only because the names select
       *> two methods; a name that selected nothing would print B's
       *> lengths on both. The LINE-SEQUENTIAL writer's ORGANIZATION clause

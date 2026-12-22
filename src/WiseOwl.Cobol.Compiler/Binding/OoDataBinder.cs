@@ -546,7 +546,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                     ? "it is in a CONSTANT RECORD, which cannot be stored into, and the clause does not say WITH NO "
                       + "SET; if the PROPERTY clause is specified in a data item described with the CONSTANT RECORD "
                       + "clause, or in any data item subordinate to one, the SET phrase shall be specified "
-                      + "(ISO §2023:13.18.42.3 SR5)"
+                      + "(ISO " + Edition.Edition.CiteFrom2014("§2014:13.18.42.2 SR5", "§2023:13.18.42.3 SR5") + ")"
                 : Edition.Edition.Has(2014) && subject.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass }   // 2014 addition: §2002:13.16.40.2 has no SR6
                     ? "it is an object reference described with the ACTIVE-CLASS phrase; the PROPERTY clause shall not "
                       + "be specified for data items of usage object reference described with an ACTIVE-CLASS phrase "
