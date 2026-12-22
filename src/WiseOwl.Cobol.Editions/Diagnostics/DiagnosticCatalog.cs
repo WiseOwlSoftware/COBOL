@@ -10837,8 +10837,10 @@ public static class DiagnosticCatalog
         + "organization, access mode, COLLATING SEQUENCE clauses, record keys, sharing mode and lock mode. COBOL-85 and "
         + "COBOL-2002 state the same rule and add the PADDING CHARACTER clause (§1985:VII.2.7.4 GR6, §2002:12.3.4.3 GR1h). "
         + "WiseOwl COBOL's consistency rule for the implementor-defined operands (ASSIGN, RECORD DELIMITER) is the same "
-        + "specification as written. Write the clause the same way in every program that describes the file.",
-        "ISO §2023:12.4.5.3 GR1; §2002:12.3.4.3 GR1; §1985:VII.2.3.4 GR1; §1985:VII.2.4.3 GR3; §1985:VII.2.7.4 GR6; "
+        + "specification as written. The file description entries agree too: from COBOL-2002 every entry writes the BLOCK CONTAINS, CODE-SET, "
+        + "LINAGE and REPORT clauses if any does, with the same specification, and \"All file description entries shall have the same smallest and "
+        + "largest record size\" (§2023:13.4.5.4 GR2); at COBOL-85 each clause states its own rule. Write the clause the same way in every program that describes the file.",
+        "ISO §2023:12.4.5.3 GR1; §2023:13.4.5.4 GR2; §2002:12.3.4.3 GR1; §1985:VII.2.3.4 GR1; §1985:VII.2.4.3 GR3; §1985:VII.2.7.4 GR6; "
         + "§1985:VIII.2.3.4 GR1; §1985:IX.2.3.4 GR1; §1985:IX.2.5.4 GR5");
 
     /// <summary>COBOL6848 — the operand of a PADDING CHARACTER clause breaks the clause's syntax rules:
@@ -10921,8 +10923,8 @@ public static class DiagnosticCatalog
         + "programs describe the same external data record, each record-name of the associated record description entries must be "
         + "the same and the records must define the same number of standard data format characters.\" §2002:13.16.20.3 GR4 and "
         + "§2014:13.18.22.3 GR4 add that \"the VALUE clause specification, if any, for each record name of the associated record "
-        + "description entries shall be identical\", and from COBOL-2002 the records of an external file description are one such "
-        + "record, whose externalized name is the file's (§2002:13.16.20.3 GR2b, GR3); at COBOL-85 their size is the file "
+        + "description entries shall be identical\", and from COBOL-2002 each record of an external file description is such a "
+        + "record, whose externalized name is its own data-name (§2002:13.16.20.3 GR2b, GR3); at COBOL-85 their size is the file "
         + "description entry's rule, COBOL6847 (§1985:VII.3.8.4 GR2). A complete REDEFINES of the record need not agree. At COBOL-2023 the same rule "
         + "(§2023:13.18.22.4 GR6) is checked at run time, EC-EXTERNAL-FORMAT-CONFLICT (§2023:14.8.4.3), and is not reported here.",
         "ISO §2002:13.16.20.3 GR4; ISO §2014:13.18.22.3 GR4",
