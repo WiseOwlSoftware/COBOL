@@ -122,7 +122,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         if (x.Real) return K.FloatDisplay(x.Node);
         if (x.Dec) return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, x.Node, K.Flag(Comma)));
         if (x.Wide) return B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolWide_Int32_Boolean, null, x.Node, Int(x.Scale), K.Flag(Comma));
-        // A run-time-scaled exact value (INTEGER (P + 2.0E0)) settles into the temporary that keeps every digit.
+        // A run-time-scaled exact value (INTEGER (P + NUMVAL ("2"))) settles into the temporary that keeps every digit.
         if (x.Exact) return FieldText(B.Call(RuntimeRefs.FunctionValueField.OfExact, null, x.Node, num.IntermediateModeNode));
         if (x.U) return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, num.DecOperandNode(x), K.Flag(Comma)));
         return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_Int128_Int32_Boolean, null, K.W(x.Node), Int(x.Scale), K.Flag(Comma)));

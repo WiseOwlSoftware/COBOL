@@ -21,15 +21,9 @@
       *> 12345678901234567168.  Numeric design D16 is NARROWED, not overturned: an expression touching a float
       *> ITEM or a float RECEIVER still evaluates in IEEE binary64 - the FLOAT-LONG leg at the end pins that.
       *>
-      *> THE INVARIANT, STATED EXACTLY (it was over-stated as "a literal's NOTATION never changes the
-      *> arithmetic, only its VALUE does" - see the LANE leg at the end, which falsifies that sentence):
-      *>
-      *>   The VALUE a literal contributes is its exact 8.3.3.3.3 rule-5 / 8.3.3.3.2 value, in every position
-      *>   and every arithmetic mode, and no operand ever arrives rounded to binary64.
-      *>
-      *> Each E-form line below is paired with the plain fixed-point literal of the same value, and they agree.
-      *> What notation DOES still select, under native arithmetic, is the INTERMEDIATE LANE - and that is a
-      *> documented 8.8.1.3 determination, not an invariant (CONFORMANCE.md A.1 item 82).
+      *> THE INVARIANT: a literal's NOTATION never changes the arithmetic. The VALUE a literal contributes is its
+      *> exact 8.3.3.3.3 rule-5 / 8.3.3.3.2 value, in every position, and under native arithmetic no operand arrives
+      *> rounded. Each E-form line below is paired with the plain fixed-point literal of the same value, and they agree.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB156FLX.
        DATA DIVISION.
@@ -116,12 +110,8 @@
            DISPLAY "IPOW-E=" N2-E
            MOVE N3 TO N3-E
            DISPLAY "IPOW-D=" N3-E.
-      *> ⛔ WHAT NOTATION STILL SELECTS - AND IT IS A DETERMINATION, NOT A DEFECT.  8.8.1.3 leaves "the method
-      *> of evaluating an arithmetic statement" to the implementor; WiseOwl COBOL's is that a floating-point
-      *> literal operand puts the whole statement on the decimal128 INTERMEDIATE lane, even under native
-      *> arithmetic, where a fixed-point literal keeps the ~38-digit Int128 one.  The two carry different
-      *> intermediate precision, so an expression whose exact intermediate needs more than 34 significant
-      *> digits rounds on the first and not on the second.  999999999999999999 squared is 36 digits, so:
+      *> The notation selects no intermediate either (kb/Work PB7751; CONFORMANCE.md A.1 item 82): 999999999999999999
+      *> squared has 36 digits, and a sum formed on a 34-digit intermediate because of the literal would not equal it.
            IF A18 * B18 + 0.0E+0 = A18 * B18
              DISPLAY "LANE  =EQ"
            ELSE

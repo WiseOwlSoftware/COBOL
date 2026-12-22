@@ -7,7 +7,7 @@
 *>---
 *> NOT PORTABLE: it rests on COMP-1, COMP-2, COMP-3 or COMP-5, nonstandard extensions outside the 2023 USAGE clause (§2023:4.2.10).
       *> kb/Work PB3018 - on the NATIVE arithmetic lane that a decimal
-      *>   operand selects (a floating-point literal), a 16-byte binary
+      *>   operand selects (a NUMVAL value), a 16-byte binary
       *>   operand is lifted into the standard-decimal intermediate by ONE
       *>   rule whether its container is signed or unsigned.
       *>
@@ -25,8 +25,8 @@
       *>   exactly.
       *>
       *>   V = 123456789012345678901234567890123456 (36 digits, held in
-      *>   16 bytes as X"0017C6E3BFD70FDEEAEC417172DCBAC0").  Adding the
-      *>   floating-point literal 0.0E+0 puts the operation on the decimal
+      *>   16 bytes as X"0017C6E3BFD70FDEEAEC417172DCBAC0").  Adding
+      *>   FUNCTION NUMVAL ("0") puts the operation on the decimal
       *>   lane; the operand rounds to 34 digits, 1234567890123456789012345678901235
       *>   with exponent 2, i.e. 123456789012345678901234567890123500.
       *>   RU and RS are PIC 9(31) / S9(31) COMP-5 (16 bytes); each
@@ -34,7 +34,7 @@
       *>   RHI is the value / 100000 truncated, its HIGH 31 digits
       *>   1234567890123456789012345678901 - identical for both.
       *>   D is the exact control: PIC 9(31) DISPLAY 1234567890123456789012345678901
-      *>   plus 0.0E+0 keeps all 31 digits.
+      *>   plus FUNCTION NUMVAL ("0") keeps all 31 digits.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3018A.
        DATA DIVISION.
@@ -53,13 +53,13 @@
        PROCEDURE DIVISION.
        MAIN.
            MOVE X"0017C6E3BFD70FDEEAEC417172DCBAC0" TO VUX VSX.
-           COMPUTE RU = WU + 0.0E+0.
+           COMPUTE RU = WU + FUNCTION NUMVAL ("0").
            COMPUTE RHI = RU / 100000.
            DISPLAY "U  " RU " high " RHI.
-           COMPUTE RS = WS + 0.0E+0.
+           COMPUTE RS = WS + FUNCTION NUMVAL ("0").
            COMPUTE RHI = RS / 100000.
            DISPLAY "S  " RS " high " RHI.
            IF RU = RS DISPLAY "U = S" ELSE DISPLAY "U not = S".
-           COMPUTE RDX = D + 0.0E+0.
+           COMPUTE RDX = D + FUNCTION NUMVAL ("0").
            DISPLAY "D  " RDX.
            STOP RUN.

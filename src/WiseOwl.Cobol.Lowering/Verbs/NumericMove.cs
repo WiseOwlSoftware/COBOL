@@ -28,8 +28,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// unedited (<see cref="EditedFill"/>; kb/Work PB6886). A numeric-edited sender held in its own carrier is the value de-editing establishes
 /// (<see cref="DeEdited"/>), and a floating-point sender of another usage than the receiver's, held in its native carrier, is its binary64 value (<see cref="FloatSent"/>),
 /// landed at a fixed-point or edited receiver's scale (<see cref="Landed"/>) or stored into a floating-point one (<see cref="FloatStored"/>; kb/Work PB6886). A floating-point
-/// literal and a floating-point edited sender are their exact standard decimal value (<see cref="DecimalSent"/>), which each of the three receivers takes on its own decimal
-/// overload (kb/Work PB6886). Every other numeric MOVE is <see cref="MoveEmitter"/>'s, and kb/Work PB6886 states why for each shape (a computed sender is the
+/// literal is the fixed-point value it writes (<see cref="Literal"/>), and a floating-point edited sender its exact standard decimal value (<see cref="DecimalSent"/>), which each of
+/// the three receivers takes on its own decimal overload (kb/Work PB6886). Every other numeric MOVE is <see cref="MoveEmitter"/>'s, and kb/Work PB6886 states why for each shape (a computed sender is the
 /// arithmetic family's; a floating-point item stored as its image is reached only through a window or a view, kb/Work PB6878's): a refusal means that and
 /// never another meaning.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1 identifies the sending operand before the receiving one; when both identify at run time the stored value is evaluated into a
@@ -107,7 +107,7 @@ internal static class NumericMove
         {
             var converted = FixedPointSender(ctx, b, tree.Places, sender, target.Item) is { } fixedPoint ? FloatOf(b, fixedPoint, sender, floatReceiver)
                 : FloatSent(b, tree.Places, sender, target.Item) is { } real ? FloatStored(b, real.Value, floatReceiver)
-                : DecimalSent(ctx, b, tree.Places, sender) is { } exact ? DecimalStoredAsFloat(b, exact, floatReceiver)
+                : DecimalSent(b, tree.Places, sender) is { } exact ? DecimalStoredAsFloat(b, exact, floatReceiver)
                 : null;
             if (converted is null) return false;
             statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, converted, floatReceiver,
@@ -131,7 +131,7 @@ internal static class NumericMove
             return statement is not null;
         }
         var stored = (Sent(ctx, b, tree.Places, sender, target.Item) ?? Landed(b, tree.Places, sender, target.Item)) is { } value ? Stored(b, value, profile, carrier)
-            : DecimalSent(ctx, b, tree.Places, sender) is { } decimalValue ? DecimalStored(b, decimalValue, profile, carrier)
+            : DecimalSent(b, tree.Places, sender) is { } decimalValue ? DecimalStored(b, decimalValue, profile, carrier)
             : null;
         if (stored is null) return false;
         var form = tree.Places.CarrierForm(target, stored);
@@ -290,9 +290,9 @@ internal static class NumericMove
         if (target.Pic!.IsFloatEdited)
             return EditedSender(ctx, b, places, sender, target) is { } value ? FloatEdited(b, FloatEditedEntry.Of(b, value), target)
                 : FloatSent(b, places, sender, target) is var (real, approximate) ? FloatEdited(b, FloatEditedEntry.Of(b, real, approximate), target)
-                : DecimalSent(ctx, b, places, sender) is { } exact ? FloatEdited(b, new FloatEditedEntry(RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray, [exact]), target)
+                : DecimalSent(b, places, sender) is { } exact ? FloatEdited(b, new FloatEditedEntry(RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray, [exact]), target)
                 : null;
-        return (EditedSender(ctx, b, places, sender, target) ?? Landed(b, places, sender, target) ?? DecimalLanded(ctx, b, places, sender, target)) is { } landed
+        return (EditedSender(ctx, b, places, sender, target) ?? Landed(b, places, sender, target) ?? DecimalLanded(b, places, sender, target)) is { } landed
             ? Edited(b, landed, target)
             : null;
     }
@@ -441,11 +441,14 @@ internal static class NumericMove
     private static EmitExpr RoundingMode(EmitBuilder b, CobolRounding mode) => b.Constant(RuntimeRefs.Types.CobolRounding, (int)mode);
 
     /// <summary>The floating-point numeric-edited form's entry (unchecked and checked members and the leading value arguments) for a value's carrier — ONE choice for the
-    /// two forms, total over <see cref="NumXCarrier"/>. The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the
+    /// two forms, total over <see cref="NumXCarrier"/> and the exact value a floating-point resultant takes whole (<see cref="NumericRenderer.ExactWhole"/>). The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the
     /// <c>Int128</c> overload). An engine-produced approximation (a function's returned value, a non-integer power) is its SHORTEST ROUND-TRIP decimal - 0.3 is
     /// +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01 - exactly as beside an operator (<c>CobolDec.FromApproximation</c>); only a
     /// floating-point DATA ITEM is read by its exact binary value.</summary>
-    private static (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatEditEntry(EmitBuilder b, NumX value) => value.Carrier switch
+    private static (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatEditEntry(EmitBuilder b, NumX value) => value.Exact
+        ? (RuntimeRefs.CobolEdit.FormatFloatStoreExact,
+            RuntimeRefs.CobolEdit.TryFormatFloatExact, [value.Node])
+        : value.Carrier switch
     {
         NumXCarrier.Binary64 when value.Approximate => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
             RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromApproximation, null, value.Node)]),
@@ -606,12 +609,14 @@ internal static class NumericMove
         _ => null,
     };
 
-    /// <summary>A fixed-point literal's unscaled value and scale, <c>EmitText.UnscaledLit</c>'s pair, carried as <c>EmitText.IntLiteralCore</c> decides: a <c>long</c>
-    /// constant, or <c>Int128.Parse</c> of its digits past 18; null for a floating-point literal (its exact value is the SDIDI's, <c>NumericRenderer.LiteralNum</c>) and
-    /// for a magnitude past <c>Int128</c> (the unsigned-wide lane, which only a compiler-synthesized literal reaches).</summary>
+    /// <summary>A numeric literal's unscaled value and scale, <c>EmitText.UnscaledLit</c>'s pair, carried as <c>EmitText.IntLiteralCore</c> decides: a <c>long</c>
+    /// constant, or <c>Int128.Parse</c> of its digits past 18, for a literal of either notation: a floating-point literal's exact value (§2023:8.3.3.3.3 GR5) is the same pair, and a MOVE
+    /// transfers it with no rounding (§2023:14.6.8.2 GR4). Null for a floating-point literal whose exponent places it past the lane
+    /// (<see cref="NumericLanes.LiteralLeavesScaledLane"/>) and for a magnitude past <c>Int128</c> (the unsigned-wide lane, which only a compiler-synthesized literal reaches): each takes
+    /// <c>ElementaryMoveConverter.Convert</c>'s store, over <c>NumericRenderer.LiteralNum</c>'s exact value.</summary>
     private static NumValue? Literal(EmitBuilder b, string text)
     {
-        if (FloatingPointLiteral(text) is not null || !NumericLiteral.TryUnscaledParts(text, out string digits, out int scale)) return null;
+        if (!NumericLiteral.TryUnscaledParts(text, out string digits, out int scale) || NumericLanes.LiteralLeavesScaledLane(text, scale)) return null;
         return IntegerConstant(b, digits) is { } unscaled ? new NumValue(unscaled, scale) : null;
     }
 
@@ -624,36 +629,18 @@ internal static class NumericMove
         return unsigned ? null : literal;
     }
 
-    /// <summary>⛔ THE ONE TEST OF A FLOATING-POINT LITERAL ON THE DECIMAL LANE, <c>NumericRenderer.LiteralNum</c>'s: a literal written in floating-point form whose
-    /// exact value parses, as its significand and power of ten (§2023:8.3.3.3.3 GR5); null for every other text.</summary>
-    private static (Int128 Significand, int Exponent)? FloatingPointLiteral(string text) =>
-        NumericLiteral.IsFloatingPointForm(text) && NumericLiteral.TryParseExact(text, out var significand, out int exponent) ? (significand, exponent) : null;
-
-    /// <summary>⛔ A SENDER WHOSE VALUE IS A STANDARD DECIMAL ITEM (<c>CobolDec</c>, <c>NumericRenderer</c>'s SDIDI lane), as nodes: a floating-point literal is its exact
-    /// value (§2023:8.3.3.3.3 GR5), <c>CobolDec.FromParsed(significand, exponent, mode)</c> under the decimal engine's mode
-    /// (<see cref="NumericRenderer.IntermediateRoundingOf"/>), <c>NumericRenderer.LiteralNum</c>'s floating-point arm; a floating-point edited item held in its own string
+    /// <summary>⛔ A SENDER WHOSE VALUE IS A STANDARD DECIMAL ITEM (<c>CobolDec</c>), as nodes: a floating-point edited item held in its own string
     /// is the exact value de-editing establishes (§2023:14.9.25.4 GR6d.1), <c>CobolEdit.DeEditFloat</c> with its DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14),
     /// PICTURE EDITING rules (<see cref="EditRules"/>) and BLANK WHEN ZERO as typed constants, <c>NumericRenderer.FieldNum</c>'s floating-point edited arm; its picture holds
     /// no currency symbol (§2023:13.18.40.6 Table 10: no currency column precedes E), so it has no currency string. Null for every other sender and for a read that is
     /// no string.</summary>
-    private static EmitExpr? DecimalSent(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender)
+    private static EmitExpr? DecimalSent(EmitBuilder b, PlaceTree places, BoundOperand sender)
     {
-        if (LiteralText(sender) is { } literal) return FloatingLiteral(ctx, b, literal);
         if (sender is not BoundFieldOperand { Place: MemberPlace or DynTablePlace } field
             || field.Place.Item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: true, EditMask: not null } } item
             || !places.TryRead(field.Place, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }) return null;
         return NumValue.DeEditedFloat(b, image, item);
     }
-
-    /// <summary>⛔ A FLOATING-POINT LITERAL'S EXACT VALUE AS A STANDARD DECIMAL ITEM (§2023:8.3.3.3.3 GR5), <c>NumericRenderer.LiteralNum</c>'s floating-point arm as nodes:
-    /// <c>CobolDec.FromParsed(significand, exponent, mode)</c> under the decimal engine's mode (<see cref="NumericRenderer.IntermediateRoundingOf"/>). The MOVE's decimal
-    /// sender takes it here; null for a literal of any other form.</summary>
-    private static EmitExpr? FloatingLiteral(EmitContext ctx, EmitBuilder b, string text) =>
-        FloatingPointLiteral(text) is var (significand, exponent)
-        && IntegerConstant(b, significand.ToString(System.Globalization.CultureInfo.InvariantCulture)) is { } digits
-            ? b.Call(RuntimeRefs.CobolDec.FromParsed, null, NumValue.Widened(b, digits) ?? digits, b.Constant(Int, exponent),
-                b.Constant(RuntimeRefs.Types.CobolRounding, (int)NumericRenderer.IntermediateRoundingOf(ctx.CurrentOptions)))
-            : null;
 
     /// <summary>A standard decimal value stored into a native fixed-point receiver, <c>NumericRenderer.StoreNode</c>'s SDIDI arm of a MOVE as nodes: <c>CobolNum.Store(value,
     /// profile, Truncation)</c>, the value aligned at the receiver's scale with truncation (§2023:14.6.8.2 GR4), narrowed as <see cref="Stored"/> narrows.</summary>
@@ -663,9 +650,9 @@ internal static class NumericMove
     /// <summary>A standard decimal value landed at a mask-edited receiver's scale, <c>NumericRenderer.EditedLandingNode</c>'s unchecked SDIDI arm of a MOVE as nodes:
     /// <c>value.ToUnscaled(receiverScale, Truncation)</c> (§2023:14.6.8.2 GR4), which the edit takes at that scale; null for any sender <see cref="DecimalSent"/>
     /// refuses.</summary>
-    private static NumValue? DecimalLanded(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
+    private static NumValue? DecimalLanded(EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
     {
-        if (DecimalSent(ctx, b, places, sender) is not { } value) return null;
+        if (DecimalSent(b, places, sender) is not { } value) return null;
         int scale = target.Pic!.ReceiverScale();
         return new NumValue(b.Call(RuntimeRefs.CobolDec.ToUnscaled, value, b.Constant(Int, scale),
             b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation)), scale);
