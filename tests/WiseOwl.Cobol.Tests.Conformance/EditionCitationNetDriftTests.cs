@@ -90,7 +90,8 @@ public sealed class EditionCitationNetDriftTests
     /// §2002:8.4.2.12.2 SR4, §2014:8.4.2.13.2 SR4, §2023:8.4.3.13.3 SR4); and an OPEN that shares with all others a file with no LOCK
     /// MODE clause, "the LOCK MODE clause shall be specified in the file control entry for file-name-1" (§2002:14.8.26.2 SR6,
     /// §2014:14.9.26.2 SR6, §2023:14.9.27.3 SR8); and an INHERITS name no REPOSITORY entry declares, "Class-name-2 shall be the name of a
-    /// class specified in the REPOSITORY paragraph of this source element" (§2002:11.2.2 SR2, §2014:11.3.2 SR2, §2023:11.3.3 SR2).</summary>
+    /// class specified in the REPOSITORY paragraph of this source element" (§2002:11.2.2 SR2, §2014:11.3.2 SR2, §2023:11.3.3 SR2);
+    /// and the general format of a migration-flagging directive (kb/Work PB7766).</summary>
     [Theory]
     [InlineData("2002-SR-8_4_2_2_2-8", "2002", "COBOL1554", "(ISO §2002:8.4.2.2.2 SR8)")]
     [InlineData("udf-by-value-arg-class", "2002", "COBOL1554", "(ISO §2002:8.4.2.2.2 SR8)")]
@@ -111,12 +112,19 @@ public sealed class EditionCitationNetDriftTests
     [InlineData("pb1086-inherits-class-not-in-repository", "2002", "COBOL0821", "(ISO §2002:11.2.2 SR2; ISO §2002:8.4.5.3)")]
     [InlineData("pb1086-inherits-class-not-in-repository", "2014", "COBOL0821", "(ISO §2014:11.3.2 SR2; ISO §2014:8.4.5.3)")]
     [InlineData("pb1086-inherits-class-not-in-repository", "2023", "COBOL0821", "(ISO §2023:11.3.3 SR2; ISO §2023:8.4.6.4)")]
+    [InlineData("pb5600-flag85-trailing-text", "2002", "COBOL1622", "(ISO §2002:7.2.11.1)")]
+    [InlineData("pb5600-flag85-trailing-text", "2014", "COBOL1622", "(ISO §2014:7.3.12.1)")]
+    [InlineData("pb5600-flag-native-arithmetic-option-word", "2002", "COBOL1622", "(ISO §2002:7.2.12.1)")]
+    [InlineData("pb5600-flag-native-arithmetic-option-word", "2014", "COBOL1622", "(ISO §2014:7.3.13.1)")]
+    [InlineData("pb1374-flag02-all-repeated", "2014", "COBOL1622", "(ISO §2014:7.3.11.1)")]
+    [InlineData("pb1374-flag02-all-repeated", "2023", "COBOL1622", "(ISO §2023:7.3.14.2)")]
     public void ARuleTheEditionNumbersItsOwnWay_IsCitedByItsNumberThere(string id, string edition, string code, string cite)
     {
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[id], edition);
         string line = Assert.Single(result.Errors, l => l.Contains(code, StringComparison.Ordinal));
         Assert.Contains(cite, line, StringComparison.Ordinal);
         if (edition != "2023") Assert.DoesNotContain("§2023", line, StringComparison.Ordinal);
+        if (edition != "2002") Assert.DoesNotContain("§2002", line, StringComparison.Ordinal);
     }
 
     /// <summary>⛔ AT 2002 AND 2014 A MESSAGE CITES NO LATER EDITION AT ALL (kb/Work PB7540; P2.3a's "never half in one edition's

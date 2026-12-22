@@ -49,8 +49,8 @@ internal static class ExternalRecordDescription
     internal static string ValueSpecificationKey(string raw)
     {
         int q = raw.IndexOfAny(['"', (char)39]);
-        if (q < 0) return raw.ToUpperInvariant();                    // no literal text at all: keywords and numbers
-        string head = raw[..q].ToUpperInvariant();
+        if (q < 0) return CobolNames.UpperFold(raw);                 // no literal text at all: keywords and numbers
+        string head = CobolNames.UpperFold(raw[..q]);
         string body = raw[q..];
         return head.TrimEnd().EndsWith('X') ? head + body.ToUpperInvariant() : head + body;   // X"…" hex digits: any case
     }

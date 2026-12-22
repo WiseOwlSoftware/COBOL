@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -147,10 +148,11 @@ public sealed partial class DataBinder
     }
 
     /// <summary>The canonical text of an EXPANDS phrase — <c>EXPANDS target USING actual …</c>, each word
-    /// upper-cased (§2023:8.3.2: a user-defined word is case-insensitive), so two spellings of one phrase compare equal.</summary>
+    /// in its one spelling <see cref="CobolNames.UpperFold"/>, so two spellings of one phrase compare equal and two class-names
+    /// the edition keeps apart do not.</summary>
     private static string? ExpandsText(Core.ExpandsPhraseContext? ep) => ep is null ? null
-        : $"EXPANDS {ep.expandsTarget().GetText().ToUpperInvariant()} USING "
-          + string.Join(" ", ep.expandsActual().Select(a => a.GetText().ToUpperInvariant()));
+        : $"EXPANDS {CobolNames.UpperFold(ep.expandsTarget().GetText())} USING "
+          + string.Join(" ", ep.expandsActual().Select(a => CobolNames.UpperFold(a.GetText())));
 
     /// <summary>The literal environment of a position OUTSIDE the SPECIAL-NAMES paragraph.</summary>
     internal LiteralEnvironment LiteralEnv => LiteralEnvironment.Program(this);
