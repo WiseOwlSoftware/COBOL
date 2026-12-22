@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.5.2-4",
+ "rule-digest": "682f22b36f20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#CoincidingKey",
+ "test-ref": "conformance:cases/12.4.4.5@2014-ALTERNATE-RECORD-KEY-clause/2014-SR-12_4_4_5_2-4; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1073-alternate-key-at-another-alternate-position; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1073-alternate-key-at-prime-key-position",
+ "notes": "§2014:12.4.4.5.2 SR4 \"Data-name-1 shall not reference an item whose leftmost byte\". Either key using SOURCE: a SOURCE alternate key may start at the prime key's position (placed); the prime key's side is the FileControlKeyRuleSpecTests theory."
+}

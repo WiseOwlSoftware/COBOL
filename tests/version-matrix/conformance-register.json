@@ -8226,6 +8226,20 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
+   "key": "DRV-2014-GR-12.4.6.3-1",
+   "arm": "definitional",
+   "names": "defines a constraint on the user's run unit, that no more than one of the files of a file-area SAME clause is in the open mode at a given time",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r10.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-12.4.6.3-4",
+   "arm": "definitional",
+   "names": "defines a constraint on the user's run unit, that the non-sort files of a sort-merge-area SAME clause are not in the open mode while a SORT or MERGE of its sort file is processed",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r10.jsonl"
+  },
+  {
    "key": "DRV-2014-GR-13.4-p1",
    "arm": "informative",
    "names": "describes the standard's file section and its purpose: \"The purpose of the file section\"",

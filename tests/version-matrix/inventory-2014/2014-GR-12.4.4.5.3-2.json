@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.5.3-2",
+ "rule-digest": "8fdeadb9c07c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeySegments",
+ "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/GR-12_4_5_6_4-2",
+ "notes": "§2014:12.4.4.5.3 GR2. IX-AK SOURCE IX-D IX-C is C-then-D in the record: record order would lose S2 02 REC1."
+}

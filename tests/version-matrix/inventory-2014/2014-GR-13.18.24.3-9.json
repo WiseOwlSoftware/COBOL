@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.24.3-9",
+ "rule-digest": "0e61f0f7be13",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#Select",
+ "test-ref": "conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_character_numeric; conformance:cases/13.18.24-FORMAT-clause/format_record_less_operand_entry; conformance:wiseowl/cases/13.16.22@2002-FORMAT-CLAUSE/format_external_representation",
+ "notes": "§2014:13.18.24.3 GR9. READ restores the internal representation and the record area holds it: with WRITE formatting (shown by format_external_representation), format_roundtrip_character_numeric would print RECORD 1 WRONG if READ copied the text unconverted. READ INTO with no record entry: format_record_less_operand_entry."
+}

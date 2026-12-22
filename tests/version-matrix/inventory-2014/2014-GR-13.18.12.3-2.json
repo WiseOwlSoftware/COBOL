@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.12.3-2",
+ "rule-digest": "4e7b136c18ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReportCode",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_literal; conformance:cases/13.18.12-CODE/pb5788_code_record_is_code_alone; conformance:cases/13.18.12-CODE/pb5788-code-longer-than-record",
+ "notes": "§2014:13.18.12.3 GR2. Arms: code outside the line description, COLUMN 1 following it (A1HELLO); code counted in the logical record size (RECORD CONTAINS 10 drops the item at column 9; a record of the code size holds the code alone; a longer code is refused COBOL7441)."
+}

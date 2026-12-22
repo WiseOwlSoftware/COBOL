@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.7.2-16",
+ "rule-digest": "0205a6f25e7d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/RepositorySpecifierAnswers.cs#CheckPropertySpecifiers",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-16; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-SR-12_2_7_2-16; conformance-test:ExternalRepositoryClassImportTests.APropertySpecifierNoClassOfItsParagraphHas_IsRepo1; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-16-2",
+ "notes": "§2014:12.3.7.2 SR16 \"If the PROPERTY phrase is specified, a) If literal-5\". a) literal-5 names no property of a declared class though the word names one: refused (placed, COBOL5962). b) no class of the paragraph has the property (ExternalRepositoryClassImportTests.APropertySpecifierNoClassOfItsParagraphHas_IsRepo1); a class not declared in this paragraph does not count (placed). Accept side: 2002-SR-12_2_7_2-16."
+}

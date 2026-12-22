@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.4.2-1",
+ "rule-digest": "55eae079c8ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDefinitionRules.cs#OoDefinitionRules.Screen; src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#ScreenBody",
+ "test-ref": "conformance:cases/13.3@2002-FILE-SECTION/g2-file-section-placement; conformance:cases/13.3@2002-FILE-SECTION/g2-file-section-in-method; conformance:cases/13.3@2002-FILE-SECTION/g2-file-section-in-interface",
+ "notes": "§2014:13.4.2 SR1. Arms: function, program, factory, instance (placement: F/P/C/O lines); method (in-method); interface, reachable only through a method prototype (in-interface). A DATA DIVISION written directly in an interface is not in the grammar."
+}

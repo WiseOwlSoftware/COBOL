@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.7.2-8",
+ "rule-digest": "56ff5f42c510",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/RepositoryScope.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Lookup",
+ "test-ref": "conformance:cases/12.3.8-REPOSITORY/l1c24_repository_self_interface_specifier; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-SR-12_2_7_2-8-2",
+ "notes": "§2014:12.3.7.2 SR8. l1c24 would not compile (parameter and IMPLEMENTS types become L1C24O) if the self specifier were honoured."
+}

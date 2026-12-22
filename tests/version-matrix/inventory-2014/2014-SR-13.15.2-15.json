@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.15.2-15",
+ "rule-digest": "d4a9753242f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence",
+ "test-ref": "conformance:cases/13.15@2014-Report-group-description-entry/2014-SR-13_15_2-15; conformance:cases/13.15-Report-group-description/pb853-report-justified-without-column; conformance:cases/13.15-Report-group-description/SR-13_15_3-15",
+ "notes": "§2014:13.15.2 SR15. BLANK WHEN ZERO and JUSTIFIED need a COLUMN clause: JUSTIFIED (pb853-report-justified-without-column), BLANK WHEN ZERO (the placed refusal). Accept side: SR-13_15_3-15."
+}

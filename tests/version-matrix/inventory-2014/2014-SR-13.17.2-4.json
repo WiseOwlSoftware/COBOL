@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.17.2-4",
+ "rule-digest": "6d77dc3bc68a",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "notes": "§2014:13.17.2 SR4. Screen handling (§2014:A.4.1) is not claimed and docs/conformance/4/SCREEN.md says so for 2014; the screen section is refused by name at 2014 (a42-screen-section: its COBOL1560 would go if it were accepted), so no screen description entry reaches this rule."
+}

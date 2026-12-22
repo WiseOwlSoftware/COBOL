@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.2.2-3",
+ "rule-digest": "344b74cef3ba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderBinder.cs#SweepAnyLength",
+ "test-ref": "conformance:cases/13.18.2@2014-ANY-LENGTH-clause/2014-SR-13_18_2_2-3; conformance:cases/13.18.2-ANY-LENGTH/any_length_contained; conformance:cases/13.18.2-ANY-LENGTH/oo_any_length; conformance:cases/13.18.2-ANY-LENGTH/pb1167_any_length_returning; conformance:cases/13.18.2@2014-ANY-LENGTH-clause/2014-SR-13_18_2_2-3-2",
+ "notes": "§2014:13.18.2.2 SR3. The subject is referenced in the procedure division header as a BY REFERENCE formal (any_length_contained, oo_any_length) or the returning item (pb1167_any_length_returning); not referenced there is refused in a contained program and in a method (the placed refusals). A BY VALUE subject also breaks §2014:14.2.2 SR2, so no program isolates it."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.15.2-9",
+ "rule-digest": "a7f2e782b052",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#SubordinateToLineClause",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb1288-report-column-sibling-of-line; conformance:cases/13.15-Report-group-description/pb1224-report-column-without-line; conformance:cases/13.15-Report-group-description/pb1288_report_entry_placement; conformance:cases/13.15-Report-group-description/SR-13_15_3-9; conformance:cases/13.18.14-COLUMN/pb541_report_national_item",
+ "notes": "§2014:13.15.2 SR9. Arms: a COLUMN entry that is only a sibling of the LINE entry, and a group with no LINE at all, refused (each COBOL2247 would go); a COLUMN entry under a LINE entry accepted (SR-13_15_3-9 and pb1288_report_entry_placement output would be lost)."
+}

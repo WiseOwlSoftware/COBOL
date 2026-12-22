@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.10.2-6",
+ "rule-digest": "eaf9316301d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvalArith; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantStringLiteral",
+ "test-ref": "conformance:cases/13.10-Constant/constant-figurative; conformance:cases/7.3.6-Compile-time-arithmetic-expressions/constant-figurative-arith-operand",
+ "notes": "§2014:13.10.2 SR6. Arms: literal-1 figurative (constant-figurative, SPACE); figurative inside arithmetic-expression-1 (ZERO, ZEROES, ZEROS)."
+}

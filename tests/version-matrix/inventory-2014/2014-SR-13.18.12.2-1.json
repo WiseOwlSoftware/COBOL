@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.12.2-1",
+ "rule-digest": "b93bde5d0ce6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindCodeClause",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1129-code-literal-numeric; conformance:cases/13.18.12-CODE/pb1129_rd_code_literal",
+ "notes": "§2014:13.18.12.2 SR1. Arms: alphanumeric literal accepted (pb1129_rd_code_literal prints A1 ahead of each record); numeric literal refused (pb1129-code-literal-numeric, COBOL2713 at 2014)."
+}

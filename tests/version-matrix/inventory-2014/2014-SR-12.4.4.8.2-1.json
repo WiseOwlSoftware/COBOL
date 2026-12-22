@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.8.2-1",
+ "rule-digest": "b45432187acb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/lock-mode-multiple-sequential; conformance:cases/12.4.5.9-LOCK-MODE/l1c17-lock-multiple-access-omitted; conformance:cases/12.4.5.9-LOCK-MODE/l1c17-lock-multiple-access-sequential; conformance:cases/12.4.5.9-LOCK-MODE/SR-12_4_5_9_3-2",
+ "notes": "§2014:12.4.4.8.2 SR1. Arms: sequential organization (lock-mode-multiple-sequential), sequential access written and omitted on an indexed file (the two l1c17 refusals, one COBOL1512 each); control without MULTIPLE accepted."
+}

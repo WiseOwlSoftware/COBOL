@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.24.3-5",
+ "rule-digest": "0fd5a5dc5b25",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#TryEncodeStep",
+ "test-ref": "conformance:cases/13.18.24@2014-FORMAT-clause/2014-GR-13_18_24_3-5",
+ "notes": "§2014:13.18.24.3 GR5. BIT selects usage bit boolean items: the placed program reads the medium, which a round trip cannot show."
+}

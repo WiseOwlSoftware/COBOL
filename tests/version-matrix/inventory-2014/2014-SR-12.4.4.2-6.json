@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.2-6",
+ "rule-digest": "d90efebe3b23",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveAssignUsing",
+ "test-ref": "conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-6; conformance:cases/12.3.4@2002-FILE-CONTROL-ENTRY/2002-SR-12_3_4_2-6; conformance:cases/12.4.5-File-control/pb746_assign_using_2002; conformance:cases/12.4.5-File-control/pb829_assign_device_class",
+ "notes": "§2014:12.4.4.2 SR6 \"The allowable and required syntactical combinations of data-name-1 with\". Implementor combinations: data-name-1 with device-name-1 (placed: the content of data-name-1 names the file, READ G=00 ABCD); USING alone and device class (2002-SR-12_3_4_2-6, pb746_assign_using_2002, pb829_assign_device_class)."
+}

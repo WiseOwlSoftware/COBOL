@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.7.2-1",
+ "rule-digest": "978463910e71",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDefinitionRules.cs#OoDefinitionRules.Screen; src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#ScreenBody",
+ "test-ref": "conformance:cases/13.6@2002-LINKAGE-SECTION/g2-linkage-section-placement; conformance:cases/13.7-Linkage-section/pb1251-object-linkage; conformance:cases/13.7-Linkage-section/pb1251-factory-linkage",
+ "notes": "§2014:13.7.2 SR1. Arms: program, function, method, program prototype, function prototype (placement); factory and instance refused (pb1251 pair)."
+}
