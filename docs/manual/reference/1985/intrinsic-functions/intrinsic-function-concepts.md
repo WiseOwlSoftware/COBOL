@@ -141,7 +141,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-CALLV** (determination): the --permissive vendor spellings of a Format 1 CALL's USING phrase
-- **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), Annex A.2 item 21 d))
+- **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), [§2014:14.9.21.3 GR13](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr13), Annex A.2 item 21 d) in both editions)
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
 - **VALIDATE** (documented non-support): facility
 - **DOC-A.1-214** (Annex A.1, implementor-defined): USAGE OBJECT REFERENCE clause — amount of storage allocated

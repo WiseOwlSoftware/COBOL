@@ -1,5 +1,5 @@
 - **D-INS2 — a FORMAT 3 INSPECT whose counter is in the storage of identifier-1 or of a REPLACING operand (§2023:14.9.22.4
-  GR13 with GR19).** `cite.py --check 14.9.22.4 "A format 3 INSPECT statement is interpreted and executed as though two
+  GR13 with GR19, §2014:14.9.21.3 GR13 with GR19).** `cite.py --check 14.9.22.4 "A format 3 INSPECT statement is interpreted and executed as though two
   successive INSPECT statements specifying the same identifier-1 had been written"` → OK 19). **Determination:** the
   statement runs as GR19 words it: item identification once, then the whole tallying statement (counters stored), then
   the whole replacing statement over identifier-1 and operand values as they stand when it starts. A counter inside
