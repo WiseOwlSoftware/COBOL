@@ -7,11 +7,16 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ <b>THE ONE LEFT-TO-RIGHT ARGUMENT ORDER</b> — ISO §2023:8.4.3.2.4 GR2: "At the time reference is
+/// ⛔ <b>THE ONE LEFT-TO-RIGHT OPERAND ORDER</b>, of a statement and of a function's argument list.
+/// <para>A STATEMENT: "the identifiers within a statement are evaluated in left to right order as the first operation of the
+/// execution of that statement" (ISO §2023:14.6.4 GR7; §2002:14.5.4; §2014:14.6.4). A <see cref="Sequence"/> takes the operands of a
+/// statement, an arithmetic expression, a boolean expression or a relation, and each binder of a list of sending operands opens one.</para>
+///
+/// <para>A FUNCTION (<see cref="Window"/>), ISO §2023:8.4.3.2.4 GR2: "At the time reference is
 /// made to a function, its arguments are evaluated individually in the order specified in the list of arguments,
 /// from left to right. An argument being evaluated may itself be a function-identifier or may be an expression
 /// containing function-identifiers." It governs every function-identifier — GR1's three name forms are all
-/// "a function-identifier" — so the intrinsic call and the user-defined activation share it here.
+/// "a function-identifier" — so the intrinsic call and the user-defined activation share it here.</para>
 ///
 /// <para><b>The defect it removes.</b> A user-defined function activation is a statement-scoped PRE-op
 /// (<c>ProcedureBindState.PendingPreOps</c>, hoisted ahead of the statement that consumes its result), and an argument
@@ -61,8 +66,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// (<see cref="SendingValueTemp.MaterializeBoolean"/>); the one shape left alone is a boolean expression whose
 /// length is a run-time value, which no intermediate item can describe.</para>
 /// </summary>
-internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, OperandEvaluationWindow window)
+internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, OperandEvaluationWindow window)
 {
+    private readonly OperandEvaluationWindow _window = window;
     private readonly Stack<Window> _open = new();
 
     private DrainQueue<BoundStatement> Pending => ctx.Data.Procedure.PendingPreOps;
@@ -84,7 +90,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
     internal void Record(BoundOperand operand, OperandEvaluationWindow.PendingMark before)
     {
         if (_open.Count == 0) return;
-        window.PlacePropertyGetsAtArgument(before);
+        _window.PlacePropertyGetsAtArgument(before);
         _open.Peek().Entries.Add(new Entry(operand, before.PreOps, Pending.Mark()));
     }
 
@@ -104,15 +110,15 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
 
     internal readonly record struct Entry(BoundOperand Operand, int Before, int After);
 
-    /// <summary>One function's argument list. See <see cref="ArgumentOrder"/>.</summary>
-    internal sealed class Window(ArgumentOrder owner) : IDisposable
+    /// <summary>One function's argument list. See <see cref="OperandOrder"/>.</summary>
+    internal sealed class Window(OperandOrder owner) : IDisposable
     {
         internal List<Entry> Entries { get; } = [];
 
         public void Dispose()
         {
             if (owner._open.Count == 0 || !ReferenceEquals(owner._open.Peek(), this))
-                throw new InvalidOperationException("ArgumentOrder windows must close in the reverse order they opened");
+                throw new InvalidOperationException("OperandOrder windows must close in the reverse order they opened");
             owner._open.Pop();
         }
 
@@ -167,6 +173,165 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
 
     }
 
+    /// <summary>Open the sequence of the sending operands of one statement, expression or relation.</summary>
+    internal Sequence Operands() => new(this);
+
+    /// <summary>⛔ THE SENDING OPERANDS OF ONE STATEMENT, EXPRESSION OR RELATION, IN THE ORDER THEY ARE WRITTEN (ISO §2023:14.6.4 GR7).
+    /// <para>The binder binds each operand, in source order, through the sequence (<see cref="Operand"/>, <see cref="Expr"/>,
+    /// <see cref="Boolean"/>, <see cref="Item"/>; a receiving one through <see cref="Receiving{T}"/>), asks the operand rules of the operands
+    /// as written, and builds its node from <see cref="Of{T}"/>: an operand that a later operand's pre-ops (a user-defined function's
+    /// activation, an inline method invocation, a property's GET, a function-bearing subscript's store) would overtake is held in an
+    /// intermediate result item, stored where its own binding ended. A statement whose operands activate nothing holds nothing. A binder whose
+    /// operand is more than one bound value (a CALL argument) binds it itself and says how to hold it (<see cref="Bound"/>,
+    /// <see cref="Settle"/>).</para>
+    /// <para>The evaluation of an identifier includes the taking of its value: §2023:14.9.4.4 GR3a sets "evaluated" (identifier-2, whose
+    /// value the program is given) apart from "item identification is done" (identifier-3, passed by reference). So a data item before an
+    /// activation is held as a function before it is. A receiving operand is identified and not held.</para></summary>
+    internal sealed class Sequence(OperandOrder owner)
+    {
+        private readonly List<(Action<Holder>? Hold, int Before, int After)> _operands = [];
+        private readonly Dictionary<object, object> _held = new(ReferenceEqualityComparer.Instance);
+        private bool _settled;
+
+        /// <summary>Bind the next sending operand.</summary>
+        internal BoundOperand Operand(Func<BoundOperand> bind) => Take(bind, static (h, o) => h.Operand(o));
+
+        /// <summary>Bind the next arithmetic operand.</summary>
+        internal BoundExpr Expr(Func<BoundExpr> bind) => Take(bind, static (h, e) => h.Expr(e));
+
+        /// <summary>Bind the next boolean operand.</summary>
+        internal BoundBoolExpr Boolean(Func<BoundBoolExpr> bind) => Take(bind, static (h, b) => h.Boolean(b));
+
+        /// <summary>Bind the next operand, a data item whose content is sent (null: refused).</summary>
+        internal Place? Item(Func<Place?> bind) => Take(bind, static (h, p) => p is null ? null : h.Item(p));
+
+        /// <summary>Bind the next operand, a receiving one: it is not held, and an activation its identification makes is a later operand's
+        /// to the operands before it. The statement's own wrap serves its property.</summary>
+        internal T Receiving<T>(Func<T> bind)
+        {
+            var before = owner._window.Mark;
+            var bound = bind();
+            Bound(before, null);
+            return bound;
+        }
+
+        /// <summary>State that the next operand is bound, <paramref name="before"/> being the mark from before it: <paramref name="hold"/> holds
+        /// it, and null says that it is a receiving operand or one no later operand can change. A property GET of a held operand takes the
+        /// operand's own place among the pre-ops (§2023:8.4.3.9.4 GR1), except the first operand's, which runs ahead of every pre-op
+        /// already.</summary>
+        internal void Bound(OperandEvaluationWindow.PendingMark before, Action<Holder>? hold)
+        {
+            if (_settled) throw new InvalidOperationException("OperandOrder: an operand is bound after the sequence is settled");
+            if (hold is not null && _operands.Count > 0) owner._window.PlacePropertyGetsAtArgument(before);
+            _operands.Add((hold, before.PreOps, owner.Pending.Mark()));
+        }
+
+        /// <summary><paramref name="written"/>, an operand this sequence bound, as the statement reads it: held, or as written when no later
+        /// operand overtakes it. The first question ends the sequence.</summary>
+        [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(written))]
+        internal T? Of<T>(T? written) where T : class
+        {
+            Settle();
+            return written is not null && _held.TryGetValue(written, out var held) ? (T)held : written;
+        }
+
+        private T Take<T>(Func<T> bind, Func<Holder, T, T> hold)
+        {
+            var before = owner._window.Mark;
+            var bound = bind();
+            Bound(before, h => { if (bound is not null) _held[bound] = hold(h, bound)!; });
+            return bound;
+        }
+
+        /// <summary>End the sequence: hold every operand a later one would overtake.</summary>
+        internal void Settle()
+        {
+            if (_settled) return;
+            _settled = true;
+            int last = _operands.FindLastIndex(o => o.After > o.Before);   // every operand before this one is overtaken
+            int shift = 0;
+            for (int i = 0; i < last; i++)
+            {
+                var holder = new Holder(owner, _operands[i].After + shift);
+                _operands[i].Hold?.Invoke(holder);
+                shift += holder.Added;
+            }
+        }
+    }
+
+    /// <summary>One operand's holds, placed on the pending list from <paramref name="at"/> on (<see cref="Sequence.Of{T}"/>).</summary>
+    internal sealed class Holder(OperandOrder owner, int at)
+    {
+        /// <summary>The number of pre-ops the holds placed.</summary>
+        internal int Added { get; private set; }
+
+        /// <summary>An operand held with its description (<see cref="OperandOrder.Hold"/>): a DISPLAY or a STRING reads the characters of the
+        /// item a function references, and a relation asks its class. An expression is held item by item (<see cref="Expr"/>,
+        /// <see cref="Boolean"/>): its identifiers are evaluated in order and its operations follow them. An operand no intermediate item
+        /// describes (a variable-length group, an address) is answered as it is.</summary>
+        internal BoundOperand Operand(BoundOperand operand)
+        {
+            switch (operand)
+            {
+                case BoundComputedOperand { Expr: not BoundIntrinsicCall } computed:
+                    return computed with { Expr = Expr(computed.Expr) };
+                case BoundBoolOperand boolean:
+                    return boolean with { Expr = Boolean(boolean.Expr) };
+            }
+            if (IsStable(operand)) return operand;
+            var held = owner.Hold(operand, at + Added, describedValue: true, out int added);
+            Added += added;
+            return (operand, held) switch
+            {
+                (_, null) => operand,
+                (BoundFieldOperand field, BoundFieldOperand { Place: var place }) => field with { Place = place },
+                _ => held with { ExpressionAsWritten = operand.ExpressionAsWritten },
+            };
+        }
+
+        /// <summary>The data item <paramref name="place"/> names, held.</summary>
+        internal Place Item(Place place) => ((BoundFieldOperand)Operand(new BoundFieldOperand(place))).Place;
+
+        /// <summary>An arithmetic expression with each item it reads held. A function is held by holding its arguments, so that its value keeps
+        /// every digit; FUNCTION RANDOM, a function without arguments and one that reads the current locale depend on when they are evaluated, and are held as
+        /// values.</summary>
+        internal BoundExpr Expr(BoundExpr expr) => expr switch
+        {
+            BoundNumRef r => r with { Place = Item(r.Place) },
+            BoundBinary b => b with { Left = Expr(b.Left), Right = Expr(b.Right) },
+            BoundNegate n => n with { Operand = Expr(n.Operand) },
+            BoundPower p => p with { Base = Expr(p.Base), Exp = Expr(p.Exp) },
+            BoundIntrinsicCall { Args.Count: > 0, Sig.Name: not "RANDOM", CurrentLocaleCategory: null } call => Arguments(call),
+            BoundIntrinsicCall or BoundIndexRef or BoundLinageCounterRef or BoundReportCounterRef => Value(expr),
+            // A literal and a refused operand change with nothing; an expression that carries its own activations evaluates them with it, and a
+            // report's VARYING counter or a position the compiler holds is written by no operand.
+            BoundNumLiteral or BoundExprError or BoundUdfEvaluatedExpr or BoundVaryingCounterRef or BoundPositionRead => expr,
+            _ => throw new InvalidOperationException($"OperandOrder: {expr.GetType().Name} has no statement of how it is held against a later operand"),
+        };
+
+        /// <summary>A boolean expression with each item it reads held.</summary>
+        internal BoundBoolExpr Boolean(BoundBoolExpr expr) => expr switch
+        {
+            BoundBoolRef r => r with { Place = Item(r.Place) },
+            BoundBoolBinary b => b with { Left = Boolean(b.Left), Right = Boolean(b.Right) },
+            BoundBoolNot n => n with { Operand = Boolean(n.Operand) },
+            BoundBoolShift s => s with { Operand = Boolean(s.Operand), Count = Expr(s.Count) },
+            BoundBoolCall c => c with { Call = Arguments(c.Call) },
+            BoundBoolLiteral or BoundBoolAll or BoundBoolError => expr,
+            _ => throw new InvalidOperationException($"OperandOrder: {expr.GetType().Name} has no statement of how it is held against a later operand"),
+        };
+
+        private BoundExpr Value(BoundExpr expr)
+        {
+            var held = owner.StoreAt(new BoundComputedOperand(expr) { FunctionValue = expr is BoundIntrinsicCall }, at + Added, out int added);
+            Added += added;
+            return held is null ? expr : new BoundNumRef(held.Place);
+        }
+
+        // `with` keeps the call's ResultType, which the arguments as written gave.
+        private BoundIntrinsicCall Arguments(BoundIntrinsicCall call) => call with { Args = [.. call.Args.Select(Operand)] };
+    }
+
     private static bool IsStable(BoundOperand operand) => operand is BoundFieldOperand { Place: var place }
         && place.Item.Root.IsCompilerTemp;
 
@@ -198,7 +363,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
     {
         FunctionDeviceForm.Argument => true,
         FunctionDeviceForm.Value or FunctionDeviceForm.FixedDigits or FunctionDeviceForm.Literal => false,
-        _ => throw new InvalidOperationException($"ArgumentOrder: FunctionDeviceForm.{form} has no statement of whether its temporary reads its arguments' descriptions (kb/Work PB4124)"),
+        _ => throw new InvalidOperationException($"OperandOrder: FunctionDeviceForm.{form} has no statement of whether its temporary reads its arguments' descriptions (kb/Work PB4124)"),
     };
 
     /// <summary>Hold <paramref name="operand"/> against a later argument's pre-ops, at <paramref name="index"/>: store it

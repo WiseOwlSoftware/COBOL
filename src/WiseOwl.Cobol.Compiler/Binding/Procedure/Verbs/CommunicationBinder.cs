@@ -173,7 +173,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     internal BoundStatement BindSend(Core.CommunicationSendStatementContext s)
     {
         var cd = ResolveCommunicationCd(s.cobolWord(), SendRule);
-        BoundOperand? text = s.sendIdentifier() is { } written ? BindSendIdentifier(written) : null;
+        var order = host.OperandOrder.Operands();   // identifier-1, then identifier-2 (§2002:14.5.4)
+        BoundOperand? text = s.sendIdentifier() is { } written ? order.Operand(() => BindSendIdentifier(written)) : null;
         // SR2 asks a CLASS (§2002:A.2.6.2 SR2), so the refined numeric-edited member is read through Table 2's class column: a display
         // numeric-edited item is class alphanumeric (§2002:8.5.2), a national one class national.
         CobolClass? sendClass = text is null ? null : IntrinsicArgumentRules.ClassOf(text) is { } sent ? IntrinsicArgumentRules.TableTwoClass(sent) : null;
@@ -197,7 +198,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
             else if (ind.EGI() is not null) indicator = SendIndicator.EndOfGroup;
             else
             {
-                indicatorItem = BindSendDataOperand(ind.sendIdentifier());
+                indicatorItem = order.Operand(() => BindSendDataOperand(ind.sendIdentifier()));
                 // "a one-character integer without an operational sign" (§1985:XIV.3.6.3 SR2): an integer has no digit position right of the point, so a trailing P
                 // makes one, and "the scaling position character P is not counted in the size of the data item" (§1985:VI.5.9.4 GR8), so PIC 9P is one character.
                 if (!IsIntegerItem(indicatorItem, static pic => pic is { Digits: 1, Signed: false }))
@@ -209,7 +210,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         if (cd is null) return BoundRejected.Reported(ctx.Edition);
         return new BoundCommunicationStatement(CommunicationVerb.Send, cd, CommunicationAreaOf(cd))
         {
-            Text = text,
+            Text = order.Of(text),
             Indicator = indicator,
             IndicatorItem = indicatorItem,
         };

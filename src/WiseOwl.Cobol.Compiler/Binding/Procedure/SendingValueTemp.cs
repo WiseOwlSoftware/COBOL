@@ -493,7 +493,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// pre-op it registered (the identity copy, and the occurs-depending control-value copy before it when there is
     /// one), in their own order, to <paramref name="at"/> — the position the frozen operand's evaluation owns, ahead
     /// of the pre-ops a LATER operand of the statement registered (§2023:14.6.4's left-to-right order). A later function
-    /// argument (<c>ArgumentOrder</c>, §2023:8.4.3.2.4 GR2) and a MOVE's receiving operand (§2023:14.9.25.4 GR1)
+    /// argument (<c>OperandOrder</c>, §2023:8.4.3.2.4 GR2) and a MOVE's receiving operand (§2023:14.9.25.4 GR1)
     /// are the two such later operands. <see langword="null"/>, or a position at the end, leaves the steps where they
     /// were registered; a freeze that answers <see langword="null"/> moves nothing.</summary>
     private Place? Positioned(int? at, Func<Place?> register)

@@ -182,16 +182,19 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     + $"({Rule("§2002:13.16.62.2 SR1", "§2014:13.18.64.2 SR1", "§2023:13.18.64.3 SR1")})");
             var enclosing = item.Parent is { } parent ? CountersInScope(parent) : [];
             var group = new List<ValidateVaryingModel>();
+            var method = ctx.Data.Oo.RootOwner.GetValueOrDefault(item.Root);   // the source element of the entry: a method, or this one
             foreach (var spec in varying.validateVaryingSpec())
             {
                 var word = spec.cobolWord();
                 string counter = word.GetText();
+                if (asks) DeclareCounterWord(method, word);
                 string? conflict = VaryingCounterNames.DeclareInDataEntry(ctx.Data.Symbols.Entries, word, group.Select(g => g.Name),
                         enclosing.Select(g => g.Name), declares: !clauses.IsCopied(varying)) switch
                     {
                         VaryingCounterDeclaration.TwiceInEntry => "is defined twice in this VARYING clause",
                         VaryingCounterDeclaration.DeclaredAbove => "is defined in the VARYING clause of an entry this entry is subordinate to",
-                        _ => ctx.Data.Symbols.DataNames.DeclaresOwnDataName(counter) ? "is a data-name of the source element" : null,
+                        _ => (ctx.Data.Symbols.DefinedElsewhere(method, counter)
+                              ?? ctx.Data.Symbols.CapacityRegisters.Defines(method?.DataScope, counter)) is { } elsewhere ? $"is also {elsewhere}" : null,
                     };
                 if (asks && conflict is not null)
                     ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
@@ -226,6 +229,15 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             }
             if (sourceRefused || ctx.Edition.ErrorsRecorded != errors) _refusedCounters.Add(item);
         }
+    }
+
+    /// <summary>Announce a VARYING clause's data-name-1 as the data-name it is (§2023:8.3.2.2, the one declaration funnel), in the census of the
+    /// source element of its entry: <paramref name="method"/>, or this element when null.</summary>
+    private void DeclareCounterWord(OoMethodSymbol? method, Core.CobolWordContext word)
+    {
+        using var at = ctx.Edition.At(word);
+        if (method is null) ctx.Data.Words.DeclareUserWord(word.GetText(), UserWordKind.DataName);
+        else using (ctx.Data.Oo.EnterMethodDeclarations(method)) ctx.Data.Words.DeclareUserWord(word.GetText(), UserWordKind.DataName);
     }
 
     /// <summary>A VARYING clause's arithmetic-expression, bound in the scope of the element that declares <paramref name="item"/>'s entry with

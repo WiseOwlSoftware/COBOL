@@ -46,9 +46,13 @@ internal interface IStatementSite
     PropertyReceiver? BindPropertyObject(Core.PropertyObjectContext propertyObject, Core.CobolWordContext? superQualifier,
         bool probe);
 
+    /// <summary>True when the word chain <paramref name="written"/>, the object of a property, is a function-identifier without the word
+    /// FUNCTION (§2023:8.4.3.2.3 SR2): <paramref name="receiver"/> is then the answer of <see cref="BindPropertyObject"/>.</summary>
+    bool TryBindPropertyFunction(Core.DataReferenceContext written, bool probe, out PropertyReceiver? receiver);
+
     /// <summary>The object view (§2023:8.4.3.5) of an already resolved <paramref name="subject"/>, written as <paramref name="written"/>;
-    /// null having reported.</summary>
-    Place? ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written);
+    /// <paramref name="subjectProperties"/> is the property-op mark from before the subject was resolved. Null having reported.</summary>
+    Place? ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written, int subjectProperties);
 
     /// <summary>The RETURNING item that describes the value of the user-defined function or the method <paramref name="activation"/>
     /// activates (a function-identifier with or without the word FUNCTION, §2023:8.4.3.2.4 GR1, or an inline method invocation,

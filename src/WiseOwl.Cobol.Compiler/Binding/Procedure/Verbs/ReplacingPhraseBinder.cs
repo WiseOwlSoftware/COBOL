@@ -25,6 +25,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
         // single alternative shall be specified only once" are ONE rule over ONE accumulator: the union of every
         // category already named in this phrase, whether by an earlier item or by an earlier word of THIS item.
         var namedSoFar = default(InitializeCategorySet);
+        var order = host.OperandOrder.Operands();   // the sending operands, as written (§2023:14.6.4 GR7)
         foreach (var item in replacing.initializeReplacingItem())
         {
             var cats = CategorySetOf(item.initializeCategory(), ref namedSoFar);
@@ -36,9 +37,9 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // (§2023:8.4.3.1.2 Format 8) carried on that slot.
             var send = item.sendingOperand();
             var lit = send?.literal();
-            BoundOperand value = lit is not null ? host.Expr.NullAdmittingOperand(lit)
+            BoundOperand value = order.Operand(() => lit is not null ? host.Expr.NullAdmittingOperand(lit)
                 : send is not null ? host.Move.SendingOperand(send, "INITIALIZE REPLACING sending operand")
-                : BoundFailure.Refused<BoundOperandError>(ctx.Edition, "INITIALIZE REPLACING sending operand");
+                : BoundFailure.Refused<BoundOperandError>(ctx.Edition, "INITIALIZE REPLACING sending operand"));
             // ISO §2023:14.9.20.3 SR3 — "for each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE,
             // or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2
             // shall be specified". literal-1 is what the rule excludes, and it excludes it because GR4 makes
@@ -59,6 +60,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             CheckReplacingMoveValidity(cats, value, senderText);
             replacements.Add(new InitializeReplacingItem(cats, value));
         }
+        for (int i = 0; i < replacements.Count; i++) replacements[i] = replacements[i] with { Sender = order.Of(replacements[i].Sender) };
         return replacements;
     }
 

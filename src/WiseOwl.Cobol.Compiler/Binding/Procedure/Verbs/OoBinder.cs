@@ -593,6 +593,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         var (_, nonNumCtx, _, dref, boolCtx, arithCtx, groupedCtx) = ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
         bool explicitReference = arg.ByReferenceWritten;
+        // A function-identifier without the word FUNCTION (§2023:8.4.3.2.3 SR2) is the function its arithmetic node binds to.
+        if (dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref)) dref = null;
         // A constant-name or symbolic-character is literal-2 unless BY REFERENCE makes it identifier-3 (§2023:13.10.3 SR2;
         // the typed lane's reading).
         if (dref is not null && !explicitReference && host.Expr.LiteralAliasOf(dref) is { } alias)
@@ -1057,7 +1059,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         foreach (var a in site.Args)
         {
             if (a.Address is { } addrCtx) _ = host.AddressId.BindAddressIdentifier(addrCtx, $"{site.Verb} USING");
-            else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null)
+            else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null && !host.Intrinsic.IsKeywordOmittedFunction(dref))
                 _ = host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition);
         }
         if (site.ReturningRef is { } retRef) _ = host.Expr.ResolveReceiving(retRef);
@@ -1109,13 +1111,26 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (!ParameterConformance.ArgumentCountConforms(formals, argCtxs.Count, f => f.Optional))
             Unmatched($"the invocation has {argCtxs.Count} argument(s) and the method {formals.Count} formal parameter(s), of which "
                 + "only trailing OPTIONAL ones may be omitted (ISO §2023:9.3.6 match rule 1)");
+        // §2023:14.9.23.4 GR7a: identifier-1 and the arguments "are evaluated … at the beginning of the execution of the INVOKE statement", left to
+        // right (§2023:14.6.4 GR7): one that crosses by value is held against a later one's activation.
+        var order = host.OperandOrder.Operands();
+        if (receiver is not null) order.Item(() => receiver);
         var args = new List<BoundInvokeArg>(formals.Count);
         for (int i = 0; i < argCtxs.Count; i++)
         {
+            var before = host.Window.Mark;
             if (OoBindInvocationArg(argCtxs[i], formals[i], m.DisplayName, site.Verb, invokedWith) is not { } a)
                 return BoundRejected.Reported(ctx.Edition);
             args.Add(a);
+            int at = i;
+            order.Bound(before, a.WriteBack ? null : h => args[at] = a with
+            {
+                Source = a.Source is { } source ? h.Item(source) : null,
+                ContentExpr = a.ContentExpr is { } expr ? h.Expr(expr) : null,
+                ContentBool = a.ContentBool is { } boolean ? h.Boolean(boolean) : null,
+            });
         }
+        order.Settle();
         // The trailing omitted arguments (§2023:14.9.23.4 GR9 — "or a trailing argument is omitted"): each takes its
         // positional slot explicitly, so the emitter renders one argument pair per formal and never infers arity.
         for (int i = argCtxs.Count; i < formals.Count; i++)
@@ -1160,7 +1175,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
                 return new BoundUnsupported($"the inline method invocation of \"{m.DisplayName}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
-            return Identified(new BoundInvoke(form, null, receiver, m.ClrName, tempPlace, args, m.Binding!.Returning,
+            return Identified(new BoundInvoke(form, null, order.Of(receiver), m.ClrName, tempPlace, args, m.Binding!.Returning,
                 m.ProfileOwnerClrName, m) { InvocationNoMatch = invocationNoMatch });
         }
         if (retRef is not null && m.Binding!.Returning is null)
@@ -1207,7 +1222,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 && ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocation(m.Binding!.Returning!, m.Name)) is { } via)
                 returningVia = via;
         }
-        return Identified(new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m)
+        return Identified(new BoundInvoke(form, null, order.Of(receiver), m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m)
             { InvocationNoMatch = invocationNoMatch, ReturningVia = returningVia });
     }
 
@@ -1498,6 +1513,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // an expression"; the binder can, through the SAME sole-reference reduction ConditionBinder and
         // IntrinsicBinder already use (feedback_one_rule_one_place — that helper is now shared, not re-copied).
         var dref = soleRef;
+        // A function-identifier written without the word FUNCTION (§2023:8.4.3.2.3 SR2) parses as a data reference and is the function: a
+        // sending operand (SR1) that takes the function arm below, BY CONTENT when no phrase is written (§2023:14.9.23.4 GR6a.2). Under a
+        // written BY REFERENCE it stays identifier-3, which the receiving chokepoint refuses.
+        var keywordOmitted = dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref) ? dref : null;
+        if (keywordOmitted is not null)
+        {
+            dref = null;
+            impliedContent = !arg.ByValueWritten;
+        }
         // ⛔ A CONSTANT-NAME IS LITERAL-2, NEVER AN IDENTIFIER. ISO §2023:13.10.3 SR2: "constant-name-1
         // may be used anywhere that a format specifies a literal of the class and category of constant-name-1", and
         // §2023:14.9.23.2's BY CONTENT branch specifies literal-2 — so a bare or BY CONTENT constant-name is literal-2,
@@ -1561,9 +1585,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // working-storage, local-storage, or linkage section", so §2023:14.9.23.3 SR9 is not met and GR6 a)2 assumes it.
         string? foldedAlnum = null;
         if (dref is null && inlinePlace is null && formal.Pic?.Category is not PicCategory.Numeric
-            && arithCtx is not null && SoleOperand.FunctionCall(arithCtx) is { } soleFn)
+            && arithCtx is not null && ((Antlr4.Runtime.ParserRuleContext?)keywordOmitted ?? SoleOperand.FunctionCall(arithCtx)) is { } soleFn)
         {
-            var fnOperand = host.Intrinsic.IntrinsicOperand(soleFn);
+            var fnOperand = soleFn is Core.FunctionCallContext written ? host.Intrinsic.IntrinsicOperand(written)
+                : IntrinsicBinder.OperandOf(host.Intrinsic.KeywordOmittedFunction(keywordOmitted!)!, functionValue: true);
             if (fnOperand is BoundOperandError) return null;                                        // reported there
             // A function the binder FOLDED to its value (FUNCTION LENGTH of a fixed-length item, …) has no
             // temporary to materialize — its value is a compile-time constant, so it crosses through the literal
@@ -1731,7 +1756,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             var expr = host.Expr.BindExpr(ax);
             // A SOLE function-identifier is a MOVE sender, not an arithmetic expression: whatever tree the
             // binder lowered it to, the description and the emitter's group arm must read it as the function value it is.
-            bool functionValue = arithCtx is not null && SoleOperand.FunctionCall(arithCtx) is not null;
+            bool functionValue = arithCtx is not null && (keywordOmitted is not null || SoleOperand.FunctionCall(arithCtx) is not null);
             var exprVerdict = ContentArgumentVerdict(oof, LiteralArg(new BoundComputedOperand(expr) { FunctionValue = functionValue }));
             if (exprVerdict.Refusal is { } aErr)
             {
@@ -1885,6 +1910,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         System.Diagnostics.Debug.Assert(!site.ReturningImplicit,
             "a universal receiver reached the inline-invocation path past the §2023:8.4.3.4.3 SR2 screen");
         var argCtxs = site.Args;
+        var order = host.OperandOrder.Operands();   // identifier-1 and identifier-2 before the arguments (§2023:14.9.23.4 GR7a; §2023:14.6.4 GR7)
+        order.Item(() => receiver);
+        order.Item(() => methodSource);
         var args = new List<BoundUniversalArg>(argCtxs.Count);
         foreach (var a in argCtxs)
         {
@@ -1933,7 +1961,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + "is implicitly BY REFERENCE)");
             }
             // The receiving chokepoint reports every null it returns (a second diagnostic here only repeated it).
-            if (host.Expr.ResolveReceiving(dref) is not { } p)
+            if (order.Receiving(() => host.Expr.ResolveReceiving(dref)) is not { } p)
                 return BoundRejected.Reported(ctx.Edition);
             // SR9 and SR12 over identifier-3 — with no GR6 a) 2. fallback here (SR6), a special register or a
             // compiler temporary is refused rather than passed BY CONTENT.
@@ -1978,7 +2006,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         // GR2a/§2023:8.3.2.2: the selector is a user-defined word — normalize the LITERAL at bind time through the SAME
         // mapping the identifier-2 value takes at run time and every case label is built from (OoMethodSymbol.DispatchKey).
-        return Identified(new BoundInvokeUniversal(receiver, methodLiteral is null ? null : WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(methodLiteral), methodSource,
+        return Identified(new BoundInvokeUniversal(order.Of(receiver), methodLiteral is null ? null : WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(methodLiteral), order.Of(methodSource),
             args, retPlace, retDesc));
     }
 

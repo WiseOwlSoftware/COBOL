@@ -105,9 +105,10 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
     {
         if (ViewSubjectChain(dref) is not { } chain) return null;
         var (subject, view) = chain;
+        int subjectProperties = data.Procedure.PropertyOps.Mark();
         var resolved = refs.ResolveImpl(subject, report);
         if (resolved.Place is not { } place || !report) return resolved;
-        if (refs.Site?.ApplyObjectView(place, view, subject) is { } viewed)
+        if (refs.Site?.ApplyObjectView(place, view, subject, subjectProperties) is { } viewed)
             return RefResolution.Resolved(viewed, "");
         return RefResolution.Refused(WrittenSource.Of(dref));
     }
@@ -197,6 +198,11 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         {
             if (BindPropertyObject(objRef.dataReferenceSuffix()[0].propertyObject(), superClass) is not { } bound)
                 return refs.Probing || refs.Site is null ? default : (null, Refusal());
+            receiver = bound;
+        }
+        else if (refs.Site is { } site && site.TryBindPropertyFunction(objRef, refs.Probing, out var functionObject))
+        {
+            if (functionObject is not { } bound) return refs.Probing ? default : (null, Refusal());
             receiver = bound;
         }
         else

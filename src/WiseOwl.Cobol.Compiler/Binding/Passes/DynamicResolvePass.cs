@@ -179,12 +179,12 @@ internal sealed class DynamicResolvePass : IBindPass
             // word is declared in both, and never against a sibling method's. The name lands in the same scope.
             var method = binder.Oo.RootOwner.GetValueOrDefault(item.Root);   // the method whose data the table is, as ScopeOf finds it
             var methodScope = method?.DataScope;
-            if (binder.Symbols.DuplicatesCapacityRegister(methodScope, capName, item))
+            if (binder.Symbols.DuplicatesCapacityRegister(method, capName, item))
             {
                 if (rulesApply)
                     binder.Edition.Error(DiagnosticCatalog.CapacityRegisterNameDuplicated, $"CAPACITY IN '{reg.DisplayName}' on '{subject}': data-name-3 is implicitly "
-                        + "defined by the OCCURS DYNAMIC entry and shall not duplicate another data-name, a "
-                        + "constant-name or another CAPACITY register (" + binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30") + ")");
+                        + "defined by the OCCURS DYNAMIC entry and shall not be defined elsewhere in the source element, neither as a data item or constant nor as another "
+                        + "CAPACITY register (" + binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30") + ")");
                 continue;
             }
             // "Defined elsewhere" is any user-defined word of ANOTHER type too (§2023:8.3.2.2: a given user-defined word "may be
