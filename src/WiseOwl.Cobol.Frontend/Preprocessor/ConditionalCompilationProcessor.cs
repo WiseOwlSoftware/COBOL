@@ -109,7 +109,7 @@ public static partial class ConditionalCompilationProcessor
         // Each encounter's line in the driver's OUTPUT frame, carried through REPLACE (which may drop and join lines)
         // to the RESULTANT frame the parser's tokens use — and each compilation-variable event's, which is an encounter's,
         // and each inclusion range the source listing reads (DESIGN-listing.md section 4.4).
-        int[] resultantLine = ReplaceStatementProcessor.ReplaceLineMap(expanded.Text, edition);
+        int[] resultantLine = ReplaceStatementProcessor.ReplaceLineMap(expanded, edition);
         if (copyProcessor.Trace.Records) copyProcessor.Trace.ToResultantFrame(resultantLine);
         var encounters = run.Encounters
             .Select(e => new StateEncounter(resultantLine[e.Line] + 1, e.ChangesState)).ToArray();
@@ -644,7 +644,7 @@ public static partial class ConditionalCompilationProcessor
                 }
                 _encounters.Add(new StateEncounter(_renderBase + output.Count, changesState));
                 output.Add(emit);
-                outputOrigins.Add(origin);
+                outputOrigins.Add(emit.Length == 0 ? origin.AsConsumedDirective() : origin);
             }
 
             Flush();
@@ -696,13 +696,17 @@ public static partial class ConditionalCompilationProcessor
 
         private static string DescribeStart(Frame f) => $"{f.Start.FileName} line {f.Start.Line + 1}";
 
-        /// <summary>Expand one incorporated copybook through the SAME driver at <paramref name="depth"/> — its own
+        /// <summary>Expand the library text of one resolved COPY statement through the SAME driver at <paramref name="depth"/> — its own
         /// directives + nested COPY are processed with this run's shared state; the depth is restored on return so
         /// the SR1/depth guards stay accurate across sibling copybooks. The copybook's text carries ITS origins
         /// (its path and physical lines). <paramref name="lineOffset"/> is the line of the block's
         /// expansion at which the copybook is spliced, so a directive inside it is recorded at its output-frame
-        /// line.</summary>
-        private MappedText RenderCopybook(MappedText copybookText, int depth, int lineOffset, DivisionCursor division)
+        /// line.
+        /// <para>⛔ THE LINES ARE SELECTED BEFORE THE REPLACING PHRASE COMPARES THEM, as they are before a REPLACE statement does: a
+        /// line of a false path takes no part in the comparison or the replacement (<see cref="ReplaceSelected"/>). COBOL-85 has no
+        /// conditional compilation and no directive line (§1985:III.2 GRL4.3), so its library text is replaced first and
+        /// read as the text it then is.</para></summary>
+        private MappedText RenderCopybook(CopyProcessor.OneCopyResult copy, int depth, int lineOffset, DivisionCursor division)
         {
             (int savedDepth, int savedRenderBase, int savedFlushBase) = (_depth, _renderBase, _flushBase);
             _depth = depth;
@@ -712,7 +716,11 @@ public static partial class ConditionalCompilationProcessor
             // they acted.
             if (_trace.Records) MeetLibraryTextBoundary(_renderBase);
             bool listingAtCopy = _listingOn;
-            var result = Render(copybookText, division);
+            (int firstEncounter, int firstVariable) = (_encounters.Count, _compilationVariables.Count);
+            var library = copy.LibraryText!;
+            var result = !copy.Replaces ? Render(library, division)
+                : !_edition.HasCompilerDirectives ? Render(_copy!.Replace(copy, library, report: true, MatchObserver(copy, library)), division)
+                : ReplaceSelected(copy, Render(library, division), firstEncounter, firstVariable);
             if (_trace.Records)
             {
                 _trace.PlaceInclusion(_renderBase, result.Lines.Length);   // the source listing's inclusion range (DESIGN-listing.md section 4.4)
@@ -730,6 +738,38 @@ public static partial class ConditionalCompilationProcessor
             (_depth, _renderBase, _flushBase) = (savedDepth, savedRenderBase, savedFlushBase);
             return result;
         }
+
+        /// <summary>Apply the REPLACING phrase of <paramref name="copy"/> to <paramref name="selected"/>, its library text with the
+        /// lines of every false path omitted. §2023:7.2.1 step 1 lets those lines "be omitted from the expanded compilation
+        /// group", which is before step 2 replaces, and asks that "the final result is the same" however the steps are
+        /// carried out; §2023:7.3.16.4 GR2 and GR3 and §2023:7.3.13.4 GR4 to GR6 omit them from the resultant text (§2002:7.1
+        /// and §2014:7.2 the same). So no omitted text-word is compared (determination D-FALSE-PATH-NOT-COMPARED,
+        /// docs/conformance/3/). What this run recorded inside the library text, from
+        /// <paramref name="firstEncounter"/> and <paramref name="firstVariable"/> on, moves to the lines the replaced text puts
+        /// it on.</summary>
+        private MappedText ReplaceSelected(CopyProcessor.OneCopyResult copy, MappedText selected, int firstEncounter, int firstVariable)
+        {
+            var replaced = _copy!.Replace(copy, selected, report: true, MatchObserver(copy, selected));
+            if (_encounters.Count == firstEncounter || ReferenceEquals(replaced, selected)) return replaced;   // a variable's change and a nested COPY's place are encounters too
+            int[] map = ReplacingMatcher.LineMap(selected, numbered => _copy.Replace(copy, numbered, report: false));
+            int Moved(int line) => _renderBase + map[line - _renderBase];
+            for (int i = firstEncounter; i < _encounters.Count; i++)
+                _encounters[i] = _encounters[i] with { Line = Moved(_encounters[i].Line) };
+            for (int i = firstVariable; i < _compilationVariables.Count; i++)
+                _compilationVariables[i] = _compilationVariables[i] with { Line = Moved(_compilationVariables[i].Line) };
+            if (_trace.Records) _trace.MoveNestedInclusions(Moved);
+            return replaced;
+        }
+
+        /// <summary>The listing's record of the lines of <paramref name="text"/> a REPLACING phrase changed (DESIGN-listing.md
+        /// section 4.4); null for a compilation without a listing. A match in the text of a COPY nested in the library text
+        /// (which §2023:7.2.3.4 GR10 forbids) is on no line of this inclusion.</summary>
+        private Action<int>? MatchObserver(CopyProcessor.OneCopyResult copy, MappedText text)
+            => !_trace.Records ? null : at =>
+            {
+                var origin = text.PointAt(at).Origin;
+                if (origin.File == copy.CopybookPath) _trace.ReplacedByCopy(origin);
+            };
     }
 
     private enum FrameKind { If, Evaluate }

@@ -212,17 +212,23 @@ internal static class ReplacingMatcher
         }
 
         string text = mapped.Text;
-        // The words compared, and — apart — the compiler directive lines: each is "a single space" for matching
-        // (c) 5.), so a match runs across it, but "A compiler directive line is not affected by the replacing action"
-        // (§2023:7.3.4 GR1), so one lying inside a matched span is written back, on its own line, after the replacement.
+        // The words compared, and — apart — the lines no replacing action joins into its replacement. A compiler directive
+        // line is "a single space" for matching (c) 5.), so a match runs across it, but "A compiler directive line is not
+        // affected by the replacing action" (§2023:7.3.4 GR1); the driver leaves an empty line for each directive it consumed
+        // and for each line of a false path it omitted (LineOrigin.StandsAlone). Each one lying inside a matched span is
+        // written back, on its own line, after the replacement.
         var words = new List<TextWord>();
-        var directives = new List<TextWord>();
+        var aloneLines = new List<(int Start, int End, int Piece)>();
         foreach (var t in TextWordScanner.Scan(text, edition.HasCompilerDirectives))
         {
-            if (t.Kind == TextWordKind.DirectiveLine) directives.Add(t);
+            if (t.Kind == TextWordKind.DirectiveLine) aloneLines.Add((t.Start, t.End, mapped.LineIndexAt(t.Start)));
             else if (!t.IsSpaceForMatching) words.Add(t);
         }
-        int nextDirective = 0;
+        int unconsumed = aloneLines.Count;
+        for (int piece = 0; piece < mapped.Lines.Length; piece++)
+            if (mapped.Lines[piece].StandsAlone) aloneLines.Add((mapped.LineStart(piece), mapped.LineStart(piece), piece));
+        if (unconsumed > 0 && unconsumed < aloneLines.Count) aloneLines.Sort((a, b) => a.Piece.CompareTo(b.Piece));
+        int nextAlone = 0;
         var sb = new OriginWriter();
         int copiedUpTo = 0; // chars of `text` already emitted
         // A COPY or REPLACE statement a replacing action produced is left out WHOLE: the statement runs to its separator period
@@ -281,26 +287,27 @@ internal static class ReplacingMatcher
                     else sb.Append(introduced.AsSpan(), mapped.PointAt(matchStart));
                     if (introduces is { IsStatement: false } kept) Forbidden(operand, matchStart, kept);
                     if (onDebuggingLine && fixedForm) ContinuedLiterals(literals, matchStart);
-                    while (nextDirective < directives.Count && directives[nextDirective].Start < matchStart) nextDirective++;
-                    bool keptDirective = false;
-                    for (; nextDirective < directives.Count && directives[nextDirective].Start < matchEnd; nextDirective++)
+                    while (nextAlone < aloneLines.Count && aloneLines[nextAlone].Start < matchStart) nextAlone++;
+                    bool keptLine = false;
+                    for (; nextAlone < aloneLines.Count && aloneLines[nextAlone].Start < matchEnd; nextAlone++)
                     {
-                        var directive = directives[nextDirective];
-                        sb.NewLine(mapped.PointAt(directive.Start));
-                        sb.AppendSlice(mapped, directive.Start, directive.End - directive.Start);
-                        keptDirective = true;
+                        var (start, end, piece) = aloneLines[nextAlone];
+                        if (!keptLine) sb.NewLine(mapped.PointAt(matchStart));   // ends the replacement's own line
+                        sb.AppendSlice(mapped, start, end - start);
+                        sb.NewLine(mapped.Lines[piece]);   // an empty line keeps its origin and what became of it
+                        keptLine = true;
                     }
                     // The text after the match keeps the indicator of the line the match ENDS on (§1985:XII.3.4 GR11 decides
-                    // the introduced lines only): when the replacement ends on a line of the other kind, or a kept
-                    // directive line intervenes, the rest starts a line of its own, with its own line's indicator.
+                    // the introduced lines only): when the replacement ends on a line of the other kind, or a line that
+                    // stands alone intervenes, the rest starts a line of its own, with its own line's indicator.
                     int lastLine = introduced.LastIndexOf('\n') + 1;
                     bool resultEndsDebugging = lastLine > 0 || TextCarrier.DebugLine.IsAt(introduced, 0)
                         ? TextCarrier.DebugLine.IsAt(introduced, lastLine) : onDebuggingLine;
                     int endLineStart = text.LastIndexOf('\n', matchEnd - 1) + 1;
                     bool endLineDebugging = endLineStart == 0 ? firstLineIsDebugging : TextCarrier.DebugLine.IsAt(text, endLineStart);
-                    if (keptDirective || resultEndsDebugging != endLineDebugging)
+                    if (keptLine || resultEndsDebugging != endLineDebugging)
                     {
-                        sb.NewLine(mapped.PointAt(matchEnd));
+                        if (!keptLine) sb.NewLine(mapped.PointAt(matchEnd));
                         if (endLineDebugging && matchEnd < text.Length && text[matchEnd] != '\n')
                             sb.Append(TextCarrier.DebugLine.Text.AsSpan(), mapped.PointAt(matchEnd));
                     }
@@ -341,6 +348,28 @@ internal static class ReplacingMatcher
         }
         sb.AppendSlice(mapped, copiedUpTo, text.Length - copiedUpTo);
         return sb.Finish();
+    }
+
+    /// <summary>Where each line of <paramref name="text"/> lands in the text <paramref name="replacing"/> makes of it:
+    /// element <c>i</c> is the 0-based RESULTANT line holding input line <c>i</c>. A kept line maps to itself shifted by the
+    /// lines removed or introduced above it; a line removed or joined into a replacement maps to the resultant line where that
+    /// text now stands. A compiler directive line and an omitted line always have a line of their own
+    /// (<see cref="LineOrigin.StandsAlone"/>), so what was recorded at one keeps its place exactly. The replacing action
+    /// itself, run over numbered lines and without diagnostics (<paramref name="replacing"/>), answers it, so the map can
+    /// never disagree with the text.</summary>
+    internal static int[] LineMap(MappedText text, Func<MappedText, MappedText> replacing)
+    {
+        var numbered = new LineOrigin[text.Lines.Length];
+        for (int i = 0; i < numbered.Length; i++) numbered[i] = text.Lines[i].Renumbered(new SourceOrigin("", i + 1));
+        var resultant = replacing(new MappedText(text.Text, numbered)).Lines;
+        var map = new int[numbered.Length];
+        int j = 0;
+        for (int i = 0; i < map.Length; i++)
+        {
+            while (j + 1 < resultant.Length && resultant[j + 1].Origin.Line - 1 <= i) j++;
+            map[i] = j;
+        }
+        return map;
     }
 
     /// <summary>The offset into the program-text area (position 8 is offset 0) of the character written at <paramref name="at"/>,
