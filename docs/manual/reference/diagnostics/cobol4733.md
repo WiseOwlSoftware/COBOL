@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `usage-sign-phrase-scope`
 - **Rule:** ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) / [§2023:13.18.60.4 GR12](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr12)
-- **At `--std 85`:** The SIGNED and UNSIGNED phrases of the USAGE clause, which belong to the fixed-width binary usages BINARY- CHAR, BINARY-SHORT, BINARY-LONG and BINARY-DOUBLE, are not in ANSI X3.23-1985, whose USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL only ([§1985:VI.5.14.2](../../../standard/1985/section-vi-5/#vi-5-14-2)), so there is no 1985 rule to cite (the phrases begin in COBOL-2002).
+- **At `--std 85`:** [§1985:VI.5.14.2](../../../standard/1985/section-vi-5/#vi-5-14-2)
 
 ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) general format: the SIGNED / UNSIGNED choice is printed only on the BINARY-CHAR, BINARY-SHORT, BINARY-LONG and BINARY-DOUBLE lines of the figure; no other usage carries it. [§2023:13.18.60.4](../../../standard/2023/clause-13-18-60/#13-18-60-4) general rule 12 reads it only there, as the signed and unsigned ranges of those four usages ("The usages binary-char, binary-short, binary-long, and binary-double define integer numeric data items"). A sign on any other usage is the PICTURE's (symbol S) or the SIGN clause's.
 <!-- /generated:summary -->
