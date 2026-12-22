@@ -6,7 +6,7 @@
       *>---
       *> §2002:8.8.2 SR1 (Expressions). A refusal: the rule forbids line
       *> 8 of the program below, and WiseOwl refuses it at 2002 with
-      *> COBOL0901 there; a compiler that accepts it fails. Placed from
+      *> COBOL1719 there; a compiler that accepts it fails. Placed from
       *> written and run by inventory-2002 pilot by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.

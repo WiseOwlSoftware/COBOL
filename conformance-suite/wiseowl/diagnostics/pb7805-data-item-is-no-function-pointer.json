@@ -1,0 +1,1 @@
+{"refuse-at": ["2014", "2023"], "expect": "COBOL9510: FUNCTION NOTFP: 'NOTFP' is a data item that is not a function-pointer"}

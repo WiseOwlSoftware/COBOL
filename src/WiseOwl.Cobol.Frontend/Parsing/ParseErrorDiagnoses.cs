@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Cst;          // ClosedFormats — the ONE table of closed general formats (0g)
 using WiseOwl.Cobol.Runtime;
 
@@ -129,6 +130,9 @@ internal static class ParseErrorDiagnoses
         new("0b", false, WhenOtherPhrase),
         new("0c", false, GoToShape),
         new("0d", false, FigurativeSpelling),
+        new("0d'", false, ExpressionPair),
+        new("0d''", false, ConditionAsAnArgument),
+        new("0d'''", false, FunctionAsAReceiver),
         new("0e", false, SearchShape),
         new("0e'", false, MnemonicSuffix),
         new("0e''", false, UnownedConditionalPhrase),
@@ -316,6 +320,47 @@ internal static class ParseErrorDiagnoses
     // misspelled keyword is the cause wherever the parse gives up. (The sign-condition shape fails at an IS / NOT
     // the enclosing statement cannot continue with; 0a asks whether one statement would let the token follow, not the parser's
     // position, which reads that as an empty imperative-statement.)
+    // ⛔ 0d'. AN OPERATOR OR A RIGHT PARENTHESIS THAT AN EXPRESSION'S COMBINATION TABLE DOES NOT LET FOLLOW THE SYMBOL BEFORE
+    // IT (`A + * B`, `(B1 B-AND)`, `X = 1 AND OR Y = 2`): the pair and its table are named (ExpressionSymbolPairs), as
+    // COBOL1719 names the pairs the grammar admits.
+    private static void ExpressionPair(Fault fault, List<DiagnosticHint> hints)
+    {
+        if (ExpressionSymbolPairs.InvalidPairMessage(fault.Stream, fault.Token, EditionOf(fault.Recognizer)) is { } pairMsg)
+            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL1719, HintRank.Structural, [pairMsg]));
+    }
+
+    // ⛔ 0d''. A CONDITION WRITTEN AS A FUNCTION'S ARGUMENT (`FUNCTION MAX (A = B)`): a relational or logical operator inside
+    // an argument list. §2023:8.4.3.2.3 SR8 lists the forms an argument has, and a condition is none of them.
+    private static void ConditionAsAnArgument(Fault fault, List<DiagnosticHint> hints)
+    {
+        if (fault.Token.Type is CobolLexer.EQUALS or CobolLexer.NOTEQUAL or CobolLexer.LTEQUAL or CobolLexer.GTEQUAL or CobolLexer.LT
+                or CobolLexer.GT or CobolLexer.EQUAL or CobolLexer.GREATER or CobolLexer.LESS or CobolLexer.IS or CobolLexer.NOT
+                or CobolLexer.AND or CobolLexer.OR
+            && !HasStructuralHint(hints)
+            && ExpressionSymbolPairs.OpenParenthesisAround(fault.Stream, fault.Token) is { Type: CobolLexer.FNARG_LPAREN })
+        {
+            string later = "A function argument shall be an identifier, a literal, a boolean expression, or an arithmetic expression ({0}), and "
+                + $"'{WrittenSource.Of(fault.Token)}' makes this one a condition";
+            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL1543, HintRank.Structural,
+                [CiteAt(fault.Recognizer,
+                    $"A function argument must be an identifier, a literal, or an arithmetic expression (§1985:IV.4.3.8.3.3 SR1), and '{WrittenSource.Of(fault.Token)}' makes this one a condition",
+                    later.Replace("{0}", "ISO §2023:8.4.3.2.3 SR8", StringComparison.Ordinal),
+                    later.Replace("{0}", "ISO §2002:8.4.2.2.2 SR6", StringComparison.Ordinal),
+                    later.Replace("{0}", "ISO §2014:8.4.2.2.2 SR8", StringComparison.Ordinal))]));
+        }
+    }
+
+    // ⛔ 0d'''. THE WORD FUNCTION WHERE A RECEIVING OPERAND STANDS (`MOVE A TO FUNCTION F (B)`). The receiving rules of the
+    // grammar have no function-identifier, so §2023:8.4.3.2.3 SR1's violation arrives here.
+    private static void FunctionAsAReceiver(Fault fault, List<DiagnosticHint> hints)
+    {
+        if (fault.Token.Type == CobolLexer.FUNCTION
+            && (IsInRule(fault.RuleStack, "receivingIdentifier") || IsInRule(fault.RuleStack, "setReceivingIdentifier")))
+            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL1632, HintRank.Structural,
+                ["A function-identifier shall not be specified as a receiving operand ("
+                    + CiteRuleAt(fault.Recognizer, "§1985:IV.4.3.8.3.3 SR3a", "§2023:8.4.3.2.3 SR1", "§2002:8.4.2.2.2 SR1", "§2014:8.4.2.2.2 SR1") + ")"]));
+    }
+
     // ⛔ 0e. THE SEARCH PHRASES NO SEARCH FORMAT PRINTS. The two SEARCH rules now spell the
     // two printed formats exactly, so their complement arrives here; each shape is read from the PARSER
     // STATE (the half-built or just-completed SEARCH context), never from a scan for a keyword.

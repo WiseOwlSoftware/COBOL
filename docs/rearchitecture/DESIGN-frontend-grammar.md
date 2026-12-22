@@ -2200,6 +2200,11 @@ join the table the same way, which is the table doing its job: a tenth format is
   same recovery serves a RESERVED word the arm names at a failed prediction (`OBJECT-COMPUTER. XYZ CHARACTER FOO IS
   X.`). A word the predicate ACCEPTS keeps its clause: `SEGMENT-LIMIT IS.` fails inside the clause and is never
   called foreign.
+- **An operator or a right parenthesis an expression's combination table does not let follow the symbol before it (hint 0d',
+  COBOL1719).** The tiers refuse most invalid pairs of §2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4 and §2023:8.8.4.11.3 Table 5, at the pair's second symbol.
+  `ExpressionSymbolPairs` reads the two tokens and names the pair and the edition's table; the word is an operator misplaced, so
+  the reserved-word report (COBOL0901) stands down. A condition written as a function's argument (COBOL1543) and the word FUNCTION
+  at a receiving operand (COBOL1632) have an arm each beside it, and the recovery takes the rest of the refused expression with it.
 - **A token of a kind the position does not take, inside a clause or statement — what the parse EXPECTS there, named
   (hint 0i, COBOL5506).** A text predicate INSIDE a clause the parse has entered refuses a
   word the expected set cannot show (`MEMORY SIZE 12 FOO`: the unit is `CHARACTERS | {memoryUnitAhead()}?
