@@ -1,0 +1,7 @@
+[abc][xy][]
+SUB1 [abc][xy][]
+SUB1 [new][xy][abc]
+[new][xy][new]
+SUB1 [work][n][local]
+SUB1 [kept][n][local]
+SUB1 [work][n][local]
