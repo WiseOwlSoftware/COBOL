@@ -28,7 +28,8 @@ whose built compiler you probe, and where your output goes.
 - A verdict rests on its evidence: a missing observation is not a negative one. A lead carries its repro and code site.
 - A probe program runs through `python scripts/orchestrator/run_probe.py --root <your scratch directory>\runs --std
   <edition> --tree <the pinned checkout> <program.cob>`: each run is a new directory, so nothing needs deleting.
-- The repository is read-only to you; the hooks refuse a write inside a git tree. Your files go under the scratch
+- The repository is read-only to you. The hook refuses Write and Edit inside a git tree but does not check shell
+  commands, so a shell command must not write there either. Your files go under the scratch
   directory your brief names; `record_verdicts` batches are applied by whoever dispatched you.
 
 Settings: effort `medium` is every role's default (owner decision); the 1-hour prompt cache covers probes that block on
