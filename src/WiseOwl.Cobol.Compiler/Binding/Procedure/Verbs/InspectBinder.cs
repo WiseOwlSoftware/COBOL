@@ -82,6 +82,12 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // which BindFunctionTarget already partitions — one reading, two identifier formats.
         if (ins.inlineMethodInvocation() is { } imiTarget)
             return BindFunctionTarget(host.Oo.OoInlineInvocationOperand(imiTarget), WrittenSource.Of(imiTarget), inlineInvocation: true);
+        // Formats 6 and 9 are of class object and pointer, which SR1 admits in no format of the statement.
+        if (ins.classObjectOrPointerIdentifier() is { } classed)
+            return host.AddressId.ClassObjectOrPointerOperand(classed, "INSPECT") is BoundOperandError
+                ? BoundRejected.Reported(ctx.Edition)
+                : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
+                    $"INSPECT identifier-1 '{WrittenSource.Of(classed)}' is of class {(classed.selfAndSuper() is null ? "pointer" : "object")}; SR1 admits {Identifier1Admits()}");
         if (host.Intrinsic.KeywordOmittedFunction(ins.dataReference()) is { } kof)
             return BindFunctionTarget(IntrinsicBinder.OperandOf(kof, functionValue: true), WrittenSource.Of(ins.dataReference()));
         // An INDEX-NAME as identifier-1 (kb/Work R16): INSPECT is none of §2023:13.18.38.3 SR7's five index-name
@@ -134,11 +140,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 + (ItemCategory.IsGroupItem(target.Item)
                     ? $"one of the {ItemCategory.Spell(ItemCategory.GroupKindsOf(target.Item))}"
                     : $"an elementary item of USAGE {(ItemCategory.UsageOf(target.Item) is { } usage ? UsageFamilies.UsageWord(usage) : "(none)")}")
-                + "; SR1 admits " + ctx.Edition.Edition.Cite(
-                    "a group item or an elementary item described implicitly or explicitly as USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)",
-                    InspectIdentifier1Rule("ISO §2023:14.9.22.3 SR1"),
-                    y2002: InspectIdentifier1Rule("ISO §2002:14.8.21.2 SR1"),
-                    y2014: InspectIdentifier1Rule("ISO §2014:14.9.21.2 SR1")));
+                + "; SR1 admits " + Identifier1Admits());
         }
 
         // ⛔ A FORMAT 3 WHOSE IDENTIFIER-1 READS AN OCCURS DEPENDING ON OBJECT: WHEN IS IT READ (DialectBehavior
@@ -375,6 +377,13 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         return (null, null);
     }
 
+    /// <summary>What SR1 admits as identifier-1, in the words and with the citation of the edition compiled for.</summary>
+    private string Identifier1Admits() => ctx.Edition.Edition.Cite(
+        "a group item or an elementary item described implicitly or explicitly as USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)",
+        InspectIdentifier1Rule("ISO §2023:14.9.22.3 SR1"),
+        y2002: InspectIdentifier1Rule("ISO §2002:14.8.21.2 SR1"),
+        y2014: InspectIdentifier1Rule("ISO §2014:14.9.21.2 SR1"));
+
     /// <summary>INSPECT's identifier-1 rule as the 2002 text and later word it, closed by the edition's own
     /// <paramref name="designator"/>.</summary>
     private static string InspectIdentifier1Rule(string designator) =>
@@ -507,6 +516,13 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         }
         if (c.inlineMethodInvocation() is { } imi)   // §2023:8.4.3.1.2 Format 4
             return (host.Oo.OoInlineInvocationOperand(imi), false);
+        if (c.classObjectOrPointerIdentifier() is { } classed)   // Formats 6 and 9: class object or pointer, refused by SR2
+        {
+            if (host.AddressId.ClassObjectOrPointerOperand(classed, "INSPECT") is BoundOperandError reported) return (reported, false);
+            string classedText = WrittenSource.Of(classed);
+            ctx.Validation.ReportInspectOperandClass(classedText, classed.selfAndSuper() is null ? "pointer" : "object");
+            return (BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"INSPECT operand '{classedText}'"), false);
+        }
         // ⛔ THE ONE nonNumericLiteral MAPPING (kb/Work DA3), not a private copy of it. A private
         // decode of concatenation / STRINGLIT / NATLIT / BOOLLIT would lack a HEXLIT arm, so
         // `INSPECT … FOR ALL X"41"` (§2023:8.3.3.2 Format 2 is the ALPHANUMERIC literal) would fall to the tail below and be

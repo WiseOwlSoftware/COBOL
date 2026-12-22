@@ -453,6 +453,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         : send.dataReference() is { } dref ? host.Expr.FieldOperand(dref)
         : send.functionCall() is { } fc ? host.Intrinsic.IntrinsicOperand(fc)
         : send.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)
+        : send.classObjectOrPointerIdentifier() is { } id ? host.AddressId.ClassObjectOrPointerOperand(id, position)
         : BoundFailure.Refused<BoundOperandError>(ctx.Edition, position);
 
     // ── The … FROM and … INTO phrases ───────────────────────────────────────────────────────
