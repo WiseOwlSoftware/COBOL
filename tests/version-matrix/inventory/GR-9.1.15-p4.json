@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.15-p4",
+ "rule-digest": "0b9b0425cc15",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PhysicalFileTable",
+ "test-ref": "conformance:cases/14.9.27-OPEN/l1c11_sharing_every_device_shareable",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.1.15: the implementor's specification is docs/conformance/7/DOC-A.1-52.md and DOC-A.1-76.md (every device allows concurrent access); DK-OPEN=00 and EX-OPEN=61 change otherwise. Add 2023 to the case (run at 2023: match)."
+}

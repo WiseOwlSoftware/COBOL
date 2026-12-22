@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_open_extend_position
       *> rules: [GR-9.1.13.5-1, GR-14.9.27.4-15, GR-14.9.51.4-17,
-      *>    GR-14.9.51.4-18, GR-14.9.51.4-30, GR-14.9.51.4-38]
+      *>    GR-14.9.51.4-18, GR-14.9.51.4-30, GR-14.9.51.4-38,
+      *>    GR-9.1.7.2-p1, GR-9.1.8.1-p2]
       *> accept: [2002, 2023]
       *> requires: [A.3-34]
       *> source-format: fixed

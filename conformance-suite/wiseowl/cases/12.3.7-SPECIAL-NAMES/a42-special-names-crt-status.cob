@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: a42-special-names-crt-status
 *> rules: [SR-12.3.7.3-1, SR-12.3.7.3-4, SR-12.3.7.3-29, SR-12.3.7.3-30,
-*>    GR-12.3.7.4-15, GR-12.3.7.4-16, DOC-A.1-41, DOC-A.1-91]
+*>    GR-12.3.7.4-15, GR-12.3.7.4-16, DOC-A.1-41, DOC-A.1-91,
+*>    GR-9.2.2-p1, GR-9.2.3-p1]
 *> source-format: free
 *> portable: unverified
 *>---

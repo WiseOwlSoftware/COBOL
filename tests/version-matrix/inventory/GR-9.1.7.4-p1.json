@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.7.4-p1",
+ "rule-digest": "2cec66452477",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.ReadRandom; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Delete",
+ "test-ref": "conformance:cases/14.9.10-DELETE/GR-14_9_10_4-5; conformance:cases/9.1.13.2-Successful-completion/l1_read_alt_dup_walk",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.7.4: store, retrieve and delete by key (GR-14_9_10_4-5 prints DELETED, 0001 NOT FOUND, 23, 0002-SECOND); an index per key gives access by the alternate (l1_read_alt_dup_walk A1-A4)."
+}

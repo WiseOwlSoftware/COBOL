@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.1-p5",
+ "rule-digest": "f26895505ac1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Read; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector",
+ "test-ref": "conformance:cases/14.9.30-READ/pb338_random_read_conflict_position; conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.1 p5, observable sentence: one logical file per file connector although several may share a physical file. pb338 keeps IB's position while IA reads the same file (I-N2=00 BBBBB and R-N2=00 RK=0002 change otherwise); pb6161 opens one physical file through several connectors. The other sentences are terminology and record/unit description."
+}
