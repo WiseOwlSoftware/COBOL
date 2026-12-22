@@ -18,7 +18,7 @@
 # which adjudication>"`, and writes it as the `# Last recorded:` line below.
 #
 # Tab-separated, sorted by id; a leading # is a comment. Columns: id<TAB>tier<TAB>verdict
-# Last recorded: nightly run 49884293467 at main 86c81625ed (2026-12-16), no re-run; the one flip syn_misc:7276 (VALIDATE parsing, the 2002 Annex D.22.7.1 example) WE_REJECT_THEY_ACCEPT -> AGREE_ACCEPT is the VALIDATE statement landed by #2825/#2831 (kb/Work PB5577, PB7243): legal 2002 source now accepted
+# Last recorded: nightly run 50874416352 at main 21c2357021 (2026-12-21), no re-run; two flips AGREE_ACCEPT -> WE_REJECT_THEY_ACCEPT, each a strict refusal the 2023 text requires: run_functions:4109 (COBOL1627, a literal as TRIM's argument-1, §2023:15.96.3 AR1; kb/Work PB7276) and syn_misc:869 (COBOL2987, CLASS written after SYMBOLIC CHARACTERS, §2023:12.3.7.2 and §2023:5.2.1; kb/Work PB7482)
 configuration:105	ISO_PINNED	AGREE_REJECT
 configuration:126	DEFAULT_DIALECT	AGREE_REJECT
 configuration:147	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
@@ -427,7 +427,7 @@ run_functions:3857	DEFAULT_DIALECT	AGREE_ACCEPT
 run_functions:3957	DEFAULT_DIALECT	AGREE_ACCEPT
 run_functions:4057	DEFAULT_DIALECT	AGREE_ACCEPT
 run_functions:4083	DEFAULT_DIALECT	AGREE_ACCEPT
-run_functions:4109	DEFAULT_DIALECT	AGREE_ACCEPT
+run_functions:4109	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
 run_functions:4136	DEFAULT_DIALECT	AGREE_ACCEPT
 run_functions:416	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
 run_functions:4161	DEFAULT_DIALECT	AGREE_ACCEPT
@@ -1208,7 +1208,7 @@ syn_misc:8209	VENDOR_DIALECT	AGREE_ACCEPT
 syn_misc:8249	DEFAULT_DIALECT	AGREE_ACCEPT
 syn_misc:8323	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
 syn_misc:842	DEFAULT_DIALECT	AGREE_REJECT
-syn_misc:869	DEFAULT_DIALECT	AGREE_ACCEPT
+syn_misc:869	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
 syn_misc:902	DEFAULT_DIALECT	AGREE_REJECT
 syn_misc:943	DEFAULT_DIALECT	AGREE_REJECT
 syn_misc:966	DEFAULT_DIALECT	AGREE_REJECT
