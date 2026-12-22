@@ -143,7 +143,14 @@ internal sealed class ResolveRedefinesPass : IBindPass
             // An operand naming nothing in the record is reported, never skipped silently: the alias would then have
             // no picture and no span, and every reference to it would fail downstream with an unrelated message.
             using var __r = binder.Edition.At(ren);
-            string missing = info.From is null ? info.FromOperand.SpelledName : info.ThruOperand!.Value.SpelledName;
+            var unresolved = info.From is null ? info.FromOperand : info.ThruOperand!.Value;
+            string missing = unresolved.SpelledName;
+            // A level-66 or level-88 entry of the record is named, and is no operand: the level rule's refusal, not this one's.
+            if (binder.Symbols.RegionEntryOffTree(root, unresolved) is { } level)
+            {
+                RefuseOperandLevel(binder, ren, info.From is null ? "data-name-2" : "data-name-3", missing, level);
+                return;
+            }
             binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
                 $"'{ren.DisplayName}' RENAMES {info.FromOperand.SpelledName}{(info.ThruOperand is { } tn ? " THRU " + tn.SpelledName : "")}: "
                 + $"'{missing}' does not name an item of the record ({binder.Edition.Edition.CiteRule("§1985:VI.5.11.3 SR4", "§2023:13.18.45.3 SR4",
@@ -406,6 +413,17 @@ internal sealed class ResolveRedefinesPass : IBindPass
         return ReferenceEquals(root, target) ? 0 : BitLayout.StartBitOf(root, target);
     }
 
+    /// <summary>The refusal of §2023:13.18.45.3 SR5 (§1985:VI.5.11.3 SR4's second sentence): the operand <paramref name="operand"/> of
+    /// the alias <paramref name="ren"/> refers to an entry of <paramref name="level"/>, one of 1, 66, 77 and 88.</summary>
+    private static void RefuseOperandLevel(DataBinder binder, DataItem ren, string role, string operand, int level) =>
+        binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,
+            $"'{ren.DisplayName}' RENAMES: {role} '{operand}' refers to an entry described with level-number {level} "
+            + binder.Edition.Edition.Cite(
+                "(§1985:VI.5.11.3 SR4: \"A 66 level entry cannot rename another 66 level entry nor can it rename a 77, 88, or 01 level entry.\")",
+                "(ISO §2023:13.18.45.3 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")",
+                y2002: "(ISO §2002:13.16.43.2 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")",
+                y2014: "(ISO §2014:13.18.45.2 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")"));
+
     /// <summary>§2023:13.18.45.3 SR5, SR3 and SR6 over one resolved operand, reported against the alias
     /// <paramref name="ren"/>; false when any was violated (the alias is then left unbound, like any refused
     /// range). <paramref name="owner"/> is the record — or the group a TYPEDEF's RENAMES was cloned onto — whose scope
@@ -420,21 +438,13 @@ internal sealed class ResolveRedefinesPass : IBindPass
         bool ok = true;
 
         // SR5 — "Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66,
-        // 77, or 88." Level 88 is off the storage tree and unreachable (SR4); a level-1 or level-77 entry is on it, and
-        // the owner itself (a record, or the group a type was applied to) is such an entry. A level-66 entry is reachable
-        // below 2002, where the operand candidates are the whole scope's and the record's own alias passes
-        // the record test, so it is refused here: §1985:VI.5.11.3 SR4, "A 66 level entry cannot rename another 66 level
-        // entry".
+        // 77, or 88." A level-1 or level-77 entry is on the storage tree, and the owner itself (a record, or the group a
+        // type was applied to) is such an entry. A level-66 entry is reachable below 2002, where the operand candidates are the
+        // whole scope's and the record's own alias passes the record test. From 2002 it is off the tree the candidates come
+        // from, as a level-88 entry is at every edition, and ResolveAlias asks the same rule of it.
         if (operand.Level is 1 or 66 or 77 || ReferenceEquals(operand, owner))
         {
-            binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,
-                $"'{alias}' RENAMES: {role} '{op}' refers to an entry described with level-number "
-                + $"{(operand.Level is 77 ? "77" : operand.Level is 66 ? "66" : "1")} "
-                + binder.Edition.Edition.Cite(
-                    "(§1985:VI.5.11.3 SR4: \"A 66 level entry cannot rename another 66 level entry nor can it rename a 77, 88, or 01 level entry.\")",
-                    "(ISO §2023:13.18.45.3 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")",
-                    y2002: "(ISO §2002:13.16.43.2 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")",
-                    y2014: "(ISO §2014:13.18.45.2 SR5: \"Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66, 77, or 88.\")"));
+            RefuseOperandLevel(binder, ren, role, op, operand.Level is 66 or 77 ? operand.Level : 1);
             ok = false;
         }
 

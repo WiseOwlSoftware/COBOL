@@ -24,8 +24,8 @@ A RENAMES clause's data-name-2 or data-name-3 does not name an elementary item o
 ## Cause and fix
 
 <!-- hand:cause -->
-A RENAMES clause names an item that is not in the record the level-66 entry follows: a misspelled name, an item of
-another record, or a level-01, level-77 or level-88 entry. [§1985:VI.5.11.3 SR4](../../../standard/1985/section-vi-5/#vi-5-11-3-sr4) says: "Data-name-2 and data-name-3
+A RENAMES clause names an item that is not in the record the level-66 entry follows: a misspelled name, or an item of
+another record. (A level-01, 66, 77 or 88 entry of the record itself is COBOL2740.) [§1985:VI.5.11.3 SR4](../../../standard/1985/section-vi-5/#vi-5-11-3-sr4) says: "Data-name-2 and data-name-3
 must be names of elementary items or groups of elementary items in the same logical record, and cannot be the same
 data-name."
 
