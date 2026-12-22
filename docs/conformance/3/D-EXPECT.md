@@ -22,8 +22,8 @@
   (Annex E.2 3), and none of the seven at COBOL-85; `OPTIONS. ARITHMETIC IS FOO.` expects NATIVE or STANDARD at 2002
   and also STANDARD-BINARY and STANDARD-DECIMAL from 2014; `ADD 1 TO W ROUNDED MODE IS FOO.` names the eight mode
   names from 2014 and, below it, has no keyword to name (the bare COBOL0001). A word an older edition reserved and
-  this one dropped stays named (the migration mode's removed clause; `COBOL` and `PHYSICAL`, which 2023 formats
-  underline although its §2023:8.9 does not list them), as does a word a format spells where §2023:8.9 leaves it free
+  this one dropped stays named (the migration mode's removed clause; `COBOL`, which a 2023 format
+  underlines although its §2023:8.9 does not list it), as does a word a format spells where §2023:8.9 leaves it free
   (`keywordWhereFree`, `CobolLexer.IsKeywordWhereFree`). **A §2023:8.10 word's first edition** is derived, never hand-set
   (`scripts/gen-reserved-words.ps1` step 7c, `ContextSensitiveWordsDriftTests.Introduced_IsDerivedFromThe2002ListAndAnnexE33`):
   2002 for a word in the 2002 standard's §2002:8.10 list, which the repository records as
@@ -31,9 +31,8 @@
   source P2); 2023 for a word Annex E.3.3 item 13 of the 2023 standard says it added and that list lacks; 2014 for every
   other word of the 2023 table (E.1: the annex lists the changes since the previous standard, so a word it does not call
   new was in 2014, and it is not in the 2002 list). A word an older edition reserved outright (`MULTIPLE`, a 1985
-  reserved word) is the §2023:8.9 table's. The 2009 CD 1.2 of the 2014 line lists 14 of the 22 words
-  dated 2014 and none dated 2023; the GnuCOBOL per-standard lists were not used (they omit ISO's `NEAREST-EVEN` at
-  2014). It is not given where a statement may begin (the
+  reserved word) is the §2023:8.9 table's. The generator asserts that the §2014:8.10 table holds every
+  word dated 2002 or 2014 and none dated 2023. It is not given where a statement may begin (the
   imperative-statement and statement-shape diagnostics own those positions), where a forgotten separator period
   would let the next sentence or entry follow (COBOL0307), or at a closed format's residue (COBOL1941 / 1970 / 1971).
   Witnesses: `conformance:cases/12.3.6-OBJECT-COMPUTER/pb3428-memory-size-unit-word`,
