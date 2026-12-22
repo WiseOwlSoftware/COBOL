@@ -319,10 +319,18 @@ or class-object-reference item's value IS a managed reference, not a byte image 
 exactly as a numeric leaf's is, and §2023:14.8.2.3.2 removes any need to convert at the boundary: *“If either the
 argument or the formal parameter is of class pointer, the corresponding formal parameter or argument shall be of
 class pointer and the corresponding items shall be of the same category”*, and its object-reference rules 1–3
-force the same universal/interface-name/object-class-name on both ends. `CobolArgAdapt.Slot<T>` therefore
+force the same universal/interface-name/object-class-name on both ends. For a BY REFERENCE argument `CobolArgAdapt.Slot<T>` therefore
 aliases a same-`T` carrier and fails the activation with EC-PROGRAM-ARG-MISMATCH for anything else (see "A supplied argument the formal cannot read" below), and `SlotValue<T>` is
 §2023:14.2.3 GR10's detached record — which GR10 fills with *“a SET statement”* for this class, i.e. the reference
 copy itself.
+
+**BY CONTENT and BY VALUE the two object references may have different descriptions.** §2023:14.8.2.3.3 p2 (§2014:14.8.1.2.2 p2,
+§2002:14.7.1.2.2 p2) conforms them *“as if a SET statement were performed in the activating runtime element with the argument as the
+sending operand”*, so a subclass, an implementing class or interface, or any object reference (for a universal formal) is a legal
+sender. `Slot<T>` and `SlotValue<T>` then fill a record of the FORMAL's type through `CobolArgAdapt.SetReference<T>`, which decides
+from the two descriptions (`ManagedPointer.ObjectReferenceType`) and never from the object, as `StoreReturn<T>` does for the
+returning item. Cases: `conformance-suite/cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb7940_object_reference_content_and_value`
+and the refusals beside it.
 
 **⛔ THE CLASSIFICATION ASKS THE PLACE'S CODING, NOT ITS SHAPE.** A cell-backed area (BASED,
 EXTERNAL, or one whose ADDRESS OF is taken) renders every member as a `RedefViewPlace`, and a managed member's
