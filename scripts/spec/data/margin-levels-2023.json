@@ -4,13 +4,12 @@
   "Every paragraph a numbered rule's text holds after the rule's own, measured on the printed PDF: level 0 prints at the block's margin (a margin paragraph of the clause, a unit), deeper at the rule's hanging indent (its continuation). A paragraph the measurement cannot place is read on the rendered page (margin-readings-2023.json): its level is the reading's, with 'read_on_page'. Keyed as a unit's disposition is: clause, digest, order."
  ],
  "calibration": {
-  "lead-ins": 160,
-  "measured": 160,
-  "base_offset_pt": 0.0,
+  "lead-ins": 157,
+  "measured": 157,
+  "base_offset_pt": -0.0,
   "level_step_pt": 17.5,
   "lead-in levels": {
-   "0": 156,
-   "2": 4
+   "0": 157
   }
  },
  "paragraphs": [
@@ -524,26 +523,6 @@
    "level": 0,
    "x_offset_pt": -0.0,
    "text": "Entries that specify condition-names to be associated with particular values of "
-  },
-  {
-   "clause": "8.5.1.4",
-   "follows": "GR2",
-   "digest": "7e70d7178523",
-   "order": 0,
-   "page": 183,
-   "level": 1,
-   "x_offset_pt": 17.5,
-   "text": "These techniques facilitate efficient processing of data as fixed-size two-octet"
-  },
-  {
-   "clause": "8.5.1.4",
-   "follows": "GR2",
-   "digest": "72cce295e4d8",
-   "order": 0,
-   "page": 183,
-   "level": 1,
-   "x_offset_pt": 17.5,
-   "text": "COBOL does not provide any special handling or recognition of surrogate pairs; n"
   },
   {
    "clause": "8.5.1.6.4",
@@ -1156,16 +1135,6 @@
    "level": 0,
    "x_offset_pt": 0.0,
    "text": "Variable-length groups conform if they are compatible groups, and all variable-l"
-  },
-  {
-   "clause": "11.9.5.2",
-   "follows": "GR2",
-   "digest": "63501719471d",
-   "order": 0,
-   "page": 303,
-   "level": 1,
-   "x_offset_pt": 17.5,
-   "text": "Unlike other obsolete features, it is intended that interest in this facility wi"
   },
   {
    "clause": "12.3.7.4",
@@ -2327,96 +2296,6 @@
    "level": 1,
    "x_offset_pt": 17.5,
    "text": "The minimum ranges are:"
-  },
-  {
-   "clause": "13.18.60.4",
-   "follows": "GR16",
-   "digest": "325524d3fc05",
-   "order": 0,
-   "page": 538,
-   "level": 1,
-   "x_offset_pt": 26.2,
-   "text": "10 384 593 717 069 655 257 060 992 658 440 191."
-  },
-  {
-   "clause": "13.18.60.4",
-   "follows": "GR16",
-   "digest": "f1d40c465565",
-   "order": 0,
-   "page": 538,
-   "level": 1,
-   "x_offset_pt": 17.5,
-   "text": "Every value is the product of an integer and the value +(2\\*\\*-16494)"
-  },
-  {
-   "clause": "13.18.60.4",
-   "follows": "GR17",
-   "digest": "7547076ee110",
-   "order": 0,
-   "page": 538,
-   "level": 1,
-   "x_offset_pt": 26.2,
-   "text": "+9.999 999 999 999 999E+384, nor can it be less than"
-  },
-  {
-   "clause": "13.18.60.4",
-   "follows": "GR17",
-   "digest": "fac8bad94cd4",
-   "order": 0,
-   "page": 538,
-   "level": 1,
-   "x_offset_pt": 26.2,
-   "text": "-9.999 999 999 999 99E+384."
-  },
-  {
-   "clause": "13.18.60.4",
-   "follows": "GR17",
-   "digest": "16e99ca999c4",
-   "order": 0,
-   "page": 538,
-   "level": 1,
-   "x_offset_pt": 17.5,
-   "text": "The nonzero values closest to zero that can be represented are -1.0E-398 and +1."
-  },
-  {
-   "clause": "13.18.60.4",
-   "follows": "GR18",
-   "digest": "49cbc9112a86",
-   "order": 0,
-   "page": 538,
-   "level": 1,
-   "x_offset_pt": 26.2,
-   "text": "+9.999 999 999 999 999 999 999 999 999 999 999E+6144, nor can it be less than"
-  },
-  {
-   "clause": "13.18.60.4",
-   "follows": "GR18",
-   "digest": "9a14a9a4554c",
-   "order": 0,
-   "page": 538,
-   "level": 1,
-   "x_offset_pt": 26.2,
-   "text": "-9.999 999 999 999 999 999 999 999 999 999 999E+6144."
-  },
-  {
-   "clause": "13.18.60.4",
-   "follows": "GR18",
-   "digest": "63e3c15db5b2",
-   "order": 0,
-   "page": 538,
-   "level": 1,
-   "x_offset_pt": 17.5,
-   "text": "The nonzero values closest to zero that can be represented are 1.0E-6176 and +1."
-  },
-  {
-   "clause": "13.18.60.4",
-   "follows": "GR18",
-   "digest": "0ccaafe1cec2",
-   "order": 0,
-   "page": 539,
-   "level": 1,
-   "x_offset_pt": 26.0,
-   "text": "9 999 999 999 999 999 999 999 999 999 999 999. Every value is the product of an "
   },
   {
    "clause": "13.18.63.4",
@@ -4061,17 +3940,7 @@
   },
   {
    "clause": "15.4.1",
-   "follows": "RV4",
-   "digest": "cc1a22c5e3a2",
-   "order": 0,
-   "page": 835,
-   "level": 0,
-   "x_offset_pt": 0.0,
-   "text": "When standard-decimal arithmetic or standard-binary arithmetic is in effect and "
-  },
-  {
-   "clause": "15.4.1",
-   "follows": "RVL2.2",
+   "follows": "RV2",
    "digest": "9fd35c6e45f0",
    "order": 0,
    "page": 835,
@@ -4170,74 +4039,14 @@
    "text": "(argument-1 - FUNCTION INTEGER-PART (argument-1)) where the argument for the INT"
   },
   {
-   "clause": "15.44.4",
-   "follows": "RV1",
-   "digest": "31ac6f653978",
-   "order": 0,
-   "page": 897,
-   "level": 2,
-   "x_offset_pt": 35.1,
-   "text": "A statement of the form"
-  },
-  {
-   "clause": "15.44.4",
-   "follows": "RV1",
-   "digest": "23f030ddb734",
-   "order": 0,
-   "page": 897,
-   "level": 4,
-   "x_offset_pt": 70.1,
-   "text": "COMPUTE X ROUNDED MODE IS TRUNCATION = INTEGER (Y) produces results analogous to"
-  },
-  {
-   "clause": "15.44.4",
-   "follows": "RV1",
-   "digest": "2dadee6f5770",
-   "order": 0,
-   "page": 897,
-   "level": 4,
-   "x_offset_pt": 70.1,
-   "text": "COMP[UTE X ROUNDED MODE IS TOWARD-LESSER = Y."
-  },
-  {
-   "clause": "15.44.4",
-   "follows": "RV1",
-   "digest": "5f60350163e3",
-   "order": 0,
-   "page": 897,
-   "level": 2,
-   "x_offset_pt": 35.1,
-   "text": "presuming that X is an integer data item."
-  },
-  {
-   "clause": "15.44.4",
-   "follows": "RV1",
-   "digest": "e361b6c5c3bb",
-   "order": 0,
-   "page": 897,
-   "level": 2,
-   "x_offset_pt": 35.1,
-   "text": "The INTEGER-PART function is similar but returns different values for negative n"
-  },
-  {
    "clause": "15.49.4",
    "follows": "RV1",
-   "digest": "b17f57f108c6",
+   "digest": "a1f9a12c5591",
    "order": 0,
    "page": 902,
    "level": 3,
    "x_offset_pt": 52.5,
    "text": "(FUNCTION SIGN (argument-1) \\* FUNCTION INTEGER (FUNCTION ABS (argument-1))) whe"
-  },
-  {
-   "clause": "15.49.4",
-   "follows": "RV1",
-   "digest": "f20d87d255dd",
-   "order": 0,
-   "page": 902,
-   "level": 2,
-   "x_offset_pt": 35.0,
-   "text": "The INTEGER function is similar but returns different values for negative number"
   },
   {
    "clause": "15.51.4",
@@ -4403,16 +4212,6 @@
    "text": "((H \\* 3600) + (M \\* 60) + S) where H is the portion of argument-2 corresponding"
   },
   {
-   "clause": "15.83.4",
-   "follows": "RV2",
-   "digest": "e15cc0cbcd60",
-   "order": 0,
-   "page": 944,
-   "level": 4,
-   "x_offset_pt": 70.0,
-   "text": "S9(4) BINARY +1 99V9(3) +.001 BINARY-CHAR SIGNED +1 BINARY-CHAR UNSIGNED +1"
-  },
-  {
    "clause": "15.85.4",
    "follows": "RV6",
    "digest": "cf5c71ca5a39",
@@ -4481,36 +4280,6 @@
    "level": 3,
    "x_offset_pt": 52.5,
    "text": "(argument-1 + 100 \\* (FUNCTION INTEGER (maximum-year/100) - 1)) NOTE 1 In the ye"
-  },
-  {
-   "clause": "16.2.2.2",
-   "follows": "GR1",
-   "digest": "128449ea61db",
-   "order": 0,
-   "page": 972,
-   "level": 3,
-   "x_offset_pt": 52.5,
-   "text": "Invoke classname \"someFactoryMethodName\"."
-  },
-  {
-   "clause": "16.2.2.2",
-   "follows": "GR1",
-   "digest": "fd00fd1453d9",
-   "order": 0,
-   "page": 972,
-   "level": 0,
-   "x_offset_pt": -0.0,
-   "text": "If the class of the object referenced by identifier anObject is unknown, then th"
-  },
-  {
-   "clause": "16.2.2.2",
-   "follows": "GR1",
-   "digest": "9679834e9d3a",
-   "order": 0,
-   "page": 972,
-   "level": 3,
-   "x_offset_pt": 52.5,
-   "text": "Invoke anObject \"FactoryObject\" returning aFactoryObject Invoke aFactoryObject \""
   }
  ]
 }
