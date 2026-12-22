@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb15-substitute-national-result-to-an
-*> rules: [RV-15.6-T21.81]
+*> rules: [RV-15.6-T21.81, RV-15.87.1-T1.3]
 *> source-format: free
 *> portable: unverified
 *>---

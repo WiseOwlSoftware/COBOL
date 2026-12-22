@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: substitute
 *> rules: [AR-15.87.3-1, RV-15.87.4-2, RV-15.87.4-3, RV-15.87.4-4,
-*>    RV-15.87.4-5, FMT-15.87.2, RV-15.6-T21.81]
+*>    RV-15.87.4-5, FMT-15.87.2, RV-15.6-T21.81, RV-15.87.1-T1.2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

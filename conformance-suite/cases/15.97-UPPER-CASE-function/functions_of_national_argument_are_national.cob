@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: functions_of_national_argument_are_national
-      *> rules: [RV-15.97.1-T1.3]
+      *> rules: [RV-15.97.1-T1.3, RV-15.78.1-T1.3]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

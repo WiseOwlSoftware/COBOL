@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: module_name
 *> rules: [RV-15.65.4-7, RV-15.65.4-8, SR-8.10-T1.1, SR-8.10-T1.20,
-*>    SR-8.10-T3.16, SR-8.10-T3.24, RV-15.6-T21.59]
+*>    SR-8.10-T3.16, SR-8.10-T3.24, RV-15.6-T21.59, RV-15.65.1-p2]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
