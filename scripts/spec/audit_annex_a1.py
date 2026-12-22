@@ -111,7 +111,8 @@ ITEM_KEY_RX = re.compile(r'^DOC-A\.1-(\d+)([a-z]?)$')
 #: filed by being a ROW, and a passing prose mention that resolved as an anchor would be a silent false claim.
 #: The letter is inside the token, so `DOC-A.1-92` never matches within `DOC-A.1-92b` (no word boundary between
 #: the digit and the letter): each row key is counted on its own.
-TOKEN_RX = re.compile(r'\bDOC-A\.1-\d+[a-z]?\b')
+#: An older edition's own item (`2014-DOC-A.1-<n>`) is another row's key, never this register's token.
+TOKEN_RX = re.compile(r'(?<!\d{4}-)\bDOC-A\.1-\d+[a-z]?\b')
 
 
 def unreachable_items() -> dict[int, str]:
@@ -549,7 +550,7 @@ def sweep_source_citations(register: dict[int, dict], numbered: dict[int, str], 
 #: A citation of a LETTERED determination (`DOC-A.1-92b`) in code or a current doc. A bare `DOC-A.1-<n>` is also the
 #: inventory rule-id of item n, which a comment, a test or a batch script legitimately cites with no §7 row behind
 #: it; a letter exists ONLY as a §7 row key, so a lettered token that is no row names a determination not there.
-LETTERED_CITATION_RX = re.compile(r'\bDOC-A\.1-\d+[a-z]\b')
+LETTERED_CITATION_RX = re.compile(r'(?<!\d{4}-)\bDOC-A\.1-\d+[a-z]\b')
 #: Where a lettered citation is checked: the compiler and runtime, the tests and the current-state docs. The DEVLOG
 #: is history, and the register itself is checked by evaluate().
 LETTERED_CITATION_ROOTS = (('src', '*.cs'), ('tests', '*.cs'), ('docs', '*.md'))

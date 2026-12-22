@@ -879,7 +879,7 @@
       "document's own section keys rather than from one section's needs: §7's Annex A.1 rows are keyed by the",
       "inventory rule-id `DOC-A.1-<n>`; §1 is the §4.2.16 conformance summary, which RV-15.31.3-2 legitimately",
       "anchors as '4.2.16'; §5's Annex A.4 rows are keyed 'A.4.<n>'; §10's and §11's 2002 Annex B.1 and B.3 rows are",
-      "keyed by the 2002 inventory rule-id `2002-DOC-B.1-<n>` and `2002-DOC-B.3-<n>`. ⚠ §2's Annex A.3 rows are keyed by a BARE",
+      "keyed by the 2002 inventory rule-id `2002-DOC-B.1-<n>` and `2002-DOC-B.3-<n>`, and §12's to §14's 2014 rows the same way (`2014-DOC-A.1-<n>`). ⚠ §2's Annex A.3 rows are keyed by a BARE",
       "NUMBER and therefore have NO anchor space — anchoring one would reproduce the '#7' defect exactly, and the",
       "answer when a row needs it is to re-key §2 the way §7 was re-keyed, not to widen this pattern. §3 and §4 are",
       "prose lists with no keys at all."
@@ -895,7 +895,7 @@
       "the method's removal: a witness that names a thing the code no longer holds passed because prose said so."
     ],
     "anchored-files": {
-      "docs/CONFORMANCE.md": "^(DOC-A\\.1-[0-9]+|2002-DOC-B\\.[13]-[0-9]+|4\\.2\\.16|A\\.4\\.[0-9]+)$"
+      "docs/CONFORMANCE.md": "^(DOC-A\\.1-[0-9]+|2002-DOC-B\\.[13]-[0-9]+|2014-DOC-A\\.(?:[13]-[0-9]+|4-p3|4\\.[0-9]+-[0-9]+)|4\\.2\\.16|A\\.4\\.[0-9]+)$"
     }
   },
 
