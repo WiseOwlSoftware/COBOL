@@ -315,14 +315,16 @@ def edition_views(schema: Schema | None = None) -> dict[int, list[Row]]:
 def pending(ed: Edition, tree: Tree = WORKING_TREE) -> dict[str, int]:
     """What keeps `ed`'s rule count a LOWER BOUND, each by its count, all in
     `Edition.outside`, whose rules are not counted yet: the clauses its content-keyed manifest holds pending, the
-    rule-shaped headings no kind types and the units of unnumbered text awaiting a disposition (
-    `pending-units`, a count); {} when the count is the whole denominator. THE one reading of the bound: `lower_bound`
+    rule-shaped headings no kind types, the units of unnumbered text awaiting a disposition (
+    `pending-units`, a count) and those a reader alone keeps out (`units-awaiting-refuter`, a count); {} when the count is the whole denominator. THE one reading of the bound: `lower_bound`
     prints it and `edition_status.inventory_part` counts it."""
     out = ed.outside(tree)
     counts = {what: len(v) for v, what in ((out.get("pending-clauses", []), "clauses awaiting adjudication"),
                                            (out.get("untyped-headings", []), "rule-shaped headings awaiting a type")) if v}
     if units := out.get("pending-units", 0):
         counts["units of unnumbered text"] = units
+    if read := out.get("units-awaiting-refuter", 0):
+        counts["units kept out by a reading no refuter has judged"] = read
     return counts
 
 
