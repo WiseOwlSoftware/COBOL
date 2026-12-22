@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-14.4.1-p1",
  "rule-digest": "aa4dd5aaab62",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnProcedureDivision; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ResolveProcedureOperand",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_3-7; conformance:cases/14.2-Procedure-division-structure/pb1146-paragraph-before-section",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.4.1: PERFORM of a section-name and of a qualified paragraph-name (PARA OF S2 prints S2-PARA); a paragraph outside sections in a sectioned division is refused (COBOL2797).",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

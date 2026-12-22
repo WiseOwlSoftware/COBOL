@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3830_phrase_association
-      *> rules: [GR-14.5.3.3-4]
+      *> rules: [GR-14.5.3.3-4, GR-14.5.1-p5, GR-14.5.2-p1,
+      *>    GR-14.5.3.3-p2, SR-14.5.1-p7, GR-14.5.3.3-p3]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

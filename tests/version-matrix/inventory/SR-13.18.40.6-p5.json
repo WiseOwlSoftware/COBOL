@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-13.18.40.6-p5",
  "rule-digest": "fbe7495005ce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Table10Rows",
+ "test-ref": "conformance:cases/13.18.40.5-Editing-rules/pb3664_edited_sign_stored_value; conformance:cases/13.18.40-PICTURE/SR-13_18_40_3-34",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:13.18.40.6: non-floating '+'/'-' as first symbol (pb3664 -9.99, +9.99) and as last (pb3664 99-; SR-13_18_40_3-34 $999.99+).",
  "restricts": "no",
  "identified-as": "other"
 }

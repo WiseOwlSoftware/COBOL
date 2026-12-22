@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5175-trailing-currency
-      *> rules: [SR-13.18.40.3-26]
+      *> rules: [SR-13.18.40.3-26, SR-13.18.40.6-p3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

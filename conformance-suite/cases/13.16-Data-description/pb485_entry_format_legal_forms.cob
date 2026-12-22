@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb485_entry_format_legal_forms
-*> rules: [SR-13.16.3-1, SR-13.16.3-2, GR-13.18.33.4-2]
+*> rules: [SR-13.16.3-1, SR-13.16.3-2, GR-13.18.33.4-2,
+*>    GR-13.18.33.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

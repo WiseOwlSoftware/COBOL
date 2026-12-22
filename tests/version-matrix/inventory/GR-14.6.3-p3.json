@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.3-p3",
+ "rule-digest": "db5645a6a751",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit; conformance:cases/14.6-Execution/GR-14_6_3-2; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb367_use_procedure_is_the_section",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.6.3: the lead-in's implicit alterations: return from PERFORM (l1_transfer), SORT input/output procedures (GR-14_6_3-2), exception procedures (pb367). The listed items have their own rows."
+}

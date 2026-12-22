@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5987-declaratives-after-section
-*> rules: [FMT-14.2.1]
+*> rules: [FMT-14.2.1, SR-14.3-p1]
 *> source-format: free
 *> portable: unverified
 *>---
