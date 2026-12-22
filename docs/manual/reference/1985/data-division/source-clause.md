@@ -184,6 +184,7 @@ page whose heading shows page 2.
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL1559](../../../../reference/diagnostics/cobol1559/) (error): A report group description entry violates a PRESENT WHEN, VARYING or SUM syntax rule: a PRESENT WHEN condition shall…
 - [COBOL2144](../../../../reference/diagnostics/cobol2144/) (error): An identifier inside a report value clause's arithmetic-expression operand references a data item its clause does not…
 - [COBOL2770](../../../../reference/diagnostics/cobol2770/) (error): A SOURCE clause identifier-1 violates one of its operand syntax rules.
 <!-- /generated:diagnostics -->
