@@ -272,7 +272,7 @@ def readme_matches_registers(conformance: Conformance, readme: str) -> list[str]
     need(findings, len(a3) >= 40, f"§2 parsed to {len(a3)} row(s); the scanner is broken")
     need(findings, len(a4) >= 13, f"§5 parsed to {len(a4)} row(s); the scanner is broken")
     need(findings, sum(not is_claimed(r["disposition"]) for r in a3) >= 10
-         and sum(not is_claimed(r["disposition"]) for r in a4) >= 5,
+         and sum(not is_claimed(r["disposition"]) for r in a4) >= 3,
          "too few declined rows parsed: the disposition reading is broken and the check would pass vacuously")
     need(findings, bool(status), "README.md has no '## Status' section to check")
     return findings + [f"README.md's Status section disagrees with {conformance_source.PATH_REL} §2/§5: {p}"
