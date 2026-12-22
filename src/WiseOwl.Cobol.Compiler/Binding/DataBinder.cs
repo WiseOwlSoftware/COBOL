@@ -876,7 +876,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // A §2023:13.16.2 format 4 entry that writes no condition-name is still a content-validation entry of the item it
                     // follows (§2023:13.16.4 GR4), bound for the VALIDATE statement's stage three; it names no condition to associate.
                     if (ContentValidationEntry.PhraseOf(entry) is null) continue;
-                    if (lastDescribed is { } validated) BindCondition(entry, validated, registerGlobal: false);
+                    if (lastDescribed is { } validated)
+                    {
+                        RefuseLevel88AfterType(validated, $"the content-validation entry of '{validated.DisplayName}'");
+                        BindCondition(entry, validated, registerGlobal: false);
+                    }
                     else
                     {
                         using var at = Edition.At(entry);
@@ -889,13 +893,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 RecordConditionAssociation(condName, lastDescribed);
                 if (lastDescribed is { } condVar)
                 {
-                    // §2023:13.18.57.3 SR2 (review DEVLOG 664 fix #2): a TYPE-clause entry shall not be followed
-                    // immediately by a level-88 entry.
-                    if (condVar.TypeRefName is not null)
-                        Edition.Error(DiagnosticCatalog.TypeEntryFollowedBySubordinate, $"condition-name '{condName}': a data "
-                            + "description entry that specifies a TYPE clause shall not be followed immediately by a "
-                            + "level-88 entry " + Edition.Edition.Cite("", "(ISO §2023:13.18.57.3 SR2)", y2002: "(ISO §2002:13.16.55.2 SR2)",
-                                y2014: "(ISO §2014:13.18.57.2 SR2)"));
+                    RefuseLevel88AfterType(condVar, $"condition-name '{condName}'");
                     // A TYPEDEF template's condition-names are NOT globally referenceable (§2023:13.18.58.4 GR1) — bind
                     // them onto the item (so CloneItem can carry them into each TYPE reference) but keep them off
                     // the global by-name index; a non-template 88 registers globally as usual (D17 inc 3). Bound
@@ -1933,6 +1931,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // as [a] subordinate item of groups defined using the type-name"); the clone on each such group is.
         if (!owner.IsTypedef) RegisterName(item);
         return item;
+    }
+
+    /// <summary>§2023:13.18.57.3 SR2: "A data description entry in which a TYPE clause is specified shall not be followed immediately by a
+    /// subordinate data description entry or a level 88 entry." Every level 88 entry, whether or not it writes a condition-name (the
+    /// format 4 of §2023:13.16.2 makes it optional): <paramref name="entry"/> names it in the message.</summary>
+    private void RefuseLevel88AfterType(DataItem followed, string entry)
+    {
+        if (followed.TypeRefName is not null)
+            Edition.Error(DiagnosticCatalog.TypeEntryFollowedBySubordinate, $"{entry}: a data "
+                + "description entry that specifies a TYPE clause shall not be followed immediately by a "
+                + $"level-88 entry ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.55.2 SR2", "§2023:13.18.57.3 SR2", y2014: "§2014:13.18.57.2 SR2")})");
     }
 
     /// <summary>Bind a level-88 entry on its conditional variable <paramref name="parent"/>, capturing the
