@@ -82,6 +82,33 @@ main source's or the library text's own — and puts the same `OpenStatementAt` 
 flushing it (the discarded line takes nothing from the text). One question, one answer, whichever stage consumed the
 directive. Inside pseudo-text the diagnostic also quotes §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 (`OpenStatementAt`'s `InPseudoText`).
 
+### §3.2c Step 2b and the false path: the constant entry with a FROM phrase, and the syntax of omitted text
+
+**Step 2b before step 3.** §2023:7.2.1 (§2002:7.1, §2014:7.2) substitutes compilation-variable values into constant entries
+in step 2, in encounter order, and applies the REPLACE statements in step 3, so no REPLACE operand reaches the
+compilation-variable-name of a constant entry's FROM phrase. The binder reads the value where the entry stands from the
+DEFINE timeline (`ConstantOperandEvaluator.BindConstantFrom`), which is step 2's encounter order; the text stage's share is
+to keep REPLACE off the name. `ConstantEntryFromPhrase` is the one recognizer of such an entry in text-words
+(`{1 | 01} constant-name-1 CONSTANT [IS GLOBAL] FROM word`, §2023:13.10.2, the level-number and name included so a
+`SUBTRACT CONSTANT FROM X` of an edition or a COBOL-WORDS table where CONSTANT is no reserved word is not one).
+`ApplyReplaceStatements` asks it for the offsets of the substituted operands in the conditionally-processed group
+(`SubstitutedOperands`, pseudo-text skipped) and hands them to `ApplyReplacements`, where no whole or partial operand matches
+such a word. `ReplaceLineMap` replays the same pass, so the line map agrees. COPY's replacing actions are step 2c,
+interleaved with 2b in encounter order: a COPY statement is met before the library text it incorporates, so they pass no
+substituted offsets.
+
+**The false path keeps the syntax rule.** §2023:7.2.1 requires COPY statements, compiler directives, alphanumeric, boolean and
+national literals, the fixed and floating indicators and constant entries specifying a FROM phrase to be "syntactically
+correct in the initial source text and library text". Step 1 lets the lines of a false path "be omitted from the expanded
+compilation group"; it does not lift that rule. `Render` collects each run of omitted ordinary lines and, at the next
+directive line or the end of the text, hands it to `FalsePathSyntax`: COPY statements are parsed by
+`CopyProcessor.CheckOmittedCopyStatements` (the parse of an included statement, without locating its library text, so a
+false-path COPY of a missing text is still no error), each literal text-word outside them by `LiteralScreen.ReportIncorrect`
+(COBOL5563 for an open literal, the content rules under the token screen's descriptors), and each constant entry with a FROM
+phrase by its general format (COBOL0001, the parse error the same entry draws on a compiled path). Compiler directives in an
+omitted branch are already parsed by this driver, and indicators by logical conversion, which reads every line. A debugging
+line is left alone: without WITH DEBUGGING MODE it is a comment line.
+
 ### §3.2a Text-words — the one scanner under COPY and REPLACE
 
 Everything the text-manipulation stage does is decided over §2023:7.2.2.5 TEXT-WORDS, and ONE type forms them:
