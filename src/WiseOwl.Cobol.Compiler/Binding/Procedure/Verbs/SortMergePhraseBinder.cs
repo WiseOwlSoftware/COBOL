@@ -383,7 +383,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                     continue;   // a key with no window: its clause's own rules have reported it
                 case (false, (true, null)):
                     why = $"the prime record key '{prime.Face}' is the concatenation of data-name-2 operands that are not "
-                        + "one run of bytes in its record (ISO §2023:12.4.5.12.4 GR2), so no data item occupies its byte positions";
+                        + $"one run of bytes in its record ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:12.3.4.12.3 GR2", "§2023:12.4.5.12.4 GR2", y2014: "§2014:12.4.4.11.3 GR2")}), so no data item occupies its byte positions";
                     break;
                 case (false, (true, { } pw)) when pw.Offset != first.Offset || pw.Bytes != first.Length:
                     why = $"the first key occupies bytes {first.Offset + 1}..{first.Offset + first.Length} of its record but the "

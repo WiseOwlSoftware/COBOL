@@ -333,7 +333,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         if (target.IsConstantRecord)
             binder.Edition.Error(DiagnosticCatalog.RedefinesEntryRule,
                 $"'{name}' REDEFINES '{tname}': the data description entry for data-name-2 shall not contain the "
-                + "CONSTANT RECORD clause (ISO §2023:13.18.44.3 SR13)");
+                + $"CONSTANT RECORD clause ({binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.44.2 SR13", "§2023:13.18.44.3 SR13")})");
 
         // SR8 — "The storage area required for the subject of the entry shall not be larger than the storage area
         // required for the data item referenced by data-name-2, unless the data item referenced by data-name-2 has been

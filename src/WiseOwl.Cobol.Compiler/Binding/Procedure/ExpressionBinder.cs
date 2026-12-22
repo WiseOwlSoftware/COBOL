@@ -1161,12 +1161,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// it resolved identifier-1 with the plain resolver:
     /// a verb whose receiver bypasses <c>ResolveReceiving</c> bypasses this rule AND the others that live beside it, so
     /// the repair is always the routing.</para></summary>
-    private static string? ConstantStoreProhibition(Place place, string what)
+    private string? ConstantStoreProhibition(Place place, string what)
     {
         if (!place.Item.IsWithinConstantRecord) return null;
         DataItem root = place.Item.Root;
         return $"{what} names a data item of the CONSTANT RECORD '{root.DisplayNameOrMember}' — the content "
-            + "of a structured constant cannot be modified (ISO §2023:13.18.15.3 SR2)";
+            + $"of a structured constant cannot be modified ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.15.2 SR2", "§2023:13.18.15.3 SR2")})";
     }
 
     /// <summary>The arithmetic RESULTANT category screen: every arithmetic statement's syntax

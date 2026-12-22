@@ -272,9 +272,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             if (a.predefinedNull() is not null)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeOperandSection,
-                    "INVOKE USING BY REFERENCE NULL: ISO §2023:14.9.23.3 SR9 — identifier-3 \"shall be an address-identifier "
-                    + "or shall reference a data item defined in the file, working-storage, local-storage, or linkage "
-                    + "section\", and the predefined NULL (§2023:8.4.3.7 / §2023:8.4.3.10) is neither; pass it BY CONTENT or BY VALUE");
+                    $"INVOKE USING BY REFERENCE NULL: {EditionInfo.Designated(StorageSectionRule.InvokeUsing(ctx.Edition.Edition).Clause)} — identifier-3 \"shall be an address-identifier "
+                    + $"or shall reference {StorageSectionRule.InvokeUsing(ctx.Edition.Edition).Sections}\", and the predefined NULL ({ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.7", "§2023:8.4.3.7", y2014: "§2014:8.4.2.7")} / {ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.10", "§2023:8.4.3.10", y2014: "§2014:8.4.2.10")}) is neither; pass it BY CONTENT or BY VALUE");
             if (a.receivingIdentifier() is { } byRef && byRef.dataReference() is null)
             {
                 _ = host.Expr.ResolveReceiving(byRef);
@@ -369,7 +368,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (methodName.Length == 0)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid,
-                "INVOKE: literal-1 shall not be a zero-length literal (ISO §2023:14.9.23.3 SR2)");
+                $"INVOKE: literal-1 shall not be a zero-length literal ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.22.2 SR2", "§2023:14.9.23.3 SR2")})");
         }
 
         // ⛔ THE RECEIVER DISPATCH IS SHARED WITH THE INLINE FORM: §2023:8.4.3.4.4 GR1 says an
@@ -885,7 +884,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (site.ArgsWritten)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
                 $"{verb}: the method {m.DisplayName} of the standard class BASE takes no arguments (ISO §2023:16.2 — its "
-                + "procedure division header has no USING phrase; §2023:14.8.2.1)");
+                + $"procedure division header has no USING phrase; {ctx.Edition.Edition.CiteFrom2002("§2002:14.7.1", "§2023:14.8.2.1", y2014: "§2014:14.8.1")})");
         // §2023:8.4.3.4.3 SR4: "The data item referenced in the RETURNING phrase of the invoked method's procedure division
         // header shall not be described with the ANY LENGTH clause or with the ACTIVE-CLASS phrase" — and §2023:16.2
         // describes BOTH of BASE's returning items with ACTIVE-CLASS, so neither is inline-invocable at 2014 and later.
@@ -895,7 +894,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationReturningShape,
                 $"the inline method invocation of \"{m.DisplayName}\": the returning item of the standard class BASE's "
                 + $"{m.DisplayName} ('{m.Binding!.Returning!.DisplayName}') is described with the ACTIVE-CLASS phrase (ISO §2023:16.2; "
-                + "§2023:8.4.3.4.3 SR4) — use the INVOKE statement with a RETURNING identifier");
+                + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.4.2.4.2 SR4", "§2023:8.4.3.4.3 SR4")}) — use the INVOKE statement with a RETURNING identifier");
         var result = classView with { Factory = m.Standard is StandardMethod.FactoryObject };
         Place ret;
         if (site.ReturningImplicit)
@@ -1101,8 +1100,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
                 $"{site.Verb} \"{m.DisplayName}\": the invocation does not match the method"
                 + (host.Params.ChecksConformance ? "" : " (its conformance is not checked: --conformance-checking off, ISO §2023:4.2.2)")
-                + $", so no method is located and the statement raises EC-OO-METHOD each time it runs (ISO §2023:14.9.23.4 GR7b; "
-                + $"§2023:9.3.6 6)): {why}");
+                + $", so no method is located and the statement raises EC-OO-METHOD each time it runs ("
+                + $"{ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)", y2014: "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)")}): {why}");
         }
         if (!ParameterConformance.ArgumentCountConforms(formals, argCtxs.Count, f => f.Optional))
             Unmatched($"the invocation has {argCtxs.Count} argument(s) and the method {formals.Count} formal parameter(s), of which "
@@ -1152,7 +1151,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationReturningShape,
                     $"the inline method invocation of \"{m.DisplayName}\": the invoked method's RETURNING item is "
-                    + "described with the ACTIVE-CLASS phrase (ISO §2023:8.4.3.4.3 SR4)");
+                    + $"described with the ACTIVE-CLASS phrase ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.4.2 SR4", "§2023:8.4.3.4.3 SR4")})");
             }
             var temp = ctx.Data.Temps.ForInvocation(retModel, m.Name);
             if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
@@ -1322,7 +1321,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     : $"does not match formal parameter '{formal.DisplayName}' (its conformance is not checked: "
                       + "--conformance-checking off, ISO §2023:4.2.2)")
                 + ", so no method is located and the statement raises EC-OO-METHOD each time it runs "
-                + $"(ISO §2023:14.9.23.4 GR7b; §2023:9.3.6 6)): {noMatch}");
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)", y2014: "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)")}): {noMatch}");
             return bound with { NoMatch = noMatch };
         }
 
@@ -1416,7 +1415,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (formal.Pic is not { Category: PicCategory.ObjectReference })
             {
                 Err($"SELF is an object reference and formal '{formal.DisplayName}' is not one — an object-reference "
-                    + "argument conforms by the SET rules (ISO §2023:14.8.2.3.3)");
+                    + $"argument conforms by the SET rules ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3", y2014: "§2014:14.8.1.2.2")})");
                 return null;
             }
             bool selfConforms = true;
@@ -1428,13 +1427,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             {
                 Err($"SELF for ACTIVE-CLASS formal '{formal.DisplayName}': the method is invoked with "
                     + $"{invokedWith.Spelled}, not with SELF, SUPER or an ACTIVE-CLASS reference, and the other "
-                    + "alternative's receiver is described ONLY, which admits no SELF sender (ISO §2023:14.8.2.3.3; "
+                    + $"alternative's receiver is described ONLY, which admits no SELF sender ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3", y2014: "§2014:14.8.1.2.2")}; "
                     + $"{OoConformance.SetRules(ctx.Edition.Edition)} SR12c.1)");
                 selfConforms = false;
             }
             foreach (string why in SelfSenderRefusals(formal.Pic.ObjectRef ?? ObjectRefDescriptor.Universal, selfClass))
             {
-                Err($"SELF for formal '{formal.DisplayName}': {why} (the SET rules, ISO §2023:14.8.2.3.3)");
+                Err($"SELF for formal '{formal.DisplayName}': {why} (the SET rules, {ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3", y2014: "§2014:14.8.1.2.2")})");
                 selfConforms = false;
             }
             return selfConforms
@@ -1823,7 +1822,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     && !OoConformance.InvokedThroughOnlyClass(invokedWith))
                 {
                     Err($"argument NULL for ACTIVE-CLASS formal '{formal.DisplayName}': the method is invoked with "
-                        + $"{invokedWith.Spelled} — §2023:14.8.2.3.3 requires it to be invoked with SELF, SUPER or an "
+                        + $"{invokedWith.Spelled} — {ctx.Edition.Edition.CiteFrom2002("§2002:14.7.1.2.2", "§2023:14.8.2.3.3", y2014: "§2014:14.8.1.2.2")} requires it to be invoked with SELF, SUPER or an "
                         + "ACTIVE-CLASS reference, or with an object-class-name or a reference described with one and ONLY");
                     return null;
                 }
@@ -2451,7 +2450,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     {
         if (p.Returning is not null)
             return new BoundUnsupported("GOBACK with a RETURNING/GIVING phrase inside a method "
-                + "(ISO §2023:14.9.18.4 GR4 returns the METHOD's RETURNING item — an activation-result form)");
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.17.3 GR4", "§2023:14.9.18.4 GR4", y2014: "§2014:14.9.17.3 GR4")} returns the METHOD's RETURNING item — an activation-result form)");
         return new BoundMethodReturn(OoBindMethodRaising(p.Raising, EcRaiseSite.Goback));
     }
 

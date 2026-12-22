@@ -369,7 +369,7 @@ public sealed partial class SpecialNamesBinder
         {
             Edition.Error(DiagnosticCatalog.DynamicLengthStructureInvalid,
                 $"{where} IS {physical.GetText()}: '{physical.GetText()}' is not a physical-structure-name this "
-                + "implementation supports — ISO §2023:12.3.7.3 SR32 (\"The implementor shall specify the names supported "
+                + $"implementation supports — {Edition.Edition.CiteRuleFrom2014("§2014:12.3.6.2 SR32", "§2023:12.3.7.3 SR32")} (\"The implementor shall specify the names supported "
                 + "for physical-structure-name-1\") leaves the names to the implementor and WiseOwl COBOL supports none; "
                 + "describe the layout with the PREFIXED and/or DELIMITED phrases (WiseOwl COBOL's conformance statement, D-DL3)");
             declared = new DynamicLengthStructure(name, DynamicLengthPrefix.None, Delimited: false, physical.GetText());

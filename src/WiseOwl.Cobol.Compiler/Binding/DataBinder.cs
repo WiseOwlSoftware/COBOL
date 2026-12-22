@@ -864,7 +864,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         using var at = Edition.At(entry);
                         Edition.Error(DiagnosticCatalog.ConditionNameNoConditionalVariable, "a content-validation entry: this level-88 entry does "
                             + "not immediately follow a data description entry describing a data item, so it has no data item to validate "
-                            + "(ISO §2023:13.16.3 SR24)");
+                            + $"({Edition.Edition.CiteRuleFrom2002("§2002:13.14.2 SR22", "§2023:13.16.3 SR24", y2014: "§2014:13.16.2 SR24")})");
                     }
                     continue;
                 }
@@ -943,7 +943,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (item.IsConstantRecord && section is not (EntrySection.WorkingStorage or EntrySection.LocalStorage))
                 Edition.Error(DiagnosticCatalog.ConstantRecordRule, $"'{item.DisplayName}': the "
                     + "CONSTANT RECORD clause may be specified only in the local-storage or working-storage "
-                    + "sections (ISO §2023:13.18.15.3 SR1)");
+                    + $"sections ({Edition.Edition.CiteRuleFrom2014("§2014:13.18.15.2 SR1", "§2023:13.18.15.3 SR1")})");
             // (The subordinate halves — §2023:13.16.3 SR13's excluded clauses, §2023:13.18.40.3 SR32 and §2023:13.18.38.3 SR19/SR23/SR33
             // — are asked of the COMPOSED forest by CheckConstantRecordSubtrees, so a TYPE or SAME AS clone is asked too.)
             // §2023:13.18.63.3 SR12/SR16 — the VALUE clause's PLACEMENT, asked here because the ancestor chain exists
@@ -3444,7 +3444,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 Edition.Error(DiagnosticCatalog.DynamicLengthPictureForm, $"{entryWhere}: the DYNAMIC LENGTH clause requires a PICTURE whose "
                     + "character-string is exactly one instance of the picture symbol 'N' or 'X' "
-                    + $"(ISO §2023:13.18.19.3 SR1{(pictureText is null ? "; no PICTURE clause is specified" : $"; PICTURE {pictureText}")})");
+                    + $"({Edition.Edition.CiteRuleFrom2014("§2014:13.18.19.2 SR1", "§2023:13.18.19.3 SR1")}{(pictureText is null ? "; no PICTURE clause is specified" : $"; PICTURE {pictureText}")})");
                 isDynamicLength = false;
             }
             // §2023:13.18.19.3 SR2: "If dynamic-length-structure-name-1 is specified, it shall correspond to a
@@ -3456,7 +3456,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 Edition.Error(DiagnosticCatalog.DynamicLengthStructureReference, $"{entryWhere}: the DYNAMIC LENGTH "
                     + $"clause names '{dynLengthStructureName}', which is not a dynamic-length-structure-name "
-                    + "declared by a DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph (ISO §2023:13.18.19.3 SR2)");
+                    + $"declared by a DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph ({Edition.Edition.CiteRuleFrom2014("§2014:13.18.19.2 SR2", "§2023:13.18.19.3 SR2")})");
                 isDynamicLength = false;
             }
             // §2023:13.18.19.3 SR4: "If the LIMIT phrase and dynamic-structure-name-1 are both specified, integer-1 shall
@@ -3467,7 +3467,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 Edition.Error(DiagnosticCatalog.DynamicLengthStructureReference, $"{entryWhere}: the DYNAMIC LENGTH "
                     + $"clause's LIMIT phrase specifies {dynLengthLimitText} characters, more than the "
                     + $"{dynStructure.MaximumLength} associated with dynamic-length-structure-name '{dynStructure.Name}' "
-                    + "(ISO §2023:13.18.19.3 SR4)");
+                    + $"({Edition.Edition.CiteRuleFrom2014("§2014:13.18.19.2 SR4", "§2023:13.18.19.3 SR4")})");
                 isDynamicLength = false;
             }
             // §2023:13.16.3 SR18: with DYNAMIC LENGTH the ONLY other clauses permitted are level-number, entry-name,
@@ -3482,7 +3482,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                      is var dlBad && dlBad != DataClauseKind.None)
             {
                 Edition.Error(DiagnosticCatalog.DynamicLengthOtherClauses, $"{entryWhere}: with the DYNAMIC LENGTH clause the only other clauses "
-                    + "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2023:13.16.3 SR18); "
+                    + $"permitted are level-number, entry-name, PICTURE, USAGE, and VALUE ({Edition.Edition.CiteRuleFrom2014("§2014:13.16.2 SR18", "§2023:13.16.3 SR18")}); "
                     + $"this entry also specifies {DataClauseKinds.Name(dlBad)}");
                 isDynamicLength = false;
             }
@@ -3500,7 +3500,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 Edition.Warning(DiagnosticCatalog.DynLengthLimitAboveImplementorMaximum,
                     $"{entryWhere}: the DYNAMIC LENGTH clause's LIMIT phrase specifies {dynLengthLimitText} "
                     + $"characters, above this implementation's maximum of {CobolDynString.MaxLength}; the maximum "
-                    + $"size of the item is therefore {CobolDynString.MaxLength} characters (ISO §2023:8.5.1.10.1)");
+                    + $"size of the item is therefore {CobolDynString.MaxLength} characters ({Edition.Edition.CiteRuleFrom2014("§2014:8.5.1.7", "§2023:8.5.1.10.1")})");
             item.DynMaxSize = CobolDynString.MaxSizeOf(dynLengthLimit, dynStructure?.PrefixedMaximum);
             item.DynStructure = dynStructure;
         }
