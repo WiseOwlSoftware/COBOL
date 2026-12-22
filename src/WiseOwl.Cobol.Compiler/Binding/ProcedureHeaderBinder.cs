@@ -124,7 +124,7 @@ internal static class ProcedureHeaderBinder
             if (returning is null)
                 edition.Error(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot,
                     $"{prefix}PROCEDURE DIVISION RETURNING item '{WrittenSource.Of(rref)}' is not a level-01/77 LINKAGE SECTION "
-                    + $"item{owner} (ISO §2023:14.2.2 SR1)");
+                    + $"item{owner} ({edition.Edition.CiteRuleFrom2002("§2002:14.1.2 SR1", "§2023:14.2.2 SR1", y2014: "§2014:14.2.2 SR1")})");
             else
                 header.CheckReturning(rref.GetText(), returning);   // SR5 / SR6
         }

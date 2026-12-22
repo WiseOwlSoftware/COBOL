@@ -368,7 +368,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (methodName.Length == 0)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNameInvalid,
-                $"INVOKE: literal-1 shall not be a zero-length literal ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.22.2 SR2", "§2023:14.9.23.3 SR2")})");
+                $"INVOKE: literal-1 shall not be a zero-length literal ("
+                // COBOL-2002's SR2 does not say it: the literal's own rule forbids a zero-length literal there.
+                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.1.2 SR1", "§2023:14.9.23.3 SR2", y2014: "§2014:14.9.22.2 SR2") + ")");
         }
 
         // ⛔ THE RECEIVER DISPATCH IS SHARED WITH THE INLINE FORM: §2023:8.4.3.4.4 GR1 says an
