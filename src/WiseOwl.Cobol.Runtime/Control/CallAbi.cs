@@ -306,11 +306,13 @@ public sealed class MoveLanding(Func<MoveSending, string> Record) : CarrierLandi
 /// there is nothing for §2023:14.2.3 GR9's first regime to move "without conversion", and a formal that read the cell's image would
 /// read a 38-digit container's leading zeros. The activation boundary lands it through the formal's own description
 /// (<see cref="BoundaryItem.Land"/>) in BOTH of GR9's regimes, as it lands every BY VALUE argument.</param>
+/// <param name="NationalGroup">The sender is a national group item: an elementary national sender (§2023:14.9.25.4 GR4) that no
+/// receiver edits, "no editing or de-editing takes place" (GR6).</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct MoveSending([property: GeneratedCodeCallable] string Characters, [property: GeneratedCodeCallable] bool Group = false, [property: GeneratedCodeCallable] bool Fill = false, [property: GeneratedCodeCallable] bool Numeric = false,
     [property: GeneratedCodeCallable] Int128 Unscaled = default, [property: GeneratedCodeCallable] int Scale = 0, [property: GeneratedCodeCallable] double? Real = null, [property: GeneratedCodeCallable] string? StorageImage = null, bool Approximate = false,
-    [property: GeneratedCodeCallable] bool Computed = false)
+    [property: GeneratedCodeCallable] bool Computed = false, [property: GeneratedCodeCallable] bool NationalGroup = false)
 {
     /// <summary>The value aligned at <paramref name="scale"/> — §2023:14.6.8.2's alignment, which truncates (a MOVE has no
     /// ROUNDED phrase).</summary>
