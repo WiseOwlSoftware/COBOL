@@ -36,7 +36,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         var targets = new List<Place>(drefs.Length);
         foreach (var dref in drefs)
         {
-            if (host.Expr.ResolveReceiving(dref) is not { } tp || tp.Item.Pic?.Category is not PicCategory.FunctionPointer)
+            if (host.Expr.ResolveReceiving(dref) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+            if (tp.Item.Pic?.Category is not PicCategory.FunctionPointer)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                     $"SET '{WrittenSource.Of(dref)}': the receiving operand of SET … TO ADDRESS OF FUNCTION shall be "
@@ -174,7 +175,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         var targets = new List<Place>(drefs.Length);
         for (int i = 0; i < drefs.Length; i++)
         {
-            if (host.Expr.ResolveReceiving(drefs[i]) is not { } tp || tp.Item.Pic?.Category is not PicCategory.ProgramPointer)
+            if (host.Expr.ResolveReceiving(drefs[i]) is not { } tp) return null;   // reported by the receiving chokepoint
+            if (tp.Item.Pic?.Category is not PicCategory.ProgramPointer)
             {
                 ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
                     $"SET '{WrittenSource.Of(drefs[i])}': the receiving operand of {where} shall be USAGE "
