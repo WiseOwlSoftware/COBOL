@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-14.8.2.1-p1",
  "rule-digest": "0a419a0ef0a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
+ "test-ref": "conformance:cases/14.9.4-CALL/pb133-arg-count; conformance:cases/14.2-Procedure-division-structure/pb133_omitted_args; conformance:cases/14.9.4-CALL/pb133_arg_mismatch_checked",
+ "editions": "2002,2014,2023",
+ "notes": "pb133-arg-count is refused with COBOL1684 (4 arguments, 3 formals); pb133_omitted_args omits the trailing OPTIONAL argument and prints C-OMITTED. Function (COBOL1506) and method (COBOL0828) counts and the trailing OPTIONAL accept side match at 2023 in probes.",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"
