@@ -367,7 +367,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 binder.Edition.Error(DiagnosticCatalog.RedefinesEntryRule,
                     $"'{name}' REDEFINES '{tname}': '{name}' requires a byte boundary, but '{tname}' begins at bit "
                     + $"{start % BitLayout.BitsPerCharacter} of its byte — the required alignment of the subject shall be "
-                    + "the same as the alignment of the data item referenced by data-name-2 (ISO §2023:13.18.44.3 SR15; "
+                    + $"the same as the alignment of the data item referenced by data-name-2 ({binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.42.2 SR15", "§2023:13.18.44.3 SR15", y2014: "§2014:13.18.44.2 SR15")}; "
                     + "§2023:8.5.1.6.3)");
         }
     }

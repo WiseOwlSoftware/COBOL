@@ -271,11 +271,19 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
                 if (subj.Node is null)
                 {
                     carry.Reset();
+                    var edition = ctx.Edition.Edition;
+                    const string any = "\"any single numeric data item described with a usage other than a standard "
+                        + "floating-point usage, or any form of arithmetic expression\"";
                     ctx.Edition.Error(DiagnosticCatalog.OperandIsNotACondition,
-                        "the selection subject is a boolean expression, and a sign condition's operand shall be \"any "
-                        + "single numeric data item described with a usage other than a standard floating-point usage, "
-                        + "or any form of arithmetic expression\" (ISO §2023:8.8.4.7.3 SR1; §2023:14.9.13.3 SR8 splices the "
-                        + "subject into the partial-expression)");
+                        "the selection subject is a boolean expression, and "
+                        // COBOL-2002's sign condition has no syntax rule for its operand: its general format prints
+                        // arithmetic-expression-1.
+                        + edition.CiteFrom2002(
+                            "the sign condition determines \"whether or not the algebraic value of an arithmetic expression\" "
+                            + "is less than, greater than, or equal to zero (ISO §2002:8.8.4.1.6; §2002:14.8.12.2 SR8",
+                            $"a sign condition's operand shall be {any} (ISO §2023:8.8.4.7.3 SR1; §2023:14.9.13.3 SR8",
+                            y2014: $"a sign condition's operand shall be {any} (ISO §2014:8.8.4.1.6.2 SR1; §2014:14.9.12.2 SR8")
+                        + " splices the subject into the partial-expression)");
                     return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "sign condition over a boolean-expression selection subject");
                 }
                 return cond.BindSignConditionOn(kind, not, subj.Node, carry);
