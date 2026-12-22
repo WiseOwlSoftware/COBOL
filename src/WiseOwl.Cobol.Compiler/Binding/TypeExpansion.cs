@@ -230,17 +230,18 @@ internal sealed class TypeExpansion(DataBinder data)
     private sealed record CompositionClause(string Keyword, string SourceNoun,
         DiagnosticDescriptor SuperordinateCode, string SuperordinateRule,
         DiagnosticDescriptor Level77Code, string Level77Rule,
-        DiagnosticDescriptor ObjectReferenceCode, string ObjectReferenceRule)
+        DiagnosticDescriptor ObjectReferenceCode, Func<EditionInfo, string> ObjectReferenceRule)
     {
         internal static readonly CompositionClause Type = new("TYPE", "type",
             DiagnosticCatalog.TypeSuperordinateUsageClause, "§2023:13.18.57.3 SR5",
             DiagnosticCatalog.TypeLevel77NotElementary, "§2023:13.18.57.3 SR7",
-            DiagnosticCatalog.TypeObjectReferenceFileSection, "§2023:13.18.57.3 SR8");
+            DiagnosticCatalog.TypeObjectReferenceFileSection,
+            edition => edition.CiteRuleFrom2014("§2014:13.18.57.2 SR8", "§2023:13.18.57.3 SR8"));
 
         internal static readonly CompositionClause SameAs = new("SAME AS", "data-name-1",
             DiagnosticCatalog.SameAsEntryRule, "§2023:13.18.49.3 SR9",
             DiagnosticCatalog.SameAsEntryRule, "§2023:13.18.49.3 SR8",
-            DiagnosticCatalog.SameAsReferencedEntry, "§2023:13.18.49.3 SR6");
+            DiagnosticCatalog.SameAsReferencedEntry, _ => EditionInfo.Designated("§2023:13.18.49.3 SR6"));
     }
 
     /// <summary>§2023:13.18.57.3 SR5 / §2023:13.18.49.3 SR9: "No group item to which the subject of the entry is subordinate
@@ -269,7 +270,7 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         if (!item.IsInFileSectionRecord || !HasObjectReferenceLeaf(source)) return false;
         data.Edition.Error(clause.ObjectReferenceCode, $"'{subject}': a {clause.Keyword} clause in the file section shall not reference "
-            + $"'{sourceName}', whose description contains a USAGE OBJECT REFERENCE data item ({EditionInfo.Designated(clause.ObjectReferenceRule)})");
+            + $"'{sourceName}', whose description contains a USAGE OBJECT REFERENCE data item ({clause.ObjectReferenceRule(data.Edition.Edition)})");
         return true;
     }
 

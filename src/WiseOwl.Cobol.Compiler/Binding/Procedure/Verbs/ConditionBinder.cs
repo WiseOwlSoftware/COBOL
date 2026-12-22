@@ -168,7 +168,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// operand.</summary>
     internal void ReportAddressIdentifierAsCondition(Core.AddressIdentifierContext address) =>
         ReportNotACondition(WrittenSource.Of(address), "an address-identifier — a data item of class "
-            + "pointer (ISO §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1)");
+            + "pointer ("
+            + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.11.3 GR1", "§2023:8.4.3.11.4 GR1", y2014: "§2014:8.4.2.11.3 GR1") + " / "
+            + ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.12.3 GR1", "§2023:8.4.3.13.4 GR1", y2014: "§2014:8.4.2.13.3 GR1") + ")");
 
     /// <summary>A bare single operand is either a level-88 condition-name (a complete simple condition —
     /// terminates the abbreviation), a switch-status condition-name (§2023:8.8.4.6), a SIMPLE BOOLEAN CONDITION over
