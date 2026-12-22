@@ -91,8 +91,14 @@ public sealed class OccursSpec
     /// <summary>The KEY phrase RESOLVED, one entry per <see cref="Keys"/> entry in the same order — set by the
     /// post-build <c>OccursKeyResolvePass</c> pass through the ONE §2023:8.4.2.2 resolver (a TYPEDEF clone gets its
     /// own spec and is resolved against its own subtree, like <see cref="Depending"/>). An entry is
-    /// <see langword="null"/> where the key identifies no unique item within the table — reported there, once.</summary>
+    /// <see langword="null"/> where the key identifies no unique item within the table, or one the KEY phrase does not admit
+    /// (§2023:13.18.38.3 SR4, SR6, SR8, SR9) — reported there, once.</summary>
     public List<DataItem?> ResolvedKeys { get; } = [];
+
+    /// <summary>The items the KEY phrase NAMES, one entry per <see cref="Keys"/> entry: <see cref="ResolvedKeys"/> with the items the phrase
+    /// names and does not admit. SEARCH ALL asks this one, since its rules turn on whether a data-name is "referenced in the KEY
+    /// phrase" (§2023:14.9.37.3 SR8): a refused key is referenced there. <see langword="null"/> where the key identifies no item.</summary>
+    public List<DataItem?> NamedKeys { get; } = [];
 
     // ── Format 4: DYNAMIC-capacity table (ISO §2023:13.18.38 Format 4, COBOL-2014; data-model D9) ──────────────────
 
@@ -150,6 +156,12 @@ public static class OdoModel
     public static List<DataItem?> KeyItems(DataItem table) =>
         table.OccursSpec is { } spec
             ? spec.ResolvedKeys.Count == spec.Keys.Count ? spec.ResolvedKeys : [.. spec.Keys.Select(_ => (DataItem?)null)]
+            : [];
+
+    /// <summary>The items the KEY phrase names, admitted or not (<see cref="OccursSpec.NamedKeys"/>).</summary>
+    public static IReadOnlyList<DataItem?> NamedKeyItems(DataItem table) =>
+        table.OccursSpec is { } spec
+            ? spec.NamedKeys.Count == spec.Keys.Count ? spec.NamedKeys : KeyItems(table)
             : [];
 
     /// <summary>The occurrence of <paramref name="table"/> in the OCCURS nesting <paramref name="item"/> sits
