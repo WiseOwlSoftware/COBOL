@@ -58,7 +58,7 @@ public sealed class SortKeyCheckTests : IDisposable
         }
     }
 
-    /// <summary>§2023:8.8.4.4.4 GR3 n) decides what is valid for the usage: a packed digit half-byte above 9 is not, a binary value
+    /// <summary>§2023:8.8.4.4.4 GR3n decides what is valid for the usage: a packed digit half-byte above 9 is not, a binary value
     /// outside the PICTURE's range is not, and what an IF calls NUMERIC is.</summary>
     [Theory]
     [InlineData("0012", "00A1", NumericByteForm.Zoned, "EC-DATA-INCOMPATIBLE")]
