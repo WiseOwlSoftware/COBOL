@@ -488,6 +488,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     internal void Unanswered(string what, bool isInterface, string identity) =>
         _edition.Error(DiagnosticCatalog.RepositoryIdentityUnanswered,
             $"{what} the {(isInterface ? "interface" : "class")} \"{identity}\", which no {(isInterface ? "interface" : "class")} of this "
-            + "compilation group defines and no entry of the external repository publishes (ISO §2023:12.3.8.4 GR6)");
+            + "compilation group defines and no entry of the external repository publishes "
+            + $"({_edition.Edition.CiteRuleFrom2002("§2002:12.2.7.3 GR6", "§2023:12.3.8.4 GR6", y2014: "§2014:12.3.7.3 GR6")})");
 
 }

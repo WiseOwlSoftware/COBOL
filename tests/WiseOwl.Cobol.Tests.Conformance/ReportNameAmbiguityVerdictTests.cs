@@ -129,4 +129,32 @@ public sealed class ReportNameAmbiguityVerdictTests
         EditionHarness.AssertHasDiagnostic(errors, "does not uniquely identify an entry of the report section");
         EditionHarness.AssertHasDiagnostic(errors, rule);
     }
+
+    /// <summary>The same option for a data-name the LENGTH OF phrase of a constant entry names twice: the warning cites the
+    /// qualification rule of the edition in force (kb/Work PB7726).</summary>
+    [Theory]
+    [InlineData(2002, "ISO §2002:8.4.1.1 requires qualification")]
+    [InlineData(2014, "ISO §2014:8.4.1.1 requires qualification")]
+    [InlineData(2023, "ISO §2023:8.4.2.2.1 requires qualification")]
+    public void Permissive_LengthOfADataNameDeclaredTwice_CitesTheEditionsRule(int edition, string rule)
+    {
+        const string source = """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PB7726P.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01  G1.
+                05  F PIC X.
+            01  G2.
+                05  F PIC X(3).
+            01  K CONSTANT AS LENGTH OF F.
+            PROCEDURE DIVISION.
+            MAIN-P.
+                DISPLAY K.
+                STOP RUN.
+            """;
+        var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, permissive: true);
+        Assert.True(ok, string.Join("\n", errors));
+        EditionHarness.AssertHasDiagnostic(warnings, rule);
+    }
 }

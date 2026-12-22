@@ -347,7 +347,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         if (!refs.Probing)
             data.Edition.Warning(DiagnosticCatalog.UndefinedReference,
                 $"'{written.Name}' is declared {candidates.Count} times and referenced without qualification — "
-                + "ISO §2023:8.4.2.2.1 requires qualification when spellings collide; --permissive resolves to "
+                + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.1", "§2023:8.4.2.2.1", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")
+                + " requires qualification when spellings collide; --permissive resolves to "
                 + "the first declaration");
         return first;
     }
