@@ -90,15 +90,17 @@ public sealed class AlterSwitchesDifferentialTests
                 STOP RUN.
             """));
 
-    [Fact]   // The implementor external facility (ISO implementor-defined item 191 / §2023:12.3.7.4 GR4): the initial
-             // status comes from COBOL_<SWITCH-NAME> (dashes→underscores), value ON ⇒ on — both engines share
-             // the contract (the NIST guard exports COBOL_SWITCH_1=ON on the same basis).
-    public void Switch_EnvironmentVariableSuppliesInitialState()
+    [Theory] // The implementor external facility (ISO implementor-defined item 191 / §2023:12.3.7.4 GR4; §2014:A.1 items 171
+             // and 176): the initial status comes from COBOL_<SWITCH-NAME> (dashes→underscores), value ON ⇒ on — both engines
+             // share the contract (the NIST guard exports COBOL_SWITCH_1=ON on the same basis).
+    [InlineData(85)]
+    [InlineData(2014)]
+    public void Switch_EnvironmentVariableSuppliesInitialState(int edition)
     {
         Environment.SetEnvironmentVariable("COBOL_SWITCH_34", "ON");
         try
         {
-            AssertMatchesGolden("""
+            DifferentialGolden.Assert("""
                 IDENTIFICATION DIVISION.
                 PROGRAM-ID. SWTST6.
                 ENVIRONMENT DIVISION.
@@ -114,7 +116,7 @@ public sealed class AlterSwitchesDifferentialTests
                     SET SWM-E TO OFF.
                     IF E-IS-OFF DISPLAY "SET-BEATS-ENV".
                     STOP RUN.
-                """);
+                """, edition);
         }
         finally { Environment.SetEnvironmentVariable("COBOL_SWITCH_34", null); }
     }

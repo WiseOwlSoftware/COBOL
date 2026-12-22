@@ -5,13 +5,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// THE NEW METHOD WITHOUT THE STORAGE FOR ITS OBJECT, through a compiled COBOL-2002 program. §2002:16.1.1.1 GR2: "If resources needed to create a new object
+/// THE NEW METHOD WITHOUT THE STORAGE FOR ITS OBJECT, through a compiled COBOL-2002 and COBOL-2014 program. §2014:16.2.1.1 GR2
+/// has the words of §2002:16.1.1.1 GR2: "If resources needed to create a new object
 /// are not available, the returned object reference is set to NULL, and the EC-OO-RESOURCE exception condition is set to exist and is propagated
 /// back to the runtime element that invoked the New method." The object's data is 100,000,000 characters, and the program runs under a managed heap limited
 /// to 128 MB (the .NET runtime's own setting, <c>DOTNET_GCHeapHardLimit</c>), which cannot hold it whatever the machine's memory. The same
 /// program without the limit creates the object.
 /// </summary>
-public sealed class StandardClassNewResource2002Tests
+public sealed class StandardClassNewResourceTests
 {
     private static string Program(bool checking) => $"""
         {(checking ? ">>TURN EC-OO-RESOURCE CHECKING ON\n" : "")}IDENTIFICATION DIVISION.
@@ -55,12 +56,16 @@ public sealed class StandardClassNewResource2002Tests
         """;
 
     [Theory]
-    [InlineData(true, "0x8000000", "DECL EC-OO-RESOURCE\nNULL")]   // the condition reaches the invoking program's declarative
-    [InlineData(false, "0x8000000", "NULL")]                       // checking not enabled: nothing is raised (§2002:14.5.12.1), and the reference is NULL
-    [InlineData(true, null, "CREATED")]                            // the control: with the storage available neither happens
-    public void New_WithoutTheStorageForTheObject_ReturnsNull_AndRaisesEcOoResourceInTheInvoker(bool checking, string? heapLimit, string expected)
+    [InlineData(2002, true, "0x8000000", "DECL EC-OO-RESOURCE\nNULL")]   // the condition reaches the invoking program's declarative
+    [InlineData(2002, false, "0x8000000", "NULL")]                       // checking not enabled: nothing is raised (§2002:14.5.12.1), and the reference is NULL
+    [InlineData(2002, true, null, "CREATED")]                            // the control: with the storage available neither happens
+    [InlineData(2014, true, "0x8000000", "DECL EC-OO-RESOURCE\nNULL")]   // the condition reaches the invoking program's declarative
+    [InlineData(2014, false, "0x8000000", "NULL")]                       // checking not enabled: nothing is raised (§2002:14.5.12.1), and the reference is NULL
+    [InlineData(2014, true, null, "CREATED")]                            // the control: with the storage available neither happens
+    public void New_WithoutTheStorageForTheObject_ReturnsNull_AndRaisesEcOoResourceInTheInvoker(
+        int edition, bool checking, string? heapLimit, string expected)
     {
-        var (ok, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRun(Program(checking),
+        var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRun(Program(checking),
             new Dictionary<string, string?> { ["DOTNET_GCHeapHardLimit"] = heapLimit });
         Assert.True(ok, detail);
         Assert.Equal(expected, stdout);
