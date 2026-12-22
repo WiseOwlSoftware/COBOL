@@ -19,7 +19,7 @@
       *> statement X is "aaaa", N is 4 and BX is B"1010".
       *> DERIVATION. Left of the function X is aaaa and N is 04; right
       *> of it X is zzzz and N is 02. DISPLAY gives AAAA, aaaa, the
-      *> function's aaaa, zzzz and 02; TE (N) is TE (4) before the
+      *> first character of TT, zzzz and 02; TE (N) is TE (4) before the
       *> function and TE (2) after it; STRING sends aaaa04aaaazzzz,
       *> and aaaa04 where 04 is delimited by "aaaa", which it does not
       *> contain; UNSTRING of aaaa delimited by aaaa stores one empty
@@ -107,9 +107,9 @@
        MAIN-P.
            PERFORM INI
            DISPLAY "DISPLAY " FUNCTION UPPER-CASE (X) X
-               FUNCTION P7993T X NX
+               TT (FUNCTION P7993N:1) X NX
            PERFORM INI
-           DISPLAY "TABLE " TE (N) FUNCTION P7993T TE (N)
+           DISPLAY "TABLE " TE (N) TT (FUNCTION P7993N:1) TE (N)
            PERFORM INI
            MOVE SPACES TO S
            STRING X N FUNCTION P7993T X DELIMITED BY SIZE INTO S

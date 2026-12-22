@@ -4,6 +4,7 @@
       *>    GR-14.9.23.4-7]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:14.6.4 (§2002:14.5.4, §2014:14.6.4), the last
       *> paragraph: "... the identifiers within a statement are
