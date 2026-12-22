@@ -1405,8 +1405,11 @@ boundary carrier (`AsVarImage`/`FromVarImage`) and the record layout (`CobolCont
 `DataItem.CurrentExtentComposes` is the matching gate, so the format on screen, the crossing and the file image
 cannot disagree about a member. The member kinds: **Fixed** (the member-image law), **DynLeaf**, **DynTable**,
 **Nested** (a scalar variable-length group, flattened in place), **NestedTable** (a FIXED-OCCURS table of
-variable-length elements: `Occurs` flattened copies, a compile-time multiplicity — also `Atoms`' unrolling in the
-§2023:8.5.1.12 correspondence and the per-occurrence `FUNCTION LENGTH` walk), **OdoFixed** (a member of fixed image
+variable-length elements: `Occurs` flattened copies, a compile-time multiplicity — also the per-occurrence
+`FUNCTION LENGTH` walk; in the §2023:8.5.1.12 correspondence the pair decides, `GroupAtom.HoldsVariableElements`: opposite a
+dynamic-capacity table it is one table, moved and compared element by element, each occurrence the window
+`VarGroupGeometry.Occurrences` cuts from the carrier, and opposite anything else its occurrences' items one by one, the
+form `GroupCompatibility.Pair` gives the pair), **OdoFixed** (a member of fixed image
 that holds the group's OCCURS DEPENDING table as its trailing storage, §2023:13.18.38.3 SR22; where the table lies in it is
 `OdoModel.GeometryOf`, the ONE geometry `OdoModel.WrapGroup` also gives a group operand — bytes on the physical
 basis, so a national element counts its two bytes a position; the runtime states it as
@@ -1422,7 +1425,8 @@ tail counts the run's earlier bits as lead (`BitLayout.BitsBeforeInRun`)) and **
 when its ELEMENTS are variable-length groups: `NestedTable` at a count that is a parameter - the first `__odo`
 occurrences' carriers at a statement, all of them at a boundary - with the maximum's fixed width and component
 count, so every earlier component keeps its position; the receiving `FromVarImage` loops to the maximum and a
-slice the carrier did not carry is the §2023:14.9.25.4 GR9b excess part; `Atoms` unrolls it at the maximum). A
+slice the carrier did not carry is the §2023:14.9.25.4 GR9b excess part; its atom is a table like the `NestedTable`'s, whose
+occurrences are those carried, §2023:14.6.9.1). A
 statement's RECEIVING operand uses the table only to the count §2023:13.18.38.4 GR8a names (`FromVarImage`'s `__odo`,
 supplied by `PlaceTree.WriteVarGroupImage(receivingOperand: true)` through the same `UsesCurrentExtent` law the
 fixed-length receiver asks; `OdoFixed` splices the member's current image over the unused occurrences, `OdoTable` loops

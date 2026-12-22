@@ -17,8 +17,15 @@ internal sealed class VarGroupGeometry
     private readonly GroupAtom[] _atoms;
     private readonly int[] _fixedAt;
 
-    /// <summary>Each atom's component ordinal, -1 for an atom that is not a component.</summary>
+    /// <summary>Each atom's component ordinal: a component's own, the first component's of a fixed table of variable-length
+    /// elements, -1 for any other atom.</summary>
     public readonly int[] Ordinal;
+
+    /// <summary>The number of components a carrier in this shape holds.</summary>
+    public readonly int ComponentCount;
+
+    /// <summary>The characters of a carrier's fixed run in this shape.</summary>
+    public int FixedLength => _fixedAt[^1];
 
     private VarGroupGeometry(GroupAtom[] atoms)
     {
@@ -29,15 +36,24 @@ internal sealed class VarGroupGeometry
         for (int i = 0; i < atoms.Length; i++)
         {
             _fixedAt[i] = at;
-            Ordinal[i] = atoms[i].IsComponent ? ord++ : -1;
-            if (!atoms[i].IsComponent) at += atoms[i].Chars;
+            Ordinal[i] = -1;
+            if (atoms[i].IsComponent) Ordinal[i] = ord++;
+            else if (atoms[i].HoldsVariableElements)
+            {
+                var element = Of(ElementShape(atoms[i]));
+                Ordinal[i] = ord;
+                at += atoms[i].Occurs * element.FixedLength;
+                ord += atoms[i].Occurs * element.ComponentCount;
+            }
+            else at += atoms[i].Chars;
         }
         _fixedAt[atoms.Length] = at;
+        ComponentCount = ord;
     }
 
     /// <summary>The pair plans already worked out, keyed by the two atom arrays' REFERENCES (weakly: a plan lives as long as
     /// both arrays do). The compiler states each distinct array once, as a static field (<c>GroupAtomTable</c>), so a statement or a boundary that runs again meets the same two references and skips the §2023:8.5.1.12 walk.</summary>
-    private static readonly ConditionalWeakTable<GroupAtom[], ConditionalWeakTable<GroupAtom[], List<(int First, int Second)>>>
+    private static readonly ConditionalWeakTable<GroupAtom[], ConditionalWeakTable<GroupAtom[], GroupPair>>
         s_pairPlans = new();
 
     /// <summary>The per-array geometry already worked out, keyed by the array's reference (see <see cref="s_pairPlans"/>).</summary>
@@ -46,21 +62,20 @@ internal sealed class VarGroupGeometry
     /// <summary>The geometry of <paramref name="atoms"/>, worked out once per array.</summary>
     public static VarGroupGeometry Of(GroupAtom[] atoms) => s_geometries.GetValue(atoms, static a => new VarGroupGeometry(a));
 
-    /// <summary>The corresponding pairs of two compatible layouts, left to right — the segment boundaries of
+    /// <summary>The correspondence of two compatible layouts, in the form the pair takes them — the segment boundaries of
     /// <see cref="VarGroupConversion.Reshape"/>, <see cref="VarGroupConversion.Overlay"/> and
     /// <see cref="VarGroupComparison.Compare"/>. Worked out once per pair of arrays (<see cref="s_pairPlans"/>); a pair that
     /// is not compatible is never cached, it is the internal fault below.</summary>
-    public static List<(int First, int Second)> Correspondence(GroupAtom[] a, GroupAtom[] b)
+    public static GroupPair Correspondence(GroupAtom[] a, GroupAtom[] b)
     {
         var plans = s_pairPlans.GetValue(a, static _ => new());
         if (plans.TryGetValue(b, out var known)) return known;
-        var pairs = new List<(int, int)>();
-        if (GroupCompatibility.Walk(a, b, pairs) is { } why)
-            throw new InvalidOperationException(
-                $"internal error: a variable-length group carrier was taken across an incompatible pair ({why.Kind}) — "
+        var pair = GroupCompatibility.Pair(a, b, out var why)
+            ?? throw new InvalidOperationException(
+                $"internal error: a variable-length group carrier was taken across an incompatible pair ({why!.Kind}) — "
                 + "the §2023:8.5.1.12 relation should have refused it");
-        plans.TryAdd(b, pairs);
-        return pairs;
+        plans.TryAdd(b, pair);
+        return pair;
     }
 
     /// <summary>⛔ THE ONE TEST FOR A NESTED COMPONENT: a dynamic-capacity table whose element is
@@ -68,6 +83,12 @@ internal sealed class VarGroupGeometry
     /// tables in <see cref="VarComponent.Elements"/> (<c>GroupImageCodec</c>'s nested arm, gated on the same declared shape).</summary>
     public static bool IsNested(GroupAtom t) =>
         t.Kind is GroupAtomKind.DynamicTable && t.Element is { } e && GroupCompatibility.HasComponent(e);
+
+    /// <summary>Whether the pair of corresponding tables (<paramref name="a"/>, <paramref name="b"/>) is taken element by
+    /// element, each occurrence a carrier of its own: one of them, dynamic or fixed, holds variable-length elements. Any other
+    /// table is its occurrences' characters end to end.</summary>
+    public static bool ByElement(GroupAtom a, GroupAtom b) =>
+        IsNested(a) || IsNested(b) || a.HoldsVariableElements || b.HoldsVariableElements;
 
     /// <summary>A table atom's element shape: its element's atoms, or one run of fixed material for an elementary element.</summary>
     public static GroupAtom[] ElementShape(GroupAtom t) => t.Element ?? GroupCompatibility.FixedRun(t.ElementChars);
@@ -106,14 +127,34 @@ internal sealed class VarGroupGeometry
               : v.Components[Ordinal[i]].Content
             : FixedSlice(v, i, i + 1);
 
+    /// <summary>The number of occurrences of the fixed table of variable-length elements <paramref name="i"/> that
+    /// <paramref name="v"/> carries: all of them, or for an OCCURS DEPENDING one the value of the DEPENDING operand
+    /// (§2023:14.6.9.1), whose carrier holds the used occurrences' components and no more.</summary>
+    private int CarriedOccurrences(CobolVarGroup v, int i)
+    {
+        int each = Of(ElementShape(_atoms[i])).ComponentCount, n = 0;
+        while (n < _atoms[i].Occurs && v.HasDyn(Ordinal[i] + n * each)) n++;
+        return n;
+    }
+
     /// <summary>Table atom <paramref name="i"/>'s occurrences, each a carrier in the shape of the table's element:
     /// a nested component's carried occurrence carriers; otherwise the table's characters
-    /// (<see cref="Content"/>) cut at one element's width, each the carrier of a fixed-length element. Null when the
-    /// sender did not carry the component.</summary>
+    /// (<see cref="Content"/>) cut at one element's width, each the carrier of a fixed-length element; a fixed table of
+    /// variable-length elements the window each carried occurrence takes in the carrier. Null when the sender did not
+    /// carry the component.</summary>
     public CobolVarGroup[]? Occurrences(CobolVarGroup v, int i)
     {
         if (_atoms[i].IsComponent && IsNested(_atoms[i]))
             return v.HasDyn(Ordinal[i]) ? v.ElementCarriersAt(Ordinal[i]) : null;
+        if (_atoms[i].HoldsVariableElements)
+        {
+            var element = Of(ElementShape(_atoms[i]));
+            var slices = new CobolVarGroup[CarriedOccurrences(v, i)];
+            for (int n = 0; n < slices.Length; n++)
+                slices[n] = v.Slice(_fixedAt[i] + n * element.FixedLength, element.FixedLength,
+                    Ordinal[i] + n * element.ComponentCount, element.ComponentCount);
+            return slices;
+        }
         return Content(v, i) is { } chars
             ? Array.ConvertAll(CobolVarGroup.Occurrences(chars, _atoms[i].ElementChars), static x => CobolVarGroup.OfImage(x))
             : null;
@@ -128,13 +169,12 @@ internal sealed class VarGroupGeometry
         var sb = new System.Text.StringBuilder();
         for (int i = from; i < _atoms.Length; i++)
         {
-            if (!_atoms[i].IsComponent) sb.Append(FixedSlice(v, i, i + 1));
-            else if (IsNested(_atoms[i]))
+            if (IsNested(_atoms[i]) || _atoms[i].HoldsVariableElements)
             {
                 var shape = Of(ElementShape(_atoms[i]));
                 foreach (var e in Occurrences(v, i) ?? []) sb.Append(shape.Contiguous(e, 0));
             }
-            else sb.Append(Content(v, i));
+            else sb.Append(Content(v, i));   // a component's content, or the fixed material
         }
         return sb.ToString();
     }
