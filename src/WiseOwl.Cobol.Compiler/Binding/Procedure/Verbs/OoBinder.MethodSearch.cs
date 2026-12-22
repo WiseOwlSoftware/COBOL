@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -61,7 +62,10 @@ internal sealed partial class OoBinder
             var bound = OoBindResolvedInvoke(site, selected, form, receiver, invokedWith);
             if (madeHere || bound is not BoundInvoke invoke) return bound;
             invoke = invoke with { Presented = named };
-            return _resolvedByObject || candidates.Count > 1 ? WithInvocation(invoke, selected, site.Args.Count) : invoke;
+            if (!_resolvedByObject && candidates.Count == 1) return invoke;
+            invoke = WithInvocation(invoke, selected, site.Args.Count);
+            if (search.Interface is { } presenting) WarnOfImplementers($"{site.Verb} \"{selected.DisplayName}\"", invoke, presenting);
+            return invoke;
         }
         finally { _resolvedByObject = false; }
 
@@ -76,6 +80,29 @@ internal sealed partial class OoBinder
             return probe is not BoundInvoke { NoMatch: null } met ? MethodMatch.None
                 : (met.Args ?? []).All(a => a.MatchesExactly) ? MethodMatch.Exact : MethodMatch.Match;
         }
+    }
+
+    /// <summary>COBOL9508 for an invocation through a reference described with <paramref name="presenting"/> that matches the prototype and no method of a class known here that
+    /// implements the interface: the class of the object binds the method (§2023:9.3.6), and a prototype and the method that implements it can be a group and
+    /// an elementary item at one parameter (<see cref="ActivationDescriptions.KindOf"/>), which an argument passed by reference does not match alike. An invocation that
+    /// does not match the prototype has its own warning. The returning item needs no question: that of the method conforms to the prototype's.</summary>
+    private void WarnOfImplementers(string subject, BoundInvoke invoke, OoInterfaceSymbol presenting)
+    {
+        if (invoke.Invocation is not { NoMatch: null } stated || invoke.Method is not { } prototype) return;
+        var missed = new List<string>();
+        foreach (var cls in (host.OoClasses is { } table ? table.ClassDefinitions.Concat(table.ImportedClasses) : []))
+            foreach (bool factory in (ReadOnlySpan<bool>)[false, true])
+                if (ObjectReferenceFacts.ImplementsClosure(cls, factory).Contains(presenting)
+                    && MethodRoster.Of(cls, factory).Candidates(prototype.RosterKey) is { Count: > 0 } methods
+                    && methods.All(m => m.Binding is not null && !stated.MatchesParameters(m.ParameterKinds)))
+                    missed.Add($"'{cls.DisplayName}'");
+        if (missed.Count == 0) return;
+        ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
+            $"{subject}: the invocation matches the prototype of interface '{presenting.DisplayName}' and no method of the class "
+            + $"{string.Join(", ", missed)}, which implements the interface, so the statement raises EC-OO-METHOD on an object of that class "
+            + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.22.3 GR7b; §2014:9.3.6 6)", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)")}): an argument passed by reference is "
+            + "described as the parameter of the prototype is, and the parameter of the method is a group where that one is elementary, or the reverse "
+            + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:9.3.6 GRL3.3e", "§2023:9.3.6 GRL3.3e")})");
     }
 
     /// <summary><paramref name="invoke"/>, bound to <paramref name="m"/>, with what it tells the class of the object
@@ -111,8 +138,13 @@ internal sealed partial class OoBinder
 
     /// <summary><paramref name="invoke"/> of a property method, whose temporary has the description of the method's parameter or returning item (§2023:8.4.3.9.4 GR1, GR2), with what it
     /// tells the class of the object: each argument is of its own parameter's kind, and passed by reference meets no other.</summary>
-    private BoundInvoke WithAccessorInvocation(BoundInvoke invoke) =>
-        ResolvesByMatch ? WithInvocation(invoke with { Args = invoke.Args?.Select(a => a with { MatchesExactly = true }).ToList() }, invoke.Method!, invoke.Args?.Count ?? 0) : invoke;
+    private BoundInvoke WithAccessorInvocation(OoPendingPropertyOp op, BoundInvoke invoke)
+    {
+        if (!ResolvesByMatch) return invoke;
+        invoke = WithInvocation(invoke with { Args = invoke.Args?.Select(a => a with { MatchesExactly = true }).ToList() }, invoke.Method!, invoke.Args?.Count ?? 0);
+        if (op.Interface is { } presenting) WarnOfImplementers($"object property '{op.PropName}' OF '{op.ReceiverName}'", invoke, presenting);
+        return invoke;
+    }
 
     /// <summary>How the argument <paramref name="argument"/>, passed by reference, meets a parameter of the other kind than <paramref name="formal"/>
     /// (<see cref="ActivationDescriptions.OfOtherKind"/>): exactly or not at all (§2023:9.3.6: "All parameters passed by reference are exact matches").</summary>

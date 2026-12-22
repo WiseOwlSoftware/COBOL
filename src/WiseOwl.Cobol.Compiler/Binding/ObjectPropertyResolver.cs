@@ -302,7 +302,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         var temp = data.Temps.ForProperty(model, name);
         data.Procedure.PropertyOps.Add(new OoPendingPropertyOp(
             temp, receiver.Form, receiver.Receiver, receiver.Interface?.ClrName ?? receiver.Class!.ClrName,
-            get, set, name, objWritten, prelude, InterfaceClrName: receiver.Interface?.ClrName));
+            get, set, name, objWritten, prelude, receiver.Interface));
         return (temp, null);
     }
 
