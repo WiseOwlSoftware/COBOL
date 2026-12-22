@@ -4,6 +4,6 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
  "test-ref": "conformance:cases/15.74-PRESENT-VALUE-function/AR-15_74_3-1; conformance:cases/15.4.1-Numeric-and-integer-functions/pb4750_exact_past_the_wide_form_variance_present_value",
- "editions": "2023",
+ "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Numeric rate and amounts, numeric present value."
 }

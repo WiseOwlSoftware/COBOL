@@ -3,7 +3,7 @@
  "rule-digest": "0df5cb4f4b30",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
- "test-ref": "conformance:cases/14.9.1-ACCEPT/GR-14_9_1_4-7; conformance:cases/8.3.2-COBOL-words/pb655_context_sensitive_user_words; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words",
+ "test-ref": "conformance:cases/14.9.1-ACCEPT/GR-14_9_1_4-7; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.10. ACCEPT FROM DATE YYYYMMDD. Use as a user-defined word elsewhere (§2023:8.3.2.1 SR3): pb655_context_sensitive_user_words (add 2023; passes at 2023). The other arm, \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words).",
  "restricts": "no",
