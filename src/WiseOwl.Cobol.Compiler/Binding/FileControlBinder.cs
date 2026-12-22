@@ -503,7 +503,7 @@ public sealed partial class FileControlBinder
         {
             Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': a file-control COLLATING "
                 + "SEQUENCE clause is a Format-1 clause and shall be specified only for an indexed file — this "
-                + $"file is {file.OrganizationFace(Edition.Edition)} (ISO §2023:12.4.5.2 SR8)");
+                + $"file is {file.OrganizationFace(Edition.Edition)} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.2 SR9", "§2023:12.4.5.2 SR8", y2014: "§2014:12.4.4.2 SR8") + $")");
             return;
         }
 
@@ -549,7 +549,7 @@ public sealed partial class FileControlBinder
             {
                 Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
                     + $"OF {string.Join(' ', keys.Select(k => k.Operand.Written))} IS '{alphabet3.Name}' — alphabet-name-3 names no alphabet declared in SPECIAL-NAMES "
-                    + "(ISO §2023:12.4.5.7.3 SR7)");
+                    + "(ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR6", "§2023:12.4.5.7.3 SR7", y2014: "§2014:12.4.4.6.2 SR7") + ")");
                 continue;
             }
             foreach (var k in keys.Where(k => k.Key is not null).DistinctBy(k => k.Key!, ReferenceEqualityComparer.Instance))
@@ -560,7 +560,7 @@ public sealed partial class FileControlBinder
                         + $"'{k.Operand.Written}' is of class "
                         + $"{(IsNationalKey(key) ? "national" : "alphanumeric")}, so alphabet-name-3 shall reference an "
                         + $"alphabet that defines {(IsNationalKey(key) ? "a national" : "an alphanumeric")} collating "
-                        + $"sequence; {fault} (ISO §2023:12.4.5.7.3 SR7)");
+                        + $"sequence; {fault} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR6", "§2023:12.4.5.7.3 SR7", y2014: "§2014:12.4.4.6.2 SR7") + $")");
         }
 
         // SR1/SR2 — the Format-1 alphabet names, screened as WRITTEN, whatever keys they end up reaching.
@@ -570,11 +570,11 @@ public sealed partial class FileControlBinder
             if (alnum is not null && SpecialNamesBinder.CollatingAlphabetFault(alnum, national: false) is { } f1)
                 Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
                     + $"'{alnum.Name}' — alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating "
-                    + $"sequence; {f1} (ISO §2023:12.4.5.7.3 SR1)");
+                    + $"sequence; {f1} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR1", "§2023:12.4.5.7.3 SR1", y2014: "§2014:12.4.4.6.2 SR1") + $")");
             if (nat is not null && SpecialNamesBinder.CollatingAlphabetFault(nat, national: true) is { } f2)
                 Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
                     + $"'{nat.Name}' — alphabet-name-2 shall reference an alphabet that defines a national collating "
-                    + $"sequence; {f2} (ISO §2023:12.4.5.7.3 SR2)");
+                    + $"sequence; {f2} (ISO " + Edition.Edition.CiteFrom2002("§2002:12.3.4.6.2 SR2", "§2023:12.4.5.7.3 SR2", y2014: "§2014:12.4.4.6.2 SR2") + $")");
         }
 
         file.PrimeKeyCollation = ResolveKeyCollating(file, file.PrimeKey);

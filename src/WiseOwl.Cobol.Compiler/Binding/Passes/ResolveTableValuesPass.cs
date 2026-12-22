@@ -161,7 +161,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
                 + $"{spec.From.Count} subscript(s) but the subject of the entry has {dims.Count} dimension(s) "
                 + $"({DimensionList(dims)}) — there shall be one subscript-1 for each OCCURS clause for the "
                 + "subject of the entry or superordinate to that entry, in subscripted-reference order "
-                + "(ISO §2023:13.18.63.3 SR20)");
+                + "(ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.61.2 SR16", "§2023:13.18.63.3 SR20", y2014: "§2014:13.18.63.2 SR17") + ")");
             return;
         }
         if (spec.To is { } toList && toList.Count != dims.Count)
@@ -170,7 +170,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
                 + $"{toList.Count} subscript(s) but the subject of the entry has {dims.Count} dimension(s) "
                 + $"({DimensionList(dims)}) — there shall be one subscript-2 for each OCCURS clause for the "
                 + "subject of the entry or superordinate to that entry, in subscripted-reference order "
-                + "(ISO §2023:13.18.63.3 SR21)");
+                + "(ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.61.2 SR17", "§2023:13.18.63.3 SR21", y2014: "§2014:13.18.63.2 SR18") + ")");
             return;
         }
 
@@ -182,7 +182,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
             if (spec.From[k] >= 1 && spec.From[k] <= dims[k].Ceiling) continue;
             binder.Edition.Error(DiagnosticCatalog.TableValueFromSubscriptOutOfRange, $"{phrase}: a Format 2 VALUE FROM subscript ({spec.FromWritten[k]}) is out of "
                 + $"range 1..{dims[k].Ceiling} for {DimensionName(dims, k)} "
-                + $"(ISO §2023:13.18.63.3 SR20{CeilingProvenance(dims[k])})");
+                + $"(ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.61.2 SR16", "§2023:13.18.63.3 SR20", y2014: "§2014:13.18.63.2 SR17") + $"{CeilingProvenance(dims[k])})");
         }
 
         if (spec.To is { } to)
@@ -193,7 +193,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
                 if (to[k] >= 1 && to[k] <= dims[k].Ceiling) continue;
                 binder.Edition.Error(DiagnosticCatalog.TableValueToSubscriptInvalid, $"{phrase}: a Format 2 VALUE TO subscript ({spec.ToWritten![k]}) is out of range "
                     + $"1..{dims[k].Ceiling} for {DimensionName(dims, k)} "
-                    + $"(ISO §2023:13.18.63.3 SR21{CeilingProvenance(dims[k])})");
+                    + $"(ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.61.2 SR17", "§2023:13.18.63.3 SR21", y2014: "§2014:13.18.63.2 SR18") + $"{CeilingProvenance(dims[k])})");
             }
 
             // ── SR21 sentence 3 — "The specification of subscript-2 in one TO phrase shall be such that the
@@ -206,7 +206,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
                 binder.Edition.Error(DiagnosticCatalog.TableValueToSubscriptInvalid, $"{phrase}: the TO subscripts ({spec.ToText}) identify a "
                     + $"table element PRECEDING the one the FROM subscripts ({spec.FromText}) "
                     + "identify — subscript-2 shall be the same occurrence or a successive occurrence of the "
-                    + "table element associated with the corresponding subscript-1 (ISO §2023:13.18.63.3 SR21)");
+                    + "table element associated with the corresponding subscript-1 (ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.61.2 SR17", "§2023:13.18.63.3 SR21", y2014: "§2014:13.18.63.2 SR18") + ")");
 
             // ── SR23 — "If the TO phrase is specified and an OCCURS clause with a DYNAMIC phrase but no TO
             //    phrase is specified in the same entry or in any superordinate entry, the values of subscript-1
@@ -236,7 +236,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
             binder.Edition.Error(DiagnosticCatalog.TableValueWithoutToUnderDynamic, $"{phrase}: a Format 2 VALUE with no TO phrase is not permitted "
                 + $"{(ReferenceEquals(unbounded.Owner, item) ? "in the same entry as" : "in an entry subordinate to")}"
                 + $" the OCCURS DYNAMIC clause on '{unbounded.Owner.DisplayName}', which specifies no TO "
-                + "(expected) capacity (ISO §2023:13.18.63.3 SR22)");
+                + "(expected) capacity (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.63.2 SR19", "§2023:13.18.63.3 SR22") + ")");
     }
 
     /// <summary>Says so IN THE MESSAGE when the ceiling a subscript was measured against is this implementation's

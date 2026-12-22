@@ -61,7 +61,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 binder.Edition.Error(DiagnosticCatalog.RedefinesVariableLength,
                     $"'{sideItem.DisplayNameOrMember}' is {side} but is {shape}: neither "
                     + "data-name-2 nor the subject of the entry shall be a variable-length group or a "
-                    + "dynamic-length elementary item (ISO §2023:13.18.44.3 SR17)");
+                    + "dynamic-length elementary item (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.2 SR17", "§2023:13.18.44.3 SR17") + ")");
         // §2023:13.18.44.3 SR5 SENTENCE 1 — the OBJECT side, per written entry like its two neighbours above.
         // "The data description entry for data-name-2 shall not contain an OCCURS clause." ANY format: the
         // fixed OCCURS of Format 1, Format 2's occurs-depending table, and Format 4's dynamic-capacity table
@@ -239,7 +239,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                     {
                         tier = RedefinesTier.Rejected;
                         reject = $"REDEFINES entry side '{m.DisplayNameOrMember}' is {vlShape} "
-                            + "(ISO §2023:13.18.44.3 SR17)";
+                            + "(ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.2 SR17", "§2023:13.18.44.3 SR17") + ")";
                     }
             // ⛔ THE IMPLICIT-AREA ARM. No syntax rule forbids a file's records
             // from being a dynamic-length item, a variable-length group or a pointer — §2023:13.18.33.4 GR3 simply makes
