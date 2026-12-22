@@ -133,7 +133,9 @@ def furniture(year: int) -> re.Pattern[str]:
 # optional `#` prefix is matched so a transcription that heading-ifies one is absorbed rather than obeyed; those
 # are reported as transcription defects to repair (see `heading_labels` below), never silently tolerated.
 # A FORMATS label may print its "and" in lowercase (§2014:13.18.63.2, page 440: "FORMATS 3, 4, and 5").
-GROUP_LABEL = re.compile(r"^(?:#{1,6}\s+)?(?P<label>[A-Z][A-Z0-9 \-/&,]*|FORMATS (?:\d+,? )+and \d+)\s*$")
+# A line of code points (§2023:B.3, "FC64-FD3D, FD50-FD8F") has a label's letters when its first digit is A to F: it is text.
+CODE_POINTS = r"(?=[^\n]*\d)[0-9A-F]{4,5}(?:(?:-|,\s*)[0-9A-F]{4,5})*,?\s*$"
+GROUP_LABEL = re.compile(rf"^(?!{CODE_POINTS})(?:#{{1,6}}\s+)?(?P<label>[A-Z][A-Z0-9 \-/&,]*|FORMATS (?:\d+,? )+and \d+)\s*$")
 
 
 def group_label(lines: list[str], i: int) -> re.Match[str] | None:
