@@ -3675,12 +3675,12 @@ public static class DiagnosticCatalog
         + "with the quotation symbol.", "ISO §2023:6.3.5 2)",
         No1985Rule: No1985National);
 
-    /// <summary>COBOL2686 — a floating literal continuation indicator on a line that holds the fixed continuation
-    /// indicator. §2023:6.2.3.2 SR5.</summary>
+    /// <summary>COBOL2686 — a floating literal continuation indicator on a line whose fixed continuation indicator
+    /// continues a literal. §2023:6.2.3.2 SR5.</summary>
     public static readonly DiagnosticDescriptor FloatingContinuationOnFixedContinuation = new(
         "COBOL2686", "floating-continuation-on-fixed-continuation", DiagnosticSeverity.Error,
-        "A line with the fixed continuation indicator (a hyphen in column 7) ends in a floating literal continuation "
-        + "indicator. ISO §2023:6.2.3.2 SR5: \"A floating literal continuation indicator shall not be specified on a line "
+        "A line whose fixed continuation indicator (a hyphen in column 7) continues a literal ends in a floating literal "
+        + "continuation indicator. ISO §2023:6.2.3.2 SR5: \"A floating literal continuation indicator shall not be specified on a line "
         + "that contains a fixed literal continuation indicator.\" Continue the literal with one form only.",
         "ISO §2023:6.2.3.2 SR5",
         No1985Rule: No1985Floating);
