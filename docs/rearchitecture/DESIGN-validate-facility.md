@@ -199,7 +199,7 @@ The parse side is `Grammar/Core/CobolValidation.g4` (`validationClause`, `valida
 parser with the per-edition predicates kept; its printed keywords are those of the cited formats.
 Each clause is captured with its entry in `DataBinder` as `DataItem.Validation` (`ValidationClauses`: one ordered list, `Written`, of every
 clause of the group, of which the named clauses are readings, and the content-validation entries that follow the entry; the format-5
-entry's placement by `DataBinder.ValuePlacement`, §2023:13.18.63.3 SR25). The statement's syntax rules SR1 to SR5 (§2002:14.8.46.2) are
+entry's placement by `CheckValuePlacementPass`, §2023:13.18.63.3 SR25). The statement's syntax rules SR1 to SR5 (§2002:14.8.46.2) are
 screened by `ValidateBinder`; SR3 (a VALIDATE-STATUS clause in identifier-1 that references identifier-1 or an item within it) is COBOL4779.
 
 **Clauses a TYPE or SAME AS clause copies.** §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 (§2014:13.18.57.3 GR1, §2014:13.18.49.3 GR1;
