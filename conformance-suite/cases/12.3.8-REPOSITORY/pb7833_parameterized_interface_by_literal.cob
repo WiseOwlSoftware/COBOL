@@ -6,7 +6,7 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB7833. §2023:12.3.8.3 SR9 a) (§2014:12.3.7.2,
+      *> kb/Work PB7833. §2023:12.3.8.3 SR9a (§2014:12.3.7.2,
       *> §2002:12.2.7.2): "If literal-2 is specified, there shall be
       *> information in the external repository for the interface
       *> literal-2." The literal "PB7833X4" is the externalized name of

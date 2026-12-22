@@ -56,7 +56,7 @@ internal sealed class ExpansionNames
         word is null || _skeletons.Count == 0 ? null : _skeletons.GetValueOrDefault(NameKeys.Key(word.GetText()));
 
     /// <summary>The parameterized definition a class-specifier or interface-specifier of <paramref name="word"/> names: the written one
-    /// externalized <paramref name="externalized"/> when the specifier writes that literal (§2023:12.3.8.3 SR6 a) and SR9 a) ask for
+    /// externalized <paramref name="externalized"/> when the specifier writes that literal (§2023:12.3.8.3 SR6 and SR9 ask for
     /// information about the literal, §2023:12.3.8.4 GR2), else the one of that name; or null.</summary>
     internal OoExpansion.Skeleton? SpecifiedSkeleton(string word, string? externalized) =>
         _skeletons.Count == 0 ? null
