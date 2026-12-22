@@ -396,10 +396,10 @@ internal static class FileControlKeyRules
             FileKinds.SortMerge, FileKeyRole.Entry,
             SpecifiesSequentialFormat,
             (_, _) => true,
-            (f, op) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
+            (f, _) => $"file '{f.DisplayName}' is described by a sort-merge file description entry, but its file "
                 + $"control entry specifies the sequential format ({SequentialFormatMarker(f)}); the file description "
-                + $"entry associated with {SequentialFormatOf(op.Edition)} shall not be a sort-merge file description entry "
-                + $"({SequentialFormatRule(op.Edition)})",
+                + "entry associated with ISO §2023:12.4.5.1 Format 3 shall not be a sort-merge file description entry "
+                + "(ISO §2023:12.4.5.2 SR11)",
             DiagnosticCatalog.FileControlFormatOnSortMerge)
         { Window = From2002 },
 
