@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_dns_a1_99_ec_imp_level2_valid
-      *> rules: [DOC-A.1-99, DOC-A.1-100, GR-14.6.13.1.1-p7]
+      *> rules: [DOC-A.1-99, DOC-A.1-100, GR-14.6.13.1.1-p7,
+      *>    GR-14.6.13.1.6-T13.61]
       *> accept: [2002, 2023]
       *> source-format: fixed
       *>---

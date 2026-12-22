@@ -2,7 +2,7 @@
       *> id: pb870_start_first_last_relative_ecio_checked
       *> rules: [GR-14.9.41.4-11, GR-14.9.41.4-12, GR-9.1.14-1,
       *>    GR-9.1.14-2, GR-9.1.14-3, GR-9.1.13.7-7, GR-9.1.13.1-p1,
-      *>    GR-9.1.13.1-p4]
+      *>    GR-9.1.13.1-p4, GR-14.6.13.1.6-T13.56]
       *> accept: [2002, 2023]
       *> constructs: [start-first-last-2002]
       *> source-format: fixed

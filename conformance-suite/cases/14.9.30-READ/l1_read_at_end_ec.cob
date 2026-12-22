@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_read_at_end_ec
-      *> rules: [GR-14.9.30.4-24, GR-9.1.13.1-p4]
+      *> rules: [GR-14.9.30.4-24, GR-9.1.13.1-p4, GR-14.6.13.1.6-T13.49]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

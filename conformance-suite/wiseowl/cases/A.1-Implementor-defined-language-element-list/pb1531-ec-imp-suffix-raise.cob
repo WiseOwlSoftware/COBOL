@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1531-ec-imp-suffix-raise
-*> rules: [DOC-A.1-99]
+*> rules: [DOC-A.1-99, GR-14.6.13.1.6-T13.62]
 *> source-format: free
 *> portable: unverified
 *>---
