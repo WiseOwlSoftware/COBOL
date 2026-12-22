@@ -2507,11 +2507,11 @@ internal sealed class StatementValidation(DataBinder data)
                 && (set.Length == 0 || Array.IndexOf(set, CobolClass.Boolean) >= 0);
             if (!(BoolCompatible(left) && BoolCompatible(right)))
                 data.Edition.Error(DiagnosticCatalog.BooleanRelationForm, "a boolean operand may be compared only with another "
-                    + "boolean operand or the figurative constant ZERO (ISO §2023:8.8.4.2.2; §2023:8.8.4.2.3 "
-                    + "SR2/SR3 exclude class boolean from the general relation)");
+                    + $"boolean operand or the figurative constant ZERO ({data.Edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.1", "§2023:8.8.4.2.2", y2014: "§2014:8.8.4.1.1.1")}; "
+                    + $"{data.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.1.2 SR2/SR3", "§2023:8.8.4.2.3 SR2/SR3", y2014: "§2014:8.8.4.1.1.2 SR2/SR3")} exclude class boolean from the general relation)");
             else if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual))
                 data.Edition.Error(DiagnosticCatalog.BooleanRelationForm, "boolean operands compare for equality only — an ordering "
-                    + "relation is not defined for class boolean (ISO §2023:8.8.4.2.2 Format 2)");
+                    + $"relation is not defined for class boolean ({data.Edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.1 Format 2", "§2023:8.8.4.2.2 Format 2", y2014: "§2014:8.8.4.1.1.1 Format 2")})");
         }
         // §2023:8.8.4.2.3 SR1 (data-model D17): if either operand is a strongly-typed group, both shall be of the same
         // type (§2023:8.5.3.3). This is the ONE relation checkpoint, so it also covers EVALUATE pairings/ranges,
