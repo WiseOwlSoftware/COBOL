@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb204_vlg_invoke
-*> rules: [GR-8.5.1.12.1-3]
+*> rules: [GR-8.5.1.12.1-3, SR-14.8.3.2-p3]
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free

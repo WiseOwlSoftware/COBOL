@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1493-floating-comment-not-separated
-*> rules: [SR-6.2.3.2-2]
+*> rules: [SR-6.2.3.2-2, GR-6.2.3.1-T1.1]
 *> source-format: free
 *> portable: unverified
 *>---

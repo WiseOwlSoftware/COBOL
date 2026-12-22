@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.7.2-p3",
+ "rule-digest": "c423cc70368a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "test-ref": "conformance:cases/14.9.35-REWRITE/pb1168_ls_rewrite_gr17; conformance:cases/9.1.7-Organization/GR-9_1_7_2-p3",
+ "editions": "2023",
+ "notes": "§2023:9.1.7.2 p3. Line sequential: the length is the count of characters between delimiters (GLINE length 02). Record sequential: the program's length excludes the stored length header (S15-VARY-READ LEN=5; a probe shows a 4-byte header on the medium). No delimiter after the last record, and an empty line, are probe only (draft). retired-witness: conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict (it accepts 85 and 2002, which the rule does not have; the line sequential case witnesses it)"
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: ec_storage_not_avail
-*> rules: [GR-14.9.39.4-37, GR-14.9.39.4-38]
+*> rules: [GR-14.9.39.4-37, GR-14.9.39.4-38, GR-14.6.13.1.6-T13.152]
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free

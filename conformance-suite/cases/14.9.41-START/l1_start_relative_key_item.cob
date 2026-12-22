@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_start_relative_key_item
-      *> rules: [GR-14.9.41.4-10]
+      *> rules: [GR-14.9.41.4-10, GR-14.9.41.1-p1]
       *> accept: [2002, 2023]
       *> source-format: fixed
       *>---

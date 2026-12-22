@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb204_vlg_boundary
 *> rules: [GR-8.5.1.12.1-1, GR-8.5.1.12.1-2, GR-8.5.1.12.1-3,
-*>    SR-14.9.4.3-25]
+*>    SR-14.9.4.3-25, SR-14.8.2.2-p3, SR-14.8.3.2-p3]
 *> accept: {from: 2023}
 *> requires: [A.4.4, A.4.5]
 *> source-format: free

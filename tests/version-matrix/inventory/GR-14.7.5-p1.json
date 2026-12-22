@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.5-p1",
+ "rule-digest": "2754c9061ad8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4092_size_checking_is_per_name; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb3869_not_size_error_alone; conformance:cases/13.18.53-SOURCE/pb4031_report_overflow_checking; conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_5-p1",
+ "editions": "2002,2014,2023",
+ "notes": "Arms: TURN (pb4092 RAISED lines), SIZE ERROR phrase (pb3869 F= flags), GENERATE and an expression (pb4031 STEP 4-6); the WHEN phrase is probe only."
+}

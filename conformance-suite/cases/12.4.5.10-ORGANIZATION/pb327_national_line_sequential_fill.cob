@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb327_national_line_sequential_fill
-      *> rules: [GR-12.4.5.10.3-2, GR-14.9.30.4-15]
+      *> rules: [GR-12.4.5.10.3-2, GR-14.9.30.4-15, GR-9.1.1-p6]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

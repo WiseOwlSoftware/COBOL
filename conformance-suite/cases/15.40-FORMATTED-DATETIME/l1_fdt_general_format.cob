@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_fdt_general_format
-*> rules: [FMT-15.40.2]
+*> rules: [FMT-15.40.2, RV-15.6-T21.34]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

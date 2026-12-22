@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.8.1-p2",
+ "rule-digest": "e298d6bf296d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#CallReturningViolation",
+ "test-ref": "conformance:cases/14.9.4-CALL/pb133_arg_mismatch_checked; conformance:cases/14.9.23-INVOKE/w68r_pb1138_method_external_check",
+ "editions": "2002,2014,2023",
+ "notes": "Says when the rules apply at run time. §2023:14.9.4.4 GR3 and §2023:14.9.23.4 GR7 (rows GR-14.9.4.4-3, GR-14.9.23.4-7) carry it. (§2023:14.8.1 'apply at runtime when an explicit reference is made to them from a General rule')"
+}

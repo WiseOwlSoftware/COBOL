@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.9.13.1-p1",
+ "rule-digest": "aa6b75e69830",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EvaluateBinder.cs#Bind",
+ "test-ref": "conformance:cases/14.9.13-EVALUATE/pb394_sending_value_evaluated_once_2023; conformance:cases/13.18.63-VALUE/ec_range_invalid; conformance:cases/14.9.13-EVALUATE/GR-14_9_13_4-5",
+ "editions": "2002,2014,2023",
+ "notes": "The multi-branch behaviour is carried by 14.9.13.4; §2023:14.9.13.4 GR3 \"At the beginning of the execution of the\". The choice of the branch is §2023:14.9.13.4 GR4."
+}

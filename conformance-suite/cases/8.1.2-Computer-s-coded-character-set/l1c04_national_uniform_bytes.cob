@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c04_national_uniform_bytes
-      *> rules: [GR-8.1.2-2]
-      *> accept: [2002]
+      *> rules: [GR-8.1.2-2, GR-8.1.2-p9, GR-8.1.2-p4]
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---

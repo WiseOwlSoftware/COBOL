@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb141_delete_file_ec
-*> rules: [GR-9.1.13.1-p5, GR-14.9.10.4-20]
+*> rules: [GR-9.1.13.1-p4, GR-9.1.13.1-p5, GR-14.9.10.4-20]
 *> accept: {from: 2023}
 *> requires: [A.3-31]
 *> source-format: free

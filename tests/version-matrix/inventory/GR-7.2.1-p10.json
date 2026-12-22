@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.2.1-p10",
+ "rule-digest": "251e92822940",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ExpandCopiesOneLevel",
+ "test-ref": "conformance:cases/7.3.11-DEFINE/pb1368_compilation_variable_timeline",
+ "editions": "2002,2014,2023",
+ "notes": "Names the result of step 2; its content is set by GR-7.2.1-p9. (§2023:7.2.1 \"a conditionally-processed compilation group is created\")"
+}
