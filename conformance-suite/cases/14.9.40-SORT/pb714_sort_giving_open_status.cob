@@ -89,17 +89,15 @@
       *> 9.1.13.9 1) e), "An attempt is made to open a physical file in the
       *> output mode and the physical file is currently open by another file
       *> connector" — so the implicit OPEN OUTPUT is refused '61'.  '61' is
-      *> nonfatal, so the SORT continues (GR15, above) and its first as-if
-      *> WRITE meets a connector that is not open: 14.9.51.4 => '48'.  '48'
-      *> is FATAL (9.1.13.1: "any that begin with the digit 3, 4, or 7"),
-      *> and SORT has no rule of its own for a failed implicit WRITE other
-      *> than the boundary one, so 9.1.13.1's own disposition governs:
-      *> "control is transferred to the end of the statement that produced
-      *> the fatal exception condition" - the SORT is terminated after that
-      *> one USE invocation (kb/Work PB993; 14.6.13.1.3 2): "If the
-      *> executed statement is a MERGE or SORT statement, then the rules
-      *> for those statements apply").  No further WRITE, no as-if CLOSE:
-      *> the last status stored is the WRITE's '48'.
+      *> nonfatal, so "the SORT statement continues" (GR15, above): the two
+      *> as-if WRITEs meet a connector that is not open ('48', 14.9.51.4),
+      *> and so does the as-if CLOSE of GR15 c) ('42', 14.9.6.4).  Those
+      *> statuses are fatal, and 9.1.13.1 transfers control to the end of
+      *> the statement "unless the rules for that statement define other
+      *> behavior": GR15 defines it, for they are the refused OPEN's own
+      *> consequence, and ending the SORT on them would leave no OPEN after
+      *> which it continues (kb/Work PB7720).  The USE procedure runs for
+      *> each, and the last status stored is the CLOSE's '42'.
        LEG-1.
            OPEN INPUT F-OTH.
            SORT SRT-FILE ON ASCENDING KEY SRT-REC
