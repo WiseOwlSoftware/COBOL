@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// (<see cref="RaiseIfReferenced"/>), before any record is returned.</para>
 /// <para>Only a COMPARED key counts: "If the content of a sending operand is not referenced by a given execution of a
 /// statement, any incompatible data in that operand is not detected" (§2023:14.6.13.2). A less significant key is reached only
-/// where every more significant one is equal (§2023:14.9.40.4 GR8 c), and a sort of one record compares nothing.</para>
+/// where every more significant one is equal (§2023:14.9.40.4 GR8c), and a sort of one record compares nothing.</para>
 /// </summary>
 internal sealed class SortKeyCheck
 {
