@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: strong_group_element_order
-*> rules: [GR-8.8.4.2.1-12]
+*> rules: [GR-8.8.4.2.1-12, GR-8.8.4.2.12-p2]
 *> accept: [2002]
 *> source-format: free
 *>---

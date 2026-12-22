@@ -161,15 +161,16 @@ public sealed class RelationPairShapeTests
         Assert.Equal("IN", stdout.Trim());
     }
 
-    /// <summary>The staged residue of the element walk: a DYNAMIC-CAPACITY table member has a per-operand run-time
-    /// capacity, so its occurrences cannot be enumerated at bind — refused as recognized-not-implemented (COBOL0899
-    /// <c>strong-group-comparison-member</c>) rather than compared by an image the group does not have.</summary>
-    [Fact]
-    public void StrongGroupWithDynamicCapacityTable_IsTheStagedMemberShape()
+    /// <summary>A dynamic-capacity table has a run-time capacity in each operand, which no rule compares: what the larger table has over the other
+    /// is compared with spaces (§2023:14.6.9.3), at the introducing edition too.</summary>
+    [Theory]
+    [InlineData("RPS07", 2014)]
+    [InlineData("RPS11", 2023)]
+    public void StrongGroupWithDynamicCapacityTable_ComparesTheRemainingElementsWithSpaces(string id, int edition)
     {
-        var (ok, diag) = EditionHarness.Compile("""
+        var (ok, stdout, detail) = EditionHarness.CompileAndRun($$"""
             IDENTIFICATION DIVISION.
-            PROGRAM-ID. RPS07.
+            PROGRAM-ID. {{id}}.
             DATA DIVISION.
             WORKING-STORAGE SECTION.
             01 D-T TYPEDEF STRONG.
@@ -179,10 +180,39 @@ public sealed class RelationPairShapeTests
             01 B TYPE D-T.
             PROCEDURE DIVISION.
             MAIN-PARA.
+                MOVE "AB" TO DA OF A DA OF B
+                MOVE SPACE TO DT OF B (1)
+                IF A = B DISPLAY "D1 EQ" ELSE DISPLAY "D1 NE" END-IF
+                MOVE "X" TO DT OF B (2)
+                IF A < B DISPLAY "D2 LT" ELSE DISPLAY "D2 GE" END-IF
+                STOP RUN.
+            """, edition);
+        Assert.True(ok, detail);
+        Assert.Equal("D1 EQ\nD2 LT", stdout.Replace("\r\n", "\n").Trim());
+    }
+
+    /// <summary>A strong type may hold no REDEFINES (§2023:13.18.44.3 SR14), and that is the one mistake reported: the relation over the refused
+    /// type adds no "not yet implemented" of its own.</summary>
+    [Fact]
+    public void StrongGroupWithARefusedRedefines_DrawsNoSecondDiagnosticAtTheRelation()
+    {
+        var (ok, diag) = EditionHarness.Compile("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. RPS12.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 R-T TYPEDEF STRONG.
+               05 RA PIC X(4).
+               05 RB REDEFINES RA PIC 9(4).
+            01 A TYPE R-T.
+            01 B TYPE R-T.
+            PROCEDURE DIVISION.
+            MAIN-PARA.
                 IF A = B DISPLAY "EQ" END-IF
                 STOP RUN.
-            """, 2014);
-        Assert.False(ok, "a strong-group relation over a dynamic-capacity table member is staged");
-        EditionHarness.AssertHasDiagnostic(diag, "cannot yet compare element by element");
+            """, 2023);
+        Assert.False(ok, "ISO §2023:13.18.44.3 SR14");
+        EditionHarness.AssertHasDiagnostic(diag, "COBOL1697");
+        EditionHarness.AssertNoDiagnostic(diag, "COBOL0899");
     }
 }
