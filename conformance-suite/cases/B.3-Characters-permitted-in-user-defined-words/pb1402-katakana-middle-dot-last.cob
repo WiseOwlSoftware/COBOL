@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1402-katakana-middle-dot-last
-*> rules: []
+*> rules: [SR-B.3-3]
 *> source-format: free
 *> portable: unverified
 *>---
