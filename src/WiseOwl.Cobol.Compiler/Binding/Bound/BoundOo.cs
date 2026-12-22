@@ -142,7 +142,7 @@ public sealed record BoundInvokeArg(
     /// </remarks>
     public BoundExpr? ContentExpr { get; init; }
 
-    /// <summary>True when <see cref="ContentExpr"/> is a sole FUNCTION-IDENTIFIER's value rather than an arithmetic expression
+    /// <summary>True when <see cref="ContentExpr"/> is a sole FUNCTION-IDENTIFIER's or counter register's value rather than an arithmetic expression
     /// (<see cref="BoundComputedOperand.FunctionValue"/>): a MOVE sender (§2023:14.9.25.4 GR1) that crosses into a plain-group formal
     /// as the digits GR4's move stores.</summary>
     public bool ContentFunctionValue { get; init; }

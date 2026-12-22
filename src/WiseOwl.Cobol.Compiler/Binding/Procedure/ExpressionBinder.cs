@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
@@ -284,8 +285,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The operand a non-numeric literal reads as WITHOUT reporting anything: the diagnostic-free twin of
     /// <see cref="NonNumericLiteralOperand"/> for a reader that only needs the value of an alphanumeric or national literal -- the
     /// callee name of a statement-funnel question that is not the literal's reporting site. A concatenation expression is the pure fold
-    /// (<see cref="ConcatFolder.Peek"/>); every other form is null, which is what a figurative constant, a boolean literal and NULL
-    /// are to such a reader (none names a program).</summary>
+    /// (<see cref="ConcatFolder.Peek"/>), and a figurative constant is the operand it always is; a boolean literal and NULL are null,
+    /// which is what they are to such a reader (neither names a program).</summary>
     internal BoundOperand? PeekNonNumericLiteralOperand(Core.NonNumericLiteralContext? nn)
     {
         if (nn is null) return null;
@@ -293,6 +294,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         {
             return ConcatFolder.StringLiteral(ConcatFolder.Peek(ce, ctx.Data.LiteralEnv), ctx.Edition);
         }
+        if (nn.figurativeConstant() is { } fig) return FigurativeOperand(fig, report: null);
         return QuotedLiteral.In(nn) is { Class: not LiteralClass.Boolean } literal ? QuotedLiteralOperand(literal, ctx.Edition) : null;
     }
 
@@ -391,6 +393,22 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// </remarks>
     public BoundOperand FigurativeOperand(Core.FigurativeConstantContext fig)
     {
+        if (FigurativeOperand(fig, ctx.Edition) is { } known) return known;
+        if (fig.cobolWord() is { } symWord)
+        {
+            ctx.Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"ALL {symWord.GetText()}: the word names "
+                + "no constant-name (" + ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ") and no symbolic-character — symbolic-character-1 shall be specified in "
+                + "the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph (ISO §2023:8.3.3.6.3 SR4)");
+            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"ALL {symWord.GetText()}");
+        }
+        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
+    }
+
+    /// <summary>The operand of <paramref name="fig"/>, or null when it is no figurative constant this element knows (<c>ALL</c> of a word that
+    /// is neither a constant-name nor a symbolic-character). Literal-1's own rules are reported to <paramref name="report"/>, or not at all
+    /// for a reader that is not the constant's reporting site (<see cref="PeekNonNumericLiteralOperand"/>).</summary>
+    private BoundOperand? FigurativeOperand(Core.FigurativeConstantContext fig, EditionContext? report)
+    {
         // ⛔ ONE ARM FOR EVERY LITERAL-1 KIND: §2023:8.3.3.6.3 SR2 admits an alphanumeric (plain or
         // hexadecimal), boolean or national literal-1, and the category rides on the literal's class through
         // ConcatFolder.AllLiteral. Two arms of four were written here: `ALL B"1"` (the grammar HAD the token) parsed and
@@ -398,7 +416,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // records it — and `ALL N"…"` had no grammar arm at all. Literal-1 in every written shape — a quoted literal,
         // a §2023:8.8.3 concatenation expression, a constant-name — folds through the ONE reader, which
         // reports §2023:8.3.3.6.3 SR2 and the concatenation's §2023:8.8.3.2 rules.
-        if (ConcatFolder.FoldAllLiteral(fig, ctx.Data.LiteralEnv, ctx.Edition) is { } literal1)
+        if (ConcatFolder.FoldAllLiteral(fig, ctx.Data.LiteralEnv, report) is { } literal1)
             return ConcatFolder.AllLiteral(literal1, ctx.Edition);
         // Format 7 — ALL symbolic-character-1 (§2023:8.3.3.6.2; §2023:12.3.7.4 GR11): the one-character
         // figurative the SYMBOLIC CHARACTERS clause defined, as the ALL literal of that character (§2023:8.3.3.6.4
@@ -409,17 +427,14 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 return SymbolicOperand(sym) is BoundAllLiteral al7
                     ? al7 with { BeginsWithAll = true }   // the EXPLICIT ALL form — the word is written
                     : SymbolicOperand(sym);
-            ctx.Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"ALL {symWord.GetText()}: the word names "
-                + "no constant-name (" + ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ") and no symbolic-character — symbolic-character-1 shall be specified in "
-                + "the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph (ISO §2023:8.3.3.6.3 SR4)");
-            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"ALL {symWord.GetText()}");
+            return null;
         }
         if (fig.zeroWord() is not null) return FigurativeOperand('Z');
         if (fig.spaceWord() is not null) return FigurativeOperand('S');
         if (fig.highValueWord() is not null) return FigurativeOperand('H');
         if (fig.lowValueWord() is not null) return FigurativeOperand('L');
         if (fig.quoteWord() is not null) return FigurativeOperand('Q');
-        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
+        return null;
     }
 
     /// <summary>⛔ THE ONE PRODUCER OF A WRITTEN FIGURATIVE CONSTANT: the operand of <paramref name="kind"/>, with
@@ -472,15 +487,24 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         return ClassifyBareReference(dref) switch
         {
             BareDataReference.KeywordOmittedFunction k => IntrinsicBinder.OperandOf(k.Function, functionValue: true),
-            BareDataReference.LinageCounter { File: { } lcf } => new BoundComputedOperand(new BoundLinageCounterRef(lcf)),
+            BareDataReference.LinageCounter { File: { } lcf } => new BoundComputedOperand(new BoundLinageCounterRef(lcf)) { CounterRegisterValue = true },
             BareDataReference.LinageCounter l => BoundFailure.Refused<BoundOperandError>(ctx.Edition, l.Refusal),
             // A register read inside the computed wrapper; a BoundExprError there stays loud (§1.4).
-            BareDataReference.ReportRegister rr => new BoundComputedOperand(rr.Value),
+            BareDataReference.ReportRegister rr => new BoundComputedOperand(rr.Value) { CounterRegisterValue = AlgebraicRanges.IsCounterRegister(rr.Value) },
             BareDataReference.IndexName ix => new BoundComputedOperand(new BoundIndexRef(ix.Field)),
             BareDataReference.LiteralAlias a => AliasOperand(a.Alias),
             BareDataReference.Resolved { Resolution: var r } => r.Place is { } p ? new BoundFieldOperand(p) : r.OperandError(ctx.Edition),
         };
     }
+
+    /// <summary>The operand of a SENDING reference to a counter register (LINE-COUNTER, PAGE-COUNTER, LINAGE-COUNTER), or null when
+    /// <paramref name="dref"/> references none. Each is a "temporary unsigned integer data item" (§2023:8.4.3.15.4 GR1,
+    /// §2023:8.4.3.14.4 GR1) that no program storage holds and no data description entry describes, so what a sending position reads is
+    /// the register's value: an argument position that takes the operand's storage when there is some (CALL, INVOKE) asks this first.
+    /// The place <see cref="ResolveReceiving(Core.DataReferenceContext)"/> builds for PAGE-COUNTER is a receiver's; its carrier is the runtime's own and no
+    /// description of the register a conformance rule may read.</summary>
+    internal BoundOperand? SendingRegisterOperand(Core.DataReferenceContext dref) =>
+        dref.Register() is SpecialRegister.None ? null : FieldOperand(dref);
 
     /// <summary>⛔ THE ONE CLASSIFIER OF A BARE DATA REFERENCE: the special forms a <c>dataReference</c> may
     /// denote, asked in this one precedence, else the resolved place. <see cref="FieldOperand"/> and <see cref="RefExpr"/>
@@ -914,8 +938,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// whether a null was reported or unbuilt, or reporting an "unresolvable" error of its own on top.</para>
     /// <para>⛔ A REPORT'S PAGE-COUNTER RESOLVES HERE AS IT DOES ON THE RECEIVING SIDE (the sending twin
     /// of the receiving side). §2023:8.4.3.15.3 SR1 admits it "in any context where an integer data item may appear", and the ordinary
-    /// resolver builds no place for a special register, so a position that needs the SENDING operand's Place — an
-    /// INVOKE argument passed BY CONTENT, which §2023:14.9.23.4 GR6a.2 makes of a keyword-less PAGE-COUNTER — was
+    /// resolver builds no place for a special register, so a position that needs the SENDING operand's Place was
     /// deferred as "a special register in a position that does not yet read it". The place is the one
     /// <see cref="ResolveReceiving"/> builds, through the ONE counter-to-report resolution (a null there has already
     /// reported the qualification rule, so it is a refusal, never a deferral).</para>

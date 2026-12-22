@@ -1003,6 +1003,9 @@ public static class DiagnosticCatalog
         "COBOL1677", "call-operand-section", DiagnosticSeverity.Error,
         "A CALL operand shall reference a data item defined in the file, working-storage, local-storage, or "
         + "linkage section — ISO §2023:14.9.4.3 syntax rule 3 for an argument, rule 7 for the RETURNING item. A "
+        + "function-identifier, an inline method invocation, SELF, EXCEPTION-OBJECT and a report or LINAGE counter reference no such "
+        + "item, BY CONTENT or BY REFERENCE, in a CALL that names no program prototype (rule 3 has no BY phrase as its condition); "
+        + "the program-prototype CALL passes their value BY CONTENT. A "
         + "SCREEN SECTION entry is not such an item (and the SCREEN SECTION is an unsupported optional "
         + "facility — COBOL1560). At COBOL-85 the rule is §1985:X.5.2.3 SR3 (File, Working-Storage, "
         + "Communication or Linkage Section), which refuses the DEBUG-ITEM register's subordinates alike.",
@@ -1015,6 +1018,14 @@ public static class DiagnosticCatalog
         + "Object data is shared state; only BY CONTENT or BY VALUE may carry it out of a method's CALL.",
         "ISO §2023:14.9.4.3 SR3",
         No1985Rule: No1985Oo);
+    public static readonly DiagnosticDescriptor CallContentPhraseOmitted = new(
+        "COBOL9511", "call-content-phrase-omitted", DiagnosticSeverity.Error,
+        "ISO §2023:14.9.4.3 syntax rule 20 (the program-prototype CALL): \"BY CONTENT shall not be omitted when identifier-4 is an "
+        + "identifier that is permitted as a receiving operand, except that BY CONTENT may be omitted when identifier-4 is an object "
+        + "property.\" PAGE-COUNTER, a sum counter, and the working-storage and file data of a factory or an instance object may receive "
+        + "a value but cannot be passed BY REFERENCE, so the statement has to say BY CONTENT.",
+        "ISO §2023:14.9.4.3 SR20",
+        No1985Rule: "The program-prototype CALL, and BY CONTENT assumed for an argument without a phrase, are not in ANSI X3.23-1985, whose CALL passes an argument BY REFERENCE until BY CONTENT is written, so the 1985 text has no rule of the omitted phrase.");
     public static readonly DiagnosticDescriptor CallByReferenceOperandKind = new(
         "COBOL1679", "call-by-reference-operand-kind", DiagnosticSeverity.Error,
         "ISO §2023:14.9.4.3 syntax rule 10 (Format 1): \"If the BY REFERENCE phrase is specified or implied for "
@@ -1045,8 +1056,8 @@ public static class DiagnosticCatalog
         "COBOL7736", "call-program-name-literal", DiagnosticSeverity.Error,
         "The literal that names the program of a CALL or CANCEL statement is not a literal that can name one. ISO §2023:14.9.4.3 "
         + "SR2 and §2023:14.9.5.3 SR2: literal-1 \"shall be an alphanumeric or national literal\" whose length is not zero; "
-        + "COBOL-85 asks a nonnumeric literal (§1985:X.5.2.3 SR1, §1985:X.5.3.3 SR1). A numeric, boolean or figurative "
-        + "literal, or a zero-length one, names no program.",
+        + "COBOL-85 asks a nonnumeric literal (§1985:X.5.2.3 SR1, §1985:X.5.3.3 SR1). A numeric or boolean literal, "
+        + "or a zero-length one, names no program.",
         "ISO §2023:14.9.4.3 SR2 / §2023:14.9.5.3 SR2",
         Rule1985: "§1985:X.5.2.3 SR1 / §1985:X.5.3.3 SR1");
     public static readonly DiagnosticDescriptor CallAsNestedContext = new(

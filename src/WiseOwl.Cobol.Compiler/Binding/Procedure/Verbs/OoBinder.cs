@@ -608,6 +608,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         if (dref is not null)
         {
+            if (!explicitReference && host.Expr.SendingRegisterOperand(dref) is { } register)   // GR6 a)2: the counter's value
+                return register is not BoundOperandError;
             bool byReference = explicitReference
                 || (!arg.ByContentWritten && !arg.ByValueWritten && host.Params.MeetsByReferenceRules(dref));
             Place? place = byReference ? host.Expr.ResolveReceiving(dref) : host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition);
@@ -1532,6 +1534,17 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // then the right verdict. A symbolic-character is literal-2 the same way — a figurative constant (§2023:12.3.7.4
         // GR11 a)), which "may be used whenever 'literal' appears in a format" (§2023:8.3.3.6.3 SR1) — and both are asked of
         // the ONE alias resolution (the symbolic-character does not fall to the sending resolver, which would answer "not defined").
+        // A COUNTER REGISTER is identifier-5: §2023:8.4.3.15.3 SR1 lets PAGE-COUNTER and LINE-COUNTER stand "in any context where an integer
+        // data item may appear", no section defines one, so SR9 is not met and GR6 a)2 assumes BY CONTENT, and no program storage holds
+        // it, so its VALUE crosses (the expression arm below). An explicit BY REFERENCE is SR9's to refuse.
+        BoundComputedOperand? registerValue = null;
+        if (dref is not null && !explicitReference && host.Expr.SendingRegisterOperand(dref) is { } register)
+        {
+            if (register is not BoundComputedOperand counter) return null;   // reported there
+            registerValue = counter;
+            dref = null;
+            arithCtx = null;
+        }
         BoundOperand? literal2 = null;
         string? constantName = null;
         if (dref is not null && !explicitReference && host.Expr.LiteralAliasOf(dref) is { } alias)
@@ -1751,21 +1764,23 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // A SOLE reference / numeric literal / inline invocation was taken above. A parenthesized expression the boolean
         // node held (Grouped) has no sole shape at all: `(3)` and `(FUNCTION F(X))` are arithmetic-expression-1, as they
         // are when no later B-operator steers them into that node (§2023:14.9.23.4 GR4, §2023:8.8.1.1).
-        if ((arithCtx ?? groupedCtx) is { } ax && (explicitContent || impliedContent))
+        if (registerValue is not null || ((arithCtx ?? groupedCtx) is not null && (explicitContent || impliedContent)))
         {
-            var expr = host.Expr.BindExpr(ax);
+            var written = arithCtx ?? groupedCtx ?? (Antlr4.Runtime.ParserRuleContext)soleRef!;
+            var expr = registerValue?.Expr ?? host.Expr.BindExpr((arithCtx ?? groupedCtx)!);
             // A SOLE function-identifier is a MOVE sender, not an arithmetic expression: whatever tree the
             // binder lowered it to, the description and the emitter's group arm must read it as the function value it is.
-            bool functionValue = arithCtx is not null && (keywordOmitted is not null || SoleOperand.FunctionCall(arithCtx) is not null);
-            var exprVerdict = ContentArgumentVerdict(oof, LiteralArg(new BoundComputedOperand(expr) { FunctionValue = functionValue }));
+            // A counter register is a data item's value, sent the same way.
+            bool functionValue = registerValue is not null || (arithCtx is not null && (keywordOmitted is not null || SoleOperand.FunctionCall(arithCtx) is not null));
+            var exprVerdict = ContentArgumentVerdict(oof, LiteralArg(registerValue ?? new BoundComputedOperand(expr) { FunctionValue = functionValue }));
             if (exprVerdict.Refusal is { } aErr)
             {
-                Err($"BY CONTENT arithmetic-expression argument '{(arg.Bool is { } argBool ? WrittenSource.Of(argBool) : WrittenSource.Of(ax))}' for formal "
+                Err($"BY CONTENT arithmetic-expression argument '{(arg.Bool is { } argBool ? WrittenSource.Of(argBool) : WrittenSource.Of(written))}' for formal "
                     + $"'{formal.DisplayName}': {aErr}");
                 return null;
             }
             return Located(new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                { ContentExpr = expr, ContentFunctionValue = functionValue }, exprVerdict, WrittenSource.Of(ax));
+                { ContentExpr = expr, ContentFunctionValue = functionValue }, exprVerdict, WrittenSource.Of(written));
         }
 
         // ── literal-2 (ISO §2023:14.9.23.2) — BY CONTENT, because a literal never meets SR9 (§2023:14.9.23.4 GR6a.2) ──
@@ -2349,7 +2364,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The VALUE of literal-1, the method name — for the INVOKE statement (§2023:14.9.23.3 SR2: "Literal-1 shall
     /// be of class alphanumeric or national and shall not be a zero-length literal") and for every segment of the
     /// inline form, whose literal-1 §2023:8.4.3.4.3 SR3 holds to the same rule. Null when the literal is of neither class
-    /// (a boolean literal or concatenation, a figurative constant), so the caller reports it under its own code.
+    /// (a boolean literal or concatenation, <c>ALL</c> of a boolean literal), so the caller reports it under its own code. A
+    /// figurative constant is a literal of class alphanumeric or national here (§2023:8.3.3.6.3 SR1, §2023:8.3.3.6.4 GR1) and names
+    /// the method its characters spell (<see cref="LiteralCharacters"/>).
     /// <para>ONE decoder, the literal codec's: an alphanumeric, national, hexadecimal-alphanumeric or
     /// hexadecimal-national token decodes through <see cref="CobolLiteral.Decode"/>, so <c>NX"0047…"</c> has one
     /// national character per four-digit group (§2023:8.3.3.5.4 GR4) exactly as it does in a MOVE or a DISPLAY — a private
@@ -2366,13 +2383,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         OoMethodNameValueOf(lit, probe) is { } value ? CobolNames.EditionSpelling(value, ctx.Edition.Edition.Year) : null;
 
     /// <summary>The method-name a literal-alias word spells where literal-1 stands (ISO §2023:13.10.3 SR2; §2023:13.10.4 GR1 —
-    /// "as if literal-1 … were written"): an alphanumeric or national constant-name's value, written in
+    /// "as if literal-1 … were written"): an alphanumeric or national constant-name's value, or the character of a symbolic-character
+    /// (a figurative constant, §2023:12.3.7.4 GR11a), written in
     /// the edition's spelling exactly as <see cref="OoMethodNameOf(Core.LiteralContext?, bool)"/> writes a written literal.
-    /// Null for any other alias — a numeric or boolean constant, or a symbolic-character, which is a figurative
-    /// constant (§2023:12.3.7.4 GR11a) — none of them a literal "of class alphanumeric or national" (§2023:14.9.23.3 SR2).</summary>
+    /// Null for a numeric or boolean constant, no literal "of class alphanumeric or national" (§2023:14.9.23.3 SR2).</summary>
     private string? OoMethodNameOf(ExpressionBinder.LiteralAlias alias) =>
-        alias.Constant is { Category: PicCategory.Alphanumeric or PicCategory.National } k
-            ? CobolNames.EditionSpelling(k.Text, ctx.Edition.Edition.Year) : null;
+        LiteralCharacters.OfCharacterClass(host.Expr.AliasOperand(alias)) is { } name
+            ? CobolNames.EditionSpelling(name, ctx.Edition.Edition.Year) : null;
 
     /// <summary>The literal's decoded value, before <see cref="OoMethodNameOf"/> writes it in the edition's spelling.</summary>
     private string? OoMethodNameValueOf(Core.LiteralContext? lit, bool probe)
@@ -2382,6 +2399,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return ConcatFolder.ClassOf(concat, ctx.Data.LiteralEnv) is PicCategory.Boolean ? null
                 : probe ? ConcatFolder.Peek(concat, ctx.Data.LiteralEnv).Value
                 : ConcatFolder.Fold(concat, ctx.Edition, ctx.Data.LiteralEnv).Value;
+        if (nn.figurativeConstant() is { } figurative)
+            return LiteralCharacters.OfCharacterClass(
+                probe ? host.Expr.PeekNonNumericLiteralOperand(nn) : host.Expr.FigurativeOperand(figurative));
         return QuotedLiteral.In(nn) is { Class: not LiteralClass.Boolean } literal ? literal.Value : null;
     }
 

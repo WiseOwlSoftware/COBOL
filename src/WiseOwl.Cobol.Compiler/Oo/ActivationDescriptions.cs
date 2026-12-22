@@ -328,7 +328,8 @@ public static class ActivationDescriptions
     /// a figurative constant or an ALL literal an alphanumeric value of any category, ZERO also a numeric COMPUTE sender
     /// (§2023:8.8.1.1), and the §2023:14.9.25.3 SR5 / SR6 / SR7 senders read apart (SPACE; ZERO; an ALL literal of boolean
     /// characters); a
-    /// intrinsic function its §2023:15.2 type's row, a numeric one a value a MOVE sends whose digits a plain-group formal takes;
+    /// intrinsic function its §2023:15.2 type's row, a numeric one a value a MOVE sends whose digits a plain-group formal takes; a
+    /// counter register the integer row, sent the same way;
     /// an arithmetic expression a numeric value with no character image, which is no MOVE sender, of the
     /// noninteger row (it carries no compile-time integer guarantee); NULL a SET sender only. Null for a
     /// shape none of these names.</summary>
@@ -352,6 +353,10 @@ public static class ActivationDescriptions
         // (IntrinsicBinder.VariableLengthGroupSum): BoundComputedOperand.FunctionValue says it is no arithmetic expression.
         BoundComputedOperand { IsNumericFunctionValue: true } function =>
             Value(ActivationShape.Literal, ActivationCategory.Numeric, MoveTable16.SenderPosition(function).Heading),
+        // LINE-COUNTER, PAGE-COUNTER and LINAGE-COUNTER are identifiers that reference a "temporary unsigned integer data item"
+        // (§2023:8.4.3.15.4 GR1, §2023:8.4.3.14.4 GR1): a MOVE sender of the integer row, never the arithmetic expression `(LINE-COUNTER)` is.
+        BoundComputedOperand { CounterRegisterValue: true } register =>
+            Value(ActivationShape.Literal, ActivationCategory.Numeric, MoveTable16.SenderPosition(register).Heading),
         BoundComputedOperand => Value(ActivationShape.Expression, ActivationCategory.Numeric, Table16Category.NumericNoninteger),
         _ => null,
     };

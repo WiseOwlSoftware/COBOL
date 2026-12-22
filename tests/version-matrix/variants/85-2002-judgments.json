@@ -17182,6 +17182,24 @@
     "reached": false,
     "why": "No PAGE width is written and the one COLUMN is column 1 with a one-character item, far inside 2002's default width of 999."
    }
+  },
+  "pb7982_call_cancel_figurative_program_name": {
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "The ALL literals name a program in CALL and CANCEL; none is associated with a numeric or numeric-edited item."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "The ALL literals name a program in CALL and CANCEL; none is associated with a numeric or numeric-edited item."
+   },
+   "VCR-7.28": {
+    "reached": false,
+    "why": "ALL is written with a literal only, and SPACE without ALL names a program; no ALL figurative stands where only a numeric literal is allowed."
+   },
+   "VCR-7.66": {
+    "reached": false,
+    "why": "CANCEL ALL \"PB7982B\" follows two calls of PB7982B that returned by EXIT PROGRAM, so PB7982B is not active."
+   }
   }
  }
 }
