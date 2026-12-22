@@ -188,8 +188,10 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 using var dynamicSubjectAt = binder.Edition.At(dynSubject);   // the REDEFINES entry as written; this pass runs post-build
                 binder.Edition.Error(DiagnosticCatalog.RedefinesSubjectIsDynamicTable, $"REDEFINES entry '{dynSubject.DisplayNameOrMember}' is "
                     + "itself a dynamic-capacity table: its capacity \"may vary during execution\" (ISO "
-                    + "§2023:8.5.1.9.1), so it has no fixed area for the storage association §2023:13.18.44.4 GR1 requires; "
-                    + "it shall not be the subject of a REDEFINES");
+                    + binder.Edition.Edition.CiteFrom2014("§2014:8.5.1.6.3", "§2023:8.5.1.9.1")
+                    + "), so it has no fixed area for the storage association "
+                    + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.3 GR1", "§2023:13.18.44.4 GR1")
+                    + " requires; it shall not be the subject of a REDEFINES");
                 binder.Edition.NoteEntryRefusalReported(dynSubject);
                 tier = RedefinesTier.Rejected;
                 reject ??= "REDEFINES subject is a dynamic-capacity table (§2023:13.18.44.4 GR1 / §2023:8.5.1.9.1)";
