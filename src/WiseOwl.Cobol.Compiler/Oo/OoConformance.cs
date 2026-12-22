@@ -45,13 +45,13 @@ public static class OoConformance
             }
     }
 
-    /// <summary>⛔ THE RULES OF A CLASS WITH SEVERAL SUPERCLASSES, asked of each half (§2023:11.4) of every class
-    /// whose INHERITS clause names more than one class, once every formal has resolved. For each method-name, the methods it
+    /// <summary>⛔ THE RULES OF A CLASS THAT INHERITS SEVERAL METHODS OF ONE NAME, asked of each half (§2023:11.4) of every class
+    /// with an INHERITS clause, once every formal has resolved. For each method-name, the methods it
     /// is inherited as are the DISTINCT methods each superclass resolves it to (§2023:9.3.6 over that superclass's lineage):
     /// one method reached through two intermediate superclasses (a diamond) is one method.
     /// <list type="bullet">
     /// <item>§2023:11.3.3 SR6: "If two or more different methods with the same name are inherited, none of them may be specified
-    /// with the FINAL clause."</item>
+    /// with the FINAL clause." One superclass brings two where it declared a method of another method resolution signature than one it inherits.</item>
     /// <item>§2002:11.2.2 SR7: when no one of them conforms to all the others (the §2023:9.3.8.2.3 rule set,
     /// <see cref="MethodConformanceMismatches"/>), "a method with the same method-name shall be declared in this class". 2014
     /// and 2023 dropped the syntax rule and keep its ground, §2023:9.3.9: "The interface of a subclass shall always conform to
@@ -63,7 +63,7 @@ public static class OoConformance
     {
         foreach (var cls in table.ClassDefinitions)
         {
-            if (cls.Superclasses.Count < 2) continue;
+            if (cls.Superclasses.Count == 0) continue;
             foreach (bool factory in new[] { false, true })
             {
                 var keys = cls.Lineage().Skip(1).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey).Distinct();
@@ -71,18 +71,21 @@ public static class OoConformance
                 {
                     var inherited = cls.Superclasses.Select(s => MethodRoster.Of(s, factory).Find(key)).OfType<OoMethodSymbol>()
                         .Distinct(ReferenceEqualityComparer.Instance).Cast<OoMethodSymbol>().ToList();
-                    if (inherited.Count < 2) continue;
+                    // SR6 asks every method the class inherits: a superclass has a second one of the name where it declared one of another method resolution signature.
+                    var different = cls.Superclasses.SelectMany(s => MethodRoster.Of(s, factory).Candidates(key)).Distinct(ReferenceEqualityComparer.Instance).Cast<OoMethodSymbol>().ToList();
+                    if (different.Count < 2) continue;
                     var own = MethodRoster.Of(cls, factory).FindOwn(key);
                     using var at = edition.At(own is not null ? sources.Of(own) : sources.Of(cls).classIdParagraph().className(1));
                     string kind = factory ? "factory method" : "method";
-                    string owners = string.Join(" and ", inherited.Select(m => $"'{m.Owner.DisplayName}'.'{m.DisplayName}'"));
-                    if (inherited.Any(m => m.IsFinal))
+                    static string Named(IEnumerable<OoMethodSymbol> methods) => string.Join(" and ", methods.Select(m => $"'{m.Owner.DisplayName}'.'{m.DisplayName}'"));
+                    string owners = Named(inherited);
+                    if (different.Any(m => m.IsFinal))
                         edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                            $"class '{cls.DisplayName}' inherits the different {kind}s {owners}, one of them FINAL; if two or more different "
+                            $"class '{cls.DisplayName}' inherits the different {kind}s {Named(different)}, one of them FINAL; if two or more different "
                             + "methods with the same name are inherited, none of them may be specified with the FINAL clause ("
                             + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2014: "§2014:11.3.2 SR6"))
                             + ")");
-                    if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption
+                    if (inherited.Count < 2 || !edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption
                     if (own is null)
                     {
                         if (!inherited.Any(one => inherited.All(other => ReferenceEquals(one, other)
