@@ -303,7 +303,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// <see cref="Run"/>: the shape is the entry's COMPOSED one, however it was acquired.</summary>
     private static bool ScreenBasedSubjectShape(DataBinder binder, DataItem item, string name)
     {
-        if (!item.IsBased || VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item) is not { } shape)
+        if (!item.IsBased || VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, binder.Edition.Edition) is not { } shape)
             return false;
         binder.Edition.Error(DiagnosticCatalog.BasedSubjectVariableLength, $"data item '{name}' is described with "
             + $"the BASED clause and is {shape}; the subject of a BASED entry shall not be a "

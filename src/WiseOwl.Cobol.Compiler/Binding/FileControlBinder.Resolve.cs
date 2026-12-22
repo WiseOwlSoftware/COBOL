@@ -224,7 +224,7 @@ public sealed partial class FileControlBinder
             : SubjectToBased(item)
                 ? "is subject to a BASED clause; data-name-1 shall not be subject to a BASED clause in its data "
                   + "description (ISO §2023:12.4.5.8.3 SR4)"
-            : VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item) is { } variableShape
+            : VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, Edition.Edition) is { } variableShape
                 ? $"is {variableShape}; data-name-1 shall not reference a dynamic-length elementary item or a "
                   + "variable-length group (ISO §2023:12.4.5.8.3 SR3)"
             : FileStatusShapeFault(item) is { } shape

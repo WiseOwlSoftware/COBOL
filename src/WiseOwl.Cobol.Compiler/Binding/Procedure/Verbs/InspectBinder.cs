@@ -391,8 +391,8 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         if (_identifier1IsBoolean && bound.Figurative && bound.Op is not BoundFigurative { Kind: 'Z' })
             return (BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                 $"INSPECT operand '{WrittenSource.Of(c)}' is a figurative constant other than ZERO, but identifier-1 is of "
-                + "class boolean, and only the figurative constant ZERO may be specified there (ISO §2023:14.9.22.3 SR3)",
-                $"INSPECT operand '{WrittenSource.Of(c)}' (ISO §2023:14.9.22.3 SR3)"), false);
+                + "class boolean, and only the figurative constant ZERO may be specified there (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + ")",
+                $"INSPECT operand '{WrittenSource.Of(c)}' (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + $")"), false);
         // SR4's operand record. A FIGURATIVE operand (and a bare symbolic character, which IS one)
         // takes identifier-1's class by SR3 — "When identifier-1 is of class national, the class of the figurative
         // constant is national; when identifier-1 is of class boolean, the figurative constant is of class
@@ -433,7 +433,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 $"INSPECT operand '{WrittenSource.Of(c)}' is a zero-length literal, which "
                 + ctx.Edition.Edition.Cite(
                     "a nonnumeric literal is not: it is 1 through 160 characters in length (§1985:IV.4.2.2.2.1)",
-                    "literal-1 through literal-5 shall not be (ISO §2023:14.9.22.3 SR3)",
+                    "literal-1 through literal-5 shall not be (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + ")",
                     y2002: "an alphanumeric literal is not: its length \"shall be greater than zero\" (ISO §2002:8.3.1.2.1.2 SR1)",
                     y2014: "literal-1 through literal-5 are refused by this compiler (§2014:14.9.21.2 SR3 prints no zero-length rule "
                         + "for them; the zero-length literal is §2014:8.3.1.2)"),
@@ -525,8 +525,8 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 return alias.IsNumeric
                     ? (BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                         $"INSPECT operand '{WrittenSource.Of(dref)}' is a numeric constant-name; each INSPECT literal shall be an "
-                        + "alphanumeric, boolean, or national literal (ISO §2023:14.9.22.3 SR3, §2023:13.10.3 SR2)",
-                        $"INSPECT operand '{WrittenSource.Of(dref)}' (ISO §2023:14.9.22.3 SR3)"), false)
+                        + "alphanumeric, boolean, or national literal (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + ", " + ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ")",
+                        $"INSPECT operand '{WrittenSource.Of(dref)}' (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:14.8.21.2 SR3", "§2023:14.9.22.3 SR3", y2014: "§2014:14.9.21.2 SR3") + $")"), false)
                     : alias.Constant is not null
                         ? (ScreenZeroLength(host.Expr.AliasOperand(alias), c), false)
                         : (host.Expr.AliasOperand(alias), true);
