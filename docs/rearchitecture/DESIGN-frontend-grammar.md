@@ -1310,7 +1310,9 @@ reference formats, and the only place source comments are recognized. Its model:
   after it continues the literal (§2023:6.3.5 SR2) — and keeps a logical line of its own after the joined one, NOTED to the
   per-compilation `ReferenceFormatDiagnostics` (docs/CONFORMANCE.md D-DEBUG: `Rewrite` also names the
   lines it keeps as source, `Frontend.Parse` hands their origins back to the diagnostics, and a noted line that is
-  source stands between the parts of a literal where only comment and blank lines may — COBOL3473);
+  source stands between the parts of a literal where only comment and blank lines may — COBOL3473). That is COBOL-85's
+  half: from COBOL-2002 on continuation is resolved before the mode can matter (§2002:6.4 p1, §2002:6.2.7 p3), so
+  `LogicalLineBuilder.PassOver` refuses the line itself, with or without the clause, and drops its text;
   `Parsing/DebuggingLineRewriter` (first in `GroupParse.LexAndParse`) keeps those tokens when the line's source unit, or a
   unit containing it (§2023:12.3.5.4 GR1), declares SOURCE-COMPUTER … WITH DEBUGGING MODE and moves them to the
   `ABSENT_DEBUG_LINE` channel otherwise, so the parser, `SeparatorRule` and `PictureSeparatorPeriodRule` never read an

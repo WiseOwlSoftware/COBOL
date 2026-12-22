@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.29.3-4",
+ "rule-digest": "b0b854336e04",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#OutOfLineInto",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-4; conformance:cases/14.9.30-READ/GR-14_9_30_4-4-varying-numeric-record; conformance:cases/14.9.30-READ/pb5386_read_into_subscript_after_read",
+ "notes": "§2002:14.8.29.3 GR4: READ INTO is the READ followed by the MOVE of the current record; the record is in both areas; an unsuccessful READ leaves identifier-1 unchanged; under RECORD IS VARYING the move is an alphanumeric group move; identifier-1 is identified after the read. The three cases show these and MATCH at --std 2002; the varying numeric-record case is the branch an earlier refuter overturned (now [678    ]). ReadEmitter emits the INTO move only on the success arm."
+}

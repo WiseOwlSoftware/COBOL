@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-T1.7",
+ "rule-digest": "dd4b65d062dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#SetLocaleBinder",
+ "test-ref": "conformance:cases/8.2@2002-Locales/2002-GR-8_2-T1_7-2",
+ "notes": "Compiler conforms: SetLocaleBinder maps LC_ALL to LocaleCategorySet.All. No existing 2002 case observes more than LC_COLLATE. Draft (new case id 2002-GR-8_2-T1_7-lcall, accept 2002, free format, .out beside it) observes LC_COLLATE, LC_TIME, LC_MONETARY and LC_CTYPE after SET LOCALE LC_ALL; run at --std 2002 on pin6: exit 0, MATCH. LC_MESSAGES and LC_NUMERIC are not used by COBOL (§2002:8.2 p13)."
+}

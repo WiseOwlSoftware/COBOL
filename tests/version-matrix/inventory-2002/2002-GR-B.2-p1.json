@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-B.2-p1",
+ "rule-digest": "40e1452d6bd4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-B.2-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-B.2-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces the B.2 list. It asks nothing of a program or compiler; each listed element is carried by its own item and body rule (§2002:B.2 p1)."
+}

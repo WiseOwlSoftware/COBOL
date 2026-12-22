@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.2.6.3-15",
+ "rule-digest": "f8cf4bbbc81a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/McsStore.cs#McsStore.Transmit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.ScreenSendAdvancing",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-A.2.6.3-15",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-A.2.6.3-15 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Every sub-rule a) to f) is under 'vertical positioning is applicable', including the PAGE fallback, and no WiseOwl device has it. A program writing ADVANCING reaches only the ignoring required by 2002-GR-A.2.6.3-12 (§2002:A.2.6.3 GR12)."
+}

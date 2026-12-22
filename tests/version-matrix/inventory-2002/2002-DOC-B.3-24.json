@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-24",
+ "rule-digest": "526bc053d239",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-24; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.Open; src/WiseOwl.Cobol.Runtime/IO/FileSharing.cs#FileSharing",
+ "test-ref": "conformance:cases/9.1.13.9-File-sharing-conflict-condition-with-unsuccessful/file_sharing",
+ "notes": "§2002:B.3 item 24; §2002:3.1.5 (claimed support is documented, absence specified). Claimed. Run at --std 2002, output matched: with SHARING WITH ALL OTHER clauses both OPEN I-O answer 00, and OPEN I-O SHARING WITH NO OTHER then answers 61 (EXCL=61); ignoring either the clause or the phrase would change these."
+}

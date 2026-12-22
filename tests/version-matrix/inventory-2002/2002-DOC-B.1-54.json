@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-54",
+ "rule-digest": "f96cf309d5d3",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-54; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Associate; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#ResolveHostPath",
+ "test-ref": "conformance:cases/12.4.5-File-control/pb746_assign_using_2002",
+ "notes": "§2002:12.3.4.3 GR4 (meaning of data-name-1's content). The case passes at --std 2002 and its two files are chosen by the content at each OPEN. A --std 2002 probe (USING content '  MyData  ' read back through the literal \"mydata.txt\") confirmed the documented trim and literal-1 mapping."
+}

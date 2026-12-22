@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.10.3-4",
+ "rule-digest": "ec57d2e08f8c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder.BindBlockContainsClause",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-13.16.10.3-4",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-13.16.10.3-4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. §2002:13.16.10.3 GR4 says what integer-1 and integer-2 state about the physical record: integer-2 alone its exact size, both its minimum and maximum. No statement returns a physical record size, OPEN does not validate it (§2002:14.8.26.3 GR8 leaves the validated attributes to the implementor), and no part of the runtime reads the integers. No program can therefore reach a state in which taking integer-2 as a maximum instead of an exact size makes a difference."
+}

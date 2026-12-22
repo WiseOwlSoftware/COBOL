@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-10.4-p1",
+ "rule-digest": "cce6eb067c64",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.CollectUnits",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-10.4-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-10.4-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence and its NOTE define the term source element and illustrate it with nested programs A, B and C (§2002:10.4 p1). A definition requires nothing by itself; the requirements are in the rules that use the term, and the separate data of each program is required by those rules."
+}

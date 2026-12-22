@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-2",
+ "rule-digest": "0a4c8d58faeb",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-2; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#MnemonicDevice; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+ "test-ref": "conformance:cases/14.9.1-ACCEPT/pb6074_accept_odo_group_current_extent",
+ "notes": "§2002:14.8.1.3 GR5: the implementor specifies the device used when FROM is not specified; ours is standard input. The case runs at --std 2002 with stdin fed and no FROM phrase, and displays the fed characters, so its output depends on the device."
+}

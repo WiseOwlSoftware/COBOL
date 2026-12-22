@@ -4381,8 +4381,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// ISO §2023:13.18.27.4 GR2 lets it name only the global names;</item>
     /// <item>the same operands, and the file's non-global record roots, of a file whose FD has no GLOBAL clause but one of whose records is a
     /// global name. The arm has no edition gate: the edition rule is <c>StatementValidation.ResolveRecordName</c>'s, which hands a contained
-    /// program the file of a global record under a non-GLOBAL FD only below 2002 (§1985:X.4.6.4 GR2; from 2002 §2023:14.9.51.3 SR21 refuses
-    /// the statement), so a later edition never reaches such a file and the list never needs the items;</item>
+    /// program the file of a global record under a non-GLOBAL entry for a RELEASE at every edition (an SD takes no GLOBAL clause), and for a
+    /// WRITE or REWRITE only below 2002 (§1985:X.4.6.4 GR2; from 2002 §2023:14.9.51.3 SR21 refuses the statement);</item>
     /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
     /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6b), and the items its conditions read
     /// (PRESENT WHEN, INVALID, a content-validation entry's WHEN phrase), which that statement evaluates (GR6c, GR6d), and the identifier-1 of its
@@ -4406,8 +4406,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 foreach (var item in file.ClauseOperandItems) Add(item);
             else if (file.Records.Any(r => r.IsGlobalName))
             {
-                // COBOL-85 only compiles a contained program's I-O statement on such a file (StatementValidation.ResolveRecordName: no
-                // §2023:14.9.51.3 SR21 below 2002, §1985:X.4.6.4 GR2): the file is the container's, reached through its GLOBAL record,
+                // A contained program's RELEASE reaches such a sort file at every edition, and its WRITE or REWRITE such a file at COBOL-85
+                // (StatementValidation.ResolveRecordName: no §2023:14.9.51.3 SR21 below 2002, §1985:X.4.6.4 GR2): the file is the container's, reached through its GLOBAL record,
                 // and the statement reads every item the file's clauses name and writes the record area, global or not.
                 foreach (var item in file.ClauseOperandItems) Add(item);
                 foreach (var record in file.Records) Add(record);

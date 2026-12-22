@@ -285,6 +285,11 @@
       "changedIn": 2014
     },
     {
+      "id": "move-to-boolean-content-unchecked",
+      "vcrRow": "7.148",
+      "changedIn": 2014
+    },
+    {
       "id": "native-arithmetic-comparison",
       "vcrRow": "7.115",
       "changedIn": 2002

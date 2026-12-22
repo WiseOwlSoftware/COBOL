@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-76",
+ "rule-digest": "bd21cae15892",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-76; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-T1_7-2; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_29-2",
+ "notes": "§2002:B.1 item 76 with DOC-A.1-99 and DOC-A.1-100, which name the EC-xxx-IMP conditions and say which the implementation sets: EC-I-O-IMP with I-O status 91. Both cases reach it at 2002."
+}

@@ -1586,23 +1586,34 @@ entries (`HasSignatures = false`). Why ON: §2023:8.4.6.7's "if the external rep
 separately compiled units reference each other. `CompilerDriver.Options.RepositoryUpdate`.
 
 ### 9.2 Check — `--repository-check on|off` (default `on`)
-Compares every outermost program/function definition and prototype, class and interface of the group by the ONE
-compare (`PrototypeSignatures.Same` over the decoded record — descriptions, modes, OPTIONAL, RETURNING; never names
-or intermediate grouping; `OoConformance`'s pair checks over rosters + base/implements identities) against (a) the
+Compares every outermost program/function definition and prototype, class and interface of the group
+(`Binding/RepositoryCheck.cs`) by the ONE signature compare (`PrototypeSignatures.FirstDifference` over the decoded record —
+descriptions, modes, OPTIONAL, RETURNING; never names or intermediate grouping) and the RAISING phrases (§2023:8.13 "the
+exceptions that may be raised by the runtime element"), for a class or an interface over each method of its roster beside its
+FINAL phrase, superclasses and interfaces (its record against the record the group would publish, decoded alike; the CLR names
+are not compared), against (a) the
 PREVIOUS BUILD OF THIS OUTPUT (the file callers were compiled against; one prefetched read before the rename) and (b)
 every entry in the search space that publishes the same `kind:name` as a prototype or a definition (a definition that
-differs from a published prototype, a prototype that differs from a published definition). A difference is **REPO-9,
+differs from a published prototype, a prototype that differs from a published definition), whether or not a specifier of the
+group names it: a group whose own prototype answers its specifiers asks the resolver nothing (`RepositoryIndexCache.Publishing`).
+A unit's DECIMAL-POINT IS COMMA and currency signs are compared where a parameter's description depends on them, never by
+themselves; a parameterized definition is compared through its expansions' keys (§10.5). The check runs over the finished bind; a
+group with an error compares the signatures of its programs and functions only, because no record is encoded over a tree the
+binder refused. It runs at every edition: 1985 has no repository, and a program compiled there is a legal callee of a later
+edition's prototype (§13), so its entry goes stale alike. A difference is **REPO-9,
 a warning** naming the entry and the first differing position ("callers compiled against that entry are checked at
 run time by §2023:14.9.4.4 GR3d when checking is enabled in both, and adopt the arguments positionally otherwise;
 recompile them"). An old-schema previous build is REPO-12 (informational) and skipped. Why a warning: a signature
 change is a normal event, this compile is the update, and §2023:10.6.2 SR2/SR3's "shall" is scoped to one compilation
-group. Cost: one header read per entry the resolver already opened, plus the previous output when it exists.
+group. Cost: one listing of the search space with one header read per assembly in it (§7.4's index; measured at 0.1 s for a
+directory of 1,000 assemblies), the records of the entries that publish a compared name, and the previous output when it exists.
 `CompilerDriver.Options.RepositoryCheck`. **Recorded inputs.** The previous build is the
 compilation's own output path, which the compilation then replaces, so its existence is no recorded probe; a finding
 against it (REPO-9 or REPO-12) marks `CompilationInputs.ReadsRepository`, and the compiled-program cache replays a
 stored result over an existing output only when that output is the stored one byte for byte, where a cold compile
 finds nothing to report. The default directory of §9.3 (the output directory) is not probed either: a missing one is
-an empty repository and nothing is read there before a question, which marks the record; a named `--repository`
+an empty repository. A specifier's question of it marks the record; the check's listing marks it only when an entry there
+publishes a compared name, so the cache replays a stored result only into a directory that holds no other repository entry. A named `--repository`
 directory and a `--reference` file are probed through the record (`IRepositoryInputs`, the binder's view of it).
 
 ### 9.3 Naming the repository
@@ -2182,7 +2193,7 @@ work edits the same member.
 
 | Edition | REPOSITORY paragraph | Resolution | Emission |
 |---|---|---|---|
-| 85 | every specifier kind is refused at recognition with COBOL0900 (the `repository-*-2002` rows) | never consulted; a Format-1 CALL is the boundary as always (§2023:14.8.2.3.2 rule 1, "the formal parameter shall be of the same length as the corresponding argument", is its run-time screen) | the host entry and the records ARE emitted (an 85 program is a legal callee of a 2023 prototype and of .NET); `Edition = 85` |
+| 85 | every specifier kind is refused at recognition with COBOL0900 (the `repository-*-2002` rows) | never consulted (`--repository-check` compares, §9.2); a Format-1 CALL is the boundary as always (§2023:14.8.2.3.2 rule 1, "the formal parameter shall be of the same length as the corresponding argument", is its run-time screen) | the host entry and the records ARE emitted (an 85 program is a legal callee of a 2023 prototype and of .NET); `Edition = 85` |
 | 2002 / 2014 / 2023 | all five kinds; EXPANDS | §8, §10.5 | all |
 No new gate; §17.1's 85 arm proves introduction gating fires before any REPO-* diagnostic.
 
@@ -2291,9 +2302,10 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
 
 ## 16. Performance and efficiency
 
-- **No REPOSITORY paragraph / group answers everything:** no listing, no file open; `--repository-check` reads the
-  previous output only when it exists and the entries the resolver already opened (a fresh output pays
-  nothing). Tested (§17.6). One exception: a FUNCTION specifier the group answers by externalized
+- **No REPOSITORY paragraph / group answers everything:** the resolver lists and opens nothing. `--repository-check` (on by
+  default) lists the search space once per compilation, whatever the number of units, reads the header of each assembly there
+  (cached per process) and the records of the entries that publish a compared name (§9.2); `--repository-check off` pays
+  nothing. Tested (§17.6). One exception for the resolver: a FUNCTION specifier the group answers by externalized
   name still asks the repository's WORD rows for D-R3 step 3 (§8.3: a different function carrying the word "in the
   compilation group or in the repository"), so a group with a FUNCTION specifier lists the search space once (the index
   of each file is cached per process).

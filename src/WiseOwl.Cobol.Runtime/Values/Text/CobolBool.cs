@@ -163,6 +163,20 @@ public static class CobolBool
         });
     }
 
+    /// <summary>The characters a COBOL-2002 MOVE sends to a boolean item, checked: "If the content of the sending operand would result
+    /// in a false value in a boolean class condition, the EC-DATA-INCOMPATIBLE exception condition is set to exist"
+    /// (§2002:14.8.24.3 GR4d; <c>DialectBehavior.MoveToBooleanContentUnchecked</c>). The boolean twin of
+    /// <see cref="CobolNum.FromAlphanumericSending"/>. A zero-length sender has no content to call invalid, as in <see cref="Sending"/>.</summary>
+    [GeneratedCodeCallable]
+    public static string MoveSending(string? v)
+    {
+        if (ExceptionState.DataIncompatibleChecking && CobolClass.HasNonBooleanPosition(v))
+            ExceptionState.DataIncompatibleError(
+                "the content of the sending operand of a MOVE to a boolean item is not boolean "
+                + "(ISO §2002:14.8.24.3 GR4 d) — it would result in a false value in a boolean class condition)");
+        return v ?? "";
+    }
+
     /// <summary>THE boolean-receiver store (ISO §2023:14.6.8.6): the sending characters converted to boolean positions
     /// (<see cref="FromCharacters"/>), then left-aligned with boolean-zero fill or right truncation, or right-aligned
     /// with zero fill on the left and left truncation under JUSTIFIED (§2023:13.18.32.4 GR1/GR2). Every store into a boolean

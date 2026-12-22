@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.1-p5",
+ "rule-digest": "f26895505ac1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Read",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_1-p5-2",
+ "notes": "The earlier no-observable verdict was upheld, but the sentence 'For each file connector there is one associated logical file ... even though there may be several logical files associated with one physical file' is observable: two connectors on one physical file each read from their own position. The cited case would pass with one shared position. Draft passes on the pinned build (F1=AAA, F1=BBB, F2=AAA); place it with its .out."
+}

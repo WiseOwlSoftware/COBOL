@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-23",
+ "rule-digest": "0234dea92dc2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Receive; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SendToTerminal",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-32",
+ "notes": "§2002:A.1.2.3 GR23: the input-output CD information is MCS-program communication and does not come from the terminal as part of the message. The case receives the terminal's message HELLO with TEXT LENGTH 0005 and BUF holding HELLO only, then SENDs with length 3 and the terminal receives ABC only: CD data mixed into either direction would change the output. MATCH at --std 2002."
+}

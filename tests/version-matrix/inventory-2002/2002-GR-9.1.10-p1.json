@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.10-p1",
+ "rule-digest": "8cfeb3408411",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.CloseReelUnit",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.10-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-9.1.10-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row introduces the current volume pointer as a device of the document's own specification and says which statements affect it. Both sentences inform: the effects of CLOSE, OPEN, READ and WRITE on volumes are required by those statements' own rules. §2002:9.1.10 p1."
+}

@@ -183,10 +183,6 @@ internal sealed class BinderDriver
         // each check is a top-level statement of Bind, after this call, and PrototypePointerTypeDriftTests pins that
         // execution order.
         CheckPrototypeSignaturePairs(units, session.Sources, session.Edition, session.Binders);   // §2023:10.6.2 SR2 / SR3
-        // ISO §2023:8.13's "flag differences in prototypes and definitions in the compilation group from the information in
-        // the external repository" (--repository-check, REPO-9 / REPO-12; DESIGN-external-repository §9.2) — after the
-        // pointer types exist, as every signature comparison is.
-        RepositoryCheck.Run(units, session);
         // §2023:11.6.3 SR5's presented prototype is a RESOLUTION fact: the IMPLEMENTS check, the class bodies'
         // INVOKE binding and StorageFormPass below read it, so it resolves here, after the pointer types exist and before them all;
         // the validation after it only reports what it could not choose.
@@ -341,6 +337,10 @@ internal sealed class BinderDriver
             && ctx.AllBinders().SelectMany(static d => d.ClauseResolutionForest()).FirstOrDefault(static i => i.Pic is { IsRecovery: true }) is { } unreported)
             edition.Error(DiagnosticCatalog.UnreportedRefusal, EditionContext.UnreportedRefusalMessage($"the data description of '{unreported.DisplayName}'"));
 
+        // ISO §2023:8.13's "flag differences in prototypes and definitions in the compilation group from the information in
+        // the external repository" (--repository-check, REPO-9 / REPO-12; DESIGN-external-repository §9.2) — over the finished
+        // bind, which holds every fact a record states (a program's RAISING phrase is its procedure binding's).
+        RepositoryCheck.Run(units, groupClasses, table, sources, session);
         // The group is bound: what it publishes for its parameterized definitions, and where each expansion lives (§2023:10.5).
         var expansions = ExpansionPlacementPass.Run(table, elements, sources, groupClasses, session.Binders, external, edition, compileInputs, publishAs);
         // What the module publishes (ISO §2023:8.13; DESIGN-external-repository §7.2, §9.1): the entry units always, and

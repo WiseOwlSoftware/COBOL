@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.19.3-8",
+ "rule-digest": "68ea630307e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#initializeStatement",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.19.3-8",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2002-GR-14.8.19.3-8 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. When identifier-1 occupies the same storage as identifier-2 the rule declares the result undefined, so no output can be required of any compiler. The citing case's operands do not overlap and witness other rules. Cite §2002:14.8.19.3 GR8."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12-2",
+ "rule-digest": "33cb59ef73e5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.12-2",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-9.1.12-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row applies when a condition specified by the implementor occurs on a successful statement. WiseOwl specifies none (2002-DOC-B.1-82, shared with DOC-A.1-106), and the closed set of status constants holds no '0' plus letter value, so the antecedent is never true. §2002:9.1.12 GR2."
+}

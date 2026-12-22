@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.2-p2",
+ "rule-digest": "ca3f953ce7c2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ProcedureTableBuilder.CollectNondeclaratives; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ProcedureTableBuilder.CollectDeclaratives",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14_2-p2",
+ "notes": "§2002:14.2 p2: sections between DECLARATIVES and END DECLARATIVES are the declarative portion, all others the nondeclarative portion. The case prints NONDECLARATIVE only; had D-SEC been classed nondeclarative it would run first and print DECLARATIVE. MATCH at --std 2002."
+}

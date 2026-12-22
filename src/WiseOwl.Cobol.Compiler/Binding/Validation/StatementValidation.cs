@@ -968,7 +968,9 @@ internal sealed class StatementValidation(DataBinder data)
     /// <param name="verb">WRITE | REWRITE | RELEASE.</param>
     /// <param name="rule">The caller's own syntax rule, quoted verbatim with its citation.</param>
     /// <param name="containedRule">The caller's own rule for a record-name "defined in a containing program and
-    /// … referenced in a contained program" (WRITE §2023:14.9.51.3 SR21, REWRITE §2023:14.9.35.3 SR3), quoted verbatim.</param>
+    /// … referenced in a contained program" (WRITE §2023:14.9.51.3 SR21, REWRITE §2023:14.9.35.3 SR3), quoted verbatim, or null for a
+    /// verb that has none: RELEASE, which is no input-output statement (<see cref="InputOutputStatementForms"/>), so §2023:13.18.27.3 SR3
+    /// does not reach it either and a GLOBAL record of a containing program's sort file is a record it may name.</param>
     /// <param name="file">The owning file when this returns true.</param>
     /// <returns>true when the reference IS a logical record of a file description entry visible here.</returns>
     /// <remarks>⛔ A RECORD CAN BE VISIBLE WHEN ITS FILE IS NOT. §2023:13.18.27.3 SR1b lets a
@@ -978,7 +980,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// contain a GLOBAL clause"). The record is found in <see cref="InheritedGlobals.ContainerLocalFiles"/> and refused BY
     /// THAT RULE, not by the "not a logical record of any file description entry" arm below, whose reason would be false
     /// and would become a silent acceptance the day that arm learns about global records.</remarks>
-    public bool ResolveRecordName(Core.DataReferenceContext recordReference, Place record, string verb, string rule, string containedRule,
+    public bool ResolveRecordName(Core.DataReferenceContext recordReference, Place record, string verb, string rule, string? containedRule,
                                   [NotNullWhen(true)] out FileModel? file)
     {
         file = null;
@@ -1012,7 +1014,7 @@ internal sealed class StatementValidation(DataBinder data)
             // referenced" by every contained program "without describing it again" (§1985:X.4.6.4 GR2), the record-name
             // statements ask only that record-name-1 be a logical record of the file, so the record
             // resolves to the containing program's file and its one connector.
-            if (data.Edition.DialectLevel < 2002) { file = Recorded(hiddenFile); return true; }
+            if (containedRule is null || data.Edition.DialectLevel < 2002) { file = Recorded(hiddenFile); return true; }
             data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
                 $"{verb} '{refText}' — '{refText}' is a logical record of '{hiddenFile.DisplayName}', which a containing "
                 + "program describes without the GLOBAL clause; the record's own GLOBAL clause (ISO §2023:13.18.27.3 SR1b) "

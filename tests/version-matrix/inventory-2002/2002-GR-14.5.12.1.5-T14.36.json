@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1.5-T14.36",
+ "rule-digest": "a48fca667cdf",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#TryGet",
+ "test-ref": "conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/pb1531-ec-imp-suffix-turn; conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/pb1531-ec-imp-suffix-raise; conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/pb1531-ec-imp-suffix-use",
+ "notes": "§2002:14.5.12.1.5 Table 14 row 36. DOC-A.1-99 (2002-DOC-B.1-76, optional item): no EC-IMP-suffix is provided, and writing one is refused COBOL0711; all three cases carry 2002 in refuse-at and were refused at --std 2002."
+}

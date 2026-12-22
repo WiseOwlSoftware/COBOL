@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-B.3-p2",
+ "rule-digest": "5ae96ad85bda",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CompilerDriver.cs#CompilerDriver",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-B.3-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-B.3-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. All three sentences introduce the B.3 list and explain its terms: what the list contains, that a processor-dependent element may relate to hardware or software, and how a device-specific term may be implemented (§2002:B.3 p2). None states a requirement; each listed element's requirement is in its own rule."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.4.2.1-p1",
+ "rule-digest": "67fcc61a953a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.4.2.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.4.2.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence defines the term identifier. The formats and the rules a written identifier must satisfy are in the 8.4.2 rows, and the need for a unique reference is carried by 2002-SR-8.4.1-p1 and the qualification rules; this row adds nothing a program could show (§2002:8.4.2.1 p1)."
+}

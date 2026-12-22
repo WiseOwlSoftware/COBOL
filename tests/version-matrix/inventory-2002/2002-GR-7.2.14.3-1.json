@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.14.3-1",
+ "rule-digest": "028c0430bdad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#LeapSecondDirectiveProcessor",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-7.2.14.3-1",
+ "notes": "CONFORMS on the indistinguishable-consequent derivation DRV-2002-GR-7.2.14.3-1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Without the directive, OFF is implied, and the only consequence of OFF is that no seconds value above 59 is reported, which is 2002-GR-7.2.14.3-3 (§2002:7.2.14.3 GR3). A program cannot tell an implied OFF from a written one. In this implementation the run-unit clock cannot hold second 60, so the existing case would also pass with a default of ON."
+}

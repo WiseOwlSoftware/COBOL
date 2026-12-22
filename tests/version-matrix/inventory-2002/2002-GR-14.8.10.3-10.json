@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.10.3-10",
+ "rule-digest": "17fdcc0c55d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ImplementorNames.cs#Build; src/WiseOwl.Cobol.Lowering/Verbs/DisplayNodes.cs#DisplayNodes.Build",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.10.3-10",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2002-GR-14.8.10.3-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule acts only on a hardware device to which vertical positioning is not applicable. The output device-names are CONSOLE, SYSOUT and SYSERR, which write lines to standard output or standard error (DOC-A.1-59), so vertical positioning applies to every one and the antecedent never holds. The positioning a program sees is GR8 and GR9. Checked §2002:14.8.10.3 GR10."
+}

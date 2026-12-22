@@ -1,6 +1,6 @@
 ---
 title: "COBOL3473"
-description: "A debugging line (indicator D or >>D) stands between the parts of a continued literal, and under WITH DEBUGGING MODE it is source, not a comment."
+description: "A debugging line (indicator D or >>D) stands between the parts of a continued literal."
 sidebar:
   order: 653
 ---
@@ -18,14 +18,16 @@ sidebar:
 - **Rule:** ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2)
 - **At `--std 85`:** [§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2)
 
-A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal, and under WITH DEBUGGING MODE it is source, not a comment. ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2): "Comment lines and blank lines may be interspersed among lines containing the parts of a literal" - a source line may not. Move the debugging line out of the literal, or remove WITH DEBUGGING MODE so that the line is a comment.
+A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal. ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2): "Comment lines and blank lines may be interspersed among lines containing the parts of a literal" - a debugging line may not: under WITH DEBUGGING MODE it is source, and from COBOL-2002 on the parts of a literal are joined before a debugging line without that clause has the characteristics of a comment line. Move the debugging line out of the literal.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-A debugging line, a line with `D` in the indicator area, stands between the lines that hold the parts of a continued
-literal, and the SOURCE-COMPUTER paragraph says WITH DEBUGGING MODE. Under that clause a debugging line is compiled as
+A debugging line, a line with `D` in the indicator area or with the floating indicator `>>D`, stands between the lines that
+hold the parts of a continued literal.
+
+At `--std 85` this is an error when the SOURCE-COMPUTER paragraph says WITH DEBUGGING MODE. Under that clause a debugging line is compiled as
 source ([§1985:VI.4.3.4 GR4](../../../standard/1985/section-vi-4/#vi-4-3-4-gr4): "all debugging lines are compiled as
 specified in this presentation of the Nucleus module"), and only comment lines and blank lines may come between a
 continued line and its continuation line. [§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2) makes the first
@@ -33,14 +35,19 @@ character of the continuation "the successor of the last nonblank character of t
 intervening comment lines or blank lines". [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) states it directly:
 "Comment lines and blank lines may be interspersed among lines containing the parts of a literal".
 
+From `--std 2002` it is an error with or without the clause. A debugging line without the clause "has the characteristics of
+a comment line" only "After all COPY and REPLACE statements have been processed"
+([§2002:6.2.7](../../../standard/2002/clause-6/#6-2-7)), and the parts of a literal are joined before that, in the logical
+conversion ([§2002:6.4](../../../standard/2002/clause-6/#6-4)).
+
 Debugging lines and the WITH DEBUGGING MODE clause are obsolete elements of COBOL-2002
 ([§2002:G.2](../../../standard/2002/annex-g/#g-2), item 2), and COBOL-2014 removed them, so at `--std 2002` a program
 that uses them also draws [COBOL0903](../cobol0903/), and from `--std 2014` [COBOL0902](../cobol0902/). In COBOL-85 they
 belong to the Nucleus and are not obsolete.
 
-To fix it, move the debugging line before the statement that holds the literal, or after it. Without WITH DEBUGGING
-MODE the debugging line is a comment line and the literal continues past it, so deleting the clause also removes the
-error. To leave the obsolete elements behind, replace the debugging line with a statement that tests a switch held in
+To fix it, move the debugging line before the statement that holds the literal, or after it. At `--std 85`, without WITH
+DEBUGGING MODE, the debugging line is a comment line and the literal continues past it, so deleting the clause also removes
+the error there. To leave the obsolete elements behind, replace the debugging line with a statement that tests a switch held in
 a data item.
 <!-- /hand:cause -->
 

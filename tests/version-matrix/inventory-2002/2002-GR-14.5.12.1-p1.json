@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.12.1-p1",
+ "rule-digest": "1d36253b9d30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#UseStatementBinder",
+ "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p5; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_4-L2_2; conformance:cases/14.8.45@2002-USE-STATEMENT/g2use01-eo-interface-in-repository",
+ "notes": "§2002:14.5.12.1 p1: exception-names, interface-names and class-names enable checking, specify the action and determine which declarative runs. The three cases (all MATCH at 2002) show TURN EC-SIZE enabling a USE declarative that reports the level-3 name, a class-name declarative run for a raised object, and an interface-name declarative run for a raised object. The initial cleared state is not observable, since p4 clears the indicators at the start of every statement."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.12-T1.6",
+ "rule-digest": "a4cdfc849872",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IoEcOfStatus",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-T1_6",
+ "notes": "§2002:9.1.12 Table 1: I-O status first digit 6 is EC-I-O-FILE-SHARING. A second connector's OPEN of a file open SHARING WITH NO OTHER gets status 61 (§2002:9.1.12.8 GR1a) and the USE procedure reads EC-I-O-FILE-SHARING."
+}

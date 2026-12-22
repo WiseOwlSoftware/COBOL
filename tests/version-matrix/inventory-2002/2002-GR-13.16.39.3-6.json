@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.39.3-6",
+ "rule-digest": "001281a16905",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.BindEntry",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-13.16.39.3-6",
+ "notes": "CONFORMS on the definitional derivation DRV-2002-GR-13.16.39.3-6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule says 'Condition-2 shall not reference' storage that a later DESTINATION clause writes, a restriction on the user's program. It is a general rule, so an implementation 'may, but is not required to, flag violations' (§2002:3.1.1), and a conforming program never makes such a reference. The evaluation time a legal program can observe is the business of the other PRESENT WHEN and VALIDATE rules."
+}

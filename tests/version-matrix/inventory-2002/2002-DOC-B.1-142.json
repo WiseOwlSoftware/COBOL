@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-142",
+ "rule-digest": "56fd0e401614",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-142; src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#IsSignCharacter; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsNumericZoned",
+ "test-ref": "conformance:cases/13.18.52-SIGN/pb803_sign_default_representation_85",
+ "notes": "§2002:13.16.50.3 GR5b: the implementor defines what constitutes valid signs. Run at --std 2002: with no SEPARATE phrase 12C and 12L are NUMERIC (+123, -123) and 12Z is not, the ibm set the register entry states; a different valid set changes those lines. ZonedSign is the one table the class test reads."
+}

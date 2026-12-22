@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-27",
+ "rule-digest": "35b8c1202e7b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-27; src/WiseOwl.Cobol.Runtime/Communication/MessageStore.cs#UnreadableDefinitions",
+ "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-27",
+ "notes": "91 conforms: the draft (the program writes a non-JSON mcs.json, then SENDs) displays 'SEND 91' on pin6 at 2002. No 2002 suite case found showing a 9x key; 92 and 93 need host faults and are covered only by runtime unit tests that compile no source (MessageControlTests, McsStoreCrashMatrixTests)."
+}

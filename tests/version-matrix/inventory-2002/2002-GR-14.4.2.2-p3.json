@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.4.2.2-p3",
+ "rule-digest": "c770c76f4f84",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.4.2.2-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-14.4.2.2-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence gives a second name, nested statement, to a contained statement (§2002:14.4.2.2). No compiler behaviour or program can make a choice of name false; how the scope of a contained statement ends is stated by the general rules of §2002:14.4.2.2."
+}

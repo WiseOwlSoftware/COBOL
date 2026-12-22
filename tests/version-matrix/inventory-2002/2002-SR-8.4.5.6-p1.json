@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.5.6-p1",
+ "rule-digest": "5e82ffa17820",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.FunctionPrototypesResolved; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.FunctionPrototypeNamed",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_6-p1; conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_function_word_in_repository",
+ "notes": "§2002:8.4.5.6 p1. In-group arm: 2002-SR-8_4_5_6-p1 (a later program names DOUBLER in REPOSITORY) prints 42 at 2002. External-repository arm: pb2103_function_word_in_repository compiles the function P2103WF AS \"P2103WG\" apart, then a later unit names the user-function-name P2103WF in REPOSITORY and prints W=0101; its two build steps were run at --std 2002 with the pinned build and match the .out."
+}

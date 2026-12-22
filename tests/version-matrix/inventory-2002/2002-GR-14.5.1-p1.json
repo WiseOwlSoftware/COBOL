@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.5.1-p1",
+ "rule-digest": "e26a97958646",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.Begin",
+ "test-ref": "conformance-test:RunUnitScopeHostTests.ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData",
+ "notes": "§2002:14.5.1 p1: a run unit is an independent entity that may be executed without communicating or being coordinated with any other run unit. The test compiles at 2002 and runs two run units in one process: the second inherits no switch setting and no factory data of the first (COUNT 1 in both). A compiler or runtime that leaked run-unit state would print COUNT 2 or the first unit's switch."
+}

@@ -129,6 +129,8 @@
     "argument": "argued, signed by the deciding session, with no refuter record", "signature": "claude: 2026-11-12", "refuter": "—"},
    {"key": "DRV-1985-GR-IV.3.1-88", "arm": "informative", "names": "describes the standard's rules: \"rules that define or clarify the order\"",
     "argument": "a <what> shorter than ten characters", "signature": "owner: 2026-09-03"},
+   {"key": "DRV-1985-GR-IV.3.1-90", "arm": "informative", "names": "describes the standard's kinds of rule: \"rules that define\"",
+    "argument": "a quotation of three words out of a longer text", "signature": "owner: 2026-09-03"},
    {"key": "DRV-1985-GR-IV.3.1-89", "arm": "informative", "names": "describes the standard's kinds of rule: \"rules that define or clarify the order\"",
     "argument": "a chained 1985 row's own derivation on the arm; refuted and upheld", "signature": "claude: 2026-11-12", "refuter": "adjudication/pb5373-1985/refute.jsonl"}
   ],
@@ -170,6 +172,7 @@
     "1985-GR-IV.4.3.7-86": "Items are aligned on natural boundaries because additional machine operations in the object program may be required to reach an item that is not.",
     "1985-GR-IV.3.1-87": "A syntax rule is one of the rules that define or clarify the order in which words are arranged.",
     "1985-GR-IV.3.1-88": "A syntax rule is one of the rules that define or clarify the order in which words are arranged.",
+    "1985-GR-IV.3.1-90": "A syntax rule is one of the rules that define or clarify the order in which words are arranged.",
     "1985-GR-IV.3.1-89": "A syntax rule is one of the rules that define or clarify the order in which words are arranged."
    }
   },
@@ -368,6 +371,8 @@
   {"name": "PB6012: a row that explains itself is refused", "row": {"rule-id": "1985-GR-IV.4.3.7-86", "section": "IV.4.3.7", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-IV.4.3.7-86"}, "state": "GAP", "refusals": ["explains-itself"]},
 
   {"name": "PB6012: a <what> shorter than ten characters is refused by its shape", "row": {"rule-id": "1985-GR-IV.3.1-88", "section": "IV.3.1", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-IV.3.1-88"}, "state": "GAP", "refusals": ["names-shape"]},
+
+  {"name": "PB6012: a quotation of under four words that is not the whole row is refused", "row": {"rule-id": "1985-GR-IV.3.1-90", "section": "IV.3.1", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-IV.3.1-90"}, "state": "GAP", "refusals": ["quote-too-short"]},
 
   {"name": "PB6012: a KEPT 1985 row whose chain is closed CLOSES on its own informative derivation", "edition": 1985, "row": {"rule-id": "1985-GR-IV.3.1-89", "section": "IV.3.1", "kind": "GR", "ordinal": 0, "subject": "fabricated", "next": {"kind": "KEPT", "to": ["GR-14.9.5.4-11"]}, "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-IV.3.1-89"}, "next-states": {"GR-14.9.5.4-11": {"state": "OK", "editions": "85,2002,2014,2023"}}, "state": "OK", "refusals": []}
  ]

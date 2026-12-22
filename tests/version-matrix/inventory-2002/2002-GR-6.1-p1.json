@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.1-p1",
+ "rule-digest": "2dcce88fff5c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter.NormalizeToFreeFormMapped",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-6.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-6.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row defines what an indicator is and says each is fixed or floating (§2002:6.1 p1). It fixes vocabulary and requires no behaviour of its own. What each indicator does is required by the 2002-GR-6.1.1 and 6.1.2 table rows."
+}

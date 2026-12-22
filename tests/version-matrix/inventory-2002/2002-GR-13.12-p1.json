@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.12-p1",
+ "rule-digest": "e418996d362d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13_12-p1; conformance:cases/13.7@2002-Report-section/2002-GR-13_7_5-p1",
+ "notes": "§2002:13.12 p1: the RD entry names a report and describes its general physical structure. The first case reaches the report through its RD name (INITIATE sets PAGE-COUNTER 1 and LINE-COUNTER 0); the second shows the RD's page description at work."
+}

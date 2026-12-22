@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-39",
+ "rule-digest": "11afb024b94e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-39; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine; src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#GetEnvironmentVariable",
+ "test-ref": "conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/g2df04_parameter_environment; unit:ConditionalCompilationDefineTests.Parameter_ThirtyOneDigitValue_IsNumericAtEveryEdition",
+ "notes": "§2002:7.2.9.3 GR4: the value is obtained from the operating environment by an implementor-defined method; ours is the compiler process's environment variable. g2df04 runs at 2002 (PATH defined, an absent name not defined); the unit theory has a 2002 row."
+}

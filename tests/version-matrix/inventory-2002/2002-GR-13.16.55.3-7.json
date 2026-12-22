@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-13.16.55.3-7",
+ "rule-digest": "e6482a3bdd53",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits",
+ "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-GR-13_16_55_3-7; conformance:cases/13.18.57-TYPE/pb1270_report_or_page_upper_limit; conformance:cases/13.18.57-TYPE/pb1298_control_heading_or_page; conformance:cases/13.18.57-TYPE/pb1270-detail-inside-or-page-heading; conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-group-lower-limits",
+ "notes": "§2002:13.16.55.3 GR7: a)-c) heading upper limits; d) the limits an OR PAGE control heading sets for the detail and control footing that follow, shown by what prints and by the refusal of a line above the limit; the footing lower limits by g2-type-group-lower-limits. GroupLimits computes each limit from the PAGE clause."
+}

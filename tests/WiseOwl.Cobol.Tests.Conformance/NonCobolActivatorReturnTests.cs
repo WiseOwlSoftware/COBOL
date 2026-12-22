@@ -66,14 +66,18 @@ public sealed class NonCobolActivatorReturnTests
         }
         """;
 
-    [Fact]
-    public void GobackAndExitProgram_ReturnToANonCobolHost_WhichContinuesAtItsCallSite()
+    /// <summary>§2002:14.8.13.3 GR4 is the EXIT statement's own copy of the rule at COBOL-2002: "If the activating runtime element is a non-COBOL element,
+    /// execution continues in the activating element in an implementor-defined fashion" (docs/CONFORMANCE.md 2002-DOC-B.1-45: the same fashion).</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2023)]
+    public void GobackAndExitProgram_ReturnToANonCobolHost_WhichContinuesAtItsCallSite(int edition)
     {
         string dir = ScratchDirectory.Create("l1host");
         try
         {
-            NonCobolElement.CompileCobol(dir, "L1HSTGB", GobackSub);
-            NonCobolElement.CompileCobol(dir, "L1HSTEP", ExitProgramSub);
+            NonCobolElement.CompileCobol(dir, "L1HSTGB", GobackSub, edition);
+            NonCobolElement.CompileCobol(dir, "L1HSTEP", ExitProgramSub, edition);
             NonCobolElement.CompileCSharp(dir, "L1HSTHOST", Host, "L1HSTGB", "L1HSTGB", "L1HSTEP");
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "L1HSTHOST.dll"), dir);
             Assert.Equal(
@@ -84,6 +88,53 @@ public sealed class NonCobolActivatorReturnTests
                 "HOST RESUMED AFTER EXIT PROGRAM\n" +
                 "IN GOBACK SUB\n" +
                 "HOST DONE", stdout);
+            Assert.Equal(0, exit);
+            Assert.Equal("", stderr);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>The function format of the same rule (§2002:14.8.13.3 GR4 stands under formats 2, 3 and 4): EXIT FUNCTION ends the function, the host's
+    /// <c>Call</c> returns the RETURNING item's value and the host continues at its call site. A method has no such leg: a .NET host
+    /// activates programs and functions only (docs/CONFORMANCE.md DOC-A.1-141).</summary>
+    [Fact]
+    public void ExitFunctionAt2002_ReturnsItsValueToANonCobolHost_WhichContinuesAtItsCallSite()
+    {
+        string dir = ScratchDirectory.Create("l1hostfn");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "L1HSTFN", """
+                IDENTIFICATION DIVISION.
+                FUNCTION-ID. L1HSTFN.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 R PIC 9(4).
+                PROCEDURE DIVISION RETURNING R.
+                P1.
+                    MOVE 42 TO R.
+                    DISPLAY "IN EXIT-FUNCTION FUNCTION".
+                    EXIT FUNCTION.
+                P2.
+                    MOVE 99 TO R.
+                    DISPLAY "NOT REACHED AFTER EXIT FUNCTION".
+                END FUNCTION L1HSTFN.
+                """, 2002);
+            NonCobolElement.CompileCobol(dir, "L1HSTEP", ExitProgramSub, 2002);   // a program's module, whose runtime configuration the host takes
+            NonCobolElement.CompileCSharp(dir, "L1HSTHOSTF", """
+                using System;
+
+                public static class L1HostFunction
+                {
+                    public static int Main()
+                    {
+                        var value = Cobol.L1HSTFN.L1HSTFN.Call();
+                        Console.WriteLine("HOST RESUMED WITH " + value);
+                        return 0;
+                    }
+                }
+                """, "L1HSTEP", "L1HSTFN");
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "L1HSTHOSTF.dll"), dir);
+            Assert.Equal("IN EXIT-FUNCTION FUNCTION\nHOST RESUMED WITH 42", stdout);
             Assert.Equal(0, exit);
             Assert.Equal("", stderr);
         }

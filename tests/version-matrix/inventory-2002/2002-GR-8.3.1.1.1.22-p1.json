@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3.1.1.1.22-p1",
+ "rule-digest": "334cf18ba055",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ObjectPropertyResolver",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_22-p1",
+ "notes": "§2002:8.3.1.1.1.22 p1: a property-name identifies \"a means of getting information out of and passing information back into an object\". CNT OF OBJ is read (005), written with 42 and read again (042); run at 2002, match."
+}

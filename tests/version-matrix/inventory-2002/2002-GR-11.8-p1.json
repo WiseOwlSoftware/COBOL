@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.8-p1",
+ "rule-digest": "e2009ecfbc9f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#optionsParagraph; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder",
+ "test-ref": "conformance:cases/11.8@2002-OPTIONS-paragraph/2002-GR-11_8_3-1-2",
+ "notes": "§2002:11.8 p1: OPTIONS gives the compiler information for generating code for the source unit. The case prints 0 only because ARITHMETIC IS STANDARD in OPTIONS changes the generated arithmetic (§2002:8.8.1.3); ignoring the paragraph would change the value."
+}

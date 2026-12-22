@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-p12",
+ "rule-digest": "9e6376bc1121",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#LocaleCollation; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleCollationResolver.cs#LocaleCollationResolver",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_8-p2",
+ "notes": "§2002:8.2 p12: a correspondence to the usage-display characters converts alphanumeric to national in locale-based relation evaluation. The case (accept 2002, ran at --std 2002, MATCH) compares N\"apple\" with the PIC X item \"Zebra\" under a locale national sequence and prints LESS AN; code order, or a wrong correspondence for Z, would change it. The locales here define one Unicode collation serving both classes, so each display character is its own national correspondent."
+}

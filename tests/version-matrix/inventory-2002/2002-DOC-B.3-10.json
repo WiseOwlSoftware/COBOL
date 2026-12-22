@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.3-10",
+ "rule-digest": "eb2b627a24cb",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-10; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#FileControlBinder",
+ "test-ref": "conformance-test:DocumentedNonSupportWitnessTests.RecordDelimiterStandard1_NamedNonSupportWarning_PinnedToSpec",
+ "notes": "§2002:B.3 item 10 with 3.1.5: STANDARD-1 is not claimed; it is accepted with no effect and named by warning COBOL1778. The test has a 2002 row; pb292_record_delimiter_witness at --std 2002 printed the warning for F1 and F3 and matched its .out."
+}

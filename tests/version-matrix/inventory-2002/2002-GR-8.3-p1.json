@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.3-p1",
+ "rule-digest": "26908f8a5398",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#IDENTIFIER",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-8.3-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-8.3-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence classifies the lexical elements and introduces the two subclauses. The requirements on each class are stated by the rules for character-strings (2002-GR-8.3.1-p1) and for separators. See §2002:8.3 p1, \"The lexical elements are character-strings and separators.\""
+}

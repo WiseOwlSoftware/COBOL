@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.14.2-p2",
+ "rule-digest": "249366c95a61",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#BASE",
+ "test-ref": "conformance:cases/9.3.14@2002-Object-life-cycle/2002-GR-9_3_14_2-p2-2",
+ "notes": "§2002:9.3.14.2 p2: an object that can take part in the continued execution of the run unit is not destroyed. The first object is reachable only through another object; 200000 unreferenced objects are created, and then the chain is followed: its state is intact."
+}

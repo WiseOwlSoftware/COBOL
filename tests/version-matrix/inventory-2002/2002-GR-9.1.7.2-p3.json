@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.7.2-p3",
+ "rule-digest": "16f69d237722",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.7.2-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-9.1.7.2-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence is a permission: the bytes reserved on the device for a record may differ from its description. It requires nothing of a program or of the compiler, and the reserved size on the medium is not visible to a COBOL program, so no behaviour can violate it. §2002:9.1.7.2 p3."
+}

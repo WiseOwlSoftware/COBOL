@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.1-p2",
+ "rule-digest": "abafbe9494cf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Read",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_1-p2",
+ "notes": "§2002:9.1.1 p2: input and output statements refer to one logical record at a time. The case writes three records and counts one READ per record (1 AAA, 2 BBB, 3 CCC, COUNT 3); a READ or WRITE that moved more or less than one logical record changes the lines. SequentialConnector.Read delivers one record image per call. The first sentence of the paragraph only describes."
+}

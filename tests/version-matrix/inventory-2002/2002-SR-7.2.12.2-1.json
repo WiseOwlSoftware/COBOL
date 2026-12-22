@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-7.2.12.2-1",
+ "rule-digest": "6bdfd67cc31b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DirectivePlacementPass.cs#DirectivePlacementPass.Run",
+ "test-ref": "conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/2002-SR-7_2_12_2-1-inside-statement; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-onoff; unit:Flag85DirectiveTests.FlagDirectives_InsideAStatementWarn_BetweenClausesAndStatementsDoNot",
+ "notes": "§2002:7.2.12.2 SR1: FLAG-NATIVE-ARITHMETIC inside a DISPLAY statement is warned naming its line; between clauses and between statements it draws no warning (the unit test)."
+}

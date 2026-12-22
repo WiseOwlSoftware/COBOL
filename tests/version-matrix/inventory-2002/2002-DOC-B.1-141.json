@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-141",
+ "rule-digest": "9150393dbc06",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-141; src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#Punch; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ProfileValues; src/WiseOwl.Cobol.Lowering/DataDivision/NumProfileTree.cs#Of",
+ "test-ref": "conformance:cases/13.18.52-SIGN/pb803_sign_default_representation_85",
+ "notes": "§2002:B.1 item 141 (13.16.50 GR4), determination DOC-A.1-177: trailing fused sign, IBM characters by default. Case accepts 85 and 2002, run at --std 2002 on pin6: MATCH; NEG=[12L], POS=[12C] show position and representation."
+}

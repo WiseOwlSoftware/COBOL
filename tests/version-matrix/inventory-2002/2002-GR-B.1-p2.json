@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-B.1-p2",
+ "rule-digest": "826927428716",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-B.1-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-B.1-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Both sentences say how the B.1 items are written: a short header and parenthetical paraphrase pointing to the body text, with a cross-reference for each. Nothing is asked of a program or a compiler (§2002:B.1 p2)."
+}

@@ -70,7 +70,7 @@ ahead of every other unit, or compile it apart.
 | `--repository <DIR>` | A repository directory, searched in order (repeatable). Default: the output directory. |
 | `--reference <FILE.dll>` | An assembly searched after the directories, in order (repeatable). |
 | `--repository-update <on\|off>` | `on` (default) records this compilation's signatures in the assembly it produces; `off` produces an assembly other compilations cannot bind against (it can still be called by name at run time). |
-| `--repository-check <on\|off>` | `on` (default) warns when a unit compiled here differs in signature from the previous build of the same output or from another entry of the same name the compilation read; `off` does not compare. |
+| `--repository-check <on\|off>` | `on` (default) warns when a program, function, prototype, class or interface compiled here differs in signature from the previous build of the same output or from any entry of the same name in the repository; `off` does not compare. |
 
 ## What the compiler reports
 

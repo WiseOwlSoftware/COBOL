@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.4.2-p1",
+ "rule-digest": "29fe80833633",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement",
+ "test-ref": "conformance:cases/14.4@2002-Procedural-statements-and-sentences/2002-GR-14_4_2-p1",
+ "notes": "§2002:14.4.2 p1: a statement's scope runs from its statement-name to its explicit or implicit termination and includes the statements syntactically between. The case nests IF inside IF (D printed inside the outer scope) and ends scopes by END-IF and by a period; a wrong scope changes the lines A C D E G I. MATCH at --std 2002."
+}

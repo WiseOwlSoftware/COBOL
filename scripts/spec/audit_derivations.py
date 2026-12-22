@@ -149,7 +149,7 @@ def self_test() -> int:
     want_codes = {"a2-does-not-cover", "a2-no-such-item", "unknown-arm", "no-register-row",
                   "not-computed-anchor", "names-shape", "self-indistinguishable", "unknown-rule",
                   "has-spec-derived-test", "verdict-does-not-resolve", "determination-not-stated",
-                  "a2-lists-rule", "quote-not-in-rule",
+                  "a2-lists-rule", "quote-not-in-rule", "quote-too-short",
                   "determination-not-in-register", "explains-itself"}
     check("EVERY refusal code the evaluator can emit is driven by a case",
           codes == want_codes, f"missing {sorted(want_codes - codes)}, extra {sorted(codes - want_codes)}")

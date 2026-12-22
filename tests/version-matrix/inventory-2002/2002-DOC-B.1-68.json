@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-68",
+ "rule-digest": "8084981a0c43",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-68; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-68",
+ "notes": "§2002:8.4.2.2.3 GR5c with docs/conformance 2002-DOC-B.1-68: a function activated recursively without end exhausts the resource the implementation checks, and EC-PROGRAM-RESOURCES is set to exist."
+}

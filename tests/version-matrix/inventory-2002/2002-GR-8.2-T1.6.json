@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-8.2-T1.6",
+ "rule-digest": "3c0affe197ff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.Date; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.Time",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_6-8-2",
+ "notes": "§2002:8.2 Table 1 row 6: LC_TIME governs date and time formats. LOCALE-DATE and LOCALE-TIME without a locale argument follow SET LOCALE LC_TIME (de-DE then en-US), and switching LC_COLLATE and LC_MONETARY leaves them unchanged."
+}

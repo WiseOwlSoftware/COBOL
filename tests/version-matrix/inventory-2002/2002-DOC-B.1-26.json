@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-26",
+ "rule-digest": "b684cd667bb6",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-26; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#NoErrorKey; src/WiseOwl.Cobol.Runtime/Communication/CommunicationArea.cs#SetErrorKey",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_5-TA_2-2; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-output-already-and-path",
+ "notes": "§2002:B.1 item 26 (optional; Table A.2 leaves A-Z to the implementor). The entry states no implementor value exists. Both cases run at --std 2002 and match, showing only Table A.2 keys ('0' for a destination with no error, '1', '2', '5', '6'); the session's key constants are the closed set."
+}

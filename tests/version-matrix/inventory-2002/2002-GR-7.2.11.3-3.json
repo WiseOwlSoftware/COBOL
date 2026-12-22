@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-7.2.11.3-3",
+ "rule-digest": "ec948a7d09a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagState.cs#FlagState",
+ "test-ref": "conformance:cases/7.2.11@2002-FLAG-85/2002-GR-7_2_11_3-3-off; unit:Flag85DirectiveTests.Flag85_EachOption_FlagsItsConstruct_AndOnlyThat",
+ "notes": "§2002:7.2.11.3 GR3: OFF disables the selected option: the unit test counts no COBOL7390 under OFF; the case shows the other option still flagged."
+}

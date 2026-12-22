@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.5.3-11",
+ "rule-digest": "fbc7475f9059",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.5.3-11",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2002-GR-14.8.5.3-11 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. A CALL through a program-pointer that was set before the program was canceled has an undefined result, so any behaviour conforms and no output can be required. The observable effect of CANCEL, initial state on the next call, is GR3's. Checked §2002:14.8.5.3 GR11."
+}

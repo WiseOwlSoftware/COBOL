@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.34.3-5",
+ "rule-digest": "7ea635bd8e8f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#EmitSearch",
+ "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-14.8.34.3-5",
+ "notes": "CONFORMS on the definitional derivation DRV-2002-GR-14.8.34.3-5 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says that at the start of a SEARCH ALL \"the following conditions shall be true\": the keys are sequenced and the superordinate occurrence numbers agree. These bind the user's program and data, not the implementation. What happens when they are violated is carried by 2002-GR-14.8.34.3-6 (§2002:14.8.34.3 GR5)."
+}

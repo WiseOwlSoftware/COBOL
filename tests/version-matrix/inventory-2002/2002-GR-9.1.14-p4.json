@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.1.14-p4",
+ "rule-digest": "0b9b0425cc15",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PhysicalFileTable",
+ "test-ref": "conformance:cases/14.9.27-OPEN/l1c11_sharing_every_device_shareable",
+ "notes": "§2002:9.1.14 p4. The implementor's specification of the devices is 2002-DOC-B.1-40 (shared with A.1 item 52): every path allows concurrent access. The case (accept 2002, run at --std 2002, match) has PRINTER- and DISK-class connectors open one file at once (00) and refuses a NO OTHER open (61); a compiler that denied the device concurrent access would change DK-OPEN. SharedOpenAttempt applies the open table to every connector without testing the device."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.2.7.3-7",
+ "rule-digest": "0a61ec3b4288",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#OoNameResolution",
+ "test-ref": "conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-GR-12_2_7_3-7",
+ "notes": "§2002:12.2.7.3 GR7: an interface named in the REPOSITORY paragraph may be used by that name throughout the scope of the environment division, and the case uses one. A parameterized interface that is not expanded is a skeleton (§2002:9.3.13); D-PARAMETERIZED-UNEXPANDED records that."
+}

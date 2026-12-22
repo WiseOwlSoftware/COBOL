@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14-p1",
+ "rule-digest": "19f9d9e1d44c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ProcedureTableBuilder.CollectNondeclaratives; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ProcedureTableBuilder.CollectParagraphs",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14-p1; conformance:cases/11.4@2002-FUNCTION-ID-paragraph/2002-GR-11_4_3-1; conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/g2-pd-format3-oo-elements",
+ "notes": "§2002:14 p1: the procedure division of a function, method or program contains procedures to be executed. The three cases execute procedures of a program's division (SHOW EXECUTED / MAIN DONE), of a function's (42) and of methods' (FACTORY-METHOD etc.); a division whose procedures were not executed would lose those lines. All three MATCH at --std 2002."
+}
