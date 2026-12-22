@@ -7038,13 +7038,13 @@ Each coded character of the character sets supported by an implementation is pro
 
 NOTE The UTF-16 format of ISO/IEC 10646 is a coded character set where each code element (or 'code value') consists of two octets. Many, but not all, of the letters and symbols are represented in one code element. In order to accommodate more entities than could otherwise be defined in a two-octet coded character set, the following techniques are used in ISO/IEC 10646:
 
-— some abstract characters or text entities are defined as 'combining character sequences' of multiple code elements where a two-octet base character and one or more two-octet combining characters form a complete entity, together called a composite sequence.
+   — some abstract characters or text entities are defined as 'combining character sequences' of multiple code elements where a two-octet base character and one or more two-octet combining characters form a complete entity, together called a composite sequence.
 
-— some abstract characters or text entities are defined as 'surrogate pairs' consisting of two code elements.
+   — some abstract characters or text entities are defined as 'surrogate pairs' consisting of two code elements.
 
-These techniques facilitate efficient processing of data as fixed-size two-octet code elements, but present opportunities for corruption of data if not handled correctly. To achieve a better understanding, see ISO/IEC 10646.
+   These techniques facilitate efficient processing of data as fixed-size two-octet code elements, but present opportunities for corruption of data if not handled correctly. To achieve a better understanding, see ISO/IEC 10646.
 
-COBOL does not provide any special handling or recognition of surrogate pairs; nor does COBOL provide recognition of composite sequences. Each two-octet code element of UTF-16 is treated in COBOL as though it were itself a character. Users are responsible for ensuring that any truncation, replacement, or reference-modification that occurs is consistent with the needs of their application.
+   COBOL does not provide any special handling or recognition of surrogate pairs; nor does COBOL provide recognition of composite sequences. Each two-octet code element of UTF-16 is treated in COBOL as though it were itself a character. Users are responsible for ensuring that any truncation, replacement, or reference-modification that occurs is consistent with the needs of their application.
 
 <a id="section-8-5-1-5"></a>
 ##### 8.5.1.5 Algebraic signs
@@ -7934,7 +7934,7 @@ Standard-binary arithmetic is a method of evaluating an arithmetic expression, a
 
 NOTE    The STANDARD-BINARY mode of arithmetic is an obsolete feature.
 
-Unlike other obsolete features, it is intended that interest in this facility will be reevaluated during the next revision of standard COBOL and before any final decision is made on whether or not to remove it from the next revision.
+   Unlike other obsolete features, it is intended that interest in this facility will be reevaluated during the next revision of standard COBOL and before any final decision is made on whether or not to remove it from the next revision.
 
 The mechanisms for conversion of data items described with a usage of float-short, float-long, or float-extended into standard binary intermediate data items are defined by the implementor.
 
@@ -7955,13 +7955,13 @@ NOTE 2    An SBIDI can contain the unique values +0 and -0. For purposes of nume
 
 NOTE 3    For consistency with ISO/IEC 60559:2020, the range of values in an SBIDI is
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-(2\*\*16384 - 2\*\*16271)
+   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-(2\*\*16384 - 2\*\*16271)
 
-to
+   to
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+(2\*\*16384 - 2\*\*16271)
+   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+(2\*\*16384 - 2\*\*16271)
 
-inclusive, with a maximum precision of 113 bits; the smallest positive nonzero value is 2\*\*-16494; and the smallest normalized positive nonzero value is 2\*\*-16382. All values representable in a standard-binary intermediate data item are the product of an integer and 2\*\*-16494.
+   inclusive, with a maximum precision of 113 bits; the smallest positive nonzero value is 2\*\*-16494; and the smallest normalized positive nonzero value is 2\*\*-16382. All values representable in a standard-binary intermediate data item are the product of an integer and 2\*\*-16494.
 
 
 
@@ -8057,13 +8057,13 @@ NOTE 1    An SDIDI can contain the unique values +0 and -0. For purposes of nume
 
 NOTE 2    For consistency with ISO/IEC 60559:2020, the range of values in an SDIDI is from
 
-&emsp;&emsp;&emsp;-9.999 999 999 999 999 999 999 999 999 999 999E+6144
+   &emsp;&emsp;&emsp;-9.999 999 999 999 999 999 999 999 999 999 999E+6144
 
-to
+   to
 
-&emsp;&emsp;&emsp;+9.999 999 999 999 999 999 999 999 999 999 999E+6144
+   &emsp;&emsp;&emsp;+9.999 999 999 999 999 999 999 999 999 999 999E+6144
 
-inclusive, with a maximum precision of 34 decimal digits; the smallest positive nonzero value is 1.0E-6176; and the smallest normalized positive nonzero value is 1.0E-6143. All values representable in a standard-decimal intermediate data item are the product of an integer and 1.0E**-6176.
+   inclusive, with a maximum precision of 34 decimal digits; the smallest positive nonzero value is 1.0E-6176; and the smallest normalized positive nonzero value is 1.0E-6143. All values representable in a standard-decimal intermediate data item are the product of an integer and 1.0E**-6176.
 
 When standard-decimal arithmetic is in effect, the following rules apply:
 
@@ -8922,11 +8922,11 @@ The precedence of logical operators determines the conditions to which logical o
 
 NOTE condition-1 OR NOT condition-2 AND condition-3' has the meaning 'condition-1 OR ((NOT condition-2) AND condition-3)'.
 
-'condition-1 XOR condition-2' has the meaning '(NOT (condition-1 and condition-2) AND NOT (NOT condition-1 and NOT condition-2)'.
+   'condition-1 XOR condition-2' has the meaning '(NOT (condition-1 and condition-2) AND NOT (NOT condition-1 and NOT condition-2)'.
 
-'condition-1 OR condition-2 XOR condition-3' has the meaning 'condition-1 OR (condition-2 XOR condition-3) since XOR is higher in precedence than OR'
+   'condition-1 OR condition-2 XOR condition-3' has the meaning 'condition-1 OR (condition-2 XOR condition-3) since XOR is higher in precedence than OR'
 
-Parentheses can be used to alter the meaning. For example, '(condition-1 OR (NOT condition-2)) AND condition-3' evaluates differently than 'condition-1 OR NOT condition-2 AND condition-3'.
+   Parentheses can be used to alter the meaning. For example, '(condition-1 OR (NOT condition-2)) AND condition-3' evaluates differently than 'condition-1 OR NOT condition-2 AND condition-3'.
 
 Table 5, Combinations of conditions, logical operators, and parentheses, indicates the ways in which conditions and logical operators may be combined and parenthesized. There shall be a one-to-one correspondence between left and right parentheses such that each left parenthesis is to the left of its corresponding right parenthesis.
 
@@ -8992,14 +8992,14 @@ where simple-relational-operator and extended-relational-operator are described 
 
    NOTE    When NOT appears in an abbreviated combined relation condition, it could be as a logical operator preceding the explicit subject of relation-condition-1, or it could be as a part of an extended-relational-operator. However, NOT cannot immediately precede an extended-relational operator. The interaction of these rules often lead to results that are not intuitive and therefore it should be avoided. Some examples of such usage with the expanded equivalent expression follow:
 
-| Abbreviated combined relation condition | Expanded equivalent |
-|---|---|
-| a > b AND NOT < c OR d | ((a > b) AND (a NOT < c)) OR (a NOT < d) |
-| a NOT EQUAL b OR c | (a NOT EQUAL b) OR (a NOT EQUAL c) |
-| NOT a = b OR c | (NOT (a = b)) OR (a = c) |
-| NOT (a GREATER b OR < c) | NOT ((a GREATER b) OR (a < c)) |
-| NOT (a NOT > b AND c AND NOT d) | NOT (((a NOT > b) AND (a NOT > c)) AND (NOT (a NOT > d))) |
-| NOT (a NOT > b XOR c AND NOT d) | NOT ((a NOT > b) XOR ((a NOT > c) AND NOT (a NOT > d))) |
+   | Abbreviated combined relation condition | Expanded equivalent |
+   |---|---|
+   | a > b AND NOT < c OR d | ((a > b) AND (a NOT < c)) OR (a NOT < d) |
+   | a NOT EQUAL b OR c | (a NOT EQUAL b) OR (a NOT EQUAL c) |
+   | NOT a = b OR c | (NOT (a = b)) OR (a = c) |
+   | NOT (a GREATER b OR < c) | NOT ((a GREATER b) OR (a < c)) |
+   | NOT (a NOT > b AND c AND NOT d) | NOT (((a NOT > b) AND (a NOT > c)) AND (NOT (a NOT > d))) |
+   | NOT (a NOT > b XOR c AND NOT d) | NOT ((a NOT > b) XOR ((a NOT > c) AND NOT (a NOT > d))) |
 
 
 
@@ -9208,11 +9208,8 @@ The following is the list of reserved words:
 - FLOAT-INFINITY
 - FLOAT-LONG
 - FLOAT-NOT-A-NUMBER
-- FLOAT-NOT-A-NUMBER-
-- `&nbsp;&nbsp;QUIET`
-
-- FLOAT-NOT-A-NUMBER-
-- `&nbsp;&nbsp;SIGNALING`
+- FLOAT-NOT-A-NUMBER-QUIET
+- FLOAT-NOT-A-NUMBER-SIGNALING
 - FLOAT-SHORT
 - FOOTING
 - FOR
@@ -9624,103 +9621,102 @@ NOTE    Words can be added or deleted from this list for a specific compilation 
 
 The following is the list of intrinsic function names.
 
-ABS
-ACOS
-ANNUITY
-ASIN
-ATAN
-BASECONVERT
-BOOLEAN-OF-INTEGER
-BYTE-LENGTH
-CHAR
-CHAR-NATIONAL
-COMBINED-DATETIME
-CONCAT
-CONVERT
-COS
-CURRENT-DATE
-DATE-OF-INTEGER
-DATE-TO-YYYYMMDD
-DAY-OF-INTEGER
-DAY-TO-YYYYDDD
-DISPLAY-OF
-E
-EXCEPTION-FILE
-EXCEPTION-FILE-N
-EXCEPTION-LOCATION
-EXCEPTION-LOCATION-N
-EXCEPTION-STATEMENT
-EXCEPTION-STATUS
-EXP
-EXP10
-FACTORIAL
-FIND-STRING
-FORMATTED-CURRENT-DATE
-FORMATTED-DATE
-FORMATTED-DATETIME
-FORMATTED-TIME
-FRACTION-PART
-HIGHEST-ALGEBRAIC
-INTEGER
-INTEGER-OF-BOOLEAN
-INTEGER-OF-DATE
-INTEGER-OF-DAY
-
-INTEGER-OF-FORMATTED-DATE
-INTEGER-PART
-LENGTH
-LOCALE-COMPARE
-LOCALE-DATE
-LOCALE-TIME
-LOCALE-TIME-FROM-SECONDS
-LOG
-LOG10
-LOWER-CASE
-LOWEST-ALGEBRAIC
-MAX
-MEAN
-MEDIAN
-MIDRANGE
-MIN
-MOD
-MODULE-NAME
-NATIONAL-OF
-NUMVAL
-NUMVAL-C
-NUMVAL-F
-ORD
-ORD-MAX
-ORD-MIN
-PI
-PRESENT-VALUE
-RANDOM
-RANGE
-REM
-REVERSE
-SECONDS-FROM-FORMATTED-TIME
-SECONDS-PAST-MIDNIGHT
-SIGN
-SIN
-SMALLEST-ALGEBRAIC
-SQRT
-STANDARD-COMPARE
-STANDARD-DEVIATION
-SUBSTITUTE
-SUM
-TAN
-TEST-DATE-YYYYMMDD
-TEST-DAY-YYYYDDD
-TEST-FORMATTED-DATETIME
-TEST-NUMVAL
-
-
-TEST-NUMVAL-C
-TEST-NUMVAL-F
-TRIM
-UPPER-CASE
-VARIANCE
-WHEN-COMPILED
-YEAR-TO-YYYY
+| |
+|---|
+| ABS |
+| ACOS |
+| ANNUITY |
+| ASIN |
+| ATAN |
+| BASECONVERT |
+| BOOLEAN-OF-INTEGER |
+| BYTE-LENGTH |
+| CHAR |
+| CHAR-NATIONAL |
+| COMBINED-DATETIME |
+| CONCAT |
+| CONVERT |
+| COS |
+| CURRENT-DATE |
+| DATE-OF-INTEGER |
+| DATE-TO-YYYYMMDD |
+| DAY-OF-INTEGER |
+| DAY-TO-YYYYDDD |
+| DISPLAY-OF |
+| E |
+| EXCEPTION-FILE |
+| EXCEPTION-FILE-N |
+| EXCEPTION-LOCATION |
+| EXCEPTION-LOCATION-N |
+| EXCEPTION-STATEMENT |
+| EXCEPTION-STATUS |
+| EXP |
+| EXP10 |
+| FACTORIAL |
+| FIND-STRING |
+| FORMATTED-CURRENT-DATE |
+| FORMATTED-DATE |
+| FORMATTED-DATETIME |
+| FORMATTED-TIME |
+| FRACTION-PART |
+| HIGHEST-ALGEBRAIC |
+| INTEGER |
+| INTEGER-OF-BOOLEAN |
+| INTEGER-OF-DATE |
+| INTEGER-OF-DAY |
+| INTEGER-OF-FORMATTED-DATE |
+| INTEGER-PART |
+| LENGTH |
+| LOCALE-COMPARE |
+| LOCALE-DATE |
+| LOCALE-TIME |
+| LOCALE-TIME-FROM-SECONDS |
+| LOG |
+| LOG10 |
+| LOWER-CASE |
+| LOWEST-ALGEBRAIC |
+| MAX |
+| MEAN |
+| MEDIAN |
+| MIDRANGE |
+| MIN |
+| MOD |
+| MODULE-NAME |
+| NATIONAL-OF |
+| NUMVAL |
+| NUMVAL-C |
+| NUMVAL-F |
+| ORD |
+| ORD-MAX |
+| ORD-MIN |
+| PI |
+| PRESENT-VALUE |
+| RANDOM |
+| RANGE |
+| REM |
+| REVERSE |
+| SECONDS-FROM-FORMATTED-TIME |
+| SECONDS-PAST-MIDNIGHT |
+| SIGN |
+| SIN |
+| SMALLEST-ALGEBRAIC |
+| SQRT |
+| STANDARD-COMPARE |
+| STANDARD-DEVIATION |
+| SUBSTITUTE |
+| SUM |
+| TAN |
+| TEST-DATE-YYYYMMDD |
+| TEST-DAY-YYYYDDD |
+| TEST-FORMATTED-DATETIME |
+| TEST-NUMVAL |
+| TEST-NUMVAL-C |
+| TEST-NUMVAL-F |
+| TRIM |
+| UPPER-CASE |
+| VARIANCE |
+| WHEN-COMPILED |
+| YEAR-TO-YYYY |
 
 NOTE Intrinsic function names can be added or deleted from this list for a specific compilation group by use of the COBOL-WORDS directive.
 
@@ -11718,7 +11714,7 @@ NOTE 1 Implementors are strongly encouraged to provide support for the STANDARD-
 
 NOTE 2 The STANDARD-BINARY mode of arithmetic is an obsolete feature.
 
-Unlike other obsolete features, it is intended that interest in this facility will be reevaluated during the next revision of standard COBOL and before any final decision is made on whether or not to remove it from the next revision.
+   Unlike other obsolete features, it is intended that interest in this facility will be reevaluated during the next revision of standard COBOL and before any final decision is made on whether or not to remove it from the next revision.
 
 3\) If the STANDARD-DECIMAL phrase is specified, the techniques used in handling arithmetic expressions, arithmetic statements, the SUM clause, and integer and numeric functions shall be as described for standard-decimal arithmetic in 8.8.1.5, Standard-decimal arithmetic.
 
@@ -20022,36 +20018,36 @@ NOTE 2 The value in a data item described with the FLOAT-BINARY-64 usage can be 
 
 NOTE 3 The value in a data item described with the FLOAT-BINARY-128 usage can be no greater than +(2\*\*16394 - 2\*\*16271), nor can it be less than (2\*\*16394 - 2\*\*16271). The nonzero values closest to zero that can be represented are -(2\*\*-16494) and +(2\*\*-16494). The largest positive integer value with a nonzero trailing digit that can be represented is +(2\*\*113 - 1), or
 
-10 384 593 717 069 655 257 060 992 658 440 191.
+   10 384 593 717 069 655 257 060 992 658 440 191.
 
-Every value is the product of an integer and the value +(2\*\*-16494)
+   Every value is the product of an integer and the value +(2\*\*-16494)
 
 17\) The FLOAT-DECIMAL-16 phrase specifies that the data item is a floating-point data item in 64-bit basic decimal interchange format (decimal64) as specified in ISO/IEC 60559:2020, 3.5.
 
 NOTE 4 The value in a data item described with the FLOAT-DECIMAL-16 USAGE can be no greater than
 
-+9.999 999 999 999 999E+384,
+   +9.999 999 999 999 999E+384,
 
-nor can it be less than
+   nor can it be less than
 
--9.999 999 999 999 99E+384.
+   -9.999 999 999 999 99E+384.
 
-The nonzero values closest to zero that can be represented are -1.0E-398 and +1.0E-398. The largest positive integer value with a nonzero trailing digit that can be represented is +(1.0E+17 - 1), or 9 999 999 999 999 999. Every value is the product of an integer and the value 1.0E-398.
+   The nonzero values closest to zero that can be represented are -1.0E-398 and +1.0E-398. The largest positive integer value with a nonzero trailing digit that can be represented is +(1.0E+17 - 1), or 9 999 999 999 999 999. Every value is the product of an integer and the value 1.0E-398.
 
 18\) The FLOAT-DECIMAL-34 phrase specifies that the data item is a floating-point data item in 128-bit basic decimal interchange format (decimal128) as specified in ISO/IEC 60559:2020, 3.5.
 
 NOTE 5 The value in a data item described with the FLOAT-DECIMAL-34 usage can be no greater than
 
-+9.999 999 999 999 999 999 999 999 999 999 999E+6144,
+   +9.999 999 999 999 999 999 999 999 999 999 999E+6144,
 
-nor can it be less than
+   nor can it be less than
 
--9.999 999 999 999 999 999 999 999 999 999 999E+6144.
+   -9.999 999 999 999 999 999 999 999 999 999 999E+6144.
 
-The nonzero values closest to zero that can be represented are 1.0E-6176 and +1.0E-6176. The largest positive integer value with a nonzero trailing digit that can be represented is +(1.0E+35 - 1), or
+   The nonzero values closest to zero that can be represented are 1.0E-6176 and +1.0E-6176. The largest positive integer value with a nonzero trailing digit that can be represented is +(1.0E+35 - 1), or
 
 
-9 999 999 999 999 999 999 999 999 999 999 999. Every value is the product of an integer and the value 1.0E-6176.
+   9 999 999 999 999 999 999 999 999 999 999 999. Every value is the product of an integer and the value 1.0E-6176.
 
 19\) For the standard floating-point usages:
 
@@ -21972,16 +21968,16 @@ The conformance rules for parameters and returning items apply at compile time w
 
 NOTE 1 Conformance rules for parameters and returning items are checked at compile time for:
 
-— an INVOKE statement on an object reference that is not a universal object reference,
-— a reference to a user-defined function,
-— the Program format of the CALL statement.
+   — an INVOKE statement on an object reference that is not a universal object reference,
+   — a reference to a user-defined function,
+   — the Program format of the CALL statement.
 
 The conformance rules for parameters and returning items apply at runtime when an explicit reference is made to them from a General rule.
 
 NOTE 2 Conformance rules for parameters and returning items are checked at runtime for:
 
-— a universal object reference, if exception condition EC-OO-UNIVERSAL is enabled
-— the Program format of the CALL statement.
+   — a universal object reference, if exception condition EC-OO-UNIVERSAL is enabled
+   — the Program format of the CALL statement.
 
 NOTE 3 Conformance rules for parameters and returning items are checked for an object-view at compile time. Additional conformance rules for the object referenced by the object view are given in the rules of object-view; these are checked at runtime if exception condition EC-OO-CONFORMANCE is enabled.
 
@@ -29061,7 +29057,7 @@ The VALIDATE statement invokes data validation, input distribution, and error in
 
 NOTE    The VALIDATE facility is an obsolete feature.
 
-Unlike other obsolete features, it is intended that interest in this facility will be reevaluated during the next revision of standard COBOL and before any final decision is made on whether or not to remove it from the next revision.
+   Unlike other obsolete features, it is intended that interest in this facility will be reevaluated during the next revision of standard COBOL and before any final decision is made on whether or not to remove it from the next revision.
 
 <a id="section-14-9-50-2"></a>
 ##### 14.9.50.2 General format
@@ -29817,15 +29813,15 @@ When native arithmetic is in effect and an equivalent arithmetic expression is s
 
 NOTE 1 The result of an equivalent arithmetic expression is implementor-defined if any one or more of the following applies:
 
-1\) Native arithmetic is in effect.
+   1\) Native arithmetic is in effect.
 
 
 
-2\) One or more of the arguments are implementor-defined.
+   2\) One or more of the arguments are implementor-defined.
 
-3\) One or more of the arithmetic expressions that compose the equivalent arithmetic expression produces implementor-defined results.
+   3\) One or more of the arithmetic expressions that compose the equivalent arithmetic expression produces implementor-defined results.
 
-4\) The result is explicitly implementor-defined.
+   4\) The result is explicitly implementor-defined.
 
 When standard-decimal arithmetic or standard-binary arithmetic is in effect and an equivalent arithmetic expression is specified:
 
@@ -29833,9 +29829,9 @@ When standard-decimal arithmetic or standard-binary arithmetic is in effect and 
 
 NOTE 2 As a result, the relation condition
 
-function-identifier = equivalent-arithmetic-expression
+   function-identifier = equivalent-arithmetic-expression
 
-will evaluate to true.
+   will evaluate to true.
 
 2\) the result of an equivalent arithmetic expression is implementor-defined if one or more of the following apply:
 
@@ -29921,11 +29917,11 @@ In the 'Arguments' column, the following conventions apply:
 
 NOTE For example, the sequence 'Alph1 or Anum1 or Nat1, Alph2 or Anum2 or Nat2 or Key2 or Key2 and Loc2, Key3' in the 'Arguments' column is to be interpreted as follows:
 
-a) The first argument is alphabetic, alphanumeric, or national.
+   a) The first argument is alphabetic, alphanumeric, or national.
 
-b) The second argument is alphabetic, alphanumeric, national, a keyword alone, or a keyword with a locale specification.
+   b) The second argument is alphabetic, alphanumeric, national, a keyword alone, or a keyword with a locale specification.
 
-c) The third argument is a keyword.
+   c) The third argument is a keyword.
 
 The 'Value returned' column gives a synopsis of the value returned; additional details are specified in the definition of the function.
 
@@ -31589,15 +31585,15 @@ NOTE &nbsp;&nbsp; The types of arguments that are permitted for this function ar
 NOTE &nbsp;&nbsp; The following illustrates the expected results for some values of argument-1.
 
 
-| Argument-1 characteristics | Value returned |
-|---|---|
-| S999 | +999 |
-| S9(4) BINARY | +9999 |
-| 99V9(3) | +99.999 |
-| $**,**9.99BCR | +99999.99 |
-| $**,**9.99 | +99999.99 |
-| BINARY-CHAR SIGNED | +127 (assuming an 8-bit representation) |
-| BINARY-CHAR UNSIGNED | +255 (assuming an 8-bit representation) |
+   | Argument-1 characteristics | Value returned |
+   |---|---|
+   | S999 | +999 |
+   | S9(4) BINARY | +9999 |
+   | 99V9(3) | +99.999 |
+   | $**,**9.99BCR | +99999.99 |
+   | $**,**9.99 | +99999.99 |
+   | BINARY-CHAR SIGNED | +127 (assuming an 8-bit representation) |
+   | BINARY-CHAR UNSIGNED | +255 (assuming an 8-bit representation) |
 
 
 <a id="section-15-44"></a>
@@ -31628,23 +31624,23 @@ The type of this function is integer.
 
 NOTE For example:
 
-- If the value of argument-1 is -1.5, the value -2 is returned.
+   - If the value of argument-1 is -1.5, the value -2 is returned.
 
-- If the value of argument-1 is +1.5, the value +1 is returned.
+   - If the value of argument-1 is +1.5, the value +1 is returned.
 
-- If the value of argument-1 is zero, the value zero is returned.
+   - If the value of argument-1 is zero, the value zero is returned.
 
-A statement of the form
+   A statement of the form
 
-COMPUTE X ROUNDED MODE IS TRUNCATION = INTEGER (Y)
+   COMPUTE X ROUNDED MODE IS TRUNCATION = INTEGER (Y)
 
-produces results analogous to those produced by a statement of the form
+   produces results analogous to those produced by a statement of the form
 
-COMP[UTE X ROUNDED MODE IS TOWARD-LESSER = Y.
+   COMP[UTE X ROUNDED MODE IS TOWARD-LESSER = Y.
 
-presuming that X is an integer data item.
+   presuming that X is an integer data item.
 
-The INTEGER-PART function is similar but returns different values for negative numbers.
+   The INTEGER-PART function is similar but returns different values for negative numbers.
 
 
 <a id="section-15-45"></a>
@@ -31817,17 +31813,17 @@ where the arguments for the SIGN and ABS functions are the same as for the INTEG
 
 NOTE For example:
 
-- If the value of argument-1 is -1.5, the value -1 is returned.
+   - If the value of argument-1 is -1.5, the value -1 is returned.
 
-- If the value of argument-1 is +1.5, the value +1 is returned.
+   - If the value of argument-1 is +1.5, the value +1 is returned.
 
-- If the value of argument-1 is zero, the value zero is returned.
+   - If the value of argument-1 is zero, the value zero is returned.
 
-- If the value of argument-1 is -1.0, the value -1 is returned.
+   - If the value of argument-1 is -1.0, the value -1 is returned.
 
-- If the value of argument-1 is +1.0, the value +1 is returned.
+   - If the value of argument-1 is +1.0, the value +1 is returned.
 
-The INTEGER function is similar but returns different values for negative numbers.
+   The INTEGER function is similar but returns different values for negative numbers.
 
 
 
@@ -32212,15 +32208,15 @@ NOTE The types of arguments that are permitted for this function are limited bec
 
 NOTE The following illustrates the expected results for some values of argument-1.
 
-| Argument-1 characteristics | Value returned |
-|---|---|
-| S999 | -999 |
-| S9(4) BINARY | -9999 |
-| 99V9(3) | 0 |
-| $**,**9.99BCR | -99999.99 |
-| $**,**9.99 | 0 |
-| BINARY-CHAR SIGNED | -128 (assuming an 8-bit twos-complement representation) |
-| BINARY-CHAR UNSIGNED | 0 (assuming an 8-bit twos-compliment representation) |
+   | Argument-1 characteristics | Value returned |
+   |---|---|
+   | S999 | -999 |
+   | S9(4) BINARY | -9999 |
+   | 99V9(3) | 0 |
+   | $**,**9.99BCR | -99999.99 |
+   | $**,**9.99 | 0 |
+   | BINARY-CHAR SIGNED | -128 (assuming an 8-bit twos-complement representation) |
+   | BINARY-CHAR UNSIGNED | 0 (assuming an 8-bit twos-compliment representation) |
 
 
 <a id="section-15-59"></a>
@@ -32458,12 +32454,12 @@ where argument-1 and argument-2 for the INTEGER function are the same as the arg
 
 NOTE The following illustrates the expected results for some values of argument-1 and argument-2.
 
-| Argument-1 | Argument-2 | Return |
-|------------|------------|--------|
-| 11 | 5 | 1 |
-| -11 | 5 | 4 |
-| 11 | -5 | -4 |
-| -11 | -5 | -1 |
+   | Argument-1 | Argument-2 | Return |
+   |------------|------------|--------|
+   | 11 | 5 | 1 |
+   | -11 | 5 | 4 |
+   | 11 | -5 | -4 |
+   | -11 | -5 | -1 |
 
 
 <a id="section-15-65"></a>
@@ -33318,16 +33314,14 @@ NOTE The types of arguments that are permitted for this function are limited bec
 
 NOTE The following illustrates the expected results for some values of argument-1.
 
-| **Argument-1 Characteristics** | **Value returned** |
-|--------------------------------|--------------------|
-| S999 | +1 |
-| S9PP | +100 |
-
-
-S9(4) BINARY +1
-99V9(3) +.001
-BINARY-CHAR SIGNED +1
-BINARY-CHAR UNSIGNED +1
+   | **Argument-1 Characteristics** | **Value returned** |
+   |--------------------------------|--------------------|
+   | S999 | +1 |
+   | S9PP | +100 |
+   | S9(4) BINARY | +1 |
+   | 99V9(3) | +.001 |
+   | BINARY-CHAR SIGNED | +1 |
+   | BINARY-CHAR UNSIGNED | +1 |
 
 
 <a id="section-15-84"></a>
@@ -33770,13 +33764,13 @@ The type of this function is integer.
 
 NOTE These errors include, but are not limited to:
 
-– argument-1 is zero-length,
+   – argument-1 is zero-length,
 
 
 
-– argument-1 contains only spaces,
+   – argument-1 contains only spaces,
 
-– argument-1 contains valid characters but is incomplete, such as the string ' +.'.
+   – argument-1 contains valid characters but is incomplete, such as the string ' +.'.
 
 
 <a id="section-15-94"></a>
@@ -33829,11 +33823,11 @@ The type of this function is integer.
 
 NOTE These errors include, but are not limited to:
 
-– argument-1 is zero-length,
+   – argument-1 is zero-length,
 
-– argument-1 contains only spaces,
+   – argument-1 contains only spaces,
 
-– argument-1 contains valid characters but is incomplete, such as the string ' +.'.
+   – argument-1 contains valid characters but is incomplete, such as the string ' +.'.
 
 
 <a id="section-15-95"></a>
@@ -33887,9 +33881,9 @@ c) Otherwise,
 
 NOTE These errors include, but are not limited to:
 
-- argument-1 is zero-length,
-- argument-1 contains only spaces,
-- argument-1 contains valid characters but is incomplete, such as the string ' +.'.
+   - argument-1 is zero-length,
+   - argument-1 contains only spaces,
+   - argument-1 contains valid characters but is incomplete, such as the string ' +.'.
 
 
 <a id="section-15-96"></a>
@@ -34217,12 +34211,12 @@ The FactoryObject method is an instance method that provides a standard mechanis
 
 NOTE This method is useful when one does not know the class of an object. If the class is known, one can access the methods of a factory object trivially, using statements such as:
 
-Invoke classname "someFactoryMethodName".
+   Invoke classname "someFactoryMethodName".
 
-If the class of the object referenced by identifier anObject is unknown, then the coding below may be used to invoke one of its factory methods:
+   If the class of the object referenced by identifier anObject is unknown, then the coding below may be used to invoke one of its factory methods:
 
-Invoke anObject "FactoryObject" returning aFactoryObject
-Invoke aFactoryObject "someFactoryMethodName".
+   Invoke anObject "FactoryObject" returning aFactoryObject
+   Invoke aFactoryObject "someFactoryMethodName".
 
 
 

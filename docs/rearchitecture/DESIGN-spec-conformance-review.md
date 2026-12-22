@@ -262,7 +262,7 @@ was found on the PDF (`measure_sublist_levels._visual_lines`, the page's own mar
 at level 0 (one is a group label, so 121 paragraphs), 279 at the rule's indent or deeper (true continuations), 16 at
 more than one level and 85 not found. The method was calibrated on the 180 lead-ins, which print at the margin by
 definition: 164 measure level 0, 14 are not found, 2 are ambiguous, none measures deeper. The 57 rows that hold the
-121 are 55 CONFORMS with a `test-ref`, 1 CONFORMS closed on a derivation (`RV-15.4.1-4`, section 1.1 of this
+121 are 55 CONFORMS with a `test-ref`, 1 CONFORMS closed on a derivation (section 1.1 of this
 document) and 1 DOCUMENTED-NON-SUPPORT. The 1985 transcription keeps no indentation, so its glued margin text is
 unmeasured; `cite.py` reads an unlabelled 1985 paragraph as the rule's above it.
 
@@ -535,12 +535,12 @@ they close nothing.
      witnessed by nothing. It closes only by its own adjudication (a reader judges the paragraph against the code and
      against the parent's test and says whether that test witnesses THIS paragraph; a refuter attacks the closing
      verdict, as for any row) and its own `test-ref` (the parent's test only where the adjudication shows it exercises
-     the paragraph). A derivation is never copied: a carved row of `RV-15.4.1-4` needs its own argument and its own
-     signature under kb/Work PB5373.
+     the paragraph). A derivation is never copied: a carved row of a parent closed on one needs its own argument and its
+     own signature under kb/Work PB5373.
    - **The parent keeps its record only through a recheck.** Its remaining text is part of what the record was
      decided against, but its test may have witnessed only the carved text. The split re-stamps the parent's
      `rule-digest` only when the recheck (the three questions of section 10.3 of this document, asked of the remaining
-     text) and its refuter uphold the verdict and the `test-ref`, or for `RV-15.4.1-4` the derivation's argument; a
+     text) and its refuter uphold the verdict and the `test-ref`, or for a parent closed on a derivation its argument; a
      parent that fails opens and goes to adjudication with the carved rows.
    - **The chains and citations follow the text.** The split re-stamps `next.digests` of the 1985 change records naming
      a parent (67 records name 23 of the 57; none of 2002) unless the record's `reason` quotes the carved words, which
