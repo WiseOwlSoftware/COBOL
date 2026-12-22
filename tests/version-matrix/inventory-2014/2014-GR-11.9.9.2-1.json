@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.9.9.2-1",
+ "rule-digest": "148ce45cbcca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#NestedQuotientScale; docs/CONFORMANCE.md#DOC-A.1-123; docs/CONFORMANCE.md#DOC-A.1-82; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineCore; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#IntermediateModeNode",
+ "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb3538_unbounded_operand_quotients; conformance:cases/11.9.5-ARITHMETIC/l1_native_arith_lane_and_rounding",
+ "notes": "§2014:11.9.9.2 GR1 (implementor-defined native intermediate rounding; docs/conformance/7/DOC-A.1-123: a nested quotient is truncated). pb3538_unbounded_operand_quotients lines ITEMQ 1.9999 and ITEMREL LESS would become 2.0000 / NOT LESS if the intermediate were rounded to nearest; l1_native_arith_lane_and_rounding pins one rounding at the final transfer."
+}

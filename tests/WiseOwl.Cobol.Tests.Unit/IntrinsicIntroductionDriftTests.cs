@@ -3,6 +3,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -10,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE EDITION EACH INTRINSIC FUNCTION WAS INTRODUCED IN IS READ FROM THE OLDER STANDARDS' OWN NEW-FUNCTION LISTS,
-/// NEVER FROM <see cref="IntrinsicCatalog"/> ITSELF.
+/// NEVER FROM <see cref="IntrinsicFunctionNames"/>, WHICH THE CATALOG AND THE FRONT END READ.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -90,6 +91,26 @@ public sealed class IntrinsicIntroductionDriftTests
         Assert.True(problems.Count == 0,
             $"IntrinsicCatalog's IntroducedIn disagrees with tests/version-matrix/intrinsic-introductions.json over {specNames.Count} functions:\n  "
             + string.Join("\n  ", problems));
+    }
+
+    /// <summary>⛔ THE LIST OF EACH EDITION'S FUNCTION NAMES IS THAT EDITION'S §8.11: the names <see cref="IntrinsicFunctionNames"/> gives an
+    /// edition are the words its own text prints under "8.11 Intrinsic function names", no more and no fewer. The 1985 text has no
+    /// such list: its functions are the 1989 amendment's.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void TheNamesOfAnEdition_AreItsList811(int edition)
+    {
+        string[] lines = File.ReadAllLines(TestRepo.Specs($"ISO_COBOL_{edition}.md"));
+        int at = Array.FindIndex(lines, l => Regex.IsMatch(l, @"^#+ 8\.11 Intrinsic function names\s*$"));
+        Assert.True(at >= 0, $"the {edition} text has no heading 8.11 Intrinsic function names");
+        var printed = lines.Skip(at + 1).TakeWhile(l => !l.StartsWith('#') || l.StartsWith("## Page", StringComparison.Ordinal))
+            .SelectMany(l => l.TrimEnd('\\').Split('|')).Select(c => c.Trim())
+            .Where(c => Regex.IsMatch(c, @"^[A-Z][A-Z0-9-]*$")).ToList();
+        Assert.True(printed.Count >= 70, $"only {printed.Count} names read from §{edition}:8.11 - the list's shape changed; fix the reader");
+        var held = IntrinsicFunctionNames.All.Where(name => IntrinsicFunctionNames.WindowOf(name)!.Value.IsInForceAt(edition));
+        Assert.Equal(printed.Order(StringComparer.Ordinal), held.Order(StringComparer.Ordinal));
     }
 
     /// <summary>

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-148",
+ "rule-digest": "c70a61408693",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-148; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallFromHost; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#EndForHost; src/WiseOwl.Cobol.Runtime/Control/RunUnitEndedException.cs",
+ "test-ref": "conformance-test:HostRunUnitEndingTests.StopRunAndFatalCondition_EndTheRunUnitOnly_AndReachTheHostAsOneDocumentedException; conformance-test:RunUnitScopeHostTests.ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData",
+ "notes": "§2014:A.1 item 148. A run unit that ends by STOP RUN or by a fatal condition under a .NET host ends alone and reaches the host as one documented exception; a second run unit of the process inherits nothing."
+}

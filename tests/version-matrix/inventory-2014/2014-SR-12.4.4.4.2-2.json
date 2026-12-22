@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.4.2-2",
+ "rule-digest": "6a40fc691a55",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.4.5-File-control/pb692-access-random-organization-sequential; conformance:cases/12.4.5-File-control/pb692-access-dynamic-organization-sequential; conformance:cases/12.4.5-File-control/pb692-access-dynamic-organization-omitted; conformance:cases/12.3.4.4@2002-ACCESS-MODE-CLAUSE/g2acc02_report_file_random",
+ "notes": "§2014:12.4.4.4.2 SR2. Arms: RANDOM and DYNAMIC on a sequential file, ORGANIZATION omitted, and a report file; each would compile."
+}

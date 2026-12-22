@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.51.2-4",
+ "rule-digest": "f329e99d9852",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRecordFormatPass.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRecordFormatPass.cs#ShapeOf; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#StartBitInRecord",
+ "test-ref": "conformance:cases/13.18.51-SELECT-WHEN-clause/pb7870_select_when_same_position_usage_size; conformance:cases/13.18.51-SELECT-WHEN-clause/pb7870_select_when_same_bits; conformance:cases/13.18.51-SELECT-WHEN-clause/pb7870-select-when-bit-position; conformance:cases/13.18.51-SELECT-WHEN-clause/pb7870-select-when-bit-group-position; conformance:cases/13.18.51-SELECT-WHEN-clause/pb7870-select-when-display-national; conformance:cases/13.18.51-SELECT-WHEN-clause/pb7870-select-when-group-bit-group; conformance:cases/13.18.51-SELECT-WHEN-clause/pb7870-select-when-group-national-group; conformance:cases/13.18.51-SELECT-WHEN-clause/pb7870-select-when-size-in-bits; conformance:cases/13.18.51-SELECT-WHEN-clause/pb7870-select-when-size-in-characters; conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/pb7870-select-when-comp-binary; conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/pb7870_select_when_usage_determination; conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_sr4_one_position",
+ "notes": "§2014:13.18.51.2 SR4. Arms: position, to the bit (the bit-position cases, select_when_sr4_one_position); usage (display-national, the group cases, comp-binary under D-SELECT-WHEN-USAGE); size in bits and in characters; pairs that agree while differing in category or group kind accepted."
+}

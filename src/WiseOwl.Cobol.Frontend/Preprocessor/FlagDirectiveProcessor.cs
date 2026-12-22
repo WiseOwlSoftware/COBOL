@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 
@@ -27,7 +28,7 @@ public static class FlagDirectiveProcessor
     /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles —
     /// FLAG-02 and FLAG-14 are two directives, saved and restored independently (§2023:7.3.20 / §2023:7.3.22).</para>
     public static DirectiveTimeline<FlagEvent> Process(
-        DirectiveLines lines, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
+        DirectiveLines lines, EditionInfo edition, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
         IReadOnlyList<DirectiveStackOp>? stackOps = null)
     {
         if (!lines.Any) return DirectiveTimeline<FlagEvent>.Empty;
@@ -53,7 +54,7 @@ public static class FlagDirectiveProcessor
             if (FlagDirectiveLine.TryParse(directive, operand, out var options, out bool on, out string? error))
                 events.Add(FlagDirectiveLine.Row(directive), line.Line, new FlagEvent(line.Line, directive, on, options));
             else
-                ReportMalformed(directive, error, diagnostics, loc);
+                ReportMalformed(directive, error, edition, diagnostics, loc);
 
             lines.Consume(line);   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
         }
@@ -64,18 +65,19 @@ public static class FlagDirectiveProcessor
     /// asks of a directive line in an OMITTED conditional-compilation branch ("syntactically correct in the initial source
     /// text and library text"): the same parse and the same COBOL1622 the compiled directive gets,
     /// and nothing applied. <paramref name="word"/> is the directive word (<c>FLAG-02</c> / <c>FLAG-14</c>).</summary>
-    internal static void CheckOperand(string word, string operand, DiagnosticBag diagnostics, SourceLocation loc)
+    internal static void CheckOperand(string word, string operand, EditionInfo edition, DiagnosticBag diagnostics, SourceLocation loc)
     {
         var directive = FlagDirectiveLine.OfWord(word)
             ?? throw new ArgumentException($"'{word}' is not a migration-flagging directive word", nameof(word));
         if (!FlagDirectiveLine.TryParse(directive, operand, out _, out _, out string? error))
-            ReportMalformed(directive, error, diagnostics, loc);
+            ReportMalformed(directive, error, edition, diagnostics, loc);
     }
 
     /// <summary>The ONE COBOL1622 sentence — the compiled directive and its omitted twin say the same thing.</summary>
-    private static void ReportMalformed(FlagDirective directive, string? error, DiagnosticBag diagnostics, SourceLocation loc) =>
+    private static void ReportMalformed(FlagDirective directive, string? error, EditionInfo edition, DiagnosticBag diagnostics,
+        SourceLocation loc) =>
         diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FlagDirectiveMalformed.Code,
             $">>{FlagDirectiveLine.DirectiveWord(directive)} is malformed: {error} "
-            + $"({FlagDirectiveLine.FormatCitation(directive)})",
+            + $"({FlagDirectiveLine.FormatCitation(directive, edition)})",
             loc, default);
 }

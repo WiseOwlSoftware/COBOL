@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.12.3-3",
+ "rule-digest": "99163c753ad4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#EvaluateCode; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier",
+ "notes": "§2014:13.18.12.3 GR3. Arms: evaluated for a body group with no advance (B lines); during page advance (C page); value kept until the next evaluation (CPF at TERMINATE although the item holds D)."
+}

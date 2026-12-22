@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-25",
+ "rule-digest": "f1fbce4dea27",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-25; src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#ReadSourceText; src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs#Decode; src/WiseOwl.Cobol.Frontend/Diagnostics/SourceTextFindings.cs#SourceTextFindings.Read",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_encoding_per_file_bom; conformance:cases/A.1-Implementor-defined-language-element-list/l1_encoding_unmarked_non_utf8_is_latin1; conformance:cases/A.1-Implementor-defined-language-element-list/l1_encoding_marked_malformed_is_refused",
+ "notes": "§2014:A.1 item 25. At 2014 with their library texts the two accept cases MATCH and the malformed one is refused with COBOL5434; another decoding changes the displayed characters."
+}

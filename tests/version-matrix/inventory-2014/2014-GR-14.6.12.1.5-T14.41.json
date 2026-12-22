@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.41",
+ "rule-digest": "a80a8c5239f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IoLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_41; conformance:cases/13.18.34-LINAGE/pb526_linage_ec_checking",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 41. Arms: raised, named and fatal: this case (the file has a FILE STATUS item, so the run would continue if the category were nonfatal); the checked condition in a program that goes on: pb526_linage_ec_checking."
+}

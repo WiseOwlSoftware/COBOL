@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.6.3-3",
+ "rule-digest": "3b808a336523",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseNoRewind; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs#PhysicalFileCategory",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb141_close_forms; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo08_lock_status_open_mode; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/2002-GR-14_8_6_3-3; conformance:cases/14.8.26@2002-OPEN-STATEMENT/pb5210_close_lock_locks_file_connector",
+ "notes": "§2014:14.9.6.3 GR3. A different table 15 cell would change a 00 or 07 status line (pb141, g2clo08, 2002-GR-14_8_6_3-3); WITH LOCK makes the connector unopenable (status 38) for sequential, relative and indexed files: pb5210_close_lock_locks_file_connector."
+}

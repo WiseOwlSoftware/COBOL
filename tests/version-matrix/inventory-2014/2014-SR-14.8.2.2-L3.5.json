@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.2-L3.5",
+ "rule-digest": "da528fa49d06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#CallReturningViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L3_5",
+ "notes": "§2014:14.8.2.2 SRL3.5. ANY LENGTH sender into a fixed receiver accepted: the LEN5 and [HELLO] lines would become a refusal. Passed at 2014."
+}

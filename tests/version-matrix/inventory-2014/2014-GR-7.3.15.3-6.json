@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.15.3-6",
+ "rule-digest": "828ffd12a7e0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "test-ref": "conformance:cases/7.3.17-LEAP-SECOND/pb65_leap_second_on",
+ "notes": "§2014:7.3.15.3 GR6: under ON a seconds subfield of 60 is valid and 61 is not (T3 0, T4 6); a ceiling of 60 would change T3."
+}

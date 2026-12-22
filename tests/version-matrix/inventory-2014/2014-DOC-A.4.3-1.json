@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.3-1",
+ "rule-digest": "8224642432e3",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.3-1; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution",
+ "test-ref": "conformance:cases/A.4@2014-Rules/2014-DOC-A_4_3-1; conformance:cases/8.5.1.9.6-Exceeding-capacity/ec_bound_overflow; conformance:cases/14.9.39-SET/pb460_ec_bound_set; conformance:cases/_unassigned/dyn_search",
+ "notes": "§2014:A.4.3 item 1. Claimed: EC-BOUND-OVERFLOW, EC-BOUND-SET, EC-BOUND-TABLE-LIMIT and EC-FLOW-SEARCH. The names are accepted in the USE statement, the RAISE statement, the TURN directive and GOBACK RAISING: the placed program. No program can write the procedure division header position, §2014:14.2.2 SR7 admitting only level-3 EC-USER names there. Conditions arising and handled in execution: ec_bound_overflow, pb460_ec_bound_set, dyn_search."
+}

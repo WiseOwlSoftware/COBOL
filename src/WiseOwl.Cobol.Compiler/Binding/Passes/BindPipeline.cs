@@ -21,19 +21,21 @@ using Core = CobolParserCore;
 /// </summary>
 internal static class BindPipeline
 {
-    /// <summary>Build the ordered pass list for one program unit's resolution. The two declaration-context binders
+    /// <summary>Build the ordered pass list for one program unit's resolution. The program-context passes
     /// close over <paramref name="program"/>; every other pass runs against the binder instance passed to
-    /// <see cref="IBindPass.Run"/>. Built per <c>BindResolve</c> call because the two program-context passes need
+    /// <see cref="IBindPass.Run"/>. Built per <c>BindResolve</c> call because the program-context passes need
     /// the parse tree — a trivial allocation; the SSOT for the pass order lives HERE.</summary>
     public static IReadOnlyList<IBindPass> Build(Core.ProgramUnitContext program) => new IBindPass[]
     {
         // ── The per-unit resolution passes, in the EXACT pre-P5 BindResolve order (DataBinder.cs). ──
         new SynthesizeImpliedPicturesPass(),
-        new ExpandTypesPass(),
+        new ExpandTypesPass(program),
         // The implicitly shared record areas (FD, SD, SAME RECORD AREA, CD) are linked over the COMPOSED records.
         new LinkImplicitRecordAreasPass(),
         new CheckGlobalNameUniquenessPass(),
         new CheckConstantRecordSubtreesPass(),
+        new CheckValuePlacementPass(),
+        new CheckAnyLengthPlacementPass(),
         new UsageInheritancePass(),
         new CheckUsageDeclarationsPass(),
         new CheckAlignedClausesPass(),
@@ -54,8 +56,9 @@ internal static class BindPipeline
         new CheckStrongTypeDeclarationsPass(),
         new OoRouteMethodRedefinesBackingsPass(),
         new CheckGroupValueDeclarationsPass(),
-        new OdoResolvePass(),
+        // The CAPACITY registers first: OCCURS ... DEPENDING ON may name one.
         new DynamicResolvePass(),
+        new OdoResolvePass(),
         new OccursKeyResolvePass(),
         new ResolveTableValuesPass(),
         new CheckValueLiteralClassesPass(),

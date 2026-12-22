@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.6-5",
+ "rule-digest": "693900ddb156",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.6-5; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder",
+ "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate",
+ "notes": "§2014:A.4.6 item 5. Claimed: the status lines of file_sharing_mutate change if the phrase were ignored."
+}

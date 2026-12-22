@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.2-4",
+ "rule-digest": "873249b01de0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs#FlagDirectiveLine; src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn; src/WiseOwl.Cobol.Editions/CobolSourceText.cs#InlineCommentAt",
+ "test-ref": "conformance:cases/7.3-Compiler-directives/pb806-else-trailing-word; conformance:cases/7.2.11@2002-FLAG-85/pb5600-flag85-trailing-text; conformance:cases/7.3-Compiler-directives/pb1365_turn_directive_inline_comment_is_legal; conformance:cases/7.2@2002-COMPILER-DIRECTIVES/2002-SR-7_2_2-4",
+ "notes": "§2014:7.3.2 SR4. Arms: trailing word in free form refused (pb806 COBOL1911, pb5600 COBOL1622); inline comment and spaces accepted (pb1365 inline comment, 2002-SR-7_2_2-4). All pass at --std 2014."
+}

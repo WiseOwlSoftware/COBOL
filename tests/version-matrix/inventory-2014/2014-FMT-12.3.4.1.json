@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-12.3.4.1",
+ "rule-digest": "eee545c9fc35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#sourceComputerParagraph",
+ "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb5170_lone_second_period_2002; conformance:cases/12.3.6-OBJECT-COMPUTER/suite02-memory-size-removed-control; conformance:cases/12.3.5-SOURCE-COMPUTER/pb78_object_computer_optional_name; conformance:cases/12.2.4@2002-SOURCE-COMPUTER-PARAGRAPH/2002-SR-12_2_4_2-1; conformance:cases/12.1@2002-Environment-division-structure/2002-FMT-12_1_1; conformance:cases/12.3.5-SOURCE-COMPUTER/pb3370-source-computer-period-missing; conformance:cases/12.3.5-SOURCE-COMPUTER/pb5920-source-computer-literal-name; conformance:cases/12.3.5-SOURCE-COMPUTER/pb830-source-computer-unrecognized-clause; conformance:cases/_unassigned/debugging-mode",
+ "notes": "§2014:12.3.4.1 general format. Arms by suite case: pb5170_lone_second_period_2002 [2per]; suite02-memory-size-removed-control [name]; pb78_object_computer_optional_name [none]. Refusal cases: pb3370-source-computer-period-missing (COBOL3408); pb5920-source-computer-literal-name (COBOL7654); pb830-source-computer-unrecognized-clause (COBOL1970); debugging-mode (COBOL0902). Further cases kept: 2002-SR-12_2_4_2-1, 2002-FMT-12_1_1."
+}

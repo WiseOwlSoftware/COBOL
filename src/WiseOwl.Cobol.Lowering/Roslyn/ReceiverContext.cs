@@ -62,10 +62,22 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// (§2014:8.8.1.3.1.3.1 situation 3), and <see cref="Rounding"/> cannot say so, since ROUNDED MODE IS TRUNCATION has the mode of no
 /// phrase (<c>NumericRenderer.SidiAtTransfer</c>).
 /// </param>
+/// <param name="UnderflowIsSizeError">
+/// Who makes the final transfer of an exact value into a floating-point resultant. Null for an arithmetic statement's resultant: its store
+/// does (<c>NumericStoreEmitter.FloatStore</c>, which must tell an underflow from any other failure), so <c>NumericRenderer.Settle</c>
+/// leaves the value exact. Else the render does, for an argument crossing, which has no such store, and this is whether a nonzero value the
+/// resultant would hold as zero is the size error condition there (<c>FloatUnderflow.IsSizeError</c>).
+/// </param>
+/// <param name="StandardFloat">
+/// True for a <see cref="Real"/> resultant of a standard floating-point usage (FLOAT-BINARY-32, FLOAT-BINARY-64), and for a set of
+/// floating-point resultants with such a one in it. §2023:14.9.2.4 GR4's exemption does not name these usages, so the resultant does not take
+/// an ADD or SUBTRACT statement's sum onto binary64 as a FLOAT-SHORT, FLOAT-LONG or FLOAT-EXTENDED one does
+/// (<c>NumericRenderer.SumCore</c>). An arithmetic expression does not ask it (D16).
+/// </param>
 internal readonly record struct ReceiverContext(
     int Scale, bool Real, CobolRounding Rounding, SizeChecks Checks, int IntegerDigits = 0,
     bool Receiverless = false, bool FloatEdited = false, bool Single = false, int FloatSignificandDigits = 0,
-    bool KeepsSignificance = false, bool Rounded = false)
+    bool KeepsSignificance = false, bool Rounded = false, bool? UnderflowIsSizeError = null, bool StandardFloat = false)
 {
     /// <summary>⛔ THE ONE PREDICATE "THIS RESULTANT IS FLOATING-POINT": a binary64 or binary32 item (every FLOAT usage, COMP-1, COMP-2:
     /// <see cref="Real"/>) or a floating-point numeric-edited item (<see cref="FloatEdited"/>). <see cref="RoundsAtItsScale"/> is its
@@ -88,13 +100,14 @@ internal readonly record struct ReceiverContext(
     /// fraction digits, a floating-point formal in binary64 — and never at the receiver-less working scale, which
     /// silently dropped the digits the formal could hold. Two lanes, one rule: before this factory the arithmetic
     /// statement and the argument crossing each derived the context, and the crossing derived none.</para></summary>
-    public static ReceiverContext Of(PicInfo? pic, CobolRounding rounding, bool rounded, SizeChecks checks)
+    public static ReceiverContext Of(PicInfo? pic, CobolRounding rounding, bool rounded, SizeChecks checks, bool? underflowIsSizeError)
     {
         int scale = pic?.ReceiverScale() ?? 0;
         return new ReceiverContext(scale, pic is { IsFloat: true }, rounding, checks,
             pic is null ? 0 : Math.Max(0, pic.DigitPositions - scale), FloatEdited: pic is { IsFloatEdited: true },
             Single: pic is { IsFloat: true, IsSingle: true },
-            FloatSignificandDigits: pic?.FloatSignificandDigits() ?? 0, Rounded: rounded);
+            FloatSignificandDigits: pic?.FloatSignificandDigits() ?? 0, Rounded: rounded,
+            UnderflowIsSizeError: underflowIsSizeError, StandardFloat: IsStandardFloat(pic));
     }
 
     /// <summary>⛔ THE ONE RULE FOR "THE CONTEXT OF A SET OF RESULTANTS": the context a statement with
@@ -110,15 +123,18 @@ internal readonly record struct ReceiverContext(
     public static ReceiverContext OfSet(IReadOnlyList<PicInfo?> pics, SizeChecks checks)
     {
         var (scale, integerDigits) = PicInfo.WidestReceiving(pics);
-        bool allFloat = true, anyFloatEdited = false;
+        bool allFloat = true, anyFloatEdited = false, anyStandardFloat = false;
         foreach (var pic in pics)
         {
             allFloat &= pic is { IsFloat: true };
             anyFloatEdited |= pic is { IsFloatEdited: true };
+            anyStandardFloat |= IsStandardFloat(pic);
         }
         return new ReceiverContext(scale, allFloat, CobolRounding.Truncation, checks, integerDigits,
-            FloatEdited: anyFloatEdited);
+            FloatEdited: anyFloatEdited, StandardFloat: allFloat && anyStandardFloat);
     }
+
+    private static bool IsStandardFloat(PicInfo? pic) => pic is { IsFloat: true } && UsageFamilies.IsStandardFloat(pic.Usage);
 
     /// <summary>
     /// The floor <c>NumericRenderer.Landed</c> uses when it lands an SDIDI intermediate into the exact

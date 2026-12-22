@@ -51,6 +51,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
             using var _ = binder.Edition.At(table);
             string subject = table.DisplayNameOrMember;
             spec.ResolvedKeys.Clear();
+            spec.NamedKeys.Clear();
             for (int i = 0; i < spec.Keys.Count; i++)
             {
                 var key = spec.Keys[i];
@@ -89,7 +90,8 @@ internal sealed class OccursKeyResolvePass : IBindPass
                             y2014: "\"Subsequent specification of data-name-2 shall be subordinate to the entry containing the OCCURS clause\" (ISO §2014:13.18.38.2 SR3)"));
                     item = null;
                 }
-                else if (item is not null && OccursKeyItemFault(table, item, binder.Edition.Edition) is { } fault)
+                spec.NamedKeys.Add(item);
+                if (item is not null && OccursKeyItemFault(table, item, binder.Edition.Edition) is { } fault)
                 {
                     binder.Edition.Error(DiagnosticCatalog.OccursKeyItemNotAdmitted,
                         $"{keyPhrase} '{written}' on '{subject}': {fault}");

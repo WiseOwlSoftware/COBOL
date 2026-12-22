@@ -4,6 +4,7 @@ using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -266,19 +267,20 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// <item>the specifier's AS literal-3 was refused (§2023:12.3.8.3 SR2), so it registered no row at all, and its reference is
     /// the silent cascade of that refusal.</item>
     /// </list></summary>
-    internal string WhyNoPrototype(string name)
+    internal string WhyNoPrototype(string name, EditionInfo edition)
     {
-        const string declared = "it is declared by a PROGRAM specifier in the REPOSITORY paragraph (ISO §2023:12.3.8.2), but ";
+        string repository = $"a PROGRAM specifier in the REPOSITORY paragraph ({edition.CiteRuleFrom2002("§2002:12.2.7.1", "§2023:12.3.8.2", y2014: "§2014:12.3.7.1")})";
+        string declared = $"it is declared by {repository}, but ";
         var key = NameKeys.Key(name);
         if (_programSpecifiers.ContainsKey(key))
             return _refusedProgramSpecifiers.TryGetValue(key, out var refusal) && refusal.Why == ProgramSpecifierRefusal.RepositoryFinding
                 ? declared + "the external repository's entry for it was refused by that repository's own finding, so it "
                   + "registers no program prototype"
                 : declared + "no program prototype and no program definition specified previously in this compilation group "
-                  + "and no information in the external repository answers that specifier (ISO §2023:12.3.8.3 SR14, COBOL5962), "
+                  + $"and no information in the external repository answers that specifier ({edition.CiteRuleFrom2002("§2002:12.2.7.2 SR14", "§2023:12.3.8.3 SR14", y2014: "§2014:12.3.7.2 SR14")}, COBOL5962), "
                   + "so it registers no program prototype";
-        return "it is neither declared by a PROGRAM specifier in the REPOSITORY paragraph (ISO §2023:12.3.8.2) nor the "
-               + "program-name of a containing program definition (§2023:8.4.6.8)";
+        return $"it is neither declared by {repository} nor the "
+               + $"program-name of a containing program definition ({edition.CiteFrom2002("§2002:8.4.5.7", "§2023:8.4.6.8", y2014: "§2014:8.4.5.7")})";
     }
 
     /// <summary>The function-prototype-names the REPOSITORY paragraph in scope DECLARES (every user-defined-function specifier,
@@ -358,6 +360,17 @@ internal sealed class PrototypeNames(ElementEntries entries)
             ? (new FunctionPrototypeReference(key.Word, _userFunctions.GetValueOrDefault(key), SpecifierEntryOf(key)),
                 FunctionEntryOf(key))
             : default;
+
+    /// <summary>The function-prototype-names of this element's scope (§2023:8.4.6.6) whose externalized name is another word, each with
+    /// that name: what a function-prototype-name held in a data item is read through at run time (§2023:8.4.3.12.4 GR1 a). It answers
+    /// for each word what <see cref="FunctionPrototypeNamed"/> answers for the word written in the source.</summary>
+    internal IReadOnlyList<FunctionPrototypeExternalName> RenamedFunctionPrototypes()
+    {
+        var keys = _containingAreFunctions ? _functionWords.Keys.Union(_containingDefinitions.Keys) : _functionWords.Keys;
+        return [.. keys
+            .Select(key => new FunctionPrototypeExternalName(key.Word, _userFunctions.GetValueOrDefault(key)?.Externalized ?? key.Word))
+            .Where(static p => !Runtime.ExternalizedNames.Same(p.Word, p.Externalized))];
+    }
 
     /// <summary>The REPOSITORY entry of the function-specifier in scope declaring <paramref name="key"/> (refused or not), or null when
     /// none does: the declaration a reference answers through on the refusal ledger.</summary>

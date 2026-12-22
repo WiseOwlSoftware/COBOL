@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-C.1-2",
+ "rule-digest": "a3400e31a2f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolWordsRewriter.cs#CobolWordsRewriter",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-C.1-2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-C.1-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The item explains the notation of the pairs; the pairs are §2014:C.2 and §2014:C.3 (§2014:C.1 GR2)."
+}

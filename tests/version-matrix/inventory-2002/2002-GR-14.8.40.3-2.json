@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.40.3-2",
  "rule-digest": "eedfb231b5fc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindSubtract; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitGiving; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Fold",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindSubtract; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitGiving; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.Sum.cs#Sum",
  "test-ref": "conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/2002-GR-14_8_40_3-2",
- "notes": "§2002:14.8.40.3 GR2, standard-arithmetic sentence: F2 G= 5.000. The same program as GR1's witness (placed as one case). No 2002 case discriminated the standard leg."
+ "notes": "§2002:14.8.40.3 GR2, standard-arithmetic sentence: F2 G= 5.000. The same program as GR1's witness (placed as one case). No 2002 case discriminated the standard leg. retired-witness: src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Fold (Fold is now NumericRenderer.Sum.Sum (kb/Work PB7884))"
 }

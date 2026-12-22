@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.12-p1",
+ "rule-digest": "2d76ae03a03d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType",
+ "test-ref": "conformance:cases/13.18.58-TYPEDEF/GR-13_18_58_4-1",
+ "notes": "§2014:13.12 p1. Witness: a level-1 TYPEDEF with two subordinate items types two records and prints 1234, 5678, 5678; losing the hierarchy would change them. Arms: entry containing TYPEDEF is a type declaration, hierarchical from level 1 (the case). The no-storage sentence is a separate paragraph."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.2-6",
+ "rule-digest": "ee2494b9cc00",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand",
+ "test-ref": "conformance:cases/8.3@2014-Lexical-elements/2014-SR-8_3_2-6; conformance:cases/8.3-Lexical-elements/SR-8_3_5-6; conformance:cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-6; conformance:cases/8.3.5-Separators/pb1353-pseudo-text-delimiter-glued; conformance:cases/8.3.5-Separators/pb6962-closing-delimiter-glued-comma; conformance:cases/8.3.5-Separators/pb6962-closing-delimiter-glued-semicolon; conformance:cases/8.3@2014-Lexical-elements/2014-SR-8_3_2-6-2",
+ "notes": "§2014:8.3.2 SR6. Closing == followed by semicolon and period: SR-8_3_5-6; by comma: 2002-SR-8_3_2-6. Closing glued to text refused: pb1353, pb6962 comma and semicolon (COBOL2573). Opening == not preceded by a space: the first placed refusal (COBOL2573). Unbalanced delimiters: the second (COBOL2449)."
+}

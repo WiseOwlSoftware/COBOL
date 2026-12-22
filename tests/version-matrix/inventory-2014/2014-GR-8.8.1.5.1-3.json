@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5.1-3",
+ "rule-digest": "7923d86b8c6e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Round34Wide",
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_away; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_even; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_trunc; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_prohib",
+ "notes": "§2014:8.8.1.5.1 GR3. The rule points to INTERMEDIATE ROUNDING: each of the four modes has a case whose TIE/L36/SUB lines would change if the clause did not govern SDIDI rounding. All MATCH at 2014."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.1-p3",
+ "rule-digest": "c08a5ddfcca6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.RefReceiving",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/dyn_initialized",
+ "notes": "§2014:8.5.1.6.3.1 p3. A receiving reference within capacity that reinitialized or moved occurrences would change dyn_initialized's R1/R2/R3 lines."
+}

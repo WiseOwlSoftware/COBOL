@@ -112,7 +112,7 @@ internal static class ObjectComputerEmit
     public static EmitStmt ClassificationPrologue(EmitBuilder b, ModuleType self, ClassificationSpec cls)
     {
         var field = b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, ClassificationField, RuntimeRefs.Types.CharacterClassification, false));
-        return b.Commented(b.Do(b.Store(field, ClassificationResolve(b, cls))), "CHARACTER CLASSIFICATION (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 r2)");
+        return b.Commented(b.Do(b.Store(field, ClassificationResolve(b, cls))), "CHARACTER CLASSIFICATION (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 GR2)");
     }
 
     /// <summary>The type's classification field (<see cref="Members"/> declares it; a method declares a local of the same name, <see cref="ClassificationLocal"/>).</summary>
@@ -129,7 +129,7 @@ internal static class ObjectComputerEmit
         var local = b.NewLocal(ClassificationField, RuntimeRefs.Types.CharacterClassification);
         tree.Places.Declare(ClassificationLocalIdentity, local);
         return b.Commented(b.LocalDecl(local, ClassificationResolve(b, cls)),
-            "CHARACTER CLASSIFICATION of the class (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 r2 — per method activation)");
+            "CHARACTER CLASSIFICATION of the class (ISO §2023:12.3.6.4 GR5; §2023:14.6.6 GR2 — per method activation)");
     }
 
     /// <summary>⛔ THE ONE SELECTOR of which character classification governs an operand, <c>__CLASSIFY.For(national)</c>, for BOTH consumers ISO §2023:12.3.6.4 GR7 names:

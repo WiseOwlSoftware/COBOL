@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-144",
+ "rule-digest": "b554043cd1ae",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-144; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Lookup; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolveFunctions",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb974_repository_as_phrase; conformance:cases/12.3.8-REPOSITORY/pb974-repository-class-as-zero-length",
+ "notes": "§2014:A.1 item 144. The accept case MATCHes at 2014, resolving specifiers with and without AS; the zero-length AS literal case is refused there with COBOL1761."
+}

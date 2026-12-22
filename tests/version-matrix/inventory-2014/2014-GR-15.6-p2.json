@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.6-p2",
+ "rule-digest": "f496d80d8447",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-15.6-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-15.6-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says what two columns of Table 22 hold; the types are the table's rows and each function's argument and returned-value rules (§2014:15.6 p2)."
+}

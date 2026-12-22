@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.2-p1",
+ "rule-digest": "6e0225cff4a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#CobolLexer",
+ "test-ref": "conformance:cases/8.3.5-Separators/l1c17_separator_spaces; conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/g2acp01_chronological_items",
+ "notes": "§2014:8.3.2 p1. The listed separators are judged by rules 1-9; this row is the literal exception. A space or colon inside a literal taken as a separator would change l1c17_separator_spaces' [ B  ] / [  Z] lines and g2acp01's colon text. Arms: space in a literal (l1c17); colon (g2acp01); comma, semicolon, period, parentheses and == in a literal: probe only (literal printed unchanged)."
+}

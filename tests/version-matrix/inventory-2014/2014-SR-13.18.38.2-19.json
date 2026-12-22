@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-19",
+ "rule-digest": "56b47bd12eb3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConstantRecordSubtreesPass.cs#CheckConstantRecordSubtreesPass",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1262-constant-record-occurs-depending; conformance:cases/13.18.38-OCCURS/pb1262-constant-record-type-clone-depending; conformance:cases/_unassigned/pb1262_constant_record_fixed_table",
+ "notes": "Arms: a format 2 table under CONSTANT RECORD (COBOL1549 would be lost); one brought in by TYPE (type-clone case); a format 1 table stays legal (the fixed-table case would be refused)."
+}

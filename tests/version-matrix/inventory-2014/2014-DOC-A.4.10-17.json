@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-17",
+ "rule-digest": "5c6131a370a0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-17; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSumClause",
+ "test-ref": "conformance:cases/13.18.54-SUM/pb1295_report_sum_groups_then_reset_rounded; conformance:cases/13.18.53-SOURCE/pb1294_report_rolled_totals; conformance:cases/13.18.54-SUM/pb1297_sum_reset_level_upon_85",
+ "notes": "§2014:A.4.10 item 17. Claimed. SUM clause: two SUM groups and RESET ON FINAL (pb1295, pb1294), UPON and RESET ON a control item (pb1297)."
+}

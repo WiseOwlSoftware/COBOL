@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.23.3-14",
+ "rule-digest": "697e22f535b9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Associate; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#SortEmitter.EmitImplicitOpen",
+ "test-ref": "conformance:cases/14.9.24-MERGE/l1c18_merge_assign_using_association; conformance:cases/14.9.24-MERGE/GR-14_9_24_4-14",
+ "notes": "§2014:14.9.23.3 GR14 points to §2014:12.4.4.3 GR3 and GR4. MERGE arm: l1c18 lines O/P change if the association were not made at each MERGE, and M3 S1=31 if inconsistent content did not fail the statement. GR4 content rules are implementor-defined."
+}

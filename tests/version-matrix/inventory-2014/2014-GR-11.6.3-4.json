@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.6.3-4",
+ "rule-digest": "b9ade959ae51",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#AddSkeleton; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#SubstitutedTokens",
+ "test-ref": "conformance:cases/11.6@2014-INTERFACE-ID-paragraph/2014-GR-11_6_3-4; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/11.6@2014-INTERFACE-ID-paragraph/2014-GR-11_6_3-4-legal",
+ "notes": "§2014:11.6.3 GR4. A parameter-name is used where its class-name may stand (pb759_parameterized_class, the placed control); written as a data-name in an interface definition it is refused (placed, COBOL2239)."
+}

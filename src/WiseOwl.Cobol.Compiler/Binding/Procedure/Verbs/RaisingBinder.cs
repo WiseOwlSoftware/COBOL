@@ -65,8 +65,9 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Warning(DiagnosticCatalog.RaiseCheckingNotEnabled,
                 $"RAISE EXCEPTION {info.Name}: checking for {info.Name} is not enabled at this statement, so the RAISE "
-                + "raises nothing and execution continues as if the exception did not occur (ISO §2023:14.6.13.1.1, "
-                + $"§2023:14.6.13.1.4); write >>TURN {info.Name} CHECKING ON before it if it is meant to raise");
+                + "raises nothing and execution continues as if the exception did not occur ("
+                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.5.12.1, §2002:14.5.12.1.3", "§2023:14.6.13.1.1, §2023:14.6.13.1.4", y2014: "§2014:14.6.12.1, §2014:14.6.12.1.3")
+                + $"); write >>TURN {info.Name} CHECKING ON before it if it is meant to raise");
         }
         bool withLoc = enabled && ctx.EcState.Turn.WithLocation(info.Name, null, line);
         return new BoundRaise(info.Name, info.IsFatal, enabled, withLoc, host.EcNames.EcLocation(line));

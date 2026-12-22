@@ -99,7 +99,7 @@
  ],
  "counts": {
   "pairs": 1928,
-  "marked": 1181,
+  "marked": 1206,
   "ambiguous": 2,
   "normalized": 41,
   "absent-from-2014": 41,
@@ -107,7 +107,7 @@
   "definition-dropped": 386,
   "cross-reference": 29,
   "pending-clause": 0,
-  "behaviour-switch": 516,
+  "behaviour-switch": 544,
   "held": 6,
   "band-formats": 85,
   "clause-identity": 1925,
@@ -463,10 +463,13 @@
    "2002-SR-13.14.2-15",
    "2002-SR-13.16.36.2-17",
    "2002-SR-13.16.52.2-2",
+   "2002-SR-14.8.2.2-3",
+   "2002-SR-14.8.2.2-4",
    "2002-SR-14.8.23.2-10",
    "2002-SR-14.8.23.2-3",
    "2002-SR-14.8.23.2-5",
    "2002-SR-14.8.23.2-7",
+   "2002-SR-14.8.25.2-1",
    "2002-SR-14.8.27.2-12",
    "2002-SR-14.8.27.2-4",
    "2002-SR-14.8.33.2-2",
@@ -480,6 +483,8 @@
    "2002-SR-14.8.36.2-11",
    "2002-SR-14.8.36.2-2",
    "2002-SR-14.8.36.2-7",
+   "2002-SR-14.8.40.2-2",
+   "2002-SR-14.8.40.2-3",
    "2002-SR-8.8.3.2-1"
   ],
   "by-trigger": {
@@ -521,7 +526,7 @@
    "behaviour-switch": {
     "DIFFERENT": 4,
     "DOUBTFUL": 0,
-    "SAME": 44
+    "SAME": 49
    },
    "held": {
     "DIFFERENT": 0,
@@ -666,7 +671,8 @@
    "definition-dropped": "character | in a coded character set (newer: undefined); character | in a screen item (newer: undefined); character | in cobol character repertoire (newer: undefined); character | in computer storage (newer: undefined); national character (newer: undefined)"
   },
   "2002-AR-15.54.2-3": {
-   "definition-dropped": "character | in a coded character set (newer: undefined); character | in a screen item (newer: undefined); character | in cobol character repertoire (newer: undefined); character | in computer storage (newer: undefined)"
+   "definition-dropped": "character | in a coded character set (newer: undefined); character | in a screen item (newer: undefined); character | in cobol character repertoire (newer: undefined); character | in computer storage (newer: undefined)",
+   "behaviour-switch": "numval-spaces-before-first-digit-ignored"
   },
   "2002-AR-15.55.2-1": {
    "behaviour-switch": "test-numval-c-imports-numval-c-argument-rules"
@@ -738,7 +744,8 @@
    "definition-changed": "class | of a data item"
   },
   "2002-AR-15.75.2-1": {
-   "definition-changed": "class | of a data item"
+   "definition-changed": "class | of a data item",
+   "behaviour-switch": "numval-spaces-before-first-digit-ignored"
   },
   "2002-AR-15.77.2-1": {
    "definition-changed": "class | of a data item",
@@ -1641,10 +1648,17 @@
    "definition-dropped": "method (newer: 9.3.4)"
   },
   "2002-GR-14.6.4-1": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase",
    "deferral": "the rules for "
+  },
+  "2002-GR-14.6.4-2": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-GR-14.6.5-2": {
    "deferral": "the rules for "
+  },
+  "2002-GR-14.6.6-1": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-GR-14.6.7-2": {
    "absent-from-2014": "its whole text is not in the 2014 transcription"
@@ -1678,6 +1692,9 @@
   "2002-GR-14.8.10.3-16": {
    "definition-changed": "procedure",
    "deferral": "the rules for "
+  },
+  "2002-GR-14.8.11.3-2": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-GR-14.8.12.3-3": {
    "definition-changed": "boolean expression; class | of a data item",
@@ -1746,6 +1763,9 @@
   },
   "2002-GR-14.8.19.3-7": {
    "definition-dropped": "variable-occurrence data item (newer: undefined)"
+  },
+  "2002-GR-14.8.2.3-4": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-GR-14.8.20.3-1": {
    "definition-dropped": "report (newer: 13.18.46.2)"
@@ -1865,7 +1885,13 @@
   },
   "2002-GR-14.8.24.3-3": {
    "definition-changed": "de-editing",
-   "behaviour-switch": "move-sign-is-the-values-sign"
+   "behaviour-switch": "move-sign-is-the-values-sign, move-to-boolean-content-unchecked"
+  },
+  "2002-GR-14.8.25.3-1": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-GR-14.8.25.3-2": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-GR-14.8.26.3-19": {
    "definition-changed": "procedure"
@@ -2208,6 +2234,9 @@
    "definition-changed": "boolean expression",
    "behaviour-switch": "call-any-length-operand-rule-by-format, call-restricted-pointer-signature-same",
    "band-formats": "band-formats [3] against [[2]]"
+  },
+  "2002-GR-14.8.40.3-4": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-GR-14.8.41.3-1": {
    "definition-changed": "procedure",
@@ -2858,6 +2887,12 @@
   },
   "2002-RV-15.53.3-4": {
    "definition-dropped": "character | in a coded character set (newer: undefined); character | in a screen item (newer: undefined); character | in cobol character repertoire (newer: undefined); character | in computer storage (newer: undefined)"
+  },
+  "2002-RV-15.54.3-1": {
+   "behaviour-switch": "numval-spaces-before-first-digit-ignored"
+  },
+  "2002-RV-15.54.3-3": {
+   "behaviour-switch": "numval-spaces-before-first-digit-ignored"
   },
   "2002-RV-15.55.3-2": {
    "behaviour-switch": "test-numval-c-imports-numval-c-argument-rules"
@@ -3757,6 +3792,15 @@
    "definition-changed": "alphanumeric group item",
    "behaviour-switch": "method-resolution-by-signature-match"
   },
+  "2002-SR-14.8.11.2-1": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-SR-14.8.11.2-2": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-SR-14.8.11.2-3": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
   "2002-SR-14.8.12.2-3": {
    "definition-changed": "class | of a data item"
   },
@@ -3798,6 +3842,15 @@
   "2002-SR-14.8.17.2-1": {
    "definition-changed": "procedure",
    "behaviour-switch": "active-class-raising-agrees-on-factory, flow-global-exit-is-never-set"
+  },
+  "2002-SR-14.8.2.2-3": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-SR-14.8.2.2-4": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-SR-14.8.2.2-5": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-SR-14.8.20.2-1": {
    "definition-dropped": "report (newer: 13.18.46.2)"
@@ -3906,23 +3959,32 @@
   },
   "2002-SR-14.8.24.2-2": {
    "definition-dropped": "type | for type declaration (newer: 8.5.3)",
-   "behaviour-switch": "move-sign-is-the-values-sign"
+   "behaviour-switch": "move-sign-is-the-values-sign, move-to-boolean-content-unchecked"
   },
   "2002-SR-14.8.24.2-3": {
-   "behaviour-switch": "move-sign-is-the-values-sign"
+   "behaviour-switch": "move-sign-is-the-values-sign, move-to-boolean-content-unchecked"
   },
   "2002-SR-14.8.24.2-4": {
-   "behaviour-switch": "move-sign-is-the-values-sign"
+   "behaviour-switch": "move-sign-is-the-values-sign, move-to-boolean-content-unchecked"
   },
   "2002-SR-14.8.24.2-6": {
-   "behaviour-switch": "move-sign-is-the-values-sign"
+   "behaviour-switch": "move-sign-is-the-values-sign, move-to-boolean-content-unchecked"
   },
   "2002-SR-14.8.24.2-7": {
    "definition-dropped": "character | in a coded character set (newer: undefined); character | in a screen item (newer: undefined); character | in cobol character repertoire (newer: undefined); character | in computer storage (newer: undefined)",
-   "behaviour-switch": "move-sign-is-the-values-sign"
+   "behaviour-switch": "move-sign-is-the-values-sign, move-to-boolean-content-unchecked"
   },
   "2002-SR-14.8.24.2-9": {
-   "behaviour-switch": "move-sign-is-the-values-sign"
+   "behaviour-switch": "move-sign-is-the-values-sign, move-to-boolean-content-unchecked"
+  },
+  "2002-SR-14.8.25.2-1": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-SR-14.8.25.2-2": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-SR-14.8.25.2-3": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-SR-14.8.26.2-1": {
    "definition-dropped": "report (newer: 13.18.46.2)"
@@ -4059,85 +4121,85 @@
   },
   "2002-SR-14.8.35.2-1": {
    "definition-changed": "class | of a data item; index",
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-15": {
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-16": {
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-17": {
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-18": {
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-19": {
    "definition-dropped": "null (newer: 8.4.3.7.1); restricted pointer (newer: undefined); type | for type declaration (newer: 8.5.3)",
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-2": {
    "definition-changed": "class | of a data item; index",
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-20": {
-   "behaviour-switch": "set-index-outside-table-stored",
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored",
    "band-formats": "band-formats [8] against [[9]]"
   },
   "2002-SR-14.8.35.2-21": {
    "definition-dropped": "null (newer: 8.4.3.7.1)",
-   "behaviour-switch": "set-index-outside-table-stored",
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored",
    "band-formats": "band-formats [8] against [[9]]"
   },
   "2002-SR-14.8.35.2-22": {
-   "behaviour-switch": "set-index-outside-table-stored",
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored",
    "band-formats": "band-formats [9] against [[10]]"
   },
   "2002-SR-14.8.35.2-23": {
    "definition-dropped": "type | for type declaration (newer: 8.5.3)",
-   "behaviour-switch": "set-index-outside-table-stored",
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored",
    "band-formats": "band-formats [9] against [[10]]"
   },
   "2002-SR-14.8.35.2-24": {
-   "behaviour-switch": "set-index-outside-table-stored",
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored",
    "band-formats": "band-formats [10] against [[11]]"
   },
   "2002-SR-14.8.35.2-25": {
-   "behaviour-switch": "set-index-outside-table-stored",
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored",
    "band-formats": "band-formats [10] against [[11]]"
   },
   "2002-SR-14.8.35.2-26": {
-   "behaviour-switch": "set-index-outside-table-stored",
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored",
    "band-formats": "band-formats [10] against [[11]]"
   },
   "2002-SR-14.8.35.2-27": {
-   "behaviour-switch": "set-index-outside-table-stored",
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored",
    "band-formats": "band-formats [11] against [[12]]"
   },
   "2002-SR-14.8.35.2-3": {
    "definition-changed": "class | of a data item; index",
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-4": {
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-5": {
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-6": {
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-7": {
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-8": {
    "definition-changed": "class | of a data item",
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.35.2-9": {
    "definition-dropped": "object reference (newer: 9.3.2)",
-   "behaviour-switch": "set-index-outside-table-stored"
+   "behaviour-switch": "set-content-sign-of-unsigned-admitted, set-index-outside-table-stored"
   },
   "2002-SR-14.8.36.2-10": {
    "behaviour-switch": "sort-merge-disposes-its-fatal-conditions"
@@ -4240,6 +4302,18 @@
    "behaviour-switch": "call-any-length-operand-rule-by-format, call-restricted-pointer-signature-same",
    "band-formats": "band-formats None against [[1, 2]]"
   },
+  "2002-SR-14.8.40.2-2": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-SR-14.8.40.2-3": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-SR-14.8.40.2-4": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-SR-14.8.40.2-5": {
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
   "2002-SR-14.8.41.2-1": {
    "definition-changed": "procedure"
   },
@@ -4333,6 +4407,15 @@
   "2002-SR-14.8.47.2-8": {
    "definition-dropped": "object reference (newer: 9.3.2)",
    "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
+  },
+  "2002-SR-14.8.7.2-1": {
+   "behaviour-switch": "boolean-compute-replicates-positionless-value, float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-SR-14.8.7.2-2": {
+   "behaviour-switch": "boolean-compute-replicates-positionless-value, float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+  },
+  "2002-SR-14.8.7.2-3": {
+   "behaviour-switch": "boolean-compute-replicates-positionless-value, float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-SR-6.1.2.1-1": {
    "removed-element": "floating comment indicator"

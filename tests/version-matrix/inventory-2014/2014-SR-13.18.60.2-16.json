@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.60.2-16",
+ "rule-digest": "6762c371d206",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectReferenceUsage; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindObjectRefDescriptor",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb496_active_class_positions; conformance:cases/9.3.6-Method-invocation/pb389_object_reference_descriptor; conformance:cases/14.9.39-SET/SR-14_9_39_3-14; conformance:cases/13.18.60-USAGE/pb389-active-class-outside-class; conformance:cases/13.18.60-USAGE/pb389-active-class-method-working-storage",
+ "notes": "Factory, instance, method linkage and local-storage are accepted and program and method working-storage refused; moving any position across flips a case."
+}

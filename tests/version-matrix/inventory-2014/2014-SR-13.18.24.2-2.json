@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.24.2-2",
+ "rule-digest": "5d5fd8e253d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRecordFormatPass.cs#CheckFormatRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ScreenFormatFromOperand",
+ "test-ref": "conformance:cases/13.18.24@2014-FORMAT-clause/2014-SR-13_18_24_2-2; conformance:wiseowl/cases/13.18.24-FORMAT-clause/format_sr2_redefines_in_record; conformance:wiseowl/cases/13.18.24-FORMAT-clause/format_from_identifier_redefines; conformance:cases/13.18.24-FORMAT-clause/pb7845-format-write-file-from-redefines; conformance:cases/13.18.24-FORMAT-clause/pb7845-format-write-file-from-redefines-with-record; conformance:cases/13.18.24-FORMAT-clause/pb7845-format-write-file-from-renames; conformance:cases/13.18.24-FORMAT-clause/pb7845-format-rewrite-file-from-redefines; conformance:cases/13.18.24-FORMAT-clause/pb7845-format-rewrite-file-from-renames; conformance:cases/13.18.24-FORMAT-clause/pb7845-format-rewrite-from-renames; conformance:cases/13.18.24-FORMAT-clause/pb7845_format_from_identifier_control",
+ "notes": "§2014:13.18.24.2 SR2. Arms: REDEFINES in the record; RENAMES in the record (the placed case); REDEFINES and RENAMES in the FROM identifier of WRITE and REWRITE, record-name and FILE forms (COBOL7342); a FROM identifier with neither accepted (the control)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.4-9",
+ "rule-digest": "316f98110c6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/MonetaryPlacement.cs#Render; src/WiseOwl.Cobol.Runtime/Globalization/MonetaryFacts.cs#CurrencySymbol",
+ "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-GR-13_18_40_4-9; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002-pic-cd-locale-symbols-and-locale-ws; conformance:cases/8.2@2002-Locales/2002-GR-8_2-T1_7-2",
+ "notes": "§2014:13.18.40.4 GR9. Arms: LC_MONETARY of the locale supplies the currency characters (g2002-pic-cd-locale-symbols-and-locale-ws); their position, before and after the digits (2002-GR-8_2-T1_7-2); a currency string longer than one character, its position and length (the placed program: $ and R$ before, kr after). The expected text is the locale data of the implementor."
+}

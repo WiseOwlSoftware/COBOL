@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.11",
+ "rule-digest": "8a1381ddaebf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#SetCapacity; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#BoundSetError",
+ "test-ref": "conformance:cases/14.9.39-SET/pb460_ec_bound_set",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 11. Witness: SET above the expected capacity runs the declarative, the capacity changes and execution continues (C2=9); a fatal category would end the run, no raise would drop BS-DECL."
+}

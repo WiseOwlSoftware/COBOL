@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.3.3-3",
+ "rule-digest": "b6a20c16e2c0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/replace_partial_pseudo_text; conformance:cases/7.2.4-REPLACE/GR-7_2_4_4-3",
+ "notes": "§2014:7.2.3.3 GR3. Arm: partial-word-1 is replaced by partial-word-2, LEADING, TRAILING and deletion (replace_partial_pseudo_text; GR-7_2_4_4-3 prints BBB then AAA). Both pass at --std 2014."
+}

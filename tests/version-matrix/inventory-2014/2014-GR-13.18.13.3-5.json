@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.13.3-5",
+ "rule-digest": "9fc3161423a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal",
+ "test-ref": "conformance:cases/13.18.13@2014-CODE-SET-clause/2014-GR-13_18_13_3-5; conformance:wiseowl/cases/13.16.13@2002-CODE-SET-CLAUSE/format_then_code_set_conversion_on_output",
+ "notes": "§2014:13.18.13.3 GR5. Output formats then converts (format_then_code_set_conversion_on_output); input converts then formats (the placed program reads a FORMAT record back through a non-identity CODE-SET)."
+}

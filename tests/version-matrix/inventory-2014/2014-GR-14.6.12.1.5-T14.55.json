@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.55",
+ "rule-digest": "648bb29de761",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs#OmittedArgumentBinder",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_55",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 55. Raised on a reference to an omitted argument, named and fatal: this case."
+}

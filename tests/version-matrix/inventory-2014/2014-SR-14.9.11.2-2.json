@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.11.2-2",
+ "rule-digest": "737d171dfc7e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant",
+ "test-ref": "conformance:cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-2; conformance:cases/14.9.2-ADD/pb128_resultant_categories; conformance:cases/14.9.12-DIVIDE/pb2923_divide_remainder_float_edited; conformance:cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-2-2",
+ "notes": "§2014:14.9.11.2 SR2. Arms: numeric-edited identifier-3 and identifier-4 admitted (pb128_resultant_categories, pb2923); alphanumeric identifier-3 and identifier-4 refused (drafts, COBOL1675)."
+}

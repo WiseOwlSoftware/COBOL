@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1-p6",
+ "rule-digest": "4414a80ea8ac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.TryGet",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.6.12.1-p6",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-14.6.12.1-p6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row governs implementor-defined exception-names, their action, fatality and raising (§2014:14.6.12.1 p6). Creating them is optional (§2014:A.1 item 90) and the implementation creates none, so no program can observe one."
+}

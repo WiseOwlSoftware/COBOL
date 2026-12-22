@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-17",
+ "rule-digest": "bd4dc782ae3c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveTableValuesPass.cs#ScreenTableValueGeometry; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveTableValuesPass.cs#OccursChainOf",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb505-table-value-subscript-count; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr16-max-ws; conformance:cases/13.18.63-VALUE/pb505_table_value_geometry",
+ "notes": "§2014:13.18.63.2 SR17. Arms: too few subscripts (pb505-subscript-count, COBOL1945); over the maximum (g2-sr16-max-ws, COBOL1586); subscripted-reference order (geometry line 2 123|456). Probe only: too many subscripts; maximum of an inner dimension, of a DEPENDING table and of a dynamic table with TO; all refused at 2014."
+}

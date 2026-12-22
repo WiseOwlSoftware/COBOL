@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-10",
+ "rule-digest": "58769d8b3c66",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-10; src/WiseOwl.Cobol.Compiler/Binding/LinageClauseRules.cs#LinageClauseRules",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/l1_linage_zero_margins; conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition; conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
+ "notes": "§2014:A.4.10 item 10. Claimed. LINAGE clause: the page size and FOOTING (pb526) and LINES AT TOP and BOTTOM, read back from the medium (pb523); l1_linage_zero_margins is the zero-margin form."
+}

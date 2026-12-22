@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-114",
+ "rule-digest": "b993829ade48",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-114; src/WiseOwl.Cobol.Runtime/Control/ProgramPointer.cs#Null; src/WiseOwl.Cobol.Runtime/Control/FunctionPointer.cs#FunctionPointer; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#CobolPtr",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb557_pointer_class_initial_value_is_null; conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb452_function_address_runtime",
+ "notes": "§2014:A.1 item 114. A non-null default or a NULL that equals an address changes the PP-NULL and function-address lines."
+}

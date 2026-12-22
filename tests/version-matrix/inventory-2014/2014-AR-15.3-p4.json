@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-p4",
+ "rule-digest": "2cddc2e62c3f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "test-ref": "conformance:cases/15.3-Arguments/pb124-vlg-type-argument",
+ "notes": "§2014:15.3 p4. FUNCTION LENGTH of a variable-length type-name is refused; it would compile if broken (the record names 2023 only; the refusal cites §2014 at 2014)."
+}

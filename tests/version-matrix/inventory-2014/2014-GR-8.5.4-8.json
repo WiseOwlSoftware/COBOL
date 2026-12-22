@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.4-8",
+ "rule-digest": "0b975a671f3a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#Sender; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs",
+ "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/14.9.25-MOVE/pb425_zero_length_item_move",
+ "notes": "§2014:8.5.4 item 8 'A zero-length literal.' One arm: FUNCTION LENGTH and BYTE-LENGTH of \"\" and N\"\" print ZL=0 0 0 0, and MOVE \"\" to a dynamic item gives EXCL-LEN=00; a non-empty reading would print a length. The twin's pb35 writes no zero-length literal and is not cited."
+}

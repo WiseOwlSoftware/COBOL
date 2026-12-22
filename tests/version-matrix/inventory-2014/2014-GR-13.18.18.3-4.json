@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.18.3-4",
+ "rule-digest": "6af3bc5a5954",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.BindElement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.DefaultApplies",
+ "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-4; conformance:cases/13.18.17-DEFAULT/pb7606-default-all-spaces-edited-and-mixed-group",
+ "notes": "§2014:13.18.18.3 GR4. Arms: default assigned for invalid content with DEFAULT NONE leaves identifier-1 unchanged (2002-GR-13_16_17_3-4: 123 stays); for all spaces (pb7606 E2 and G6)."
+}

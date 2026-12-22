@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.15.2-6",
+ "rule-digest": "01d978588353",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb957-next-group-not-level-1; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/g2-rgd-next-group-level-1",
+ "notes": "§2014:13.15.2 SR6. Arms: NEXT GROUP below level 1 refused (COBOL2284); at level 1 runs."
+}

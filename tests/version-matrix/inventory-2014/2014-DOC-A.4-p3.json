@@ -1,0 +1,7 @@
+{
+ "rule-id": "2014-DOC-A.4-p3",
+ "rule-digest": "58bae0606afc",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4-p3",
+ "notes": "§2014:A.4 p3. A documentation duty, met by the section 14 entry, which identifies the optional elements claimed; no program observes it."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.7-3",
+ "rule-digest": "29eb3c8e0530",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PreflightNewLock; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#LockRecord",
+ "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/l1c13_run_unit_lock_max_53",
+ "notes": "§2014:9.1.12.7 GR3: C18-256=53 would read 00 without the run-unit ceiling. Arms: request past the run unit's maximum answers 53, and the lock is granted again after CLOSE (same case)."
+}

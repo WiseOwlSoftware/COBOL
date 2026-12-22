@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.5.2-1",
+ "rule-digest": "9df61c0a1e3e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#Screen",
+ "test-ref": "conformance:cases/11.5@2014-FUNCTION-ID-paragraph/2014-SR-11_5_2-1; conformance:cases/11.5-FUNCTION-ID/pb303_as_function_id_literal; conformance:cases/11.5-FUNCTION-ID/SR-11_5_3-1; conformance:cases/11.5@2014-FUNCTION-ID-paragraph/2014-SR-11_5_2-1-2; conformance:cases/11.5@2014-FUNCTION-ID-paragraph/2014-SR-11_5_2-1-3; conformance:cases/11.5@2014-FUNCTION-ID-paragraph/2014-SR-11_5_2-1-4",
+ "notes": "§2014:11.5.2 SR1. FUNCTION-ID: figurative constant refused (pb303_as_function_id_literal), alphanumeric accepted (SR-11_5_3-1), national accepted (placed), zero-length and numeric refused (placed, COBOL1794), zero-length refused on a prototype too (placed)."
+}

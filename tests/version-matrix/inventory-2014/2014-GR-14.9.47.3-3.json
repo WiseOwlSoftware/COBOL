@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-3",
+ "rule-digest": "51080a1d5371",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder.BindWrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitWrite",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_from_valid_move_sender-ws; conformance:cases/14.9.51-WRITE/l1_write_from_space; conformance:cases/14.9.51-WRITE/l1_write_from_national_fn",
+ "notes": "Omitting the MOVE semantics (conversion, fill, function result) changes the record read back."
+}

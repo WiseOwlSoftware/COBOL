@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.11.3-5",
+ "rule-digest": "d683fa6c02ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs#Run",
+ "test-ref": "unit:Flag02DirectiveScopeTests.Gr5_NoDirective_NoOptionIsOn",
+ "notes": "§2014:7.3.11.3 GR5. With no FLAG-02 directive a site of each of the five options draws no COBOL1620, and the ALL control draws them: the 2014 row of the unit test passes. A suite case cannot require that a warning be absent."
+}

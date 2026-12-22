@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.15.2-3",
+ "rule-digest": "674c0c99ede8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#RejectContainedReportFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#InheritReport",
+ "test-ref": "conformance:cases/14.9.16-GENERATE/SR-14_9_16_3-3; conformance:cases/14.9.16-GENERATE/pb369-contained-report-file-not-global; conformance:cases/14.9.16-GENERATE/pb369-contained-generate-non-global-report",
+ "notes": "§2014:14.9.15.2 SR3. Arms: both GLOBAL accepted (GENERATED 3); FD not GLOBAL refused (COBOL2392); report not GLOBAL refused (COBOL1757)."
+}

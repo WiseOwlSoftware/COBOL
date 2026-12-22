@@ -24,10 +24,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="NumericLanes.Combine"/>: <c>NumericRenderer.CombineCore</c> dispatches on it, and the classifier reads the leaves through the bind-time carrier
 /// prediction <c>FunctionValueLane.LaneOf</c>.</para>
 /// <para><see cref="EveryOperandKindBesideEveryPartner_TakesTheLaneTheClassifierPredicts"/> pins the two for every operand kind the
-/// classifier admits as a term (an item, a fixed-point and a floating-point literal, a floating-point item, a numeric function, an
+/// classifier admits as a term (an item, a floating-point literal within the Int128 lane and past it on either side, a floating-point item, a numeric function, an
 /// integer function, an exact power, an SDIDI-valued function, powers over P-scaled exponents of 9P and 99P and over an exponent that
-/// is an integer by its value but not by its carrier) beside a fixed-point literal, a floating-point literal and a
-/// floating-point item: it compiles <c>COMPUTE R = L + P</c> for each pair, reads the lane of the root operation from the generated
+/// is an integer by its value but not by its carrier) beside a fixed-point literal, a floating-point literal, an
+/// SDIDI-valued function and a floating-point item: it compiles <c>COMPUTE R = L + P</c> for each pair, reads the lane of the root operation from the generated
 /// C#, and requires <c>NumericLanes.LaneOf</c> of the same bound expression (the lanes the classifier bounds) to hold it.</para>
 /// </remarks>
 public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
@@ -58,6 +58,8 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     [
         ("N", () => new BoundNumRef(PlaceOf(N))),
         ("1.5E0", () => new BoundNumLiteral("1.5E0")),
+        ("1.5E-50", () => new BoundNumLiteral("1.5E-50")),
+        ("1.5E+50", () => new BoundNumLiteral("1.5E+50")),
         ("F", () => new BoundNumRef(PlaceOf(F))),
         ("FUNCTION SQRT (N)", () => Call("SQRT", new BoundFieldOperand(PlaceOf(N)))),
         ("FUNCTION ORD (B)", () => Call("ORD", new BoundFieldOperand(PlaceOf(B)))),
@@ -75,11 +77,12 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
             NegativeBaseRealRoots: false)),
     ];
 
-    /// <summary>The partners: a fixed-point literal (Int128), a floating-point literal (SDIDI), a floating-point item (binary64).</summary>
+    /// <summary>The partners: a literal of each notation (Int128, §2023:8.3.3.3.3 GR5), a function's parsed value (SDIDI), a floating-point item (binary64).</summary>
     private static readonly (string Cobol, Func<BoundExpr> Bound)[] Partners =
     [
         ("1", () => new BoundNumLiteral("1")),
         ("1.5E0", () => new BoundNumLiteral("1.5E0")),
+        ("FUNCTION NUMVAL (A)", () => Call("NUMVAL", new BoundFieldOperand(PlaceOf(A)))),
         ("F", () => new BoundNumRef(PlaceOf(F))),
     ];
 
@@ -95,7 +98,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
         var lanes = new (string Prefix, NumericLane Lane)[]
         {
             ("CobolDec.", NumericLane.Sdidi), ("CobolFloat.", NumericLane.Binary64), ("CobolWide.", NumericLane.Wide),
-            ("CobolExact.", NumericLane.Exact), ("Int128)", NumericLane.Scaled),
+            ("CobolExact.", NumericLane.Exact), ("Int128)", NumericLane.Scaled), ("CobolNum.", NumericLane.Scaled),
         };
         foreach (var (prefix, lane) in lanes)
             if (value.StartsWith(prefix, StringComparison.Ordinal)) return lane;
@@ -231,4 +234,18 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     [InlineData((int)NumericLane.Scaled, (int)NumericLane.Binary64, false, true, (int)NumericLane.Sdidi)]
     public void Combine_FollowsTheRule(int left, int right, bool floatReceiver, bool decimalEngine, int expected) =>
         Assert.Equal((NumericLane)expected, NumericLanes.Combine((NumericLane)left, (NumericLane)right, floatReceiver, decimalEngine));
+
+    /// <summary>The sum of an ADD or SUBTRACT statement under native arithmetic (§2023:14.9.2.4 GR4): an operand or a set of resultants
+    /// of a listed floating-point usage is binary64; two scaled or wide operands keep the scaled forms; a function's value and a
+    /// standard floating-point item, which the rule does not except, are the run-time-scaled exact value.</summary>
+    [Theory]
+    [InlineData((int)NumericLane.Scaled, (int)NumericLane.Scaled, false, (int)NumericLane.Scaled)]
+    [InlineData((int)NumericLane.Scaled, (int)NumericLane.Wide, false, (int)NumericLane.Scaled)]
+    [InlineData((int)NumericLane.Scaled, (int)NumericLane.Sdidi, false, (int)NumericLane.Exact)]
+    [InlineData((int)NumericLane.Approximation, (int)NumericLane.Scaled, false, (int)NumericLane.Exact)]
+    [InlineData((int)NumericLane.Exact, (int)NumericLane.Exact, false, (int)NumericLane.Exact)]
+    [InlineData((int)NumericLane.Exact, (int)NumericLane.Binary64, false, (int)NumericLane.Binary64)]
+    [InlineData((int)NumericLane.Scaled, (int)NumericLane.Scaled, true, (int)NumericLane.Binary64)]
+    public void Sum_KeepsEveryDigitUnlessAListedFloatUsageIsPresent(int left, int right, bool listedFloatReceiver, int expected) =>
+        Assert.Equal((NumericLane)expected, NumericLanes.Sum((NumericLane)left, (NumericLane)right, listedFloatReceiver));
 }

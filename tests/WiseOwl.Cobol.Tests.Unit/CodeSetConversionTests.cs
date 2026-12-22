@@ -135,4 +135,21 @@ public sealed class CodeSetConversionTests : IDisposable
         Assert.False(LineSequentialCharacterSet.HasCharacterOutside("A" + EAcute, national: false, Ebcdic()));
         Assert.True(LineSequentialCharacterSet.HasCharacterOutside("A" + Euro, national: false, Ebcdic()));
     }
+
+    /// <summary>A character written as a line delimiter is outside the set whatever its native code point (§2023:9.1.7.2): U+008E is X'0A' under
+    /// CCSID 37, U+008D is X'09' and U+0085 X'15'; a national character, which no alphabet of the clause converts here, is outside when either of
+    /// its bytes is X'0A' or X'0D'. Without a CODE-SET clause the file is UTF-8 text, where no byte of those characters is a delimiter.</summary>
+    [Theory]
+    [InlineData("A\u008E", false, true)]
+    [InlineData("A\u008D", false, false)]
+    [InlineData("A\u0085", false, false)]
+    [InlineData("\u0001\u000A", true, true)]
+    [InlineData("\u000A\u0041", true, true)]
+    [InlineData("\u0041\u000D", true, true)]
+    [InlineData("\u0001\u000B", true, false)]
+    public void LineSequentialCharacterSet_ExcludesWhatIsWrittenAsALineDelimiter(string recordArea, bool national, bool outside)
+    {
+        Assert.Equal(outside, LineSequentialCharacterSet.HasCharacterOutside(recordArea, national, Ebcdic()));
+        Assert.False(LineSequentialCharacterSet.HasCharacterOutside(recordArea, national, codeSet: null));
+    }
 }

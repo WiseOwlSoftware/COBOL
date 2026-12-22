@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-102",
+ "rule-digest": "376df044365d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-102; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Time; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CurrentDate; src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#LeapSecondDirectiveProcessor; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#FormattedCurrentDate; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs#ProgramEmitter",
+ "test-ref": "conformance:wiseowl/cases/7.3.15@2014-LEAP-SECOND-directive/2014-GR-7_3_15_3-2; conformance:wiseowl/cases/7.3.15@2014-LEAP-SECOND-directive/2014-GR-7_3_15_3-2-2; unit:WhenCompiledStampTests.WhenCompiled_LeapSecondOn_LastTickBeforeLeapSecond_Bakes59; unit:WhenCompiledStampTests.WhenCompiled_LeapSecondImpliedOn_BareDirective_LastTickBeforeLeapSecond_Bakes59; unit:WhenCompiledStampTests.WhenCompiled_LeapSecondOff_LastTickBeforeLeapSecond_Bakes59; conformance-test:LeapSecondReportedSecondsPinTests.ReportedSeconds_On_2014_LastTickBeforeLeapSecond_NeverExceeds59",
+ "notes": "§2014:A.1 item 102. No value above 59 is reported: a clock at the last tick before a leap second reads as second 59, with LEAP-SECOND ON, stated or implied, and without it."
+}

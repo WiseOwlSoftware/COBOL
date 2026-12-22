@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.5.2-2",
+ "rule-digest": "7af61d2451db",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating",
+ "test-ref": "conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-SR-12_3_5_2-2; conformance:cases/12.3.6-OBJECT-COMPUTER/SR-12_3_6_3-2; conformance:cases/12.3.6-OBJECT-COMPUTER/alphabet-utf8-collating; conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-SR-12_3_5_2-2-legal; conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-SR-12_3_5_2-2-2",
+ "notes": "§2014:12.3.5.2 SR2. alphabet-name-2 names an alphabet defining a national sequence: accepted (SR-12_3_6_3-2), an alphanumeric alphabet and an undeclared word refused (placed, COBOL5989)."
+}

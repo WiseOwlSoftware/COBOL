@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.37.2-7",
+ "rule-digest": "19762772b7a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+ "test-ref": "conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-7; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-report-heading-relative; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-page-footing-relative; conformance:cases/13.18.37-NEXT-GROUP/SR-13_18_37_3-7; conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_f01_04",
+ "notes": "§2014:13.18.37.2 SR7. a) a sum equal to FIRST DETAIL is refused (pb957-next-group-report-heading-relative) and below it accepted (SR-13_18_37_3-7 and g85_f01_04, both to be widened; g85_f01_04 keeps its 2002 output); b) a sum past the page limit is refused (pb957-next-group-page-footing-relative) and a sum equal to it accepted (placed case, 19 + 1 = 20)."
+}

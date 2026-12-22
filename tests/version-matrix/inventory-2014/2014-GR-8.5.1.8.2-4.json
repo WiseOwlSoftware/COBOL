@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.8.2-4",
+ "rule-digest": "ca812b70a068",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.8.2-4",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.1.8.2-4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is one item of the list of moments at which the resources of a variable-length data item may be freed automatically (§2014:8.5.1.8.2 GR4). It is a permission, the actual time being left to the implementor (§2014:8.5.1.8.2 p4), and it requires no result: persistence is carried by 2014-GR-8.5.1.8.2-p2, and the state of the program after the CANCEL is carried by the CANCEL rules."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.10.2-16",
+ "rule-digest": "de05eeffdd20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#EvaluateCceText; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs#StandardDecimalMode.InRange",
+ "test-ref": "conformance:wiseowl/cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-16-range-refused; conformance:wiseowl/cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-16-forms; conformance:cases/7.3.13-EVALUATE/pb1364-when-format2-after-match-malformed; conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_fmt2_truth; conformance:cases/7.3.13-EVALUATE/SR-7_3_13_3-16; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/g2ev21n3_cce_alnum_greater_refused; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/g2ev21n4_cce_abbreviated_refused",
+ "notes": "§2014:7.3.10.2 SR16 \"Constant-conditional-expression-1 shall be formed in accordance with 7.3.7, Constant\". Constant conditional expression of EVALUATE TRUE: a value out of range in a >>WHEN condition is refused (the refusal case); in-range arithmetic, <>, boolean and complex conditions are evaluated (the forms case); a malformed condition after a match (pb1364-when-format2-after-match-malformed); truth values (l1c07_evaldir_fmt2_truth, SR-7_3_13_3-16); an ordering comparison of non-numerics and an abbreviated condition are refused (g2ev21n3, g2ev21n4)."
+}

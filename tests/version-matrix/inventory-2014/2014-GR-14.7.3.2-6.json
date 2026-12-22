@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.3.2-6",
+ "rule-digest": "eff9ed4d4b92",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
+ "test-ref": "conformance:cases/14.7.4-ROUNDED/rounded_modes; conformance-test:RoundedDifferentialTests.ComputeRounded_Half_Positive; conformance-test:RoundedDifferentialTests.ComputeRounded_Half_Negative; conformance:cases/14.7.4-ROUNDED/pb1196_float_resultant_rounded_mode; conformance:cases/14.7.4-ROUNDED/pb3829_rounded_bounded_function_modes; conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb2638_float_edited_rounded_store",
+ "notes": "§2014:14.7.3.2 GR6. Arms: tie toward zero positive (NTOZ =2.2) and negative (-002); non-tie takes the nearer value (pb3829 NTZ +3.1416)."
+}

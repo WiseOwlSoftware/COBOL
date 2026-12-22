@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.11.3-3",
+ "rule-digest": "ec948a7d09a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagState.cs#FlagState.IsOnAt",
+ "test-ref": "conformance:wiseowl/cases/7.3.11@2014-FLAG-02-directive/2014-GR-7_3_11_3-3-bare-off; unit:Flag02DirectiveScopeTests.Gr3_Off_DisablesAPreviouslyEnabledOption; unit:Flag02DirectiveScopeTests.Gr3_Off_DisablesOnlyTheSelectedOptions",
+ "notes": "§2014:7.3.11.3 GR3 \"If OFF is specified, flagging for the selected option\". OFF by one name, by ALL and by a list stops the flag for the selected options only (Flag02DirectiveScopeTests theories, run at 2014); OFF with no name selects ALL (the case)."
+}

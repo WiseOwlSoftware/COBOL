@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-6",
+ "rule-digest": "dcfeed90031b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#StrongPlacementAdmitted; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandTemplate",
+ "test-ref": "conformance:cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-6; conformance:cases/13.18.57-TYPE/pb1301_strong_type_chain; conformance:cases/13.18.57-TYPE/pb1301-strong-type-chain-level",
+ "notes": "§2014:13.18.57.2 SR6. Level 1, and under a STRONG declaration, accepted: pb1301_strong_type_chain. A level other than 1 in an ordinary group refused: pb1301-strong-type-chain-level. Under a type declaration without STRONG refused: the placed program."
+}

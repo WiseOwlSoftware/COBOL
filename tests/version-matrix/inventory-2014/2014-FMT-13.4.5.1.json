@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.4.5.1",
+ "rule-digest": "17e1109d9314",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClauses",
+ "test-ref": "conformance:cases/13.4.5@2014-Sort-merge-file-description-entry/2014-FMT-13_4_5_1; conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5578_sort_merge_short_record_select_when_fill; conformance:cases/12.4.6.4-SAME/pb5250_same_record_area_partly_in_sort_area; conformance:cases/13.4.6-Sort-merge-file-description/GR-13_4_6_4-1; conformance:cases/13.4.6-Sort-merge-file-description/pb2533-sd-reserved-word-clause",
+ "notes": "§2014:13.4.5.1 general format. Arms by suite case: pb5578_sort_merge_short_record_select_when_fill [bare, RECORD]. Refusal cases: pb2533-sd-reserved-word-clause (COBOL1970). Further cases kept: pb5250_same_record_area_partly_in_sort_area, GR-13_4_6_4-1. Arms by placed program: 13.4.5.1-record-twice-refused (refused, COBOL2423) [a second RECORD clause in an SD]."
+}

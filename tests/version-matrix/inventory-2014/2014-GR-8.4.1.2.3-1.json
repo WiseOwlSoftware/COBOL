@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.1.2.3-1",
+ "rule-digest": "a4254cfe014f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Scaled; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionRead; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#MaterializePosition",
+ "test-ref": "conformance:cases/8.4.1.2@2002-Subscripts/2002-GR-8_4_1_2_3-1; conformance:cases/8.4.2.3-Subscripts/pb41_position_not_integer; conformance:cases/8.4.2.3-Subscripts/pb136_subscript_expressions",
+ "notes": "§2014:8.4.1.2.3 GR1. Arms: a) ALL = every occurrence (SUM(T(ALL)) 150); b) expression value (T(N*2-1) 30, T(N+3) 50; pb136); b) non-integer sets EC-BOUND-SUBSCRIPT (pb41 'CAUGHT=EC-BOUND-SUBSCRIPT'); c) index-name, +integer, -integer (20, 40, 10 lines)."
+}

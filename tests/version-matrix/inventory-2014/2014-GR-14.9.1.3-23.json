@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.1.3-23",
+ "rule-digest": "149d6e32bef9",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
+ "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor",
+ "notes": "§2014:14.9.1.3 GR23 (updating the CURSOR item) governs only the screen format of ACCEPT, an optional element (2014 A.4.1) declined by docs/conformance/4/SCREEN.md and 2014-DOC-A.4.1-1; the cases are refused at 2014 (COBOL1707 the statement, COBOL1560 the SCREEN SECTION or CURSOR clause). Probes: AT LINE / AT COL / LINE / COL on a data item are refused COBOL1707 too."
+}

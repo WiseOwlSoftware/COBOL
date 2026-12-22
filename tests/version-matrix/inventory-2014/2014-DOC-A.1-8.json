@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-8",
+ "rule-digest": "1f92777ac229",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-8; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Ord; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CharNational",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide; conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions; conformance:cases/8.3.3.6-Figurative-constant-values/pb1759_high_value_is_the_highest_native_character",
+ "notes": "§2014:A.1 item 8. The cases match at 2014; another numbering changes the ORD and CHAR lines, and pb1759 shows HIGH-VALUE as the last character of the native set (ordinal 65,536)."
+}

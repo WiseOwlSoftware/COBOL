@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.2.2-3",
+ "rule-digest": "32c703dd7b9b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.CheckFloatingPointForm",
+ "test-ref": "conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-3; conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_2-3-legal; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb5613-floating-literal-wide-limits-2014; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb99-floating-literal-range; conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-3-2; conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-3-3; conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-3-4",
+ "notes": "§2014:8.3.1.2.2.2. The exponent is signed or unsigned (2002-SR-8_3_1_2_2_2-3-legal), at most four digits (pb5613 accepts four; five refused, COBOL1661), without a decimal point (COBOL5506), within the maximum and minimum the implementor allows (1.0E+9999 and 1.0E-9999 refused, COBOL1661; pb99-floating-literal-range): the four placed refusals each hold one violation."
+}

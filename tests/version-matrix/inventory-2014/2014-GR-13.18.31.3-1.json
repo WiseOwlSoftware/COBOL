@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.31.3-1",
+ "rule-digest": "d3cc615f57dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#TryRelationOf; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#RelationCheck",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage; conformance:cases/13.16.29@2002-INVALID-clause/2002-GR-13_16_29_3-1",
+ "notes": "§2014:13.18.31.3 GR1. Arm, takes effect in the relation stage: pb5577-validate-relation-stage (CHECK lines and EC-VALIDATE-RELATION would be lost). Arm, ignored by other statements: 2002-GR-13_16_29_3-1 (status after MOVE stays [N])."
+}

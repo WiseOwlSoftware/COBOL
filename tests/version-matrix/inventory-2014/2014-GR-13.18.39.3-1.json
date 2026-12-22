@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.39.3-1",
+ "rule-digest": "bfd4b4e2bdff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeFirstLineFloor; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+ "test-ref": "conformance:cases/13.18.39@2014-PAGE-clause/2014-GR-13_18_39_3-1; conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/13.18.35-LINE/pb1270-page-heading-below-first-detail; conformance:cases/13.18.39-PAGE/pb1270-page-footing-relative-past-page-limit; conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries; conformance:cases/13.18.35-LINE/pb1270-detail-above-first-detail; conformance:cases/13.18.35-LINE/pb1270-detail-below-last-detail; conformance:cases/13.18.57-TYPE/pb1270-page-footing-above-footing-plus-1; conformance:cases/13.18.39@2014-PAGE-clause/2014-GR-13_18_39_3-1-2; conformance:cases/13.18.39@2014-PAGE-clause/2014-GR-13_18_39_3-1-3",
+ "notes": "§2014:13.18.39.3 GR1. Lines are numbered from 1 (pb484_report_line_placement, pb1270_report_relative_first_boundaries); every group is confined to its region: page heading (pb1270-page-heading-below-first-detail), page footing (pb1270-page-footing-relative-past-page-limit, pb1270-page-footing-above-footing-plus-1), detail (pb1270-detail-above-first-detail, pb1270-detail-below-last-detail), control heading and control footing (placed cases; the placed control is legal)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.2-L3.1",
+ "rule-digest": "a9b2b7c4f1a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#SameLocaleIdentification",
+ "test-ref": "conformance:cases/14.8.2@2014-Returning-items/2014-SR-14_8_2_2-L3_1; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L3_1-2; conformance:cases/9.3.5.3-Parametric-polymorphism/w61b-pb1166-locale-identification-as-written",
+ "notes": "§2014:14.8.2.2, the locale specification rule. SIZE differing refused: 2002-SR-14_7_2_2-L3_1-2. External identification differing refused: w61b-pb1166-locale-identification-as-written. The same external identification under two locale-names matches (first draft); no locale-name on both matches (second draft); a locale-name against none is refused COBOL1736 (third draft)."
+}

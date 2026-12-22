@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.43.3-5",
+ "rule-digest": "5fcf4c619936",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#MaxRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SpecifiedMinRecordSize",
+ "test-ref": "conformance:cases/13.18.43@2014-RECORD-clause/2014-GR-13_18_43_3-5; conformance:cases/13.18.43-RECORD/pb3256_fd_record_size_redefiners_add_nothing; conformance:cases/13.18.33-Level-number/pb981_fd_variable_length_records",
+ "notes": "§2014:13.18.43.3 GR5. b) integer-2 is the smallest record: the status lines 04, 00, 00, 04 (a lower minimum changes the first). The largest record: pb3256, pb981."
+}

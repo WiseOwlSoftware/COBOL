@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.8.1-p1",
+ "rule-digest": "8626fbdb0492",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs#GroupMove.BuildGroup; src/WiseOwl.Cobol.Runtime/Values/CobolVarGroup.cs#CobolVarGroup",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/pb164_vlg_display; conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation; conformance:cases/_unassigned/pb2496_vlg_dynamic_element_tables",
+ "notes": "§2014:8.5.1.8.1 p1. A variable-length item may be a member of any group with fixed neighbours: variable_length_group_relation D5 and T4 compare the neighbour after the variable item, and pb2496 D1-D3 move and compare; pb164 shows the display of such a group."
+}

@@ -48,7 +48,7 @@ public sealed class ActiveClassReturningUniversalSenderTests
             : Described(kind, name);
         string? why = ReturningConformance.ActiveClassReturningViolation(receiving, ActiveInP);
         Assert.NotNull(why);
-        Assert.Contains("§2023:14.8.3.3 rule 2 b) 4.", why);
+        Assert.Contains("§2023:14.8.3.3 GR2b.4", why);
         Assert.Contains(rule, why);
     }
 

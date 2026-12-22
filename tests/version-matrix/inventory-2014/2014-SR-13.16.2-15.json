@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-15",
+ "rule-digest": "8cfc8e4f9d50",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RegisterTypeDecl; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries",
+ "test-ref": "conformance:cases/13.16-Data-description/pb488-typedef-level-77; conformance:cases/13.16-Data-description/pb488-typedef-subordinate; conformance:cases/13.16-Data-description/pb488-typedef-filler; conformance:cases/13.16-Data-description/pb488_condition_name_associations_ok",
+ "notes": "§2014:13.16.2 SR15. Arms: TYPEDEF at 77 and at 05 refused, FILLER TYPEDEF refused (each COBOL1529 would go); a named level-1 TYPEDEF accepted (pb488 associations output)."
+}

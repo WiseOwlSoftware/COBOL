@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.5.3-8",
+ "rule-digest": "feb33d5f235e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
+ "test-ref": "conformance:cases/13.18.22-EXTERNAL/l1_cancel_external_unchanged",
+ "notes": "AFTCANC=[OMEGA] and SUBSEES=[OMEGA] would change if CANCEL reset the external record, while CTR=1 shows the CANCEL acted."
+}

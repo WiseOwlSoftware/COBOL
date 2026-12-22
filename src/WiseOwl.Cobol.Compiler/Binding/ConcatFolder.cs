@@ -386,6 +386,8 @@ internal static class ConcatFolder
                 + "concatenation-expression operand shall be of class alphanumeric, boolean, or national (ISO §2023:8.8.3.2 SR1)");
             return Term.Refusal(word);
         }
+        // The word names a constant entry that has no value (a circular dependence, a bad operand): reported at that entry.
+        if (env.ReadConstant(op.cobolWord()).Kind is ConstantReadingKind.Refused) return Term.Refusal(word);
         // §2023:12.3.7.4 GR11a: a symbolic-character is a figurative constant — one character here (§2023:8.3.3.6.4 GR3a).
         if (env.IsSymbolicCharacter(word))
         {

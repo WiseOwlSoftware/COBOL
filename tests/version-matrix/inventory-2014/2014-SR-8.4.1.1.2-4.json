@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.1.2-4",
+ "rule-digest": "1b3692787ff5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor",
+ "test-ref": "conformance:cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-4; conformance:cases/8.4.2.2-Qualification/pb567-condition-name-misqualified; conformance:cases/8.4.2.2-Qualification/pb567_condition_name_qualification",
+ "notes": "§2014:8.4.1.1.2 SR4. Qualifiers in increasing order (2002-SR case, misordered, refused at 2014); each a superordinate (pb567 misqualified); the 88 hierarchy includes the conditional variable's (pb567 Q2)."
+}

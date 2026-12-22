@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.1.2-8",
+ "rule-digest": "01d3a6454faa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoWrapPropertyOps; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.PropertyObject.cs#OoBindPropertyObject; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#propertyObject",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb987_property_per_evaluation; conformance:cases/8.4.3.1-Identifier/pb1425_object_property_identifier; conformance:cases/8.4.3.1-Identifier/SR-8_4_3_1_3-8",
+ "notes": "§2014:8.4.2.1.2 SR8: object property per §2014:8.4.2.9 as an identifier, sending and receiving (pb1425 lines SUB, CHAIN, INLINE, SUPERSET)."
+}

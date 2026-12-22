@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5.3-1",
+ "rule-digest": "cd588e41df1e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Pow",
+ "test-ref": "conformance:cases/8.8.1.5@2014-Standard-decimal-arithmetic/2014-GR-8_8_1_5_3-1",
+ "notes": "§2014:8.8.1.5.3 GR1. A zero exponent under STANDARD-DECIMAL gives 1 for a positive, a negative and a fractional base, exact in a relation: the placed program."
+}

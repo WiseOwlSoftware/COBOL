@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.33.3-3",
+ "rule-digest": "af84cd76cf76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#SetRedefinition; src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#ClassifyRedefinesClassesPass; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkImplicitRecordArea; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore; src/WiseOwl.Cobol.Compiler/Binding/Passes/LinkImplicitRecordAreasPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkRecordAreas; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsOutOfLineRecord",
+ "test-ref": "conformance:cases/13.18.33@2014-Level-number/2014-GR-13_18_33_3-3; conformance:cases/13.18.33-Level-number/pb836_implicit_record_redefinition; conformance:cases/13.18.43-RECORD/pb322_release_short_record_fixed_sd",
+ "notes": "§2014:13.18.33.3 GR3. Level-01 entries under an FD redefine one area (pb836, to be widened), under an SD too (pb322); level-01 report groups do not (placed case prints 7 and 12 from the sum counters of two report groups)."
+}

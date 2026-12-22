@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.11.3-3",
+ "rule-digest": "5d7be493e107",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck",
+ "test-ref": "conformance:cases/13.16.11@2002-CLASS-clause/2002-GR-13_16_11_3-3; conformance:cases/13.16.11@2002-CLASS-clause/2002-FMT-13_16_11_1",
+ "notes": "§2014:13.18.11.3 GR3. Arms: every character checked (A1C fails on its second character); false condition sets invalid on content (BAD:E line); each operand form (2002-FMT-13_16_11_1, all seven operands)."
+}

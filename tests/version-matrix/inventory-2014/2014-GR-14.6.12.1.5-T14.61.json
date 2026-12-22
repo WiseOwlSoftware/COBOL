@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.61",
+ "rule-digest": "2af89b0d905b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#OoResourceError; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_50-2",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 61. Witness: the name is raised, its declarative runs and the run unit ends (no AFTER), so a nonfatal category would change the output. The raise on resource exhaustion belongs to the New method rule §2014:16, a row of its own; BASE.cs implements it."
+}

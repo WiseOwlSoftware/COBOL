@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.1.6-p2",
+ "rule-digest": "6ab481724f8e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime",
+ "notes": "§2014:15.3.1.1.6 p2. D4=2021-W24-3 would be W25 under a week-containing-January-1 rule. The last week preceding the next year's first week (year-edge dates): probe only."
+}

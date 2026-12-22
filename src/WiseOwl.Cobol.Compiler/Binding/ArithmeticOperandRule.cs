@@ -5,7 +5,8 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ WHAT AN ARITHMETIC EXPRESSION MAY BE, IN THE EDITION IN FORCE (kb/Work PB4950): every COBOL0844 message cites
+/// ⛔ WHAT AN ARITHMETIC EXPRESSION MAY BE, IN THE EDITION IN FORCE (kb/Work PB4950): every COBOL0844 message but
+/// those of an ADD, SUBTRACT, MULTIPLY or DIVIDE operand (<see cref="ArithmeticStatementRule"/>) cites
 /// <see cref="ArithmeticCitation"/> and states <see cref="Admits"/> through <see cref="EditionInfo.Cite"/>, so a program compiled at
 /// <c>--std 85</c> reads §1985:VI.6.2.1 ("An arithmetic expression can be an identifier of a numeric elementary item, a numeric
 /// literal, the figurative constant ZERO (ZEROS, ZEROES), ...") and one compiled later reads §2023:8.8.1.1. The ONE place the two

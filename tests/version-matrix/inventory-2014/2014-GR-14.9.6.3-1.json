@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.6.3-1",
+ "rule-digest": "b69d85d1cce5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
+ "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo01_not_open_every_form",
+ "notes": "Arms: CLOSE of a not-open connector gives 42 (pb140_close_status), for every CLOSE form including WITH LOCK and NO REWIND (g2clo01). Widen to 2014: g2clo01_not_open_every_form (accept [2002])."
+}

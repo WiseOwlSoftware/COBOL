@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.24.2-10",
+ "rule-digest": "9e15ad75c060",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/MoveValidity.cs#MoveValidity.Table16Refusal; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#MoveTable16.Validity",
+ "test-ref": "conformance:cases/14.8.24@2002-MOVE-STATEMENT/g2mov15_table17_admitted_cells; conformance:cases/14.8.24@2002-MOVE-STATEMENT/g2mov17_alphabetic_to_numeric; conformance:cases/14.9.25-MOVE/pb73-move-alphabetic-view-to-numeric; conformance:cases/8.4.3.3-Reference-modification/pb73-move-bit-boolean-view-to-numeric; conformance:cases/8.4.3.3-Reference-modification/pb73-move-alphabetic-view-to-boolean; conformance:cases/_unassigned/pb72-move-edited-to-numeric; conformance:cases/_unassigned/pb72-move-numeric-to-alphabetic; conformance:cases/_unassigned/pb72-move-noninteger-to-alphanumeric; conformance:cases/14.9.25-MOVE/pb391-move-noninteger-to-national-written; conformance:cases/_unassigned/pb492-move-national-edited-to-alphanumeric; conformance:cases/14.9.25-MOVE/pb944-bit-group-to-numeric",
+ "notes": "§2014:14.9.24.2 SR10, Table 17. Yes cells: g2mov15 and g2mov17. No cells with a case: alphabetic to numeric and to boolean (pb73), boolean to numeric (pb73, pb944), edited to numeric and numeric to alphabetic (pb72), noninteger to alphanumeric (pb72) and to national (pb391), national-edited to alphanumeric (pb492). Remaining No cells: probe only (all refused)."
+}

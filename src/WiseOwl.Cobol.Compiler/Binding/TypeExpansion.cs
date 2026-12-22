@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
+using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -216,7 +217,7 @@ internal sealed class TypeExpansion(DataBinder data)
                         item.PicIsValueImplied));
             data.ValueLiterals.ScreenTableValueLiterals(item, valueWhere);
         }
-        foreach (var c88 in template.Own88s) CloneConditionOnto(item, c88);   // the type's ROOT-level 88s (GR1; D17 inc 3)
+        CloneConditions(template, item);   // the type's ROOT-level 88s (GR1; D17 inc 3)
         foreach (var ren in template.Renames66) CloneRenamesOnto(item, ren);   // and its RENAMES clauses (GR1)
     }
 
@@ -304,14 +305,23 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         if (!StrongPlacementAdmitted(item))
             data.Edition.Error(DiagnosticCatalog.StrongTypeLevelRule, $"'{subject}' {how}: a strongly-typed item shall be specified only "
-                + "with level-number 1 or be subordinate to a type declaration that includes the STRONG phrase (ISO §2023:13.18.57.3 SR6)");
+                + "with level-number 1 or be subordinate to a type declaration that includes the STRONG phrase (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.55.2 SR6", "§2023:13.18.57.3 SR6", y2014: "§2014:13.18.57.2 SR6") + ")");
     }
 
     /// <summary>The composition's copy of the source's entry description (<see cref="DataBinder.CopyClauseDescription"/>) and the screen
-    /// a BASED clause the copy brought in owes (<see cref="ScreenComposedBased"/>); <paramref name="via"/> names the clause.</summary>
+    /// a BASED clause the copy brought in owes (<see cref="ScreenComposedBased"/>); <paramref name="via"/> names the clause. A validation clause
+    /// both the subject and the source write is the clause twice in the composed entry, which the general format has once (§2023:13.16.2):
+    /// §2023:13.18.57.4 GR3 and GR4 let the subject's own win for VALUE and BASED alone.</summary>
     private void CopyComposedDescription(DataItem source, DataItem item, DescriptionCopyScope scope, string via)
     {
         bool wroteBased = item.IsBased;
+        if (item.Validation is { } own && source.Validation is { } copied && own.ConflictWith(copied) is { } twice)
+        {
+            using var _ = data.Edition.At(twice);
+            UnrepeatedElements.AtMostOnce(data.Edition, 2, $"'{item.DisplayNameOrMember}': {via} codes a description in this entry that has the same clause",
+                $"the clause '{WrittenSource.Of(twice)}'",
+                data.Edition.Edition.CiteRuleFrom2002("§2002:13.14.1", "§2023:13.16.2", y2014: "§2014:13.16.1"), orderFree: true);
+        }
         data.CopyClauseDescription(source, item, scope);
         if (!wroteBased && item.IsBased) ScreenComposedBased(item, via);
     }
@@ -458,7 +468,7 @@ internal sealed class TypeExpansion(DataBinder data)
         clone.IndexNames.AddRange(src.IndexNames);
         clone.IndexNamesWritten.AddRange(src.IndexNamesWritten);
         if (!DataBinder.InTypeDeclaration(newParent)) data.RegisterName(clone);
-        foreach (var c88 in src.Own88s) CloneConditionOnto(clone, c88);   // §2023:13.18.58.4 GR1 — the 88s are part of the type (D17 inc 3)
+        CloneConditions(src, clone);   // §2023:13.18.58.4 GR1 — the 88s are part of the type (D17 inc 3)
         // …and so are the RENAMES clauses a nested TYPE clause brought onto the member when its declaration was
         // completed (`05 P TYPE U.` over a U with `66 XY RENAMES X THRU Y.`), which the copy
         // reproduces rather than re-expanding the member's TYPE clause. After the children, whose C# names the
@@ -478,13 +488,27 @@ internal sealed class TypeExpansion(DataBinder data)
     /// would fall back to the program default and every THRU range the clone tested would answer differently from the
     /// template's. One copier next to the state, with a drift test, is what stops the next added field from
     /// repeating it.</para></summary>
-    private void CloneConditionOnto(DataItem target, Condition88 src)
+    private Condition88 CloneConditionOnto(DataItem target, Condition88 src)
     {
         var c = src.CopyOnto(target);
         target.Own88s.Add(c);
         data.Symbols.ConditionNames.EnterConditionName(c);
-        if (DataBinder.InTypeDeclaration(target)) return;   // a declaration's condition-names stay off the index (§2023:13.18.58.4 GR1)
+        if (DataBinder.InTypeDeclaration(target)) return c;   // a declaration's condition-names stay off the index (§2023:13.18.58.4 GR1)
         data.RegisterCondition(c);
+        return c;
+    }
+
+    /// <summary>Every level-88 entry of <paramref name="source"/> onto <paramref name="target"/>, whose description the caller has copied: the
+    /// condition-names (<see cref="CloneConditionOnto"/>), and the content-validation entries (§2023:13.16.2 format 4), which the copied item's
+    /// VALIDATE stage three reads. An entry that writes a condition-name is one level-88 in both lists, as at its declaration; one that writes none
+    /// names nothing and is only the target's own copy of the value set.</summary>
+    private void CloneConditions(DataItem source, DataItem target)
+    {
+        var copies = new Dictionary<Condition88, Condition88>(ReferenceEqualityComparer.Instance);
+        foreach (var condition in source.Own88s) copies[condition] = CloneConditionOnto(target, condition);
+        foreach (var entry in source.Validation?.ContentEntries ?? [])
+            target.Validation!.ContentEntries.Add(entry with
+                { Values = copies.TryGetValue(entry.Values, out var named) ? named : entry.Values.CopyOnto(target) });
     }
 
     /// <summary>Expand one <c>SAME AS data-name-1</c> reference (ISO §2023:13.18.49): resolve data-name-1 as an
@@ -532,11 +556,11 @@ internal sealed class TypeExpansion(DataBinder data)
 
         // §2023:13.18.49.3 SR2: the entry shall not be immediately followed by a subordinate data description entry
         // or level-88 entry — the copied description IS the subject's whole shape.
-        if (item.Children.Count > 0 || item.Own88s.Count > 0)
+        if (item.Children.Count > 0 || item.Own88s.Count > 0 || item.Validation is { ContentEntries.Count: > 0 })
         {
             data.Edition.Error(DiagnosticCatalog.SameAsEntryRule, $"'{subject}': a data description entry that "
                 + "specifies the SAME AS clause shall not be immediately followed by a subordinate data "
-                + "description entry or level 88 entry (ISO §2023:13.18.49.3 SR2)");
+                + "description entry or level 88 entry (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR2", "§2023:13.18.49.3 SR2", y2014: "§2014:13.18.49.2 SR2") + ")");
             return false;
         }
         // §2023:13.18.49.3 SR9: "A group item to which the subject of the entry is subordinate shall not contain a
@@ -568,8 +592,8 @@ internal sealed class TypeExpansion(DataBinder data)
         if (candidates.Count == 0)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS '{writtenTarget}' "
-                + "does not resolve to a data description entry (ISO §2023:13.18.49.2 — data-name-1 shall reference a "
-                + "data item; §2023:13.18.49.3 SR7)");
+                + "does not resolve to a data description entry (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.1", "§2023:13.18.49.2", y2014: "§2014:13.18.49.1") + " — data-name-1 shall reference a "
+                + "data item; " + data.Edition.Edition.CiteFrom2002("§2002:13.16.47.2 SR7", "§2023:13.18.49.3 SR7", y2014: "§2014:13.18.49.2 SR7") + ")");
             return false;
         }
         if (data.UniqueOrReportAmbiguous(candidates, $"'{subject}': SAME AS", writtenTarget, out bool _) is not { } target)
@@ -608,7 +632,7 @@ internal sealed class TypeExpansion(DataBinder data)
             {
                 data.Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references an "
                     + $"entry whose description holds TYPE '{pendingType}', a type declaration whose own description "
-                    + "contains this SAME AS clause (ISO §2023:13.18.49.3 SR4; §2023:13.18.57.3 SR1)");
+                    + "contains this SAME AS clause (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR4; §2002:13.16.55.2 SR1", "§2023:13.18.49.3 SR4; §2023:13.18.57.3 SR1", y2014: "§2014:13.18.49.2 SR4; §2014:13.18.57.2 SR1") + ")");
                 return false;
             }
             ExpandType(pending);
@@ -628,7 +652,7 @@ internal sealed class TypeExpansion(DataBinder data)
         if (target.Level == 66 || target.HasSubordinates && target.Level != 1)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS '{targetName}' shall "
-                + "reference an elementary item or a level 1 group item (ISO §2023:13.18.49.3 SR7)");
+                + "reference an elementary item or a level 1 group item (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR7", "§2023:13.18.49.3 SR7", y2014: "§2014:13.18.49.2 SR7") + ")");
             return false;
         }
         // §2023:13.18.49.3 SR5: data-name-1's own entry shall not contain an OCCURS clause (subordinates may).
@@ -636,7 +660,7 @@ internal sealed class TypeExpansion(DataBinder data)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': the description of SAME AS "
                 + $"target '{targetName}' shall not contain an OCCURS clause — only items subordinate to it may "
-                + "(ISO §2023:13.18.49.3 SR5)");
+                + "(" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.47.2 SR5", "§2023:13.18.49.3 SR5", y2014: "§2014:13.18.49.2 SR5") + ")");
             return false;
         }
         // COBOL-2002's SR1 says only "Data-name-1 may be qualified." (§2002:13.16.47.2 SR1), so there data-name-1 may be a table
@@ -650,8 +674,10 @@ internal sealed class TypeExpansion(DataBinder data)
         if (!SubscriptedClauseOperand.SameAs.AdmitsAt(data.Edition.Edition)
             && target.Parent is { } parent && RecordLayout.OccursSubjectOf(parent) is not null)
         {
+            string whole = $"shall not be subject to any OCCURS clause (ISO §2023:13.18.49.3 SR1)";
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS target "
-                + $"'{targetName}' shall not be subject to any OCCURS clause (ISO §2023:13.18.49.3 SR1)");
+                + $"'{targetName}' " + data.Edition.Edition.CiteFrom2014("is subject to an OCCURS clause, so naming it is a table element reference, which shall be "
+                    + "subscripted, and \"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)", whole));
             return false;
         }
         // §2023:13.18.49.3 SR10: data-name-1's description shall not contain a CONSTANT RECORD clause.
@@ -676,6 +702,7 @@ internal sealed class TypeExpansion(DataBinder data)
         foreach (var pending in DataItem.SelfAndDescendantsOf(target).Where(t => t.TypeRefName is not null).ToList()) ExpandType(pending);
         // §2023:13.16.3 SR12 admits no BASED beside SAME AS; the copy's BASED screen is an error-recovery guard here.
         CopyComposedDescription(target, item, DescriptionCopyScope.Entry, $"SAME AS '{targetName}'");
+        data.ScreenComposedLengthClause(item, targetName);
         // GR3/GR5: a USAGE / SIGN clause of a group containing data-name-1 takes effect as though specified
         // for the SUBJECT (nearest enclosing clause, the §2023:13.18.60.4 GR1 discipline; only an ELEMENTARY target
         // can have ancestors — SR7). The subject's chain cannot see data-name-1's ancestors, so the transform
@@ -735,7 +762,7 @@ internal sealed class TypeExpansion(DataBinder data)
             foreach (var child in target.Children)
                 item.AddMember(CloneItem(child, item, levelDelta));
         }
-        foreach (var c88 in target.Own88s) CloneConditionOnto(item, c88);   // GR2a — data-name-1's own condition-names ride the copy
+        CloneConditions(target, item);   // GR2a — data-name-1's own condition-names ride the copy
 
         // §2023:13.18.22.4 GR3 carried through SAME AS: when data-name-1's external-ness came FROM ITS TYPE (not from
         // an explicit EXTERNAL clause — that one GR1 excludes), the copied description still names the external

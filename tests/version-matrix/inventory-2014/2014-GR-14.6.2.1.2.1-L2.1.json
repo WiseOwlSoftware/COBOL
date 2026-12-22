@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.2.1.2.1-L2.1",
+ "rule-digest": "85961573e833",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#EmitCallMethod",
+ "test-ref": "conformance:cases/14.6.2.3-Initial-and-last-used-states-of/GR-14_6_2_3_2-L2_2; conformance:cases/11.10-PROGRAM-ID/pb1133_recursive_container_static_ws; conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_1-p1",
+ "notes": "§2014:14.6.2.1.2.1 rule 1 of the second list. Arms: working-storage and local-storage initialised from VALUE (GR-14_6_2_3_2-L2_2); again after CANCEL (pb1133 third pass); local-storage at every activation (2002-..-p1 prints 1 twice). MATCH at 2014."
+}

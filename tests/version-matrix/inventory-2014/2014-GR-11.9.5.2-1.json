@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.9.5.2-1",
+ "rule-digest": "ae299283208a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#Apply; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#RoundingOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#DefaultRounding",
+ "test-ref": "conformance:cases/11.9.5@2014-DEFAULT-ROUNDED-clause/2014-GR-11_9_5_2-1; conformance:cases/11.9.6-DEFAULT-ROUNDED/options_default_rounded; conformance:cases/11.9.6-DEFAULT-ROUNDED/GR-11_9_6_3-1",
+ "notes": "§2014:11.9.5.2 GR1. The DEFAULT ROUNDED mode applies to ROUNDED without a MODE in arithmetic statements (options_default_rounded, GR-11_9_6_3-1) and in the SOURCE and SUM clauses (the placed program, which reads its report file back; TRUNCATION prints 0.6 where the absent clause gives 0.7)."
+}

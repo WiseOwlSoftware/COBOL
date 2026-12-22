@@ -249,7 +249,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
 * **Incr 3 — the state-coupled options (COMPLETE).**
   * **i REF-MOD-ZERO-LENGTH** — tri-state `OnOffDirectiveState.IsUnspecifiedAt` + EC-BOUND-REF-MOD `TurnState` read.
   * **d MOVE-TO-SAME-NAME** — same-DDE by **exact `ReferenceEquals`** of the data items the binder identified for the
-    two operands (`ResolvedOperands.ItemOf`: the description entry — subscript/ref-mod-agnostic), then (1) alphanumeric-edited
+    each pair it moved (`ResolvedOperands.PairsOf`; a MOVE CORRESPONDING is one MOVE for each pair), then (1) alphanumeric-edited
     `{ Category: PicCategory.Alphanumeric, EditMask: not null }` (there is **no** `PicCategory.AlphanumericEdited`
     member) or (2) `DataItem.OdoTableBeneath(item) is { OccursSpec.Depending: {} dep } && OdoModel.IsWithin(dep, item)`.
     Both MOVE forms; a literal/function sender is skipped. Scope-exact because the binder resolved each operand in the
@@ -344,19 +344,28 @@ through the unit's name scope (never a spelling match):
 | Option | Construct (§2002:7.2.11.3 GR4) | Test |
 |---|---|---|
 | b CORRESPONDING | ADD / MOVE / SUBTRACT CORRESPONDING, "subscripting with other than a constant … on any of the operands" | a `subscriptItem` of a dataReference of the statement that is not an integer literal (ALL, an identifier, an index-name expression) |
-| c DE-EDITING | a de-editing MOVE (§2002:14.8.24.3 GR3) | sending item numeric-edited, a receiver numeric or numeric-edited |
-| d DIVIDE | DIVIDE … REMAINDER, unsigned quotient, signed divisor or dividend | the GIVING item's `PicInfo.HoldsSign` is false and the other operands' is true |
-| e FUNCTION-ARGUMENT | FUNCTION RANDOM followed by a parenthesized expression, as an argument of a multi-arithmetic-argument function | RANDOM with an argument list inside the nearest enclosing function call whose `IntrinsicCatalog` row takes two or more numeric arguments |
-| f MOVE | an alphanumeric literal or data item of more than 31 characters moved to a numeric item | decoded literal length, or `ImageWidth` of an alphanumeric / group item |
-| g NUMVAL | NUMVAL and NUMVAL-C | the function name |
+| c DE-EDITING | a de-editing MOVE (§2002:14.8.24.3 GR3) | a pair (`PairsOf`) whose sending operand is numeric-edited and whose receiver is numeric or numeric-edited |
+| d DIVIDE | DIVIDE … REMAINDER, unsigned quotient, signed divisor or dividend | the GIVING item's `PicInfo.HoldsSign` is false and another operand's is true, or it is a numeric or integer function (§2002:15.1 GR4) |
+| e FUNCTION-ARGUMENT | FUNCTION RANDOM followed by a parenthesized expression, as an argument of a multi-arithmetic-argument function | RANDOM with an argument list whose nearest enclosing reference is an intrinsic function whose `IntrinsicCatalog` row takes two or more numeric arguments |
+| f MOVE | an alphanumeric literal or data item of more than 31 characters moved to a numeric item | a pair whose sending operand is alphanumeric and can have more than 31 characters (`IntrinsicBinder.GreatestWidth`) and whose receiver is numeric |
+| g NUMVAL | NUMVAL and NUMVAL-C | the intrinsic function the reference names |
 | h SET | a condition-setting SET that references a variable-length group item | the condition-name's conditional variable (`Condition88.Parent`) is a group holding an OCCURS DEPENDING table |
 | i, j STANDARD-1 / -2 | the ALPHABET clause that specifies it | the `alphabetDefinition` token |
-| k ZERO-LENGTH | a READ that could return a zero-length item; any statement referencing a data item that could be zero-length | `FileModel.VaryMin == 0`; `DataItem.MinimumLengthIsZero` (the first half of §2023:8.5.4), once per statement |
+| k ZERO-LENGTH | a READ that could return a zero-length item; any statement referencing a data item that could be zero-length | `FileModel.VaryMin == 0`; `DataItem.MinimumLengthIsZero` (the first half of §2023:8.5.4) of the referenced item, of a condition-name's variable or of a corresponding item, or a function value that can be empty (`IntrinsicBinder.CanBeZeroLength`); once per statement |
+
+⛔ **One reading of a reference and of an operand.** Every written reference (a function call, a data reference, an inline method invocation) reaches
+the options through `FlagConformancePass.FlagReference`, which asks what the binder resolved the node to: `ResolvedOperands.OperandItemOf` for an item,
+`IntrinsicReferenceOf` for a function (with or without the word FUNCTION, §2002:8.4.2.2.2 SR2). The operands of a MOVE are the pairs the binder moved
+(`PairsOf`), so a reference-modified operand has its own length and category and a CORRESPONDING phrase is one statement for each pair. No detector
+reads a function's spelling or an operand's shape. A length only the run time knows counts at the most it can be, because the directive flags what is
+"potentially affecting existing programs" (§2002:7.2.11.3 GR1).
 
 FLAG-NATIVE-ARITHMETIC (§2002:7.2.12.3 GR2–GR4): under `ARITHMETIC IS STANDARD` (any standard mode, the unit's or the
 method's own OPTIONS paragraph) an arithmetic statement, a report SUM clause or an arithmetic expression with an operator
 (outermost only) whose operand is described with usage binary-char/-short/-long/-double or float-short/-long/-extended
-(COMP-1 / COMP-2 included) is flagged (§2002:8.8.1.3); under native arithmetic nothing is (GR4).
+(COMP-1 / COMP-2 included) is flagged (§2002:8.8.1.3); under native arithmetic nothing is (GR4). The rule is
+`NativeArithmeticOperations`, which the binder asks too when it decides the arithmetic of a statement; both give it their facts through `IOperandFacts`.
+An ADD or SUBTRACT CORRESPONDING is flagged when one of its pairs uses native arithmetic (`PairUsesNativeArithmetic`).
 
 `DirectiveStateRegistry` carries both rows through `FlagDirectiveProcessor` / `FlagEvents`. PUSH and POP exist only at 2023
 and both directives were removed there, so no source holds a PUSH and one of them; `DirectiveStateStackTests` drives the

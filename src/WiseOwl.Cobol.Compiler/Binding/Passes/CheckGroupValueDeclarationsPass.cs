@@ -331,7 +331,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// diagnostic naming which one was found, or null. A "variable-length group" is §2023:8.5.1.12.1's — "a group item
     /// whose data description has at least one dynamic-length elementary item or dynamic-capacity table as a
     /// subordinate item" — NOT an occurs-depending group, whose size is its maximum.</summary>
-    private static string? Sr1SubjectShape(EditionInfo edition, DataItem item) =>
+    internal static string? Sr1SubjectShape(EditionInfo edition, DataItem item) =>
         StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item (ISO §2023:8.5.3)"
         : DataItem.HasVariableLengthSubordinate(item)
             ? $"a variable-length group ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")} — a dynamic-length elementary item or a "

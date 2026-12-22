@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.51.2-2",
+ "rule-digest": "637ade0fa552",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRecordFormatPass.cs#ResolveRecordFormatPass.Screen",
+ "test-ref": "conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-SR-13_18_51_2-2; conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_sr2_all_or_none",
+ "notes": "§2014:13.18.51.2 SR2. Arms: the clause on the first entry only refused (select_when_sr2_all_or_none); on a later entry only refused (the placed program)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.3-2",
+ "rule-digest": "f2e951f94b15",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.3-2; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/dyn_capacity_bounds; conformance:cases/_unassigned/dyn_capacity_read",
+ "notes": "§2014:A.4.3 item 2. Claimed: the capacity lines of the two cases change if a dynamic-capacity table did not grow within its bounds or report its capacity."
+}

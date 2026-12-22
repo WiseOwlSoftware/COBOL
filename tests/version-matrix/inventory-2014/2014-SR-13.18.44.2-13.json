@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.44.2-13",
+ "rule-digest": "036e275eec8d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry",
+ "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1280-redefines-constant-record; conformance:cases/13.18.44-REDEFINES/SR-13_18_44_3-13",
+ "notes": "§2014:13.18.44.2 SR13. REDEFINES of a CONSTANT RECORD is refused (the pinned message would disappear); the control redefines a plain item beside a constant record."
+}

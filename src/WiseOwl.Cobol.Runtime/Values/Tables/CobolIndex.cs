@@ -139,7 +139,7 @@ public static class CobolIndex
             // cannot stand in for this: the clamp is the rule for a legal new capacity below the OCCURS
             // minimum, and GR29 rejects the operand BEFORE any new capacity is computed.
             ExceptionState.SubscriptError(
-                $"{detail} — a negative amount (ISO 14.9.39.4 GR29 requires a nonnegative integer)");
+                $"{detail} — a negative amount (ISO §2023:14.9.39.4 GR29 requires a nonnegative integer)");
             value = 0;
             return false;
         }
@@ -175,7 +175,7 @@ public static class CobolIndex
         {
             ExceptionState.RangeIndexError(
                 $"{detail} — the resulting occurrence number is outside the implementor index range "
-                + "(ISO 14.9.39.4 GR4 a) / 13.18.38.4 GR2)");
+                + "(ISO §2023:14.9.39.4 GR4a / §2023:13.18.38.4 GR2)");
             return index;   // GR4 a) verbatim — the content of the receiving operand is unchanged
         }
         return (long)r;
@@ -188,16 +188,16 @@ public static class CobolIndex
             // this dynamic-capacity table, the EC-BOUND-TABLE-LIMIT exception condition is set to exist and the
             // capacity of the table is unchanged." An amount past the 64-bit carrier is past every table's max.
             ExceptionState.BoundTableLimitError(
-                $"{detail} — the requested capacity exceeds the implementor maximum (ISO 14.9.39.4 GR30)");
+                $"{detail} — the requested capacity exceeds the implementor maximum (ISO §2023:14.9.39.4 GR30)");
         else
             ExceptionState.RangeIndexError(
-                $"{detail} — outside the implementor index range (ISO 14.9.39.4 GR2 a) 1. b / 13.18.38.4 GR2)");
+                $"{detail} — outside the implementor index range (ISO §2023:14.9.39.4 GR2a.1.b / §2023:13.18.38.4 GR2)");
     }
 
     private static string NonIntegerDetail(SetAmountRule rule, string detail) => rule switch
     {
-        SetAmountRule.IndexTo => $"{detail} — a non-integer value (ISO 14.9.39.4 GR2 a) 1. a)",
-        SetAmountRule.IndexBy => $"{detail} — a non-integer amount (ISO 14.9.39.4 GR3)",
-        _ => $"{detail} — a non-integer amount (ISO 14.9.39.4 GR29)",
+        SetAmountRule.IndexTo => $"{detail} — a non-integer value (ISO §2023:14.9.39.4 GR2a.1.a)",
+        SetAmountRule.IndexBy => $"{detail} — a non-integer amount (ISO §2023:14.9.39.4 GR3)",
+        _ => $"{detail} — a non-integer amount (ISO §2023:14.9.39.4 GR29)",
     };
 }

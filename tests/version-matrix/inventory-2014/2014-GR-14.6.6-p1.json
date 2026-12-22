@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.6-p1",
+ "rule-digest": "86e24f1b4f5d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/LocaleIdentification.cs#LocaleIdentification",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.6.6-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.6.6-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence names the process; which locale is current at each point is items 1 to 9 of the same clause (§2014:14.6.6 p1)."
+}

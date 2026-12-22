@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.1.2-4",
+ "rule-digest": "d0cfb6e559ac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModOf; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ReadRefMod; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#refModPart; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#refModSpec",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1407_address_of_reference_modified; conformance:cases/8.4.3.1-Identifier/SR-8_4_3_1_3-4; conformance:cases/8.4.3.1-Identifier/pb1407-ref-mod-leftmost-position-omitted",
+ "notes": "§2014:8.4.2.1.2 SR4: identifier-1 with a reference modifier per §2014:8.4.2.3 (LIT=CDE, VAR=DEF, OMIT=EFG with length omitted); leftmost-position omitted refused (COBOL2876)."
+}

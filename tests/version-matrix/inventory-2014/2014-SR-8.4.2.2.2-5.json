@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.2.2-5",
+ "rule-digest": "c44c930c15fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsic",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb847-function-pointer-no-parentheses; conformance:cases/8.4.3.2-Function-identifier/pb847_function_pointer_call",
+ "notes": "§2014:8.4.2.2.2 SR5: FUNCTION fp without parentheses refused COBOL2234; with them accepted ('Z=000000077' through empty parentheses)."
+}

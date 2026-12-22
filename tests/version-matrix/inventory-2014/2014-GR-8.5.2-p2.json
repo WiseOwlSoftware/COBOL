@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2-p2",
+ "rule-digest": "58ebfe40b7ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.GroupKindsOf",
+ "test-ref": "conformance:cases/13.16-Data-description/pb79_group_usage_national; conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/2002-GR-13_16_27_3-1; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p3-2; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-p3",
+ "notes": "National and bit groups behave as national and boolean, a strong group as its type and others as alphanumeric (§2014:8.5.2): each output changes if the group class were wrong."
+}

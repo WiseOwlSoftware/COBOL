@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.77",
+ "rule-digest": "0d826d49242c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.TestDateYyyymmdd",
+ "test-ref": "conformance:cases/15.90.4-Returned-value-rule/intrinsics_test_validators; conformance:cases/15.90-TEST-DATE-YYYYMMDD-function/RV-15_90_4-1; conformance:cases/15.90.3-Argument-rule/pb58-testdate-frac",
+ "notes": "§2014:15.6 Table 22 row 77. A wrong sub-field code would change the D1 to D7 lines of intrinsics_test_validators. Arms: 0 for a valid date and the failing sub-field: intrinsics_test_validators, RV-15_90_4-1; integer argument: pb58-testdate-frac."
+}

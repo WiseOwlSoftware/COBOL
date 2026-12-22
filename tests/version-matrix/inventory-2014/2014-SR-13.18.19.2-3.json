@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.19.2-3",
+ "rule-digest": "37bf730c1d12",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/StorageFormPass.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageForm.cs#DynamicString; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item",
+ "notes": "§2014:13.18.19.2 SR3. The structure without a name is implementor-defined (docs/conformance/12/2014-DOC-A.1-55.md); dynamic_length_item declares one and its lengths and contents print, so requiring a structure name would fail the case."
+}

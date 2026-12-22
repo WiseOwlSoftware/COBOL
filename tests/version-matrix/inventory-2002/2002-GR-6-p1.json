@@ -3,6 +3,6 @@
  "rule-digest": "9174baea6956",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/InitialReferenceFormat.cs#InitialReferenceFormat",
- "test-ref": "conformance-test:CompilationDefaults2002Tests.AGroupWithNoFormatStated_IsReadInFixedForm",
- "notes": "§2002:6 p1: \"The default reference format of a compilation group is fixed-form.\" The test compiles at --std 2002 with no format stated and no SOURCE FORMAT directive: sequence numbers, a column-7 comment and text in columns 73-80 are read as fixed form. Mixing the two forms by directive is shown by the suite case of 2002-SR-6-3. Code: InitialReferenceFormat.Fixed is the default of CompilerDriver.Options."
+ "test-ref": "conformance-test:CompilationDefaultsTests.AGroupWithNoFormatStated_IsReadInFixedForm",
+ "notes": "§2002:6 p1: \"The default reference format of a compilation group is fixed-form.\" The test compiles at --std 2002 with no format stated and no SOURCE FORMAT directive: sequence numbers, a column-7 comment and text in columns 73-80 are read as fixed form. Mixing the two forms by directive is shown by the suite case of 2002-SR-6-3. Code: InitialReferenceFormat.Fixed is the default of CompilerDriver.Options. retired-witness: conformance-test:CompilationDefaults2002Tests.AGroupWithNoFormatStated_IsReadInFixedForm (renamed: the test runs at more than the 2002 edition now)"
 }

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.44.2-11",
+ "rule-digest": "3f8edc8357d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass",
+ "test-ref": "conformance:cases/13.18.44-REDEFINES/SR-13_18_44_3-11",
+ "notes": "§2014:13.18.44.2 SR11. Permission. B-NUM REDEFINES B-ALPHA inside REC-B REDEFINES REC-A; a compiler that refused the nested redefinition would fail the case, and ADD 1 TO B-NUM shows in A-PART."
+}

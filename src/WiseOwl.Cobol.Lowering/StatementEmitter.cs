@@ -248,11 +248,11 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     // ── DISPLAY / MOVE / arithmetic ──────────────────────────────────────────────────────────────────────────
     public Lowered Visit(BoundDisplay n) => Lowered.Through(_acceptDisplay.EmitDisplay(n));
     public Lowered Visit(BoundMove n) => Lowered.Through(_move.Emit(n));
-    public Lowered Visit(BoundAddTo n) => Lowered.Through(_arith.EmitInPlace(n.Targets, "+", n.Addends, n.SizeError));
-    public Lowered Visit(BoundAddGiving n) => Lowered.Through(_arith.EmitGiving(n.Targets, rcv => _num.Fold(n.Addends, rcv), n.SizeError));
-    public Lowered Visit(BoundSubtractFrom n) => Lowered.Through(_arith.EmitInPlace(n.Targets, "-", n.Minuends, n.SizeError));
-    public Lowered Visit(BoundSubtractGiving n) => Lowered.Through(_arith.EmitGiving(n.Targets, rcv => _num.Combine(_num.Render(n.From, rcv), "-", _num.Fold(n.Minuends, rcv), rcv), n.SizeError));
-    public Lowered Visit(BoundMultiplyBy n) => Lowered.Through(_arith.EmitInPlace(n.Targets, "*", [n.A], n.SizeError));
+    public Lowered Visit(BoundAddTo n) => Lowered.Through(_arith.EmitSumInPlace(n.Targets, "+", n.Addends, n.SizeError));
+    public Lowered Visit(BoundAddGiving n) => Lowered.Through(_arith.EmitGiving(n.Targets, (rcv, binary) => _num.Sum(n.Addends, rcv, binary), n.SizeError));
+    public Lowered Visit(BoundSubtractFrom n) => Lowered.Through(_arith.EmitSumInPlace(n.Targets, "-", n.Minuends, n.SizeError));
+    public Lowered Visit(BoundSubtractGiving n) => Lowered.Through(_arith.EmitGiving(n.Targets, (rcv, binary) => _num.Difference(n.From, n.Minuends, rcv, binary), n.SizeError));
+    public Lowered Visit(BoundMultiplyBy n) => Lowered.Through(_arith.EmitMultiplyInPlace(n.Targets, n.A, n.SizeError));
     public Lowered Visit(BoundMultiplyGiving n) => Lowered.Through(_arith.EmitMultiplyGiving(n.Targets, n.A, n.B, n.SizeError));
     public Lowered Visit(BoundDivideInto n) => Lowered.Through(_arith.EmitDivide(n.Targets, null, n.Divisor, n.SizeError));
     public Lowered Visit(BoundDivideGiving n) => Lowered.Through(_arith.EmitDivide(n.Targets, n.Dividend, n.Divisor, n.SizeError));
@@ -345,16 +345,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundAllocate n) => Lowered.Through(_ptr.EmitAllocate(n));                     // ALLOCATE §2023:14.9.3
     public Lowered Visit(BoundFree n) => Lowered.Through(_ptr.EmitFree(n));                             // FREE §2023:14.9.15
 
-    public Lowered Visit(BoundMethodReturn n)
-    {
-        // method GOBACK/EXIT METHOD (D8). GR1b (§2023:14.9.18.4): the RAISING stages BEFORE the throw; the entry's
-        // catch(MethodReturn) still delivers the RETURNING local + copy-outs, so the INVOKE-site pickup sees the
-        // exception only AFTER the result — the result-before-exception ordering for free (D-EO6).
-        ImmutableArray<EmitStmt> staging = n.Raising is { } mrr ? [_call.RaisingStage(mrr)] : [];
-        var b = _ctx.NodeBuilder;
-        using var family = b.Family(Tree.EmitFamily.Termination);
-        return Lowered.Transfer([.. staging, .. _dispatchState.ReturnToActivatorNodes(b, "terminate the METHOD only — at the method entry (ISO §2023:14.9.18.4 GR4)", inMethod: true)]);
-    }
+    public Lowered Visit(BoundMethodReturn n) => Lowered.Transfer(_call.EmitMethodReturn(n));   // EXIT METHOD, a method's GOBACK
 
     // ── Exception-condition model (ISO §2023:7.3.25 / §2023:14.9.29 / §2023:14.9.33 / §2023:14.9.39) ─────────────────────────────
     public Lowered Visit(BoundRaiseObject n) => _ecEmit.EmitRaiseObject(n);   // EC-OO (§2023:14.9.29; §2023:14.6.13.1.5)

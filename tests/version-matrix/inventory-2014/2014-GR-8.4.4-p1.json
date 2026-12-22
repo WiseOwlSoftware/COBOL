@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.4-p1",
+ "rule-digest": "27f4e324af81",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.4.4-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.4.4-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph says which data items a statement may reference and names the two kinds of reference (§2014:8.4.4 p1); name resolution is carried by 2014-GR-8.4.4-p5 and 2014-GR-8.4.4-p6."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.35.2-7",
+ "rule-digest": "3fc72a64065f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#MultipleLineOperands",
+ "test-ref": "conformance:cases/13.18.35-LINE/pb1001-next-page-not-first-line; conformance:cases/13.18.35-LINE/SR-13_18_35_3-7",
+ "notes": "NEXT PAGE on a second LINE clause is refused (pb1001 would compile); on the first it is accepted (§2014:13.18.35.2 SR7)."
+}

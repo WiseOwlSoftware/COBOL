@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-T1.5",
+ "rule-digest": "43bf06d4a7b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.ToSet",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.2-T1.5",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.2-T1.5 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row names what category LC_NUMERIC covers in a locale (§2014:8.2, the table's fifth row); COBOL does not use the category directly, and the ability to set and query it is 2014-GR-8.2-p13."
+}

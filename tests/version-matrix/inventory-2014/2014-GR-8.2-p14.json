@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p14",
+ "rule-digest": "b4dc917eb8c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/LocaleCategorySet.cs#LocaleCategorySet",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.2-p14",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.2-p14 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says LC_ALL may hold more than COBOL uses, a permission that every implementation satisfies (§2014:8.2 p14); what LC_ALL must cover is 2014-GR-8.2-T1.7."
+}

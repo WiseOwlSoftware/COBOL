@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.4-p2",
+ "rule-digest": "f083dff2edfc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer.RelationalNode",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_4-p2",
+ "notes": "§2014:8.8.4.1.1.4. A numeric compare would make B EQUAL instead of NOT EQUAL. Arms: alphanumeric other operand, digit-count length (integer literal): this case; national other operand, and an integer data item of usage display: probe only (int-nat matches)."
+}

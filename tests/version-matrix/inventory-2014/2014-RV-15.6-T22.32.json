@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.32",
+ "rule-digest": "01e578428d8a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#FractionPart; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Add",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_27",
+ "notes": "§2014:15.6 Table 22 row 32. A lost sign or wrong fraction changes 0.75 -0.75. Arms: value, numeric argument and numeric type (fraction carried): T22_27; not an integer: probe only."
+}

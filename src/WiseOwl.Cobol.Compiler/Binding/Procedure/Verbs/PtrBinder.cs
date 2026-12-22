@@ -95,9 +95,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.4.3.11.4 GR2 gives it ("If identifier-1 is a strongly-typed group item or a restricted
         // data-pointer, the data-address-identifier is a restricted data-pointer that is restricted to the type
         // of identifier-1"). It is a property of the SENDER, which is ONE operand outside the printed
-        // repetition, so deriving it per receiver would be the same rule written twice. ⚠ `default` for TO
-        // NULL, which SR19's own words admit ("shall be the predefined address NULL or …") and neither
-        // direction screens.
+        // repetition, so deriving it per receiver would be the same rule written twice. `default`, no restriction, for TO
+        // NULL: SR19 admits NULL opposite identifier-5 alone (its first sentence, "shall be the predefined address NULL or …").
         var senderRestriction = address is { } addrSend ? StrongTypeModel.AddressOfRestriction(addrSend.Item)
                               : source is { } ptrSend ? StrongTypeModel.PointerRestriction(ptrSend.Item)
                               : default;
@@ -123,8 +122,12 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                 // PLAIN pointer sender, because `SET ADDRESS OF based TO ADDRESS OF x` was a parse error and
                 // the case could not arise; it can now, and §2023:8.4.3.11.4 GR2 gives that sender a restriction of
                 // its own, so leaving it out would under-reject exactly the shape this landing opened.
-                if (!toNull && !ScreenBasedReceiverRestriction(based, senderRestriction, senderText,
-                                                               addressSender: address is not null))
+                // ⛔ TO NULL IS SCREENED TOO (kb/Work PB7702): the second sentence has no "the predefined address NULL or", which the
+                // first one writes for identifier-5, so NULL, a data-pointer restricted to no type, is no sender for a
+                // strongly-typed group or a restricted pointer. FREE and ALLOCATE, which set that address to NULL themselves
+                // (§2023:14.9.15.4, §2023:14.9.3.4), are no SET.
+                if (!ScreenBasedReceiverRestriction(based, senderRestriction, senderText,
+                                                               addressSender: address is not null, toNull))
                     return BoundRejected.Reported(ctx.Edition);
                 receivers.Add(new BoundPointerReceiver(null, based) { BasedWritten = BasedPlace(based) });
                 continue;
@@ -155,7 +158,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// <see cref="PointerStoreScreen.ScreenPointerReceiverRestriction"/>). Asked PER RECEIVER, because the restriction is data-name-1's,
     /// not the statement's — a mixed list may hold a restricted receiver beside an unrestricted one — and against
     /// identifier-6 in EITHER spelling (<paramref name="senderRestriction"/> is §2023:13.18.60.4 GR23's for a pointer
-    /// item, §2023:8.4.3.11.4 GR2's for an <c>ADDRESS OF</c>). The caller never asks it for TO NULL, which SR19 admits.
+    /// item, §2023:8.4.3.11.4 GR2's for an <c>ADDRESS OF</c>, no restriction for NULL, which the first sentence below therefore refuses: only
+    /// identifier-5's sentence says "shall be the predefined address NULL or").
     /// <list type="number">
     ///   <item>"If data-name-1 is a strongly-typed group item or a restricted pointer, identifier-6 shall reference a
     ///         data-pointer restricted to the type of data-name-1."</item>
@@ -168,7 +172,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     ///         restricted pointer too, whose own type is the TYPEDEF it was declared with.</item>
     /// </list></summary>
     private bool ScreenBasedReceiverRestriction(DataItem based, StrongTypeModel.TypeRestriction senderRestriction,
-        string senderText, bool addressSender)
+        string senderText, bool addressSender, bool toNull)
     {
         // "The type of data-name-1" — the SAME derivation §2023:8.4.3.11.4 GR2 spends on "the type of identifier-1", because
         // the address SET ADDRESS OF stores is exactly what ADDRESS OF data-name-1 would yield: a strongly-typed
@@ -179,7 +183,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         {
             host.PointerStore.RejectRestriction($"'{senderText}'",
                 $"the receiver of SET ADDRESS OF is restricted to type '{needed}', so the sender shall "
-                + "reference a data-pointer restricted to the same type (ISO §2023:14.9.39.3 SR19)");
+                + "reference a data-pointer restricted to the same type (ISO §2023:14.9.39.3 SR19, second sentence"
+                + (toNull ? ", which unlike the first does not admit the predefined address NULL)" : ")"));
             return false;
         }
         if (senderRestriction.IsRestricted
@@ -437,7 +442,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             }
             targets.Add(p);
         }
-        var amount = host.Expr.BindIndexWindowExpr(ud.arithmeticExpression());   // SET (pointer form) is an r7 window (kb/Work R29)
+        var amount = host.Expr.BindExpr(ud.arithmeticExpression());   // arithmetic-expression-3: no index (§2023:8.8.1.1)
         return new BoundSetPointerUpDown(targets, amount, ud.DOWN() is not null);
     }
 

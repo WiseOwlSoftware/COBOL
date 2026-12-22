@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-5",
+ "rule-digest": "72f47f5fbfea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderBinder.cs#Bind",
+ "test-ref": "conformance:cases/14.2@2014-Procedure-division-structure/2014-SR-14_2_2-5; conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-5",
+ "notes": "§2014:14.2.2 SR5. REDEFINES on the returning item: this refusal (COBOL2648). Level 01 in linkage accepted with a later REDEFINES of it: SR-14_2_2-5. BASED, a subordinate item and a working-storage item: probe only (refused)."
+}

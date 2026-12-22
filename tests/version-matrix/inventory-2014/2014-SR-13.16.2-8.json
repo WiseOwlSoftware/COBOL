@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-8",
+ "rule-digest": "0672408cb31d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckPictureRequiredPass.cs#CheckPictureRequiredPass",
+ "test-ref": "conformance:cases/13.16-Data-description/pb487-picture-required-elementary; conformance:cases/13.16-Data-description/program-pointer-with-picture; conformance:cases/_unassigned/pic-pointer-conflict; conformance:cases/13.16-Data-description/pb3682-typedef-usage-fixed-binary-with-picture; conformance:cases/13.18.60-USAGE/pb495-inherited-usage-forbids-picture; conformance:cases/13.16-Data-description/SR-13_16_3-8; conformance:cases/VI.5.14@1985-USAGE-CLAUSE/1985-SR-VI_5_14_3-6",
+ "notes": "§2014:13.16.2 SR8. PICTURE refused for a picture-less usage: fixed binary pb3682, program-pointer and pointer their cases, inherited usage pb495, index 1985-SR-VI_5_14_3-6. PICTURE required for other elementary items: pb487. RENAMES, float, object reference and function-pointer: probe only. Reading recorded: the sentence that requires a PICTURE for every elementary item of a usage not listed is not applied to FLOAT-BINARY-n and FLOAT-DECIMAL-n, each of which fixes the item as an interchange format a PICTURE has nothing to describe (§2014:13.18.60.3 GR13); WiseOwl accepts them without one and refuses them with one (COBOL1521)."
+}

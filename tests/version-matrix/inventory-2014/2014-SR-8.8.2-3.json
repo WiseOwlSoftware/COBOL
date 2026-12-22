@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.2-3",
+ "rule-digest": "63aa6a72049c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#booleanFactor",
+ "test-ref": "conformance:cases/8.8@2014-Expressions/2014-SR-8_8_2-3; conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-3; conformance:cases/8.8.2-Boolean-expressions/pb1465_boolean_paren_after_operator; conformance:cases/8.8@2014-Expressions/2014-SR-8_8_2-3-2",
+ "notes": "§2014:8.8.2 SR3. Matched and nested parentheses accepted: pb1465 (K4). An unmatched left parenthesis refused: 2002-SR-8_8_2-3. An unmatched right one, and a right one before its left one with equal counts: the two placed refusals (COBOL2269)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.17.2-2",
+ "rule-digest": "287c0a0c3ffb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#EcResolveLevel3; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#EcBindRaising",
+ "test-ref": "conformance:cases/_unassigned/pb388-goback-raising-level2-name; conformance:cases/14.9.18-GOBACK/pb4722-goback-raising-ecuser-not-in-pd-position; conformance:cases/14.9.18-GOBACK/SR-14_9_18_3-2",
+ "notes": "§2014:14.9.17.2 SR2. Accepting EC-BOUND or an unlisted EC-USER name would lose COBOL0710 / COBOL0717. Arms: level-3 only: pb388; unlisted EC-USER refused: pb4722; level-3 accepted: SR-14_9_18_3-2."
+}

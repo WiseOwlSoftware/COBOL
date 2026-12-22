@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.14.2-1",
+ "rule-digest": "47c8b6eace6a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportColumnClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-SR-13_16_14_2-1; conformance:cases/13.18.14-COLUMN/l1c03_report_column_synonyms_printable_size",
+ "notes": "§2014:13.18.14.2 SR1. COLUMN, COL, COLUMNS and COLS each place an item at its column; a spelling not taken as a synonym fails the compile or misplaces it. Screen format is not claimed."
+}

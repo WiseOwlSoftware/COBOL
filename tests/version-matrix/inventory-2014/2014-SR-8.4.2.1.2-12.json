@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.1.2-12",
+ "rule-digest": "85c2ab6f8df1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb429_page_counter_receiving; conformance:cases/8.4.2.2-Qualification/pb1456_other_report_counters_85; conformance:cases/8.4.3.1-Identifier/SR-8_4_3_1_3-12",
+ "notes": "§2014:8.4.2.1.2 SR12: report counter qualified per §2014:8.4.1.1 (pb1456 '01 00'/'40 02' change if the qualifier were ignored)."
+}

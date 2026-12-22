@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.7-1",
+ "rule-digest": "3c1248edb9f1",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.7-1; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder",
+ "test-ref": "conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_character_numeric; conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_bit",
+ "notes": "§2014:A.4.7 item 1. Partial support, itemized in the section 14 entry: the claimed part is shown by the round trips of character, numeric and bit data through a FORMAT file."
+}

@@ -864,8 +864,12 @@ usage — its own clause, else the nearest enclosing one (a `GROUP-USAGE` clause
 3. **the screens** — `PictureAnalyzer.ScreenUsageAgainstPicture` (§2023:13.18.60.3 SR3 / SR5 / SR12 / SR20), extracted
    from `Analyze` so the written-clause path and the inherited path run the SAME code, plus §2023:13.16.3 SR8's
    prohibition over the ONE set `UsageFamilies.IsPictureless` and §2023:13.18.60.3 SR2's equality check
-   (`COBOL1927`, against the nearest enclosing WRITTEN clause, comparing resolved `Usage` members so SR6's
-   COMP/COMPUTATIONAL abbreviation and this implementation's BINARY identification are already folded). The fold of
+   (`COBOL1927`, against the nearest enclosing WRITTEN clause). SR2's "usage" is a `UsageSpecification`: the
+   representation the word names (`UsageFamilies.Representation`, which folds SR6's COMP/COMPUTATIONAL abbreviation,
+   COMP-1 with FLOAT-SHORT, COMP-2 with FLOAT-LONG and this implementation's BINARY identification) and the phrase in
+   effect (SIGNED or UNSIGNED, WITH NO SIGN, the byte order), written or the clause's default. The activation descriptions
+   compare the same value; REDEFINES classes and group moves ask `PicInfo.SameStoredForm`, whether two items hold the same
+   bytes for the same value. No comparison of two usages reads the `Usage` member alone (kb/Work PB7880, PB7881). The fold of
    COMPUTATIONAL into BINARY for SR2's "same usage" is the register's determination, at every edition
    (`docs/conformance/7/DOC-A.1-208.md`: one manner of representation is one usage; `§1985:VI.5.14.3 SR2`; kb/Work PB5849).
 4. **the clause's PHRASES** — `ApplyEffectiveNoSign`, the §2023:13.18.60.2 `PACKED-DECIMAL [ WITH NO SIGN ]` phrase.

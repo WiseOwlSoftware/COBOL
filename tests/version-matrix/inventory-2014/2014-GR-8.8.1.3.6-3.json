@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.3.6-3",
+ "rule-digest": "0ac2c8f5347e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowDeveloped",
+ "test-ref": "conformance:cases/8.8.1.3@2014-Standard-arithmetic/2014-GR-8_8_1_3_6-3; conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_6-3",
+ "notes": "§2014:8.8.1.3.6 GR3. A negative integer exponent is 1 divided by the power: the placed program (RECIP EQ, THIRDS NE, since a product of three reciprocals differs at the 31st digit); 2 ** -2 also 2002-GR-8_8_1_3_6-3."
+}

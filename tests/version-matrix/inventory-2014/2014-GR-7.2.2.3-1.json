@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.2.3-1",
+ "rule-digest": "14a0a28e0459",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ResolveOneCopy; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyTextLocator.cs#FindCopybook",
+ "test-ref": "conformance:wiseowl/cases/7.2.3-COPY/pb1355_library_text_located; conformance:wiseowl/cases/7.2.3-COPY/pb1355_library_text_literal",
+ "notes": "§2014:7.2.2.3 GR1. Arms: text-name-1 (pb1355_library_text_located; the printed [CPY] would change if another text were processed); literal-1 (pb1355_library_text_literal; [TXT] would change). Both pass at --std 2014."
+}

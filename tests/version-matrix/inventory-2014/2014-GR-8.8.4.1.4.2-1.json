@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.4.2-1",
+ "rule-digest": "0eeb96d3e58d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#MembershipTest; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#StringRange; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#NumericMembershipTest",
+ "test-ref": "conformance:cases/8.8.4.5-Simple-condition-name-condition/l1_value_thru_through_equivalent; conformance:cases/A.1-Implementor-defined-language-element-list/pb728_level88_group_usage_collating",
+ "notes": "§2014:8.8.4.1.4.2 GR1. Arms: one range and several ranges, numeric end values included (l1_value_thru_through_equivalent FTTTTTFFFF / FTTFFFFFTT); alphanumeric and national end values included (pb728_level88_group_usage_collating V01, V03, V04)."
+}

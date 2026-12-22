@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.9.2-5",
+ "rule-digest": "3d7f127de96a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
+ "test-ref": "conformance:cases/12.3.4.9@2002-ORGANIZATION-CLAUSE/g2org01_sequential_default_and_order",
+ "notes": "§2014:12.4.4.9.2 GR5. F0 has no ORGANIZATION clause: read sequentially by FS, refused by the relative view (REL OPEN 39)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.69.3-1",
+ "rule-digest": "9f24d7b56b17",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#PresentValueDec; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#DecArithmetic",
+ "test-ref": "conformance:cases/15.57@2014-MEDIAN-function/2014-RV-15_57_3-2; conformance:cases/15.61@2002-PRESENT-VALUE-FUNCTION/2002-AR-15_61_2-2; conformance:cases/15.4.1-Numeric-and-integer-functions/pb56_dec_carrier_intrinsics; conformance:cases/15.4.1-Numeric-and-integer-functions/pb4797_working_numerators_past_the_value_range",
+ "notes": "§2014:15.69.3 RV1. a) one amount: PV1 = 4; b) two equal amounts: pb56's PV=6 line; c) n amounts: PV3 = 7, which wrong exponents would change. Exact under standard-decimal."
+}

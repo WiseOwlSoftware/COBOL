@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.2.9-p1",
+ "rule-digest": "836464dfda90",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#DynamicLengthStructureBind",
+ "test-ref": "conformance:cases/8.3.1.1.2@2014-System-names/2014-GR-8_3_1_1_2_9-p1",
+ "notes": "§2014:8.3.1.1.2.9 p1. Implementor-defined structure names: none are supported (D-DL3), refused COBOL2257."
+}

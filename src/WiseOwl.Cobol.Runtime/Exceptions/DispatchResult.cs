@@ -23,8 +23,8 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// USE declarative handled and that completed normally: §2023:14.6.13.1.4 2)/3) — the statement's NOT
 /// phrase is skipped. Distinct from <see cref="Normal"/> so "handled" and "no condition at all" can be told apart.</item>
 /// <item><see cref="NotNormal"/> — the declarative fell off its end but §2023:14.6.13.1.2 GR1 says it did not complete
-/// normally ("a fatal exception occurs within the scope of the declarative", or a RESUME that §2023:14.9.33.4 GR1 made a
-/// CONTINUE was executed): <c>__RunUse</c> answers it from the declarative's activation record (Task B).
+/// normally (a RESUME of its program was executed during it, one §2023:14.9.33.4 GR1 made a CONTINUE or one that ended
+/// another declarative, or, at COBOL-2023, "a fatal exception occurs within the scope of the declarative"): <c>__RunUse</c> answers it from the declarative's activation record (Task B).
 /// Only a rule that KEYS on normal completion distinguishes it — the SORT (§2023:14.9.40.4 GR17) and MERGE (§2023:14.9.24.4 GR7,
 /// GR12) implicit transfers, <see cref="TerminatesSortMerge"/>; every other consumer treats it as <see cref="Normal"/>
 /// (<see cref="FinishesStatement"/>, <see cref="ForHandledWarning"/>), because §2023:14.9.49.4 GR13 and GR7 b)/c), GR12 b)/c)
@@ -50,8 +50,9 @@ public static class DispatchResult
     /// (§2023:14.6.13.1.4 2)/3); the statement's NOT phrase is skipped.</summary>
     public const int HandledNonfatal = -4;
 
-    /// <summary>The declarative fell off its end but did not complete normally (§2023:14.6.13.1.2 GR1): a fatal exception
-    /// occurred within its scope, or a RESUME that §2023:14.9.33.4 GR1 made a CONTINUE was executed (Task B).</summary>
+    /// <summary>The declarative fell off its end but did not complete normally (§2023:14.6.13.1.2 GR1;
+    /// §2014:14.6.12.1.1 GR1; §2002:14.5.12.1.1 GR1): a RESUME of its program was executed during it, or, at COBOL-2023, a
+    /// fatal exception occurred within its scope.</summary>
     public const int NotNormal = -5;
 
     /// <summary>A RESUME AT procedure-name transfer: the result is the target pc (§2023:14.9.33.4 GR3).</summary>

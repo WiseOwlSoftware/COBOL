@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.34.3-7",
+ "rule-digest": "b19f7156a3d6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/l1_search_all_duplicate_keys",
+ "notes": "§2014:14.9.34.3 GR7. The case would fail if several satisfying settings made SEARCH ALL unsuccessful or gave a setting outside 2..4; which one is undefined and not asserted."
+}

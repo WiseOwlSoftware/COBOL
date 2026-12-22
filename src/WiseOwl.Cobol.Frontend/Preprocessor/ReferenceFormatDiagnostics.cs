@@ -262,10 +262,10 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     public void OnNationalFixedContinuation(string file, int line)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.NationalLiteralFixedContinuation.Code,
             "a national literal may be continued only with a floating literal continuation indicator, not the fixed "
-            + "continuation indicator (ISO §2023:6.3.5 2))", At(file, line, FixedFormLine.IndicatorColumn), default);
+            + $"continuation indicator ({Edition.CiteRuleFrom2002("§2002:6.2.4 p6", "§2023:6.3.5 SR2", y2014: "§2014:6.3.4 p6")})", At(file, line, FixedFormLine.IndicatorColumn), default);
 
-    /// <summary>§2023:6.2.3.2 SR5 — COBOL2686: a floating literal continuation indicator on a line that holds the fixed
-    /// continuation indicator.</summary>
+    /// <summary>§2023:6.2.3.2 SR5 — COBOL2686: a floating literal continuation indicator on a line whose fixed continuation
+    /// indicator continues a literal.</summary>
     public void OnFloatingOnFixedContinuation(string file, int line, int column)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FloatingContinuationOnFixedContinuation.Code,
             "a floating literal continuation indicator shall not be specified on a line that contains a fixed literal "
@@ -348,7 +348,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
         _wordFlagged = true;
         string standing = verdict.Availability == ConstructAvailability.Removed
             ? "was removed in COBOL-2023 (Annex E.2 item 1 bullet 2)"
-            : "is archaic (§2002:G.1 item 1; §2014:F.1 item 1) and removed in COBOL-2023";
+            : $"is archaic ({Edition.CiteRuleFrom2002("§2002:G.1 item 1", "§2023:E.2 item 1", y2014: "§2014:F.1 item 1")}) and removed in COBOL-2023";
         diagnostics.Report(verdict, $"continuation of a COBOL word in fixed-form reference format {standing} — first use at line "
             + line, At(file, line, FixedFormLine.IndicatorColumn), default);
     }

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-173",
+ "rule-digest": "cafb1c170841",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-173; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#ExitStatus; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#ExitStatusNode; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#SetExitStatus",
+ "test-ref": "conformance-test:StopGobackExitCodeTests.TheStatusOperand_IsMappedToTheExitCode; conformance-test:StopGobackExitCodeTests.TheStopStatement_IndicatesTheTerminationToTheOperatingSystem",
+ "notes": "§2014:A.1 item 173. The status operand is mapped to the exit code, and NORMAL and ERROR give 0 and 1."
+}

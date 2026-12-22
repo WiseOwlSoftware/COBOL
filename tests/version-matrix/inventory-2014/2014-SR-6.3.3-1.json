@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.3-1",
+ "rule-digest": "9d53bc27166e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#ConvertLine; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_3-1; conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line",
+ "notes": "§2014:6.3.3 item 1. Unbalanced quotes and non-COBOL text on * and / lines are discarded; parsed comment-text would fail translation."
+}

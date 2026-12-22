@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.7.2-9",
+ "rule-digest": "39b1e188fc3d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988-end-function-prototype-name-mismatch; conformance:cases/10.7-End-markers/pb988_end_markers",
+ "notes": "§2014:10.7.2 SR9. Arms: another function-prototype name refused (pb988-end-function-prototype-name-mismatch); the same name accepted (pb988_end_markers). retired-witness: src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenProgram (ScreenProgram is now EndMarkerPass.ScreenPrograms (kb/Work PB7884))"
+}

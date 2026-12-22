@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.4-14",
+ "rule-digest": "5f9cb6730e1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#Format",
+ "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-GR-13_18_40_4-14; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2-pic38-cd-categories-locale-ws; conformance:cases/13.18.40.5-Editing-rules/pb64t6_locale_size_ec; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/pb5650-locale-no-currency-symbol-no-space",
+ "notes": "§2014:13.18.40.4 GR14. Arms: a) a larger item is right-justified with space fill (pb5650-locale-no-currency-symbol-no-space; g2-pic38-cd-categories-locale-ws L9); b) a smaller item is truncated at the left, silent for zero and suppressed space, else EC-LOCALE-SIZE (pb64t6_locale_size_ec); right-end digit truncation and zero fill (g2-pic38-cd-categories-locale-ws); left-end digit truncation inside the hypothetical item, silent (the placed program)."
+}

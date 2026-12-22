@@ -59,10 +59,10 @@ public static partial class CobolIntrinsics
     public static Int128 Factorial(long n)
     {
         if (n < 0)                                           // EC-ARGUMENT-FUNCTION raise point / §2023:15.3 default 0
-            return Exceptions.ExceptionState.ArgumentError($"FACTORIAL argument {n} violates {Exceptions.ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 rule 1")} (shall be an integer greater than or equal to zero)");
+            return Exceptions.ExceptionState.ArgumentError($"FACTORIAL argument {n} violates {Exceptions.ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1")} (shall be an integer greater than or equal to zero)");
         if (n > 33)
             throw CobolSizeError.Overflow($"FACTORIAL({n}) exceeds the native Int128 intermediate (33! is the "
-                + "largest representable factorial; ISO §2023:15.36.4 r1c evaluated per §2023:8.8.1.3)");
+                + "largest representable factorial; ISO §2023:15.36.4 RV1c evaluated per §2023:8.8.1.3)");
         Int128 r = 1;
         for (long i = 2; i <= n; i++) r *= i;
         return r;
@@ -155,12 +155,12 @@ public static partial class CobolIntrinsics
     /// agree on it.</para>
     /// </remarks>
     internal static long ModZeroDivisor() =>
-        Exceptions.ExceptionState.ArgumentError($"MOD with a zero divisor ({Exceptions.ExceptionState.EditionRule("§1989:A.2.28.3 AR2", "ISO §2023:15.64.3 rule 2")})");
+        Exceptions.ExceptionState.ArgumentError($"MOD with a zero divisor ({Exceptions.ExceptionState.EditionRule("§1989:A.2.28.3 AR2", "ISO §2023:15.64.3 AR2")})");
 
     /// <summary>The §2023:15.77.3 AR2 zero-divisor rule — one raise site for REM, whichever carrier evaluates it
     /// (see <see cref="ModZeroDivisor"/> for why this is not written per body).</summary>
     internal static long RemZeroDivisor() =>
-        Exceptions.ExceptionState.ArgumentError($"REM with a zero divisor ({Exceptions.ExceptionState.EditionRule("§1989:A.2.37.3 AR2", "ISO §2023:15.77.3 rule 2")})");
+        Exceptions.ExceptionState.ArgumentError($"REM with a zero divisor ({Exceptions.ExceptionState.EditionRule("§1989:A.2.37.3 AR2", "ISO §2023:15.77.3 AR2")})");
 
     /// <summary>MOD (§2023:15.64.4): <c>a − b × FUNCTION INTEGER(a / b)</c> — the floored modulus (the spec NOTE's sign
     /// table: −11 MOD 5 = 4, 11 MOD −5 = −4). Operands aligned to one scale, result at that scale (0 for the §2023:15.64.3
@@ -278,7 +278,7 @@ public static partial class CobolIntrinsics
     /// (the unsigned-wide <see cref="IntegerPartU"/>) — the ONE message and EC name (see <see cref="SizeEscape"/>).</summary>
     private static CobolSizeError SizeEscapeError(string fn) =>
         CobolSizeError.Overflow($"FUNCTION {fn}: an arithmetic operation took the intermediate outside the Int128 carrier's range "
-            + "(NUMERIC_DESIGN.md D1; ISO §2023:14.7.5 rule 5)");
+            + "(NUMERIC_DESIGN.md D1; ISO §2023:14.7.5 GR5)");
 
     /// <summary>The sum of two aligned unscaled operands at the exact carrier's boundary
     /// (see <see cref="SizeEscape"/>).</summary>
@@ -391,7 +391,7 @@ public static partial class CobolIntrinsics
     /// implementor-defined default (0) with checking off.</summary>
     private static Int128 NumvalReject(NvParse p, string text, int digitCap) =>
         p.CapHit
-            ? DigitCapExceeded("NUMVAL", digitCap + 1, digitCap, Exceptions.ExceptionState.EditionRule("§1989:A.2.29.3 AR2", "ISO §2023:15.67.3 rules 3-4"))
+            ? DigitCapExceeded("NUMVAL", digitCap + 1, digitCap, Exceptions.ExceptionState.EditionRule("§1989:A.2.29.3 AR2", "ISO §2023:15.67.3 AR3, AR4"))
             : Exceptions.ExceptionState.ArgumentError(
                 $"NUMVAL argument-1 \"{text}\" does not conform to the {Exceptions.ExceptionState.EditionRule("§1989:A.2.29.3 AR1", "§2023:15.67.3")} formats (first character "
                 + $"in error at position {p.ErrPos}{Exceptions.ExceptionState.EditionRule("", "; §2023:15.93 TEST-NUMVAL reports the same position")})");
@@ -518,7 +518,7 @@ public static partial class CobolIntrinsics
     /// <see cref="NumvalFDec"/> (see <see cref="NumvalReject"/>).</summary>
     private static Int128 NumvalFReject(NvfParse p, string text, int digitCap) =>
         p.CapHit
-            ? DigitCapExceeded("NUMVAL-F", digitCap + 1, digitCap, "ISO §2023:15.69.3 rules 2-3")
+            ? DigitCapExceeded("NUMVAL-F", digitCap + 1, digitCap, "ISO §2023:15.69.3 AR2, AR3")
             : Exceptions.ExceptionState.ArgumentError(
                 $"NUMVAL-F argument-1 \"{text}\" does not conform to the §2023:15.69.3 format (first character "
                 + $"in error at position {p.ErrPos}; §2023:15.95 TEST-NUMVAL-F reports the same position)");
@@ -554,14 +554,14 @@ public static partial class CobolIntrinsics
         Exceptions.ExceptionState.ArgumentError(
             $"NUMVAL-C argument-2 \"{currency}\" shall contain at least one non-space character and none "
             + "of the digits 0-9, the characters '*' '+' '-' ',' '.', or the letter pair CR/DB in any "
-            + "case (§2023:15.68.3 rule 2)");
+            + "case (§2023:15.68.3 AR2)");
 
     /// <summary>The §2023:15.68 reject projection of <see cref="NumvalCDec"/> (see <see cref="NumvalReject"/>).</summary>
     private static Int128 NumvalCReject(NvParse p, string text, int digitCap) =>
         p.CapHit
-            ? DigitCapExceeded("NUMVAL-C", digitCap + 1, digitCap, Exceptions.ExceptionState.EditionRule("§1989:A.2.30.3 AR3", "ISO §2023:15.68.3 rules 6-7"))
+            ? DigitCapExceeded("NUMVAL-C", digitCap + 1, digitCap, Exceptions.ExceptionState.EditionRule("§1989:A.2.30.3 AR3", "ISO §2023:15.68.3 AR6, AR7"))
             : Exceptions.ExceptionState.ArgumentError(
-                $"NUMVAL-C argument-1 \"{text}\" does not conform to either {Exceptions.ExceptionState.EditionRule("§1989:A.2.30.3 AR1", "§2023:15.68.3 r4a")} format "
+                $"NUMVAL-C argument-1 \"{text}\" does not conform to either {Exceptions.ExceptionState.EditionRule("§1989:A.2.30.3 AR1", "§2023:15.68.3 AR4a")} format "
                 + $"(first character in error at position {p.ErrPos}{Exceptions.ExceptionState.EditionRule("", "; §2023:15.94 TEST-NUMVAL-C reports the same position")})");
 
     /// <summary>§2023:15.68.3 AR2's content bans on the currency string (after the rule's own edge-space trim):
@@ -619,7 +619,7 @@ public static partial class CobolIntrinsics
             Exceptions.ExceptionState.ArgumentError(
                 $"TEST-NUMVAL-C argument-2 \"{currency}\" shall contain at least one non-space character and "
                 + "none of the digits 0-9, the characters '*' '+' '-' ',' '.', or the letter pair CR/DB in "
-                + "any case (§2023:15.68.3 rule 2 via §2023:15.94.3 rule 1)");
+                + "any case (§2023:15.68.3 AR2 via §2023:15.94.3 AR1)");
             return text.Length + 1;
         }
         return NvScan(text, commaMode, currency, anycase, digitCap, allowGroup: true, classification).ErrPos;

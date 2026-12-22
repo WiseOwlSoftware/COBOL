@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.4.2-14",
+ "rule-digest": "1875e126ec16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#Identifier1Screen",
+ "test-ref": "conformance:cases/14.9.4-CALL/pb609_call_restricted_program_pointer; conformance:cases/14.9.4-CALL/pb609-call-restricted-program-pointer-signature; conformance:cases/14.9.4-CALL/SR-14_9_4_3-14",
+ "notes": "§2014:14.9.4.2 SR14. Another prototype of the same signature runs; a different signature is refused. Probed also differences in BY VALUE, RETURNING, OPTIONAL, sign, usage and count."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2.2.2-14",
+ "rule-digest": "7612c6b90251",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
+ "test-ref": "conformance:cases/7.2.2@2014-COPY-statement/2014-SR-7_2_2_2-14; conformance:cases/7.2.3-COPY/SR-7_2_3_3-12; conformance:cases/7.2.2@2014-COPY-statement/2014-SR-7_2_2_2-14-2",
+ "notes": "§2014:7.2.2.2 SR14. partial-word-2 is zero or one text-word. Two text-words, with LEADING and with TRAILING: the placed refusals (COBOL2572). Zero and one: SR-7_2_3_3-12."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.13.3-9",
+ "rule-digest": "d67ed2a03c61",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs; src/WiseOwl.Cobol.Lowering/EmitterState.cs#F3Region; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#Perform",
+ "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/2002-GR-14_8_13_3-9; conformance:cases/14.9.14-EXIT/exit_perform_multilevel",
+ "notes": "§2014:14.9.13.3 GR9. Arms: nested inline PERFORMs leave only the innermost (I=n J=3); a multi-level VARYING is left whole (11 12 13 21 DONE). retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitPerform (EmitPerform is now ControlFlowEmitter.Perform (kb/Work PB7884))"
+}

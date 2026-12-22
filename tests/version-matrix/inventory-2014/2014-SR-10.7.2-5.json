@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.7.2-5",
+ "rule-digest": "c177e4c1344a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenMethod",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988-end-method-interface-mismatch; conformance:cases/10.7-End-markers/pb988-end-method-names-property-method; conformance:cases/10.7-End-markers/pb988_end_markers",
+ "notes": "§2014:10.7.2 SR5. Arms: another method name refused (pb988-end-method-interface-mismatch); a method-name on a PROPERTY method refused (pb988-end-method-names-property-method); matching and omitted forms accepted (pb988_end_markers)."
+}

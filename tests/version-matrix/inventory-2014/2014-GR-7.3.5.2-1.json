@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.5.2-1",
+ "rule-digest": "ce512dc027d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs#CompileTimeArithmetic.For; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvalArith",
+ "test-ref": "conformance:cases/_unassigned/pb1592_ct_arith_standard; conformance:cases/7.3.6-Compile-time-arithmetic-expressions/GR-7_3_6_3-1",
+ "notes": "§2014:7.3.5.2 GR1, standard-decimal at compile time (differs from the 2002 and 2023 modes). pb1592_ct_arith_standard (accept 2014) changes its T2, OV and TIE lines under any other mode; precedence: GR-7_3_6_3-1 lines A/B/C."
+}

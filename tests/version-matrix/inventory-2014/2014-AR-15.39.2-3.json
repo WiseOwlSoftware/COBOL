@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.39.2-3",
+ "rule-digest": "11fef4fdd434",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindAlgebraicFold",
+ "test-ref": "conformance:cases/15.43.3-Argument-rules/l1-highest-algebraic-standard-binary-usage; conformance:cases/15.43.3-Argument-rules/l1_algebraic_standard_binary_usage_mode_bar",
+ "notes": "Dropping the screen would compile the refusal case. Arms: binary usages refused (COBOL1516); the native control accepts; standard decimal usages are not supported at all (COBOL1564), so their arm cannot be reached."
+}

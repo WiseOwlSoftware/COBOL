@@ -23,7 +23,7 @@ internal static class FileEntryIdentity
         : $"{CobolNames.UpperFold(name)}{(subscripts.Count == 0 ? "" : $"({string.Join(",", subscripts)})")}"
           + $"@{RecordLayout.OffsetOf(item, subscripts)?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "?"}"
           + $":{(item.IsGroup ? "G" : "E")}{item.ByteWidth}:"
-          + (ActivationDescriptions.Of(item, classes: null, edition) is { } d ? $"{d.Category}/{d.Clauses}/{d.Positions}" : "-");
+          + (ActivationDescriptions.Of(item, classes: null, edition) is { } d ? $"{d.Category}/{d.Clauses}/{(item.IsAligned ? "ALIGNED" : "-")}/{d.Positions}" : "-");
     // j)/k) "each data-name-6" / "each data-name-3": a SOURCE-form key is its record-key-name and every operand's
     // entry in the order specified, since that order IS the key (§2023:12.4.5.12.4 GR2).
     private static string ClauseKey(string name, RecordKeySource? source, DataItem? item, IReadOnlyList<int> subscripts, EditionInfo edition) => source is null

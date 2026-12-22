@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>What went wrong.</b> kb/Work PB5889 made an undecided integer argument that is not an integer terminate at 85, through
 /// a flag the emitter compiled into each check, while every other value check (a negative FACTORIAL argument, a zero MOD divisor,
 /// a date out of range) still returned 0 at 85 and the run went on: one rule, two answers. The edition is now the activation's
-/// (<c>ICobolProgram.IsCobol85</c>, installed by <c>ProgramTable</c>), read only by the raise site, so no check
+/// (<c>ICobolProgram.Edition</c>, installed by <c>ProgramTable</c>), read only by the raise site, so no check
 /// can carry an answer of its own.</para>
 /// </summary>
 public sealed class ArgumentBreachEditionTests
@@ -28,7 +28,7 @@ public sealed class ArgumentBreachEditionTests
     [Fact]
     public void AtCobol85_EveryBreachTerminatesTheRunUnit_WithItsMessage()
     {
-        var e = new ExceptionEngine(new ModuleStack { Running = new ActivationContext(null, IsCobol85: true, 0, false) });
+        var e = new ExceptionEngine(new ModuleStack { Running = new ActivationContext(null, Edition: 85, 0, false) });
         Action[] breaches =
         [
             () => e.ArgumentError("FACTORIAL argument -4"),

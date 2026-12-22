@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-151",
+ "rule-digest": "9fac39cdae7f",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-151; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearchAll; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#AllScan",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/pb447_search_all_index_stays_in_table",
+ "notes": "§2014:A.1 item 151. The case MATCHes at 2014; an index left outside the table changes its lines."
+}

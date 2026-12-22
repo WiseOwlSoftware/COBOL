@@ -17,6 +17,58 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class Flag85DirectiveTests
 {
+    // ── The rule each message cites (kb/Work PB7766) ────────────────────────────────────────────────────────────────────
+
+    /// <summary>Each edition that has a directive prints the option's rule under its own clause: the lettered items of GR4 are the
+    /// same in both, and GR2 of FLAG-NATIVE-ARITHMETIC too.</summary>
+    [Theory]
+    [InlineData(FlagDirective.Flag85, 2002, "ISO §2002:7.2.11.3 GR4 ")]
+    [InlineData(FlagDirective.Flag85, 2014, "ISO §2014:7.3.12.3 GR4 ")]
+    [InlineData(FlagDirective.FlagNativeArithmetic, 2002, "ISO §2002:7.2.12.3 GR2")]
+    [InlineData(FlagDirective.FlagNativeArithmetic, 2014, "ISO §2014:7.3.13.3 GR2")]
+    [InlineData(FlagDirective.Flag02, 2014, "ISO §2014:7.3.11.3 GR4 ")]
+    [InlineData(FlagDirective.Flag02, 2023, "ISO §2023:7.3.14.4 GR4 ")]
+    [InlineData(FlagDirective.Flag14, 2023, "ISO §2023:7.3.15.4 GR4 ")]
+    public void EachOptionsWarning_CitesTheRuleOfTheEdition(FlagDirective directive, int year, string rule)
+    {
+        int options = 0;
+        foreach (var info in FlagOptions.All.Where(o => o.Directive == directive))
+        {
+            string cited = FlagOptions.Warning(info.Option, "", EditionInfo.Of(year)).Citation;
+            Assert.StartsWith(rule, cited, StringComparison.Ordinal);
+            Assert.DoesNotContain(new[] { 2002, 2014, 2023 }, y => y != year && cited.Contains($"§{y}", StringComparison.Ordinal));
+            // The letter is the option's own at every edition.
+            if (rule.EndsWith(' ')) Assert.Equal(info.Citation.Split(" GR4 ")[1][0], cited.Split(" GR4 ")[1][0]);
+            options++;
+        }
+        Assert.NotEqual(0, options);
+    }
+
+    /// <summary>SR1 of both directives, "may be specified only between clauses in divisions other than the procedure division and
+    /// only between statements in the procedure division", is §2002:7.2.11.2 and §2002:7.2.12.2, and §2014:7.3.12.2 and
+    /// §2014:7.3.13.2.</summary>
+    [Theory]
+    [InlineData("FLAG-85", 2002, "(ISO §2002:7.2.11.2 SR1)")]
+    [InlineData("FLAG-85", 2014, "(ISO §2014:7.3.12.2 SR1)")]
+    [InlineData("FLAG-NATIVE-ARITHMETIC", 2002, "(ISO §2002:7.2.12.2 SR1)")]
+    [InlineData("FLAG-NATIVE-ARITHMETIC", 2014, "(ISO §2014:7.3.13.2 SR1)")]
+    public void ADirectiveInsideAStatement_IsToldThePlacementRuleOfTheEdition(string word, int year, string cite)
+    {
+        string dir = ScratchDirectory.Create("cobol-flag85-place");
+        try
+        {
+            string src = Path.Combine(dir, "f.cob");
+            File.WriteAllText(src, "IDENTIFICATION DIVISION.\nPROGRAM-ID. FPLACE.\nPROCEDURE DIVISION.\n    DISPLAY\n>>"
+                + word + " ON\n    \"A\"\n    STOP RUN.\n");
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(year), Path.Combine(dir, "f.dll"),
+                CheckOnly: true, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
+            Assert.True(r.Success, string.Join("\n", r.Errors));
+            string line = Assert.Single(r.Warnings, w => w.Contains("between statements in the procedure division", StringComparison.Ordinal));
+            Assert.Contains(cite, line, StringComparison.Ordinal);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     // ── The operand (§2002:7.2.11.1: { ALL | |option ...| } { ON | OFF }; §2002:7.2.12.1: { ON | OFF }) ─────────────────
 
     [Theory]
@@ -131,12 +183,23 @@ public sealed class Flag85DirectiveTests
         "          05 NT PIC X OCCURS 1 TO 3 DEPENDING ON ZN.\n" +
         "       01 B1 USAGE BINARY-LONG.\n" +
         "       01 F1 USAGE FLOAT-LONG.\n" +
-        "       01 K2 CONSTANT AS 2.\n";
+        "       01 K2 CONSTANT AS 2.\n" +
+        "       01 ZC.\n" +
+        "          88 ZC-OK VALUE \"A\".\n" +
+        "          05 ZCT PIC X OCCURS 0 TO 3 DEPENDING ON ZN.\n" +
+        "       01 GE.\n          05 CE PIC Z9.\n" +
+        "       01 GN.\n          05 CE PIC 99.\n" +
+        "       01 GL.\n          05 CL PIC X(40).\n" +
+        "       01 GM.\n          05 CL PIC 9(5).\n" +
+        "       01 GB.\n          05 CB USAGE BINARY-LONG.\n" +
+        "       01 GD.\n          05 CB PIC 9(5).\n" +
+        "       01 T3.\n          05 R3 OCCURS 2.\n             10 AE PIC XX/XX.\n";
 
-    private static string Program(string directive, string body, bool standard = false, string mode = "STANDARD") =>
+    private static string Program(string directive, string body, bool standard = false, string mode = "STANDARD", bool intrinsics = false) =>
         "       IDENTIFICATION DIVISION.\n" +
         "       PROGRAM-ID. PB5600T.\n" +
         (standard ? "       OPTIONS.\n           ARITHMETIC IS " + mode + ".\n" : "") +
+        (intrinsics ? "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           FUNCTION ALL INTRINSIC.\n" : "") +
         "       DATA DIVISION.\n" +
         "       WORKING-STORAGE SECTION.\n" + Data +
         "       PROCEDURE DIVISION.\n" +
@@ -219,6 +282,83 @@ public sealed class Flag85DirectiveTests
         Assert.Equal(0, Flags("COBOL7390", Compile(Program("", flagged))));                           // GR5: off by default
         Assert.Equal(0, Flags("COBOL7390", Compile(Program(">>FLAG-85 ALL ON", control))));          // not what GR4 covers
         Assert.Equal(1, Flags("COBOL7390", Compile(Program(">>FLAG-85 ALL ON", flagged))));          // GR4 a: ALL applies every option
+
+        // §2002:8.4.2.2.2 SR2: the word FUNCTION "may be omitted", and the reference is the same function-identifier.
+        Assert.Equal(1, Flags("COBOL7390", Compile(Program($">>FLAG-85 {option} ON", WithoutFunction(flagged), intrinsics: true))));
+        Assert.Equal(0, Flags("COBOL7390", Compile(Program(">>FLAG-85 ALL ON", WithoutFunction(control), intrinsics: true))));
+    }
+
+    private static string WithoutFunction(string statement) => statement.Replace("FUNCTION ", "", StringComparison.Ordinal);
+
+    /// <summary>What each option's rule names, whatever shape the reference has (kb/Work PB7820): a function-identifier references a data
+    /// item (§2002:8.4.2.2.3 GR1) with its own length and category, a reference-modified operand is the item the modification
+    /// creates (§2002:8.4.2.3.3 GR5 and GR6), and a statement with the CORRESPONDING phrase is one statement for each pair
+    /// (§2002:14.8.24.3 GR6).</summary>
+    [Theory]
+    // f: "the number of characters in the sending operand is greater than 31"
+    [InlineData(2002, "MOVE", "MOVE UPPER-CASE (LONGA) TO N.", 1)]
+    [InlineData(2002, "MOVE", "MOVE FUNCTION UPPER-CASE (SHORTA) TO N.", 0)]
+    [InlineData(2002, "MOVE", "MOVE FUNCTION MAX (SHORTA LONGA) TO N.", 1)]
+    [InlineData(2002, "MOVE", "MOVE CURRENT-DATE TO N.", 0)]
+    [InlineData(2002, "MOVE", "MOVE FUNCTION UPPER-CASE (LONGA) (1:31) TO N.", 0)]
+    [InlineData(2002, "MOVE", "MOVE LONGA (1:5) TO N.", 0)]
+    [InlineData(2002, "MOVE", "MOVE LONGA (1:32) TO N.", 1)]
+    [InlineData(2002, "MOVE", "MOVE LONGA (9:) TO N.", 1)]                    // 32 positions left
+    [InlineData(2002, "MOVE", "MOVE LONGA (10:) TO N.", 0)]                   // 31
+    [InlineData(2002, "MOVE", "MOVE LONGA (I:) TO N.", 1)]                    // up to 40
+    [InlineData(2002, "MOVE", "MOVE LONGA (10:I) TO N.", 0)]                  // at most 31
+    [InlineData(2002, "MOVE", "MOVE LONGA TO N (1:2).", 0)]                   // the receiver is alphanumeric (GR6 c)
+    [InlineData(2002, "MOVE", "MOVE CORRESPONDING GL TO GM.", 1)]
+    [InlineData(2002, "MOVE", "MOVE CORRESPONDING GE TO GN.", 0)]
+    [InlineData(2014, "MOVE", "MOVE FUNCTION TRIM (LONGA) TO N.", 1)]
+    [InlineData(2014, "MOVE", "MOVE TRIM (SHORTA) TO N.", 0)]
+    // c: "A de-editing MOVE statement"
+    [InlineData(2002, "DE-EDITING", "MOVE CORRESPONDING GE TO GN.", 1)]
+    [InlineData(2002, "DE-EDITING", "MOVE CORRESPONDING GL TO GM.", 0)]
+    [InlineData(2002, "DE-EDITING", "MOVE ED (4:3) TO N.", 0)]                // an alphanumeric sender (GR6 c)
+    // d: "either the divisor or dividend is described with a sign"; "A numeric function has an operational sign" (§2002:15.1 GR4)
+    [InlineData(2002, "DIVIDE", "DIVIDE FUNCTION ABS (US) BY 3 GIVING US REMAINDER N.", 1)]
+    [InlineData(2002, "DIVIDE", "DIVIDE ABS (US) INTO US GIVING US REMAINDER N.", 1)]
+    // e: an argument of the function, not of a table that is one
+    [InlineData(2002, "FUNCTION-ARGUMENT", "COMPUTE N = MAX (RANDOM (2) 1).", 1)]
+    [InlineData(2002, "FUNCTION-ARGUMENT", "COMPUTE N = MAX (RANDOM 1).", 0)]
+    [InlineData(2002, "FUNCTION-ARGUMENT", "COMPUTE N = MAX (INTEGER (RANDOM (2)) 1).", 0)]
+    // k: "any statement that references a data item that could be a zero-length item" (§2014:8.5.4 GR6; TRIM, §2014:15.89.3 RV4)
+    [InlineData(2014, "ZERO-LENGTH", "DISPLAY FUNCTION TRIM (SHORTA).", 1)]
+    [InlineData(2014, "ZERO-LENGTH", "DISPLAY TRIM (SHORTA) TRIM (LONGA).", 1)]
+    [InlineData(2014, "ZERO-LENGTH", "MOVE REVERSE (TRIM (SHORTA)) TO LONGA.", 1)]
+    [InlineData(2014, "ZERO-LENGTH", "DISPLAY FUNCTION UPPER-CASE (SHORTA).", 0)]
+    [InlineData(2002, "ZERO-LENGTH", "DISPLAY CURRENT-DATE.", 0)]
+    [InlineData(2002, "ZERO-LENGTH", "IF ZC-OK DISPLAY \"X\" END-IF.", 1)]   // the condition-name's variable
+    [InlineData(2002, "ZERO-LENGTH", "IF FLG-ON DISPLAY \"X\" END-IF.", 0)]
+    public void Flag85_ReadsTheOperandWhateverItsShape(int edition, string option, string statement, int expected) =>
+        Assert.Equal(expected, Flags("COBOL7390", Compile(Program($">>FLAG-85 {option} ON", statement, intrinsics: true), edition)));
+
+    /// <summary>§2014:7.3.11.3 GR4 d of a MOVE CORRESPONDING: each pair is a MOVE (§2014:14.9.24.3 GR11), here of an alphanumeric-edited
+    /// item to another occurrence described by the same entry.</summary>
+    [Theory]
+    [InlineData("MOVE CORRESPONDING R3 (1) TO R3 (2).", 1)]
+    [InlineData("MOVE AE (1) TO AE (2).", 1)]
+    [InlineData("MOVE AE (1) (1:2) TO AE (2).", 0)]
+    [InlineData("MOVE CORRESPONDING R1 (1) TO R1 (2).", 0)]
+    public void Flag02_MoveToSameName_ReadsEachCorrespondingPair(string statement, int expected) =>
+        Assert.Equal(expected, Flags("COBOL1620", Compile(Program(">>FLAG-02 MOVE-TO-SAME-NAME ON", statement), 2014)));
+
+    /// <summary>A user-defined function the REPOSITORY gives an intrinsic function's name is not that intrinsic (§2002:12.2.7.3 GR12).</summary>
+    [Fact]
+    public void Flag85_Numval_IsTheIntrinsicFunction()
+    {
+        const string function =
+            "       IDENTIFICATION DIVISION.\n       FUNCTION-ID. NUMVAL.\n       DATA DIVISION.\n       LINKAGE SECTION.\n" +
+            "       01 A PIC X(3).\n       01 R PIC 99.\n       PROCEDURE DIVISION USING A RETURNING R.\n       MAIN.\n" +
+            "           MOVE 1 TO R\n           GOBACK.\n       END FUNCTION NUMVAL.\n";
+        static string Caller(string repository) =>
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB7820T.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n" +
+            "       REPOSITORY.\n           " + repository + ".\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 N PIC 99.\n" +
+            "       PROCEDURE DIVISION.\n       MAIN.\n       >>FLAG-85 NUMVAL ON\n           COMPUTE N = FUNCTION NUMVAL (\"123\")\n" +
+            "           STOP RUN.\n";
+        Assert.Equal(0, Flags("COBOL7390", Compile(function + Caller("FUNCTION NUMVAL"))));
+        Assert.Equal(1, Flags("COBOL7390", Compile(Caller("FUNCTION NUMVAL INTRINSIC"))));
     }
 
     [Fact]
@@ -323,6 +463,9 @@ public sealed class Flag85DirectiveTests
     [InlineData("IF N = 1 OR B1 DISPLAY \"X\" END-IF.")]                 // the bare object of an abbreviated combined relation is compared (§2002:8.8.4.2.4 SR1)
     [InlineData("IF B1 IS POSITIVE DISPLAY \"X\" END-IF.")]                 // a sign condition compares the operand with zero (§2002:8.8.4.1.6)
     [InlineData("DISPLAY FUNCTION LENGTH(TB1 OF R1 OF T1 (B1 + 1)).")]      // an expression in the subscript of an argument no operation asks
+    [InlineData("DISPLAY TB1 OF R1 OF T1 (FUNCTION ABS(B1)).")]              // a function in a subscript
+    [InlineData("ADD CORRESPONDING GB TO GD.")]                              // each pair is an ADD (§2002:14.6.5)
+    [InlineData("SUBTRACT CORRESPONDING GD FROM GB.")]
     public void FlagNativeArithmetic_FlagsAnOperationUsingNativeArithmetic_UnderStandardArithmetic(string operation)
     {
         Assert.Equal(1, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", operation, standard: true))));
@@ -330,6 +473,8 @@ public sealed class Flag85DirectiveTests
         Assert.Equal(0, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC OFF", operation, standard: true))));   // GR3
         Assert.Equal(0, Flags("COBOL7391", Compile(Program("", operation, standard: true))));                                // GR5
         Assert.Equal(0, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", operation, standard: false))));   // GR4: native is in effect
+        // §2002:8.4.2.2.2 SR2: the word FUNCTION omitted, the same operation.
+        Assert.Equal(1, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", WithoutFunction(operation), standard: true, intrinsics: true))));
     }
 
     [Theory]
@@ -346,8 +491,39 @@ public sealed class Flag85DirectiveTests
     [InlineData("DISPLAY TB1 OF R1 OF T1 (B1).")]            // a sole subscript operand selects an occurrence: no arithmetic
     [InlineData("ADD 1 TO TB1 OF R1 OF T1 (B1).")]
     [InlineData("PERFORM VARYING N FROM B1 BY 1 UNTIL N > 2 CONTINUE END-PERFORM.")]   // FROM assigns: not a comparison of B1
-    public void FlagNativeArithmetic_DoesNotFlagAnOperationWithNoNativeOperand(string operation) =>
+    [InlineData("ADD CORRESPONDING GN TO GD.")]
+    public void FlagNativeArithmetic_DoesNotFlagAnOperationWithNoNativeOperand(string operation)
+    {
         Assert.Equal(0, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", operation, standard: true))));
+        Assert.Equal(0, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", WithoutFunction(operation), standard: true, intrinsics: true))));
+    }
+
+    /// <summary>§2002:7.2.12.3 GR2 over an operand that is a returned value: a function-identifier references a temporary data item
+    /// with the description of the RETURNING item (§2002:8.4.2.2.3 GR1), so one of a native usage is a native operand, and a native
+    /// ARGUMENT of a function that returns a decimal item is an operand of no arithmetic here.</summary>
+    [Theory]
+    [InlineData("COMPUTE N = FUNCTION FNAT + 1.", 1)]
+    [InlineData("COMPUTE N = FNAT + 1.", 1)]
+    [InlineData("IF FUNCTION FNAT = 1 DISPLAY \"X\" END-IF.", 1)]
+    [InlineData("COMPUTE N = ABS (B1) + 1.", 1)]                          // an intrinsic written without the word FUNCTION
+    [InlineData("COMPUTE N = FUNCTION FDEC (B1) + 1.", 0)]
+    [InlineData("COMPUTE N = FDEC (B1) + 1.", 0)]
+    [InlineData("MOVE FUNCTION FNAT TO N.", 0)]
+    public void FlagNativeArithmetic_ReadsTheDescriptionOfAReturnedValue(string operation, int expected)
+    {
+        static string Function(string name, string usingPhrase, string returning) =>
+            $"       IDENTIFICATION DIVISION.\n       FUNCTION-ID. {name}.\n       DATA DIVISION.\n       LINKAGE SECTION.\n" +
+            "       01 A USAGE BINARY-LONG.\n" + $"       01 R {returning}.\n" +
+            $"       PROCEDURE DIVISION {usingPhrase}RETURNING R.\n       MAIN.\n           MOVE 1 TO R\n           GOBACK.\n" +
+            $"       END FUNCTION {name}.\n";
+        string source = Function("FNAT", "", "USAGE BINARY-LONG") + Function("FDEC", "USING A ", "PIC 99") +
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB7741T.\n       OPTIONS.\n           ARITHMETIC IS STANDARD.\n" +
+            "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n" +
+            "           FUNCTION FNAT\n           FUNCTION FDEC\n           FUNCTION ABS INTRINSIC.\n" +
+            "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 B1 USAGE BINARY-LONG VALUE 1.\n       01 N PIC 99 VALUE 0.\n" +
+            "       PROCEDURE DIVISION.\n       MAIN.\n       >>FLAG-NATIVE-ARITHMETIC ON\n           " + operation + "\n           STOP RUN.\n";
+        Assert.Equal(expected, Flags("COBOL7391", Compile(source)));
+    }
 
     [Fact]
     public void FlagNativeArithmetic_IsASeparateDirective_FromFlag85_And_NamesOnlyItsDirective()

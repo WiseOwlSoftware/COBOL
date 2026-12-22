@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-125",
+ "rule-digest": "7e412e274e9a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-125; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_random_seed_determination",
+ "notes": "§2014:A.1 item 125. The case reaches the unseeded first reference and checks its range; the seed value need not be documented."
+}

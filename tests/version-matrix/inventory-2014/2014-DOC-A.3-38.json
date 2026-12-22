@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-38",
+ "rule-digest": "39f8156acde3",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-38; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.AbnormalTermination",
+ "test-ref": "conformance-test:CallPropertyReceiverPartitionTests.ConditionRaisedByThePropertySet_IsNotTheCallsOnException; conformance-test:LineSequentialRefusalConditionTests.TheRefusal_WithNoUseProcedure_IsFatal_NamingTheEditionsCondition",
+ "notes": "§2014:A.3 item 38. A fatal condition with no handler ends the run unit abnormally: the named tests assert the abnormal end (read, not run); a probe at 2014 exits 1 with the termination message and its control exits 0."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.39.3-4",
+ "rule-digest": "82ef257ca4e1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
+ "test-ref": "conformance:cases/13.18.39@2014-PAGE-clause/2014-GR-13_18_39_3-1; conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-group-lower-limits; conformance:cases/13.18.35-LINE/pb6778_report_footing_next_page_empty_page; conformance:cases/13.18.39-PAGE/pb1270-report-heading-above-heading; conformance:cases/13.18.39-PAGE/pb1270-report-heading-after-page-heading; conformance:cases/13.18.39-PAGE/pb1270-report-footing-relative-past-page-limit; conformance:cases/13.18.39-PAGE/pb1270-report-footing-relative-zero-on-footing; conformance:cases/13.18.39@2014-PAGE-clause/2014-GR-13_18_39_3-2; conformance:cases/13.18.39@2014-PAGE-clause/2014-GR-13_18_39_3-4; conformance:cases/13.18.39@2014-PAGE-clause/2014-GR-13_18_39_3-4-2",
+ "notes": "§2014:13.18.39.3 GR4. A report heading on its own page reaches past FIRST DETAIL (g2-type-group-lower-limits, to be widened) up to the page limit (placed refusal past it); a report footing on its own page may stand above FOOTING (pb6778) but not above HEADING (placed refusal). Not on its own page, a heading is constrained as a page heading (pb1270-report-heading-above-heading, pb1270-report-heading-after-page-heading, and the placed refusal on FIRST DETAIL) and a footing as a page footing (the two pb1270-report-footing refusals)."
+}

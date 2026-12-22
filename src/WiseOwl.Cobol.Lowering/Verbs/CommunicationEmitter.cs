@@ -32,7 +32,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
                 b.New(RuntimeRefs.CdActivation.New)));
         if (declared.Any(cd => cd.IsInitial))
             yield return b.Stamp(new FieldDecl(InitialSetField, Flag, Nullability.Oblivious, false, false, Visibility.Private, []))
-                with { Comments = [b.Stamp(new Comment("the INITIAL CD's symbolic names are set before the first statement (ISO/IEC 1989:2002 A.1.2.3 GR6, GR28)", CommentPlacement.EndOfLine))] };
+                with { Comments = [b.Stamp(new Comment("the INITIAL CD's symbolic names are set before the first statement (ISO §2002:A.1.2.3 GR6, GR28)", CommentPlacement.EndOfLine))] };
     }
 
     /// <summary>A.1.2.3 GR6, GR28: "The symbolic names are inserted or the initialization to spaces is completed prior to the execution of the first procedure division statement". Once per

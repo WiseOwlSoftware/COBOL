@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.6-1",
+ "rule-digest": "a58fbbb086fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "test-ref": "conformance-test:DefaultLocaleDeterminationTests.ARunUnit_StartsInTheUserDefaultLocale_ForEveryCategoryRead; conformance-test:DefaultLocaleDeterminationTests.ARunUnit_StartsInTheUserDefaultLocale_ForCharacterClassification; conformance-test:DefaultLocaleDeterminationTests.TheUserAndSystemDefaults_AreDefinedByTheirEnvironmentVariables",
+ "notes": "§2014:14.6.6 GR1. Each locale category the program reads, character classification among them, starts in the user default."
+}

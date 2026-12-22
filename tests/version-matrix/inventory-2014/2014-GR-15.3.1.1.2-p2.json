@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.1.2-p2",
+ "rule-digest": "2b463c43a09b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.92.3-Argument-rules/l1_test_formatted_datetime_national_format",
+ "notes": "§2014:15.3.1.1.2 p2. Month 13 reports position 6 (TF1, NAT-BADMONTH). Month 00 rejected and 12 accepted: probe only."
+}

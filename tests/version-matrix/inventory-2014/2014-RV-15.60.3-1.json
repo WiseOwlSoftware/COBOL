@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.60.3-1",
+ "rule-digest": "11c6f4ca1423",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#ModDec; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#DecArithmetic",
+ "test-ref": "conformance:cases/15.4.1-Numeric-and-integer-functions/pb252_mod_rem_standard_decimal; conformance:cases/15.64.4-Returned-value-rule/pb6069_mod_rem_integer_argument_rounded_2014",
+ "notes": "§2014:15.60.3 RV1. The four sign rows of the NOTE table are pb252's MOD lines; pb6069's MOD OK line (-7) holds only if the expression's inner INTEGER takes its argument rounded, as 2014 standard arithmetic requires (the 2002 reading gives -1)."
+}

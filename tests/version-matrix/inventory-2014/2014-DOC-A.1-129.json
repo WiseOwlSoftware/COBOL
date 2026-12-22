@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-129",
+ "rule-digest": "c27e468c4d2d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-129; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#RecordFraming; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
+ "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_format3_variable",
+ "notes": "§2014:A.1 item 129. The case MATCHes at 2014; padding to integer-5 changes the lengths it prints."
+}

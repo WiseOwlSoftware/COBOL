@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-182",
+ "rule-digest": "55f26ac1553c",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-182; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#RenderCopybook; src/WiseOwl.Cobol.Compiler/Listing/DirectiveEffectsBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Listing/ListingVisibility.cs#Apply",
+ "test-ref": "conformance-test:Listing2014Tests.ListingOff_StopsTheLinesAfterIt_UntilOn_AndEveryListingDirectiveIsListed; conformance-test:Listing2014Tests.APageDirective_EjectsAPage_ThenIsListed_ButNotUnderListingOff; conformance-test:Listing2014Tests.CopySuppress_ListsTheCopyStatement_ButNotTheLibraryText",
+ "notes": "§2014:A.1 item 182. With a listing requested, LISTING OFF stops the lines after it, PAGE ejects, and COPY SUPPRESS lists the COPY statement without the library text."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-13",
+ "rule-digest": "b8060d5b6110",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-13; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-GR-13_18_60_3-17; conformance:cases/13.18.60-USAGE/pb174-float-decimal-encoding-nonsupport",
+ "notes": "§2014:A.3 item 13. FLOAT-DECIMAL-16 and -34 are not claimed, each refused COBOL1564: -34 by 2014-GR-13_18_60_3-17, -16 by pb174-float-decimal-encoding-nonsupport."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.43.3-17",
+ "rule-digest": "757ad77f04e3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#FileModel; docs/CONFORMANCE.md#DOC-A.1-148",
+ "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_format3_variable",
+ "notes": "§2014:13.18.43.3 GR17. Implementor's choice is variable-length, documented (DOC-A.1-148 row); the case reads records back with L= 5 and L=10."
+}

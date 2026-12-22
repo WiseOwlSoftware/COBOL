@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.13-p2",
+ "rule-digest": "e927f256daa4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/VarGroupComparison.cs#VarGroupComparison.Compare",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation",
+ "notes": "§2014:8.8.4.1.1.13 p2. Stopping after the table or dynamic item would change D5 and T4. Arms: continuation after a dynamic-length item: D5; after a table: T4."
+}
