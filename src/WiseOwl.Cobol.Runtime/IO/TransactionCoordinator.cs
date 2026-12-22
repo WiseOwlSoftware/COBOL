@@ -209,14 +209,13 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// unit's store of the file adopts the restored file and rolls back the keyed transaction it holds — the run unit's uncommitted
     /// changes of before the capture (<see cref="AdoptRestoredStores"/>); the transaction in the replaced file goes with it. A
     /// creation (START <c>A</c>): the run unit's keyed transaction in the file rolled back, every handle of the run unit on the
-    /// file given back and the file removed — a connector of the run unit that still has it OPEN included:
-    /// GR3 restores the state that had no file and leaves the open mode as it is, so the connector stays open on no file
-    /// (<see cref="KeyedConnector.LeaveTheRemovedFile"/>) and its next WRITE creates the file again, as the sequential
-    /// organization's does (2.2.2.7). A journal that never captured (a capture refused
+    /// file given back and the file removed; the connectors that opened it since are closed first (<see cref="CloseOpenedSince"/>).
+    /// A journal that never captured (a capture refused
     /// before its <c>K</c>) changed nothing: the keyed transaction rolls back as any does. A refused step leaves the rollback OWED.</summary>
     private StoreStatus RollbackKeyed(SequentialJournal journal)
     {
         string path = journal.HostPath;
+        CloseOpenedSince(path);
         var keyed = KeyedTransactionHolders().Where(h => OnPhysicalFile(h.HostPath, path)).ToList();
         try
         {
@@ -291,18 +290,13 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         }
     }
 
-    /// <summary>Every keyed connector of the run unit still OPEN on the keyed file at <paramref name="path"/> leaves it before a ROLLBACK
-    /// removes the file a creation made (<see cref="KeyedJournalData"/>): it stays open on no file
-    /// (<see cref="KeyedConnector.LeaveTheRemovedFile"/>), and its physical-file state stops claiming the removed file
-    /// (<see cref="PhysicalFileTable.ForgetFile"/>), so the file its next WRITE creates is that state's again.</summary>
+    /// <summary>Every keyed connector of the run unit still OPEN on the keyed file at <paramref name="path"/> — one no APPLY COMMIT
+    /// clause names; the others are closed (<see cref="CloseOpenedSince"/>) — leaves it before a ROLLBACK removes the file a creation
+    /// made (<see cref="KeyedJournalData"/>, <see cref="KeyedConnector.LeaveTheRemovedFile"/>).</summary>
     private void LeaveTheRemovedFile(string path)
     {
         foreach (var c in registry.Connectors.Values)
-        {
-            if (c is not KeyedConnector { Modes.IsOpen: true } k || !OnPhysicalFile(k.HostPath, path)) continue;
-            k.LeaveTheRemovedFile();
-            if (k.Physical is { } st) registry.Physical.ForgetFile(st, k.HostPath);
-        }
+            if (c is KeyedConnector { Modes.IsOpen: true } k && OnPhysicalFile(k.HostPath, path)) k.LeaveTheRemovedFile();
     }
 
     /// <summary>The covered sequential connectors on the physical file at <paramref name="hostPath"/>, the retired ones included:
@@ -337,13 +331,15 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         return outcome;
     }
 
-    /// <summary>⛔ ROLL BACK one sequential file's transaction (2.2.2.7): under the entry mutex, the covered writers' buffers
-    /// released first (their bytes are the transaction's own appends, which the rollback removes), the journal's one sequence
-    /// through the handle of the covered connector that holds the file (or one opened for the purpose), then each covered
-    /// connector's state put right (<see cref="SequentialConnector.AfterRollback"/>). A refused step leaves the rollback OWED:
-    /// the transaction stays open for the next COMMIT, ROLLBACK or the run unit's end.</summary>
+    /// <summary>⛔ ROLL BACK one sequential file's transaction (2.2.2.7): the connectors that opened the file since the last COMMIT closed
+    /// (<see cref="CloseOpenedSince"/>), then, under the entry mutex, the writers' buffers that stayed open released (their bytes are
+    /// the transaction's own appends, which the rollback removes), the journal's one sequence through the handle of the covered
+    /// connector that holds the file (or one opened for the purpose), and each connector that stayed open put right
+    /// (<see cref="SequentialConnector.AfterRollback"/>). A refused step leaves the rollback OWED: the transaction stays open for the
+    /// next COMMIT, ROLLBACK or the run unit's end.</summary>
     private StoreStatus RollbackSequential(SequentialJournal journal)
     {
+        CloseOpenedSince(journal.HostPath);
         var covered = CoveredOn(journal.HostPath).ToList();
         try
         {
@@ -351,19 +347,37 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             using var mutex = Sequential.HoldEntryMutex(journal.HostPath);
             // A handle opened for the purpose is closed whatever the rollback did: one left open past a
             // refusal would refuse the owed rollback's own START A removal on Windows, and another run unit's exclusive OPEN.
-            using var opened = covered.Count == 0 ? new SequentialJournal.AuxiliaryData(Medium, journal.HostPath) : null;
-            if (!journal.Rollback(opened ?? (IJournalData)covered[0])) return StoreStatus.PermanentError;
+            using var data = new SequentialJournalData(Medium, journal.HostPath, covered);
+            if (!journal.Rollback(data)) return StoreStatus.PermanentError;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return StoreStatus.PermanentError; }
         Sequential.End(journal);
-        foreach (var c in covered)
-        {
-            // A creation rolled back removed the file (START A): a connector still open on it is the path's again, so the file
-            // its next WRITE creates is learned as its state's (PhysicalFileTable.ForgetFile).
-            if (journal.Start == SequentialJournal.StartState.Absent && c.Modes.IsOpen && c.Physical is { } st) registry.Physical.ForgetFile(st, c.HostPath);
-            c.AfterRollback();
-        }
+        foreach (var c in covered) c.AfterRollback();
         return StoreStatus.Ok;
+    }
+
+    /// <summary>⛔ THE PHYSICAL FILE AS A SEQUENTIAL FILE'S JOURNAL ROLLBACK REACHES IT (2.2.2.7; <see cref="IJournalData"/>): through the handle of
+    /// the covered connector that holds it, else through one opened for the purpose. Before a creation's removal every covered
+    /// connector on the file gives back what it holds of it, for each of their handles refuses the removal where the host's share
+    /// modes are mandatory.</summary>
+    private sealed class SequentialJournalData(IHostMedium medium, string path, IReadOnlyList<SequentialConnector> covered) : IJournalData, IDisposable
+    {
+        private readonly SequentialJournal.AuxiliaryData _opened = new(medium, path);
+
+        public FileStream Writable(bool create)
+        {
+            // An OPTIONAL file's connector open on no file holds none, and is not given one: its file was not there at the COMMIT.
+            var holder = covered.FirstOrDefault(c => c.HandleForCommit is not null) ?? covered.FirstOrDefault(c => !c.Modes.IsOpen);
+            return holder is null ? _opened.Writable(create) : ((IJournalData)holder).Writable(create);
+        }
+
+        public void Release()
+        {
+            _opened.Release();
+            foreach (var c in covered) ((IJournalData)c).Release();
+        }
+
+        public void Dispose() => _opened.Dispose();
     }
 
     /// <summary>One physical file's transaction of this run unit, the name it is told by and its file's place in the order of
@@ -420,6 +434,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
                 return holder.Name;
             }
         ReleaseCommitLocks();
+        foreach (var (name, c) in registry.Connectors)
+            if (c.CommitControlled) c.NoteCommitted(registry.IsClosedWithLock(name));
         registry.SettleOwing();
         return null;
     }
@@ -452,16 +468,36 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
 
     /// <summary>⛔ ROLLBACK (§2023:14.9.36.4 GR3: <i>"All files and data-items referenced in active APPLY COMMIT clauses are
     /// restored to the state they were in at the execution of the last COMMIT statement or the start of the run unit if no
-    /// COMMIT statements had previously been executed."</i>; 2.2.1.10) — the files' half (the data items are the compiler's,
-    /// and the termination path's rollback restores files only, §2023:14.6.12): for every physical file with a
-    /// transaction of this run unit, ONE statement that re-applies the run unit's before-images and drops its holdings,
-    /// touching no other run unit's record; then the region's READ locks (§2023:9.1.16: <i>"A ROLLBACK statement releases all
-    /// record locks for files subject to commit and rollback"</i>) and the kept handles. A file whose ROLLBACK the medium
-    /// refuses keeps its transaction (the dead-owner step restores it once the run unit is gone) and is told as COMMIT's is:
-    /// '30' on the file, its name returned; every other file is still rolled back.</summary>
+    /// COMMIT statements had previously been executed."</i>; 2.2.1.10, 2.2.2.7) — the files' half (the data items are the
+    /// compiler's). For every physical file with a transaction of this run unit, ONE statement that re-applies the run unit's
+    /// before-images and drops its holdings, touching no other run unit's record. Every file opened since the last COMMIT is closed
+    /// (<see cref="CloseOpenedSince"/>). Then every file that was open at the last COMMIT and is not now is opened again
+    /// (<see cref="ReopenClosedSince"/>), and the region's READ locks (§2023:9.1.16: <i>"A ROLLBACK statement releases all
+    /// record locks for files subject to commit and rollback"</i>) and the kept handles are given back.
+    /// <para>A file whose ROLLBACK the medium refuses keeps its transaction (the dead-owner step restores it once the run unit is
+    /// gone) with what its CLOSE kept, is closed and not opened again, and is told as COMMIT's is: '30' on the file, its name returned. A file that cannot be opened again
+    /// is told by its OPEN's I-O status. Every other file is still restored; the first refused one is the name returned.</para>
+    /// <para>The refused file, which may be closed now, keeps the mode the ROLLBACK closed it in or tried to open it in for the USE procedure
+    /// its status selects (§2023:14.9.49.4 GR6b to GR6e, <see cref="OpenModeMachine.BeginClose"/>), until the statement ends
+    /// (<c>CobolFile.EndModeScope</c>).</para></summary>
     public string? Rollback()
     {
-        string? refused = null;
+        var unrestored = RollbackChanges(out string? refused);
+        CloseOpenedSince();
+        ReopenClosedSince(unrestored, ref refused);
+        ReleaseCommitLocks();
+        foreach (var (name, c) in registry.Connectors)
+            if (c.CommitControlled && !CobolNames.Same(name, refused)) c.Modes.EndModeScope();
+        registry.SettleOwing();
+        return refused;
+    }
+
+    /// <summary>The changes' half of a ROLLBACK, one physical file at a time (<see cref="Rollback"/>). Returns the host paths of the files
+    /// whose ROLLBACK the medium refused, and in <paramref name="refused"/> the name the first of them is told by.</summary>
+    private HashSet<string> RollbackChanges(out string? refused)
+    {
+        refused = null;
+        var unrestored = new HashSet<string>(HostFile.PhysicalFileComparer);
         foreach (var holder in OwedTransactionHolders())
         {
             var identity = holder.Identity;
@@ -471,12 +507,60 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
                 continue;
             }
             _rollbackOwed.Add(identity);
+            unrestored.Add(Path.GetFullPath(holder.HostPath));
             TellPermanentError(holder.Name);
             refused ??= holder.Name;
         }
-        ReleaseCommitLocks();
-        registry.SettleOwing();
-        return refused;
+        return unrestored;
+    }
+
+    /// <summary>⛔ CLOSE EVERY FILE UNDER COMMIT CONTROL THAT WAS OPENED SINCE THE LAST COMMIT (§2023:9.1.15: <i>"In the case of a file subject to
+    /// commit and rollback, where a file was not open prior to the previous commit or if none the start of the run unit and was
+    /// subsequently opened, the file lock is released by the ROLLBACK statement"</i>; §2023:14.9.36.4 GR3). A file closed and opened again
+    /// since is one of them: the OPEN that stands is not the COMMIT's, which <see cref="ReopenClosedSince"/> then makes again. It is a
+    /// CLOSE under commit control, so the handle a ROLLBACK writes the file through is kept until the ROLLBACK's end.
+    /// <para>A file with a transaction journal is closed before its changes are rolled back (<paramref name="path"/>, that file): what the
+    /// CLOSE writes, a print file's last line end, goes with them, and no handle keeps a file the ROLLBACK removes. Any other file is
+    /// closed after them (<paramref name="path"/> null, every file): a keyed CLOSE promotes the store, which is then the restored one.</para></summary>
+    private void CloseOpenedSince(string? path = null)
+    {
+        foreach (var (name, c) in registry.Connectors.ToArray())
+            if (c.OpenedSinceTheCommit && (path is null || OnPhysicalFile(c.HostPath, path)))
+            {
+                c.Modes.BeginClose();
+                _ = c.OutsideTheProgram(() => registry.Close(name));   // an unsuccessful CLOSE leaves no open mode either (§2023:14.9.6.4 GR8)
+            }
+    }
+
+    /// <summary>⛔ OPEN AGAIN EVERY FILE UNDER COMMIT CONTROL THAT WAS OPEN AT THE LAST COMMIT AND IS NOT NOW (§2023:14.9.36.4 GR3, <i>"This includes
+    /// the setting of all file and record locks on those files"</i>), in the order of their OPENs, a CLOSE WITH LOCK since undone with
+    /// the CLOSE. What the CLOSE of the COMMIT's own OPEN kept is taken over, so its file lock never leaves the run unit; everything
+    /// else kept is given back first, for it may refuse the OPEN. A file in <paramref name="unrestored"/> holds changes a ROLLBACK still
+    /// owes and stays closed until the ROLLBACK that restores it. An OPEN that is refused (another run unit took the file once
+    /// its lock was given up, the medium) leaves the file closed with the OPEN's I-O status and its name in
+    /// <paramref name="refused"/> when no file was refused before it; the next ROLLBACK attempts it again.</summary>
+    private void ReopenClosedSince(HashSet<string> unrestored, ref string? refused)
+    {
+        var owed = new List<(string Name, FileConnector Connector, CommittedOpen Open)>();
+        foreach (var (name, c) in registry.Connectors)
+        {
+            if (!c.CommitControlled || c.Committed is not { } committed) continue;
+            registry.RestoreCloseLock(name, committed.ClosedWithLock);
+            if (c.ClosedSinceTheCommit is { } open && !unrestored.Contains(Path.GetFullPath(open.HostPath))) owed.Add((name, c, open));
+            else c.RestoreWriteAnchor();
+        }
+        if (owed.Count == 0) return;
+        List<Exception>? failures = null;
+        ReleaseAllKept(ref failures, keep: owed);
+        foreach (var (name, c, open) in owed.OrderBy(o => o.Open.Number))
+        {
+            c.Modes.BeginOpen(open.Mode);
+            string status = c.OutsideTheProgram(() => registry.OpenAsCommitted(name, c, open));
+            if (c.Modes.IsOpen) continue;
+            c.SetStatus(status);
+            refused ??= name;
+        }
+        Throw(failures);
     }
 
     /// <summary>What COMMIT and ROLLBACK both release: every region record lock of a connector under commit control (its
@@ -486,6 +570,12 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     {
         List<Exception>? failures = null;
         ReleaseAllKept(ref failures);
+        Throw(failures);
+    }
+
+    /// <summary>The failures <see cref="ReleaseAllKept"/> collected, once every release was attempted.</summary>
+    private static void Throw(List<Exception>? failures)
+    {
         if (failures is [var only]) ExceptionDispatchInfo.Throw(only);
         if (failures is not null)
             throw new AggregateException("the release of what a CLOSE under commit control kept failed for more than one file", failures);
@@ -494,11 +584,18 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// <summary>Give back everything every connector under commit control holds past a CLOSE (<see cref="ReleaseKeptOf"/>), the
     /// retired ones included (<see cref="_retired"/>), whether or not one release fails: a failure is collected into
     /// <paramref name="failures"/>, never allowed to leave a later connector holding its handle. A release that threw has
-    /// spent its kept state all the same (<see cref="KeyedConnector.ReleaseKept"/>), so the list ends empty.</summary>
-    internal void ReleaseAllKept(ref List<Exception>? failures)
+    /// spent its kept state all the same (<see cref="KeyedConnector.ReleaseKept"/>), so the list ends empty.
+    /// <paramref name="keep"/>: the files a ROLLBACK is about to open again, whose OPEN takes over what the CLOSE of the
+    /// COMMIT's own OPEN kept (<see cref="ReopenClosedSince"/>); that stays. What was kept of a keyed file whose transaction a ROLLBACK is
+    /// owed stays too, for the next ROLLBACK restores the file through it, except <paramref name="atRunUnitEnd"/>, which leaves the
+    /// transaction to the dead-owner step.</summary>
+    internal void ReleaseAllKept(ref List<Exception>? failures, List<(string Name, FileConnector Connector, CommittedOpen Open)>? keep = null,
+        bool atRunUnitEnd = false)
     {
         foreach (var (name, c) in registry.Connectors.ToArray())
         {
+            if (keep is not null && c.KeptIsTheCommitsOwn && keep.Exists(k => ReferenceEquals(k.Connector, c))) continue;
+            if (!atRunUnitEnd && c is KeyedConnector { TransactionStore: { } store } && IsOwed(store)) continue;
             try
             {
                 if (c is KeyedConnector { CommitControlled: true } k) ReleaseKeptOf(name, k);
@@ -516,15 +613,22 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             catch (Exception failure) { (failures ??= []).Add(failure); }
         }
         _retiredSequential.Clear();
-        foreach (var (_, kept) in _retired.ToArray())
+        // A keyed connector associated with another file since left what its CLOSE kept here, for its OPEN of the COMMIT's file to take over (Reclaim).
+        bool ItsOpenTakesOver((string Name, KeptFile Kept) retired) => keep is not null && keep.Exists(k =>
+            CobolNames.Same(k.Name, retired.Name) && HostFile.PhysicalFileComparer.Equals(k.Open.HostPath, retired.Kept.HostPath));
+        foreach (var retired in _retired.ToArray())
         {
+            if (ItsOpenTakesOver(retired) || (!atRunUnitEnd && IsOwed(retired.Kept.Store))) continue;
+            _retired.Remove(retired);
             // A retired connector's key can leave the registry (CloseAndDrop) or name another file by now (Associate), so the kept
             // state gives back its record locks itself, by its own owner name and physical-file state.
-            try { kept.Release(); }
+            try { retired.Kept.Release(); }
             catch (Exception failure) { (failures ??= []).Add(failure); }
         }
-        _retired.Clear();
     }
+
+    /// <summary>Whether a ROLLBACK is owed the transaction the run unit has in <paramref name="store"/> (<see cref="_rollbackOwed"/>).</summary>
+    private bool IsOwed(KeyedStore store) => store.Transaction != 0 && _rollbackOwed.Contains((store, store.Transaction));
 
     /// <summary>What a registered keyed connector under commit control holds at a COMMIT, a ROLLBACK or the run unit's end (§2023:9.1.16,
     /// <i>"A COMMIT statement releases all record locks for files subject to commit and rollback"</i>; §2023:9.1.18.5): the record
@@ -542,10 +646,15 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// changes are permanently committed. When a run unit terminates abnormally, all file changes made since the previous
     /// commit or, if none, the beginning of the run unit are rolled back for all files for which there are active APPLY
     /// COMMIT clauses."</i>): committed, or — abnormal — the file-only ROLLBACK of §2023:14.6.12 (a COMMIT refused at the end is
-    /// rolled back too, by §2023:14.6.13.1.3 GR8's rule). What the runtime cannot reach (a kill, a power loss) is the
+    /// rolled back too, by §2023:14.6.13.1.3 GR8's rule). No file is opened again: the run unit's implicit CLOSEs follow
+    /// (<see cref="FileRegistry.CloseAll"/>). What the runtime cannot reach (a kill, a power loss) is the
     /// dead-owner step's.</summary>
     internal void EndTransactions(bool abnormal)
     {
-        if (abnormal || Commit() is not null) Rollback();
+        if (!abnormal && Commit() is null) return;
+        _ = RollbackChanges(out _);
+        CloseOpenedSince();
+        ReleaseCommitLocks();
+        registry.SettleOwing();
     }
 }

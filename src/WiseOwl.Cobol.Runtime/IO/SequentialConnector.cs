@@ -1048,7 +1048,11 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         {
             // An unterminated line — an AFTER write's record — is ended here; a line some travel already ended
             // gets nothing.
-            if (_device != DeviceLine.Fresh) { _writer?.Write(_lineEnd); _device = DeviceLine.Fresh; }
+            if (_device != DeviceLine.Fresh)
+            {
+                if (_writer is { } writer) EndTheOpenLine(writer);
+                _device = DeviceLine.Fresh;
+            }
             _writer?.Flush();   // the records land before the bytes that guard them are given back; a refusal maps to '30' (§2023:9.1.13.6 GR1)
         }
         finally
@@ -1241,7 +1245,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         releaseStep = null;
         Linage.ClearEndOfPage();   // an end-of-page condition is the CURRENT write's or none (§2023:14.9.51.4 GR27)
         if (WriteOpenModeGuard(sequentialAccess: true) is { } notOpen) return Status = notOpen;   // §2023:9.1.13.1, then '48' §2023:9.1.13.7 8 a)
-        if (_writer is null && !FileRemovedByRollback) return Status = FileStatusCode.WriteNotOpenForOutput;   // a file a ROLLBACK removed is created again (JournalAppend)
+        if (_writer is null) return Status = FileStatusCode.WriteNotOpenForOutput;
         // §2023:13.18.34.4 GR6b 2 — "all subsequent WRITE statements referencing the file cause the EC-I-O-LINAGE
         // exception condition to continue to exist until the file is closed". Ahead of every record check, because the
         // statement is not executed at all: nothing reaches the medium, nothing is released (GR12), the counter stays 0.

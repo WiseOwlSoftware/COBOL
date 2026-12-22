@@ -599,7 +599,8 @@ public sealed class TransactionFaultMatrixTests
 
     /// <summary>2.2.1.16's refused row "ROLLBACK, at any page", at every read, write and sync: '30' on the file, the entry,
     /// the UNDO tree and the holdings standing — B's lock tests meet them ('51') while the owner lives — and the next
-    /// ROLLBACK, once the medium allows, restores the last COMMIT.</summary>
+    /// ROLLBACK, once the medium allows, restores the last COMMIT. A's file is open at that COMMIT, so every operation counted is
+    /// the rollback's and none a CLOSE's.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
     public void A_rollback_refused_at_every_operation_keeps_the_transaction_for_the_next(FileOrg org)
@@ -608,6 +609,7 @@ public sealed class TransactionFaultMatrixTests
         using (var m = new World("measure-refuse-rollback", org).Seeded())
         {
             var a = m.Open("A", commit: true);
+            Assert.Null(a.Reg.Transactions.Commit());
             m.Open("B", commit: false);
             Change(a);
             ops = Measure(a, () => Assert.Null(a.Reg.Transactions.Rollback())).Count;
@@ -616,6 +618,7 @@ public sealed class TransactionFaultMatrixTests
         {
             using var w = new World($"refuse-rollback-{k}", org).Seeded();
             var a = w.Open("A", commit: true);
+            Assert.Null(a.Reg.Transactions.Commit());
             var b = w.Open("B", commit: false);
             Change(a);
             int at = a.Log.Count + k;
