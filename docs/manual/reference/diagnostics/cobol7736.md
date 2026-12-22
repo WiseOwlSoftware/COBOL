@@ -18,14 +18,15 @@ sidebar:
 - **Rule:** ISO [§2023:14.9.4.3 SR2](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr2) / [§2023:14.9.5.3 SR2](../../../standard/2023/clause-14-9-5/#14-9-5-3-sr2)
 - **At `--std 85`:** [§1985:X.5.2.3 SR1](../../../standard/1985/section-x/#x-5-2-3-sr1) / [§1985:X.5.3.3 SR1](../../../standard/1985/section-x/#x-5-3-3-sr1)
 
-The literal that names the program of a CALL or CANCEL statement is not a literal that can name one. ISO [§2023:14.9.4.3 SR2](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr2) and [§2023:14.9.5.3 SR2](../../../standard/2023/clause-14-9-5/#14-9-5-3-sr2): literal-1 "shall be an alphanumeric or national literal" whose length is not zero; COBOL-85 asks a nonnumeric literal ([§1985:X.5.2.3 SR1](../../../standard/1985/section-x/#x-5-2-3-sr1), [§1985:X.5.3.3 SR1](../../../standard/1985/section-x/#x-5-3-3-sr1)). A numeric, boolean or figurative literal, or a zero-length one, names no program.
+The literal that names the program of a CALL or CANCEL statement is not a literal that can name one. ISO [§2023:14.9.4.3 SR2](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr2) and [§2023:14.9.5.3 SR2](../../../standard/2023/clause-14-9-5/#14-9-5-3-sr2): literal-1 "shall be an alphanumeric or national literal" whose length is not zero; COBOL-85 asks a nonnumeric literal ([§1985:X.5.2.3 SR1](../../../standard/1985/section-x/#x-5-2-3-sr1), [§1985:X.5.3.3 SR1](../../../standard/1985/section-x/#x-5-3-3-sr1)). A numeric or boolean literal, or a zero-length one, names no program.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
 A CALL or CANCEL statement names the program with a literal that cannot be a program-name: a numeric literal such as
-`123`, a figurative constant such as `SPACE`, a boolean literal, or the zero-length literal `""`.
+`123`, a boolean literal, or the zero-length literal `""`. A figurative constant is accepted where the literal is:
+`ALL "SUBPROG"` names the program `SUBPROG`.
 [§1985:X.5.2.3 SR1](../../../standard/1985/section-x/#x-5-2-3-sr1) (CALL) and
 [§1985:X.5.3.3 SR1](../../../standard/1985/section-x/#x-5-3-3-sr1) (CANCEL): "Literal-1 must be a nonnumeric literal."
 [§2023:14.9.4.3 SR2](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr2) and

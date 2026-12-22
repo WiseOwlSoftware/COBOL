@@ -211,7 +211,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         // ── ARM 2: literal-1 (§2023:8.4.3.13.3 SR2 / §2023:8.4.3.13.4 GR1b) — as written, or spelled by a constant-name, which
         //    "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2). The alias is asked
         //    before ARM 3, so a word the element declares as a constant is never an inherited prototype's name. ──
-        ProgramNameOperand? literal1 = pai.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, nn.GetText())
+        ProgramNameOperand? literal1 = pai.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, WrittenSource.Of(nn))
             : pai.dataReference() is { } aliasRef ? ProgramNameLiteral.Of(host.Expr, aliasRef)
             : null;
         if (literal1 is { } lit)
@@ -275,9 +275,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         "§2002:8.4.2.12.2 SR2; §2002:8.3.1.2.1.2 SR1", "§2023:8.4.3.13.3 SR2", y2014: "§2014:8.4.2.13.2 SR2");
 
     /// <summary>§2023:8.4.3.13.3 SR2 over the literal arm of a program-address-identifier: "Literal-1 shall be an
-    /// alphanumeric or national literal whose length is not zero." The figurative constants and the boolean
-    /// literal are excluded by the same sentence — none of them is an alphanumeric or national literal — and a
-    /// §2023:8.8.3 concatenation expression has folded, because §2023:8.8.3.3 GR3 makes it "equivalent to a literal of
+    /// alphanumeric or national literal whose length is not zero." The boolean literal is excluded by the sentence, a
+    /// figurative constant is not (§2023:8.3.3.6.3 SR1), and a §2023:8.8.3 concatenation expression has folded, because §2023:8.8.3.3 GR3 makes it "equivalent to a literal of
     /// the same class and value". The name is FORMED by the ONE program-name reader CALL and CANCEL use
     /// (<see cref="ProgramNameLiteral"/>): GR1 sends literal-1 through 8.3.2.2 exactly as §2023:14.9.4.4 GR3b does.
     /// Returns null having reported.</summary>

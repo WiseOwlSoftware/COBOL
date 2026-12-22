@@ -154,7 +154,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // ProgramTable never resolves ANY outermost program at run time).
         // A program-name literal its edition gate refuses (a national or boolean literal below COBOL-2002) is the statement's
         // one report: the CALL binds quietly, as a statement its own gate refuses does (kb/Work PB7431).
-        if (literal1 is { Operand: BoundStringLiteral { IsRefused: true } }) return new BoundNop();
+        if (literal1 is { } gated && gated.Form(ctx.Edition.Edition.Year).Fault == ProgramNameFault.RefusedLiteral) return new BoundNop();
         if (asNested && literal1 is { } asLit)
         {
             // The name is read and FORMED by the ONE program-name-literal reader, exactly as the target below is,
@@ -1195,8 +1195,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The program-name <paramref name="literal1"/> forms, through the ONE reader (<see cref="ProgramNameLiteral"/>)
     /// — §2023:14.9.4.3 SR2 / §2023:14.9.5.3 SR2 admit an alphanumeric OR national literal whose length is not
-    /// zero. Reports the SR violation itself and returns null — a boolean literal, a numeric literal, a figurative
-    /// constant and a zero-length name each draw the cited diagnostic instead of a run-time loud.</summary>
+    /// zero. Reports the SR violation itself and returns null — a boolean literal, a numeric literal and a
+    /// zero-length name each draw the cited diagnostic instead of a run-time loud.</summary>
     private string? ProgramName(ProgramNameOperand literal1, string verb, ProgramNameRule clause, string clause1985)
     {
         var (name, fault) = literal1.Form(ctx.Edition.Edition.Year);
@@ -1264,8 +1264,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             if (asPhrase.formatWord() is null)
                 return (ctx.Symbols.Identify(asPhrase.cobolWord(), NameClasses.ProgramPrototype, report: false)?.Symbol)?.Signature;
             BoundOperand? literal1 = callTarget?.litProgramName1 is { } lit ? host.Expr.PeekNonNumericLiteralOperand(lit.nonNumericLiteral())
-                : target?.dataReference() is { } alias && host.Expr.LiteralAliasOf(alias) is { Constant.Category: not PicCategory.Numeric } constant
-                    ? host.Expr.AliasOperand(constant)
+                : target?.dataReference() is { } reference && host.Expr.LiteralAliasOf(reference) is { } alias ? host.Expr.AliasOperand(alias)
                 : null;
             return ProgramNameLiteral.Form(literal1, ctx.Edition.Edition.Year).Name is { } nested
                 && host.NestedCallables is { } nestedCallables && nestedCallables.TryGetValue(new(nested), out var sig) ? sig : null;
