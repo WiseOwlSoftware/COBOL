@@ -11,11 +11,15 @@
   is a receiving operand, the maximum length of the group will be used"* is the maximum.) **WiseOwl COBOL follows
   §2023:14.9.20.4 GR8**: the INITIALIZE statement's own clause is the more specific rule for how many occurrences that
   statement initializes, and §2023:13.18.63.4 GR6's maximum-pretence governs the occasions on which no statement
-  supplies a count — the initial-state seeding and the ALLOCATE seeding, where the DEPENDING item has no
-  meaningful value yet and which is what GR6 exists to answer. **Rejected reading:** GR6's maximum-pretence
+  supplies a count, the initial-state seeding, where the DEPENDING item has no meaningful value yet and which is what
+  GR6 exists to answer. ALLOCATE with the INITIALIZED phrase follows the same reading as INITIALIZE, the current value,
+  because the allocated storage is initialized "as if an INITIALIZE data-name-1 WITH FILLER ALL TO VALUE THEN TO DEFAULT
+  statement were executed" (§2023:14.9.3.4 GR7). COBOL-2002 and COBOL-2014 have the same rules and the same answer:
+  §2002:14.8.19.3 GR7, §2002:13.16.36.3 GR8, §2002:14.8.3.3 GR7; §2014:14.9.19.3 GR7, §2014:13.18.38.3 GR8, §2014:14.9.3.3 GR7. **Rejected reading:** GR6's maximum-pretence
   overriding GR8 at the INITIALIZE occasion, which would make §2023:14.9.20.4 GR8's second sentence inert for every
   `TO VALUE` statement. The difference is observable only by raising the DEPENDING item afterwards and reading an
-  occurrence the statement was told was outside the table. Witnessed at all three poles:
+  occurrence the statement was told was outside the table. Witnesses:
   `conformance:cases/13.18.63-VALUE/pb577_odo_value_initial_state` (the initial-state occasion — the maximum, GR6 as written),
   `conformance:cases/13.18.63-VALUE/pb577_odo_value_initialize` lines L1/L2 (the INITIALIZE occasion with the DEPENDING item
-  outside — the current value) and L3 (inside — the maximum, plus GR6's last-sentence ordering).
+  outside — the current value) and L3 (inside — the maximum, plus GR6's last-sentence ordering),
+  and `conformance:cases/14.9.3-ALLOCATE/pb7894_allocate_initialized_occurs_depending` (the ALLOCATE statement — the current value).
