@@ -228,8 +228,7 @@ internal static class LocaleBody
 {
     internal const string Compare = nameof(CobolLocale.Compare);
     internal const string Date = nameof(CobolLocale.Date);
-    internal const string HeldCollate = nameof(CobolLocale.HeldCollate);
-    internal const string HeldTime = nameof(CobolLocale.HeldTime);
+    internal const string HeldTag = nameof(CobolLocale.HeldTag);
     internal const string LowerCase = nameof(CobolLocale.LowerCase);
     internal const string Time = nameof(CobolLocale.Time);
     internal const string TimeFromSeconds = nameof(CobolLocale.TimeFromSeconds);
