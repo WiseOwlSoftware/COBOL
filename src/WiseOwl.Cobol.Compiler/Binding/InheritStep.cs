@@ -45,7 +45,7 @@ internal static class InheritStep
             data.Symbols.Constants.InheritConstants(binders.Of(anc).Data.Symbols.Constants, ++depth);
             // …its GLOBAL type declarations (§2023:13.18.58.4 GR3; §2023:8.4.6.2.2): ExpandTypes runs inside the
             // unit's first data phase, so a TYPE clause there already sees the container's type-name.
-            data.Symbols.Types.InheritTypeDeclarations(binders.Of(anc).Data.Symbols.Types);
+            data.Symbols.Types.InheritTypeDeclarations(binders.Of(anc).Data.Symbols.Types, depth);
             // …and its files' names (§2023:13.18.27.4 GR1): the data division's own resolutions ask whether a name that is no
             // data item IS a visible file-name.
             data.Symbols.Files.InheritFiles(binders.Of(anc).Data.State.Files.Declared, binders.Of(anc).Data.Linkage.GlobalRoots, depth);
