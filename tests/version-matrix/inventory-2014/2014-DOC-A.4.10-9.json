@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-9",
+ "rule-digest": "3421fa73c093",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-9; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ArmGroupIndicate",
+ "test-ref": "conformance:cases/13.18.28-GROUP-INDICATE/l1c12_group_indicate; conformance:cases/13.18.28-GROUP-INDICATE/pb5246_group_indicate_suppressed_generate",
+ "notes": "§2014:A.4.10 item 9. Claimed. GROUP INDICATE: l1c12 shows both sides, the indicated item printed on the first detail and blank on the next; pb5246 covers a suppressed GENERATE."
+}

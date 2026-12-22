@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-201",
+ "rule-digest": "8558b7f67282",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-201; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#Comparer; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#EXT_CHAR",
+ "test-ref": "conformance:cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters",
+ "notes": "§2014:A.1 item 201. The case MATCHes at 2014; refusing or not folding an extended letter in an externalized program-name breaks its CALL."
+}

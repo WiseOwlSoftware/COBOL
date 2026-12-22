@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.1-15",
+ "rule-digest": "cc68b52fbe3b",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-15; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full",
+ "notes": "§2014:A.4.1 item 15. Not claimed; the clause is refused by name at 2014. Accepting the FULL clause would remove the 'COBOL1560: the FULL clause' diagnostic of a42-screen-full. docs/conformance/4/SCREEN.md and docs/conformance/5/A.4.2.md (2023 numbering) record screen handling as not claimed."
+}

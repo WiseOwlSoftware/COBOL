@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-17",
+ "rule-digest": "c77817d3fb63",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-17; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/14.9.25-MOVE/pb5351_all_literal_integer_sender; conformance:cases/13.18.38-OCCURS/l1c20_occurs_dynamic_usage_per_occurrence",
+ "notes": "§2014:A.3 item 17. PACKED-DECIMAL is claimed: pb5351 and l1c20 hold values in it."
+}

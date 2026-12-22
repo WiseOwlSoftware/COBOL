@@ -17,6 +17,58 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class Flag85DirectiveTests
 {
+    // ── The rule each message cites (kb/Work PB7766) ────────────────────────────────────────────────────────────────────
+
+    /// <summary>Each edition that has a directive prints the option's rule under its own clause: the lettered items of GR4 are the
+    /// same in both, and GR2 of FLAG-NATIVE-ARITHMETIC too.</summary>
+    [Theory]
+    [InlineData(FlagDirective.Flag85, 2002, "ISO §2002:7.2.11.3 GR4 ")]
+    [InlineData(FlagDirective.Flag85, 2014, "ISO §2014:7.3.12.3 GR4 ")]
+    [InlineData(FlagDirective.FlagNativeArithmetic, 2002, "ISO §2002:7.2.12.3 GR2")]
+    [InlineData(FlagDirective.FlagNativeArithmetic, 2014, "ISO §2014:7.3.13.3 GR2")]
+    [InlineData(FlagDirective.Flag02, 2014, "ISO §2014:7.3.11.3 GR4 ")]
+    [InlineData(FlagDirective.Flag02, 2023, "ISO §2023:7.3.14.4 GR4 ")]
+    [InlineData(FlagDirective.Flag14, 2023, "ISO §2023:7.3.15.4 GR4 ")]
+    public void EachOptionsWarning_CitesTheRuleOfTheEdition(FlagDirective directive, int year, string rule)
+    {
+        int options = 0;
+        foreach (var info in FlagOptions.All.Where(o => o.Directive == directive))
+        {
+            string cited = FlagOptions.Warning(info.Option, "", EditionInfo.Of(year)).Citation;
+            Assert.StartsWith(rule, cited, StringComparison.Ordinal);
+            Assert.DoesNotContain(new[] { 2002, 2014, 2023 }, y => y != year && cited.Contains($"§{y}", StringComparison.Ordinal));
+            // The letter is the option's own at every edition.
+            if (rule.EndsWith(' ')) Assert.Equal(info.Citation.Split(" GR4 ")[1][0], cited.Split(" GR4 ")[1][0]);
+            options++;
+        }
+        Assert.NotEqual(0, options);
+    }
+
+    /// <summary>SR1 of both directives, "may be specified only between clauses in divisions other than the procedure division and
+    /// only between statements in the procedure division", is §2002:7.2.11.2 and §2002:7.2.12.2, and §2014:7.3.12.2 and
+    /// §2014:7.3.13.2.</summary>
+    [Theory]
+    [InlineData("FLAG-85", 2002, "(ISO §2002:7.2.11.2 SR1)")]
+    [InlineData("FLAG-85", 2014, "(ISO §2014:7.3.12.2 SR1)")]
+    [InlineData("FLAG-NATIVE-ARITHMETIC", 2002, "(ISO §2002:7.2.12.2 SR1)")]
+    [InlineData("FLAG-NATIVE-ARITHMETIC", 2014, "(ISO §2014:7.3.13.2 SR1)")]
+    public void ADirectiveInsideAStatement_IsToldThePlacementRuleOfTheEdition(string word, int year, string cite)
+    {
+        string dir = ScratchDirectory.Create("cobol-flag85-place");
+        try
+        {
+            string src = Path.Combine(dir, "f.cob");
+            File.WriteAllText(src, "IDENTIFICATION DIVISION.\nPROGRAM-ID. FPLACE.\nPROCEDURE DIVISION.\n    DISPLAY\n>>"
+                + word + " ON\n    \"A\"\n    STOP RUN.\n");
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(year), Path.Combine(dir, "f.dll"),
+                CheckOnly: true, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
+            Assert.True(r.Success, string.Join("\n", r.Errors));
+            string line = Assert.Single(r.Warnings, w => w.Contains("between statements in the procedure division", StringComparison.Ordinal));
+            Assert.Contains(cite, line, StringComparison.Ordinal);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     // ── The operand (§2002:7.2.11.1: { ALL | |option ...| } { ON | OFF }; §2002:7.2.12.1: { ON | OFF }) ─────────────────
 
     [Theory]
@@ -348,6 +400,33 @@ public sealed class Flag85DirectiveTests
     [InlineData("PERFORM VARYING N FROM B1 BY 1 UNTIL N > 2 CONTINUE END-PERFORM.")]   // FROM assigns: not a comparison of B1
     public void FlagNativeArithmetic_DoesNotFlagAnOperationWithNoNativeOperand(string operation) =>
         Assert.Equal(0, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", operation, standard: true))));
+
+    /// <summary>§2002:7.2.12.3 GR2 over an operand that is a returned value: a function-identifier references a temporary data item
+    /// with the description of the RETURNING item (§2002:8.4.2.2.3 GR1), so one of a native usage is a native operand, and a native
+    /// ARGUMENT of a function that returns a decimal item is an operand of no arithmetic here.</summary>
+    [Theory]
+    [InlineData("COMPUTE N = FUNCTION FNAT + 1.", 1)]
+    [InlineData("COMPUTE N = FNAT + 1.", 1)]
+    [InlineData("IF FUNCTION FNAT = 1 DISPLAY \"X\" END-IF.", 1)]
+    [InlineData("COMPUTE N = ABS (B1) + 1.", 1)]                          // an intrinsic written without the word FUNCTION
+    [InlineData("COMPUTE N = FUNCTION FDEC (B1) + 1.", 0)]
+    [InlineData("COMPUTE N = FDEC (B1) + 1.", 0)]
+    [InlineData("MOVE FUNCTION FNAT TO N.", 0)]
+    public void FlagNativeArithmetic_ReadsTheDescriptionOfAReturnedValue(string operation, int expected)
+    {
+        static string Function(string name, string usingPhrase, string returning) =>
+            $"       IDENTIFICATION DIVISION.\n       FUNCTION-ID. {name}.\n       DATA DIVISION.\n       LINKAGE SECTION.\n" +
+            "       01 A USAGE BINARY-LONG.\n" + $"       01 R {returning}.\n" +
+            $"       PROCEDURE DIVISION {usingPhrase}RETURNING R.\n       MAIN.\n           MOVE 1 TO R\n           GOBACK.\n" +
+            $"       END FUNCTION {name}.\n";
+        string source = Function("FNAT", "", "USAGE BINARY-LONG") + Function("FDEC", "USING A ", "PIC 99") +
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB7741T.\n       OPTIONS.\n           ARITHMETIC IS STANDARD.\n" +
+            "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n" +
+            "           FUNCTION FNAT\n           FUNCTION FDEC\n           FUNCTION ABS INTRINSIC.\n" +
+            "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 B1 USAGE BINARY-LONG VALUE 1.\n       01 N PIC 99 VALUE 0.\n" +
+            "       PROCEDURE DIVISION.\n       MAIN.\n       >>FLAG-NATIVE-ARITHMETIC ON\n           " + operation + "\n           STOP RUN.\n";
+        Assert.Equal(expected, Flags("COBOL7391", Compile(source)));
+    }
 
     [Fact]
     public void FlagNativeArithmetic_IsASeparateDirective_FromFlag85_And_NamesOnlyItsDirective()

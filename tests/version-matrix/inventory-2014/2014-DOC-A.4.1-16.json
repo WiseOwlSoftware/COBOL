@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.1-16",
+ "rule-digest": "f4c6f54b39af",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-16; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight",
+ "notes": "§2014:A.4.1 item 16. Not claimed; the clause is refused by name at 2014. Accepting the HIGHLIGHT clause would remove the 'COBOL1560: the HIGHLIGHT clause' diagnostic of a42-screen-highlight. docs/conformance/4/SCREEN.md and docs/conformance/5/A.4.2.md (2023 numbering) record screen handling as not claimed."
+}

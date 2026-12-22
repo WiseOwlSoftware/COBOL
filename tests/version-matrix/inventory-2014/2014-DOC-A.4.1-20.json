@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.1-20",
+ "rule-digest": "05fb24bd2dca",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-20; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full",
+ "notes": "§2014:A.4.1 item 20. Not claimed. Arms: group entry (format 1): accepting it would remove 'COBOL1560: the SCREEN SECTION' from a42-screen-section, whose only entry is 01 SG; elementary entry (format 2): its clauses are refused by name (a42-screen-full's FULL line, a42-accept-screen-minimal's PICTURE and TO lines). docs/conformance/4/SCREEN.md and docs/conformance/5/A.4.2.md (2023 numbering) record screen handling as not claimed."
+}

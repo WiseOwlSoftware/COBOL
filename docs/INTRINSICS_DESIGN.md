@@ -89,7 +89,7 @@ The row now carries `IntrinsicResultRule` — seven spec-derived shapes covering
 
 **Rejected alternatives.** Treating LENGTH OF == FUNCTION LENGTH — wrong for COMP/COMP-3/national where byte size != char positions. Storing a runtime byte length — reintroduces byte bookkeeping.
 
-### D8. Per-edition gating (G1): availability is a catalog/registry COLUMN (IntroducedIn/RemovedIn from `docs/VERSION_CHANGE_REFERENCE.md`), enforced by the binder against `--std` with a specific diagnostic — the co-equal obligation to implementing the behavior. An intrinsic function's `IntroducedIn` is held to `tests/version-matrix/intrinsic-introductions.json` — each edition's own new-function list, committed with its source passage because the 2002 and 2009 drafts are not tracked — by `IntrinsicIntroductionDriftTests` (ABS is a 2002 function, not 2014); a new function adds its name to the list of the edition whose standard introduces it, and the test fails until the catalog row agrees.
+### D8. Per-edition gating (G1): availability is an edition window (IntroducedIn/RemovedIn from `docs/VERSION_CHANGE_REFERENCE.md`), enforced by the binder against `--std` with a specific diagnostic — the co-equal obligation to implementing the behavior. An intrinsic function's window is `IntrinsicFunctionNames`' (`WiseOwl.Cobol.Editions`), the one list of the function names by edition: the catalog's `Window` is read from it, and so is the COPY REPLACING operand screen of the front end, which cannot see the catalog. Its introductions are held to `tests/version-matrix/intrinsic-introductions.json` — each edition's own new-function list, committed with its source passage because the 2002 and 2009 drafts are not tracked — by `IntrinsicIntroductionDriftTests` (ABS is a 2002 function, not 2014); and each edition's whole list to that edition's §8.11. A new function adds its name to both lists of the edition whose standard introduces it; a catalog row without a name there fails at start.
 
 **Rationale.** The intrinsic library is one of the most edition-varying surfaces in the standard: the FUNCTION facility postdates base COBOL-85, and 2002/2014/2023 each add (and occasionally remove or alter) functions, special registers, and figuratives (e.g. NULL). The mission is four compilers in one executable (ISO COBOL 1985 / 2002 / 2014 / 2023). Every edition-varying construct carries TWO co-equal obligations: (1) the complete per-edition ISO-spec behavior in every edition that HAS it; (2) the correct DIAGNOSTIC in every edition that LACKS it (not-yet-introduced or removed) — "FUNCTION X requires COBOL-yyyy; current --std is yyyy". Tests (NIST etc.) only VERIFY; they never SCOPE. Window data comes from `docs/VERSION_CHANGE_REFERENCE.md`, the 130-row edition-change checklist (2002→2023 deltas ONLY — it has NO 85→2002 rows; derive 85↔2002 gating from the 2002 standard / the ISO2023_CONFORMANCE_PLAN M2 catalog). The version test matrix (`docs/VERSION_TEST_MATRIX_DESIGN.md`, the (construct × edition) matrix; Phase 0 done) gains a (function × edition) row per catalog entry: compiles+behaves inside the window, rejected-with-diagnostic outside it.
 
@@ -122,9 +122,9 @@ THE CATALOG (declarative, in WiseOwl.Cobol.Compiler.Binding):
   enum ArgArity     { Fixed, OptionalTrailing, Variadic }                          // §2023:15.3
   enum IntrinsicBind { Fold, Runtime }                                             // compile-time vs runtime call
   readonly record struct IntrinsicSig(string Name, IntrinsicType Type, PicCategory ResultCategory,
-      ArgArity Arity, int MinArgs, int? MaxArgs, IntrinsicBind Bind,
-      int IntroducedIn, int? RemovedIn);  // edition window (85/2002/2014/2023) from docs/VERSION_CHANGE_REFERENCE.md;
-      // the binder rejects a FUNCTION outside its window for the year of Options.Edition with a per-edition diagnostic (D8)
+      ArgArity Arity, int MinArgs, int? MaxArgs, IntrinsicBind Bind);
+      // Window: the edition window (85/2002/2014/2023) of IntrinsicFunctionNames; the binder rejects a FUNCTION outside it
+      // for the year of Options.Edition with a per-edition diagnostic (D8)
       // ⛔ The row names NO runtime member: Name is the function's identity and every consumer keys on it —
       // the bound layer's carrier rules and the lowering's arms, which name each body they emit through a nameof-anchored
       // IntrinsicBody constant (IntrinsicBody.Factorial, Lowering/Emit/IntrinsicBodies.cs).
@@ -1149,7 +1149,7 @@ bound are `Binding/ArgumentPolynomial.cs` (`Polynomial`, `PolynomialAtom`, `Exac
    it, NumericRenderer D16) the polynomial must be integer-valued (`F - F + 1` admitted, `(F - F + N * 0.1) * 10` refused); and (d) on
    the SDIDI an intermediate whose polynomial carries fraction digits fits its significant digits (`NumericLanes.SignificantDigits`:
    under a decimal engine `ArithmeticModes.IntermediateSignificantDigits`, 32 for the 2002 STANDARD and 34 for STANDARD-DECIMAL,
-   §2023:8.8.1.5.2; natively the SDIDI's 34, the lane an operation takes beside a floating-point literal, a numeric function's value or
+   §2023:8.8.1.5.2; natively the SDIDI's 34, the lane an operation takes beside a numeric function's value or
    another SDIDI value, CONFORMANCE.md A.1 item 82): its digits lie in `[-FractionDigits(P), hi)`, hi the largest monomial's magnitude
    bound plus the carry of the monomial count (`Polynomial.DigitHigh`). So `SQRT (N) - SQRT (N) + X * 10.25` over a 31-digit X is
    refused under native arithmetic too: the cancelled function's value puts the sum on the SDIDI, where `X * 10.25` needs 35 digits
@@ -1230,7 +1230,7 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
   twice. The value is the SDIDI quotient of every other lane, so `RenderWide` returns it as a Dec, not as a `NumX.Wide`.
 - **The binary64 family's ill-conditioned bodies take the wide value** (`ExactIntake.Wide`, above).
 - **Beside an SDIDI or binary64 argument the value is the SDIDI's, formed from the EXACT arguments**. A call with an
-  argument the SDIDI carries (a floating-point literal, a power) — or, for MAX, MIN, ORD-MAX, ORD-MIN and MEDIAN, a binary64 one
+  argument the SDIDI carries (a NUMVAL value, an approximation) — or, for MAX, MIN, ORD-MAX, ORD-MIN and MEDIAN, a binary64 one
   — and a call past `RenderWide`'s bound reach `RenderDec`, whose native arms take every argument as its exact value
   (`IntrinsicRenderer.ExactValueArgList` / `ExactValueArg` over `RawWideArg`; `NumericRenderer.ExactOperand`; the runtime's
   `CobolExact`) and evaluate with the `…Exact` bodies of `CobolIntrinsics.ExactValue.cs`: a selection orders the exact values
@@ -1238,12 +1238,12 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
   MEAN, MEDIAN and MIDRANGE form the value on the wide form and round it once to the SDIDI's 34 digits; MOD and REM (`ModWhole`,
   `RemWhole`) return the remainder of the exact integers whole, below the divisor's magnitude, which may pass 34 digits
   (the receiver rounds it once). The arguments
-  would enter as their round-to-odd images there, so with P = BIG * BIG * K3 `ORD-MAX (P - 1, P, 2.0E0)` was 1 while
+  would enter as their round-to-odd images there, so with P = BIG * BIG * K3 `ORD-MAX (P - 1, P, NUMVAL ("2"))` was 1 while
   `IF P - 1 < P` is true (§2023:15.71.4 RV2 ties the order to the simple-condition rules), `ORD-MIN (P, P - 1, 1.0E50)` was 1, and
   `MOD (P, 2 ** 10)` was 0 for 999. Values the wide form cannot align (an SDIDI exponent thousands of places from its neighbours) are
   evaluated on the SDIDI images, DOC-A.1-123's determination past 77 digits; the ordering never needs that. Under a standard mode
   the Dec bodies stay (§2023:8.8.1.5.2 GR1). The SDIDI is the returned-value carrier of such a call, so a value of more than 34 digits
-  (`SUM (P, 1, 2.0E0)`) is rounded there once, where GnuCOBOL keeps every digit.
+  (`SUM (P, 1, NUMVAL ("2"))`) is rounded there once, where GnuCOBOL keeps every digit.
 - **What still takes the image.** `Exp`, `Exp10`, `Sqrt` (a condition number of at most 709 cannot carry a 10^−34 relative error to
   binary64's last bit), the bounded integer positions, and every STANDARD-DECIMAL body. SUM, RANGE, MEAN, MEDIAN, MIDRANGE, MOD, REM, VARIANCE,
   STANDARD-DEVIATION and PRESENT-VALUE past the wide form are exact on the

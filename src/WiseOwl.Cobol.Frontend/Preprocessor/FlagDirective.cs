@@ -61,9 +61,22 @@ public enum FlagOption
 
 /// <summary>One flaggable option's static identity: which directive owns it, the general-format WORD that selects
 /// it, the exact GR4 sub-rule + Annex-E citation, and the one-line behaviour-change summary the warning message
-/// carries. The ONE catalog (§2023:7.3.14.4 / §2023:7.3.15.4) — the emitter reads <see cref="Citation"/> / <see
+/// carries. The ONE catalog (§2023:7.3.14.4 / §2023:7.3.15.4) — the emitter reads <see cref="CitationAt"/> / <see
 /// cref="Change"/> for a per-option, spec-faithful warning.</summary>
-public sealed record FlagOptionInfo(FlagOption Option, FlagDirective Directive, string Word, string Citation, string Change);
+/// <param name="Option">The option.</param>
+/// <param name="Directive">The directive that owns it.</param>
+/// <param name="Word">Its general-format word.</param>
+/// <param name="Citation">Its rule: COBOL-2023's, or COBOL-2002's for the two directives COBOL-2023 removed.</param>
+/// <param name="Change">The one-line behaviour change.</param>
+/// <param name="Citation2014">COBOL-2014's rule for the option; null for a FLAG-14 option, which that edition lacks.</param>
+public sealed record FlagOptionInfo(FlagOption Option, FlagDirective Directive, string Word, string Citation, string Change,
+    string? Citation2014 = null)
+{
+    /// <summary>The option's rule at <paramref name="edition"/>: each edition's message cites that edition's text
+    /// (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a).</summary>
+    public string CitationAt(EditionInfo edition) =>
+        edition.Cite(Citation, Citation, y2002: Citation, y2014: Citation2014 ?? Citation);
+}
 
 /// <summary>The single source of truth for the option catalog + the word→option parse: enumerates every option of
 /// both directives once. Reused by BOTH collection sites (the post-COPY <see cref="FlagDirectiveProcessor"/> and
@@ -76,19 +89,24 @@ public static class FlagOptions
     [
         new(FlagOption.Flag02EcProgramExceptions, FlagDirective.Flag02, "EC-PROGRAM-EXCEPTIONS",
             "ISO §2023:7.3.14.4 GR4 b",
-            "a >>TURN for an EC-PROGRAM-family exception in a source element that calls a function or invokes a method (2002↔2014)"),
+            "a >>TURN for an EC-PROGRAM-family exception in a source element that calls a function or invokes a method (2002↔2014)",
+            Citation2014: "ISO §2014:7.3.11.3 GR4 b"),
         new(FlagOption.Flag02IoStatus07, FlagDirective.Flag02, "I-O-STATUS-07",
             "ISO §2023:7.3.14.4 GR4 c; Annex E.2 item 16",
-            "a CLOSE with the WITH NO REWIND or UNIT phrase (I-O status '07' behaviour, 2002↔2014)"),
+            "a CLOSE with the WITH NO REWIND or UNIT phrase (I-O status '07' behaviour, 2002↔2014)",
+            Citation2014: "ISO §2014:7.3.11.3 GR4 c; §2014:E.2 item 7"),
         new(FlagOption.Flag02MoveToSameName, FlagDirective.Flag02, "MOVE-TO-SAME-NAME",
             "ISO §2023:7.3.14.4 GR4 d",
-            "a MOVE whose sending and receiving operands are the same alphanumeric-edited (or subordinate-ODO) data description entry (2002↔2014)"),
+            "a MOVE whose sending and receiving operands are the same alphanumeric-edited (or subordinate-ODO) data description entry (2002↔2014)",
+            Citation2014: "ISO §2014:7.3.11.3 GR4 d"),
         new(FlagOption.Flag02RangeExceptionForIndex, FlagDirective.Flag02, "RANGE-EXCEPTION-FOR-INDEX",
             "ISO §2023:7.3.14.4 GR4 e",
-            "an index-assignment or index-arithmetic SET into an index while EC-RANGE-INDEX checking is enabled (2002↔2014)"),
+            "an index-assignment or index-arithmetic SET into an index while EC-RANGE-INDEX checking is enabled (2002↔2014)",
+            Citation2014: "ISO §2014:7.3.11.3 GR4 e"),
         new(FlagOption.Flag02TerminateWithVarying, FlagDirective.Flag02, "TERMINATE-WITH-VARYING",
             "ISO §2023:7.3.14.4 GR4 f",
-            "a TERMINATE of a report whose description contains a VARYING clause (2002↔2014)"),
+            "a TERMINATE of a report whose description contains a VARYING clause (2002↔2014)",
+            Citation2014: "ISO §2014:7.3.11.3 GR4 f"),
 
         new(FlagOption.Flag14CompileTimeArithmeticExpressions, FlagDirective.Flag14, "COMPILE-TIME-ARITHMETIC-EXPRESSIONS",
             "ISO §2023:7.3.15.4 GR4 b; Annex E.2 item 6",
@@ -129,38 +147,49 @@ public static class FlagOptions
 
         new(FlagOption.Flag85Corresponding, FlagDirective.Flag85, "CORRESPONDING",
             "ISO §2002:7.2.11.3 GR4 b",
-            "an ADD, MOVE or SUBTRACT CORRESPONDING statement with a subscript other than a constant on an operand (1985↔2002)"),
+            "an ADD, MOVE or SUBTRACT CORRESPONDING statement with a subscript other than a constant on an operand (1985↔2002)",
+            Citation2014: "ISO §2014:7.3.12.3 GR4 b"),
         new(FlagOption.Flag85DeEditing, FlagDirective.Flag85, "DE-EDITING",
             "ISO §2002:7.2.11.3 GR4 c; §2002:14.8.24.3 GR3",
-            "a de-editing MOVE: a numeric-edited sending operand and a numeric or numeric-edited receiving item (1985↔2002)"),
+            "a de-editing MOVE: a numeric-edited sending operand and a numeric or numeric-edited receiving item (1985↔2002)",
+            Citation2014: "ISO §2014:7.3.12.3 GR4 c; §2014:14.9.24.3 GR5"),
         new(FlagOption.Flag85Divide, FlagDirective.Flag85, "DIVIDE",
             "ISO §2002:7.2.11.3 GR4 d",
-            "a DIVIDE … REMAINDER whose quotient has no sign while the divisor or the dividend has one (1985↔2002)"),
+            "a DIVIDE … REMAINDER whose quotient has no sign while the divisor or the dividend has one (1985↔2002)",
+            Citation2014: "ISO §2014:7.3.12.3 GR4 d"),
         new(FlagOption.Flag85FunctionArgument, FlagDirective.Flag85, "FUNCTION-ARGUMENT",
             "ISO §2002:7.2.11.3 GR4 e",
-            "FUNCTION RANDOM followed immediately by a parenthesized arithmetic expression, as an argument of a function that allows several arithmetic expressions (1985↔2002)"),
+            "FUNCTION RANDOM followed immediately by a parenthesized arithmetic expression, as an argument of a function that allows several arithmetic expressions (1985↔2002)",
+            Citation2014: "ISO §2014:7.3.12.3 GR4 e"),
         new(FlagOption.Flag85Move, FlagDirective.Flag85, "MOVE",
             "ISO §2002:7.2.11.3 GR4 f",
-            "a MOVE of an alphanumeric literal or data item of more than 31 characters to a numeric data item (1985↔2002)"),
+            "a MOVE of an alphanumeric literal or data item of more than 31 characters to a numeric data item (1985↔2002)",
+            Citation2014: "ISO §2014:7.3.12.3 GR4 f"),
         new(FlagOption.Flag85Numval, FlagDirective.Flag85, "NUMVAL",
             "ISO §2002:7.2.11.3 GR4 g",
-            "a reference to the NUMVAL or NUMVAL-C intrinsic function (1985↔2002)"),
+            "a reference to the NUMVAL or NUMVAL-C intrinsic function (1985↔2002)",
+            Citation2014: "ISO §2014:7.3.12.3 GR4 g"),
         new(FlagOption.Flag85Set, FlagDirective.Flag85, "SET",
             "ISO §2002:7.2.11.3 GR4 h",
-            "a condition-setting SET statement that references a variable-length group item (1985↔2002)"),
+            "a condition-setting SET statement that references a variable-length group item (1985↔2002)",
+            Citation2014: "ISO §2014:7.3.12.3 GR4 h"),
         new(FlagOption.Flag85Standard1, FlagDirective.Flag85, "STANDARD-1",
             "ISO §2002:7.2.11.3 GR4 i",
-            "an ALPHABET clause that specifies STANDARD-1 (the character set is the current issue of the standard, 1985↔2002)"),
+            "an ALPHABET clause that specifies STANDARD-1 (the character set is the current issue of the standard, 1985↔2002)",
+            Citation2014: "ISO §2014:7.3.12.3 GR4 i"),
         new(FlagOption.Flag85Standard2, FlagDirective.Flag85, "STANDARD-2",
             "ISO §2002:7.2.11.3 GR4 j",
-            "an ALPHABET clause that specifies STANDARD-2 (the character set is the current issue of the standard, 1985↔2002)"),
+            "an ALPHABET clause that specifies STANDARD-2 (the character set is the current issue of the standard, 1985↔2002)",
+            Citation2014: "ISO §2014:7.3.12.3 GR4 j"),
         new(FlagOption.Flag85ZeroLength, FlagDirective.Flag85, "ZERO-LENGTH",
             "ISO §2002:7.2.11.3 GR4 k",
-            "a READ that could return a zero-length item, or a statement that references a data item that could be a zero-length item (1985↔2002)"),
+            "a READ that could return a zero-length item, or a statement that references a data item that could be a zero-length item (1985↔2002)",
+            Citation2014: "ISO §2014:7.3.12.3 GR4 k"),
 
         new(FlagOption.FlagNativeArithmeticOperation, FlagDirective.FlagNativeArithmetic, "FLAG-NATIVE-ARITHMETIC",
             "ISO §2002:7.2.12.3 GR2; §2002:8.8.1.3",
-            "an arithmetic operation that uses native arithmetic although standard arithmetic is in effect for the source unit (an operand of usage binary-char, binary-short, binary-long, binary-double, float-short, float-long or float-extended)"),
+            "an arithmetic operation that uses native arithmetic although standard arithmetic is in effect for the source unit (an operand of usage binary-char, binary-short, binary-long, binary-double, float-short, float-long or float-extended)",
+            Citation2014: "ISO §2014:7.3.13.3 GR2; §2014:8.8.1.3"),
     ];
 
     private static readonly Dictionary<(FlagDirective, string), FlagOptionInfo> ByWord =
@@ -186,14 +215,14 @@ public static class FlagOptions
     /// <summary>⛔ THE ONE WARNING a construct flagged by <paramref name="option"/> draws, whichever stage found
     /// it — the compiler's <c>FlagConformancePass</c> for a construct of the parse tree, the conditional-compilation stage for the
     /// frontend-inline FLAG-14 options b and c: the directive's one code, the option's construct id, its change summary named
-    /// with the directive and option words, and its GR4 citation. <paramref name="where"/> says what was flagged.</summary>
-    public static EditionDiagnostic Warning(FlagOption option, string where)
+    /// with the directive and option words, and its citation at <paramref name="edition"/>. <paramref name="where"/> says what was flagged.</summary>
+    public static EditionDiagnostic Warning(FlagOption option, string where, EditionInfo edition)
     {
         var info = Info(option);
         string directive = FlagDirectiveLine.DirectiveWord(info.Directive);
         return new EditionDiagnostic(WarningCode(info.Directive), DiagnosticSeverity.Warning, ConstructId(info, directive),
             $"{info.Change} — flagged by >>{directive}" + (info.Word == directive ? "" : " " + info.Word),
-            where, info.Citation);
+            where, info.CitationAt(edition));
     }
 
     /// <summary>The Warning code a construct flagged by an option of <paramref name="directive"/> carries — one code per
@@ -289,7 +318,7 @@ public static class FlagDirectiveLine
             end--;
         }
 
-        // FLAG-NATIVE-ARITHMETIC prints no first pair of braces (§2002:7.2.12.1): ON or OFF and nothing else.
+        // FLAG-NATIVE-ARITHMETIC prints no first pair of braces (§2002:7.2.12.1, §2014:7.3.13.1): ON or OFF and nothing else.
         if (directive == FlagDirective.FlagNativeArithmetic)
         {
             if (end == 0) return true;
@@ -365,14 +394,15 @@ public static class FlagDirectiveLine
         _ => throw new ArgumentOutOfRangeException(nameof(directive), directive, null),
     };
 
-    /// <summary>The citation of the directive's general format — the clause a malformed operand violates, in the
-    /// edition that prints it (FLAG-85 and FLAG-NATIVE-ARITHMETIC are printed by the 2002 and 2014 texts only).</summary>
-    public static string FormatCitation(FlagDirective directive) => directive switch
+    /// <summary>The citation of the directive's general format — the clause a malformed operand violates — at
+    /// <paramref name="edition"/> (FLAG-85 and FLAG-NATIVE-ARITHMETIC are printed by the 2002 and 2014 texts only, FLAG-02 by the
+    /// 2014 and 2023 texts, FLAG-14 by 2023's).</summary>
+    public static string FormatCitation(FlagDirective directive, EditionInfo edition) => directive switch
     {
-        FlagDirective.Flag02 => "ISO §2023:7.3.14.2",
+        FlagDirective.Flag02 => EditionInfo.Designated(edition.CiteFrom2014("§2014:7.3.11.1", "§2023:7.3.14.2")),
         FlagDirective.Flag14 => "ISO §2023:7.3.15.2",
-        FlagDirective.Flag85 => "ISO §2002:7.2.11.1",
-        FlagDirective.FlagNativeArithmetic => "ISO §2002:7.2.12.1",
+        FlagDirective.Flag85 => EditionInfo.Designated(edition.CiteFrom2002("§2002:7.2.11.1", "§2014:7.3.12.1", y2014: "§2014:7.3.12.1")),
+        FlagDirective.FlagNativeArithmetic => EditionInfo.Designated(edition.CiteFrom2002("§2002:7.2.12.1", "§2014:7.3.13.1", y2014: "§2014:7.3.13.1")),
         _ => throw new ArgumentOutOfRangeException(nameof(directive), directive, null),
     };
 }

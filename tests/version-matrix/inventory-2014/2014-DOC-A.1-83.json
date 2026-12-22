@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-83",
+ "rule-digest": "d1b909bb1a1a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-83; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentErrorZeroLength; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentErrorSpaces; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentSubstitute; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#LocaleSubstitutePositions",
+ "test-ref": "conformance:cases/15.9.3-Argument-rules/pb65_domain_guards; conformance:cases/A.1-Implementor-defined-language-element-list/l1_argument_default_boolean_length; conformance:cases/12.3.7-SPECIAL-NAMES/pb59_char_representative; conformance:cases/A.1-Implementor-defined-language-element-list/pb470_locale_argument_substitute; conformance:cases/15.78.3-Argument-rule/pb5622-case-reverse-zero-length",
+ "notes": "§2014:A.1 item 83. Zero, space or zero-length substitutes: the pb65 and pb470 lines change under another result."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.4.1",
+ "rule-digest": "9433810ffc2e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionEntry",
+ "test-ref": "conformance:cases/13.4@2014-File-section/2014-FMT-13_4_1; conformance:cases/14.9.30-READ/pb337_into_receiver_admissible_2014; conformance:cases/13.4-File-section/l1c11_file_section_constant_typedef; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/suite02-justified-without-column-control; conformance:cases/13.4.5-File-description/suite02-data-records-control; conformance:cases/13.4-File-section/FMT-13_4_2; conformance:cases/12.4.6.4-SAME/pb5250_same_record_area_partly_in_sort_area; conformance:cases/13.4.6-Sort-merge-file-description/pb345-sd-no-record; conformance:cases/13.4-File-section/l1c11-file-section-entry-before-fd; conformance:cases/8.5.1.3.2-Level-numbers/pb485-level-77-file-section; conformance:cases/13.4@2014-File-section/2014-FMT-13_4_1-2",
+ "notes": "§2014:13.4.1 general format. Arms by suite case: pb337_into_receiver_admissible_2014 [FD rec, FD two rec, SD rec, SD two rec, FD FD, FD SD, SD FD]; l1c11_file_section_constant_typedef [FD const, FD type, SD const]; suite02-justified-without-column-control [FD norec]. Refusal cases: pb345-sd-no-record (COBOL1837); l1c11-file-section-entry-before-fd (COBOL0001); pb485-level-77-file-section (COBOL1746). Further cases kept: suite02-data-records-control, FMT-13_4_2, pb5250_same_record_area_partly_in_sort_area. Arms by placed program: 13.4.1-empty-file-section [FILE SECTION with no entry]; 13.4.1-type-under-sd [a type declaration entry under an SD]."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.4-L3.6",
+ "rule-digest": "cb6a67408687",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant",
+ "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_standard_decimal_underflow",
+ "notes": "§2014:14.7.4 GRL3.6. Standard-decimal underflow sets EC-SIZE-TRUNCATION (S2, L2 lines would read NONE). NOT ON SIZE ERROR ignored with the item unchanged: probe only. A fixed-point resultant permits the rounded zero: probe only."
+}

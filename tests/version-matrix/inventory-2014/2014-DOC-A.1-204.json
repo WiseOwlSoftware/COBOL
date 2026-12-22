@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-204",
+ "rule-digest": "187cc561fe9a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-204; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FeatureAdvancing",
+ "test-ref": "conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature",
+ "notes": "§2014:A.1 item 204. The case reads back the file it writes: C01 is a form feed, as ADVANCING PAGE writes, and CSP advances no line."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.53.1",
+ "rule-digest": "e948fbb3552d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportSourceClause",
+ "test-ref": "conformance:cases/13.18.53@2014-SOURCE-clause/2014-FMT-13_18_53_1; conformance:cases/13.16.51@2002-SOURCE-CLAUSE/g2src01_source_cd_compute_and_operands-ws; conformance:cases/13.18.35-LINE/pb7608-report-synonym-spellings; conformance:cases/13.15-Report-group-description/SR-13_15_3-4; conformance:cases/13.16.33@2002-LINE-CLAUSE/pb7608-report-synonym-spellings-2002; conformance:cases/13.18.53-SOURCE/SR-13_18_53_3-6; conformance:cases/13.18.53-SOURCE/SR-13_18_53_3-7; conformance:cases/13.18.53-SOURCE/pb852_report_source_expression; conformance:cases/13.18.54-SUM/pb7713_standard_report_transfers_2014; conformance:cases/13.18.53-SOURCE/pb506-report-source-operand-count",
+ "notes": "§2014:13.18.53.1 general format. Arms by suite case: g2src01_source_cd_compute_and_operands-ws [SOURCE IS, SOURCE bare, SOURCES ARE, SOURCES bare, SOURCE multi, expr, expr multi, ROUNDED]; pb7608-report-synonym-spellings [SOURCES IS, SOURCE ARE]. Refusal cases: pb506-report-source-operand-count (COBOL2013). Further cases kept: SR-13_15_3-4, pb7608-report-synonym-spellings-2002, SR-13_18_53_3-6, SR-13_18_53_3-7, pb852_report_source_expression, pb7713_standard_report_transfers_2014. Arms by placed program: 13.18.53.1-no-operand-refused (refused, COBOL0001) [SOURCE IS with no operand]."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.30",
+ "rule-digest": "658bdca8f9e0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_30",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 30. Level-2 EC-FUNCTION in TURN and USE enables and selects its level-3 condition: this case."
+}

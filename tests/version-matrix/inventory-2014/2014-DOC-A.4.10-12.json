@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-12",
+ "rule-digest": "4a9a0ef8b76d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-12; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf",
+ "test-ref": "conformance:cases/13.18.54-SUM/pb1294_report_rolled_repeating; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/g2-occurs-fmt3-report",
+ "notes": "§2014:A.4.10 item 12. Claimed. OCCURS, report-writer format: fixed horizontal repetition with STEP (pb1294), and the TO, DEPENDING and vertical forms (g2-occurs-fmt3-report)."
+}

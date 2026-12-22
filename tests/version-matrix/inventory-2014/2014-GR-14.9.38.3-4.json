@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.38.3-4",
+ "rule-digest": "464003752875",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#StopRun; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#SetExitStatus",
+ "test-ref": "conformance-test:StopGobackExitCodeTests.TheStopStatement_IndicatesTheTerminationToTheOperatingSystem; conformance-test:StopGobackExitCodeTests.NoMechanism_IndicatesErrorTermination_ForAStopWithNeitherPhrase",
+ "notes": "§2014:14.9.38.3 GR4. STOP RUN with neither phrase exits 0: there is no implementor-defined mechanism that indicates error termination."
+}

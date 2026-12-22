@@ -979,8 +979,10 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // automatic propagation, header RAISING census and formals are in force for its whole body, over the class half's,
             // and the end of this block restores the half's by construction (ElementEmissionScope.OfMethod).
             using var methodElement = Ctx.EnterElement(ElementEmissionScope.OfMethod(Ctx.Element, m, boundMethod, bound));
-            var methodName = b.Constant(Str, m.Name.ToUpperInvariant());
-            var className = b.Constant(Str, m.Owner.Name.ToUpperInvariant());
+            // The names as their METHOD-ID and CLASS-ID paragraphs write them: what MODULE-NAME returns, as it returns a program's
+            // PROGRAM-ID (§2023:15.65.4 RV4; docs/CONFORMANCE.md DOC-A.1-135).
+            var methodName = b.Constant(Str, m.Name);
+            var className = b.Constant(Str, m.Owner.Name);
             // §2023:14.9.23.4 GR7b: "If the method is not found or the resources necessary to execute the
             // method are not available, the EC-OO-METHOD exception condition is set to exist, the method invocation is not
             // successful" — the resource is the stack the activation needs (ActivationStack), asked first, as GR7 b)

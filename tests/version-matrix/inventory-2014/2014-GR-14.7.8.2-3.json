@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.8.2-3",
+ "rule-digest": "d2defae36429",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop; src/WiseOwl.Cobol.Runtime/IO/RetryAttempt.cs#RetryAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+ "test-ref": "unit:RunUnitProcessBoundaryTests.ARetryForever_AttemptsUntilTheOpenCompletes_AndNoRetryPhraseMakesNoFurtherAttempt; unit:CobolFileLockTests.RetryForever_AgainstAHolderOutsideTheRunUnit_WaitsUntilTheOperationCompletes",
+ "notes": "§2014:14.7.8.2 GR3. RETRY FOREVER attempts until another run unit lets go and the OPEN completes; with no RETRY phrase there is no further attempt."
+}

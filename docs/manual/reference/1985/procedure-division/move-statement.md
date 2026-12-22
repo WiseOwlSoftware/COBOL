@@ -152,7 +152,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
 - **goback-returning** (nonstandard extension): GOBACK RETURNING / GIVING identifier (COBOL-2002 and later, where GOBACK is)
 - **SUM-CATEGORY** (documented non-support): a SUM entry's category is judged against the INTEGER numeric row of Table 16 ([§2023:13.18.54.3 SR2](../../../../standard/2023/clause-13-18-54/#13-18-54-3-sr2))
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Claimed
 - **DOC-A.1-176** (Annex A.1, implementor-defined): SET statement — the value in a NaN PAYLOAD
 - **DOC-A.1-205** (Annex A.1, implementor-defined): USAGE BINARY clause — computer storage allocation, alignment and representation of data
 - **DOC-A.1-214** (Annex A.1, implementor-defined): USAGE OBJECT REFERENCE clause — amount of storage allocated

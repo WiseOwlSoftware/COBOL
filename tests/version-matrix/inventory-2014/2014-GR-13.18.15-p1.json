@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.15-p1",
+ "rule-digest": "598591174174",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConstantRecordSubtreesPass.cs#CheckConstantRecordSubtreesPass; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder",
+ "test-ref": "conformance:cases/13.18.15-CONSTANT-RECORD/constant_record; conformance:cases/_unassigned/constant-record-store; conformance:cases/13.18.15-CONSTANT-RECORD/pb881-move-corresponding-constant-record",
+ "notes": "§2014:13.18.15 p1. Arms: identifies a structured constant whose items read as their VALUEs (constant_record); content cannot be modified by MOVE to a subordinate item (constant-record-store, COBOL1548) or MOVE CORRESPONDING (pb881 case, COBOL1548). Probed: CALL BY REFERENCE (COBOL1548) and ADDRESS OF (COBOL2785) are also refused."
+}

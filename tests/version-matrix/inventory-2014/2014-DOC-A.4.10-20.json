@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-20",
+ "rule-digest": "e5d1ce4286d2",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-20; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportVaryingClauses",
+ "test-ref": "conformance:cases/13.18.64-VARYING/pb1305_report_varying_standard_decimal",
+ "notes": "§2014:A.4.10 item 20. Claimed. VARYING clause: the varied values of pb1305 change."
+}

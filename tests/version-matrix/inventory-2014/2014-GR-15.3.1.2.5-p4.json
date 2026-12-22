@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.2.5-p4",
+ "rule-digest": "1cd8695d4f02",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Analyze",
+ "test-ref": "conformance:cases/15.92.4-Returned-value-rules/pb255_test_formatted_datetime_bounds; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
+ "notes": "§2014:15.3.1.2.5. Arms: offset-minutes above 59 rejected - OFFM=010; 59 produced - OFF-MAX=010000+2359."
+}

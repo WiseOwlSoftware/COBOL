@@ -224,6 +224,7 @@ WiseOwl.Cobol.Runtime.BASE.__SUPER_4_BASE___FactoryObject() -> WiseOwl.Cobol.Run
 WiseOwl.Cobol.Runtime.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.init -> void
 WiseOwl.Cobol.Runtime.CobolDec.AdjustedExponent.get -> int
+WiseOwl.Cobol.Runtime.CobolDec.IsWithinSidiRange.get -> bool
 WiseOwl.Cobol.Runtime.CobolDec.ToSidi(WiseOwl.Cobol.Runtime.CobolRounding intermediate = WiseOwl.Cobol.Runtime.CobolRounding.Truncation) -> WiseOwl.Cobol.Runtime.CobolDec
 WiseOwl.Cobol.Runtime.CobolDec.ToSidiRounded(WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDec
 WiseOwl.Cobol.Runtime.CobolDec.TruncateToSignificantDigits(int digits) -> WiseOwl.Cobol.Runtime.CobolDec
@@ -286,9 +287,12 @@ WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.DataSource.get -> strin
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.Line.get -> int?
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.LocaleCollationException(string! dataSource, int? line, string! reason, System.Exception? inner = null) -> void
 WiseOwl.Cobol.Runtime.Collation.LocaleCollationException.Reason.get -> string!
+WiseOwl.Cobol.Runtime.Collation.MaxVariable.Ducet = 4 -> WiseOwl.Cobol.Runtime.Collation.MaxVariable
 WiseOwl.Cobol.Runtime.Collation.ReorderGroup.Codes.get -> System.Collections.Immutable.ImmutableArray<string!>
-WiseOwl.Cobol.Runtime.Collation.ReorderGroup.Deconstruct(out System.Collections.Immutable.ImmutableArray<string!> Codes, out int FirstPrimary, out int LastPrimary) -> void
-WiseOwl.Cobol.Runtime.Collation.ReorderGroup.ReorderGroup(System.Collections.Immutable.ImmutableArray<string!> Codes, int FirstPrimary, int LastPrimary) -> void
+WiseOwl.Cobol.Runtime.Collation.ReorderGroup.Deconstruct(out System.Collections.Immutable.ImmutableArray<string!> Codes, out int FirstPrimary, out int LastPrimary, out int LastDucetVariable) -> void
+WiseOwl.Cobol.Runtime.Collation.ReorderGroup.LastDucetVariable.get -> int
+WiseOwl.Cobol.Runtime.Collation.ReorderGroup.LastDucetVariable.init -> void
+WiseOwl.Cobol.Runtime.Collation.ReorderGroup.ReorderGroup(System.Collections.Immutable.ImmutableArray<string!> Codes, int FirstPrimary, int LastPrimary, int LastDucetVariable) -> void
 WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entries.get -> System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entry!>
 WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entry.CodePoints.get -> System.Collections.Immutable.ImmutableArray<int>
 WiseOwl.Cobol.Runtime.Collation.TailoringRules.Entry.Deconstruct(out System.Collections.Immutable.ImmutableArray<int> CodePoints, out System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Collation.CollationElement> Elements, out int Line) -> void
@@ -2068,3 +2072,5 @@ virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.String
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
+static WiseOwl.Cobol.Runtime.CobolEdit.FormatFloatStoreExact(WiseOwl.Cobol.Runtime.CobolExact value, string! picture, WiseOwl.Cobol.Runtime.CobolRounding mode, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> string!
+static WiseOwl.Cobol.Runtime.CobolEdit.TryFormatFloatExact(WiseOwl.Cobol.Runtime.CobolExact value, string! picture, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits) -> bool

@@ -211,7 +211,6 @@ item, and a documentation audit (`scripts/doc_audits.py`, `scripts/docchecks/reg
   polymorphism of A.3 item 45) is refused; multiple class inheritance (an imported class is copied only from a module compiled with
   `--repository-definitions on`, COBOL9467) and
   multiple interface inheritance are supported.
-- The report writer (A.4.11) and dynamic-length items (A.4.5) are partial, and §5 itemizes what each supports.
 
 A NuGet distribution of the compiler as a .NET tool (`WiseOwl.COBOL`, the `cobol` command) and a documentation site
 are planned; see [docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md](docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md).

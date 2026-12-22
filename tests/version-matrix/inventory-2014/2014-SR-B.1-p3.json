@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-B.1-p3",
+ "rule-digest": "588a81939cae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.IsWordCharacter; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf",
+ "test-ref": "conformance:cases/C@2002-Rules/2002-SR-C-p3; conformance:cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters",
+ "notes": "§2014:B.1 p3. Basic characters permitted in user-defined words: 2002-SR-C-p3 (its output is lost if a basic letter, digit, hyphen or underscore were refused). Extended letters, permitted as §2014:8.1.2.1 GR4 details: pb1402_extended_letters. The NOTE obliges nothing."
+}

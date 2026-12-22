@@ -1603,7 +1603,7 @@ def _listed(text: str, order: list[str]) -> list[str]:
 
 def widen_case(path: pathlib.Path, spelling: str, order: list[str]) -> list[tuple[str, str]]:
     """Add `spelling` to the case header's `accept` list and to its flag's `at` list (the S1 measurement's method): the lines changed, as (old, new); the file's bytes are otherwise kept."""
-    lines = path.read_text(encoding="utf-8").split("\n")
+    lines = path.read_text(encoding="utf-8", newline="").split("\n")
     edits = []
     for i, line in enumerate(lines):
         m = HEADER_FIELD.match(line)
@@ -1627,7 +1627,7 @@ def widen_case(path: pathlib.Path, spelling: str, order: list[str]) -> list[tupl
 
 def widen_refusal(sidecar: pathlib.Path, spelling: str, order: list[str]) -> list[tuple[str, str]]:
     """Add `spelling` to a refusal entry's `refuse-at` (wiseowl/diagnostics/<id>.json), the file's form otherwise kept."""
-    raw = sidecar.read_text(encoding="utf-8")
+    raw = sidecar.read_text(encoding="utf-8", newline="")
     m = re.search(r'"refuse-at"\s*:\s*(\[[^\]]*\]|\{[^}]*\})', raw)
     if m is None:
         raise SystemExit(f"{TOOL}: {sidecar} holds no refuse-at list")
@@ -1641,7 +1641,7 @@ def widen_refusal(sidecar: pathlib.Path, spelling: str, order: list[str]) -> lis
 
 
 def revert(path: pathlib.Path, edits: list[tuple[str, str]]) -> None:
-    raw = path.read_text(encoding="utf-8")
+    raw = path.read_text(encoding="utf-8", newline="")
     for old, new in reversed(edits):
         if new not in raw:
             raise SystemExit(f"{TOOL}: {path}: the widened text {new!r} is no longer there to revert")

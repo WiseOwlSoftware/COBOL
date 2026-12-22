@@ -125,7 +125,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 - **usage-comp-4** (nonstandard extension): USAGE COMP-4 / COMPUTATIONAL-4, binary
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Claimed
 - **DOC-A.1-148** (Annex A.1, implementor-defined): RECORD clause — whether format 3 (RECORD CONTAINS integer-4 TO integer-5) produces fixed-length or variable-length records
 - **DOC-A.1-205** (Annex A.1, implementor-defined): USAGE BINARY clause — computer storage allocation, alignment and representation of data
 - **DOC-A.1-209** (Annex A.1, implementor-defined): USAGE DISPLAY — size and representation of characters

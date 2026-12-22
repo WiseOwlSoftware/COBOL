@@ -309,6 +309,7 @@ internal sealed partial class OoBinder
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "reference-modified inline method invocation");
             place = modified;
         }
+        ctx.Data.State.ResolvedOperands.RecordResult(imi, place.Item);
         return new BoundNumRef(place);
     }
 
@@ -357,9 +358,13 @@ internal sealed partial class OoBinder
     /// <summary>The roster an inline invocation's RESULT selects when it is itself a receiver (<c>INVOKE A :: "M" "N"</c>):
     /// its last method's RETURNING item's (§2023:8.4.3.4.4 GR1b), only when every segment was selected.</summary>
     private MethodRoster? ProbedResultRoster(Core.InlineMethodInvocationContext imi) =>
+        InvocationResultOf(imi) is { } returned ? ProbedRoster(returned) : null;
+
+    /// <summary>The RETURNING item of the method an inline invocation's last segment activates, which describes its value
+    /// (§2023:8.4.3.4.4 GR1b), or null when the probe cannot select every segment's method (<see cref="InvokedMethodsOf"/>).</summary>
+    internal DataItem? InvocationResultOf(Core.InlineMethodInvocationContext imi) =>
         InvokedMethodsOf(imi) is var methods && methods.Count == imi.inlineInvocationSegment().Length
-        && methods[^1].Binding?.Returning is { } returned
-            ? ProbedRoster(returned)
+            ? methods[^1].Binding?.Returning
             : null;
 
     /// <summary>The roster a written receiver selects, read without binding it, in <see cref="OoBindByReceiver"/>'s order:

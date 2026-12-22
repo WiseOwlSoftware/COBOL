@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-140",
+ "rule-digest": "cce195789d7c",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-140; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReport; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb690_report_line_byte_image_85; conformance:cases/XIII.3.21@1985-USAGE-CLAUSE/g85_bf13_06",
+ "notes": "§2014:A.1 item 140. Both MATCH at 2014; a length prefix, header or other line end changes the bytes they read back."
+}

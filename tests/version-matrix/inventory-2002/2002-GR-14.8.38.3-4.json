@@ -3,6 +3,6 @@
  "rule-digest": "464003752875",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#StopRun; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#SetExitStatus",
- "test-ref": "conformance-test:StopGobackExitCodeTests.TheStopStatementAt2002_IndicatesTheTerminationToTheOperatingSystem; conformance-test:StopGobackExitCodeTests.NoMechanismAt2002_IndicatesErrorTermination_ForAStopWithNeitherPhrase",
- "notes": "§2002:14.8.38.3 GR4: with neither phrase, a normal termination is indicated \"unless error termination has been indicated by an implementor-defined mechanism\". At --std 2002 a plain STOP RUN exits 0, after a size error too; no such mechanism is provided (2002-DOC-B.1-157). Code: no exit status is set without a status phrase, so it stays 0."
+ "test-ref": "conformance-test:StopGobackExitCodeTests.TheStopStatement_IndicatesTheTerminationToTheOperatingSystem; conformance-test:StopGobackExitCodeTests.NoMechanism_IndicatesErrorTermination_ForAStopWithNeitherPhrase",
+ "notes": "§2002:14.8.38.3 GR4: with neither phrase, a normal termination is indicated \"unless error termination has been indicated by an implementor-defined mechanism\". At --std 2002 a plain STOP RUN exits 0, after a size error too; no such mechanism is provided (2002-DOC-B.1-157). Code: no exit status is set without a status phrase, so it stays 0. retired-witness: conformance-test:StopGobackExitCodeTests.NoMechanismAt2002_IndicatesErrorTermination_ForAStopWithNeitherPhrase (renamed: the test runs at more than the 2002 edition now) retired-witness: conformance-test:StopGobackExitCodeTests.TheStopStatementAt2002_IndicatesTheTerminationToTheOperatingSystem (renamed: the test runs at more than the 2002 edition now)"
 }
