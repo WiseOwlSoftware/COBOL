@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1113_content_compute_move_regime
-*> rules: [GR-9.3.6-L3.4, GR-14.8.2.3.3-L2.2, GR-14.9.23.4-4]
-*> accept: [2002]
+*> rules: [GR-9.3.6-L3.4, GR-14.8.2.3.3-L2.2, GR-14.9.23.4-4,
+*>    2014-GR-9.3.6-L3.4]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

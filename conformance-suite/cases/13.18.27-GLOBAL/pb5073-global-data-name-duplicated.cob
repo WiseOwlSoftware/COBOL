@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5073-global-data-name-duplicated
-      *> rules: [SR-13.18.27.3-1]
+      *> rules: [SR-13.18.27.3-1, 2014-SR-8.4.1-p3]
       *> source-format: fixed
       *> portable: unverified
       *>---

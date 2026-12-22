@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2upr01-no-correspondence-unchanged
-      *> rules: [2002-RV-15.78.3-4]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.78.3-4, 2014-RV-15.6-T22.84]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

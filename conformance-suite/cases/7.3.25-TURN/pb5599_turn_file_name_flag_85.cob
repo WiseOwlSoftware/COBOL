@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5599_turn_file_name_flag_85
-      *> rules: [SR-7.3.3-6, SR-7.3.25.3-1]
+      *> rules: [SR-7.3.3-6, SR-7.3.25.3-1, 2014-SR-8.12-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

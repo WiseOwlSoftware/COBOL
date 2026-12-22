@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.33",
+ "rule-digest": "27187c330dde",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb847_function_pointer_call",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 33. Witness: activation through a NULL function-pointer runs the EC-FUNCTION-PTR-NULL declarative; no raise would drop the H: line. Fatal category: probe only."
+}

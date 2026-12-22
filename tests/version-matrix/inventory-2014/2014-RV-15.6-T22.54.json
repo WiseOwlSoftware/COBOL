@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.54",
+ "rule-digest": "ee44794c372e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#ModScaled; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_52-p2; conformance:cases/15.52@2002-MOD-FUNCTION/g2-mod-integer-arguments",
+ "notes": "§2014:15.6 Table 22 row 54. A remainder instead of a floored modulus changes the negative-operand lines. Arms: value, integer arguments and integer type (FACTORIAL argument, reference-modification start): the two cases."
+}

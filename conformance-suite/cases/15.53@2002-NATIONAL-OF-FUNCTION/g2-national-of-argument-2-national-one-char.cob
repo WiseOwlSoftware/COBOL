@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-national-of-argument-2-national-one-char
-      *> rules: [2002-AR-15.53.2-2]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.53.2-2, 2014-RV-15.6-T22.55]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.53.2 AR2 - "Argument-2 shall be of category national and

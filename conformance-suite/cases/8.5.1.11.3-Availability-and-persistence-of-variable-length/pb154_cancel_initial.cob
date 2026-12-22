@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb154_cancel_initial
 *> rules: [GR-8.5.1.11.3-4, GR-14.6.2.3.2-L2.3, GR-14.9.5.4-3,
-*>    GR-14.9.5.4-9]
-*> accept: {from: 2023}
+*>    GR-14.9.5.4-9, 2014-GR-8.6.3-p12]
+*> accept: {from: 2014}
 *> requires: [A.4.4, A.4.5]
 *> source-format: free
 *> portable: unverified

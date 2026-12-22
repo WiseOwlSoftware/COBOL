@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb647_float_landing_mode_2014
-*> rules: []
+*> rules: [2014-DOC-A.3-8]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

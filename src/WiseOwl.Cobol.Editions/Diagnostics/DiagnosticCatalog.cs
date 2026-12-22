@@ -2314,10 +2314,7 @@ public static class DiagnosticCatalog
         + "usages (\"The usages binary-char, binary-short, binary-long, and binary-double define integer numeric "
         + "data items\"). A sign on any other usage is the PICTURE's (symbol S) or the SIGN clause's.",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR12",
-        No1985Rule: "The SIGNED and UNSIGNED phrases of the USAGE clause, which belong to the fixed-width binary usages BINARY- "
-            + "CHAR, BINARY-SHORT, BINARY-LONG and BINARY-DOUBLE, are not in ANSI X3.23-1985, whose USAGE clause names "
-            + "BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL only (§1985:VI.5.14.2), so there is no 1985 "
-            + "rule to cite (the phrases begin in COBOL-2002).");
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageNoSignPhraseScope = new(
         "COBOL1565", "usage-no-sign-phrase-scope", DiagnosticSeverity.Error,
         "ISO §2023:13.18.60.2 general format: the WITH NO SIGN phrase is printed only on the PACKED-DECIMAL line of the "
@@ -2325,9 +2322,7 @@ public static class DiagnosticCatalog
         + "alone: \"If the WITH NO SIGN phrase is specified the representation of the data item in the storage of "
         + "the computer reserves no storage for representing any sign value.\"",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR11",
-        No1985Rule: "The WITH NO SIGN phrase of the USAGE clause is not in ANSI X3.23-1985, whose USAGE clause names BINARY, "
-            + "COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL with no sign phrase (§1985:VI.5.14.2), so there is no "
-            + "1985 rule about the usages it may follow (the phrase begins in COBOL-2023).");
+        Rule1985: "§1985:VI.5.14.2");
     public static readonly DiagnosticDescriptor UsageEndiannessPhraseScope = new(
         "COBOL1716", "usage-endianness-phrase-scope", DiagnosticSeverity.Error,
         "ISO §2023:13.18.60.2 general format: the endianness-phrase is written only with the standard floating-point "
@@ -7461,7 +7456,8 @@ public static class DiagnosticCatalog
     /// general format does not end — refused by name in ClosedFormatPass through ParagraphPeriods.</summary>
     public static readonly DiagnosticDescriptor ParagraphInteriorPeriod = new(
         "COBOL3407", "paragraph-interior-period", DiagnosticSeverity.Error,
-        "A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph. "
+        "A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or "
+        + "an I-O-CONTROL paragraph has one more than its format prints. "
         + "Each of these general formats prints ONE separator period after the paragraph's entries (ISO §2023:12.3.7.2, "
         + "§2023:12.3.8.2; §2023:12.4.6.2 prints a second one only around the APPLY COMMIT clause, which is a sentence of its "
         + "own), and §2023:5.2.1 binds the punctuation a format prints. Delete the period and keep the one after the last "
@@ -7475,7 +7471,8 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ParagraphPeriodMissing = new(
         "COBOL3408", "paragraph-period-missing", DiagnosticSeverity.Error,
         "An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries "
-        + "ends without the separator period its general format prints after the last entry (ISO §2023:12.4.6.2, "
+        + "ends without the separator period its general format prints after the last entry, or an APPLY COMMIT clause and a SAME "
+        + "clause share a sentence though the format prints a period in each one's group (ISO §2023:12.4.6.2, "
         + "§2023:12.3.7.2, §2023:12.3.8.2, §2023:12.3.5.2, §2023:12.3.6.2; §2023:5.2.1). The SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs "
         + "may omit that second period only when nothing follows the paragraph header (§2023:12.3.5.3 SR1, §2023:12.3.6.3 SR4). "
         + "Write the period after the last entry.",

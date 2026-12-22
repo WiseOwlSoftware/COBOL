@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1051_method_by_value_match
 *> rules: [GR-9.3.6-L2.1, GR-9.3.6-L2.2, GR-9.3.6-L2.3, GR-9.3.6-L2.4, GR-9.3.6-L2.5, GR-9.3.6-L3.5,
-*>    GR-13.7.4-4, SR-14.9.23.3-16, 2002-GR-13.6.3-4, 2002-SR-14.8.22.2-16]
-*> accept: [2002]
+*>    GR-13.7.4-4, SR-14.9.23.3-16, 2002-GR-13.6.3-4, 2002-SR-14.8.22.2-16,
+*>    2014-GR-9.3.6-L3.5]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1051 -- BY VALUE method formals. A by-value argument conforms to a numeric formal by the

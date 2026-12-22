@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7713_standard_report_transfers_2014
-      *> rules: [GR-13.18.54.4-3, GR-13.18.53.4-2]
+      *> rules: [GR-13.18.54.4-3, GR-13.18.53.4-2, 2014-GR-11.9.4.2-2]
       *> accept: [2014]
       *> source-format: fixed
       *> output-file: {name: PB7713R4.TXT,

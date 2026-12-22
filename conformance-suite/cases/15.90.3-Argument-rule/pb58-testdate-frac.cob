@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-testdate-frac
-*> rules: [AR-15.90.3-1]
+*> rules: [AR-15.90.3-1, 2014-RV-15.6-T22.77]
 *> source-format: free
 *> portable: unverified
 *>---

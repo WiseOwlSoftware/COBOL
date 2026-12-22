@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7714_truncation_rounds_by_default_rounded_mode
-      *> rules: [GR-14.7.4.3-1]
+      *> rules: [GR-14.7.4.3-1, 2014-GR-8.8.1.3.1.3.4-3,
+      *>    2014-GR-8.8.1.3.1.3.4-p1, 2014-GR-11.9.9.2-2]
       *> accept: [2014]
       *> source-format: fixed
       *>---

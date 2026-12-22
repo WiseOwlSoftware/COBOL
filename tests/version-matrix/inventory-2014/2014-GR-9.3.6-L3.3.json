@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.6-L3.3",
+ "rule-digest": "74413530ebe5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationMatch.cs#MatchViolation; src/WiseOwl.Cobol.Compiler/Binding/Model/DescriptionClauses.cs#AlignedOrDynamicLengthMismatch",
+ "test-ref": "conformance:cases/9.3@2014-Objects/2014-GR-9_3_6-L3_3; conformance:cases/9.3.6-Method-invocation/pb1051_universal_by_value_no_match; conformance:cases/9.3.6-Method-invocation/w67q_pb1500_universal_no_match; conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations; conformance:cases/9.3.6-Method-invocation/pb1112_active_class_universal; conformance:cases/9.3.6-Method-invocation/pb7701_invoke_argument_aligned; conformance:cases/9.3.6-Method-invocation/w61b_pb1166_picture_identity; conformance:cases/9.3@2014-Objects/2014-GR-9_3_6-L3_3-2; conformance:cases/9.3@2014-Objects/2014-GR-9_3_6-L3_3-3; conformance:cases/9.3@2014-Objects/2014-GR-9_3_6-L3_3-4",
+ "notes": "§2014:9.3.6 match rule 3. a) a BY VALUE formal does not match: pb1051; b) OMITTED needs OPTIONAL: this row's omitted case; c) class and category: w67q, pb480; d1) to d3) universal, interface and class-name: this row's universal case; d4) and d5) ACTIVE-CLASS: pb1112; e) currency string, DECIMAL-POINT, locale name and SIZE: this case; BLANK WHEN ZERO, JUSTIFIED, SIGN and USAGE: the universal case; DYNAMIC LENGTH: this row's dynamic case; PICTURE: pb480; ALIGNED is not listed: pb7701. A PIC X argument matches a PIC X ANY LENGTH formal, the determination D-RM1: probe only."
+}

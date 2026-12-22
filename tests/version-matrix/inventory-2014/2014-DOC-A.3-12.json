@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-12",
+ "rule-digest": "67ba12c13aee",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-12; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb174_float_item_endianness; conformance:cases/13.18.60-USAGE/pb174_float_item_endianness_default; conformance:cases/11.9.8-FLOAT-BINARY/pb164_float_hor_image; conformance:cases/11.9.8-FLOAT-BINARY/pb4464_method_options_float_binary",
+ "notes": "§2014:A.3 item 12. The endianness-phrase for binary32 and binary64 is supported in the USAGE clause and in the FLOAT-BINARY clause. USAGE clause, HIGH-ORDER-LEFT and HIGH-ORDER-RIGHT: pb174_float_item_endianness and its default case; FLOAT-BINARY clause: pb164, pb4464."
+}

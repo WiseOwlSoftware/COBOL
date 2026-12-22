@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.89",
+ "rule-digest": "fbb1b93f1bc6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#SearchEmitter",
+ "test-ref": "conformance:cases/14.9.9-CONTINUE/ec_range_search",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 89. LOW[] and HIGH[] would not show EC-RANGE-SEARCH-INDEX if broken. Arms: initial index below and above range (ec_range_search); NF with a declarative that falls through: probe only (printed DECL, AFTER)."
+}

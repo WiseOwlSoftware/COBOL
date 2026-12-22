@@ -348,17 +348,23 @@ class Inputs:
             return lineage.spanned(ed, self.schema) if credited else [ed.spelling]
         return self.schema.split(self.rows[rule_id].get("editions", ""), self.schema.editions_sep)
 
-    def absent_at(self, rules: list[str], editions: Iterable[str], partly: bool = False) -> list[tuple[str, str]]:
-        """The (edition, rule) pairs that a test of `rules` judged at `editions` may not have. A rule of the newest edition's
-        catalog exists at every one of them. An older edition's rule speaks for its own band, so a test that several editions
+    def absent_at(self, rules: list[str], editions: Iterable[str], partly: bool = False,
+                  refused: Iterable[str] = ()) -> list[tuple[str, str]]:
+        """The (edition, rule) pairs that a test of `rules` judged at `editions` may not have. A test that several editions
         print in the same words names each edition's rule: every edition has one of the test's rules, and every rule has one
-        of the test's editions. In `_unassigned/` (`partly`) an edition may have none: its rule is not assigned yet."""
+        of the test's editions. A rule speaks for its band; one of the newest edition's catalog may be absent at an edition
+        only where an older edition's own rule speaks for it (else the test dates the rule wrongly). `refused` are the
+        editions whose text refuses the program (its `wiseowl/diagnostics/` entry): a rule may have one of those as its
+        edition. In `_unassigned/` (`partly`) an edition may have no rule: its rule is not assigned yet."""
         judged = list(editions)
+        reached = set(judged) | set(refused)
         out = []
         for e in judged:
             absent = [r for r in rules if e not in self.band(r)]
             spoken_for = partly or len(absent) < len(rules)
-            out += [(e, r) for r in absent if not (spoken_for and r in self.older and set(judged) & set(self.band(r)))]
+            by_older = any(r in self.older and e in self.band(r) for r in rules)
+            out += [(e, r) for r in absent
+                    if not ((spoken_for if r in self.older else by_older) and reached & set(self.band(r)))]
         return out
 
     def read_credited(self) -> frozenset[str]:
@@ -1164,7 +1170,8 @@ def check_cases(reader: Reader) -> None:
                 where = f"{m.group('clause')} of {year}" if year else m.group("clause")
                 reader.refuse(rel, 1, f"filed under clause {where}, which none of its rules belongs to (move it to the "
                                       f"clause of its rules; an older edition's rule to its own clause, `<clause>@<year>`)")
-        for e, r in inputs.absent_at(known, case.accept, partly=case.folder == UNASSIGNED):
+        refused_at = inputs.diagnostics.get(case.test_id, {}).get("refuse-at", ())
+        for e, r in inputs.absent_at(known, case.accept, partly=case.folder == UNASSIGNED, refused=refused_at):
             reader.refuse(rel, 1, f"accepted at {e}, where {r} does not exist (its band is {','.join(inputs.band(r))})")
         # The construct registry: f(case, V) of VERSION_TEST_MATRIX_DESIGN.md §2.
         # The facilities it stands on (§3.5): the construct rows it declares and the facility of each rule it witnesses.
@@ -2862,11 +2869,19 @@ def self_test() -> int:
     base["cases/VI.1.1@1985-Rule/two-editions.cob"] = _fixed(
         ["id: two-editions", "rules: [1985-GR-VI.1.1.4-1, GR-1.1.1-1]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM)
     base["cases/VI.1.1@1985-Rule/two-editions.out"] = "OK ABC  0\n"
+    # A rule of the newest catalog that begins later, where the older edition's own rule speaks for the older edition; and an
+    # older edition's rule whose edition refuses the program (its diagnostics entry), which is what witnesses it.
+    base["cases/VI.1.1@1985-Rule/later-rule.cob"] = _fixed(
+        ["id: later-rule", "rules: [1985-GR-VI.1.1.4-1, GR-1.1.1-2]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM)
+    base["cases/VI.1.1@1985-Rule/later-rule.out"] = "OK ABC  0\n"
+    base["cases/VI.1.1@1985-Rule/refused-there.cob"] = _fixed(
+        ["id: refused-there", "rules: [1985-GR-VI.1.1.4-1, GR-1.1.1-1]", "accept: [2002]", "source-format: fixed"], _PROGRAM)
+    base["cases/VI.1.1@1985-Rule/refused-there.out"] = "OK ABC  0\n"
     base["cases/1.1.1@2002-Rule/qualified-ok.cob"] = _fixed(
         ["id: qualified-ok", "rules: [GR-1.1.1-7@2002]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM)
     base["cases/1.1.1@2002-Rule/qualified-ok.out"] = "OK ABC  0\n"
     diagnostics = {t: {"refuse-at": ["85"], "expect": "X"} for t in (
-        "no-control", "late-control", "gr-flag", "unmarked", "loud", "ar-flag", "early-flag", "weak-ctl")}
+        "no-control", "late-control", "gr-flag", "unmarked", "loud", "ar-flag", "early-flag", "weak-ctl", "refused-there")}
     diagnostics["ghost"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["ok"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["rough"] = {"warn-at": ["2002"], "expect": "X"}
@@ -2887,6 +2902,9 @@ def self_test() -> int:
             # A refusal is filed against the planted file, or against the folder holding it.
             hit = [r for r in reader.refusals if (path == r.path or path.startswith(r.path + "/")) and want in r.message]
             check(f"arm: {name} is refused ({want})", bool(hit), [r for r in refused if r.startswith(path)][:6])
+        for ok in ("two-editions", "later-rule", "refused-there"):
+            check(f"arm: {ok}, which names the rule of each of its editions, is not refused",
+                  not any(f"/{ok}.cob" in r for r in refused), [r for r in refused if ok in r][:3])
         check("arm: a wiseowl/diagnostics/ file naming no test is refused",
               any("an entry for 'ghost', which is no test" in r for r in refused), refused[:3])
         check("arm: a wiseowl/diagnostics/ refusal where the test must be accepted is refused",

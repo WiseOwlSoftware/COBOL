@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7703_strong_type_items_admitted
-*> rules: [SR-8.4.3.3.3-1]
+*> rules: [SR-8.4.3.3.3-1, 2014-SR-8.4.2.3.2-1]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

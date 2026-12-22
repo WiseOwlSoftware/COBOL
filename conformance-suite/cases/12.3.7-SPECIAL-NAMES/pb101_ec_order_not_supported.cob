@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb101_ec_order_not_supported
 *> rules: [GR-12.3.7.4-17, RV-15.85.4-2, DOC-A.1-42,
-*>    2014-GR-12.3.6.3-17]
+*>    2014-GR-12.3.6.3-17, 2014-GR-14.6.12.1.5-T14.65]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

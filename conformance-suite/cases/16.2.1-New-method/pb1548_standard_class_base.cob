@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1548_standard_class_base
-*> rules: [GR-16.2.1.2-1, GR-16.2.2.2-1, 2002-GR-16.1.2.1-1]
-*> accept: [2002]
+*> rules: [GR-16.2.1.2-1, GR-16.2.2.2-1, 2002-GR-16.1.2.1-1,
+*>    2014-GR-16.1-p1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO/IEC 1989:2023 clause 16 - THE STANDARD CLASS BASE (kb/Work PB1548, PB1506, PB1524).

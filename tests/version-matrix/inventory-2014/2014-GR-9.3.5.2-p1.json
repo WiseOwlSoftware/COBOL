@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.5.2-p1",
+ "rule-digest": "02f6b0865053",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder",
+ "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism",
+ "notes": "§2014:9.3.5.2 p1. It states parametric polymorphism and its signature; parametric polymorphism is optional (§2014:9.3.5.2) and not claimed (docs/conformance 5/A.4.10 item 3); two methods of one name are refused COBOL0822 at 2014."
+}

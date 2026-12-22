@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: oo-parametric-polymorphism
 *> rules: [GR-9.3.5.3-7, GR-9.3.6-L4.1, GR-9.3.6-L4.2, GR-9.3.6-L4.3,
-*>    2014-GR-9.3.6-L4.2, 2014-GR-9.3.6-L4.3]
+*>    2014-GR-9.3.6-L4.2, 2014-GR-9.3.6-L4.3, 2014-GR-9.3.5.2-p1,
+*>    2014-GR-9.3.5.2-p2, 2014-GR-9.3.6-p8, 2014-GR-9.3.6-p9,
+*>    2014-GR-9.3.6-p10]
 *> source-format: free
 *> portable: unverified
 *>---

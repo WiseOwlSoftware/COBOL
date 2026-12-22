@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: max_national_result_to_an
-*> rules: [GR-15.2-3]
+*> rules: [GR-15.2-3, 2014-RV-15.6-T22.49]
 *> source-format: free
 *> portable: unverified
 *>---

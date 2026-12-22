@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7716-lowest-algebraic-standard-arithmetic
-      *> rules: [AR-15.58.3-2]
+      *> rules: [AR-15.58.3-2, 2014-AR-15.54.2-2]
       *> source-format: fixed
       *>---
       *> §2014:15.54.2 AR2: "If standard arithmetic is in effect,

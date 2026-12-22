@@ -3,6 +3,6 @@
  "rule-digest": "fbc7df535f2f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#LinageValuesConform; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage",
- "test-ref": "conformance:cases/13.16.32@2002-LINAGE-CLAUSE/2002-GR-13_16_32_3-6; conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition",
+ "test-ref": "conformance:cases/13.16.32@2002-LINAGE-CLAUSE/2002-GR-13_16_32_3-6; conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition; conformance:cases/13.18.34-LINAGE/pb526_linage_ec_checking",
  "notes": "§2002:13.16.32.3 GR6 'When a value is determined for the page size, top margin, footing start, and bottom margin, the value applies to the next logical page.' The case reads PG=5 at OPEN OUTPUT, changes it to 2, writes three lines (LINAGE-COUNTER > 2: OPEN value kept), then WRITE ADVANCING PAGE reads PG=2 and three more lines overflow the 2-line page (LINAGE-COUNTER < 3): MATCH at --std 2002; either timing error flips a line. The value rules and EC-I-O-LINAGE continuation are pb526_linage_ec_condition (accept [2002, 2023]), MATCH at 2002."
 }

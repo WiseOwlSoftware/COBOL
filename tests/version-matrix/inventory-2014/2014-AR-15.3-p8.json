@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-p8",
+ "rule-digest": "4f3dcf3f74d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-AR-15_2-p5; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-all-function-and-sort",
+ "notes": "§2014:15.3 p8. Arms: left-to-right order with the rightmost ALL varying fastest (MAX2=3 changes under another order); an OCCURS DEPENDING range set by its object (ODO=2); written and ALL subscripts mixed (COL, ROW). The zero-argument case is undefined by the rule: no obligation."
+}

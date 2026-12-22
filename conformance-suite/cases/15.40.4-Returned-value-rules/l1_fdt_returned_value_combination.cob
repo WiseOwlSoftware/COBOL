@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_fdt_returned_value_combination
-*> rules: [RV-15.40.4-1]
-*> accept: {from: 2023}
+*> rules: [RV-15.40.4-1, 2014-RV-15.6-T22.30]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO §2023:15.40.4 RV1 - "The returned value is a representation of the

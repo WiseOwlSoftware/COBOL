@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: reverse_national_result_to_an
-*> rules: []
+*> rules: [2014-RV-15.6-T22.67]
 *> source-format: free
 *> portable: unverified
 *>---

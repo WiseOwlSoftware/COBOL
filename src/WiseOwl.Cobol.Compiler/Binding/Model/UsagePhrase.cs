@@ -34,15 +34,15 @@ public enum UsagePhrase
 /// facts, never code: DESIGN-backend-abstraction §1.1). Keyed on the
 /// RESOLVED <see cref="Usage"/>, so a vendor spelling of a standard usage (COMP-3 for PACKED-DECIMAL, register row
 /// <c>usage-comp-3</c>) takes that usage's phrases, and a vendor usage with no standard twin (COMP-5) takes none.</param>
+/// <param name="Construct">The construct catalogue row of the phrase, or of the usages that brought it: the edition that introduced
+/// it. Below that edition no USAGE clause prints the phrase, so the refusal names no usage to write it with (kb/Work PB7772).</param>
 /// <param name="Words">The phrase as a programmer writes it, for the diagnostic.</param>
 /// <param name="AdmittedOn">The usages the phrase is written with, for the diagnostic.</param>
 /// <param name="Refusal">The diagnostic for the phrase written on any other usage.</param>
 /// <param name="Rule">The general rule that gives the phrase its meaning on the usages that admit it, cited
-/// after the general format in the diagnostic, as COBOL-2023 numbers it.</param>
-/// <param name="Rule2002">That rule as COBOL-2002 numbers it; the introducing edition's where 2002 has no such phrase.</param>
-/// <param name="Rule2014">That rule as COBOL-2014 numbers it.</param>
+/// after the general format in the diagnostic, as the edition in force numbers it.</param>
 public sealed record UsagePhraseRule(
-    UsagePhrase Phrase, FrozenSet<Usage> Admits, string Words, string AdmittedOn, DiagnosticDescriptor Refusal,
+    UsagePhrase Phrase, FrozenSet<Usage> Admits, string Construct, string Words, string AdmittedOn, DiagnosticDescriptor Refusal,
     Func<EditionInfo, string> Rule);
 
 /// <summary>⛔ THE ONE TABLE OF WHICH USAGE EACH OPTIONAL USAGE-CLAUSE PHRASE MAY FOLLOW — ISO §2023:13.18.60.2's general
@@ -76,18 +76,21 @@ public static class UsagePhraseRules
     /// <summary><c>BINARY-CHAR { SIGNED | UNSIGNED }</c> and its three siblings; §2023:13.18.60.4 GR12 tabulates the
     /// signed and unsigned ranges of those four usages and of no other.</summary>
     private static readonly UsagePhraseRule Sign = new(UsagePhrase.Sign, Every(UsageFamilies.IsFixedWidthBinary),
+        Constructs.UsageBinaryCharFamily2002,
         "SIGNED / UNSIGNED phrase", "USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE",
         DiagnosticCatalog.UsageSignPhraseScope,
         edition => edition.CiteFrom2002("§2002:13.16.58.3 GR11", "§2023:13.18.60.4 GR12", y2014: "§2014:13.18.60.3 GR11"));
 
     /// <summary><c>PACKED-DECIMAL [ WITH NO SIGN ]</c>; §2023:13.18.60.4 GR11 gives the phrase its meaning.</summary>
     private static readonly UsagePhraseRule NoSign = new(UsagePhrase.NoSign, Every(static u => u is Usage.Packed),
+        Constructs.UsagePackedNoSign2023,
         "WITH NO SIGN phrase", "USAGE PACKED-DECIMAL",
         DiagnosticCatalog.UsageNoSignPhraseScope, _ => "§2023:13.18.60.4 GR11");
 
     /// <summary>The five standard floating-point usages; §2023:13.18.60.4 GR19c/d scope the IMPLIED phrase the same
     /// way. The implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED) are outside it.</summary>
     private static readonly UsagePhraseRule Endianness = new(UsagePhrase.Endianness, Every(UsageFamilies.IsStandardFloat),
+        Constructs.UsageFloatFormatPhrase2014,
         "endianness-phrase (HIGH-ORDER-LEFT / HIGH-ORDER-RIGHT)",
         "a standard floating-point usage — FLOAT-BINARY-32/-64/-128 or FLOAT-DECIMAL-16/-34",
         DiagnosticCatalog.UsageEndiannessPhraseScope,
@@ -96,6 +99,7 @@ public static class UsagePhraseRules
     /// <summary>Only FLOAT-DECIMAL-16/-34; §2023:13.18.60.4 GR20a says the same in prose ("any standard decimal
     /// floating-point usage").</summary>
     private static readonly UsagePhraseRule Encoding = new(UsagePhrase.Encoding, Every(UsageFamilies.IsStandardDecimalFloat),
+        Constructs.UsageFloatFormatPhrase2014,
         "encoding-phrase (BINARY-ENCODING / DECIMAL-ENCODING)",
         "a standard decimal floating-point usage — FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34",
         DiagnosticCatalog.UsageEncodingPhraseScope,

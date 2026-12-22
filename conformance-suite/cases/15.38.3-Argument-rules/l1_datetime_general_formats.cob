@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: l1_datetime_general_formats
 *> rules: [AR-15.38.3-1, RV-15.38.4-1, AR-15.39.3-3, FMT-15.17.2,
-*>    FMT-15.38.2, FMT-15.39.2]
-*> accept: {from: 2023}
+*>    FMT-15.38.2, FMT-15.39.2, 2014-RV-15.6-T22.10,
+*>    2014-RV-15.6-T22.28]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO §2023:15.17.2 / §2023:15.38.2 / §2023:15.39.2 general format — the printed FUNCTION <name> ( argument … ) forms of

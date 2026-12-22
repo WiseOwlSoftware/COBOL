@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_dns_a1_99_ec_imp_level2_valid
-      *> rules: [DOC-A.1-99, DOC-A.1-100]
-      *> accept: [2002]
+      *> rules: [DOC-A.1-99, DOC-A.1-100, 2014-GR-14.6.12.1-p5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.6.13.1.1 — the level-2 name EC-IMP stays valid when

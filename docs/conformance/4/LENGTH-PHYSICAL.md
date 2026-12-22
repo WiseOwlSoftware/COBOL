@@ -1,7 +1,7 @@
 ---
 order: 7
 ---
-> ⚖ **DETERMINATION — `FUNCTION LENGTH`'s `PHYSICAL` argument (§2023:15.50.4 RV8)**.
+> ⚖ **DETERMINATION — `FUNCTION LENGTH`'s `PHYSICAL` argument (§2023:15.50.4 RV8, §2014:15.46.3 RV8)**.
 > Rule 8 splits on whether argument-1 "is physically located where it is defined": if it is not, the returned
 > value "includes only the length of the implementor-defined pointer"; if it is, "LENGTH returns the same value
 > that would be returned had the PHYSICAL argument not been specified".

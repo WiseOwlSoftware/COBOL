@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb204-nested-vlg-element-width
-*> rules: [GR-8.5.1.12.1-2, 2014-GR-8.5.1.9.2-p2]
+*> rules: [GR-8.5.1.12.1-2, 2014-GR-8.5.1.9.2-p2, 2014-SR-14.8.1.1-p3]
 *> source-format: free
 *> portable: unverified
 *>---

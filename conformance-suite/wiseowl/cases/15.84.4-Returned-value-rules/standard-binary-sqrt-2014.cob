@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: standard-binary-sqrt-2014
-*> rules: [RV-15.84.4-3]
+*> rules: [RV-15.84.4-3, 2014-SR-8.10-T1.64, 2014-RV-15.4.1-p3]
 *> source-format: free
 *> portable: unverified
 *>---

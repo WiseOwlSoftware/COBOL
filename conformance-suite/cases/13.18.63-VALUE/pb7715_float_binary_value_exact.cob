@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7715_float_binary_value_exact
-      *> rules: [SR-13.18.63.3-2]
+      *> rules: [SR-13.18.63.3-2, 2014-SR-13.18.63.2-2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

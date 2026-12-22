@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb11-format-kind-chimera
-*> rules: [AR-15.38.3-2, AR-15.40.3-2]
+*> rules: [AR-15.38.3-2, AR-15.40.3-2, 2014-GR-15.3.1.3-p3]
 *> source-format: free
 *> portable: unverified
 *>---

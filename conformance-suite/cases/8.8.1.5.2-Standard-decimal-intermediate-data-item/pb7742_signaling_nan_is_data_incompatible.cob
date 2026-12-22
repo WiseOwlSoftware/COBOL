@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb7742_signaling_nan_is_data_incompatible
-*> rules: [GR-8.8.1.5.2-2, 2014-GR-8.8.1.5-p3, 2014-GR-8.8.1.5.1-2]
-*> accept: { from: 2014 }
+*> rules: [GR-8.8.1.5.2-2, 2014-GR-8.8.1.5-p3, 2014-GR-8.8.1.5.1-2,
+*>    2014-GR-8.8.1.5.1-p3]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

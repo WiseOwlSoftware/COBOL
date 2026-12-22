@@ -1,5 +1,5 @@
 """docchecks/register.py — docs/CONFORMANCE.md's registers (§2 Annex A.3, §5 Annex A.4, §7 Annex A.1, §8 derivations, §10
-and §11 the 2002 Annexes B.1 and B.3),
+and §11 the 2002 Annexes B.1 and B.3, §12 to §14 the 2014 Annexes A.1, A.3 and A.4),
 the README that summarizes them, and the conformance suite's profile.
 
 Four Unit tests and one Conformance test read these registers as Markdown (AnnexA3RegisterDriftTests,
@@ -165,6 +165,9 @@ def older_annex_problems(conformance: Conformance, annex: conformance_source.Old
             out.append(f"{where}: a second row of the item (one row an item: the key is the row's anchor)")
         seen.add(row.key)
         subject = items[row.key].get("subject", "?")
+        # The catalog cuts a subject at 120 characters; the statement prints the item's heading whole.
+        if subject != "?" and items[row.key].get("text", "").startswith(subject):
+            subject = items[row.key]["text"].split(".")[0]
         if subject != "?" and not row.element.startswith(f"**{subject}**"):
             out.append(f"{where}: the Element cell does not open with the item's subject **{subject}**")
         section = items[row.key]["section"]
@@ -332,7 +335,7 @@ CHECKS = (
     Check("CONFORMANCE SOURCES (docs/conformance/ reads: every file one keyed entry named by its key, and the rendered whole "
           "regular; conformance_doc.py --check)", _shape),
     Check("ANNEX A.3 REGISTER (§2 covers every item, cites resolved clauses, names emitted codes)", _a3),
-    Check("OLDER ANNEX REGISTERS (§10, §11, §13 and §14 rows are items of 2002's B.1 and B.3 and 2014's A.3 and A.4, cite their item, "
+    Check("OLDER ANNEX REGISTERS (§10 to §14: the rows are items of 2002's B.1 and B.3 and 2014's A.1, A.3 and A.4, cite their item, "
           "share only rows of §7, §2 and §5)",
           _older_annexes),
     Check("README STATUS against §2/§5", _readme),
@@ -351,7 +354,7 @@ def _fabricated_register() -> str:
             "| A.4.1 | m | Not claimed | n |\n| A.4.2 | m | **Claimed** | n |\n")
 
 
-_B1, _B3, _, _A4 = conformance_source.OLDER_ANNEXES
+_B1, _B3, _, _, _A4 = conformance_source.OLDER_ANNEXES
 _A4_TEXT = ("## 5. Annex A.4\n| A.4 § | M | D | N |\n|---|---|---|---|\n| A.4.3 | m | **Claimed** | n |\n\n"
             "## 14. Annex A.4 of 2014\n| A.4 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
             "| 2014-DOC-A.4-p3 | §2014:A.4 p3: x | — | own | — |\n"
@@ -434,6 +437,10 @@ def self_test() -> list[str]:
          len(older_annex_problems(conformance_source.parse(_B1_TEXT.replace("2002-DOC-B.1-2 |", "2002-DOC-B.1-9 |")
                                                        .replace("`DOC-A.1-1`", "`DOC-A.1-3`")
                                                        .replace("**One (a)**", "**One**")), _B1, _B1_CATALOG)), 3),
+        ("a §10 row opens with the item's whole heading, not with the catalog's cut of it",
+         [len(older_annex_problems(conformance_source.parse(_B1_TEXT), _B1,
+                                   [_B1_CATALOG[0] | {"text": text}, *_B1_CATALOG[1:]]))
+          for text in ("One (a). This item is required.", "One (a) and more. This item is required.")], [0, 1]),
         ("a §10 row with an empty Shares cell is a finding",
          len(older_annex_problems(conformance_source.parse(_B1_TEXT.replace("| — | own |", "|  | own |")), _B1, _B1_CATALOG)), 1),
         ("a §11 row (an item with no catalog subject) that shares a §2 row by its key is clean",

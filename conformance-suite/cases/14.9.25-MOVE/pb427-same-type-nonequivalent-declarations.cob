@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb427-same-type-nonequivalent-declarations
-*> rules: [SR-14.9.25.3-2]
+*> rules: [SR-14.9.25.3-2, 2014-GR-8.5.3-p6]
 *> source-format: free
 *> portable: unverified
 *>---

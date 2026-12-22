@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7711_standard_float_underflow
       *> rules: [GR-14.7.5-4, GR-14.7.5-L3.5, GR-14.7.4.3-3,
-      *>     GR-14.7.4.3-4]
+      *>     GR-14.7.4.3-4, 2014-GR-14.7.4-4, 2014-GR-14.7.4-L3.5]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
