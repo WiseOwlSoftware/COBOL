@@ -258,8 +258,10 @@ internal static class OverrideResolver
         foreach (var slot in order.GroupBy(Root, ReferenceEqualityComparer.Instance))
         {
             var members = slot.ToList();
-            // A fixed name (a standard method's, an imported method's) is a fact the slot takes, not one it may change.
-            string name = members.FirstOrDefault(m => m.HasFixedClrName)?.ClrName
+            // A method-name of BASE is the runtime's member in every class (a prototype of another fixed name is adapted), and a fixed name (a
+            // standard method's, an imported method's) is a fact the slot takes, not one it may change.
+            string name = members.Select(OoStandardClasses.RuntimeMemberName).FirstOrDefault(n => n is not null)
+                ?? members.FirstOrDefault(m => m.HasFixedClrName)?.ClrName
                 ?? members.First(m => m.OverrideOf is null).ClrName;
             if (members.Any(m => enclosing[m] == name && !m.HasFixedClrName)) name = NamingConvention.ClassNamedMethodName(name);
             foreach (var m in members)

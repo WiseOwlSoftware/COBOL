@@ -384,6 +384,18 @@ public sealed class OoClassSymbol
             .Resolved(ExternalizedName, Origin is OoSymbolOrigin.Imported ? ClrName : null)
             with { Carried = IsCarried, Standard = Origin is OoSymbolOrigin.Standard, DisplayName = DisplayName };
 
+    /// <summary>⛔ THE description <c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c> has where it is written in this class (§2023:13.18.60.4 GR22 e)), which SELF
+    /// has too: the class as the table keys it, its C# type when it is imported and whether it is carried. The copy source of an imported class
+    /// (<see cref="CopyOf"/>) is that class, and is in no name table, so its text describes the imported one, as every other reference its text makes to its own name does.</summary>
+    public ObjectRefDescriptor ActiveClass(bool factory)
+    {
+        var described = CopyOf ?? this;
+        return ObjectRefDescriptor.ActiveClass(described.Name, factory) with
+        {
+            ClrName = described.Origin is OoSymbolOrigin.Imported ? described.ClrName : null, Carried = described.IsCarried, DisplayName = DisplayName,
+        };
+    }
+
     /// <summary>Every CLR type an object reference to this class may be typed by (<c>ObjectRefDescriptor.ClrTypeName</c>): its two halves
     /// (<see cref="FactoryOrInstanceClrNames"/>), and, when the class is <see cref="IsCarried"/>, its class and factory INTERFACES
     /// (<see cref="NamingConvention.ClassInterfaceName"/>, <see cref="NamingConvention.FactoryInterfaceName"/>), which a reference that admits a

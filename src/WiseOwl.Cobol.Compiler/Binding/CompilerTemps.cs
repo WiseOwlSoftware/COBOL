@@ -48,7 +48,7 @@ internal sealed class CompilerTemps(DataBinder data)
     /// method was invoked on — the description ACTIVE-CLASS spells (§2023:13.18.60.4 GR22e), FACTORY OF in a factory
     /// method.</summary>
     internal DataItem ForSelf(OoClassSymbol containingClass, bool factory) =>
-        ForObjectReference(ObjectRefDescriptor.ActiveClass(containingClass.Name, factory) with { Carried = containingClass.IsCarried },
+        ForObjectReference(containingClass.ActiveClass(factory),
             "__SELF-TEMP-", "__self");
 
     /// <summary>Synthesize the temporary that holds the object a RECEIVING object-property reference identified:

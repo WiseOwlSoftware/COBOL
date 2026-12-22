@@ -207,10 +207,15 @@ public sealed record OoMethodSymbol
     /// nothing (this method itself when it overrides nothing). It declares the CLR member all of them share.</summary>
     public OoMethodSymbol OverriddenRoot => OverrideOf is { } overridden ? overridden.OverriddenRoot : this;
 
+    /// <summary>Whether the method's CLR member is the runtime's of the standard class BASE: a method of BASE or of its interfaces, one that overrides it, and a method
+    /// of its name and description in a class that does not inherit BASE (<see cref="OoStandardClasses.HasRuntimeMemberShape"/>). The member takes no parameter and
+    /// returns the universal class.</summary>
+    public bool HasRuntimeMember => OverriddenRoot is { Origin: OoSymbolOrigin.Standard } || OoStandardClasses.HasRuntimeMemberShape(OverriddenRoot);
+
     /// <summary>⛔ WHETHER THE METHOD'S CLR MEMBER TAKES THE INVOCATION (<see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>), its last parameter: exactly
     /// when a class can have a second method of the name with another signature, so that the class of the object has a choice to
-    /// make (§2023:9.3.6). It is part of the method ABI, alike at every edition and for every method that shares the member; a method that overrides
-    /// one of the standard class BASE has the runtime's member, which takes none.</summary>
-    public bool TakesInvocation => OverriddenRoot.Origin is not OoSymbolOrigin.Standard && Binding is not null
+    /// make (§2023:9.3.6). It is part of the method ABI, alike at every edition and for every method that shares the member. The runtime's member
+    /// (<see cref="HasRuntimeMember"/>) takes none: every method that conforms to one of the standard class BASE has its signature.</summary>
+    public bool TakesInvocation => !HasRuntimeMember && Binding is not null
         && (ReturningVaries || ParameterKinds.Any(k => k is not WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind));
 }

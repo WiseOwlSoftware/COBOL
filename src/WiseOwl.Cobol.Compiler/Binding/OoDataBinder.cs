@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>What an OO source element's data binder is bound as (<c>Oo/OoDriver.ElementBinder</c>): a CLASS unit's half — the
-/// OBJECT paragraph, the FACTORY paragraph — or an INTERFACE definition. <see cref="OwnerClassName"/> is what
+/// OBJECT paragraph, the FACTORY paragraph — or an INTERFACE definition. <see cref="OwnerClass"/> is what
 /// <c>USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS</c> binds to — §2023:13.18.60.4 GR22e, the class of the object that
 /// invoked the containing method — and is null for an interface, which has no containing class.</summary>
-internal sealed record OoUnitRole(string? OwnerClassName);
+internal sealed record OoUnitRole(OoClassSymbol? OwnerClass);
 
 /// <summary>
 /// The OO half of the data binder (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), step 10 of the
@@ -48,13 +48,13 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// INVOKE BY REFERENCE (a bare object-data argument is assumed BY CONTENT instead, §2023:14.9.23.4 GR6a.2).</summary>
     public bool IsClassUnit => _role is not null;
 
-    /// <summary>The COBOL name of the class this binder's entries are written in — set once by <c>Oo/OoDriver</c>
+    /// <summary>The class this binder's entries are written in — set once by <c>Oo/OoDriver</c>
     /// for the instance and factory halves alike, null for a program/function unit and for an interface. It is what
     /// <c>USAGE OBJECT REFERENCE ACTIVE-CLASS</c> resolves to: §2023:13.18.60.4 GR22e makes the referenced object
     /// "of the same class as the object that was used to invoke the method in which this data description entry
     /// is specified", and §2023:13.18.60.3 SR16 guarantees such a containing class exists wherever the phrase is
     /// legal.</summary>
-    private string? OwnerClassName => _role?.OwnerClassName;
+    private OoClassSymbol? OwnerClass => _role?.OwnerClass;
 
     /// <summary>Every METHOD whose data this binder bound, in bind order — the roster whose procedure divisions
     /// the data-pointer pre-scan walks (a class unit's synthetic program carries no procedure division of its
@@ -202,7 +202,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // the reachable case — a method has no other sections, §2023:13.4.3 SR1 and friends being enforced by
             // OoDefinitionRules). A method PROTOTYPE of an interface definition IS a method definition (§2023:10.6.1
             // NOTE), so its linkage section is admitted — with NO containing class: the interface
-            // binder has no OwnerClassName, and the description is owner-less (ObjectRefDescriptor.ActiveClass).
+            // binder has no OwnerClass, and the description is owner-less (ObjectRefDescriptor.ActiveClass).
             if (!IsClassUnit)
             {
                 Edition.Error(DiagnosticCatalog.ObjectReferenceActiveClassPlacement, $"{entryWhere}: USAGE OBJECT "
@@ -215,7 +215,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             }
             if (BindingMethodScope is not null
                 ? section is not (EntrySection.LocalStorage or EntrySection.Linkage)
-                : OwnerClassName is null)   // object/factory data has a class; an interface has no data outside its prototypes
+                : OwnerClass is null)   // object/factory data has a class; an interface has no data outside its prototypes
             {
                 Edition.Error(DiagnosticCatalog.ObjectReferenceActiveClassPlacement, $"{entryWhere}: USAGE OBJECT "
                     + "REFERENCE ACTIVE-CLASS is written "
@@ -224,9 +224,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                     + "linkage or local-storage section of a method definition (ISO §2023:13.18.60.3 SR16)");
                 return ObjectRefDescriptor.Universal;
             }
-            var active = ObjectRefDescriptor.ActiveClass(OwnerClassName, factory);
-            return active with { Carried = OoClasses?.Names.ClassOf(active)?.IsCarried ?? false,
-                DisplayName = OwnerClassName is null ? null : OoClasses?.Names.DisplayNameOf(OwnerClassName) };
+            return OwnerClass?.ActiveClass(factory) ?? ObjectRefDescriptor.ActiveClass(containing: null, factory);
         }
 
         if (oru.className() is not { } written) return ObjectRefDescriptor.Universal;
