@@ -22,7 +22,7 @@
       *> procedure that completes normally, or no applicable USE procedure is available, the
       *> SORT statement continues": with the USE procedure (G1) and without one (G3), and in
       *> both G2 receives every record.  The same text is 2002 14.8.23.3 GR12 and 14.8.36.3
-      *> GR15, and 2014 14.9.23.3 GR12 and 14.9.36.3 GR15.
+      *> GR14, and 2014 14.9.23.3 GR12 and 14.9.36.3 GR15.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.

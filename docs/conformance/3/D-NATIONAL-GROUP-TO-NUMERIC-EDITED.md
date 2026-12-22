@@ -4,7 +4,7 @@
   PB7721): the group's characters are aligned and space-filled by GR6 a), and no insertion character is stored. For a
   numeric-edited receiver it has none. GR6 d) takes the group "as if the sending operand were an unsigned integer" and aligns
   it "by decimal point", and the only form a value has in a numeric-edited item is the one its PICTURE's editing rules give
-  (§2023:13.18.40.5.4), so a transfer without editing would leave the positions of the insertion, suppression and sign symbols
+  (§2023:13.18.40.5), so a transfer without editing would leave the positions of the insertion, suppression and sign symbols
   with no content the standard names, and an item whose content its own description does not admit. **WiseOwl COBOL performs
   the store as for any other national sender, edited.** (Rejected: storing the unedited digits left-aligned, for which no
   rule gives the alignment; refusing the statement, which no syntax rule forbids.) The edition does not matter: the sentence
