@@ -71,7 +71,7 @@ def frontier_models(rules_doc: dict[str, Any] | None = None) -> frozenset[str]:
 
 
 def family(model: str) -> str:
-    """A model id or alias ('claude-sonnet-5-5', 'sonnet', 'claude-opus-5-5[1m]', 'claude-mythos-5-1') -> 'sonnet' | 'opus' |
+    """A model id or alias ('claude-sonnet-5-5', 'sonnet', 'claude-opus-5-6[1m]', 'claude-mythos-5-1') -> 'sonnet' | 'opus' |
     'haiku' | 'fable' | 'mythos' | ''. Fable and Mythos are priced at their own rate (model_rules.json; kb/Work R69)."""
     m = (model or "").lower()
     return next((f for f in ("opus", "sonnet", "haiku", "fable", "mythos") if f in m), "")

@@ -93,7 +93,7 @@ def main() -> int:
         check("the request names the edition and carries no licence wording",
               "ANSI X3.23-1985" in fake.created[0]["requests"][0]["params"]["messages"][0]["content"][1]["text"]
               and "licen" not in T.prompt_for(1985).lower())
-        check("the request is Opus at medium effort", fake.created[0]["requests"][0]["params"]["model"] == "claude-opus-5-5"
+        check("the request is Opus at medium effort", fake.created[0]["requests"][0]["params"]["model"] == "claude-opus-5-6"
               and fake.created[0]["requests"][0]["params"]["output_config"] == {"effort": "medium"})
 
         print("collect before and after the batch ends")
@@ -197,7 +197,7 @@ def main() -> int:
               "intent's account and adopts the batch", code == 0 and [b["api_account"] for b in st["batches"]] == ["account2"])
         code, out = run(["status", "--edition", "1985", "--state", str(billed), "--api-account", "account2"], fake4, pdf)
         check("--api-account without --api-key-file is refused", code not in (0, None) and "give the key file" in str(code))
-        check("the estimate is pages x the measured tokens at the batch rate", abs(T.estimate_usd(976, "claude-opus-5-5") - 976 * 0.02104) < 0.5)
+        check("the estimate is pages x the measured tokens at the batch rate", abs(T.estimate_usd(976, "claude-opus-5-6") - 976 * 0.02104) < 0.5)
 
         print("adopting a run that already exists")
         old = root / "old"
@@ -371,9 +371,9 @@ def main() -> int:
               and "refusal" not in st["failed"]["p0004"]["error"])
         check("each refused page is recorded with its reason, the model and the batch",
               sorted(st["failed"]) == ["p0001", "p0002", "p0004"] and "refusal" in st["failed"]["p0001"]["error"]
-              and st["failed"]["p0002"]["model"] == "claude-opus-5-5" and st["failed"]["p0001"]["batch"] == "msgbatch_1")
+              and st["failed"]["p0002"]["model"] == "claude-opus-5-6" and st["failed"]["p0001"]["batch"] == "msgbatch_1")
         check("collect reports the refused pages as bad, and status lists them",
-              "p0001" in out and "batch replies refused 3" in out and "1 (claude-opus-5-5: a refusal" in out)
+              "p0001" in out and "batch replies refused 3" in out and "1 (claude-opus-5-6: a refusal" in out)
         check("a refused reply is still counted in the cost", sorted(st["usage"]) == [f"msgbatch_1/p000{n}" for n in (1, 2, 3, 4)])
         code, out = run(["retry", *jb], fake5, pdf4)
         check("retry resubmits the refused pages", fake5.created[-1]["ids"] == ["p0001", "p0002", "p0004"])
