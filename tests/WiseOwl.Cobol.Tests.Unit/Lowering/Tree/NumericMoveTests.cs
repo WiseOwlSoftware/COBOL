@@ -398,9 +398,9 @@ public sealed class NumericMoveTests
         Assert.Equal(5, moves.Count);
         string[] expected =
         [
-            """ME = CobolEdit.Format((Int128)(555555L), 2, "ZZZ9.99-");""",
+            """ME = CobolEdit.Format((Int128)(555555L), 0, "ZZZ9.99-");""",
             """BIG = CobolEdit.Format(CobolNum.DigitMagnitude("777777777777777777777"), 0, "ZZZZZZZZZZZZZZZZZZZZ9");""",
-            """FE = CobolEdit.FormatFloatStore((Int128)(5L), 6, "+9.999E+99", CobolRounding.Truncation);""",
+            """FE = CobolEdit.FormatFloatStore((Int128)(5555L), 0, "+9.999E+99", CobolRounding.Truncation);""",
             "ME = new string('\\uffff', 8);",
             """FE = "XXXXXXXXXX";""",
         ];

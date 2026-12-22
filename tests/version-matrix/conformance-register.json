@@ -4812,13 +4812,6 @@
    "refuter": "—"
   },
   {
-   "key": "DRV-DOC-A.1-169",
-   "arm": "unpopulatable-antecedent",
-   "names": "the set of statements that may reference a non-sort file's storage while a SORT or MERGE may hold it is empty by the standard: §2023:12.4.6.4.4 GR5 requires every non-sort file of the clause to be closed for the whole SORT or MERGE, and a closed file's record area is unavailable (§2023:14.9.6.4 GR7)",
-   "signature": "owner: 2026-10-08",
-   "refuter": "—"
-  },
-  {
    "key": "DRV-DOC-A.1-220",
    "arm": "indistinguishable-consequent",
    "names": "GR-8.5.1.11.3-7",

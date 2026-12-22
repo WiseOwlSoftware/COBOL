@@ -59,11 +59,8 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// <c>MoveEmitter.FigurativeToNumericImageStore</c> then fills. §1985:VI.6.19.4 GR3 puts every figurative constant but ZERO and
     /// SPACE in category alphanumeric, so the 1985 arm below is the same for the figurative as for the ALL literal; a fill
     /// of a character that is no digit sends no number, and the value of a numeric item holding it is the implementor's.
-    /// From 2002 a figurative constant is replicated in an unsigned integer of the receiver's DIGIT count (§2002:14.8.24.3
-    /// GR4b, §2014:14.9.24.3 GR6d.3.b), so into <c>PIC 9(3)V99</c> LOW-VALUE "5" is 55555, stored 555.00; the
-    /// ALL literal's 2002 question is separate. The string is repeated to a length by
-    /// §2023:8.3.3.6.4 GR2 and the digit string it makes is a number by the move's own rule, and the two editions' texts differ in
-    /// both lengths and what the number is:
+    /// The string is repeated to a length by §2023:8.3.3.6.4 GR2 and the digit string it makes is an unsigned INTEGER by the
+    /// move's own rule at every edition; the editions' texts differ in the length:
     /// <list type="bullet">
     /// <item>COBOL-85: the string is repeated "until the size of the resultant string is greater than or equal to the number of
     /// character positions in the associated data item" (§1985:IV.4.2.2.2.3), so a SIGN SEPARATE item counts its sign position
@@ -74,8 +71,9 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// literal "12121" does, and into <c>PIC ZZ9.99</c> the integer 121212 edits as 212.00.</item>
     /// <item>COBOL-2002 on: "the number of digits is the same as the number of digits in the receiving operand ... If the
     /// receiving item is not an integer, the number of digits includes both those to the right and the left of the decimal
-    /// point" (§2023:14.9.25.4 GR6 d 3 b), so the digits span the receiver's digit positions at its scale (for example
-    /// <c>ALL "12"</c> into <c>PIC 9(3)V99</c> holds 121.21).</item>
+    /// point" (§2023:14.9.25.4 GR6 d 3 b). The digits are those of the operand the rule treats "as if it were an unsigned
+    /// integer", aligned by decimal point: <c>ALL "12"</c> into <c>PIC 9(3)V99</c> is the integer 12121 and holds 121.00.
+    /// §2002:G.1 item 2 states the result: ALL "9" into <c>PIC 99V99</c> gives "99.00 and not 99.99".</item>
     /// </list>
     /// A numeric-edited receiver is EDITED in both (§2023:14.9.25.4 GR6), through the numeric arm that edits a numeric sender
     /// - the image of the repeated characters was never an edited value. Up to 18 digit positions fold to a native
@@ -97,17 +95,13 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         if (target.OperandPic is not { } pic || MoveClassifier.FillNumberDigits(source, target) is not { } literal) return null;
         bool level1985 = !DialectBehaviors.IsActive(DialectBehavior.FillNumberSpansReceiverDigits, ctx.Data.DialectLevel);
         bool edited = pic.Category is PicCategory.NumericEdited;
-        // A figurative constant is an unsigned INTEGER at every edition (the 1985 character-position width, the 2002+ digit
-        // count: §2002:14.8.24.3 GR4b, §2014:14.9.24.3 GR6d.3.b), aligned by decimal point; the ALL literal
-        // of 2002+ spreads its digits over the receiver's scale.
-        bool integerSender = level1985 || source is BoundFigurative;
         int width = level1985
             ? edited ? pic.Length : pic.ZonedWidth
+            : pic.IsFloatEdited ? pic.FloatSignificandDigits()
             : edited ? pic.DigitPositions : pic.Digits;
-        // The ONE receiver-scale rule (PicInfo.ReceiverScale): a masked edited receiver's is its mask's, a
-        // LOCALE or numeric receiver's its PIC scale. An integer sender has scale 0.
-        int scale = integerSender ? 0 : pic.ReceiverScale();
-        return (EmitText.RepeatToWidth(literal, Math.Max(width, 1)), scale);
+        // The sender is an unsigned INTEGER at every edition, so its scale is 0 (§1985:VI.6.19.4 GR4b, §2002:14.8.24.3 GR4b,
+        // §2014:14.9.24.3 GR6d.3, §2023:14.9.25.4 GR6d.3); the move aligns it by decimal point.
+        return (EmitText.RepeatToWidth(literal, Math.Max(width, 1)), 0);
     }
 
     /// <summary>True when a MOVE source carries a NUMERIC VALUE for the §2023:14.9.25.4 GR5 editing path into a
@@ -394,7 +388,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
 
     /// <summary>A fixed-point numeric receiver. A digit-only ALL "literal" repeats across the RECEIVER's digit positions (ISO §2023:8.3.3.6.4 GR2 — repetition to the
     /// associated item's size, truncated from the right; §2023:14.9.25.4 GR6d.3.b — a figurative sending operand takes the receiver's digit count, fraction digits
-    /// included), so every digit position holds the pattern: ALL "5" → PIC 9(3) stores 555; → PIC 9V9 stores 5.5 (<see cref="AllLiteralNumber"/>). A float SOURCE lands
+    /// included), so every digit position holds the pattern: ALL "5" → PIC 9(3) stores 555; → PIC 9V9 stores 5.0, the integer 55 aligned by decimal point (<see cref="AllLiteralNumber"/>). A float SOURCE lands
     /// at the receiver scale (MOVE truncates toward zero — §2023:14.6.8.2 GR2/GR4) through the ordinary store; a function whose value is on the exact wide form is
     /// TRANSFERRED at the receiver's scale, unchecked as a MOVE is, so the store keeps the value's own low-order digits (§2023:14.6.8.2 4: "transferred to the receiving
     /// digits with zero fill or truncation on either end as required"); and every carrier stores through the ONE store (<see cref="NumericRenderer.StoreNode"/>), narrowed

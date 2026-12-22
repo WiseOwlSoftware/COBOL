@@ -757,12 +757,12 @@ public enum DialectBehavior
     /// <summary>ISO/IEC 1989:2002 §2002:14.8.24.3 GR4b — the NUMBER a fill whose characters are digits sends to a numeric or
     /// numeric-edited receiver of a MOVE (a digit-only <c>ALL "literal"</c>, or a HIGH-VALUE or LOW-VALUE a PROGRAM COLLATING
     /// SEQUENCE makes a digit). From 2002 "the number of digits is the same as the number of digits in the receiving operand",
-    /// both sides of the decimal point counted for a noninteger receiver, so <c>ALL "12"</c> into <c>PIC 9(3)V99</c> holds 121.21
-    /// (a figurative constant is an unsigned integer of that many digits). COBOL-85
+    /// both sides of the decimal point counted for a noninteger receiver, so <c>ALL "12"</c> into <c>PIC ZZ9.99</c> is the integer
+    /// 12121 and edits as 121.00. COBOL-85
     /// repeats the string "until the size of the resultant string is greater than or equal to the number of character positions
     /// in the associated data item" (§1985:IV.4.2.2.2.3), a SIGN SEPARATE position and every position of an edited picture
     /// included, and moves it "as if the sending operand were described as an unsigned numeric integer" (§1985:VI.6.19.4 GR4b),
-    /// so the same MOVE holds 121.00 (VCR row 7.138). Both editions are QUOTED. Whether a fill sends a number at
+    /// so the same MOVE is the integer 121212 and edits as 212.00 (VCR row 7.138). Both editions are QUOTED. Whether a fill sends a number at
     /// all is the bind-time <c>MoveKind.FillNumber</c>; the consumer of this row is <c>ElementaryMoveConverter.AllLiteralNumber</c>,
     /// which renders that number.</summary>
     FillNumberSpansReceiverDigits = 82,
@@ -1252,8 +1252,8 @@ public static class DialectBehaviors
         new(DialectBehavior.FillNumberSpansReceiverDigits, "fill-number-spans-receiver-digits", 2002,
             "7.138", "§2002:14.8.24.3 GR4b", "§1985:IV.4.2.2.2.3",
             "the number a digit fill (a digit-only ALL literal, or a figurative constant whose character is a digit) sends to a "
-            + "numeric or numeric-edited MOVE receiver has the receiver's digit count, at its scale for an ALL literal, only from "
-            + "COBOL-2002; COBOL-85 repeats the string to the receiver's character positions and moves it as an unsigned integer"),
+            + "numeric or numeric-edited MOVE receiver has the receiver's digit count only from COBOL-2002; COBOL-85 repeats the "
+            + "string to the receiver's character positions; both move it as an unsigned integer"),
         new(DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer, "merge-terminates-on-unhandled-nonfatal-transfer", 2002,
             "7.139", "§2002:14.8.23.3 GR12b", "§1985:XI.4.1.4 GR11",
             "a MERGE whose implicit GIVING WRITE (or USING OPEN) fails with a nonfatal status and no applicable USE procedure "
