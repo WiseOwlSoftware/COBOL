@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.9-p2",
+ "rule-digest": "85b259f6a785",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#OoClassTable; src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#OverrideResolver.ResolveOverrides",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_9-p2-legal; conformance:cases/9.3@2002-Objects/2002-GR-9_3_9-p2; conformance:cases/9.3@2002-Objects/2002-GR-9_3_8-p1",
+ "notes": "§2002:9.3.9 p2. At --std 2002: 2002-GR-9_3_9-p2-legal passes (A=1, B=2: CLS-B's factory has its own copy of CLS-A's factory data, three INCR calls split 1 and 2); the refusal case 2002-GR-9_3_9-p2 (refuse-at 2002) is refused COBOL1639 for the inherited BASE-ITEM named in the subclass (names not visible); the override case 2002-GR-9_3_8-p1 shows a method defined in place of an inherited one. Instance data own copy and initialization: my draft drafts/w1s07/2002-GR-9.3.9-p2-instance-data.cob (+ .out) runs at 2002 and matches (S1=7 S2=5 P1=5 T1=6); it is not yet a suite case."
+}

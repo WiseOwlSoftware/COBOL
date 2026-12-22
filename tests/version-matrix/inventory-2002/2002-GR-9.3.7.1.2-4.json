@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1.2-4",
+ "rule-digest": "d7ad48f12ca8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.MethodConformanceMismatches; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateImplements",
+ "test-ref": "conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-returning-absent-in-impl; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-returning-extra-in-impl; conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-4",
+ "notes": "§2002:9.3.7.1.2 GR4: presence or absence of RETURNING is the same in the corresponding methods. Both refusal cases (sidecars refuse-at include 2002) are refused at 2002 with COBOL0841 'RETURNING presence differs ... (ISO §2002:9.3.7.1.2 GR4)', one for each direction; control 2002-GR-9_3_7_1_2-4 (RETURNING on both sides, returns 42) passes."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-12.2-p1",
+ "rule-digest": "cef20eff9fe3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#configurationSection; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder",
+ "test-ref": "conformance:cases/12@2002-Environment-division/2002-GR-12_2-p1",
+ "notes": "§2002:12.2 p1 (checked): the configuration section divides into SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES (class-names relating to sets of characters) and REPOSITORY (which makes named intrinsic function names reserved words). Case ran at --std 2002: MATCH (ABC / HEX). It reaches the rule: UPPER-CASE without FUNCTION is legal only through REPOSITORY (control with the REPOSITORY lines removed is refused COBOL1543, ctl-norepo.cob), and the HEXDIG class test needs the SPECIAL-NAMES CLASS clause. Descriptive overview; its obligations are carried by the paragraph clauses, which the case exercises for two paragraphs."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1.2-7",
+ "rule-digest": "63ad963e8598",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceConformanceDifference; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.MethodConformanceMismatches",
+ "test-ref": "conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-7; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-strong-type-other-name; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-strong-type-returning-other; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-strong-type-vs-plain-group",
+ "notes": "§2002:9.3.7.1.2 GR7: a strongly-typed group on either side requires the same type on both. Run at --std 2002 (with TREC.cpy staged): the cited case passes (ABC 17 / 42, same type T-REC); the three refusal cases (refuse-at includes 2002) are refused COBOL0841 for different strong types on a formal, on RETURNING, and strong type against a plain group. Code reads the strong-type identity in the single pair-mode comparison used for formals and non-object returning items."
+}

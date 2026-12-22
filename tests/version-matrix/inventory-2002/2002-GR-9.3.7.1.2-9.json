@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1.2-9",
+ "rule-digest": "7d0d674852c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.RaisingMismatches; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ClassRaisingCovered; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceRaisingCovered",
+ "test-ref": "conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-9; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb972-raising-exception-name-differs; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb972-raising-class-not-in-interface; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb972-raising-interface-not-inherited",
+ "notes": "§2002:9.3.7.1.2 GR9 a)/b)/c): every RAISING element of interface-1 needs a covering element in interface-2. At --std 2002 the three pb972 refusal cases (refuse-at includes 2002) are refused COBOL0841 citing GR9a, GR9b, GR9c respectively; the cited case (same RAISING class on prototype and factory implementation) passes (START/HELLO FROM GREET/END). Code covers the three arms with the direction the 2002 text gives (interface-1 may raise less)."
+}

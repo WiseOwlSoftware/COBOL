@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-FMT-12.2.4.1",
+ "rule-digest": "8dc89ccaae1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#sourceComputerParagraph; src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#DeclaresMode; src/WiseOwl.Cobol.Frontend/Cst/ParagraphPeriods.cs#ParagraphPeriods",
+ "test-ref": "conformance:cases/12.2.4@2002-SOURCE-COMPUTER-PARAGRAPH/2002-FMT-12_2_4_1",
+ "notes": "§2002:12.2.4.1 format `SOURCE-COMPUTER. [computer-name-1] [WITH DEBUGGING MODE] .`: the DEBUGGING MODE clause is its own bracket, independent of computer-name-1. Case (name-less WITH DEBUGGING MODE plus a D debugging line) ran at --std 2002: MATCH; the D line is compiled (DEBUG LINE shown) with only the obsolete warning COBOL0903. The earlier read's defect (name-less DEBUGGING MODE refused COBOL1971) does not reproduce on the pinned build: the grammar rule is now `(computerName debuggingModeClause? | debuggingModeClause)`. Named plus WITH DEBUGGING MODE is also accepted (sc-nodbg-name-dbg.cob)."
+}

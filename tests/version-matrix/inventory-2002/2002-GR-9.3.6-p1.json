@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.6-p1",
+ "rule-digest": "08e563a8a068",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#PrototypeUnitRules.ScreenBody",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/l1c22-method-prototype-statement; conformance:cases/9.3@2002-Objects/2002-GR-9_3_6-p1",
+ "notes": "§2002:9.3.6 p1: method prototypes (method definitions in an interface definition) specify no procedural code. Refusal: l1c22-method-prototype-statement (diagnostics sidecar refuse-at includes 2002) is refused at 2002 with COBOL2272 citing §2002:10.5.2 SR5 f; my own probe (drafts/w1s06/2002-GR-9.3.6-p1-refuse.cob, DISPLAY in a prototype) is refused, its control without it compiles and runs. Positive: 2002-GR-9_3_6-p1 (header-only prototype, implemented by a class) passes at 2002. Code: PrototypeUnitRules.ScreenBody screens the prototype body."
+}

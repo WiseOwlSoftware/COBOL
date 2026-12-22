@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.13-p2",
+ "rule-digest": "fa7862c36e52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_13-p2",
+ "notes": "§2002:9.3.13 p2 (cite checked). Case passes at 2002: ElemHolder EXPANDS Holder USING Elem is used as an OBJECT REFERENCE type, SET to NULL and compared, displaying EXPANDED. The expansion is treated as an ordinary interface-name; the compiler binds it as one."
+}

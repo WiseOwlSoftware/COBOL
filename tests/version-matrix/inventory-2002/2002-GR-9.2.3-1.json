@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.2.3-1",
+ "rule-digest": "f284805619e5",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportCrtStatusClause",
+ "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
+ "notes": "Screen facility not claimed: §2002:B.3 item 1 makes the screen section, CURSOR/CRT STATUS and screen ACCEPT/DISPLAY processor-dependent and §2002:3.1.5 lets an implementation decline them; the pinned build refuses every screen construct at --std 2002 with COBOL1560. Row is CRT status 0000 on normal termination of ACCEPT screen. The citing case 2002-GR-9_2_3-1 is accept 2002 but is refused COBOL1560 (CRT STATUS clause, SCREEN SECTION) at 2002."
+}

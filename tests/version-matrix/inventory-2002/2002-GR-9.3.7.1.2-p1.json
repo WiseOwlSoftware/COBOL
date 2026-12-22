@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-9.3.7.1.2-p1",
+ "rule-digest": "31f1ee999547",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceConformsTo; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.MethodConformanceMismatches; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateImplements",
+ "test-ref": "conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-p1; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/l1c05-oo-returning-absent-in-impl; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb1051-implements-by-reference-vs-prototype-by-value",
+ "notes": "§2002:9.3.7.1.2 p1: the same interface conforms to itself; different interfaces conform iff all of conditions 1-10 hold. The cited case prints SAME INTERFACE CONFORMS at --std 2002; the refusal cases (refuse-at includes 2002) are refused COBOL0841 for GR4 (RETURNING presence) and GR1 (BY REFERENCE vs BY VALUE), showing a failed condition refuses. Code: InterfaceConformsTo returns true for the identical interface and otherwise requires every prototype to have a method with no MethodConformanceMismatches."
+}
