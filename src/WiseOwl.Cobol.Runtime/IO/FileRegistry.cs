@@ -743,6 +743,10 @@ public sealed class FileRegistry
     /// <summary>The length of the most recently read record (ISO §2023:13.18.43.4 GR15).</summary>
     public int LastReadLength(string name) => _files.TryGetValue(name, out var c) ? c.Area.LastReadLength : 0;
 
+    /// <summary>The number of bytes in the record that the most recent successful READ read, before any truncation
+    /// (<see cref="RecordArea.RecordReadLength"/>); 0 for an unknown name.</summary>
+    internal int RecordReadLength(string name) => _files.TryGetValue(name, out var c) ? c.Area.RecordReadLength : 0;
+
     /// <summary>The record the most recent successful READ made available, at its own length
     /// (<see cref="RecordArea.CurrentRecord"/>); "" for an unknown name.</summary>
     public string CurrentRecord(string name) => _files.TryGetValue(name, out var c) ? c.Area.CurrentRecord : "";

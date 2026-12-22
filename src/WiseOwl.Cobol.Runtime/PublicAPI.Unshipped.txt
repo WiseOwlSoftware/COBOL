@@ -1907,6 +1907,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenInput(string! name, string! assign
 static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenOutput(string! name, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenShared(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, bool hasSharingOverride, WiseOwl.Cobol.Runtime.IO.FileSharing sharingOverride, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenTape(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.RecordReadLength(string! name) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Register(string! cobolName, string! assignTarget, int recordWidth, bool lineSequential, bool optional, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023, int recordMax = 0, bool printFile = false) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRecordFormat(string! name, WiseOwl.Cobol.Runtime.IO.RecordFormat! format) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRecordSelector(string! name, System.Func<string!, int>! selector) -> void

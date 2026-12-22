@@ -1,0 +1,65 @@
+*>--- conformance-case
+*> id: pb8111_using_line_longer_than_sort_record
+*> rules: [GR-14.9.40.4-12, GR-14.9.30.4-15]
+*> accept: {from: 2023}
+*> source-format: free
+*> portable: unverified
+*>---
+*> docs/conformance D-SMA. A line longer than the maximum size is truncated by the READ (§2023:14.9.30.4 GR15: "If the number of
+*> bytes in the record that is read is greater than the maximum size"), and its size is the size SORT tests against the
+*> largest record of the sort file (§2023:14.9.40.4 GR12 b)): L raises, M (every line fits) sorts.
+>>TURN EC-SORT-MERGE-RELEASE CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB8111L.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT W1 ASSIGN TO "line8111a.txt" ORGANIZATION LINE SEQUENTIAL.
+    SELECT I1 ASSIGN TO "line8111a.txt" ORGANIZATION LINE SEQUENTIAL.
+    SELECT W2 ASSIGN TO "line8111b.txt" ORGANIZATION LINE SEQUENTIAL.
+    SELECT I2 ASSIGN TO "line8111b.txt" ORGANIZATION LINE SEQUENTIAL.
+    SELECT SF ASSIGN TO "line8111.tmp".
+DATA DIVISION.
+FILE SECTION.
+FD W1.
+01 W1-REC PIC X(9).
+FD I1.
+01 I1-REC PIC X(6).
+FD W2.
+01 W2-REC PIC X(9).
+FD I2.
+01 I2-REC PIC X(6).
+SD SF.
+01 SF-REC.
+   05 SF-K PIC XX.
+   05 SF-D PIC X(4).
+WORKING-STORAGE SECTION.
+01 E PIC 9.
+PROCEDURE DIVISION.
+DECLARATIVES.
+H SECTION.
+    USE AFTER EXCEPTION CONDITION EC-SORT-MERGE-RELEASE.
+H-P.
+    DISPLAY "RELEASE-EC".
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN SECTION.
+MAIN-P.
+    OPEN OUTPUT W1 W2.
+    MOVE "LLLLLLxyz" TO W1-REC. WRITE W1-REC.
+    MOVE "MMMMMM" TO W2-REC. WRITE W2-REC.
+    MOVE "AAA" TO W2-REC. WRITE W2-REC.
+    CLOSE W1 W2.
+    DISPLAY "L". MOVE 0 TO E.
+    SORT SF ASCENDING KEY SF-K USING I1 OUTPUT PROCEDURE OF1.
+    DISPLAY "M". MOVE 0 TO E.
+    SORT SF ASCENDING KEY SF-K USING I2 OUTPUT PROCEDURE OF1.
+    DISPLAY "END".
+    STOP RUN.
+OF1 SECTION.
+OF1-P.
+    PERFORM UNTIL E = 1
+        RETURN SF AT END MOVE 1 TO E
+            NOT AT END DISPLAY "SF " SF-REC "."
+        END-RETURN
+    END-PERFORM.
