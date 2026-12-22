@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.38.5-p2",
  "rule-digest": "ae9c4430ff3d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Table10Rows; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence",
- "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p2; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p2-legal",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Table10Rows; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#MarkFloating",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p2; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p2-legal; conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point",
  "notes": "§2002:13.16.38.5 p2: an 'x' means the column symbol 'may precede (but not necessarily immediately) in character-string-1 the symbol(s) at the left of the row', so a blank cell is a prohibition. I compared the 2002 Table 11 transcription with PictureComposition.Table10Rows, all 24 rows, cell by cell, and found them identical. Precedence walks the set of roles already seen against each row, which is the 'not necessarily immediately' reading. The case p2 (PIC 9Z9; row Z*L, column 9 blank) is refused at --std 2002 with COBOL1935 (sidecar refuse-at 2002), and p2-legal (ZZ,ZZ9.99-, +ZZ9, $$$9.99) MATCHES at 2002."
 }

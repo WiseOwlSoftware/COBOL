@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-13.18.40.6-p6",
  "rule-digest": "c00f59532bc5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#MarkFloating; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#DecimalPointPosition",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point; conformance:cases/13.18.40-PICTURE/pb7860_extended_floating_across_implied_point",
+ "editions": "85,2002,2014,2023",
+ "notes": "Precedence takes the left or the right row from the one decimal point position (DecimalPointPosition), for P, the floating currency symbol, Z and *, and the floating signs. The symbols on both sides of 'V' are one floating string, each taking the row of its own side ($$V$, $V$, --V-, ++V+; kb/Work PB7860).",
  "restricts": "no",
  "identified-as": "other"
 }

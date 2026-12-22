@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.5-p6",
+ "rule-digest": "1790ab3c3e28",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#MarkFloating; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point",
+ "notes": "§2014:13.18.40.5 p6. The two rows of a floating symbol are taken from its side of the decimal point position, 'V' included: $$V$ (kb/Work PB7860)."
+}

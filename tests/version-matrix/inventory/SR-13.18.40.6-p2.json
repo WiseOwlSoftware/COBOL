@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-13.18.40.6-p2",
  "rule-digest": "9338264e5008",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#MarkFloating; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Table10Rows",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point; conformance:cases/13.18.40-PICTURE/pb7860_extended_floating_across_implied_point; conformance:cases/13.18.40-PICTURE/pb7860-picture-floating-then-digit-after-point",
+ "editions": "85,2002,2014,2023",
+ "notes": "Table 10 is Table10Rows, compared with the transcription cell by cell (unit PictureTable10DriftTests); Precedence asks a symbol's row about every role before it. The 'x' of V before a floating symbol right of the point is held by $$V$; a blank cell refuses ($$V$9: a floating symbol right of the point before a 9, COBOL1935). The symbols on both sides of 'V' are one floating string, each taking the row of its own side ($$V$, $V$, --V-, ++V+; kb/Work PB7860).",
  "restricts": "yes",
  "restricts-by": "an 'x' at an intersection indicates that",
  "identified-as": "syntax-rule"
