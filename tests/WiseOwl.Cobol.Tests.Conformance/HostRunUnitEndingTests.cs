@@ -50,7 +50,7 @@ public sealed class HostRunUnitEndingTests
         ENVIRONMENT DIVISION.
         INPUT-OUTPUT SECTION.
         FILE-CONTROL.
-            SELECT F ASSIGN TO "r48out.dat" ORGANIZATION IS LINE SEQUENTIAL.
+            SELECT F ASSIGN TO "r48out.dat" ORGANIZATION IS SEQUENTIAL.
         DATA DIVISION.
         FILE SECTION.
         FD F.
@@ -123,15 +123,19 @@ public sealed class HostRunUnitEndingTests
         }
         """;
 
-    [Fact]
-    public void StopRunAndFatalCondition_EndTheRunUnitOnly_AndReachTheHostAsOneDocumentedException()
+    /// <summary>COBOL-2002 leaves the same relationship to the implementor (§2002:14.5.1: a run unit may hold non-COBOL modules), and the determination is
+    /// one for both editions (docs/CONFORMANCE.md 2002-DOC-B.1-134): the endings below are §2002:14.5.10 and §2002:14.5.11.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2023)]
+    public void StopRunAndFatalCondition_EndTheRunUnitOnly_AndReachTheHostAsOneDocumentedException(int edition)
     {
         string dir = ScratchDirectory.Create("r48host");
         try
         {
-            NonCobolElement.CompileCobol(dir, "R48CNT", Counter);
-            NonCobolElement.CompileCobol(dir, "R48STP", Stopper);
-            NonCobolElement.CompileCobol(dir, "R48FTL", Fatal);
+            NonCobolElement.CompileCobol(dir, "R48CNT", Counter, edition);
+            NonCobolElement.CompileCobol(dir, "R48STP", Stopper, edition);
+            NonCobolElement.CompileCobol(dir, "R48FTL", Fatal, edition);
             NonCobolElement.CompileCSharp(dir, "R48HOST", Host, "R48CNT", "R48CNT", "R48STP", "R48FTL");
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R48HOST.dll"), dir);
             Assert.Equal(

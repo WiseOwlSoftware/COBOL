@@ -26,9 +26,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class CurrentDateOffsetPinTests
 {
-    /// <summary>Compile at 2023-strict and run with the run unit's clock pinned to <paramref name="clock"/>
+    /// <summary>Compile at <paramref name="edition"/>-strict and run with the run unit's clock pinned to <paramref name="clock"/>
     /// (<c>SystemClock.PinVariable</c> — the cross-process seam the temporal goldens use).</summary>
-    private static void AssertCurrentDateUnderClock(string programId, string clock, string expected)
+    private static void AssertCurrentDateUnderClock(string programId, string clock, string expected, int edition = 2023)
     {
         string dir = ScratchDirectory.Create("cd21");
         try
@@ -40,14 +40,14 @@ public sealed class CurrentDateOffsetPinTests
                 PROGRAM-ID. {programId}.
                 DATA DIVISION.
                 WORKING-STORAGE SECTION.
-                01 CD PIC X(21).
+                01 WS-CD PIC X(21).
                 PROCEDURE DIVISION.
                 MAIN.
-                    MOVE FUNCTION CURRENT-DATE TO CD
-                    DISPLAY CD
+                    MOVE FUNCTION CURRENT-DATE TO WS-CD
+                    DISPLAY WS-CD
                     STOP RUN.
                 """);
-            var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), dll, SourceFormat: TestSourceFormat.Inline));
+            var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline));
             Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
 
             var (ok, stdout, detail) = CutRunner.Run(dll, dir, null,
@@ -103,6 +103,17 @@ public sealed class CurrentDateOffsetPinTests
         // The '–' side of the same determination (r1: "00 through 12"). No host zone reaches -14:00, but the
         // pin does — so the departure is symmetric and the documentation must name both signs.
         AssertCurrentDateUnderClock("DDCDM14", "2026-08-31T10:20:30.45-14:00", "2026083110203045-1400");
+
+    /// <summary>The determination at COBOL-2002: §2002:15.16.2 RV1 prints the same positions and ranges ("two numeric digits are returned in the range
+    /// 00 through 13" under '+', "00 through 12" under '–'), so at ±14:00 positions 18-19 carry the true 14, and an offset
+    /// inside the ranges is rendered as the table states.</summary>
+    [Theory]
+    [InlineData("DDCDP142", "2002-08-31T10:20:30.45+14:00", "2002083110203045+1400")]
+    [InlineData("DDCDM142", "2002-08-31T10:20:30.45-14:00", "2002083110203045-1400")]
+    [InlineData("DDCDP132", "2002-08-31T10:20:30.45+13:00", "2002083110203045+1300")]
+    [InlineData("DDCDM932", "2002-08-31T10:20:30.45-09:30", "2002083110203045-0930")]
+    public void CurrentDateAt2002_ReportsTheTrueOffset(string programId, string clock, string expected) =>
+        AssertCurrentDateUnderClock(programId, clock, expected, edition: 2002);
 
     [Fact]
     public void CurrentDate_InRangeOffsets_ConformOutright_PinnedToSpec()
