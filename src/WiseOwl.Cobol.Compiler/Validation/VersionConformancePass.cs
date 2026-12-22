@@ -120,8 +120,9 @@ internal sealed class VersionConformancePass
         // ── BOUND-tree arm: the genuinely-SEMANTIC gates (MOVE figurative-category; the file-org / USAGE /
         //    pointer-category conditioned STATEMENT gates) + the DATA-attribute gates (Step 14g — every
         //    source-declared DataItem's resolved USAGE / PICTURE category), which need a resolved bound fact. ──
-        // The RELEASE / RETURN range crosses a CALL at COBOL-85 only (§1985:XI.4.4.4 GR7, GR10), so only there is the group's call graph read.
-        pass._procedureRanges = new ProcedureRangeRules(edition, sink, edition.Year < 2002 ? group.Units : null);
+        pass._procedureRanges = new ProcedureRangeRules(edition, sink, group.Units,
+            group.Units.Select(u => u.Bound)
+                .Concat(group.Classes.Concat(group.SkeletonClasses).SelectMany(c => new[] { c.Bound, c.FactoryBound }).OfType<BoundProgram>()));
         foreach (var unit in group.Units)
         {
             pass.WalkProgram(unit.Bound);
@@ -203,6 +204,8 @@ internal sealed class VersionConformancePass
             _procedureRanges.GateReleaseReturnRange(prog);
             _procedureRanges.GateBeforeReportingPerformRange(prog);
         }
+        else
+            _procedureRanges.GateReleaseOfMergeFile(prog);
     }
 
     /// <summary>⛔ EVERY BOUND-ARM GATE REPORTS AT ITS STATEMENT: the walk positions the sink's cursor at

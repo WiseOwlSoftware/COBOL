@@ -153,7 +153,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         if (host.UnitIsFunction)
             using (Edition.At(section))
                 Edition.Error(DiagnosticCatalog.CommunicationEntryRule, "a function definition contains a communication section; "
-                    + "ISO/IEC 1989:2002 Annex A: \"The communication facility may be used only in a program definition.\"");
+                    + "ISO/IEC 1989:2002 Annex A: \"The communications facility may be used only in a program definition.\"");
         foreach (var entry in section.communicationDescriptionEntry())
             using (Edition.At(entry))
                 BindEntry(entry, rootNames);

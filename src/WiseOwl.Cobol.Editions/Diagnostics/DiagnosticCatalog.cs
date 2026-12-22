@@ -3789,6 +3789,20 @@ public static class DiagnosticCatalog
         + "the range of an output procedure associated with a SORT or MERGE statement for file-name-1.\" (§1985:XI.4.3.3 SR3)",
         "§1985:XI.4.2.3 SR2; §1985:XI.4.3.3 SR3");
 
+    /// <summary>COBOL7681 — from COBOL 2002, a RELEASE statement whose record belongs to a merge file: a sort-merge file that a MERGE
+    /// statement and no SORT statement of the compilation group names. §2023:9.1.20 p2 (§2002:9.1.17 p2, §2014:9.1.17 p2): "The only
+    /// statements that may reference a merge file are the RETURN and MERGE statements." A RELEASE references the file of its record
+    /// (§2023:9.1.19 p2 lists it among the statements that may reference a sort file). A file a SORT statement also names is a sort
+    /// file too, and there the run-time EC-FLOW-RELEASE decides. Asked once the group is bound
+    /// (<c>ProcedureRangeRules.GateReleaseOfMergeFile</c>); COBOL-85 refuses the same statement by its range rule, COBOL7081.</summary>
+    public static readonly DiagnosticDescriptor ReleaseOfMergeFile = new(
+        "COBOL7681", "release-of-merge-file", DiagnosticSeverity.Error,
+        "A RELEASE statement names a record of a merge file: a sort-merge file that a MERGE statement names and no SORT statement names. "
+        + "\"The only statements that may reference a merge file are the RETURN and MERGE statements.\" (ISO §2023:9.1.20) RELEASE "
+        + "transfers records to a SORT statement; a MERGE statement takes its records from the files of its USING phrase.",
+        "ISO §2023:9.1.20",
+        No1985Rule: "§1985:XI.4.2.3 SR2 places a RELEASE within the range of a SORT statement's input procedure, which COBOL7081 reports");
+
     /// <summary>COBOL7486 — at COBOL-85 an IF statement that has the END-IF phrase also has the NEXT SENTENCE phrase.
     /// §1985:VI.6.16.3 SR3: "If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified." The rule is
     /// 1985's alone (2002, 2014 and 2023 print none), asked by <c>VersionConformancePass.VisitIfStatement</c>.</summary>
