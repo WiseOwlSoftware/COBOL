@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.12-p3",
+ "rule-digest": "be4e5867bfd6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_12-p3",
+ "notes": "§2014:9.3.12 p3. Witness: two expansions C1 and C2 each count in their own factory data (prints 2 then 1); a shared factory object would print 3. Arms: new class from EXPANDS (the case compiles and invokes both); own factory object, separate (same case)."
+}

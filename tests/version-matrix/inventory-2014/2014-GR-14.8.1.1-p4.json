@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.8.1.1-p4",
+ "rule-digest": "316007643044",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/ActivationDescriptions.cs#ActivationDescriptions; src/WiseOwl.Cobol.Lowering/DataDivision/GroupImageCodec.cs#GroupImageCodec",
+ "test-ref": "conformance:cases/14.8.2.2-Group-items/pb965_odo_group_argument_length",
+ "notes": "§2014:14.8.1.1 p4. R=[abcdefg] (maximum by reference) and C=/M=[abcd   ] (current length by content) change if either were broken. Arms: ODO argument by reference; ODO argument by content at CALL and INVOKE; ODO formal parameter by reference: probe only (maximum 7 refused against X(6), accepted against X(7))."
+}

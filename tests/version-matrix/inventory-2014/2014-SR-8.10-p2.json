@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-p2",
+ "rule-digest": "4de7c2f379de",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-p2-2; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2exi04_exit_raising_each_format",
+ "notes": "§2014:8.10 p2. Reserving exception-names everywhere would refuse p2-2, whose data items are named like them; losing a context would drop its CAUGHT and AFTER lines. Arms: RAISE, USE EXCEPTION, TURN, RAISING in GOBACK, user-defined word elsewhere: 2002-SR-8_10-p2-2; RAISING in EXIT PROGRAM, FUNCTION and METHOD: g2exi04."
+}

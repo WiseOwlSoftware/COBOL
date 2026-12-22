@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.13-p1",
+ "rule-digest": "92956ce2a6ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryCodec.cs#RepositoryCodec; src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryReader.cs#RepositoryReader",
+ "test-ref": "conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_prototype_group_split_across_units; conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2104_import_interface_and_property; conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_function_word_in_repository; conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb2103_structure_compared_by_definition",
+ "notes": "§2014:8.13. A lost item would change the output of the split, import or structure cases. Arms: externalized name and unit type: pb2104 import (AS names) and the split case; parameter descriptions: pb2103 split and structure cases; returning item: pb2103 function word; methods and object properties: pb2104 import lines 01 and 03; passing manner, OPTIONAL, RAISING, type-name, DECIMAL-POINT IS COMMA, currency symbols, locale: probe only (each change is flagged COBOL5969 against the previous build); entry convention: only COBOL exists (no observable difference)."
+}

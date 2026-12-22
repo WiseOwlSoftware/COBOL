@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.63",
+ "rule-digest": "004751189029",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#SIGNED; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#dynamicLengthStructureClause",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure; conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2-usage-every-2002-form; conformance:cases/8.3.2-COBOL-words/pb655_context_sensitive_user_words",
+ "notes": "§2014:8.10. Not recognizing SIGNED would refuse the cases; reserving it everywhere would refuse pb655. Arms: DYNAMIC LENGTH STRUCTURE clause: pb829 (SIGNED SHORT PREFIXED line); USAGE clause: g2-usage-every-2002-form; user-defined word elsewhere: pb655."
+}
