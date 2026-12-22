@@ -21563,7 +21563,7 @@
     },
     {
      "unit": "T22.44",
-     "digest": "d1b4d122f5bd",
+     "digest": "a75e508de3eb",
      "order": 0,
      "disposition": "RV",
      "why": "The summary row of a function, a row of the value it returns, as in 2002."
@@ -25894,7 +25894,7 @@
     },
     {
      "unit": "10",
-     "digest": "c1dbedd79b1d",
+     "digest": "a6e0b6c6ee64",
      "order": 0,
      "disposition": "DOC",
      "why": "A processor-dependent element: the implementor documents whether it is supported."

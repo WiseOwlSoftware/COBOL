@@ -8,7 +8,7 @@
   | 2023 | every such resultant of a statement with a SIZE ERROR phrase (GR4) | the item takes zero; no-phrase rule 5 sets EC-SIZE-TRUNCATION only while rounding is PROHIBITED |
 
   Where the condition exists the resultant is unchanged, and with no phrase and no EC-SIZE checking the unchecked store is that of
-  DOC-A.1-70. At 2023 a NOT ON SIZE ERROR phrase alone is a SIZE ERROR phrase for this test: the condition exists, the phrase is
+  A.1 item 70 (§7). At 2023 a NOT ON SIZE ERROR phrase alone is a SIZE ERROR phrase for this test: the condition exists, the phrase is
   not executed, and no exception condition is set. The text leaves two points to the reading: (1) **a fixed-point resultant is never concerned.** `COMPUTE X =
   0.001` into `PIC 9V9` is 0.0 by the TRUNCATION the statement implies, and the test is made "after radix point alignment and any
   applicable rounding", so the value tested is already the zero the item holds; the other reading would make every such statement a size error.
