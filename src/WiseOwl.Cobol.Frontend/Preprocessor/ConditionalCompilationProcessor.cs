@@ -216,7 +216,7 @@ public static partial class ConditionalCompilationProcessor
                 resolveName: w => _defines.TryGetValue(w.GetText(), out var v) ? v : null,
                 isRefusedName: _refusedDefines.Contains,
                 diag: _diag,
-                vocab: new CtOperandVocabulary("previously defined numeric compilation variables", "ISO §2023:7.3.6.2 SR1b"),
+                vocab: new CtOperandVocabulary("previously defined numeric compilation variables", "ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b") + ""),
                 decimalPointIsComma: false);
             _copy = copy;
             _trace = copy?.Trace ?? TextStageTrace.None;
@@ -1336,7 +1336,7 @@ public static partial class ConditionalCompilationProcessor
                 + (word == "IMP" ? " SR9" : " SR6") + ")");
 
         public void Malformed(string where, string text) => Emit(Editions.Diagnostics.DiagnosticCatalog.DirectiveExpressionViolation.Code,
-            $"{where}: malformed compile-time expression '{text}' (ISO §2023:7.3.6 / §2023:7.3.7 / §2023:7.3.8)");
+            $"{where}: malformed compile-time expression '{text}' (ISO " + edition.CiteFrom2002("§2002:7.2.5", "§2023:7.3.6", y2014: "§2014:7.3.5") + $" / " + edition.CiteFrom2002("§2002:7.2.6", "§2023:7.3.7", y2014: "§2014:7.3.6") + $" / " + edition.CiteFrom2002("§2002:7.2.7", "§2023:7.3.8", y2014: "§2014:7.3.7") + $")");
 
         /// <summary>Report the warning a frontend-inline FLAG option (b / c) draws at <paramref name="at"/>: the ONE
         /// <see cref="FlagOptions.Warning"/>, the compiler's <c>FlagConformancePass</c> reports for the bound options too.</summary>

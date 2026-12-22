@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
@@ -75,11 +76,12 @@ internal static class VariableLengthCompatibility
     /// subordinate item". An item that IS itself a dynamic-capacity table is neither shape (its elements have a
     /// fixed length), and an occurs-depending group is not a variable-length group — the standard names that
     /// shape separately wherever it means it.</para></summary>
-    public static string? DynamicLengthOrVariableLengthGroup(DataItem item) =>
-        item.IsDynamicLength && !item.IsGroup ? "a dynamic-length elementary item (ISO §2023:8.5.1.10)"
+    public static string? DynamicLengthOrVariableLengthGroup(DataItem item, EditionInfo edition) =>
+        item.IsDynamicLength && !item.IsGroup
+            ? "a dynamic-length elementary item (" + edition.CiteRuleFrom2014("§2014:8.5.1.7", "§2023:8.5.1.10") + ")"
         : IsVariableLength(item)
-            ? "a variable-length group (ISO §2023:8.5.1.12.1 — a dynamic-length elementary item or a dynamic-capacity "
-              + "table is subordinate to it)"
+            ? "a variable-length group (" + edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")
+              + " — a dynamic-length elementary item or a dynamic-capacity table is subordinate to it)"
         : null;
 
     /// <summary>A group's §2023:8.5.1.12 atoms (<see cref="GroupAtom"/>, the runtime's model, which the ONE walk

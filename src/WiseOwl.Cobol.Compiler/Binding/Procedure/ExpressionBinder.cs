@@ -406,7 +406,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     ? al7 with { BeginsWithAll = true }   // the EXPLICIT ALL form — the word is written
                     : SymbolicOperand(sym);
             ctx.Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"ALL {symWord.GetText()}: the word names "
-                + "no constant-name (§2023:13.10.3 SR2) and no symbolic-character — symbolic-character-1 shall be specified in "
+                + "no constant-name (" + ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2") + ") and no symbolic-character — symbolic-character-1 shall be specified in "
                 + "the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph (ISO §2023:8.3.3.6.3 SR4)");
             return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"ALL {symWord.GetText()}");
         }
@@ -1535,7 +1535,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             if (!inRange)
                 ctx.Edition.Error(DiagnosticCatalog.FloatingLiteral, $"floating-point numeric literal '{text}': its value lies outside "
                     + "the implementor-defined exponent range for a floating-point literal — the decimal128 range, about "
-                    + "1E-6176 to 9.99E+6144 (ISO §2023:8.3.3.3.3 SR3; §2023:8.8.1.5.2 r2; CONFORMANCE.md §7)");
+                    + "1E-6176 to 9.99E+6144 (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 SR3") + "; " + ctx.Edition.Edition.CiteFrom2014("§2014:8.8.1.5.1", "§2023:8.8.1.5.2") + " r2; CONFORMANCE.md §7)");
             return text;
         }
         return text;
