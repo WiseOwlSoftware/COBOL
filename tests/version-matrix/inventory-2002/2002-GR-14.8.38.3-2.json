@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.38.3-2",
+ "rule-digest": "365022f65013",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#StopRun; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain",
+ "test-ref": "conformance-test:StopGobackExitCodeTests.TheStopStatementAt2002_IndicatesTheTerminationToTheOperatingSystem",
+ "notes": "§2002:14.8.38.3 GR2: ERROR indicates \"an error termination of the run unit\". At --std 2002 STOP RUN WITH ERROR ends the process with exit code 1; the NORMAL and no-phrase rows of the same theory end it with 0. Code: TerminationNodes.StopRun sets the exit status before the run unit ends."
+}

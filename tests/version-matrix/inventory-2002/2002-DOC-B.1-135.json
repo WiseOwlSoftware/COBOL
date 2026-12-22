@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-DOC-B.1-135",
+ "rule-digest": "50148e96afd0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-135; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Locale",
+ "test-ref": "conformance-test:DefaultLocaleDeterminationTests.AHostCultureSwitchDuringARunUnit_IsNotUtilized_ButTheNextRunUnitStartsFromIt",
+ "notes": "§2002:B.1 item 135 (§2002:14.5.10 GR5: \"the implementor specifies whether the locale is reset to the locale in effect when the run unit was activated\"), shared with DOC-A.1-168: the locale belongs to the run unit and ends with it. The program compiled at --std 2002 sets its locale in one run unit of a C# host; the next run unit starts from the host's culture at that moment."
+}
