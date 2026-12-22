@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.51.3-3",
+ "rule-digest": "193564231247",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#RecordFormat.ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#RecordFormat.ToInternal; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistrationEmitter.RecordFormatRegistration",
+ "test-ref": "conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-GR-13_18_51_3-3; conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_selects_record",
+ "notes": "§2014:13.18.51.3 GR3. Arms: OTHER, and a named condition before OTHER (select_when_selects_record); two true condition-names taken in the written order (the placed program prints FIRST ENTRY, and reversed evaluation leaves the item unconverted)."
+}

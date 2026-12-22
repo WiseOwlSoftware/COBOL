@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.52.3-3",
+ "rule-digest": "2c7b22fc918b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#DescriptionInheritance.InheritSignWalk",
+ "test-ref": "conformance:cases/13.16.50@2002-SIGN-CLAUSE/2002-GR-13_16_50_3-3; conformance:cases/13.18.52-SIGN/l1_sign_elementary_overrides_group; conformance:cases/13.18.52-SIGN/pb493_report_group_sign_inherited",
+ "notes": "§2014:13.18.52.3 GR3. If the group clause won, B's image in 2002-GR-13_16_50_3-3 would lead with the sign. Arms: elementary clause over group clause, data division (those two) and report (pb493)."
+}

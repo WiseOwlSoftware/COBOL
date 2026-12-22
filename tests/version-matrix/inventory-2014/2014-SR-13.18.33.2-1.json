@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.33.2-1",
+ "rule-digest": "fee42dedb0a3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenDescriptionEntry",
+ "test-ref": "conformance:cases/13.18.33-Level-number/pb485-level-number-missing; conformance:cases/13.18.33-Level-number/SR-13_18_33_3-1",
+ "notes": "A data description entry without a level-number is refused (pb485-level-number-missing would compile). The screen description arm of §2014:13.18.33.2 SR1 belongs to the screen module, which is not claimed (refused COBOL1560)."
+}

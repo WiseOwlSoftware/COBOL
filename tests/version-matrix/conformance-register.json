@@ -8276,6 +8276,13 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
+   "key": "DRV-2014-GR-13.18.41.3-6",
+   "arm": "definitional",
+   "names": "defines which data items condition-2 of the user's PRESENT WHEN clause may reference in a VALIDATE description",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r13.jsonl"
+  },
+  {
    "key": "DRV-2014-GR-13.18.49.3-4",
    "arm": "unpopulatable-antecedent",
    "names": "data-name-1 is only an elementary item (elementary subject) or a level 1 group (subordinate to nothing), 2014:13.18.49.2 SR7, refused otherwise by COBOL1556",
@@ -8869,6 +8876,13 @@
    "names": "describes the standard's names for its two groups of relational operators: \"Format 2 specifies extended relational operators.\"",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r7.jsonl"
+  },
+  {
+   "key": "DRV-2014-SR-13.18.38.2-23",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of report group description entries subordinate to a CONSTANT RECORD item is empty, and format 3 is written in no other entry",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r12.jsonl"
   },
   {
    "key": "DRV-2014-SR-13.18.40.5-p1",

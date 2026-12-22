@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-31",
+ "rule-digest": "e051c6582e28",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "test-ref": "conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-31-currency-twice; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-31-control; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-31-plus-twice; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-31-point-twice; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-T12_1-2; conformance:cases/12.3.7-SPECIAL-NAMES/pb100-picture-locale-format-2",
+ "notes": "§2014:13.18.40.2 SR31. '+', the point and the currency symbol appear at most once: once each accepted (2002-SR-13_16_38_5-T12_1-2, to be widened); the point twice is refused under SR31, and '+' twice and the currency symbol twice by the Table 12 order message, which those strings break too (placed cases, messages pinned; pb100 has a currency-twice refusal)."
+}

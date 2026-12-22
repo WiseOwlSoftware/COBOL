@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.49.2-4",
+ "rule-digest": "7df608c4cd20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandSameAsEntry",
+ "test-ref": "conformance:cases/13.18.49-SAME-AS/l1c27-same-as-type-of-enclosing-record; conformance:cases/13.18.57-TYPE/l1c34-type-same-as-ancestor; conformance:cases/13.18.49-SAME-AS/SR-13_18_49_3-4",
+ "notes": "§2014:13.18.49.2 SR4. data-name-1 holding the TYPE itself and in a subordinate item are each refused (COBOL1557; §2014:13.18.57.2 SR1 necessarily forbids the same programs); an unrelated TYPE is accepted."
+}

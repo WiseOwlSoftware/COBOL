@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.4-15",
+ "rule-digest": "d7a8f9ffaf17",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#Format",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2-pic38-cd-categories-locale-ws; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2pic01_cd_record_picture-ws; conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules",
+ "notes": "Arms: spaces up to the first nonzero (5.25), the first position without Z (ZZZ9.99 zero gives 0.00) and the decimal point (LA .05); all positions Z: nonzero as the left-only form (LZ 5.25), zero all spaces (LZ0)."
+}

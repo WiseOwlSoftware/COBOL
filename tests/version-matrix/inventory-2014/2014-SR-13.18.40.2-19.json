@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-19",
+ "rule-digest": "362aa490251a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-18; conformance:cases/13.16.8@2002-BLANK-WHEN-ZERO-CLAUSE/2002-SR-13_16_8_2-1",
+ "notes": "§2014:13.18.40.2 SR19. Arms: '*' with BLANK WHEN ZERO refused (2002-SR-13_16_38_2-18); 'S' with it refused (2002-SR-13_16_8_2-1)."
+}

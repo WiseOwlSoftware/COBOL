@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.31.3-2",
+ "rule-digest": "0131d9713051",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#RelationCheck",
+ "test-ref": "conformance:cases/13.16.29@2002-INVALID-clause/2002-GR-13_16_29_3-2-2; conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage; conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-after-content-function",
+ "notes": "ValidateEmitter asks the relation only while the occurrence is still valid. Arms (§2014:13.18.31.3 GR2): already invalid on format: 2002-GR-13_16_29_3-2-2 line 2 would read [R] and relation-stage run 3 would add CHECK B; already invalid on content: relation-after-content-function run 3 would add CHECK a and a second CHECK e."
+}

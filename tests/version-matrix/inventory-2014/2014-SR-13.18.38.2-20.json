@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-20",
+ "rule-digest": "74caea2267de",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#DependingInsideTableRange; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#FirstOccurrenceOffsetOf",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1261-depending-in-sibling-fd-record; conformance:cases/13.18.38-OCCURS/pb3510-depending-on-containing-record; conformance:cases/13.18.38-OCCURS/pb3510_depending_counters_admitted; conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-20",
+ "notes": "Arms: data-name-1 in another record description of the same area (COBOL0857 lost); data-name-1 the record containing the table (COBOL0857 lost); data-name-1 before the table or in another record (the accept cases would be refused)."
+}

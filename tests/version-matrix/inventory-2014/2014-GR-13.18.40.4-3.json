@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.4-3",
+ "rule-digest": "9942ecb7111a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#TrySimpleInsertion; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#FormatSimpleInsertion",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-3; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-7",
+ "notes": "Arms: B, /, comma and 0 each occupy their own position (12 34/56, 1,234, 1203; alphanumeric AB CD/E0)."
+}

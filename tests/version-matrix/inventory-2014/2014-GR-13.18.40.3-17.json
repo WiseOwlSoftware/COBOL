@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.3-17",
+ "rule-digest": "f590a6f91d9b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#Format",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002-pic-cd-locale-symbols-and-locale-ws; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2pic01_cd_record_picture-ws",
+ "notes": "Arms: Z (Z1), 9 (N9), '.' aligns and takes the locale separator (D1; L5 1.234.567,89), '+' signs (S- and S+), no '+' unsigned (U and BACK= 005.25), cs currency string (NAMED=[$1])."
+}

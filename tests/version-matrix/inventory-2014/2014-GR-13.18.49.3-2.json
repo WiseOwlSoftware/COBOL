@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.49.3-2",
+ "rule-digest": "f26650807e62",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAsEntry; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.CloneItem",
+ "test-ref": "conformance:cases/13.18.49-SAME-AS/l1c27_same_as_group_hierarchy_past_49; conformance:cases/13.18.49-SAME-AS/GR-13_18_49_4-2; conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/2002-GR-13_16_47_3-2",
+ "notes": "§2014:13.18.49.3 GR2. A flattened or unrenumbered copy would change the G1/G2/H line and LS/LO of l1c27_same_as_group_hierarchy_past_49. Arms: a) names, descriptions, hierarchy (2002-GR-13_16_47_3-2, l1c27 with its 88); b) renumbering (l1c27); c) levels past 49 (l1c27). The NOTE on alignment is informative."
+}

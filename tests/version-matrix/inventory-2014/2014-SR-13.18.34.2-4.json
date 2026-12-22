@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.34.2-4",
+ "rule-digest": "df7db8c0cbf6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/l1_linage_zero_margins",
+ "notes": "TOP 0 and BOTTOM 0 are accepted (integer-3 and integer-4 both zero, §2014:13.18.34.2 SR4); refusing zero would stop l1_linage_zero_margins compiling."
+}

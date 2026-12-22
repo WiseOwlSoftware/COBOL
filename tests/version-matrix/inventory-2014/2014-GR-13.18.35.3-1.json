@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.35.3-1",
+ "rule-digest": "8b6991986b24",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#LineCounter; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine",
+ "test-ref": "conformance:cases/13.18.35-LINE/GR-13_18_35_4-1; conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85; conformance:cases/13.18.35-LINE/GR-13_18_35_4-9",
+ "notes": "Arms: each LINE clause defines a printed line or set of lines (GR-13_18_35_4-9 multiple LINE; L= 8 would change); LINE-COUNTER holds the last printed line (GR-13_18_35_4-1 AFTER 4; pb1247 LC 4). All match at 2014."
+}

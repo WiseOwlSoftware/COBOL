@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-23",
+ "rule-digest": "6dd36d22b4e3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConstantRecordSubtreesPass.cs#CheckConstantRecordSubtreesPass",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-SR-13.18.38.2-23",
+ "notes": "CONFORMS on the derivation DRV-2014-SR-13.18.38.2-23 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. §2014:13.18.38.2 SR23 restricts the format 3 DEPENDING phrase, which is written only in a report group description entry, and no such entry is subordinate to a CONSTANT RECORD item (§2014:13.18.15.2 SR1)."
+}
