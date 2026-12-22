@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.18.56.1-p1",
+ "rule-digest": "78c8a69d99cb",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "test-ref": "conformance:wiseowl/cases/13.18.56-TO/a42-screen-to",
+ "editions": "2002,2014,2023",
+ "notes": "Screen handling is not claimed (docs/conformance/4/SCREEN.md, Annex A.4.2); the clause is refused at 2023 with COBOL1560. §2023:13.18.56."
+}

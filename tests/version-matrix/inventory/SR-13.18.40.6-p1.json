@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-13.18.40.6-p1",
  "rule-digest": "025f5be629ba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb530-picture-floating-left-of-point",
+ "editions": "85,2002,2014,2023",
+ "notes": "Licenses further restrictions; the rule reads §2023:13.18.40.6 \"additional syntax rules or general rules may apply further restrictions\", and each restriction has its own row under 13.18.40.3.",
  "restricts": "no",
  "identified-as": "other"
 }
