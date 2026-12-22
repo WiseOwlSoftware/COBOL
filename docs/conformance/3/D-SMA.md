@@ -21,7 +21,7 @@
   the three, the one that names the condition (Micro Focus) names a single failure for both rules, and none of the
   three orders two conditions (the ISO exception-checking model of §2023:14.6.13 is WiseOwl COBOL's own to realise), so the
   determination stands: -ACTIVE first. The same survey leaves (c) as it is: the answer with checking off is
-  "undefined" in every rule, and GnuCOBOL's depends on the state of its store and loses a record or adds one, where
+  the implementor's, and GnuCOBOL's depends on the state of its store and loses a record or adds one, where
   this compiler's answer (a RETURN in an input procedure answers at end, a RELEASE in an output procedure is not
   kept) is deterministic. Golden
   `conformance:wiseowl/cases/14.9.40-SORT/pb1571_sort_merge_active_vs_flow` pins (a) at source level, with the EC-FLOW names
@@ -56,5 +56,10 @@
   '41', an out-of-range record is released as shaped (a DEPENDING ON size slices or space-extends the record area as
   the lenient reference modification `(1:size)` would; at COBOL-2002 and later only — COBOL-85's RELEASE is unsuccessful,
   D-SORT-RELEASE-SIZE-85), an out-of-order MERGE input merges in stream order, and a
-  nested SORT/MERGE runs. Every one of those results is "undefined" in its rule. (golden
+  nested SORT/MERGE runs. The permission is the general rule for a fatal exception condition whose checking is not
+  enabled, and all of these are fatal: "the implementor defines whether or not execution will continue, how it will
+  continue, and how any receiving operands are affected" (§2002:14.5.12.1.2 GR5, §2014:14.6.12.1.2 GR5, §2023:14.6.13.1.3 GR8).
+  The statements' own rules agree where they call the results undefined (SORT GR9, GR10 and GR13, MERGE GR6 and GR8).
+  They do not all do so: an out-of-range RELEASE "is unsuccessful" (§2023:13.18.43.4 GR14b and GR19b) and a MERGE that meets
+  an open file "terminates" (GR7, GR12), so for those two the general rule is the only ground. (golden
   `2002/pb1036_sort_merge_statement_ec`.)
