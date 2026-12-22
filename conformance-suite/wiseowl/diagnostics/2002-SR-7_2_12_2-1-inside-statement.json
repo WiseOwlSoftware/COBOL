@@ -1,0 +1,1 @@
+{"warn-at": ["2002"], "expect": "FLAG-NATIVE-ARITHMETIC directive on line 25 is written inside the DISPLAY statement"}

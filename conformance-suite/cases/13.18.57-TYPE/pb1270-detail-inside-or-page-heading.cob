@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1270-detail-inside-or-page-heading
-*> rules: [GR-13.18.57.4-7]
+*> rules: [GR-13.18.57.4-7,
+*>    2002-GR-13.16.55.3-7]
 *> source-format: free
 *> portable: unverified
 *>---
