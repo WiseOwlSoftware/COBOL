@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2071-template-redefines-strong-typed-group
-*> rules: [SR-13.18.57.3-4]
+*> rules: [SR-13.18.57.3-4, GR-8.5.3.3-p1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: constant-record-store
-*> rules: []
+*> rules: [GR-8.6.4-p13]
 *> source-format: free
 *> portable: unverified
 *>---
