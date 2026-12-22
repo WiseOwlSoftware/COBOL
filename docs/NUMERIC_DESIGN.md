@@ -203,7 +203,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >     inapplicable to their siblings.
 >   MEAN's one inexact division evaluates in SDIDI form in EVERY mode (IntrinsicRenderer; native arithmetic too,
   `IntrinsicCarrierRules.SdidiQuotientFunctions`, so the quotient is never cut at a receiver's scale), making the spec's
->   §2023:15.4.1 r1 relation (its NOTE 2) `FUNCTION MEAN(a b c) = (a+b+c)/3` TRUE. The prose-approximation family (SQRT/trig/
+>   §2023:15.4.1 RV1 relation (its NOTE 2) `FUNCTION MEAN(a b c) = (a+b+c)/3` TRUE. The prose-approximation family (SQRT/trig/
 >   log/E/PI) has no EAE, so its VALUE is implementor-defined in every mode (§2023:15.4.1 last ¶) — but never its
 >   CONTAINER: under a standard mode the returned value **is itself contained in an SDIDI** (§2023:15.4.1: "the
 >   returned value for numeric and integer functions is contained in a temporary standard data item in the

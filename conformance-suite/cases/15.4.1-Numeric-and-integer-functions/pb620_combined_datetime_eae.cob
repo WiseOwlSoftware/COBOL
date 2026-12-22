@@ -67,7 +67,7 @@
       *> C — §2023:15.17.4 RV1's equivalent arithmetic expression, written out.
            COMPUTE WS-C = 1 + ((WS-S + 0) / 100000)
            DISPLAY "C=" WS-C
-      *> EQ — §2023:15.4.1 r1 as NOTE 2's relation condition, in a receiver-less context: the leg the landing broke.
+      *> EQ — §2023:15.4.1 RV1 as NOTE 2's relation condition, in a receiver-less context: the leg the landing broke.
            IF FUNCTION COMBINED-DATETIME(1, WS-S + 0) = 1 + ((WS-S + 0) / 100000)
                DISPLAY "EQ=OK"
            ELSE

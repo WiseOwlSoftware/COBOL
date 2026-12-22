@@ -21,7 +21,7 @@
       *> WHAT EACH LEG OWES.
       *>   T1  rate 0, n = 10^20 (past the 64-bit window): 1 / 10^20 = 1E-20 — exactly representable.
       *>   T2  rate 0, n = 10^30 (a 31-digit item, the widest PICTURE allows): 1E-30.
-      *>   T3  §2023:15.4.1 r1 (its NOTE 2): FUNCTION ANNUITY (0 N20) = 1 / N20, the two sides evaluated as SDIDI values.
+      *>   T3  §2023:15.4.1 RV1 (its NOTE 2): FUNCTION ANNUITY (0 N20) = 1 / N20, the two sides evaluated as SDIDI values.
       *>   T4  a 19-digit n above the 64-bit window, 9 999 999 999 999 999 999: 1 / (10^19 - 1) is 1E-19 plus 1E-38,
       *>       so a 31-place receiver holds 1E-19 exactly.
       *>   T5  rate 1E-30, n = 10^20: with x = n * ln(1 + rate) = 1E-10 - 5E-41, the denominator of r1b is
@@ -30,7 +30,7 @@
       *>       the SDIDI's 34 digits, which still leaves the 31st place exact.
       *>   T8  rate 0, n = N30 * N20 = 10^50 - an SDIDI integer far past the 128-bit window (review R1-1: the first fix
       *>       narrowed the count to 128 bits and a count past 1.7E38 ended the run unit): the value is 1 / 10^50 =
-      *>       1E-50, the same SDIDI value the written expression 1 / (N30 * N20) has (§2023:15.4.1 r1), too fine for any
+      *>       1E-50, the same SDIDI value the written expression 1 / (N30 * N20) has (§2023:15.4.1 RV1), too fine for any
       *>       receiver here, so the relation is the witness.
       *>   T6/T7  rate 0.05: (1 + rate) ** n leaves the decimal128 range (§2023:8.8.1.5.2 GR2) at n = 10^6 and at n = 10^20
       *>       alike, so the equivalent expression has no value at either and the function raises ITS size condition
