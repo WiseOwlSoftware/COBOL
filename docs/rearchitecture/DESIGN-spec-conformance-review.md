@@ -565,9 +565,9 @@ UPHELD refuter record of its digest (JSON lines named by the entry's `refuted`, 
 on and the normative annexes, a numbered clause contributing its lead-in, a general format and the implementor-defined
 list none) and the 1985 reader (`rule_catalog_1985.units`: Sections IV, VI to XVI and Amendment 1's Section A, over
 `citation.regions_1985`) enter every unit pending in each manifest's `paragraph-blocks` (the 18 `shape: paragraph` rows and 2002's
-8.8.4.1.5.2 as per-unit dispositions); each catalog's `outside-denominator` holds `pending-units`
-`inventory_view.pending`
-counts it, so `lower_bound` prints it and the edition's status counts it; `cite.py` answers `(unnumbered prose, pending)` for prose in no row and reads `p<n>` and `Table <t> row <r>` (point
+8.8.4.1.5.2 as per-unit dispositions); each catalog's `outside-denominator` holds `pending-units` and
+`units-awaiting-refuter`, `inventory_view.pending`
+counts both, so `lower_bound` prints it and the edition's status counts it; `cite.py` answers `(unnumbered prose, pending)` for prose in no row and reads `p<n>` and `Table <t> row <r>` (point
 5).
 
 **Moves and splits.** The MOVE and the SPLIT are `scripts/spec/rule_moves.py`'s
@@ -658,6 +658,16 @@ clause) and corrected as a unit's are, a `not-rules` stands only on an UPHELD re
 takes the block key and `refuted`; `--blocks <slice>` is a slice of refuter records of the declared blocks alone (1985's
 85b-01). Since a unit with no record and no decided entry is refused, an ISO edition,
 whose regeneration makes a decided unit a row at once, imports all its dispositions in one mint.
+**A disposition by identity, and a reading before its refuter.** `import_dispositions.py --edition <year> --carry
+<years>` gives a unit or a block the disposition of the one entry of those editions with the same words
+under the same subject, and only where every edition that has the words agrees; anything else is new text and
+is read. Such an entry says so in `same-as` (`edition`, `clause`, `digest`, `order`), and the dispositions audit
+re-checks it on every run (`text_units.same_as_refusal`): it rests on the source entry's own UPHELD record, so it needs none, and
+an entry whose source changes or goes is refused. A reading imported with `--awaiting-refuter` carries its reader's reason
+(`why`), and the manifest says `awaiting-refuter: true`: a `restates` or `not-a-rule` without an UPHELD record is then
+counted in `units-awaiting-refuter` instead of refused, so the edition is not complete while one is left. An import
+without the option clears the switch, and the audit then demands every record.
+
 The 1985 reader then mints: a decided margin paragraph's own lines leave its rule's text (`rule_catalog_1985.carved_lines`,
 `parse(carved=...)`; a display among or after them, a `<pre>` figure, code or a format band, stays in the rule), and every
 unit disposed a row kind is a row (`rule_catalog_1985.mint`) placed among its clause's rows in text order, with `shape`, `box` read on its printed lines, `level`, `definitional` and, on
@@ -1247,8 +1257,8 @@ deprecate it (it will be removed later), remove it, and it can define rules new 
 versions". The mechanism below was approved the same day; it replaces the earlier plan of 1985 rows that carried a 2023
 verdict by reference into the one 2023 store.
 
-**One rule list per edition, from that edition's own text.** Each edition has its catalog (§10.1 for 1985, §3 for 2023;
-2002 and 2014 when transcribed), and its inventory is the view of §4 over a store of its own,
+**One rule list per edition, from that edition's own text.** Each edition has its catalog (§10.1 for 1985, §3 for 2023,
+§10.4 for 2002 and 2014), and its inventory is the view of §4 over a store of its own,
 `tests/version-matrix/inventory/` for 2023 and `tests/version-matrix/inventory-<edition>/` for each earlier one
 (`inventory_store.py` and the view `inventory_view.py`, each of which takes the edition; `inventory_schema.Edition`,
 read from the schema's `editions.of`, carries what differs: the catalog, the key that locates a rule, the store's
@@ -1717,6 +1727,14 @@ number, so a general format's notation is part of its key (the first seed, by `c
 (2,274 unpaired: no 1985 rule is word for word a 2023 rule). The adjudication of the 2002 change records starts there, and the 1985 to 2002 records after it link 2002.
 
 
+**The 2014 catalog.** `docs/rearchitecture/spec-rule-catalog-2014.json` is read by the same `extract`, `ISO[2014]`
+holding what differs, from a reconciled transcription, so any finding fails `--check`. It holds 5,445 rows: SR 1,565,
+GR 2,617, AR 199, RV 421, DOC 338, FMT 305. Its manifest (`spec-unharvested-rule-blocks-2014.json`) decides 102 blocks and
+2,089 units of unnumbered text, 47 and 1,229 of them by identity with 2002 or 2023 (`same-as`) and the rest by reading;
+the readings that make no row await their refuter. Its sub-list and margin levels are measured on the PDF
+(`scripts/spec/data/{sublist-levels,margin-levels,margin-readings}-2014.json`). The edition is held and not
+linked (section 10.2), and it has no verdicts: every row is a GAP of its own.
+
 ### 10.5 The lineage screen: the pairs whose identical words govern more in the older edition (kb/Work PB5574)
 
 **What decides a pair.** A pair of the candidate pairing (§10.4) has the same construct, kind and words in two editions.
@@ -2182,11 +2200,11 @@ with `bridge: true`), and gives a KEPT row its targets' state (`lineage.state_of
 - **D4. 1985 is the earliest edition: it has no predecessor to share from, and every NEW 1985 verdict is an adjudicated one. Whether the 1985 rows closed today on a verdict shared from the 2023 adjudication must each be adjudicated on the 1985 code is an open question; until then their provenance is `shared`.**
 - **D5. One record format at every landed head.** The change of format is ONE change, the switch; nothing is withdrawn
   before it; no copy of the retired content survives it (CLAUDE.md rule 4).
-- **D6. 2014 is planned only.** The owner decision, asked "We also need to do 2014, don't we?" and then said "If so,
+- **D6. 2014 has its catalog and no verdicts.** The owner decision, asked "We also need to do 2014, don't we?" and then said "If so,
   we can skip it until the other three editions are complete but should plan for it". 2014 slots between 2002 and 2023;
-  until its steps land, a 2002-to-2023 relation stands in with 2014 skipped. Nothing before the switch, and no
-  precondition of it, needs 2014's catalog. The 2014 text is transcribed and reconciled, its 74
-  confirmed repairs applied.
+  until it is linked, a 2002-to-2023 relation stands in with 2014 skipped. Nothing before the switch, and no
+  precondition of it, needs 2014's verdicts. The 2014 text is transcribed and reconciled, and its catalog is held
+  (section 10.4).
 
 #### 10.7.2 REQUIREMENTS the switch's design must meet
 
