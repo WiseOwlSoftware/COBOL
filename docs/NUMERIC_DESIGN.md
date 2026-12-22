@@ -261,13 +261,14 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   condition (`NumericRenderer.SidiRoundedNode`), a move to a resultant without ROUNDED (`SidiAtTransfer`, which asks whether
 >   the phrase is WRITTEN, `Receiver.Rounded` carried as `ReceiverContext.Rounded`, never its mode: ROUNDED MODE IS TRUNCATION
 >   and a bare ROUNDED under DEFAULT ROUNDED MODE IS TRUNCATION are written phrases; reached by
->   every final transfer: COMPUTE, the in-place statements, and the GIVING forms through `ArithmeticEmitter.EmitGiving`'s
->   per-receiver `Settle`), and a function argument with no equivalent arithmetic expression
+>   every final transfer: COMPUTE, the in-place statements, the GIVING forms through `ArithmeticEmitter.EmitGiving`'s
+>   per-receiver `Settle`, a report's SUM accumulation, and a SOURCE expression's implicit COMPUTE through `SidiMovedUnrounded`), and a function argument with no equivalent arithmetic expression
 >   (`IntrinsicRenderer.StandardArgument` over `IntrinsicCarrierRules.RoundsStandardArgument`: the functions with one,
 >   SQRT, and MAX / MIN / ORD-MAX / ORD-MIN, whose arguments are compared, keep all 32 digits, and INTEGER keeps them at
 >   2002 alone, `DialectBehavior.IntegerArgumentRoundedUnderStandardArithmetic`, VCR row 7.81). INTERMEDIATE ROUNDING IS
 >   PROHIBITED (2014) rounds nothing at 31 digits (`ToSidiRounded` returns the value unchanged) and makes an inexact
->   result EC-SIZE-TRUNCATION. A numeric function's returned value is a standard intermediate data item
+>   result EC-SIZE-TRUNCATION; INTERMEDIATE ROUNDING IS TRUNCATION (2014) rounds to 31 digits by the DEFAULT ROUNDED mode
+>   (§2014:8.8.1.3.1.3.4, "as described for the ROUNDED phrase"; `SidiRoundingOf`). A numeric function's returned value is a standard intermediate data item
 >   (§2002:15.3.1; `NumericRenderer.FunctionValue`), and a function with an equivalent arithmetic expression evaluates it
 >   in the 32-digit model: every decimal body (`CobolIntrinsics.*Dec`) takes a `DecArithmetic`, the ONE parameter that
 >   is either the SDIDI (`DecArithmetic.Sdidi`, 34 digits, per-operation rounding) or the standard intermediate data

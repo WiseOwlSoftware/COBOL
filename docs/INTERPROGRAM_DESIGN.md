@@ -506,7 +506,8 @@ description — which has ZERO digit positions, so the capacity reduction stored
 transfer of an arithmetic value into a float resultant identifier, not a second float store:
 implied TRUNCATION (§2023:14.7.4.3 GR10 — the representable value nearer to zero, so `0.1` into a FLOAT-SHORT formal
 is the binary32 just BELOW 0.1), a fixed-point or integer sender converted EXACTLY in one rounding (never through
-binary64 first), and a value past the format's range is §2023:14.7.5 case 3's size error: raised as
+binary64 first), and a value past the format's range is §2023:14.7.5 case 3's size error (and, at 2014, a nonzero value the
+format holds as zero, for the formals `FloatUnderflow` names: §2014:14.7.4 no-phrase rules 5 and 6): raised as
 EC-SIZE-TRUNCATION (`FloatResultant.From…OrRaise`, the float twin of `CobolNum.StoreOrRaise`) when checking is
 enabled at the activating statement, the no-phrase unchecked landing (DOC-A.1-70) otherwise. One predicate,
 `CallAbi.IsFloatFormal`, sends the crossing to that lane at every arm that has a fixed-point and a float landing:

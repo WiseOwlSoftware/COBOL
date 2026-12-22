@@ -1355,7 +1355,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
 
     // decimal128 range bounds (ISO §2023:8.8.1.5.2 NOTE 2): largest |value| 9.999…9E+6144 (34 nines), smallest
     // positive nonzero (subnormal) 1.0E−6176.
-    private const int MaxAdjustedExp = 6144;
+    internal const int MaxAdjustedExp = 6144;
     private const int MinExp = -6176;
 
     /// <summary>The largest exponent a decimal128 value is held at, a 34-digit significand's last digit at 10^(6144 − 33):

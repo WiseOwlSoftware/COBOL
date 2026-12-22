@@ -217,7 +217,7 @@ internal sealed partial class CallEmitter
         var b = B;
         ReceiverContext rcv = !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value
                               && a.Formal is { IsGroup: false, Pic: { IsClassNumeric: true } formalPic }
-            ? ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks)
+            ? ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks, FloatUnderflow.IsSizeError(ctx, formalPic, phrase: false))
             : ReceiverContext.None;
         NumX rendered = NumericRenderer.DeU(num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless));
         if (rcv.Receiverless && num.SdidiOfNode(rendered) is { } dec)
@@ -445,7 +445,8 @@ internal sealed partial class CallEmitter
     private EmitExpr LandedForFormal(BoundCallArg a, EmitExpr built) =>
         !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value && a.Formal is { } f && NumericLandingPic(f) is { } fp
             ? B.Call(new MethodInstance(RuntimeRefs.CobolArgAdapt.LandForFormal, [CarrierTypes.Of(fp.Carrier)]), null,
-                built, NumProfileTree.Of(fp, ctx.SignEncoding), B.Constant(Int, fp.Scale), B.Constant(Bool, ecState.SizeTruncationChecking))
+                built, NumProfileTree.Of(fp, ctx.SignEncoding), B.Constant(Int, fp.Scale), B.Constant(Bool, ecState.SizeTruncationChecking),
+                B.Constant(Bool, FloatUnderflow.IsSizeError(ctx, fp, phrase: false)))
             : built;
 
     // ── GR9's sending operand ──────────────────────────────────────────────────────────────────

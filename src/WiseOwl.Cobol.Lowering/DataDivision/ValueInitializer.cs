@@ -182,7 +182,10 @@ internal sealed class ValueInitializer(EmitContext ctx)
             // an INITIALIZE ... TO VALUE reaches its own recipe, not this initial-state reader.
             if (effRaw is not { } dv || item.IsInFileSectionRecord) return SeedNodes.Text(b, "");
             if (FigurativeInitializer(b, dv, pic) is { } figFill) return figFill;
-            return b.Call(RuntimeRefs.CobolDynString.Store, null, SeedNodes.Text(b, CobolLiteral.Decode(dv)), SeedNodes.Int(b, item.DynMaxSize));
+            // `ALL literal-1` is the literal once: no fixed-length item sizes the string, so its length is literal-1's
+            // (§2023:8.3.3.6.4 GR3c, §2014:8.3.1.2.5.3 GR2d; docs/conformance D-FIGURATIVE-UNSPECIFIED-LENGTH).
+            string content = CobolLiteral.Decode(FigurativeConstants.Classify(dv).AllLiteral ?? dv);
+            return b.Call(RuntimeRefs.CobolDynString.Store, null, SeedNodes.Text(b, content), SeedNodes.Int(b, item.DynMaxSize));
         }
 
         // ⛔ THE NO-VALUE BRANCH — §2023:14.6.2.3.2 action 1, the BACKGROUND. `SeedNodes.DefaultOf` is the

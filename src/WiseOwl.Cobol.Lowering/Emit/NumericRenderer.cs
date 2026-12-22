@@ -212,7 +212,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         return !x.Wide && !x.Exact ? SidiAtTransfer(x, rcv, outermost)
             : outermost && rcv.RoundsAtItsScale ? TransferWide(x, rcv.Scale, rcv.Rounding, LandingTaken(rcv))
             : outermost && rcv.LandsAsBinary64
-                ? new NumX(K.ExactToBinary64(ExactOperandNode(x), rcv.Rounding, rcv.Single, LandingTaken(rcv)), 0, Real: true)
+                ? new NumX(K.ExactToBinary64(ExactOperandNode(x), rcv.Rounding, rcv.Single, LandingTaken(rcv), rcv.UnderflowIsSizeError), 0, Real: true)
             : LowerWide(x);
     }
 
@@ -220,11 +220,15 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// ROUNDED phrase has not been specified" is rounded to 31 digits first (<see cref="SidiRoundedNode"/>); with ROUNDED the receiver
     /// rounds the whole 32-digit item itself (§2002:14.6.3). Whether the phrase is written is <see cref="ReceiverContext.Rounded"/>,
     /// never the mode: ROUNDED MODE IS TRUNCATION is a written phrase whose mode is no phrase's (§2014:8.8.1.3.1.3.1 situation 3: "for
-    /// which the ROUNDED phrase has not been specified").</summary>
+    /// which the ROUNDED phrase has not been specified"). The receiver's form plays no part: a floating-point numeric-edited one keeps
+    /// fewer digits than the 31, and 1.9999…95 of 32 digits is 2 there too. A binary floating-point one makes the statement's arithmetic
+    /// native (§2002:8.8.1.3), so its value is no standard intermediate data item.</summary>
     private NumX SidiAtTransfer(NumX x, in ReceiverContext rcv, bool outermost) =>
-        outermost && x.Dec && rcv.RoundsAtItsScale && !rcv.Rounded
-            ? x with { Node = SidiRoundedNode(x) }
-            : x;
+        outermost && !rcv.Receiverless && !rcv.Rounded ? SidiMovedUnrounded(x) : x;
+
+    /// <summary>The value of a standard intermediate data item as it is moved to a resultant without the ROUNDED phrase (<see cref="SidiAtTransfer"/>), for a
+    /// transfer whose own emitter owns the landing: the REPORT SECTION's implicit COMPUTE (§2002:13.16.51.3 GR2).</summary>
+    internal NumX SidiMovedUnrounded(NumX x) => x.Dec ? x with { Node = SidiRoundedNode(x) } : x;
 
     /// <summary>⛔ THE TRANSFER OF AN EXACT WIDE VALUE INTO ONE FIXED-POINT RECEIVER: the value moved to the
     /// receiver's <paramref name="toScale"/> and rounded ONCE with <paramref name="mode"/> (<c>CobolWide.ToUnscaled</c>), with the
@@ -1174,9 +1178,13 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     /// <summary>The rounding a standard intermediate data item takes where §2002:8.8.1.3.1.3 rounds it to 31 digits — "as described
     /// for the ROUNDED phrase", so NEAREST-AWAY-FROM-ZERO — or, in 2014, the INTERMEDIATE ROUNDING mode in effect
-    /// (§2014:8.8.1.3.1.3.1 to .4; the TRUNCATION one, §2014:8.8.1.3.1.3.4, rounds "as described for the ROUNDED phrase" too).</summary>
+    /// (§2014:8.8.1.3.1.3.1 to .4). ⛔ THE TRUNCATION ONE NAMES THE PHRASE ALONE: "the rounding shall occur as described for the ROUNDED
+    /// phrase" (§2014:8.8.1.3.1.3.4), without the "NEAREST-AWAY-FROM-ZERO clause of" its sibling has, and "If the MODE phrase is not
+    /// specified, the form of rounding is as described in 11.9.5, DEFAULT ROUNDED clause" (§2014:14.7.3.2 GR1): the DEFAULT ROUNDED mode,
+    /// NEAREST-AWAY-FROM-ZERO when the clause is absent (§2014:11.9.5.2 GR2). COBOL-2002 has neither clause, so both arms give its
+    /// one mode there.</summary>
     private CobolRounding SidiRoundingOf => ctx.CurrentOptions.IntermediateRounding == CobolRounding.Truncation
-        ? CobolRounding.NearestAwayFromZero
+        ? ctx.CurrentOptions.DefaultRounding
         : ctx.CurrentOptions.IntermediateRounding;
 
     /// <summary>The decimal text <paramref name="x"/> has where standard arithmetic ROUNDS a standard intermediate data item to

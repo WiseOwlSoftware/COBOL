@@ -97,7 +97,8 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         // fixed arm's two rules rather than restating them: the receiver's §2023:14.7.4.3 mode rounds
         // the value into the binary format (rule 10's implied TRUNCATION, rules 3–9, rule 7's PROHIBITED as an
         // exactness test), and under ON SIZE ERROR / EC-SIZE checking a value further from zero than the format
-        // permits is the §2023:14.7.5 case-3 size error, receiver unchanged, EC-SIZE-TRUNCATION (no-phrase rule 4) —
+        // permits is the §2023:14.7.5 case-3 size error, receiver unchanged, EC-SIZE-TRUNCATION (no-phrase rule 4), one nearer
+        // to zero the case-4 one where the edition says so (FloatUnderflow) —
         // the SAME condition name the fixed arm latches below. It is not a bare IEEE round-to-nearest cast, which
         // would ignore the mode and never raise. The rounding itself is ONE runtime rule, FloatResultant.
         if (item.Pic is { IsFloat: true } floatPic)
@@ -113,6 +114,27 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         scope.Ec is { } ecn
             ? B.Block(Assign(scope.LandingFlag!, Flag(true)), Assign(ecn, Str("EC-SIZE-TRUNCATION")))
             : Assign(scope.LandingFlag!, Flag(true));
+
+    /// <summary>The checked landing of a FLOATING-POINT resultant (<paramref name="floatPic"/>): <paramref name="tried"/> is the <c>bool</c> call for an answer of
+    /// <see cref="FloatUnderflow"/>, the value and the local it lands in. ⛔ UNDER <c>NOT ON SIZE ERROR</c> ALONE an underflow is the size error condition, so the resultant
+    /// is unchanged and the phrase is ignored, but "a SIZE ERROR phrase is not specified", and §2023:14.7.5's no-phrase rule 5 sets EC-SIZE-TRUNCATION only while rounding is
+    /// PROHIBITED. The failure then latches the name only for a value that a landing without the underflow refuses too; the value is held once for the two.</summary>
+    private ImmutableArray<EmitStmt> FloatLanding(SizeScope scope, PicInfo floatPic, NumX value, EmitType landedType, Func<NumX, bool, EmitExpr, EmitExpr> tried,
+        Func<EmitExpr, EmitStmt> store)
+    {
+        bool underflow = FloatUnderflow.IsSizeError(ctx, floatPic, scope.Phrase);
+        var landed = NewLocal(ctx.Names.Next(NameStems.StoredValue), landedType);
+        if (!underflow || scope is not { NotPhraseOnly: true, Ec: { } ecn } || FloatUnderflow.IsSizeError(ctx, floatPic, phrase: false))
+            return CheckedLanding(scope, landed, at => tried(value, underflow, at), store);
+        var held = NewLocal(ctx.Names.Next(NameStems.StoredValue), value.Node.Type);
+        var heldValue = value with { Node = Load(held) };
+        var retried = NewLocal(ctx.Names.Next(NameStems.StoredValue), landedType);
+        EmitExpr Out(Local local) => B.AddressOf(B.LocalAt(local), EmitRefKind.Out);
+        var failure = B.Block(Assign(scope.LandingFlag!, Flag(true)), B.LocalDecl(retried),
+            Assign(ecn, B.Conditional(tried(heldValue, false, Out(retried)), Str(""), Str("EC-SIZE-TRUNCATION"))));
+        var success = store(Load(landed));
+        return [B.LocalDecl(held, value.Node), B.LocalDecl(landed), B.If(Not(tried(heldValue, true, Out(landed))), failure, B.Block(success))];
+    }
 
     /// <summary>The checked landing's shape: a <c>bool</c> call <paramref name="tried"/> that declares <paramref name="landed"/>, the failure arm, and the store on success.</summary>
     private ImmutableArray<EmitStmt> CheckedLanding(SizeScope scope, Local landed, Func<EmitExpr, EmitExpr> tried, Func<EmitExpr, EmitStmt> store)
@@ -180,8 +202,8 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
             WriteCarrier(target, B.Convert(landed, carrier, carrier.Kind == Primitive.Double ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked));
         var (entry, tryEntry, _, leading) = K.FloatResultantEntry(value);
         if (ecState.SizeScope is { LandingFlag: not null } scope)
-            return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), new PrimitiveType(Primitive.Double)),
-                landed => B.Call(tryEntry, null, [.. leading, Mode(mode), Flag(floatPic.IsSingle), landed]), Store);
+            return FloatLanding(scope, floatPic, value, new PrimitiveType(Primitive.Double),
+                (v, underflow, landed) => B.Call(tryEntry, null, [.. K.FloatResultantEntry(v).Leading, Mode(mode), Flag(floatPic.IsSingle), Flag(underflow), landed]), Store);
         return [Store(B.Call(entry, null, [.. leading, Mode(mode), Flag(floatPic.IsSingle)]))];
     }
 
@@ -192,15 +214,16 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
     /// receiver rounds at its fraction scale, this one at its significand's last digit, by the same rules 3 to
     /// 10 (rule 4: "rounded to the nearest value that can be represented in the resultant identifier"). The
     /// PROHIBITED test (rule 7) is the same question asked of the same significand: TryFormatFloat answers it
-    /// false, and the unchecked FormatFloatStore raises it. Under ON SIZE ERROR / EC-SIZE both directions out of
-    /// range, and an inexact PROHIBITED, are the size error condition (§2023:14.7.5 cases 3 AND 4 — the receiver
-    /// unchanged; EC-SIZE-TRUNCATION like every sibling arm); without them the MOVE disposition (overflow → the
+    /// false, and the unchecked FormatFloatStore raises it. Under ON SIZE ERROR / EC-SIZE a value further from zero than the mask
+    /// permits, one nearer to zero where the edition says so (<see cref="FloatUnderflow"/>), and an inexact PROHIBITED, are the size error
+    /// condition (§2023:14.7.5 cases 3 and 4 — the receiver unchanged; EC-SIZE-TRUNCATION like every sibling arm); without them the MOVE disposition (overflow → the
     /// pinned image, underflow → zero) stands, rounded, and an inexact PROHIBITED keeps the receiver (rule 7).</summary>
     private ImmutableArray<EmitStmt> FloatEditedStore(Place target, PicInfo pic, NumX value, CobolRounding mode)
     {
+        value = NumericMove.RoundedWithinIntermediate(ctx, value, pic, mode);
         if (ecState.SizeScope is { LandingFlag: not null } scope)
-            return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Text),
-                landed => NumericMove.TryEditedFloat(B, value, target.Item, mode, landed), image => WritePlace(target, image));
+            return FloatLanding(scope, pic, value, Text,
+                (v, underflow, landed) => NumericMove.TryEditedFloat(B, v, target.Item, mode, underflow, landed), image => WritePlace(target, image));
         return [WritePlace(target, NumericMove.EditedFloat(B, value, target.Item, mode))];
     }
 
