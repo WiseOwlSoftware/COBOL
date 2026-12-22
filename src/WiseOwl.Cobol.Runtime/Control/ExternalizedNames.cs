@@ -43,6 +43,25 @@ public static class ExternalizedNames
     [GeneratedCodeCallable]
     public static string FormInEdition(string? value, int dialectLevel) => CobolNames.EditionSpelling(Form(value), dialectLevel);
 
+    /// <summary>The externalized name of the function that <paramref name="content"/>, the value of a function-address-identifier's
+    /// identifier-1, names in an element whose REPOSITORY paragraph has the function prototypes <paramref name="prototypes"/>. That
+    /// value is a function-prototype-name, never an externalized name: "Identifier-1 shall reference a function prototype
+    /// specified in the REPOSITORY paragraph" (ISO §2023:8.4.3.12.4 GR1), and a function-address-identifier is not among the places
+    /// §2023:8.3.2.2 lets an externalized name be written in. A value that is none of the prototypes breaks the requirement and has no
+    /// stated result; it is answered as it stands, so that the function is then located by it, or is not (GR4).</summary>
+    /// <param name="content">Identifier-1's value, already in the edition's spelling.</param>
+    /// <param name="prototypes">Each function-prototype-name followed by its externalized name.</param>
+    [GeneratedCodeCallable]
+    public static string OfFunctionPrototype(string? content, string[] prototypes)
+    {
+        ArgumentNullException.ThrowIfNull(prototypes);
+        string word = Form(content);
+        for (int i = 0; i + 1 < prototypes.Length; i += 2)
+            if (Same(prototypes[i], word))
+                return prototypes[i + 1];
+        return word;
+    }
+
     /// <summary>True when <paramref name="written"/> is not already in its formed shape — the one question a
     /// bind-time screen asks before warning that an AS literal's spaces are not part of the name.</summary>
     public static bool HasFormationSpaces(string written) =>

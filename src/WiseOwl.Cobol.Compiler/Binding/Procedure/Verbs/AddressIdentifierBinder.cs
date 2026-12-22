@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -149,7 +150,9 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         if (((ParserRuleContext?)fai.functionCall() ?? fai.inlineMethodInvocation()) is { } idSyntax)
             return AddressNameOfIdentifier(idSyntax, $"{site} ADDRESS OF FUNCTION {WrittenSource.Of(idSyntax)}",
                     DiagnosticCatalog.FunctionAddressOperand, FunctionAddressRule1) is { } idName
-                ? new FunctionAddressOperand(idName.Literal, idName.Place, null, null)
+                ? new FunctionAddressOperand(idName.Literal is { } value ? ExternalizedNames.OfFunctionPrototype(
+                        ExternalizedNames.FormInEdition(value, ctx.Edition.Edition.Year), RenamedFunctionPrototypes()) : null,
+                    idName.Place, null, null)
                 : null;
         var operand = fai.dataReference();
         string word = operand.GetText();
@@ -185,6 +188,13 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
             return null;
         return new FunctionAddressOperand(null, namePlace, null, null);
     }
+
+    /// <summary>The function-prototype-names in scope whose externalized name is another word, each followed by that name, as
+    /// <see cref="ExternalizedNames.OfFunctionPrototype"/> reads them (§2023:8.4.3.12.4 GR1 a). The PROGRAM-address-identifier has no
+    /// twin: §2023:8.3.2.2 lists it among the places an externalized name is written in, and maps identifier-1's value as "a
+    /// program-name for which no AS phrase is specified", never through the REPOSITORY paragraph.</summary>
+    internal string[] RenamedFunctionPrototypes() =>
+        [.. ctx.Symbols.Prototypes.RenamedFunctionPrototypes().SelectMany(static p => new[] { p.Word, p.Externalized })];
 
     /// <summary>⛔ THE ONE BINDER FOR A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER OPERAND — the SET
     /// Format-9 sender and the CALL argument (§2023:14.9.4.3 SR3/SR4, an address-identifier being §2023:8.4.3.1.2
