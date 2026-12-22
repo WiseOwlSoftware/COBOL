@@ -77,12 +77,21 @@ internal static partial class NumericLanes
     internal static bool QuotientIsFinal(bool floatEditedReceiver, bool keepsSignificance, bool divisorTerminates) =>
         floatEditedReceiver || (keepsSignificance && !divisorTerminates);
 
-    /// <summary>Is <paramref name="divisor"/> a fixed-point literal whose reciprocal terminates within the nested quotient's guard digits
+    /// <summary>⛔ DOES THIS LITERAL'S EXPONENT PLACE IT PAST THE Int128 LANE? A numeric literal of either notation is its unscaled digits at a
+    /// scale (<see cref="NumericLiteral.TryUnscaledParts"/>), so <c>1.5E+3</c> is held as <c>1500</c> is and a significand of 36 digits
+    /// (§2023:8.3.3.3.3 SR2) keeps every one. Written out in fixed-point notation, a floating-point literal may take more digit positions than the
+    /// lane's 38: its scale is past them, or negative (an integer the carrier cannot hold written out). Every kernel of the lane rescales by a power
+    /// of ten within them, so such a literal is the run-time-scaled exact value (<see cref="NumericLane.Exact"/>). <c>NumericRenderer.LiteralNum</c>,
+    /// <c>NumericMove</c> and the bound lane walk ask it here; a fixed-point literal never leaves the lane.</summary>
+    internal static bool LiteralLeavesScaledLane(string text, int scale) =>
+        scale is < 0 or > PicInfo.ScaledCarrierDigits && NumericLiteral.IsFloatingPointForm(text);
+
+    /// <summary>Is <paramref name="divisor"/> a literal whose reciprocal terminates within the nested quotient's guard digits
     /// (<see cref="CobolNum.NestedQuotientGuardDigits"/>): its unscaled digits are 2^a 5^b with a and b at most the guard? A quotient by it
     /// is then exact at the nested working scale (which keeps the operands' fraction digits beside the guard).</summary>
     internal static bool TerminatesWithinGuardDigits(BoundExpr divisor)
     {
-        if (divisor is not BoundNumLiteral l || NumericLiteral.IsFloatingPointForm(l.Text)
+        if (divisor is not BoundNumLiteral l
             || !NumericLiteral.TryUnscaledParts(l.Text, out string digits, out _)
             || !System.Numerics.BigInteger.TryParse(digits.TrimStart('-', '+'), out var m) || m.IsZero) return false;
         int twos = 0, fives = 0;

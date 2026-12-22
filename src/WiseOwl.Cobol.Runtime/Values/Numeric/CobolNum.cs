@@ -33,9 +33,22 @@ public static partial class CobolNum
     public static Int128 Rescale(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
         if (toScale == fromScale) return value;
-        if (toScale > fromScale) return value * Pow10Wide(toScale - fromScale);
-        return RoundDiv(value, Pow10Wide(fromScale - toScale), mode);
+        if (toScale < fromScale) return Narrowed(value, fromScale - toScale, mode);
+        int up = toScale - fromScale;
+        for (; up > MaxPlaces; up -= MaxPlaces) value *= Pow10Wide(MaxPlaces);   // the carrier's own residue, one table power at a time
+        return value * Pow10Wide(up);
     }
+
+    /// <summary>The widest power of ten the <see cref="Int128"/> carrier holds, and so the widest rescaling one table power makes.</summary>
+    private const int MaxPlaces = 38;
+
+    /// <summary>⛔ A VALUE WITH ITS LOW-ORDER <paramref name="places"/> DIGITS DROPPED, rounded with <paramref name="mode"/>: the ONE narrowing of the signed and the
+    /// unsigned carrier. A PICTURE P scaled receiver stands to the left of the decimal point (<c>PIC 9P(20)</c>'s scale is −20) and a value may have 38 fraction digits, so more
+    /// digits may be dropped than the carrier has. Any carrier value is then below half a unit of the last place kept, and one tenth of a unit
+    /// with its sign rounds as it does in every mode.</summary>
+    private static T Narrowed<T>(T value, int places, CobolRounding mode) where T : System.Numerics.INumber<T> =>
+        places <= MaxPlaces ? RoundDiv(value, T.CreateChecked(Pow10Wide(places)), mode)
+            : RoundDiv(value == T.Zero ? T.Zero : value < T.Zero ? T.Zero - T.One : T.One, T.CreateChecked(10), mode);
 
     /// <summary>Whether the EXACT widening <paramref name="value"/> × 10^<paramref name="up"/> is representable
     /// in the Int128 carrier — the ONE test the three widening siblings share
@@ -400,7 +413,7 @@ public static partial class CobolNum
         int up = receiver.FractionScale - valueScale;
         if (!WideningFitsU(value, up)) return false;
         UInt128 v = up > 0 ? value * Pow10U(up)
-                  : up < 0 ? RoundDiv(value, Pow10U(-up), mode)
+                  : up < 0 ? Narrowed(value, -up, mode)
                   : value;
         return TryCommitU(v, receiver, out stored);
     }
@@ -502,7 +515,7 @@ public static partial class CobolNum
     {
         UInt128 cap = Pow10U(38);
         return toScale < fromScale
-            ? (Int128)(RoundDiv(value, Pow10U(fromScale - toScale), mode) % cap)
+            ? (Int128)(Narrowed(value, fromScale - toScale, mode) % cap)
             : RescaleStoreCap((Int128)(value % cap), fromScale, toScale, mode);
     }
 
@@ -519,7 +532,7 @@ public static partial class CobolNum
         int up = toScale - fromScale;
         UInt128 v = !WideningFitsU(value, up) ? UInt128.MaxValue
             : up > 0 ? value * Pow10U(up)
-            : up < 0 ? RoundDiv(value, Pow10U(-up), mode)
+            : up < 0 ? Narrowed(value, -up, mode)
             : value;
         if (v > (UInt128)Int128.MaxValue)
             throw CobolSizeError.AlignmentTruncation(toScale);
@@ -583,7 +596,7 @@ public static partial class CobolNum
     private static UInt128 RescaleU(UInt128 value, int fromScale, int toScale, CobolRounding mode, UInt128 capacityModulus)
     {
         if (toScale == fromScale || value == 0) return value;
-        if (toScale < fromScale) return RoundDiv(value, Pow10U(fromScale - toScale), mode);
+        if (toScale < fromScale) return Narrowed(value, fromScale - toScale, mode);
         int k = toScale - fromScale;
         if (WideningFitsU(value, k)) return value * Pow10U(k);
         // The exact product exceeds UInt128 — reduce modulo the receiver's capacity one decade at a time (each
@@ -601,11 +614,11 @@ public static partial class CobolNum
     /// <summary>True when rescaling <paramref name="value"/> from <paramref name="fromScale"/> to a smaller
     /// <paramref name="toScale"/> would drop a nonzero fraction (an inexact transfer).</summary>
     private static bool IsInexactAtScale(Int128 value, int fromScale, int toScale) =>
-        toScale < fromScale && value % Pow10Wide(fromScale - toScale) != 0;
+        toScale < fromScale && (fromScale - toScale > MaxPlaces ? value != 0 : value % Pow10Wide(fromScale - toScale) != 0);
 
     /// <inheritdoc cref="IsInexactAtScale(Int128, int, int)"/>
     private static bool IsInexactAtScale(UInt128 value, int fromScale, int toScale) =>
-        toScale < fromScale && value % Pow10U(fromScale - toScale) != 0;
+        toScale < fromScale && (fromScale - toScale > MaxPlaces ? value != 0 : value % Pow10U(fromScale - toScale) != 0);
 
     // ── The ORDINAL-POSITION integrality rule (ISO §2023:8.4.2.3.4 GR1b · §2023:8.4.3.3.4 GR5)c)) ──────
     // A subscript and a reference-modifier leftmost-position/length are the VALUE of an arithmetic expression, and
@@ -1049,7 +1062,7 @@ public static partial class CobolNum
         FunctionText(value.Sign < 0, value.MagnitudeDigits(), scale, deSign, commaMode);
 
     /// <summary>The same text for a returned value carried as a run-time-scaled exact value (<see cref="CobolExact"/>,
-    /// e.g. <c>ABS (P + 2.0E0)</c>): its wide form's every digit, or its SDIDI value's past the form (DOC-A.1-123).</summary>
+    /// e.g. <c>ABS (P + NUMVAL ("2"))</c>): its wide form's every digit, or its SDIDI value's past the form (DOC-A.1-123).</summary>
     [GeneratedCodeCallable]
     public static string FormatExactFunctionText(CobolExact value, bool deSign = false, bool commaMode = false) =>
         value.TryWide(out CobolWide wide, out int scale)
