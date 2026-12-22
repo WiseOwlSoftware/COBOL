@@ -97,7 +97,7 @@ def case_05_the_real_readers_of_the_held_editions(expect):
            and parts[0].data["rows"] > 0 and parts[0].data["bound"] == C.inventory_view.pending(
                C.inventory_schema.load_schema().edition(2014)))
     expect.equal("2014's verdict names each", C.verdict(2014, parts)[1],
-                 f"=== EDITION 2014: NOT COMPLETE — {parts[0].shown} · catalog prose holes not measured ===")
+                 f"=== EDITION 2014: NOT COMPLETE — {parts[0].shown or parts[0].text} · catalog prose holes not measured ===")
 
 
 def case_05b_a_bounded_inventory_is_never_zero(expect):

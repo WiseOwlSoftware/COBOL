@@ -1136,7 +1136,8 @@ def block_refusals(declared: dict[str, dict], ctx: Context, required: bool,
     against other text, and is refused. Every edition's scan keeps that digest, the BLOCK KEY (an ISO
     edition's `extract_rule_catalog.unharvested_rule_blocks`). `declared` is keyed as the manifest keys
     a clause, the key its records name (an ISO edition's bare clause number); `label(clause)` prints it. An entry decided by
-    identity (`same-as`) is held to the block it names: the same digest, disposition and kind."""
+    identity (`same-as`) is held to the block it names: the same digest, disposition and kind; a `not-rules` one stands on
+    that block's own refuter record, which the source edition's audit holds."""
     out = []
     for clause, info in declared.items():
         if s := info.get(SAME_AS):
@@ -1147,6 +1148,8 @@ def block_refusals(declared: dict[str, dict], ctx: Context, required: bool,
                     or not s.get("digest") == info.get("digest") == now):
                 out.append(f"{label(clause)}: its {SAME_AS} (§{s['edition']}:{s['clause']}) is not a block of the same "
                            "words, disposition and kind")
+            elif named.get("refuted"):
+                continue
         if info.get("disposition") != "not-rules" or (not required and not info.get("refuted")):
             continue
         if why := block_refusal(clause, info, ctx.records, (measured or {}).get(clause, {}).get("digest")):

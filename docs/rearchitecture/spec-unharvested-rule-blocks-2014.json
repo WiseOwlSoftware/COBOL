@@ -260,7 +260,8 @@
    "longest": 3,
    "disposition": "not-rules",
    "digest": "21e7630af32c",
-   "why": "NOT-RULES (the disposition campaign's record, slice 14b-01): the words are §2002:8.5.1.2.1's, disposed not-rules there on an UPHELD record, and §2023:8.5.1.3.2's, admitted GR. The three entry types with no true concept of level are what the general rules of §2014:13.18.33 state (\"Special level-numbers have been assigned to certain entries where there is no real concept of hierarchy\", a) to c) the level 77, 66 and 88 entries), so the list states nothing of its own; the paragraphs around it are units."
+   "why": "NOT-RULES (the disposition campaign's record, slice 14b-01): the words are §2002:8.5.1.2.1's, disposed not-rules there on an UPHELD record, and §2023:8.5.1.3.2's, admitted GR. The three entry types with no true concept of level are what the general rules of §2014:13.18.33 state (\"Special level-numbers have been assigned to certain entries where there is no real concept of hierarchy\", a) to c) the level 77, 66 and 88 entries), so the list states nothing of its own; the paragraphs around it are units.",
+   "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-b1-refute.jsonl"
   },
   "8.5.1.3": {
    "title": "Limitations of character handling",
@@ -1272,7 +1273,8 @@
    "longest": 4,
    "disposition": "not-rules",
    "digest": "e6c4dfecaade",
-   "why": "NOT-RULES (the disposition campaign's record, slice 14b-01): the four items say how the Arguments column of the summary Table 22 is read (position digits, \"or\", \"and\", commas), as §2023:15.6's do, kept out there. They ask nothing of a program or an implementation; each function's own clause states its arguments."
+   "why": "NOT-RULES (the disposition campaign's record, slice 14b-01): the four items say how the Arguments column of the summary Table 22 is read (position digits, \"or\", \"and\", commas), as §2023:15.6's do, kept out there. They ask nothing of a program or an implementation; each function's own clause states its arguments.",
+   "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-b1-refute.jsonl"
   }
  },
  "paragraph-blocks": {
@@ -2012,7 +2014,7 @@
       "2014-GR-7.2-p7",
       "2014-GR-7.2-p8"
      ],
-     "why": "Read against §2002:7 p3, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -2048,7 +2050,7 @@
       "2014-GR-7.2-p6",
       "2014-GR-7.2-p7"
      ],
-     "why": "Read against §2002:7 T1.1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "T1.2",
@@ -2058,7 +2060,7 @@
      "rules": [
       "2014-GR-7.1-p6"
      ],
-     "why": "Read against §2002:7 T1.2, disposed the same way: \"option\" is now \"phrase\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "T1.3",
@@ -2068,7 +2070,7 @@
      "rules": [
       "2014-GR-7.2-p8"
      ],
-     "why": "Read against §2002:7 T1.3, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "T1.4",
@@ -2076,7 +2078,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "The second header of the table: its rows give the stage of each directive."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "T1.5",
@@ -2098,7 +2100,7 @@
      "rules": [
       "2014-GR-7.2-p7"
      ],
-     "why": "Read against §2002:7 T2.2, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "T1.7",
@@ -2108,7 +2110,7 @@
      "rules": [
       "2014-GR-7.2-p7"
      ],
-     "why": "Read against §2002:7 T2.3, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "T1.8",
@@ -2144,7 +2146,7 @@
      "rules": [
       "2014-GR-7.2-p7"
      ],
-     "why": "Read against §2002:7 T2.5, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "T1.12",
@@ -2258,7 +2260,7 @@
       "2014-GR-7.2-p7",
       "2014-GR-7.2-p8"
      ],
-     "why": "Read against §2002:7.1 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -2479,7 +2481,7 @@
       "2014-GR-7.2.3.3-2",
       "2014-GR-7.2.3.3-8"
      ],
-     "why": "Read against §2002:7.1.3 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -2559,7 +2561,7 @@
       "2014-GR-7.3.7.3.3-2",
       "2014-SR-7.3.7.1-1"
      ],
-     "why": "Read against §2002:7.2.7 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -2619,7 +2621,7 @@
       "2014-GR-7.3.9.3-6",
       "2014-GR-7.3.9.3-7"
      ],
-     "why": "Read against §2002:7.2.9 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -2637,7 +2639,7 @@
       "2014-GR-7.3.10.3-6",
       "2014-GR-7.3.10.3-8"
      ],
-     "why": "Read against §2002:7.2.10 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -2653,7 +2655,7 @@
       "2014-GR-7.3.11.3-1",
       "2014-GR-7.3.11.3-4"
      ],
-     "why": "What the directive does, stated in full by the general rules it names."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -2669,7 +2671,7 @@
       "2014-GR-7.3.12.3-1",
       "2014-GR-7.3.12.3-4"
      ],
-     "why": "What the directive does, stated in full by the general rules it names; its NOTE is an entry of the obsolete list."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -2685,7 +2687,7 @@
       "2014-GR-7.3.13.3-1",
       "2014-GR-7.3.13.3-2"
      ],
-     "why": "What the directive does, stated in full by the general rules it names; its NOTE is an entry of the obsolete list."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -2726,7 +2728,7 @@
       "2014-GR-7.3.15.3-6",
       "2014-GR-7.3.15.3-7"
      ],
-     "why": "What the directive does; each value and each function is stated by the general rules for ON and OFF."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -2804,7 +2806,7 @@
      "rules": [
       "2014-GR-7.3.19.2-1"
      ],
-     "why": "Read against §2002:7.2.18 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -2820,7 +2822,7 @@
       "2014-GR-7.3.20.3-5",
       "2014-GR-7.3.20.3-7"
      ],
-     "why": "Read against §2002:7.2.19 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -2875,7 +2877,7 @@
       "2014-GR-12.3.6.3-7",
       "2014-GR-13.18.13.3-1"
      ],
-     "why": "Read against §2002:8.1 p4, disposed the same way: \"can\" is now \"may\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p5",
@@ -2885,7 +2887,7 @@
      "rules": [
       "2014-GR-13.18.13.3-1"
      ],
-     "why": "Read against §2002:8.1 p5, disposed the same way: \"declared\" is now \"described\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -3073,7 +3075,7 @@
      "rules": [
       "2014-DOC-A.1-41"
      ],
-     "why": "Asks the implementor for the characters prohibited as a currency symbol, which is A.1 item 41."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -3133,7 +3135,7 @@
      "rules": [
       "2014-GR-8.1.2.1-4"
      ],
-     "why": "Which letters are extended letters, stated by the general rule named and by Annex B."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -3148,7 +3150,7 @@
      "rules": [
       "2014-GR-12.3.6.3-7"
      ],
-     "why": "Read against §2002:8.1.3 p1, disposed the same way: \"can be\" is now \"is\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -3389,7 +3391,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "cross-reference",
-     "why": "Read against §2002:8.2 p10, disposed the same way: the same words apart from clause numbers and typography."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p11",
@@ -3749,7 +3751,7 @@
      "rules": [
       "2014-GR-12.3.6.3-7"
      ],
-     "why": "Read against §2002:8.3.1.1.1.1 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -4010,7 +4012,7 @@
       "2014-GR-12.3.6.3-17",
       "2014-AR-15.79.2-5"
      ],
-     "why": "What an ordering-name references, stated by the ORDER TABLE rule and by the argument rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -4795,9 +4797,8 @@
      "unit": "p1",
      "digest": "d14b7123a184",
      "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "why": "Read against §2002:8.3.2 p1, disposed the same way: without \"or picture character string\"; the difference does not change what the text is."
+     "disposition": "SR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -4870,7 +4871,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the exceptions, each a row; the requirement itself is the paragraph before it, a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -4886,7 +4887,7 @@
       "2014-GR-8.4.1.2.3-2",
       "2014-SR-8.4.1.2.2-5"
      ],
-     "why": "Read against §2002:8.4.1.2 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -4918,7 +4919,7 @@
      "rules": [
       "2014-GR-8.4.2.2.3-1"
      ],
-     "why": "Read against §2002:8.4.2.2 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -4933,7 +4934,7 @@
      "rules": [
       "2014-GR-8.4.2.3.3-5"
      ],
-     "why": "Read against §2002:8.4.2.3 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -4948,7 +4949,7 @@
      "rules": [
       "2014-GR-8.4.2.4.3-1"
      ],
-     "why": "Read against §2002:8.4.2.4 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -5006,7 +5007,7 @@
       "2014-GR-8.4.2.7.3-1",
       "2014-SR-8.4.2.7.2-2"
      ],
-     "why": "Read against §2002:8.4.2.7 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -5047,7 +5048,7 @@
       "2014-GR-8.4.2.9.3-1",
       "2014-GR-8.4.2.9.3-2"
      ],
-     "why": "Read against §2002:8.4.2.9 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -5094,7 +5095,7 @@
      "rules": [
       "2014-GR-8.4.2.12.3-1"
      ],
-     "why": "What the identifier identifies, stated in full by the general rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -5951,7 +5952,7 @@
       "2014-GR-13.18.40.4-5",
       "2014-GR-13.18.40.4-6"
      ],
-     "why": "Read against §2002:8.5.1.4 p3, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -6118,7 +6119,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the list that follows; each item is a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p5",
@@ -6329,7 +6330,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the list that follows; each item is a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -6387,7 +6388,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the list that follows; each item is a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -6521,7 +6522,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the events, each a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -6968,7 +6969,7 @@
      "rules": [
       "2014-GR-13.18.60.3-25"
      ],
-     "why": "The name of the item, which the USAGE FUNCTION-POINTER rule gives."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -7210,7 +7211,7 @@
      "rules": [
       "2014-GR-13.18.57.3-1"
      ],
-     "why": "Read against §2002:8.5.3 p2, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -7659,7 +7660,7 @@
       "2014-GR-11.10.3-3",
       "2014-GR-11.10.3-4"
      ],
-     "why": "Read against §2002:8.6.5 p1, disposed the same way: \"can\" is now \"may\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -7671,7 +7672,7 @@
       "2014-SR-8.4.5.2-1",
       "2014-SR-8.4.5.2-2"
      ],
-     "why": "Read against §2002:8.6.5 p2, disposed the same way: \"subprograms\" is now \"nested programs\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -7681,7 +7682,7 @@
      "rules": [
       "2014-GR-11.10.3-3"
      ],
-     "why": "Read against §2002:8.6.5 p3, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -7908,9 +7909,12 @@
      "disposition": "restates",
      "rules": [
       "2014-GR-11.9.4.2-1",
-      "2014-GR-11.9.4.2-3"
+      "2014-GR-11.9.4.2-2",
+      "2014-GR-11.9.4.2-3",
+      "2014-GR-11.9.4.2-4",
+      "2014-GR-11.9.4.2-5"
      ],
-     "why": "Read against §2002:8.8.1 p2, disposed the same way: without \"whether\"; without \"is native or standard\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-05-refute.jsonl"
     }
    ]
   },
@@ -7923,7 +7927,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Read against §2002:8.8.1.1 p1, disposed the same way: the same words apart from clause numbers and typography."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -7963,7 +7967,7 @@
       "2014-GR-7.3.13.3-1",
       "2014-GR-7.3.13.3-2"
      ],
-     "why": "Read against §2002:8.8.1.3 p2, disposed the same way: with \"note standard arithmetic is an obsolete feature of standard cobol\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -8030,7 +8034,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "cross-reference",
-     "why": "Only points to the clause that states the rules."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -8278,7 +8282,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the list that follows; each item is a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -8362,7 +8366,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the list that follows; each item is a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -8531,7 +8535,7 @@
      "rules": [
       "2014-GR-8.8.4.1.1.13-p1"
      ],
-     "why": "Names the sub-clause that states the comparison, which its first rule states in full."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p6",
@@ -8975,7 +8979,7 @@
      "rules": [
       "2014-GR-8.8.4.1.3.3-3"
      ],
-     "why": "Read against §2002:8.8.4.1.3 p1, disposed the same way: with \"contains a numeric representation of infinity\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -9044,7 +9048,7 @@
      "rules": [
       "2014-GR-8.8.4.1.6.3-1"
      ],
-     "why": "Read against §2002:8.8.4.1.6 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -10227,19 +10231,19 @@
     },
     {
      "unit": "p2",
-     "digest": "af2a83d18c58",
+     "digest": "9fb3ac08fa31",
      "order": 0,
      "disposition": "not-a-rule",
      "class": "data",
-     "why": "The names themselves, as in the list of 2002, which the rule on intrinsic-function names reads."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p3",
-     "digest": "677e994d8878",
+     "digest": "74c8b60633f2",
      "order": 0,
      "disposition": "not-a-rule",
      "class": "data",
-     "why": "The names themselves, as in the list of 2002, which the rule on intrinsic-function names reads."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -10250,12 +10254,8 @@
      "unit": "p1",
      "digest": "f3a3cb9b0aec",
      "order": 0,
-     "disposition": "restates",
-     "rules": [
-      "2014-SR-7.3.2-6",
-      "2014-SR-7.3.2-7"
-     ],
-     "why": "Read against §2002:8.12 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "disposition": "SR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "T1",
@@ -10263,7 +10263,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "data",
-     "why": "Read against §2002:8.12 T1, disposed the same way: \"free\" is now \"format\"; \"function argument\" is now \"free\"; with \"function argument\" and more; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -10326,7 +10326,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "cross-reference",
-     "why": "Read against §2002:8.13 p6, disposed the same way: the same words apart from clause numbers and typography."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -10525,7 +10525,7 @@
      "rules": [
       "2014-GR-9.1.6-p1"
      ],
-     "why": "Read against §2002:9.1.7 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -10700,7 +10700,7 @@
       "2014-GR-14.9.37.3-20",
       "2014-GR-14.9.37.3-21"
      ],
-     "why": "Read against §2002:9.1.8.1 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -10712,7 +10712,7 @@
       "2014-GR-14.9.29.3-19",
       "2014-GR-14.9.37.3-9"
      ],
-     "why": "Read against §2002:9.1.8.1 p2, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -10726,7 +10726,7 @@
       "2014-GR-14.9.29.3-28",
       "2014-GR-14.9.37.3-16"
      ],
-     "why": "Read against §2002:9.1.8.1 p3, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -10763,7 +10763,7 @@
       "2014-GR-12.4.4.4.3-4",
       "2014-SR-12.4.4.4.2-2"
      ],
-     "why": "Read against §2002:9.1.8.3 p1, disposed the same way: \"can\" is now \"may\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -11798,7 +11798,7 @@
       "2014-GR-9.3.2-p1",
       "2014-SR-8.4.2.1.2-7"
      ],
-     "why": "Read against §2002:9.3.3 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -11849,7 +11849,7 @@
      "rules": [
       "2014-GR-13.18.60.3-21"
      ],
-     "why": "Read against §2002:9.3.8 p2, disposed the same way: \"it\" is now \"a data item\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -11947,7 +11947,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the conditions, each a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p7",
@@ -11955,7 +11955,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the conditions, each a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p8",
@@ -12139,11 +12139,8 @@
      "unit": "p3",
      "digest": "3508a72b69aa",
      "order": 0,
-     "disposition": "restates",
-     "rules": [
-      "2014-SR-11.7.2-9"
-     ],
-     "why": "Read against §2002:9.3.9 p3, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "disposition": "SR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -12156,7 +12153,7 @@
       "2014-SR-11.3.2-5",
       "2014-SR-11.7.2-3"
      ],
-     "why": "Read against §2002:9.3.9 p4, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p5",
@@ -12293,7 +12290,7 @@
      "rules": [
       "2014-GR-12.3.7.3-8"
      ],
-     "why": "Read against §2002:9.3.13 p3, disposed the same way: \"a parameterized\" is now \"an\"; with \"as the parameterized interface in an expands phrase\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -12366,7 +12363,7 @@
      "rules": [
       "2014-GR-16.2.1.1-1"
      ],
-     "why": "Read against §2002:9.3.14.2 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -12803,9 +12800,11 @@
      "disposition": "restates",
      "rules": [
       "2014-GR-11.9.4.2-1",
-      "2014-GR-11.9.4.2-3"
+      "2014-GR-11.9.4.2-2",
+      "2014-GR-11.9.4.2-3",
+      "2014-GR-11.9.4.2-4"
      ],
-     "why": "Read against §2002:11.8.4 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-03-refute.jsonl"
     }
    ]
   },
@@ -12820,7 +12819,7 @@
      "rules": [
       "2014-GR-11.9.5.2-1"
      ],
-     "why": "What the clause specifies, stated by the general rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -12835,7 +12834,7 @@
      "rules": [
       "2014-GR-11.9.6.3-1"
      ],
-     "why": "Read against §2002:11.8.5 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -12851,7 +12850,7 @@
       "2014-SR-11.9.7.2-2",
       "2014-SR-11.9.7.2-3"
      ],
-     "why": "What the clause specifies, stated for each phrase by the rules named."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -12869,7 +12868,7 @@
       "2014-SR-11.9.8.2-4",
       "2014-SR-11.9.8.2-5"
      ],
-     "why": "What the clause specifies, stated for each phrase by the rules named."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -12887,7 +12886,7 @@
       "2014-GR-11.9.9.2-3",
       "2014-GR-11.9.9.2-4"
      ],
-     "why": "What the clause specifies, stated for each mode of arithmetic by the general rules."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13021,7 +13020,7 @@
       "2014-SR-12.3.6.2-6",
       "2014-SR-12.3.6.2-7"
      ],
-     "why": "Read against §2002:12.2.6 p1, disposed the same way: with \"relating dynamic length structure names to the structure of a dynamic \"; \"standard\" is now \"cultural\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13041,7 +13040,7 @@
       "2014-GR-12.3.7.3-15",
       "2014-GR-12.3.7.3-7"
      ],
-     "why": "Read against §2002:12.2.7 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13197,7 +13196,7 @@
       "2014-GR-12.4.4.8.3-6",
       "2014-GR-12.4.4.8.3-7"
      ],
-     "why": "Read against §2002:12.3.4.8 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13272,7 +13271,7 @@
      "rules": [
       "2014-GR-12.4.4.12.3-2"
      ],
-     "why": "Read against §2002:12.3.4.13 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13383,7 +13382,7 @@
      "rules": [
       "2014-FMT-13.2.1"
      ],
-     "why": "Read against §2002:13 p2, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13511,7 +13510,7 @@
       "2014-SR-14.2.2-1",
       "2014-SR-14.2.2-5"
      ],
-     "why": "Read against §2002:13.6 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -13522,7 +13521,7 @@
       "2014-GR-13.7.3-2",
       "2014-GR-14.2.3-11"
      ],
-     "why": "Read against §2002:13.6 p2, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13627,7 +13626,7 @@
       "2014-GR-13.18.39.3-4",
       "2014-GR-14.9.15.3-6"
      ],
-     "why": "Read against §2002:13.7.5.1.1 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13757,7 +13756,7 @@
       "2014-GR-13.10.3-3",
       "2014-SR-13.10.2-2"
      ],
-     "why": "Read against §2002:13.9 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13780,7 +13779,7 @@
       "2014-GR-8.5.1.2-p1",
       "2014-GR-8.5.1.2-p3"
      ],
-     "why": "Read against §2002:13.10 p2, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -13792,7 +13791,7 @@
       "2014-GR-8.5.1.2-p2",
       "2014-SR-13.18.33.2-5"
      ],
-     "why": "Read against §2002:13.10 p3, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13814,7 +13813,7 @@
      "rules": [
       "2014-GR-13.18.58.3-2"
      ],
-     "why": "The same statement as the TYPEDEF general rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -13822,7 +13821,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "cross-reference",
-     "why": "Only points to the TYPEDEF clause."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13915,7 +13914,7 @@
       "2014-GR-8.6.2-p2",
       "2014-SR-13.18.22.2-1"
      ],
-     "why": "Read against §2002:13.14 p2, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -13969,7 +13968,7 @@
       "2014-GR-13.18.2.3-1",
       "2014-SR-13.18.2.2-2"
      ],
-     "why": "Read against §2002:13.16.2 p1, disposed the same way: with \"in the calling program method or function\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -14107,7 +14106,7 @@
      "rules": [
       "2014-GR-13.18.9.2-2"
      ],
-     "why": "Read against §2002:13.16.9 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -14294,7 +14293,7 @@
      "rules": [
       "2014-GR-13.18.19.3-1"
      ],
-     "why": "The same statement as the general rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -14433,7 +14432,7 @@
      "rules": [
       "2014-GR-13.18.26.2-3"
      ],
-     "why": "Read against §2002:13.16.24 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -14469,7 +14468,7 @@
      "rules": [
       "2014-GR-13.18.28.3-1"
      ],
-     "why": "Read against §2002:13.16.26 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -14578,13 +14577,8 @@
      "unit": "p1",
      "digest": "8496521182a8",
      "order": 0,
-     "disposition": "restates",
-     "rules": [
-      "2014-GR-13.18.33.3-1",
-      "2014-GR-13.18.33.3-2",
-      "2014-SR-8.5.1.2.1-p2"
-     ],
-     "why": "Read against §2002:13.16.31 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "disposition": "GR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -14624,7 +14618,7 @@
       "2014-GR-13.18.35.3-5",
       "2014-GR-13.18.35.3-7"
      ],
-     "why": "Read against §2002:13.16.33 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -14743,7 +14737,7 @@
       "2014-GR-13.18.40.3-3",
       "2014-GR-13.18.40.4-2"
      ],
-     "why": "Read against §2002:13.16.38 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -14855,7 +14849,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "data",
-     "why": "Read against §2002:13.16.38.5 T11, disposed the same way: without \"simple special and fixed insertion\"; with \"br insertion br fixed br and br special br simple\"; with \"floating br andsymbols\" and more; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p9",
@@ -14943,7 +14937,7 @@
       "2014-GR-13.18.42.3-1",
       "2014-GR-13.18.42.3-2"
      ],
-     "why": "Read against §2002:13.16.40 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -15044,7 +15038,7 @@
       "2014-GR-13.18.47.2-1",
       "2014-GR-13.18.47.2-3"
      ],
-     "why": "Read against §2002:13.16.45 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -15079,7 +15073,7 @@
      "rules": [
       "2014-GR-13.18.49.3-1"
      ],
-     "why": "Read against §2002:13.16.47 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -15115,7 +15109,7 @@
       "2014-GR-13.18.51.3-1",
       "2014-GR-13.18.51.3-3"
      ],
-     "why": "Read against §2002:13.16.49 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -15151,7 +15145,7 @@
       "2014-GR-13.18.53.3-1",
       "2014-GR-13.18.53.3-2"
      ],
-     "why": "Read against §2002:13.16.51 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -15168,7 +15162,7 @@
       "2014-GR-13.18.54.3-3",
       "2014-GR-13.18.54.3-4"
      ],
-     "why": "Read against §2002:13.16.52 p1, disposed the same way: \"totalled\" is now \"totaled\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -15224,7 +15218,7 @@
      "rules": [
       "2014-GR-13.18.57.3-1"
      ],
-     "why": "Read against §2002:13.16.55 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -15255,7 +15249,7 @@
      "rules": [
       "2014-GR-13.18.58.3-1"
      ],
-     "why": "The same statement as the general rule; the NOTE follows from the definition in 13.11."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -15444,7 +15438,7 @@
       "2014-GR-14.2.3-6",
       "2014-SR-10.6.2-4"
      ],
-     "why": "Read against §2002:14 p4, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -16808,7 +16802,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the list that follows; each item is a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -16828,7 +16822,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the list that follows; each item is a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -16841,7 +16835,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the list that follows; each item is a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -17021,12 +17015,14 @@
      "disposition": "restates",
      "rules": [
       "2014-GR-14.6.12.1-p4",
+      "2014-SR-7.3.20.2-2",
       "2014-GR-7.3.20.3-1",
+      "2014-GR-7.3.20.3-2",
       "2014-GR-7.3.20.3-3",
       "2014-GR-7.3.20.3-5",
       "2014-GR-7.3.20.3-7"
      ],
-     "why": "Read against §2002:14.5.12.1 p8, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-03-refute.jsonl"
     },
     {
      "unit": "p9",
@@ -19354,7 +19350,7 @@
      "rules": [
       "2014-GR-14.9.1.3-1"
      ],
-     "why": "What the device format does, stated by the general rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -19364,7 +19360,7 @@
      "rules": [
       "2014-GR-14.9.1.3-6"
      ],
-     "why": "What the temporal format does, stated by the general rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -19388,7 +19384,7 @@
       "2014-GR-14.9.2.3-2",
       "2014-GR-14.9.2.3-3"
      ],
-     "why": "Read against §2002:14.8.2 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -19454,7 +19450,7 @@
      "rules": [
       "2014-GR-14.9.4.3-3"
      ],
-     "why": "Read against §2002:14.8.4 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -19469,7 +19465,7 @@
      "rules": [
       "2014-GR-14.9.5.3-3"
      ],
-     "why": "Read against §2002:14.8.5 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -19485,7 +19481,7 @@
       "2014-GR-14.9.6.3-3",
       "2014-GR-14.9.6.3-8"
      ],
-     "why": "Read against §2002:14.8.6 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -19537,7 +19533,7 @@
       "2014-GR-14.9.9.3-3",
       "2014-GR-14.9.9.3-4"
      ],
-     "why": "Read against §2002:14.8.9 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -19552,7 +19548,7 @@
      "rules": [
       "2014-GR-14.9.10.3-1"
      ],
-     "why": "What the device format does, stated by the general rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -19577,7 +19573,7 @@
       "2014-GR-14.9.11.3-5",
       "2014-GR-14.9.11.3-6"
      ],
-     "why": "Read against §2002:14.8.11 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -19821,7 +19817,7 @@
       "2014-GR-14.9.19.3-5",
       "2014-GR-14.9.19.3-6"
      ],
-     "why": "Read against §2002:14.8.19 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-01-refute.jsonl"
     }
    ]
   },
@@ -19904,7 +19900,7 @@
       "2014-GR-14.9.23.3-6",
       "2014-GR-14.9.23.3-8"
      ],
-     "why": "Read against §2002:14.8.23 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -19920,7 +19916,7 @@
       "2014-GR-14.9.24.3-1",
       "2014-GR-14.9.24.3-6"
      ],
-     "why": "Read against §2002:14.8.24 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -19937,7 +19933,7 @@
       "2014-GR-14.9.25.3-2",
       "2014-GR-14.9.25.3-3"
      ],
-     "why": "Read against §2002:14.8.25 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -19994,7 +19990,7 @@
      "rules": [
       "2014-GR-14.9.28.3-1"
      ],
-     "why": "Read against §2002:14.8.28 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -20047,7 +20043,7 @@
       "2014-GR-14.9.31.3-2",
       "2014-GR-14.9.31.3-3"
      ],
-     "why": "Read against §2002:14.8.31 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -20134,9 +20130,13 @@
       "2014-GR-14.9.35.3-35",
       "2014-GR-14.9.35.3-5",
       "2014-GR-14.9.35.3-6",
-      "2014-GR-14.9.35.3-9"
+      "2014-GR-14.9.35.3-9",
+      "2014-GR-14.9.35.3-14",
+      "2014-GR-14.9.35.3-7",
+      "2014-GR-14.9.35.3-27",
+      "2014-GR-14.9.35.3-36"
      ],
-     "why": "Read against §2002:14.8.35 p1, disposed the same way: with \"function to a function pointer data item assigning the address of a\"; without \"and\"; with \"setting the capacity of a dynamic capacity table setting numeric maxim\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-04-refute.jsonl"
     }
    ]
   },
@@ -20215,7 +20215,7 @@
       "2014-GR-14.9.39.3-1",
       "2014-GR-14.9.39.3-3"
      ],
-     "why": "Read against §2002:14.8.39 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -20232,7 +20232,7 @@
       "2014-GR-14.9.40.3-2",
       "2014-GR-14.9.40.3-3"
      ],
-     "why": "Read against §2002:14.8.40 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -20353,7 +20353,7 @@
      "rules": [
       "2014-GR-14.9.46.3-4"
      ],
-     "why": "Read against §2002:14.8.46 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -20370,7 +20370,7 @@
       "2014-GR-14.9.47.3-12",
       "2014-GR-14.9.47.3-22"
      ],
-     "why": "Read against §2002:14.8.47 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -20773,7 +20773,7 @@
      "rules": [
       "2014-GR-7.3.15.3-7"
      ],
-     "why": "The same range as the LEAP-SECOND rule for OFF."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -20783,7 +20783,7 @@
      "rules": [
       "2014-GR-7.3.15.3-6"
      ],
-     "why": "The same range as the LEAP-SECOND rule for ON."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -20827,7 +20827,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "cross-reference",
-     "why": "Only points to the clause that states the rules."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -20961,7 +20961,7 @@
       "2014-GR-15.2-6",
       "2014-GR-8.4.2.2.3-1"
      ],
-     "why": "Read against §2002:15.3 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -20992,7 +20992,7 @@
       "2014-RV-15.4.1-p5",
       "2014-RV-15.4.1-p7"
      ],
-     "why": "Read against §2002:15.3.1 p2, disposed the same way: with \"standard standard binary\"; with \"decimal\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -21031,7 +21031,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the list that follows; each item is a row."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p7",
@@ -21108,7 +21108,7 @@
      "rules": [
       "2014-GR-7.3.15.3-5"
      ],
-     "why": "The same range as the LEAP-SECOND rule for OFF."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -21118,7 +21118,7 @@
      "rules": [
       "2014-GR-7.3.15.3-4"
      ],
-     "why": "The same range as the LEAP-SECOND rule for ON."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -21191,7 +21191,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the reading conventions of the Arguments column."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p7",
@@ -22249,9 +22249,11 @@
      "order": 0,
      "disposition": "restates",
      "rules": [
-      "2014-RV-15.16.3-1"
+      "2014-RV-15.16.3-1",
+      "2014-AR-15.16.2-1",
+      "2014-AR-15.16.2-2"
      ],
-     "why": "What the function does, stated by the returned-value rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-04-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22333,7 +22335,7 @@
       "2014-RV-15.19.3-1",
       "2014-RV-15.19.3-2"
      ],
-     "why": "Read against §2002:15.17 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22391,7 +22393,7 @@
       "2014-RV-15.21.3-1",
       "2014-RV-15.21.3-2"
      ],
-     "why": "Read against §2002:15.19 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22482,7 +22484,7 @@
       "2014-RV-15.24.2-3",
       "2014-RV-15.24.2-4"
      ],
-     "why": "Read against §2002:15.22 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22767,7 +22769,7 @@
      "rules": [
       "2014-RV-15.34.3-1"
      ],
-     "why": "What the function returns, stated by the returned-value rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22775,7 +22777,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Read against §2002:15.6 p2, disposed the same way: the same words apart from clause numbers and typography."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -22802,9 +22804,10 @@
      "order": 0,
      "disposition": "restates",
      "rules": [
-      "2014-RV-15.35.3-1"
+      "2014-RV-15.35.3-1",
+      "2014-AR-15.35.2-3"
      ],
-     "why": "What the function does, stated by the returned-value rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-04-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22812,7 +22815,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the table of types, whose rows are rows."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -22839,9 +22842,12 @@
      "order": 0,
      "disposition": "restates",
      "rules": [
-      "2014-RV-15.36.3-1"
+      "2014-RV-15.36.3-1",
+      "2014-AR-15.36.2-2",
+      "2014-AR-15.36.2-3",
+      "2014-AR-15.36.2-4"
      ],
-     "why": "What the function does, stated by the returned-value rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-04-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22849,7 +22855,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the table of types, whose rows are rows."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -22878,7 +22884,7 @@
      "rules": [
       "2014-RV-15.37.3-1"
      ],
-     "why": "What the function does, stated by the returned-value rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22886,7 +22892,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Introduces the table of types, whose rows are rows."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -22948,7 +22954,7 @@
      "rules": [
       "2014-RV-15.39.3-2"
      ],
-     "why": "Read against §2002:15.33 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23022,7 +23028,7 @@
       "2014-AR-15.39.2-4",
       "2014-GR-14.9.35.3-32"
      ],
-     "why": "A NOTE on the argument rules that depend on the mode of arithmetic and on the SET statement, whose general rule sets the item to the value farthest from zero."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -23037,7 +23043,7 @@
      "rules": [
       "2014-RV-15.40.3-1"
      ],
-     "why": "Read against §2002:15.34 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23097,7 +23103,7 @@
       "2014-AR-15.42.2-1",
       "2014-RV-15.42.3-1"
      ],
-     "why": "Read against §2002:15.36 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23125,7 +23131,7 @@
       "2014-AR-15.43.2-1",
       "2014-RV-15.43.3-1"
      ],
-     "why": "Read against §2002:15.37 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23152,7 +23158,7 @@
      "rules": [
       "2014-RV-15.44.3-1"
      ],
-     "why": "What the function does, stated by the returned-value rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23343,7 +23349,7 @@
       "2014-RV-15.50.3-1",
       "2014-RV-15.50.3-2"
      ],
-     "why": "What the function accepts and returns, stated by the rules named."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23431,7 +23437,7 @@
      "rules": [
       "2014-RV-15.53.3-1"
      ],
-     "why": "Read against §2002:15.45 p1, disposed the same way: \"containing\" is now \"that contains\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23495,7 +23501,7 @@
      "rules": [
       "2014-RV-15.54.3-2"
      ],
-     "why": "Read against §2002:15.46 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23567,9 +23573,10 @@
       "2014-AR-15.54.2-2",
       "2014-AR-15.54.2-3",
       "2014-AR-15.54.2-4",
-      "2014-GR-14.9.35.3-32"
+      "2014-GR-14.9.35.3-32",
+      "2014-RV-15.54.3-2"
      ],
-     "why": "A NOTE on the argument rules that depend on the mode of arithmetic and on the SET statement, whose general rule sets the item to the value farthest from zero."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-04-refute.jsonl"
     }
    ]
   },
@@ -24016,9 +24023,10 @@
      "disposition": "restates",
      "rules": [
       "2014-RV-15.64.3-1",
-      "2014-RV-15.64.3-2"
+      "2014-RV-15.64.3-2",
+      "2014-RV-15.64.3-3"
      ],
-     "why": "Read against §2002:15.56 p1, disposed the same way: without \"leading trailing and embedded spaces are ignored\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-04-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24141,7 +24149,7 @@
       "2014-RV-15.68.2-3",
       "2014-RV-15.68.2-4"
      ],
-     "why": "Read against §2002:15.60 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24168,7 +24176,7 @@
      "rules": [
       "2014-RV-15.69.3-1"
      ],
-     "why": "Read against §2002:15.61 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24382,7 +24390,7 @@
      "rules": [
       "2014-RV-15.74.3-1"
      ],
-     "why": "What the function does, stated by the returned-value rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24405,7 +24413,7 @@
       "2014-RV-15.75.2-1",
       "2014-RV-15.75.2-2"
      ],
-     "why": "What the function returns, stated by the returned-value rules."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24427,7 +24435,7 @@
      "rules": [
       "2014-RV-15.76.3-1"
      ],
-     "why": "Read against §2002:15.66 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24518,7 +24526,7 @@
       "2014-RV-15.79.3-6",
       "2014-RV-15.79.3-7"
      ],
-     "why": "What the function returns, stated by the returned-value rules."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24665,7 +24673,7 @@
       "2014-AR-15.42.2-1",
       "2014-RV-15.83.3-1"
      ],
-     "why": "Read against §2002:15.73 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24693,7 +24701,7 @@
       "2014-AR-15.43.2-1",
       "2014-RV-15.84.3-1"
      ],
-     "why": "Read against §2002:15.74 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24720,7 +24728,7 @@
      "rules": [
       "2014-RV-15.85.3-1"
      ],
-     "why": "What the function tests, stated by the returned-value rule."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24742,7 +24750,7 @@
      "rules": [
       "2014-RV-15.86.3-1"
      ],
-     "why": "Read against §2002:15.75 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24770,7 +24778,7 @@
       "2014-AR-15.87.2-1",
       "2014-RV-15.87.3-1"
      ],
-     "why": "What the function verifies, stated by the rules named."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24797,7 +24805,7 @@
      "rules": [
       "2014-RV-15.88.3-1"
      ],
-     "why": "Read against §2002:15.77 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24826,7 +24834,7 @@
       "2014-RV-15.89.3-2",
       "2014-RV-15.89.3-3"
      ],
-     "why": "What the function returns, stated by the returned-value rules."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24834,7 +24842,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "why": "Read against §2002:15.45 p2, disposed the same way: the same words apart from clause numbers and typography."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -24870,7 +24878,7 @@
      "rules": [
       "2014-RV-15.90.3-1"
      ],
-     "why": "Read against §2002:15.78 p1, disposed the same way: \"containing\" is now \"that contains\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24935,7 +24943,7 @@
       "2014-RV-15.91-p2",
       "2014-RV-15.91.3-1"
      ],
-     "why": "Read against §2002:15.79 p1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -25124,7 +25132,7 @@
      "rules": [
       "2014-GR-14.9.3.3-8"
      ],
-     "why": "Read against §2002:B.2 1, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "2",
@@ -25134,7 +25142,7 @@
      "rules": [
       "2014-GR-14.9.3.3-9"
      ],
-     "why": "Read against §2002:B.2 2, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "3",
@@ -25144,7 +25152,7 @@
      "rules": [
       "2014-GR-14.9.4.3-3"
      ],
-     "why": "Read against §2002:B.2 3, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "4",
@@ -25154,7 +25162,7 @@
      "rules": [
       "2014-GR-14.9.5.3-11"
      ],
-     "why": "Read against §2002:B.2 4, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "5",
@@ -25164,7 +25172,7 @@
      "rules": [
       "2014-GR-14.9.6.3-7"
      ],
-     "why": "Read against §2002:B.2 5, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "6",
@@ -25174,7 +25182,7 @@
      "rules": [
       "2014-GR-13.18.14.3-4"
      ],
-     "why": "Read against §2002:B.2 6, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "7",
@@ -25184,7 +25192,7 @@
      "rules": [
       "2014-GR-9.2.4-p2"
      ],
-     "why": "Read against §2002:B.2 8, disposed the same way: \"8\" is now \"7\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "8",
@@ -25194,7 +25202,7 @@
      "rules": [
       "2014-GR-9.2.5-p2"
      ],
-     "why": "Read against §2002:B.2 9, disposed the same way: \"9\" is now \"8\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "9",
@@ -25204,7 +25212,7 @@
      "rules": [
       "2014-GR-9.2.5-p3"
      ],
-     "why": "Read against §2002:B.2 10, disposed the same way: \"10\" is now \"9\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "10",
@@ -25214,7 +25222,7 @@
      "rules": [
       "2014-GR-14.6.12.1-p4"
      ],
-     "why": "Read against §2002:B.2 11, disposed the same way: \"11\" is now \"10\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "11",
@@ -25224,7 +25232,7 @@
      "rules": [
       "2014-GR-14.6.3-p8"
      ],
-     "why": "Read against §2002:B.2 12, disposed the same way: \"12\" is now \"11\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "12",
@@ -25235,7 +25243,7 @@
       "2014-GR-13.18.63.3-2",
       "2014-GR-13.4.3-1"
      ],
-     "why": "Read against §2002:B.2 13, disposed the same way: \"13\" is now \"12\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "13",
@@ -25245,7 +25253,7 @@
      "rules": [
       "2014-GR-14.9.14.3-1"
      ],
-     "why": "Read against §2002:B.2 14, disposed the same way: \"14\" is now \"13\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "14",
@@ -25255,7 +25263,7 @@
      "rules": [
       "2014-GR-8.4.2.2.3-8"
      ],
-     "why": "Read against §2002:B.2 15, disposed the same way: \"15\" is now \"14\"; \"7\" is now \"8\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "15",
@@ -25265,7 +25273,7 @@
      "rules": [
       "2014-GR-14.6.12.2-4"
      ],
-     "why": "Read against §2002:B.2 16, disposed the same way: \"16\" is now \"15\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "16",
@@ -25273,9 +25281,10 @@
      "order": 0,
      "disposition": "restates",
      "rules": [
-      "2014-GR-14.6.12.2-1"
+      "2014-GR-14.6.12.2-1",
+      "2014-GR-14.6.12.2-2"
      ],
-     "why": "Read against §2002:B.2 17, disposed the same way: \"17\" is now \"16\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-04-refute.jsonl"
     },
     {
      "unit": "17",
@@ -25285,7 +25294,7 @@
      "rules": [
       "2014-GR-14.6.12.2-p2"
      ],
-     "why": "Read against §2002:B.2 18, disposed the same way: \"18\" is now \"17\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "18",
@@ -25295,7 +25304,7 @@
      "rules": [
       "2014-GR-8.6.3-p5"
      ],
-     "why": "Read against §2002:B.2 19, disposed the same way: \"19\" is now \"18\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "19",
@@ -25312,7 +25321,7 @@
      "rules": [
       "2014-GR-14.9.19.3-8"
      ],
-     "why": "Read against §2002:B.2 21, disposed the same way: \"21\" is now \"20\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "21",
@@ -25327,7 +25336,7 @@
       "2014-GR-14.9.21.3-21",
       "2014-GR-14.9.21.3-22"
      ],
-     "why": "Read against §2002:B.2 22, disposed the same way: \"22\" is now \"21\"; without \"12\"; \"17 20 and\" is now \"15 18\" and more; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "22",
@@ -25337,7 +25346,7 @@
      "rules": [
       "2014-AR-15.3-p8"
      ],
-     "why": "Read against §2002:B.2 23, disposed the same way: \"23\" is now \"22\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "23",
@@ -25347,7 +25356,7 @@
      "rules": [
       "2014-GR-13.7.3-3"
      ],
-     "why": "Read against §2002:B.2 24, disposed the same way: \"24\" is now \"23\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "24",
@@ -25357,7 +25366,7 @@
      "rules": [
       "2014-GR-13.7.3-5"
      ],
-     "why": "Read against §2002:B.2 25, disposed the same way: \"25\" is now \"24\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "25",
@@ -25367,7 +25376,7 @@
      "rules": [
       "2014-GR-13.18.35.3-2"
      ],
-     "why": "Read against §2002:B.2 26, disposed the same way: \"26\" is now \"25\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "26",
@@ -25377,7 +25386,7 @@
      "rules": [
       "2014-GR-13.18.35.3-3"
      ],
-     "why": "Read against §2002:B.2 27, disposed the same way: \"27\" is now \"26\"; \"non space\" is now \"nonspace\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "27",
@@ -25387,7 +25396,7 @@
      "rules": [
       "2014-GR-14.9.23.3-6"
      ],
-     "why": "Read against §2002:B.2 28, disposed the same way: \"28\" is now \"27\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "28",
@@ -25397,7 +25406,7 @@
      "rules": [
       "2014-GR-14.9.23.3-7"
      ],
-     "why": "Read against §2002:B.2 29, disposed the same way: \"29\" is now \"28\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "29",
@@ -25407,7 +25416,7 @@
      "rules": [
       "2014-GR-14.9.23.3-7"
      ],
-     "why": "Read against §2002:B.2 30, disposed the same way: \"30\" is now \"29\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "30",
@@ -25417,7 +25426,7 @@
      "rules": [
       "2014-GR-14.9.23.3-8"
      ],
-     "why": "Read against §2002:B.2 31, disposed the same way: \"31\" is now \"30\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "31",
@@ -25427,19 +25436,14 @@
      "rules": [
       "2014-GR-14.9.23.3-12"
      ],
-     "why": "Read against §2002:B.2 32, disposed the same way: \"32\" is now \"31\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "32",
      "digest": "6a4b2b57d2b6",
      "order": 0,
-     "disposition": "restates",
-     "rules": [
-      "2014-GR-14.6.12.2-1",
-      "2014-GR-14.6.12.2-4",
-      "2014-GR-14.9.24.3-6"
-     ],
-     "why": "Read against §2002:B.2 33, disposed the same way: \"33\" is now \"32\"; \"4b and 4d\" is now \"6d\"; the difference does not change what the text is."
+     "disposition": "GR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-04-refute.jsonl"
     },
     {
      "unit": "33",
@@ -25449,7 +25453,7 @@
      "rules": [
       "2014-GR-14.9.24.3-6"
      ],
-     "why": "The undefined result of general rule 6 of MOVE, which the item cites."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "34",
@@ -25459,7 +25463,7 @@
      "rules": [
       "2014-GR-13.18.38.3-2"
      ],
-     "why": "Read against §2002:B.2 34, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "35",
@@ -25469,7 +25473,7 @@
      "rules": [
       "2014-GR-13.18.38.3-7"
      ],
-     "why": "Read against §2002:B.2 35, disposed the same way: without \"on\"; \"a variable\" is now \"an occurs depending\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "36",
@@ -25481,7 +25485,7 @@
       "2014-GR-14.6.9-p1",
       "2014-GR-14.6.9-p3"
      ],
-     "why": "The undefined results of 14.6.9, which the item cites."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "37",
@@ -25491,7 +25495,7 @@
      "rules": [
       "2014-GR-14.9.27.3-11"
      ],
-     "why": "Read against §2002:B.2 37, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "38",
@@ -25501,7 +25505,7 @@
      "rules": [
       "2014-GR-14.2.3-7"
      ],
-     "why": "Read against §2002:B.2 38, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "39",
@@ -25512,7 +25516,7 @@
       "2014-GR-14.9.29.3-10",
       "2014-GR-14.9.29.3-16"
      ],
-     "why": "Read against §2002:B.2 39, disposed the same way: \"9c\" is now \"10c\"; \"15\" is now \"16\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "40",
@@ -25522,7 +25526,7 @@
      "rules": [
       "2014-GR-14.9.29.3-3"
      ],
-     "why": "Read against §2002:B.2 40, disposed the same way: \"beyond\" is now \"outside\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "41",
@@ -25532,7 +25536,7 @@
      "rules": [
       "2014-GR-14.9.29.3-16"
      ],
-     "why": "Read against §2002:B.2 41, disposed the same way: \"15\" is now \"16\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "42",
@@ -25542,7 +25546,7 @@
      "rules": [
       "2014-GR-14.9.29.3-14"
      ],
-     "why": "Read against §2002:B.2 42, disposed the same way: \"13\" is now \"14\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "43",
@@ -25552,7 +25556,7 @@
      "rules": [
       "2014-GR-13.18.43.3-4"
      ],
-     "why": "Read against §2002:B.2 43, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "44",
@@ -25562,7 +25566,7 @@
      "rules": [
       "2014-GR-14.9.30.3-6"
      ],
-     "why": "Read against §2002:B.2 44, disposed the same way: \"beyond\" is now \"outside\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "45",
@@ -25572,7 +25576,7 @@
      "rules": [
       "2014-GR-14.9.32.3-2"
      ],
-     "why": "Read against §2002:B.2 45, disposed the same way: \"beyond\" is now \"outside\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "46",
@@ -25582,7 +25586,7 @@
      "rules": [
       "2014-GR-14.9.32.3-3"
      ],
-     "why": "Read against §2002:B.2 46, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "47",
@@ -25592,7 +25596,7 @@
      "rules": [
       "2014-GR-14.9.32.3-3"
      ],
-     "why": "Read against §2002:B.2 47, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "48",
@@ -25602,7 +25606,7 @@
      "rules": [
       "2014-GR-14.9.33.3-15"
      ],
-     "why": "Read against §2002:B.2 48, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "49",
@@ -25613,7 +25617,7 @@
       "2014-GR-14.9.34.3-5",
       "2014-GR-14.9.34.3-6"
      ],
-     "why": "Read against §2002:B.2 49, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "50",
@@ -25623,7 +25627,7 @@
      "rules": [
       "2014-GR-14.9.34.3-7"
      ],
-     "why": "Read against §2002:B.2 50, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "51",
@@ -25634,7 +25638,7 @@
       "2014-GR-14.9.34.3-1",
       "2014-GR-14.9.34.3-9"
      ],
-     "why": "Read against §2002:B.2 51, disposed the same way: the same words apart from clause numbers and typography; the rules it restates have changed words here."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "52",
@@ -25644,7 +25648,7 @@
      "rules": [
       "2014-GR-14.9.36.3-4"
      ],
-     "why": "Read against §2002:B.2 55, disposed the same way: \"55\" is now \"52\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "53",
@@ -25654,7 +25658,7 @@
      "rules": [
       "2014-GR-14.9.36.3-9"
      ],
-     "why": "Read against §2002:B.2 56, disposed the same way: \"56\" is now \"53\"; \"8a\" is now \"9a\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "54",
@@ -25664,7 +25668,7 @@
      "rules": [
       "2014-GR-14.9.36.3-9"
      ],
-     "why": "Read against §2002:B.2 57, disposed the same way: \"57\" is now \"54\"; \"8c\" is now \"9c\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "55",
@@ -25674,7 +25678,7 @@
      "rules": [
       "2014-GR-14.9.36.3-10"
      ],
-     "why": "Read against §2002:B.2 58, disposed the same way: \"58\" is now \"55\"; \"9\" is now \"10\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "56",
@@ -25684,7 +25688,7 @@
      "rules": [
       "2014-GR-14.9.36.3-13"
      ],
-     "why": "Read against §2002:B.2 59, disposed the same way: \"59\" is now \"56\"; \"12\" is now \"13\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "57",
@@ -25694,7 +25698,7 @@
      "rules": [
       "2014-GR-14.9.36.3-12"
      ],
-     "why": "Read against §2002:B.2 60, disposed the same way: \"60\" is now \"57\"; \"11c\" is now \"12c\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "58",
@@ -25704,7 +25708,7 @@
      "rules": [
       "2014-GR-14.9.36.3-12"
      ],
-     "why": "Read against §2002:B.2 61, disposed the same way: \"61\" is now \"58\"; \"11\" is now \"12\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "59",
@@ -25714,7 +25718,7 @@
      "rules": [
       "2014-GR-14.9.36.3-15"
      ],
-     "why": "Read against §2002:B.2 62, disposed the same way: \"62\" is now \"59\"; \"14\" is now \"15\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "60",
@@ -25724,7 +25728,7 @@
      "rules": [
       "2014-GR-14.9.37.3-7"
      ],
-     "why": "Read against §2002:B.2 63, disposed the same way: \"63\" is now \"60\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "61",
@@ -25734,7 +25738,7 @@
      "rules": [
       "2014-GR-14.9.39.3-10"
      ],
-     "why": "Read against §2002:B.2 64, disposed the same way: \"64\" is now \"61\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "62",
@@ -25744,7 +25748,7 @@
      "rules": [
       "2014-GR-14.9.44.3-18"
      ],
-     "why": "Read against §2002:B.2 65, disposed the same way: \"65\" is now \"62\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "63",
@@ -25754,7 +25758,7 @@
      "rules": [
       "2014-GR-13.18.64.3-6"
      ],
-     "why": "Read against §2002:B.2 66, disposed the same way: \"66\" is now \"63\"; \"non integer\" is now \"noninteger\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "64",
@@ -25764,7 +25768,7 @@
      "rules": [
       "2014-GR-13.18.64.3-5"
      ],
-     "why": "Read against §2002:B.2 67, disposed the same way: \"67\" is now \"64\"; \"non integer\" is now \"noninteger\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "65",
@@ -25774,7 +25778,7 @@
      "rules": [
       "2014-GR-14.9.47.3-13"
      ],
-     "why": "Read against §2002:B.2 68, disposed the same way: \"68\" is now \"65\"; \"beyond\" is now \"outside\"; \"12\" is now \"13\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "66",
@@ -25784,7 +25788,7 @@
      "rules": [
       "2014-GR-14.9.47.3-19"
      ],
-     "why": "Read against §2002:B.2 69, disposed the same way: \"69\" is now \"66\"; \"18\" is now \"19\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     },
     {
      "unit": "67",
@@ -25794,7 +25798,7 @@
      "rules": [
       "2014-GR-14.9.47.3-22"
      ],
-     "why": "Read against §2002:B.2 70, disposed the same way: \"70\" is now \"67\"; \"21b\" is now \"22b\"; the difference does not change what the text is."
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14r-02-refute.jsonl"
     }
    ]
   },
@@ -27422,5 +27426,5 @@
    ]
   }
  },
- "awaiting-refuter": true
+ "not-rules-refuted": true
 }

@@ -7,6 +7,7 @@ shapes of text it reads whole: a numbered list printed one item per line and two
 across pages, and 1985's folio pointer ("See page VI-13, <title>."); and the one reading
 of a rule block's paragraphs every edition's reader shares: its lead-ins, its paragraphs after a rule keyed across the
 clause, and the margin paragraphs numbered on after the clause's own."""
+import dataclasses
 import hashlib
 import json
 import sys
@@ -286,6 +287,12 @@ def case_09_a_restates_names_existing_rules_and_a_block_its_record(expect):
     expect("a block record already given is held to its form before the edition is refuted",
            any("not UPHELD" in f for f in U.block_refusals(recorded, _context(
                [{"unit": "§2023:15.1", "digest": "abc", "outcome": "OVERTURNED"}]), required=False)))
+    carried = {"15.1": {"disposition": "not-rules", "digest": "abc", U.SAME_AS: {"edition": 2002, "clause": "14.1", "digest": "abc"}}}
+    for refuted, stands in (({"refuted": RECORDS}, True), ({}, False)):
+        source = U.Source(entries={}, blocks={"14.1": {"disposition": "not-rules", "digest": "abc", **refuted}}, words={})
+        found = U.block_refusals(carried, dataclasses.replace(_context([]), source=lambda edition, src=source: src), required=True)
+        expect(f"a not-rules block of the same words {'stands on' if stands else 'is refused without'} its source's record",
+               (found == []) == stands, str(found))
 
 
 def case_09b_an_upheld_record_upholds_one_disposition(expect):
