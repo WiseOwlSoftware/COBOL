@@ -321,7 +321,8 @@ public sealed class StandardClassBaseTests
     /// <summary>A universal New into a typed receiving item stops the run unit, never an unchecked cast: BASE's New
     /// returns an ACTIVE-CLASS reference whose containing class is BASE, which SR12 b) 2. does not relate to the
     /// receiver's class, so §2023:9.3.6 rule 6 finds no matching method and the search ends in EC-OO-METHOD (§2023:9.3.6
-    /// resolution step 6).</summary>
+    /// resolution step 6). The match rule is 2014's and 2023's; at 2002 New binds by name (§2002:9.3.5 GRL2.1) and the
+    /// conformance violation is §2002:14.8.22.3 GR7c's (pb7676_standard_method_conformance_checked), so this runs at 2023.</summary>
     [Fact]
     public void UniversalNew_IntoANonConformingTypedReceiver_StopsAtRunTime()
     {
@@ -360,7 +361,7 @@ public sealed class StandardClassBaseTests
             REPOSITORY.
                 CLASS BASE.
             END CLASS SCB9B.
-            """);
+            """, edition: 2023);
         Assert.False(ok, "the non-conforming delivery must stop the run unit");
         Assert.Equal("BEFORE", CutRunner.Normalize(stdout));
         Assert.Contains("EC-OO-METHOD", detail);
