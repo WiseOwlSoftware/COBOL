@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.1.2-p1",
+ "rule-digest": "7323172f7abc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolSourceText.cs#CobolSourceText.CommentIndicatorAt; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Classify",
+ "test-ref": "conformance:cases/6.1@2002-Indicators/2002-SR-6_1_2-p1; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "notes": "§2002:6.1.2 p1: floating indicators may be used in fixed-form or free-form reference format. Fixed form: 2002-SR-6_1_2-p1 (a '*>' comment line and an inline '*>' in fixed form; accepted and prints OK, DONE at --std 2002, MATCH). Free form: pb1359_floating_continuation_free (accept 2002, free-form floating continuation, MATCH). A compiler refusing floating indicators in either format would fail these. The same reader code serves both formats."
+}

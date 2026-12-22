@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.4-7",
+ "rule-digest": "44e82b39874c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-7; conformance:cases/6@2002-Reference-format/2002-GR-6_4-10",
+ "notes": "§2002:6.4 GR7: (a) a literal continued at col 72 and resumed after the quotation symbol gives the 56-character string ...XYZ123 (6_4-7, passes); (b) non-literal continuation DIS/PL/AY joins from the first non-space character to DISPLAY (6_4-10, passes, with the archaic-continuation warning COBOL0903). Code: LogicalLineBuilder.Add with fixedContinuation."
+}

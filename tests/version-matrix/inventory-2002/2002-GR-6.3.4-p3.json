@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.3.4-p3",
+ "rule-digest": "0a06be143dfc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#Rewrite; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#TryEmitFloatingDebugging",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-GR-6_3_4-p3; conformance:cases/6.1.2@2002-FLOATING-INDICATORS/g2-floating-debugging-indicator-after-spaces-no-mode",
+ "notes": "§2002:6.3.4 p3 (checked). Both cases are free form, accepted at 2002, and pass: with SOURCE-COMPUTER lacking WITH DEBUGGING MODE the >>D DISPLAY \"DEBUG\" line is not run (output DONE; BEFORE/AFTER). Without the rule DEBUG would print. The paired mode-on case 2002-SR-6_3_4-p1 prints DEBUG. Only the COBOL0903 obsolete warning is issued."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.2.7-p3",
+ "rule-digest": "0a06be143dfc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#DebuggingLineRewriter; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-GR-6_2_7-p3; conformance:cases/7.1.2.2@2002-COPY-STATEMENT/g2-copy-debugging-line-no-mode; conformance:cases/7.1.3@2002-REPLACE-STATEMENT/g2-replace-debugging-line-no-mode",
+ "notes": "§2002:6.2.7 p3 'After all COPY and REPLACE statements have been processed, a debugging line has the characteristics of a comment line if the WITH DEBUGGING MODE clause is not specified'. Without the clause the D line is not executed (BEFORE, AFTER; MATCH at 2002). The COPY and REPLACE cases (the copy case run with G2CPL.cpy and G2CPA.cpy staged) show the D lines take part in COPY/REPLACE matching and then act as comments; both MATCH at 2002. DebuggingLineRewriter decides comment-or-source per unit after lexing."
+}

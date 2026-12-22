@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-6.2.7-p1",
+ "rule-digest": "be7f01e973bb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.TryEmitFloatingDebugging",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-GR-6_2_7-p1",
+ "notes": "§2002:6.2.7 p1 'A debugging line is identified by either a fixed debugging indicator or a floating debugging indicator.' Under SOURCE-COMPUTER WITH DEBUGGING MODE the D line and the >>D line are both compiled; output START FIXED FLOATING END (run at 2002 MATCH, with the obsolescence warning COBOL0903). Were either not recognised as a debugging line the output would differ."
+}

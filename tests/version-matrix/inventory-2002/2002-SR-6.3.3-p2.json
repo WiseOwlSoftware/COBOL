@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.3.3-p2",
+ "rule-digest": "5677507767e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_3-p2",
+ "notes": "§2002:6.3.3 p2 (checked). Case passes at 2002 in free form: comment-text holds punctuation, lower case, END PROGRAM X. and an unbalanced quote without effect; output OK. The rule 3b exception (line terminators) is carried by the 6.5 case pb1496_lone_cr_is_a_character, not needed here."
+}

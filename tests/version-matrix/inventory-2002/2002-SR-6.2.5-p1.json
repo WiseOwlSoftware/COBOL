@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.5-p1",
+ "rule-digest": "8b568891708b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_5-p1",
+ "notes": "§2002:6.2.5 p1 'A blank line may be written as any line of a compilation group.' The case puts blank lines between the words of DISPLAY and of ADD and its output (A, 3) is right at --std 2002 (run MATCH). LogicalLineBuilder.Add classifies an all-space program-text area as Blank and discards it, even mid-statement. Margin R is the documented position 72 (implementor-defined, §2002:6.2); a draft (waves/w3/drafts/w3s04/2002-SR-6.2.5-p1.cob) with text only past position 72 mid-statement also MATCHes, so such a line is blank as the 2002 text says."
+}

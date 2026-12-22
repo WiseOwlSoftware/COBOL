@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-16",
+ "rule-digest": "8b9e137b3394",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#CommunicationFormats; src/WiseOwl.Cobol.Runtime/Communication/CommunicationArea.cs#CommunicationArea.DestinationCapacity",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-16; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-output-count-range",
+ "notes": "§2002:A.1.2.3 GR16 (output CD area 10 + 13 x integer-1: DESTINATION COUNT 9(4), TEXT LENGTH 9(4), STATUS KEY XX, then per occurrence ERROR KEY X and SYMBOLIC DESTINATION X(12)). CommunicationFormats.OutputHeader/OutputEntry carry those items; CommunicationArea.DestinationCapacity is (length-10)/13. 2002-GR-A_1_2_3-16 passes at 2002: -7 stored in DESTINATION COUNT reads 7 (unsigned), 12345 in TEXT LENGTH reads 2345, STATUS KEY keeps 2 characters, ERROR KEY 1, SYMBOLIC DESTINATION 12. g2002-disable-output-count-range passes and shows the MCS reads count and table occurrences at those positions. Contiguity of the implicit area is not separately observable (no data-name for the whole record)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.3.1-p1",
+ "rule-digest": "0b4530f70009",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_1-p1",
+ "notes": "§2002:6.3.1 p1 'The last nonblank character of each line is treated as if it were followed by a space.' DISPLAY A on one line and B on the next gives two operands, printing 12 (run at 2002 MATCH); with the lines joined and no space the operand would be the undefined word AB."
+}

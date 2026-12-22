@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-21",
+ "rule-digest": "6a71faa52b44",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.Send; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SetOutput; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.AcceptMessageCount",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-21; conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-output-already-and-path; conformance:cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/g2002-amc-status-and-count",
+ "notes": "§2002:A.1.2.3 GR21 sends the status key's values to Table A.1 (§2002:A.1.2.4), which does define them (answering the audit's UNDECIDED): SEND output-cd, PURGE, ENABLE OUTPUT and DISABLE OUTPUT with a destination count outside 1..integer-1 give 30 'Destination count invalid. No action taken.'; 00, 10, 15, 20, 80 as the table's rows. 2002-GR-A_1_2_3-21 passes (SEND with DESTINATION COUNT 0 gives 30). g2002-disable-output-already-and-path passes (DISABLE 00, repeated DISABLE 15, SEND to disabled 10, DISABLE with unknown 20, 15+20 gives 80). g2002-amc-status-and-count passes (ACCEPT MESSAGE COUNT 00, unknown queue 20). The code returns the table's constants (Ok 00, Disabled 10, AlreadySet 15, Unknown 20, BadCount 30, Combination 80). The 1985 status 40 is absent at 2002 (ENABLE/DISABLE have no KEY phrase), as Table A.1 has no 40."
+}

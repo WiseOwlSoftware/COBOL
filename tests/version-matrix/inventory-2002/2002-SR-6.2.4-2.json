@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.2.4-2",
+ "rule-digest": "6fce9c6e2e12",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Scan",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-2; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed; conformance:cases/6.1.2@2002-FLOATING-INDICATORS/g2002_fi_debug_lines_on",
+ "notes": "§2002:6.2.4 SR2: a line terminating in an alphanumeric, boolean or national literal that ends with a floating literal continuation indicator continues it. At 2002: 2002-SR-6_2_4-2 (\"ABC\"- then \"DEF\" = ABCDEF), pb1359_floating_continuation_fixed (alphanumeric, national N\"AB\"- + \"CD\", hexadecimal) and g2002_fi_debug_lines_on (ABCD, N-OK, B-OK: alphanumeric, national and boolean) all matched their .out. Without the indicator the literal would be unterminated, so the output depends on the rule."
+}

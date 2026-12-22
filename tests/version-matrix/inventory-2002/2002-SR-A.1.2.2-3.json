@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-A.1.2.2-3",
+ "rule-digest": "24dc7a778115",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-3",
+ "notes": "§2002:A.1.2.2 SR3 'Except for the INITIAL clause, the optional clauses may be written in any order.' Case 2002-SR-A_1_2_2-3 (accept 2002) passes at --std 2002: an input CD written MESSAGE COUNT, STATUS KEY, SYMBOLIC QUEUE (not the format's order) is accepted and its record shows queue at 1-12 and status at 80-81, so a compiler that fixed the clause order would refuse it and change the output. ReadClauses collects each clause by field with no positional rule (only a repeat or a clause outside the format is refused). INITIAL sits in the CD mode (BindEntry), not among the reorderable clauses."
+}

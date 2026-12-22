@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-6.3-p1",
+ "rule-digest": "04db2fc55e38",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-SR-6_3-p1",
+ "notes": "§2002:6.3 p1 'In free-form reference format, the source or library text may be written anywhere on a line'. The case's free-form segment has statements at column 1, at column 75 (past fixed margin R) and indented; output COL1 FAR MID (run at 2002 MATCH). A fixed-column reader would cut the column-75 statement."
+}

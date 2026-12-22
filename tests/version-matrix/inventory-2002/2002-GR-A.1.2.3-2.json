@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-A.1.2.3-2",
+ "rule-digest": "1ff3e63a2f15",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs#CommunicationFormats; src/WiseOwl.Cobol.Runtime/Communication/CommunicationArea.cs#CommunicationArea.QueuePath",
+ "test-ref": "conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-2; conformance:cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/g2002-amc-count-of-structure",
+ "notes": "§2002:A.1.2.3 GR2 (input CD area of 87 positions: queue/sub-queues 12 each, date 6, time 8, source 12, text length 4, end key 1, status key 2, count 6). CommunicationFormats.Input holds exactly those widths in that order. 2002-GR-A_1_2_3-2 passes at --std 2002 and shows each item truncates or wraps at its width (CQ 12, CDATE 6 digits unsigned, CTIME 8, CLEN 4 digits unsigned, CEND 1, CSTAT 2, CCNT 6). g2002-amc-count-of-structure passes and shows the runtime reads the four queue names from positions 1-48 and writes END KEY / TEXT LENGTH / MESSAGE COUNT at theirs. Run at 2002 with COBOL0903 obsolete warning only."
+}
