@@ -86,9 +86,11 @@ internal sealed partial class IntrinsicRenderer
         DialectBehaviors.IsActive(DialectBehavior.NumvalSpacesBeforeFirstDigitIgnored, ctx.Data.DialectLevel)
             ? [] : [new Named("spacesBeforeFirstDigitIgnored", Flg(false))];
 
+    /// <summary>The edition's NUMVAL-F argument rules as named arguments (<see cref="NumvalFArgumentRules"/>), omitted at the runtime's own defaults (the 2014
+    /// rules), so every later edition's call stays byte-stable.</summary>
     private IEnumerable<Named> ExponentRulesFlags =>
-        DialectBehaviors.IsActive(DialectBehavior.NumvalFExponentRules, ctx.Data.DialectLevel)
-            ? [] : [new Named("exponentDigits", Int(3)), new Named("embeddedSpacesIgnored", Flg(false))];
+        NumvalFArgumentRules.Of(ctx.Data.DialectLevel) is var rules && rules != NumvalFArgumentRules.From2014
+            ? [new Named("exponentDigits", Int(rules.ExponentDigits)), new Named("embeddedSpacesIgnored", Flg(rules.EmbeddedSpacesIgnored))] : [];
 
     private IEnumerable<Named> CapacityExponentFlag =>
         ArithmeticModes.NumvalFCapacityExponent(ctx.CurrentOptions.Arithmetic, ctx.Data.DialectLevel) is int cap ? [new Named("capacityExponent", Int(cap))] : [];

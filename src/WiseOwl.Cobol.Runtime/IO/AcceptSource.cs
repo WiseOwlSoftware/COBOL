@@ -135,8 +135,12 @@ public static class AcceptSource
     /// A float item has no character positions to size a window by (§2023:13.16.3 SR8 — the PICTURE clause
     /// shall not be specified for a float-short / float-long / float-extended item), so the transfer is EXACTLY ONE record (GR2 — DOC-A.1-5, <see cref="RecordSize"/>), and its
     /// characters are read as the INVERSE of the DISPLAY conversion (DOC-A.1-56 — the invariant-culture
-    /// shortest-round-trip image), which is the §2023:15.69 NUMVAL-F argument format: optional sign, digits with an
-    /// optional period decimal point, an optional <c>E</c>±exponent, leading/trailing spaces ignored. A record
+    /// shortest-round-trip image), which is the NUMVAL-F argument format of the edition in effect: optional sign, digits with an
+    /// optional period decimal point, an optional <c>E</c>±exponent, leading/trailing spaces ignored. The edition's rules are
+    /// <paramref name="exponentDigits"/> and <paramref name="embeddedSpacesIgnored"/>, the same arguments the compiled
+    /// FUNCTION NUMVAL-F and TEST-NUMVAL-F pass (§2002:15.56.2 AR1 at 2002: one to three exponent digits and no embedded
+    /// space; §2014:15.64.2 AR1 and AR5 from 2014: one to four, and a space inside the exponent or before the first digit
+    /// ignored). A record
     /// that does not conform (TEST-NUMVAL-F non-zero — an all-space record included) converts to ZERO and sets
     /// no exception condition, the float twin of the fixed-point arm's "a non-digit contributes no digit". The
     /// value is converted ONCE into the receiver's own format (ISO §2023:14.6.8.3 GR2): the correctly
@@ -144,11 +148,13 @@ public static class AcceptSource
     /// (<paramref name="single"/>) the correctly rounded binary32 <see cref="CobolIntrinsics.NumvalFSingle"/> returns,
     /// widened exactly so the emitter's <c>(float)</c> cast is not a second rounding.</summary>
     [GeneratedCodeCallable]
-    public static double DeviceFloat(bool single)
+    public static double DeviceFloat(bool single, int exponentDigits, bool embeddedSpacesIgnored)
     {
         string record = Device(RecordSize);
-        if (CobolIntrinsics.TestNumvalF(record) != 0) return 0d;
-        return single ? CobolIntrinsics.NumvalFSingle(record) : CobolIntrinsics.NumvalFDouble(record);
+        if (CobolIntrinsics.TestNumvalF(record, exponentDigits: exponentDigits, embeddedSpacesIgnored: embeddedSpacesIgnored) != 0) return 0d;
+        return single
+            ? CobolIntrinsics.NumvalFSingle(record, exponentDigits: exponentDigits, embeddedSpacesIgnored: embeddedSpacesIgnored)
+            : CobolIntrinsics.NumvalFDouble(record, exponentDigits: exponentDigits, embeddedSpacesIgnored: embeddedSpacesIgnored);
     }
 
     /// <summary>The Format 1 device transfer into a BOOLEAN receiver (ISO §2023:14.9.1.4 GR1 — conversion between
