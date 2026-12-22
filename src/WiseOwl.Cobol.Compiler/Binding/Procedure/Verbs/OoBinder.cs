@@ -2326,7 +2326,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The VALUE of literal-1, the method name — for the INVOKE statement (§2023:14.9.23.3 SR2: "Literal-1 shall
     /// be of class alphanumeric or national and shall not be a zero-length literal") and for every segment of the
     /// inline form, whose literal-1 §2023:8.4.3.4.3 SR3 holds to the same rule. Null when the literal is of neither class
-    /// (a boolean literal or concatenation, a figurative constant), so the caller reports it under its own code.
+    /// (a boolean literal or concatenation, <c>ALL</c> of a boolean literal), so the caller reports it under its own code. A
+    /// figurative constant is a literal of class alphanumeric or national here (§2023:8.3.3.6.3 SR1, §2023:8.3.3.6.4 GR1) and names
+    /// the method its characters spell (<see cref="LiteralCharacters"/>).
     /// <para>ONE decoder, the literal codec's: an alphanumeric, national, hexadecimal-alphanumeric or
     /// hexadecimal-national token decodes through <see cref="CobolLiteral.Decode"/>, so <c>NX"0047…"</c> has one
     /// national character per four-digit group (§2023:8.3.3.5.4 GR4) exactly as it does in a MOVE or a DISPLAY — a private
@@ -2343,13 +2345,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         OoMethodNameValueOf(lit, probe) is { } value ? CobolNames.EditionSpelling(value, ctx.Edition.Edition.Year) : null;
 
     /// <summary>The method-name a literal-alias word spells where literal-1 stands (ISO §2023:13.10.3 SR2; §2023:13.10.4 GR1 —
-    /// "as if literal-1 … were written"): an alphanumeric or national constant-name's value, written in
+    /// "as if literal-1 … were written"): an alphanumeric or national constant-name's value, or the character of a symbolic-character
+    /// (a figurative constant, §2023:12.3.7.4 GR11a), written in
     /// the edition's spelling exactly as <see cref="OoMethodNameOf(Core.LiteralContext?, bool)"/> writes a written literal.
-    /// Null for any other alias — a numeric or boolean constant, or a symbolic-character, which is a figurative
-    /// constant (§2023:12.3.7.4 GR11a) — none of them a literal "of class alphanumeric or national" (§2023:14.9.23.3 SR2).</summary>
+    /// Null for a numeric or boolean constant, no literal "of class alphanumeric or national" (§2023:14.9.23.3 SR2).</summary>
     private string? OoMethodNameOf(ExpressionBinder.LiteralAlias alias) =>
-        alias.Constant is { Category: PicCategory.Alphanumeric or PicCategory.National } k
-            ? CobolNames.EditionSpelling(k.Text, ctx.Edition.Edition.Year) : null;
+        LiteralCharacters.OfCharacterClass(host.Expr.AliasOperand(alias)) is { } name
+            ? CobolNames.EditionSpelling(name, ctx.Edition.Edition.Year) : null;
 
     /// <summary>The literal's decoded value, before <see cref="OoMethodNameOf"/> writes it in the edition's spelling.</summary>
     private string? OoMethodNameValueOf(Core.LiteralContext? lit, bool probe)
@@ -2359,6 +2361,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return ConcatFolder.ClassOf(concat, ctx.Data.LiteralEnv) is PicCategory.Boolean ? null
                 : probe ? ConcatFolder.Peek(concat, ctx.Data.LiteralEnv).Value
                 : ConcatFolder.Fold(concat, ctx.Edition, ctx.Data.LiteralEnv).Value;
+        if (nn.figurativeConstant() is { } figurative)
+            return LiteralCharacters.OfCharacterClass(
+                probe ? host.Expr.PeekNonNumericLiteralOperand(nn) : host.Expr.FigurativeOperand(figurative));
         return QuotedLiteral.In(nn) is { Class: not LiteralClass.Boolean } literal ? literal.Value : null;
     }
 

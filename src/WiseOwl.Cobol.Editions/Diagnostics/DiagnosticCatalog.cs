@@ -1045,8 +1045,8 @@ public static class DiagnosticCatalog
         "COBOL7736", "call-program-name-literal", DiagnosticSeverity.Error,
         "The literal that names the program of a CALL or CANCEL statement is not a literal that can name one. ISO §2023:14.9.4.3 "
         + "SR2 and §2023:14.9.5.3 SR2: literal-1 \"shall be an alphanumeric or national literal\" whose length is not zero; "
-        + "COBOL-85 asks a nonnumeric literal (§1985:X.5.2.3 SR1, §1985:X.5.3.3 SR1). A numeric, boolean or figurative "
-        + "literal, or a zero-length one, names no program.",
+        + "COBOL-85 asks a nonnumeric literal (§1985:X.5.2.3 SR1, §1985:X.5.3.3 SR1). A numeric or boolean literal, "
+        + "or a zero-length one, names no program.",
         "ISO §2023:14.9.4.3 SR2 / §2023:14.9.5.3 SR2",
         Rule1985: "§1985:X.5.2.3 SR1 / §1985:X.5.3.3 SR1");
     public static readonly DiagnosticDescriptor CallAsNestedContext = new(
