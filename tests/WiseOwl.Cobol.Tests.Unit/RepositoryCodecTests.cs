@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Runtime.Repository;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Pipeline;
@@ -85,11 +86,17 @@ public sealed class RepositoryCodecTests
                END PROGRAM RTONE.
                IDENTIFICATION DIVISION.
                PROGRAM-ID. RTTWO.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               SPECIAL-NAMES.
+                   LOCALE FR IS "fr_FR".
                DATA DIVISION.
                LINKAGE SECTION.
                01 H1 PIC X(8).
                01 H2 PIC 9(3) COMP-5.
-               PROCEDURE DIVISION USING H1 OPTIONAL H2.
+               01 H3 PIC +ZZZ9.99 LOCALE IS FR SIZE IS 12.
+               PROCEDURE DIVISION USING H1 OPTIONAL H2 H3
+                   RAISING EC-USER-LIMIT EC-USER-RTTWO.
                    GOBACK.
                END PROGRAM RTTWO.
                """;
@@ -128,7 +135,23 @@ public sealed class RepositoryCodecTests
         Assert.Equal(0, record.ReferencedPrototypes[0].Formals[1].Description.Pic!.RestrictedPrototype);
         Assert.Equal(pp, record.ReferencedPrototypes[0].Formals[1].Description.TypeDeclaration);
         Assert.Equal(t1, record.Formals[4].Description.Pic!.RestrictedTypeDeclaration);
-        Assert.True(RecordOf(comp, comp.Units.Single(u => u.Name == "RTTWO")).Formals[1].Optional);
+        var two = RecordOf(comp, comp.Units.Single(u => u.Name == "RTTWO"));
+        Assert.True(two.Formals[1].Optional);
+        // §2002:8.13 "the exceptions that may be raised by the runtime element, if any" and "any external locale identification for
+        // locales associated with formal parameters or returning items of the source unit": the literal of the LOCALE clause the
+        // formal's PICTURE names, not the locale-name.
+        Assert.Equal([new RaisingRecord(RepositoryRaisingKind.ExceptionName, "EC-USER-LIMIT", Factory: false),
+            new RaisingRecord(RepositoryRaisingKind.ExceptionName, "EC-USER-RTTWO", Factory: false)], two.Raising);
+        Assert.Equal(("fr_FR", true, 12), LocaleOf(two.Formals[2].Description));
+        Assert.Empty(record.Raising);
+        Assert.Null(record.Formals[0].Description.Pic?.LocaleEdit);
+    }
+
+    private static (string? External, bool FromLiteral, int Size) LocaleOf(DescriptionRecord description)
+    {
+        var edit = description.Pic!.LocaleEdit;
+        Assert.NotNull(edit);
+        return (edit.External, edit.FromLiteral, edit.Size);
     }
 
     // A class and an interface whose records cover what ISO §2023:8.13 lists for them: "the object properties of the source unit"
@@ -137,7 +160,9 @@ public sealed class RepositoryCodecTests
     // entry convention" (a BY VALUE formal and a RETURNING item, an OPTIONAL formal, a factory method returning an object
     // reference); the superclass and the implemented interface as identities, an AS name, DECIMAL-POINT IS COMMA; and a
     // method formal typed by the object's TYPEDEF and one typed by the METHOD's own (ISO §2023:11.7.4 GR5: the method's
-    // declaration is the one its word refers to).
+    // declaration is the one its word refers to); a method whose header names an exception and a class it may raise, and a formal and
+    // a returning item edited by two locales ("any external locale identification for locales associated with formal parameters or
+    // returning items").
     internal const string OoSource = """
                IDENTIFICATION DIVISION.
                INTERFACE-ID. ROI.
@@ -162,7 +187,9 @@ public sealed class RepositoryCodecTests
                ENVIRONMENT DIVISION.
                CONFIGURATION SECTION.
                SPECIAL-NAMES.
-                   DECIMAL-POINT IS COMMA.
+                   DECIMAL-POINT IS COMMA
+                   LOCALE FR IS "fr_FR"
+                   LOCALE US IS "en_US".
                REPOSITORY.
                    CLASS BASE
                    INTERFACE ROI.
@@ -207,7 +234,10 @@ public sealed class RepositoryCodecTests
                LINKAGE SECTION.
                01 LK-G TYPE OT.
                01 LK-M TYPE MT.
-               PROCEDURE DIVISION USING LK-G OPTIONAL LK-M.
+               01 LK-F PIC +ZZZ9.99 LOCALE IS FR SIZE IS 12.
+               01 LK-U PIC +ZZZ9.99 LOCALE IS US SIZE IS 14.
+               PROCEDURE DIVISION USING LK-G OPTIONAL LK-M LK-F RETURNING LK-U
+                   RAISING EC-USER-LIMIT FACTORY OF ROC.
                    MOVE "AB" TO OT-A OF LK-G.
                    MOVE 7 TO OT-B OF LK-G.
                    GOBACK.
@@ -240,12 +270,18 @@ public sealed class RepositoryCodecTests
                END PROGRAM ROMAIN.
         """;
 
+    /// <summary><see cref="OoSource"/> in the order the COBOL-2002 SPECIAL-NAMES format prints its clauses: LOCALE before DECIMAL-POINT
+    /// (§2002:12.2.6.1), where §2023:12.3.7.2 prints it after.</summary>
+    private static string OoSource2002 => OoSource
+        .Replace("DECIMAL-POINT IS COMMA\n", "", StringComparison.Ordinal)
+        .Replace("LOCALE US IS \"en_US\".", "LOCALE US IS \"en_US\"\n                   DECIMAL-POINT IS COMMA.", StringComparison.Ordinal);
+
     [Theory]   // §2002:8.13 lists the same facts as §2023:8.13.
     [InlineData(2002)]
     [InlineData(2023)]
     public void AClassAndAnInterfaceRecord_StateTheFactsSection813Lists(int edition)
     {
-        var comp = Bind(OoSource, edition);
+        var comp = Bind(edition == 2002 ? OoSource2002 : OoSource, edition);
         var records = OoRecordsOf(comp).Select(r => r.Record).ToList();
         var iface = records.Single(r => r.Kind == WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Interface);
         var cls = records.Single(r => r.Kind == WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Class);
@@ -272,6 +308,13 @@ public sealed class RepositoryCodecTests
         Assert.All(c.Methods, m => Assert.Equal(RepositoryRecord.CobolEntryConvention, m.EntryConvention));
         var fill = c.Methods.Single(m => m.Name == "FILL-IN");
         Assert.True(fill.Formals[1].Optional);
+        // §2002:8.13 "the exceptions that may be raised by the runtime element" (a class by its externalized name) and "any external
+        // locale identification", each method's own.
+        Assert.Equal([new RaisingRecord(RepositoryRaisingKind.ExceptionName, "EC-USER-LIMIT", Factory: false),
+            new RaisingRecord(RepositoryRaisingKind.ObjectClass, "RO-CLASS", Factory: true)], fill.Raising);
+        Assert.Equal(("fr_FR", true, 12), LocaleOf(fill.Formals[2].Description));
+        Assert.Equal(("en_US", true, 14), LocaleOf(fill.Returning!));
+        Assert.All(c.Methods.Where(m => m.Name != "FILL-IN"), m => Assert.Empty(m.Raising));
         Assert.Equal(["OT", "MT"], cls.TypeDeclarations.Select(t => t.Name!));
         Assert.Equal(0, fill.Formals[0].Description.TypeDeclaration);   // OT, the object's
         Assert.Equal(1, fill.Formals[1].Description.TypeDeclaration);   // MT, the method's own

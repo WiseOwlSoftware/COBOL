@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using WiseOwl.Cobol.Runtime.Repository;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Tests.Shared;
@@ -487,6 +488,10 @@ internal static class CompiledProgramCache
                 && entry.Files.Find(f => string.Equals(f.Name, Path.GetFileName(previous), StringComparison.OrdinalIgnoreCase)) is var dll
                 && (dll is null || Sha256Hex(File.ReadAllBytes(previous)) != dll.Blob))
                 return null;
+            // It compares the group with the entries of the output directory too, the search space's place when none is named
+            // (§9.2 (b)), and one that answered is a repository read, so a stored entry found none. Whether another assembly there
+            // answers now is the compiler's question: the presence of any is a miss.
+            if (options.RepositoryCheck && RepositoryLocator.Entries(outDir, excluding: previous).Count > 0) return null;
             var written = new List<string>();
             if (entry.Files.Count > 0) Directory.CreateDirectory(outDir);
             foreach (var file in entry.Files)
