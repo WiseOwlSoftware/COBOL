@@ -820,6 +820,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             if (host.Expr.ResolveReceiving(rpRef) is not { } rpl)
                 return OperandUnresolved(rpRef, "RETURNING item");
             ScreenCallOperand(rpl, rpRef, CobolPassMode.Reference, formatTwo, isReturning: true);
+            ProcedureHeaderScreen.ReturningIndexItem(ctx.Edition, rpl.Item, $"CALL RETURNING item '{WrittenSource.Of(rpRef)}'");
             returning = rpl;
         }
         // §2023:14.9.4.3 SR25 → §2023:14.8.3, RETURNING ITEMS — the half that had NO home at all. SR25

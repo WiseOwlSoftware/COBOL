@@ -7117,13 +7117,6 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
   {
-   "key": "DRV-2002-GR-14.8.29.3-20",
-   "arm": "unpopulatable-antecedent",
-   "names": "The connectors' PhysicalFileCategory values are a closed set: SequentialConnector is NonUnit, RelativeConnector and IndexedConnector are NonSequential, and no connector returns a reel/unit category (SequentialSingleUnit or SequentialMultiUnit)",
-   "signature": "claude: 2026-12-21",
-   "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
-  },
-  {
    "key": "DRV-2002-GR-14.8.34.3-5",
    "arm": "definitional",
    "names": "defines the state the user's table keys and WHEN references must be in when a SEARCH ALL starts",
@@ -7141,13 +7134,6 @@
    "key": "DRV-2002-GR-14.8.40.3-6",
    "arm": "informative",
    "names": "describes the standard's cross-references for the SUBTRACT statement: \"Additional rules and explanations relative to this statement\"",
-   "signature": "claude: 2026-12-21",
-   "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
-  },
-  {
-   "key": "DRV-2002-GR-14.8.47.3-20",
-   "arm": "unpopulatable-antecedent",
-   "names": "The connectors' PhysicalFileCategory values are a closed set: SequentialConnector is NonUnit, RelativeConnector and IndexedConnector are NonSequential, and no connector returns a reel/unit category (SequentialSingleUnit or SequentialMultiUnit)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },

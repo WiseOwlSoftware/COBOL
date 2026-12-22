@@ -5,8 +5,9 @@
       "source": "catalog",
       "id": "index-data-item-context",
       "severity": "error",
-      "title": "§1985:VI.5.14.3 SR5: \"An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure Division header, or the USING phrase of a CALL statement.\" An intrinsic function argument is none of them at COBOL-85 (§2002:13.16.58.2 SR9 adds it).",
-      "rule": "§1985:VI.5.14.3 SR5"
+      "title": "A statement or a procedure division header references an index data item where its edition does not allow one. ISO §2023:13.18.60.3 SR10: \"An index data item may be referenced explicitly only in a SEARCH or SET statement, a relation condition, an intrinsic function argument, an inline method invocation argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or INVOKE statement.\" So it may not be the RETURNING item of a CALL statement, a program or a function. COBOL-85's list (§1985:VI.5.14.3 SR5) has no intrinsic function argument either.",
+      "rule": "ISO §2023:13.18.60.3 SR10",
+      "rule1985": "§1985:VI.5.14.3 SR5"
     }
   ]
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.18.3-2",
  "rule-digest": "52564c32be4f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitSelection; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#PropagationPickup",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#PropagationPickup; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#Select",
  "test-ref": "conformance:cases/7.3.18@2014-PROPAGATE-directive/2014-GR-7_3_18_3-1; conformance:cases/7.2.17@2002-PROPAGATE-DIRECTIVE/g2_propagate_handled_not_propagated; conformance:cases/7.2.17@2002-PROPAGATE-DIRECTIVE/2002-GR-7_2_17_3-2; conformance:cases/7.2.17@2002-PROPAGATE-DIRECTIVE/pb5612_sort_fatal_io_propagates_2002; conformance:cases/7.3.21-PROPAGATE/w73d2_pb1119_propagate_on; conformance:cases/7.3.18@2014-PROPAGATE-directive/2014-GR-7_3_18_3-2",
- "notes": "§2014:7.3.18.3 GR2. A fatal condition not handled where raised is propagated to the activator: g2_propagate_handled_not_propagated (one handled by a declarative or a phrase is not; unhandled is), 2002-GR-7_2_17_3-2, pb5612 (EC-I-O raised by SORT). A nonfatal one is not (§2014:14.6.12.1.3 GR3; §2014:D.15): w73d2 'B CONTINUES'. An exception object and a method as the raising element: the placed programs."
+ "notes": "§2014:7.3.18.3 GR2. A fatal condition not handled where raised is propagated to the activator: g2_propagate_handled_not_propagated (one handled by a declarative or a phrase is not; unhandled is), 2002-GR-7_2_17_3-2, pb5612 (EC-I-O raised by SORT). A nonfatal one is not (§2014:14.6.12.1.3 GR3; §2014:D.15): w73d2 'B CONTINUES'. An exception object and a method as the raising element: the placed programs. retired-witness: src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitSelection (EmitSelection is now EcRaiseSites.Select (kb/Work PB7884))"
 }

@@ -329,7 +329,9 @@ public static class StrongTypeModel
     internal static (ProfileCompare Compare, ProfileKeySlot Key, object? Value) ProfileMemberOf(PicInfo p, ProfileMember m) => m switch
     {
         ProfileMember.Category => (ProfileCompare.Value, ProfileKeySlot.Value, p.Category),
-        ProfileMember.Usage => (ProfileCompare.Value, ProfileKeySlot.Value, p.Usage),
+        // the usage under this implementation's identifications, so a type declared COMP and one declared BINARY are equivalent
+        // as an activation's descriptions are (ActivationDescriptions)
+        ProfileMember.Usage => (ProfileCompare.Value, ProfileKeySlot.Value, UsageFamilies.Representation(p.Usage)),
         ProfileMember.Length => (ProfileCompare.Value, ProfileKeySlot.Value, p.Length),
         ProfileMember.Digits => (ProfileCompare.Value, ProfileKeySlot.Value, p.Digits),
         ProfileMember.Scale => (ProfileCompare.Value, ProfileKeySlot.Value, p.Scale),

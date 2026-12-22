@@ -70,21 +70,25 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // in the data description entry for any subordinate elementary item or group item, but the same usage
         // shall be specified in both entries." Compared against the NEAREST enclosing entry that wrote one, so a
         // chain G→H→A reports each adjacent contradiction once, at the entry whose clause has to change.
-        // ⛔ "The same USAGE" is compared as one REPRESENTATION, not as the written word: ParseUsage folds COMP onto
-        // COMPUTATIONAL (SR6, "COMP is an abbreviation for COMPUTATIONAL"), and this implementation represents
-        // COMPUTATIONAL as BINARY (§2023:13.18.60.4 GR6 leaves its radix and format to the implementor;
-        // UsageFamilies.Representation). `USAGE COMP` inside a `USAGE BINARY` group is therefore the same usage in both
-        // entries and conforms; the message, where the usages differ, names each as declared.
+        // ⛔ "The same USAGE" is the same SPECIFICATION (UsageSpecification), never the same written words: COMP is COMPUTATIONAL
+        // (SR6) and this implementation represents COMPUTATIONAL as BINARY (GR6; UsageFamilies.Representation), so `USAGE COMP`
+        // inside a `USAGE BINARY` group conforms; a phrase is part of the clause, so SIGNED under UNSIGNED, one byte order under
+        // the other and a PACKED-DECIMAL with a sign under one WITH NO SIGN do not, and an entry that writes no phrase
+        // specifies the implied one (UsageSpecification says which). The message names each usage as declared.
         if (item.OwnUsage is { } ownWritten && inherited.Effective is { } fromGroup
-            && !UsageFamilies.SameRepresentation(ownWritten, fromGroup))
+            && UsageSpecification.OfClause(ownWritten, item.PicIsUsageSynthesized ? item.Pic : null, item.OwnNoSign) is var own
+            && UsageSpecification.OfClause(fromGroup, inherited.Pictureless, inherited.NoSign) is var groups
+            && (own.Usage != groups.Usage || PhrasesContradict(own, groups)))
         {
             using var sr2 = data.Edition.Muted(answered);
+            bool phrases = own.Usage == groups.Usage;
             data.Edition.Error(DiagnosticCatalog.UsageGroupContradiction, $"data item '{item.DisplayName}': "
-                + $"USAGE {UsageFamilies.UsageWord(ownWritten)} contradicts the USAGE {UsageFamilies.UsageWord(fromGroup)} written for the group item "
+                + $"USAGE {UsageFamilies.UsageWord(ownWritten)}{(phrases ? own.PhraseWords : "")} contradicts the USAGE "
+                + $"{UsageFamilies.UsageWord(fromGroup)}{(phrases ? groups.PhraseWords : "")} written for the group item "
                 + $"'{inherited.FromName ?? "FILLER"}' to which it is subordinate — a USAGE clause may be written "
                 + $"in both entries, but the same usage shall be specified in both ({data.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR2", "§2023:13.18.60.3 SR2",
                     y2002: "§2002:13.16.58.2 SR2",
-                    y2014: "§2014:13.18.60.2 SR2")})");
+                    y2014: "§2014:13.18.60.2 SR2")}){(phrases ? ImpliedPhrase(own) : "")}");
         }
 
         // What THIS entry hands down: its own (or implied) clause together with the representation entry bind
@@ -106,6 +110,23 @@ internal sealed class DescriptionInheritance(DataBinder data)
             UsageInheritanceElementary(item, inherited);
         }
     }
+
+    /// <summary>Do two clauses of one usage specify different phrases (§2023:13.18.60.3 SR2)? Not where a phrase is unknown (an
+    /// entry whose PICTURE its usage already refused), and not of a phrase the edition does not have, which that phrase's own
+    /// gate refuses.</summary>
+    private bool PhrasesContradict(UsageSpecification own, UsageSpecification group) =>
+        own.Phrase is not null && group.Phrase is not null && own.Phrase != group.Phrase
+        && ConstructRegistry.IsAvailable(data.Edition.Edition, UsagePhraseRules.Of(own.PhraseKind!.Value).Construct);
+
+    /// <summary>What an entry that writes no phrase of the kind <paramref name="own"/> holds specifies, for SR2's message: the
+    /// program may have written neither of the two the message names.</summary>
+    private string ImpliedPhrase(UsageSpecification own) => own.PhraseKind switch
+    {
+        UsagePhrase.Sign => "; an entry that writes neither SIGNED nor UNSIGNED specifies SIGNED",
+        UsagePhrase.NoSign => "; without the WITH NO SIGN phrase the usage represents a sign (§2023:13.18.60.4 GR11)",
+        _ => "; an entry that writes no endianness-phrase specifies the one the OPTIONS paragraph or the implementation implies "
+            + $"({data.Edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR18c/d", "§2023:13.18.60.4 GR19c/d")})",
+    };
 
     /// <summary>⛔ Does a TYPE or SAME AS DECLARATION already answer for the facts the walk would report of
     /// <paramref name="item"/> against <paramref name="source"/>, the entry that handed it a clause?

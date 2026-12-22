@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.ResultCategory; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_6-2; conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_6-2-legal",
- "notes": "§2014:8.5.2.7 GR2. A function returning USAGE INDEX is an index function: COMPUTE N = FUNCTION IDXF + 1 is refused (COBOL0844), which a numeric function would not be; 2-legal shows SET of an index to it is accepted."
+ "notes": "§2014:8.5.2.7 GR2. FUNCTION MAX of index data items is an index function: COMPUTE N = FUNCTION MAX(D1 D2) + 1 is refused (COBOL0844), which a numeric function would not be; 2-legal shows SET of an index-name to it is accepted. A user-defined function returns no index data item (§2014:13.18.60.2 SR10, kb/Work PB7882)."
 }
