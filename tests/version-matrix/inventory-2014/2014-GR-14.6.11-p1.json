@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.11-p1",
+ "rule-digest": "67f7de1fc20c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#NoteEnding",
+ "test-ref": "conformance-test:RunUnitTermination2002Tests.AStopRunAndAnAbnormalEnd_BothCloseTheOpenFile_BeforeTheNextRunUnitOpensIt; conformance-test:RunUnitScopeHostTests.NormalTermination_ReleasesTheRunUnitsStorage_AndResetsItsLocale",
+ "notes": "§2014:14.6.11. An abnormal end closes the open file as STOP RUN does, so the next run unit opens it; the other operations of normal termination are the ones the normal-termination test shows."
+}

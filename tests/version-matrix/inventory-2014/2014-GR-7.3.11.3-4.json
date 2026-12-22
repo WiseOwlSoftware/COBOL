@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.11.3-4",
+ "rule-digest": "fbc6599a2ad8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs#OptionsOf; src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs#FlagEcProgramDirectives; src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs#VisitCloseStatement; src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs#VisitMoveStatement; src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs#FlagIndexSet; src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs#VisitTerminateStatement",
+ "test-ref": "conformance:cases/7.3.14-FLAG-02/2014-GR-7_3_11_3-1-ec-program; conformance:cases/7.3.14-FLAG-02/2014-GR-7_3_11_3-1-io-status-07; conformance:cases/7.3.14-FLAG-02/2014-GR-7_3_11_3-1-move-same-name; conformance:cases/7.3.14-FLAG-02/2014-GR-7_3_11_3-1-range-index; conformance:cases/7.3.14-FLAG-02/2014-GR-7_3_11_3-1-terminate-varying; conformance:cases/7.1@2014-General/2014-GR-7_1-T1_8-flag-02-stage",
+ "notes": "§2014:7.3.11.3 GR4. All run at --std 2014 and warn. Each case loses its COBOL1620 'flagged by >>FLAG-02 <option>' warning if that option's syntax stopped being diagnosed. Arms: a) ALL: flag-02-stage (MOVE option only); b) EC-PROGRAM with a function call: ec-program; c) NO REWIND: io-status-07; d1 alphanumeric-edited: move-same-name; e) range-index; f) terminate-varying. EC-ALL, EC-PROGRAM-ARG-OMITTED, EC-PROGRAM-NOT-FOUND, method invocation, UNIT, d2 (ODO) and ALL on the other options: probe only (drafts)."
+}

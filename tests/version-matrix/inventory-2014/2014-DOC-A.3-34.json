@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-34",
+ "rule-digest": "0d9ea0d088ed",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-34",
+ "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source",
+ "notes": "§2014:A.3 item 34. The SOURCE phrase of a record key: pb1099 changes if the composite key were not built."
+}

@@ -180,7 +180,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
 
     /// <summary>The quotient of <see cref="EmitDivideRemainder"/> for the STANDARD-DECIMAL lane, for a
     /// FLOATING-POINT identifier-3 in every mode, and for a NATIVE sender that is a binary64 (a
-    /// FLOAT-LONG item, a float function's returned value) or an SDIDI value (a float literal, a NUMVAL value): the
+    /// FLOAT-LONG item, a float function's returned value) or an SDIDI value (a NUMVAL value): the
     /// quotient is the SAME division the statement without REMAINDER performs, <see cref="ArithmeticEmitter.FinalQuotient"/> as the final
     /// transfer into identifier-3 (§2023:14.9.12.4 GR1): under standard-decimal "the result of the arithmetic expression
     /// (dividend / divisor)"), and the subsidiary quotient is that quotient truncated into identifier-3's shape

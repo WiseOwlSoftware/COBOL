@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-103",
+ "rule-digest": "34dc5627465b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-103; src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#LeapSecondDirectiveProcessor",
+ "test-ref": "conformance:cases/7.3.17-LEAP-SECOND/pb65_leap_second_on; conformance:cases/7.3.17-LEAP-SECOND/pb65_leap_second_off",
+ "notes": "§2014:A.1 item 103. Never 86,400 from the clock; the argument side under ON and OFF changes the pb65 lines."
+}

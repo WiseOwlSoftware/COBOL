@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-61",
+ "rule-digest": "242f46f0aaeb",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-61; src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckWords",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name; conformance:cases/A.1-Implementor-defined-language-element-list/w73d_pb1539_as_name_formation; conformance:cases/A.1-Implementor-defined-language-element-list/w73d-pb1539-as-literal-all-spaces; conformance:cases/7.3.9-CALL-CONVENTION/pb1383_call_convention_cobol; conformance:cases/_unassigned/pb2840_literal_names_edition_spelled",
+ "notes": "§2014:A.1 item 61. All-spaces AS literal refused and the formed AS names change under another formation rule; pb2840 reaches the sigma spelling only below 2023."
+}

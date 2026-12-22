@@ -190,6 +190,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// drift apart on SR2/SR3/SR6.</summary>
     private BoundExpr FinishIntrinsic(Core.FunctionCallContext fc, BoundExpr call, string display)
     {
+        if (call is BoundNumRef { Place.Item: { } returned }) ctx.Data.State.ResolvedOperands.RecordResult(fc, returned);
         var refMods = fc.refModPart();
         if (refMods.Length == 0) return call;
         // §2023:8.4.3.3.3 SR3, enforced by the ONE count screen rather than by the grammar's arity, so that a function
@@ -554,8 +555,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 ? bare
                 : ResultRefMod(bare, capturedRefMod, name));
         }
+        // A numeric or integer intrinsic that is an operation of its own binds under its own arithmetic, as BindIntrinsic's does.
+        bool? native = catalogued && FunctionPrototypeWritten(cw.Start, report: false) is null ? ctx.OmittedKeywordArithmetic(dref, sig) : null;
+        using var arithmetic = native is { } ofItsOwn ? ctx.InOperationArithmetic(ofItsOwn) : (Scoped<bool>.RestoreScope?)null;
         var call = ArgumentsOf(sp) is { } args
-            ? BindIntrinsicCore(functionWord, cw.Start, args)
+            ? BindIntrinsicCore(functionWord, cw.Start, args) is var bound && native is not null
+                ? bound with { NativeArithmeticOperation = native } : bound
             : BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} arguments");
         return Activated(tailRefMod is null
             ? call
@@ -566,6 +571,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundExpr Activated(BoundExpr result)
         {
             ctx.Data.State.ActivationSites.Add(dref);
+            if (result is BoundNumRef { Place.Item: { } returned }) ctx.Data.State.ResolvedOperands.RecordResult(dref, returned);
             return result;
         }
     }

@@ -121,7 +121,7 @@ public sealed class WrittenKindRefusalTests
     [InlineData("usage-literal-85", 85, "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X USAGE 5.\n" + Proc,
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: expected BINARY, COMP, COMP-1, COMP-2, COMP-3, "
         + "COMP-4, COMP-5, COMPUTATIONAL, COMPUTATIONAL-1, COMPUTATIONAL-2, COMPUTATIONAL-3, COMPUTATIONAL-4, "
-        + "COMPUTATIONAL-5, DISPLAY, INDEX, PACKED-DECIMAL or POINTER (§1985:IV.2.1).")]
+        + "COMPUTATIONAL-5, DISPLAY, INDEX or PACKED-DECIMAL (§1985:IV.2.1).")]
     // ⛔ AN OPTIONAL WORD IS NOT AN ALTERNATIVE. The IS of [USAGE IS] is not a usage: the word that
     // changes nothing about what follows it (ISO §2023:8.3.2.4.3) is left out of the list at every edition.
     [InlineData("usage-literal-2002", 2002, "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X USAGE 5.\n" + Proc,
@@ -267,7 +267,7 @@ public sealed class WrittenKindRefusalTests
     [InlineData("program-id-attribute-2002", 2002, "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB4174G IS GLOBAL.\n" + Proc,
         "expected COMMON, INITIAL, PROTOTYPE or RECURSIVE (ISO §2002:5.1)", null)]
     [InlineData("use-85", 85, UseDeclarative, "expected AFTER, BEFORE, DEBUGGING, ERROR, EXCEPTION", "EC, EO")]   // USE [FOR] DEBUGGING: FOR is an optional word
-    [InlineData("use-2002", 2002, UseDeclarative, "expected AFTER, BEFORE, DEBUGGING, EC, EO, ERROR, EXCEPTION", null)]
+    [InlineData("use-2002", 2002, UseDeclarative, "expected AFTER, BEFORE, EC, EO, ERROR, EXCEPTION", "DEBUGGING")]   // 2002 removed USE FOR DEBUGGING
     // The §2023:8.10 context-sensitive words follow the same rule, from the edition of their first listing
     // (ContextSensitiveWordEntry.Introduced): STANDARD-BINARY and STANDARD-DECIMAL are 2014's, NATIVE and STANDARD 2002's
     // (ISO §2023:8.10, whose 2002 list this repository records, and the 2014 words that Annex E.3.3 item 13 does not call new).

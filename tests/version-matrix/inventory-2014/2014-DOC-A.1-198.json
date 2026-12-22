@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-198",
+ "rule-digest": "c79e86898e36",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-198; src/WiseOwl.Cobol.Runtime/Control/PointerImage.cs#Of; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#UpByAmount",
+ "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/14.9.39-SET/pb465_set_pointer_range_ec; conformance:cases/14.2-Procedure-division-structure/pb970_pointer_by_content_storage_image",
+ "notes": "§2014:A.1 item 198. Size 8 in the CARR line of pb61; the range arm in pb465; the image arm in pb970."
+}

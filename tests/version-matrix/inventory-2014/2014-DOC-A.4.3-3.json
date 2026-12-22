@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.3-3",
+ "rule-digest": "e77f8d950892",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.3-3; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetCapacityBinder.cs#SetCapacityBinder",
+ "test-ref": "conformance:cases/14.9.39-SET/dyn_capacity_set; conformance:cases/14.9.39-SET/pb460_ec_bound_set",
+ "notes": "§2014:A.4.3 item 3. Claimed: SET of a capacity; dyn_capacity_set shows the new capacity and pb460 the exception of a capacity out of bounds."
+}

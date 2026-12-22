@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-97",
+ "rule-digest": "34e4094202a1",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-97; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileStatusCode",
+ "test-ref": "conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/l1_dns_a1_106_no_0x_io_status; conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-82",
+ "notes": "§2014:A.1 item 97. No 0x status is produced; both MATCH at 2014."
+}

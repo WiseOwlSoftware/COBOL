@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7-p1",
+ "rule-digest": "a381768dbb66",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#ArithmeticBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.7-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.7-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says what the clause holds; each common phrase is given by its own subclause of §2014:14.7 (§2014:14.7 p1)."
+}

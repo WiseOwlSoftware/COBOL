@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.10.2-10",
+ "rule-digest": "f9545b5fb8bc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#FindRangeWord",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-SR-7.3.10.2-10",
+ "notes": "CONFORMS on the informative derivation DRV-2014-SR-7.3.10.2-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject."
+}

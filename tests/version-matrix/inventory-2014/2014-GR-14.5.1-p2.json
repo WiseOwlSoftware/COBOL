@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.5.1-p2",
+ "rule-digest": "5c8de2187f66",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#ConditionalStatements",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.5.1-p2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.5.1-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence points at Table 13; each conditional phrase is given by its statement's general format, and what it does to the class of the statement by the classification rules of §2014:14.5 (§2014:14.5.1 p2)."
+}

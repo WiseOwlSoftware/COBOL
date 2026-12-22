@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-16.2.1-p1",
+ "rule-digest": "425ed2b9ee82",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#StandardMethodCrossing.Binds; src/WiseOwl.Cobol.Lowering/Verbs/OoClassMembers.cs#OoClassMembers.EditionOverride",
+ "test-ref": "conformance:cases/16.2.1-New-method/oo_instance_data; conformance:cases/16.2.1-New-method/pb1548_standard_class_base; conformance:cases/16.2.1-New-method/pb7270_base_named_by_a_program",
+ "notes": "§2014:16.2.1: New is a factory method that creates instance objects. oo_instance_data would print ---/XYZ/XYZ if two NEWs did not create independent instances; all three pass at 2014. The twin's by-name universal-reference cases are 2002 behaviour (§2014:9.3.6 matches signatures)."
+}

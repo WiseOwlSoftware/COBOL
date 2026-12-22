@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.6.1",
+ "rule-digest": "fbf0b370c6c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#localStorageSection",
+ "test-ref": "conformance:cases/13.6@2014-Local-storage-section/2014-FMT-13_6_1; conformance:cases/13.2-Data-division-structure/FMT-13_2_1; conformance:cases/11.7-METHOD-ID/pb3192_method_typedef_scope; conformance:cases/13.6-Local-storage-section/FMT-13_6_2; conformance:cases/8.5.1.3-Levels/GR-8_5_1_3_2-2; conformance:cases/13.18.15-CONSTANT-RECORD/l1c04_constant_record_ws_ls; conformance:cases/13.6@2014-Local-storage-section/2014-FMT-13_6_1-2; conformance:cases/13.6@2014-Local-storage-section/2014-FMT-13_6_1-legal",
+ "notes": "§2014:13.6.1 general format. Arms by suite case: FMT-13_2_1 [77, const, rec, mix order]; pb3192_method_typedef_scope [type]. Further cases kept: FMT-13_6_2, GR-8_5_1_3_2-2, l1c04_constant_record_ws_ls. Arms by placed program: 13.6.1-fd-entry-refused (refused, COBOL0001) [a file description entry in the section]; 13.6.1-rd-entry-refused (refused, COBOL0001) [a report description entry in the section]; 13.6.1-empty [LOCAL-STORAGE SECTION with no entry]."
+}

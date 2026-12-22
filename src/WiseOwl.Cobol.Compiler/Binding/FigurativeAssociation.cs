@@ -15,6 +15,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// pairings and ranges, PERFORM UNTIL and SEARCH WHEN all pass through). The third association, a binary
 /// operation, cannot reach a numeric item: the boolean-expression binder refuses every non-boolean operand first
 /// (COBOL1511).
+/// <para>The VALUE clause is an association too: its subject is "the associated data item" of §2023:8.3.3.6.4 GR2 (§2002:8.3.1.2.5.3 GR2 b),
+/// and §2002:13.16.61.2 SR8's NOTE speaks of "a literal associated with an alphanumeric-edited, numeric-edited, or
+/// national-edited item". <c>ValueLiteralScreen.ValidateValueCategory</c>, which the literals of every VALUE format pass, asks
+/// this rule for a numeric-edited subject; a numeric subject takes no ALL literal of any length (§2023:13.18.63.3 SR2,
+/// COBOL1657).</para>
 ///
 /// <para>⛔ THIS IS NOT §2023:14.9.25.3 SR5. SR5's exception — "an ALL "literal" figurative constant (containing only
 /// digits) … to an integer numeric item" — carries no length qualifier, so <c>ALL "57"</c> is inside what SR5
@@ -49,7 +54,17 @@ public static class FigurativeAssociation
     public static bool GateSr3(EditionInfo edition, IDiagnosticSink sink, BoundOperand figurative,
         PicCategory? associatedCategory, string where)
     {
-        if (!IsMultiCharacterAll(figurative)
+        int length = figurative is BoundAllLiteral all ? all.Literal.Length : 0;
+        return GateSr3(edition, sink, length, associatedCategory, where);
+    }
+
+    /// <summary>The same question for an ALL literal that is not a bound operand: the VALUE clause's, which the VALUE screen
+    /// holds as text.</summary>
+    /// <param name="literalLength">The length of literal-1 in characters (zero when the operand is no ALL literal).</param>
+    public static bool GateSr3(EditionInfo edition, IDiagnosticSink sink, int literalLength,
+        PicCategory? associatedCategory, string where)
+    {
+        if (literalLength <= 1
             || associatedCategory is not (PicCategory.Numeric or PicCategory.NumericEdited)) return false;
         ConstructRegistry.Check(edition, sink, Constructs.AllLiteralMulticharNumericRemoved2002,
             where);

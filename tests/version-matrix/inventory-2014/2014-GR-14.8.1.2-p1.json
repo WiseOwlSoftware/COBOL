@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.8.1.2-p1",
+ "rule-digest": "4cdc464714ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ParameterConformance",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.8.1.2-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.8.1.2-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says that two sets of rules exist, by reference and by content or by value; which pairs conform is said by the rules of §2014:14.8.1.2.1 and §2014:14.8.1.2.2 (§2014:14.8.1.2 p1)."
+}

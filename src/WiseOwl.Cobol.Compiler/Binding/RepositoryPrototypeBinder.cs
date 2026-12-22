@@ -115,9 +115,10 @@ internal static class RepositoryPrototypeBinder
             if (found.Shadowed is { } shadowed)
                 data.Edition.Warning(DiagnosticCatalog.FunctionWordNamesAnotherFunction,
                     $"FUNCTION {name} activates the function externalized \"{found.Signature.Externalized}\" "
-                    + $"({data.Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.3 GR11", "§2023:12.3.8.4 GR11", y2014: "§2014:12.3.7.3 GR11")} a) / b) take the details by externalized name), but {shadowed.Origin.Describe("function")} "
+                    + $"({data.Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.3 GR11", "§2023:12.3.8.4 GR11", y2014: "§2014:12.3.7.3 GR11")} takes the details by externalized name), but {shadowed.Origin.Describe("function")} "
                     + $"also has the user-function-name {name}: it is reachable only through a REPOSITORY entry "
-                    + $"FUNCTION {name} AS \"{shadowed.Signature.Externalized}\" ({data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.5.6", "§2023:8.4.6.7", y2014: "§2014:8.4.5.6")})");
+                    + $"FUNCTION {name} AS \"{shadowed.Signature.Externalized}\" "
+                    + $"({data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.5.6", "§2023:8.4.6.7", y2014: "§2014:8.4.5.6")})");
         }
         // §2023:8.4.6.6's no-specifier leg: the containing function definition, i.e. the element's own when it is one.
         foreach (var u in BinderDriver.ContainingDefinitions(unit).Where(static u => u.IsFunction))

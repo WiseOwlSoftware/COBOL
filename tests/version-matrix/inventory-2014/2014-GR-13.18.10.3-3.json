@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.10.3-3",
+ "rule-digest": "bce878d5fb09",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blockContainsClause",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-13.18.10.3-3",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-13.18.10.3-3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule states the unit of the physical record size (§2014:13.18.10.3 GR3). Which attributes OPEN validates is the implementor's (§2014:14.9.26.3 GR8) and no statement returns the size; the one rule that compares it between external descriptions is 2014-GR-13.4.4.3-2, its own row."
+}
