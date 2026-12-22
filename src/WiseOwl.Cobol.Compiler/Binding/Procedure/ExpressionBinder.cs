@@ -610,7 +610,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// occurrence number (valid in SET/SEARCH/relations, ISO §2023:13.18.38); the LINAGE-COUNTER register reads its
     /// file's runtime counter (ISO §2023:8.4.3.14.4 GR1 — an unsigned integer); otherwise the resolved item's value.
     /// The ONE dataReference→<see cref="BoundExpr"/> mapping, used by every expression path.</summary>
-    private BoundExpr RefExpr(Core.DataReferenceContext dref, OperandContext context)
+    /// <param name="statement">The rule the operand is refused by when it is written directly in an arithmetic statement
+    /// (<see cref="BindArithmeticStatementOperand"/>); null in an arithmetic expression, whose rule is §2023:8.8.1.1.</param>
+    private BoundExpr RefExpr(Core.DataReferenceContext dref, OperandContext context, ArithmeticStatementRule? statement = null)
     {
         // ⛔ A DIAGNOSTIC ABOUT A REFERENCE STANDS AT THE REFERENCE (the post-resolution half):
         // every screen below runs AFTER ReferenceResolver.ResolveImpl positioned its own — the index-name
@@ -620,7 +622,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         return ClassifyBareReference(dref) switch
         {
             // A function-identifier like any other, so it takes the SAME §2023:8.8.1.1 class screen.
-            BareDataReference.KeywordOmittedFunction k => ScreenIdentifierOperand(k.Function, dref, context),
+            BareDataReference.KeywordOmittedFunction k => ScreenIdentifierOperand(k.Function, dref, context, statement),
             BareDataReference.LinageCounter { File: { } lcf } => new BoundLinageCounterRef(lcf),
             BareDataReference.LinageCounter l => BoundFailure.Refused<BoundExprError>(ctx.Edition, l.Refusal),
             // In the PROCEDURE DIVISION the LINE-COUNTER / PAGE-COUNTER registers may appear wherever an integer item may
@@ -631,9 +633,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             // position only a NUMERIC constant is legal, exactly as for a written literal (§2023:8.8.1.1); a symbolic-character
             // is a figurative constant other than ZERO, never a numeric operand.
             BareDataReference.LiteralAlias { Alias: var alias } => alias.Constant is { Category: PicCategory.Numeric } k
-                ? NumericLiteralExpr(k.Text) : NonNumericAliasExpr(alias),
+                ? NumericLiteralExpr(k.Text) : NonNumericAliasExpr(alias, statement),
             // the resolver's answer picks Refused or Unbuilt
-            BareDataReference.Resolved { Resolution: var r } => r.Place is { } p ? OperandRef(p, context) : r.ExprError(ctx.Edition),
+            BareDataReference.Resolved { Resolution: var r } => r.Place is { } p ? OperandRef(p, context, statement) : r.ExprError(ctx.Edition),
         };
     }
 
@@ -698,7 +700,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// §2023:8.8.1.1)", raised by <see cref="NonNumericAliasExpr"/> for a non-numeric constant-name and for a
     /// national/boolean literal in this same position. A data item is the third shape of ONE rule, not a new rule.
     /// </para></summary>
-    private BoundExpr OperandRef(Place p, OperandContext context)
+    private BoundExpr OperandRef(Place p, OperandContext context, ArithmeticStatementRule? statement = null)
     {
         // BOTH arithmetic contexts: ArithmeticIndexWindow differs ONLY in the index-name
         // interception (handled before this point), exactly as the enum doc states — the eleven call
@@ -736,13 +738,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             string what = NonNumericOperandKind(p, ctx.Edition.Edition);
             bool decodable = IntrinsicArgumentRules.IsDigitDecodable(new BoundFieldOperand(p));
             if (ctx.Edition.Permissive && decodable)
-                ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())}); accepted "
+                ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand ({OperandCitation(statement)}); accepted "
                     + "under --permissive, decoding its digit characters as an unsigned integer");
             else
             {
-                ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} {ctx.Edition.Edition.Admits()} "
-                    + "in an arithmetic expression." + PermissiveDecodingHint(decodable));
-                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
+                ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {OperandRequirement(statement)}."
+                    + PermissiveDecodingHint(decodable));
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} as a numeric operand ({OperandCitation(statement)})");
             }
         }
         return new BoundNumRef(p);
@@ -845,8 +847,16 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// figurative constant other than ZERO, the only one §2023:8.3.3.6.3 SR1a admits where a literal is restricted to
     /// numeric (it does not fall to name resolution to be reported "not defined"). Mirrors the written
     /// national/boolean-literal rejection above (COBOL0844).</summary>
-    private BoundExprError NonNumericAliasExpr(LiteralAlias alias)
+    private BoundExprError NonNumericAliasExpr(LiteralAlias alias, ArithmeticStatementRule? statement = null)
     {
+        if (statement is not null)
+        {
+            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, (alias.Constant is { } named
+                    ? $"constant-name '{alias.Word}' substitutes a literal of category {ItemCategory.CategoryName(named.Category)}"
+                    : $"symbolic-character '{alias.Word}' is a figurative constant other than ZERO")
+                + $" and is not a numeric operand: {statement.LiteralRequirement(ctx.Edition.Edition)}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"'{alias.Word}' as a numeric operand");
+        }
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, alias.Constant is { } k
             ? $"constant-name '{alias.Word}' substitutes a literal of category {ItemCategory.CategoryName(k.Category)} and is not a numeric operand "
                 + $"(ISO {ctx.Edition.Edition.ArithmeticCitation()} / "
@@ -1343,9 +1353,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// asked the placement rule of COBOL-85 ("may be used only in an arithmetic expression", §1985:IV.4.3.8.3.3 SR4;
     /// <see cref="IntrinsicBinder.ScreenIdentifierPlacement"/>). Not <see cref="BindExpr"/> itself: the wrapper
     /// walk also serves relation and EVALUATE operands, where a function IS an arithmetic expression.</summary>
-    public BoundExpr BindArithmeticStatementOperand(Antlr4.Runtime.ParserRuleContext wrapper)
+    /// <param name="statement">The statement's own rules, which refuse an operand that is not numeric.</param>
+    public BoundExpr BindArithmeticStatementOperand(Antlr4.Runtime.ParserRuleContext wrapper, ArithmeticStatementRule statement)
     {
-        var bound = BindExpr(wrapper);
+        var bound = BindOperandExprCore(wrapper, OperandContext.Arithmetic, statement: statement);
         if (wrapper.GetChild(0) is Core.FunctionCallContext fc) host.Intrinsic.ScreenIdentifierPlacement(fc, bound);
         return bound;
     }
@@ -1420,10 +1431,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// wrapped spelling of the same operand cited §2023:8.8.1.1 alone. The remaining two delegating
     /// arms — <c>BindExprCore</c> and <c>RefExpr</c> — still cite §2023:8.8.1.1 alone; that residue is DECLARED in
     /// docs/rearchitecture/DESIGN-binder-bound-tree.md's funnel entry table rather than left to be rediscovered.</param>
-    private BoundExpr NumLiteral(Core.LiteralContext lit, string? positionRule = null)
+    private BoundExpr NumLiteral(Core.LiteralContext lit, string? positionRule = null, ArithmeticStatementRule? statement = null)
     {
         using var _ = ctx.Edition.At(lit);   // the literal's own position, for the range screen
-        return NonNumericInNumericContext(lit.nonNumericLiteral(), lit.GetText(), positionRule)
+        return NonNumericInNumericContext(lit.nonNumericLiteral(), lit.GetText(), positionRule, statement)
             ?? NumericLiteralExpr(lit.GetText());
     }
 
@@ -1472,13 +1483,21 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <param name="positionRule">The clause that closes THIS position's operand list, appended to the diagnostic so
     /// the programmer is sent to the rule they broke rather than to §2023:8.8.1.1 alone (the COBOL1628 lesson) —
     /// e.g. the sign condition's §2023:8.8.4.7.3 SR1. Null in a plain arithmetic position, where §2023:8.8.1.1 IS the rule.</param>
-    private BoundExpr? NonNumericInNumericContext(Core.NonNumericLiteralContext? nn, string text, string? positionRule)
+    private BoundExpr? NonNumericInNumericContext(Core.NonNumericLiteralContext? nn, string text, string? positionRule, ArithmeticStatementRule? statement = null)
     {
         if (nn is null) return null;
         using var _ = ctx.Edition.At(nn);   // the refusal of a non-numeric literal stands at the literal
         string where = positionRule is null ? "" : $" — {positionRule}";
+        // The literal of an arithmetic statement's own format is refused by that statement's rule, whatever kind it is; ZERO,
+        // NULL and a literal the edition does not have keep their own arms below.
+        BoundExprError RefusedByStatement(ArithmeticStatementRule rule, string what)
+        {
+            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {rule.LiteralRequirement(ctx.Edition.Edition)}" + where);
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} as a numeric operand");
+        }
         if (nn.concatenationExpression() is not null)
         {
+            if (statement is not null) return RefusedByStatement(statement, "a concatenation expression");
             // A concatenation expression is of class alphanumeric, boolean, or national (ISO §2023:8.8.3.2 SR1) —
             // never numeric, so it is not an arithmetic operand (§2023:8.8.1.1): the same 0844 posture as a bare
             // national/boolean literal in a numeric context.
@@ -1505,6 +1524,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             // ZERO with or without ALL: the ALL half's edition edge is ZeroOperand's.
             if (fig.zeroWord() is not null)
                 return ZeroOperand(writtenAll: fig.ALL() is not null, ConcatFolder.Spelling(fig), where);
+            if (statement is not null) return RefusedByStatement(statement, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
             // The bare BoundExprError here carried no diagnostic and rendered as a RUNTIME NotImplemented —
             // the wrong stage for a syntax-rule violation.
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"figurative constant '{ConcatFolder.Spelling(fig)}' is not a numeric "
@@ -1530,12 +1550,14 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             // operand it would be is asked (a refused literal, kb/Work PB7430, PB7431).
             if (!LiteralScreen.EditionHasClass(other.Class, ctx.Edition.Edition))
                 return BoundFailure.Carry<BoundExprError>($"literal '{text}' in a numeric context", unbuilt: false);
+            if (statement is not null) return RefusedByStatement(statement, $"a {(other.Class is LiteralClass.National ? "national" : "boolean")} literal");
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"a {(other.Class is LiteralClass.National ? "national" : "boolean")} "
                 + $"literal is not a numeric operand ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"literal '{text}' in a numeric context");
         }
         if (quoted is { Class: LiteralClass.Alphanumeric })
         {
+            if (statement is not null) return RefusedByStatement(statement, "an alphanumeric literal");
             // this arm must not fall through to BoundNumLiteral carrying the QUOTED text, which the
             // emitter would render into the generated arithmetic — a raw Roslyn error at the wrong stage
             // (the arithmetic sibling of the VALUE-clause screen). Both formats of the alphanumeric literal —
@@ -1683,7 +1705,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// (<c>Rules().NumericClassScreen</c>). ⛔ THE VERDICT READS THE CLASS, NOT ResultCategory:
     /// the storage model folds §2023:15.2 GR6's INDEX functions into category numeric.
     /// </para></summary>
-    private BoundExpr BindIdentifierOperand(Antlr4.Runtime.ParserRuleContext id, OperandContext context)
+    private BoundExpr BindIdentifierOperand(Antlr4.Runtime.ParserRuleContext id, OperandContext context, ArithmeticStatementRule? statement = null)
     {
         var bound = id switch
         {
@@ -1693,7 +1715,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             _ => throw new InvalidOperationException(
                 $"BindIdentifierOperand serves ISO §2023:8.4.3.1.2 Formats 1, 4, 5 and 6 only, not {id.GetType().Name}"),
         };
-        return ScreenIdentifierOperand(bound, id, context);
+        return ScreenIdentifierOperand(bound, id, context, statement);
     }
 
     /// <summary>§2023:8.8.1.1's class screen over an ALREADY-BOUND non-data-name identifier — the half of
@@ -1702,7 +1724,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// from <see cref="RefExpr"/>. Before, that third spelling of a function-identifier bypassed the screen in
     /// EVERY arithmetic position, COMPUTE included (`COMPUTE C =
     /// UPPER-CASE("12") + 1` is rejected under STRICT, not computed as 13).</summary>
-    internal BoundExpr ScreenIdentifierOperand(BoundExpr bound, Antlr4.Runtime.ParserRuleContext id, OperandContext context)
+    internal BoundExpr ScreenIdentifierOperand(BoundExpr bound, Antlr4.Runtime.ParserRuleContext id, OperandContext context,
+        ArithmeticStatementRule? statement = null)
     {
         if (!context.Rules().NumericClassScreen) return bound;
         var operand = IntrinsicBinder.OperandOf(bound, functionValue: true);
@@ -1724,13 +1747,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         bool decodable = IntrinsicArgumentRules.IsDigitDecodable(operand);
         if (ctx.Edition.Permissive && decodable)
         {
-            ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())}); accepted "
+            ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand ({OperandCitation(statement)}); accepted "
                 + "under --permissive, decoding its digit characters as an unsigned integer");
             return bound;
         }
-        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} {ctx.Edition.Edition.Admits()} "
-            + "in an arithmetic expression." + PermissiveDecodingHint(decodable));
-        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
+        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {OperandRequirement(statement)}."
+            + PermissiveDecodingHint(decodable));
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} as a numeric operand ({OperandCitation(statement)})");
     }
 
     /// <summary>⛔ THE ONE VERDICT OF THE CLASS SCREEN, for both its doors (<see cref="OperandRef"/>, <see cref="ScreenIdentifierOperand"/>):
@@ -1773,21 +1796,29 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     public BoundExpr BindIndexNameWindowOperandExpr(IParseTree node, string? positionRule = null) =>
         BindOperandExprCore(node, OperandContext.ArithmeticIndexNameWindow, positionRule);
 
-    /// <summary>§2023:8.8.1.1's refusal of a <c>receivingIdentifier</c> written in an arithmetic statement's SENDING role that
+    /// <summary>The citation of the rule that refuses a non-numeric identifier: the arithmetic statement's own, or §2023:8.8.1.1's.</summary>
+    private string OperandCitation(ArithmeticStatementRule? statement) =>
+        EditionInfo.Designated(statement?.Identifier.In(ctx.Edition.Edition) ?? ctx.Edition.Edition.ArithmeticCitation());
+
+    /// <summary>What that rule requires, with its citation.</summary>
+    private string OperandRequirement(ArithmeticStatementRule? statement) =>
+        statement?.IdentifierRequirement(ctx.Edition.Edition)
+            ?? $"{EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} {ctx.Edition.Edition.Admits()} in an arithmetic expression";
+
+    /// <summary>The refusal of a <c>receivingIdentifier</c> written in an arithmetic statement's SENDING role that
     /// is not a data reference — an object-view, SELF, SUPER or NULL (class object, or the predefined address), or an
     /// address-identifier (class pointer): none is "an identifier referencing a numeric data item".</summary>
-    private BoundExpr NotNumericIdentifier(Antlr4.Runtime.ParserRuleContext written)
+    private BoundExpr NotNumericIdentifier(Antlr4.Runtime.ParserRuleContext written, ArithmeticStatementRule? statement)
     {
         using var _ = ctx.Edition.At(written);   // the refusal stands at the operand
         string what = $"'{WrittenSource.Of(written)}'";
-        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} "
-            + $"{ctx.Edition.Edition.Admits()} in an arithmetic "
-            + "expression, and it is an object reference, the predefined NULL or an address.");
-        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
+        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {OperandRequirement(statement)}, "
+            + "and it is an object reference, the predefined NULL or an address.");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} as a numeric operand ({OperandCitation(statement)})");
     }
 
     /// <inheritdoc cref="BindOperandExpr"/>
-    private BoundExpr BindOperandExprCore(IParseTree node, OperandContext context, string? positionRule = null)
+    private BoundExpr BindOperandExprCore(IParseTree node, OperandContext context, string? positionRule = null, ArithmeticStatementRule? statement = null)
     {
         var queue = new Queue<IParseTree>();
         queue.Enqueue(node);
@@ -1810,7 +1841,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 // screen reaches every arithmetic verb's written operand (this arm does not bind
                 // the call UNSCREENED, digit-decoding an alphanumeric function COMPUTE rejects).
                 if (c is Core.FunctionCallContext or Core.InlineMethodInvocationContext)
-                    return BindIdentifierOperand((Antlr4.Runtime.ParserRuleContext)c, context);
+                    return BindIdentifierOperand((Antlr4.Runtime.ParserRuleContext)c, context, statement);
                 // ⛔ A RECEIVING IDENTIFIER THAT IS NO DATA REFERENCE, READ IN ITS SENDING ROLE. The
                 // mixed arithmetic operand (arithmeticPhraseOperand, the TO / FROM / BY / INTO operand of all four verbs) is
                 // a `receivingIdentifier` in Format 1 and identifier-2's SENDING operand in Format 2, so a GIVING
@@ -1820,7 +1851,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 // A sendingOperand's own class-object or class-pointer identifier (Formats 6 and 9) is the same refusal.
                 if (c is Core.NonReceivableIdentifierContext or Core.ClassObjectOrPointerIdentifierContext
                     || (c is Core.DataAddressIdentifierContext && c.Parent is Core.ReceivingIdentifierContext))
-                    return NotNumericIdentifier((Antlr4.Runtime.ParserRuleContext)c);
+                    return NotNumericIdentifier((Antlr4.Runtime.ParserRuleContext)c, statement);
                 // ⛔ THE BARE nonNumericLiteral ARM, BEFORE the LiteralContext arm and for a
                 // reason the tree hides: `valueOperand : arithmeticExpression | nonNumericLiteral` names
                 // `nonNumericLiteral` DIRECTLY, bypassing the `literal : numericLiteral | nonNumericLiteral`
@@ -1830,8 +1861,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 // never a second copy of the dispatch.
                 if (c is Core.NonNumericLiteralContext nn
                     && NonNumericInNumericContext(nn, nn.GetText(), positionRule) is { } nnx) return nnx;
-                if (c is Core.LiteralContext l) return NumLiteral(l, positionRule);
-                if (c is Core.DataReferenceContext d) return RefExpr(d, context);
+                if (c is Core.LiteralContext l) return NumLiteral(l, positionRule, statement);
+                if (c is Core.DataReferenceContext d) return RefExpr(d, context, statement);
                 queue.Enqueue(c);
             }
         }
