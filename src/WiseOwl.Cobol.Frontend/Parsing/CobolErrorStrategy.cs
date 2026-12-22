@@ -278,6 +278,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // (the rule ReservedProcedureName applies to a verb reserved at every edition).
         if (parser.SentenceIsTheVerbsStatement(at.Token))
             return null;
+        // An operator that may not follow the symbol before it (`B1 B-AND B-OR B2`) is an operator misplaced, which the pair's own
+        // refusal names (hint 0d', COBOL1719), and no word used as a name.
+        if (Expressions.ExpressionSymbolPairs.InvalidPairMessage((ITokenStream)recognizer.InputStream, at.Token, parser.EditionInForce) is not null) return null;
         // A word where a closed format's clause list stands is a clause the format does not print, which that format's own
         // refusal names (hint 0g, COBOL1941 and its twins): it is not used as a name, whatever the value
         // clause before it could still take (PROPERTY WITH NO GET SET.).
@@ -310,7 +313,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// them belongs to a construct the parse has already left, and re-parsed as a unit of its own it draws a false
     /// second diagnostic. Two kinds. A construct the parse CLOSED EARLY (<see cref="EndsAConstructEarly"/>). And an
     /// operand REFUSED where the parse stood inside its phrase (hint 0i, COBOL5506: <c>OCCURS "A" TIMES</c>,
-    /// <c>PERFORM "A" TIMES … END-PERFORM</c>, <c>RECORD CONTAINS "A" CHARACTERS</c>): the rule that failed returns, and
+    /// <c>PERFORM "A" TIMES … END-PERFORM</c>, <c>RECORD CONTAINS "A" CHARACTERS</c>; a function-identifier refused as a
+    /// receiver, COBOL1632; the symbols left of an expression or an argument refused inside it, COBOL1719, COBOL1543): the rule that failed returns, and
     /// its phrase's remaining words (TIMES, CHARACTERS) are met by the enclosing list as a clause or a statement of
     /// their own, with a false COBOL1941/COBOL1970/COBOL0306 for each. A MISSING token is no such fault: the recovery
     /// conjures it and the rule goes on, so there is no tail to place.</summary>
@@ -318,7 +322,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         => EndsAConstructEarly(hints)
            || (kind != ErrorKind.MissingToken && hints.Count > 0
                && hints.MinBy(h => h.Rank) is { LeavesNoTail: false } first
-               && first.Code == Diagnostics.DiagnosticDescriptors.COBOL5506.Code)
+               && (first.Code == Diagnostics.DiagnosticDescriptors.COBOL5506.Code
+                   || first.Code == Diagnostics.DiagnosticDescriptors.COBOL1632.Code
+                   || first.Code == Diagnostics.DiagnosticDescriptors.COBOL1719.Code
+                   || first.Code == Diagnostics.DiagnosticDescriptors.COBOL1543.Code))
            // A foreign word run's refusal: what follows the opening word is the run's own tail.
            || (hints.Count > 0 && hints.MinBy(h => h.Rank) is { Subject: not null, LeavesNoTail: false });
 
@@ -748,6 +755,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         var stream = (ITokenStream)recognizer.InputStream;
         if (IsOpenParen(stream.LA(1))) return null;
+        // The word FUNCTION brings a function-name and its argument list with it: deleted alone, it leaves them to be refused again.
+        if (stream.LA(1) == CobolLexer.FUNCTION) return null;
         bool operand = IsReservedOperand(recognizer, stream.LT(1));
         if (!operand && TheMissingElementLetsItFollow(recognizer)) return null;
         if (new OffendingPosition(recognizer, recognizer.CurrentToken).EmptyBlockOwner() is not null) return null;

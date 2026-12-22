@@ -140,7 +140,7 @@ OBO
 - [COBOL1504](../../../../reference/diagnostics/cobol1504/) (error): The arguments of an intrinsic function do not follow its general format: the count is outside the format's range, or…
 - [COBOL1543](../../../../reference/diagnostics/cobol1543/) (error): A function reference breaks a rule of §2023:8.4.3.2.3: SR2 the word FUNCTION may be omitted only for an intrinsic or…
 - [COBOL1629](../../../../reference/diagnostics/cobol1629/) (error): Reference modification is applied to the result of a function that is not of a class the standard permits to be…
-- [COBOL1632](../../../../reference/diagnostics/cobol1632/) (error): A function-identifier is written where the statement MODIFIES the operand.
+- [COBOL1632](../../../../reference/diagnostics/cobol1632/) (error): A function-identifier or an inline method invocation is written where the statement MODIFIES the operand.
 - [COBOL1638](../../../../reference/diagnostics/cobol1638/) (error): An intrinsic-function argument position holds a reserved phrase word (LEADING, TRAILING, LAST, FIRST, ANY, START…
 - [COBOL1689](../../../../reference/diagnostics/cobol1689/) (error): An arithmetic statement's operand does not fit the format its phrases select.
 - [COBOL2309](../../../../reference/diagnostics/cobol2309/) (error): A data reference is followed by parentheses with nothing inside them — WS-X or WS-X.
@@ -150,8 +150,9 @@ OBO
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+19 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.4.3.2-Function-identifier/pb7805-function-receiving`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-FMT-IV_4_3_8_3_2`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-1`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-2`

@@ -185,6 +185,14 @@ public readonly record struct EditionInfo
     /// edition states either sentence, so there a parenthesis or an operand's edge may touch them.</summary>
     public bool ConditionOperatorsNeedSeparatorSpaces => Year < 2002;
 
+    /// <summary>What this edition's text calls the name a CLASS-ID paragraph declares: class-name in COBOL-2002 and COBOL-2014,
+    /// object-class-name in COBOL-2023 (§2002:8.3.1.1.1, §2014:8.3.1.1.1, §2023:8.3.2.2). A message that names a metavariable of a
+    /// general format or a rule (<c>object-class-name-1</c>) writes it with this word.</summary>
+    public string ObjectClassName => Choose("class-name", "object-class-name", y2002: "class-name", y2014: "class-name");
+
+    /// <summary><see cref="ObjectClassName"/> with its article.</summary>
+    public string AnObjectClassName => Choose("a class-name", "an object-class-name", y2002: "a class-name", y2014: "a class-name");
+
     /// <summary>The name of the standard this edition is, as its document is titled: what the source listing's page heading
     /// prints beside <c>--std</c> (DESIGN-listing.md section 6.1).</summary>
     public string StandardName => Year switch

@@ -1104,6 +1104,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // item the grammar spells as one chain (`A OF G AS C`); the property of a view (`P OF U AS C`) is
         // a property and receivable (§2023:8.4.3.9.3 SR6), and a view of a plain name parses as a `nonReceivableIdentifier`.
         if (ctx.Refs.ObjectProperties.IsObjectViewOfQualifiedItem(dref)) return Bar(NonReceivableForm.ObjectView, dref);
+        // §2023:8.4.3.2.3 SR1 — "A function-identifier shall not be specified as a receiving operand" — for one written without the
+        // word FUNCTION (SR2), which parses as a data reference; with the word it is a syntax error at FUNCTION, reported by the
+        // same rule (ParseErrorDiagnoses).
+        if (host.Intrinsic.IsKeywordOmittedFunction(dref))
+            return new(DiagnosticCatalog.FunctionIdentifierReceiving.Code, $"'{WrittenSource.Of(dref)}' is a function-identifier written without "
+                + $"the word FUNCTION ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR2", "§2023:8.4.3.2.3 SR2", y2014: "§2014:8.4.2.2.2 SR2")}), and a function-identifier shall not be "
+                + $"specified as a receiving operand ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR1", "§2023:8.4.3.2.3 SR1", y2014: "§2014:8.4.2.2.2 SR1")})");
         // A constant-name substitutes a LITERAL (ISO §2023:13.10.3 SR2 / §2023:13.10.4 GR1) and a symbolic-character IS one, a
         // figurative constant (§2023:12.3.7.4 GR11a) — a literal can never be a receiving operand; without this the name
         // would fall to Refs.Resolve and fail as merely "unresolved" (a symbolic-character would).
