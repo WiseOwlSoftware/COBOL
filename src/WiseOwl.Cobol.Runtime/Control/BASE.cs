@@ -65,10 +65,9 @@ public class BASE : CobolObject
     public override void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning)
     {
         if (CobolNames.Same(name, "FACTORYOBJECT")   // the normalized key is the Annex C fold
-            && StandardMethodCrossing.Matches(args, returning, StandardMethodCrossing.FactoryObjectReturning))
+            && StandardMethodCrossing.Binds(__Edition, "INVOKE 'FactoryObject'", args, returning,
+                StandardMethodCrossing.FactoryObjectReturning))
         {
-            CheckActiveClassReturning(true, "INVOKE 'FactoryObject'", returning!.Description,
-                StandardMethodCrossing.FactoryObjectReturning);   // §2023:14.8.3.3 rule 2 b) 4.
             returning!.Value = __FactoryObject();
             return;
         }
@@ -150,10 +149,8 @@ public class __FACTORY_BASE : CobolObject
     public override void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning)
     {
         if (CobolNames.Same(name, "NEW")   // the normalized key is the Annex C fold
-            && StandardMethodCrossing.Matches(args, returning, StandardMethodCrossing.NewReturning))
+            && StandardMethodCrossing.Binds(__Edition, "INVOKE 'New'", args, returning, StandardMethodCrossing.NewReturning))
         {
-            CheckActiveClassReturning(true, "INVOKE 'New'", returning!.Description,
-                StandardMethodCrossing.NewReturning);   // §2023:14.8.3.3 rule 2 b) 4.
             returning!.Value = __New();
             return;
         }
@@ -173,7 +170,20 @@ public class __FACTORY_BASE : CobolObject
 /// same FACTORY presence (SR14 a)). The bound method's conformance is §2023:14.8.3.3 rule 2 b) 4.: invoked through a universal
 /// reference, the ACTIVE-CLASS item is sent as a universal reference, so a typed receiving item raises EC-OO-UNIVERSAL
 /// (<see cref="CobolObject.CheckActiveClassReturning"/>, asked by both methods) and the caller's delivery
-/// narrowing (<see cref="CobolObject.NarrowUniversal{T}"/>) is the floor when checking is off.</summary>
+/// narrowing (<see cref="CobolObject.NarrowUniversal{T}"/>) is the floor when checking is off.
+/// <para>⛔ COBOL-2002 BINDS BY THE METHOD-NAME ALONE (<see cref="DialectBehavior.MethodResolutionBySignatureMatch"/>):
+/// §2002:9.3.5 GRL2.1 binds "a method with the method-name specified in the invocation" defined in the class of the object,
+/// with no match to ask, and §2002:14.8.22.3 GR7b sets EC-OO-METHOD only when "the method is not found". The pairings the
+/// match refuses are then violations of the §2002:14.7 conformance the bound method owes (GR7c): an argument (§2002:14.7.1,
+/// "The number of arguments ... shall be equal"), a missing returning item (§2002:14.7.2, "if and only if") and a returning
+/// item that is no object reference (§2002:14.7.2.2) stop the invocation, as EC-OO-UNIVERSAL when checking for it is enabled
+/// and otherwise with no condition raised, as a generated class's by-name arm stops (<c>OoUniversalDispatch.UniversalThrow</c>);
+/// a receiving item described with a class does not conform to the universal invoking reference §2002:14.7.2.2 SR2d
+/// makes the sending operand (§2002:14.8.35.2 SR12 lists no universal sender), which is
+/// <see cref="CobolObject.CheckActiveClassReturning"/>'s question at every edition. So <c>INVOKE aFactoryObject "New"
+/// RETURNING typed</c>, the NOTE's pattern under §2002:16.1.2.1, runs New at 2002 when checking is off. Which rule applies
+/// is the edition of the class the method is invoked through (<see cref="CobolObject.__Edition"/>), the edition its
+/// generated dispatch decides the same question by (kb/Work PB7676).</para></summary>
 internal static class StandardMethodCrossing
 {
     /// <summary>The standard class BASE as an ACTIVE-CLASS description's class facts: §2023:16.1 gives it no superclass, and
@@ -194,7 +204,42 @@ internal static class StandardMethodCrossing
         ObjectKind = ObjectReferenceKind.ActiveClass, Factory = factory, ObjectClasses = BaseClass, ObjectInterfaces = [],
     };
 
-    public static bool Matches(CobolInvokeArg[] args, CobolInvokeArg? returning, ActivationDescription methodReturning) =>
+    /// <summary>Is the standard method whose returning item is <paramref name="methodReturning"/> BOUND to this invocation of
+    /// an object of a class compiled for <paramref name="edition"/>? From COBOL-2014 only when it matches (§2023:9.3.6; false
+    /// hands the search upward); in COBOL-2002 always, after the §2002:14.7 conformance it owes, whose violation stops the
+    /// invocation here. A bound method's ACTIVE-CLASS returning item is then asked its conformance to the universal invoking
+    /// reference (§2023:14.8.3.3 rule 2 b) 4.; §2002:14.7.2.2 SR2d).</summary>
+    public static bool Binds(int edition, string what, CobolInvokeArg[] args, CobolInvokeArg? returning,
+        ActivationDescription methodReturning)
+    {
+        if (DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, edition))
+        {
+            if (!Matches(args, returning, methodReturning)) return false;
+        }
+        else if (NameBoundViolation(args, returning, methodReturning) is { } why)
+        {
+            // §2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL "if checking for it is enabled in both the invoked method and the activating
+            // runtime element" — the standard class has no source to disable it, so the activator's half decides. Unchecked, no
+            // condition exists, and a crossing that does not conform still cannot proceed into typed code.
+            string detail = $"{what}: {why} (ISO §2002:14.8.22.3 GR7c)";
+            if (ExceptionState.OoUniversalChecking) throw new CobolFatalException("EC-OO-UNIVERSAL", detail);
+            throw new CobolImplementorFatalException(detail);
+        }
+        CobolObject.CheckActiveClassReturning(true, what, returning!.Description, methodReturning);
+        return true;
+    }
+
+    private static bool Matches(CobolInvokeArg[] args, CobolInvokeArg? returning, ActivationDescription methodReturning) =>
         args.Length == 0 && returning is not null
         && ActivationMatch.ReturningMatches(returning.Description, methodReturning);
+
+    /// <summary>§2002:14.7 for a standard method bound by name: it has no formal parameter and one returning item. Null when the
+    /// invocation conforms but for the ACTIVE-CLASS question <see cref="Binds"/> asks next, else the reason.</summary>
+    private static string? NameBoundViolation(CobolInvokeArg[] args, CobolInvokeArg? returning,
+        ActivationDescription methodReturning) =>
+        args.Length != 0
+            ? "the invocation's number of arguments differs from the method's number of formal parameters (0) (ISO §2002:14.7.1)"
+            : returning is null
+                ? "a returning item is specified for the invocation if and only if the method has one (ISO §2002:14.7.2)"
+                : ReturningConformance.ReturningViolation(returning.Description, methodReturning, ConformanceClauses.Iso2002);
 }
