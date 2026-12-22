@@ -176,7 +176,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
             ctx.Edition.Error(DiagnosticCatalog.FunctionAddressOperand,
                 $"{site} ADDRESS OF FUNCTION {wordWritten}: '{wordWritten}' is neither a function-prototype-name declared in "
                 + $"the REPOSITORY paragraph ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.12.2 SR2", "§2023:8.4.3.12.3 SR2")} / "
-                + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.4.6.5", "§2023:8.4.6.6")}) nor a resolvable identifier "
+                + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.4.5.5", "§2023:8.4.6.6")}) nor a resolvable identifier "
                 + $"({ctx.Edition.Edition.CiteFrom2014("§2014:8.4.2.12.2 SR1", "§2023:8.4.3.12.3 SR1")})");
             return null;
         }
