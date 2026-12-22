@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.4.6.3-p1",
  "rule-digest": "e42f2061809e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.CheckDefinitionNameUniqueness",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb660-duplicate-contained-program-name; conformance:cases/8.4.6-Scope-of-names/SR-8_4_6_3-1; conformance:cases/14.9.5-CANCEL/pb154_cancel_scope; conformance:cases/8.4.3.13-Program-address-identifier/l1c23_program_address_outermost; conformance:cases/8.4.6-Scope-of-names/SR-8_4_6_3-p1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.6.3 p1. Two contained programs of one name are refused COBOL2214 (also at different depths, probed); distinct names serve CALL and CANCEL. Reference limit (MOVE program-name): draft. ADDRESS OF PROGRAM naming a contained program yields NULL, per §2023:8.4.3.13.4 GR2 (outermost program). add 2023 to 2002-SR-8_4_5_2-p1, 2002-SR-8_4_5_2-p1-legal (run at 2023: passes).",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"
