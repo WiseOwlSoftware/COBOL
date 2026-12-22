@@ -291,8 +291,8 @@ public sealed class WrittenKindRefusalTests
 
     /// <summary>The rule itself (<c>ReservedWords.AdmitsAsKeyword</c>): false only for a word a table proves a LATER
     /// edition introduced (the §2023:8.9 flags, or a §2023:8.10 row's <c>Introduced</c>); true for a reserved word, for one an older
-    /// edition reserved and this one dropped (WORDS at 2023, COBOL and PHYSICAL, which 2023 formats still underline), for
-    /// one in neither table and for one whose §2023:8.9 row may not reject.</summary>
+    /// edition reserved and this one dropped (WORDS at 2023, COBOL, which a 2023 format still underlines), for
+    /// one in neither table (PHYSICAL, which no edition lists) and for one whose §2023:8.9 row may not reject.</summary>
     [Theory]
     [InlineData("B-AND", 85, false)]
     [InlineData("B-AND", 2002, true)]
@@ -303,7 +303,7 @@ public sealed class WrittenKindRefusalTests
     [InlineData("WORDS", 2023, true)]
     [InlineData("COBOL", 2023, true)]
     [InlineData("PHYSICAL", 2023, true)]
-    [InlineData("PHYSICAL", 85, false)]
+    [InlineData("PHYSICAL", 85, true)]
     [InlineData("NO-SUCH-WORD", 85, true)]
     // The §2023:8.10 context-sensitive words, from the edition of their first listing (ContextSensitiveWordEntry.Introduced):
     // 2002 from the 2002 list (AUTOMATIC, SECONDS), 2014 for the rest of the table that Annex E.3.3 item 13 does not
