@@ -146,10 +146,10 @@ public sealed record CalleeSignature(IReadOnlyList<LinkageFormal> Formals, DataI
 /// <paramref name="ExternalizedName"/> is literal-3 when the AS phrase is present and the
 /// prototype name itself otherwise; §2023:12.3.8.4 GR10 NOTE 1 states that identity outright ("Literal-3, if specified,
 /// is the externalized name of the program prototype; otherwise, the externalized name is
-/// program-prototype-name-1"). Collected by <c>DataBinder.BindProgramSpecifier</c>; RESOLVED by
+/// program-prototype-name-1"); <paramref name="ByLiteral"/> says which. Collected by <c>DataBinder.BindProgramSpecifier</c>; RESOLVED by
 /// <c>RepositoryPrototypeBinder.ResolvePrograms</c>. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
 /// resolution (REPO-1 and the external repository's, DESIGN-external-repository §14) is reported.</summary>
-public sealed record ProgramSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
+public sealed record ProgramSpecifier(string Name, string ExternalizedName, bool ByLiteral, Antlr4.Runtime.ParserRuleContext At);
 
 /// <summary>Why a WRITTEN program-specifier registers no program prototype although it declares its word:
 /// the one fact <c>ConfigurationSlice.WhyNoPrototype</c> reads to name the right refusal. The third route — no provider answers it,
@@ -166,10 +166,11 @@ internal enum ProgramSpecifierRefusal
 
 /// <summary>One §2023:12.3.8.2 user-defined-function-specifier as WRITTEN — <c>FUNCTION function-prototype-name-1 [AS
 /// literal-5]</c>. <paramref name="ExternalizedName"/> is literal-5 when the AS phrase is present and the name itself
-/// otherwise (§2023:12.3.8.4 GR11 NOTE 2). <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
+/// otherwise (§2023:12.3.8.4 GR11 NOTE 2); <paramref name="ByLiteral"/> tells the two apart, because beside a literal the name
+/// answers none of §2023:12.3.8.3 SR10's alternatives. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
 /// resolution (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, COBOL2969) is reported. Declared by
 /// <c>DataBinder</c>'s REPOSITORY loop into the symbol table; RESOLVED by <c>RepositoryResolver.ResolveFunction</c>.</summary>
-internal sealed record FunctionSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
+internal sealed record FunctionSpecifier(string Name, string ExternalizedName, bool ByLiteral, Antlr4.Runtime.ParserRuleContext At);
 
 /// <summary>One RESOLVED program prototype, as §2023:12.3.8.4 GR10 defines it: the declared program-prototype-name, the
 /// externalized name that identifies the program to be called, and the <paramref name="Details"/> GR10 took — the

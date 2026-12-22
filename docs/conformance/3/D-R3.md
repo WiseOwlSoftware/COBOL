@@ -10,10 +10,13 @@
   `FUNCTION-ID. F AS "G"` both ahead of `FUNCTION F`, the two clauses name different functions and the standard does
   not rank them; CLAUDE.md rule 1's order settles it by GnuCOBOL, whose 3.2.0 resolves by externalized name only
   (measured). **WiseOwl COBOL:** (1) GR11 a), b), then c) — the external repository's entry of that
-  externalized name (A.1 item 66) — by externalized name; whichever hits names the function. (2) When all miss, the
-  function the WORD names: the definition specified before the referencing element
+  externalized name (A.1 item 66) — by externalized name; whichever hits names the function. (2) When all miss and the
+  specifier writes no literal, the function the WORD names: the definition specified before the referencing element
   whose user-function-name is F (its externalized name, "G", is what is activated), else the function prototype of that
-  name, else the repository entry whose recorded word is F (a definition or a prototype). (3) Whenever
+  name, else the repository entry whose recorded word is F (a definition or a prototype). Beside `AS literal-5` the word has
+  no such reading: SR10 asks its alternatives of "Literal-5, if specified, or function-prototype-name-1, if literal-5 is not
+  specified" (literal-3 in §2002:12.2.7.2 SR10 and §2014:12.3.7.2 SR10), so `FUNCTION F AS "X"` whose literal names nothing is
+  COBOL5962 whatever carries the word F. (3) Whenever
   step 1 selects a function and a DIFFERENT function carries the word F — in the compilation group, visible to the
   element, or in the repository — the externalized name is used, as GnuCOBOL does, and the compiler warns **COBOL2969**
   naming both. Legal source is never rejected: a specifier legal only by SR10's word alternative or §2023:8.4.6.7 takes step
@@ -22,6 +25,7 @@
   `conformance:cases/11.5-FUNCTION-ID/pb989_function_externalized_name_wins`,
   `conformance:cases/11.5-FUNCTION-ID/pb989_function_prototype_externalized_name`,
   `conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name`,
+  `conformance:cases/12.3.8-REPOSITORY/pb7833-function-literal-names-nothing`,
   `conformance-test:RepositoryDetailsOrderTests.ExternalizedNameWins_AndTheFunctionThatOnlyTheWordNamesIsReported`,
   `conformance-test:RepositoryDetailsOrderTests.AnAsLiteralThatNamesTheOtherFunction_SelectsItWithoutAWarning`,
   `conformance-test:RepositoryDetailsOrderTests.APrototypeAndItsDefinition_AreOneFunction_AndDrawNoWarning`.
