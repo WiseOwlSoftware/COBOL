@@ -1,7 +1,6 @@
 *>--- conformance-case
 *> id: w70c_pb1117_item_identification_incompatible
-*> rules: [GR-14.6.13.2-1, GR-14.6.13.2-2, GR-A.2-p1, GR-A.2-32,
-*>    GR-A.2-38]
+*> rules: [GR-14.6.13.2-1, GR-14.6.13.2-2, GR-A.2-p1, GR-A.2-32]
 *> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified
