@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_log10_format
-      *> rules: [FMT-15.56.2]
+      *> rules: [FMT-15.56.2, RV-15.6-T21.50]
       *> accept: [2002, 2023]
       *> source-format: fixed
       *>---

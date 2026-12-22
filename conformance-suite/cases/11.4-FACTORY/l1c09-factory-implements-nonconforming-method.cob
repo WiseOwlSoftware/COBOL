@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c09-factory-implements-nonconforming-method
-      *> rules: [SR-11.4.3-2]
+      *> rules: [SR-11.4.3-2, GR-9.3.8.2.2-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

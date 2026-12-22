@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.3-p6",
+ "rule-digest": "dbfe846f4153",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph",
+ "editions": "85,2002,2014,2023",
+ "notes": "Defines the term 'next executable statement'; its effect is carried by the rows of §2023:14.6.3 on when there is none (EXIT PROGRAM, GOBACK, STOP, declaratives, end of source element). (§2023:14.6.3 \"There is no next executable statement when the execution of\") The rows of p7, p8 and p9 carry its effect."
+}

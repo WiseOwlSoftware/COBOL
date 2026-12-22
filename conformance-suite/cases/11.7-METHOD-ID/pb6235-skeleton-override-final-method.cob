@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6235-skeleton-override-final-method
-      *> rules: [SR-11.7.3-3]
+      *> rules: [SR-11.7.3-3, GR-11.7.1-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.1-p2",
+ "rule-digest": "950202a6418f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs#ProgramEmitter",
+ "test-ref": "conformance:cases/10.6-COBOL-compilation-group/FMT-10_6_1",
+ "editions": "2002,2014,2023",
+ "notes": "Names what a runtime module is (the result of compiling a compilation unit, holding runtime elements); packaging obliges nothing beyond the activation of those elements, carried by row GR-14.6.1-p3 and the CALL rules (§2023:14.6.1). (§2023:14.6.1 \"A runtime element results from the compilation of a function, method, or program\")"
+}

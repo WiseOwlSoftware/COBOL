@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1086_inherited_factory_data_is_distinct
-      *> rules: [GR-11.3.4-2, GR-9.3.14.2-p2]
+      *> rules: [GR-11.3.4-2, GR-9.3.14.2-p2, GR-9.3.9-p2, GR-10.3-p3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

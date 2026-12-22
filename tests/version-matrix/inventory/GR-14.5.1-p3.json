@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.5.1-p3",
+ "rule-digest": "2f7a7cdb8ffe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb367_use_procedure_is_the_section",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.5.1: USE names the conditions (file error, EC-BOUND-SUBSCRIPT, EC-USER) whose procedures run while other statements execute."
+}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7243-validate-first-condition-when
-      *> rules: [GR-14.9.28.4-17, GR-14.9.49.4-11, GR-14.9.50.4-6]
+      *> rules: [GR-14.9.28.4-17, GR-14.9.49.4-11, GR-14.9.50.4-6,
+      *>    DOC-A.4.14-10]
       *> accept: {from: 2023}
       *> requires: [A.4.14]
       *> source-format: fixed

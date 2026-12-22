@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-sd-open
-      *> rules: [2002-SR-13.3.5.2-3]
+      *> rules: [2002-SR-13.3.5.2-3, SR-9.1.19-p2]
       *> source-format: fixed
       *> portable: unverified
       *>---

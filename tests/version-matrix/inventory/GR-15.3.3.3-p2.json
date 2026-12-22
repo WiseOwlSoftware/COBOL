@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.3-p2",
+ "rule-digest": "80efa53be775",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "test-ref": "conformance:cases/15.3.3.3-Common-time-values/common_time_value_bounds",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.3.3: a minute past 59 in common time data is rejected (common_time_value_bounds)."
+}

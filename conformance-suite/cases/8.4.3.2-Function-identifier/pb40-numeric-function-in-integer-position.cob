@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb40-numeric-function-in-integer-position
-*> rules: [SR-8.4.3.2.3-11]
+*> rules: [SR-8.4.3.2.3-11, RV-15.7.1-T1.2]
 *> source-format: free
 *> portable: unverified
 *>---

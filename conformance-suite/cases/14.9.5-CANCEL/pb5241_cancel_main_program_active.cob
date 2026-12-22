@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5241_cancel_main_program_active
-      *> rules: [GR-14.9.5.4-5]
+      *> rules: [GR-14.9.5.4-5, GR-14.6.2.2-p4]
       *> accept: {from: 2002}
       *> requires: [A.4.12]
       *> source-format: fixed

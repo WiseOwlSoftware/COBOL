@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1880_report_file_open_extend
-*> rules: [GR-14.9.27.4-7, SR-14.9.27.3-1]
+*> rules: [GR-14.9.27.4-7, SR-14.9.27.3-1, GR-9.1.22-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-34, A.4.11]
 *> source-format: free

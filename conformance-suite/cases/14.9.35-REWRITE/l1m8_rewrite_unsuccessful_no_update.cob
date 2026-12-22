@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1m8_rewrite_unsuccessful_no_update
-*> rules: [GR-14.9.35.4-14]
+*> rules: [GR-14.9.35.4-14, GR-9.1.7.4-p2, GR-9.1.7.4-p3]
 *> accept: [2002, 2023]
 *> requires: [A.3-32, A.3-35]
 *> source-format: free

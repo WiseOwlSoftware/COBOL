@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.57.1-T1.2",
  "rule-digest": "fb02dc41ea16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve",
+ "test-ref": "conformance:cases/15.3-Arguments/pb58_argument_predicates_legal",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.57.1 table row Alphanumeric: MOVE FUNCTION LOWER-CASE(X3(1:1)) TO A20 (line LOW=a) would be refused if the function were national (§2023:14.9.25.3 SR10).",
  "facility": "function:LOWER-CASE"
 }

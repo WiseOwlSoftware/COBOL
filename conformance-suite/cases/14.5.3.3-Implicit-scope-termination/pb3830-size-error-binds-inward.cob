@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3830-size-error-binds-inward
-      *> rules: [GR-14.5.3.3-4]
+      *> rules: [GR-14.5.3.3-4, GR-14.5.1-p5, SR-14.5.1-p7]
       *> source-format: fixed
       *> portable: unverified
       *>---

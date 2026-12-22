@@ -1,5 +1,10 @@
 {
  "rule-id": "AR-15.3-p7",
  "rule-digest": "6aae470ac9a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument",
+ "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb62_all_subscript_runtime_ranges; conformance:cases/15.3-Arguments/pb4162_table_all_dynamic_capacity_held_for_order",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3. pb62 DYN3=60 after SET CAP TO 3 and NEST=6, where each outer occurrence has its own capacity; a range past the current capacity changes them.",
  "sets-exception": "no"
 }

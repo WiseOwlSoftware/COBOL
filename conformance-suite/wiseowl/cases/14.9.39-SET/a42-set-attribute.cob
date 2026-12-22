@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: a42-set-attribute
-*> rules: [SR-14.9.39.3-15, SR-14.9.39.3-16, GR-14.9.39.4-11]
+*> rules: [SR-14.9.39.3-15, SR-14.9.39.3-16, GR-14.9.39.4-11,
+*>    DOC-A.4.2-24]
 *> source-format: free
 *> portable: unverified
 *>---

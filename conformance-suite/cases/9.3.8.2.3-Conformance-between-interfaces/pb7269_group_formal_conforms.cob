@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7269_group_formal_conforms
-      *> rules: [GR-9.3.8.2.3-3, GR-9.3.8.2.3-6]
+      *> rules: [GR-9.3.8.2.3-3, GR-9.3.8.2.3-6, GR-9.3.8.2.3-p3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

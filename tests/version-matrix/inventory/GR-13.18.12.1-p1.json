@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.18.12.1-p1",
+ "rule-digest": "6027245c4583",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#ReportDescriptionBinder.BindCodeClause",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1050_reports_share_file; conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:13.18.12.1. Arms: separating reports on one file (pb1050, records led by A- and B-); printer use puts the same characters at the start of each record (pb1129). Add 2023 to pb1050_reports_share_file (passes at 2023)."
+}
