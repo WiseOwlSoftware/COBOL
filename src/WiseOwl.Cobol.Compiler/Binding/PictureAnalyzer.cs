@@ -1291,6 +1291,47 @@ public static class PictureAnalyzer
         // The register row carries the spellings, so a new vendor usage word is flagged by adding it to its row.
         if (keyword is not null && NonstandardExtensionRegister.ForUsageSpelling(keyword) is { } extension)
             edition.Extension(extension, $"{where}: USAGE {keyword.ToUpperInvariant()}");
+        if (UsageOfKeyword(keyword) is not { } usage)
+        {
+            // The grammar admits nothing else — reaching here is a compiler defect (a new grammar
+            // alternative without its UsageOfKeyword arm). LOUD, never a silent Display misbind.
+            edition.Error(DiagnosticCatalog.UsageKeywordUnmappedInternal,
+                $"internal: unrecognized USAGE keyword '{keyword}' — {where} (ISO §2023:13.18.60; every "
+                + "grammar-accepted usage keyword must have an explicit UsageOfKeyword mapping)");
+            return Usage.Display;
+        }
+        switch (usage)
+        {
+            // FLOAT-BINARY-128 (binary128, GR16) and FLOAT-DECIMAL-16/34 (decimal64/128, GR17-18) are
+            // PROCESSOR-DEPENDENT language elements (Annex A.3 items 17/19): .NET has no IEEE binary128 or IEEE
+            // decimal64/128 type, and GR16-18 PIN the formats (a double/System.Decimal approximation would be
+            // NON-conforming — the P12 re-scout catch). Documented non-support — rejected LOUD (never a silent wrong
+            // representation). The member flows through so the 2014 introduction gate still fires below 2014.
+            case Usage.FloatBinary128:
+                edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-BINARY-128 (ISO/IEC 60559:2020 binary128, "
+                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR15", "§2023:13.18.60.4 GR16") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
+                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 11", "Annex A.3 item 17") + $"): .NET provides no IEEE 754 binary128 type, and GR16 pins the format so a "
+                    + "double-backed approximation would be non-conforming");
+                break;
+            case Usage.FloatDecimal16:
+                edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-DECIMAL-16 (ISO/IEC 60559:2020 decimal64, "
+                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR16", "§2023:13.18.60.4 GR17") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
+                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 13", "Annex A.3 item 19") + $"): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different "
+                    + "format)");
+                break;
+            case Usage.FloatDecimal34:
+                edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-DECIMAL-34 (ISO/IEC 60559:2020 decimal128, "
+                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR17", "§2023:13.18.60.4 GR18") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
+                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 13", "Annex A.3 item 19") + $"): .NET provides no IEEE 754 decimal128 type");
+                break;
+        }
+        return usage;
+    }
+
+    /// <summary>The usage a USAGE clause's keyword names, or null for a word no arm maps: the recognition alone, reporting nothing,
+    /// so a reader that only asks which usage a clause names (<c>DataBinder.BoundUsageClause</c>) can ask it of every clause.</summary>
+    internal static Usage? UsageOfKeyword(string? keyword)
+    {
         switch (keyword?.ToUpperInvariant().Replace("COMPUTATIONAL", "COMP"))
         {
             case null or "DISPLAY": return Usage.Display;
@@ -1364,35 +1405,14 @@ public static class PictureAnalyzer
                 return Usage.FloatBinary32;
             case "FLOAT-BINARY-64":
                 return Usage.FloatBinary64;
-            // FLOAT-BINARY-128 (binary128, GR16) and FLOAT-DECIMAL-16/34 (decimal64/128, GR17-18) are
-            // PROCESSOR-DEPENDENT language elements (Annex A.3 items 17/19): .NET has no IEEE binary128 or IEEE
-            // decimal64/128 type, and GR16-18 PIN the formats (a double/System.Decimal approximation would be
-            // NON-conforming — the P12 re-scout catch). Documented non-support — rejected LOUD (never a silent wrong
-            // representation). The member flows through so the 2014 introduction gate still fires below 2014.
             case "FLOAT-BINARY-128":
-                edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-BINARY-128 (ISO/IEC 60559:2020 binary128, "
-                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR15", "§2023:13.18.60.4 GR16") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
-                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 11", "Annex A.3 item 17") + $"): .NET provides no IEEE 754 binary128 type, and GR16 pins the format so a "
-                    + "double-backed approximation would be non-conforming");
                 return Usage.FloatBinary128;
             case "FLOAT-DECIMAL-16":
-                edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-DECIMAL-16 (ISO/IEC 60559:2020 decimal64, "
-                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR16", "§2023:13.18.60.4 GR17") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
-                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 13", "Annex A.3 item 19") + $"): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different "
-                    + "format)");
                 return Usage.FloatDecimal16;
             case "FLOAT-DECIMAL-34":
-                edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-DECIMAL-34 (ISO/IEC 60559:2020 decimal128, "
-                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR17", "§2023:13.18.60.4 GR18") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
-                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 13", "Annex A.3 item 19") + $"): .NET provides no IEEE 754 decimal128 type");
                 return Usage.FloatDecimal34;
-            case { } other:
-                // The grammar admits nothing else — reaching here is a compiler defect (a new grammar
-                // alternative without its ParseUsage arm). LOUD, never a silent Display misbind.
-                edition.Error(DiagnosticCatalog.UsageKeywordUnmappedInternal,
-                    $"internal: unrecognized USAGE keyword '{other}' — {where} (ISO §2023:13.18.60; every "
-                    + "grammar-accepted usage keyword must have an explicit ParseUsage mapping)");
-                return Usage.Display;
+            default:
+                return null;
         }
     }
 

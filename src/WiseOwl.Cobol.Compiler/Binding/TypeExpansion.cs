@@ -106,10 +106,17 @@ internal sealed class TypeExpansion(DataBinder data)
         // PROGRESS is the one whose own description holds this clause: §2023:13.18.58.3 SR2.
         if (!ExpandTemplate(template))
         {
-            data.Edition.Error(DiagnosticCatalog.TypeDeclarationSelfReference, $"TYPE '{typeName}' on '{subject}': a type declaration shall not directly "
-                + "or indirectly reference itself — 'The description of the subject of the entry, including its "
-                + "subordinate items, shall not contain a TYPE clause that directly or indirectly references this "
-                + "type definition' (ISO " + data.Edition.Edition.CiteFrom2014("§2014:13.18.58.2 SR2", "§2023:13.18.58.3 SR2") + ")");
+            // COBOL-2002's TYPEDEF clause has no such syntax rule; its TYPE clause's GR1 has no result for a circular reference, and the
+            // NOTE under it says so.
+            const string selfReference = "a type declaration shall not directly or indirectly reference itself — ";
+            const string rule = selfReference + "'The description of the subject of the entry, including its subordinate items, shall not "
+                + "contain a TYPE clause that directly or indirectly references this type definition' ";
+            data.Edition.Error(DiagnosticCatalog.TypeDeclarationSelfReference, $"TYPE '{typeName}' on '{subject}': " + data.Edition.Edition.CiteFrom2002(
+                selfReference + "the effect of the TYPE clause 'is as though the data description identified by type-name-1 had been "
+                    + "coded in place of the TYPE clause' (ISO §2002:13.16.55.3 GR1), and that rule 'prohibits direct or indirect "
+                    + "circular reference' (its NOTE)",
+                rule + "(ISO §2023:13.18.58.3 SR2)",
+                y2014: rule + "(ISO §2014:13.18.58.2 SR2)"));
             AbandonComposition(item);
             return;
         }
@@ -146,7 +153,11 @@ internal sealed class TypeExpansion(DataBinder data)
         // over every typed entry the composed subject holds: a member's own TYPE clause was expanded in its
         // declaration (ExpandTemplate) and is never re-expanded in a copy, so this site is the only one that sees
         // the record the copy lands in.
-        bool screenExternalRecord = !DataBinder.InTypeDeclaration(item) && item.HasExternalAttribute;
+        // Before COBOL-2023 the rule is another one, about the CLAUSE (§2002:13.16.20.2 SR4, §2014:13.18.22.2 SR4: the EXTERNAL clause
+        // "shall not be specified for ... a strongly-typed group item"): it reaches an entry that writes the clause and not the record
+        // of an EXTERNAL file, whose data is external by §2002:13.16.20.3 GR2b and may be strongly typed.
+        bool screenExternalRecord = !DataBinder.InTypeDeclaration(item)
+            && (data.Edition.Edition.Has(2023) ? item.HasExternalAttribute : item.HasExternalClause);
         // VCR 16, the STRENGTH half (§2023:13.16.3 SR13 ¶2; Annex E.2 item 10; the P13 review finding C9): "If the
         // CONSTANT RECORD clause is specified with the EXTERNAL clause, there shall also be a TYPE clause that
         // specifies a STRONGLY typed definition." The declaration-site check (BindEntry) can verify only TYPE
@@ -279,11 +290,11 @@ internal sealed class TypeExpansion(DataBinder data)
     /// itself external. <paramref name="how"/> says how the subject reached the external type.</summary>
     private void AcquireExternalFromType(DataItem item, string subject, string how)
     {
-        if (item.Level != 1)
+        if (item.Level == 1)
+            item.ExternalFromType = true;   // §2023:13.18.22.4 GR3
+        else if (!data.Edition.GateRefuses(Constructs.ExternalTypeDeclaration2023))   // below COBOL-2023 the declaration's introduction gate is the one report
             data.Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{subject}' {how}: a data description containing an external "
                 + "type declaration shall be at level-number 1 (ISO §2023:13.18.22.4 GR2)");
-        else
-            item.ExternalFromType = true;   // §2023:13.18.22.4 GR3
     }
 
     /// <summary>§2023:13.18.57.3 SR6 for a subject composed with a STRONG type identity: "the subject of the entry shall be
@@ -308,7 +319,9 @@ internal sealed class TypeExpansion(DataBinder data)
     /// <summary>ISO §2023:13.18.22.3 SR5 over a composed subject in a record that is an external item: "When a record
     /// description is an external item, any associated type declaration that is strongly typed shall also be
     /// external." Every TYPE-clause entry the subject now holds — itself and each typed member its copy brought
-    /// in — names an associated type declaration.</summary>
+    /// in — names an associated type declaration. COBOL-2002 and COBOL-2014 forbid the EXTERNAL clause for a strongly-typed group item
+    /// whatever its type declaration says (§2002:13.16.20.2 SR4, §2014:13.18.22.2 SR4), and only an entry that writes the clause
+    /// reaches here at those editions.</summary>
     private void ScreenExternalRecordTypes(DataItem subject)
     {
         foreach (var typed in DataItem.DescendantsOf(subject).Prepend(subject))
@@ -317,10 +330,15 @@ internal sealed class TypeExpansion(DataBinder data)
                 || data.Symbols.Types.TypeDeclarationOf(typed, TypeNameCarried.Typed) is not { } decl || !decl.DeclaresStrongType || decl.IsExternalTypedef)
                 continue;
             using var _ = data.Edition.At(typed);
-            data.Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{typed.DisplayNameOrMember}': a record that is "
-                + "an external item (its own EXTERNAL clause, or the record of an EXTERNAL file) is described with "
-                + $"STRONG type '{tn}', which requires that type declaration to be external too "
-                + "(ISO §2023:13.18.22.3 SR5, §2023:13.18.22.4 GR4b)");
+            string stronglyTyped = $"'{typed.DisplayNameOrMember}' is strongly typed (STRONG type '{tn}'), and the EXTERNAL clause shall not be "
+                + "specified for a strongly-typed group item (ISO ";
+            data.Edition.Error(DiagnosticCatalog.ExternalTypeRule, data.Edition.Edition.CiteFrom2002(
+                stronglyTyped + "§2002:13.16.20.2 SR4)",
+                $"'{typed.DisplayNameOrMember}': a record that is "
+                    + "an external item (its own EXTERNAL clause, or the record of an EXTERNAL file) is described with "
+                    + $"STRONG type '{tn}', which requires that type declaration to be external too "
+                    + "(ISO §2023:13.18.22.3 SR5, §2023:13.18.22.4 GR4b)",
+                y2014: stronglyTyped + "§2014:13.18.22.2 SR4)"));
         }
     }
 

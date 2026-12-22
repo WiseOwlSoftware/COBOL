@@ -1,23 +1,15 @@
 {
   "2002": [
-    "COBOL1530",
-    "COBOL1558",
-    "COBOL1584",
     "COBOL1588",
     "COBOL1625",
     "COBOL1720",
     "COBOL1915",
     "COBOL1946",
-    "COBOL2158",
     "COBOL2954"
   ],
   "2014": [
-    "COBOL1558",
-    "COBOL1584",
     "COBOL1625",
     "COBOL1720",
-    "COBOL2158",
-    "COBOL2455",
     "COBOL2954"
   ]
 }

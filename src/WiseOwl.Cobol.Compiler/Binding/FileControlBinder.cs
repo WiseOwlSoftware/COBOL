@@ -630,33 +630,21 @@ public sealed partial class FileControlBinder
     /// <para>⛔ THE ALPHABET IS PICKED BY KEY CLASS: a key that took <c>keyLevel ?? FileLevelCollating.Alnum</c> regardless would let an
     /// alphanumeric alphabet re-order — and re-judge the uniqueness of — a NATIONAL key (a spurious '22' on a
     /// legal WRITE), and <c>FOR NATIONAL IS alphabet-name-2</c> would be stored and never read, silently.</para>
-    /// <para>An ALPHANUMERIC alphabet resolves to its <see cref="AlphabetDef"/> — a literal-phrase table or, per
-    /// owner decision Q3 (determination L8), a LOCALE sequence. A NATIONAL alphabet that is the native national
-    /// sequence (NATIVE, UCS-4 — <see cref="AlphabetDef.IsIdentity"/>) resolves to native, which is exactly
-    /// GR3. One defined by literals or LOCALE is Annex A.3 item 41's processor-dependent capability, which this
-    /// implementation does not provide: it is DECLINED by name (COBOL1584), and refused rather than accepted
-    /// inert because an inert compile would order the key — and judge its uniqueness — by a different sequence
-    /// than the one written (docs/CONFORMANCE.md §2 rows 41–42).</para></summary>
+    /// <para>Either class's alphabet resolves to its <see cref="AlphabetDef"/> — a literal-phrase table or, per
+    /// owner decision Q3 (determination L8), a LOCALE sequence — which the connector compares the key's character
+    /// positions under. An alphabet that is the native sequence of its class (NATIVE, UCS-4 —
+    /// <see cref="AlphabetDef.IsIdentity"/>) resolves to native.</para></summary>
     private AlphabetDef? ResolveKeyCollating(FileModel file, RecordKey? key)
     {
         if (key is null || !ItemCategory.IsAlphanumericOrNational(key.CategorySource, Edition.Edition)) return null;   // SR2 has refused it
         bool national = IsNationalKey(key);
         CollatingAlphabet? alphabet = null;
-        var where = file.FileLevelCollatingAt;
         // GR6 — the FIRST key-level clause naming this key ITEM (operands resolved in ResolveFileCollating, never compared by spelling: a qualified operand would not name its key).
         foreach (var clause in file.KeyLevelCollating)
-            if (clause.Keys.Any(k => ReferenceEquals(k.Key, key))) { alphabet = _keyLevelAlphabets[clause]; where = clause.At; break; }
+            if (clause.Keys.Any(k => ReferenceEquals(k.Key, key))) { alphabet = _keyLevelAlphabets[clause]; break; }
         if (alphabet is null && _fileLevelAlphabets.TryGetValue(file, out var fileLevel))
             alphabet = national ? fileLevel.Nat : fileLevel.Alnum;   // GR3 / GR2
-        if (alphabet is null) return null;                                                       // GR5 / GR4
-
-        if (!national)
-            return alphabet.Alphanumeric?.NonIdentity;   // used at capture
-        using var _ = Edition.At(where);
-        if (alphabet.National is { HasCollatingSequence: true, IsIdentity: false } nd)
-            Edition.Declined(DiagnosticCatalog.FileCollatingNationalUnsupported, $"file '{file.DisplayName}': national "
-                + $"record key '{key.Face}' under COLLATING SEQUENCE '{alphabet.Name}' ({nd.Phrase})");
-        return null;
+        return (national ? alphabet?.National : alphabet?.Alphanumeric)?.NonIdentity;   // no alphabet: GR5 / GR4
     }
 
     /// <summary>Map the <c>sharingMode</c> production to the model enum. ONE mapper for BOTH of its writers —

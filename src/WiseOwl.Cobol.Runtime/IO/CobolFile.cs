@@ -52,9 +52,9 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static void RegisterIndexed(string cobolName, string assignTarget, int recordWidth, bool optional,
         int accessMode, KeySegment[] primeKey, int varyMin = -1, int varyMax = -1,
-        CobolCollation? primeCollation = null, string? selectName = null, int edition = 2023)
+        CobolCollation? primeCollation = null, bool primeNational = false, string? selectName = null, int edition = 2023)
         => _reg.RegisterIndexed(cobolName, assignTarget, recordWidth, optional, accessMode, primeKey,
-            varyMin, varyMax, primeCollation, selectName, edition);
+            varyMin, varyMax, primeCollation, primeNational, selectName, edition);
 
     /// <summary>The SELECT-spelled name of a registered connector (ISO §2023:15.28.4 RV1c/r2b) — the
     /// no-argument FUNCTION EXCEPTION-FILE's display of the last-exception connector.</summary>
@@ -62,12 +62,13 @@ public static class CobolFile
 
     /// <summary>Register one ALTERNATE RECORD KEY (§2023:12.4.5.6) by its byte windows (<see cref="KeySegment"/> — one per
     /// data-name-2 of the SOURCE phrase, §2023:12.4.5.6.4 GR2), in declaration order, with its optional §2023:12.4.5.7
-    /// collating-weight table (null = native ordinal) and §2023:12.4.5.6.4 GR6 SUPPRESS WHEN value. A window that
+    /// collating sequence (null = native ordinal; <paramref name="national"/> when it is a national one, declared for a key of
+    /// class national) and §2023:12.4.5.6.4 GR6 SUPPRESS WHEN value. A window that
     /// follows a variable-length member carries its record type's layout.</summary>
     [GeneratedCodeCallable]
     public static void AddAlternateKey(string name, KeySegment[] key, bool duplicates, CobolCollation? collation = null,
-        string? suppress = null)
-        => _reg.AddAlternateKey(name, key, duplicates, collation, suppress);
+        bool national = false, string? suppress = null)
+        => _reg.AddAlternateKey(name, key, duplicates, collation, national, suppress);
 
     // ⛔ EVERY OPEN ENTRY CARRIES THE EXECUTING ELEMENT'S OWN ASSIGN SPECIFICATION AND LINAGE PAGE, and none of
     // the three parameters has a default: ISO §2023:12.4.5.3 GR3 a)/b) and §2023:13.18.34.4 GR6b both name the runtime
