@@ -29,15 +29,23 @@ internal sealed class SortKeyColumns
     private readonly double[]?[] _float;
     private readonly Collation.CollationKey[]?[] _collationKeys;
     private readonly string[]?[] _slices;
+    /// <summary>The statement's incompatible-data check of its keys, null when it makes none.</summary>
+    private readonly SortKeyCheck? _check;
+    /// <summary>Per key the check covers, whether each slot's content is not valid (§2023:14.6.13.2 GR2, GR3); null for every
+    /// other key.</summary>
+    private readonly bool[]?[] _invalid;
     /// <summary>The GR5-selected sequence of each key, parallel to <see cref="_keys"/> — null for the native order and
     /// for the two classes GR5 names no sequence for (numeric, boolean).</summary>
     private readonly CobolCollation?[] _seq;
 
     /// <summary>Columns of <paramref name="slots"/> slots for <paramref name="keys"/> under the statement's two GR5
-    /// sequences.</summary>
-    public SortKeyColumns(CobolSort.Key[] keys, CobolCollation? collation, CobolCollation? national, int slots)
+    /// sequences. <paramref name="check"/> learns of an invalid key a comparison uses; null where the comparison is not the
+    /// statement's own ordering.</summary>
+    public SortKeyColumns(CobolSort.Key[] keys, CobolCollation? collation, CobolCollation? national, int slots, SortKeyCheck? check)
     {
         _keys = keys;
+        _check = check;
+        _invalid = new bool[]?[keys.Length];
         _numeric = new Int128[]?[keys.Length];
         _unsignedWide = new UInt128[]?[keys.Length];
         _float = new double[]?[keys.Length];
@@ -48,6 +56,7 @@ internal sealed class SortKeyColumns
         {
             var key = keys[k];
             _seq[k] = SequenceFor(key.Class, collation, national);
+            if (check?.Covers(key) is true) _invalid[k] = new bool[slots];
             switch (LaneOf(key, _seq[k]))
             {
                 case Lane.Float: _float[k] = new double[slots]; break;
@@ -69,7 +78,7 @@ internal sealed class SortKeyColumns
         // ALGEBRAIC double value (§2023:14.9.40.4 GR8 → §2023:8.8.4.2.4 — a numeric key compares by value regardless of usage;
         // its raw big-endian IEEE bytes would order every negative after every positive). double.CompareTo is a total
         // order, so an exotic NaN payload cannot throw.
-        key.Class is CobolSort.KeyClass.Numeric && key.Profile.ByteForm is NumericByteForm.Ieee32 or NumericByteForm.Ieee64 ? Lane.Float
+        key.Class is CobolSort.KeyClass.Numeric && key.IsFloat ? Lane.Float
         // An UNSIGNED 16-byte binary key: its [0, 2^128) range does not fit the Int128 column — the
         // signed decode returns a value at or above 2^127 as a NEGATIVE Int128, so ALL-ONES would sort before 7.
         // §2023:14.9.40.4 GR8 / §2023:14.9.24.4 GR3 compare keys "according to the rules for comparison of operands in a
@@ -91,6 +100,8 @@ internal sealed class SortKeyColumns
             else if (_numeric[k] is { } nums) nums[slot] = NumericKey(record, key);
             else if (_collationKeys[k] is { } ck) ck[slot] = _seq[k]!.KeyOf(Operand(record, key))!;
             else _slices[k]![slot] = Operand(record, key);
+            if (_invalid[k] is { } invalid)
+                invalid[slot] = _float[k] is { } read ? !double.IsFinite(read[slot]) : !CobolNum.IsNumericImage(Slice(record, key), key.Profile);
         }
     }
 
@@ -99,6 +110,7 @@ internal sealed class SortKeyColumns
     {
         for (int k = 0; k < _keys.Length; k++)
         {
+            if (_invalid[k] is { } invalid && (invalid[x] || invalid[y])) _check!.Referenced(_keys[k]);
             int c;
             if (_numeric[k] is { } nums) c = nums[x].CompareTo(nums[y]);
             else if (_unsignedWide[k] is { } uws) c = uws[x].CompareTo(uws[y]);
