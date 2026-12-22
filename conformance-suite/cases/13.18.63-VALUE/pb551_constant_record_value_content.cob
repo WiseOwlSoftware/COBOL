@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb551_constant_record_value_content
-*> rules: [SR-13.18.63.3-25]
+*> rules: [SR-13.18.63.3-25, 2014-SR-13.18.63.2-9]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

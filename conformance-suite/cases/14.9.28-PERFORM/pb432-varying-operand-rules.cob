@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb432-varying-operand-rules
-      *> rules: [SR-14.9.28.3-4, SR-14.9.28.3-5, SR-14.9.28.3-6]
+      *> rules: [SR-14.9.28.3-4, SR-14.9.28.3-5, SR-14.9.28.3-6,
+      *>    2014-SR-14.9.27.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

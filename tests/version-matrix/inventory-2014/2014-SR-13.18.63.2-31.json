@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-31",
+ "rule-digest": "522636d0daf1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CheckRangesAscending; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#NumericLiteralValue",
+ "test-ref": "conformance:wiseowl/cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-31-alnum-descending; conformance:wiseowl/cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-31-alnum-descending-control; conformance:wiseowl/cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-31-alnum-equal; conformance:wiseowl/cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-31-alnum-equal-control; conformance:wiseowl/cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-31-national-descending; conformance:wiseowl/cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-31-national-descending-control; conformance:wiseowl/cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-31-unknown-sequence; conformance:cases/13.18.63-VALUE/pb5577-content-entry-descending; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-20; conformance:cases/13.18.63-VALUE/pb7980-content-range-31-digits-descending; conformance:cases/13.18.63-VALUE/pb7980-content-range-float-descending; conformance:cases/13.18.63-VALUE/pb7980_condition_values_exact",
+ "notes": "§2014:13.18.63.2 SR31. Arms: a) numeric descending refused, exact to 31 digits and in floating-point notation (pb5577, pb7980), ascending accepted; b) alphanumeric descending, alphanumeric equal and national descending refused, and an unknown (locale) sequence accepted (the hand-placed cases)."
+}

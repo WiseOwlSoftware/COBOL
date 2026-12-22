@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2sum04_reset_type_qualified_refmod
       *> rules: [2002-SR-13.16.52.2-7, 2002-SR-13.16.55.2-10,
-      *>    2014-SR-13.18.57.2-10]
+      *>    2014-SR-13.18.57.2-10, 2014-SR-13.18.54.2-8]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

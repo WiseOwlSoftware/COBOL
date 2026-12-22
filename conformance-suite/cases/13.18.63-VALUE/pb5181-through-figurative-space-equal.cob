@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5181-through-figurative-space-equal
-      *> rules: [SR-13.18.63.3-26]
+      *> rules: [SR-13.18.63.3-26, 2014-SR-13.18.63.2-21]
       *> source-format: fixed
       *> portable: unverified
       *>---

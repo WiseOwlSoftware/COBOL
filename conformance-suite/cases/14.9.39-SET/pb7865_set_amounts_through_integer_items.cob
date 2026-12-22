@@ -2,7 +2,7 @@
       *> id: pb7865_set_amounts_through_integer_items
       *> rules: [GR-14.9.39.4-2, GR-14.9.39.4-3, GR-14.9.39.4-4,
       *>     2014-GR-14.9.35.3-2, 2014-GR-14.9.35.3-3,
-      *>     2014-GR-14.9.35.3-4]
+      *>     2014-GR-14.9.35.3-4, 2014-SR-13.18.38.2-32]
       *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified

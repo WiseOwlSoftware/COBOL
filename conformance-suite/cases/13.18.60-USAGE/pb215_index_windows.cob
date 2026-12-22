@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb215_index_windows
-      *> rules: [SR-13.18.60.3-10, DOC-A.1-194, 2014-DOC-A.1-175]
+      *> rules: [SR-13.18.60.3-10, DOC-A.1-194, 2014-DOC-A.1-175,
+      *>    2014-SR-13.18.60.2-10]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

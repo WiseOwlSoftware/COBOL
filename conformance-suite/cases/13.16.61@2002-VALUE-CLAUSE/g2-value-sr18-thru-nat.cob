@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-value-sr18-thru-nat
-      *> rules: [2002-SR-13.16.61.2-18]
+      *> rules: [2002-SR-13.16.61.2-18, 2014-SR-13.18.63.2-21]
       *> source-format: fixed
       *> portable: unverified
       *>---

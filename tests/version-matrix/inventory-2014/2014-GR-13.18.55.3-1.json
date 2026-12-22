@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.55.3-1",
+ "rule-digest": "75d909683821",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#IsSynchronizedBit",
+ "test-ref": "conformance:cases/13.16.53@2002-SYNCHRONIZED-CLAUSE/2002-GR-13_16_53_3-1; conformance:cases/13.18.55-SYNCHRONIZED/FMT-13_18_55_2; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler; conformance:cases/13.18.55-SYNCHRONIZED/pb7874_sync_bit_item_own_bytes",
+ "notes": "§2014:13.18.55.3 GR1. Arms: no other item occupies the bytes of a SYNCHRONIZED item, a bit item included (pb7874); a redefinition of an item does not take its unused bits, and they count in the containing group and bit group (pb7874 V and BG=02 16); byte items carry no slack (2002-GR-13_16_53_3-1, FMT-13_18_55_2)."
+}

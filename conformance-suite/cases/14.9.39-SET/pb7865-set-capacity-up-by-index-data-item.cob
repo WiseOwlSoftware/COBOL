@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7865-set-capacity-up-by-index-data-item
-      *> rules: [FMT-14.9.39.2, 2014-FMT-14.9.35.1]
+      *> rules: [FMT-14.9.39.2, 2014-FMT-14.9.35.1,
+      *>    2014-SR-13.18.38.2-32]
       *> source-format: fixed
       *> portable: unverified
       *>---

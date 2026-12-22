@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7862_capacity_register_occurs_depending
       *> rules: [GR-13.18.38.4-15, 2014-GR-13.18.38.3-15,
-      *>     SR-13.18.38.3-32, 2014-SR-13.18.38.2-32]
+      *>     SR-13.18.38.3-32, 2014-SR-13.18.38.2-32,
+      *>    2014-SR-13.18.38.2-30]
       *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified

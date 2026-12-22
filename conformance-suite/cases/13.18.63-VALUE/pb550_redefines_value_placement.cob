@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb550_redefines_value_placement
       *> rules: [SR-13.18.63.3-12, 1985-SR-II.4.2-1,
-      *>    1985-GR-VI.5.15.6-2]
-      *> accept: [85, 2002]
+      *>    1985-GR-VI.5.15.6-2, 2014-SR-13.18.63.2-11]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 13.18.63.3 SR12 (kb/Work PB550): "The VALUE clause shall not be specified in a data

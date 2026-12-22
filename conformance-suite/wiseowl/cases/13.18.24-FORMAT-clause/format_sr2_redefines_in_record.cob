@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: format_sr2_redefines_in_record
 *> rules: [SR-13.18.24.3-2, 2002-SR-13.16.22.2-2, 2002-SR-13.16.42.2-3,
-*>    2014-SR-13.18.44.2-3]
+*>    2014-SR-13.18.44.2-3, 2014-SR-13.18.24.2-2]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified
