@@ -40,11 +40,11 @@ internal static class OoSignatureNodes
     /// the type of the method at the root of its override chain (<see cref="OoMethodSymbol.OverriddenRoot"/>). §2023:9.3.8.2.3 GR5 admits in it a returning item that conforms to the
     /// overridden method's (§2023:11.7.3 SR9), and the CLR member the two share answers with either: a class whose method and an inherited one differ in their returning items
     /// presents both under that member (<see cref="MethodInvocation"/>), so the member's type is the one every method of the chain conforms to, and the activating
-    /// element narrows the object it receives. A method of the standard class BASE is the runtime's virtual member, typed the universal class (§2023:16.2), whatever its
-    /// ACTIVE-CLASS returning item says. A method with no RETURNING item returns <c>void</c>.</summary>
+    /// element narrows the object it receives. A method whose member is the runtime's of the standard class BASE (<see cref="OoMethodSymbol.HasRuntimeMember"/>) is typed the
+    /// universal class (§2023:16.2), whatever its ACTIVE-CLASS returning item says. A method with no RETURNING item returns <c>void</c>.</summary>
     public static EmitType ReturnProjection(OoMethodSymbol m)
     {
-        if (m.Standard is not StandardMethod.None) return new NullableType(RuntimeRefs.Types.CobolObject);
+        if (m.HasRuntimeMember) return new NullableType(RuntimeRefs.Types.CobolObject);
         if (m.Binding!.Returning is not { } ret) return Void;
         return m is { ReturnsVaryingObject: true, OverrideOf: not null } ? ReturnProjection(m.OverriddenRoot) : CrossingType(ret);
     }

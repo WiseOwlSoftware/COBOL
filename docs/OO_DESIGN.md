@@ -734,7 +734,9 @@ one has; `MethodRoster.Resolve` states the steps. Its askers:
 - **The member takes the invocation.** Every method whose name can have a second signature (`OoMethodSymbol.TakesInvocation`: an alphanumeric group or
   elementary parameter or returning item, or an object reference returned) has a last parameter `MethodInvocation? __invocation = null`, at every edition, so a class of one
   module extends a class of another. No invocation (a .NET caller, a class compiled at COBOL-2002, a call whose method is already bound) binds the first
-  method in the order of the search. A method of the standard class BASE, and one that overrides it, has the runtime's member, which takes none.
+  method in the order of the search. The runtime's member of a method of the standard class BASE takes none, and neither does any method that shares it
+  (`OoMethodSymbol.HasRuntimeMember`): one that overrides BASE's, and a FactoryObject or New described as BASE's in a class that does not inherit BASE. Such a method has
+  the runtime's member name and type in every class, because a class of any module may inherit it beside BASE (§2023:9.3.9) and has the two in one slot.
 - **A class with several candidates** renders the slot as a selecting member (`OoClassMembers.MethodSelector`): `MethodInvocation.Select` gives the position of
   the method bound, and the member calls that method's own body, its SUPER target ("SUPER: the selected method's body" below; `OoClassTable.ResolveSuperCalls` records it). The
   SUPER entries of a class select the same way over what each reaches. FINAL seals the slot only of a method that takes no invocation.
@@ -1327,7 +1329,8 @@ lineages, `ExternalRepositoryClassImportTests.TwoImportedClassesOnTwoLineages_Ar
    §2023:11.3.4 GR3). An importer whose lineage needs a copy of an imported class binds that class's carried definition as a COPY UNIT: the
    expansion path's parse and scope (the recorded state, the recorded resolutions, never the importer's options or words), marked so that it
    emits only its copy type (`__COPY_{k}_<CLASS>`, as an in-group copy does), declares no class identity of this group, and publishes
-   nothing. Its methods' bodies then run on the subclass's own data, which is §2002:9.3.9's obligation; a delegate to an instance of the
+   nothing. Its ACTIVE-CLASS descriptions and its SELF describe the imported class (`OoClassSymbol.ActiveClass`), as every other reference its
+   text makes to its own name does. Its methods' bodies then run on the subclass's own data, which is §2002:9.3.9's obligation; a delegate to an instance of the
    imported class would give the subclass a separate object's data and is rejected for that reason.
 2. **The conformance: a published class is referenced through its class interface.** An object of the subclass derives from the C# type
    of its emitted base, not from the second lineage's imported class, so it is not an instance of that class's C# type, and every module
