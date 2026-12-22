@@ -119,7 +119,7 @@ public sealed class CompileTimeExpressionEvaluator
                 return new CtNumber(true, v, lit, IsInteger: WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(text));
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the numeric literal '{lit}' lies outside the "
                 + "decimal128 range this compiler gives a numeric literal, about 1E-6176 to 9.99E+6144 (ISO "
-                + "§2023:8.3.3.3.3 SR3; §2023:8.8.1.5.2 r2; CONFORMANCE.md §7)");
+                + "" + _edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 item 3") + "; " + _edition.CiteFrom2014("§2014:8.8.1.5.1", "§2023:8.8.1.5.2") + " r2; CONFORMANCE.md §7)");
             return null;
         }
         // An arithmetic EXPRESSION: evaluate the raw value in the edition's mode (intermediates un-truncated,
@@ -133,8 +133,8 @@ public sealed class CompileTimeExpressionEvaluator
         if (digits > _literalDigits)
         {
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the final result of the compile-time arithmetic "
-                + $"expression has {digits} digits, but it is an integer numeric literal (ISO §2023:7.3.6.3 GR3) and a "
-                + $"fixed-point numeric literal has at most {_literalDigits} digits (ISO §2023:8.3.3.3.2)");
+                + $"expression has {digits} digits, but it is an integer numeric literal (ISO " + _edition.CiteFrom2002("§2002:7.2.5.2 GR2", "§2023:7.3.6.3 GR3", y2014: "§2014:7.3.5.2 GR2") + $") and a "
+                + $"fixed-point numeric literal has at most {_literalDigits} digits (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
             return null;
         }
         return new CtNumber(false, truncated, CtNumeric.ToIntegerText(truncated), IsInteger: true);
@@ -147,7 +147,7 @@ public sealed class CompileTimeExpressionEvaluator
         int digits = canonicalText.Count(char.IsAsciiDigit);
         if (digits <= _literalDigits) return true;
         _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the numeric literal '{written}' has {digits} digit "
-            + $"positions; a fixed-point numeric literal has at most {_literalDigits} (ISO §2023:8.3.3.3.2)");
+            + $"positions; a fixed-point numeric literal has at most {_literalDigits} (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
         return false;
     }
 
@@ -178,7 +178,7 @@ public sealed class CompileTimeExpressionEvaluator
                     {
                         _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the compile-time arithmetic "
                             + "expression divides by zero — the expression shall be specified in such a "
-                            + "way that a division by zero cannot occur (ISO §2023:7.3.6.2 SR1c)");
+                            + "way that a division by zero cannot occur (ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1c", "§2023:7.3.6.2 SR1c", y2014: "§2014:7.3.5.1 SR1c") + ")");
                         return null;
                     }
                     acc = _arithmetic.Apply(op, left, v);
@@ -197,7 +197,7 @@ public sealed class CompileTimeExpressionEvaluator
                 if (bases.Length > 1)
                 {
                     _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the exponentiation operator shall not be "
-                        + "specified in a compile-time arithmetic expression (ISO §2023:7.3.6.2 SR1a)");
+                        + "specified in a compile-time arithmetic expression (ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1a", "§2023:7.3.6.2 SR1a", y2014: "§2014:7.3.5.1 SR1a") + ")");
                     return null;
                 }
                 return EvalArith(bases[0], where);
@@ -249,7 +249,7 @@ public sealed class CompileTimeExpressionEvaluator
             }
             default:
                 _diag.Report(CtDiagCode.ArithmeticRule,
-                    $"{where}: unsupported compile-time arithmetic expression shape (ISO §2023:7.3.6)");
+                    $"{where}: unsupported compile-time arithmetic expression shape (ISO " + _edition.CiteFrom2002("§2002:7.2.5", "§2023:7.3.6", y2014: "§2014:7.3.5") + $")");
                 return null;
         }
     }
@@ -267,7 +267,7 @@ public sealed class CompileTimeExpressionEvaluator
         if (!fixedPoint || !CtNumeric.TryParseLiteral(norm, out var v))
         {
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: '{text}' — all operands of a compile-time arithmetic "
-                + "expression shall be fixed-point numeric literals (ISO §2023:7.3.6.2 SR1b)");
+                + "expression shall be fixed-point numeric literals (ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b") + ")");
             return null;
         }
         return EnterOperand(v, text, where);
@@ -296,7 +296,7 @@ public sealed class CompileTimeExpressionEvaluator
                 break;
             case NumericSeparatorIssue.CommaWithoutCommaMode:
                 _diag.Report(CtDiagCode.NumericSeparator, $"numeric literal '{text}': a comma decimal separator "
-                    + "requires DECIMAL-POINT IS COMMA (ISO §2023:12.3.7.4 GR14a; §2023:8.3.3.3.2 admits only '.' as the decimal point)");
+                    + "requires DECIMAL-POINT IS COMMA (ISO §2023:12.3.7.4 GR14a; " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + " admits only '.' as the decimal point)");
                 break;
         }
     }
@@ -445,7 +445,7 @@ public sealed class CompileTimeExpressionEvaluator
         {
             ReportDirective(where, $"the second operand of a boolean shift shall be an integer operand (ISO §2023:8.8.2 "
                 + $"rule 5) — '{count.Literal}' is not an integer literal: \"An integer literal is a fixed-point numeric "
-                + "literal that contains no decimal point\" (ISO §2023:8.3.3.3.2; §2023:5.5 SR2a)");
+                + "literal that contains no decimal point\" (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + "; §2023:5.5 SR2a)");
             return null;
         }
         if (count.Value.Sig < 0)
@@ -573,7 +573,7 @@ public sealed class CompileTimeExpressionEvaluator
             // simple boolean condition (§2023:8.8.4.3); any other bare operand is not a condition.
             if (left is null) return null;
             if (left.Category == CtCategory.Boolean) return SimpleBoolean(left.Bits, where);
-            ReportDirective(where, $"'{WrittenSource.Of(operands[0])}' is not a valid constant-conditional-expression (ISO §2023:7.3.8)");
+            ReportDirective(where, $"'{WrittenSource.Of(operands[0])}' is not a valid constant-conditional-expression (ISO " + _edition.CiteFrom2002("§2002:7.2.7", "§2023:7.3.8", y2014: "§2014:7.3.7") + $")");
             return null;
         }
         var right = operands.Length > 1 ? EvaluateOperand(operands[1], where) : null;
@@ -616,7 +616,7 @@ public sealed class CompileTimeExpressionEvaluator
             };
         }
         if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual))
-        { ReportDirective(where, "a non-numeric constant-conditional relation admits only IS EQUAL / IS NOT EQUAL (ISO §2023:7.3.8.2 SR1a.2)"); return null; }
+        { ReportDirective(where, "a non-numeric constant-conditional relation admits only IS EQUAL / IS NOT EQUAL (ISO " + _edition.CiteFrom2002("§2002:7.2.7.1 SR1a.2", "§2023:7.3.8.2 SR1a.2", y2014: "§2014:7.3.7.1 SR1a.2") + ")"); return null; }
         // §2023:7.3.8.3 GR2 — Alphanumeric/National binary + LENGTH-sensitive; §2023:8.8.4.2.8 — Boolean right-zero-extends
         // the shorter operand (GR2's length-sensitivity is for operands "not numeric or boolean").
         bool eq = left.RelationalEquals(right);

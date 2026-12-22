@@ -139,6 +139,7 @@ foreach ($r in $rows) {
         }
         if ($r.directiveOperand.operandRequired) { $init += ', OperandRequired = true' }
         if (-not [string]::IsNullOrEmpty($r.directiveOperand.owner)) { $init += ', Owner = "{0}"' -f (Esc $r.directiveOperand.owner) }
+        if (-not [string]::IsNullOrEmpty($r.directiveOperand.citation2002)) { $init += ', Citation2002 = "{0}"' -f (Esc $r.directiveOperand.citation2002) }
         $init += ', Citation = "{0}" }}' -f (Esc $r.directiveOperand.citation)
         if ($null -ne $r.directivePlacement) {
             $rule = $r.directivePlacement.rule

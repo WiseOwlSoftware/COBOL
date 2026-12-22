@@ -186,7 +186,10 @@ public static class PictureAnalyzer
             if (cs == up) continue;
             edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE character-string {picture} — {where}: it uses two "
                 + $"different currency symbols ('{cs}' and '{up}'); a PICTURE character-string may contain one "
-                + "currency symbol kind (ISO §2023:13.18.40.3 SR24 / r28)");
+                + "currency symbol kind ("
+                + edition.Edition.CiteRule("§1985:VI.5.9.3 SR2", "§2023:13.18.40.3 SR24 / r28",
+                    y2002: "§2002:13.16.38.2 SR20 / §2002:13.16.38.2 SR25", y2014: "§2014:13.18.40.2 SR21 / §2014:13.18.40.2 SR26")
+                + ")");
             return PicInfo.Recovery();
         }
         string currencyString = cs == '\0' ? "$" : currencySet[cs].Text;
@@ -1368,20 +1371,20 @@ public static class PictureAnalyzer
             // representation). The member flows through so the 2014 introduction gate still fires below 2014.
             case "FLOAT-BINARY-128":
                 edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-BINARY-128 (ISO/IEC 60559:2020 binary128, "
-                    + "ISO §2023:13.18.60.4 GR16) is a processor-dependent language element not supported by WiseOwl COBOL "
-                    + "(Annex A.3 item 17): .NET provides no IEEE 754 binary128 type, and GR16 pins the format so a "
+                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR15", "§2023:13.18.60.4 GR16") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
+                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 11", "Annex A.3 item 17") + $"): .NET provides no IEEE 754 binary128 type, and GR16 pins the format so a "
                     + "double-backed approximation would be non-conforming");
                 return Usage.FloatBinary128;
             case "FLOAT-DECIMAL-16":
                 edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-DECIMAL-16 (ISO/IEC 60559:2020 decimal64, "
-                    + "ISO §2023:13.18.60.4 GR17) is a processor-dependent language element not supported by WiseOwl COBOL "
-                    + "(Annex A.3 item 19): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different "
+                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR16", "§2023:13.18.60.4 GR17") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
+                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 13", "Annex A.3 item 19") + $"): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different "
                     + "format)");
                 return Usage.FloatDecimal16;
             case "FLOAT-DECIMAL-34":
                 edition.Error(DiagnosticCatalog.FloatUsageUnsupported, $"{where}: USAGE FLOAT-DECIMAL-34 (ISO/IEC 60559:2020 decimal128, "
-                    + "ISO §2023:13.18.60.4 GR18) is a processor-dependent language element not supported by WiseOwl COBOL "
-                    + "(Annex A.3 item 19): .NET provides no IEEE 754 decimal128 type");
+                    + "ISO " + edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR17", "§2023:13.18.60.4 GR18") + $") is a processor-dependent language element not supported by WiseOwl COBOL "
+                    + "(" + edition.Edition.CiteFrom2014("Annex A.3 item 13", "Annex A.3 item 19") + $"): .NET provides no IEEE 754 decimal128 type");
                 return Usage.FloatDecimal34;
             case { } other:
                 // The grammar admits nothing else — reaching here is a compiler defect (a new grammar
@@ -1422,7 +1425,7 @@ public static class PictureAnalyzer
         void Bad(string why) => edition.Error(DiagnosticCatalog.PictureFloatEdited,
             $"invalid floating-point numeric-edited PICTURE {picture} — {where}: {why}");
         int eCount = expanded.Count(c => c == 'E');
-        if (eCount > 1) { Bad("the symbol E may appear only once (ISO §2023:13.18.40.3 SR12 b)"); return PicInfo.Recovery(expanded.Length); }
+        if (eCount > 1) { Bad("the symbol E may appear only once (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.2 SR10", "§2023:13.18.40.3 SR12 b", y2014: "§2014:13.18.40.2 SR9") + ")"); return PicInfo.Recovery(expanded.Length); }
         // ⛔ §2023:13.18.40.3 SR12 bars only the FOR form here: "Extended editing sign control symbols shall not be
         // specified for a floating-point edited item" is a rule of SR12's FOR-phrase list (printed as that list's
         // SECOND 'a)', after 'c)' — the standard's own lettering, p.442). An IS-form character-1 is
@@ -1470,25 +1473,25 @@ public static class PictureAnalyzer
                 case var g when g == grouping: break;   // simple insertion (rule 3): the comma, or the period under DECIMAL-POINT IS COMMA
                 case var c1 when IsChar1(c1): break;   // an IS-form character-1: simple insertion (§2023:13.18.40.5 GR3)
                 case '+': case '-':
-                    Bad("a second sign symbol in the significand — the significand admits one leading + or − (ISO §2023:13.18.40.6 Table 10 row E; SR25 applies per string)");
+                    Bad("a second sign symbol in the significand — the significand admits one leading + or − (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.5 Table 11 row E; SR21", "§2023:13.18.40.6 Table 10 row E; SR25", y2014: "§2014:13.18.40.5 Table 11 row E; SR22") + " applies per string)");
                     return PicInfo.Recovery(expanded.Length);
                 case 'Z': case '*':
-                    Bad($"the symbol '{c}' — zero suppression with replacement shall not be specified for the significand (ISO §2023:13.18.40.4 GR13 b)");
+                    Bad($"the symbol '{c}' — zero suppression with replacement shall not be specified for the significand (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.3 GR12 b", "§2023:13.18.40.4 GR13 b", y2014: "§2014:13.18.40.3 GR12 b") + $")");
                     return PicInfo.Recovery(expanded.Length);
                 case 'V': case 'P': case 'S':
-                    Bad($"the symbol '{c}' may not appear in the significand — its point is the real '{point}' (ISO §2023:13.18.40.6 Table 10 row E; SR17/SR18/SR20)");
+                    Bad($"the symbol '{c}' may not appear in the significand — its point is the real '{point}' (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.5 Table 11 row E; SR13/SR14/SR16", "§2023:13.18.40.6 Table 10 row E; SR17/SR18/SR20", y2014: "§2014:13.18.40.5 Table 11 row E; SR14/SR15/SR17") + $")");
                     return PicInfo.Recovery(expanded.Length);
                 case 'C': case 'D':
-                    Bad("CR / DB may not appear in the significand of a floating-point edited item (ISO §2023:13.18.40.6 Table 10 row E; SR23)");
+                    Bad("CR / DB may not appear in the significand of a floating-point edited item (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.5 Table 11 row E; SR19", "§2023:13.18.40.6 Table 10 row E; SR23", y2014: "§2014:13.18.40.5 Table 11 row E; SR20") + ")");
                     return PicInfo.Recovery(expanded.Length);
                 default:
-                    Bad($"the symbol '{c}' may not appear in the significand — a currency symbol or floating insertion is not permitted (ISO §2023:13.18.40.4 GR13 b; §2023:13.18.40.6 Table 10 row E)");
+                    Bad($"the symbol '{c}' may not appear in the significand — a currency symbol or floating insertion is not permitted (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.3 GR12 b", "§2023:13.18.40.4 GR13 b", y2014: "§2014:13.18.40.3 GR12 b") + $"; " + edition.Edition.CiteFrom2002("§2002:13.16.38.5 Table 11", "§2023:13.18.40.6 Table 10", y2014: "§2014:13.18.40.5 Table 11") + $" row E)");
                     return PicInfo.Recovery(expanded.Length);
             }
         }
         if (points > 1)
         {
-            Bad($"the decimal point '{point}' may appear only once (ISO §2023:13.18.40.3 SR12 b"
+            Bad($"the decimal point '{point}' may appear only once (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.2 SR10", "§2023:13.18.40.3 SR12 b", y2014: "§2014:13.18.40.2 SR9") + $""
                 + (decimalPointIsComma ? "; SR13 — the rules for the symbol period apply to the symbol comma)" : ")"));
             return PicInfo.Recovery(expanded.Length);
         }
@@ -1551,7 +1554,7 @@ public static class PictureAnalyzer
         }
         if (hasEditingPhrase)
             return Bad("an EDITING phrase is specified beside the LOCALE phrase; format 2 has no EDITING phrase "
-                + "(ISO §2023:13.18.40.2 — the EDITING phrase belongs to format 1)");
+                + "(ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.1", "§2023:13.18.40.2", y2014: "§2014:13.18.40.1") + " — the EDITING phrase belongs to format 1)");
         // The SAME implementor maximum the format-1 expansion obeys, asked at the ONE place the limit lives
         // §2023:13.18.40.4 GR17 — "The number of character positions in the item is
         // specified by integer-1" — so format 2's SIZE is a character-position count exactly like format 1's
@@ -1574,19 +1577,19 @@ public static class PictureAnalyzer
             {
                 case '+':
                     plus++;
-                    if (i != 0) return Bad("the symbol '+' shall be the first symbol (ISO §2023:13.18.40.6 Table 11 — no symbol may precede it)");
+                    if (i != 0) return Bad("the symbol '+' shall be the first symbol (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.5 Table 12", "§2023:13.18.40.6 Table 11", y2014: "§2014:13.18.40.5 Table 12") + " — no symbol may precede it)");
                     break;
                 case '$':
                     csCount++;
                     if (i > (canonical[0] == '+' ? 1 : 0))
-                        return Bad("the currency symbol may follow only a leading '+' (ISO §2023:13.18.40.6 Table 11)");
+                        return Bad("the currency symbol may follow only a leading '+' (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.5 Table 12", "§2023:13.18.40.6 Table 11", y2014: "§2014:13.18.40.5 Table 12") + ")");
                     break;
                 case '.':
                     dots++;
                     sawDot = true;
                     break;
                 case 'Z':
-                    if (!zOpen) return Bad("a 'Z' follows a '9' — no '9' may precede any 'Z', so every 'Z' precedes every '9' (ISO §2023:13.18.40.6 Table 11, row Z)");
+                    if (!zOpen) return Bad("a 'Z' follows a '9' — no '9' may precede any 'Z', so every 'Z' precedes every '9' (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.5 Table 12", "§2023:13.18.40.6 Table 11", y2014: "§2014:13.18.40.5 Table 12") + ", row Z)");
                     zRun++;
                     if (sawDot) digitsRight++; else digitsLeft++;
                     break;
@@ -1596,19 +1599,19 @@ public static class PictureAnalyzer
                     break;
                 default:
                     return Bad($"the symbol '{c}' is not a format-2 picture symbol — character-string-1 may contain "
-                        + "only '+', the currency symbol, 'Z', '9' and '.' (ISO §2023:13.18.40.4 GR18 defines exactly those; "
-                        + "§2023:13.18.40.6 Table 11)");
+                        + "only '+', the currency symbol, 'Z', '9' and '.' (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.3 GR17", "§2023:13.18.40.4 GR18", y2014: "§2014:13.18.40.3 GR17") + " defines exactly those; "
+                        + "" + edition.Edition.CiteFrom2002("§2002:13.16.38.5 Table 12", "§2023:13.18.40.6 Table 11", y2014: "§2014:13.18.40.5 Table 12") + ")");
             }
             // §2023:13.18.40.3 SR36 (cs and '+' only left of the decimal point position) is subsumed by the Table 11
             // position checks above — a cs or '+' past position 0/1 is rejected there, dot or no dot.
         }
         if (plus > 1 || dots > 1 || csCount > 1)
-            return Bad("each of the symbols '+', '.', the currency symbol may appear only once in character-string-1 (ISO §2023:13.18.40.3 SR34)");
+            return Bad("each of the symbols '+', '.', the currency symbol may appear only once in character-string-1 (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.2 SR29", "§2023:13.18.40.3 SR34", y2014: "§2014:13.18.40.2 SR31") + ")");
         int digits = digitsLeft + digitsRight;
         if (digits == 0)
-            return Bad("character-string-1 shall contain at least one of the symbols 'Z' or '9' (ISO §2023:13.18.40.3 SR33)");
+            return Bad("character-string-1 shall contain at least one of the symbols 'Z' or '9' (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.2 SR28", "§2023:13.18.40.3 SR33", y2014: "§2014:13.18.40.2 SR30") + ")");
         if (digits > 31)
-            return Bad($"character-string-1 describes {digits} digit positions — the number shall range from 1 through 31 (ISO §2023:13.18.40.3 SR35)");
+            return Bad($"character-string-1 describes {digits} digit positions — the number shall range from 1 through 31 (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.2 SR6", "§2023:13.18.40.3 SR35", y2014: "§2014:13.18.40.2 SR32") + $")");
         // ⛔ THE §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the ONE function — §2023:13.18.40.4
         // GR1 admits USAGE NATIONAL for format 2 (each position a national character position) and SR12 admits a
         // numeric-edited picture, so there is ONE national posture, never a locale-specific fork. A hand-written

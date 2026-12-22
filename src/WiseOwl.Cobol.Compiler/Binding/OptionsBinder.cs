@@ -166,9 +166,20 @@ internal static class OptionsBinder
         if (m.STANDARD_BINARY() is not null)
         {
             using var at = edition?.At(m);   // the clause's own position, as DeclineFloatDecimal's
-            edition?.Error(DiagnosticCatalog.ArithmeticStandardBinaryUnsupported, "ARITHMETIC IS STANDARD-BINARY is a processor-dependent language "
-                + "element (ISO Annex A.3 item 2) for which support is not claimed (§2023:4.2.6); it is also obsolete "
-                + "(§2023:8.8.1.4.1 NOTE 1 / Annex F.2 item 3). Use NATIVE or STANDARD-DECIMAL");
+            // STANDARD-BINARY came with COBOL-2014, which lists it as processor-dependent (§2014:A.3 item 2) and not as obsolete;
+            // COBOL-2023 adds the obsolescence. Below 2014 the construct gate (COBOL0900) speaks too, so the sentence names the
+            // edition it targets.
+            edition?.Error(DiagnosticCatalog.ArithmeticStandardBinaryUnsupported, "ARITHMETIC IS STANDARD-BINARY "
+                + edition.Edition.Cite(
+                    "is a processor-dependent element of COBOL-2014 (targeting COBOL-85) (ISO Annex A.3 item 2, §2014:3.2.5) for which "
+                    + "support is not claimed",
+                    "is a processor-dependent language element (ISO Annex A.3 item 2) for which support is not claimed "
+                    + "(§2023:4.2.6); it is also obsolete (§2023:8.8.1.4.1 NOTE 1 / Annex F.2 item 3)",
+                    y2002: "is a processor-dependent element of COBOL-2014 (targeting COBOL-2002) (ISO Annex A.3 item 2, §2014:3.2.5) "
+                    + "for which support is not claimed",
+                    y2014: "is a processor-dependent language element (ISO Annex A.3 item 2) for which support is not claimed "
+                    + "(§2014:3.2.5)")
+                + ". Use NATIVE or STANDARD-DECIMAL");
             return ArithmeticMode.StandardBinary;
         }
         return m.STANDARD_DECIMAL() is not null ? ArithmeticMode.StandardDecimal

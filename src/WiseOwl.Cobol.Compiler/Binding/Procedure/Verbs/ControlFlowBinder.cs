@@ -211,8 +211,11 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBinder host)
             if (!where.InPerform)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ExitStatementPlacement,
-                    "EXIT PERFORM may be specified only in an inline or exception-checking PERFORM statement "
-                    + "(ISO §2023:14.9.14.3 SR8)");
+                    // Only COBOL-2023 has the exception-checking PERFORM (§2002:14.8.13.2 SR10, §2014:14.9.13.2 SR10).
+                    "EXIT PERFORM may be specified only in an "
+                    + ctx.Edition.Edition.CiteFrom2002("inline PERFORM statement (ISO §2002:14.8.13.2 SR10)",
+                        "inline or exception-checking PERFORM statement (ISO §2023:14.9.14.3 SR8)",
+                        y2014: "inline PERFORM statement (ISO §2014:14.9.13.2 SR10)"));
             }
             // §2023:14.9.14.3 SR8 sentence 2 — an exception-checking PERFORM is not a loop, so there is no cycle to
             // take. Measured against the NEAREST enclosing PERFORM, NOT against "does any ancestor check
