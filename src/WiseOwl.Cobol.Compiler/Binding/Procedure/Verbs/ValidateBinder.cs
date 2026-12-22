@@ -404,7 +404,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             var targets = new List<ValidateStatusFor>();
             foreach (var dref in status.dataReference())
             {
-                if (ReferenceEquals(dref, status.refDataReference1)) continue;   // identifier-1, the sending operand
                 using var atTarget = ctx.Edition.At(dref);
                 if (ScreenStatusTarget(item, dref) is { } target) targets.Add(target);
                 else clean = false;

@@ -608,7 +608,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return ZeroLengthLiteralAdmitted(host.Expr.AliasOperand(alias), alias.Word, subject);
         }
         // A function-identifier written without the word FUNCTION is one all the same (§2023:8.4.3.2.3 SR2), bound with the expressions below.
-        if (dref is not null && !explicitReference && host.Intrinsic.KeywordOmittedFunctionName(dref) is not null) dref = null;
+        if (dref is not null && !explicitReference && host.SendingId.NamesTemporary(dref)) dref = null;
         if (dref is not null)
         {
             bool byReference = explicitReference
@@ -874,7 +874,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private BoundStatement NewWithoutBase(string where, OoClassSymbol cls, string rule) =>
         BoundRejected.Report(ctx.Edition, DiagnosticCatalog.NewWithoutBase,
             $"{where}: class '{cls.DisplayName}' does not inherit from the standard class BASE, so its factory interface "
-            + "has no method New — New belongs to BASE's factory interface, BaseFactoryInterface ({StandardClassesRule}), and a "
+            + $"has no method New — New belongs to BASE's factory interface, BaseFactoryInterface ({StandardClassesRule}), and a "
             + $"class has it only through INHERITS ({ctx.Edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")}); write `INHERITS FROM BASE` in its CLASS-ID paragraph "
             + $"(or in a superclass's) with `CLASS BASE` in that class's REPOSITORY paragraph ({rule})");
 
@@ -1062,7 +1062,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         foreach (var a in site.Args)
         {
             if (a.Address is { } addrCtx) _ = host.AddressId.BindAddressIdentifier(addrCtx, $"{site.Verb} USING");
-            else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null && host.Intrinsic.KeywordOmittedFunctionName(dref) is null)
+            else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null && !host.SendingId.NamesTemporary(dref))
                 _ = host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition);
         }
         if (site.ReturningRef is { } retRef) _ = host.Expr.ResolveReceiving(retRef);
@@ -1526,7 +1526,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // A FUNCTION-IDENTIFIER in either spelling (§2023:8.4.3.2.3 SR2): one written without the word FUNCTION arrives as the sole
         // reference, and references a temporary item, never the declared item the arms over `dref` are about.
         bool soleFunction = SoleOperand.FunctionCall(arithCtx) is not null;
-        if (dref is not null && !explicitReference && host.Intrinsic.KeywordOmittedFunctionName(dref) is not null) (dref, soleFunction) = (null, true);
+        if (dref is not null && !explicitReference && host.SendingId.NamesTemporary(dref)) (dref, soleFunction, impliedContent) = (null, true, !arg.ByValueWritten);
         // ⛔ AN INLINE METHOD INVOCATION IS AN IDENTIFIER, NOT AN EXPRESSION — the SAME lesson as the
         // sole-dataReference recovery on the line above, one identifier format later.
         // §2023:8.4.3.4.1: "Inline method invocation references a temporary data item returned from invocation of
@@ -1584,7 +1584,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // alphanumeric item -- so it crosses as that place, like the inline invocation above (not the
             // expression arm, where an object-reference formal would draw COBOL0828).
             else if (fnOperand is BoundFieldOperand { Place: { } resultTemp }) inlinePlace = resultTemp;
-            else if (fnOperand is not BoundComputedOperand { Expr: BoundIntrinsicCall }) { }
+            else if (fnOperand is not BoundComputedOperand { Expr: BoundIntrinsicCall or BoundLinageCounterRef or BoundReportCounterRef }) { }
             // ⛔ …EXCEPT A NUMERIC FUNCTION INTO A PLAIN-GROUP FORMAL: GR4's group move stores the digits of the
             // value (docs/CONFORMANCE.md D-B4), which the §2023:15.4 temporary's own text image ("-15", "-1.500") is not. The call stays on
             // the expression arm, whose value the emitter sends through the one group-move sender (StorageImage.GroupMoveSender).
@@ -1925,7 +1925,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 _ = host.Expr.RefuseNonReceivable(ooForm, oo);
                 return BoundRejected.Reported(ctx.Edition);
             }
-            if (a.Ref is not { } dref || host.Intrinsic.KeywordOmittedFunctionName(dref) is not null)
+            if (a.Ref is not { } dref || host.SendingId.NamesTemporary(dref))
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
                     "INVOKE through a universal object reference: a literal or arithmetic-expression "

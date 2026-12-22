@@ -260,7 +260,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             what = $"data item '{probe.Item.CobolName ?? text}'"
                 + (probe.OperandCategory is null ? ""
                     : $" of category {(probe.Item.OperandPic is { } pic ? ItemCategory.CategoryName(pic) : ItemCategory.CategoryName(probe.OperandCategory.Value))}");
-        else if (dref is { } undefined)
+        else if (dref is { } undefined && !host.SendingId.NamesTemporary(undefined))   // a function without the word FUNCTION is a function reference
         {
             // A word that names nothing is the resolver's own diagnostic (COBOL1639), not a second one here —
             // and a shape it DEFERS is announced, not refused.

@@ -746,10 +746,12 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         }
 
         // A temporary (a user function's or an invocation's result) is a PLACE; an intrinsic function's value, a folded
-        // constant and an expression are OPERANDS (CallEmitter.ArgText's two lanes).
-        static BoundCallArg OperandArg(BoundOperand operand, CobolPassMode argMode) =>
-            operand is BoundFieldOperand { Place: { } temp }
-                ? new BoundCallArg(argMode, temp, null)
+        // constant and an expression are OPERANDS (CallEmitter.ArgText's two lanes). A counter register is an integer data item
+        // (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1) and crosses as the item of its description that holds its value.
+        BoundCallArg OperandArg(BoundOperand operand, CobolPassMode argMode) =>
+            operand is BoundFieldOperand { Place: { } temp } ? new BoundCallArg(argMode, temp, null)
+            : operand is BoundComputedOperand { Expr: BoundLinageCounterRef or BoundReportCounterRef }
+              && host.SendingValue.Materialize(operand, "callarg") is { } counter ? new BoundCallArg(argMode, counter, null)
                 : new BoundCallArg(argMode, null, operand);
 
         // §2023:14.9.4.4 GR9 for the keyword-less argument at the next position that is not an identifier of storage:
@@ -1153,6 +1155,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     {
         BoundOperandError => null,
         BoundFieldOperand { Place: var place } => NameTargetRefusal(place),
+        BoundComputedOperand { Expr: BoundLinageCounterRef or BoundReportCounterRef } => "an unsigned integer data item",
         _ => IntrinsicArgumentRules.FunctionIdentifierCategory(target) is not { } category
              || category is PicCategory.Alphanumeric or PicCategory.National
             ? null

@@ -43,7 +43,7 @@ public sealed class OperandWalkCoverageTests
     private static readonly string[] ServedRules =
     [
         "comparisonOperand", "valueOperand",
-        "sendingOperand", "arithmeticPhraseOperand",
+        "sendingOperand", "sendingIdentifier", "arithmeticPhraseOperand",
     ];
 
     /// <summary>The walk's arms, in <c>BindOperandExprCore</c>'s own order. Keep this list in step with that
@@ -54,7 +54,7 @@ public sealed class OperandWalkCoverageTests
     /// </summary>
     private static readonly string[] WalkArms =
         ["arithmeticExpression", "functionCall", "inlineMethodInvocation", "nonReceivableIdentifier",
-         "dataAddressIdentifier", "nonNumericLiteral", "literal", "dataReference"];
+         "dataAddressIdentifier", "addressIdentifier", "objectView", "selfAndSuper", "nonNumericLiteral", "literal", "dataReference"];
 
     private static readonly string[] GrammarFiles =
     [

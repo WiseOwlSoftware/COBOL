@@ -290,6 +290,9 @@ public static class ActivationDescriptions
         // (IntrinsicBinder.VariableLengthGroupSum): BoundComputedOperand.FunctionValue says it is no arithmetic expression.
         BoundComputedOperand { IsNumericFunctionValue: true } function =>
             Value(ActivationShape.Literal, ActivationCategory.Numeric, MoveTable16.SenderPosition(function).Heading),
+        // A counter register is an identifier that references an unsigned integer data item (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1).
+        BoundComputedOperand { Expr: BoundLinageCounterRef or BoundReportCounterRef } =>
+            Value(ActivationShape.Literal, ActivationCategory.Numeric, Table16Category.NumericInteger),
         BoundComputedOperand => Value(ActivationShape.Expression, ActivationCategory.Numeric, Table16Category.NumericNoninteger),
         _ => null,
     };

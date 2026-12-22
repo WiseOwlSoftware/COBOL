@@ -63,6 +63,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                     + $" — a receiving operand, which {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR3a", "§2023:8.4.3.2.3 SR1", y2002: "§2002:8.4.2.2.2 SR1", y2014: "§2014:8.4.2.2.2 SR1")} bars a function-identifier from. A "
                     + "function-identifier IS legal as INSPECT identifier-1 in Format 1 (TALLYING only)");
             }
+            if (fnOperand is BoundFieldOperand { Place: var item } && RefuseIdentifier1(item, spelling) is { } refused) return refused;
             // Format 1: identifier-1 is only READ. It binds as an ordinary sending operand and flows to the
             // emitter's AsString read; nothing stores back, so no Place is needed. ⛔ SR1's usage constraint is NOT
             // satisfied by construction: a function is described by its §2023:15.2 type, and a numeric,
@@ -81,7 +82,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             _ = host.Expr.RefuseNonReceivable(form, identifier1);
             return BoundRejected.Reported(ctx.Edition);
         }
-        if (host.SendingId.Temporary(identifier1, "INSPECT") is { } temporary)
+        if (identifier1.dataReference()?.Register() is null or SpecialRegister.None && host.SendingId.Temporary(identifier1, "INSPECT") is { } temporary)
             return BindFunctionTarget(temporary, WrittenSource.Of(identifier1));
         // An INDEX-NAME as identifier-1 (kb/Work R16): INSPECT is none of §2023:13.18.38.3 SR7's five index-name
         // contexts — a compile diagnostic, not the unresolvable-item runtime stage below.
@@ -126,13 +127,15 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // never reaches this check.
         // SR1's elementary arm is SR2's, read from the ONE predicate both rules share, and its group
         // arm names exactly two kinds — so a bit, strongly-typed or variable-length group is refused too.
-        if (!Validation.StatementValidation.IsInspectIdentifier1(target))
+        if (RefuseIdentifier1(target, target.Item.DisplayName) is { } refusedTarget) return refusedTarget;
+        BoundStatement? RefuseIdentifier1(Place item, string written)
         {
+            if (Validation.StatementValidation.IsInspectIdentifier1(item)) return null;
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
-                $"INSPECT identifier-1 '{target.Item.DisplayName}' is "
-                + (ItemCategory.IsGroupItem(target.Item)
-                    ? $"one of the {ItemCategory.Spell(ItemCategory.GroupKindsOf(target.Item))}"
-                    : $"an elementary item of USAGE {(ItemCategory.UsageOf(target.Item) is { } usage ? UsageFamilies.UsageWord(usage) : "(none)")}")
+                $"INSPECT identifier-1 '{written}' is "
+                + (ItemCategory.IsGroupItem(item.Item)
+                    ? $"one of the {ItemCategory.Spell(ItemCategory.GroupKindsOf(item.Item))}"
+                    : $"an elementary item of USAGE {(ItemCategory.UsageOf(item.Item) is { } usage ? UsageFamilies.UsageWord(usage) : "(none)")}")
                 + "; SR1 admits " + ctx.Edition.Edition.Cite(
                     "a group item or an elementary item described implicitly or explicitly as USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)",
                     InspectIdentifier1Rule("ISO §2023:14.9.22.3 SR1"),
@@ -541,8 +544,8 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
             // ⛔ A KEYWORD-OMITTED FUNCTION-IDENTIFIER IS A FUNCTION HERE TOO (§2023:8.4.3.2.3 SR2), as it is at identifier-1 above: SR2 makes `UPPER-CASE("b")` and `FUNCTION UPPER-CASE("b")` ONE
             // reference, and resolving it as a data name would refuse legal source as undefined (COBOL1639).
             // The keyword-omitted reading yields to a declared data item, so a genuine subscripted reference still binds as data.
-            if (host.SendingId.Temporary(written, "INSPECT") is { } omitted) return TemporaryOperand(omitted, c);
             if (CounterRegisterOperand(dref) is { } register) return (register, false);
+            if (host.SendingId.Temporary(written, "INSPECT") is { } omitted) return TemporaryOperand(omitted, c);
             if (host.Expr.ResolveSending(dref) is var pr && pr.Place is not { } p)
                 return (pr.OperandError(ctx.Edition), false);   // the resolver's answer
             ctx.Validation.CheckInspectOperandUsage(p, WrittenSource.Of(dref));   // SR2 — pure check

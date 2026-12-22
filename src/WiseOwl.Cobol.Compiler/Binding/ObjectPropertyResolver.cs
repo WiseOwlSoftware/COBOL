@@ -198,6 +198,11 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
                 return refs.Probing || refs.Site is null ? default : (null, Refusal());
             receiver = bound;
         }
+        else if (refs.Site is { } site && site.BindPropertyFunction(objRef, refs.Probing, out bool isFunction) is var function && isFunction)
+        {
+            if (function is not { } bound) return refs.Probing ? default : (null, Refusal());
+            receiver = bound;
+        }
         else
         {
             // identifier-3 by the ordinary identifier resolver: whatever it is, it shall be an object reference (SR2).
