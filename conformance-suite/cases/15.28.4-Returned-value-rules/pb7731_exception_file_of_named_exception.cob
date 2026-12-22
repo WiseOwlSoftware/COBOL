@@ -2,6 +2,7 @@
       *> id: pb7731_exception_file_of_named_exception
       *> rules: [RV-15.28.4-1, RV-15.29.4-1]
       *> accept: {from: 2014}
+      *> portable: unverified
       *> source-format: fixed
       *>---
       *> kb/Work PB7731. The control of
