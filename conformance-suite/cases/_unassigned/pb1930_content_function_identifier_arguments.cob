@@ -25,7 +25,7 @@
       *>   5  BY CONTENT FUNCTION N(41): N returns its argument plus 1 into PIC 9(4)                      "SN=0042"
       *>   6  BY VALUE N(1) into a BY VALUE formal: 1 + 1                                                 "SNV=0002"
       *>   7  BY VALUE FUNCTION PT(1) into a BY VALUE pointer formal                                        "SPV=SET"
-      *>   8  Format 1 CALL "..." USING BY CONTENT FUNCTION UPPER-CASE(X), X = "abc": identifier-2          "SA=ABC"
+      *>   8  CALL AS NESTED ... BY CONTENT FUNCTION UPPER-CASE(X), X = "abc", an intrinsic function          "SA=ABC"
       *>   9  INVOKE O "TAKEO" USING BY CONTENT FUNCTION MK(1) into an object-reference formal    "TAKEO=ACCOUNT "
       *>  10  INVOKE O "TAKEP" USING BY CONTENT FUNCTION PT(1) into a pointer formal                    "TAKEP=SET"
        IDENTIFICATION DIVISION.
@@ -90,7 +90,8 @@
                USING BY CONTENT FUNCTION PB1930N(41)
            CALL "PB1930SV" AS NESTED USING BY VALUE FUNCTION PB1930N(1)
            CALL "PB1930SW" AS NESTED USING BY VALUE FUNCTION PB1930PT(1)
-           CALL "PB1930SA" USING BY CONTENT FUNCTION UPPER-CASE(X)
+           CALL "PB1930SA" AS NESTED
+               USING BY CONTENT FUNCTION UPPER-CASE(X)
            INVOKE PB1930ACC "NEW" RETURNING O
            INVOKE O "TAKEO" USING BY CONTENT FUNCTION PB1930MK(1)
            INVOKE O "TAKEP" USING BY CONTENT FUNCTION PB1930PT(1)
@@ -153,7 +154,6 @@
            END-IF
            GOBACK.
        END PROGRAM PB1930SW.
-       END PROGRAM PB1930M.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1930SA.
@@ -164,6 +164,7 @@
            DISPLAY "SA=" L
            GOBACK.
        END PROGRAM PB1930SA.
+       END PROGRAM PB1930M.
 
        IDENTIFICATION DIVISION.
        CLASS-ID. PB1930ACC INHERITS FROM BASE.
