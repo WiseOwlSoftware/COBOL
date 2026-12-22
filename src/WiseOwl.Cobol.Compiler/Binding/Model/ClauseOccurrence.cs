@@ -88,6 +88,7 @@ public sealed class ClauseOccurrence
         PositionBinary binary => ItemsReadBy(binary.Left).Concat(ItemsReadBy(binary.Right)),
         PositionNegate negate => ItemsReadBy(negate.Operand),
         PositionGroup group => ItemsReadBy(group.Inner),
+        PositionLiteralExpression literals => ItemsReadBy(literals.Value),
         _ => [],
     };
 }

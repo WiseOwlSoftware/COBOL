@@ -118,14 +118,14 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     /// <see cref="RefModPlace.PositionBits"/> says a position is. A bit item also starts at some bit of its first
     /// byte; SR4 b)'s proof (<see cref="AddressOfOperandScreen"/>) has already established that the slice itself is
     /// byte-aligned, so (lead + (leftmost − 1)) divides exactly.</summary>
-    private static AddressRefMod? AddressRefModOf(ReferenceResolver.AddressOfOperand r)
+    private AddressRefMod? AddressRefModOf(ReferenceResolver.AddressOfOperand r)
     {
         if (r.RefMod is not { } spec) return null;
         var item = r.Item;
         // The size a reference modifier is range-checked against is the positions of identifier-1's DESCRIPTION; an
         // ANY LENGTH item's is a run-time fact (the lower bound alone is checked then).
         int? positions = item.IsAnyLength ? null : RefModPlace.PositionCount(item);
-        int lead = r.SubscriptedPlace is { } bit && ParameterConformance.BitStartOf(bit, wholeRefMod: true).Bits is { } start
+        int lead = r.SubscriptedPlace is { } bit && ParameterConformance.BitStartOf(bit, BitAlignmentRule.For(BitAlignmentStatement.AddressOf, ctx.Edition.Edition.Year)).Bits is { } start
             ? (int)(start % BitLayout.BitsPerCharacter) : 0;
         return new AddressRefMod(spec, positions, RefModPlace.PositionBits(item), lead, r.CurrentExtent);
     }
