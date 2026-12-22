@@ -139,7 +139,9 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   `HandledNonfatal` (`-4`) — from an I-O hook's SUCCESSFUL arm only: a WHEN phrase or USE declarative handled a warning
   a successful statement raised, so the statement's NOT phrase is skipped (§2023:14.6.13.1.4 2)/3); a NOT phrase runs on
   `Normal` alone) — and `NotNormal` (`-5`): the declarative fell off its end but did not complete
-  normally (§2023:14.6.13.1.2 1: a fatal exception occurred within its scope, or a GR1 CONTINUE-RESUME was executed;
+  normally (§2023:14.6.13.1.2 GR1: a RESUME of its program was executed during it, a GR1 CONTINUE-RESUME or one that ended
+  another declarative, or, for a COBOL-2023 element only, a fatal exception occurred within its scope: §2002:14.5.12.1.1 GR1
+  and §2014:14.6.12.1.1 GR1 have no such condition;
   `__RunUse` answers it from the declarative activation record — see "RESUME control flow"
   below). ⛔ **The emitters render the NAMES and the
   PREDICATES (`IsTransfer`, `SuppressesFatal`, `TerminatesSortMerge`, `FinishesStatement`, `ForHandledWarning`,
