@@ -17,6 +17,58 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class Flag85DirectiveTests
 {
+    // ── The rule each message cites (kb/Work PB7766) ────────────────────────────────────────────────────────────────────
+
+    /// <summary>Each edition that has a directive prints the option's rule under its own clause: the lettered items of GR4 are the
+    /// same in both, and GR2 of FLAG-NATIVE-ARITHMETIC too.</summary>
+    [Theory]
+    [InlineData(FlagDirective.Flag85, 2002, "ISO §2002:7.2.11.3 GR4 ")]
+    [InlineData(FlagDirective.Flag85, 2014, "ISO §2014:7.3.12.3 GR4 ")]
+    [InlineData(FlagDirective.FlagNativeArithmetic, 2002, "ISO §2002:7.2.12.3 GR2")]
+    [InlineData(FlagDirective.FlagNativeArithmetic, 2014, "ISO §2014:7.3.13.3 GR2")]
+    [InlineData(FlagDirective.Flag02, 2014, "ISO §2014:7.3.11.3 GR4 ")]
+    [InlineData(FlagDirective.Flag02, 2023, "ISO §2023:7.3.14.4 GR4 ")]
+    [InlineData(FlagDirective.Flag14, 2023, "ISO §2023:7.3.15.4 GR4 ")]
+    public void EachOptionsWarning_CitesTheRuleOfTheEdition(FlagDirective directive, int year, string rule)
+    {
+        int options = 0;
+        foreach (var info in FlagOptions.All.Where(o => o.Directive == directive))
+        {
+            string cited = FlagOptions.Warning(info.Option, "", EditionInfo.Of(year)).Citation;
+            Assert.StartsWith(rule, cited, StringComparison.Ordinal);
+            Assert.DoesNotContain(new[] { 2002, 2014, 2023 }, y => y != year && cited.Contains($"§{y}", StringComparison.Ordinal));
+            // The letter is the option's own at every edition.
+            if (rule.EndsWith(' ')) Assert.Equal(info.Citation.Split(" GR4 ")[1][0], cited.Split(" GR4 ")[1][0]);
+            options++;
+        }
+        Assert.NotEqual(0, options);
+    }
+
+    /// <summary>SR1 of both directives, "may be specified only between clauses in divisions other than the procedure division and
+    /// only between statements in the procedure division", is §2002:7.2.11.2 and §2002:7.2.12.2, and §2014:7.3.12.2 and
+    /// §2014:7.3.13.2.</summary>
+    [Theory]
+    [InlineData("FLAG-85", 2002, "(ISO §2002:7.2.11.2 SR1)")]
+    [InlineData("FLAG-85", 2014, "(ISO §2014:7.3.12.2 SR1)")]
+    [InlineData("FLAG-NATIVE-ARITHMETIC", 2002, "(ISO §2002:7.2.12.2 SR1)")]
+    [InlineData("FLAG-NATIVE-ARITHMETIC", 2014, "(ISO §2014:7.3.13.2 SR1)")]
+    public void ADirectiveInsideAStatement_IsToldThePlacementRuleOfTheEdition(string word, int year, string cite)
+    {
+        string dir = ScratchDirectory.Create("cobol-flag85-place");
+        try
+        {
+            string src = Path.Combine(dir, "f.cob");
+            File.WriteAllText(src, "IDENTIFICATION DIVISION.\nPROGRAM-ID. FPLACE.\nPROCEDURE DIVISION.\n    DISPLAY\n>>"
+                + word + " ON\n    \"A\"\n    STOP RUN.\n");
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(year), Path.Combine(dir, "f.dll"),
+                CheckOnly: true, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
+            Assert.True(r.Success, string.Join("\n", r.Errors));
+            string line = Assert.Single(r.Warnings, w => w.Contains("between statements in the procedure division", StringComparison.Ordinal));
+            Assert.Contains(cite, line, StringComparison.Ordinal);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     // ── The operand (§2002:7.2.11.1: { ALL | |option ...| } { ON | OFF }; §2002:7.2.12.1: { ON | OFF }) ─────────────────
 
     [Theory]
