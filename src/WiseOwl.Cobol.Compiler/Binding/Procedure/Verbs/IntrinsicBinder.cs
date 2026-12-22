@@ -942,7 +942,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // be passed for those (its 256-entry domain would alias national characters): they take the H5-twin
         // CollateNat flag, set only under a NON-native national sequence (an ALPHABET … FOR NATIONAL literal
         // phrase — NATIVE/UCS-4 are the D-N3 code-unit identity the parameterless runtime bodies realize).
-        bool nationalArg = args.Any(a => OperandCategory(a) is PicCategory.National);
+        // The CLASS decides, so the collating reader is asked: a numeric-edited item of usage national is class national (§2023:8.5.2.1 Table 2).
+        bool nationalArg = args.Any(a => CollatingSelection.OperandCategory(a) is PicCategory.National);
         // MAX/MIN/ORD-MAX/ORD-MIN over string arguments compare by the SAME PCS as CHAR/ORD (§2023:15.59.4 RV1 → §2023:8.8.4.2.7
         // alphanumeric / §2023:8.8.4.2.9 national) — flag the STRING form (comparesStrings above) so the backend passes __COLLATE /
         // __COLLATE_NAT, else it silently uses the native ordinal and disagrees with the program's relation conditions. (CA23.)

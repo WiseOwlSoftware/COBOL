@@ -128,4 +128,53 @@ public sealed class CopyReplacingSelectedLinesTests : WiseOwlCobolTestBase
             ">>DEFINE V AS 1\nCOPY SEL REPLACING ==:V:== BY ==V==.\n", edition);
         Assert.Equal("COBOL0001", Assert.Single(diagnostics.Diagnostics, d => d.IsError).Code);
     }
+
+    [Theory, MemberData(nameof(ElementsAReplacingActionWouldCorrect))]
+    public void AnElementAReplacingActionWouldCorrect_IsRefusedAsWritten_OnEitherPath(int edition, string element, string phrase, string code)
+    {
+        // §2023:7.2.1, §2014:7.2, §2002:7.1: literals and constant entries specifying a FROM phrase "shall be syntactically correct in
+        // the initial source text and library text", so on the compiled path too the phrase comes too late, and the refusal names the rule.
+        foreach (string text in new[] { element, ">>IF V = 2\n" + element + "\n>>END-IF" })
+        {
+            var (_, diagnostics, _) = Manipulate(text + "\n", $">>DEFINE V AS 1\nCOPY SEL REPLACING {phrase}.\n", edition);
+            var error = Assert.Single(diagnostics.Diagnostics, d => d.IsError);
+            Assert.Equal(code, error.Code);
+            Assert.Contains("shall be syntactically correct in the initial source text and library text", error.Message);
+        }
+    }
+
+    public static readonly TheoryData<int, string, string, string> ElementsAReplacingActionWouldCorrect = Cross(
+        ("01 C CONSTANT FROM :V:.", "==:V:== BY ==V==", "COBOL0001"),
+        ("01 C CONSTANT IS GLOBAL FROM V :P:.", "==:P:== BY ====", "COBOL0001"),
+        ("01 :N: CONSTANT FROM V.", "==:N:== BY ==C==", "COBOL0001"),
+        ("01 C-:N:-X CONSTANT FROM V.", "==:N:== BY ==C==", "COBOL0001"),
+        (":L: C CONSTANT FROM V.", "==:L:== BY ==01==", "COBOL0001"),
+        ("05 C CONSTANT FROM V.", "==05== BY ==01==", "COBOL0001"),
+        ("01 CONSTANT FROM V.", "==01== BY ==01 C==", "COBOL0001"),
+        ("01 C CONSTANT :G: FROM V.", "==:G:== BY ==GLOBAL==", "COBOL0001"),
+        ("DISPLAY X\"ZZ\".", "==X\"ZZ\"== BY ==X\"41\"==", "COBOL2630"),
+        ("DISPLAY B\"12\".", "==B\"12\"== BY ==B\"11\"==", "COBOL2630"));
+
+    [Theory, MemberData(nameof(TextTheRuleDoesNotReach))]
+    public void TextTheRuleDoesNotReach_IsReplaced(int edition, string text, string phrase, string expected)
+    {
+        var (result, diagnostics, _) = Manipulate(text + "\n", $">>DEFINE V AS 1\nCOPY SEL REPLACING {phrase}.\n", edition);
+        Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
+        Assert.Contains(expected, result.Text.Text);
+    }
+
+    public static readonly TheoryData<int, string, string, string> TextTheRuleDoesNotReach = Cross(
+        ("01 C CONSTANT FROM V.", "==C== BY ==D==", "01 D CONSTANT FROM V."),               // correct as written
+        ("01 :N: CONSTANT AS 7.", "==:N:== BY ==D==", "01 D CONSTANT AS 7."),               // no FROM phrase
+        ("01 C CONSTANT FROM V", "==C== BY ==D==", "01 D CONSTANT FROM V"),                 // the period follows the COPY statement
+        ("01 :R: PIC X.\n01 C CONSTANT FROM V.", "==:R:== BY ==D==", "01 D PIC X."),        // the match is in another entry
+        ("MOVE :A: TO CONSTANT FROM.", "==:A:== BY ==D==", "MOVE D TO"));                   // no constant entry
+
+    private static TheoryData<int, string, string, string> Cross(params (string A, string B, string C)[] cases)
+    {
+        var data = new TheoryData<int, string, string, string>();
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            foreach (var (a, b, c) in cases) data.Add(edition, a, b, c);
+        return data;
+    }
 }
