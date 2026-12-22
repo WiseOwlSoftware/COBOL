@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.10-2",
+ "rule-digest": "f8661eb21261",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate",
+ "test-ref": "unit:RunUnitStateDriftTests.StaticStorage_IsResetAtAdoption_OnceEach_AndAgainAtTermination; unit:RunUnitStateDriftTests.EveryMember_IsFreshInTheNextRunUnit; conformance-test:RunUnitScopeHostTests.NormalTermination_ReleasesTheRunUnitsStorage_AndResetsItsLocale",
+ "notes": "§2014:14.6.10 GR2. A .NET host measures the managed heap: 40,000,000 characters obtained by ALLOCATE and not freed are held while the run unit is active and released when it ends."
+}

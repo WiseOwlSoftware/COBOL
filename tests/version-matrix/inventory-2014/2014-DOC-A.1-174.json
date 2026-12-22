@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-174",
+ "rule-digest": "7d8c099cee21",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-174; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#ExitStatus; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#SetExitStatus",
+ "test-ref": "conformance-test:StopGobackExitCodeTests.NoMechanism_IndicatesErrorTermination_ForAStopWithNeitherPhrase",
+ "notes": "§2014:A.1 item 174. There is no mechanism: STOP RUN with neither phrase exits 0."
+}

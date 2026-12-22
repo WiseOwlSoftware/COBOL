@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.10-5",
+ "rule-digest": "1460b6941c5f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate",
+ "test-ref": "unit:RunUnitStateDriftTests.StaticStorage_IsResetAtAdoption_OnceEach_AndAgainAtTermination; conformance-test:RunUnitScopeHostTests.NormalTermination_ReleasesTheRunUnitsStorage_AndResetsItsLocale",
+ "notes": "§2014:14.6.10 GR5. The storage of a dynamic-capacity table and of a dynamic-length item is released when the run unit ends."
+}
