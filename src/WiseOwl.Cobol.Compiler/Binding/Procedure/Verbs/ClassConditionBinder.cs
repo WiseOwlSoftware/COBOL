@@ -291,7 +291,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
         // BOOLEAN, which is an ordinary user word below 2002) at 85.
         ctx.Edition.Error(DiagnosticCatalog.UndefinedReference, $"class condition '{wordWritten}': the word names "
             + "neither an alphabet-name nor a class-name declared in the SPECIAL-NAMES paragraph — the class "
-            + $"condition's only user-defined-word alternatives (ISO §2023:8.8.4.4.2; {ctx.Edition.Edition.QuotedDash()})");
+            + $"condition's only user-defined-word alternatives ({ctx.Edition.Edition.CiteRule("§1985:VI.6.3.1.2", "§2023:8.8.4.4.2", y2002: "§2002:8.8.4.1.3.1", y2014: "§2014:8.8.4.1.3.1")}; {ctx.Edition.Edition.QuotedDash()})");
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"class condition '{wordWritten}'");
     }
 }

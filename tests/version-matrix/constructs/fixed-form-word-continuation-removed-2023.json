@@ -4,6 +4,7 @@
  "display": "continuation of a COBOL word in fixed-form reference format",
  "diagnosticCode": "COBOL0902",
  "citation": "Annex E.2 item 1 bullet 2; §1985:IV.7.2.2 (continuation of lines, prose); archaic in COBOL-2002 and COBOL-2014 (§2002:G.1 item 1; §2014:F.1 item 1)",
+ "citation2002": "Annex E.2 item 1 bullet 2; §1985:IV.7.2.2 (continuation of lines, prose); archaic in COBOL-2002 (§2002:G.1 item 1)",
  "introducedIn": 85,
  "removedIn": 2023,
  "obsoleteIn": null,

@@ -1416,8 +1416,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             // never numeric, so it is not an arithmetic operand (§2023:8.8.1.1): the same 0844 posture as a bare
             // national/boolean literal in a numeric context.
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, "a concatenation expression is not a numeric operand "
-                + "(ISO §2023:8.8.3.2 SR1 — class alphanumeric/boolean/national; §2023:8.8.1.1 — arithmetic operands "
-                + "shall be numeric)" + where);
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.8.3.2 SR1", "§2023:8.8.3.2 SR1", y2014: "§2014:8.8.3.2 SR1")} "
+                + "— class alphanumeric/boolean/national; "
+                + $"{EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"concatenation expression '{text}' in a numeric context");
         }
         if (nn.figurativeConstant() is { } fig)

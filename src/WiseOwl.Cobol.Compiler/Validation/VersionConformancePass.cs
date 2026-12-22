@@ -327,7 +327,7 @@ internal sealed class VersionConformancePass
             // to name the statement the programmer wrote: `RELEASE R FROM QUOTE` is the removal §2023:14.9.32.4 GR4
             // makes it, not a MOVE anywhere in their source.
             string where = m.ImplicitOf is { } phrase
-                ? $"MOVE {figText} TO {t.Item.DisplayName}, {phrase.Where(t.Item.CobolName)}"
+                ? $"MOVE {figText} TO {t.Item.DisplayName}, {phrase.Where(_edition, t.Item.CobolName)}"
                 : $"MOVE {figText} TO {t.Item.DisplayName}";
             // The rows are FigurativeAssociation.GateSr5's — ONE body for every asker of the MOVE rules.
             FigurativeAssociation.GateSr5(_edition, _sink, m.Source, receiver.Category, receiver.Integer, where);
@@ -2680,7 +2680,7 @@ internal sealed class VersionConformancePass
                 _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.FormatElementOutOfOrder.Code, DiagnosticSeverity.Error,
                     DiagnosticCatalog.FormatElementOutOfOrder.Id,
                     $"WRITE: '{WrittenSource.Of(pair)}' is written after the INVALID KEY phrases, but every edition's Format 2 "
-                    + "prints the retry phrase and the WITH LOCK phrase before them (§2002:14.8.47.1, §2023:14.9.51.2), and no "
+                    + "prints the retry phrase and the WITH LOCK phrase before them (" + _p._edition.CiteFrom2002("§2002:14.8.47.1", "§2023:14.9.51.2", y2014: "§2014:14.9.47.1") + "), and no "
                     + "rule of that format frees the order, so the elements shall be written in the sequence the format "
                     + $"gives ({_p._edition.FormatSequenceRule})", "WRITE", DiagnosticCatalog.FormatElementOutOfOrder.IsoSection));
         }

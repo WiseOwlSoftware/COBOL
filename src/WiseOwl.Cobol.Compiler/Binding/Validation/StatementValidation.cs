@@ -2388,7 +2388,9 @@ internal sealed class StatementValidation(DataBinder data)
         if (!IsWrittenLiteral(subject) || !IsWrittenLiteral(obj)) return;
         data.Edition.Warning(DiagnosticCatalog.RelationOperandsAllLiteral,
             "both operands of this relation condition are literals (a figurative constant, a symbolic-character and a "
-            + $"constant-name are literals: §2023:8.3.3.6, §2023:8.3.2.2.29, §2023:13.10.4 GR1), and {EditionInfo.Designated(RelationOperandRuleCite)} requires that \"A "
+            + $"constant-name are literals: {data.Edition.Edition.CiteFrom2002("§2002:8.3.1.2.5", "§2023:8.3.3.6", y2014: "§2014:8.3.1.2.5")}, "
+            + $"{data.Edition.Edition.CiteFrom2002("§2002:8.3.1.1.1.28", "§2023:8.3.2.2.29", y2014: "§2014:8.3.1.1.1.28")}, "
+            + $"{data.Edition.Edition.CiteFrom2002("§2002:13.9.3 GR1", "§2023:13.10.4 GR1", y2014: "§2014:13.10.3 GR1")}), and {EditionInfo.Designated(RelationOperandRuleCite)} requires that \"A "
             + "relation condition shall contain at least one reference to an operand that is not a literal\" — compare "
             + "a data item; the relation is evaluated as written");
     }

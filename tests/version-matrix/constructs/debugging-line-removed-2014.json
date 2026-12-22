@@ -4,6 +4,7 @@
  "display": "the fixed-form debugging line (indicator D)",
  "diagnosticCode": "COBOL0902",
  "citation": "§1985:VI.4.3.4 GR4 (debugging lines, the Nucleus module's and not obsolete in COBOL-85, §1985:VI.7.1 p1); obsolete element in COBOL-2002 (§2002:G.2 item 2; §2002:6.2.7), removed in COBOL-2014 (§2014:E.2 item 19); §2023:6.2.2 (no debugging indicator)",
+ "citation2002": "§1985:VI.4.3.4 GR4 (debugging lines, the Nucleus module's and not obsolete in COBOL-85, §1985:VI.7.1 p1); obsolete element in COBOL-2002 (§2002:G.2 item 2; §2002:6.2.7), removed in COBOL-2014 (§2014:E.2 item 19)",
  "introducedIn": 85,
  "removedIn": 2014,
  "obsoleteIn": 2002,
