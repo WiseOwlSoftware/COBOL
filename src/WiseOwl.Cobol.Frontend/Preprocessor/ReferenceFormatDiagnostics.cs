@@ -309,7 +309,8 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// Every such line is reported, at the first position past the limit; it is then read in full.</summary>
     public void OnFreeFormLineTooLong(string file, int line, int positions)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FreeFormLineTooLong.Code,
-            $"this free-form line has {positions} character positions; ISO §2023:6.1 SR3a allows at most "
+            $"this free-form line has {positions} character positions; "
+            + $"{Edition.CiteRuleFrom2002("§2002:6 SR3a", "§2023:6.1 SR3a", y2014: "§2014:6.1 item 3a")} allows at most "
             + $"{LogicalLineConverter.FreeFormMaxPositions} (a tab counts the positions it advances over, DOC-A.1-157)",
             At(file, line, LogicalLineConverter.FreeFormMaxPositions), default);
 
