@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1007-numeric-function-two-character-receivers
-*> rules: []
+*> rules: [RV-15.67.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb7860-picture-floating-then-digit-after-point
       *> rules: [GR-13.18.40.5-6, 1985-GR-VI.5.9.5-7,
-      *>     2002-GR-13.16.38.4-6, 2014-GR-13.18.40.4-6,
-      *>     SR-13.18.40.6-p2, 2014-SR-13.18.40.5-p2]
+      *>    2002-GR-13.16.38.4-6, 2014-GR-13.18.40.4-6,
+      *>    SR-13.18.40.6-p2, 2014-SR-13.18.40.5-p2]
       *> source-format: fixed
       *> portable: unverified
       *>---
