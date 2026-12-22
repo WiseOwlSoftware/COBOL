@@ -136,7 +136,7 @@ internal static class ObjectComputerEmit
     /// a) "the uppercase and lowercase mappings of characters for the UPPER-CASE and LOWER-CASE intrinsic functions" (and the ANYCASE matchers, whose "LOWER-CASE function
     /// without the LOCALE argument" fold takes the classification by §2023:15.57.4 RV3) and b) "the classification of characters for class tests ALPHABETIC, ALPHABETIC-LOWER,
     /// ALPHABETIC-UPPER". GR5 a)–e) establish the initial ALPHANUMERIC classification and f)–j) the initial NATIONAL one, so the operand's class chooses between them — asked of
-    /// THE ONE operand-category reader (<see cref="IntrinsicResultType.OperandCategory"/>), never a raw <c>Pic</c>: a national GROUP is category national (§2023:13.18.29.4 GR2b),
+    /// the class face of THE ONE operand-category reader (<see cref="CollatingSelection.OperandCategory"/>), never a raw <c>Pic</c>: a numeric-edited item of usage national is class national (§2023:8.5.2.1 Table 2), a national GROUP is category national (§2023:13.18.29.4 GR2b),
     /// a ref-modified national item keeps class national (§2023:8.4.3.3.4 GR6), and a national function result carries its own category. The receiver is the method's own local
     /// in an object's method (<see cref="ClassificationLocal"/>), the program class's field otherwise. <paramref name="b"/> is the builder of the caller's family.</summary>
     public static EmitExpr Classification(EmitBuilder b, TreeEmission tree, WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperand op)
@@ -145,7 +145,7 @@ internal static class ObjectComputerEmit
             ? b.Load(b.LocalAt(local))
             : b.Load(b.FieldAt(b.Load(b.ThisAt(tree.Self)), new FieldRef(tree.Self, ClassificationField, RuntimeRefs.Types.CharacterClassification, false)));
         return b.Call(RuntimeRefs.CharacterClassification.For, classification,
-            b.Constant(new PrimitiveType(Primitive.Boolean), IntrinsicResultType.OperandCategory(op) is PicCategory.National));
+            b.Constant(new PrimitiveType(Primitive.Boolean), CollatingSelection.OperandCategory(op) is PicCategory.National));
     }
 
     /// <summary>The unit's program collating sequence carrier (§2023:12.3.6.4 GR11), <see cref="ProgramCollation"/>, or its national twin <see cref="NationalProgramCollation"/>
