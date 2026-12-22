@@ -329,6 +329,9 @@ internal sealed partial class SortEmitter
             { Category: PicCategory.Numeric } pic when k.StoreAsImage =>
                 CompareTo(NumericRenderer.WindowedNode(pa, k, pic, SendingRef.Normal, WindowedRead.Arithmetic, ctx.RequiredTree("a table SORT key").Places.Profile(k)).Node,
                     NumericRenderer.WindowedNode(pb, k, pic, SendingRef.Normal, WindowedRead.Arithmetic, ctx.RequiredTree("a table SORT key").Places.Profile(k)).Node),
+            // A standard floating-point key's NaN or infinity is EC-DATA-NOT-FINITE when it is compared (§2023:14.6.13.2 GR3), as in an IF.
+            { Category: PicCategory.Numeric } pic when SendingRef.Normal.FloatChecked(pic) =>
+                CompareTo(new NumNodes(b).FloatSending(pa), new NumNodes(b).FloatSending(pb)),
             { Category: PicCategory.Numeric } => CompareTo(pa, pb),   // by value; COMP-1/2 in IEEE value order
             _ => StrCompare(pa, pb, weights),
         };

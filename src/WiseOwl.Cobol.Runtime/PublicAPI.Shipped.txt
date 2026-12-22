@@ -1301,12 +1301,12 @@ WiseOwl.Cobol.Runtime.IO.CobolSort.Key
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.At(string! image, WiseOwl.Cobol.Runtime.RecordExtents? extents = null) -> int
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Class.get -> WiseOwl.Cobol.Runtime.IO.CobolSort.KeyClass
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Class.init -> void
-WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Deconstruct(out int Offset, out int Length, out bool Descending, out WiseOwl.Cobol.Runtime.IO.CobolSort.KeyClass Class, out WiseOwl.Cobol.Runtime.NumProfile Profile, out WiseOwl.Cobol.Runtime.CobolContiguousLayout? Layout) -> void
+WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Deconstruct(out int Offset, out int Length, out bool Descending, out WiseOwl.Cobol.Runtime.IO.CobolSort.KeyClass Class, out WiseOwl.Cobol.Runtime.NumProfile Profile, out WiseOwl.Cobol.Runtime.CobolContiguousLayout? Layout, out bool StandardFloat) -> void
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Descending.get -> bool
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Descending.init -> void
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Equals(WiseOwl.Cobol.Runtime.IO.CobolSort.Key other) -> bool
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Key() -> void
-WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Key(int Offset, int Length, bool Descending, WiseOwl.Cobol.Runtime.IO.CobolSort.KeyClass Class, WiseOwl.Cobol.Runtime.NumProfile Profile, WiseOwl.Cobol.Runtime.CobolContiguousLayout? Layout = null) -> void
+WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Key(int Offset, int Length, bool Descending, WiseOwl.Cobol.Runtime.IO.CobolSort.KeyClass Class, WiseOwl.Cobol.Runtime.NumProfile Profile, WiseOwl.Cobol.Runtime.CobolContiguousLayout? Layout = null, bool StandardFloat = false) -> void
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Layout.get -> WiseOwl.Cobol.Runtime.CobolContiguousLayout?
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Layout.init -> void
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Length.get -> int
@@ -1315,6 +1315,8 @@ WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Offset.get -> int
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Offset.init -> void
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Profile.get -> WiseOwl.Cobol.Runtime.NumProfile
 WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Profile.init -> void
+WiseOwl.Cobol.Runtime.IO.CobolSort.Key.StandardFloat.get -> bool
+WiseOwl.Cobol.Runtime.IO.CobolSort.Key.StandardFloat.init -> void
 WiseOwl.Cobol.Runtime.IO.CobolSort.KeyClass
 WiseOwl.Cobol.Runtime.IO.CobolSort.KeyClass.Alphanumeric = 0 -> WiseOwl.Cobol.Runtime.IO.CobolSort.KeyClass
 WiseOwl.Cobol.Runtime.IO.CobolSort.KeyClass.Boolean = 2 -> WiseOwl.Cobol.Runtime.IO.CobolSort.KeyClass
