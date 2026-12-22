@@ -134,6 +134,15 @@ def furniture(year: int) -> re.Pattern[str]:
 # are reported as transcription defects to repair (see `heading_labels` below), never silently tolerated.
 # A FORMATS label may print its "and" in lowercase (§2014:13.18.63.2, page 440: "FORMATS 3, 4, and 5").
 GROUP_LABEL = re.compile(r"^(?:#{1,6}\s+)?(?P<label>[A-Z][A-Z0-9 \-/&,]*|FORMATS (?:\d+,? )+and \d+)\s*$")
+
+
+def group_label(lines: list[str], i: int) -> re.Match[str] | None:
+    """The in-clause group label line `i` is, or None. The line after a Markdown hard break (a trailing backslash) goes on
+    with its paragraph, whatever its letters: the last name of a printed column of names (§2014:8.11's
+    LOCALE-TIME-FROM-SECONDS) has a label's shape and is the list's text."""
+    return None if i and lines[i - 1].endswith("\\") else GROUP_LABEL.match(lines[i])
+
+
 # A top-level rule ordinal at the start of a line. The transcription uses BOTH "1)" and "1." — an earlier version
 # matched only "1)" and silently dropped every rule in §2023:8.8.3.2, §2023:11.9.11.2, §2023:13.18.24.3 and §2023:14.9.30.3. The
 # completeness self-check is what surfaced it; without it the denominator would have been quietly short.
@@ -533,7 +542,7 @@ def iso_body(ed: IsoEdition, lines: list[str], start: int, end: int):
             yield i + 1, line, "furniture"
         elif ANY_HEADING.match(line):
             yield i + 1, line, "heading"
-        elif GROUP_LABEL.match(line):
+        elif group_label(lines, i):
             yield i + 1, line, "group label"
         else:
             yield i + 1, line, ""
@@ -1177,7 +1186,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
         # skipped in ONE place, before both the heading branch and the buffering branch, so the truncation and
         # the contamination cannot come back independently. Only inside an open block: outside one, an all-caps
         # heading is a document division ("## BIBLIOGRAPHY") and must keep terminating nothing.
-        if cur is not None and (gl := GROUP_LABEL.match(line)):
+        if cur is not None and (gl := group_label(lines, line_no - 1)):
             if line.lstrip().startswith("#"):
                 find("heading-label", ed.label(cur[0]), line_no,
                      f"the group label '{gl.group('label')}' is a Markdown heading; the printed standard sets it in "
@@ -2085,6 +2094,9 @@ def self_test() -> int:
             return extract(ed, text.splitlines(), {}, {}, set(), standing, cite=False)
 
         before = run(PLANTED_2002)
+        named = ["LOCALE-DATE\\", "LOCALE-TIME", "", "FORMAT 2"]
+        ok(group_label(named, 1) is None and group_label(named, 3) is not None,
+           "the line after a hard break goes on with its list; a line of its own in capitals is a group label")
         ids = [r["id"] for r in before.rules]
         by_id = {r["id"]: r for r in before.rules}
         ok(ids == ["2002-SR-14.8.90.2-1", "2002-SR-14.8.90.2-2", "2002-GR-14.8.90.3-1", "2002-GR-14.8.90.3-2",

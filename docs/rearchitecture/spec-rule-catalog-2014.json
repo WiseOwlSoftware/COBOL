@@ -1,11 +1,8 @@
 {
  "generated_from": "specs/ISO_COBOL_2014.md",
- "rule_count": 5445,
+ "rule_count": 5450,
  "blocks": 674,
  "parse_gaps": [],
- "outside-denominator": {
-  "units-awaiting-refuter": 249
- },
  "rules": [
   {
    "id": "2014-GR-3.2.9-1",
@@ -47013,6 +47010,19 @@
    "status": "normal"
   },
   {
+   "id": "2014-SR-8.3.2-p1",
+   "citation": "§2014:8.3.2 p1",
+   "section": "8.3.2",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Lexical elements",
+   "shape": "paragraph",
+   "text": "A separator is one of the following, except when appearing in a literal:",
+   "page": 116,
+   "status": "normal"
+  },
+  {
    "id": "2014-GR-8.4-p1",
    "citation": "§2014:8.4 p1",
    "section": "8.4",
@@ -51706,6 +51716,19 @@
    "status": "normal"
   },
   {
+   "id": "2014-SR-8.12-p1",
+   "citation": "§2014:8.12 p1",
+   "section": "8.12",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Language fundamentals",
+   "shape": "paragraph",
+   "text": "The following words are reserved in compiler directives:",
+   "page": 198,
+   "status": "normal"
+  },
+  {
    "id": "2014-SR-8.12-p2",
    "citation": "§2014:8.12 p2",
    "section": "8.12",
@@ -53045,6 +53068,19 @@
    "status": "normal"
   },
   {
+   "id": "2014-SR-9.3.9-p3",
+   "citation": "§2014:9.3.9 p3",
+   "section": "9.3.9",
+   "kind": "SR",
+   "ordinal": 3,
+   "sublist": 1,
+   "subject": "Objects",
+   "shape": "paragraph",
+   "text": "The interface of a subclass shall always conform to the interface of the inherited classes, although the subclass may override some of the methods of the inherited class to provide different implementations.",
+   "page": 223,
+   "status": "normal"
+  },
+  {
    "id": "2014-SR-9.3.9-p5",
    "citation": "§2014:9.3.9 p5",
    "section": "9.3.9",
@@ -53913,6 +53949,19 @@
    "shape": "paragraph",
    "text": "The ERASE clause clears part of the line or the screen starting at the cursor position.",
    "page": 346,
+   "status": "normal"
+  },
+  {
+   "id": "2014-GR-13.18.33-p1",
+   "citation": "§2014:13.18.33 p1",
+   "section": "13.18.33",
+   "kind": "GR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Data division clauses",
+   "shape": "paragraph",
+   "text": "Level numbers 1 through 49 indicate the position of a data item or screen item within the hierarchical structure described by a data description entry, a report group description entry, or a screen description entry. In addition, level numbers 66, 77, and 88 are used to identify special entries.",
+   "page": 359,
    "status": "normal"
   },
   {
@@ -61401,6 +61450,19 @@
    "shape": "item",
    "text": "19\\) Initial state. If a VALUE clause is not associated with a data item described in the working-storage section or local-storage section with the exception of data items of category object reference and data items of class pointer, the initial value of the data item is undefined. Also, the initial value of the following are undefined: an index, a based item, and an item described with the EXTERNAL clause. (13.18.63, VALUE clause, general rule 4)",
    "page": 776,
+   "status": "normal"
+  },
+  {
+   "id": "2014-GR-A.2-32",
+   "citation": "§2014:A.2 GR32",
+   "section": "A.2",
+   "kind": "GR",
+   "ordinal": 32,
+   "sublist": 1,
+   "subject": "?",
+   "shape": "item",
+   "text": "32\\) MOVE statement. The results of the execution of a MOVE statement are undefined if the contents of the sending operand are not valid according to the rules for incompatible data. (14.9.24, MOVE statement, general rules 6d and 14.6.12.2, Incompatible data)",
+   "page": 777,
    "status": "normal"
   },
   {
