@@ -1155,12 +1155,14 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
-        /// <summary>⛔ §1985:VI.6.16.3 SR3 — "If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified"
-        /// (COBOL7486, COBOL-85 only: §2002:14.8.18, §2014:14.9.18 and §2023:14.9.19 print no such rule). The NEXT
-        /// SENTENCE phrase of THIS IF is a statement of one of its two arms; a nested IF's phrase is that IF's own.</summary>
+        /// <summary>An IF statement has END-IF or the NEXT SENTENCE phrase, never both (COBOL7486). COBOL-85 states it as a syntax
+        /// rule, §1985:VI.6.16.3 SR3; the later editions print it as two general formats: Format 1 (delimited) ends in END-IF and
+        /// takes statements only, Format 2 (historic) takes NEXT SENTENCE and has no END-IF (§2002:14.8.18.1, §2014:14.9.18.1,
+        /// §2023:14.9.19.2). The NEXT SENTENCE phrase of THIS IF is a statement of one of its two arms; a nested IF's phrase is
+        /// that IF's own.</summary>
         public override object? VisitIfStatement(CobolParserCore.IfStatementContext ctx)
         {
-            if (_p._edition.Year < 2002 && ctx.END_IF() is not null)
+            if (ctx.END_IF() is not null)
                 foreach (var block in ctx.statementBlock())
                     foreach (var s in block.statement())
                         if (s.nextSentenceStatement() is { } next)
@@ -1168,12 +1170,19 @@ internal sealed class VersionConformancePass
                             using var _ = Sink.At(next);
                             _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.NextSentenceWithEndIf.Code, DiagnosticSeverity.Error,
                                 DiagnosticCatalog.NextSentenceWithEndIf.Id,
-                                "an IF statement with the END-IF phrase has the NEXT SENTENCE phrase — §1985:VI.6.16.3 SR3: \"If the "
-                                + "END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified.\"", "NEXT SENTENCE",
+                                "an IF statement with the END-IF phrase has the NEXT SENTENCE phrase — "
+                                + _p._edition.Cite(
+                                    "§1985:VI.6.16.3 SR3: \"If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified.\"",
+                                    TwoFormats + "§2023:14.9.19.2).", TwoFormats + "§2002:14.8.18.1).", TwoFormats + "§2014:14.9.18.1).")
+                                + " Write CONTINUE in place of NEXT SENTENCE, or remove END-IF and end the sentence with a period.",
+                                "NEXT SENTENCE",
                                 DiagnosticCatalog.NextSentenceWithEndIf.IsoSection));
                         }
             return base.VisitChildren(ctx);
         }
+
+        private const string TwoFormats = "Format 1 (delimited) ends in END-IF and takes statements only, and Format 2 (historic), "
+            + "which takes NEXT SENTENCE, has no END-IF (ISO ";
 
         /// <summary>NEXT SENTENCE — ARCHAIC from 2002 (§2002:G.1 item 3; 0903 warning; VCR 90; P2.6).</summary>
         public override object? VisitNextSentenceStatement(CobolParserCore.NextSentenceStatementContext ctx)

@@ -9305,6 +9305,15 @@
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GROUPMATCH.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS SHOWER2.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 OBJ USAGE OBJECT REFERENCE SHOWER2.\n       01 G.\n          05 G1 PIC X(3) VALUE \"ABC\".\n       PROCEDURE DIVISION.\n           INVOKE SHOWER2 \"NEW\" RETURNING OBJ\n           INVOKE OBJ \"SHOW\" USING G\n           STOP RUN.\n       END PROGRAM GROUPMATCH.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. SHOWER2 INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. SHOW.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01 L.\n          05 L1 PIC X(3).\n       PROCEDURE DIVISION USING L.\n           DISPLAY \"SHOW:\" L.\n       END METHOD SHOW.\n       END OBJECT.\n       END CLASS SHOWER2.\n",
       "expected": "SHOW:ABC\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9509_1",
+      "page": "docs/manual/reference/diagnostics/cobol9509.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DIRTYPO.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n       >>DISPLAY \"COMPILING DIRTYPO\"\n           DISPLAY \"DONE\".\n           STOP RUN.\n",
+      "expected": "DONE\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [
@@ -20558,6 +20567,19 @@
         {
           "code": "COBOL9508",
           "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9509_0",
+      "page": "docs/manual/reference/diagnostics/cobol9509.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DIRTYPO.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n       >>DISPLY \"COMPILING DIRTYPO\"\n           DISPLAY \"DONE\".\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9509",
+          "severity": "error"
         }
       ]
     }

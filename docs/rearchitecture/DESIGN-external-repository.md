@@ -1588,16 +1588,15 @@ separately compiled units reference each other. `CompilerDriver.Options.Reposito
 ### 9.2 Check — `--repository-check on|off` (default `on`)
 Compares every outermost program/function definition and prototype, class and interface of the group
 (`Binding/RepositoryCheck.cs`) by the ONE signature compare (`PrototypeSignatures.FirstDifference` over the decoded record —
-descriptions, modes, OPTIONAL, RETURNING; never names or intermediate grouping) and the RAISING phrases (§2023:8.13 "the
-exceptions that may be raised by the runtime element"), for a class or an interface over each method of its roster beside its
+descriptions, modes, OPTIONAL, RETURNING; never names or intermediate grouping) and the unit's other signature facts (`UnitSignatureFacts`, §2023:8.13: the
+entry convention, DECIMAL-POINT IS COMMA, the currency symbols and their strings, and the RAISING phrase), for a class or an interface over each method of its roster beside its
 FINAL phrase, superclasses and interfaces (its record against the record the group would publish, decoded alike; the CLR names
 are not compared), against (a) the
 PREVIOUS BUILD OF THIS OUTPUT (the file callers were compiled against; one prefetched read before the rename) and (b)
 every entry in the search space that publishes the same `kind:name` as a prototype or a definition (a definition that
 differs from a published prototype, a prototype that differs from a published definition), whether or not a specifier of the
 group names it: a group whose own prototype answers its specifiers asks the resolver nothing (`RepositoryIndexCache.Publishing`).
-A unit's DECIMAL-POINT IS COMMA and currency signs are compared where a parameter's description depends on them, never by
-themselves; a parameterized definition is compared through its expansions' keys (§10.5). The check runs over the finished bind; a
+The same two comparisons hold a prototype and its definition in one group to §2023:10.6.2 SR2 / SR3 (COBOL1513). A parameterized definition is compared through its expansions' keys (§10.5). The check runs over the finished bind; a
 group with an error compares the signatures of its programs and functions only, because no record is encoded over a tree the
 binder refused. It runs at every edition: 1985 has no repository, and a program compiled there is a legal callee of a later
 edition's prototype (§13), so its entry goes stale alike. A difference is **REPO-9,

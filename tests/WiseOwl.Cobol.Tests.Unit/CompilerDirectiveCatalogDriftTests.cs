@@ -489,17 +489,34 @@ public sealed class CompilerDirectiveCatalogDriftTests
         return bag.Diagnostics;
     }
 
-    /// <summary>An UNRECOGNIZED <c>&gt;&gt;</c> word is not swallowed: it survives into the text so the parser
-    /// names it, which is what catches a typo like <c>&gt;&gt;IFF</c>. The gate must not turn every unknown word
-    /// into a consumed no-op.</summary>
-    [Fact]
-    public void UnrecognizedDirective_SurvivesForTheParser()
+    /// <summary>A <c>&gt;&gt;</c> word that is no directive's is refused by name (COBOL9509), which is what catches a typo like
+    /// <c>&gt;&gt;IFF</c>, and its line is consumed, so the parser adds no error of its own. In an omitted branch it is not
+    /// compiled, so nothing is reported.</summary>
+    [Theory]
+    [InlineData(">>IFF X", ">>IFF is not a compiler directive")]
+    [InlineData(">>IMP X", "WiseOwl COBOL defines none")]
+    [InlineData(">>", "followed by no directive word")]
+    public void UnknownDirective_IsRefusedByName(string line, string message)
     {
         var bag = new DiagnosticBag();
         string outp = ConditionalCompilationProcessor.Process(
-            ">>IFF X\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
+            line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
             dialectLevel: 2023);
-        Assert.Contains(">>IFF", outp);
-        Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL0900");
+        Assert.DoesNotContain(">>", outp);
+        var only = Assert.Single(bag.Diagnostics);
+        Assert.Equal("COBOL9509", only.Code);
+        Assert.Contains(message, only.Message);
+
+        var omitted = new DiagnosticBag();
+        ConditionalCompilationProcessor.Process(
+            $">>IF 1 = 2\n{line}\n>>END-IF\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, omitted, "t.cob",
+            dialectLevel: 2023);
+        Assert.Empty(omitted.Diagnostics);
+
+        // COBOL-85 has no compiler directives: the line is program text (§1985:III.2 GRL4.3), left as written.
+        var at85 = new DiagnosticBag();
+        Assert.Contains(line, ConditionalCompilationProcessor.Process(
+            line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, at85, "t.cob", dialectLevel: 85));
+        Assert.Empty(at85.Diagnostics);
     }
 }

@@ -2556,11 +2556,9 @@ nested statement (the `>` of an IF's condition after `IF c MOVE 1 TO A > 2`) end
 (`SET X TO "A"` expects an arithmetic-expression too, §2023:14.9.39.2 Format 1, so "not a literal" was false there): hint 0i
 names the literal categories expected (COBOL5506), and the COBOL0308 guess is gone.
 
-**⚠ DETERMINATION (owner-overturnable).** The two IF formats stay ONE grammar rule, so `END_IF?` also admits
-`IF X = 1 NEXT SENTENCE END-IF` — a Format-2 body under a Format-1 terminator that no single printed format
-shows. It is ACCEPTED, unchanged, and behaves per §2023:14.9.19.4 GR4. That combination is a cross-format latitude
-question rather than the cardinality slip §3.11 fixes, and refusing it would newly reject source this compiler
-has always compiled; recorded here and in the `.g4` rather than inherited silently from the quantifier.
+**The two IF formats** are ONE grammar rule, so `END_IF?` also parses `IF X = 1 NEXT SENTENCE END-IF`. No format prints it
+(§2023:14.9.19.2: Format 1 ends in END-IF and takes statements only, Format 2 takes NEXT SENTENCE and has no END-IF) and
+§1985:VI.6.16.3 SR3 forbids it, so `VersionConformancePass.VisitIfStatement` refuses it at every edition (COBOL7486).
 
 **The SEARCH formats.** SEARCH's `[ AT END imperative-statement-1 ]` is the shared
 `conditionalPhrases` (§3.16), whose association table gives both SEARCH formats the AT END phrase alone — the READ/RETURN

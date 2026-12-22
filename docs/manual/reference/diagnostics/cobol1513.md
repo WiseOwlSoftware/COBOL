@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `prototype-definition-signature-mismatch`
-- **Rule:** ISO [§2023:10.6.2 SR2](../../../standard/2023/clause-10/#10-6-2-sr2), SR3; [§2023:13.7.3 SR2](../../../standard/2023/clause-13-7/#13-7-3-sr2)
+- **Rule:** ISO [§2023:10.6.2 SR2](../../../standard/2023/clause-10/#10-6-2-sr2), SR3; [§2023:8.13](../../../standard/2023/clause-8-13/#8-13); [§2023:13.7.3 SR2](../../../standard/2023/clause-13-7/#13-7-3-sr2)
 - **At `--std 85`:** Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them.
 
-A function or program prototype and its definition share an externalized name but not a signature: the USING formals (count, BY REFERENCE or BY VALUE, OPTIONAL, description) or the RETURNING item differ. [§2023:10.6.2](../../../standard/2023/clause-10/#10-6-2) requires the signatures of the two compilation units to be the same.
+A function or program prototype and its definition share an externalized name but not a signature: the USING formals (count, BY REFERENCE or BY VALUE, OPTIONAL, description), the RETURNING item, the RAISING phrase, the DECIMAL-POINT IS COMMA clause or the currency symbols differ. [§2023:10.6.2](../../../standard/2023/clause-10/#10-6-2) requires the signatures of the two compilation units to be the same, and [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) lists what a signature holds.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -26,13 +26,15 @@ A function or program prototype and its definition share an externalized name bu
 <!-- hand:cause -->
 The compilation group holds a function prototype (or program prototype) and the function (or program) definition of
 the same externalized name, and their procedure division headers do not agree: the USING formals differ in number, in
-BY REFERENCE or BY VALUE, in OPTIONAL or in description, or the RETURNING items differ.
+BY REFERENCE or BY VALUE, in OPTIONAL or in description, or the RETURNING items differ. Or the
+two agree there and differ in the rest of the signature: the exceptions of the RAISING phrase, the DECIMAL-POINT IS COMMA
+clause, or the currency symbols and their strings. The message names the first difference.
 [§2023:10.6.2 SR3](../../../standard/2023/clause-10/#10-6-2-sr3): "If a compilation group contains both a function
 definition and a function prototype definition with the same externalized name, the signatures of these two
 compilation units shall be the same." SR2 says the same of a program and its program prototype.
 
-To fix it, make the two headers agree: give each formal parameter and the returning item the same description in the
-prototype and in the definition. The prototype is what callers are checked against, so correct whichever of the two
+To fix it, make the two agree: give each formal parameter and the returning item the same description, and the RAISING
+phrase and the SPECIAL-NAMES clauses the same content, in the prototype and in the definition. The prototype is what callers are checked against, so correct whichever of the two
 is wrong.
 <!-- /hand:cause -->
 

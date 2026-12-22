@@ -48,10 +48,17 @@ internal static class RepositoryCodec
         var encoder = new Encoder(data.OoClasses);
         var formals = List(data.Linkage.Formals.Select(f => encoder.Formal(f.Item, f.Position, f.ByValue, f.Optional)));
         var returning = data.Linkage.Returning is { } r ? encoder.Describe(r, r) : null;
-        return new RepositoryRecord(unit.RepositoryKind, unit.Name, unit.ExternalizedName, RepositoryRecord.CobolEntryConvention,
-            data.State.Configuration.DecimalPointIsComma, Currencies(data), encoder.Raising(unit.Bound?.Raising ?? []), formals, returning,
+        var facts = SignatureFactsOf(unit, data);
+        return new RepositoryRecord(unit.RepositoryKind, unit.Name, unit.ExternalizedName, facts.EntryConvention,
+            facts.DecimalPointIsComma, facts.Currencies, facts.Raising, formals, returning,
             encoder.TypeDeclarations, encoder.Structures, encoder.Prototypes);
     }
+
+    /// <summary>What the signature of the program or function <paramref name="unit"/> holds beside its parameters and returning item
+    /// (ISO §2023:8.13). Its RAISING phrase is known once the unit's procedure division has bound.</summary>
+    public static UnitSignatureFacts SignatureFactsOf(BoundUnit unit, DataBinder data) =>
+        new(RepositoryRecord.CobolEntryConvention, data.State.Configuration.DecimalPointIsComma, Currencies(data),
+            new Encoder(data.OoClasses).Raising(unit.Bound?.Raising ?? []));
 
     /// <summary>The record of a class (ISO §2023:8.13; §2023:6.1 <see cref="ClassRecord"/>): its unit facts from the class's ENVIRONMENT
     /// DIVISION (which applies to its methods, ISO §2023:11.3), its superclass and the interfaces its object and its factory

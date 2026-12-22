@@ -865,8 +865,8 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// statement and the SEARCH SR4 screen (<c>StatementValidation.CheckSearchEndSearchNextSentence</c>) ask the
     /// same question. Anywhere else the grammar lets NEXT SENTENCE through — an AT END phrase (whose operand is
     /// an imperative-statement), an inline PERFORM or EVALUATE body, a sentence of its own, beside another
-    /// statement — no format prints it. ⚠ IF Format 2's arms under an END-IF are admitted here per the
-    /// DETERMINATION recorded on <c>ifStatement</c> in CobolControlFlow.g4.</summary>
+    /// statement — no format prints it. IF Format 2's arms under an END-IF are refused by
+    /// <c>VersionConformancePass.VisitIfStatement</c> (COBOL7486).</summary>
     internal static bool IsNextSentenceArm(Core.StatementBlockContext? block) =>
         block is { Parent: Core.IfStatementContext or Core.SearchWhenClauseContext or Core.SearchAllWhenClauseContext }
         && block.statement() is [{ } only] && only.nextSentenceStatement() is not null;
