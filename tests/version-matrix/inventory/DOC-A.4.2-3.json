@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.2-3",
  "rule-digest": "7cfdffe8bb0d",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color",
+ "editions": "2014,2023",
+ "notes": "Screen handling is not claimed (docs/conformance/5/A.4.2.md); §2023:A.4.1 admits an optional element's syntax only when claimed. COBOL1560 names \"the BACKGROUND-COLOR clause\"; accepting the clause removes that line.",
  "enumerates": "none"
 }
