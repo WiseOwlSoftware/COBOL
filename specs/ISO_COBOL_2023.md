@@ -21355,7 +21355,7 @@ The operating system shall indicate an abnormal termination of the run unit if s
 
 An exception condition is either a condition associated with a specific exception status indicator or an exception object. An exception object is any object that is raised by the execution of either a RAISE statement or an EXIT, GOBACK, or STOP statement in which the object is specified in the RAISING phrase.
 
-546 �ISO/IEC 2023 An exception status indicator is a conceptual entity that exists for each function, method, or program for each exception condition and has two states, set or cleared. The initial state of all exception status indicators is cleared. An exception status indicator is set when checking for the associated exception condition is enabled either by a TURN compiler directive or a WHEN phrase in a PERFORM statement and the associated exception occurs. Associated with each exception status indicator are one or more exception-names. These exception names, together with the interface-names and object-class-names of exception objects are used to enable checking for the exception condition, to specify the action to be taken when the exception is raised, and to determine which exception condition caused an exception declarative or statements in a WHEN phrase of a PERFORM statement to be executed.
+An exception status indicator is a conceptual entity that exists for each function, method, or program for each exception condition and has two states, set or cleared. The initial state of all exception status indicators is cleared. An exception status indicator is set when checking for the associated exception condition is enabled either by a TURN compiler directive or a WHEN phrase in a PERFORM statement and the associated exception occurs. Associated with each exception status indicator are one or more exception-names. These exception names, together with the interface-names and object-class-names of exception objects are used to enable checking for the exception condition, to specify the action to be taken when the exception is raised, and to determine which exception condition caused an exception declarative or statements in a WHEN phrase of a PERFORM statement to be executed.
 
 
 In addition to exception status indicators, a last exception status exists for the entire run unit. It is a conceptual entity that is set to indicate the last level-3 exception condition that was raised in the run unit, the fact that an exception object was raised, or that no exception condition exists. The SET statement may be used to set the indicator to no exception condition exists. The last exception status may be interrogated with the EXCEPTION-STATUS function. Associated with this last exception status is information that is accessed by the EXCEPTION-FILE, EXCEPTION-FILE-N, EXCEPTION-LOCATION, EXCEPTION-LOCATION-N, and EXCEPTION-STATEMENT functions.
@@ -35359,9 +35359,9 @@ Basic Digits:
 0030-0039
 
 Adlam:
-1E900-1E943, 1E94B Ahom:
+1E900-1E943, 1E94B
 
-
+Ahom:
 11700-1171A
 
 Anatolian_Hieroglyphs:
@@ -35409,9 +35409,9 @@ Brahmi:
 11003-11037
 
 Buginese:
-1A00-1A16 Buhid:
+1A00-1A16
 
-
+Buhid:
 1740-1751
 
 Canadian_Aboriginal:
@@ -35459,9 +35459,6 @@ Cyrillic:
 0400-0481, 048A-052F, 1C80-1C88, 1D2B, 1D78, A640-A66E, A67F-A69D
 
 Deseret:
-
-
-
 10400-1044F
 
 Devanagari:
@@ -35511,10 +35508,6 @@ Greek:
 03A3-03E1, 03F0-03F5, 03F7-03FF, 1D26-1D2A, 1D5D-1D61, 1D66-1D6A, 1DBF,
 1F00-1F15, 1F18-1F1D, 1F20-1F45, 1F48-1F4D, 1F50-1F57, 1F59, 1F5B, 1F5D,
 1F5F-1F7D, 1F80-1FB4, 1FB6-1FBC, 1FBE, 1FC2-1FC4, 1FC6-1FCC, 1FD0-1FD3,
-
-
-
-
 1FD6-1FDB, 1FE0-1FEC, 1FF2-1FF4, 1FF6-1FFC, 2126, AB65, 10140-10174
 
 Gujarati:
@@ -35563,9 +35556,9 @@ Inscriptional_Parthian:
 10B40-10B55
 
 Javanese:
-A984-A9B2 Kaithi:
+A984-A9B2
 
-
+Kaithi:
 11083-110AF
 
 Kannada:
@@ -35611,9 +35604,9 @@ Limbu:
 1900-191E
 
 Linear_A:
-10600-10736, 10740-10755, 10760-10767 Linear_B:
+10600-10736, 10740-10755, 10760-10767
 
-
+Linear_B:
 10000-1000B, 1000D-10026, 10028-1003A, 1003C-1003D, 1003F-1004D, 10050-1005D,
 10080-100FA
 
@@ -35660,9 +35653,9 @@ Meroitic_Cursive:
 109A0-109B7, 109BE-109BF
 
 Meroitic_Hieroglyphs:
-10980-1099F Miao:
+10980-1099F
 
-
+Miao:
 16F00-16F4A, 16F50, 16F93-16F9F
 
 Modi:
@@ -35709,9 +35702,9 @@ Ol_Chiki:
 1C5A-1C7D
 
 Old_Hungarian:
-10C80-10CB2, 10CC0-10CF2 Old_Italic:
+10C80-10CB2, 10CC0-10CF2
 
-
+Old_Italic:
 10300-1031F, 1032D-1032F
 
 Old_North_Arabian:
@@ -35758,9 +35751,9 @@ Phoenician:
 10900-10915
 
 Psalter_Pahlavi:
-10B80-10B91 Rejang:
+10B80-10B91
 
-
+Rejang:
 A930-A946
 
 Runic:
@@ -35905,9 +35898,9 @@ Brahmi:
 11000-11002, 11038-11046, 11066-1106F, 1107F
 
 Buginese:
-1A17-1A1B Buhid:
+1A17-1A1B
 
-
+Buhid:
 1752-1753
 
 Chakma:
@@ -35954,9 +35947,9 @@ Greek:
 
 Gujarati:
 0A81-0A83, 0ABC, 0ABE-0AC5, 0AC7-0AC9, 0ACB-0ACD, 0AE2-0AE3, 0AE6-0AEF,
-0AFA-0AFF Gunjala_Gondi:
+0AFA-0AFF
 
-
+Gunjala_Gondi:
 11D8A-11D8E, 11D90-11D91, 11D93-11D97, 11DA0-11DA9
 
 Gurmukhi:
@@ -36003,9 +35996,9 @@ Khitan_Small_Script:
 16FE4
 
 Khmer:
-17B4-17D3, 17DD, 17E0-17E9 Khojki:
+17B4-17D3, 17DD, 17E0-17E9
 
-
+Khojki:
 1122C-11237, 1123E
 
 Khudawadi:
@@ -36052,9 +36045,9 @@ Miao:
 16F4F, 16F51-16F87, 16F8F-16F92
 
 Modi:
-11630-11640, 11650-11659 Mongolian:
+11630-11640, 11650-11659
 
-
+Mongolian:
 180B-180D, 1810-1819, 18A9
 
 Mro:
@@ -36102,9 +36095,9 @@ Samaritan:
 0816-0819, 081B-0823, 0825-0827, 0829-082D
 
 Saurashtra:
-A880-A881, A8B4-A8C5, A8D0-A8D9 Sharada:
+A880-A881, A8B4-A8C5, A8D0-A8D9
 
-
+Sharada:
 11180-11182, 111B3-111C0, 111C9-111CC, 111CE-111D9
 
 Siddham:
