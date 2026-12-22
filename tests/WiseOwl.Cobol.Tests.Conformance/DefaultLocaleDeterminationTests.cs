@@ -76,19 +76,24 @@ public sealed class DefaultLocaleDeterminationTests
     private static readonly string UserVariable = WiseOwl.Cobol.Runtime.LocaleState.UserDefaultVariable;
     private static readonly string SystemVariable = WiseOwl.Cobol.Runtime.LocaleState.SystemDefaultVariable;
 
-    /// <summary>Each environment at each edition: §2002:8.2 asks for the same two defaults (docs/CONFORMANCE.md 2002-DOC-B.1-91).</summary>
+    /// <summary>Each environment at each edition: §2002:8.2 asks for the same two defaults (docs/CONFORMANCE.md 2002-DOC-B.1-91), and
+    /// so does COBOL-2014 (§2014:A.1 item 107, 2014-DOC-A.1-107).</summary>
     public static TheoryData<int, string, string?, string?, string?, string> Environments => new()
     {
         // Each default from its own variable, and the two kept apart: swapping the variables swaps the orders.
         { 2002, "user es, system de", "es-ES", "de-DE", null, SpanishFirst },
+        { 2014, "user es, system de", "es-ES", "de-DE", null, SpanishFirst },
         { 2023, "user es, system de", "es-ES", "de-DE", null, SpanishFirst },
         { 2002, "user de, system es", "de-DE", "es-ES", null, SpanishSystem },
+        { 2014, "user de, system es", "de-DE", "es-ES", null, SpanishSystem },
         { 2023, "user de, system es", "de-DE", "es-ES", null, SpanishSystem },
         // The value is trimmed and read in the item-119 notation: C is the root; a POSIX spelling names its locale.
         { 2002, "user C, system POSIX spelling", "C", " es_ES.UTF-8 ", null, SpanishSystem },
+        { 2014, "user C, system POSIX spelling", "C", " es_ES.UTF-8 ", null, SpanishSystem },
         { 2023, "user C, system POSIX spelling", "C", " es_ES.UTF-8 ", null, SpanishSystem },
         // Neither variable set, in an environment with no culture data: both defaults still exist, as the root.
         { 2002, "no variables, invariant globalization", null, null, "1", RootThroughout },
+        { 2014, "no variables, invariant globalization", null, null, "1", RootThroughout },
         { 2023, "no variables, invariant globalization", null, null, "1", RootThroughout },
     };
 
@@ -146,16 +151,18 @@ public sealed class DefaultLocaleDeterminationTests
         """;
 
     /// <summary>§2002:14.5.6 GR1: "At run unit activation, the user default locale becomes the current locale for the run unit for all
-    /// locale categories." A COBOL-2002 program that sets no locale is run with the user and the system default different, and then with the two exchanged.
+    /// locale categories" (§2014:14.6.6 GR1, the same words). A program of either edition that sets no locale is run with the user and the system default different, and then with the two exchanged.
     /// Three categories are read here, LC_CTYPE in the next test, through what the clause says uses the current one: LC_COLLATE through the alphabet that names no locale (GR4),
     /// LC_MONETARY through a LOCALE phrase with no locale-name (GR6) and LC_TIME through LOCALE-DATE with no locale argument (GR8). The last two are
     /// compared with the same operation given each locale by name, so no CLDR format is written here.</summary>
     [Theory]
-    [InlineData("es-ES", "en-US", "COLLATE ES\nTIME ES\nMONETARY ES")]
-    [InlineData("en-US", "es-ES", "COLLATE US\nTIME US\nMONETARY US")]
-    public void ARunUnitOfA2002Program_StartsInTheUserDefaultLocale_ForEveryCategoryRead(string user, string system, string expected)
+    [InlineData(2002, "es-ES", "en-US", "COLLATE ES\nTIME ES\nMONETARY ES")]
+    [InlineData(2002, "en-US", "es-ES", "COLLATE US\nTIME US\nMONETARY US")]
+    [InlineData(2014, "es-ES", "en-US", "COLLATE ES\nTIME ES\nMONETARY ES")]
+    [InlineData(2014, "en-US", "es-ES", "COLLATE US\nTIME US\nMONETARY US")]
+    public void ARunUnit_StartsInTheUserDefaultLocale_ForEveryCategoryRead(int edition, string user, string system, string expected)
     {
-        var (ok, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRun(CategoriesProgram,
+        var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRun(CategoriesProgram,
             new Dictionary<string, string?> { [UserVariable] = user, [SystemVariable] = system });
         Assert.True(ok, detail);
         Assert.Equal(expected, stdout);
@@ -179,13 +186,16 @@ public sealed class DefaultLocaleDeterminationTests
 
     /// <summary>§2002:14.5.6 GR1 for LC_CTYPE: CHARACTER CLASSIFICATION IS LOCALE takes the classification of the current locale
     /// (§2002:12.2.5.3 GR5b), and UPPER-CASE its uppercase letters (§2002:15.78.3 RV2). The uppercase of "i" is "I" in English and the
-    /// dotted capital in Turkish, so the answer shows which of the two defaults the run unit started in.</summary>
+    /// dotted capital in Turkish, so the answer shows which of the two defaults the run unit started in. COBOL-2014 starts the run unit
+    /// in the same locale (§2014:14.6.6 GR1).</summary>
     [Theory]
-    [InlineData("tr-TR", "en-US", "CTYPE TR")]
-    [InlineData("en-US", "tr-TR", "CTYPE US")]
-    public void ARunUnitOfA2002Program_StartsInTheUserDefaultLocale_ForCharacterClassification(string user, string system, string expected)
+    [InlineData(2002, "tr-TR", "en-US", "CTYPE TR")]
+    [InlineData(2002, "en-US", "tr-TR", "CTYPE US")]
+    [InlineData(2014, "tr-TR", "en-US", "CTYPE TR")]
+    [InlineData(2014, "en-US", "tr-TR", "CTYPE US")]
+    public void ARunUnit_StartsInTheUserDefaultLocale_ForCharacterClassification(int edition, string user, string system, string expected)
     {
-        var (ok, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRun(ClassificationProgram,
+        var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRun(ClassificationProgram,
             new Dictionary<string, string?> { [UserVariable] = user, [SystemVariable] = system });
         Assert.True(ok, detail);
         Assert.Equal(expected, stdout);
@@ -223,10 +233,12 @@ public sealed class DefaultLocaleDeterminationTests
         }
         """;
 
-    /// <summary>One determination for both editions: §2002:8.2 on the switch (2002-DOC-B.1-93), and §2002:14.5.10 GR5, "the implementor specifies whether the locale is
+    /// <summary>One determination for every edition that has locales (§2014:14.6.10 GR4 for the reset, §2014:A.1 item 109 for the
+    /// switch): §2002:8.2 on the switch (2002-DOC-B.1-93), and §2002:14.5.10 GR5, "the implementor specifies whether the locale is
     /// reset to the locale in effect when the run unit was activated" (2002-DOC-B.1-135, DOC-A.1-168): a run unit's locale ends with it.</summary>
     [Theory]
     [InlineData(2002)]
+    [InlineData(2014)]
     [InlineData(2023)]
     public void AHostCultureSwitchDuringARunUnit_IsNotUtilized_ButTheNextRunUnitStartsFromIt(int edition)
     {

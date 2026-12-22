@@ -2323,12 +2323,19 @@ join the table the same way, which is the table doing its job: a tenth format is
   (SPECIAL-NAMES) and §2023:12.3.8.2 (REPOSITORY) print ONE separator period after the paragraph's entries — §2023:12.4.6.2 a
   second only around the APPLY COMMIT clause, a sentence of its own — and §2023:5.2.1 binds "the words, phrases, clauses,
   punctuation, and operands in each general format". The three rules keep a PUNCTUATION SUPERSET, `(entry DOT?)*`
-  written on the paragraph rule itself (SPECIAL-NAMES' periods moved up out of `specialNameEntry`), so the periods are
+  (I-O-CONTROL `DOT* (entry DOT*)*`) written on the paragraph rule itself, so the periods are
   the paragraph's own children; `Frontend/Cst/ParagraphPeriods.cs` is the one table of such paragraphs and splits a
   paragraph into its sentences, and `ClosedFormatPass` refuses a period that splits a sentence (COBOL3407, at the
-  period) and a paragraph ending without its period (COBOL3408, at the last entry), at every edition. It replaced a
-  silent "compilers commonly tolerate a period after each" acceptance no dialect register listed.
-   The
+  period) and a paragraph ending without its period (COBOL3408, at the last entry), at every edition. A period that
+  closes no entry stands for a sentence of the format left empty: the I-O-CONTROL formats bracket the clauses inside the
+  bracket that holds the period, so `I-O-CONTROL. .` is a spelling of the 2002 and 2014 formats (§2002:12.3.5.1,
+  §2014:12.4.5.1) and of 1985's (§1985:VII.2.10.2), and 2023's two groups admit one lone period each. The table says how
+  many sentences the edition's format prints (`ParagraphPeriod.SentencesIn`), `ParagraphPeriods.LonePeriods` reads the
+  lone periods, and one beyond the sentences no entry fills is COBOL3407; an APPLY COMMIT clause sharing a sentence
+  with a SAME clause at 2023 lacks its own period (COBOL3408). The 1985 SPECIAL-NAMES format has the same brackets and takes the
+  lone period; the 1985 SOURCE-COMPUTER and OBJECT-COMPUTER formats hold an unbracketed computer-name with it, so there the
+  lone period is the 2002 spelling (construct `configuration-paragraph-lone-period-2002`).
+  The
   SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs (§2023:12.3.5.2, §2023:12.3.6.2) carry the superset for the parse-time reason
   above: their second period goes only when nothing follows the header (§2023:12.3.5.3 SR1, §2023:12.3.6.3
   SR4), which `ParagraphPeriods.Sentences` reads as a paragraph with no sentence; otherwise its absence is

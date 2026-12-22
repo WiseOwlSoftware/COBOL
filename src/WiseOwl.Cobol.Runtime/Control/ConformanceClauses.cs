@@ -25,7 +25,7 @@ public sealed class ConformanceClauses
         string returningElementary, string typeEquivalence, string variableLengthGroups, string variableLengthGeneral,
         string variableLengthMatching, string variableLengthSignature, string nullOperand, string groupMove, string setRules, string arithmeticExpressions,
         string universalInvoke, string interfaceConformance, string interfaceClauses,
-        string interfaceStrongTypeRule, MoveCitations move, string moveClass, string moveStrongType, string moveVariableLength)
+        string interfaceStrongTypeRule, string variableLengthConformance, string methodMatch, MoveCitations move, string moveClass, string moveStrongType, string moveVariableLength)
     {
         Field = field;
         Parameters = parameters;
@@ -51,6 +51,8 @@ public sealed class ConformanceClauses
         InterfaceConformance = interfaceConformance;
         InterfaceClauses = interfaceClauses;
         InterfaceStrongTypeRule = interfaceStrongTypeRule;
+        VariableLengthConformance = variableLengthConformance;
+        MethodMatch = methodMatch;
         Move = move;
         MoveClass = moveClass;
         MoveStrongType = moveStrongType;
@@ -140,6 +142,14 @@ public sealed class ConformanceClauses
     /// (§2023:9.3.8.2.3 GR7; the 2014 transcription prints the conditions as items).</summary>
     public string InterfaceStrongTypeRule { get; }
 
+    /// <summary>The paragraph of the conformance between interfaces that says when two variable-length groups conform (§2023:9.3.8.2.3);
+    /// COBOL-2002 has no such group, so its table cites the edition that introduced the paragraph.</summary>
+    public string VariableLengthConformance { get; }
+
+    /// <summary>The clause whose rules say which method an invocation matches (§2023:9.3.6, "method invocation"), whose rule numbers 2014 and 2023 share;
+    /// COBOL-2002 binds by name (§2002:9.3.5) and asks no match, so its table cites the edition that introduced the rules.</summary>
+    public string MethodMatch { get; }
+
     /// <summary>The citations of the MOVE rules a MOVE of the pair would break (rule 2 d of <see cref="ByContent"/>: "the conformance
     /// rules are the same as for a MOVE statement"), as this edition numbers them (§2023:14.9.25.3).</summary>
     public MoveCitations Move { get; }
@@ -170,7 +180,8 @@ public sealed class ConformanceClauses
         nullOperand: "§2002:8.4.2.10.2", groupMove: "§2002:14.8.24.3 GR2", setRules: ObjectReferenceSet.Rules2002,
         arithmeticExpressions: "§2002:8.8.1", universalInvoke: "§2002:14.8.22.3 GR7c",
         interfaceConformance: "§2002:9.3.7.1.2",
-        interfaceClauses: "ANY LENGTH, BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN and USAGE", interfaceStrongTypeRule: "§2002:9.3.7.1.2 GR7",
+        interfaceClauses: "ANY LENGTH, BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN and USAGE", interfaceStrongTypeRule: "§2002:9.3.7.1.2 GR7", variableLengthConformance: "§2014:9.3.8.1.2",
+        methodMatch: "§2014:9.3.6",
         move: MoveCitations.Iso2002, moveClass: "§2002:14.8.24.2 SR1", moveStrongType: "§2002:14.8.24.2 SR2 / §2002:8.5.3.2",
         moveVariableLength: "§2014:14.9.24.2 SR9");
 
@@ -188,7 +199,8 @@ public sealed class ConformanceClauses
         nullOperand: "§2014:8.4.2.10.2", groupMove: "§2014:14.9.24.3 GR4", setRules: ObjectReferenceSet.Rules2014,
         arithmeticExpressions: "§2014:8.8.1", universalInvoke: "§2014:14.9.22.3 GR7c",
         interfaceConformance: "§2014:9.3.8.1.2",
-        interfaceClauses: "ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE", interfaceStrongTypeRule: "§2014:9.3.8.1.2 GR7",
+        interfaceClauses: "ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE", interfaceStrongTypeRule: "§2014:9.3.8.1.2 GR7", variableLengthConformance: "§2014:9.3.8.1.2",
+        methodMatch: "§2014:9.3.6",
         move: MoveCitations.Iso2014, moveClass: "§2014:14.9.24.2 SR1", moveStrongType: "§2014:14.9.24.2 SR2 / §2014:8.5.3.2",
         moveVariableLength: "§2014:14.9.24.2 SR9");
 
@@ -216,7 +228,8 @@ public sealed class ConformanceClauses
         nullOperand: "§2023:8.4.3.10.3", groupMove: "§2023:14.9.25.4 GR4", setRules: ObjectReferenceSet.Rules2023,
         arithmeticExpressions: "§2023:8.8.1.1", universalInvoke: "§2023:14.9.23.4 GR7c",
         interfaceConformance: "§2023:9.3.8.2.3",
-        interfaceClauses: "ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE", interfaceStrongTypeRule: "§2023:9.3.8.2.3 GR7",
+        interfaceClauses: "ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE", interfaceStrongTypeRule: "§2023:9.3.8.2.3 GR7", variableLengthConformance: "§2023:9.3.8.2.3",
+        methodMatch: "§2023:9.3.6",
         move: MoveCitations.Iso2023, moveClass: "§2023:14.9.25.3 SR1", moveStrongType: "§2023:14.9.25.3 SR2 / §2023:8.5.3.3",
         moveVariableLength: "§2023:14.9.25.3 SR9");
 }

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-14",
+ "rule-digest": "7464febb41d8",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-14; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb174-float-decimal-encoding-nonsupport",
+ "notes": "§2014:A.3 item 14. The encoding-phrase of the decimal floating usages is not provided with them: refused COBOL1564 by pb174-float-decimal-encoding-nonsupport."
+}

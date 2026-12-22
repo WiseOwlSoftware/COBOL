@@ -69,9 +69,9 @@ class OlderAnnex(NamedTuple):
 
 
 #: The older editions' annex registers: 2002's Annex B.1 (implementor-defined, sharing §7's A.1 determinations) and Annex B.3
-#: (processor-dependent, sharing §2's A.3 dispositions); 2014's Annexes A.3 and A.4 (the optional elements, sharing §5's).
+#: (processor-dependent, sharing §2's A.3 dispositions); 2014's Annexes A.1, A.3 and A.4 (the optional elements, sharing §5's).
 OLDER_ANNEXES = (OlderAnnex("10", 2002, "B.1", A1_SECTION), OlderAnnex("11", 2002, "B.3", A3_SECTION),
-                 OlderAnnex("13", 2014, "A.3", A3_SECTION),
+                 OlderAnnex("12", 2014, "A.1", A1_SECTION), OlderAnnex("13", 2014, "A.3", A3_SECTION),
                  OlderAnnex("14", 2014, "A.4", A4_SECTION))
 
 #: A section heading: `## 7. Annex A.1 …` or `### 3.2 Nonstandard extensions …` — its level, its number, nothing after the

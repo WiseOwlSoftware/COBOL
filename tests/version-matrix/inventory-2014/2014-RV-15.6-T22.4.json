@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.4",
+ "rule-digest": "129280e171f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics",
+ "test-ref": "conformance:cases/15.10-ASIN-function/AR-15_10_3-1",
+ "notes": "§2014:15.6 Table 22. Arms: arcsine value - the ASIN(1) and negative ASIN conditions; non-numeric argument refused - probe only (r-asin-x.cob); numeric type - probe only (u-asin.cob)."
+}

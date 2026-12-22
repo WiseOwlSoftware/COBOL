@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.1-p3",
+ "rule-digest": "17d134f1784f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#VariableLengthCompatibility; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#ReturningConformance",
+ "test-ref": "conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-returning-incompatible; conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_boundary; conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_invoke",
+ "notes": "§2014:14.8.2.1 p3. Arms: incompatible returning pair refused COBOL1736 (nested-returning-incompatible; it cites §2014 at 2014 and its record names 2023 only); compatible returning pair delivered (boundary A4, invoke H1)."
+}

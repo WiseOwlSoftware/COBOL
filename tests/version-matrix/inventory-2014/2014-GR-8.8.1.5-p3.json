@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5-p3",
+ "rule-digest": "fdd17c011efe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec",
+ "test-ref": "conformance:cases/8.8.1@2014-Arithmetic-expressions/2014-GR-8_8_1_5-p3; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_signaling_nan_is_data_incompatible; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_quiet_nan_operand_signals_nothing",
+ "notes": "§2014:8.8.1.5 p3. Arms: an infinite float item is EC-SIZE-OVERFLOW at its conversion, also as J - J and J * 0, and the resultant is unchanged: this case; a signaling NaN is EC-DATA-INCOMPATIBLE: pb7742_signaling_nan_is_data_incompatible; a quiet NaN signals nothing in an ordering relation: pb7742_quiet. The conversion of FLOAT-LONG is implementor-defined (§2014:8.8.1.5 p2), determination D-FLOAT-TO-SDIDI."
+}

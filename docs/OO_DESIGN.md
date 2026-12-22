@@ -344,7 +344,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    COBOL-2002 name-bound relation is §2002's by definition, and a caller that names none (the run-time CALL lane, which has no edition)
    cites §2023. A BY REFERENCE INVOKE argument has NO second comparator; a reference-modified argument BY CONTENT takes
    §2023:14.8.2.3.3's MOVE rules like any operand (§2023:9.3.6 4 d)). This item is the INVOKE step of item 7, whose pair mode
-   (override, implements, property, RETURNING) asks `ActivationSignature.SignatureDifference` over the same
+   (override, implements, property, RETURNING) asks `ActivationSignature.InterfaceDifference` or `SignatureDifference` (item 7) over the same
    descriptions. What the one relation settles by
    construction: a reference-modified argument is §2023:8.4.3.3.4 GR6's PICTURE-less elementary item
    (`OfReferenceModification`), so BY REFERENCE it matches an alphanumeric group formal of no more bytes and never an
@@ -393,15 +393,19 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    method, `CallArgumentViolation` for a program or function: rule 1's length or rule 2's identity, §2023:14.8.2.3.3's SET /
    COMPUTE / MOVE regime, §2023:14.8.2.2), `ReturningConformance` (`ReturningViolation` for a method, `CallReturningViolation`
    for a program or function, §2023:14.8.3), `ActivationSignature` (`SignatureDifference`, the symmetric identity of §2023:9.3.8.2.3 rules 2, 3, 6 and 7, which §2023:11.7.3 SR9, §2023:9.3.11, §2023:8.4.3.9.3 SR7 and §2023:13.7.3
-   SR2 import; null when the two are the same description), and the identities and statement validities more than one of
+   SR2 import; null when the two are the same description; and `InterfaceDifference`, which the override, IMPLEMENTS and interface
+   checks ask: that identity, but for two variable-length groups the last sentence of §2023:9.3.8.2.3, that they are compatible and every variable-length
+   data item corresponds to one, `GroupCompatibility.UnpairedTable`. The sentence asks no length, so two such groups whose last fixed run differs in
+   length conform, and a dynamic-capacity table opposite a fixed or OCCURS DEPENDING table, or beyond the other group's end, does not), and the identities and statement validities more than one of
    them reads (`MoveViolation`, `MaySet`, the clause and object-reference identities, the §2023:8.5.1.12 walk) are the
    internal `ActivationClauses`, one copy each. `ParameterConformance.CheckArgument`
    is the ONE bind-time entry: CALL Format 2, a function reference and INVOKE build the argument's description
    (`OfCallArgument` / `OfPlace` / `OfValue`, the §2023:14.9.4.4 GR8 reduction written once) and the formal's, and ask
    `CallArgumentViolation` (program, function) or `MatchViolation` then `ParameterViolation`
    (method — the match first, §2023:14.9.23.4 GR7b); the returning arm asks the returning relations. Pair mode —
-   `MethodConformanceMismatches` (override, implements, interface), the property accessor check,
-   `PrototypeSignatures` (§2023:13.7.3 SR2) and the variable-length MOVE element test — asks `SignatureDifference` through
+   `MethodConformanceMismatches` (override, implements, interface) asks `InterfaceDifference` through
+   `OoConformance.InterfaceConformanceDifference`; the property accessor check,
+   `PrototypeSignatures` (§2023:13.7.3 SR2) and the variable-length MOVE element test ask `SignatureDifference` through
    ONE entry, `OoConformance.SignatureDifference(DataItem, DataItem, …)`, which describes both items with
    `ActivationDescriptions.Of` (an item with no description is the same as nothing). There is NO
    `DataItem` comparator: `OoConformance.DescriptionMismatch`, `ContentMismatch`, `ContentValueMismatch`, the literal
@@ -784,8 +788,9 @@ INVOKE lanes use — so the universal lane matches the typed lane shape by shape
 group FORMAL the relations admitted in another shape is converted by the callee (`UniversalGroupCarrier`): §2023:14.8.2.2
 rule 1's PREFIX (the formal sees the argument's leading positions; its write-back is spliced over them and the tail
 survives), §2023:8.5.1.12's fixed / variable-length pair (through the pair's two shapes, `VarGroupConversion.FromImage` / `ToImage` /
-`OverlayImage` / `OverlaidImage`, both directions, and the RETURNING delivery) and two variable-length groups of different shapes (`VarGroupConversion.Reshape` rebuilds the argument's
-carrier in the formal's shape segment by segment of the walk's correspondence, `VarGroupConversion.Overlay` stores the
+`OverlayImage` / `OverlaidImage`, both directions, and the RETURNING delivery) and two variable-length groups of different shapes (`VarGroupConversion.ArgumentView` rebuilds the argument's
+carrier in the formal's shape segment by segment of the walk's correspondence and keeps the whole of the argument's last fixed run, because
+an override of the method bound may describe a longer group than that method does; `VarGroupConversion.Overlay` stores the
 formal's back over the argument's storage, keeping what the formal does not reach — the typed INVOKE lane uses the same
 pair, `OoEmitter.VarGroupShapes`). A REFERENCE-MODIFIED argument is the §2023:8.4.3.3.4 GR6 unique data item — no PICTURE, so it matches
 only a group formal of its class. The relation's match is the typed comparator's identity over every elementary picture,

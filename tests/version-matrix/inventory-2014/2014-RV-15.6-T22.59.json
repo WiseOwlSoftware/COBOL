@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.59",
+ "rule-digest": "8b15869e6109",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Ord",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_52; conformance:cases/12.3.6-OBJECT-COMPUTER/alphabet_national; conformance:cases/15.57@2002-ORD-FUNCTION/g2ord01; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_57-p2-2",
+ "notes": "§2014:15.6 Table 22 row 59. Native order instead of the program collating sequence changes 1 2. Arms: value and alphanumeric argument under the program collating sequence: T22_52; national argument: alphabet_national; alphabetic argument and integer type: probe only."
+}

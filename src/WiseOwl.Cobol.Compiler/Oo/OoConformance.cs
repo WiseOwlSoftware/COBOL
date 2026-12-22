@@ -474,7 +474,8 @@ public static class OoConformance
     /// and another there. An item with no description (a group with no crossing form, a PICTURE-less item) is the same
     /// description as nothing (<see cref="ActivationDescriptions.NoDescriptionReason"/>). Asked by every "same description"
     /// asker — <see cref="MethodConformanceMismatches"/> (override, IMPLEMENTS, interface to interface) asks it through
-    /// <see cref="InterfaceConformanceDifference"/>, which adds §2023:9.3.8.2.3's alphanumeric-group equivalence —
+    /// <see cref="InterfaceConformanceDifference"/>, which adds §2023:9.3.8.2.3's alphanumeric-group equivalence and its
+    /// variable-length groups' rule —
     /// <see cref="ValidatePropertyAccessorPairs"/> (§2023:8.4.3.9.3 SR7), the prototype signature comparison
     /// (<see cref="PrototypeSignatures.Same"/>: §2023:13.7.3 SR2, §2023:10.6.2 SR2 / SR3, the SET pointer pairs and the signature
     /// classes of restricted prototype pointers) and the identity conversion of a variable-length MOVE's corresponding
@@ -494,7 +495,7 @@ public static class OoConformance
     }
 
     /// <summary>The pair-mode relation as the conformance between two interfaces asks it (ISO §2023:9.3.8.2.3 rules 2, 3,
-    /// 6 and 7, §2002:9.3.7.1.2): <see cref="ActivationSignature.SignatureDifference"/> over the descriptions
+    /// 6 and 7 and its closing paragraphs, §2002:9.3.7.1.2): <see cref="ActivationSignature.InterfaceDifference"/> over the descriptions
     /// <see cref="ActivationDescriptions.OfInterfaceConformance"/> builds, which carry the clause's closing equivalence — "An
     /// alphanumeric group item that is not strongly typed is, for the purpose of conformance checking, considered to be
     /// equivalent to an elementary alphanumeric data item of the same length". Asked by
@@ -507,7 +508,7 @@ public static class OoConformance
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
         if (ActivationDescriptions.OfInterfaceConformance(second, edition) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
-        return ActivationSignature.SignatureDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole);
+        return ActivationSignature.InterfaceDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole);
     }
 
     // ══ ACTIVE-CLASS — CONFORMANCE THAT DEPENDS ON HOW THE METHOD IS INVOKED ═══════════════════════

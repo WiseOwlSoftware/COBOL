@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-FMT-XI.2.4.2",
  "rule-digest": "71532d375b6b",
- "test-ref": "conformance:cases/12.4.6-I-O-CONTROL/pb829-io-control-unrecognized-clause; conformance:cases/12.4.6-I-O-CONTROL/pb2727-io-control-period-per-clause; conformance:cases/12.4.6-I-O-CONTROL/pb2727-io-control-period-missing; conformance:cases/12.4.6.4-SAME/pb1087-same-one-file; conformance:cases/12.4.6.4-SAME/l1c28_same_sort_merge_area",
+ "test-ref": "conformance:cases/12.4.6-I-O-CONTROL/pb829-io-control-unrecognized-clause; conformance:cases/12.4.6-I-O-CONTROL/pb2727-io-control-period-per-clause; conformance:cases/12.4.6-I-O-CONTROL/pb2727-io-control-period-missing; conformance:cases/12.4.6.4-SAME/pb1087-same-one-file; conformance:cases/12.4.6.4-SAME/l1c28_same_sort_merge_area; conformance:cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/pb7770_io_control_lone_period_85",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

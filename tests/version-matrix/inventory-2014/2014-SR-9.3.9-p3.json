@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-9.3.9-p3",
+ "rule-digest": "3575310e4507",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance",
+ "test-ref": "conformance:cases/9.3.8.1@2014-Conformance-for-object-orientation/2014-GR-9_3_8_1_2-2; conformance:cases/9.3.8.1@2014-Conformance-for-object-orientation/2014-GR-9_3_8_1_2-5; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb972-raising-override-widens; conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/g2mid01-override-same-name-superclass",
+ "notes": "§2014:9.3.9 p3. Not checking an override against the inherited method would accept the three refusal cases. Arms: parameter mismatch: 2014-GR-9_3_8_1_2-2; returning mismatch: 2014-GR-9_3_8_1_2-5; widened RAISING: pb972; conforming override accepted: g2mid01."
+}
