@@ -1,1 +1,1 @@
-{"refuse-at": ["2002"], "expect": "COBOL1655"}
+{"refuse-at": ["2002"], "expect": "COBOL2740: 'R2' RENAMES: data-name-2 'R1' refers to an entry described with level-number 66"}
