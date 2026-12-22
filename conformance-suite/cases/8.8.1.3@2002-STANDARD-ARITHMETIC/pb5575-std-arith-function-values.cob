@@ -32,10 +32,11 @@
 *> 32 digits; EXP (2) is FUNCTION E ** 2, which is E * E,
 *> 7.3890560989306502272304274605746; EXP10 (2) is 10 ** 2, which is
 *> 10 * 10 (§2002:8.8.1.3.6 GR2b), 100 (a fractional argument is not
-*> used: 10 ** .5 is the implementor's, GR2e); FACTORIAL (40) is 40 * 39 * ... * 1
-*> with each product cut to 32 digits, 8.1591528324789773434561126959604E+47
-*> (the exact 40! is 8.15915283247897734345611269596115894272E+47), so
-*> divided by 10 ** 18 and less 815915283247897734345611269596 it is .04.
+*> used: 10 ** .5 is the implementor's, GR2e); FACTORIAL (40) is 40 * 39 * ... * 1,
+*> multiplied from left to right (§2002:8.8.1.1 GR3) with each product cut to 32
+*> digits, 8.1591528324789773434561126959594E+47 (1 * 2 * ... * 40 ends ...604E+47;
+*> the exact 40! is 8.15915283247897734345611269596115894272E+47), so
+*> divided by 10 ** 18 and less 815915283247897734345611269595 it is .94.
 *> An integer argument written over 1 / K * K (145732 + 1 / K * K, which
 *> this arithmetic makes 145732.99999999999999999999999999) is refused
 *> at compile time since kb/Work PB5886, a quotient over an item being
@@ -98,7 +99,7 @@ PROCEDURE DIVISION.
     DISPLAY "EXP " D
     COMPUTE D4 = FUNCTION EXP10 (2)
     DISPLAY "EXP10 " D4
-    COMPUTE F = (FUNCTION FACTORIAL (40) / 10 ** 18 - 815915283247897734345611269596) * 100
+    COMPUTE F = (FUNCTION FACTORIAL (40) / 10 ** 18 - 815915283247897734345611269595) * 100
     DISPLAY "FACTORIAL " FX
     COMPUTE I = FUNCTION INTEGER-PART (1 / K * K)
     MOVE I TO IE

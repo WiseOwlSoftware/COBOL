@@ -13,8 +13,9 @@ using Core = CobolParserCore;
 /// GROUP'S TIER of the table, before its class table exists (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b,
 /// remainder slice 5", which records the tier decided). A parameterized class or interface definition and every expansion a
 /// REPOSITORY specifier asks for are class and interface definitions of the GROUP: their names share the group's one namespace of
-/// object-class-names and interface-names (§2023:8.4.6.4, §2023:8.3.2.2), and an expansion's name is its identity in the group
-/// (§2023:9.3.12). The expansion runs before <see cref="ObjectClassNames"/> is built, because it makes the definitions that table is
+/// object-class-names and interface-names (§2023:8.4.6.4, §2023:8.3.2.2), and an expansion's EXTERNALIZED name is its identity
+/// (§2023:9.3.12): the word its specifier declares belongs to that specifier's REPOSITORY paragraph, so the group holds the expansion under
+/// a name of its own (<see cref="GroupNameOf"/>). The expansion runs before <see cref="ObjectClassNames"/> is built, because it makes the definitions that table is
 /// built from, so its names are a table of their own here, made by <see cref="OoExpansion.Expand"/>, handed to
 /// <see cref="OoClassTable"/> in the expansion's result, and asked thereafter only whether a word names a parameterized definition
 /// (§2023:12.3.8.4 GR1) or one some expansion re-binds.
@@ -33,15 +34,20 @@ internal sealed class ExpansionNames
     /// <summary>The group's written parameterized definitions, by their name.</summary>
     private readonly Dictionary<CobolName, OoExpansion.Skeleton> _skeletons = [];
 
-    /// <summary>The parameterized definitions another group published that an EXPANDS phrase named, by the target word.</summary>
+    /// <summary>The parameterized definitions another group published that an EXPANDS phrase named, by their externalized name, and the
+    /// words the phrases' paragraphs give them.</summary>
     private readonly Dictionary<CobolName, OoExpansion.Skeleton> _importedSkeletons = [];
+    private readonly HashSet<CobolName> _importedWords = [];
+
+    /// <summary>The externalized name of each written definition that is not parameterized, by its name.</summary>
+    private readonly Dictionary<CobolName, string> _writtenIdentities = [];
 
     /// <summary>Every name an actual parameter may resolve to as a class (the written plain classes and every class expansion
     /// name) and as an interface.</summary>
     private readonly HashSet<CobolName> _classes = [];
     private readonly HashSet<CobolName> _interfaces = [];
 
-    /// <summary>The distinct expansions, by name (§2023:9.3.12 identity).</summary>
+    /// <summary>The distinct expansions, by externalized name (§2023:9.3.12 identity).</summary>
     private readonly Dictionary<CobolName, OoExpansion.Expansion> _expansions = [];
 
     /// <summary>The parameterized definitions some expansion re-binds.</summary>
@@ -67,7 +73,7 @@ internal sealed class ExpansionNames
     /// parameterized definition: a written one (<see cref="SpecifiedSkeleton"/>), or one an EXPANDS phrase read from the repository through
     /// this specifier.</summary>
     internal bool SpecifiesParameterized(string word, string? externalized) =>
-        SpecifiedSkeleton(word, externalized) is not null || (_importedSkeletons.Count != 0 && _importedSkeletons.ContainsKey(NameKeys.Key(word)));
+        SpecifiedSkeleton(word, externalized) is not null || (_importedSkeletons.Count != 0 && _importedSkeletons.ContainsKey(NameKeys.Key(externalized ?? word)));
 
     /// <summary>The written parameterized definitions, in the order declared.</summary>
     internal IEnumerable<OoExpansion.Skeleton> WrittenSkeletons => _skeletons.Values;
@@ -75,19 +81,35 @@ internal sealed class ExpansionNames
     /// <summary>Whether the group writes any parameterized definition.</summary>
     internal bool HasWrittenSkeletons => _skeletons.Count != 0;
 
-    /// <summary>The published parameterized definition an EXPANDS phrase already read for the target it writes,
-    /// <paramref name="word"/>, or null.</summary>
-    internal OoExpansion.Skeleton? ImportedSkeleton(ParserRuleContext word) => _importedSkeletons.GetValueOrDefault(NameKeys.Key(word.GetText()));
+    /// <summary>The published parameterized definition of the externalized name <paramref name="identity"/> that an EXPANDS phrase already
+    /// read, which <paramref name="word"/>, the target of another, names too; or null.</summary>
+    internal OoExpansion.Skeleton? ImportedSkeleton(ParserRuleContext word, string identity)
+    {
+        var known = _importedSkeletons.GetValueOrDefault(NameKeys.Key(identity));
+        if (known is not null) _importedWords.Add(NameKeys.Key(word.GetText()));
+        return known;
+    }
 
-    /// <summary>Record the published parameterized definition read for the EXPANDS target <paramref name="word"/>.</summary>
-    internal void DeclareImportedSkeleton(ParserRuleContext word, OoExpansion.Skeleton skeleton) =>
-        _importedSkeletons[NameKeys.Key(word.GetText())] = skeleton;
+    /// <summary>Record the published parameterized definition read for the EXPANDS target <paramref name="word"/>, under its externalized
+    /// name.</summary>
+    internal void DeclareImportedSkeleton(ParserRuleContext word, OoExpansion.Skeleton skeleton)
+    {
+        _importedSkeletons[NameKeys.Key(skeleton.Source!.Identity)] = skeleton;
+        _importedWords.Add(NameKeys.Key(word.GetText()));
+    }
 
     /// <summary>Whether <paramref name="word"/> names a parameterized definition, written in the group or read from the
     /// repository: one that "may be specified only in the REPOSITORY paragraph" (§2023:12.3.8.4 GR1).</summary>
     internal bool IsParameterized(string word) =>
-        (_skeletons.Count != 0 || _importedSkeletons.Count != 0)
-        && (_skeletons.ContainsKey(NameKeys.Key(word)) || _importedSkeletons.ContainsKey(NameKeys.Key(word)));
+        (_skeletons.Count != 0 || _importedWords.Count != 0)
+        && (_skeletons.ContainsKey(NameKeys.Key(word)) || _importedWords.Contains(NameKeys.Key(word)));
+
+    /// <summary>Record that the written definition <paramref name="word"/>, which is not parameterized, is externalized as
+    /// <paramref name="identity"/>.</summary>
+    internal void DeclareWrittenIdentity(string word, string identity) => _writtenIdentities.TryAdd(NameKeys.Key(word), identity);
+
+    /// <summary>The externalized name of the written definition <paramref name="word"/> that is not parameterized, or null.</summary>
+    internal string? WrittenIdentity(string word) => _writtenIdentities.GetValueOrDefault(NameKeys.Key(word));
 
     /// <summary>Declare <paramref name="word"/> as a class (or, <paramref name="isInterface"/>, an interface) an actual parameter
     /// may name: a written plain definition, or an expansion's name.</summary>
@@ -97,15 +119,26 @@ internal sealed class ExpansionNames
     /// actual parameter may name.</summary>
     internal bool DeclaresDefinition(string word, bool isInterface) => (isInterface ? _interfaces : _classes).Contains(NameKeys.Key(word));
 
-    /// <summary>Declare <paramref name="expansion"/> under its name, or answer the expansion that name already declares (one name
-    /// is one class instance, §2023:9.3.12).</summary>
+    /// <summary>Declare <paramref name="expansion"/> under its externalized name, or answer the expansion that name already declares (one
+    /// externalized name is one class instance, §2023:9.3.12).</summary>
     internal OoExpansion.Expansion? DeclareExpansion(OoExpansion.Expansion expansion) =>
-        _expansions.TryAdd(NameKeys.Key(expansion.Name), expansion) ? null : _expansions[NameKeys.Key(expansion.Name)];
+        _expansions.TryAdd(NameKeys.Key(expansion.Identity), expansion) ? null : _expansions[NameKeys.Key(expansion.Identity)];
 
-    /// <summary>Whether two expansions' actual parameters are the same names, in order (§2023:9.3.12: expansions "with the same
-    /// actual parameters are the same class instance").</summary>
-    internal static bool SameActuals(IReadOnlyList<string> actuals, IReadOnlyList<string> others) =>
-        actuals.Count == others.Count && actuals.Select(NameKeys.Key).SequenceEqual(others.Select(NameKeys.Key));
+    /// <summary>⛔ THE NAME THE CLASS TABLE HOLDS <paramref name="expansion"/> UNDER: its word when that is its externalized name too and no
+    /// written definition of the group has the word for another externalized name; else a key made of the externalized name, which no
+    /// word spells (<see cref="OoClassTable.ImportedKey"/>). So a specifier that writes only a word finds the class of that externalized name,
+    /// and never an expansion another source element gave the word to.</summary>
+    internal string GroupNameOf(OoExpansion.Expansion expansion) =>
+        Runtime.ExternalizedNames.Same(expansion.Name, expansion.Identity)
+            && (WrittenIdentity(expansion.Name) is not { } written || Runtime.ExternalizedNames.Same(written, expansion.Identity)) ? expansion.Name
+        : expansion.Of.IsInterface ? OoClassTable.ImportedInterfaceKey(expansion.Identity)
+        : OoClassTable.ImportedKey(expansion.Identity);
+
+    /// <summary>Whether an expansion the class table holds under a key of its externalized name has <paramref name="word"/> for that name:
+    /// its emitted type has the word's name (<c>OoClassTableBuilder</c>), so a written definition of the word takes another.</summary>
+    internal bool ExpansionTakesTypeNameOf(string word) =>
+        _expansions.Count != 0 && _expansions.TryGetValue(NameKeys.Key(word), out var expansion)
+        && !Runtime.ExternalizedNames.Same(GroupNameOf(expansion), word);
 
     /// <summary>Record that some expansion re-binds the parameterized definition <paramref name="word"/>.</summary>
     internal void MarkExpanded(string word) => _expanded.Add(NameKeys.Key(word));

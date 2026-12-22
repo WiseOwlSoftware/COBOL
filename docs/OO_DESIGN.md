@@ -972,13 +972,17 @@ in a DECLARATION slot (data-, condition-, paragraph-, section-, method-, file-, 
 would be renamed silently, so it is COBOL2239; one written in a data REFERENCE fails downstream as an
 undefined name once substituted.
 
-**Determinations.** (1) IDENTITY is the expansion NAME (§2023:9.3.12 / §2023:9.3.13 "same externalized name … same actual
-parameters … are the same class instance"): specifiers repeating one (name, definition, actuals) triple in any
-number of source elements create ONE class; a name reused with a different definition or different actuals is
-COBOL2240. (2) The skeleton's `AS literal-1` externalizes the SKELETON and is not carried into an expansion —
+**Determinations.** (1) IDENTITY is the expansion's EXTERNALIZED name (§2023:9.3.12 / §2023:9.3.13 "same externalized name … same
+actual parameters … are the same class instance"): the literal of its specifier's AS phrase, else the word the specifier
+declares (§2023:12.3.8.4 GR2). The word belongs to one REPOSITORY paragraph (§2023:8.4.6.4): two paragraphs may give one word to two
+expansions, and two words, of one paragraph or of two, may name one. Specifiers repeating one (externalized name, definition,
+actuals) triple in any number of source elements create ONE class, the definition and the actuals compared by their externalized
+names as well; an externalized name reused with a different definition or different actuals is COBOL2240. The class table holds an
+expansion under its word when that is its externalized name, else under a key of the externalized name (`ExpansionNames.GroupNameOf`),
+and its emitted type is named by the externalized name, so two groups that give it different words name one type. (2) The skeleton's `AS literal-1` externalizes the SKELETON and is not carried into an expansion —
 §2023:9.3.12 forbids two expansions with different actuals to share an externalized name, so carrying it would make
 every program with two expansions non-conforming by construction; an expansion's externalized name is its
-specifier's object-class-name-1 (GR5: "a class object-class-name-1 is created"). (3) Only the header and end
+specifier's own (determination 1). (3) Only the header and end
 marker are renamed: a METHOD-ID spelled like its class is legal (method-names and class-names are different
 categories of user-defined word), so the definition's own name is not a
 formal and is not substituted in the body; a body reference to it names the skeleton, which §2023:12.3.8.4 GR1 confines
