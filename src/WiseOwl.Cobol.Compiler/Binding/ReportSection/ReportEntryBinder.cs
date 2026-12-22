@@ -115,7 +115,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             var counters = VaryingCountersOf(ge, st);
             if (ReportRepetitionOf(ge, entries, i, subtreeEnd, model, st) is { } occurs)
             {
-                var frame = new ReportRepetitionFrame(occurs);
+                var frame = new ReportRepetitionFrame(ge, occurs);
                 st.Repetitions.Add(frame);
                 if (counters.Count > 0) st.Varying.Add((ge, counters, frame));
                 for (int rep = 0; rep < occurs.Max; rep++)
@@ -589,6 +589,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     Columns = RepeatedPlacements(columns, anchorKey, st),
                     PrintItem = item,
                     Entry = ge,
+                    Repetitions = st.RepetitionsHere(),
                     Sources = srcs,
                     GroupIndicate = groupIndicate,
                     RepetitionOrdinal = st.Placements.GetValueOrDefault(anchorKey),
@@ -852,25 +853,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 return null;
             }
         }
-        // SR26 — "The value of integer-3 shall be sufficient to prevent the overlapping of any line (in the case
-        // of vertical repetition) or column (in the case of horizontal repetition) of any two consecutive
-        // repetitions of the associated report item." The rule names BOTH axes, so it is measured on the axis
-        // this entry repeats on: horizontally the repeated item's printed width, vertically the number of lines
-        // one occurrence occupies.
-        if (step is { } sv)
-        {
-            int span = 0;
-            string unit = axis == ReportRepetitionAxis.Vertical ? "lines" : "columns";
-            if (axis == ReportRepetitionAxis.Vertical)
-                span = ReportEntryLineSpan(entries, self, subtreeEnd);
-            else
-                for (int k = self; k < subtreeEnd; k++)
-                    if (ReportEntryPictureWidth(entries[k], model) is { } w) span += w;
-            if (span > 0 && sv < span)
-                Edition.Error(DiagnosticCatalog.ReportOccursFormat3Rule, $"{where}: STEP {sv} is not sufficient to prevent the "
-                    + $"overlapping of two consecutive repetitions — the repeated report item occupies {span} "
-                    + unit + " (ISO §2023:13.18.38.3 SR26)");
-        }
+        // SR26, whether integer-3 keeps two consecutive repetitions apart, is asked of the lines and printable items the
+        // repetitions define, once they are placed (ReportLayoutScreens).
 
         // ⛔ data-name-1 IS A QUALIFIED-DATA-NAME, SCREENED. ISO §2023:13.18.38.3 SR2 (all formats):
         // "Data-name-1 and data-name-2 shall not be subscripted." The grammar's shared dataReference admits a
@@ -908,58 +892,6 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             const string y2002 = "§2002:13.16.36.2 SR9", y2014 = "§2014:13.18.38.2 SR10", from2023 = "§2023:13.18.38.3 SR10";
             return Edition.Edition.Cite(y2002, from2023, y2002, y2014);
         }
-    }
-
-    /// <summary>The display width of one report group entry's PICTURE, or null when it has none (a group entry).
-    /// The §2023:13.18.38.3 SR26 overlap test measures the repeated item against integer-3.</summary>
-    private int? ReportEntryPictureWidth(Core.ReportGroupEntryContext ge, ReportModel model)
-    {
-        foreach (var clause in ge.reportGroupBody().reportGroupClause())
-            if (clause.pictureClause()?.PIC_STRING() is { } pic)
-                // The SAME character-position count the print columns use (§2023:13.18.14.4 GR9), through the ONE rule.
-                return PictureAnalyzer.Analyze(
-                    _d.Symbols.Constants.UnitHasConstants ? _d.IntegerOperands.ExpandPicConstants(pic.Symbol, "", diagnose: false) : pic.GetText(),
-                    Usage.Display, Edition,
-                    $"RD '{model.DisplayName}' repeating entry", null, currencies: _d.State.Configuration.CurrencySigns,
-                    decimalPointIsComma: _d.State.Configuration.DecimalPointIsComma) is { } p ? DataItem.DisplayTextWidthOf(p) : null;
-        return null;
-    }
-
-    /// <summary>The number of report LINES one occurrence of a vertically repeating entry occupies — the span
-    /// ISO §2023:13.18.38.3 SR26 measures ("sufficient to prevent the overlapping of any line (in the case of
-    /// vertical repetition) … of any two consecutive repetitions"). All-relative lines span
-    /// 1 + Σ integer-2 over every line but the first; all-absolute lines span max − min + 1. A MIXED entry
-    /// returns 0 (not measurable at bind): §2023:13.18.35.3 SR6e already confines that shape to lines under
-    /// different PRESENT WHEN clauses, whose overlap the standard leaves to GR3's EC-REPORT-LINE-OVERLAP.</summary>
-    private int ReportEntryLineSpan(Core.ReportGroupEntryContext[] entries, int self, int subtreeEnd)
-    {
-        int relativeSpan = 1, absoluteLow = int.MaxValue, absoluteHigh = int.MinValue, lines = 0;
-        bool anyRelative = false, anyAbsolute = false;
-        for (int k = self; k < subtreeEnd; k++)
-            foreach (var clause in entries[k].reportGroupBody().reportGroupClause())
-            {
-                if (clause.reportLineClause() is not { } lc) continue;
-                foreach (var op in lc.reportLineOperand())
-                {
-                    if (op.integerOperand() is not { } lit) continue;
-                    int v = _d.IntegerOperands.IntegerOperandValue(lit, "a report group description entry") ?? IntegerOperandConstants.RecoveredIntegerOperand;
-                    if (op.reportRelativeSign() is not null)
-                    {
-                        anyRelative = true;
-                        if (lines > 0) relativeSpan += v;
-                    }
-                    else
-                    {
-                        anyAbsolute = true;
-                        absoluteLow = Math.Min(absoluteLow, v);
-                        absoluteHigh = Math.Max(absoluteHigh, v);
-                    }
-                    lines++;
-                }
-            }
-        if (anyRelative && anyAbsolute) return 0;
-        if (anyAbsolute) return absoluteHigh - absoluteLow + 1;
-        return anyRelative ? relativeSpan : 0;
     }
 
     /// <summary>
@@ -1045,18 +977,18 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         bool anchored = st.Repetitions.Exists(
             r => r.Spec.Axis == ReportRepetitionAxis.Vertical && r.Spec.Step is not null);
         if (!relative)
-            return new ReportLineModel(ReportLineKindModel.Absolute, value + shift) { NextPage = nextPage };
+            return new ReportLineModel(ReportLineKindModel.Absolute, value + shift) { NextPage = nextPage, Repetitions = st.RepetitionsHere() };
         if (!anchored)
         {
             st.VerticalCursor += value;      // GR4c: "incremented by integer-2 for each subsequent LINE clause"
-            return new ReportLineModel(ReportLineKindModel.Relative, value) { NextPage = nextPage };
+            return new ReportLineModel(ReportLineKindModel.Relative, value) { NextPage = nextPage, Repetitions = st.RepetitionsHere() };
         }
         var key = (anchorKey, operand, st.Undisplaced(ReportRepetitionAxis.Vertical));
         if (!st.LineAnchors.TryGetValue(key, out int anchor)) st.LineAnchors[key] = anchor = st.LineAnchors.Count + 1;
         if (shift == 0)
         {
             st.AnchorOffset[anchor] = st.VerticalCursor += value;
-            return new ReportLineModel(ReportLineKindModel.Relative, value) { Anchor = anchor, NextPage = nextPage };
+            return new ReportLineModel(ReportLineKindModel.Relative, value) { Anchor = anchor, NextPage = nextPage, Repetitions = st.RepetitionsHere() };
         }
         // The GR4c contribution is this line's expected offset minus the cursor, so Σ over the group is exactly
         // "the expected position of the last line of the report group" however the repetitions interleave.
@@ -1068,6 +1000,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             Anchor = anchor,
             RelativeBase = value,
             TrialInterval = interval,
+            Repetitions = st.RepetitionsHere(),
         };
     }
 
