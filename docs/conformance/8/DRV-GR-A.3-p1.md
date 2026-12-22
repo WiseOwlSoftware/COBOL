@@ -1,0 +1,3 @@
+---
+cells: ["DRV-GR-A.3-p1", "informative", "describes the standard's term processor: \"hardware and associated software used to translate\"", "The row's one sentence states what the standard means by the word processor: the hardware and associated software used to translate a compilation group or to execute a run unit (§2023:A.3 p1). It asks nothing of a program or of an implementation, so no behaviour can make it false. The independent refuter of the row upheld that it states no obligation a program can observe.", "claude: 2026-12-22", "tests/version-matrix/derivation-refutations/inventory-2023-lane-g.jsonl"]
+---

@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.3.1-p1",
  "rule-digest": "8f919ca4e317",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1; conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_5-1; conformance:cases/A.1-Implementor-defined-language-element-list/l1_margin_r_program_text_area",
+ "editions": "85,2002,2014,2023",
+ "notes": "Refers to Figure 1; the margins and areas it draws are required by rows SR-6.3.1-p2 to p8 (§2023:6.3.1).",
  "restricts": "no",
  "identified-as": "other"
 }
