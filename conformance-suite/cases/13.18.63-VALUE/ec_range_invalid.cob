@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: ec_range_invalid
 *> rules: [SR-13.18.63.3-26, GR-14.7.8-1, GR-14.7.8-2, GR-14.9.13.4-2,
-*>    GR-14.9.13.4-4, RV-15.33.3-1, GR-14.9.13.1-p1]
+*>    GR-14.9.13.4-4, RV-15.33.3-1, GR-14.9.13.1-p1,
+*>    GR-14.6.13.1.6-T13.111, GR-14.7.8-p1, GR-14.7.8-p2]
 *> accept: {from: 2023}
 *> requires: [A.4.9]
 *> source-format: free

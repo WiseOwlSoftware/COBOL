@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5643_sum_size_error_raise_time
-      *> rules: [GR-13.18.54.4-3]
+      *> rules: [GR-13.18.54.4-3, GR-14.6.13.1.6-T13.126]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
