@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb7952_slice_of_a_native_item_every_activation
 *> rules: [FMT-14.9.4.2, 2002-FMT-14.8.4.1, GR-8.4.3.3.4-2, GR-8.4.3.3.4-3,
-*>    GR-8.4.3.3.4-6]
+*>    GR-8.4.3.3.4-6, 2002-GR-8.4.2.3.3-2, 2002-GR-8.4.2.3.3-3, 2002-GR-8.4.2.3.3-6,
+*>    2014-GR-8.4.2.3.3-2, 2014-GR-8.4.2.3.3-3, 2014-GR-8.4.2.3.3-6]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

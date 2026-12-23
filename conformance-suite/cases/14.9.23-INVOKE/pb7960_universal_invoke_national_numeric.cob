@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7960_universal_invoke_national_numeric
-*> rules: [GR-14.9.23.4-8]
+*> rules: [GR-14.9.23.4-8, 2002-GR-14.8.22.3-8]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

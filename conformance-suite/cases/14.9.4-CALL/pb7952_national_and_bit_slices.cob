@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7952_national_and_bit_slices
-*> rules: [FMT-14.9.4.2, 2002-FMT-14.8.4.1, GR-8.4.3.3.4-3, GR-8.4.3.3.4-6]
+*> rules: [FMT-14.9.4.2, 2002-FMT-14.8.4.1, GR-8.4.3.3.4-3, GR-8.4.3.3.4-6,
+*>    2002-GR-8.4.2.3.3-3, 2002-GR-8.4.2.3.3-6, 2014-GR-8.4.2.3.3-3, 2014-GR-8.4.2.3.3-6]
 *> accept: {from: 2002}
 *> portable: unverified
 *> source-format: free
