@@ -255,12 +255,12 @@ internal sealed partial class IntrinsicRenderer
         IntrinsicFunction.Exp => new NumericRecipe
         {
             StandardExpression = static (r, ic) => K.DecPow(r.Num.StandardIntermediate ? K.DecToSidi(K.DecE(), r.Mode) : K.DecE(), r.DecArg(ic, 0), r.Mode, r.Num.StandardIntermediate),
-            Binary64 = new(IntrinsicBody.Exp, Binary64Intake.ExactLead),
+            Binary64 = new(IntrinsicBody.Exp, Binary64Intake.WideLead, IntrinsicBody.ExpWide),
         },
         IntrinsicFunction.Exp10 => new NumericRecipe
         {
             StandardExpression = static (r, ic) => K.DecPow(K.DecFrom(Int(10), 0), r.DecArg(ic, 0), r.Mode, r.Num.StandardIntermediate),
-            Binary64 = new(IntrinsicBody.Exp10, Binary64Intake.ExactLead),
+            Binary64 = new(IntrinsicBody.Exp10, Binary64Intake.WideLead, IntrinsicBody.Exp10Wide),
         },
 
         // ── Characters measured, tested and searched ──────────────────────────────────────────────────────────

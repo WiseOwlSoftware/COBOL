@@ -32,7 +32,7 @@ public sealed class CobolWordsDirectiveTests
         // replay — and, after this stage has read the unit boundary with the group's own synonyms, the
         // ONE judge of §2023:7.3.10.3 SR1's placement from the row's directivePlacement data.
         var lines = DirectiveLines.Read(text);
-        var (sites, stackOps) = DirectiveSiteProcessor.Process(lines, bag, "t.cob");
+        var (sites, stackOps) = DirectiveSiteProcessor.Process(lines, EditionInfo.Of(2023), bag, "t.cob");
         var (map, firstUnitLine) = CobolWordsDirectiveProcessor.Process(lines, bag, "t.cob", stackOps: stackOps);
         DirectiveSiteProcessor.JudgeFirstUnitPlacement(sites, firstUnitLine, bag, "t.cob");
         return (map, bag);
