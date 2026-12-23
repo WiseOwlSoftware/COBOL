@@ -1360,9 +1360,7 @@ public static class DiagnosticCatalog
         + "USING phrase \"[ BY REFERENCE ] { identifier-2 } …\" and \"BY CONTENT { identifier-2 } …\" and nothing else "
         + "(ISO §2023:14.9.4.2 Format 1); BY VALUE, the OMITTED phrase and the expression operands (arithmetic-expression-1, "
         + "boolean-expression-1, literal-2) are the program-prototype format's (Format 2, which a CALL selects by writing "
-        + "NESTED or a program-prototype-name; Format 3 in COBOL-2002 and COBOL-2014). Under --permissive the vendor "
-        + "spellings of a CALL naming no prototype — BY VALUE, a literal or expression argument, and OMITTED passed BY "
-        + "REFERENCE — are a warning and bind with their program-prototype meaning (the conformance statement, D-CALLV).",
+        + "NESTED or a program-prototype-name; Format 3 in COBOL-2002 and COBOL-2014).",
         "ISO §2023:14.9.4.2 Formats 1 and 2",
         No1985Rule: "Every spelling this descriptor refuses (BY VALUE, a literal or expression argument, OMITTED) is a 2002 construct gated at --std 85 (call-by-value-2002, call-literal-expression-argument-2002, omitted-arguments-2002); the 1985 CALL statement prints one USING list of identifier-2 BY REFERENCE or BY CONTENT (§1985:X.5.2.2), and each operand must be a data item (§1985:X.5.2.3 SR3).");
 
@@ -2969,10 +2967,10 @@ public static class DiagnosticCatalog
         "COBOL1638", "intrinsic-argument-not-a-value", DiagnosticSeverity.Error,
         "An intrinsic-function argument position holds a reserved phrase word (LEADING, TRAILING, LAST, "
         + "FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) or a literal form the position does not admit. "
-        + "The phrase words belong to the few functions whose §15.x.2 general format names them (FIND-STRING, "
+        + "The phrase words belong to the few functions whose own general format prints them (FIND-STRING, "
         + "SUBSTITUTE, CONVERT, TRIM, MODULE-NAME); every other function's format admits only its arguments — "
         + "§2023:15.3's argument types are identifiers, literals, and expressions, never a bare reserved word.",
-        "ISO §2023:15.3 / §2023:4.2.2 ¶3 (the per-function §15.x.2 general format decides)",
+        "ISO §2023:8.4.3.2.3 SR8 / §2023:15.3 / §2023:4.2.2 ¶3 (the function's own general format in clause 15 decides)",
         Rule1985: "§1985:IV.4.3.8.3.3 SR1");
     // kb/Work R30. Found while probing R22's name-collision control: MOVE NO-SUCH-NAME TO X and DISPLAY
     // NO-SUCH-NAME compiled with zero diagnostics, exit 0, and threw NotImplementedCobolFeatureException at
@@ -11288,6 +11286,19 @@ public static class DiagnosticCatalog
         "A conditional phrase (AT END, ON SIZE ERROR, ELSE, WHEN and the others of §2023:14.5.1 Table 12) follows a separator period. The "
         + "period ended the statement, and every statement around it (§2023:14.5.3.3), and a phrase begins no statement. Remove the period.",
         "ISO §2023:14.5.3.3; §2023:14.5.2", Rule1985: "§1985:IV.4.4.4");
+
+    /// <summary>COBOL9700 — a report group description entry whose VALUE clause is written in a format other than the report-section one.
+    /// The grammar admits every VALUE format through one rule: the THROUGH phrase left the printable item without a value, so it printed
+    /// spaces, and the IN, FALSE, VALID and INVALID phrases were read and ignored.</summary>
+    public static readonly DiagnosticDescriptor ReportValueFormat = new(
+        "COBOL9700", "report-value-format", DiagnosticSeverity.Error,
+        "The VALUE clause of a report group description entry is written in a format of another entry. The report-section format is "
+        + "{ VALUE IS | VALUES ARE } { literal-1 } …, one literal or a list of them. The THROUGH phrase, IN alphabet-name, WHEN SET TO FALSE, "
+        + "VALID and INVALID belong to the condition-name and content-validation formats, which \"shall not be specified in the report "
+        + "section\" (§2023:13.18.63.3 SR30), and FROM (subscript) to the table format, which the general format of the entry does not name "
+        + "(§2023:13.15.2). To give each repetition of an entry its own value, write one literal for each.",
+        "ISO §2023:13.18.63.3 SR30 / §2023:13.18.63.2 Format 4 / §2023:13.15.2",
+        Rule1985: "§1985:XIII.3.22.2");
 
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>

@@ -136,6 +136,7 @@ internal static class ParseErrorDiagnoses
         new("0c", false, GoToShape),
         new("0d", false, FigurativeSpelling),
         new("0d'", false, ExpressionPair),
+        new("0d+", true, UnclosedList),
         new("0d''", false, ConditionAsAnArgument),
         new("0d'''", false, FunctionAsAReceiver),
         new("0e", false, SearchShape),
@@ -413,6 +414,24 @@ internal static class ParseErrorDiagnoses
     {
         if (ExpressionSymbolPairs.InvalidPairMessage(fault.Stream, fault.Token, EditionOf(fault.Recognizer)) is { } pairMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL1719, HintRank.Structural, [pairMsg]));
+    }
+
+    // ⛔ 0d+. THE LEFT PARENTHESIS OF A LIST WITH NO RIGHT ONE (`FUNCTION REVERSE(X TO S`, `X(1 TO S`): §2023:8.3.5 SR4 admits parentheses
+    // "only in balanced pairs". A grouping parenthesis is not asked here: the expression in it goes on with an operator or ends with its
+    // right parenthesis, and 0i lists both. The parse fails at the first token the list cannot hold, which may be the next statement's verb, so the message
+    // names the left parenthesis. The fault is the missing right one only where that is what the parse could take next (an operand
+    // missing after an operator is another fault) and no right parenthesis of the sentence closes the left one.
+    private static void UnclosedList(Fault fault, List<DiagnosticHint> hints)
+    {
+        if (fault.Expected is not { } expected
+            || ExpressionSymbolPairs.OpenParenthesisAround(fault.Stream, fault.Token) is not { Type: CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN } open
+            || !expected.Contains(open.Type == CobolLexer.FNARG_LPAREN ? CobolLexer.FNARG_RPAREN : CobolLexer.REF_RPAREN)
+            || ExpressionSymbolPairs.IsClosedLater(fault.Stream, fault.Token))
+            return;
+        string after = TokenSpan.PreviousDefault(fault.Stream, open.TokenIndex) is { } before ? $" after '{Truncate(WrittenSource.Of(before), 40)}'" : "";
+        hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural,
+            [$"The left parenthesis{after} has no right parenthesis: expected ')'. Parentheses \"may appear only in balanced pairs of left and right parentheses\" ("
+                + CiteRuleAt(fault.Recognizer, "§1985:IV.4.2.1 SR4", "§2023:8.3.5 SR4", "§2002:8.3.2 SR4", "§2014:8.3.2 SR4") + ")"]));
     }
 
     // ⛔ 0d''. A CONDITION WRITTEN AS A FUNCTION'S ARGUMENT (`FUNCTION MAX (A = B)`): a relational or logical operator inside

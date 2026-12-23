@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL1639: 'LETTERS' is declared as a class-name in the SPECIAL-NAMES paragraph, not as a data item"}

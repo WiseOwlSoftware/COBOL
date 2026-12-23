@@ -133,7 +133,7 @@ sit inside another conditional statement.
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **D-CALLV** (determination): the --permissive vendor spellings of a Format 1 CALL's USING phrase
+- **D-CALLV** (determination): the USING phrase of a CALL that names no program prototype takes no vendor spelling, under --permissive either
 - **DRV-1985-GR-X.2.3.3-3** (signed derivation): unpopulatable-antecedent
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -266,9 +266,12 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+31 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.4-CALL/pb131_gr5_transitivity`
+- `conformance-suite/cases/14.9.4-CALL/pb8220-call-exception-then-overflow`
+- `conformance-suite/cases/14.9.4-CALL/pb8220-call-overflow-then-exception`
+- `conformance-suite/cases/14.9.4-CALL/pb8220-call-overflow-then-not-exception`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-FMT-X_5_2_2`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-1`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-13`
@@ -294,5 +297,6 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f21_07`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7033_call_forms_85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7773-call-using-operand-due-85`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb8220_call_overflow_or_exception`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/w85_1985-FMT-X_5_2_2`
 <!-- /generated:proven-by -->

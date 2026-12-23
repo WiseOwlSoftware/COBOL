@@ -1,0 +1,70 @@
+*>--- conformance-case
+*> id: pb8220_prototype_call_leaves_overflow_to_string
+*> rules: [2002-FMT-14.8.4.1, 2014-FMT-14.9.4.1, FMT-14.9.4.2]
+*> accept: {from: 2002}
+*> source-format: free
+*> portable: unverified
+*>---
+*> kb/Work PB8220. The other side of the same rule: "Any phrase encountered is the next phrase of the most-recently preceding
+*> unterminated statement with which that phrase may be syntactically associated" (§2002:14.4.2.2, §2014:14.5.2.2,
+*> §2023:14.5.3.3). A CALL that names a program prototype cannot take ON OVERFLOW, so the phrase after it is the STRING
+*> statement's, whose two phrases may be written in either order. The three characters of X do not fit in S: STRING takes ON
+*> OVERFLOW and the CALL is not executed. One character fits: STRING takes NOT ON OVERFLOW and the CALL runs. Were the phrase the
+*> CALL's, the first STRING would print nothing.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P8220KS IS PROTOTYPE.
+DATA DIVISION.
+LINKAGE SECTION.
+01 L-X PIC X(3).
+PROCEDURE DIVISION USING L-X.
+END PROGRAM P8220KS.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P8220K.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    PROGRAM P8220KS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 X PIC X(3) VALUE "ABC".
+01 S PIC X(2).
+PROCEDURE DIVISION.
+MAIN-P.
+    STRING X DELIMITED BY SIZE INTO S
+        NOT ON OVERFLOW CALL P8220KS USING X
+        ON OVERFLOW DISPLAY "STRING OVERFLOW 1"
+    END-STRING
+    STRING "A" DELIMITED BY SIZE INTO S
+        NOT ON OVERFLOW CALL P8220KS USING X
+        ON OVERFLOW DISPLAY "STRING OVERFLOW 1"
+    END-STRING
+    STRING X DELIMITED BY SIZE INTO S
+        NOT ON OVERFLOW CALL "P8220KN" AS NESTED USING X
+        ON OVERFLOW DISPLAY "STRING OVERFLOW 2"
+    END-STRING
+    STRING "A" DELIMITED BY SIZE INTO S
+        NOT ON OVERFLOW CALL "P8220KN" AS NESTED USING X
+        ON OVERFLOW DISPLAY "STRING OVERFLOW 2"
+    END-STRING
+    STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P8220KN.
+DATA DIVISION.
+LINKAGE SECTION.
+01 L-X PIC X(3).
+PROCEDURE DIVISION USING L-X.
+P1.
+    DISPLAY "NESTED " L-X
+    GOBACK.
+END PROGRAM P8220KN.
+END PROGRAM P8220K.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P8220KS.
+DATA DIVISION.
+LINKAGE SECTION.
+01 L-X PIC X(3).
+PROCEDURE DIVISION USING L-X.
+P1.
+    DISPLAY "SUB " L-X
+    GOBACK.
+END PROGRAM P8220KS.
