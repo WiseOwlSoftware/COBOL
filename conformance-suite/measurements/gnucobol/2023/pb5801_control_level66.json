@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.16-CONTROL", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.16.4 GR5a", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.16-CONTROL"}}}
+{"verdict": "FAIL", "bucket": "output: 13.18.16-CONTROL", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.16.4 GR5a", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.16-CONTROL"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.16-CONTROL"}}}

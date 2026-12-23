@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.13-EVALUATE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.13.4 GR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.13-EVALUATE"}}}
+{"verdict": "FAIL", "bucket": "output: 14.9.13-EVALUATE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.13.4 GR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.13-EVALUATE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.13-EVALUATE"}}}
