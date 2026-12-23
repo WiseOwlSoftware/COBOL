@@ -395,9 +395,10 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         var members = new List<BoundStatement>();
         foreach (var dref in fr.dataReference())
         {
-            if (PtrResolvePointer(dref, "a FREE operand (ISO §2023:14.9.15.3 SR1 — data-pointers only)", receiving: true) is not { } p)
+            if (host.ImplicitStatement(() => PtrResolvePointer(dref, "a FREE operand (ISO §2023:14.9.15.3 SR1 — data-pointers only)",
+                    receiving: true) is { } p ? new BoundFree([p]) : null) is not { } free)
                 return BoundRejected.Reported(ctx.Edition);
-            members.Add(new BoundFree([p]));
+            members.Add(free);
         }
         return BoundImplicitSeries.Of(members);
     }

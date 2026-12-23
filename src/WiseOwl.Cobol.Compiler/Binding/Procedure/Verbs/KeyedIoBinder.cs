@@ -307,12 +307,15 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             // it previously compiled and the statement's TWO status channels answered oppositely.
             if (ctx.Validation.ScreenSortMergeFile(file, "DELETE FILE") is not null)
                 continue;   // the screen REPORTED; a loud runtime stage on top would re-answer it
-            var (on, notOn) = PhraseBlocks.Bind(df.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
-            steps.Add(new BoundKeyedDeleteFile(file, on, notOn)
+            steps.Add(host.ImplicitStatement(() =>
             {
-                Retry = fileLock.BindVerbRetry(df.retryPhrase()),   // §2023:14.7.9 / §2023:14.9.10.4 GR15 — the '62' re-attempt
-                Override = overridden,                              // §2023:14.9.10.4 GR18 — suppress the attribute match
-            });
+                var (on, notOn) = PhraseBlocks.Bind(df.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
+                return new BoundKeyedDeleteFile(file, on, notOn)
+                {
+                    Retry = fileLock.BindVerbRetry(df.retryPhrase()),   // §2023:14.7.9 / §2023:14.9.10.4 GR15 — the '62' re-attempt
+                    Override = overridden,                              // §2023:14.9.10.4 GR18 — suppress the attribute match
+                };
+            })!);
         }
         return steps.Count == 1 ? steps[0] : new BoundSequence(steps);
     }
