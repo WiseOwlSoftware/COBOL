@@ -257,13 +257,14 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
     }
 
     /// <summary>The empty value of the field <paramref name="f"/> where its default is none: a fixed table has its number of empty
-    /// occurrences, a dynamic-capacity table none, a group that has such a field its empty record, and a national or a boolean item no
-    /// character (its image is formed from the string itself). Null where the default serves: a number is zero, and a null character
+    /// occurrences, a dynamic-capacity table none, a group that has such a field its empty record, a national or a boolean item no
+    /// character (its image is formed from the string itself), and the characters a redefined item is held as are none (its views read them). Null where the default serves: a number is zero, and a null character
     /// item adds nothing to an image.</summary>
     private EmitExpr? EmptyOf(StructScope scope, PhysicalModel.Physical f, Subscripts occurrence)
     {
         var b = scope.B;
-        if (f.Source is not { Class: not { Tier: RedefinesTier.StringCanonical } } child) return null;
+        if (f.Source is not { } child) return null;
+        if (child.Class is { Tier: RedefinesTier.StringCanonical }) return scope.S("");
         if (child.IsDynamicTable)
             return b.Call(RuntimeRefs.CobolDynTable_1.WithoutOccurrences.On(StructScope.ElementTypeOf(f)), fields.InitOf(f, occurrence));
         if (child.Occurs is { } n)
