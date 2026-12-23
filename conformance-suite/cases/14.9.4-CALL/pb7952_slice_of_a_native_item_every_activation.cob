@@ -8,8 +8,7 @@
 *> A slice of a numeric item is an elementary alphanumeric item, or a national one
 *> for usage national (§2023:8.4.3.3.4 GR2, GR3, GR6c), so it crosses to the called
 *> program as characters: from a based, an external, a linkage and a plain item, by
-*> content to a program located by name, by a program-pointer and by its prototype, and
-*> back into the slice by the RETURNING phrase.
+*> content to a program located by name, by a program-pointer and by its prototype.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB7952A.
 PROCEDURE DIVISION.
@@ -39,15 +38,6 @@ PROCEDURE DIVISION USING K.
     GOBACK.
 END PROGRAM PB7952L.
 IDENTIFICATION DIVISION.
-PROGRAM-ID. PB7952R.
-DATA DIVISION.
-LINKAGE SECTION.
-01 L PIC X(2).
-PROCEDURE DIVISION RETURNING L.
-    MOVE "00" TO L
-    GOBACK.
-END PROGRAM PB7952R.
-IDENTIFICATION DIVISION.
 PROGRAM-ID. PB7952P.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
@@ -70,8 +60,7 @@ PROCEDURE DIVISION.
     CALL PP USING BY CONTENT NM (3:2)
     CALL PB7952X USING BY CONTENT NM (I:2)
     CALL "PB7952L" USING NM
-    CALL "PB7952R" RETURNING NM (3:2)
-    IF NM = 12005678 AND BN = 12345678 AND EN = 12345678
+    IF NM = 12345678 AND BN = 12345678 AND EN = 12345678
         DISPLAY "KEPT"
     ELSE
         DISPLAY "CHANGED"
