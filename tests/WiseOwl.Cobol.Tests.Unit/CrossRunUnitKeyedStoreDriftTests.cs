@@ -39,12 +39,19 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         return all;
     }
 
+    /// <summary>A record one run unit holds is '51' to the other's READ WITH LOCK, REWRITE and DELETE; IGNORING LOCK still reads it, and the
+    /// connector that holds the lock reads it again (§2014:9.1.15 p4, §2023:9.1.16: "A locked record may be re-accessed by the same file
+    /// connector that holds the lock"). What the second run unit changes survives the first one's CLOSE.</summary>
     [Theory]
-    [InlineData(FileOrg.Relative, RegionHostKind.OfThisProcess)]
-    [InlineData(FileOrg.Indexed, RegionHostKind.OfThisProcess)]
-    [InlineData(FileOrg.Relative, RegionHostKind.LockFiles)]
-    [InlineData(FileOrg.Indexed, RegionHostKind.LockFiles)]
-    public void AnotherRunUnitsRecordLock_Answers51_AndItsUpdatesSurviveTheFirstClose(FileOrg org, RegionHostKind regionHost)
+    [InlineData(FileOrg.Relative, RegionHostKind.OfThisProcess, 2014)]
+    [InlineData(FileOrg.Indexed, RegionHostKind.OfThisProcess, 2014)]
+    [InlineData(FileOrg.Relative, RegionHostKind.LockFiles, 2014)]
+    [InlineData(FileOrg.Indexed, RegionHostKind.LockFiles, 2014)]
+    [InlineData(FileOrg.Relative, RegionHostKind.OfThisProcess, 2023)]
+    [InlineData(FileOrg.Indexed, RegionHostKind.OfThisProcess, 2023)]
+    [InlineData(FileOrg.Relative, RegionHostKind.LockFiles, 2023)]
+    [InlineData(FileOrg.Indexed, RegionHostKind.LockFiles, 2023)]
+    public void AnotherRunUnitsRecordLock_Answers51_AndItsUpdatesSurviveTheFirstClose(FileOrg org, RegionHostKind regionHost, int edition)
     {
         using var forced = RegionHostSeam.Use(regionHost);
         string host = Tmp($"lock-{org}");
@@ -53,8 +60,8 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
             Seed(host, org, ["AAAA", "BBBB"]);
             var a = new FileRegistry();
             var b = new FileRegistry();
-            Register(a, "A", host, org);
-            Register(b, "B", host, org);
+            Register(a, "A", host, org, edition: edition);
+            Register(b, "B", host, org, edition: edition);
             a.OpenStatic("A", FileOpenMode.IO);
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("00", a.Status("A"));
@@ -65,6 +72,11 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
             // §2023:9.1.16 / §2023:9.1.13.8 GR1 — the record A holds is not accessible to B, in another run unit.
             Assert.Equal("51", Read(b, "B", org, 1, out _, phrase: FileRecordLock.WithLock));
             Assert.Equal("51", Rewrite(b, "B", org, 1, "ZZZZ"));
+            Assert.Equal("51", Delete(b, "B", org, 1));
+            // §2014:9.1.15 p4 — the connector that holds the lock re-accesses the record, and holds it still.
+            Assert.Equal("00", Read(a, "A", org, 1, out string again, phrase: FileRecordLock.WithLock));
+            Assert.Equal(Rec(1, "AAAA"), again);
+            Assert.Equal("51", Read(b, "B", org, 1, out _, phrase: FileRecordLock.WithLock));
             // §2023:14.9.30.4 GR12 — IGNORING LOCK makes it available "even if it is locked".
             Assert.Equal("00", Read(b, "B", org, 1, out string ignored, phrase: FileRecordLock.None, ignoringLock: true));
             Assert.Equal(Rec(1, "AAAA"), ignored);
