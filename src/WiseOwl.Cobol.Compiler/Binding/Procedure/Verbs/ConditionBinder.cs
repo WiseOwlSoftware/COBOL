@@ -257,7 +257,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                     y2002: "(ISO §2002:8.8.4.1.5; its format is condition-name-1)",
                     y2014: "(ISO §2014:8.8.4.1.5; its format is condition-name-1)");
         else if (dref is { } dd && ctx.Refs.Probe(dd) is { } probe)
-            what = $"data item '{probe.Item.CobolName ?? text}'"
+            what = $"data item '{probe.Item.WrittenName ?? probe.Item.CobolName ?? text}'"
                 + (probe.OperandCategory is null ? ""
                     : $" of category {(probe.Item.OperandPic is { } pic ? ItemCategory.CategoryName(pic) : ItemCategory.CategoryName(probe.OperandCategory.Value))}");
         else if (dref is { } undefined && !host.SendingId.NamesTemporary(undefined))   // a function without the word FUNCTION is a function reference

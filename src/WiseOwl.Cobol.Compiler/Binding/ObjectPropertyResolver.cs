@@ -318,7 +318,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         // data description of temp-1 is the same as the data description of the item specified in the RETURNING phrase
         // of the get property method", GR2 gives temp-2 the USING parameter's, and §2023:8.4.3.9.3 SR5/SR6 admit the property
         // "wherever a data item with that description would be valid" as a sending / receiving item.
-        var temp = data.Temps.ForProperty(model, name);
+        var temp = data.Temps.ForProperty(model, name, $"{name} OF {objWritten}");
         data.Procedure.PropertyOps.Add(new OoPendingPropertyOp(
             temp, receiver.Form, receiver.Receiver, receiver.Interface?.ClrName ?? receiver.Class!.ClrName,
             get, set, name, objWritten, prelude, receiver.Interface));

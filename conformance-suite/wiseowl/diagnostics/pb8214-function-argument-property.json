@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2470: FUNCTION P8214F argument 1 ('A-PROP OF O') does not conform to formal parameter 'P'"}
