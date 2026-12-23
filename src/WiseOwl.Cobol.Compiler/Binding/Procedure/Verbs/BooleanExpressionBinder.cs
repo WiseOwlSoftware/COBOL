@@ -142,7 +142,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
 
     /// <summary>The ONE binding of a boolean operand that is a SOLE identifier — a data reference to a
     /// category-boolean item, a boolean constant-name, or an identifier that references a temporary item of category boolean (a
-    /// function-identifier in either spelling, an inline method invocation) —
+    /// function-identifier in either spelling, an inline method invocation) — or the figurative ZERO in parentheses,
     /// through the parentheses that enclose the whole of it ("a boolean expression enclosed in parentheses" is a
     /// boolean expression, ISO §2023:8.8.2; <see cref="SoleOperand.Unparenthesized"/>), or null when the expression is
     /// neither (a literal, a figurative and an operator-bearing expression are the caller's). Its two callers are
@@ -151,10 +151,11 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// expression and must be classified and bound exactly as the same words are inside a boolean expression
     /// (the reroute reads a sole boolean function, a
     /// parenthesised boolean item and a boolean constant-name as well as an unparenthesized data reference, so none of
-    /// them is refused with COBOL1511 on legal source). <see cref="IsSoleBooleanOperand"/> is the diagnostic-free routing predicate over the same three
-    /// arms.</summary>
+    /// them is refused with COBOL1511 on legal source). <see cref="IsSoleBooleanOperand"/> is the diagnostic-free routing predicate over the
+    /// identifier arms; <c>(ZERO)</c> is boolean only where its context is (<see cref="SoleOperand.IsFigurativeZero"/>).</summary>
     internal BoundBoolExpr? BindSoleBooleanOperand(Core.ArithmeticExpressionContext? whole)
     {
+        if (SoleOperand.IsFigurativeZero(whole)) return new BoundBoolAll("0");   // boolean zeros by context (§2023:8.3.3.6.4 GR4)
         if (SoleOperand.Unparenthesized(whole) is not { } expr) return null;
         if (SoleOperand.DataRef(expr) is { } dref && !(host.Expr.LiteralAliasOf(dref) is null && host.SendingId.NamesTemporary(dref)))
         {
