@@ -665,6 +665,8 @@ WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.get -> int
 WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.init -> void
 WiseOwl.Cobol.Runtime.GroupAtom.Packed.get -> bool
 WiseOwl.Cobol.Runtime.CobolVarGroup.WithOccurrences(int occurrences) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+WiseOwl.Cobol.Runtime.CobolArg.Occurrences.get -> int
+WiseOwl.Cobol.Runtime.CobolArg.Occurrences.init -> void
 WiseOwl.Cobol.Runtime.GroupAtom.National.get -> bool
 WiseOwl.Cobol.Runtime.GroupAtom.National.init -> void
 WiseOwl.Cobol.Runtime.GroupAtom.Occurs.get -> int

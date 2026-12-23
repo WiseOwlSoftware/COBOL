@@ -162,15 +162,25 @@ internal sealed partial class PlaceTree
     {
         if (VariableLengthCompatibility.GroupAtoms(group.Item) is not { } shape) return null;
         if (VariableLengthCompatibility.IsVariableLength(group.Item))
-            return group.Item.CurrentExtentImageCapable ? (Counted(VarGroupImage(group, variableContext)), shape) : null;
+            return group.Item.CurrentExtentImageCapable ? (Counted(group, shape, VarGroupImage(group, variableContext)), shape) : null;
         return group.ImageCapable
-            ? (Counted(_b.New(RuntimeRefs.CobolVarGroup.New, SendingGroupImage(group, transfer: false, fixedContext), _b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.VarComponent]), null))), shape)
+            ? (FixedGroupCarrier(group, shape, SendingGroupImage(group, transfer: false, fixedContext)), shape)
             : null;
-
-        // the image of a DEPENDING table whose occurrences share bytes does not tell how many are in use
-        EmitExpr Counted(EmitExpr carrier) => group is OdoGroupPlace odo && Array.Exists(shape, static a => a is { Packed: true, Kind: GroupAtomKind.OdoTable })
-            ? _b.Call(RuntimeRefs.CobolVarGroup.WithOccurrences, carrier, CurrentCount(odo)) : carrier;
     }
+
+    /// <summary>The carrier of a FIXED-length group in its own shape: its record image <paramref name="image"/> at the current extent, no component, and the occurrences in use
+    /// where the image does not tell them (<see cref="OccurrencesInUse"/>).</summary>
+    public EmitExpr FixedGroupCarrier(Place group, GroupAtom[] shape, EmitExpr image) =>
+        Counted(group, shape, _b.New(RuntimeRefs.CobolVarGroup.New, image, _b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.VarComponent]), null)));
+
+    private EmitExpr Counted(Place group, GroupAtom[] shape, EmitExpr carrier) =>
+        OccurrencesInUse(group, shape) is { } count ? _b.Call(RuntimeRefs.CobolVarGroup.WithOccurrences, carrier, count) : carrier;
+
+    /// <summary>The value of the DEPENDING operand of a group whose table packs its occurrences into shared bytes, because the length of the group's image does not tell how many
+    /// are in use (§2023:14.6.9.1, §2023:8.5.1.12.3); null for every other group. A statement's operand states it on its carrier, a CALL's BY CONTENT argument on
+    /// <c>CobolArg.Occurrences</c>.</summary>
+    public EmitExpr? OccurrencesInUse(Place group, GroupAtom[] shape) =>
+        group is OdoGroupPlace odo && Array.Exists(shape, static a => a is { Packed: true, Kind: GroupAtomKind.OdoTable }) ? CurrentCount(odo) : null;
 
     /// <summary>A §2023:8.5.1.12 carrier of shape <paramref name="from"/> seen in shape <paramref name="to"/>: the carrier itself when it is one of the other shape as it stands, else
     /// <c>VarGroupConversion.Reshape</c> over the two shapes' atom tables.</summary>
