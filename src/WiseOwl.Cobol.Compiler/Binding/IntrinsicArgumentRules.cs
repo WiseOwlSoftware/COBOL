@@ -177,7 +177,8 @@ internal enum ArgPredicateKind
 {
     /// <summary>"shall be at least N character positions in length" (§2023:15.57.3 AR1 / §2023:15.97.3 AR1 / §2023:15.78.3 AR1's
     /// second half). Decided only where the operand's width is STATIC (a literal, a fixed item, a literal-length
-    /// reference modification); a runtime-width operand fails open.</summary>
+    /// reference modification); an operand whose width only the run knows is asked there, by the one run-time length test
+    /// (<c>IntrinsicArguments.LengthViolation</c>).</summary>
     MinWidth,
     /// <summary>"shall be [exactly] N character position(s) in length" (§2023:15.70.3 AR1's "one character position",
     /// §2023:15.96.3 AR2's "a single character"). Same static-width discipline as <see cref="MinWidth"/>.</summary>
@@ -239,6 +240,11 @@ internal readonly record struct ArgPredicate(ArgPredicateKind Kind, string Claus
 
     /// <summary>Does the rule of <paramref name="editionYear"/> (85, 2002, 2014, 2023) state this predicate?</summary>
     public bool AppliesAt(int editionYear) => editionYear >= Since;
+
+    /// <summary>A message's words where they follow whether the edition states this predicate: <paramref name="stated"/> from
+    /// <see cref="Since"/> on, <paramref name="otherwise"/> before it.</summary>
+    public string Words(EditionInfo edition, string stated, string otherwise) => edition.Cite(
+        Since <= 85 ? stated : otherwise, stated, Since <= 2002 ? stated : otherwise, Since <= 2014 ? stated : otherwise);
 }
 
 /// <summary>A §15.x.3 rule about the argument list AS A WHOLE, which no per-position code can express.</summary>
@@ -302,6 +308,17 @@ internal sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRul
     /// name position included: §2023:15.85's Table 21 row numbers STANDARD-COMPARE's ordering-name argument-3), or null past
     /// the declared positions with no variadic tail. The parse-tree walks ask this.</summary>
     public ArgRule? WrittenAt(int written) => written < Positions.Length ? Positions[written] : Tail;
+
+    /// <summary>The number the general format gives OPERAND <paramref name="operand"/> (0-based, as <see cref="At"/> counts), which a
+    /// message names it by. A name position counts, written or not: STANDARD-COMPARE's format is "argument-1 argument-2
+    /// [ ordering-name-1 ] [ argument-4 ]" (§2023:15.85.2), so its third operand is argument-4 always. An operand of the repeated tail
+    /// is numbered on from the declared positions, by its place in the list.</summary>
+    public int NumberOf(int operand)
+    {
+        for (int written = 0; written < Positions.Length; written++)
+            if (!IntrinsicArgumentRules.IsName(Positions[written].Class) && operand-- == 0) return written + 1;
+        return Positions.Length + operand + 1;
+    }
 
     /// <summary>The number of DECLARED operand positions — the declared positions that are no name.</summary>
     public int OperandCount
@@ -1269,10 +1286,23 @@ internal static partial class IntrinsicArgumentRules
         bool alphabeticStandsAsAlphanumeric = edition.AlphabeticIsAlphanumeric && ok.Contains(CobolClass.Alphanumeric);
         if (candidates.Any(c => ok.Contains(c) || (alphabeticStandsAsAlphanumeric && c == CobolClass.Alphabetic))) return null;
 
-        string wanted = ok.Length == 1
-            ? Name(ok[0])
-            : string.Join(", ", ok[..^1].Select(Name)) + " or " + Name(ok[^1]);
-        return $"is of class {Describe(candidates)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
+        string wanted = Wanted(ok, edition);
+        string byClass = $"is of class {Describe(candidates)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
+        foreach (var p in rule.Predicates)
+            if (p.Kind == ArgPredicateKind.CharacterCategory)
+                return p.Words(edition, stated: $"is of class {Describe(candidates)}, and shall be of category {wanted}", otherwise: byClass);
+        return byClass;
+    }
+
+    /// <summary>What a position requires, in the words of its rule: the §2023:8.5.2.1 Table 2 classes of its admissible set, without
+    /// the ones the edition does not have. A numeric-edited member is not named: it is a CATEGORY of class alphanumeric or national,
+    /// so a class-worded rule admits it by naming its class, and a category-worded one (the position's
+    /// <see cref="ArgPredicateKind.CharacterCategory"/> predicate, which the caller reads for the word "category") refuses it.</summary>
+    private static string Wanted(CobolClass[] admissible, EditionInfo edition)
+    {
+        string[] names = [.. admissible.Select(TableTwoClass).Distinct()
+            .Where(c => c != CobolClass.National || edition.HasClassNational).Select(Name)];
+        return names.Length == 1 ? names[0] : string.Join(", ", names[..^1]) + " or " + names[^1];
     }
 
     /// <summary>Why this operand violates a per-position <see cref="ArgPredicate"/>, or <see langword="null"/>.
@@ -1911,9 +1941,9 @@ internal static partial class IntrinsicArgumentRules
             common = common is null ? cs : [.. common.Intersect(cs)];
             if (common.Length == 0)
                 return schema.Cross == CrossArgRule.AllSameClass
-                    ? $"argument-{i + 1} is of class {Describe(cs)}, which cannot agree with the earlier "
+                    ? $"argument-{schema.NumberOf(i)} is of class {Describe(cs)}, which cannot agree with the earlier "
                       + $"arguments; {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires all arguments to be of the same class"
-                    : $"argument-{i + 1} is of class {Describe(cs)}, which cannot agree with argument-1; "
+                    : $"argument-{schema.NumberOf(i)} is of class {Describe(cs)}, which cannot agree with argument-1; "
                       + $"{EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires it to be of the same class as argument-1";
         }
         return null;
@@ -2301,8 +2331,8 @@ internal static partial class IntrinsicArgumentRules
                 // position is what the FLAG-NATIVE-ARITHMETIC pass asks.
                 // The remaining catalogued functions, each owned by a bespoke arm or a documented posture:
                 [new("LENGTH")] = "§2023:15.50.3 r1 admits an alphanumeric/national/boolean literal, a data item of ANY class or category, a based entry, or a type-name — nothing a class screen could reject; BindLengthFamily owns it",
-                [new("DISPLAY-OF")] = "§2023:15.26.3 r1/r2 (national argument-1; a one-character alphabetic/alphanumeric argument-2) are enforced IN FULL by CheckRepertoireArgs, width included",
-                [new("NATIONAL-OF")] = "§2023:15.66.3 r1/r2/r3 (alphabetic/alphanumeric argument-1; a one-character national argument-2; no zero-length literal) are enforced IN FULL by CheckRepertoireArgs, width included",
+                [new("DISPLAY-OF")] = "§2023:15.26.3 r1/r2 (national argument-1; a one-character alphabetic/alphanumeric argument-2) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.DisplayOf's",
+                [new("NATIONAL-OF")] = "§2023:15.66.3 r1/r2/r3 (alphabetic/alphanumeric argument-1; a one-character national argument-2; no zero-length literal) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.NationalOf's",
                 [new("MODULE-NAME")] = "§2023:15.65.3 takes ONE phrase keyword (ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL), never an operand — BindModuleName owns it, incl. r1's NESTED-in-a-nested-program rule",
                 [new("EXCEPTION-FILE")] = "§2023:15.28.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs",
                 [new("EXCEPTION-FILE-N")] = "§2023:15.29.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs",
