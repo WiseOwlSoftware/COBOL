@@ -101,7 +101,7 @@ public static class DirectiveSiteProcessor
     /// <see cref="SavedFormatWalk.Apply(DirectiveStackOp, int)"/>), and
     /// consume the lines this stage owns (<see cref="DirectiveLines.Consume"/>).</summary>
     public static (IReadOnlyList<DirectiveSite> Sites, IReadOnlyList<DirectiveStackOp> StackOps) Process(
-        DirectiveLines lines, DiagnosticBag? diagnostics = null, string sourcePath = "<source>", SourceLineMap? lineMap = null)
+        DirectiveLines lines, EditionInfo edition, DiagnosticBag? diagnostics = null, string sourcePath = "<source>", SourceLineMap? lineMap = null)
     {
         List<DirectiveSite>? sites = null;
         List<DirectiveStackOp>? ops = null;
@@ -127,7 +127,7 @@ public static class DirectiveSiteProcessor
                 // A POP SOURCE is the format stage's to judge: a PUSH in a false path saves for it, and that line is not here.
                 if (!(pairing ??= new DirectiveStateStack()).Apply(op) && op.Row is not null and not Constructs.SourceFormatDirective2002
                     && diagnostics is not null)
-                    DirectiveStateStack.ReportUnsuccessfulPop(diagnostics, directive.Operand,
+                    DirectiveStateStack.ReportUnsuccessfulPop(diagnostics, edition, directive.Operand,
                         lineMap?.Locate(line.Line, site.Column, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, site.Column));
             }
             lines.Consume(line);

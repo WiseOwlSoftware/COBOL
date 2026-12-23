@@ -130,7 +130,7 @@ public sealed class TextStages(FrontendOptions options)
         // the line frame and cannot name the resultant line a directive ended on — recording each as a
         // DirectiveStackOp every stage below replays over the state it holds, and warning (COBOL2297) for an
         // unsuccessful named POP (§2023:7.3.20 / §2023:7.3.22). Line-count preserving.
-        var (directiveSites, stackOps) = DirectiveSiteProcessor.Process(directiveLines, diagnostics, sourcePath, lineMap);
+        var (directiveSites, stackOps) = DirectiveSiteProcessor.Process(directiveLines, EditionInfo.Of(options.DialectLevel), diagnostics, sourcePath, lineMap);
 
         // The compilation-variable TIMELINE (ISO §2023:7.3.11.4 GR1): the DEFINE events the driver recorded,
         // already in this resultant frame, with the PUSH/POP program of the same text replayed over them (§2023:7.3.20.4

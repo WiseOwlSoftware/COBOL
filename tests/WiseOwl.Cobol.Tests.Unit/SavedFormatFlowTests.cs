@@ -98,6 +98,35 @@ public sealed class SavedFormatFlowTests
             "       COPY T1.\n" + string.Join('\n', lines[4..])));
     }
 
+    /// <summary>An edition without the POP directive refuses the line and says nothing of what it would restore, whichever path
+    /// it stands in and whichever directive it names.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void BelowItsEdition_APopIsRefusedAndNoMore(int edition)
+    {
+        var diagnostics = new DiagnosticBag();
+        string dir = ScratchDirectory.Create("pb8340_");
+        try
+        {
+            string path = Path.Combine(dir, "pb8340.cob");
+            File.WriteAllText(path, """
+                       >>IF 1 = 2
+                       >>POP SOURCE
+                       >>END-IF
+                       >>POP SOURCE
+                       >>POP DEFINE
+                       IDENTIFICATION DIVISION.
+                       PROGRAM-ID. PB8340V.
+                       PROCEDURE DIVISION.
+                           STOP RUN.
+                """);
+            _ = new FrontendDriver(new FrontendOptions { InitialFormat = InitialReferenceFormat.Fixed, DialectLevel = edition }).Parse(path, diagnostics);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+        Assert.Equal(["COBOL0900", "COBOL0900", "COBOL0900"], diagnostics.Diagnostics.Select(d => d.Code));
+    }
+
     /// <summary>The codes the front end reports of <paramref name="source"/>, which shall parse.</summary>
     private static IReadOnlyList<string> Parse(Dictionary<string, string> libraryTexts, string source)
     {
