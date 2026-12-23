@@ -216,15 +216,20 @@ public sealed partial class DataBinder
             (int at, int bit) = (node.ClassOffset, node.ClassBitOffset);
             AssignClassOffsets(node, 0, node.Class!);   // the element's own layout, relative to its element cell
             (node.ClassOffset, node.ClassBitOffset) = (at, bit);   // the table keeps its reservation in its parent scope
-            int inner = 0;
-            foreach (var c in node.StorageChildren)
-                inner = AssignCellComponents(c, inner);
+            AssignMemberComponents(node, 0);
             return next + 1;
         }
-        if (DynSlotWindow.CarriedBySlot(node)) return next + 1;
-        int k = next;
-        foreach (var c in node.StorageChildren)
-            k = RecordLayout.ItemSize(RecordLayout.Plus(k, RecordLayout.Times(AssignCellComponents(c, k) - k, c)));
-        return k;
+        return DynSlotWindow.CarriedBySlot(node) ? next + 1 : AssignMemberComponents(node, next);
+    }
+
+    /// <summary>⛔ THE ONE COUNT OF A SCOPE'S SLOTS: number the components of <paramref name="group"/>'s storage children, or of a
+    /// dynamic-capacity table's element, from ordinal <paramref name="next"/> and return the next free one. A fixed or occurs-depending table
+    /// takes its components times its (maximum) occurrences, so the item after it never shares a slot with an occurrence of it, at whatever
+    /// depth the scope lies.</summary>
+    private static int AssignMemberComponents(DataItem group, int next)
+    {
+        foreach (var c in group.StorageChildren)
+            next = RecordLayout.ItemSize(RecordLayout.Plus(next, RecordLayout.Times(AssignCellComponents(c, next) - next, c)));
+        return next;
     }
 }

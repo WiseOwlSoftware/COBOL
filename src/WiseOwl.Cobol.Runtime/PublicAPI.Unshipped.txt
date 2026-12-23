@@ -1493,6 +1493,7 @@ abstract WiseOwl.Cobol.Runtime.ExternalDescriptor.<Clone>$() -> WiseOwl.Cobol.Ru
 const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeBoolean = "figurative-boolean" -> string!
 const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeSpace = "figurative-space" -> string!
 const WiseOwl.Cobol.Runtime.AsyncMessaging.UnboundedCapacity = 2147483647 -> int
+const WiseOwl.Cobol.Runtime.CellGroupShape.DynamicLengthItem = -1 -> int
 const WiseOwl.Cobol.Runtime.CobolDec.SidiDigits = 32 -> int
 const WiseOwl.Cobol.Runtime.CobolDec.SidiRoundedDigits = 31 -> int
 const WiseOwl.Cobol.Runtime.CobolIntrinsics.ScaledBooleanPositions = 127 -> int
