@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb971_function_arg_omitted
-*> rules: [GR-8.4.3.2.4-8, GR-14.6.13.1.6-T13.43, 2014-FMT-8.4.2.2.1]
+*> rules: [GR-8.4.3.2.4-8, GR-14.6.13.1.6-T13.43, 2014-FMT-8.4.2.2.1,
+*>    2014-GR-8.4.2.2.3-8]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

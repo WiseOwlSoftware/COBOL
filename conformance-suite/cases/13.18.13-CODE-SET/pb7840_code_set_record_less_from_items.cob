@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7840_code_set_record_less_from_items
-      *> rules: [GR-13.18.13.4-4, 2014-GR-13.18.13.3-4, 2002-GR-13.16.13.3-4]
+      *> rules: [GR-13.18.13.4-4, 2014-GR-13.18.13.3-4, 2002-GR-13.16.13.3-4,
+      *>    2014-GR-13.18.13.3-2]
       *> accept: {from: 2002}
       *> requires: [A.3-27]
       *> source-format: fixed

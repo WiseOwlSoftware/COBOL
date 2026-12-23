@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1273-property-active-class
-*> rules: [SR-13.18.42.3-6]
+*> rules: [SR-13.18.42.3-6, 2014-SR-13.18.42.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

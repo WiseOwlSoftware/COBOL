@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.33.3-16",
+ "rule-digest": "01bc6bc500a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#RewriteLengthArg; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecordSequential; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NotSizeOfReplaced",
+ "test-ref": "conformance:cases/14.9.35-REWRITE/pb8135_rewrite_file_operand_size_depending; conformance:cases/14.9.35-REWRITE/pb5579_rewrite_file_exceptions; conformance:cases/14.9.35-REWRITE/pb7263_rewrite_file_runtime_length; conformance:cases/14.9.35-REWRITE/pb7272_rewrite_file_implicit_record_length; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-16; conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1168_rs_rewrite_size_gr16; conformance:cases/13.18.13-CODE-SET/pb8136_select_when_code_set_record_size",
+ "notes": "§2014:14.9.33.3 GR16: a REWRITE whose identifier-1 (longer and shorter), literal-1, function value or record-name-1 has another number of bytes than the record replaced gives 44 and changes nothing, with and without a DEPENDING ON item; an equal size gives 00. Would fail if the DEPENDING ON item were measured in place of the operand."
+}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb452-set-function-pointer-signature
 *> rules: [GR-8.4.3.12.4-3, SR-14.9.39.3-20, GR-14.9.39.4-14,
-*>    2014-SR-14.9.35.2-20, 2014-GR-13.18.60.3-25]
+*>    2014-SR-14.9.35.2-20, 2014-GR-13.18.60.3-25, 2014-GR-14.9.35.3-14]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: set-pointer-by-standard-sdidi-amount
       *> rules: [2002-GR-14.8.35.3-16, 2002-GR-14.8.35.3-17,
-      *>    2014-GR-14.9.35.3-19]
+      *>    2014-GR-14.9.35.3-19, 2014-GR-14.9.35.3-20]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

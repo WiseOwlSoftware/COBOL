@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1274-property-name-of-later-superclass
-*> rules: [SR-13.18.42.3-4]
+*> rules: [SR-13.18.42.3-4, 2014-SR-13.18.42.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

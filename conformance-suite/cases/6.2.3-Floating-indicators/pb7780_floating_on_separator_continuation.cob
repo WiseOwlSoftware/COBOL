@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7780_floating_on_separator_continuation
-      *> rules: [SR-6.2.3.2-5, 2002-SR-6.1.2.1-5]
+      *> rules: [SR-6.2.3.2-5, 2002-SR-6.1.2.1-5, 2014-SR-6.2.2.1-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

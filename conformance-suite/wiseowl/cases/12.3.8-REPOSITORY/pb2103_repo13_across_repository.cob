@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb2103_repo13_across_repository
-      *> rules: [GR-12.3.8.4-11]
+      *> rules: [GR-12.3.8.4-11, 2014-SR-12.3.7.2-10]
       *> accept: {from: 2002}
       *> files: [pb2103_r13_fx.cbl, pb2103_r13_fg.cbl]
       *> build: ["pb2103_r13_fx.cbl > P2103RF", "pb2103_r13_fg.cbl > P2103RG", "{self}"]

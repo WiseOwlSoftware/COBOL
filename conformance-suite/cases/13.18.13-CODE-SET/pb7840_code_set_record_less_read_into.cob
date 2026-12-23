@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7840_code_set_record_less_read_into
-      *> rules: [GR-14.9.30.4-6, GR-13.18.13.4-2]
+      *> rules: [GR-14.9.30.4-6, GR-13.18.13.4-2, 2014-GR-13.18.13.3-2]
       *> accept: {from: 2002}
       *> requires: [A.3-27]
       *> source-format: fixed

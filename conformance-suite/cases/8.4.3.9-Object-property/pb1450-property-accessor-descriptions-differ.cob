@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1450-property-accessor-descriptions-differ
-*> rules: [SR-8.4.3.9.3-7, GR-8.4.3.9.4-2]
+*> rules: [SR-8.4.3.9.3-7, GR-8.4.3.9.4-2, 2014-SR-8.4.2.9.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

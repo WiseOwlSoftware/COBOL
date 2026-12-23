@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1273_property_subject
-*> rules: [SR-13.18.42.3-1, SR-13.18.42.3-3, SR-13.18.42.3-5]
+*> rules: [SR-13.18.42.3-1, SR-13.18.42.3-3, SR-13.18.42.3-5,
+*>    2014-SR-13.18.42.2-6, 2014-SR-13.18.42.2-3, 2014-SR-13.18.42.2-5]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

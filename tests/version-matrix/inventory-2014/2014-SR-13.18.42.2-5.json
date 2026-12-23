@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.42.2-5",
+ "rule-digest": "2fcc72359d29",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
+ "test-ref": "conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-5; conformance:cases/13.18.42-PROPERTY/pb1273-property-constant-record-without-no-set; conformance:cases/13.18.42-PROPERTY/pb7851-property-of-a-type-in-constant-record; conformance:cases/13.18.42-PROPERTY/pb7851-property-same-as-in-constant-record; conformance:cases/13.18.42-PROPERTY/pb7726-property-in-constant-record; conformance:cases/13.18.42-PROPERTY/pb7851_property_constant_record_no_set; conformance:cases/13.18.42-PROPERTY/pb1273_property_subject; conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-5-2; conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-5-legal; conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-5-legal-2",
+ "notes": "§2014:13.18.42.2 SR5. The clause in the CONSTANT RECORD entry itself without the SET phrase: refused COBOL2563 [2014-SR-13_18_42_2-5]; WITH NO SET accepted [2014-SR-13_18_42_2-5-legal]. A subordinate item with WITH NO GET in place of the SET phrase: refused [2014-SR-13_18_42_2-5-2]; the same clause outside a constant record accepted [2014-SR-13_18_42_2-5-legal-2]. A subordinate item with neither phrase: refused as written [pb1273-property-constant-record-without-no-set, pb7726-property-in-constant-record], through TYPE [pb7851-property-of-a-type-in-constant-record] and through SAME AS [pb7851-property-same-as-in-constant-record]; with WITH NO SET accepted and read [pb7851_property_constant_record_no_set, pb1273_property_subject]."
+}

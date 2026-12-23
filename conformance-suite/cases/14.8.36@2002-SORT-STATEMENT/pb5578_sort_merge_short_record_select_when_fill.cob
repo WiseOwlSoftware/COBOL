@@ -2,7 +2,7 @@
 *> id: pb5578_sort_merge_short_record_select_when_fill
 *> rules: [2002-GR-14.8.36.3-6, 2002-GR-14.8.36.3-15, 2002-GR-14.8.23.3-2, 2002-GR-14.8.23.3-13,
 *>    2014-FMT-13.4.5.1, 2014-GR-14.9.23.3-13, 2014-GR-14.9.23.3-2,
-*>    2014-GR-14.9.36.3-16]
+*>    2014-GR-14.9.36.3-16, 2014-GR-14.9.36.3-7]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

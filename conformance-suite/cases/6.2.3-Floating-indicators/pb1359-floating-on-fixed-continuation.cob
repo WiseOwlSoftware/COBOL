@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1359-floating-on-fixed-continuation
-      *> rules: [SR-6.2.3.2-5]
+      *> rules: [SR-6.2.3.2-5, 2014-SR-6.2.2.1-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

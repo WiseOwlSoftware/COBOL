@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb5579_rewrite_file_exceptions
 *> rules: [GR-14.9.35.4-9, GR-14.9.35.4-16, GR-14.9.35.4-21,
-*>    2014-DOC-A.4.12-1, 2014-GR-14.9.33.3-20, 2014-GR-14.9.33.3-14]
+*>    2014-DOC-A.4.12-1, 2014-GR-14.9.33.3-20, 2014-GR-14.9.33.3-14,
+*>    2014-GR-14.9.33.3-16]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35, A.4.13]
 *> source-format: free

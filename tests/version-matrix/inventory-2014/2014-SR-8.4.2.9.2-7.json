@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.9.2-7",
+ "rule-digest": "dfc66c64dd59",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidatePropertyAccessorPairs; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#DescriptionDifference",
+ "test-ref": "conformance:cases/8.4.3.9-Object-property/pb1450-property-accessor-descriptions-differ; conformance:cases/8.4.3.9-Object-property/pb1450-property-accessors-split-across-inheritance; conformance:cases/8.4.3.9-Object-property/pb7803-accessor-synchronized-differs; conformance:cases/8.4.3.9-Object-property/pb7803-accessor-group-entries-differ; conformance:cases/8.4.3.9-Object-property/pb7803_accessor_same_descriptions; conformance:cases/8.4.3.9-Object-property/oo_property_explicit_ref",
+ "notes": "§2014:8.4.2.9.2 SR7: a get and a set property method whose items differ in PICTURE, in SYNCHRONIZED, in a subordinate entry, or across a superclass, are refused; equal descriptions are accepted. Would fail if only category and size were compared."
+}
