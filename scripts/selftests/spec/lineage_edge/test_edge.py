@@ -46,11 +46,14 @@ def case_00_a_pair_is_the_same_kind_construct_and_words_once_clause_numbers_are_
 def case_01_several_rules_of_the_words_are_told_apart_by_clause_title_then_by_place(expect):
     words = "The type of this function is numeric."
     old = [_rule(f"o-{n}", words, f"15.{n}", kind="RV", subject="Intrinsic functions") for n in (7, 8)]
-    new = [_rule(f"n-{n}", words, f"15.{n}", kind="RV", subject="Intrinsic functions") for n in (8, 9)]
-    titles = {"15.7": "ACOS function", "15.8": "ANNUITY function"}, {"15.8": "ACOS function", "15.9": "ANNUITY function"}
-    expect.equal("the clause's title decides", {p["rule-id"]: p["to"] for p in T.pairs(old, new, *titles)},
+    new = [_rule(f"n-{n}", words, f"15.{n}", kind="RV", subject="Intrinsic functions") for n in (8, 9, 10)]
+    titles = ({"15.7": "ACOS function", "15.8": "ANNUITY function"},
+              {"15.8": "ACOS function", "15.9": "ANNUITY function", "15.10": "TRIM function"})
+    expect.equal("the clause's title decides, and a function the newer text adds continues none", {p["rule-id"]: p["to"] for p in T.pairs(old, new, *titles)},
                  {"o-7": ["n-8"], "o-8": ["n-9"]})
     expect.equal("with no title the pair is shared", {p["match"] for p in T.pairs(old, new)}, {"shared"})
+    block = _rule("o-1", words, "14.8.24.3")
+    expect.equal("a block's title names no construct", T.construct_name(block, {"14.8.24.3": "General rules"}), "MOVE statement")
     twice = [_rule("o-1", words, "14.8.24.3", ordinal=1), _rule("o-2", words, "14.8.24.3", ordinal=2)]
     again = [_rule("n-1", words, "14.9.24.3", ordinal=1), _rule("n-2", words, "14.9.24.3", ordinal=2)]
     expect.equal("one construct's repeated sentence goes by its ordinal",

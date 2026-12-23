@@ -50,7 +50,7 @@ from lineage_screen import Marks, Screen, construct_clause  # noqa: E402
 
 REPO = inventory_schema.REPO
 #: A clause number inside a rule's text: what a renumbering changes and nothing else.
-CLAUSE = re.compile(r"\b(?:\d{1,2}|[A-H])(?:\.\d+)+\b")
+CLAUSE = re.compile(r"\b(?:[1-9]\d?|[A-H])(?:\.\d+)+\b")
 
 Rule = dict[str, Any]
 
@@ -78,14 +78,27 @@ def key(rule: Rule) -> tuple[str, str]:
     return rule["kind"], CLAUSE.sub("#", lineage.pairing_text(rule["text"]))
 
 
-def _subject(rule: Rule) -> list[str]:
-    return re.sub(r"\b(rule|format|value|argument)s\b", r"\1", rule["subject"].strip().lower()).split()
+#: The titles of the blocks every construct's clause has: such a clause is named by its construct, the rule's `subject`.
+BLOCKS = frozenset({"general format", "general formats", "syntax rules", "general rules", "arguments", "argument", "returned values",
+                    "returned value", "general"})
 
 
-def same_subject(a: Rule, b: Rule) -> bool:
-    """One construct, as the two editions head its clause: the same words, or one heading's words extending the other's
-    (`LOCALE-DATE` and `LOCALE-DATE function`)."""
-    x, y = _subject(a), _subject(b)
+def construct_name(rule: Rule, titles: Mapping[str, str] | None = None) -> str:
+    """The construct a rule belongs to, by name: the title of its own clause (`titles`: clause number to title), or its `subject` where
+    that clause is a block of the construct's. The sentence `The type of this function is numeric` stands in every function's
+    clause under one subject; the clause's title is what tells the functions apart."""
+    title = (titles or {}).get(rule["section"], "").strip()
+    return title if title and title.lower() not in BLOCKS else rule["subject"]
+
+
+def _words(name: str) -> list[str]:
+    return re.sub(r"\b(rule|format|value|argument)s\b", r"\1", name.strip().lower()).split()
+
+
+def same_construct(a: str, b: str) -> bool:
+    """One construct, as the two editions name it: the same words, or one name's words extending the other's (`LOCALE-DATE` and
+    `LOCALE-DATE function`)."""
+    x, y = _words(a), _words(b)
     n = min(len(x), len(y))
     return n > 0 and (x[:n] == y[:n] or x[-n:] == y[-n:])
 
@@ -93,29 +106,31 @@ def same_subject(a: Rule, b: Rule) -> bool:
 def pairs(older: Iterable[Rule], newer: Iterable[Rule], titles_older: Mapping[str, str] | None = None,
           titles_newer: Mapping[str, str] | None = None) -> list[dict[str, Any]]:
     """The pairs as the screen reads them, one per older rule: `rule-id` the older rule, `to` the newer rules of its words, `match`
-    `exact` or, when no newer rule of the words is one construct with it, `other-subject`. A newer rule that several older rules
-    share goes to the one whose clause has its clause's title (`titles_*`: clause number to title; the sentence `The type of this
-    function is numeric` stands in every function's clause under one subject), then to the one of its own ordinal and format band
-    (one construct prints a sentence twice); where neither decides, every one of them is marked `shared`."""
-    def title(r: Rule, titles: Mapping[str, str] | None) -> Rule:
-        return {"subject": (titles or {}).get(r["section"], "")}
-
+    `exact`, or `other-subject` when no newer rule of the words is of its construct. A newer rule that several older rules share (one
+    construct prints a sentence twice) goes to the one of its own ordinal and format band; where none decides, every one of them is
+    marked `shared`. A rule of another construct is a target only of an older rule its own construct does not continue: the sentence
+    a new function's clause repeats is a rule of the new function."""
     by: dict[tuple[str, str], list[Rule]] = {}
     for r in older:
         by.setdefault(key(r), []).append(r)
-    to: dict[str, list[str]] = {}
+    own: dict[str, list[str]] = {}
     match: dict[str, str] = {}
+    elsewhere: dict[str, list[str]] = {}
     for r in newer:
         hits = by.get(key(r), [])
-        own = [h for h in hits if same_subject(h, r)]
-        own = [h for h in own if same_subject(title(h, titles_older), title(r, titles_newer))] or own
-        same_place = [h for h in own if h["ordinal"] == r["ordinal"] and h.get("band-formats") == r.get("band-formats")]
-        found = own if len(own) == 1 else same_place if len(same_place) == 1 else own or hits
-        kind = "other-subject" if not own else "exact" if len(found) == 1 else "shared"
+        name = construct_name(r, titles_newer)
+        mine = [h for h in hits if same_construct(construct_name(h, titles_older), name)]
+        if not mine:
+            for h in hits:
+                elsewhere.setdefault(h["id"], []).append(r["id"])
+            continue
+        same_place = [h for h in mine if h["ordinal"] == r["ordinal"] and h.get("band-formats") == r.get("band-formats")]
+        found = same_place if len(mine) > 1 and len(same_place) == 1 else mine
         for h in found:
-            to.setdefault(h["id"], []).append(r["id"])
-            match[h["id"]] = kind if match.get(h["id"], kind) == kind else "shared"
-    return [{"rule-id": rid, "to": to[rid], "match": match[rid]} for rid in to]
+            own.setdefault(h["id"], []).append(r["id"])
+            match[h["id"]] = "shared" if len(found) > 1 or match.get(h["id"]) == "shared" else "exact"
+    return [{"rule-id": rid, "to": to, "match": match[rid]} for rid, to in own.items()] + [
+        {"rule-id": rid, "to": to, "match": "other-subject"} for rid, to in elsewhere.items() if rid not in own]
 
 
 # -- the mechanisms of an edge: what the same words refer to. Each returns {older rule-id: detail}. ------------------------
@@ -368,7 +383,11 @@ def side_by_side(edge: str, s: Screen, doc: dict[str, Any], rules: Iterable[str]
     """The reads still owed, each newer rule beside the older rule it is read against: its counterpart of the same words, or the older
     rule of its kind nearest in words (a place to start, never a pair)."""
     import difflib  # noqa: PLC0415
-    held = lineage.upheld_reads(s.newer_year)
+    held = lineage.upheld_reads(s.newer_year, s.year)
+
+    def name(r: Rule, year: int) -> str:
+        return construct_name(r, s.clauses(year).title)
+
     by_kind: dict[str, list[tuple[list[str], Rule]]] = {}
     for r in s.rules.values():
         by_kind.setdefault(r["kind"], []).append((screen.diff_words(r["text"]), r))
@@ -381,7 +400,7 @@ def side_by_side(edge: str, s: Screen, doc: dict[str, Any], rules: Iterable[str]
         if not olds:
             words = screen.diff_words(new["text"])
             near = [(difflib.SequenceMatcher(None, words, w, autojunk=False).ratio(), r["id"], r)
-                    for w, r in by_kind.get(new["kind"], []) if same_subject(r, new)]
+                    for w, r in by_kind.get(new["kind"], []) if same_construct(name(r, s.year), name(new, s.newer_year))]
             olds = [max(near)[2]] if near else []
         out.append(f"## {rid} ({new['subject']})\n{edge.split('|')[1]}: {new['text']}")
         out += [f"{edge.split('|')[0]} {o['id']}: {'(the same words)' if key(o) == key(new) else o['text']}" for o in olds] or ["(no older rule of the construct)"]
