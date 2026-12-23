@@ -12,7 +12,9 @@
       *>   can have (kb/Work PB8251). The parameter is an area that no
       *>   item of the caller shares: it holds the empty value, spaces
       *>   or 0, the method reads its own stores there, and nothing in
-      *>   the caller changes. A group parameter is spaces.
+      *>   the caller changes. A group parameter is spaces. An ANY LENGTH
+      *>   parameter has the length of the item, BY REFERENCE and BY
+      *>   CONTENT.
        IDENTIFICATION DIVISION.
        CLASS-ID. A63MC.
        FACTORY.
@@ -34,6 +36,17 @@
            MOVE N"zz" TO N. MOVE "hhh" TO F.
            DISPLAY "THEN [" A "][" D "][" C "][" N "][" F H "]".
        END METHOD M1.
+       METHOD-ID. M2.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 A PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING A.
+       MAIN-P.
+           DISPLAY "ANY [" A "]" FUNCTION LENGTH (A)
+              WITH NO ADVANCING.
+           MOVE ALL "z" TO A.
+           DISPLAY " THEN [" A "]".
+       END METHOD M2.
        END FACTORY.
        END CLASS A63MC.
        IDENTIFICATION DIVISION.
@@ -75,7 +88,13 @@
            DISPLAY I.
            INVOKE A63MC "M1" USING X OF ALONE (I) D OF ALONE (I)
               C OF ALONE (I) N OF ALONE (I) E OF ALONE (I).
+           INVOKE A63MC "M2" USING F OF ALONE (I).
+           INVOKE A63MC "M2" USING BY CONTENT F OF ALONE (I).
+           INVOKE A63MC "M2" USING BY CONTENT E OF ALONE (I).
            IF ALONE NOT = KEPT DISPLAY "ALONE CHANGED" END-IF.
            INVOKE A63MC "M1" USING X OF AGAIN (I) D OF AGAIN (I)
               C OF AGAIN (I) N OF AGAIN (I) E OF AGAIN (I).
+           INVOKE A63MC "M2" USING F OF AGAIN (I).
+           INVOKE A63MC "M2" USING BY CONTENT F OF AGAIN (I).
+           INVOKE A63MC "M2" USING BY CONTENT E OF AGAIN (I).
            IF AGAIN NOT = KEPT DISPLAY "AGAIN CHANGED" END-IF.
