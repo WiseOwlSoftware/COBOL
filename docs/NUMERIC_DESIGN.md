@@ -749,8 +749,13 @@ statement's EC-SIZE checking (uncaught, the raise would end the run unit).
 `FromDouble`, no `checkedTransfer` mask in `TransferWide` and no `CobolFloat.InexactAtScale` gate at the top of
 `StoreArith`. A gate that tests a binary64 value before the store lands it exists only for a checked statement, and
 unchecked, every one of those landings would store the value cut, while the standard-decimal lane, whose rounding table
-always raised, would terminate the run unit instead. A value that is exact but too big is §2023:14.7.5 case 3 alone (the
-low-order digits unchecked).
+always raised, would terminate the run unit instead. 
+**The rule is of the whole value.** A value farther from zero than the resultant permits (12345 into `PIC 9(3)`) has no exact
+representation in it either, so an unchecked store under PROHIBITED never keeps low-order digits: `CobolNum.Store` and `StoreU`
+answer what `TryStore` answers or raise the same `ProhibitedInexact` (`CobolNum.ExactOnly`), the carrier's landings raise it for a
+value past the carrier (`Int128Landing`, `CobolFloat.ToScaled`, `RescaleStoreCap`), the float resultants for their overflow
+outcome, and a numeric-edited image is formed by its Try format (`NumericMove.EditedOrProhibited`). A negative value stored in an
+unsigned resultant is the magnitude rule's in every mode (§2023:14.9.25.4 GR6 d 2 b), not this one's.
 
 **No landing clamps to a function's codomain.** A clamp on this landing for the functions whose §15.x.4 rule bounds the
 returned value (ACOS, ASIN, ATAN, RANDOM, FRACTION-PART), cutting a ROUNDED landing back inside the bound, would read a

@@ -330,11 +330,11 @@ internal readonly struct CobolBig
     /// landed as <see cref="ToUnscaled"/> lands a value — a quotient the receiver cannot hold keeps the exact quotient's own low-order
     /// digits (GnuCOBOL's <c>cob_decimal_div</c> then <c>cob_decimal_get_field</c>), not the low-order digits of a 34-digit image.</summary>
     internal static Int128 QuotientAtScale(CobolBig a, CobolBig b, int toScale, CobolRounding mode, bool checkedTransfer)
-        => Land(RoundedQuotient(a, b, toScale, mode), checkedTransfer);
+        => Land(RoundedQuotient(a, b, toScale, mode), mode, checkedTransfer);
 
     /// <summary><see cref="QuotientAtScale"/> landed as a magnitude (<see cref="ToUnscaledMagnitude"/>).</summary>
     internal static UInt128 QuotientMagnitudeAtScale(CobolBig a, CobolBig b, int toScale, CobolRounding mode, bool checkedTransfer)
-        => LandMagnitude(RoundedQuotient(a, b, toScale, mode), checkedTransfer);
+        => LandMagnitude(RoundedQuotient(a, b, toScale, mode), mode, checkedTransfer);
 
     /// <summary>The quotient at <paramref name="toScale"/>, rounded once in <paramref name="mode"/> from the true remainder.</summary>
     private static BigInteger RoundedQuotient(CobolBig a, CobolBig b, int toScale, CobolRounding mode)
@@ -498,11 +498,11 @@ internal readonly struct CobolBig
 
     /// <summary>⛔ THE FINAL TRANSFER (<see cref="CobolWide.ToUnscaled"/>'s rule over this form): moved to <paramref name="toScale"/> and
     /// rounded ONCE in the receiver's <paramref name="mode"/> (PROHIBITED raises on an inexact value), then landed as <see cref="Land"/>.</summary>
-    internal Int128 ToUnscaled(int toScale, CobolRounding mode, bool checkedTransfer) => Land(RoundedAt(toScale, mode), checkedTransfer);
+    internal Int128 ToUnscaled(int toScale, CobolRounding mode, bool checkedTransfer) => Land(RoundedAt(toScale, mode), mode, checkedTransfer);
 
     /// <summary><see cref="ToUnscaled"/> for the unsigned 16-byte binary container, whose values reach 2^128 - 1 (DOC-A.1-208): the
     /// magnitude below 2^128 is itself; one past it lands as every value past its container does (<see cref="Land"/>).</summary>
-    internal UInt128 ToUnscaledMagnitude(int toScale, CobolRounding mode, bool checkedTransfer) => LandMagnitude(RoundedAt(toScale, mode), checkedTransfer);
+    internal UInt128 ToUnscaledMagnitude(int toScale, CobolRounding mode, bool checkedTransfer) => LandMagnitude(RoundedAt(toScale, mode), mode, checkedTransfer);
 
     /// <summary>This value at <paramref name="toScale"/>, rounded once in <paramref name="mode"/>.</summary>
     private BigInteger RoundedAt(int toScale, CobolRounding mode)
@@ -523,21 +523,21 @@ internal readonly struct CobolBig
 
     /// <summary>The magnitude of an integer in the unsigned 16-byte container (§2023:14.9.25.4 GR6 d 2 b: an unsigned receiver stores the
     /// absolute value): itself below 2^128, else <see cref="Land"/>'s disposition.</summary>
-    private static UInt128 LandMagnitude(BigInteger integer, bool checkedTransfer)
+    private static UInt128 LandMagnitude(BigInteger integer, CobolRounding mode, bool checkedTransfer)
     {
         BigInteger magnitude = BigInteger.Abs(integer);
-        return magnitude.GetBitLength() <= 128 ? (UInt128)magnitude : (UInt128)Int128.Abs(Land(integer, checkedTransfer));
+        return magnitude.GetBitLength() <= 128 ? (UInt128)magnitude : (UInt128)Int128.Abs(Land(integer, mode, checkedTransfer));
     }
 
     /// <summary>An integer landed in the <see cref="Int128"/> carrier by the one landing rule (<see cref="Int128Landing.Land"/>):
     /// itself when it fits, else EC-SIZE-TRUNCATION under a checked transfer (§2023:14.7.5 case 3) and the value's low-order 38
     /// digits otherwise. A magnitude past 2^256 is past the carrier by that fact; reduced modulo 10^76 and kept 10^76 above that
     /// remainder (below 2^256), it keeps the two facts the landing reads, past the carrier and its low-order 38 digits.</summary>
-    private static Int128 Land(BigInteger integer, bool checkedTransfer)
+    private static Int128 Land(BigInteger integer, CobolRounding mode, bool checkedTransfer)
     {
         BigInteger magnitude = BigInteger.Abs(integer);
         if (magnitude.GetBitLength() > 256) magnitude = BigInteger.Remainder(magnitude, Pow10(76)) + Pow10(76);
         return Int128Landing.Land(integer.Sign < 0, (UInt128)(magnitude >> 128), (UInt128)(magnitude & UInt128.MaxValue),
-            checkedTransfer, "the value");
+            mode, checkedTransfer, "the value");
     }
 }

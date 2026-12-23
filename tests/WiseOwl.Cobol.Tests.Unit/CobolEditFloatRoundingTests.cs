@@ -85,6 +85,8 @@ public sealed class CobolEditFloatRoundingTests
         Assert.True(Assert.Throws<CobolSizeError>(
             () => CobolEdit.FormatFloatStore(1234, 3, Mask, CobolRounding.Prohibited)).IsProhibitedInexact);
         Assert.Equal("+1.23E+00", CobolEdit.FormatFloatStore(1230, 3, Mask, CobolRounding.Prohibited));
+        Assert.True(Assert.Throws<CobolSizeError>(   // farther from zero than the picture permits
+            () => CobolEdit.FormatFloatStore(1, -100, Mask, CobolRounding.Prohibited)).IsProhibitedInexact);
     }
 
     /// <summary>The rounding precedes the range test (§2023:14.7.5 case 3, "after … any applicable rounding"): a value

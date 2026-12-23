@@ -229,7 +229,8 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
 
     /// <summary>A fixed-point numeric-edited resultant (a mask's, or a format-2 LOCALE picture's when <paramref name="locale"/> is set) stores the EDITED image of the
     /// value landed at the receiver's scale (<see cref="NumericRenderer.EditedLandingNode"/>, the checked landing under ON SIZE ERROR / EC-SIZE checking, where the
-    /// capacity-checked <c>TryFormat</c> answers false for a value the mask cannot hold).</summary>
+    /// capacity-checked <c>TryFormat</c> answers false for a value the mask cannot hold). Without checking the mask keeps the low-order digits, except under
+    /// ROUNDED MODE IS PROHIBITED, whose rule 7 refuses a value the mask cannot hold (<see cref="NumericMove.EditedOrProhibited"/>).</summary>
     private ImmutableArray<EmitStmt> EditedStore(Place target, NumX value, CobolRounding mode, int scale, LocaleEditSpec? locale)
     {
         var item = target.Item;
@@ -239,7 +240,8 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
             var landed = new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: true), scale);
             return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Text), image => NumericMove.TryEdited(B, landed, item, image), shown => WritePlace(target, shown));
         }
-        return [WritePlace(target, NumericMove.Edited(B, new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: false), scale), item))];
+        var landedValue = new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: false), scale);
+        return [WritePlace(target, mode == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(B, ctx.Names, landedValue, item) : NumericMove.Edited(B, landedValue, item))];
     }
 
     /// <summary>The receiver's working scale: a masked edited receiver's is its MASK's fraction scale (a `.`-pointed

@@ -463,7 +463,7 @@ public readonly struct CobolExact
             if (quotientLow == UInt128.MaxValue) return false;
             quotientLow++;
         }
-        landed = Int128Landing.Land(negative, 0, quotientLow, checkedTransfer, "the value");
+        landed = Int128Landing.Land(negative, 0, quotientLow, mode, checkedTransfer, "the value");
         return true;
     }
 

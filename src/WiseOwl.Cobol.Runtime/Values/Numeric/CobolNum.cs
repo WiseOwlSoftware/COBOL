@@ -96,7 +96,7 @@ public static partial class CobolNum
     public static Int128 RescaleChecked(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
         if (!WideningFits(value, toScale - fromScale))
-            throw CobolSizeError.AlignmentTruncation(toScale);
+            throw CobolSizeError.AlignmentTruncation(toScale, mode);
         return Rescale(value, fromScale, toScale, mode);
     }
 
@@ -127,6 +127,7 @@ public static partial class CobolNum
     public static Int128 Store(Int128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation)
     {
+        if (mode == CobolRounding.Prohibited) return ExactOnly(TryStore(value, valueScale, receiver, mode, out Int128 exact), exact);
         // Native two's-complement width (COMP-5 / BINARY-CHAR family): 2^bits divides the carrier's own 2^128 wrap, so
         // the plain alignment's residue is exact without a decimal cap.
         Int128 aligned = receiver.Truncation == NumericTruncation.BinaryCapacity
@@ -134,6 +135,12 @@ public static partial class CobolNum
             : RescaleStoreCap(value, valueScale, receiver.FractionScale, mode);
         return Commit(aligned, receiver);
     }
+
+    /// <summary>⛔ THE UNCHECKED STORE UNDER ROUNDED MODE IS PROHIBITED: the checked store's answer, or the raise of §2023:14.7.4.3 GR7. "Cannot be represented
+    /// exactly in the resultant identifier" is asked of the whole value, so one with more integer digits than the receiver (12345 into PIC 9(3)) is refused as one with
+    /// more fraction digits is, and no digit of it is stored whether or not checking is enabled (docs/conformance DOC-A.1-70). The statement's keep
+    /// (<c>SizeErrorScope.KeepsOnProhibitedInexact</c>) takes the raise, and the resultant is unchanged.</summary>
+    private static Int128 ExactOnly(bool represented, Int128 stored) => represented ? stored : throw CobolSizeError.ProhibitedInexact();
 
     /// <summary>
     /// Store an arithmetic result with SIZE ERROR checking (ISO §2023:14.7.5 phase-b): rescale to the receiver scale
@@ -170,6 +177,7 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static Int128 Store(CobolDec value, in NumProfile receiver, CobolRounding mode = CobolRounding.Truncation)
     {
+        if (mode == CobolRounding.Prohibited) return ExactOnly(TryStore(value, receiver, mode, out Int128 exact), exact);
         // The UNSIGNED 16-BYTE container: its magnitude range [0, 2^128) is past the Int128 landing.
         if (HoldsPastInt128(receiver))
             return unchecked((Int128)value.ToUnscaledMagnitude(receiver.FractionScale, mode, checkedTransfer: false));
@@ -396,6 +404,7 @@ public static partial class CobolNum
     public static Int128 StoreU(UInt128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation)
     {
+        if (mode == CobolRounding.Prohibited) return ExactOnly(TryStoreU(value, valueScale, receiver, mode, out Int128 exact), exact);
         UInt128 capacity = receiver.Truncation == NumericTruncation.BinaryCapacity
             ? BinaryModulusU(8 * receiver.StorageLength) : Pow10U(receiver.Digits);
         return CommitU(RescaleU(value, valueScale, receiver.FractionScale, mode, capacity), receiver);
@@ -481,6 +490,7 @@ public static partial class CobolNum
     public static Int128 RescaleStoreCap(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
         if (toScale <= fromScale) return Rescale(value, fromScale, toScale, mode);
+        if (mode == CobolRounding.Prohibited) return RescaleChecked(value, fromScale, toScale, mode);   // no low-order digits of a value rule 7 refuses
         int shift = toScale - fromScale;
         if (value == 0) return 0;
         bool neg = value < 0;
@@ -513,6 +523,7 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static Int128 RescaleStoreCapU(UInt128 value, int fromScale, int toScale, CobolRounding mode)
     {
+        if (mode == CobolRounding.Prohibited) return RescaleCheckedU(value, fromScale, toScale, mode);   // no low-order digits of a value rule 7 refuses
         UInt128 cap = Pow10U(38);
         return toScale < fromScale
             ? (Int128)(Narrowed(value, fromScale - toScale, mode) % cap)
@@ -535,7 +546,7 @@ public static partial class CobolNum
             : up < 0 ? Narrowed(value, -up, mode)
             : value;
         if (v > (UInt128)Int128.MaxValue)
-            throw CobolSizeError.AlignmentTruncation(toScale);
+            throw CobolSizeError.AlignmentTruncation(toScale, mode);
         return (Int128)v;
     }
 

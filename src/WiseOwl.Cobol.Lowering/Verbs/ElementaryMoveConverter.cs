@@ -343,6 +343,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         var value = nativeScaled ? new NumValue(e.Node, e.Scale) : new NumValue(NumericRenderer.EditedLandingNode(e, ems, rounding, checkedLanding: raiseOnSizeError), ems);
         return raiseOnSizeError
             ? RaisingImage(target, image => NumericMove.TryEdited(b, value, target, image))
+            : rounding == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(b, ctx.Names, value, target)
             : NumericMove.Edited(b, value, target);
     }
 
@@ -352,11 +353,9 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     private EmitExpr RaisingImage(DataItem target, Func<EmitExpr, EmitExpr> tryFormat)
     {
         var b = B;
-        var image = b.NewLocal(ctx.Names.Next(NameStems.StoredValue), StringType);
         string detail = $"the value cannot be stored in the numeric-edited item {target.CobolName ?? "FILLER"}: it is further from zero "
             + "than its picture permits, or ROUNDED MODE IS PROHIBITED and it is inexact (ISO §2023:14.7.5 — EC-SIZE-TRUNCATION)";
-        return b.Conditional(tryFormat(b.OutDeclaration(image)), b.Load(b.LocalAt(image)),
-            b.ThrowExpr(b.Call(RuntimeRefs.CobolSizeError.Truncation, null, b.Constant(Text, detail)), StringType));
+        return NumericMove.ImageOrThrow(b, ctx.Names, tryFormat, b.Call(RuntimeRefs.CobolSizeError.Truncation, null, b.Constant(Text, detail)));
     }
 
     /// <summary>⛔ A FLOAT RECEIVER (COMP-1/2/FLOAT-*, D16) holds the algebraic value in a native float/double — no PICTURE, no scaled-integer store, no SIZE ERROR (an

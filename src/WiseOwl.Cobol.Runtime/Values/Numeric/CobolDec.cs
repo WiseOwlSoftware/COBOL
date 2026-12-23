@@ -948,7 +948,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
                                         bool checkedTransfer)
     {
         // Appending -shift zero digits is exact, never rounded: the carrier landing's own (Int128Landing.LandAppended).
-        if (shift < 0) return Int128Landing.LandAppended(negative, hi, lo, -shift, checkedTransfer, "the product");
+        if (shift < 0) return Int128Landing.LandAppended(negative, hi, lo, -shift, mode, checkedTransfer, "the product");
         if (shift > 0)
         {
             bool sticky = false;
@@ -959,7 +959,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
             if ((roundDigit != 0 || sticky) && RoundingRule.BumpsOnDigit(mode, negative, (lo & 1) != 0, roundDigit, sticky))
                 if (++lo == 0) hi++;                                               // the magnitude grows by one unit
         }
-        return Int128Landing.Land(negative, hi, lo, checkedTransfer, "the product");
+        return Int128Landing.Land(negative, hi, lo, mode, checkedTransfer, "the product");
     }
 
     /// <summary>Drop the digits of <paramref name="hi"/>:<paramref name="lo"/> beyond 34 (<see cref="DropDigits"/>), raising
@@ -1303,7 +1303,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
                     throw CobolSizeError.IntermediateOverflow("an intermediate value exceeds the native Int128 carrier at this scale");
                 // Past the carrier: the one landing (checked: EC-SIZE-TRUNCATION; unchecked: the low-order digits a
                 // ≤38-digit store could ever use, to which the store's own capacity rules apply).
-                return Int128Landing.LandAppended(sig < 0, 0, UAbs(sig), shift, checkedTransfer, "standard-decimal result");
+                return Int128Landing.LandAppended(sig < 0, 0, UAbs(sig), shift, mode, checkedTransfer, "standard-decimal result");
             }
             return sig * Pow10.AsWide(shift);
         }

@@ -422,7 +422,8 @@ off-by-one through every later counter check.
   local holding the item's unchanged content, which is SPACES — a printable item is a horizontal division of a line
   composed afresh from a space-filled buffer each presentation, its value "determined solely by a SOURCE, SUM, or
   VALUE clause" (§2023:13.8.6.2.3) — and the presentation continues (CONFORMANCE.md DOC-A.1-70). Goldens
-  `13.18.53-SOURCE/pb3990_report_source_prohibited_keeps_the_item` and `pb3990_report_source_rounded_edited`.
+  `13.18.53-SOURCE/pb3990_report_source_prohibited_keeps_the_item`, `pb8252_report_source_prohibited_past_the_item` (a value
+  farther from zero than the item permits) and `pb3990_report_source_rounded_edited`.
   ⛔ **THE PRESENTING STATEMENT'S TURN STATE GOVERNS THE COMPOSE'S ARITHMETIC**. §2023:7.3.25.4 GR6 enables
   checking "for the procedure division statements and procedure division headers that follow in the compilation
   group", so a TURN at the REPORT SECTION entry enables nothing there, and §2023:14.7.5 names GENERATE among the statements
