@@ -2655,7 +2655,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         List<EditingPhraseSpec>? editingSpecs = null;   // PICTURE EDITING phrases (§2023:13.18.40.2), threaded to PictureAnalyzer
         LocaleEditSpec? pictureLocale = null;           // PICTURE format 2 — the LOCALE phrase (§2023:13.18.40.2)
         List<TableValueSpec>? tableValues = null;       // Format 2 (table) VALUE phrases (§2023:13.18.63.2)
-        bool valueClauseWritten = false;                 // §2023:13.16.3 SR10 asks whether the clause was WRITTEN
         bool gluedMultiLiteral = false;                 // a Format-1 VALUE with >1 operand (no FROM) — the glued-list reject
         Core.OccursClauseContext? occursClause = null;   // its bounds bind after the item (BindTableBounds)
         var indexNames = new List<string>();
@@ -2683,7 +2682,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         bool isConstantRecord = false; // CONSTANT RECORD (ISO §2023:13.18.15 — a structured constant; P10 Step 15)
         string? typeRefName = null;    // TYPE IS type-name — the type this entry clones, expanded post-build (D17)
         WrittenDataName? sameAs = null;   // SAME AS data-name-1 and its OF/IN qualifiers: the entry this one copies, expanded post-build (§2023:13.18.49)
-        Core.DataReferenceContext? sameAsWritten = null;   // data-name-1 as written, its COBOL-2002 subscripts screened at expansion
         bool isAligned = false;        // ALIGNED (ISO §2023:13.18.1 — bit alignment at the first bit of the first available byte)
         SelectWhenSpec? selectWhen = null;   // SELECT WHEN (ISO §2023:13.18.51 — the record description entry's selection condition)
         List<Antlr4.Runtime.ParserRuleContext>? validation = null;          // the validation-clauses group (§2023:13.16.2), in the order written
@@ -2798,7 +2796,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     sameAs = ClauseDataNameSubscripted(sat, $"'{cobolName ?? "FILLER"}' SAME AS", SubscriptedClauseOperand.SameAs,
                         OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)",
                             "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.49.3 SR1)")).Name;
-                    sameAsWritten = sat;
                 }
                 else if (clause.justifiedClause() is not null)
                     justified = true;   // JUSTIFIED [RIGHT] (ISO §2023:13.18.32 — right-justify alphanumeric receives)
@@ -2878,7 +2875,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 }
                 else if (clause.valueClause() is { } value)
                 {
-                    valueClauseWritten = true;
                     string valueWhere = $"data item '{entryName}'";
                     // ⛔ §2023:13.18.63.3 SR33 — "Formats 3 and 5 may be specified only when the level-number of the
                     // subject of the entry is 88." This arm binds only non-88 entries (BindEntry returns early
@@ -2945,7 +2941,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // ⛔ THE CLAUSE-PLACEMENT SCREEN'S ENTRY-LOCAL ROWS (DataBinder.ClausePlacement.cs):
         // EXTERNAL / GLOBAL residence (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1, §2023:13.18.27.3 SR1b), the data-name format
         // (§2023:13.16.3 SR7) and EXTERNAL×REDEFINES/BASED (§2023:13.16.3 SR5). A refused clause is DROPPED here, so it never
-        // reaches HasExternalClause / HasGlobalClause — the only inputs of CallBindExternalAndGlobal's re-basing
+        // reaches the written entry (WrittenEntry) — the only input of CallBindExternalAndGlobal's re-basing
         // and global-name registration.
         DataClauseKind placementRefused = ScreenClausePlacement(written, level, isFiller, section, entryWhere);
         if ((placementRefused & DataClauseKind.External) != 0) { hasExternal = false; externalClause = null; }
@@ -2967,7 +2963,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 : $"the {section.Words()} of a class definition");
             property = property with { PlacementRefused = true };
         }
-        bool hasGlobal = (written & ~placementRefused & DataClauseKind.Global) != 0;
 
         // Parse the usage keyword ONCE per entry — ParseUsage carries the W2 loud-guard gates (the 2002+
         // skeleton usages error, ISO §2023:13.18.60), and a re-parse would duplicate their diagnostics.
@@ -3073,7 +3068,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // §2023:13.16.3 SR10 is a rule about the SUBJECT — "shall not be specified" — so it keys on the clause having been
         // WRITTEN, not on a value having been read: an operand the literal-position screen refused (`VALUE NULL`,
         // COBOL2576) leaves no value, and the subject's own violation is reported as well.
-        if (UsageFamilies.AdmitsNoValueLiteral(entryUsage) && valueClauseWritten && !usageRefused)
+        if (UsageFamilies.AdmitsNoValueLiteral(entryUsage) && (written & ~compositionRefused & DataClauseKind.Value) != 0 && !usageRefused)
         {
             Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"{entryWhere}: the VALUE clause shall not be "
                 + $"specified with USAGE {UsageFamilies.UsageWord(entryUsage)} ({UsageFamilies.NoValueClauseRule(entryUsage, Edition.Edition)})");
@@ -3356,26 +3351,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             IsTypedef = isTypedef,
             TypedefStrong = typedefStrong,
             IsExternalTypedef = isTypedef && hasExternal,   // §2023:13.18.22.3 SR1 / §2023:13.18.58.3 SR3 (P10 Step 16)
-            HasExternalClause = hasExternal,                // the ADMITTED clause — re-basing input + §2023:13.18.22.3 SR5 pairing check
-            HasGlobalClause = hasGlobal,                    // the ADMITTED clause — global-name registration input
             ExternalizedAs = externalizedAs,                // §2023:13.18.22.4 GR5's literal-1
             IsConstantRecord = isConstantRecord,
             TypeRefName = typeRefName,
-            WrittenTypeName = typeRefName,
             SameAs = sameAs,
+            Written = WrittenEntryOf(entry, compositionRefused | placementRefused, usageCtx, entryUsage),
         };
-        if (sameAsWritten is not null) State.Clauses.RecordSameAsWritten(item, sameAsWritten);
         if (occursClause is not null)
         {
             item.DeferTableBounds();
             Demand.DeferTableBounds(item, occursClause);
         }
-        // §2023:13.18.52.3 SR1/SR2 speak about the entry that WROTE the SIGN clause — screened post-forest by
-        // CheckSignClauses (DataBinder.SignClause.cs), where group-ness and the inherited usage are known.
-        if (ownSign is not null) State.Clauses.RecordSignClauseWritten(item);
-        // §2023:13.16.3 SR10 for the ACQUIRED usage (the post-forest arm below) asks the same question the own-usage arm
-        // asks — was a VALUE clause written on this entry — so it reads this set, never the value.
-        if (valueClauseWritten) State.Clauses.RecordValueClauseWritten(item);
         // The Format 2 (table) VALUE's ALL-FORMATS literal screen (§2023:13.18.63.3 SR2/SR3 + SR16's pull-in). The
         // clause's GEOMETRY (SR18–SR23) and its §2023:13.18.63.4 GR12–GR16 resolution are the post-forest
         // ResolveTableValues pass — they read the entry's OCCURS ANCESTORS, which do not exist yet here.
@@ -3547,6 +3533,32 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return item;
     }
 
+    /// <summary>The clauses <paramref name="entry"/> writes, less the <paramref name="refused"/> ones, as its item keeps them
+    /// (<see cref="WrittenEntry"/>). <paramref name="usage"/> is the USAGE clause the entry binds (<see cref="BoundUsageClause"/>) and
+    /// <paramref name="boundUsage"/> its usage; of any other clause the entry repeats the last one binds. An unrecognized word is no
+    /// clause.</summary>
+    private static WrittenEntry WrittenEntryOf(Core.DataDescriptionEntryContext entry, DataClauseKind refused,
+        Core.UsageClauseContext? usage, Usage boundUsage)
+    {
+        var clauses = new List<WrittenClause>();
+        foreach (var clause in entry.Clauses())
+        {
+            var kind = clause.Kind();
+            if ((kind & (refused | DataClauseKind.Unrecognized)) != DataClauseKind.None) continue;
+            if (kind is DataClauseKind.Usage && !ReferenceEquals(clause.usageClause(), usage)) continue;
+            if (kind is not DataClauseKind.Validation) clauses.RemoveAll(c => c.Kind == kind);
+            var at = ExpansionToken.CursorOf(clause.Start);
+            clauses.Add(kind switch
+            {
+                DataClauseKind.Usage => new WrittenUsageClause(boundUsage, at),
+                DataClauseKind.Type => new WrittenTypeClause(clause.TypeRefName()!, at),
+                DataClauseKind.SameAs => new WrittenSameAsClause(clause.SameAsTarget()!, at),
+                _ => new WrittenClause(kind, at),
+            });
+        }
+        return new WrittenEntry([.. clauses]);
+    }
+
     /// <summary>ISO §2023:13.18.60.3 syntax rule 21: <i>"If MESSAGE-TAG is specified, no other usage clauses shall
     /// be specified in the data description entry."</i>
     /// <para>⛔ RAISED AS A SYNTAX RULE OF THE USAGE CLAUSE. Without this
@@ -3645,8 +3657,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal void ScreenComposedLengthClause(DataItem subject, string targetName)
     {
         if (!subject.IsAnyLength && !subject.IsDynamicLength) return;
-        var beside = (subject.HasExternalClause ? DataClauseKind.External : DataClauseKind.None)
-            | (subject.HasGlobalClause ? DataClauseKind.Global : DataClauseKind.None)
+        var beside = ((subject.Written?.Kinds ?? DataClauseKind.None) & (DataClauseKind.External | DataClauseKind.Global))
             | (subject.Occurs is not null || subject.OccursSpec is not null ? DataClauseKind.Occurs : DataClauseKind.None);
         if (beside == DataClauseKind.None) return;
         string where = $"data item '{subject.DisplayName}'";

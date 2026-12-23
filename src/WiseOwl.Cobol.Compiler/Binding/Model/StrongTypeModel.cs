@@ -560,7 +560,7 @@ public static class StrongTypeModel
     /// <summary>"…both have the same presence or absence of the EXTERNAL clause …" AT LEVEL 1 OF THE TYPE
     /// DECLARATION (§2023:8.5.3.1 ¶1) — so the fact read is the TYPE DECLARATION's own EXTERNAL clause
     /// (<see cref="DataItem.IsExternalTypedef"/>), never the referencing record's
-    /// (<see cref="DataItem.HasExternalClause"/>), and on a TYPE subject the one of the declaration it references
+    /// (<see cref="DataItem.Written"/>), and on a TYPE subject the one of the declaration it references
     /// (<see cref="DataItem.TypeDeclaration"/>), whether or not the subject may be external: a refused one keeps its type, so no
     /// second message says that its type is another. A record described with no declaration in hand carries the fact in
     /// <see cref="DataItem.ExternalFromType"/> (§2023:13.18.22.4 GR3).</summary>

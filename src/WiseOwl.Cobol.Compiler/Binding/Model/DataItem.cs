@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
@@ -387,24 +388,22 @@ public sealed class DataItem
         "a fact of the type DECLARATION's own entry; TypeExpansion writes its effect on a referencing subject (ISO §2023:13.18.22.4 GR3): ExternalFromType on a record, this flag on a type declaration")]
     public bool IsExternalTypedef { get; internal set; }
 
-    /// <summary>True when THIS entry carries an EXTERNAL clause (ISO §2023:13.18.22) that the clause-placement screen
-    /// ADMITTED (<c>DataBinder.ScreenClausePlacement</c> — §2023:13.16.3 SR5/SR7, §2023:13.18.22.3 SR1). ⛔ It is the ONE
-    /// input of the run-unit re-basing (<c>CallBindExternalAndGlobal</c> reads it, never the parse tree, whose scan would re-base an EXTERNAL REDEFINES entry's anchor onto the external cell), and it
-    /// also backs the §2023:13.18.22.3 SR5 strong-external pairing check and the double-registration guard for
-    /// <see cref="ExternalFromType"/>. A refused clause leaves it false, so an already-reported entry binds as
-    /// ordinary storage.</summary>
+    /// <summary>The clauses this item's own entry writes, or null for an item no data description entry of the program describes in its own
+    /// words: a subordinate a TYPE or SAME AS clause reproduced (<see cref="ClonedFrom"/>), a compiler temporary, a register, an imported
+    /// description.</summary>
+    [DescriptionCopy(DescriptionCopyKind.None,
+        "what the entry itself writes: a TYPE or SAME AS subject has its own, and a reproduced subordinate writes nothing")]
+    public WrittenEntry? Written { get; init; }
+
+    /// <summary>Whether this item's own entry writes a clause of <paramref name="kind"/> that its screens admitted
+    /// (<see cref="WrittenEntry"/>): false of an item with no entry of its own.</summary>
+    public bool Writes(DataClauseKind kind) => Written is { } entry && entry.Writes(kind);
+
+    /// <summary>Whether the repository record this item is read from says its entry writes the EXTERNAL clause. An imported item has no
+    /// <see cref="Written"/> entry in this compilation.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "ISO §2023:13.18.49.4 GR1 excludes EXTERNAL by name; for a TYPE subject the carrier is §2023:13.18.22.4 GR3 (ExternalFromType), because the effect is on the RECORD rather than a copied clause")]
-    public bool HasExternalClause { get; init; }
-
-    /// <summary>True when THIS entry carries a GLOBAL clause (ISO §2023:13.18.27) that the clause-placement screen
-    /// ADMITTED (§2023:13.16.3 SR6/SR7, §2023:13.18.27.3 SR1b) — level 1, data-name format, in the file, working-storage,
-    /// local-storage or linkage section). The ONE input of the global-name registration
-    /// (<c>CallBindExternalAndGlobal</c> → <c>LinkageBinder.GlobalRoots</c>) — not a parse-tree scan, which
-    /// skips a misplaced clause with a <c>continue</c> and never reads the FILE SECTION at all.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "ISO §2023:13.18.49.4 GR1 and §2023:13.18.57.4 GR1 both exclude GLOBAL by name — a SAME AS / TYPE subject never inherits it")]
-    public bool HasGlobalClause { get; init; }
+    public bool IsImportedExternal { get; init; }
 
     /// <summary>The value of the EXTERNAL clause's <c>AS literal-1</c>, when the entry writes one; null when it
     /// does not. ISO §2023:13.18.22.4 GR5: <i>"Literal-1, if specified, is the name of the file
@@ -417,7 +416,7 @@ public sealed class DataItem
     /// its own character-string and §2023:8.3.2.2 2) leaves the operating-environment mapping to the implementor,
     /// which this compiler defines as the literal verbatim.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact of THIS entry's own EXTERNAL clause (ISO §2023:13.18.22.4 GR5), exactly as HasExternalClause is")]
+        "a fact of THIS entry's own EXTERNAL clause (ISO §2023:13.18.22.4 GR5), exactly as the clause itself is")]
     public string? ExternalizedAs { get; init; }
 
     /// <summary>True when this record became EXTERNAL by referencing an EXTERNAL type declaration
@@ -432,7 +431,7 @@ public sealed class DataItem
     /// (§2023:13.18.22.4 GR3: such records "are also external and subject to the same rules"): the reading of every rule that speaks
     /// of an entry's EXTERNAL clause. The record of an EXTERNAL file has the attribute and no clause
     /// (<see cref="HasExternalAttribute"/>).</summary>
-    public bool IsDescribedExternal => HasExternalClause || ExternalFromType;
+    public bool IsDescribedExternal => Writes(DataClauseKind.External) || ExternalFromType || IsImportedExternal;
 
     /// <summary>The file description entry this RECORD is a record description entry of (an FD's or an SD's), or null for a
     /// record of any other section and for every subordinate item. Set by <see cref="FileModel.AddRecord"/>, the one place a
@@ -463,7 +462,7 @@ public sealed class DataItem
     /// global name. ISO §2023:8.4.6.2.2: "A constant-name, file-name, record-name, report-name, screen-name, or type-name
     /// described with a GLOBAL clause is a global name. All data-names and screen-names subordinate to a global name are
     /// global names" — the record's own GLOBAL clause, or its file description's (§2023:13.18.27.4 GR1).</summary>
-    public bool IsGlobalName => Root is var root && (root.HasGlobalClause || root.RecordOfFile is { IsGlobal: true });
+    public bool IsGlobalName => Root is var root && (root.Writes(DataClauseKind.Global) || root.RecordOfFile is { IsGlobal: true });
 
     /// <summary>The externalized name of this EXTERNAL record, ISO §2023:13.18.22.4 GR5's two sentences: literal-1 verbatim when
     /// the entry's EXTERNAL clause writes <c>AS literal-1</c>, else the record's own data-name (case-folded, a COBOL word). The
@@ -575,14 +574,6 @@ public sealed class DataItem
     [DescriptionCopy(DescriptionCopyKind.None,
         "a reference is expanded in its OWN declaration before anything copies it (TypeExpansion.ExpandTemplate / ExpandSameAs complete the source first, kb/Work PB1302), so no copy carries a pending one")]
     public string? TypeRefName { get; set; }
-
-    /// <summary>The type-name the entry's OWN TYPE clause wrote (ISO §2023:13.18.57), or null — the source fact, which
-    /// expansion never clears (<see cref="TypeRefName"/> is the pending-expansion mark it clears). §2023:8.4.2.2.1 SR4's
-    /// "type declaration … not referenced in any TYPE clause" asks it, so the answer does not depend on whether a
-    /// constant's length phrase expanded the entry ahead of the pipeline (<c>DescriptionDemand.CompleteDescriptionAhead</c>).</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact about the entry the programmer wrote — a copy writes no TYPE clause of its own, and the carried type identity is TypeName")]
-    public string? WrittenTypeName { get; init; }
 
     /// <summary>The <c>SAME AS data-name-1</c> operand as written, its OF/IN qualifiers innermost first (ISO §2023:13.18.49), or
     /// null. Structurally the TYPE reference with a DATA-NAME source: <c>TypeExpansion.ExpandSameAs</c> (inside the ONE

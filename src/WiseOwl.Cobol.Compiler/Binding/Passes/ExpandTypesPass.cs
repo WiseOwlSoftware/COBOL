@@ -63,7 +63,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
         // declaration entry for which the type-name is not referenced in any TYPE clause in the source unit". EVERY
         // written TYPE clause counts — a storage item's, a linkage item's, and a member's of another type
         // declaration, which nothing may ever copy — so the exemption's lapse is a property of the source, never
-        // of which clones happen to reach the name index. The WRITTEN clause is read (DataItem.WrittenTypeName), never
+        // of which clones happen to reach the name index. The WRITTEN clause is read (DataItem.Written), never
         // the pending mark: a constant's length phrase may have expanded an entry already.
         foreach (var written in binder.DeclaredForest())
             if (binder.Symbols.Types.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
@@ -94,7 +94,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     /// declarations, if any, are all referenced already.</summary>
     private void RecordContainedReferences(DataBinder binder)
     {
-        var unreferenced = binder.State.Forest.TypeDeclarations.Where(d => d.HasGlobalClause && !d.ReferencedByTypeClause && d.CobolName is not null)
+        var unreferenced = binder.State.Forest.TypeDeclarations.Where(d => d.Writes(DataClauseKind.Global) && !d.ReferencedByTypeClause && d.CobolName is not null)
             .ToDictionary(d => NameKeys.Key(d.CobolName!));
         if (unreferenced.Count == 0) return;
         foreach (var contained in program.nestedProgram()) Record(contained, unreferenced);

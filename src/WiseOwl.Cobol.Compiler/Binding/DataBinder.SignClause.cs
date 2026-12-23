@@ -37,8 +37,8 @@ using Core = CobolParserCore;
 /// subject a group-level clause of data-name-1's ancestor (§2023:13.18.49.4 GR5) — and neither is a SIGN clause the
 /// subject's entry specifies. The template is screened once where it is declared; re-screening its copy would
 /// report one source entry once per reference site, and screening a GR5-assumed ancestor clause on an
-/// alphanumeric subject would refuse legal source. So the capture site records its own entry
-/// (<see cref="_signClauseWritten"/>) and only those entries are screened.</para>
+/// alphanumeric subject would refuse legal source. So only the entries whose own written clauses hold a SIGN clause
+/// (<see cref="DataItem.Written"/>) are screened.</para>
 /// </summary>
 public sealed partial class DataBinder
 {
