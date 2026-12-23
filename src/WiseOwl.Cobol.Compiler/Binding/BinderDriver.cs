@@ -30,7 +30,7 @@ using Core = CobolParserCore;
 /// <c>ProgramEmitter.Emit</c> since P7 Step 9n): TurnState → unit/class collection →
 /// OO data/body binding → two-phase per-unit binding (ALL data before ANY procedure — the M2-UDF-1
 /// forward-reference enabler) → the middle-end data-model passes (compiler-temp re-sync → UsageCollection →
-/// image marking → OO harmonize → StorageForm) → the EC gate → file-connector registry-key qualification.
+/// image marking → StorageForm) → the EC gate → file-connector registry-key qualification.
 /// <para>The OO bind bodies live on <see cref="Compiler.Oo.OoDriver"/> (P9 R1 — a real binder collaborator;
 /// the former emitter-hosted <c>IOoBindHost</c> seam is deleted). They only mutate binder state, never emit.</para>
 /// </summary>
