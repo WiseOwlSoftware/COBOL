@@ -294,6 +294,22 @@ internal static class IntrinsicCarrierRules
         "FACTORIAL", "INTEGER-OF-BOOLEAN",
     }.ToFrozenSet(StringComparer.Ordinal);
 
+    /// <summary>The functions with an SDIDI body under a standard arithmetic mode only: SQRT, whose native value is binary64's
+    /// approximation and whose standard-mode value is the correctly rounded root (§2023:15.84.4 RV2).
+    /// <c>FunctionValueLaneDriftTests</c> holds it to the carrier-body table.</summary>
+    internal static readonly FrozenSet<string> StandardOnlySdidiBodies = new[] { "SQRT" }.ToFrozenSet(StringComparer.Ordinal);
+
+    /// <summary>The unary functions with a body over a run-time-scaled exact argument. <c>FunctionValueLaneDriftTests</c> holds the set to
+    /// the carrier-body table's exact column.</summary>
+    internal static readonly FrozenSet<string> ExactUnaryBodies = new[]
+    {
+        "ABS", "SIGN", "INTEGER", "INTEGER-PART", "FRACTION-PART",
+    }.ToFrozenSet(StringComparer.Ordinal);
+
+    /// <summary>The functions a standard mode evaluates as a constant or as the power their equivalent expression writes: E
+    /// (§2023:15.27.3 RV3), PI (§2023:15.73.3 RV3), EXP (§2023:15.34.4 RV1) and EXP10 (§2023:15.35.4 RV1).</summary>
+    internal static readonly FrozenSet<string> StandardExpressionFunctions = new[] { "E", "PI", "EXP", "EXP10" }.ToFrozenSet(StringComparer.Ordinal);
+
     /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderDec</c> returns as an EXACT scale-0 value
     /// rather than on the SDIDI: SIGN reads an SDIDI argument and returns +1, 0 or -1 (§2023:15.81.1), and ORD-MAX / ORD-MIN
     /// compare on the SDIDI and return "the ordinal number that corresponds to the position of the argument-1 having the
