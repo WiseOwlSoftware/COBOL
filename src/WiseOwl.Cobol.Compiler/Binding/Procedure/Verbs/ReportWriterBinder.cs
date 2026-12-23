@@ -71,10 +71,10 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 // The operand-evaluation steps a report's clauses drain are counted per report, outside every statement,
                 // so the GENERATE and TERMINATE statements that present its groups know they carry such steps
                 // (Presenting below gives each such statement its BoundActivationSite).
-                using var evaluations = ctx.Data.Procedure.OperandEvaluations.Enter(0);
+                using var evaluations = ctx.Data.Procedure.OperandEvaluations.Enter(default);
                 BindReportClauses(r, Bind);
                 // or'ed: a CONTROL or OCCURS DEPENDING ON subscript that runs steps set it already (StatementBinder.BindClauseOccurrences)
-                r.EvaluatesOperandSteps |= ctx.Data.Procedure.OperandEvaluations.Current > 0;
+                r.EvaluatesOperandSteps |= ctx.Data.Procedure.OperandEvaluations.Current.Steps > 0;
             }
             BindRolledValues(reports);   // after EVERY report's operands are bound: SR4 g) lets a total roll up another report's entry
             // ⛔ NOTHING MAY BE LEFT FOR THE FIRST STATEMENT TO HOIST: a clause operand bound outside a window would leave
@@ -596,11 +596,13 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// The site wraps THIS statement, not the statement the binder is building, because a TERMINATE of several reports is a
     /// separate statement per report-name and a RESUME NEXT ends only the implicit one it interrupted: "processing resumes at the
     /// next implicit TERMINATE statement, if any" (§2002:14.8.42.3 GR4).</summary>
-    private BoundStatement Presenting(BoundStatement statement, ReportModel report) =>
-        ctx.Data.State.Reports.Visible.Any(r => r.EvaluatesOperandSteps)
-        || ctx.Table.Declaratives.Any(d => d.ReportGroup is { } g && report.Groups.Contains(g))
-            ? new BoundActivationSite(statement)
+    private BoundStatement Presenting(BoundStatement statement, ReportModel report)
+    {
+        bool evaluates = ctx.Data.State.Reports.Visible.Any(r => r.EvaluatesOperandSteps);
+        return evaluates || ctx.Table.Declaratives.Any(d => d.ReportGroup is { } g && report.Groups.Contains(g))
+            ? new BoundActivationSite(statement) { EvaluatesClauses = evaluates }
             : statement;
+    }
 
     /// <summary><c>SUPPRESS PRINTING</c> (ISO §2023:14.9.45): inhibit the current instance's printing of the report
     /// group named by the USE BEFORE REPORTING procedure in which this SUPPRESS lexically appears. §2023:14.9.45.4 GR1

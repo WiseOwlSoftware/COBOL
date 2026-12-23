@@ -3,6 +3,6 @@
  "rule-digest": "f3c2edaddbf4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#At; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Position; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#SubscriptError",
- "test-ref": "conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-bound-each-side; conformance:cases/8.4.2.3-Subscripts/ec_bound_subscript",
+ "test-ref": "conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-bound-each-side; conformance:cases/8.4.2.3-Subscripts/ec_bound_subscript; conformance:cases/14.6.4-Item-identification/pb8290_bounds_are_tested_at_identification",
  "notes": "§2014:8.4.1.2.3 GR2. 0, negative, 4 of 3 and 1.5 raise EC-BOUND-SUBSCRIPT, 1 and 3 do not (g2 lines). Highest permissible for occurs-depending is the OCCURS maximum: probe only (subscript 4 of maximum 5 with count 2 raises nothing, 6 raises). The dynamic-capacity limit is implementor-defined."
 }

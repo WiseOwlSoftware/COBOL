@@ -153,6 +153,36 @@ public sealed class CobolSizeError : CobolFatalException
     public static CobolSizeError ZeroDivide() =>
         new("a zero divisor in a divide operation (ISO §2023:14.7.5 GR2)", ExceptionCatalog.SizeZeroDivide);
 
+    /// <summary>The zero divisor (<see cref="ZeroDivide"/>) of a division that is part of a statement's initial evaluation, raised before the statement identifies a receiving item: the
+    /// quotient itself is formed at each receiver's scale, and "Item identification for the receiving data items is done as each data item is accessed", after the evaluation
+    /// (§2023:14.7.7 rule 4 a), b); §2014:14.7.6; §2002:14.6.6).</summary>
+    [GeneratedCodeCallable]
+    public static void RequireDivisor(Int128 divisor)
+    {
+        if (divisor == 0) throw ZeroDivide();
+    }
+
+    /// <inheritdoc cref="RequireDivisor(Int128)"/>
+    [GeneratedCodeCallable]
+    public static void RequireDivisor(UInt128 divisor)
+    {
+        if (divisor == 0) throw ZeroDivide();
+    }
+
+    /// <inheritdoc cref="RequireDivisor(Int128)"/>
+    [GeneratedCodeCallable]
+    public static void RequireDivisor(CobolWide divisor)
+    {
+        if (divisor.Sign == 0) throw ZeroDivide();
+    }
+
+    /// <inheritdoc cref="RequireDivisor(Int128)"/>
+    [GeneratedCodeCallable]
+    public static void RequireDivisor(CobolExact divisor)
+    {
+        if (divisor.Sign == 0) throw ZeroDivide();
+    }
+
     /// <summary>A value further from zero than a FLOATING-POINT receiving item's format permits, with no SIZE ERROR
     /// phrase to offer — §2023:14.7.5 case 3, EC-SIZE-TRUNCATION by no-phrase rule 4, the float twin of the fixed-point
     /// receiver's raise (<c>CobolNum.StoreOrRaise</c>). The raise of the activating element's §2023:14.2.3 GR9/GR10

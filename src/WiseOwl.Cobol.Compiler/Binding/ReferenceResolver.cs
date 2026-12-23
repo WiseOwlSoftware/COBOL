@@ -312,7 +312,7 @@ public sealed class ReferenceResolver
             if (report && Site is not null && answer.Place is { } place)
             {
                 if (_data.EvaluatedOdoItems.Contains(place.Item) || _data.IsUnderContainerTableEvaluatedAtReference(place.Item))
-                    _data.Procedure.OperandEvaluations.Advance(_data.Procedure.OperandEvaluations.Current + 1);
+                    _data.Procedure.OperandEvaluations.Advance(_data.Procedure.OperandEvaluations.Current.PlusClause());
             }
             return answer;
         }

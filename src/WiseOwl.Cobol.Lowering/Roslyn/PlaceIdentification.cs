@@ -75,8 +75,9 @@ internal static class PlaceIdentification
     /// <summary>⛔ AN IDENTIFICATION POINT AS NODES: each fragment of <paramref name="step"/> is a <see cref="LocalDecl"/> of <paramref name="family"/> holding the position or
     /// the root's storage <see cref="PlaceTree"/> builds, and its local is declared to the place tree, so a place that names it (the debugging family's stores, which identify a
     /// receiver again into it: <see cref="IdentifyingLocal"/>) builds as nodes. An identification again assigns the local its statement-start step declared (§2023:14.6.4 GR7).
-    /// A fragment the place tree cannot build is refused (<see cref="UnbuiltPlaceException"/>). Returns the step's statements.</summary>
-    public static ImmutableArray<EmitStmt> Declare(EmitContext ctx, EmitFamily family, BoundIdentify step)
+    /// A fragment the place tree cannot build is refused (<see cref="UnbuiltPlaceException"/>). The tests of an operand's bounds
+    /// (<see cref="IdentifiedFragment.WhenChecked"/>) are emitted where <paramref name="checking"/>'s statement checks the condition. Returns the step's statements.</summary>
+    public static ImmutableArray<EmitStmt> Declare(EmitContext ctx, EmitFamily family, BoundIdentify step, EcState? checking = null)
     {
         var tree = ctx.RequiredTree("an identification point");
         var b = tree.Builder;
@@ -84,6 +85,13 @@ internal static class PlaceIdentification
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var fragment in step.Fragments)
         {
+            if (fragment is { WhenChecked: true, Bounds: { } place })
+            {
+                foreach (var test in ItemIdentification.BoundsTests(place))
+                    if (checking is not null && (checking.Checks(test.Condition) || (test.Subscript is not null && checking.Checks("EC-BOUND-SUBSCRIPT"))))
+                        body.Add(b.Do(tree.Places.BoundsTest(test)));
+                continue;
+            }
             var value = fragment.Value is { } position ? tree.Places.PositionOf(position)
                 : fragment.Bounds is { } tested ? tree.Places.BoundsTest(tested) : tree.Places.RootStorage(fragment.Cell!);
             if (step.Again)

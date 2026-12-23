@@ -285,7 +285,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // is done for identifier-3 at the beginning of the execution of the CALL statement", left to right (§2023:14.6.4 GR7): the program's name
         // or pointer and each argument whose value crosses are held against a later argument's activation, and a BY REFERENCE argument is
         // identified. The rules below are asked of the arguments as written, so the hold is made when they are done.
-        var order = host.OperandOrder.Operands();
+        var order = host.OperandOrder.Operands(identificationStep: true);
         if (dynamicName is not null) order.Operand(() => dynamicName);
         var beforeArg = host.Window.Mark;
         int stated = 0;
@@ -294,7 +294,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             if (args.Count > stated)
             {
                 int at = stated++;
-                order.Bound(beforeArg, args[at].Mode is CobolPassMode.Reference ? null : h =>
+                if (args[at].Mode is CobolPassMode.Reference) order.Identified(beforeArg, args[at].Place);
+                else order.Bound(beforeArg, args[at].Value ?? args[at].Place ?? (object?)args[at].ContentBool, h =>
                 {
                     var written = args[at];
                     args[at] = written.Value is { } value
@@ -950,9 +951,15 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// the CALL statement" and §2023:14.2.3 GR8 fixes each BY REFERENCE argument's storage area at the same point, so the ALIASING operands' places — each
     /// BY REFERENCE argument and the RETURNING identifier, in that order — are identified through <paramref name="identification"/>: the one identification
     /// point of the statement (<see cref="BoundCallProgram.Identify"/>), shared with INSPECT, STRING, UNSTRING and a user-defined function's activation. The value
-    /// operands (BY CONTENT / BY VALUE snapshots) are read once when the arguments array is built.</summary>
+    /// operands (BY CONTENT / BY VALUE snapshots) are read once when the arguments array is built, and the bounds of one that names a data item are tested here,
+    /// where it is written among the others (§2023:14.6.4 GR7).</summary>
     internal static (List<BoundCallArg> Args, Place? Returning) IdentifyAliasing(OperandIdentification identification, IReadOnlyList<BoundCallArg> args, Place? returning) =>
-        ([.. args.Select(a => a.Mode == CobolPassMode.Reference && a.Place is { } p ? a with { Place = identification.IdentifyShared(p) } : a)],
+        ([.. args.Select(a =>
+         {
+             if (a.Mode == CobolPassMode.Reference && a.Place is { } shared) return a with { Place = identification.IdentifyShared(shared) };
+             if ((a.Place ?? (a.Value as BoundFieldOperand)?.Place) is { } content) identification.Test(content);
+             return a;
+         })],
          identification.IdentifyOptional(returning));
 
     /// <summary>⛔ ONE ARGUMENT, DESCRIBED FOR §2023:14.9.4.4 GR3d's RUN-TIME CHECK: <paramref name="arg"/>
@@ -1388,7 +1395,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 if (computed is BoundOperandError) continue;
                 int at = targets.Count;
                 targets.Add((null, computed));
-                order.Bound(beforeTarget, h => targets[at] = (null, h.Operand(targets[at].Item2!)));
+                order.Bound(beforeTarget, targets[at].Item2, h => targets[at] = (null, h.Operand(targets[at].Item2!)));
             }
         }
         order.Settle();
