@@ -205,6 +205,9 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.ProgramRegistry.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.ReturningConformance.CallReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
 *REMOVED*static WiseOwl.Cobol.Runtime.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal.ExitPerformSignal(int id) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal.Id.get -> int
 WiseOwl.Cobol.Runtime.ActivationDescription.Aligned.get -> WiseOwl.Cobol.Runtime.AlignedIdentity
 WiseOwl.Cobol.Runtime.ActivationDescription.Aligned.init -> void
 WiseOwl.Cobol.Runtime.ActivationDescription.AnyLengthClauses.get -> string?
@@ -561,6 +564,14 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeTruncationChecking.get -> b
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeTruncationChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeUnderflowChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeUnderflowChecking.set -> void
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExit.Perform = 0 -> WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExit.Paragraph = 1 -> WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExit.Section = 2 -> WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExitSignal
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExitSignal.Exit.get -> WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExitSignal.HandlerExitSignal(int id, WiseOwl.Cobol.Runtime.Exceptions.HandlerExit exit) -> void
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExitSignal.Id.get -> int
 WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity
 WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity.ActivatingActivation.get -> long
 WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity.CurrentActivation.get -> long
