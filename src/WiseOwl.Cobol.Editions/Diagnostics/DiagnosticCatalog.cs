@@ -2214,7 +2214,7 @@ public static class DiagnosticCatalog
     // with a USAGE BIT descendant was staged loud here as recognized-not-implemented, on the ground that
     // §2023:13.18.63.4 GR5 had no area to deposit into. It has one, in the OTHER UNIT: §2023:13.18.29.4 GR1b makes a bit
     // group an as-if `PICTURE 1(m)` item, so its area is m BOOLEAN POSITIONS from the §2023:8.5.1.6.3 walk, and
-    // GroupValueSlicer.AreaOf composes it for both initializer lanes. The other half of the refused population
+    // GroupArea.Of composes it for both initializer lanes. The other half of the refused population
     // — an ALPHANUMERIC group with a USAGE BIT subordinate — was never a compiler gap either: it violates
     // §2023:13.18.63.3 SR14 and is reported as GroupValueSubordinate (COBOL1702) now that this descriptor no
     // longer sits in front of that rule. Do not reintroduce the name.

@@ -411,7 +411,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   items contained within this group" — so the operand's characters are deposited positionally across the group's
   storage (GR7 aligns them per §2023:14.6.8: left-justified, space fill, no editing, JUSTIFIED inert) and each
   subordinate is then whatever its own description makes of the characters under it. That rule is
-  **`GroupValueSlicer.AreaOf`**, and it covers all three operand forms — a quoted literal, `ALL "literal"`,
+  **`GroupArea.Of`**, and it covers all three operand forms — a quoted literal, `ALL "literal"`,
   and a **figurative constant word** — under ONE rule, **§2023:8.3.3.6.4 GR2**: it is the branch for the case "the
   length of the string is specified in the rules for the context", it names the VALUE clause explicitly, and it
   carries both the repeat-to-width and the truncate-from-the-right. (GR3 is the complementary branch — the length

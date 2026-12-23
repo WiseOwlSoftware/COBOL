@@ -131,7 +131,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // ⛔ NO BIT-PACKED REFUSAL HERE. A group with a USAGE BIT descendant is not rejected by name on the
             // ground that §2023:13.18.63.4 GR5 has no area to deposit into. It has one, in the OTHER UNIT:
             // §2023:13.18.29.4 GR1b makes a bit group an as-if `PICTURE 1(m)` item, so its area is m BOOLEAN
-            // POSITIONS from the §2023:8.5.1.6.3 walk, and GroupValueSlicer.AreaOf composes it for both
+            // POSITIONS from the §2023:8.5.1.6.3 walk, and GroupArea.Of composes it for both
             // initializer lanes.
             // ⚠ A refusal here would also sit in front of the rule that governs the other half of that
             // population: `01 G VALUE "AB". 05 B1 PIC 1(8) USAGE BIT.` is an ALPHANUMERIC group item with a

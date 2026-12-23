@@ -55,7 +55,7 @@ internal static class StorageFormPass
     /// <see cref="DataBindState.ImageForcedItems"/> records (Tier-B/CALL-cell/file-record/print-item at resolve,
     /// figurative-fill + ref-mod-store at procedure bind); (2) the compiler-temp re-sync (a temp mirrors its
     /// model's PRE-whole-group state — the fused pipeline's re-sync ordering); (3) the whole-group promotion
-    /// (§2023:14.9.25.4 MOVE GR4) over <see cref="DataBindState.WholeGroupReferenced"/>.</summary>
+    /// (§2023:14.9.25.4 MOVE GR4) over <see cref="DataBindState.WholeGroupReferenced"/>; the later arms are stated where they stand.</summary>
     private static HashSet<DataItem> ComputePromotedSet(GroupBindContext ctx)
     {
         var promoted = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
@@ -109,6 +109,20 @@ internal static class StorageFormPass
                     && (method.MethodOptions ?? d.State.Configuration.Options).Initialize is { HasFill: true } methodInit
                     && methodInit.Governs(root, workingStorageRoot: false, localStorageRoot: true))
                     AddBackgroundFilled(root, promoted);
+        // (8) A GROUP'S VALUE WHOSE CHARACTERS A NATIVE FIELD CANNOT HOLD (§2023:13.18.63.4 GR5): the group area starts at the literal
+        //     "without consideration for the individual elementary or group items", whether or not a statement refers to the group,
+        //     so each numeric item whose own characters are not what its native field writes back stores its image. A VALUE of the
+        //     file and linkage sections sets no initial state (GR2, GR3), and INITIALIZE reads no group's VALUE (§2023:14.9.20.4
+        //     GR5 c) 1 asks for a VALUE clause "in the data description entry of the elementary data item"), so neither does a
+        //     constant record, whose content is that statement's (§2023:13.18.15.4 GR1). A member of a class stored as characters
+        //     holds them already.
+        foreach (var d in ctx.AllBindersAndInterfaces())
+            foreach (var root in d.State.Forest.Roots)
+                if (root.RootSection is not (EntrySection.File or EntrySection.Linkage) && !root.IsConstantRecord)
+                    foreach (var item in GroupValueLeaves.HeldAsImage(root, d.State.Configuration.CollatingSequence,
+                                 d.State.Configuration.NationalCollating, ctx.Session.Edition.SignEncoding))
+                        if (item.Class is not { Tier: RedefinesTier.StringCanonical } && IsImagePromotable(item))
+                            promoted.Add(item);
         // (6) THE TIER-A ALIAS CLOSURE: a Tier-A REDEFINES alias owns no storage of
         //     its own, so Classify arm (2) forwards it to its CANONICAL's form (ISO §2023:13.18.44.1: "the same computer storage area"; the
         //     alias and the canonical are the same carrier). A promotion decided on the alias — a character channel
