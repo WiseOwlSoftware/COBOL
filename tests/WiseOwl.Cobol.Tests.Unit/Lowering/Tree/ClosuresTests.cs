@@ -162,6 +162,25 @@ public sealed class ClosuresTests
         Assert.Contains("is named in a body that does not declare it", refused.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>A lambda under 5,000 nested statements, deeper than the 1,500 levels of an EVALUATE of so many WHEN phrases, is converted: the pass has a stack of its own (<see cref="DeepStack"/>),
+    /// where the caller's would overflow and end the process.</summary>
+    [Fact]
+    public void ALambdaUnderDeepNesting_IsConverted()
+    {
+        const int depth = 5_000;
+        var module = OfBody(b =>
+        {
+            var x = b.NewLocal("x", Int);
+            Block body = b.Block(b.LocalDecl(x, N(b)), b.Return(Invoke(b, Returning(b, Read(b, x)))));
+            for (int i = 0; i < depth; i++) body = b.Block(b.If(b.Binary(BinaryOp.Greater, N(b), K(b, i)), body));
+            return b.Block(body, b.Return(K(b, 0)));
+        });
+        var method = (MethodDecl)Closures.Convert(module).Declaration.Types.Single().Members.Single();
+        var block = (Block)method.Body.Statements[0];
+        for (int i = 0; i < depth; i++) block = Assert.IsType<Block>(Assert.IsType<If>(block.Statements.Single()).Then);
+        Assert.IsType<DisplayClassDecl>(block.Statements.Single());
+    }
+
     /// <summary>A module whose lambdas name nothing of the functions around them comes back as it is.</summary>
     [Fact]
     public void ALambdaThatCapturesNothing_LeavesTheBody()
