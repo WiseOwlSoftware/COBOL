@@ -8,6 +8,7 @@ heading: "### 3.13 The I-O status values a COBOL-85 program is told"
 | '90' the LINAGE value rules (A.1 item 110) | 90 | yes |
 | '91' a character with no byte image in the file's coded character set (A.1 item 110) | 91 | yes |
 | '9A' a key that the locale-based collating sequence of an indexed file does not order (A.1 item 110) | 9A; no 1985 program has a locale | yes |
+| '9B' an operand of the statement set an exception condition before the operation began (A.1 item 110) | 9B; no 1985 program enables the checking | yes |
 | '45' record identification failure (FORMAT and SELECT WHEN) | 92 | yes |
 | '51' the record is locked by another file connector | 93 | no |
 | '52' the implementor-detected deadlock | 94 | no |

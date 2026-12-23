@@ -706,6 +706,12 @@ public sealed class FileRegistry
     /// told, <see cref="FileConnector.ProgramStatus"/> (at COBOL-85, the 1985 value of the condition).</summary>
     public string Status(string name) => Require(name).ProgramStatus;
 
+    /// <summary>How often the file's I-O status has been set (<see cref="FileConnector.StatusUpdates"/>).</summary>
+    internal int StatusUpdates(string name) => Require(name).StatusUpdates;
+
+    /// <summary>The I-O status of a statement an exception condition left (<see cref="FileConnector.EndAtCondition"/>).</summary>
+    internal bool EndAtCondition(string name, int before, bool positions) => Require(name).EndAtCondition(before, positions);
+
     /// <summary>A USE procedure that applies to <paramref name="name"/>'s I-O status is selected and invoked inside the returned
     /// scope: the I-O status trace's pairing of the declarative's <c>enter</c> with the file (<see cref="CobolFile.UseSelected"/>).</summary>
     internal UseSelection TraceUseSelected(string name) => IoStatusTrace.Select(Require(name));
@@ -1466,7 +1472,7 @@ public sealed class FileRegistry
     /// <summary>Whether the record description entry the file's SELECT WHEN clauses select for <paramref name="internalImage"/> is described as national
     /// (<see cref="RecordFormat.SelectedIsNational"/>): the space a short record of a SORT or MERGE transfer is filled with.</summary>
     public bool SelectedRecordIsNational(string name, string internalImage) =>
-        _files.TryGetValue(name, out var c) && c is SequentialConnector { Format: { } format } && format.SelectedIsNational(internalImage);
+        _files.TryGetValue(name, out var c) && c is SequentialConnector sequential && sequential.SelectedRecordIsNational(internalImage);
 
     /// <summary>Declare the SELECT WHEN selector of the file's record format (§2023:13.18.51.4 GR3): the compiled evaluation of the
     /// clauses' conditions over an internal image, in the order the record description entries are written.</summary>
@@ -1683,10 +1689,10 @@ public sealed class FileRegistry
         // The operands are read once per OPEN, through the statement's delegate (LinagePage.cs): at --std 85 before the open
         // the refusal decides, otherwise at its completion and only when it succeeded (§2002:13.16.32.3 GR6b 1).
         LinagePage? read = null;
-        LinagePage Page(Func<LinagePage> evaluate) => read ??= evaluate();
+        LinagePage Page(SequentialConnector connector, Func<LinagePage> evaluate, bool beforeOpen) => read ??= connector.PageAtOpen(evaluate, beforeOpen);
         string? linageRefusal = mode == FileOpenMode.Output && page is { } linage && c is SequentialConnector refused
             && !DialectBehaviors.IsActive(DialectBehavior.LinageViolatingOpenLeavesFileOpen, c.Edition)
-            ? refused.RefuseOpenForLinage(Page(linage)) : null;
+            ? refused.RefuseOpenForLinage(Page(refused, linage, beforeOpen: true)) : null;
         string status = linageRefusal ?? c.Open(mode);
         if (status[0] == '0')   // the success family '00'/'05'/'07' — §2023:9.1.13.2
         {
@@ -1713,7 +1719,7 @@ public sealed class FileRegistry
             // referencing the file" both presuppose an open file connector — so this replaces only the status,
             // after every piece of successful-open bookkeeping above has run.
             if (mode == FileOpenMode.Output && page is { } pg && c is SequentialConnector sq
-                && sq.BeginLinagePage(Page(pg)) is { } linageStatus)
+                && sq.BeginLinagePage(Page(sq, pg, beforeOpen: false)) is { } linageStatus)
                 status = linageStatus;
         }
         // A '61' from the connector's own OPEN is the host refusing the handle (FileConnector.Open's
@@ -2216,7 +2222,13 @@ public sealed class FileRegistry
                     return taken;    // GR9/GR10 — a record operation conflict; nothing has moved
                 }
             }
-            string status = Retrieve(name, c, read, out image);
+            string status;
+            try { status = Retrieve(name, c, read, out image); }
+            catch when (peek.Length > 0 && c.RecordLockHeldBeforeRead is not null)
+            {
+                ReleaseUnusedReadLockGrant(st, name, c, peek);   // a condition of the program's SELECT WHEN text ended the READ: no record is made available
+                throw;
+            }
             string recId = status.Length > 0 && status[0] == '0' ? c.LastReadRecordId : "";
             if (peek.Length > 0 && recId != peek && c.RecordLockHeldBeforeRead is not null)
                 ReleaseUnusedReadLockGrant(st, name, c, peek);           // the granted record was not made available

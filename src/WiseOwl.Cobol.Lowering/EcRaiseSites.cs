@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -59,6 +60,7 @@ internal sealed partial class EcEmitter
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var r = b.NewLocal(ctx.Names.Next(NameStems.RaiseResult), IntT);
         result = r;
+        body.AddRange(PendingStatusStores(b));
         body.Add(b.LocalDecl(r, DispatchCall(ecName(), file?.Invoke() ?? b.Constant(StrT, ""))));
         // The ONE landing: it unwinds by itself inside an operand-evaluation step.
         body.Add(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
@@ -185,7 +187,8 @@ internal sealed partial class EcEmitter
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionStatements);
         int id = ctx.Names.Ordinal(NameSequence.Exception);
-        var inner = statements.EmitStatement(site.Inner).Statements;
+        // The condition an activation propagates is selected inside the statement whether or not the statement has a guard, so the frame of its I-O statuses opens here when no guard opened it.
+        var inner = (ecState.StatusStores?.Operation is null ? WithStatusStores(site.Inner, () => statements.EmitStatement(site.Inner)) : statements.EmitStatement(site.Inner)).Statements;
         // A `goto` out of a catch CLAUSE is legal C#, so the landing uses the dispatcher-transfer idiom. Through, conservatively: a RESUME may continue after a statement that
         // otherwise transfers.
         return Lowered.Through([b.Try(b.Block(inner), [ResumeCatch(b, NameStems.ActivationResume.At(id), "RESUME after a condition an operand activation propagated: the statement it was specified in (§2023:14.9.33.4 GR2 a) 2./3.; GR3)")])]);
@@ -205,11 +208,40 @@ internal sealed partial class EcEmitter
 
     /// <summary><c>catch (RaiseResumeSignal name) { landing of name.TargetPc }</c>: a RESUME a runtime raise site or an operand activation propagated, landed where the statement it was
     /// specified in stands (§2023:14.9.33.4 GR2, GR3).</summary>
-    private CatchClause ResumeCatch(EmitBuilder b, string name, string why)
+    private CatchClause ResumeCatch(EmitBuilder b, string name, string why, ImmutableArray<EmitStmt> first = default)
     {
         var signal = b.NewLocal(name, RuntimeRefs.Types.RaiseResumeSignal);
         var landing = dispatch.ResumeLandingNode(b.Call(RuntimeRefs.RaiseResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal))));
-        return b.Catch(RuntimeRefs.Types.RaiseResumeSignal, signal, null, b.Block(landing));
+        return b.Catch(RuntimeRefs.Types.RaiseResumeSignal, signal, null, first.IsDefaultOrEmpty ? b.Block(landing) : b.Block([.. first, landing]));
+    }
+
+    /// <summary>⛔ THE I-O STATUS IS SET AND STORED BEFORE THE EXCEPTION PROCESSING OF A CONDITION THAT LEAVES AN INPUT-OUTPUT STATEMENT (ISO §2023:9.1.13.1: the status
+    /// is set "prior to the execution of any applicable exception processing statements"; §2002:9.1.12 and §2014:9.1.12: prior to "any applicable USE
+    /// EXCEPTION procedure"). The connector sets the status as a condition of the program text it evaluates passes it, and <c>CobolFile.EndAtCondition</c> sets the
+    /// one of a statement that ended before the connector was called; the statement's own store stands after the point the condition left, so the raise-site
+    /// selection makes the store: in the statement's guard, and where a function or method activated for one of its operands propagates a condition. For a SORT, MERGE, COMMIT or ROLLBACK only a file whose status the statement set has one to store. A FILE STATUS item that
+    /// cannot take the store (a BASED one with no address) sets a condition of its own: the one being processed was set first and stands
+    /// (§2023:14.6.13.1.1).</summary>
+    private ImmutableArray<EmitStmt> PendingStatusStores(EmitBuilder b)
+    {
+        if (ecState.StatusStores is not { } stores) return [];
+        stores.Read = true;
+        using var family = b.Family(EmitFamily.ExceptionMachinery);
+        var pending = ImmutableArray.CreateBuilder<EmitStmt>();
+        foreach (var file in stores.Entries)
+        {
+            bool operation = ReferenceEquals(file, stores.Operation);
+            var key = FileOperands.Key(ctx, b, file.File);
+            var before = b.Load(b.LocalAt(file.Before));
+            var ended = operation
+                ? (EmitExpr)b.Call(RuntimeRefs.CobolFile.EndAtCondition, null, key, before, b.Constant(BoolT, stores.Positions))
+                : b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.CobolFile.StatusUpdates, null, key), before);
+            EmitStmt? statement = file.Store is { } store
+                ? b.If(ended, b.Block(b.Try(b.Block(store()), [b.Catch(RuntimeRefs.Types.CobolFatalException, null, null, b.Block())])))
+                : operation ? b.Do(ended) : null;
+            if (statement is not null) pending.Add(Note(statement, $"the I-O status of '{file.File.CobolName}' before the exception processing (§2023:9.1.13.1)"));
+        }
+        return pending.ToImmutable();
     }
 
     /// <summary>RAISE identifier-1 (ISO §2023:14.9.29.4 GR2; §2023:14.6.13.1.5): set EXCEPTION-OBJECT, run the F4 declarative if one matches (GR14; GR3: F4 REPLACES the F1/F3 tiers for object
@@ -279,7 +311,32 @@ internal sealed partial class EcEmitter
     /// statement-level node an emitter could hang a dispatch on. A declarative that completes normally returns to the raise point and the statement finishes; a RESUME does not: §2023:14.9.33.4
     /// GR2/GR3 transfer control OUT of the interrupted statement, and the runtime expresses that as a <c>RaiseResumeSignal</c> it cannot itself land. This catch is that landing, and it is
     /// emitted with the gates because those gates are exactly the statements whose runtime raise sites are armed (kb/Work PB367b).</para></summary>
-    private Lowered EmitGatesOrInner(BoundEcChecked ec)
+    private Lowered EmitGatesOrInner(BoundEcChecked ec) => WithStatusStores(ec.Inner, () => EmitGatesWithin(ec));
+
+    /// <summary>The statement <paramref name="body"/> emits, inside its frame of I-O statuses (<see cref="EcState.StatusStores"/>), with the counts the selections in it compare with
+    /// (<see cref="PendingStatusStores"/>) read before it begins. The operation of a WRITE or REWRITE with a FROM phrase begins after the phrase's MOVE, where
+    /// <c>SequentialIoEmitter.FromMove</c> reads the count; until then it is negative. A statement no selection of which asks reads none.</summary>
+    private Lowered WithStatusStores(BoundStatement statement, Func<Lowered> body)
+    {
+        var enclosing = ecState.StatusStores;
+        var stores = ecState.StatusStores = new StatusStores();
+        var b = B;
+        if (StatementRaiseDeclarations.IoOperation(statement) is var (io, file))
+            stores.SetOperation(stores.Add(file, () => SequentialIoEmitter.StatusBefore(ctx, b), () => RecordAreaStore.FileStatusFactory(ctx.RequiredTree("an input-output statement"), places, file)),
+                positions: io is BoundRead or BoundKeyedRead or BoundKeyedStart);
+        var lowered = body();
+        ecState.StatusStores = enclosing;
+        if (!stores.Read && !(stores.Operation is { BeginsAfterMove: true })) return lowered;
+        using var family = b.Family(EmitFamily.ExceptionMachinery);
+        return lowered with
+        {
+            Statements = [.. stores.Entries.Select(e => b.LocalDecl(e.Before,
+                e.BeginsAfterMove ? b.Constant(IntT, -1) : b.Call(RuntimeRefs.CobolFile.StatusUpdates, null, FileOperands.Key(ctx, b, e.File)))), .. lowered.Statements],
+        };
+    }
+
+    /// <summary>The body of <see cref="EmitGatesOrInner"/>.</summary>
+    private Lowered EmitGatesWithin(BoundEcChecked ec)
     {
         var gates = NonfatalAmbientGates.Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec)).ToList();
         if (gates.Count == 0) return EmitArgOrPlain(ec);
@@ -294,7 +351,7 @@ internal sealed partial class EcEmitter
             // would be dead text in every such program (the zero-scaffolding invariant applies to what CAN happen). A `goto` out of a catch CLAUSE is legal C# (only a finally BLOCK may not
             // be left that way), so the resume landing uses the same dispatcher-transfer idiom as every other raise site.
             ImmutableArray<CatchClause> catches = UnitHasDispatchFunnel
-                ? [ResumeCatch(b, NameStems.NonfatalResume.At(id), "RESUME out of a runtime-site nonfatal raise: AT procedure-name transfers (§2023:14.9.33.4 GR3), AT NEXT STATEMENT abandons the interrupted statement (GR2)")]
+                ? [ResumeCatch(b, NameStems.NonfatalResume.At(id), "RESUME out of a runtime-site nonfatal raise: AT procedure-name transfers (§2023:14.9.33.4 GR3), AT NEXT STATEMENT abandons the interrupted statement (GR2)", PendingStatusStores(b))]
                 : [];
             // with no catch the guarded statements stand as they are: the scope's own try carries the restore
             return catches.IsEmpty ? inner : [b.Try(b.Block(inner), catches)];
@@ -528,15 +585,15 @@ internal sealed partial class EcEmitter
         bool transfers = false;
         var statements = CheckingBaseline(() =>
         {
-            var saved = ecState.Info;
-            ecState.Info = null;
+            var (saved, stores) = (ecState.Info, ecState.StatusStores);
+            (ecState.Info, ecState.StatusStores) = (null, null);
             try
             {
                 var lowered = body();
                 transfers = lowered.Transfers;
                 return lowered.Statements;
             }
-            finally { ecState.Info = saved; }
+            finally { (ecState.Info, ecState.StatusStores) = (saved, stores); }
         });
         return new Lowered(statements, transfers);
     }

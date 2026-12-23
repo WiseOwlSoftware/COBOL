@@ -1463,6 +1463,7 @@ const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.InstanceFileBand = "::INST::" -> 
 const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.Separator = "::" -> string!
 const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.SortFileBand = "::SORT::" -> string!
 const WiseOwl.Cobol.Runtime.IO.FileStatusCode.KeyOutsideLocaleSequence = "9A" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileStatusCode.OperandCondition = "9B" -> string!
 const WiseOwl.Cobol.Runtime.IO.FileStatusCode.RecordIdentificationFailure = "45" -> string!
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.BySelectWhen = -1 -> int
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.NoSelection = -1 -> int
@@ -1969,6 +1970,8 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.Rollback() -> string?
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RollbackDueOnFatal(string! name, bool checkingEnabled) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RollbackOnFatal() -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.SelectedRecordIsNational(string! name, string! internalImage) -> bool
+static WiseOwl.Cobol.Runtime.IO.CobolFile.EndAtCondition(string! name, int before, bool positions) -> bool
+static WiseOwl.Cobol.Runtime.IO.CobolFile.StatusUpdates(string! name) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolFile.TerminateOnRefusalWithoutStatusItem(string! name, string! statement) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.UseSelected(string! name) -> WiseOwl.Cobol.Runtime.IO.UseSelection
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Write(string! name, string! image, int length, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void

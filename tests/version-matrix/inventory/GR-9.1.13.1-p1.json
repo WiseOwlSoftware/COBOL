@@ -2,8 +2,8 @@
  "rule-id": "GR-9.1.13.1-p1",
  "rule-digest": "412f105b78b0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status",
- "test-ref": "conformance:cases/14.9.41-START/pb870_start_first_last_relative_ecio_checked; conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use; conformance:cases/14.9.47-UNLOCK/GR-14_9_47_4-1; conformance:cases/9.1.13.2-Successful-completion/delete_file_absent; conformance:cases/15.28.4-Returned-value-rules/exception_file_arg; conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer; conformance:cases/9.1.13-I-O-status/GR-9_1_13_1-p1",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.EndAtCondition",
+ "test-ref": "conformance:cases/14.9.41-START/pb870_start_first_last_relative_ecio_checked; conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use; conformance:cases/14.9.47-UNLOCK/GR-14_9_47_4-1; conformance:cases/9.1.13.2-Successful-completion/delete_file_absent; conformance:cases/15.28.4-Returned-value-rules/exception_file_arg; conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer; conformance:cases/9.1.13-I-O-status/GR-9_1_13_1-p1; conformance:cases/9.1.13-I-O-status/pb7912_operand_condition_status; conformance:cases/9.1.13-I-O-status/pb7912_function_operand_condition_status; conformance:cases/13.18.34-LINAGE/pb7912_linage_operand_condition; conformance:cases/13.18.51-SELECT-WHEN-clause/pb7912_select_when_condition",
  "editions": "85,2002,2014,2023",
- "notes": "§2023:9.1.13.1 p1: WRITE, READ, REWRITE, DELETE and START set the status (l1c11), UNLOCK (GR-14_9_47_4-1), OPEN, CLOSE and DELETE FILE likewise; FILE STATUS and EXCEPTION-FILE expose it. A probe (draft) shows the value already set inside every NOT INVALID KEY phrase."
+ "notes": "§2023:9.1.13.1 p1: WRITE, READ, REWRITE, DELETE and START set the status (l1c11), UNLOCK (GR-14_9_47_4-1), OPEN, CLOSE and DELETE FILE likewise; FILE STATUS and EXCEPTION-FILE expose it. A probe (draft) shows the value already set inside every NOT INVALID KEY phrase. A condition an operand raises finds the statement's own status in its procedure and after a RESUME (pb7912_*; determination D-IO-EVALUATED-CONDITION)."
 }
