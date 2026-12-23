@@ -1062,6 +1062,10 @@ public sealed class DataItem
         "ANY LENGTH (ISO §2023:13.18.2) — in neither GR-1 exclusion list; §2023:13.18.2.3 SR2/SR3/SR4 are re-screened at the copy's own site by the placement sweeps, which CLEAR it on a violation; a compiler temporary is working storage, never the §2023:13.18.2.3 SR2 linkage parameter (kb/Work PB888)")]
     public bool IsAnyLength { get; set; }
 
+    /// <summary>The item is subject to an APPLY COMMIT clause of a source element bound so far: an identifier-1, or an item SR9 makes "automatically subject"
+    /// (ISO §2023:12.4.6.3.3). A contained program's clause asks it of a container's GLOBAL item (SR8's "another APPLY COMMIT clause").</summary>
+    public bool SubjectToApplyCommit { get; internal set; }
+
     /// <summary>DYNAMIC LENGTH (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014) — a variable-length, minimum-length-zero
     /// <c>PIC X</c> or <c>PIC N</c> string whose current length varies at runtime (never a fixed-width image). Set by
     /// <c>DataBinder.BindEntry</c> after the §2023:13.18.19.3 SR1 (PICTURE exactly one N or X) and §2023:13.16.3 SR18

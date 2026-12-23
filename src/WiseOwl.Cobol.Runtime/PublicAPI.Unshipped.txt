@@ -1948,7 +1948,6 @@ static WiseOwl.Cobol.Runtime.HostLanding.RequireOccurrences<T>(T[]? array, long 
 static WiseOwl.Cobol.Runtime.HostLanding.TryDec(System.UInt128 unscaled, int scale, string! name, ref System.FormatException? failure, out WiseOwl.Cobol.Runtime.CobolDec value) -> bool
 static WiseOwl.Cobol.Runtime.HostLanding.TryDecode(string? image, in WiseOwl.Cobol.Runtime.NumProfile item, string! name, ref System.FormatException? failure, out System.Int128 unscaled) -> bool
 static WiseOwl.Cobol.Runtime.HostLanding.TryOccurrences(string! image, in WiseOwl.Cobol.Runtime.NumProfile depending, int minimum, int maximum, string! member, string! dependingName, ref System.FormatException? failure, out int occurrences) -> bool
-static WiseOwl.Cobol.Runtime.IO.CobolFile.ActivateApplyCommit(object! owner, string![]! keyedFiles, System.Action! save, System.Action! restore, System.Func<string!, bool>! storeStatus) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.BeginClose(string! name) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.BeginOpen(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Commit() -> string?
@@ -2144,3 +2143,15 @@ virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.String
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
+static WiseOwl.Cobol.Runtime.IO.CobolFile.ActivateApplyCommit(object! owner, string![]! files, System.Func<WiseOwl.Cobol.Runtime.IO.CommitItem[]!>! items, System.Func<string!, bool>! storeStatus) -> void
+WiseOwl.Cobol.Runtime.IO.CommitItem
+WiseOwl.Cobol.Runtime.IO.CommitItem.CommitItem() -> void
+WiseOwl.Cobol.Runtime.IO.CommitItem.Equals(WiseOwl.Cobol.Runtime.IO.CommitItem other) -> bool
+override WiseOwl.Cobol.Runtime.IO.CommitItem.GetHashCode() -> int
+static WiseOwl.Cobol.Runtime.IO.CommitItem.AnyLengthFormal(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, WiseOwl.Cobol.Runtime.CellPointer? at, int bytesPerPosition) -> WiseOwl.Cobol.Runtime.IO.CommitItem
+static WiseOwl.Cobol.Runtime.IO.CommitItem.Area(WiseOwl.Cobol.Runtime.CellPointer? at, int offset, int width, int component, int components, bool ofContainer) -> WiseOwl.Cobol.Runtime.IO.CommitItem
+static WiseOwl.Cobol.Runtime.IO.CommitItem.Formal(WiseOwl.Cobol.Runtime.ManagedPointer! carrier, WiseOwl.Cobol.Runtime.CellPointer? at, int width, int components) -> WiseOwl.Cobol.Runtime.IO.CommitItem
+static WiseOwl.Cobol.Runtime.IO.CommitItem.operator !=(WiseOwl.Cobol.Runtime.IO.CommitItem left, WiseOwl.Cobol.Runtime.IO.CommitItem right) -> bool
+static WiseOwl.Cobol.Runtime.IO.CommitItem.operator ==(WiseOwl.Cobol.Runtime.IO.CommitItem left, WiseOwl.Cobol.Runtime.IO.CommitItem right) -> bool
+~override WiseOwl.Cobol.Runtime.IO.CommitItem.Equals(object obj) -> bool
+~override WiseOwl.Cobol.Runtime.IO.CommitItem.ToString() -> string
