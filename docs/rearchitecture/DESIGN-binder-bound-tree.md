@@ -1000,7 +1000,7 @@ exactly.)
 | `DynSlotWindow` / `VarGroupWindow` | `Ordinal` / `DynBase` | `Position` |
 | `TableAllPlace` | `Indices` | `LocalVector` (its elements are the ALL subscripts) |
 | `RefModSpec` / `RefModPlace` | `Start`, `Length` | `Position` |
-| bound nodes | `BoundAddressOf.OccursDisplacement`; `CorrespondingHoist.ViewOffset`; `InitializeOccurrenceSelect.Occurrences` | `OffsetTerm` list; `Position`; `Position` list |
+| bound nodes | `BoundAddressOf.OccursDisplacement`; `InitializeOccurrenceSelect.Occurrences` | `OffsetTerm` list; `Position` list |
 
 **What a position MAY be is not decided by the node set.** ISO §2023:8.4.2.3.2 makes a subscript `ALL`,
 `arithmetic-expression-1` or `index-name-1 [{+|-} integer-1]`, and §2023:8.4.3.3.3 SR4 makes both reference-modifier
@@ -1142,8 +1142,8 @@ reads is fetched ahead of that subject's store.
 
 - `IdentifiedFragment(MethodLocal Local, Position? Value, RootFieldSegment? Cell)`: one run-time address fragment (a subscript, a
   reference-modification start or length, a window offset; or a class's storage cell, which the activation machinery re-seats) and the
-  statement local, by identity, that holds its value. This is `CorrespondingHoist` generalized: that record anchors a group operand
-  (`RefGroup` or `ViewOffset`) on a `StatementLocal`; a fragment anchors one position or cell on one.
+  statement local, by identity, that holds its value. `CorrespondingHoist` is its neighbour for a member-path group
+  operand of CORRESPONDING, whose storage a `ref` local aliases; a group in a redefined area or in a dynamic-capacity table is identified by fragments.
 - `BoundIdentify(IReadOnlyList<IdentifiedFragment> Fragments)`: the bound step that evaluates the fragments, in SOURCE order, into their
   locals. It is a pre-op of the statement it precedes (`ProcedureBindState.PendingPreOps`, after the operands' own pre-ops), so every
   reader of the bound tree (`BoundStores`, `UsageCollectionPass`, the debug trigger planner) meets it where it runs. A step with no run-time
