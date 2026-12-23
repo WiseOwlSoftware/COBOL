@@ -416,6 +416,7 @@ public sealed class ExceptionEngine
         fatal = false;
         if (_propagated is not { } p || !IsForThisActivation(p.For)) return false;   // not staged for THIS activation
         _propagated = null;
+        if (activatorChecking == EcCheckingProfile.OfEvaluatingStatement.Encoded) activatorChecking = ClauseChecking;
         if (!EcCheckingProfile.Of(activatorChecking).Enabled(p.Name)) return false;   // GR1b — not raised here
         if (p is { File: { } file, IoStatus: { } ioStatus }) SetIo(p.Name, p.Fatal, file, ioStatus, p.Statement, p.Location);
         else Set(p.Name, p.Fatal, p.Statement, p.Location);
@@ -608,6 +609,14 @@ public sealed class ExceptionEngine
     {
         get => _checking.IdentificationEndsStatement;
         set => _checking.IdentificationEndsStatement = value;
+    }
+
+    /// <summary>The checking state (<see cref="EcCheckingProfile.Encoded"/>) of the statement whose execution evaluates the activations written in clauses
+    /// (<see cref="EcCheckingProfile.OfEvaluatingStatement"/>); empty when it enables nothing.</summary>
+    public string ClauseChecking
+    {
+        get => _checking.ClauseChecking ?? "";
+        set => _checking.ClauseChecking = value;
     }
 
     /// <summary>The result the input-output check hands a SUCCESSFUL statement after it selected over a warning
@@ -2832,6 +2841,14 @@ public static class ExceptionState
     {
         get => E.IdentificationEndsStatement;
         set => E.IdentificationEndsStatement = value;
+    }
+
+    /// <inheritdoc cref="ExceptionEngine.ClauseChecking"/>
+    [GeneratedCodeCallable]
+    public static string ClauseChecking
+    {
+        get => E.ClauseChecking;
+        set => E.ClauseChecking = value;
     }
 
     /// <inheritdoc cref="ExceptionEngine.ObjectOutcomeOf"/>

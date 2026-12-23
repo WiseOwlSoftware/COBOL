@@ -2222,5 +2222,10 @@ static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledApproximationBits(double v, int 
 static WiseOwl.Cobol.Runtime.CobolTable.Empty<T>() -> T
 static WiseOwl.Cobol.Runtime.CobolTable.EmptyOccurrences<T>(int count) -> T[]!
 WiseOwl.Cobol.Runtime.CobolDynTable<T>.WithoutOccurrences() -> WiseOwl.Cobol.Runtime.CobolDynTable<T>!
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ClauseChecking.get -> string!
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ClauseChecking.set -> void
 WiseOwl.Cobol.Runtime.IOccurrenceRecord
 WiseOwl.Cobol.Runtime.IOccurrenceRecord.FormEmpty() -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.get -> string!
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.set -> void
+static readonly WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.OfEvaluatingStatement -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!

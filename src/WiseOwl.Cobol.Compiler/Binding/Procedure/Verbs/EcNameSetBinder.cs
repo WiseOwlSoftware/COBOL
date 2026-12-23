@@ -38,7 +38,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
             BoundReceiverBrackets brackets => brackets.Mapped(st => StampActivators(st, profile)),
             BoundImplicitSeries ser =>
                 new BoundImplicitSeries([.. ser.Members.Select(st => StampActivators(st, profile))]),
-            BoundActivationSite site => new BoundActivationSite(StampActivators(site.Inner, profile)),
+            BoundActivationSite site => site with { Inner = StampActivators(site.Inner, profile), CheckingProfile = profile },
             IProfiledStatement a => a.WithCheckingProfile(profile),
             _ => node,
         };

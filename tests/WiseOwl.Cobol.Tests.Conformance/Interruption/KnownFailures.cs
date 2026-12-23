@@ -27,9 +27,6 @@ internal static class KnownFailures
 
         // ALLOCATE evaluates its RETURNING item first.
         new("PB8293", ["ALLOCATE"], static _ => true),
-
-        // A nonfatal condition in a SOURCE clause runs no exception procedure.
-        new("PB8294", ["GENERATE", "TERMINATE"], static c => c.Point.Kind == PointKind.Raises && c.Handler is Handler.UseCompletes or Handler.UseResumesAt),
     ];
 
     /// <summary>The entry that lists <paramref name="cell"/>, or null.</summary>

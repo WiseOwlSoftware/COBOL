@@ -2752,7 +2752,15 @@ public interface IProfiledStatement
 /// hoisted before the statement, and NOTE 1 places the RESUME AT NEXT STATEMENT "after the END-IF".</para>
 /// <para>Created by <c>StatementBinder.BindStatement</c> exactly when the statement drained an operand-evaluation
 /// step, so a statement without one binds byte-identically.</para></summary>
-public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement;
+public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement
+{
+    /// <summary>True when executing the statement evaluates activations written in a clause (<c>EcCheckingProfile.OfEvaluatingStatement</c>): the statement then hands them
+    /// <see cref="CheckingProfile"/> at run time.</summary>
+    public bool EvaluatesClauses { get; init; }
+
+    /// <summary>The checking state of the statement (<see cref="IProfiledStatement.CheckingProfile"/>).</summary>
+    public WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile CheckingProfile { get; init; } = WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.None;
+}
 
 /// <summary>The steps of ONE receiving operand that run when its statement reaches it, bound to that moment: <paramref name="Open"/> runs immediately before the receiver is accessed, <paramref name="Close"/> immediately after
 /// it is stored — and not at all when that store raised a size error. Two kinds of receiver carry such steps
