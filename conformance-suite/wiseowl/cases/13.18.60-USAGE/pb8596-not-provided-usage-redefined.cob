@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb8596-not-provided-usage-redefined
-*> rules: [DOC-A.3-19, 2014-DOC-A.3-15]
+*> rules: [GR-13.18.60.4-17, DOC-A.3-19, 2014-DOC-A.3-15]
 *> source-format: free
 *> portable: unverified
 *>---
