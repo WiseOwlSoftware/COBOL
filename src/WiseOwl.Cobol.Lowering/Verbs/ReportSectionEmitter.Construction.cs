@@ -368,6 +368,9 @@ internal sealed partial class ReportSectionEmitter
         var list = addends.ToList();
         var counter = b.NewLocal("__c", Wide);
         var body = new List<EmitStmt>();
+        // The counters an addend names stand at the occurrence whose value it is: a rolled addend's source entry's, or, for an addend
+        // read at a GENERATE, this sum counter's own (§2023:13.18.64.4 GR3, GR4; §2023:13.18.54.4 GR1).
+        if (source is null && sum.VaryingDependent) body.AddRange(VaryingCounters(r, sum.Varyings, 0));
         if (source is { VaryingDependent: true })
             body.AddRange(VaryingCounters(source.Family.Report, source.Varyings, source.Family.Columns > 1 ? source.Coordinates[^1] : 0));
         // An addend's operand-evaluation steps run inside the closure, before the addition reads it,
