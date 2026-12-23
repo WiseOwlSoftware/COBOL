@@ -408,7 +408,6 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     // occurrence c (§2023:13.18.64.4 GR3), fixed here rather than per placement.
                     sum.Varyings.AddRange(ReportGroupBuild.VaryingUsesOf(ge, columns.Count, st)
                         .Select(u => u.PerPlacement ? u with { Ordinal = u.Ordinal + c, PerPlacement = false } : u));
-                    sum.VaryingDependent = sum.Terms.SelectMany(t => t.Addends).Any(a => sum.Varyings.Any(u => HasWord(a.Ctx, u.Counter.Name)));
                     st.Present(sum, ownCond, sum.Varyings);
                     sums.Add(sum);
                     // §2023:13.18.54.4 GR6 — the counter occurrence is what a SUM clause's data-name-1 adds when it names
