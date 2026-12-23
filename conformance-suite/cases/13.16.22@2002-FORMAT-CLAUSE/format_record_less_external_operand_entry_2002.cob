@@ -57,7 +57,7 @@ MAIN.
     IF A-IN = -1234
         DISPLAY "A RESTORED"
     ELSE
-        DISPLAY "A WRONG " A-IN
+        DISPLAY "A WRONG"
     END-IF.
     CLOSE F.
     STOP RUN.

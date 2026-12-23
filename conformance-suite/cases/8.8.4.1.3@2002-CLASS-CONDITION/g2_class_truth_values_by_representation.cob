@@ -2,6 +2,7 @@
       *> id: g2_class_truth_values_by_representation
       *> rules: [2002-GR-8.8.4.1.3.3-3]
       *> accept: [2002]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *> portable: unverified
       *>---

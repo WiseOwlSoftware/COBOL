@@ -12,10 +12,12 @@
        PROGRAM-ID. PB6174FA.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+01  K-X PIC X.
        01 T.
           05 E PIC X(3) OCCURS 4.
        01 KC CONSTANT AS "AB".
        01 K CONSTANT AS LENGTH OF E (FUNCTION LENGTH (KC)).
        PROCEDURE DIVISION.
-           DISPLAY "K=" K
+           MOVE K TO K-X
+           DISPLAY "K=" K-X
            STOP RUN.

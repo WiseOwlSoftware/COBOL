@@ -17,5 +17,9 @@
        01 WS-NE PIC NNBNN/N0.
        PROCEDURE DIVISION.
            MOVE N"ABCDE" TO WS-NE
-           DISPLAY WS-NE
+           IF WS-NE = N"AB CD/E0"
+               DISPLAY "AB CD/E0"
+           ELSE
+               DISPLAY "NOT AB CD/E0"
+           END-IF
            STOP RUN.

@@ -86,7 +86,11 @@
        WORKING-STORAGE SECTION.
        01  W TYPE T.
        PROCEDURE DIVISION.
-           DISPLAY "W=" W.
+           IF W = "ATTT"
+               DISPLAY "W=ATTT"
+           ELSE
+               DISPLAY "W NOT ATTT"
+           END-IF.
            GOBACK.
        END PROGRAM G2TYX01I.
        END PROGRAM G2TYX01.

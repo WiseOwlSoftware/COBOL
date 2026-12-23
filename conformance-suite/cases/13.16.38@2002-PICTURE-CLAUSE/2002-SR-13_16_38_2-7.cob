@@ -14,6 +14,7 @@
        PROGRAM-ID. PICCONST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  WS-N-X PIC X(5).
        01 LEN-CONST CONSTANT AS 5.
        01 WS-X PIC X(LEN-CONST).
        01 WS-N PIC 9(LEN-CONST).
@@ -21,5 +22,6 @@
            MOVE "ABCDEFGH" TO WS-X
            MOVE 1234567 TO WS-N
            DISPLAY WS-X
-           DISPLAY WS-N
+           MOVE WS-N TO WS-N-X
+           DISPLAY WS-N-X
            STOP RUN.

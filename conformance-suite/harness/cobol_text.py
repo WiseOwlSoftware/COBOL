@@ -310,7 +310,8 @@ def program_text_past_margin(text: str) -> list[int]:
 # ── tokens ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 _LITERAL = re.compile(r"""(?i)(NX|BX|UX|N|X|Z|B|U)?("(?:[^"]|"")*"|'(?:[^']|'')*')""")
-_WORD = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?")
+# Outside a literal and a comment, a character past ASCII is an extended letter of a user-defined word (§2002:8.1.2.1 GR4).
+_WORD = re.compile(r"[A-Za-z0-9\u0080-\U0010FFFF](?:[A-Za-z0-9_\u0080-\U0010FFFF-]*[A-Za-z0-9_\u0080-\U0010FFFF])?")
 _DECIMAL = re.compile(r"[0-9]+[.,][0-9]+(?:E[+-]?[0-9]+)?", re.IGNORECASE)
 _DIRECTIVE = re.compile(r">>\s*([A-Za-z][A-Za-z0-9-]*)")
 _LITERAL_KIND = {"N": NATIONAL, "NX": NATIONAL, "B": BOOLEAN, "BX": BOOLEAN}

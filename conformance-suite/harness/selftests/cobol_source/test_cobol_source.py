@@ -663,7 +663,7 @@ def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
         "IF WA > WZ DISPLAY 'Y'.", "IF WA > WB DISPLAY 'Y'.", "IF WB > WZ DISPLAY 'Y'.",
         alphabets=['ALPHABET REV IS "Z" "B" "A" "B"']), [relation] * 2)
 
-    thru = "a THRU range of alphanumeric literals"
+    thru = "a THRU range of nonnumeric literals"
     range_a_c = ["       01 WL PIC X VALUE 'Z'.", "       88 AC-RANGE VALUE 'A' THRU 'C'."]
     expect.equal("a condition-name range whose item holds characters listed below the unlisted upper bound, or the bound "
                  "itself, is in or out the same under every sequence", found(
@@ -745,6 +745,31 @@ def case_ordering_reads_of_national_operands_follow_the_national_sequence(expect
     expect.equal("and no other alphabet does", [refused(a, "N < X") for a in ("NATIVE", "LOCALE")], [1, 1])
 
 
+def case_a_range_of_characters_follows_the_sequence_of_its_class_and_of_its_in_phrase(expect):
+    """§2002:13.16.61.1, §2002:14.8.13.1: `VALUE literal THRU literal IN alphabet-name`, `WHEN a THRU b IN alphabet-name`."""
+    def lines(computer, *conditions, evaluate='N"A" THRU N"C"'):
+        toks = _toks("       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
+                     f"       OBJECT-COMPUTER. SUITE-COMPUTER", f"           {computer}.", "       SPECIAL-NAMES.",
+                     "           ALPHABET ISO-SEQ IS STANDARD-1",
+                     "           ALPHABET UCS FOR NATIONAL IS UCS-4",
+                     '           ALPHABET NREV FOR NATIONAL IS N"CBA".', "       DATA DIVISION.",
+                     "       WORKING-STORAGE SECTION.", '       01 N PIC N VALUE N"B".', *conditions,
+                     "       PROCEDURE DIVISION.", f"           EVALUATE N WHEN {evaluate} STOP RUN.")
+        return [i.operand for i in T.ordering_issues(toks)]
+    thru = "a THRU range of nonnumeric literals"
+    both = "COLLATING SEQUENCE ISO-SEQ UCS"
+    level_88 = '       88 IN-RANGE VALUE N"A" THRU N"C".'
+    expect.equal("a national range in the native national sequence, though the alphanumeric one is fixed",
+                 lines("COLLATING SEQUENCE ISO-SEQ", level_88), [thru] * 2)
+    expect.equal("the national sequence named second, or after FOR NATIONAL, settles it",
+                 [lines(both, level_88), lines("COLLATING SEQUENCE FOR ALPHANUMERIC ISO-SEQ FOR NATIONAL UCS", level_88)],
+                 [[], []])
+    expect.equal("the IN phrase's own alphabet settles its range", lines(
+        "", '       88 IN-RANGE VALUE N"C" THRU N"A" IN NREV.', evaluate='N"C" THRU N"A" IN NREV'), [])
+    expect.equal("a bound the IN phrase's alphabet lists nowhere has no settled place, whatever the program's sequence",
+                 lines(both, '       01 M PIC N.', '       88 IN-RANGE VALUE N"C" THRU N"Q" IN NREV.'), [thru])
+
+
 def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fixes_it(expect):
     # PB6853: a nonnumeric ordering relation, a SORT or MERGE key, a SEARCH ALL key and a THRU range of alphanumeric
     # literals decide their outcome by the program collating sequence (§1985:VI.4.4.4 GR7, GR8), the native one unless the
@@ -801,7 +826,7 @@ def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fi
     expect.equal("a SEARCH ALL of a table whose ASCENDING KEY is nonnumeric; a numeric key reads no place", found(
         "SEARCH ALL TE WHEN TK (TI) = 'A' DISPLAY 'A'.", "SEARCH TE WHEN TK (TI) = 'A' DISPLAY 'A'."),
         ["a SEARCH ALL of a nonnumeric key"])
-    thru = "a THRU range of alphanumeric literals"
+    thru = "a THRU range of nonnumeric literals"
     expect.equal("a condition-name VALUE and an EVALUATE WHEN range between different alphanumeric literals; equal "
                  "bounds, numeric bounds and a PERFORM THRU read no place", found(
                      "EVALUATE X WHEN 'A' THRU 'C' DISPLAY 'A' WHEN 'D' THROUGH 'D' DISPLAY 'B' END-EVALUATE.",
@@ -820,6 +845,23 @@ def case_picture_comma_is_a_symbol_unless_a_space_follows_it(expect):
             "       01 G PIC IS; 99.", "       01 H PIC 999,."]
     expect.equal("`PIC ,999` is a numeric-edited picture (§1985:IV.4.2.1 SR2); a comma or semicolon and a space is a separator, a final comma before the period a symbol",
                  _issues(data, "E", "F", "G", "H"), ["F", "G"])
+
+
+def case_a_word_with_an_extended_letter_is_one_word_and_the_implementors(expect):
+    """§2002:8.1.2.1 GR4a."""
+    data = ["       WORKING-STORAGE SECTION.", "       01 ITEM-\u0663 PIC X.", "       01 CEL\u00b7LA PIC X.", '       01 W PIC X.']
+    expect.equal("the DISPLAY of such an item is read as any other", _issues(data, "ITEM-\u0663", "CEL\u00b7LA"), [])
+    toks = _toks("       DATA DIVISION.", *data, "       PROCEDURE DIVISION.", "           DISPLAY CEL\u00b7LA W '\u03b1'.")
+    expect.equal("each such word is refused once, a literal and an ASCII word never",
+                 [(i.operand, i.line) for i in T.extended_letter_issues(toks)],
+                 [("the user-defined word ITEM-\u0663", 3), ("the user-defined word CEL\u00b7LA", 4)])
+
+
+def case_a_constant_name_repeats_a_picture_symbol(expect):
+    """§2002:13.16.38.2 SR7: the parentheses of a PICTURE may hold a constant-name."""
+    data = ["       WORKING-STORAGE SECTION.", "       01 LEN CONSTANT AS 4.", "       01 WX PIC X(LEN).",
+            "       01 WN PIC N(LEN).", "       01 W9 PIC 9(LEN)."]
+    expect.equal("X(LEN) is alphanumeric, N(LEN) national, 9(LEN) numeric", _issues(data, "WX", "WN", "W9"), ["WN", "W9"])
 
 
 def case_qualified_display_is_judged_by_the_entry_the_qualifier_names(expect):
@@ -1056,6 +1098,23 @@ def case_storage_bytes_flow_out_of_a_representation(expect):
     expect.equal("and carries a foreign value across",
                  _storage(data, "MOVE SPACES TO G", "MOVE G TO H", "MOVE HB TO E-ED"), [("HB", READ)])
     expect.equal("the receiver of the copy is written there, not read", _storage(data, "MOVE G TO X"), [])
+
+
+def case_storage_of_a_file_whose_records_a_select_when_clause_selects(expect):
+    """§2002:13.16.49.3 GR3, §2002:13.16.22.3 GR2 and GR11."""
+    def refused(clause, select):
+        return sorted(i.operand for i in T.storage_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+            "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'.",
+            "       DATA DIVISION.", "       FILE SECTION.", f"       FD F {clause}.",
+            f"       01 FR {select}.", "          05 FC PIC X(4).", f"       01 FN {select}.",
+            "          05 FB PIC S9(4) COMP.", "       PROCEDURE DIVISION.", "           READ F.",
+            "           DISPLAY 'X' FB.")))
+    when = "SELECT WHEN OTHER"
+    expect.equal("records of a CODE-SET or a FORMAT file with SELECT WHEN clauses do not hold each other's bytes",
+                 [refused("CODE-SET IS A", when), refused("FORMAT CHARACTER", when)], [[], []])
+    expect.equal("the same records without the clause, or of a file without the conversion, do",
+                 [refused("CODE-SET IS A", ""), refused("", when)], [["FB"]] * 2)
 
 
 def case_storage_file_records(expect):

@@ -13,13 +13,19 @@
        PROGRAM-ID. UNDER_SCORE1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  T2-X PIC XXX.
+       01  C2-X PIC XX.
+       01  C1-X PIC XX.
        01 WS_COUNT-1 PIC 9(2) VALUE 5.
        01 WS-COUNT_1 PIC 9(2) VALUE 7.
        01 WS_TOTAL_2 PIC 9(3) VALUE 0.
        PROCEDURE DIVISION.
        MAIN_PARA-1.
-           DISPLAY WS_COUNT-1
-           DISPLAY WS-COUNT_1
+           MOVE WS_COUNT-1 TO C1-X
+           DISPLAY C1-X
+           MOVE WS-COUNT_1 TO C2-X
+           DISPLAY C2-X
            ADD WS_COUNT-1 WS-COUNT_1 GIVING WS_TOTAL_2
-           DISPLAY WS_TOTAL_2
+           MOVE WS_TOTAL_2 TO T2-X
+           DISPLAY T2-X
            STOP RUN.

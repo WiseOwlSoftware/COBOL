@@ -20,6 +20,7 @@
           05 A-Y SAME AS C-ITEM.
        01 B-REC SAME AS A-REC.
        PROCEDURE DIVISION.
+           MOVE "123QQ" TO A-REC
            MOVE "QQ" TO C-ITEM
            MOVE "ABCDE" TO B-REC
            DISPLAY A-X OF B-REC

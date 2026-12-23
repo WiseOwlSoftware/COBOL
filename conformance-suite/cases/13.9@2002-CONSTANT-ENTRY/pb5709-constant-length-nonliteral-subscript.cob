@@ -13,6 +13,8 @@
        PROGRAM-ID. PB5709NL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+01  K2-X PIC X.
+01  K1-X PIC X.
        01 I PIC 9 VALUE 1.
        01 J PIC 9 VALUE 2.
        01 KD CONSTANT AS 1.5.
@@ -21,5 +23,7 @@
        01 K1 CONSTANT AS LENGTH OF E (KD).
        01 K2 CONSTANT AS LENGTH OF E (FUNCTION MIN (I J)).
        PROCEDURE DIVISION.
-           DISPLAY "K1=" K1 " K2=" K2
+           MOVE K1 TO K1-X
+           MOVE K2 TO K2-X
+           DISPLAY "K1=" K1-X " K2=" K2-X
            STOP RUN.

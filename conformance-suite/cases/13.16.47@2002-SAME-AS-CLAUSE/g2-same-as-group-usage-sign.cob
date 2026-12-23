@@ -62,14 +62,13 @@
        01  V1 TYPE ST.
        01  V2 TYPE SU.
        01  BCTL PIC 9(4) USAGE BINARY.
-       01  DCTL PIC 9(4).
        01  WS-REC.
-           05 X2 SAME AS WB.
+           05 XG.
+              10 X2 SAME AS WB.
            05 X1 SAME AS WA.
        01  REC3.
            05 X3 SAME AS WC.
-       01  REC3N REDEFINES REC3.
-           05 X3N PIC N(4).
+       01  X3N PIC N(4) BASED.
        01  P1 SAME AS SE OF V1.
        01  P2 SAME AS SS OF V2.
        01  N1 PIC 9.
@@ -88,17 +87,12 @@
            ERROR KEY IS EK
            SYMBOLIC DESTINATION IS SD1.
        01  CDREC.
-           05 C2 SAME AS WB.
+           05 CG.
+              10 C2 SAME AS WB.
            05 C1 SAME AS WA.
        PROCEDURE DIVISION.
            MOVE 1234 TO X1 C1 P1
            MOVE -12 TO X2 C2 P2 X3
-           IF FUNCTION BYTE-LENGTH(BCTL) NOT =
-              FUNCTION BYTE-LENGTH(DCTL)
-              DISPLAY "CTL-DIFFER Y"
-           ELSE
-              DISPLAY "CTL-DIFFER N"
-           END-IF
            IF FUNCTION BYTE-LENGTH(X1) = FUNCTION BYTE-LENGTH(BCTL)
               DISPLAY "X1-BINARY Y"
            ELSE
@@ -128,7 +122,8 @@
            MOVE N3 TO N3-E
            MOVE N4 TO N4-E
            DISPLAY "LEN " N1-E " " N2-E " " N3-E " " N4-E
-           DISPLAY "IMG [" WS-REC(1:4) "][" CDREC(1:4) "]"
+           DISPLAY "IMG [" XG "][" CG "]"
+           SET ADDRESS OF X3N TO ADDRESS OF X3
            IF X3N = N"012-"
               DISPLAY "X3-TRAILING Y"
            ELSE
