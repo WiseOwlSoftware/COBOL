@@ -55,11 +55,11 @@ internal static class Closures
     /// <summary><paramref name="module"/> with the variables its lambdas capture converted, in every body it holds.</summary>
     public static EmitModule Convert(EmitModule module)
     {
-        return module with
+        return DeepStack.Run(() => module with
         {
             Units = [.. module.Units.Select(unit => unit with { Body = Convert(unit.Body) })],
             Declaration = module.Declaration with { Types = Each(module.Declaration.Types, Type) },
-        };
+        });
 
         static TypeDecl Type(TypeDecl type) =>
             Each(type.Members, static member => member is TypeDecl nested ? Type(nested) : Convert(member)) is var members && members == type.Members ? type : type with { Members = members };
