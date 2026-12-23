@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Collation;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -1178,8 +1179,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// [ argument-4 ] )</c>: two string operands, then a NAME and an integer, bound apart from the generic
     /// argument path because ordering-name-1 is a §2023:15.3 argument type 12 — "An ordering-name defined in the
     /// SPECIAL-NAMES paragraph shall be specified" — not an operand at all. The resolved literal-9 rides
-    /// <see cref="BoundIntrinsicCall.OrderingTable"/>; a call with no ordering-name leaves it null, which
-    /// §2023:15.85.3 AR5 defines as the default table 'ISO 14651_2020_TABLE1'.
+    /// <see cref="BoundIntrinsicCall.OrderingTable"/>; a call with no ordering-name carries the name of
+    /// the default table of the edition in force (§2002:15.69.2 AR4, §2014:15.79.2 AR5, §2023:15.85.3 AR5;
+    /// <see cref="DefaultOrderingTable"/>).
     /// </summary>
     /// <remarks>
     /// ⛔ THE WALK IS POSITIONAL, AND THE THREE-ARGUMENT FORM IS THE ONLY AMBIGUOUS ONE. §2023:15.85.2 prints two
@@ -1257,7 +1259,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             operands.Add(level);
         }
         // §2023:15.85.1: "The function type is alphanumeric", a FIXED result rule the tail answers from the row.
-        return PhraseCall(sig, operands) with { OrderingTable = orderingTable };
+        // §2023:15.85.3 AR5: with no ordering-name-1 "the default ordering table … shall be used", the one the edition names.
+        return PhraseCall(sig, operands) with { OrderingTable = orderingTable ?? DefaultOrderingTable.For(ctx.Edition.Edition.Year).Name };
     }
 
     /// <summary>The LOCALE functions (§2023:15.51 LOCALE-COMPARE, §2023:15.52 LOCALE-DATE, §2023:15.53 LOCALE-TIME, §2023:15.54

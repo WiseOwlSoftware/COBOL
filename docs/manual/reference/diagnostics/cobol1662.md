@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:12.3.7.4 GR17](../../../standard/2023/clause-12/#12-3-7-4-gr17) / [§2023:15.85.4 RV2](../../../standard/2023/clause-15/#15-85-4-rv2)
 - **At `--std 85`:** The ORDER TABLE clause and cultural ordering (STANDARD-COMPARE) are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-The SPECIAL-NAMES ORDER TABLE clause's literal-9 does not name a cultural ordering table this implementation provides. ISO [§2023:12.3.7.4 GR17](../../../standard/2023/clause-12/#12-3-7-4-gr17) leaves the allowable content of literal-9 to the implementor; WiseOwl COBOL accepts the default table 'ISO 14651_2020_TABLE1' (case-insensitive, the space and the underscore interchangeable) and, as an implementor extension, a CLDR locale tag naming a tailored collation. Every FUNCTION STANDARD-COMPARE reference to this ordering-name sets EC-ORDER-NOT-SUPPORTED at run time ([§2023:15.85.4 RV2](../../../standard/2023/clause-15/#15-85-4-rv2)). The clause itself stays legal.
+The SPECIAL-NAMES ORDER TABLE clause's literal-9 does not name a cultural ordering table this implementation provides. ISO [§2023:12.3.7.4 GR17](../../../standard/2023/clause-12/#12-3-7-4-gr17) leaves the allowable content of literal-9 to the implementor; WiseOwl COBOL accepts the default table of any edition, 'ISO14651_2002_TABLE1', 'ISO14651_2010_TABLE1' or 'ISO 14651_2020_TABLE1' (case-insensitive, spaces and underscores ignored), and, as an implementor extension, a CLDR locale tag naming a tailored collation. Every FUNCTION STANDARD-COMPARE reference to this ordering-name sets EC-ORDER-NOT-SUPPORTED at run time ([§2023:15.85.4 RV2](../../../standard/2023/clause-15/#15-85-4-rv2)). The clause itself stays legal.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -26,14 +26,14 @@ The SPECIAL-NAMES ORDER TABLE clause's literal-9 does not name a cultural orderi
 <!-- hand:cause -->
 The ORDER TABLE clause of the SPECIAL-NAMES paragraph names, in its literal, a cultural ordering table that WiseOwl
 COBOL does not provide. [§2023:12.3.7.4 GR17](../../../standard/2023/clause-12/#12-3-7-4-gr17) leaves "the allowable content of literal-9" to the implementor.
-WiseOwl COBOL provides the default table of ISO/IEC 14651:2020, `"ISO 14651_2020_TABLE1"` (in any case, with a space or an
-underscore after `ISO`), and, as an extension, a CLDR locale tag that names a tailored collation. The clause
+WiseOwl COBOL provides the default table of each edition, `"ISO14651_2002_TABLE1"`, `"ISO14651_2010_TABLE1"` and
+`"ISO 14651_2020_TABLE1"` (in any case, spaces and underscores ignored), and, as an extension, a CLDR locale tag that names a tailored collation. The clause
 stays legal, so the program compiles with the warning. Each FUNCTION STANDARD-COMPARE that uses the ordering-name sets
 the EC-ORDER-NOT-SUPPORTED exception condition when it runs ([§2023:15.85.4 RV2](../../../standard/2023/clause-15/#15-85-4-rv2)).
 
-To fix it, name a table WiseOwl COBOL provides, most often the default table.
+To fix it, name a table WiseOwl COBOL provides, most often the default table of the edition you compile for.
 
-The ORDER TABLE clause is COBOL-2023; the rule does not arise at `--std 85`.
+The ORDER TABLE clause was introduced in COBOL 2002; the rule does not arise at `--std 85`.
 <!-- /hand:cause -->
 
 ## Example

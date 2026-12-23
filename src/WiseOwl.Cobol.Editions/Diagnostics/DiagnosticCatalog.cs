@@ -3330,8 +3330,9 @@ public static class DiagnosticCatalog
         "COBOL1662", "order-table-unresolved", DiagnosticSeverity.Warning,
         "The SPECIAL-NAMES ORDER TABLE clause's literal-9 does not name a cultural ordering table this "
         + "implementation provides. ISO §2023:12.3.7.4 GR17 leaves the allowable content of literal-9 to the "
-        + "implementor; WiseOwl COBOL accepts the default table 'ISO 14651_2020_TABLE1' (case-insensitive, the space "
-        + "and the underscore interchangeable) and, as an implementor extension, a CLDR locale tag naming a "
+        + "implementor; WiseOwl COBOL accepts the default table of any edition, 'ISO14651_2002_TABLE1', "
+        + "'ISO14651_2010_TABLE1' or 'ISO 14651_2020_TABLE1' (case-insensitive, spaces "
+        + "and underscores ignored), and, as an implementor extension, a CLDR locale tag naming a "
         + "tailored collation. Every FUNCTION STANDARD-COMPARE reference to this ordering-name sets "
         + "EC-ORDER-NOT-SUPPORTED at run time (§2023:15.85.4 RV2). The clause itself stays legal.",
         "ISO §2023:12.3.7.4 GR17 / §2023:15.85.4 RV2",

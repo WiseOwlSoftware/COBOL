@@ -119,7 +119,7 @@ public sealed class CollationKeyTests
         Assert.Equal(3, primaryOnly.Primary.Count);
         Assert.Empty(Weights(primaryOnly, 2));
         Assert.Equal(0, primaryOnly.CompareTo(CollationKey.Build("abc", primaryOnly.Collator)));
-        var standard = CollationKey.Build("a-b", CollationEngine.Standard);
+        var standard = CollationKey.Build("a-b", CollationEngine.OrderingAtLevel(DefaultOrderingTable.For(2023).Table, 4));
         Assert.False(standard.Level(4).IsEmpty);           // four weight levels
         Assert.Equal(2, standard.Primary.Count);           // the hyphen is shifted out of levels 1–3…
         Assert.Equal(3, Weights(standard, 4).Count);        // …and weighs at level 4 between the two letters
