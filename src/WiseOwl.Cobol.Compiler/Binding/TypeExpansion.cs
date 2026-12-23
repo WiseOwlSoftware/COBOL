@@ -170,7 +170,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // "shall not be specified for ... a strongly-typed group item"): it reaches an entry that writes the clause and not the record
         // of an EXTERNAL file, whose data is external by §2002:13.16.20.3 GR2b and may be strongly typed.
         bool screenExternalRecord = !DataBinder.InTypeDeclaration(item)
-            && (data.Edition.Edition.Has(2023) ? item.HasExternalAttribute : item.HasExternalClause);
+            && (data.Edition.Edition.StrongTypeRuleReachesEveryExternalRecord ? item.HasExternalAttribute : item.HasExternalClause);
         // VCR 16, the STRENGTH half (§2023:13.16.3 SR13 ¶2; Annex E.2 item 10; the P13 review finding C9): "If the
         // CONSTANT RECORD clause is specified with the EXTERNAL clause, there shall also be a TYPE clause that
         // specifies a STRONGLY typed definition." The declaration-site check (BindEntry) can verify only TYPE
@@ -329,7 +329,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// item 10).</summary>
     private void ScreenExternalConstantRecord(DataItem item, string subject)
     {
-        if (!item.IsConstantRecord || !item.IsDescribedExternal || item.StrongType || data.Edition.DialectLevel < 2023) return;
+        if (!item.IsConstantRecord || !item.IsDescribedExternal || item.StrongType || !data.Edition.Edition.ExternalConstantRecordNeedsStrongType) return;
         data.Edition.Error(DiagnosticCatalog.ConstantRecordRule, $"'{subject}': a CONSTANT RECORD clause specified "
             + "with the EXTERNAL clause requires a TYPE clause naming a STRONGLY typed definition — "
             + (item.TypeName is { } typeName ? $"'{typeName}' is a weak (non-STRONG) typedef" : "the copied description has no TYPE clause")

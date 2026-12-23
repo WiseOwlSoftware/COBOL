@@ -393,7 +393,7 @@ internal static class PictureComposition
                     "neither 'S' nor '*' may be (ISO §2023:13.18.40.3 SR22)",
                     y2002: "neither 'S' nor '*' may be (ISO §2002:13.16.38.2 SR18)",
                     y2014: "neither 'S' nor '*' may be (ISO §2014:13.18.40.2 SR19)")));
-        if (blankWhenZero && Count("S") > 0 && edition.DialectLevel >= 2002)
+        if (blankWhenZero && Count("S") > 0 && !edition.Edition.BlankWhenZeroAdmitsSignedPicture)
             return Fail(DiagnosticCatalog.PictureComposition,
                 "the symbol 'S' is specified beside a BLANK WHEN ZERO clause — neither 'S' nor '*' may be (ISO "
                 + "§2023:13.18.40.3 SR22)");
@@ -776,7 +776,7 @@ internal static class PictureComposition
             if (c == cs)
             {
                 if (isFloating(i)) roleA[i] = left ? PicRole.FloatCurrencyLeft : PicRole.FloatCurrencyRight;
-                else if (dialectLevel < 2002) roleA[i] = PicRole.CurrencyLeading;
+                else if (!EditionInfo.Of(dialectLevel).CurrencySymbolMayTrail) roleA[i] = PicRole.CurrencyLeading;
                 else { roleA[i] = PicRole.CurrencyLeading; roleB[i] = PicRole.CurrencyTrailing; ambiguous.Add(i); }
                 continue;
             }

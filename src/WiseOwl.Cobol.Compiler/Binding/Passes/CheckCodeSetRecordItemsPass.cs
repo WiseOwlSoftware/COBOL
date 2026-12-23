@@ -98,7 +98,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
             // The SIGN clause's rule has no such antecedent: it binds "any signed numeric data description entries associated with that
             // file description entry" (§2023:13.18.52.3 SR3), SELECT WHEN clauses or none.
             else foreach (var rec in file.WrittenRecords) CheckSelectedRecordSigns(binder, rec);
-            if (binder.Edition.DialectLevel < 2002) CheckCodeSetReportItems(binder, file, wantNational);
+            if (binder.Edition.Edition.CodeSetReachesReportItems) CheckCodeSetReportItems(binder, file, wantNational);
         }
     }
 

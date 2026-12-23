@@ -922,7 +922,7 @@ public sealed class ReferenceResolver
     /// §2023:8.4.3.6.2's general format is the bare word, so a suffixed occurrence is some other (undefined)
     /// reference and must keep the ordinary resolution.</para></summary>
     internal bool IsExceptionObjectRegister(Core.DataReferenceContext dref) =>
-        _data.Edition.Edition.Has(2002)
+        ReservedWords.Find("EXCEPTION-OBJECT")!.IsReservedAt(_data.Edition.DialectLevel)
         && dref.dataReferenceSuffix().Length == 0
         && Procedure.Verbs.OoBinder.OoIsExceptionObject(dref.GetText(), _data.CobolWords);
 

@@ -87,10 +87,10 @@ internal static partial class IntrinsicCitations
     /// not read fails the drift test at once instead of citing 2023 at 2002.</summary>
     private static string? OfEdition(EditionInfo edition, int year, string function, string clause2023)
     {
-        if (edition.Year != year) return null;
+        var numbering = edition.Choose(Unnumbered, Unnumbered, y2002: Numbering2002, y2014: Numbering2014);
+        if (numbering.Year != year) return null;   // the edition in force is another: its own argument of the Cite answers
         if (!Citation2023().IsMatch(clause2023)) throw new ArgumentException($"'{clause2023}' cites no §2023:15.n.2 or §2023:15.n.3 clause", nameof(clause2023));
-        if (year == 2002 && function == TestNumvalC) return OwnRuleOfTestNumvalC(clause2023);
-        var counterparts = year == 2002 ? Edition2002 : Edition2014;
+        if (numbering == Numbering2002 && function == TestNumvalC) return OwnRuleOfTestNumvalC(clause2023);
         bool lacksAFunction = false;
         string clause = Citation2023().Replace(clause2023, m =>
         {
@@ -99,7 +99,7 @@ internal static partial class IntrinsicCitations
             string subclause = $"§{year}:15.{number}.{(m.Groups["sub"].Value == "2" ? 1 : 2)}";
             if (!m.Groups["rules"].Success) return subclause;
             var rules = RuleOrdinal().Matches(m.Groups["rules"].Value).Select(o => int.Parse(o.Value, CultureInfo.InvariantCulture))
-                .Select(o => counterparts.TryGetValue((named, o), out var other) ? other : o)
+                .Select(o => numbering.Counterparts.TryGetValue((named, o), out var other) ? other : o)
                 .Where(o => o is not null).Select(o => o!.Value).ToArray();
             return rules.Length == 0 ? subclause : $"{subclause} AR{string.Join("/AR", rules)}";
         });
@@ -154,6 +154,14 @@ internal static partial class IntrinsicCitations
         [("NUMVAL-C", 3)] = 4, [("NUMVAL-C", 4)] = 5, [("NUMVAL-C", 5)] = 6, [("NUMVAL-C", 6)] = 7, [("NUMVAL-C", 7)] = 8,
         [("TRIM", 2)] = null, [("TRIM", 3)] = null,   // 2014's TRIM has no argument-2
     };
+
+    /// <summary>How an edition numbers the argument rules of COBOL-2023: its year and the rules it numbers differently or lacks.</summary>
+    private sealed record RuleNumbering(int Year, IReadOnlyDictionary<(string Function, int Rule), int?> Counterparts);
+
+    private static readonly RuleNumbering Numbering2002 = new(2002, Edition2002), Numbering2014 = new(2014, Edition2014);
+
+    /// <summary>COBOL-85, whose rules the 1989 module's paragraph numbers, and COBOL-2023, whose citation is the given one.</summary>
+    private static readonly RuleNumbering Unnumbered = new(0, FrozenDictionary<(string Function, int Rule), int?>.Empty);
 
     /// <summary>⛔ A §2023:15 CITATION A MESSAGE SPELLS, AS THE EDITION IN FORCE PRINTS IT (kb/Work PB4950): the citation
     /// <paramref name="cite2023"/> (one, <c>§2023:15.19.3 AR3</c>; the legacy spellings <c>r3</c> and <c>rule 3</c> are read as the

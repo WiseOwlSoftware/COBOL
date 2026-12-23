@@ -11,16 +11,21 @@ namespace WiseOwl.Cobol.Editions;
 /// </summary>
 /// <remarks>
 /// Threaded by value (never a global): constructed once from the compiler options, read by the parser's base
-/// class (the <c>{isXXXX()}?</c> gates ask <see cref="Has(int)"/>), by the frontend preprocessor gates, and by
-/// the binder/validator.
+/// class, by the frontend preprocessor gates, and by the binder/validator.
+/// <para>⛔ A RULE THAT DIFFERS BY EDITION IS ASKED BY NAME. A construct an edition has or lacks is
+/// <see cref="ConstructRegistry"/>'s; a change in what a valid program does is the run time's <c>DialectBehaviors</c>'; every other
+/// rule is a property here, which states the year once beside the text of each side. The build refuses a comparison of
+/// <see cref="Year"/> anywhere else (<c>EditionComparisonAnalyzer</c>, WOCA0010). The properties stand in this type's files by area:
+/// <c>EditionInfo.Source.cs</c>, <c>EditionInfo.DataDivision.cs</c>, <c>EditionInfo.Files.cs</c> and <c>EditionInfo.Procedure.cs</c>; this
+/// file holds the value, its citations and the rules read by several areas.</para>
 /// <para>⛔ A YEAR OUTSIDE <see cref="All"/> IS UNREPRESENTABLE (unresolvable fails loudly). The one
 /// constructor is private, behind <see cref="Of(int, bool)"/>, which refuses any other year, and <see cref="Year"/> has no
 /// setter, so neither <c>new EditionInfo(1999)</c> nor <c>edition with { Year = 1999 }</c> compiles. A value type still has
 /// its <c>default</c> (Year 0), for which no constructor runs: <see cref="Year"/> refuses it at the first read, so every
-/// question asked of it (<see cref="Has(int)"/>, <see cref="Cite"/>, each edition predicate) throws instead of answering for
+/// question asked of it (<see cref="Cite"/>, each edition predicate) throws instead of answering for
 /// a year no edition has.</para>
 /// </remarks>
-public readonly record struct EditionInfo
+public readonly partial record struct EditionInfo
 {
     /// <summary>The year as <see cref="All"/> spells it, or 0 in a <c>default(EditionInfo)</c>, which <see cref="Year"/> refuses.</summary>
     private readonly int year;
@@ -333,11 +338,6 @@ public readonly record struct EditionInfo
         citation.Length == 0 || citation.StartsWith("§1985:", StringComparison.Ordinal) || citation.StartsWith("§1989:", StringComparison.Ordinal)
             ? citation
             : "ISO " + citation;
-
-    /// <summary>True when the targeted edition is at or after <paramref name="introducedIn"/> — the one
-    /// predicate behind the grammar's <c>{isXXXX()}?</c> introduction gates and every version-varying bind
-    /// decision.</summary>
-    public bool Has(int introducedIn) => Year >= introducedIn;
 
     /// <summary>Every ISO edition this compiler targets, OLDEST first — the one list. <see cref="Validate"/>
     /// and every "was it so at an earlier edition?" walk read it, so a new edition is added in one place.</summary>

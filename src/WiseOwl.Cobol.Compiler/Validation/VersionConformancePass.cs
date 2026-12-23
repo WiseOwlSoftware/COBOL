@@ -198,8 +198,8 @@ internal sealed class VersionConformancePass
                 WalkStatement(stmt);
         // The SORT / MERGE / COMMIT / ROLLBACK placement syntax rules are COBOL-2023's (ProcedureRangeRules.GateSortMergeProcedures); the
         // two range rules are COBOL-85's, replaced from COBOL-2002 by the run-time EC-SORT-MERGE-RELEASE / -RETURN and EC-FLOW-REPORT.
-        _procedureRanges.GateSortMergeProcedures(prog, placementRulesApply: _edition.Year >= 2023);
-        if (_edition.Year < 2002)
+        _procedureRanges.GateSortMergeProcedures(prog, placementRulesApply: _edition.SortMergePlacementIsRestricted);
+        if (_edition.ProcedureRangesAreCheckedAtCompileTime)
         {
             _procedureRanges.GateReleaseReturnRange(prog);
             _procedureRanges.GateBeforeReportingPerformRange(prog);
@@ -2207,7 +2207,7 @@ internal sealed class VersionConformancePass
         /// §2023:8.3.2.3.1 keep the disjointness for device-name, feature-name and switch-name, and computer-name is not among them.</summary>
         private void GateComputerName(CobolParserCore.ComputerNameContext? name, string paragraph)
         {
-            if (_p._edition.Year >= 2002 || name is null) return;
+            if (!_p._edition.ComputerNameIsInADisjointSet || name is null) return;
             string word = name.GetText();
             if (ImplementorNameRegistry.Lookup(word) is not { } row) return;
             using var _ = Sink.At(name);
@@ -2929,7 +2929,7 @@ internal sealed class VersionConformancePass
 
         /// <summary>The RETRY phrase (ISO §2023:14.7.9) on OPEN/READ/WRITE/REWRITE/DELETE/DELETE-FILE — a COBOL-2002
         /// introduction. ONE grammar rule at six sites → one override; the phrase's very EXISTENCE is already
-        /// governed by the grammar (the OPEN site's <c>{is2002()||retryPhraseAhead()}?</c> forward-detect only
+        /// governed by the grammar (the OPEN site's <c>{editionHasRetryPhrase() || retryPhraseAhead()}?</c> forward-detect only
         /// enters the phrase on an unambiguous numeric tail), so presence IS the gate — matching the former
         /// GateRetryIntro (once per phrase).</summary>
         public override object? VisitRetryPhrase(CobolParserCore.RetryPhraseContext ctx)
