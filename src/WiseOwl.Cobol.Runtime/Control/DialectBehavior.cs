@@ -895,6 +895,35 @@ public enum DialectBehavior
     /// statement" (§1985:VI.6.4.2 p2), a function argument's among them (kb/Work PB8201; VCR row 7.154). The consumers are <c>SizeErrorScope.EmitArith</c>, for the
     /// statement's functions and its receivers' identification, and <c>EcNameSetBinder.EcWrap</c>, for a nonfatal condition.</summary>
     SizeErrorPhraseExcludesItemIdentification = 98,
+    /// <summary>§2023:13.18.63.3 SR6 with §2023:E.2 item 28 — the figurative constant ZERO in the VALUE clause of a numeric-edited item is the numeric literal zero,
+    /// edited by the item's picture. Before, "the VALUE for an edited item must be specified in an edited form" (§1985:VI.5.15.4 GR1b), so the constant is not
+    /// edited and the item is filled with zeros (VCR row 35). The
+    /// consumers are <c>ValueClauseImage.EditedImageOfNumericValue</c> and <c>ValueInitializer.NumericEditedValueSeed</c>.</summary>
+    NumericEditedValueZeroIsEdited = 99,
+    /// <summary>§2023:C.2 — the case mapping two names are compared under is the 2023 list; §2023:E.2 item 14 deletes two pairs of the earlier lists and §2023:E.3.3
+    /// item 6 adds others, so below 2023 a name is compared in the spelling of its edition's own mapping (VCR row 20). The consumers are
+    /// <c>CobolNames.Fold</c> and <c>CobolNames.HasEditionSpelling</c>.</summary>
+    CaseMappingOf2023 = 100,
+    /// <summary>§2002:8.8.4.2.4.3 GR2b — NOT before an IS-led simple relational operator of an abbreviated relation "participates as part of the simple relational
+    /// operator", so the negated operator is carried on; §1985:VI.6.3.3 makes it the logical operator, and the stated operator is carried on (VCR row 7.74). The
+    /// consumer is <c>AbbreviatedConditionBinder.BindNegatedAbbreviatedRelation</c>.</summary>
+    NotBeforeIsLedOperatorJoinsIt = 101,
+    /// <summary>§2002:14.6.5 (§2023:14.7.6) — the item identification of the operands of a MOVE CORRESPONDING is done once, at the start of the statement.
+    /// §1985:VI.6.19.4 GR1 makes it separate MOVE statements and GR2 evaluates a subscript of the receiving group immediately before the data is moved, so at COBOL-85
+    /// each pair identifies the groups afresh (VCR row 7.155; D-CORR85). The consumer is <c>CorrespondingBinder</c>.</summary>
+    CorrespondingMoveIdentifiesOnce = 102,
+    /// <summary>§2023:9.1.13.6 GR4 b) — a READ whose record holds an OCCURS DEPENDING ON count that makes it longer than the file description allows is unsuccessful,
+    /// I-O status 34. The status 34 of the earlier editions (§2014:9.1.12.5 GR3) is of an attempt to write only, and §1985:IX.4.5.4 GR18 truncates a longer record, so there
+    /// the READ is successful (VCR row 7.156). The consumer is <c>ReadEmitter.OdoRecordExceedsMaximum</c>.</summary>
+    OdoRecordPastMaximumIsUnsuccessful = 103,
+    /// <summary>§2023:14.6.13.1.2 GR1 — a declarative procedure does not complete normally when "a fatal exception occurs within the scope of the declarative".
+    /// §2002:14.5.12.1.1 GR1 and §2014:14.6.12.1.1 GR1 list only the statements that leave it (VCR row 7.157). The consumer is
+    /// <c>ExceptionEngine.EnterDeclarative</c>.</summary>
+    FatalExceptionEndsDeclarativeAbnormally = 104,
+    /// <summary>§2002:8.8.4.1.1.4 p2 — an integer compared with an alphanumeric operand is moved to an item "of a length the same as the number of digits in the integer".
+    /// §1985:VI.6.3.1.1.2 GR1 sizes that item as the numeric item "in terms of standard data format characters", which counts a separate sign (VCR row 7.158). The
+    /// consumer is <c>OperandCharacters.AsComparisonString</c>.</summary>
+    NumericComparandIsSizedInDigits = 105,
 }
 
 /// <summary>
@@ -1366,6 +1395,33 @@ public static class DialectBehaviors
             "7.154", "§2023:14.7.5 p2", "§1985:VI.6.4.2 p2",
             "a size error raised while an arithmetic statement identifies its operands, a function's evaluation included, is processed as its "
             + "own exception condition and runs neither SIZE ERROR phrase only from COBOL-2002; at COBOL-85 it runs the ON SIZE ERROR phrase"),
+        new(DialectBehavior.NumericEditedValueZeroIsEdited, "numeric-edited-value-zero-is-edited", 2023,
+            "35", "§2023:13.18.63.3 SR6", "§2023:E.2 item 28",
+            "the figurative constant ZERO as the VALUE of a numeric-edited item is the numeric value zero, edited by its picture, "
+            + "only from COBOL-2023; before it fills the item with zeros"),
+        new(DialectBehavior.CaseMappingOf2023, "case-mapping-of-2023", 2023,
+            "20", "§2023:C.2", "§2023:E.2 item 14",
+            "names are compared under the case mapping of Annex C of COBOL-2023, which has neither the final sigma nor the dotless "
+            + "i pair, only from COBOL-2023; before, under the edition's own list"),
+        new(DialectBehavior.NotBeforeIsLedOperatorJoinsIt, "not-before-is-led-operator-joins-it", 2002,
+            "7.74", "§2002:8.8.4.2.4.3 GR2b", "§1985:VI.6.3.3",
+            "NOT before an IS-led simple relational operator of an abbreviated relation is part of the operator only from "
+            + "COBOL-2002; at COBOL-85 it is the logical operator"),
+        new(DialectBehavior.CorrespondingMoveIdentifiesOnce, "corresponding-move-identifies-once", 2002,
+            "7.155", "§2002:14.6.5", "§1985:VI.6.19.4 GR2",
+            "MOVE CORRESPONDING identifies its two groups once, at the start of the statement, only from COBOL-2002; at COBOL-85 "
+            + "each pair of items identifies them afresh"),
+        new(DialectBehavior.OdoRecordPastMaximumIsUnsuccessful, "odo-record-past-maximum-is-unsuccessful", 2023,
+            "7.156", "§2023:9.1.13.6 GR4 b)", "§1985:IX.4.5.4 GR18",
+            "a READ of a record whose OCCURS DEPENDING ON count makes it longer than the file description allows is unsuccessful "
+            + "with I-O status 34 only from COBOL-2023; before, it is successful"),
+        new(DialectBehavior.FatalExceptionEndsDeclarativeAbnormally, "fatal-exception-ends-declarative-abnormally", 2023,
+            "7.157", "§2023:14.6.13.1.2 GR1", "§2014:14.6.12.1.1 GR1",
+            "a declarative procedure within whose scope a fatal exception occurs does not complete normally only from COBOL-2023"),
+        new(DialectBehavior.NumericComparandIsSizedInDigits, "numeric-comparand-is-sized-in-digits", 2002,
+            "7.158", "§2002:8.8.4.1.1.4 p2", "§1985:VI.6.3.1.1.2 GR1",
+            "an integer compared with an alphanumeric operand is moved to an item as long as its digits only from COBOL-2002; at "
+            + "COBOL-85 the item is as long as the numeric item, a separate sign included"),
     ];
 
     static DialectBehaviors()
@@ -1393,5 +1449,13 @@ public static class DialectBehaviors
     /// 85 / 2002 / 2014 / 2023). Every per-edition behaviour gate — emitter-side or runtime-side — asks this
     /// and never an inline year comparison, so the edition a change landed in is written down exactly once.</summary>
     public static bool IsActive(DialectBehavior behavior, int editionYear) =>
-        editionYear >= Table[(int)behavior].ChangedIn;
+        HasBegun(Table[(int)behavior].ChangedIn, editionYear);
+
+    /// <summary>Whether what COBOL-<paramref name="introducedIn"/> introduced is in the edition <paramref name="editionYear"/>: the reading of a run-time table
+    /// whose rows carry the edition that first has them (<c>ExceptionCatalog</c>, <c>DefaultOrderingTable</c>).</summary>
+    internal static bool HasBegun(int introducedIn, int editionYear) => editionYear >= introducedIn;
+
+    /// <summary>Whether a runtime element of the edition <paramref name="editionYear"/> has no exception conditions: a COBOL-85 one
+    /// (§2002:14.5.12.1 is the first text to have them). An edition of 0, no activation yet, has them.</summary>
+    internal static bool HasNoExceptionConditions(int editionYear) => editionYear == 85;
 }
