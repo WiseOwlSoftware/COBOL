@@ -63,7 +63,7 @@ internal static class ActivationConformance
                 $"CALL '{n.Name}': "
                 + (returning is null ? "the called program's procedure division header specifies a RETURNING item and the activating statement specifies none"
                     : "the activating statement specifies a RETURNING item and the called program's procedure division header specifies none")
-                + " — ISO §2023:14.8.3.1 via §2023:14.9.4.4 GR3d (§2014:14.8.2 via §2014:14.9.4.3 GR3d, §2002:14.7.2 via §2002:14.8.4.3 GR3d) — EC-PROGRAM-ARG-MISMATCH",
+                + " — ISO §2023:14.8.3.1 via §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
                 "EC-PROGRAM-ARG-MISMATCH");
         // §2023:14.8.3 via §2023:14.9.4.4 GR3d: the RETURNING items' conformance, the same check at the same
         // point — "the program call is not successful", so the callee never runs. §2023:14.8.3 does not split on the
