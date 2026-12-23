@@ -44,7 +44,7 @@ subscript on the CONTROL and OCCURS DEPENDING ON operands, and reports this erro
 the conformance notes).
 
 To fix it, write each subscript as an integer literal, `RECORD KEY IS KEY-ENTRY (2)`, or as an integer constant-name, which stands for
-the literal ([§2002:13.9.2 SR2](../../../standard/2002/clause-13/#13-9-2-sr2)). A literal that selects no occurrence
+the literal ([§2002:13.9.2 SR2](../../../standard/2002/clause-13-9/#13-9-2-sr2)). A literal that selects no occurrence
 is [COBOL7355](../cobol7355/). COBOL-2014 and COBOL-2023 refuse a subscript on most of these clauses altogether, and
 COBOL-85 on all of them.
 <!-- /hand:cause -->
