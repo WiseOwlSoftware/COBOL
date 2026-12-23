@@ -115,8 +115,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             Stated = held switch
             {
                 NumericLane.Exact => new IntrinsicCarrierRules.AlignedOperand(0, 0, false, RunTimeScaled: true),
+                // An unsigned-wide value with no digit bound of its own (FUNCTION INTEGER (U)) is bounded by its container.
                 NumericLane.Scaled or NumericLane.Wide =>
-                    new IntrinsicCarrierRules.AlignedOperand(shape.Digits, shape.Scale, ic.Args[i] is BoundFieldOperand { Place: TableAllPlace }),
+                    new IntrinsicCarrierRules.AlignedOperand(shape is { U: true, Digits: 0 } ? PicInfo.CarrierDigitBound : shape.Digits, shape.Scale, ic.Args[i] is BoundFieldOperand { Place: TableAllPlace }),
                 _ => null,
             },
             LiftRounds = num.LiftRounds(shape),
@@ -410,7 +411,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// function computes in binary64 when a binary64 argument reaches a numeric position (PB2), through a <c>…Real</c> twin: a
     /// same-named <c>double</c> overload does not compile, because an integer literal converts implicitly to both <c>Int128</c> and
     /// <c>double</c>, so <c>FUNCTION MAX(5 7)</c> became a CS0121 ambiguity and broke six corpus programs that never touched a float.</para>
-    /// <para><c>IntrinsicRealArgDriftTests</c> holds the table to every function whose argument run can carry a binary64
+    /// <para><c>FunctionCarrierLawTests</c> holds the table to every function whose argument run can carry a binary64
     /// (<c>IntrinsicArgumentRules.ArgumentRunIsAllNumeric</c>, the precondition the lane dispatches on) and to no other.</para>
     /// </remarks>
     internal static readonly FrozenDictionary<string, string> Binary64Bodies = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -1257,7 +1258,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     private NumX RenderSdidi(BoundIntrinsicCall ic, bool standard) =>
         Sdidi(ic, IntrinsicCarrierBodies.Of(ic.Sig.Name)?.SdidiFor(standard) ?? throw NoBody(ic, standard ? "standard-mode SDIDI" : "native SDIDI"));
 
-    /// <summary>The law chose a column the carrier-body table has no body in (<c>FunctionValueLaneDriftTests</c> holds the two together).</summary>
+    /// <summary>The law chose a column the carrier-body table has no body in (<c>FunctionCarrierLawTests</c> holds the two together).</summary>
     private static UnreachableException NoBody(BoundIntrinsicCall ic, string column) =>
         new($"FUNCTION {ic.Sig.Name}: the carrier law chose its {column} body, and IntrinsicCarrierBodies has none");
 
@@ -1387,7 +1388,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// it (a digit per tenfold argument count for SUM, nine more for a table(ALL) argument, one for RANGE's difference and
     /// INTEGER's floor of a value with a fraction, two for MEDIAN's and MIDRANGE's exact halving one place further: <see cref="IntrinsicCarrierRules.WideWork"/>,
     /// the one bound). A call past that bound is formed exactly on the run-time-scaled exact form (<see cref="RenderPastWide"/>):
-    /// the bound chooses between the two exact forms and never the carrier, so the bind-time prediction (<c>FunctionValueLane.Of</c>) reads
+    /// the bound chooses between the two exact forms and never the carrier, so the bind-time prediction (<see cref="FunctionValueLane"/>) reads
     /// the call as exact without it.</para>
     /// <para>WHAT. Every exact-family arm of <see cref="RenderScaled"/> that takes a numeric argument has a body here:
     /// ABS, SIGN, INTEGER, INTEGER-PART and FRACTION-PART at the argument's

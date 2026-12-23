@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// each of its arms takes its arguments its own way (the unsigned-wide twins, the receiver-bound selection, the aligned pair, the
 /// date intake).</para>
 /// <para>Which column a call takes is not this table's question: <see cref="FunctionCarrierLaw"/> decides it, from the columns
-/// <see cref="CarrierProfile.Columns"/> declares. <c>FunctionValueLaneDriftTests</c> holds the declared columns to these rows.</para>
+/// <see cref="CarrierProfile.Columns"/> declares. <c>FunctionCarrierLawTests</c> holds the declared columns to these rows.</para>
 /// </remarks>
 internal static class IntrinsicCarrierBodies
 {

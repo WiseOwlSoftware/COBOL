@@ -113,8 +113,7 @@ internal static partial class NumericLanes
 
     /// <summary>⛔ THE ONE WALK OF THE NUMERIC LEAVES: a visitor over the same two interfaces <c>NumericRenderer</c>
     /// implements, so a bound node added tomorrow is a COMPILE error here as it is there. Each arm states the node's lanes and its intake
-    /// carrier; <c>FunctionValueLaneDriftTests.EveryLaneWalkArm_DecidesTheApproximationMark</c> holds every arm to deciding the intake's
-    /// approximation mark.</summary>
+    /// carrier, with its approximation mark.</summary>
     private sealed class LaneWalk(LaneContext ctx) : IBoundExprVisitor<NodeLane>, IBoundOperandVisitor<NodeLane>
     {
         // ── Expressions ─────────────────────────────────────────────────────────────────────────────────────

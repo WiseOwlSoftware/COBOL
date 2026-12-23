@@ -832,7 +832,6 @@
       "WiseOwl.Cobol.Tests.Unit.IntrinsicIntegerPositionPermissiveDriftTests": 0.6,
       "WiseOwl.Cobol.Tests.Unit.IntrinsicIntroductionDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.IntrinsicModeFlagCoverageDriftTests": 1.4,
-      "WiseOwl.Cobol.Tests.Unit.IntrinsicRealArgDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.IntrinsicRepeatedArgumentDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.IntrinsicResultLengthTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.IntrinsicResultTypeDriftTests": 0.4,

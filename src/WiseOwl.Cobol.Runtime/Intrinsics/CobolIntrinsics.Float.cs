@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// double result entering a standard-decimal expression converts through the one §2023:8.8.1.5.2 GR1 operand
 /// conversion (<c>CobolDec.FromApproximation</c>). ANNUITY / PRESENT-VALUE / VARIANCE / STANDARD-DEVIATION carry
 /// EAEs with inexact divisions that §2023:15.4.1 r1 requires be evaluated in SDIDI form — under the standard modes they
-/// never reach this file: <c>IntrinsicRenderer.RenderDec</c> evaluates them on their <c>…Dec</c> bodies.</para>
+/// never reach this file: <c>IntrinsicRenderer.RenderSdidi</c> evaluates them on their <c>…Dec</c> bodies.</para>
 /// </summary>
 public static partial class CobolIntrinsics
 {
