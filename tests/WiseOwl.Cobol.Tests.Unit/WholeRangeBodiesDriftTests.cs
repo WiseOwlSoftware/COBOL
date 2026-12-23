@@ -169,9 +169,9 @@ public sealed class WholeRangeBodiesDriftTests
     private static (Func<double, double> Binary64, Func<CobolDec, double> Sdidi, Func<CobolWide, int, double> Wide, Func<CobolExact, double> Exact)
         Bodies(string method) => method switch
     {
-        // A wide or run-time-formed argument of these reads its image (IntrinsicRenderer.WholeRangeBodies).
-        "Exp" => (CobolIntrinsics.Exp, CobolIntrinsics.Exp, (x, s) => CobolIntrinsics.Exp(x.ToDec(s)), CobolIntrinsics.Exp),
-        "Exp10" => (CobolIntrinsics.Exp10, CobolIntrinsics.Exp10, (x, s) => CobolIntrinsics.Exp10(x.ToDec(s)), CobolIntrinsics.Exp10),
+        "Exp" => (CobolIntrinsics.Exp, CobolIntrinsics.Exp, CobolIntrinsics.ExpWide, CobolIntrinsics.Exp),
+        "Exp10" => (CobolIntrinsics.Exp10, CobolIntrinsics.Exp10, CobolIntrinsics.Exp10Wide, CobolIntrinsics.Exp10),
+        // A wide or run-time-formed argument of these two is narrowed (IntrinsicRenderer.WholeRangeBodies).
         "Sqrt" => (CobolIntrinsics.Sqrt, x => CobolIntrinsics.Sqrt(x), (x, s) => CobolIntrinsics.Sqrt(x.ToDec(s)), x => CobolIntrinsics.Sqrt(x.Image)),
         "Atan" => (CobolIntrinsics.Atan, x => CobolIntrinsics.Atan(x.ToDouble()), (x, s) => CobolIntrinsics.Atan(x.ToDouble(s)), x => CobolIntrinsics.Atan(x.ToDouble())),
         "Sin" => (CobolIntrinsics.Sin, CobolIntrinsics.Sin, CobolIntrinsics.SinWide, CobolIntrinsics.Sin),

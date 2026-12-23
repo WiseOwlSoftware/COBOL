@@ -47,15 +47,16 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>The body the value of <paramref name="x"/> takes on its own carrier: <paramref name="binary64"/> for a floating-point
-    /// item's content or an engine's approximation, <paramref name="sdidi"/> for a value the <see cref="Int128"/> carrier or the SDIDI holds, and
-    /// <paramref name="wide"/> for one past them (null for a body that reads the image). A null argument was rejected by
-    /// the domain screen.</summary>
-    private static double OfExact(CobolExact? x, Func<double, double> binary64, Func<CobolDec, double> sdidi, Func<CobolWide, int, double>? wide) =>
+    /// item's content, an engine's approximation and an exact value past the wide form that is a binary64, <paramref name="sdidi"/> for a
+    /// value the <see cref="Int128"/> carrier or the SDIDI holds, and <paramref name="wide"/> for one past them. A null argument was
+    /// rejected by the domain screen.</summary>
+    private static double OfExact(CobolExact? x, Func<double, double> binary64, Func<CobolDec, double> sdidi, Func<CobolWide, int, double> wide) =>
         x is not { } v ? double.NaN
         : v.TryBinary64(out double d) ? binary64(d)
+        : v.IsBig && double.IsFinite(d = v.ToDouble()) && CobolExact.Compare(v, CobolExact.FromBinary64(d)) == 0 ? binary64(d)
         : !v.TryWide(out CobolWide w, out int scale) ? sdidi(v.Image)
         : w.TryToInt128(out Int128 unscaled) ? sdidi(CobolDec.From(unscaled, scale))
-        : wide is not null ? wide(w, scale) : sdidi(v.Image);
+        : wide(w, scale);
 
     /// <summary>The SAME argument-1 domain screen as <see cref="DomainDecAdmitted"/> — one predicate, <see cref="Admits"/> — over
     /// an exact operand of any form: the admitted value itself, or <c>null</c> after the condition is raised.</summary>
@@ -100,12 +101,11 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Asin(CobolExact? x) => OfExact(x, Asin, v => Asin(v), (v, scale) => AsinWide(v, scale));
 
-    /// <summary>§2023:15.34 EXP of an exact argument of any form (<see cref="OfExact"/>); a wide one reads the image, as EXP of a wide
-    /// expression does.</summary>
+    /// <summary>§2023:15.34 EXP of an exact argument of any form (<see cref="OfExact"/>).</summary>
     [GeneratedCodeCallable]
-    public static double Exp(CobolExact x) => OfExact(x, Exp, Exp, wide: null);
+    public static double Exp(CobolExact x) => OfExact(x, Exp, Exp, ExpWide);
 
     /// <summary>§2023:15.35 EXP10 of an exact argument of any form, as <see cref="Exp(CobolExact)"/>.</summary>
     [GeneratedCodeCallable]
-    public static double Exp10(CobolExact x) => OfExact(x, Exp10, Exp10, wide: null);
+    public static double Exp10(CobolExact x) => OfExact(x, Exp10, Exp10, Exp10Wide);
 }

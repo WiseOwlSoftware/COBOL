@@ -1702,6 +1702,8 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.DomainExactAdmitted(WiseOwl.Cobol.R
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.DomainWideAdmitted(WiseOwl.Cobol.Runtime.CobolWide value, int scale, WiseOwl.Cobol.Runtime.CobolIntrinsics.ArgumentDomain domain, string! function, string! rule) -> WiseOwl.Cobol.Runtime.CobolWide?
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Exp(WiseOwl.Cobol.Runtime.CobolExact x) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Exp10(WiseOwl.Cobol.Runtime.CobolExact x) -> double
+static WiseOwl.Cobol.Runtime.CobolIntrinsics.Exp10Wide(WiseOwl.Cobol.Runtime.CobolWide x, int scale) -> double
+static WiseOwl.Cobol.Runtime.CobolIntrinsics.ExpWide(WiseOwl.Cobol.Runtime.CobolWide x, int scale) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Factorial(System.Int128 n) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.FactorialDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, System.Int128 n) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.FactorialExact(System.Int128 n) -> WiseOwl.Cobol.Runtime.CobolExact

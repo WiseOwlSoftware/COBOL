@@ -513,7 +513,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     ///         a scaled operand is inside it, where the body's bounded condition number keeps binary64's RELATIVE
     ///         error the ordinary approximation. <c>Sqrt</c> (the native arm; the standard modes are
     ///         <c>SqrtDec</c>'s) — §2023:15.84.4 RV4: the root of 10^−400 is the representable 10^−200.</item>
-    ///   <item><see cref="ExactIntake.EveryExact"/> — the body is ILL-CONDITIONED somewhere in its domain (its
+    ///   <item><see cref="ExactIntake.Wide"/> — the body is ILL-CONDITIONED somewhere in its domain (its
     ///         condition number |x·f′(x)/f(x)| is unbounded, or reaches hundreds), so even the RELATIVE error of a
     ///         scaled operand's binary64 is amplified into the result, and every exact operand, scaled or SDIDI, is
     ///         taken exactly. <c>Sin</c> / <c>Cos</c> / <c>Tan</c> (§2023:15.82.4 RV1 / §2023:15.20.4 RV1 /
@@ -539,7 +539,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         [IntrinsicBody.Sin] = ExactIntake.Wide, [IntrinsicBody.Cos] = ExactIntake.Wide, [IntrinsicBody.Tan] = ExactIntake.Wide,
         [IntrinsicBody.Log] = ExactIntake.Wide, [IntrinsicBody.Log10] = ExactIntake.Wide,
         [IntrinsicBody.Acos] = ExactIntake.Wide, [IntrinsicBody.Asin] = ExactIntake.Wide,
-        [IntrinsicBody.Exp] = ExactIntake.EveryExact, [IntrinsicBody.Exp10] = ExactIntake.EveryExact,
+        [IntrinsicBody.Exp] = ExactIntake.Wide, [IntrinsicBody.Exp10] = ExactIntake.Wide,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>⛔ THE WIDE-ARGUMENT BODY OF EACH <see cref="ExactIntake.Wide"/> MEMBER, named through its <c>nameof</c>-anchored
@@ -552,7 +552,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         [IntrinsicBody.Sin] = IntrinsicBody.SinWide, [IntrinsicBody.Cos] = IntrinsicBody.CosWide,
         [IntrinsicBody.Tan] = IntrinsicBody.TanWide, [IntrinsicBody.Log] = IntrinsicBody.LogWide,
         [IntrinsicBody.Log10] = IntrinsicBody.Log10Wide, [IntrinsicBody.Acos] = IntrinsicBody.AcosWide,
-        [IntrinsicBody.Asin] = IntrinsicBody.AsinWide,
+        [IntrinsicBody.Asin] = IntrinsicBody.AsinWide, [IntrinsicBody.Exp] = IntrinsicBody.ExpWide,
+        [IntrinsicBody.Exp10] = IntrinsicBody.Exp10Wide,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>
@@ -588,16 +589,14 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     {
         /// <summary>An SDIDI operand only — the narrowing is wrong only past binary64's range.</summary>
         Sdidi,
-        /// <summary>A scaled operand too (lifted exactly by <c>CobolDec.From</c>) — the body is ill-conditioned
-        /// somewhere, so the narrowing's relative error is amplified into the result.</summary>
-        EveryExact,
-        /// <summary><see cref="EveryExact"/>, and the exact WIDE intermediate too (<c>NumX.Wide</c>, an argument expression of 39
-        /// to 77 digits): the body is ill-conditioned at a place the SDIDI's 34-digit round-to-odd image cannot
+        /// <summary>A scaled operand too (lifted exactly by <c>CobolDec.From</c>), for the body is ill-conditioned somewhere, so the
+        /// narrowing's relative error is amplified into the result; and the exact WIDE intermediate (<c>NumX.Wide</c>, an argument
+        /// expression of 39 to 77 digits), for the body is ill-conditioned at a place the SDIDI's 34-digit round-to-odd image cannot
         /// name — every multiple of π/2 for the periodic trio (a 39-digit angle's image is hundreds of radians away), 1 and ±1 for
         /// LOG, LOG10, ACOS and ASIN (a value 10^−25 from 1 has an image that is the whole answer) — so a <c>…Wide</c> overload
-        /// in <c>CobolIntrinsics.FloatWide.cs</c> takes the exact value. <c>Exp</c> / <c>Exp10</c> stay <see cref="EveryExact"/>:
-        /// their condition number |x| is at most 709 on the range binary64 holds, so the image's 10^−34 relative error never
-        /// reaches the result's last bit; <c>Sqrt</c> is ½.</summary>
+        /// in <c>CobolIntrinsics.FloatWide.cs</c> takes the exact value. <c>Exp</c> / <c>Exp10</c> have one because
+        /// a value that is a binary64 has an image that is none, and one argument value has one result
+        /// (<c>CobolIntrinsics.FloatExact.cs</c>).</summary>
         Wide,
     }
 
@@ -615,7 +614,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         if (wholeRange && intake is not ExactIntake.Sdidi && RawWideArg(ic, 0) is { Exact: true } selected)
             return ic.Sig.Domain is IntrinsicDomain.None ? selected.Node : DomainExactAdmitted(ic, selected);
         bool exact = wholeRange
-            && (x.Dec || intake is ExactIntake.EveryExact or ExactIntake.Wide && !x.Real);
+            && (x.Dec || intake is ExactIntake.Wide && !x.Real);
         return exact ? ExactArg(ic, x) : DomainArg(ic, x);
     }
 
