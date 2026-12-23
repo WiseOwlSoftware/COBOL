@@ -51,17 +51,11 @@ public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int Ele
     [GeneratedCodeCallable]
     public int Occurs { get; init; }
 
-    /// <summary>A table of national elements, or a dynamic-length national item, in a group whose image holds each national position as two
-    /// storage characters. What is space filled (§2023:14.6.9.2) or compared with spaces (§2023:14.6.9.3) there takes the national space
-    /// (<see cref="NationalImage.SpacesFor"/>): the character 0x20 twice is U+2020. False for every other atom.</summary>
+    /// <summary>The atom is one national item, a table of national elements or a dynamic-length national item, so each of its positions is two
+    /// storage characters and the space of a position is the national space (§2023:8.1.2: "a single national coded character value used … for
+    /// space filling of national data items"), never the character 0x20 twice, which is U+2020 (<see cref="VarGroupGeometry.SpaceFill"/>).</summary>
     [GeneratedCodeCallable]
     public bool National { get; init; }
-
-    /// <summary><paramref name="chars"/> storage characters of space fill for the content of this table or dynamic-length item.</summary>
-    internal string SpaceFill(int chars) => NationalImage.SpacesFor(chars, National ? NationalImage.BytesPerNational : 1);
-
-    /// <summary>The occurrences <paramref name="image"/> fitted to this table's extent, those it lacks space filled.</summary>
-    internal string Fitted(string image) => image.Length < Chars ? image + SpaceFill(Chars - image.Length) : CobolString.Store(image, Chars);
 
     /// <summary>A table with a fixed number of occurrences, or an OCCURS DEPENDING one, whose ELEMENT is a variable-length
     /// group. It is a table where the other group has a dynamic-capacity table at its position (§2023:8.5.1.12.2 sentence
@@ -580,6 +574,11 @@ public static class GroupCompatibility
     /// dynamic-capacity table, at any depth (§2023:8.5.1.12.1's definition of a variable-length group).</summary>
     public static bool HasComponent(GroupAtom[] atoms) =>
         atoms.Any(x => x.IsComponent || x.Element is { } e && HasComponent(e));
+
+    /// <summary>A carrier of shape <paramref name="from"/> is the carrier of shape <paramref name="to"/> as it stands: one shape, and a receiver whose
+    /// every created or space-filled element takes the space its receiving store knows of (<see cref="VarGroupGeometry.Blanks"/>).</summary>
+    [GeneratedCodeCallable]
+    public static bool CarriedAlike(GroupAtom[] from, GroupAtom[] to) => SameShape(from, to) && VarGroupGeometry.Of(to).Blanks is null;
 
     /// <summary>True when the two layouts are the same atom for atom (element atoms included) — a pair whose carriers
     /// need no reshaping (<see cref="VarGroupConversion.Reshape"/>).</summary>
