@@ -1068,11 +1068,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         return place;
     }
 
-    /// <summary>SET's twin of <see cref="ResolveReceiving(Core.ReceivingIdentifierContext)"/> (its receiving identifier
-    /// has no data-address alternative: Format 7 spells <c>ADDRESS OF data-name-1</c> as a receiver of its own).</summary>
+    /// <summary>SET's twin of <see cref="ResolveReceiving(Core.ReceivingIdentifierContext)"/>, for the formats that print no
+    /// ADDRESS receiver (Format 7 spells <c>ADDRESS OF data-name-1</c> as a receiver of its own).</summary>
     public Place? ResolveReceiving(Core.SetReceivingIdentifierContext r) =>
         r.dataReference() is { } d ? ResolveReceiving(d)
         : r.nonReceivableIdentifier() is { } n ? RefuseNonReceivable(n)
+        : r.dataAddressIdentifier() is { } a ? RefuseNonReceivable(NonReceivableForm.DataAddress, a)
         : null;   // error recovery's empty alternative — the parser reported it
 
     /// <summary>The receiving data references of a list of <c>receivingIdentifier</c>s, each non-receivable one refused

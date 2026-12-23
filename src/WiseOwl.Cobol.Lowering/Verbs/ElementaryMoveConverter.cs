@@ -78,7 +78,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// </list>
     /// A numeric-edited receiver is EDITED in both (§2023:14.9.25.4 GR6), through the numeric arm that edits a numeric sender
     /// - the image of the repeated characters was never an edited value. Up to 18 digit positions fold to a native
-    /// <c>long</c>; more (COBOL-2002+ wide receivers, ISO §2023:8.3.3.3.2, and a 1985 edited picture) decode through the ONE
+    /// <c>long</c>; more (COBOL-2002+ wide receivers, ISO §2023:13.18.40.3 SR14, and a 1985 edited picture) decode through the ONE
     /// deterministic digit decode (<c>FromAlphanumeric</c>, Int128 — numeric design D1).</summary>
     private NumX? AllLiteralNumber(BoundOperand source, DataItem target) => FillNumber(ctx, source, target) is { } fill
         ? fill.Digits.Length <= NumValue.LongDigits

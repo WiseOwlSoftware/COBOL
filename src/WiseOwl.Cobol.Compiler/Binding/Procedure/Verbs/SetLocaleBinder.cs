@@ -137,10 +137,19 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary><c>SET identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT}</c> (ISO §2023:14.9.39 Format 12):
     /// identifier-11 shall be an elementary data item of category data-pointer (SR28 → COBOL1668); the words after TO
-    /// are LOCALE and LC_ALL (GR26) or USER-DEFAULT (GR27) — the predicate admitted exactly those.</summary>
+    /// are LOCALE and one of LC_ALL (GR26) and USER-DEFAULT (GR27); any other word, or a second one, is COBOL1666.</summary>
     internal BoundStatement BindSaveLocale(Core.SetLocaleStatementContext sl)
     {
-        bool userDefault = ctx.CobolWords.Is(sl.formatWord(1).GetText(), "USER-DEFAULT");
+        var words = sl.formatWord();                // [0] = LOCALE, [1] = LC_ALL | USER-DEFAULT
+        bool userDefault = ctx.CobolWords.Is(words[1].GetText(), "USER-DEFAULT");
+        if (words.Length != 2 || !userDefault && !ctx.CobolWords.Is(words[1].GetText(), "LC_ALL"))
+        {
+            using var _ = ctx.Edition.At(words.Length == 2 ? words[1] : words[2]);
+            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocaleCategories,
+                $"SET {WrittenSource.Of(sl.setReceivingIdentifier())} TO LOCALE {string.Join(' ', words.Skip(1).Select(WrittenSource.Of))}: "
+                + "the save-locale format saves a whole locale, so LOCALE is followed by LC_ALL or by USER-DEFAULT and by no other word "
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 11", "§2023:14.9.39.2 Format 12", y2014: "§2014:14.9.35.1 Format 12")})");
+        }
         var target = sl.setReceivingIdentifier().dataReference();   // a data reference: BindSet refused any other form
         if (host.Expr.ResolveReceiving(target) is not { } place) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
         if (place.Item.Pic?.Category is not PicCategory.Pointer)
