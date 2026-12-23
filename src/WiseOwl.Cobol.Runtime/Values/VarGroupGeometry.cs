@@ -51,6 +51,113 @@ internal sealed class VarGroupGeometry
         ComponentCount = ord;
     }
 
+    private string? _spaceImage;
+    private CobolVarGroup?[]? _blanks;
+    private bool _blanksKnown;
+
+    /// <summary>⛔ THE SPACE-FILLED FIXED RUN OF THIS SHAPE. §2023:14.9.25.4 GR9b fills the excess part of a longer receiver so: a dynamic-length item
+    /// is empty, a dynamic-capacity table's elements are space filled, and "All other character positions are filled with space characters".
+    /// A position of a national item, one in a table's group element included, takes the national space (§2023:8.1.2). Every other position is
+    /// one alphanumeric space, the bytes of a bit or numeric item among them: neither has a space of its own, and the rule fills positions, not values.
+    /// §2023:14.6.9.2 and §2023:14.6.9.3 name the same spaces for the elements a table lacks.</summary>
+    public string SpaceImage => _spaceImage ??= Spaces();
+
+    private string Spaces()
+    {
+        var sb = new System.Text.StringBuilder(FixedLength);
+        foreach (var a in _atoms)
+        {
+            if (a.IsComponent) continue;
+            if (a.HoldsVariableElements)
+                for (int n = 0; n < a.Occurs; n++) sb.Append(Of(ElementShape(a)).SpaceImage);
+            else sb.Append(SpaceFill(a, 0, a.Chars));
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>The characters [<paramref name="from"/>, <paramref name="to"/>) of the space-filled content of atom <paramref name="a"/>, a table's
+    /// occurrences end to end.</summary>
+    public static string SpaceFill(GroupAtom a, int from, int to)
+    {
+        if (to <= from) return "";
+        string? period = a.National ? NationalImage.SpacesFor(NationalImage.BytesPerNational, NationalImage.BytesPerNational)
+            : a.Element is { } e && Of(e) is { HoldsNational: true } element ? element.SpaceImage : null;
+        return period is null ? new string(' ', to - from)
+            : string.Create(to - from, (period, from), static (span, s) =>
+            {
+                for (int i = 0; i < span.Length; i++) span[i] = s.period[(s.from + i) % s.period.Length];
+            });
+    }
+
+    /// <summary><paramref name="content"/> fitted to atom <paramref name="a"/>'s extent, what it lacks space filled.</summary>
+    public static string Fitted(GroupAtom a, string content) =>
+        content.Length < a.Chars ? content + SpaceFill(a, content.Length, a.Chars) : CobolString.Store(content, a.Chars);
+
+    /// <summary><paramref name="run"/>, the fixed run of atoms [<paramref name="from"/>, <paramref name="to"/>), extended to those atoms' length
+    /// with their spaces; a longer run is itself.</summary>
+    public string Extended(string run, int from, int to)
+    {
+        int start = _fixedAt[from], width = FixedChars(from, to);
+        return run.Length >= width ? run : run + SpaceImage[(start + run.Length)..(start + width)];
+    }
+
+    /// <summary><paramref name="run"/>, compared with the longer run of <paramref name="length"/> characters that begins at atom
+    /// <paramref name="from"/> of this shape, extended to its length with this shape's spaces.</summary>
+    public string Extending(string run, int length, int from) =>
+        run + SpaceImage[(_fixedAt[from] + run.Length)..(_fixedAt[from] + length)];
+
+    /// <summary>A position of the fixed run of this shape is a national one.</summary>
+    private bool HoldsNational => SpaceImage.Contains('\0');
+
+    /// <summary>The space-filled element of each component that is a table of group elements holding national items, else null; null when no
+    /// component is one. The receiving store fills every other table itself (<see cref="CobolVarGroup.StoreTableComponent{T}"/>).</summary>
+    public CobolVarGroup?[]? Blanks
+    {
+        get
+        {
+            if (_blanksKnown) return _blanks;
+            var blanks = new CobolVarGroup?[ComponentCount];
+            for (int i = 0; i < _atoms.Length; i++)
+            {
+                if (_atoms[i].Element is not { } e) continue;
+                var element = Of(e);
+                if (_atoms[i].IsComponent)
+                {
+                    if (!_atoms[i].National && (element.HoldsNational || element.Blanks is not null)) blanks[Ordinal[i]] = element.Blank();
+                }
+                else if (_atoms[i].HoldsVariableElements && element.Blanks is { } inner)
+                    for (int n = 0; n < _atoms[i].Occurs; n++) inner.CopyTo(blanks, Ordinal[i] + n * inner.Length);
+            }
+            _blanks = Array.TrueForAll(blanks, static b => b is null) ? null : blanks;
+            _blanksKnown = true;
+            return _blanks;
+        }
+    }
+
+    /// <summary>The space-filled carrier of this shape: its spaces, and no component carried, which each receiving store gives §2023:14.9.25.4
+    /// GR9b's fill.</summary>
+    private CobolVarGroup Blank() => WithBlanks(CobolVarGroup.OfImage(SpaceImage));
+
+    /// <summary><paramref name="v"/>, a carrier of this shape, with each component's space-filled element stated (<see cref="Blanks"/>), the
+    /// occurrences of its nested components included.</summary>
+    public CobolVarGroup WithBlanks(CobolVarGroup v)
+    {
+        if (Blanks is not { } blanks) return v;
+        var components = new VarComponent[Math.Max(v.Components.Length, blanks.Length)];
+        for (int k = 0; k < components.Length; k++)
+        {
+            var c = k < v.Components.Length ? v.Components[k] : VarComponent.NotCarried;
+            components[k] = k < blanks.Length ? c with { Blank = blanks[k] } : c;
+        }
+        for (int i = 0; i < _atoms.Length; i++)
+            if (IsNested(_atoms[i]) && components[Ordinal[i]].Elements is { } elements)
+            {
+                var element = Of(ElementShape(_atoms[i]));
+                components[Ordinal[i]] = components[Ordinal[i]] with { Elements = Array.ConvertAll(elements, element.WithBlanks) };
+            }
+        return v with { Components = components };
+    }
+
     /// <summary>The pair plans already worked out, keyed by the two atom arrays' REFERENCES (weakly: a plan lives as long as
     /// both arrays do). The compiler states each distinct array once, as a static field (<c>GroupAtomTable</c>), so a statement or a boundary that runs again meets the same two references and skips the §2023:8.5.1.12 walk.</summary>
     private static readonly ConditionalWeakTable<GroupAtom[], ConditionalWeakTable<GroupAtom[], GroupPair>>
@@ -91,7 +198,12 @@ internal sealed class VarGroupGeometry
         IsNested(a) || IsNested(b) || a.HoldsVariableElements || b.HoldsVariableElements;
 
     /// <summary>A table atom's element shape: its element's atoms, or one run of fixed material for an elementary element.</summary>
-    public static GroupAtom[] ElementShape(GroupAtom t) => t.Element ?? GroupCompatibility.FixedRun(t.ElementChars);
+    public static GroupAtom[] ElementShape(GroupAtom t) => t.Element
+        ?? (t.National ? s_nationalElements.GetOrAdd(t.ElementChars, static n => [new GroupAtom(GroupAtomKind.Fixed, n, n) { National = true }])
+            : GroupCompatibility.FixedRun(t.ElementChars));
+
+    /// <summary>The shape of an elementary national element, once per length (<see cref="ElementShape"/>).</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, GroupAtom[]> s_nationalElements = new();
 
     /// <summary>The fixed-run characters of atoms [<paramref name="from"/>, <paramref name="to"/>) — contiguous,
     /// because the components among them contribute nothing to the fixed run.</summary>
@@ -170,7 +282,12 @@ internal sealed class VarGroupGeometry
     /// group's contiguous image (§2023:8.5.1.11.2): fixed material, each component's content, each nested table's
     /// occurrences at their own extents — what the end of a §2023:8.8.4.2.17 comparison compares with the other group's
     /// end, and with spaces where that one has ended.</summary>
-    public string Contiguous(CobolVarGroup v, int from)
+    public string Contiguous(CobolVarGroup v, int from) => Contiguous(v, from, spaces: false);
+
+    /// <summary>The spaces <see cref="Contiguous(CobolVarGroup, int)"/> of the same carrier is compared with where the other group has ended.</summary>
+    public string ContiguousSpaces(CobolVarGroup v, int from) => Contiguous(v, from, spaces: true);
+
+    private string Contiguous(CobolVarGroup v, int from, bool spaces)
     {
         var sb = new System.Text.StringBuilder();
         for (int i = from; i < _atoms.Length; i++)
@@ -178,9 +295,10 @@ internal sealed class VarGroupGeometry
             if (IsNested(_atoms[i]) || _atoms[i].HoldsVariableElements)
             {
                 var shape = Of(ElementShape(_atoms[i]));
-                foreach (var e in Occurrences(v, i) ?? []) sb.Append(shape.Contiguous(e, 0));
+                foreach (var e in Occurrences(v, i) ?? []) sb.Append(shape.Contiguous(e, 0, spaces));
             }
-            else sb.Append(Content(v, i));   // a component's content, or the fixed material
+            else if (Content(v, i) is { } content)   // a component's content, or the fixed material
+                sb.Append(spaces ? SpaceFill(_atoms[i], 0, content.Length) : content);
         }
         return sb.ToString();
     }

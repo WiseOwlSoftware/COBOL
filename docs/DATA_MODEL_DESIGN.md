@@ -1409,8 +1409,11 @@ comparison with space extension (a dynamic-length item at its current length, a 
 table's remainder against spaces, §2023:14.6.9.3), the material after the last pair as it lies in the contiguous images.
 An atom states two lengths of an item: `Bytes`, by which the walk decides correspondence and matching, and `Chars`, the length it has in
 the operand's carrier (`RecordLayout.StorageCharacters`: a national position is two). An atom
-that holds a national table or dynamic-length item says so (`GroupAtom.National`), so an element the other table lacks is filled, and
-compared, with the national space.
+that is a national item, a national table or a national dynamic-length item says so (`GroupAtom.National`). `VarGroupGeometry.SpaceImage` states
+the spaces of a shape position by position from it: what §2023:14.9.25.4 GR9b fills the excess part of a longer receiver with, §2023:14.6.9.2
+an element the other table lacks, and what the comparison extends the shorter group with. A position of a national item is the national space
+(§2023:8.1.2), any other one the alphanumeric space, a byte of a bit or numeric item included. The space-filled element of a dynamic-capacity
+table of groups that hold national items rides in the carrier (`VarComponent.Blank`), because the receiving store knows only an element's width.
 A USAGE BIT member takes its place in both shapes by the §2023:8.5.1.6.3 bit runs (`BitLayout.RunsOf`): the items of a run, those of
 its bit groups included, are placed by their bits, items that share a byte are ONE fixed atom, and an item that shares none has an atom of
 its own (`VariableLengthCompatibility.AddByByte`, which places the parts of a RENAMES window too). A fixed table whose occurrences each begin on

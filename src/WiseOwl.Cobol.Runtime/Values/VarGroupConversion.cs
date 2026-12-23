@@ -135,7 +135,7 @@ public static class VarGroupConversion
 
     private static CobolVarGroup Rebuilt(CobolVarGroup v, GroupAtom[] from, GroupAtom[] to, bool wholeTail)
     {
-        if (GroupCompatibility.SameShape(from, to)) return v;
+        if (GroupCompatibility.SameShape(from, to)) return VarGroupGeometry.Of(to).WithBlanks(v);
         (from, to, var pairs) = VarGroupGeometry.Correspondence(from, to);
         var src = VarGroupGeometry.Of(from);
         var dst = VarGroupGeometry.Of(to);
@@ -147,7 +147,7 @@ public static class VarGroupConversion
             (int pa, int pb) = k < pairs.Count ? pairs[k] : (from.Length, to.Length);
             string run = k < pairs.Count ? src.FixedSlice(v, prevA, pa) : src.FixedTail(v, prevA);
             int width = dst.FixedChars(prevB, pb);
-            fixedRun.Append(CobolString.Store(run, k == pairs.Count && wholeTail ? Math.Max(width, run.Length) : width));
+            fixedRun.Append(k == pairs.Count && wholeTail || run.Length < width ? dst.Extended(run, prevB, pb) : run[..width]);
             if (k == pairs.Count) break;
             GroupAtom a = from[pa], b = to[pb];
             // A view of STORAGE shows a fixed table's occurrences past the dynamic table's capacity as it would create them.
@@ -170,7 +170,7 @@ public static class VarGroupConversion
                     if (create is not null && moved is not null && b.ElementChars > 0)
                         for (int n = moved.Length + 1; table.Length + b.ElementChars <= b.Chars; n++)
                             table.Append(Reshape(create(n), VarGroupGeometry.ElementShape(a), VarGroupGeometry.ElementShape(b)).Fixed);
-                    fixedRun.Append(CobolString.Store(table.ToString(), b.Chars));
+                    fixedRun.Append(VarGroupGeometry.Fitted(b, table.ToString()));
                 }
                 else if (moved is not null)
                 {
@@ -191,11 +191,11 @@ public static class VarGroupConversion
                 string content = carried ?? "";
                 if (create is not null && carried is not null && a.ElementChars > 0)
                     content += CreatedImages(create, content.Length / a.ElementChars, b.Chars - content.Length, a);
-                fixedRun.Append(b.Fitted(content));
+                fixedRun.Append(VarGroupGeometry.Fitted(b, content));
             }
             (prevA, prevB) = (pa + 1, pb + 1);
         }
-        return new CobolVarGroup(fixedRun.ToString(), [.. components]);
+        return dst.WithBlanks(new CobolVarGroup(fixedRun.ToString(), [.. components]));
     }
 
     /// <summary>One occurrence of a fixed table of variable-length elements appended to the carrier being built, its fixed
@@ -207,7 +207,7 @@ public static class VarGroupConversion
         CobolVarGroup? occurrence)
     {
         var geometry = VarGroupGeometry.Of(shape);
-        fixedRun.Append(CobolString.Store(occurrence?.Fixed ?? "", geometry.FixedLength));
+        fixedRun.Append(occurrence is null ? geometry.SpaceImage : CobolString.Store(occurrence.Fixed, geometry.FixedLength));
         for (int k = 0; k < geometry.ComponentCount; k++)
             components.Add(occurrence is not null && occurrence.HasDyn(k) ? occurrence.Components[k] : VarComponent.NotCarried);
     }
@@ -236,7 +236,7 @@ public static class VarGroupConversion
     /// <summary>Occurrence <paramref name="n"/> as the table creates it, at its element's width — the space fill when
     /// the carrier states no creation (a fixed-length element's carrier has only its fixed run).</summary>
     private static string CreatedImage(Func<int, CobolVarGroup>? create, int n, GroupAtom table) =>
-        create is null ? table.SpaceFill(table.ElementChars) : CobolString.Store(create(n).Fixed, table.ElementChars);
+        create is null ? VarGroupGeometry.SpaceFill(table, 0, table.ElementChars) : CobolString.Store(create(n).Fixed, table.ElementChars);
 
     /// <summary>⛔ A VIEW'S STORE BACK INTO THE STORAGE IT VIEWS — the BY REFERENCE write-back of
     /// <see cref="Reshape"/> (ISO §2023:14.2.3 GR8: "the activated runtime element operates as if the formal parameter occupies
@@ -303,9 +303,8 @@ public static class VarGroupConversion
                     for (int n = 0; n < run.Count && ord + n < components.Length; n++) components[ord + n] = run[n] with { Created = null };
                 }
                 else if (!a.IsComponent)
-                    fixedRun.Append(CobolString.Store(
-                        seen is null ? arg.Content(current, pa) ?? "" : FixedImages(Reshaped(seen, VarGroupGeometry.ElementShape(b), VarGroupGeometry.ElementShape(a))),
-                        a.Chars));
+                    fixedRun.Append(VarGroupGeometry.Fitted(a,
+                        seen is null ? arg.Content(current, pa) ?? "" : FixedImages(Reshaped(seen, VarGroupGeometry.ElementShape(b), VarGroupGeometry.ElementShape(a)))));
                 else if (ord < components.Length && seen is not null)
                 {
                     var now = OverlaidOccurrences(arg.Occurrences(current, pa) ?? [], seen, resize: b.IsComponent,
@@ -319,7 +318,7 @@ public static class VarGroupConversion
             {
                 string? now = formal.Content(view, pb);
                 if (!a.IsComponent)
-                    fixedRun.Append(a.Fitted(now ?? arg.Content(current, pa) ?? ""));
+                    fixedRun.Append(VarGroupGeometry.Fitted(a, now ?? arg.Content(current, pa) ?? ""));
                 else if (ord < components.Length && now is not null)
                     components[ord] = components[ord] with
                     {
@@ -366,7 +365,7 @@ public static class VarGroupConversion
         var geometry = VarGroupGeometry.Of(shape);
         var empty = new VarComponent[geometry.ComponentCount];
         Array.Fill(empty, VarComponent.EmptyContent);
-        return new CobolVarGroup(new string(' ', geometry.FixedLength), empty);
+        return new CobolVarGroup(geometry.SpaceImage, empty);
     }
 
     /// <summary>⛔ ONE TABLE OF THE FORMAL'S RECEIVING REFERENCES, OCCURRENCE BY OCCURRENCE
@@ -470,7 +469,7 @@ public static class VarGroupConversion
                 : VarGroupGeometry.ByElement(shape[i], shape[i])
                     ? geometry.Occurrences(v, i) is not { } occurrences
                       || Array.TrueForAll(occurrences, o => IsSpaceFill(o, VarGroupGeometry.ElementShape(shape[i])))
-                : geometry.Content(v, i) is not { } content || content == shape[i].SpaceFill(content.Length);
+                : geometry.Content(v, i) is not { } content || content == VarGroupGeometry.SpaceFill(shape[i], 0, content.Length);
             if (!filled) return false;
         }
         return true;

@@ -168,10 +168,10 @@ internal sealed partial class PlaceTree
             : null;
     }
 
-    /// <summary>A §2023:8.5.1.12 carrier of shape <paramref name="from"/> seen in shape <paramref name="to"/>: the carrier itself when the shapes are the same, else
+    /// <summary>A §2023:8.5.1.12 carrier of shape <paramref name="from"/> seen in shape <paramref name="to"/>: the carrier itself when it is one of the other shape as it stands, else
     /// <c>VarGroupConversion.Reshape</c> over the two shapes' atom tables.</summary>
     public EmitExpr VarGroupInShape(EmitExpr carrier, GroupAtom[] from, GroupAtom[] to, GroupAtomTable atoms) =>
-        GroupCompatibility.SameShape(from, to) ? carrier : _b.Call(RuntimeRefs.VarGroupConversion.Reshape, null, carrier, atoms.RefNode(_b, from), atoms.RefNode(_b, to));
+        GroupCompatibility.CarriedAlike(from, to) ? carrier : _b.Call(RuntimeRefs.VarGroupConversion.Reshape, null, carrier, atoms.RefNode(_b, from), atoms.RefNode(_b, to));
 
     /// <summary>An occurs-depending group's current occurrence count (§2023:13.18.38.4 GR8): <c>CobolTable.OdoExtent</c> of data-name-1 clamped to the table's bounds (GR7), the count a
     /// variable-length group's generated methods and its cell's helpers take.</summary>

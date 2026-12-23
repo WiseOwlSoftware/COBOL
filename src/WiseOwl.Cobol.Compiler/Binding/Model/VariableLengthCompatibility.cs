@@ -138,7 +138,7 @@ internal static class VariableLengthCompatibility
                 continue;
             }
             int bytes = RecordLayout.ItemSize(BitLayout.Characters(end - first.At));
-            sink.Add(new GroupAtom(GroupAtomKind.Fixed, bytes, bytes), first.Item, first.Part);
+            sink.Add(new GroupAtom(GroupAtomKind.Fixed, bytes, bytes) { National = !shares && RecordLayout.IsNationalClass(first.Item) }, first.Item, first.Part);
         }
     }
 
@@ -230,7 +230,7 @@ internal static class VariableLengthCompatibility
             else if (c.IsGroup)
                 Atoms(c, sink);
             else
-                sink.Add(new GroupAtom(GroupAtomKind.Fixed, c.ByteWidth, Sink.CharsOf(c)), c);
+                sink.Add(new GroupAtom(GroupAtomKind.Fixed, c.ByteWidth, Sink.CharsOf(c)) { National = RecordLayout.IsNationalClass(c) }, c);
         }
     }
 

@@ -67,6 +67,23 @@ public sealed class BoundaryGroupCorrespondenceTests
     }
 
     [Fact]
+    public void TheExcessPart_IsFilledWithTheSpaceOfEachPosition()
+    {
+        // 05 X · 05 N OCCURS DYNAMIC moved to 05 X · 05 N OCCURS 2 · 05 N(2) · 05 X · 05 (N, X) OCCURS 2. §2023:14.9.25.4 GR9b: "All other character
+        // positions are filled with space characters", and §2023:8.1.2 gives a national position the national space (00, 20).
+        GroupAtom[] element = [new(GroupAtomKind.Fixed, 2, 2) { National = true }, Fx(1)];
+        GroupAtom[] longer = [Fx(1), new(GroupAtomKind.Table, 4, 4, 2, 2) { National = true }, new(GroupAtomKind.Fixed, 4, 4) { National = true },
+            Fx(1), new(GroupAtomKind.Table, 6, 6, 3, 3, element)];
+        GroupAtom[] dynamic = [Fx(1), new(GroupAtomKind.DynamicTable, 2, 2, 2, 2) { National = true }];
+        var sender = new CobolVarGroup("A", ["\0n"]);
+        var moved = VarGroupConversion.Reshape(sender, dynamic, longer);
+        Assert.Equal("A\0n\0 " + "\0 \0 " + " " + "\0  \0  ", moved.Fixed);
+        Assert.Equal(0, VarGroupComparison.Compare(sender, dynamic, moved, longer));
+        Assert.Equal(0, VarGroupComparison.Compare(moved, longer, sender, dynamic));
+        Assert.NotEqual(0, VarGroupComparison.Compare(sender, dynamic, CobolVarGroup.OfImage("A\0n\0 " + new string(' ', 11)), longer));
+    }
+
+    [Fact]
     public void ThePairFails_WhereSection8_5_1_12Fails()
     {
         // No table where the dynamic table stands (§2023:8.5.1.12.1 GR1).
