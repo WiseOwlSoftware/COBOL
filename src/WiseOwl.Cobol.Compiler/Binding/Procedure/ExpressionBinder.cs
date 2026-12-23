@@ -522,6 +522,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         : LiteralAliasOf(dref) is { } alias ? new BareDataReference.LiteralAlias(alias)
         : new BareDataReference.Resolved(ctx.Refs.Resolve(dref));
 
+    /// <summary>Whether <paramref name="dref"/> names one of the forms <see cref="ClassifyBareReference"/> asks for after a function and before a data item: a
+    /// report's VARYING counter, an index-name, a constant-name or a symbolic-character. Such a declared word is no intrinsic function's name unless the REPOSITORY
+    /// paragraph makes it one (ISO §2023:8.3.2.1 SR5: "Intrinsic-function-names may be used as user-defined words").</summary>
+    internal bool NamesAnotherForm(Core.DataReferenceContext dref) =>
+        host.Rw.VaryingExpr(dref) is not null || IndexFieldOf(dref) is not null || LiteralAliasOf(dref) is not null;
+
     /// <summary>The §2023:13.18.38.3 SR7 screen for an operand slot OUTSIDE the five contexts that may reference an
     /// index-name (a subscript · PERFORM VARYING · SEARCH VARYING · SET · a relation-condition operand) — kb/Work
     /// R16. <see cref="FieldOperand"/> deliberately still BINDS the index-name (the r7-legal consumers share it),

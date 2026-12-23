@@ -238,7 +238,9 @@ internal static class ParseErrorDiagnoses
         var at = fault.At;
         var token = fault.Token;
         var stream = fault.Stream;
-        int otherIndex = token.Type == CobolLexer.OTHER ? token.TokenIndex
+        // OTHER is this phrase's word only after WHEN: `SHARING WITH OTHER` lacks its ALL or NO (§2023:12.4.5.15.2, §2023:14.9.27.2), and what the
+        // format expects there is the general message's to say.
+        int otherIndex = token.Type == CobolLexer.OTHER ? TokenSpan.PreviousDefault(stream, token.TokenIndex)?.Type == CobolLexer.WHEN ? token.TokenIndex : -1
             : token.Type == CobolLexer.WHEN && GetToken(stream, token.TokenIndex + 1)?.Type == CobolLexer.OTHER
                 ? token.TokenIndex + 1
                 : -1;
