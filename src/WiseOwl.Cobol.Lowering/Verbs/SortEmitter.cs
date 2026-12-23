@@ -504,7 +504,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             record.Add(b.Commented(b.LocalDecl(ws, b.Call(write, null, Key(output), b.Load(b.LocalAt(tmp)), b.Constant(types[2], -1),
                     FileOperands.EnumArg(b, write, 3, FileRecordLock.None), FileOperands.EnumArg(b, write, 4, FileRetryKind.None), b.Constant(types[5], 0L),
                     seqIo.Registration.LinageArg(b, output), b.Omitted(write, 7), Extents(),
-                    output.RecordAreaIsNational ? b.Constant(types[9], true) : b.Omitted(write, 9), b.Omitted(write, 10))),
+                    output.RecordAreaIsNational ? b.Constant(types[9], true) : b.Omitted(write, 9), b.Omitted(write, 10), b.Omitted(write, 11))),
                 "implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15; kb/Work PB1191)"));
             // ⛔ EACH as-if WRITE owes its OWN status store and its OWN hook (the GIVING twin of the
             // USING retrieval): GR15's closing paragraph performs the implicit functions "such that any

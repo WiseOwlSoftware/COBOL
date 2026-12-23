@@ -82,8 +82,10 @@ internal enum BitAlignmentStatement
     Invoke,
     /// <summary>A function-identifier argument whose formal is BY REFERENCE.</summary>
     Function,
-    /// <summary>The identifier of a REWRITE or WRITE FROM with the FILE phrase.</summary>
-    FilePhrase,
+    /// <summary>Identifier-1 of the FROM phrase of a WRITE with the FILE phrase.</summary>
+    WriteFile,
+    /// <summary>Identifier-1 of the FROM phrase of a REWRITE with the FILE phrase.</summary>
+    RewriteFile,
     /// <summary>ADDRESS OF identifier-1.</summary>
     AddressOf,
 }
@@ -98,7 +100,9 @@ internal enum BitAlignmentStatement
 /// <param name="Clause">The edition-qualified rule the message cites.</param>
 /// <param name="AlignmentClause">The clause that places a bit item within its record at that edition.</param>
 /// <param name="WholeRefMod">The length of a reference modification shall be a literal too.</param>
-internal readonly record struct BitAlignmentRule(string Clause, string AlignmentClause, bool WholeRefMod)
+/// <param name="Operand">The operand the rule is about, as the message names it: an item is "passed by reference" only where the
+/// statement passes one.</param>
+internal readonly record struct BitAlignmentRule(string Clause, string AlignmentClause, bool WholeRefMod, string Operand)
 {
     /// <summary>What a subscript or a leftmost position shall be, for a message.</summary>
     internal string Positions => WholeRefMod
@@ -131,11 +135,22 @@ internal readonly record struct BitAlignmentRule(string Clause, string Alignment
             BitAlignmentStatement.CallReturning => From2002(edition, "§2002:14.8.4.2 SR8", "§2014:14.9.4.2 SR8", "§2023:14.9.4.3 SR8"),
             BitAlignmentStatement.Invoke => From2002(edition, "§2002:14.8.22.2 SR12", "§2014:14.9.22.2 SR12", "§2023:14.9.23.3 SR12"),
             BitAlignmentStatement.Function => From2002(edition, "§2002:8.4.2.2.2 SR12", "§2014:8.4.2.2.2 SR14", "§2023:8.4.3.2.3 SR14"),
-            BitAlignmentStatement.FilePhrase => From2002(edition, "§2002:14.8.47.2 SR9, §2002:14.8.33.2 SR7", "§2014:14.9.47.2 SR9, §2014:14.9.33.2 SR6", "§2023:14.9.51.3 SR9, §2023:14.9.35.3 SR7"),
+            BitAlignmentStatement.WriteFile => From2002(edition, "§2002:14.8.47.2 SR9", "§2014:14.9.47.2 SR9", "§2023:14.9.51.3 SR9"),
+            BitAlignmentStatement.RewriteFile => From2002(edition, "§2002:14.8.33.2 SR7", "§2014:14.9.33.2 SR6", "§2023:14.9.35.3 SR7"),
             BitAlignmentStatement.AddressOf => From2002(edition, "§2002:8.4.2.11.2 SR3", "§2014:8.4.2.11.2 SR4", "§2023:8.4.3.11.3 SR4"),
             _ => throw new ArgumentOutOfRangeException(nameof(statement), statement, "a bit-alignment statement the table does not carry"),
         };
-        return new BitAlignmentRule(clause, alignment, WholeRefMod: !narrowed);
+        string operand = statement switch
+        {
+            BitAlignmentStatement.CallReference or BitAlignmentStatement.Function => "a bit item passed by reference",
+            BitAlignmentStatement.CallReturning => "a bit item in the RETURNING phrase of a CALL statement",
+            BitAlignmentStatement.Invoke => "a bit item in the USING or RETURNING phrase of an INVOKE statement",
+            BitAlignmentStatement.WriteFile => "a bit item in the FROM phrase of a WRITE statement with the FILE phrase",
+            BitAlignmentStatement.RewriteFile => "a bit item in the FROM phrase of a REWRITE statement with the FILE phrase",
+            BitAlignmentStatement.AddressOf => "a bit item whose address is taken",
+            _ => throw new ArgumentOutOfRangeException(nameof(statement), statement, "a bit-alignment statement the table does not carry"),
+        };
+        return new BitAlignmentRule(clause, alignment, WholeRefMod: !narrowed, operand);
     }
 
     /// <summary>A rule of bit items, which begin in COBOL 2002: COBOL-85 reads the 2002 text (each text written once here).</summary>
@@ -540,8 +555,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         }
         if (start.Bits is { } bits && bits % BitLayout.BitsPerCharacter != 0)
             ctx.Edition.Error(code,
-                $"{subject} '{p.Item.DisplayName}' starts at bit {bits} of its record — a bit item passed by "
-                + $"reference shall be aligned on a byte boundary ({EditionInfo.Designated(rule.Clause)} / {rule.AlignmentClause})");
+                $"{subject} '{p.Item.DisplayName}' starts at bit {bits} of its record — {rule.Operand} "
+                + $"shall be aligned on a byte boundary ({EditionInfo.Designated(rule.Clause)} / {rule.AlignmentClause})");
     }
 
     /// <summary>Why <see cref="BitStartOf"/> refuses the operand: a position the rule does not admit (<see cref="BitAlignmentRule.Admits"/>).</summary>

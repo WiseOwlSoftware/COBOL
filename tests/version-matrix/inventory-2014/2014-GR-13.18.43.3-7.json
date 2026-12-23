@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.43.3-7",
  "rule-digest": "5d8584cd9786",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#RecordClauseRules; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.OutsideVaryingBounds",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#RecordClauseRules; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange",
  "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending",
- "notes": "§2014:13.18.43.3 GR7. Arms: minimum integer-2 (W4 44, W5 00); maximum integer-3 (W20 00, W21 44)."
+ "notes": "§2014:13.18.43.3 GR7. Arms: minimum integer-2 (W4 44, W5 00); maximum integer-3 (W20 00, W21 44). retired-witness: src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.OutsideVaryingBounds (the range test is FileConnector.RecordOutsideRange, one member for every organization (kb/Work PB8135))"
 }
