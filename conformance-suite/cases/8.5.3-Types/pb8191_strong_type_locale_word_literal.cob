@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8191_strong_type_locale_word_literal
-      *> rules: [GR-8.5.3.1-p7, 2002-GR-8.5.3-p7, 2014-GR-8.5.3-p6]
+      *> rules: [GR-8.5.3.1-p7, 2002-GR-8.5.3-p7, 2014-GR-8.5.3-p6,
+      *>    2014-GR-8.5.3-p7]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

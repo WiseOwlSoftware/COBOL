@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8191-strong-type-locale-differs
-      *> rules: [GR-8.5.3.1-p7, 2002-GR-8.5.3-p7, 2014-GR-8.5.3-p6]
+      *> rules: [GR-8.5.3.1-p7, 2002-GR-8.5.3-p7, 2014-GR-8.5.3-p6,
+      *>    2014-GR-8.5.3-p7]
       *> source-format: fixed
       *>---
       *> kb/Work PB8191. Two external identifications, the word fr_FR
