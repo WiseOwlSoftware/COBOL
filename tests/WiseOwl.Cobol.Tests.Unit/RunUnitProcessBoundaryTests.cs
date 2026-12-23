@@ -2,11 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Cli;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -38,11 +39,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Host", "ReFS")]
 public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBoundaryTests.CompiledPrograms>, IDisposable
 {
-    /// <summary>Compiles each COBOL program once per class and hands every test the same assembly.</summary>
+    /// <summary>Compiles each COBOL program once per class and hands every test the same assembly. The back end is the one the command
+    /// line selects without <c>--backend</c> (<see cref="BackendSelection"/>), so the class runs over each of them.</summary>
     public sealed class CompiledPrograms : IDisposable
     {
         private readonly string _root = ScratchDirectory.Create("pb2485-");
         private readonly Dictionary<string, string> _built = [];
+        private readonly BackendId _backend =
+            BackendSelection.Resolve(null, out string? problem) ?? throw new InvalidOperationException(problem);
 
         internal string Build(string name, string source, int edition = 2023)
         {
@@ -55,7 +59,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
                 dll = Path.Combine(dir, name + ".dll");
                 File.WriteAllText(src, source);
                 var result = CompilerDriver.Compile(new CompilerDriver.Options(
-                    src, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+                    src, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline), Backends.Create(_backend));
                 Assert.True(result.Success, $"{name} did not compile: {result.Status}: {string.Join("\n", result.Errors)}");
                 _built[name] = dll;
                 return dll;
@@ -295,6 +299,133 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
         using var inputHolder = StartHolder(_programs.Build("pb2485_holder_allother_input",
             Holder("PB2485HAI", "shared.dat", "ALL OTHER", "INPUT")));
         Assert.Equal(Every("00", readModes), Run(readOnly));
+    }
+
+    /// <summary>One connector of <c>shared.dat</c> in an element of its own, SHARING WITH ALL OTHER, that opens or closes it as asked.</summary>
+    private static string[] PathElement(string id, string label) =>
+    [
+        "       IDENTIFICATION DIVISION.",
+        $"       PROGRAM-ID. {id}.",
+        "       ENVIRONMENT DIVISION.",
+        "       INPUT-OUTPUT SECTION.",
+        "       FILE-CONTROL.",
+        .. SelectEntry("shared.dat", "ALL OTHER", fileStatus: true),
+        "       DATA DIVISION.",
+        "       FILE SECTION.",
+        "       FD F.",
+        "       01 REC PIC X(8).",
+        "       WORKING-STORAGE SECTION.",
+        "       01 ST PIC XX.",
+        "       LINKAGE SECTION.",
+        "       01 ACT PIC X(5).",
+        "       PROCEDURE DIVISION USING ACT.",
+        "       P1.",
+        "           IF ACT = \"CLOSE\"",
+        "               CLOSE F",
+        "           ELSE",
+        "               OPEN I-O F",
+        "               READ F",
+        $"               DISPLAY \"{label} \" ST \" \" REC",
+        "           END-IF.",
+        "           GOBACK.",
+        $"       END PROGRAM {id}.",
+    ];
+
+    /// <summary>§2014:9.1.14 p7: "Multiple paths of access may exist in the same runtime element, contained elements, separate runtime
+    /// elements within the same run unit, or runtime elements in different run units." A COBOL-2014 program has two connectors of its own, one in
+    /// a contained program and one in a separate program, all in the sharing with all other mode, and another process holds the file in that
+    /// mode too: the five are open for I-O at one time and each of the program's reads the file's record. Each kind of path is one the
+    /// sharing mode arbitrates (§2014:9.1.14 p5; '61', §2014:9.1.12.8 GR1b): the main program's request for exclusive access is refused while the
+    /// path named is the only other one, and is a normal open once that path has closed.</summary>
+    [Fact]
+    public void EveryPathOfAccessOfA2014Program_IsOpenBesideTheOthers_AndIsArbitrated()
+    {
+        SeedFile("shared.dat");
+        string[] ask =
+        [
+            "           OPEN I-O X.",
+            "           IF SX = \"00\" CLOSE X END-IF.",
+        ];
+        string prober = _programs.Build("pb2485_paths_2014", Cobol(
+        [
+            "       IDENTIFICATION DIVISION.",
+            "       PROGRAM-ID. PATHS14.",
+            "       ENVIRONMENT DIVISION.",
+            "       INPUT-OUTPUT SECTION.",
+            "       FILE-CONTROL.",
+            "           SELECT X ASSIGN TO \"shared.dat\"",
+            "               SHARING WITH NO OTHER FILE STATUS IS SX.",
+            "           SELECT A ASSIGN TO \"shared.dat\"",
+            "               SHARING WITH ALL OTHER LOCK MODE IS MANUAL",
+            "               FILE STATUS IS SA.",
+            "           SELECT B ASSIGN TO \"shared.dat\"",
+            "               SHARING WITH ALL OTHER LOCK MODE IS MANUAL",
+            "               FILE STATUS IS SB.",
+            "       DATA DIVISION.",
+            "       FILE SECTION.",
+            "       FD X.",
+            "       01 X-REC PIC X(8).",
+            "       FD A.",
+            "       01 A-REC PIC X(8).",
+            "       FD B.",
+            "       01 B-REC PIC X(8).",
+            "       WORKING-STORAGE SECTION.",
+            "       01 SX PIC XX.",
+            "       01 SA PIC XX.",
+            "       01 SB PIC XX.",
+            "       01 CMD PIC X(8).",
+            "       01 OPEN-IT PIC X(5) VALUE \"OPEN\".",
+            "       01 CLOSE-IT PIC X(5) VALUE \"CLOSE\".",
+            "       PROCEDURE DIVISION.",
+            "       M1.",
+            .. ask,
+            "           DISPLAY \"OTHER RUN UNIT HOLDS: \" SX.",
+            "           OPEN I-O A.",
+            "           READ A.",
+            "           DISPLAY \"SAME ELEMENT \" SA \" \" A-REC.",
+            "           OPEN I-O B.",
+            "           READ B.",
+            "           DISPLAY \"SAME ELEMENT \" SB \" \" B-REC.",
+            "           CALL \"PATHSIN\" USING OPEN-IT.",
+            "           CALL \"PATHSEP\" USING OPEN-IT.",
+            "           ACCEPT CMD.",
+            "           CLOSE B.",
+            "           CALL \"PATHSIN\" USING CLOSE-IT.",
+            "           CALL \"PATHSEP\" USING CLOSE-IT.",
+            .. ask,
+            "           DISPLAY \"SAME ELEMENT HOLDS: \" SX.",
+            "           CLOSE A.",
+            "           CALL \"PATHSIN\" USING OPEN-IT.",
+            .. ask,
+            "           DISPLAY \"CONTAINED HOLDS: \" SX.",
+            "           CALL \"PATHSIN\" USING CLOSE-IT.",
+            "           CALL \"PATHSEP\" USING OPEN-IT.",
+            .. ask,
+            "           DISPLAY \"SEPARATE HOLDS: \" SX.",
+            "           CALL \"PATHSEP\" USING CLOSE-IT.",
+            .. ask,
+            "           DISPLAY \"NONE HOLDS: \" SX.",
+            "           STOP RUN.",
+            .. PathElement("PATHSIN", "CONTAINED"),
+            "       END PROGRAM PATHS14.",
+            .. PathElement("PATHSEP", "SEPARATE"),
+        ]), edition: 2014);
+        using var holder = StartHolder(_programs.Build("pb2485_paths_holder_2014", Holder("PATHSHLD", "shared.dat", "ALL OTHER", "I-O"), edition: 2014));
+        using var paths = StartExpecting(prober, "OTHER RUN UNIT HOLDS: 61");
+        foreach (string line in new[] { "SAME ELEMENT", "SAME ELEMENT", "CONTAINED", "SEPARATE" })
+            Assert.Equal($"{line} 00 {Seed}", paths.ExpectLine());
+        Assert.False(holder.HasExited);
+
+        holder.Send("CLOSE");
+        Assert.Equal("CLOSED 00", holder.ExpectLine());
+        paths.Send("GO");
+        Assert.Equal("SAME ELEMENT HOLDS: 61", paths.ExpectLine());
+        Assert.Equal($"CONTAINED 00 {Seed}", paths.ExpectLine());
+        Assert.Equal("CONTAINED HOLDS: 61", paths.ExpectLine());
+        Assert.Equal($"SEPARATE 00 {Seed}", paths.ExpectLine());
+        Assert.Equal("SEPARATE HOLDS: 61", paths.ExpectLine());
+        Assert.Equal("NONE HOLDS: 00", paths.ExpectLine());
+        paths.ExpectCleanExit();
     }
 
     // ── 2. The lock dies with its holder, however the holder ends ────────────────────────────────────────────────────
@@ -582,18 +713,44 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
     /// (§2002:9.1.12.8 GR1) after exactly <paramref name="attempts"/> of them, and one that lets go before the last attempt has it
     /// "complete the requested input-output operation", so the last attempt is really made.</summary>
     [Theory]
-    [InlineData("3", 3)]
-    [InlineData("1.5", 2)]
-    [InlineData("0.5", 1)]
-    [InlineData("WS-N / 2", 3)]      // WS-N is 5: 2.5 rounds up
-    [InlineData("WS-N - 3", 2)]
-    [InlineData("WS-N - 5", 0)]      // GR4 a): zero
-    [InlineData("WS-N - 6.5", 0)]    // GR4 a): negative
-    public void TheRetryTimesOfA2002Program_AreTheFurtherAttempts_RoundedUp(string expression, int attempts)
+    [MemberData(nameof(RetryTimes))]
+    public void TheRetryTimesOfA2002Program_AreTheFurtherAttempts_RoundedUp(string expression, int attempts) =>
+        AssertFurtherAttempts("61", attempts, record: false, OpenWithRetry(2002, RetryId("RT", expression), $"RETRY {expression} TIMES "));
+
+    /// <summary>The same rule in a COBOL-2014 program, §2014:14.7.8.2 GR1: "Arithmetic-expression-1 specifies the number of times after the initial
+    /// failure that the mass storage control system shall attempt to gain access to the locked resource and complete the requested input-output
+    /// operation. ... If arithmetic-expression-1 does not evaluate to an integer, the value of arithmetic-expression-1 is rounded up to the next whole
+    /// number"; GR4 a) for zero and a negative value. The locked resource is a file (§2014:9.1.12.8 GR1, '61') for the OPEN and a record
+    /// (§2014:9.1.12.7 GR1, '51') for the READ WITH LOCK of a file both run units share.</summary>
+    [Theory]
+    [MemberData(nameof(RetryTimes))]
+    public void TheRetryTimesOfA2014Program_AreTheFurtherAttempts_RoundedUp_ForAFileAndForARecord(string expression, int attempts)
     {
-        var open = OpenWithRetry(2002, "RT" + string.Concat(expression.Where(char.IsAsciiLetterOrDigit)), $"RETRY {expression} TIMES ");
-        Assert.Equal(("61", attempts), AskWhileHeld(open, releaseBeforeAttempt: null));
-        if (attempts > 0) Assert.Equal(("00", attempts), AskWhileHeld(open, releaseBeforeAttempt: attempts));
+        AssertFurtherAttempts("61", attempts, record: false, OpenWithRetry(2014, RetryId("RT", expression), $"RETRY {expression} TIMES "));
+        AssertFurtherAttempts("51", attempts, record: true, ReadWithRetry(2014, RetryId("RR", expression), $"RETRY {expression} TIMES "));
+    }
+
+    /// <summary>An arithmetic-expression-1 and the further attempts it asks for.</summary>
+    public static TheoryData<string, int> RetryTimes => new()
+    {
+        { "3", 3 },
+        { "1.5", 2 },
+        { "0.5", 1 },
+        { "19.5", 20 },
+        { "WS-N / 2", 3 },      // WS-N is 5: 2.5 rounds up
+        { "WS-N - 3", 2 },
+        { "WS-N - 5", 0 },      // GR4 a): zero
+        { "WS-N - 6.5", 0 },    // GR4 a): negative
+    };
+
+    private static string RetryId(string prefix, string expression) => prefix + string.Concat(expression.Where(char.IsAsciiLetterOrDigit));
+
+    /// <summary><paramref name="statement"/> meets a holder that never lets go: <paramref name="conflict"/> after exactly <paramref name="attempts"/>
+    /// further attempts. A holder that lets go before the last of them has that attempt complete the statement.</summary>
+    private void AssertFurtherAttempts(string conflict, int attempts, bool record, Entry statement)
+    {
+        Assert.Equal((conflict, attempts), AskWhileHeld(statement, releaseBeforeAttempt: null, record));
+        if (attempts > 0) Assert.Equal(("00", attempts), AskWhileHeld(statement, releaseBeforeAttempt: attempts, record));
     }
 
     /// <summary>§2002:14.6.8.2 GR3: "If the FOREVER phrase is specified, the MSCS shall attempt to gain access to a locked resource until the input-output
@@ -673,25 +830,61 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
             "           IF ST = \"00\" CLOSE F END-IF.",
             ownHolder ? "           CLOSE H." : "           CONTINUE.",
             "           GOBACK."), edition: edition);
-        return ScratchDirectory.LoadAssembly(dll).GetTypes()
-            .Single(t => t.Name == id && t.GetMethod("Call") is not null).GetMethod("Call")!.CreateDelegate<Entry>();
+        return HostEntryOf(dll, id);
     }
 
-    /// <summary>Run <paramref name="open"/> while a registry of this process, another run unit to it, holds the shared file in the sharing with no
-    /// other mode; the holder closes the file before the program's further attempt <paramref name="releaseBeforeAttempt"/> (null: never). Returns the I-O
-    /// status and the number of further attempts.</summary>
-    private (string Status, int Attempts) AskWhileHeld(Entry open, int? releaseBeforeAttempt)
+    /// <summary>The host entry of a program of <paramref name="edition"/> that opens the file its argument names, I-O in the sharing with all
+    /// other mode, reads its first record WITH LOCK and the <paramref name="retry"/> phrase, and returns the READ's I-O status in the argument.</summary>
+    private Entry ReadWithRetry(int edition, string id, string retry) =>
+        HostEntryOf(_programs.Build($"pb2485_{id}_{edition}", Cobol(
+            "       IDENTIFICATION DIVISION.",
+            $"       PROGRAM-ID. {id}.",
+            "       ENVIRONMENT DIVISION.",
+            "       INPUT-OUTPUT SECTION.",
+            "       FILE-CONTROL.",
+            "           SELECT F ASSIGN USING FNAME",
+            "               ORGANIZATION IS SEQUENTIAL SHARING WITH ALL OTHER",
+            "               LOCK MODE IS MANUAL FILE STATUS IS ST.",
+            "       DATA DIVISION.",
+            "       FILE SECTION.",
+            "       FD F.",
+            "       01 REC PIC X(8).",
+            "       WORKING-STORAGE SECTION.",
+            "       01 WS-N PIC 9 VALUE 5.",
+            "       01 ST PIC XX.",
+            "       01 FNAME PIC X(240).",
+            "       LINKAGE SECTION.",
+            "       01 LG PIC X(240).",
+            "       PROCEDURE DIVISION USING LG.",
+            "       M1.",
+            "           MOVE LG TO FNAME.",
+            "           OPEN I-O F.",
+            "           IF ST NOT = \"00\" MOVE \"OPEN\" TO LG GOBACK END-IF.",
+            $"           READ F {retry}WITH LOCK.",
+            "           MOVE ST TO LG.",
+            "           CLOSE F.",
+            "           GOBACK."), edition: edition), id);
+
+    private static Entry HostEntryOf(string dll, string id) => ScratchDirectory.LoadAssembly(dll).GetTypes()
+        .Single(t => t.Name == id && t.GetMethod("Call") is not null).GetMethod("Call")!.CreateDelegate<Entry>();
+
+    /// <summary>Run <paramref name="statement"/> while a registry of this process, another run unit to it, holds the shared file in the sharing with no
+    /// other mode, or with <paramref name="record"/> a lock on the shared file's one record in the sharing with all other mode; the holder closes the
+    /// file before the program's further attempt <paramref name="releaseBeforeAttempt"/> (null: never). Returns the I-O status and the number
+    /// of further attempts.</summary>
+    private (string Status, int Attempts) AskWhileHeld(Entry statement, int? releaseBeforeAttempt, bool record = false)
     {
         SeedFile("shared.dat");
         var holder = new FileRegistry();
         holder.Register("A", SharedFile, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
-        holder.RegisterSharing("A", FileSharing.NoOther, FileLockMode.None, multiple: false);
+        holder.RegisterSharing("A", record ? FileSharing.AllOther : FileSharing.NoOther, record ? FileLockMode.Manual : FileLockMode.None, multiple: false);
         string argument = SharedFile.PadRight(240);
         int waits = 0;
         try
         {
             holder.OpenStatic("A", FileOpenMode.IO);
             Assert.Equal(FileStatusCode.Success, holder.Status("A"));
+            if (record) Assert.Equal(FileStatusCode.Success, FileHarness.ReadNext(holder, "A", out _, FileRecordLock.WithLock));
             // The run unit and the seam are both per async flow. The runaway guard ends a retry the holder's release did not.
             Task.Run(() =>
             {
@@ -701,7 +894,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
                     if (++waits == releaseBeforeAttempt) holder.Close("A");
                     if (waits > 1000) throw new InvalidOperationException("the RETRY did not end");
                 };
-                open(ref argument);
+                statement(ref argument);
             }).GetAwaiter().GetResult();
         }
         finally { holder.CloseAll(); }
