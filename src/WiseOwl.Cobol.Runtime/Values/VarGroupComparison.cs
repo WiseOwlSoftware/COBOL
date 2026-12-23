@@ -47,7 +47,7 @@ public static class VarGroupComparison
             c = VarGroupGeometry.ByElement(first[pa], second[pb])
                 ? CompareElements(ga.Occurrences(a, pa) ?? [], VarGroupGeometry.ElementShape(first[pa]),
                                   gb.Occurrences(b, pb) ?? [], VarGroupGeometry.ElementShape(second[pb]), collation)
-                : CompareRun(ga.Content(a, pa) ?? "", gb.Content(b, pb) ?? "", collation);
+                : CompareContent(ga.Content(a, pa) ?? "", first[pa], gb.Content(b, pb) ?? "", second[pb], collation);
             if (c != 0) return c;
             (prevA, prevB) = (pa + 1, pb + 1);
         }
@@ -68,6 +68,15 @@ public static class VarGroupComparison
             if (c != 0) return c;
         }
         return 0;
+    }
+
+    /// <summary>Two corresponding tables of fixed-length elements, or two dynamic-length items: what only the longer one has is
+    /// compared with spaces (§2023:14.6.9.3, §2023:8.8.4.2.7), the space of its own class (<see cref="GroupAtom.SpaceFill"/>).</summary>
+    private static int CompareContent(string a, GroupAtom aItem, string b, GroupAtom bItem, CobolCollation? collation)
+    {
+        if (a.Length < b.Length) a += bItem.SpaceFill(b.Length - a.Length);
+        else if (b.Length < a.Length) b += aItem.SpaceFill(a.Length - b.Length);
+        return CompareRun(a, b, collation);
     }
 
     private static int CompareRun(string a, string b, CobolCollation? collation) =>

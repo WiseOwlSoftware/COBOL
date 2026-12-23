@@ -660,6 +660,8 @@ WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsWellFormed.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Language.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.MonetaryFacts.GroupSizes.get -> System.Collections.Immutable.ImmutableArray<int>
 WiseOwl.Cobol.Runtime.GroupAtom.HoldsVariableElements.get -> bool
+WiseOwl.Cobol.Runtime.GroupAtom.National.get -> bool
+WiseOwl.Cobol.Runtime.GroupAtom.National.init -> void
 WiseOwl.Cobol.Runtime.GroupAtom.Occurs.get -> int
 WiseOwl.Cobol.Runtime.GroupAtom.Occurs.init -> void
 WiseOwl.Cobol.Runtime.GroupMismatch.Atom.get -> WiseOwl.Cobol.Runtime.GroupAtom?

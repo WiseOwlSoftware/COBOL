@@ -44,8 +44,13 @@ internal static class ActivationDescriptionTree
         return Atoms(b, atoms);
     }
 
-    private static EmitExpr Atom(EmitBuilder b, GroupAtom a) => a.Occurs == 0 ? NewAtom(b, a)
-        : b.ObjectInit(NewAtom(b, a), b.PropertyInit(RuntimeRefs.GroupAtom.Occurs, b.Constant(IntType, a.Occurs)));
+    private static EmitExpr Atom(EmitBuilder b, GroupAtom a)
+    {
+        var stated = new List<MemberInit>();
+        if (a.Occurs != 0) stated.Add(b.PropertyInit(RuntimeRefs.GroupAtom.Occurs, b.Constant(IntType, a.Occurs)));
+        if (a.National) stated.Add(b.PropertyInit(RuntimeRefs.GroupAtom.National, b.Constant(new PrimitiveType(Primitive.Boolean), true)));
+        return stated.Count == 0 ? NewAtom(b, a) : b.ObjectInit(NewAtom(b, a), [.. stated]);
+    }
 
     private static New NewAtom(EmitBuilder b, GroupAtom a) =>
         b.New(RuntimeRefs.GroupAtom.New, b.Constant(RuntimeRefs.Types.GroupAtomKind, (int)a.Kind), b.Constant(IntType, a.Bytes), b.Constant(IntType, a.Chars), b.Constant(IntType, a.ElementBytes),
