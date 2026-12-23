@@ -16,6 +16,9 @@ A run's `note` and `key` are each one name or a list, and a run may have both: a
 `edition` of "2023" says that the facility is new in 2023, as a `not-claimed` run that names the key does. `expected`, `ours` and
 `command` are text for the record's Expected result, Our compiler and Environment sections.
 
+`DIR/verdicts-extra.json`, when it is there, is a list of `new` entries that no run shows: defects a judge met beside the runs. Each
+gets its record like the others.
+
     category           the failure's cause                 its links
     known              gnucobol-nonconformance             `note` (and `key`)
     new                gnucobol-nonconformance             `key` (and `note`)
@@ -30,14 +33,19 @@ holds, else the rule of its test that is a rule of that edition, else the `rule`
 
 NOTHING IS WRITTEN UNLESS EVERYTHING HOLDS (`problems_of`), over all the slices together: a judged slice names each of its runs
 and no other; a run judged twice is judged alike; every key has one entry, or a record an earlier application wrote, and every
-entry a run; a `new` has a title, a class, a program, what each version does, and a quotation `cite.py --check` finds under its rule; one of class wrong-output, crash or
+entry of a slice a run; a `new` has a title, a class, a program, what each version does, and a quotation `cite.py --check` finds under its rule; one of class wrong-output, crash or
 accepts-forbidden-source, and every `our-error`, has the second reader who failed to overturn it (`refuted_by`); and `in_v33dev`
-(true or false), or a `v33dev` that opens with "same", "the same" or "not tried", says whether the development build has the defect.
+(true, false, "fixed" for false, or "different" for a defect the development build has and 3.2.0 does not), or a `v33dev` that opens
+with "same", "the same" or "not tried", says whether the development build has the defect.
+
+A RUN THAT IS NO FAILURE ANY MORE (the test does not apply to the compiler since its header states an optional element, or it
+passes) is left out and counted by its verdict, and a key that only such runs name gets no record and is listed.
 A second application of the same files changes nothing: a key's record is found by its `source`, which ends with the key.
 """
 from __future__ import annotations
 
 import argparse
+import collections
 import datetime
 import json
 import pathlib
@@ -63,7 +71,9 @@ UNDECIDED = "undecided"
 REFUTED = frozenset({"wrong-output", "crash", "accepts-forbidden-source"})
 RELEASE, DEVELOPMENT = "3.2.0", "3.3-dev r5751"
 #: The first number of the block these records take, which no other lane allocates from.
-FIRST_ID = 8500
+FIRST_ID = 8600
+#: The file of the entries no run shows, beside the slices.
+EXTRA = "verdicts-extra.json"
 NEW_FIELDS = ("key", "title", "class", "rule", "quote", "program", "v320", "v33dev")
 KEY = re.compile(r"[\w.-]+")
 
@@ -74,25 +84,34 @@ def names(value: Any) -> list[str]:
 
 
 def read(directory: pathlib.Path) -> tuple[dict[str, dict[str, Any]], dict[str, set[tuple[str, str]]]]:
-    """`(the verdict files, the runs of each slice that has one)`, by the slice file's name."""
+    """`(the verdict files, the runs of each slice that has one)`, by the slice file's name; the entries no run shows stand as the
+    file `EXTRA`, a slice of no runs."""
     verdicts = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in sorted((directory / "verdicts").glob("*.json"))}
     slices = {}
     for name in verdicts:
         held = json.loads((directory / name).read_text(encoding="utf-8")) if (directory / name).is_file() else {"clusters": []}
         slices[name] = {(t["edition"], t["test"]) for c in held["clusters"] for t in c["tests"]}
+    if (directory / EXTRA).is_file():
+        slices[EXTRA] = set()
+        verdicts[EXTRA] = {"runs": [], "new": json.loads((directory / EXTRA).read_text(encoding="utf-8"))}
     return verdicts, slices
 
 
 def in_development(new: dict[str, Any]) -> bool | None | str:
     """Whether the development build has a new record's defect, None when it was not tried, or a string that says what is missing."""
-    if isinstance(new.get("in_v33dev"), bool):
-        return new["in_v33dev"]
+    if (stated := {"fixed": False, "different": True}.get(new.get("in_v33dev"), new.get("in_v33dev"))) in (True, False):
+        return stated
     said = str(new.get("v33dev", "")).strip().lower()
     if said.startswith(("same", "the same")):
         return True
     if said.startswith("not tried"):
         return None
     return "v33dev opens with neither \"same\" nor \"not tried\", and in_v33dev is not stated"
+
+
+def in_release(new: dict[str, Any]) -> bool:
+    """Whether 3.2.0 has a new record's defect: an entry says "different" of the development build when only that build has it."""
+    return new.get("in_v33dev") != "different"
 
 
 def problems_of(verdicts: dict[str, dict[str, Any]], slices: dict[str, set[tuple[str, str]]], recorded: frozenset[str] = frozenset(),
@@ -152,7 +171,7 @@ def problems_of(verdicts: dict[str, dict[str, Any]], slices: dict[str, set[tuple
             if quotes and (why := quotation_problem(new["rule"], new["quote"])):
                 out.append(f"{where}: {why}")
     out += [f"{key!r} is a run's key and no entry of `new`, and no record has it" for key in sorted(used - set(entries) - recorded)]
-    out += [f"{name} new {key!r}: no run names it" for key, (name, _) in sorted(entries.items()) if key not in used]
+    out += [f"{name} new {key!r}: no run names it" for key, (name, _) in sorted(entries.items()) if key not in used and name != EXTRA]
     return out
 
 
@@ -174,6 +193,7 @@ of the rest that it is not done. `shown_by` holds the runs that show it: `editio
     gone = there is False
     title = re.sub(r"\s+", " ", new["title"]).strip()
     q = json.dumps
+    versions = [v for v, has in ((RELEASE, in_release(new)), (DEVELOPMENT, there)) if has is True]
     status = "fixed-upstream" if gone else "unreported"
     shown = ", ".join(f"`{t}`" for t in tests[:5]) + (f" and {len(tests) - 5} more" if len(tests) > 5 else "")
     edition = work.UPSTREAM_FEATURE_EDITION if request else "2014" if str(cited.edition) == "2023" else str(cited.edition)
@@ -204,9 +224,9 @@ source: {q(source, ensure_ascii=False)}
 tags: [upstream, gnucobol, {new['class']}]
 editions: {q(editions)}
 upstream_project: GnuCOBOL
-upstream_version: {RELEASE}
-upstream_in: {q([RELEASE, *([DEVELOPMENT] if there is True else [])])}
-upstream_not_in: {q([DEVELOPMENT] if gone else [])}
+upstream_version: {versions[0]}
+upstream_in: {q(versions)}
+upstream_not_in: {q([v for v, has in ((RELEASE, in_release(new)), (DEVELOPMENT, there)) if has is False])}
 upstream_class: {new['class']}
 upstream_status: {status}
 upstream_edition: {edition}
@@ -239,7 +259,7 @@ upstream_edition: {edition}
 
 ## Our compiler
 
-{new.get('ours') or f'WiseOwl COBOL passes the conformance tests that show it: {shown}.'}
+{new.get('ours') or (f'WiseOwl COBOL passes the conformance tests that show it: {shown}.' if shown else 'No conformance test shows it.')}
 
 ## Fix site
 
@@ -266,6 +286,23 @@ def edition_rule(test_rules: dict[str, tuple[str, ...]], rows: dict[str, dict[st
         return None
     # a row of the 1989 amendment carries its own citation, so the year named here is the edition's
     return place_witnesses.row_citation({**row, "rule-id": row["id"]}, {"85": 1985}.get(edition) or int(edition))
+
+
+def standing(verdicts: dict[str, dict[str, Any]], record: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], collections.Counter, list[str]]:
+    """`(the verdict files with the runs the record holds a failure of on some version and the `new` entries those name, how many
+    other runs there are by the verdict recorded, the keys only those others name)`."""
+    failing = {(e, t) for _, e, body in measurements.bodies(record) for t in body["failures"]}
+    gone: collections.Counter = collections.Counter()
+    out: dict[str, dict[str, Any]] = {}
+    for name, body in verdicts.items():
+        runs = [r for r in body.get("runs", ()) if (r["edition"], r["test"]) in failing]
+        gone.update({(r["edition"], r["test"]): (record["editions"].get(r["edition"]) or {"verdicts": {}})["verdicts"].get(r["test"], "no verdict")
+                     for r in body.get("runs", ()) if (r["edition"], r["test"]) not in failing}.values())
+        out[name] = {**body, "runs": runs}
+    used = {k for body in out.values() for r in body["runs"] for k in names(r.get("key"))} | {
+        n["key"] for n in verdicts.get(EXTRA, {}).get("new", ())}
+    left = sorted({n["key"] for body in verdicts.values() for n in body.get("new", ())} - used)
+    return {name: {**body, "new": [n for n in body.get("new", ()) if n["key"] in used]} for name, body in out.items()}, gone, left
 
 
 def suite_rules() -> tuple[dict[str, tuple[str, ...]], dict[str, dict[str, dict]]]:
@@ -340,10 +377,13 @@ def main(argv: list[str]) -> int:
     held = recorded_keys(items)
     bad = problems_of(verdicts, slices, frozenset(held))
     record = measurements.readable(work_upstream.SUITE, a.compiler)
+    gone, left = collections.Counter(), []
+    if not bad:
+        verdicts, gone, left = standing(verdicts, record)
     runs = {(r["edition"], r["test"]): r for body in verdicts.values() for r in body.get("runs", ())}
     entries = {n["key"]: (name, n) for name, body in verdicts.items() for n in body.get("new", ()) if n.get("key")}
     if not bad:
-        used = sorted({k for r in runs.values() for k in names(r.get("key"))})
+        used = sorted({k for r in runs.values() for k in names(r.get("key"))} | {n["key"] for n in verdicts.get(EXTRA, {}).get("new", ())})
         ids, fresh = assign(used, held, {int(m.group()[2:]) for p in work.WORK.glob("PB*.md") if (m := re.match(r"PB\d+", p.name))})
         rules, rows = suite_rules()
         judged, bad = judgements(verdicts, record, ids, rules, rows)
@@ -360,6 +400,10 @@ def main(argv: list[str]) -> int:
             print(f"  {line}")
         print(f"{TOOL}REFUSED — {len(bad)} problem(s), nothing written ===")
         return 1
+    if gone:
+        print(f"  no failure any more, left out: {', '.join(f'{n} {v}' for v, n in sorted(gone.items()))}")
+    for key in left:
+        print(f"  NO RECORD WRITTEN: no failure shows {key} any more")
     undecided = [r for r in runs.values() if r["category"] == UNDECIDED]
     for r in undecided:
         print(f"  undecided: {r['edition']} {r['test']}: {r['why']}")
@@ -376,7 +420,7 @@ def main(argv: list[str]) -> int:
             text = record_text(ids[key], entries[key][1], shown_by, f"conformance-suite measurements of {a.compiler}, verdicts "
                                f"{entries[key][0]}, key {key}", key in requests, datetime.date.today().isoformat())
             (work.WORK / f"{ids[key]}.md").write_text(text, encoding="utf-8", newline="\n")
-    print(f"{TOOL}{'WOULD APPLY' if a.dry_run else 'APPLIED'} — {len(verdicts)} slice(s), {len(runs)} run(s): {len(judged)} judged, "
+    print(f"{TOOL}{'WOULD APPLY' if a.dry_run else 'APPLIED'} — {len(set(verdicts) - {EXTRA})} slice(s), {len(runs)} run(s): {len(judged)} judged, "
           f"{len(undecided)} undecided; {len(fresh)} new record(s){'' if a.dry_run else f', {changed} measurement(s) changed'}; next `work.py "
           f"check`, `measurements.py owed --compiler {a.compiler} --lower` ===")
     return 0

@@ -161,6 +161,45 @@ def case_05_the_files_are_applied_once_and_a_second_time_change_nothing(expect):
            and "nothing written" in said, said)
 
 
+def case_06_a_run_that_is_no_failure_any_more_is_left_out(expect):
+    verdicts, _ = _files([_run("a", "new", key="thing-refused"), _run("b", "new", key="gone"), _run("c", "known", note="PB1"),
+                          _run("d", "known", note="PB1")], [NEW, {**NEW, "key": "gone"}])
+    record = {"editions": {AT: {"verdicts": {"a": "FAIL", "b": "NOT APPLICABLE", "c": "NOT APPLICABLE", "d": "PASS"},
+                                "failures": {"a": {"bucket": "x", "cause": "unclassified"}}}}}
+    kept, gone, left = V.standing(verdicts, record)
+    body = kept["slice-01.json"]
+    expect.equal("the failing run and its key stay", ([r["test"] for r in body["runs"]], [n["key"] for n in body["new"]]),
+                 (["a"], ["thing-refused"]))
+    expect.equal("the others are counted by their verdict, and the key nothing shows is named", (dict(gone), left),
+                 ({"NOT APPLICABLE": 2, "PASS": 1}, ["gone"]))
+    record["versions"] = {"3.3-dev r5751": {AT: {"verdicts": {"d": "FAIL"}, "failures": {"d": {"bucket": "y", "cause": "unclassified"}}}}}
+    expect.equal("a failure of another version stands", [r["test"] for r in V.standing(verdicts, record)[0]["slice-01.json"]["runs"]], ["a", "d"])
+
+
+def case_07_an_entry_no_run_shows_gets_its_record_too(expect):
+    root = scratch_dir("upstream-verdicts-extra-")
+    (root / "verdicts").mkdir()
+    (root / "slice-01.json").write_text(json.dumps({"clusters": [{"tests": [{"edition": AT, "test": "a"}]}]}), encoding="utf-8")
+    (root / "verdicts" / "slice-01.json").write_text(json.dumps({"runs": [_run("a", "known", note="PB1")], "new": []}), encoding="utf-8")
+    only = {**NEW, "key": "dev-only", "v320": "prints 1, as expected", "v33dev": "Different: prints 5", "in_v33dev": "different"}
+    fixed = {**NEW, "key": "mended", "v33dev": "right", "in_v33dev": "fixed"}
+    (root / V.EXTRA).write_text(json.dumps([only, fixed]), encoding="utf-8")
+    verdicts, slices = V.read(root)
+    expect.equal("an entry of the extra file needs no run", V.problems_of(verdicts, slices, quotes=False), [])
+    expect("but it needs its fields", "no program" in str(V.problems_of({V.EXTRA: {"new": [{**only, "program": ""}]}}, {V.EXTRA: set()}, quotes=False)))
+    record = {"editions": {AT: {"verdicts": {"a": "PASS"}, "failures": {}}}}
+    kept, _, left = V.standing(verdicts, record)
+    expect.equal("it stays when no run fails", ([n["key"] for n in kept[V.EXTRA]["new"]], left), (["dev-only", "mended"], []))
+    notes = scratch_dir("upstream-verdicts-extra-notes-")
+    for n, new in enumerate((only, fixed), V.FIRST_ID):
+        (notes / f"PB{n}.md").write_text(V.record_text(f"PB{n}", new, set(), f"x, key {new['key']}", False, "2026-01-01"), encoding="utf-8")
+    dev, mended = V.work.load(notes)
+    expect.equal("both records meet the bar", [V.work.upstream_problems(n) for n in (dev, mended)], [[], []])
+    expect.equal("a defect of the development build alone", (dev["upstream_version"], dev["upstream_in"], dev["upstream_not_in"], dev["status"]),
+                 (V.DEVELOPMENT, [V.DEVELOPMENT], [V.RELEASE], "open"))
+    expect.equal("and one it mended", (mended["upstream_in"], mended["upstream_not_in"]), ([V.RELEASE], [V.DEVELOPMENT]))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
