@@ -500,8 +500,26 @@ internal readonly struct CobolBig
     /// rounded ONCE in the receiver's <paramref name="mode"/> (PROHIBITED raises on an inexact value), then landed as <see cref="Land"/>.</summary>
     internal Int128 ToUnscaled(int toScale, CobolRounding mode, bool checkedTransfer) => Land(RoundedAt(toScale, mode), mode, checkedTransfer);
 
+    /// <summary><see cref="ToUnscaled"/> for an unchecked transfer into a native binary container of <paramref name="bits"/> bits
+    /// (<see cref="CobolExact.ToUnscaledBits"/>).</summary>
+    internal Int128 ToUnscaledBits(int toScale, CobolRounding mode, int bits) => LowOrderBits(RoundedAt(toScale, mode), bits);
+
+    /// <summary>The low-order <paramref name="bits"/> bits of an integer's magnitude, with its sign: congruent to it modulo 2^<paramref name="bits"/>, and the
+    /// integer itself when the container's magnitude holds it. Of 128 bits the result is their two's-complement reading.</summary>
+    private static Int128 LowOrderBits(BigInteger integer, int bits)
+    {
+        var magnitude = (UInt128)(BigInteger.Abs(integer) & ((BigInteger.One << bits) - 1));
+        return integer.Sign < 0 ? unchecked((Int128)(UInt128.Zero - magnitude)) : unchecked((Int128)magnitude);
+    }
+
+    /// <summary>The final-transfer quotient (<see cref="RoundedQuotient"/>) into a native binary container of <paramref name="bits"/> bits.</summary>
+    internal static Int128 QuotientBitsAtScale(CobolBig a, CobolBig b, int toScale, CobolRounding mode, int bits) => LowOrderBits(RoundedQuotient(a, b, toScale, mode), bits);
+
+    /// <summary>A binary64 at <paramref name="scale"/>, rounded once, into a native binary container of <paramref name="bits"/> bits.</summary>
+    internal static Int128 LowOrderBitsOfBinary64(double v, int scale, CobolRounding mode, int bits) => LowOrderBits(Binary64AtScale(v, scale, mode), bits);
+
     /// <summary><see cref="ToUnscaled"/> for the unsigned 16-byte binary container, whose values reach 2^128 - 1 (DOC-A.1-208): the
-    /// magnitude below 2^128 is itself; one past it lands as every value past its container does (<see cref="Land"/>).</summary>
+    /// magnitude below 2^128 is itself (<see cref="LandMagnitude"/>).</summary>
     internal UInt128 ToUnscaledMagnitude(int toScale, CobolRounding mode, bool checkedTransfer) => LandMagnitude(RoundedAt(toScale, mode), mode, checkedTransfer);
 
     /// <summary>This value at <paramref name="toScale"/>, rounded once in <paramref name="mode"/>.</summary>
@@ -522,11 +540,13 @@ internal readonly struct CobolBig
     }
 
     /// <summary>The magnitude of an integer in the unsigned 16-byte container (§2023:14.9.25.4 GR6 d 2 b: an unsigned receiver stores the
-    /// absolute value): itself below 2^128, else <see cref="Land"/>'s disposition.</summary>
+    /// absolute value): itself below 2^128, else EC-SIZE-TRUNCATION under a checked transfer and the container's low-order bits otherwise (DOC-A.1-70).</summary>
     private static UInt128 LandMagnitude(BigInteger integer, CobolRounding mode, bool checkedTransfer)
     {
         BigInteger magnitude = BigInteger.Abs(integer);
-        return magnitude.GetBitLength() <= 128 ? (UInt128)magnitude : (UInt128)Int128.Abs(Land(integer, mode, checkedTransfer));
+        if (magnitude.GetBitLength() <= 128) return (UInt128)magnitude;
+        if (checkedTransfer || mode == CobolRounding.Prohibited) throw CobolSizeError.BeyondCarrier("the value", mode);
+        return (UInt128)(magnitude & UInt128.MaxValue);
     }
 
     /// <summary>An integer landed in the <see cref="Int128"/> carrier by the one landing rule (<see cref="Int128Landing.Land"/>):

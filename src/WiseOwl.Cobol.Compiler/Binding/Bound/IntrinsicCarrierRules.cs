@@ -79,6 +79,18 @@ internal static class IntrinsicCarrierRules
         };
     }
 
+    /// <summary>⛔ CAN THE VALUE OF A CALL OVER <see cref="Int128"/>-LANE ARGUMENTS PASS THAT CARRIER, BY THEIR DIGIT BOUNDS? The functions whose value is
+    /// wider than its arguments: SUM, RANGE, MEDIAN and MIDRANGE add or subtract them, INTEGER and INTEGER-PART multiply in the zeros of a negative
+    /// scale, and ABS negates (the carrier holds -2^127 and not 2^127). Such a call is evaluated on the wide form, as a sum whose bound does not prove
+    /// the lane is (<see cref="NumericLanes.Additive"/>); every other function's value is one its argument's carrier holds.</summary>
+    internal static bool ValueMayPassTheLane(string function, IReadOnlyList<WideArgument> args) =>
+        GrowsPastArguments(function) && WideWork(function, args) > PicInfo.ScaledCarrierDigits
+        && (function is not ("INTEGER" or "INTEGER-PART") || args[0].Scale < 0);
+
+    /// <summary>Is <paramref name="function"/> one <see cref="ValueMayPassTheLane"/> can answer true for?</summary>
+    internal static bool GrowsPastArguments(string function) =>
+        function is "ABS" or "INTEGER" or "INTEGER-PART" or "SUM" or "RANGE" or "MEDIAN" or "MIDRANGE";
+
     /// <summary>
     /// ⛔ THE FIRST HALF OF THE ALWAYS-SDIDI SET, AND THE ONLY HALF WITH A STRUCTURAL DEFINITION: the functions whose
     /// native-switch arm in <c>IntrinsicRenderer.RenderNum</c> CROSS-ALIGNS their arguments to one common scale before

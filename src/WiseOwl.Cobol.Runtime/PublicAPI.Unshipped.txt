@@ -1752,7 +1752,6 @@ static WiseOwl.Cobol.Runtime.CobolLocaleEdit.ConformsToPicture(string! content, 
 static WiseOwl.Cobol.Runtime.CobolModule.Name(WiseOwl.Cobol.Runtime.ModuleNameKeyword keyword) -> string!
 static WiseOwl.Cobol.Runtime.CobolNames.HasEditionSpelling(int dialectLevel) -> bool
 static WiseOwl.Cobol.Runtime.CobolNames.HasReservedSpelling(string! word) -> bool
-static WiseOwl.Cobol.Runtime.CobolNum.AddChecked(System.Int128 a, System.Int128 b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.DeSignImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, int digits) -> string!
 static WiseOwl.Cobol.Runtime.CobolNum.DeSignImageSending(string! image, in WiseOwl.Cobol.Runtime.NumProfile item, int digits) -> string!
 static WiseOwl.Cobol.Runtime.CobolNum.DeviceFunctionText(System.Int128 unscaled, int scale, bool commaMode) -> string!
@@ -1781,7 +1780,6 @@ static WiseOwl.Cobol.Runtime.CobolNum.ParseImageSelector(string! image, in WiseO
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(System.Int128 unscaled, int scale) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(WiseOwl.Cobol.Runtime.CobolDec value) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(double value) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolNum.SubChecked(System.Int128 a, System.Int128 b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolObject.CheckActiveClassFormal(bool enabledInMethod, string! what, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> void
 static WiseOwl.Cobol.Runtime.CobolObject.CheckActiveClassReturning(bool enabledInMethod, string! what, WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> void
 static WiseOwl.Cobol.Runtime.CobolObject.NarrowUniversal<T>(object? value, string! what, string! rule) -> T?
@@ -2159,3 +2157,8 @@ override WiseOwl.Cobol.Runtime.__FACTORY_BASE.__CobolInvoke(string! name, string
 virtual WiseOwl.Cobol.Runtime.CobolObject.__CobolInvoke(string! name, string! written, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
 const WiseOwl.Cobol.Runtime.ActivationCategory.MessageTag = "message-tag" -> string!
 static WiseOwl.Cobol.Runtime.CobolFloat.StoreExactChecked(WiseOwl.Cobol.Runtime.CobolExact src, bool single) -> double
+static WiseOwl.Cobol.Runtime.CobolWide.InIntermediateRange(WiseOwl.Cobol.Runtime.CobolWide value, WiseOwl.Cobol.Runtime.SizeChecks taken) -> WiseOwl.Cobol.Runtime.CobolWide
+WiseOwl.Cobol.Runtime.CobolExact.ToUnscaledBits(int toScale, WiseOwl.Cobol.Runtime.CobolRounding mode, int bits) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolExact.QuotientBitsAtScale(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b, int toScale, WiseOwl.Cobol.Runtime.CobolRounding mode, int bits) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledBits(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, int bits) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledApproximationBits(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, int bits) -> System.Int128

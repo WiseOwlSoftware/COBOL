@@ -44,6 +44,19 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         return StoreNodes(target, value, mode);
     }
 
+    /// <summary>The place's content plus or minus <paramref name="amount"/>, stored back unchecked: the addition of a statement that is no arithmetic
+    /// statement (SET UP or DOWN BY, a PERFORM VARYING augment, the TALLYING counters of INSPECT and UNSTRING). A sum past the native carrier lands with every
+    /// digit the place can use, as an arithmetic statement's does.</summary>
+    public ImmutableArray<EmitStmt> StoreSum(Place target, string op, NumX amount)
+    {
+        using var family = B.Family(EmitFamily.Arithmetic);
+        NumX sum = num.Combine(num.FieldNum(target), op, amount, ReceiverContext.None, keepWide: true);
+        sum = target.Item.Pic is { IsFloat: true } or { IsFloatEdited: true } ? NumericRenderer.ExactWhole(sum)
+            : NumericRenderer.TransferWide(sum, ScaleOf(target), CobolRounding.Truncation, checkedTransfer: false,
+                target.Item.Pic is { IsUnsignedWideBinary: true }, target.Item.Pic?.NativeBinaryBits ?? 0);
+        return StoreNodes(target, sum, CobolRounding.Truncation);
+    }
+
     /// <summary>Store an arithmetic result into a numeric target place, rounding to the receiver scale with
     /// <paramref name="mode"/> (the receiver's ROUNDED phrase, ISO §2023:14.7.4), in the family scope its caller has open (an arithmetic statement's receiver store,
     /// which may stand inside a receiver's object-property accessors). Inside an ON SIZE ERROR statement
