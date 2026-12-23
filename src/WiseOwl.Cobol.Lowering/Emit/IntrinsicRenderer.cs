@@ -1663,7 +1663,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     {
         using var own = Own();
         using var arithmetic = ctx.InOperationArithmetic(ic);
-        EmitExpr value = num.Arguments.Evaluated(RenderStringValue(ic));
+        EmitExpr value = num.Arguments.Evaluated(ic, RenderStringValue(ic));
         return ic.RefMod is { } rm ? RefModOf(value, rm) : value;
     }
 

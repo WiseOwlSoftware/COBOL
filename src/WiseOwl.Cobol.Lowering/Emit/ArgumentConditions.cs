@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
@@ -11,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// expression that activates an intrinsic function, or inside the activation of a function or a method of the program's: <c>ExceptionState.BeginArguments</c> and
 /// <c>EndArguments</c> stand round each. Every other condition an operand's evaluation raises is fatal and never reaches the activation.
 /// <para>Nothing is written where the condition cannot be raised: the statement does not check it, or, in a clause, which is evaluated by a statement that is not known here, no
-/// directive of the compilation group enables it.</para>
+/// directive of the compilation group enables it, or the function has no arguments (EXCEPTION-STATUS).</para>
 /// </summary>
 internal readonly struct ArgumentConditions(EmitContext ctx, EcState ecState)
 {
@@ -20,18 +21,18 @@ internal readonly struct ArgumentConditions(EmitContext ctx, EcState ecState)
     /// <summary>Whether a content read here can raise the condition.</summary>
     private bool CanBeRaised => ecState.Active && (ecState.Info is null ? ctx.Data.UnitChecking.DataConversionChecking : ecState.Checks(Condition));
 
-    /// <summary>The value of a call of an intrinsic function, whose arguments <paramref name="call"/> reads.</summary>
-    public EmitExpr Evaluated(EmitExpr call)
+    /// <summary>The value of <paramref name="function"/>, whose arguments <paramref name="call"/> reads.</summary>
+    public EmitExpr Evaluated(BoundIntrinsicCall function, EmitExpr call)
     {
-        if (!CanBeRaised || call is Constant) return call;
+        if (function.Args.Count == 0 || !CanBeRaised || call is Constant) return call;
         ecState.ArgumentEvaluations++;
         var b = NumNodes.Shared.B;
         return b.Call(new MethodInstance(RuntimeRefs.ExceptionState.ArgumentsEvaluated, [call.Type]), null, b.Call(RuntimeRefs.ExceptionState.BeginArguments, null), call);
     }
 
-    /// <summary><inheritdoc cref="Evaluated(EmitExpr)"/></summary>
-    public NumX Evaluated(NumX call) =>
-        CanBeRaised ? call with { Node = Evaluated(call.Node), WithPrecision = call.WithPrecision is { } pair ? Evaluated(pair) : null } : call;
+    /// <summary><inheritdoc cref="Evaluated(BoundIntrinsicCall, EmitExpr)"/></summary>
+    public NumX Evaluated(BoundIntrinsicCall function, NumX call) =>
+        call with { Node = Evaluated(function, call.Node), WithPrecision = call.WithPrecision is { } pair ? Evaluated(function, pair) : null };
 
     /// <summary>The statement that opens the evaluation of arguments which statements evaluate, and the local that closes it (<see cref="End"/>); null where nothing is to be told.</summary>
     public (EmitStmt Begin, Local Outer)? Begin()

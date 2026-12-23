@@ -158,13 +158,13 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
             {
                 case (FunctionDeviceForm.FixedDigits, _):
                     return B.Call(RuntimeRefs.FunctionValueField.OfDigits, null, num.DecOperandNode(num.Render(ic, ReceiverContext.None)), Int(ic.Sig.DeviceDigits));
-                case (_, "ABS"): return num.Arguments.Evaluated(B.Call(RuntimeRefs.FunctionValueField.Abs, Field(ic.Args[0])));
-                case (_, "MAX"): return num.Arguments.Evaluated(new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Max), ArgumentList(ic)));
-                case (_, "MIN"): return num.Arguments.Evaluated(new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Min), ArgumentList(ic)));
+                case (_, "ABS"): return num.Arguments.Evaluated(ic, B.Call(RuntimeRefs.FunctionValueField.Abs, Field(ic.Args[0])));
+                case (_, "MAX"): return num.Arguments.Evaluated(ic, new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Max), ArgumentList(ic)));
+                case (_, "MIN"): return num.Arguments.Evaluated(ic, new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Min), ArgumentList(ic)));
                 case (_, "MEDIAN"):
-                    return num.Arguments.Evaluated(new IntrinsicNodes(B).StaticUnfolded("FunctionValueField",
+                    return num.Arguments.Evaluated(ic, new IntrinsicNodes(B).StaticUnfolded("FunctionValueField",
                         num.StandardDecimal ? nameof(FunctionValueField.MedianStandard) : nameof(FunctionValueField.Median), [num.IntermediateModeNode, .. ArgumentList(ic)]));
-                case (_, "MEAN"): return num.Arguments.Evaluated(Field(ic.Args[0]));
+                case (_, "MEAN"): return num.Arguments.Evaluated(ic, Field(ic.Args[0]));
             }
         }
         return ValueField(num.Render(ic, ReceiverContext.None, keepWide: true));
