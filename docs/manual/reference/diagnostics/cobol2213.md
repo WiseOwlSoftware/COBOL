@@ -1,6 +1,6 @@
 ---
 title: "COBOL2213"
-description: "Two definitions in one compilation group externalize the same name to the operating environment."
+description: "One name is externalized to the operating environment for two kinds of entity or item (a program, a function, a class, an interface, a method, a property, an…"
 sidebar:
   order: 445
 ---
@@ -18,13 +18,14 @@ sidebar:
 - **Rule:** ISO [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2)
 - **At `--std 85`:** [§1985:X.1.3.8.1](../../../standard/1985/section-x/#x-1-3-8-1) / [§1985:IV.4.2.2.1.1](../../../standard/1985/section-iv/#iv-4-2-2-1-1)
 
-Two definitions in one compilation group externalize the same name to the operating environment. ISO [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2): "Within a run unit, all instances of a given name that is externalized to the operating environment shall identify the same kind of entity or item. Except for method-names and property-names, when two or more source elements identify something with the same externalized name, they refer to the same instance."
+One name is externalized to the operating environment for two kinds of entity or item (a program, a function, a class, an interface, a method, a property, an EXTERNAL data item or an EXTERNAL file), or by two definitions of one compilation group. ISO [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2): "Within a run unit, all instances of a given name that is externalized to the operating environment shall identify the same kind of entity or item. Except for method-names and property-names, when two or more source elements identify something with the same externalized name, they refer to the same instance."
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-One source file holds two separate programs, or other source units, with the same name. A program-name is
+One source file holds two separate programs, or other source units, with the same name, or gives one name to two kinds of thing: a
+class and a program, or a method and the class that contains it. A program-name is
 externalized: the operating environment finds the program by it when a CALL names it, so two definitions under one name
 leave no way to tell which program a CALL means.
 [§1985:X.1.3.8.1](../../../standard/1985/section-x/#x-1-3-8-1) allows two programs of a run unit to share a name only when "at least one of those two
@@ -34,7 +35,12 @@ the other of those two programs". COBOL-2023 says the same in
 externalized to the operating environment shall identify the same kind of entity or item", and two source elements
 that identify something by the same externalized name refer to the same instance.
 
-To fix it, give each program its own PROGRAM-ID and change the CALL statements to match. If one program serves only the
+The names of classes, interfaces, functions, methods, properties and EXTERNAL items are externalized as well. Two methods, or two
+properties, may have one name, but a method may not have the name of a program, a class, an interface, a function, a property or an
+EXTERNAL item. With `--permissive` the compiler accepts that pair and gives a warning.
+
+To fix it, give each program its own PROGRAM-ID and change the CALL statements to match. A method can keep its method-name when an AS
+phrase gives it another externalized name (`METHOD-ID. REPORTER AS "RUN-REPORTER"`); INVOKE then names it by the literal. If one program serves only the
 other, you can also nest it inside that program (a contained program), where its name is not seen from outside.
 <!-- /hand:cause -->
 

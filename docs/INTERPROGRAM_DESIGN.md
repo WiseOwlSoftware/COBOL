@@ -87,16 +87,16 @@ item. Except for method-names and property-names, when two or more source elemen
 same externalized name, they refer to the same instance.”* Two distinct definitions cannot be one instance, so a
 compilation group that defines one externalized name twice is nonconforming and the compiler — which sees both
 — reports it. `BinderDriver.CheckDefinitionNameUniqueness` is the ONE place that rule lives, in the two scopes
-the standard gives it:
+the standard gives it, and `ExternalizedNamespace` is the first of them:
 
 | scope | population | rule | code |
 |---|---|---|---|
-| the whole compilation group | §2023:8.3.2.2's OWN list item 1, as far as this compiler models it — OUTERMOST program definitions, FUNCTION definitions, CLASS definitions and INTERFACE definitions, by `ExternalizedName` | §2023:8.3.2.2 — SAME-kind pairs by its “refer to the same instance” sentence, CROSS-kind pairs by its “same kind of entity or item” sentence | COBOL2213 |
+| the whole compilation group | §2023:8.3.2.2's own two-item list — OUTERMOST programs, functions, classes and interfaces (definitions, prototypes and REPOSITORY specifiers), method-names, property-names, and the data items and files described with EXTERNAL, by externalized name | §2023:8.3.2.2 — SAME-kind pairs by its “refer to the same instance” sentence, CROSS-kind pairs by its “same kind of entity or item” sentence | COBOL2213 |
 | ONE outermost program | its containment subtree, by declared `Name` | §2023:8.4.6.3 — *“The names assigned to programs that are contained directly or indirectly within the same outermost program shall be unique within that outermost program”* | COBOL2214 |
 | the compilation group | object-class / interface definitions, by `Name` | §2023:8.4.6.4 — its own explicit uniqueness sentences | COBOL0820 |
 | the compilation group | FUNCTION definitions, by declared WORD | §2023:8.4.6.7 — a REPOSITORY `FUNCTION word` entry names the user-function-NAME, so two definitions sharing a word are ambiguous even under different `AS` literals | COBOL1508 |
 
-All four definition kinds are ONE namespace in the first row, not four, because §2023:8.3.2.2's list item 1
+All of these kinds are ONE namespace in the first row, not one each, because §2023:8.3.2.2's list
 externalizes all of them — which is why there is no function-only duplicate check in
 the function table's builder (§2023:8.4.6.6 is the scope of function-prototype-NAMES, a clause answering
 a different question) — `BinderDriver.CheckFunctionUnits` keeps only §2023:8.4.6.7's word clash and §2023:14.2's RETURNING screen — and why a CLASS-ID sharing a PROGRAM-ID's externalized name does not compile
@@ -110,12 +110,18 @@ it).
 ⚠ **DETERMINATION — the comparison is CASE-INSENSITIVE**, the ONE mapping `ExternalizedNames.Same` (DOC-A.1-68) that `ProgramTable` resolves a CALL
 with. §2023:8.3.2.2 leaves the mapping to the implementor (*“The implementor defines the formation and mapping rules
 of these names”*); what is not optional is that the bind-time check and the run-unit resolver agree, or source
-this check passes still resolves to the wrong definition. PROTOTYPE units contribute nothing here: §2023:10.6.2
+this check passes still resolves to the wrong definition. A prototype beside its definition is one instance: §2023:10.6.2
 SR2 legislates FOR the pair — *“If a compilation group contains both a program definition and a program prototype
 definition with the same externalized name, the signatures of these two compilation units shall be the same”* —
 and SR3 is its function twin. The complement holds as firmly as the
 refusals (`DefinitionNameUniquenessTests`): two different containers may EACH contain a program of one name,
 and two outermost programs may share the declared word under different `AS` literals.
+
+⚠ **Methods and properties take part in the first sentence only.** *“Except for method-names and property-names”* opens the second
+sentence, so two methods, or two properties, of one name are two instances and legal, and a method named like a program, a class or a
+property is not. Such a pair is refused strictly and accepted with a warning under `--permissive`, because nothing finds a method or a
+property by a name alone. Which names take part, and why the methods of BASE and of a class read from the external repository do not, is
+D-EXTERNALIZED-KINDS (`docs/conformance/3/D-EXTERNALIZED-KINDS.md`).
 
 **The EXTERNAL half of the data-name uniqueness rule** (COBOL7282) is a rule about names across source elements,
 so it lives with the group's other run-unit rules and not in the per-element GLOBAL screen (`DataBinder.ScreenGlobalNameUniqueness`,

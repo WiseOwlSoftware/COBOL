@@ -454,7 +454,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2202](cobol2202/) | error | A class condition naming alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN or class-name-1… |
 | [COBOL2210](cobol2210/) | error | An OPEN statement's REVERSED phrase on a file whose organization is not RECORD sequential. |
 | [COBOL2211](cobol2211/) | error | An OPEN statement's REVERSED phrase in an OUTPUT, I-O or EXTEND group. |
-| [COBOL2213](cobol2213/) | error | Two definitions in one compilation group externalize the same name to the operating environment. |
+| [COBOL2213](cobol2213/) | error | One name is externalized to the operating environment for two kinds of entity or item (a program, a function, a class… |
 | [COBOL2214](cobol2214/) | error | Two programs contained within one outermost program share a program-name. |
 | [COBOL2215](cobol2215/) | error | A FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET or FLOAT-NOT-A-NUMBER-SIGNALING class condition… |
 | [COBOL2216](cobol2216/) | error | A FARTHEST-FROM-ZERO, IN-ARITHMETIC-RANGE or NEAREST-TO-ZERO class condition references an operand whose category is… |
