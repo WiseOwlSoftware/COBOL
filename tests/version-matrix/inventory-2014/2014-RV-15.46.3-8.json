@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.46.3-8",
+ "rule-digest": "f22998f8d925",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#fnArgPhraseWord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
+ "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/15.50.4-Returned-value-rules/pb24_length_physical_keyword",
+ "notes": "§2014:15.46.3 RV8. Arms: a physically located group gives the same value as without PHYSICAL, the pb61 PHYS line (9, equal to VLG 9) would differ if broken; PHYSICAL accepted, pb24. The not-located (pointer) arm: every variable-length group here is located where defined, so no program reaches it."
+}
