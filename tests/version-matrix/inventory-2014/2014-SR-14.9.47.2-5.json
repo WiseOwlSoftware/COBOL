@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.47.2-5",
+ "rule-digest": "cdf892acf77d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite",
+ "test-ref": "conformance:cases/14.9.32-RELEASE/pb347_record_name_identity; conformance:cases/14.9.51-WRITE/pb347-write-subordinate-item; conformance:cases/14.9.51-WRITE/pb347-write-refmod-record; conformance:cases/14.9.51-WRITE/pb347-write-record-of-no-file",
+ "notes": "§2014:14.9.47.2 SR5. Arms: a logical record, qualified (pb347_record_name_identity); subordinate item, reference-modified record and non-FD record refused (COBOL1757, three cases)."
+}

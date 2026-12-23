@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.38.2-1",
+ "rule-digest": "a7196404c84f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#FieldNum",
+ "test-ref": "conformance:cases/15.42.3-Argument-rule/l1-fraction-part-class; conformance:cases/15.42.3-Argument-rule/l1_integer_family_notes",
+ "notes": "§2014:15.38.2 AR1. Refuse: alphanumeric item (COBOL1627). Accept: numeric items (F- lines; header to widen)."
+}

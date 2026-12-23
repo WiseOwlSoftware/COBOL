@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.1-p1",
+ "rule-digest": "12a3febabc5f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13-p1; conformance:cases/11@2002-Identification-division/2002-GR-11_6-p1",
+ "notes": "§2014:13.1 p1. Optional: the program with no data division runs (a compiler requiring one refuses it); the method in 11_6 has none either. The first sentence describes purpose."
+}

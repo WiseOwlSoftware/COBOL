@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.5-p5",
+ "rule-digest": "fbe7495005ce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Table10Rows",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p5; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-21; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-22-minus-inside",
+ "notes": "§2014:13.18.40.5 p5. Arms: '+' and '-' first (+999, -999) and last (999-, 999+); a sign in the middle (99+99, 9-9) refused COBOL1935."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2-p9",
+ "rule-digest": "26dbf9a68a81",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.Preprocess; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_1-p6",
+ "notes": "§2014:7.2 p9. Later references are to the structured group: output FINAL only when compilation reads the text after COPY and REPLACE."
+}

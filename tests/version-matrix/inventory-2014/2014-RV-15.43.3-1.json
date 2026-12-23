@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.43.3-1",
+ "rule-digest": "33693922ca65",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#CobolIntrinsics; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDay; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AnyRealArgument; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#Binary64Bodies",
+ "test-ref": "conformance:cases/15.46.4-Returned-value-rule/l1_integer_date_form_returned",
+ "notes": "§2014:15.43.3 RV1. One arm: each INTEGER-OF-DAY line (1601001 gives 1, 9999365 gives 3067671) equals its INTEGER-OF-DATE twin and would change under another epoch."
+}

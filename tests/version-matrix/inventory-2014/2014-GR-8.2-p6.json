@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p6",
+ "rule-digest": "95b749b46c96",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SetNodes.cs#SetNodes.SetLocale; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromUserDefault",
+ "test-ref": "conformance:cases/8@2014-Language-fundamentals/2014-GR-8_2-p6; conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p6-2; conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2014:8.2 p6. Arms: USER-DEFAULT becomes the current locale (2002-GR-8_2-p6-2, pb64t1); only the specified categories change (draft: the other categories keep their locale). The implementor's manner of defining the default is its documented item."
+}

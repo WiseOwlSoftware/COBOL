@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.4.3-p2",
+ "rule-digest": "5677507767e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_3-p2; conformance:cases/6.5-Logical-conversion/pb1496_lone_cr_is_a_character",
+ "notes": "§2014:6.4.3 p2. Arms: punctuation and quotes in comment text (OK); a lone CR, not a terminator under rule 3b, stays in the comment (HIDDEN not printed)."
+}

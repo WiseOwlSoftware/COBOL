@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.4-p1",
+ "rule-digest": "3869ab376ed9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder.ResolveProgramCollating",
+ "test-ref": "conformance:cases/14.8.23@2002-MERGE-STATEMENT/g2mrg03-merge-collating-precedence; conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_4-p1-2; conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/g2col03_national_alphabet_name_2",
+ "notes": "§2014:8.1.4 p1. Arms: two sequences, each ordering its own class: merging (g2mrg03, L1..L7), comparing with the national sequence reversed and the alphanumeric one native (p1-2), record keys of indexed files under alphanumeric and national alphabets (g2col03)."
+}

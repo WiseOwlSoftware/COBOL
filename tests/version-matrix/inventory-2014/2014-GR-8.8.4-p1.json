@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4-p1",
+ "rule-digest": "c88449ba15c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition",
+ "test-ref": "conformance:cases/8.8@2002-Expressions/2002-GR-8_8_4-p1",
+ "notes": "§2014:8.8.4 p1: true or false, simple or complex, any number of paired parentheses. Up to four levels around simple and AND/OR/NOT conditions print T1 F2 T3 F4; a parenthesis changing category or value would change a line. Passes at 2014."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.28.2-2",
+ "rule-digest": "8e798bd69956",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcLocation; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#LocationN",
+ "test-ref": "conformance:cases/15.28@2014-EXCEPTION-LOCATION-N-function/2014-RV-15_28_2-2; conformance:cases/15.26@2002-EXCEPTION-LOCATION-N-function/2002-RV-15_26_2-2-2; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2tn05_with_location",
+ "notes": "§2014:15.28.2 RV2. Arms: a) one national space, names kept in mixed case, b1 FUNCTION-ID, METHOD-ID and PROGRAM-ID names, 2b paragraph OF section, 3 line identifier present (the placed case); b1 propagated callee name and 2a no paragraph or section (2002-RV-15_26_2-2-2, 2002-RV-15_26_2-2); 2b paragraph without section and 3 (g2tn05_with_location); 2c section only (2002-RV-15_26_2-2)."
+}

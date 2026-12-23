@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12-T1.6",
+ "rule-digest": "fcf5700dc2a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IoEcOfStatus",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-T1_7-2",
+ "notes": "§2014:9.1.12 Table 1. '9' EC-I-O-IMP (implementor 9x): USE 9 EC-I-O-IMP would not print."
+}

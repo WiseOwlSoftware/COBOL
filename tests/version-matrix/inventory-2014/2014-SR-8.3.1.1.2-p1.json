@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.2-p1",
+ "rule-digest": "6ee465239a37",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#computerName",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c32_system_name_formation; conformance:cases/A.1-Implementor-defined-language-element-list/l1c32-system-name-all-digits",
+ "notes": "§2014:8.3.1.1.2 p1: Permission to restrict. Arms: conforming COBOL words accepted as system-names (SYSTEM-NAMES ACCEPTED); the added restriction (not digits only) refused COBOL7654 at 2014 (2014-DOC-A.1-180)."
+}

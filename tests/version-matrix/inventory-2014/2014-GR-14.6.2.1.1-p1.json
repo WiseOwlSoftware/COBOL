@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.2.1.1-p1",
+ "rule-digest": "29f6bef0de26",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate",
+ "test-ref": "conformance:cases/14.6.2.1@2014-State-of-a-function-method-or/2014-GR-14_6_2_1_1-p1",
+ "notes": "§2014:14.6.2.1.1. Arms: recursion of a program (2002-GR-14_5_2_1_1-p1), a function (udf_recursion) and a method (2002-GR-9_3_4-p1); a program is active while any instance is active (this case: CANCEL after the inner instance returned raises EC-PROGRAM-CANCEL-ACTIVE)."
+}

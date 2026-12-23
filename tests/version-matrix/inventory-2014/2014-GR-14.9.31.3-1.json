@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.31.3-1",
+ "rule-digest": "700579ec37cf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitResume",
+ "test-ref": "conformance:cases/14.9.31@2014-RESUME-statement/2014-GR-14_9_31_3-1; conformance:cases/14.9.33-RESUME/pb1160_resume_in_global_scope; conformance:cases/14.9.33-RESUME/GR-14_9_33_4-1; conformance:cases/14.9.33-RESUME/pb8101_resume_in_method_global_scope",
+ "notes": "§2014:14.9.31.3 GR1. RESUME in a global declarative performed for a contained source element behaves as an implicit EXIT of it, then the resume. Arms: GLOBAL BEFORE REPORTING: this case; exception declaratives: pb1160_resume_in_global_scope, GR-14_9_33_4-1; method: pb8101_resume_in_method_global_scope."
+}

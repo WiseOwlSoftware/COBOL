@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.42.3-3",
+ "rule-digest": "a4dc6df17e36",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
+ "test-ref": "conformance:cases/13.18.16-CONTROL/pb1187_terminate_restore_last_85; conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_04",
+ "notes": "§2014:14.9.42.3 GR3. Arms: a) priors: CFB/CFA/RF show 1 1; b) footings minor first: CFB before CFA, and the FINAL footing: g85_f29_04 CFF; c) report footing: RF; d) restored after: AFTER 3 4. Both pass at 2014."
+}

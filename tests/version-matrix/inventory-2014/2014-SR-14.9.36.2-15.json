@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.36.2-15",
+ "rule-digest": "148f9d3b4922",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable",
+ "test-ref": "conformance:cases/14.9.40-SORT/pb846-sort-table-no-key-anywhere; conformance:cases/14.9.40-SORT/SR-14_9_40_3-15",
+ "notes": "Arms: KEY omitted with no table KEY phrase is refused (pb846 refusal); KEY omitted with a table KEY phrase is accepted and sorts descending (SR-14_9_40_3-15 prints 3C2B1A)."
+}

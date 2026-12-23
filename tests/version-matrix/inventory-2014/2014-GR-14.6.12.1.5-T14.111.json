@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.111",
+ "rule-digest": "fafcb39ad186",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_111; conformance:cases/8.8.1@2014-Arithmetic-expressions/2014-GR-8_8_1_1-6-2",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 111. Arms: the name EC-SIZE-EXPONENTIATION is raised under checking (this case prints it from the declarative, as do the cases listed with it); fatal (§2014:14.6.12.1.2): this case never prints AFTER."
+}

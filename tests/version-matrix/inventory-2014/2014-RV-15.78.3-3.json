@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.78.3-3",
+ "rule-digest": "8728652531fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Sqrt",
+ "test-ref": "conformance:cases/15.78@2014-SQRT-function/2014-RV-15_78_3-3; conformance:cases/11.9.5-ARITHMETIC/pb116_sqrt_standard_decimal; conformance:cases/15.78@2014-SQRT-function/2014-RV-15_78_3-3-2; conformance:cases/15.78@2014-SQRT-function/2014-RV-15_78_3-3-3",
+ "notes": "§2014:15.78.3 RV3 with §2014:11.9.9.2 GR4. Arms: an exact root and 34-digit results (pb116_sqrt_standard_decimal); rounding under the default mode, 719 (first placed case); under TRUNCATION, 718 (second); under PROHIBITED an inexact root raises EC-SIZE-TRUNCATION and an exact one does not (third)."
+}

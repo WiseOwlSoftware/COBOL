@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p5",
+ "rule-digest": "aafe121622ed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromUserDefault",
+ "test-ref": "conformance:cases/8@2014-Language-fundamentals/2014-GR-8_2-p5; conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-GR-12_3_5_3-6; conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p6-2; conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p8-2; conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories; conformance-test:DefaultLocaleDeterminationTests.ARunUnit_StartsInTheUserDefaultLocale_ForEveryCategoryRead",
+ "notes": "§2014:8.2 p5. Arms: a run unit starts in the user default (unit test DefaultLocaleDeterminationTests, run at 2014 with user and system defaults different); the locale stays until another is set and SET establishes any locale (p8-2); SET sets the user default (p6-2); LC_CTYPE has effect only for a unit that references a locale (2014-GR-12_3_5_3-6); comparison, editing, class test and case conversion of a unit without locale features are unchanged under es-ES and tr-TR (draft)."
+}

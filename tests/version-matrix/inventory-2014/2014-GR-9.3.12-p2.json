@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.12-p2",
+ "rule-digest": "3074d6f82ca9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_12-p2; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-SR-11_2_2-4-3",
+ "notes": "An expansion is used as any class: factory method, NEW, instance data, inheritance, OVERRIDE and SUPER (pb759 output lines BOX/LOUD). A class that inherits an expansion: 2002-SR-11_2_2-4-3."
+}

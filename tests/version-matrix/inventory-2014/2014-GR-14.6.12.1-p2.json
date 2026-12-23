@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1-p2",
+ "rule-digest": "64c0795bf1fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetBinder.cs#SetBinder",
+ "test-ref": "conformance:cases/14.6.12@2014-Exception-condition-handling/2014-GR-14_6_12_1-p1; conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p2; conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p5; conformance:cases/14.6.13.1.5-Exception-objects/oo_ec_raise_object; conformance:cases/15.23@2002-EXCEPTION-FILE-function/2002-RV-15_23_2-1-2; conformance:cases/15.24@2002-EXCEPTION-FILE-N-function/2002-RV-15_24_2-1-2; conformance:cases/15.25@2002-EXCEPTION-LOCATION-function/2002-RV-15_25_2-2; conformance:cases/15.26@2002-EXCEPTION-LOCATION-N-function/2002-RV-15_26_2-2; conformance:cases/15.26@2002-EXCEPTION-LOCATION-N-function/2002-RV-15_26_2-2-2; conformance:cases/15.27@2002-EXCEPTION-STATEMENT-FUNCTION/2002-RV-15_27_2-3",
+ "notes": "§2014:14.6.12.1 p2. Arms: status of the run unit (this case: the caller reads the condition its callee raised without propagation, and SET in a callee clears it for the caller; 2002-RV-15_26_2-2-2 across propagation); last level-3 name (2002-GR-14_5_12_1-p5); exception object (oo_ec_raise_object); SET to none and EXCEPTION-STATUS (2002-GR-14_5_12_1-p2); EXCEPTION-FILE, FILE-N, LOCATION, LOCATION-N and STATEMENT (the 15.23 to 15.27 cases)."
+}

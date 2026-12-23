@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.23",
+ "rule-digest": "d700d0e1c5fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#Goback",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_18-2",
+ "notes": "§2014:14.6.12.1.5 Table 14. EC-FLOW-GLOBAL-GOBACK. Raised (CAUGHT GLOBAL-GOBACK); Fatal: BACK IN MAIN is not printed."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.2.3-T6.4",
+ "rule-digest": "43136ca790f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalXorExpression; src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#PreviousTokenCouldBeDataName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4.2@2014-Complex-conditions/2014-SR-8_8_4_2_3-T6_4; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb7804_condition_pairs_permitted; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-nested-conditions-85; conformance:cases/VI.6.3.2@1985-Complex-Conditions/1985-SR-VI_6_3_2_3-T1_4; conformance:cases/VI.6.3.2@1985-Complex-Conditions/1985-SR-VI_6_3_2_3-T1_5; conformance:cases/8.8.4.2@2014-Complex-conditions/2014-SR-8_8_4_2_3-T6_1-3; conformance:cases/8.8.4.2@2014-Complex-conditions/2014-SR-8_8_4_2_3-T6_4-2",
+ "notes": "§2014:8.8.4.2.3 Table 6, (. Permitted first and after OR, NOT, AND, ( (pb7804 permitted, pb5924); ( AND refused (1985-SR T1_4); ) ( refused (1985-SR T1_5); not last (this draft); after a simple-condition and followed by ) refused (further drafts)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-26",
+ "rule-digest": "35b559561759",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#Save; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SavedLocalePointer; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSaveLocale",
+ "test-ref": "conformance:cases/14.9.39-SET/pb64t1_save_restore_locale; conformance:cases/14.9.39-SET/GR-14_9_39_4-26",
+ "notes": "§2014:14.9.35.3 GR26. Saving the user default instead of the current locale changes PART=< (current is es-ES, user default root at that point)."
+}

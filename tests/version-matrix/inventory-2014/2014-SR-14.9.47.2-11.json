@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.47.2-11",
+ "rule-digest": "d6d62157f88f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Write; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindFromPhrase",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-11; conformance:cases/14.9.51-WRITE/l1_write_from_national_fn; conformance:cases/14.9.32-RELEASE/pb348-write-from-integer-function",
+ "notes": "§2014:14.9.47.2 SR11. Arms: alphanumeric accepted (2002-SR-11), national accepted (l1), integer refused (pb348). The boolean arm cannot be taken: §2014:14.9.47.2 SR4 is unconditional and names only alphanumeric and national, so both rules hold only for those two (the reading the 2002 record took); the compiler refuses a boolean function (COBOL1914)."
+}

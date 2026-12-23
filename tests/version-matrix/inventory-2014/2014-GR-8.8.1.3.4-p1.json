@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.3.4-p1",
+ "rule-digest": "3336be82aa7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#DecBinary; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
+ "test-ref": "conformance:cases/8.8.1.3@2014-Standard-arithmetic/2014-GR-8_8_1_3_4-p1; conformance:cases/8.8.1.3@2014-Standard-arithmetic/2014-GR-8_8_1_3_6-2",
+ "notes": "§2014:8.8.1.3.4 p1. A written product is the exact product truncated (toward zero) to 32 digits: the cube, fourth power and negative product in this draft differ in the last stored digit from an exact, a rounded, a 33-digit and a 34-digit product; 2014-GR-8_8_1_3_6-2 separates the methods through **."
+}

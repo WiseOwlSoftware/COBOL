@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.47.2-6",
+ "rule-digest": "9b663a6699cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindFromPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindMoveOf",
+ "test-ref": "conformance:cases/14.9.51-WRITE/SR-14_9_51_3-6; conformance:cases/14.9.32-RELEASE/pb348-write-from-invalid-move-sender; conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_from_all_long_literal_neg",
+ "notes": "§2014:14.9.47.2 SR6. Arms: valid sender accepted (SR-14_9_51_3-6); identifier that is no valid MOVE sender refused (pb348, COBOL0819); literal refused (ALL \"12\" to a numeric record; the case pins COBOL0902, drawn at 2014 too)."
+}

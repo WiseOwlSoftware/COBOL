@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.11-p2",
+ "rule-digest": "234d91e4e6e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalNode",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_11-p2",
+ "notes": "§2014:8.8.4.1.1.11 p2: true only for the same object. SAME for a SET copy, NOT SAME for a second New instance; a type or value comparison would change the second line."
+}

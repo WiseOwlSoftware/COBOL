@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.90.3-6",
+ "rule-digest": "22fd6dc13b36",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#UpperCase; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#UpperCase",
+ "test-ref": "conformance:cases/15.78@2002-UPPER-CASE-FUNCTION/g2upr01-no-correspondence-unchanged",
+ "notes": "Arms: no locale (NONE-1=00313, NONE-2=00224 unchanged); locale in effect (TR-1, TR-2 unchanged)."
+}

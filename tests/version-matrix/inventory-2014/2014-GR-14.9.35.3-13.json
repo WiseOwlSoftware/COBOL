@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-13",
+ "rule-digest": "3f6a0ed288d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#SetAddressOfBased",
+ "test-ref": "conformance:cases/14.9.39-SET/pb450_set_format7_receiving_list; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-GR-14_8_35_3-12; conformance:cases/14.9.39-SET/GR-14_9_39_4-13; conformance:cases/13.18.5-BASED/based_pointer",
+ "notes": "§2014:14.9.35.3 GR13. Assigning only the first based item would change GR-14_9_39_4-13 (the second DISPLAY) and pb450 T1. Every item gets the same address, so the order is not observable. Widen 2002-GR-14_8_35_3-12."
+}

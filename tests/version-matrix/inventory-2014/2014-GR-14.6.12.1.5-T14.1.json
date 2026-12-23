@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.1",
+ "rule-digest": "e2180880233b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#EcAll",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_1",
+ "notes": "§2014:14.6.12.1.5 Table 14. EC-ALL: TURN and USE of EC-ALL catch a subscript error (CAUGHT, else not printed)."
+}

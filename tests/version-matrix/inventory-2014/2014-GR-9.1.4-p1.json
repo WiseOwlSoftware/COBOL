@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.4-p1",
+ "rule-digest": "7658383ec6ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.Open; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeMachine.IsOpen",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_4-p1; conformance:cases/9.1@2002-Files/2002-GR-9_1_11-p1",
+ "notes": "§2014:9.1.4 p1. Arms: output, extend and input (READ1 AAAAA, READ2 BBBBB); i-o (FINAL X after REWRITE)."
+}

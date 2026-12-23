@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12-p1",
+ "rule-digest": "dfe6713c9c7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.Status; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.ProgramStatus; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.Status",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-p1; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_not_open_connector; conformance:cases/14.9.49-USE/pb5200_use_mode_not_stale_after_failed_open; conformance:cases/15.28.4-Returned-value-rules/pb7731_exception_file_of_last_exception",
+ "notes": "§2014:9.1.12 p1. Arms: CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK and WRITE set the status (the 42, 47, 48, 49 lines of g2002_open_not_open_connector and the lines of 2002-GR-9_1_12-p1); set before the imperative statement (AT END 10); set before the USE procedure (pb5200 displays USE INPUT 35 inside it); read through FILE STATUS, EXCEPTION-FILE and EXCEPTION-FILE-N (pb7731)."
+}

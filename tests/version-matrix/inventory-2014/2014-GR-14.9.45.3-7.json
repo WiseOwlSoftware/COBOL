@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.45.3-7",
+ "rule-digest": "154d3be01d6d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+ "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-7; conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_2014",
+ "notes": "§2014:14.9.45.3 GR7. Arms: non-fatal status returns to the next statement (2002-GR-14_8_45_3-7: the line AFTER 10 would be missing); fatal status, implementor determines: after the USE procedure returns on statuses 47, 46 and 35 execution continues (pb344: the following R lines would be missing)."
+}

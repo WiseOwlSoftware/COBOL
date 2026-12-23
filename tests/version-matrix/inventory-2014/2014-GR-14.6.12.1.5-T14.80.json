@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.80",
+ "rule-digest": "06b724a6b05b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_69",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 80. Level-3 name with category Imp: meaning, fatality and raising are implementor-defined, so the obligation is that the name is accepted; without it the TURN draws COBOL0711 (probed at 2014 with EC-BOGUS)."
+}

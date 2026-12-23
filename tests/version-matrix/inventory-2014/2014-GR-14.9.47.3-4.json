@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-4",
+ "rule-digest": "2b2bead3f260",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite",
+ "test-ref": "conformance:cases/14.9.47@2014-WRITE-statement/2014-GR-14_9_47_3-4; conformance:cases/14.9.51-WRITE/l1_write_from_space; conformance:cases/14.8.47@2002-WRITE-STATEMENT/pb5579_relative_write_rewrite_2002",
+ "notes": "§2014:14.9.47.3 GR4. SPACE references one space character: the placed case writes a DYNAMIC LENGTH record FROM SPACE and reads length 1 (a compiler filling the record would read 5). Spaces in fixed records: l1_write_from_space, pb5579_relative_write_rewrite_2002."
+}

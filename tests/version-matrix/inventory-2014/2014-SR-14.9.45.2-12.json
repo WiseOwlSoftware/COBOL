@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.45.2-12",
+ "rule-digest": "d57cdd9c5925",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement",
+ "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/g2_use_ec_synonym",
+ "notes": "§2014:14.9.45.2 SR12. USE AFTER EC and USE AFTER EXCEPTION CONDITION each select their condition. Header needs widening to 2014."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.53",
+ "rule-digest": "78e30042485a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#TryGet; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs",
+ "test-ref": "conformance:cases/13.18.40.5-Editing-rules/pb64t6_locale_size_ec; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_37-2",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 53. Raised by truncating locale editing: pb64t6 'HANDLED=EC-LOCALE-SIZE' would not print. Fatal (§2014:14.6.12.1.2 GR2): T14_37-2 'CONTINUED' would print if nonfatal."
+}

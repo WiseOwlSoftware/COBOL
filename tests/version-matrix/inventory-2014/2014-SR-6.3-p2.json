@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3-p2",
+ "rule-digest": "9717e77707a1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.SequenceArea; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.ConvertLine",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-SR-6_2-p2",
+ "notes": "§2014:6.3 p2. Margin L left of column 1: 'STOP. ' and 'DISPLA' in columns 1-6 are sequence area; a shifted margin changes the output or fails the compile."
+}

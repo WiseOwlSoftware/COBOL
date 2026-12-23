@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.67.3-1",
+ "rule-digest": "2a8259d87c6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#OrdMinString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#OrdMinAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#OrdMinReal",
+ "test-ref": "conformance:cases/15.59@2002-ORD-MIN-FUNCTION/g2-ord-min-class-and-position",
+ "notes": "§2014:15.67.3 RV1: each unique-least line (NUM, NEG, SCALE, ONE, NATNUM, ALNUM, MIX, NAT) prints the position of the least argument; returning the value or the greatest would change it. PASS at 2014."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.4-p1",
+ "rule-digest": "aa4dd5aaab62",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnProcedureDivision; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#Identified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ResolveProcedureOperand",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-SR-14_3-p1; conformance:cases/14.3@2002-Procedures/2002-GR-14_3_2-p1; conformance:cases/14.2-Procedure-division-structure/pb1146-paragraph-before-section; conformance:cases/8.4@2002-References/2002-SR-8_4_5-p4-2; conformance:cases/14.2-Procedure-division-structure/pb1146-paragraph-after-declaratives",
+ "notes": "§2014:14.4. Arms: paragraph, section, group of sections (SEC-A THRU SEC-B), qualified paragraph-name OF/IN: 2002-SR-14_3-p1; group of paragraphs: 2002-GR-14_3_2-p1 (PERFORM P1 THRU P2); all paragraphs in sections: pb1146-paragraph-before-section (COBOL2797); a procedure-name refers only within its source element: 2002-SR-8_4_5-p4-2 (contained program PERFORMs a containing program's paragraph, COBOL1639). A paragraph outside a section after END DECLARATIVES is refused too: pb1146-paragraph-after-declaratives (COBOL2797)."
+}

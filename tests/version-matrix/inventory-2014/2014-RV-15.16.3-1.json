@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.16.3-1",
+ "rule-digest": "6f99e82d6a83",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.CombinedDatetime",
+ "test-ref": "conformance:cases/15.17.3-Argument-rules/pb65_wide_values; conformance:cases/15.4.1-Numeric-and-integer-functions/pb620_combined_datetime_eae; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime",
+ "notes": "§2014:15.16.3 RV1, run at 2014: CDO= 143951.45296 is argument-1 + argument-2 / 100000; the STANDARD-DECIMAL case compares it with the written expression."
+}

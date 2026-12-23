@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.124",
+ "rule-digest": "a4cdd328b893",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_124",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 124. Arms: the level-2 name EC-STORAGE in TURN and USE enables and selects a level-3 storage condition (this case prints EC-STORAGE-NOT-ALLOC, then AFTER)."
+}

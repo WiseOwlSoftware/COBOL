@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.44.2-4",
+ "rule-digest": "854b5ae8f7de",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#UnstringReceiverAllowed",
+ "test-ref": "conformance:cases/14.9.44@2014-UNSTRING-statement/2014-SR-14_9_44_2-4; conformance:cases/14.9.48-UNSTRING/SR-14_9_48_3-4; conformance:cases/14.9.48-UNSTRING/SR-14_9_48_3-3; conformance:cases/_unassigned/da7-unstring-into-binary; conformance:cases/14.9.44@2014-UNSTRING-statement/2014-SR-14_9_44_2-4-2",
+ "notes": "§2014:14.9.44.2 SR4. identifier-4 accepted: alphabetic, alphanumeric and numeric (SR-14_9_48_3-4), usage national (SR-14_9_48_3-3); refused: usage binary (da7-unstring-into-binary), numeric-edited and alphanumeric-edited (one refusal draft each, COBOL1626). The symbol P and group receivers: unit tests."
+}

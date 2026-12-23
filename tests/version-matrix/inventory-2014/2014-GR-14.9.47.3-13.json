@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-13",
+ "rule-digest": "950c3cb9a194",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#TransfersPastRecord; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#SentRecordImage",
+ "test-ref": "conformance:cases/14.9.51-WRITE/pb1907_write_past_record; conformance:cases/14.9.35-REWRITE/pb1907_keyed_rewrite_past_record",
+ "notes": "The content of bytes past record-name-1 is undefined; WiseOwl determination D-WRT1 (docs/CONFORMANCE.md). The cases show a record longer than record-name-1 is written; a compiler that trapped or refused it would fail."
+}

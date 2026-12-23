@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.39.3-4",
+ "rule-digest": "d248ee552efa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
+ "test-ref": "conformance:cases/14.9.43-STRING/GR-14_9_43_4-4",
+ "notes": "The condition is a requirement on the data; its observable is pointer 0 taking ON OVERFLOW with no transfer (second STRING of the case). A probe with -1 behaved the same. §2014:14.9.39.3 GR4; §2014:14.9.39.3 GR8."
+}

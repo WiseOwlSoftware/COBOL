@@ -18,8 +18,6 @@ public sealed class MisplacedAddressIdentifierTests : WiseOwlCobolTestBase
     [Theory]
     [InlineData(2002, "COMPUTE N = ADDRESS OF X", "a data-address-identifier", "§2002:13.16.58.2 SR8")]
     [InlineData(2014, "COMPUTE N = 1 + ADDRESS OF X", "a data-address-identifier", "§2014:13.18.60.2 SR9")]
-    [InlineData(2023, "GO TO MAIN-PARA DEPENDING ON ADDRESS OF X", "a data-address-identifier", "§2023:13.18.60.3 SR9")]
-    [InlineData(2023, "SEND TO \"S\" FROM ADDRESS OF X", "a data-address-identifier", "§2023:13.18.60.3 SR9")]
     [InlineData(2023, "COMPUTE N = ADDRESS X", "a data-address-identifier", "§2023:13.18.60.3 SR9")]
     [InlineData(2014, "COMPUTE N = ADDRESS OF PROGRAM \"Q\"", "a program-address-identifier", "§2014:13.18.60.2 SR8")]
     [InlineData(2014, "COMPUTE N = ADDRESS OF FUNCTION Q", "a function-address-identifier", "class pointer")]
@@ -31,6 +29,15 @@ public sealed class MisplacedAddressIdentifierTests : WiseOwlCobolTestBase
         Assert.Contains(what, error, StringComparison.Ordinal);
         Assert.Contains(why, error, StringComparison.Ordinal);
     }
+
+    /// <summary>An operand that is an identifier-1 of its statement takes any identifier, an address-identifier included; the statement's own
+    /// rule then says what class or category the item shall have, and that rule is the one the message names.</summary>
+    [Theory]
+    [InlineData("GO TO MAIN-PARA DEPENDING ON ADDRESS OF X", "COBOL2324", "§2023:14.9.17.3 SR1")]
+    [InlineData("SEND TO \"S\" FROM ADDRESS OF X", "COBOL6266", "§2023:14.9.38.3 SR3")]
+    public void AnAddressIdentifierAsTheStatementsIdentifier_IsRefusedByTheStatementsOwnRule(string statement, string code, string why)
+        => Assert.Contains(Compile(Program(statement), 2023).Errors,
+            e => e.Contains(code, StringComparison.Ordinal) && e.Contains(why, StringComparison.Ordinal));
 
     [Fact]
     public void TheWordWrittenAsAName_IsStillAReservedWord()

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.8.5.1.3-p3",
+ "rule-digest": "41466116ff80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportItemReferences.cs#ReportEntryReferenceRefused",
+ "test-ref": "conformance:cases/13.8.5.1@2014-Physical-subdivisions-of-a-report/2014-SR-13_8_5_1_3-p3; conformance:cases/13.7.5.1@2002-Physical-subdivisions-of-a-report/2002-SR-13_7_5_1_3-p3; conformance:cases/13.7.5.1@2002-Physical-subdivisions-of-a-report/2002-SR-13_7_5_1_3-p3-2; conformance:cases/13.8.5.1@2014-Physical-subdivisions-of-a-report/2014-SR-13_8_5_1_3-p3-2",
+ "notes": "§2014:13.8.5.1.3 p3. Arms: a sum counter passed to an inline invocation is accepted (this case, DBL 246); a report group passed inline is refused COBOL5092 (the refusal case placed with it); function-identifier and statement positions, refused and accepted: 2002-SR-13_7_5_1_3-p3 and p3-2."
+}

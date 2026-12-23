@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.39.2-8",
+ "rule-digest": "3e4ec62d9660",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Sr8Offence; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#HasPScaling",
+ "test-ref": "conformance-test:StringUnstringOperandScreenTests.String_NonIntegerOrPScaledNumericIdentifier_IsSR8; conformance:cases/14.9.43-STRING/pb1182-string-non-integer-sender; conformance:cases/14.9.43-STRING/pb1181_string_unstring_screen_controls",
+ "notes": "identifier-1 and identifier-2, non-integer and P on either side (unit rows S8A-S8E compile at 2014); integer numeric operands accepted (pb1181 line 1). §2014:14.9.39.2 SR8."
+}

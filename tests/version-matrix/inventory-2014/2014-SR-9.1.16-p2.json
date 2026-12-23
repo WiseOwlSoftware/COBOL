@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-9.1.16-p2",
+ "rule-digest": "a30cbdff58ba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation.ScreenSortMergeFile; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#SortMergeFileInIoStatement",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-SR-9_1_16-p2-legal; conformance:cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XI_2_3_1-p1; conformance:cases/14.9.40-SORT/l1c29-sort-file-not-sd; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-open; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-close-lock; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-read; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-start; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-delete; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-unlock; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-12-2; conformance:cases/13.4.5@2014-Sort-merge-file-description-entry/2014-SR-13_4_5_2-3; conformance:cases/13.4.5@2014-Sort-merge-file-description-entry/2014-SR-13_4_5_2-4; conformance:cases/14.9.49-USE/l1-use-format1-names-sort-file; conformance:cases/14.9.49-USE/l1-use-format3-names-sort-file",
+ "notes": "§2014:9.1.16 p2. Arms: file control entry required (1985-GR-XI_2_3_1-p1, COBOL2636); SD required (l1c29, COBOL1757); OPEN, CLOSE, READ, START, DELETE, UNLOCK refused (g2-sd-*), WRITE (14_8_47_2-12-2), WRITE FILE and REWRITE (13_4_5_2-3, -4), USE in both formats (l1-use-*); RELEASE, RETURN, SORT accepted (legal control). Each refusal program holds one violation."
+}

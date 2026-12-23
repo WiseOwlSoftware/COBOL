@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.51",
+ "rule-digest": "f9d878eb2266",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_39",
+ "notes": "§2014:8.10. Reserving PARAGRAPH everywhere, or not recognizing it in the EXIT statement, would refuse T1_39. Arms: keyword in the EXIT statement: T1_39; user-defined word elsewhere: T1_39."
+}

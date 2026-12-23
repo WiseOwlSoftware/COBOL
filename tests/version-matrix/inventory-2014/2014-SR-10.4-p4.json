@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.4-p4",
+ "rule-digest": "4f45d1fb8994",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep; src/WiseOwl.Cobol.Compiler/Binding/InheritedGlobals.cs#InheritedGlobals",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_3-p4",
+ "notes": "The contained program reads the container's GLOBAL item (HELLO); without the name it would not compile."
+}

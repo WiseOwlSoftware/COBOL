@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1-p2",
+ "rule-digest": "96c43fc0daeb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.DecodeHex",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_1-p2; conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p3-2; conformance:cases/8.3.1.2.4@2002-NATIONAL-LITERALS/g2002_national_literal_hex_forms",
+ "notes": "Same words as 2002. Arms: boolean hex BX (2002-GR-8_5_1-p2 prints BX41 BAD if broken); alphanumeric hex X (8_5_1_5_3-p3-2 overlays X\"41\", prints MISPLACED); national hex NX (g2002_national_literal_hex_forms prints NX-NE). Conversion when the runtime set differs from the compile-time set: the implementation has one runtime coded character set (§2014:8.1.1), so no program can reach that arm."
+}

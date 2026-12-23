@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.3-p3",
+ "rule-digest": "f3ffea0ff8f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#OoNameResolution.Resolve",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p3; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p3-legal; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb1498_self_referencing_returning",
+ "notes": "§2014:8.4.5.3 p3. Arms: an interface not in REPOSITORY refused COBOL0813; one declared in a containing element runs; the containing interface definition's own name needs no entry (pb1498: interface PB1498I has no REPOSITORY and returns OBJECT REFERENCE PB1498I)."
+}

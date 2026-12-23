@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.8.3-p1",
+ "rule-digest": "86ace91054ee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate",
+ "test-ref": "conformance:cases/13.7@2002-Report-section/2002-GR-13_7_3-p1; conformance:cases/13.7@2002-Report-section/2002-GR-13_7_5-p1; conformance:cases/13.7.5@2002-Report-subdivisions/2002-GR-13_7_5_2-p1",
+ "notes": "§2014:13.8.3 p1. Arms: the RD name (INITIATE and qualified counters); physical subdivisions (page limits give P= 2 L= 4); logical subdivisions (CONTROL gives CH and CF lines)."
+}

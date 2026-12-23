@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.5-p6",
+ "rule-digest": "5069ba08281b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Activate",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_5-p6; conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/g2rcr01_recursive_attribute",
+ "notes": "§2014:8.6.5 p6. Last-used on later activations (p6 prints 1 then 2); no activation while active without RECURSIVE (g2rcr01 N2 EXCEPTION)."
+}

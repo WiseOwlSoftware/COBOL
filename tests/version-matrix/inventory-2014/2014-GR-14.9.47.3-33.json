@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-33",
+ "rule-digest": "40378f8922bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
+ "test-ref": "conformance:cases/14.9.51-WRITE/l1c37_indexed_dup_prime_key; conformance:cases/14.9.51-WRITE/GR-14_9_51_4-36; conformance:cases/14.9.30-READ/pb344_use_mode_invalid_key_2014",
+ "notes": "§2014:14.9.47.3 GR33. A record whose prime key equals that of any record in the file is refused with 22 and the old record stays. A key written in the same open: l1c37_indexed_dup_prime_key and GR-14_9_51_4-36. A record that was in the file before OPEN I-O: pb344_use_mode_invalid_key_2014 (C1=22, C3=22), which a compiler checking only its own connector's keys would fail."
+}

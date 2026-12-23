@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.48.2-1",
+ "rule-digest": "db56e53e38e8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Date",
+ "test-ref": "conformance:cases/15.48@2014-LOCALE-DATE-function/2014-AR-15_48_2-1; conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/g2ldt02-argument-class-length; conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/g2ldt03-argument-numeric-national; conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/g2ldt04-argument-national-seven; conformance:cases/15.52.3-Argument-rules/pb64t4-locale-date-width; conformance:cases/15.52.3-Argument-rules/pb5615-locale-date-alphabetic-argument-refused",
+ "notes": "§2014:15.48.2 AR1. Arms: alphanumeric and national items, literals, group and edited items of 8 positions accepted, g2ldt02; numeric class refused, g2ldt03; alphabetic refused, pb5615; 7 positions refused, g2ldt04 (national), pb64t4-locale-date-width; 9 positions refused, the placed case."
+}

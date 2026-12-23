@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.1-p3",
+ "rule-digest": "25b61b958b0d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#CallBinder.BindCall; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CallProgram",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_1-p3; conformance:cases/14.2-Procedure-division-structure/l1c22_positional_formals_oo_func",
+ "notes": "§2014:14.6.1. Parameters passed to a program: 2002-GR-14_5_1-p3 (42 and the unchanged 12); to a function and a method: l1c22_positional_formals_oo_func."
+}

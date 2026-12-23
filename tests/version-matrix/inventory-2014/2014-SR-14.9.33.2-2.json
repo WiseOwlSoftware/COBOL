@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.33.2-2",
+ "rule-digest": "0e9236bbd25c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRewrite",
+ "test-ref": "conformance:cases/14.9.33@2014-REWRITE-statement/2014-SR-14_9_33_2-2; conformance:cases/14.9.35-REWRITE/rewrite-invalid-key-sequential-org; conformance:cases/14.9.35-REWRITE/rewrite-invalid-key-relative-sequential; conformance:cases/14.9.35-REWRITE/SR-14_9_35_3-2; conformance:cases/14.9.33@2014-REWRITE-statement/2014-SR-14_9_33_2-2-2",
+ "notes": "§2014:14.9.33.2 SR2. Neither INVALID KEY nor NOT INVALID KEY on a sequential file or a relative file with sequential access. Arms: NOT INVALID KEY alone, both organizations: the drafted cases; INVALID KEY: rewrite-invalid-key-sequential-org, rewrite-invalid-key-relative-sequential; accepted under random access: SR-14_9_35_3-2."
+}

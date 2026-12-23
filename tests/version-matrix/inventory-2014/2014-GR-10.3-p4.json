@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.3-p4",
+ "rule-digest": "6fbd0df97d1e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_2-p4; conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_2-p1",
+ "notes": "Divisions end at the next division, at an end marker and at the end of the group."
+}

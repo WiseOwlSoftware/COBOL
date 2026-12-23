@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.53.3-3",
+ "rule-digest": "b34362de1a17",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#LowerCase; src/WiseOwl.Cobol.Runtime/Globalization/CharacterClassification.cs#For; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue",
+ "test-ref": "conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification; conformance:cases/15.45@2002-LOWER-CASE-FUNCTION/g2lwr01-no-correspondence-unchanged; conformance:cases/8.8.4.4-Simple-class-condition/pb760_classification_national_group",
+ "notes": "§2014:15.53.3 RV3: classification locale in effect, no phrase: LO-I=00306 (alphanumeric) and TR-3=00306 (national) would be 00106 under the default mapping."
+}

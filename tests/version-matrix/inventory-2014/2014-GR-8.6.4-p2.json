@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.4-p2",
+ "rule-digest": "cba069e38d35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#PtrBinder.BindSetAddress",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_4-p2; conformance:cases/13.18.5-BASED/pb1216_ls_and_cancel_pointer_lifetime; conformance:cases/13.18.5@2014-BASED-clause/2014-GR-13_18_5_3-4",
+ "notes": "§2014:8.6.4 p2. Pointer re-pointed (p2: A stays AAAAA); data no longer exists at LOCAL-STORAGE end and CANCEL (pb1216 HANDLED EC-BOUND-PTR) and after FREE (2014-GR-13_18_5_3-4 HANDLED)."
+}

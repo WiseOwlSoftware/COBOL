@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.14-p2",
+ "rule-digest": "68d3bc765e95",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_14-p2-2; conformance:cases/14.9.27-OPEN/pb322_default_sharing_by_open_mode",
+ "notes": "§2014:9.1.14 p2. Arms: OPEN phrase overrides clause (PHRASE-ALL, PHRASE-NO); clause alone decides (CLAUSE-NO, CLAUSE-ALL); neither gives the implementor default (pb322 B-IN2=61, C-IO=61, L-IO=61 would change); the same rules however specified (PHRASE-SAME and the same 61 results)."
+}

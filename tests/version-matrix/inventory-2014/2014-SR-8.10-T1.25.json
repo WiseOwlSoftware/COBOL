@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.25",
+ "rule-digest": "a4b2c6f25bb8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_19; conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full",
+ "notes": "§2014:8.10. Reserving FULL everywhere would refuse T1_19; not recognizing it in the screen entry would lose a42-screen-full's 'COBOL1560: the FULL clause'. Arms: keyword in the screen description entry: a42-screen-full (screen handling is not claimed, docs/conformance, so the keyword is recognized and refused); user-defined word elsewhere: T1_19."
+}

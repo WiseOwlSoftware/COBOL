@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.52",
+ "rule-digest": "648dd9482a4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_52; conformance:cases/14.6.6-Locale-identification/pb64t1_ec_locale_missing",
+ "notes": "§2014:14.6.12.1.5 Table 14, fatal (§2014:14.6.12.1.2 GR2): the declarative completes normally and the run unit ends, so the line after the statement is not printed. Arms: name and raising (this case, pb64t1_ec_locale_missing); category (this case)."
+}

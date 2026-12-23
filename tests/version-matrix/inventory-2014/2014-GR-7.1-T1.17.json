@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.1-T1.17",
+ "rule-digest": "77ba3fe1e356",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.LeftDirectives; src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#TurnDirectiveProcessor.Process",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-T2_11-2; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2trn06_off_disables_following",
+ "notes": "§2014:7.1 table, TURN at the compilation stage. T2_11-2: TURN OFF in a false path is not acted on (output CHECKED); g2trn06: TURN acts by position in the compiled text."
+}

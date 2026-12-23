@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.47.3-4",
+ "rule-digest": "1074be35694a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Compare",
+ "test-ref": "conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/g2lc01-locale-compare",
+ "notes": "§2014:15.47.3 RV4. One arm: CULT-aB '<' and the differing US and DA results for aa/z would follow code points if cultural ordering were broken."
+}

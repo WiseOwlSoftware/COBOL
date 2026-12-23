@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.47.3-6",
+ "rule-digest": "3a16d5318450",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Compare",
+ "test-ref": "conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/g2lc01-locale-compare; conformance:cases/15.51-LOCALE-COMPARE-function/RV-15_51_4-6",
+ "notes": "§2014:15.47.3 RV6. One arm: LEN=1 would change for any other length."
+}

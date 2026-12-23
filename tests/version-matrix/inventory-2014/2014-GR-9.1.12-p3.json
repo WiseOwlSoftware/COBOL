@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12-p3",
+ "rule-digest": "a2b72c699b72",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IsFatalIoStatus; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitIoCheckEc",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-p3; conformance:cases/14.9.51-WRITE/pb1880_write_with_lock_under_permanent_error",
+ "notes": "§2014:9.1.12 p3. Arms: 4x fatal runs the USE procedure and NOT AT END is ignored (USE 47, no NOT AT END line); 3x fatal without an applicable USE continues to the end of the statement and NOT INVALID KEY is ignored (W0 34, no W0 NIK). Terminating instead is the implementor option, and which 9x are fatal is the implementor definition (2014-DOC-A.1-94)."
+}

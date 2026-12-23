@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.21",
+ "rule-digest": "0caffd4db37f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_21; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_16",
+ "notes": "§2014:14.6.12.1.5 Table 14. EC-FLOW. Arms: name accepted (2002-GR-14_5_12_1_5-T14_16); TURN and USE by this name cover a level-3 name (this case, CAUGHT EC-FLOW-RELEASE)."
+}

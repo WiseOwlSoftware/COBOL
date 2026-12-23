@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.3-p2",
+ "rule-digest": "ca3f953ce7c2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ProcedureTableBuilder.CollectNondeclaratives; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ProcedureTableBuilder.CollectDeclaratives",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14_2-p2",
+ "notes": "§2014:14.3. Only NONDECLARATIVE prints: it would also print DECLARATIVE, or start there, if a declarative section were taken as part of the nondeclarative portion."
+}

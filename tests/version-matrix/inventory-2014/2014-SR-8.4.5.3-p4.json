@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.3-p4",
+ "rule-digest": "245f4a5de410",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder.Build",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p4; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p4-legal",
+ "notes": "§2014:8.4.5.3 p4. Arm: two INTERFACE-ID of one name refused COBOL0820; distinct names run."
+}

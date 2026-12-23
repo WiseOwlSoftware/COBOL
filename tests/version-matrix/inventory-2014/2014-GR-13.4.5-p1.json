@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.4.5-p1",
+ "rule-digest": "73fbe0ce3fc8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionEntry",
+ "test-ref": "conformance:cases/13.3@2002-FILE-SECTION/2002-GR-13_3_5-p1; conformance:cases/13.18.43-RECORD/pb322_release_short_record_fixed_sd; conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-13",
+ "notes": "§2014:13.4.5 p1. Arms: record names (two names of one SD RELEASEd); record size (pb322: 10-byte records from the implied RECORD clause); merge file (MERGE over SD SM). The storage sentences leave placement to the SORT/MERGE implementation."
+}

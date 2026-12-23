@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-8",
+ "rule-digest": "6deed1a0d7f5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+ "test-ref": "conformance:cases/14.8.37@2002-START-STATEMENT/g2-start-relative-no-key; conformance:cases/14.9.41-START/GR-14_9_41_4-8",
+ "notes": "A default other than EQUAL TO the RELATIVE KEY would answer RK=2 (or 3) with a record instead of INVALID KEY 23. §2014:14.9.37.3 GR8."
+}
