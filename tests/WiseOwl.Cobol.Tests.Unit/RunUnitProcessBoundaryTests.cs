@@ -335,7 +335,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
     /// elements within the same run unit, or runtime elements in different run units." A COBOL-2014 program has two connectors of its own, one in
     /// a contained program and one in a separate program, all in the sharing with all other mode, and another process holds the file in that
     /// mode too: the five are open for I-O at one time and each of the program's reads the file's record. Each kind of path is one the
-    /// sharing mode arbitrates (§2014:9.1.14 p5; '61', §2014:9.1.12.8 GR1 b): the main program's request for exclusive access is refused while the
+    /// sharing mode arbitrates (§2014:9.1.14 p5; '61', §2014:9.1.12.8 GR1b): the main program's request for exclusive access is refused while the
     /// path named is the only other one, and is a normal open once that path has closed.</summary>
     [Fact]
     public void EveryPathOfAccessOfA2014Program_IsOpenBesideTheOthers_AndIsArbitrated()
