@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-B.2-p1",
+ "rule-digest": "1156c4eae148",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#Violation",
+ "test-ref": "unit:AnnexBCDriftTests.AnnexBList_EqualsTheSpec",
+ "editions": "2002,2014,2023",
+ "notes": "Notation of the B.3 lists (10646 code values); carried by the §2023:B.3 rows (unit AnnexBCDriftTests.AnnexBList_EqualsTheSpec)."
+}

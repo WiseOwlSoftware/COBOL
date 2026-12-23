@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1939_dyn_numeric_element_spaces
-*> rules: [GR-14.6.9.2-2, 2014-GR-8.5.1.6.3.5.1-2]
-*> accept: [2014]
+*> rules: [GR-14.6.9.2-2, GR-14.6.9.2-p3, GR-14.6.9.4-p1,
+*>    2014-GR-8.5.1.6.3.5.1-2]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

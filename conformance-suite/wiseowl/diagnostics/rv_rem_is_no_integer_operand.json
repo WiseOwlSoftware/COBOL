@@ -1,0 +1,1 @@
+{"refuse-at": ["2023"], "expect": "COBOL1627: FUNCTION MOD argument-1 is FUNCTION REM, a numeric function"}

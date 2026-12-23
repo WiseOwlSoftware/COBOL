@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: SR-13_18_57_3-2
-      *> rules: [SR-13.18.57.3-2]
+      *> rules: [SR-13.18.57.3-2, SR-8.5.3.2-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

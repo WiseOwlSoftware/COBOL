@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb66-float-edited-picture-symbols
 *> rules: [SR-13.18.40.3-15, SR-13.18.40.3-23, GR-13.18.40.4-13,
-*>    2014-SR-13.18.40.2-12]
+*>    SR-13.18.40.6-p7, 2014-SR-13.18.40.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

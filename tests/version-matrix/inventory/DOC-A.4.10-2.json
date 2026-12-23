@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.10-2",
+ "rule-digest": "c59d6264bdb4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.10; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#AllPrototypes",
+ "test-ref": "conformance:cases/11.6-INTERFACE-ID/SR-11_6_3-6; conformance:cases/11.6-INTERFACE-ID/SR-11_6_3-5; conformance:cases/11.6-INTERFACE-ID/pb1502-interface-inherits-conflicting-prototypes",
+ "editions": "2014,2023",
+ "notes": "Supported (section 5, A.4.10); the repetition is accepted, and its second interface counts: COBOL2762 for the prototype that conflicts with the first.",
+ "enumerates": "none"
+}

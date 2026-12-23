@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p11",
+ "rule-digest": "a9e4575a3594",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; docs/CONFORMANCE.md#DOC-A.1-32",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values_2023",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.1.2: SPACE, space fill and B are all ORD 33; MATCH at 2023; add 2023."
+}

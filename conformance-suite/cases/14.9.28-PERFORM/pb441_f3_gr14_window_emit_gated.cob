@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb441_f3_gr14_window_emit_gated
-*> rules: [GR-14.9.28.4-14]
+*> rules: [GR-14.9.28.4-14, GR-14.9.28.1-p1]
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free

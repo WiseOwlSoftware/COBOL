@@ -213,7 +213,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Drain the property references registered since <paramref name="mark"/> for a PER-EVALUATION
     /// window (<c>OperandEvaluationWindow.AttachPerEvaluation</c> — a PERFORM UNTIL / VARYING condition, a SEARCH WHEN, an
-    /// EVALUATE object, a non-first AND/OR operand, a VARYING BY / AFTER FROM operand) and return their GETs.
+    /// EVALUATE object, a non-first AND, OR or XOR operand, a VARYING BY / AFTER FROM operand) and return their GETs.
     /// ISO §2023:8.8.4.13 GR2: "Values are established for arithmetic expressions and functions if and when the
     /// conditions containing them are evaluated" — an object-property reference is an inline activation of its
     /// GET method, so it is fetched at EACH evaluation, and not at all when a short-circuit (§2023:8.8.4.13 GR1) never
@@ -312,9 +312,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // identifier-2: it "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2), so it is asked of
         // the ONE literal-alias resolution BEFORE the identifier-2 arm (`INVOKE C K` must not draw SR3's
         // COBOL0866 as though K were a data item).
-        var methodRef = inv.invokeMethodName().dataReference();
+        var identifier2 = inv.invokeMethodName().sendingIdentifier();
+        var methodRef = identifier2?.dataReference();
         var methodAlias = methodRef is null ? null : host.Expr.LiteralAliasOf(methodRef);
-        if (methodAlias is null && methodRef is { } mref)
+        if (methodAlias is null && identifier2 is not null)
         {
             // §2023:14.9.23.3 SR3: "If object-class-name-1 is specified, literal-1 shall be specified" — asked BEFORE the
             // receiver resolves as identifier-1, because a class-name is not a data item and resolving it as one
@@ -325,7 +326,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (computedReceiver is null && atom?.dataReference() is { } cref && ctx.Refs.Probe(cref) is null
                 && host.OoClasses?.Names.Lookup(cref, cref, OoNameWant.Class) is { Class: not null } or { IsFormal: true })
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE {WrittenSource.Of(cref)} {WrittenSource.Of(mref)}: when {ClassOperand} is specified, literal-1 "
+                    $"INVOKE {WrittenSource.Of(cref)} {WrittenSource.Of(identifier2)}: when {ClassOperand} is specified, literal-1 "
                     + $"shall be specified (ISO {InvokeSyntaxRule("SR3")}) — identifier-2 may be specified only when identifier-1 "
                     + "is a universal object reference (SR7)");
             // a reference that did not resolve is the resolver's diagnostic, never SR7's.
@@ -341,7 +342,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             // The resolver reported (or, for a deferred shape, PlaceOrReported reported) why it did not resolve —
             // a second "not resolvable to storage" error on top named no rule.
-            if (host.Expr.ResolveSending(mref).PlaceOrReported(ctx.Edition) is not { } msrc)
+            // identifier-2 may reference a temporary item: a function's or a method's result that holds the name.
+            var temporary = host.SendingId.Temporary(identifier2, "INVOKE");
+            if (temporary is BoundOperandError || temporary is null && methodRef is null) return BoundRejected.Reported(ctx.Edition);
+            string? computedName = null;
+            Place? msrc = null;
+            if (temporary is not null) (computedName, msrc) = host.SendingId.NameOf(temporary, "invokename");
+            else if ((msrc = host.Expr.ResolveSending(methodRef!).PlaceOrReported(ctx.Edition)) is null)
                 return BoundRejected.Reported(ctx.Edition);
             // §2023:14.9.23.3 SR8: "Identifier-2 shall reference an alphanumeric or national data item" — a CATEGORY
             // rule (§2023:8.5.2.1), asked of the ONE category screen: an alphanumeric group is "class and
@@ -350,13 +357,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // alphanumeric data item") are none of them; a reference-modified view takes §2023:8.4.3.3.4 GR6's category.
             // The run-time selector (CobolObject.NormalizeMethodName) takes the item's character value whichever of
             // the two classes it is.
-            if (!ItemCategory.IsAlphanumericOrNational(msrc, ctx.Edition.Edition))
+            if (computedName is null && (msrc is null || !ItemCategory.IsAlphanumericOrNational(msrc, ctx.Edition.Edition)))
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE: identifier-2 ('{WrittenSource.Of(mref)}') shall reference an alphanumeric or national data "
+                    $"INVOKE: identifier-2 ('{WrittenSource.Of(identifier2)}') shall reference an alphanumeric or national data "
                     + "item (ISO §2023:14.9.23.3 SR8)");
             }
-            return OoBindUniversalInvoke(site, urecv!, methodLiteral: null, methodSource: msrc);
+            return OoBindUniversalInvoke(site, urecv!, methodLiteral: computedName, methodSource: msrc);
         }
         string? methodName = methodAlias is { } alias ? OoMethodNameOf(alias) : OoMethodNameOf(inv.invokeMethodName().literal());
         if (methodName is null)
@@ -873,7 +880,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private BoundStatement NewWithoutBase(string where, OoClassSymbol cls, string rule) =>
         BoundRejected.Report(ctx.Edition, DiagnosticCatalog.NewWithoutBase,
             $"{where}: class '{cls.DisplayName}' does not inherit from the standard class BASE, so its factory interface "
-            + "has no method New — New belongs to BASE's factory interface, BaseFactoryInterface ({StandardClassesRule}), and a "
+            + $"has no method New — New belongs to BASE's factory interface, BaseFactoryInterface ({StandardClassesRule}), and a "
             + $"class has it only through INHERITS ({ctx.Edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")}); write `INHERITS FROM BASE` in its CLASS-ID paragraph "
             + $"(or in a superclass's) with `CLASS BASE` in that class's REPOSITORY paragraph ({rule})");
 
@@ -1061,7 +1068,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         foreach (var a in site.Args)
         {
             if (a.Address is { } addrCtx) _ = host.AddressId.BindAddressIdentifier(addrCtx, $"{site.Verb} USING");
-            else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null && !host.Intrinsic.IsKeywordOmittedFunction(dref))
+            else if (a.Ref is { } dref && host.Expr.LiteralAliasOf(dref) is null && !host.SendingId.NamesTemporary(dref))
                 _ = host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition);
         }
         if (site.ReturningRef is { } retRef) _ = host.Expr.ResolveReceiving(retRef);
@@ -1518,12 +1525,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // A function-identifier written without the word FUNCTION (§2023:8.4.3.2.3 SR2) parses as a data reference and is the function: a
         // sending operand (SR1) that takes the function arm below, BY CONTENT when no phrase is written (§2023:14.9.23.4 GR6a.2). Under a
         // written BY REFERENCE it stays identifier-3, which the receiving chokepoint refuses.
-        var keywordOmitted = dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref) ? dref : null;
-        if (keywordOmitted is not null)
-        {
-            dref = null;
-            impliedContent = !arg.ByValueWritten;
-        }
+        bool soleFunction = SoleOperand.FunctionCall(arithCtx) is not null;
+        if (dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref))
+            (dref, soleFunction, impliedContent) = (null, true, !arg.ByValueWritten);
         // ⛔ A CONSTANT-NAME IS LITERAL-2, NEVER AN IDENTIFIER. ISO §2023:13.10.3 SR2: "constant-name-1
         // may be used anywhere that a format specifies a literal of the class and category of constant-name-1", and
         // §2023:14.9.23.2's BY CONTENT branch specifies literal-2 — so a bare or BY CONTENT constant-name is literal-2,
@@ -1598,10 +1602,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // working-storage, local-storage, or linkage section", so §2023:14.9.23.3 SR9 is not met and GR6 a)2 assumes it.
         string? foldedAlnum = null;
         if (dref is null && inlinePlace is null && formal.Pic?.Category is not PicCategory.Numeric
-            && arithCtx is not null && ((Antlr4.Runtime.ParserRuleContext?)keywordOmitted ?? SoleOperand.FunctionCall(arithCtx)) is { } soleFn)
+            && soleFunction && arithCtx is { } soleFn && host.SendingId.Temporary(soleFn) is { } fnOperand)
         {
-            var fnOperand = soleFn is Core.FunctionCallContext written ? host.Intrinsic.IntrinsicOperand(written)
-                : IntrinsicBinder.OperandOf(host.Intrinsic.KeywordOmittedFunction(keywordOmitted!)!, functionValue: true);
             if (fnOperand is BoundOperandError) return null;                                        // reported there
             // A function the binder FOLDED to its value (FUNCTION LENGTH of a fixed-length item, …) has no
             // temporary to materialize — its value is a compile-time constant, so it crosses through the literal
@@ -1771,7 +1773,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // A SOLE function-identifier is a MOVE sender, not an arithmetic expression: whatever tree the
             // binder lowered it to, the description and the emitter's group arm must read it as the function value it is.
             // A counter register is a data item's value, sent the same way.
-            bool functionValue = registerValue is not null || (arithCtx is not null && (keywordOmitted is not null || SoleOperand.FunctionCall(arithCtx) is not null));
+            bool functionValue = registerValue is not null || (arithCtx is not null && soleFunction);
             var exprVerdict = ContentArgumentVerdict(oof, LiteralArg(registerValue ?? new BoundComputedOperand(expr) { FunctionValue = functionValue }));
             if (exprVerdict.Refusal is { } aErr)
             {
@@ -1968,7 +1970,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 _ = host.Expr.RefuseNonReceivable(ooForm, oo);
                 return BoundRejected.Reported(ctx.Edition);
             }
-            if (a.Ref is not { } dref)
+            if (a.Ref is not { } dref || host.SendingId.NamesTemporary(dref))
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
                     "INVOKE through a universal object reference: a literal or arithmetic-expression "

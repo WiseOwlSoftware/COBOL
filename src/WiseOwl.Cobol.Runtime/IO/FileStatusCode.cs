@@ -195,6 +195,17 @@ public static class FileStatusCode
     /// §2023:9.1.13.1 correspondence is EC-I-O-IMP.</para></summary>
     public const string CharacterWithoutByteImage = "91";
 
+    /// <summary>'9A' — the THIRD implementor-defined I-O status (§2023:9.1.13.11 GR1; docs/CONFORMANCE.md DOC-A.1-110): a
+    /// READ, WRITE, REWRITE, DELETE or START of an indexed file compared a key under a locale-based collating sequence that
+    /// does not order the key's characters (§2023:8.8.4.2.11), with checking for EC-LOCALE-INCOMPATIBLE enabled. The connector
+    /// records that name beside the status (<see cref="FileConnector.IoConditionName"/>); the statement is unsuccessful and the
+    /// file unchanged.
+    /// <para>Why not '30': a permanent error stays in effect for every later statement on the connector (Annex A.1 item
+    /// 105), although the next key may well be ordered. Why a letter: the digits '92' to '99' report conditions of the later
+    /// editions to a COBOL-85 program (<see cref="IoStatus1985.OwnValues"/>), '92' and '99' to a COBOL-2002 or COBOL-2014 one
+    /// too, and §2023:9.1.13.11 lets no status duplicate another's condition; it leaves the value of x to the implementor.</para></summary>
+    public const string KeyOutsideLocaleSequence = "9A";
+
     /// <summary>61 — OPEN failed: a sharing conflict, based on the sharing mode of a previously-opened file
     /// connector or this OPEN's SHARING phrase, prevents the open (§2023:9.1.13.9 GR1, sub-cases a–e).</summary>
     public const string FileSharingConflict = "61";

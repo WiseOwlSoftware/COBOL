@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.1-p4",
+ "rule-digest": "cfd30ada9341",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory",
+ "test-ref": "conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_3-1; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_5-1; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_10-1; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_12-1",
+ "editions": "2002,2014,2023",
+ "notes": "Introduces Table 2; the class of each category is in the rows GR-8.5.2.1-T2.1 to T2.9, and the categories are in the §2023:8.5.2 rows. (§2023:8.5.2.1 \"is related to its category, as shown in Table 2\")"
+}

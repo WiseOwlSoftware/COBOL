@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.4.6.1-p4",
+ "rule-digest": "28789ece574d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-SR-8_4_5-p5-2; conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "A class-name of one program is refused in a separately compiled program (COBOL1639), and the SPECIAL-NAMES case shows the permitted reference.",
+ "restricts": "yes",
+ "restricts-by": "may be referenced only",
+ "identified-as": "syntax-rule"
+}

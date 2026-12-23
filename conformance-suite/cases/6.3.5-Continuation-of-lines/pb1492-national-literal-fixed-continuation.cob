@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1492-national-literal-fixed-continuation
-      *> rules: [SR-6.3.5-1]
+      *> rules: [SR-6.3.5-1, SR-6.3.5-p5]
       *> source-format: fixed
       *> portable: unverified
       *>---

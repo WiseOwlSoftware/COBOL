@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.6.2.3.2-L2.7",
- "rule-digest": "72393d3779be",
+ "rule-digest": "0069a6ac8af2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#EmitCallMethod; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
  "test-ref": "conformance:cases/14.6.2.3.2-Initial-state/pb1133_recursive_container_dynamic_initial; conformance:cases/14.6.2.3-Initial-and-last-used-states-of/GR-14_6_2_3_2-L2_7",

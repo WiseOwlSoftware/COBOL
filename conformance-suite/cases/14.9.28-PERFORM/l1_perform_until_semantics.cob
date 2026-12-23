@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_perform_until_semantics
-      *> rules: [GR-14.9.28.4-10]
+      *> rules: [GR-14.9.28.4-10, GR-14.9.28.1-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

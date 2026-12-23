@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_returned_value_limit_boolean_repro
-      *> rules: [DOC-A.1-93]
+      *> rules: [DOC-A.1-93, RV-15.4-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

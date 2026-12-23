@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.2-p1",
+ "rule-digest": "d1ee3585b0ef",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs#StatusOperand",
+ "test-ref": "conformance:cases/14.9.42-STOP/pb7920-stop-status-function; conformance:cases/14.9.18-GOBACK/pb7920-goback-status-function; conformance:cases/14.9.23-INVOKE/pb7920-invoke-method-name-function; conformance-test:SendingIdentifierPositionTests.EveryPosition_JudgesAnIdentifierByWhatItReferences_InEveryFormat; conformance-test:StopGobackExitCodeTests.TerminationStatus_SetsProcessExitCode",
+ "editions": "2002,2014,2023",
+ "notes": "kb/Work PB7920. A function \"may be used anywhere a sending data item of that class and category may be specified\": every sending position takes sendingIdentifier, and its own syntax rule judges the function by the class and category of its result. The position-by-format table states each position's answer for an alphanumeric, integer, boolean, pointer and object function."
+}

@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: l1_read_lock_mode_governs
-      *> rules: [GR-12.4.5.9.4-4, GR-14.9.30.4-7, GR-14.9.30.4-11, GR-9.1.16-p1, GR-9.1.16-p2,
+      *> rules: [GR-12.4.5.9.4-4, GR-14.9.30.4-7, GR-14.9.30.4-11,
+      *>    GR-9.1.16-p1, GR-9.1.16-p2, DOC-A.4.7-2, DOC-A.4.7-3,
+      *>    DOC-A.4.7-4, SR-8.10-T1.7, SR-8.10-T3.2,
       *>    2014-GR-12.4.4.8.3-4]
       *> accept: {from: 2014}
       *> requires: [A.4.7]

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.1.4.4-p1",
+ "rule-digest": "feb3c96802c8",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
+ "test-ref": "conformance:cases/14.9.12-DIVIDE/l1-divide-arithmetic-standard-binary; conformance:cases/15.3-Arguments/pb5891-standard-binary-argument",
+ "editions": "2014,2023",
+ "notes": "§2023:8.8.1.4.4 names the operands of standard-binary exponentiation; the mode is not claimed (docs/conformance/2/2.md) and is refused COBOL0806 at 2023."
+}

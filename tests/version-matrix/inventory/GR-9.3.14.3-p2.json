@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.14.3-p2",
+ "rule-digest": "249366c95a61",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#BASE",
+ "test-ref": "conformance:cases/9.3.14.3-Life-cycle-for-instance-objects/reachable_object_is_not_destroyed",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.14.3: an object reachable only through another object survives 200000 further creations. When destruction happens is implementor-defined, so only the survival side is observable."
+}

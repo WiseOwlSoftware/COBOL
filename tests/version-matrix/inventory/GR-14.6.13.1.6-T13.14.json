@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.14",
+ "rule-digest": "5225fad9ea9a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.6.13.1.6-Exception-names/table13-fatal",
+ "editions": "2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-BOUND-TABLE-LIMIT Fatal: table13-fatal prints 'BOUND EC-BOUND-TABLE-LIMIT' and no 'NOT FATAL' line, so the condition is fatal."
+}

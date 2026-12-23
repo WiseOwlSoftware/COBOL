@@ -121,6 +121,23 @@ public abstract class CobolCollation
     /// and returns itself; a LOCALE sequence returns itself bound to the locale current NOW and to ONE collator.</summary>
     public virtual CobolCollation Snapshot() => this;
 
+    /// <summary>Settle now whatever this sequence settles at its first use: an OPEN asks it of each key's
+    /// <see cref="Snapshot"/>, so that a sequence whose locale is not available sets EC-LOCALE-MISSING in the statement that
+    /// establishes the key order (ISO §2023:8.2.1; §2023:12.4.5.7.4 GR1) and never in a later one. A table sequence has
+    /// nothing to settle.</summary>
+    internal virtual void Require() { }
+
+    /// <summary>The sequence an OPEN file's keys are kept in: <see cref="Snapshot"/>, whose comparisons set no exception
+    /// condition. A search of the file's trees meets stored keys the statement does not name, and which ones depends on the
+    /// shape of the trees, so the condition of ISO §2023:8.8.4.2.11 is asked of the statement's own key, once
+    /// (<see cref="RequireOrdered"/>), and never of a comparison inside the store.</summary>
+    internal virtual CobolCollation KeyOrderSnapshot() => Snapshot();
+
+    /// <summary>Set the condition this sequence sets for <paramref name="operand"/> when it does not order all of the
+    /// operand's characters (ISO §2023:8.8.4.2.11, EC-LOCALE-INCOMPATIBLE): the check a statement makes of its key before it
+    /// searches a file by it. A table sequence orders every character.</summary>
+    internal virtual void RequireOrdered(ReadOnlySpan<char> operand) { }
+
     /// <summary>Membership of <paramref name="read"/> in the THROUGH range [<paramref name="lo"/>, <paramref name="hi"/>]
     /// under this sequence (ISO §2023:14.7.8; a level-88 VALUE THRU or an EVALUATE WHEN range). When <paramref name="lo"/>
     /// collates AFTER <paramref name="hi"/> (rule 2) the nonfatal EC-RANGE-INVALID is set and the range is treated as

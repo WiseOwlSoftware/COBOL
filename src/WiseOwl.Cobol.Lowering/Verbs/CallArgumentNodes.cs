@@ -141,6 +141,9 @@ internal sealed partial class CallEmitter
         // USAGE NATIONAL elementary argument crosses as its STORAGE image, the one codec a MOVE to the group uses (StorageImage.GroupMoveSender).
         if (GroupFormal(a) is not null && StorageImage.CarrierDiffersFromStorage(p))
             return NewArg(a.Mode, Forwarded(probe, Cell(Text, GroupMoveSender(new BoundFieldOperand(p)))), profile, atoms);
+        // ⛔ …and an argument GR9/GR10's COMPUTE sends is a SENDING operand, so its content is checked where it is read (§2023:14.6.13.2 GR2, GR3).
+        if (ComputeSender(a, p) is { } sender)
+            return NewArg(a.Mode, Forwarded(probe, sender), profile, atoms);
         // BY CONTENT — "a record … allocated by the activating element" (GR9) — and BY VALUE with an identifier argument (a function's BY VALUE formal, §2023:8.4.3.2.4 GR5c):
         // both are value snapshots at activation initiation. ⛔ The snapshot READS the operand, so a forwarded formal's read is guarded (GR12), which also carries the
         // omission on (GR1c). ⛔ A GROUP WHOSE VALUES RIDE MANAGED SLOTS crosses BY CONTENT as its detached record (ContentRecord), which the formal of the same type is laid
@@ -157,6 +160,24 @@ internal sealed partial class CallEmitter
                 _ => Cell(p.Item.ElementTreeType(), CarrierRead(p)),
             };
         return NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
+    }
+
+    /// <summary>⛔ THE CARRIER OF A NUMERIC ITEM THAT §2023:14.2.3 GR9 OR GR10 SENDS IN "a COMPUTE statement without the ROUNDED phrase", READ AS THAT STATEMENT'S SENDING OPERAND
+    /// (§2023:14.6.13.2): the image of a fixed-point item, whose incompatible content is GR2's EC-DATA-INCOMPATIBLE, and the value of a standard floating-point one, whose NaN or
+    /// infinity is GR3's EC-DATA-NOT-FINITE. The formal is numeric where this site knows it (<see cref="NumericLandingPic"/>), and BY VALUE on every lane, because
+    /// §2023:14.9.4.3 SR22 admits no other argument of class numeric there. Null for every other argument: one that is not numeric, one that is moved or set, a native fixed-point
+    /// item (it holds no incompatible content), and a BY CONTENT argument whose formal this site does not know, which is read by <see cref="WithMoveSending"/>.</summary>
+    private EmitExpr? ComputeSender(BoundCallArg a, Place p)
+    {
+        if (p.DescribedItem is not { Pic: { IsClassNumeric: true } pic } item) return null;
+        if (a.Formal is { } formal ? NumericLandingPic(formal) is null : a.Mode is not CobolPassMode.Value) return null;
+        if (!pic.IsFloat)
+            return IsImageCarriedNumeric(p)
+                ? Cell(Text, B.Call(RuntimeRefs.CobolNum.SendingImage, null, Tree.Places.Read(p), Tree.Places.Profile(item)))
+                : null;
+        if (!SendingRef.Normal.FloatChecked(pic)) return null;
+        var value = NumericRenderer.FloatCarrier(Tree.Places, p, SendingRef.Normal);
+        return Cell(value.Type, value);
     }
 
     /// <summary>The <c>CobolArg</c> of an argument that is no data item (<see cref="ArgCarrier"/>): a literal, a figurative constant, an arithmetic expression, a function

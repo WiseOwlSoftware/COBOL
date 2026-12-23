@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.78.1-T1.3",
+ "rule-digest": "c115a81bfb33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/15.97-UPPER-CASE-function/functions_of_national_argument_are_national; conformance:cases/_unassigned/reverse_national_result_to_an; unit:IntrinsicResultTypeTableTests.EveryArgumentKind_GivesTheTypeOfTheFunctionsTable",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.78.1. REVERSE over a national item is national: the line REVERSE of functions_of_national_argument_are_national shows it, and a MOVE of the result to PIC X is refused.",
+ "facility": "function:REVERSE"
+}

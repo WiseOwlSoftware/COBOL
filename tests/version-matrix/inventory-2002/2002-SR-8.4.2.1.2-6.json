@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.4.2.1.2-6",
  "rule-digest": "ec5883b1837c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.BindSendIdentifier; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBinder.OoBindObjectView",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#SendingIdentifierBinder.Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBinder.OoBindObjectView",
  "test-ref": "conformance:cases/8.4.2.1@2002-Identifier/2002-SR-8_4_2_1_2-6; conformance:cases/8.4.2.1@2002-Identifier/pb5603-send-identifier-formats",
  "notes": "§2002:8.4.2.1.2 SR6 (checked): object-view-1 is identifier format 5. 2002-SR-8_4_2_1_2-6 passes at 2002 (SET REF-2 TO REF-1 AS UNIVERSAL; prints NULL VIEW). The read's defect (SEND CDOUT FROM OB AS RQ4SNDC :: \"GETX\" refused COBOL0001, q04-send-view.cob) is fixed on the pinned build: it compiles and runs at 2002 (exit 0). pb5603-send-identifier-formats exercises SEND FROM OU AS RQ5603C :: \"GETY\" WITH OB AS RQ5603I :: \"GETI\" (class and interface views as identifiers) and passes at 2002 with its .out. pb5603 is portable: unverified. Code-location corrected after the refuter found the named member did not implement the rule."
 }

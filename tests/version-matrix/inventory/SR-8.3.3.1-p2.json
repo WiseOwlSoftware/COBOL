@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.3.3.1-p2",
+ "rule-digest": "bb3b3bf00505",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#CobolLexer; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#LiteralScreen",
+ "test-ref": "conformance:cases/8.3.5-Separators/pb5160_apostrophe_quotation_symbol; conformance:cases/8.3.3.4-Boolean-literals/l1c02_boolean_literal_forms; conformance:cases/8.3.3.2-Alphanumeric-literals/pb895_zero_length_literal; conformance:cases/8.3.3.2-Alphanumeric-literals/r03_hexadecimal_national_and_boolean_literals; conformance:cases/8.3.3.5-National-literals/l1c19_national_literal_quotes_class_2023",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.3.1: \"If the opening and closing delimiters are contiguous, the length of the literal is zero\". Arms: both symbols in one source unit (pb5160), national (l1c19) and boolean (l1c02) literals with either symbol, zero-length alphanumeric (pb895), boolean (l1c02 Z1 to Z4) and national (r03 line 14=0000). retired-witness: conformance:cases/8.3.3.5-National-literals/l1c19_national_literal_quotes_class (its header names a rule whose band ends before 2023, so it does not run at 2023; the 2023 twin does)",
+ "restricts": "no",
+ "identified-as": "other"
+}

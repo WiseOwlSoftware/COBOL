@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.3-44",
+ "rule-digest": "598cdb44a7aa",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-44; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.AbnormalTermination",
+ "test-ref": "conformance-test:RunUnitTerminationTests.FatalEc_InEcFreeMain_RaisesAbnormalTerminationSurface",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 44. Claimed: exit code 1 with a stderr diagnostic at 2023.",
+ "enumerates": "none"
+}

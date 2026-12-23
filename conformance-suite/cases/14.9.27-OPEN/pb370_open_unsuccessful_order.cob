@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb370_open_unsuccessful_order
-      *> rules: [GR-14.9.27.4-25]
+      *> rules: [GR-14.9.27.4-25, GR-9.1.13.1-p4, GR-9.1.13.1-p7]
       *> accept: {from: 2023}
       *> requires: [A.4.12]
       *> source-format: fixed

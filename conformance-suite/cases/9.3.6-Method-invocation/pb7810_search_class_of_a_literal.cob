@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7810_search_class_of_a_literal
       *> rules: [2014-GR-9.3.6-L4.1, GR-9.3.6-L4.1,
-      *>    2014-GR-9.3.6-p8]
+      *>    2014-GR-9.3.6-p8, GR-9.3.6-p8]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

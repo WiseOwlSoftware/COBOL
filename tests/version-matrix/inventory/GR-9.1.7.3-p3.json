@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.7.3-p3",
+ "rule-digest": "285632608ff2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedConnector",
+ "test-ref": "conformance:cases/9.1-Files/files_relative_p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.1.7.3 p3 permits the stored size to differ from the described size and obliges nothing; what a program sees is carried by GR-9.1.7.3-p2 (\"Each of these areas is denominated by a relative record number\") and the 14.9.30 record delivery rules. (§2023:9.1.7.3 p2 \"Each of these areas is denominated by a relative record number\")"
+}

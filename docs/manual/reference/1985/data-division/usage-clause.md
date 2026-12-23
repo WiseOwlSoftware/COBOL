@@ -114,7 +114,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **23** (Annex A.3, processor-dependent): Claimed
+- **DOC-A.3-23** (Annex A.3, processor-dependent): USAGE PACKED-DECIMAL
 - **D-B3** (determination): the usage of a boolean literal is DISPLAY, so a MOVE of one to a group deposits its '0'/'1' characters
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
@@ -125,7 +125,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 - **usage-comp-4** (nonstandard extension): USAGE COMP-4 / COMPUTATIONAL-4, binary
-- **A.4.11** (Annex A.4, optional module): Claimed
+- **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-148** (Annex A.1, implementor-defined): RECORD clause — whether format 3 (RECORD CONTAINS integer-4 TO integer-5) produces fixed-length or variable-length records
 - **DOC-A.1-205** (Annex A.1, implementor-defined): USAGE BINARY clause — computer storage allocation, alignment and representation of data
 - **DOC-A.1-209** (Annex A.1, implementor-defined): USAGE DISPLAY — size and representation of characters

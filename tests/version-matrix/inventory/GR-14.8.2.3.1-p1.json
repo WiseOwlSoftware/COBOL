@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.8.2.3.1-p1",
+ "rule-digest": "4cdc464714ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#CheckArgument",
+ "test-ref": "conformance:cases/14.8.2.3-Elementary-items/GR-14_8_2_3_2-1; conformance:cases/14.8.2.3-Elementary-items/GR-14_8_2_3_3-1",
+ "editions": "2002,2014,2023",
+ "notes": "Lead-in: the elementary conformance rules depend on the passing mode; the obligations are the by-reference rows of 14.8.2.3.2 and the by-content and by-value rows of 14.8.2.3.3. (§2023:14.8.2.3.1)"
+}

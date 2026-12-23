@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.73.1-p1",
+ "rule-digest": "e451ead17f8e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Pi",
+ "test-ref": "conformance:cases/15.73.3-Returned-value-rules/l1_pi_format_native",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.73.1. Line PIAPPROX=WITHIN-1E-9 (and PIMOVE=3.14159) pins the approximation of pi.",
+ "facility": "function:PI"
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_exp_signed_float_literal
-*> rules: [FMT-15.34.2]
+*> rules: [FMT-15.34.2, RV-15.34.1-p1, RV-15.35.1-p1]
 *> accept: [2002, 2023]
 *> source-format: free
 *>---

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.1-p7",
+ "rule-digest": "d8ce518906a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CompilationVariableEvent.cs#CompilationVariableTimeline; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion",
+ "test-ref": "conformance:cases/7.3.11-DEFINE/pb1368_compilation_variable_timeline; conformance:cases/7.1-General/GR-7_1-p7-subst; conformance:cases/7.1-General/GR-7_1-p7-expansion",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:7.1 p7. Compilation-variable values are taken in directive order (pb1368 timeline), substituted into constant entries before REPLACE (p7-subst), and in the expansion arm (p7-expansion)."
+}

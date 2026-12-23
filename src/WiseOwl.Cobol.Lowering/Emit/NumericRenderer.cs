@@ -931,7 +931,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // computes there and the result lands ONCE at the receiver (TryStore(CobolDec), checked). The float lane
         // keeps precedence when a float operand or a float receiver is present (native float arithmetic is IEEE,
         // D16).
-        // MOD/REM keep exact integers exact through their own integer fast path.
+        // MOD and REM with such an operand form the remainder of the exact values (IntrinsicBody.ModWhole, RemWhole).
         // ⛔ EXCEPT A NESTED QUOTIENT, WHICH HAS ONE RULE ON EVERY NATIVE LANE (CONFORMANCE.md DOC-A.1-123): the quotient truncated at the working scale (Divide). An SDIDI-carried operand is
         // not only a function's or an approximation's: a product the compiler cannot bound within 77 digits (two intrinsic
         // values, an intrinsic beside a wide item) is formed there too (Multiply), and its quotient taken here at 34
@@ -1649,16 +1649,18 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         return K.HostInt32(AlignNode(x, 0));
     }
 
-    /// <summary>⛔ THE CONTINUE AFTER SUSPENSION CALL, ONE ARM PER CARRIER (the node twin of the former text). §2023:14.9.9.4 GR1: the sign test (GR1a/GR1b: a fractional (-1,0) still sets the EC)
-    /// and the m=0 truncation (the implicit COMPUTE without ROUNDED) are taken by <c>CobolTiming.ContinueAfter</c> from the value in ITS OWN DOMAIN, which then clamps to the maximum meaningful
+    /// <summary>⛔ THE CONTINUE AFTER SUSPENSION CALL, ONE ARM PER CARRIER (the node twin of the former text). §2023:14.9.9.4 GR1: the sign test (GR1a/GR1b: a value in (-0.001, 0) still sets the EC)
+    /// and the truncation to whole milliseconds (m = 3, the implicit COMPUTE without ROUNDED) are taken by <c>CobolTiming.ContinueAfter</c> from the value in ITS OWN DOMAIN, which then clamps to the maximum meaningful
     /// value through the carrier's SATURATING position reader. The emitter narrows nothing: a <c>(long)</c> cast wrapped 2^64 seconds to 0, the SDIDI low-digit landing turned 10^40 into 0,
     /// an <c>(Int128)</c> cast of a UInt128 at or above 2^127 went negative, and a binary64 image rounds 0.999... up to 1.0. A carrier this switch does not map throws, so the carrier drift
-    /// test (every <see cref="NumXCarrier"/> calls its own overload) fails the build of a fifth carrier before a user meets it.</summary>
+    /// test (every <see cref="NumXCarrier"/> calls its own overload) fails the build of a fifth carrier before a user meets it. An engine's approximation (<see cref="NumX.Approximate"/>) is its
+    /// shortest decimal here as it is where a COMPUTE stores it, so <c>FUNCTION EXP10 (-2)</c> is 10 milliseconds.</summary>
     public static EmitExpr ContinueAfterNode(NumX x, bool checkLessThanZero)
     {
         using var scope = Numeric();
         var b = K.B;
         var check = b.Constant(NumNodes.Bool, checkLessThanZero);
+        x = LiftApproximation(x);
         return x.Carrier switch
         {
             NumXCarrier.Binary64 => b.Call(RuntimeRefs.CobolTiming.ContinueAfter_Double_Boolean, null, x.Node, check),
@@ -1689,19 +1691,20 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             : throw new InvalidOperationException($"unsigned-wide operand survived the Widen funnel ({a.Carrier})");
     }
 
-    /// <summary>⛔ THE INTERVAL OF A RECEIVE'S WAIT, ONE ARM PER CARRIER, THE SIBLING OF <see cref="ContinueAfterNode"/> (DESIGN-message-control.md §0 Q5): <c>CobolTiming.Interval</c>
-    /// takes CONTINUE AFTER's sign and whole seconds (§2023:14.9.9.4 GR1) from the value in its own domain, the rule CONTINUE AFTER suspends by, so a RECEIVE waits exactly as long as the CONTINUE
+    /// <summary>⛔ THE INTERVAL OF A RECEIVE'S WAIT, ONE ARM PER CARRIER, THE SIBLING OF <see cref="ContinueAfterNode"/> (DESIGN-message-control.md §0 Q5): <c>CobolTiming.IntervalMilliseconds</c>
+    /// takes CONTINUE AFTER's sign and whole milliseconds (§2023:14.9.9.4 GR1) from the value in its own domain, the rule CONTINUE AFTER suspends by, so a RECEIVE waits exactly as long as the CONTINUE
     /// statement would. A carrier this switch does not map throws.</summary>
     public static EmitExpr IntervalNode(NumX x)
     {
         using var scope = Numeric();
         var b = K.B;
+        x = LiftApproximation(x);
         return x.Carrier switch
         {
-            NumXCarrier.Binary64 => b.Call(RuntimeRefs.CobolTiming.Interval_Double, null, x.Node),
-            NumXCarrier.Sdidi => b.Call(RuntimeRefs.CobolTiming.Interval_CobolDec, null, x.Node),
-            NumXCarrier.UnsignedWide => b.Call(RuntimeRefs.CobolTiming.Interval_UInt128_Int32, null, x.Node, K.I(x.Scale)),
-            NumXCarrier.Scaled => b.Call(RuntimeRefs.CobolTiming.Interval_Int128_Int32, null, K.W(x.Node), K.I(x.Scale)),
+            NumXCarrier.Binary64 => b.Call(RuntimeRefs.CobolTiming.IntervalMilliseconds_Double, null, x.Node),
+            NumXCarrier.Sdidi => b.Call(RuntimeRefs.CobolTiming.IntervalMilliseconds_CobolDec, null, x.Node),
+            NumXCarrier.UnsignedWide => b.Call(RuntimeRefs.CobolTiming.IntervalMilliseconds_UInt128_Int32, null, x.Node, K.I(x.Scale)),
+            NumXCarrier.Scaled => b.Call(RuntimeRefs.CobolTiming.IntervalMilliseconds_Int128_Int32, null, K.W(x.Node), K.I(x.Scale)),
             _ => throw new InvalidOperationException($"a RECEIVE's wait: no interval call for the carrier {x.Carrier}"),
         };
     }

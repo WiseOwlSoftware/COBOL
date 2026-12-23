@@ -214,7 +214,7 @@ public abstract class SequentialCommitControlHarness
     public static TheoryData<bool> Framings() => [false, true];
 }
 
-/// <summary>The rest of 2.2.2.12's rows: the last two fault sweeps (a COMMIT then more, a writer whose file a ROLLBACK removed) and
+/// <summary>The rest of 2.2.2.12's rows: the last two fault sweeps (a COMMIT then more, a file created again after the ROLLBACK that removed it) and
 /// the cases that are no sweep, which cost under a second each (the other sweeps are the two classes below).</summary>
 [Trait("Host", "ReFS")]
 public sealed class SequentialCommitControlTests : SequentialCommitControlHarness
@@ -232,13 +232,15 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         });
 
     [Fact]
-    public void A_writer_whose_file_a_rollback_removed_creates_it_again_at_its_next_write() =>
-        // 2.2.2.7: the writer's open mode is the program's; the state at the last COMMIT was "no file".
+    public void A_file_a_rollback_removed_is_closed_and_an_open_output_creates_it_again() =>
+        // 2.2.2.7: the state at the start of the run unit was "no file" and "not open" (§2023:14.9.36.4 GR3), so a WRITE is '48'.
         Sweep(null, null, "X2", line: false, program: u =>
         {
             Ok(u.Open(FileOpenMode.Output));
             Ok(u.Write("X1"));
             OkRollback(u);
+            Ok(u.Write("X2"), "48");
+            Ok(u.Open(FileOpenMode.Output));
             Ok(u.Write("X2"));
             OkCommit(u);
         });
@@ -278,10 +280,11 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     }
 
     /// <summary>The same under SHARING WITH ALL OTHER: the Table 19 column the
-    /// OPEN published — on Windows a handle on the file of its own — leaves the file with it at the ROLLBACK's removal and is
-    /// published again when the WRITE creates the file, so another run unit's NO OTHER OPEN is refused ('61') again.</summary>
+    /// OPEN published — on Windows a handle on the file of its own — is released with the file lock at the ROLLBACK (§2023:9.1.15), so it
+    /// does not refuse the removal, and the OPEN that creates the file again publishes its own: another run unit's NO OTHER OPEN is
+    /// refused ('61').</summary>
     [Fact]
-    public void A_writer_under_all_other_whose_file_a_rollback_removed_creates_it_again_at_its_next_write()
+    public void A_file_under_all_other_a_rollback_removed_is_closed_and_an_open_output_creates_it_again()
     {
         string dir = ScratchDirectory.Create("scc-");
         string f = Path.Combine(dir, "f.dat");
@@ -292,6 +295,8 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Ok(a.Write("X1"));
             OkRollback(a);
             Assert.False(File.Exists(f));   // §2023:14.9.36.4 GR3: the state at the start of the run unit had no file
+            Assert.Equal("48", a.Write("X2"));
+            Ok(a.Open(FileOpenMode.Output));
             Ok(a.Write("X2"));
             var b = new Unit(f, covered: false, sharing: FileSharing.NoOther);
             Assert.Equal("61", b.Open(FileOpenMode.Input));
@@ -303,17 +308,16 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ A FILE ANOTHER RUN UNIT MAKES AT THE PATH AFTER A ROLLBACK REMOVED THIS CONNECTOR'S IS NOT THIS WRITE'S TO USE
-    /// (the keyed twin is <c>KeyedConnector.CreateTheFileAgain</c>). The ROLLBACK released the file lock of a file not
-    /// open at the last COMMIT (§2023:9.1.15) and reversed only this run unit's own changes (§2023:14.9.36.4 GR3), so what another run unit
-    /// then creates there is protected from this one (§2023:9.1.17): the WRITE that would create the file again answers '30' (§2023:9.1.13.6
-    /// item 1), never appends to the other's file, and the later ROLLBACK or COMMIT leaves that file as its creator wrote it.</summary>
+    /// <summary>⛔ A FILE ANOTHER RUN UNIT MAKES AT THE PATH AFTER A ROLLBACK REMOVED THIS CONNECTOR'S IS THAT RUN UNIT'S.
+    /// The ROLLBACK closed the file, which was not open at the last COMMIT, released its file lock (§2023:9.1.15) and reversed only this
+    /// run unit's own changes (§2023:14.9.36.4 GR3): a WRITE is '48' (§2023:9.1.13.7 GR8), never an append to the other's file, and the later
+    /// ROLLBACK or COMMIT leaves that file as its creator wrote it.</summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
     [InlineData(true, false)]
     [InlineData(true, true)]
-    public void A_write_creating_the_file_again_meets_a_file_another_run_unit_made_meanwhile_30(bool line, bool commit)
+    public void A_file_another_run_unit_makes_after_a_rollback_removed_this_ones_is_untouched(bool line, bool commit)
     {
         string dir = ScratchDirectory.Create("scc-");
         string f = Path.Combine(dir, "f.dat");
@@ -328,7 +332,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Ok(b.Open(FileOpenMode.Output));
             Ok(b.Write("B1"));
             Ok(b.Close());
-            Assert.Equal("30", a.Write("A2"));   // §2023:9.1.13.6 GR1: the file is another run unit's now
+            Assert.Equal("48", a.Write("A2"));
             if (commit) Assert.True(a.Commit()); else Assert.True(a.Rollback());
             a.Reg.CloseAll();
             Assert.Equal(Show(Bytes("B1", line)), Show(State(f)));
@@ -339,11 +343,11 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>The same window with the other run unit's file still OPEN: the refused WRITE withdraws the journal it began
-    /// (2.2.2.14: an unsuccessful creation that did not affect the file leaves no transaction), so no <c>txn-</c> litter stands and
-    /// a later run unit's OPEN EXTEND settles nothing of it and finds the other run unit's file.</summary>
+    /// <summary>The same with the other run unit's file still OPEN: this one's OPEN is refused ('61', §2023:9.1.13.9 GR1) and withdraws
+    /// the journal it began (2.2.2.14: an unsuccessful OPEN that did not affect the file leaves no transaction), so no <c>txn-</c> litter
+    /// stands and a later run unit's OPEN EXTEND settles nothing of it and finds the other run unit's file.</summary>
     [Fact]
-    public void A_write_creating_the_file_again_meets_a_file_another_run_unit_holds_open_30_and_leaves_no_journal()
+    public void An_open_of_a_file_another_run_unit_made_after_the_rollback_and_holds_is_61_and_leaves_no_journal()
     {
         string dir = ScratchDirectory.Create("scc-");
         string f = Path.Combine(dir, "f.dat");
@@ -356,7 +360,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             var b = new Unit(f, covered: false);
             Ok(b.Open(FileOpenMode.Output));
             Ok(b.Write("B1"));
-            Assert.Equal("30", a.Write("A2"));
+            Assert.Equal("61", a.Open(FileOpenMode.Extend));
             AssertNoLitter(f);
             Ok(b.Close());
             var c = new Unit(f, covered: false);
@@ -372,50 +376,20 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     }
 
     /// <summary>A medium that makes <paramref name="f"/> with <paramref name="content"/> once, just before the first
-    /// <paramref name="operation"/> (a <c>kind name</c> log entry) after <paramref name="armed"/> answers true: another run unit's
+    /// <paramref name="operation"/> (a <c>kind name</c> log entry): another run unit's
     /// OPEN OUTPUT (which takes no entry mutex) landing between this run unit's presence probe and the handle that creates the file.</summary>
-    private static FaultHostMedium MakingTheFile(string f, string content, string operation, Func<bool>? armed = null)
+    private static FaultHostMedium MakingTheFile(string f, string content, string operation)
     {
         bool made = false;
         return new()
         {
             BeforeOperation = op =>
             {
-                if (made || op != operation || armed?.Invoke() == false) return;
+                if (made || op != operation) return;
                 made = true;
                 File.WriteAllText(f, content, Encoding.Latin1);
             },
         };
-    }
-
-    /// <summary>⛔ THE SEQUENTIAL WRITE'S CREATING HANDLE REFUSES A FILE ANOTHER RUN UNIT MADE AFTER THE PRESENCE PROBE:
-    /// the probe under the entry mutex found no file, and the other run unit's OPEN OUTPUT
-    /// (which takes none) made one before this WRITE's handle opened. The handle is opened <see cref="FileMode.CreateNew"/>, so the
-    /// WRITE answers '30' (§2023:9.1.13.6 GR1), the other run unit's file is as it wrote it (§2023:9.1.17), and the journal the WRITE began
-    /// is withdrawn (2.2.2.14), with no <c>txn-</c> file left.</summary>
-    [Fact]
-    public void A_write_creating_the_file_again_meets_a_file_made_between_the_probe_and_the_handle_30()
-    {
-        string dir = ScratchDirectory.Create("scc-");
-        string f = Path.Combine(dir, "f.dat");
-        try
-        {
-            bool armed = false;
-            var a = new Unit(f, covered: true, MakingTheFile(f, "B1", "open f.dat", () => armed));
-            Ok(a.Open(FileOpenMode.Output));
-            Ok(a.Write("A1"));
-            OkRollback(a);
-            Assert.False(File.Exists(f));
-            armed = true;
-            Assert.Equal("30", a.Write("A2"));
-            Assert.Equal("B1", File.ReadAllText(f, Encoding.Latin1));
-            AssertNoLitter(f);
-            Assert.True(a.Rollback());
-            a.Reg.CloseAll();
-            Assert.Equal("B1", File.ReadAllText(f, Encoding.Latin1));
-            AssertNoLitter(f);
-        }
-        finally { ScratchDirectory.Remove(dir); }
     }
 
     /// <summary>⛔ AN OPEN THAT CREATES THE FILE TAKES A HANDLE THAT REFUSES A FILE MADE SINCE ITS PRESENCE PROBE, AND IS MADE AGAIN OVER
@@ -452,8 +426,9 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             {
                 Ok(a.Write("A1"));
             }
-            if (covered) { if (commit) OkCommit(a); else OkRollback(a); }
-            Ok(a.Close());
+            if (covered && commit) OkCommit(a);
+            if (covered && !commit) OkRollback(a);   // and closes it: the file was opened since the start of the run unit
+            else Ok(a.Close());
             a.Reg.CloseAll();
             string expected = mode is FileOpenMode.IO || covered && !commit ? "B1" : "B1A1";
             Assert.Equal(expected, File.ReadAllText(f, Encoding.Latin1));
@@ -562,6 +537,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             File.WriteAllText(f, "C1C2C3", Encoding.Latin1);
             var u = new Unit(f, covered: true);
             Ok(u.Open(FileOpenMode.IO));
+            OkCommit(u);                       // open at the COMMIT, so the ROLLBACK leaves it open
             Ok(u.Read(out string first));
             Assert.Equal("C1", first);
             Ok(u.Rewrite("Y1"));
@@ -719,6 +695,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Assert.Equal("51", b.Read(out _)); // still held: the refused READ moved nothing (§2023:14.9.30.4 GR10)
             OkRollback(a);
             Assert.Equal("10", b.Read(out _)); // the ROLLBACK removed it: at end (§2023:14.9.30.4 GR21e)
+            Ok(a.Open(FileOpenMode.Extend));   // the ROLLBACK closed it: it was not open at the start of the run unit
             Ok(a.Write("X5"));
             OkCommit(a);
             Ok(b.Close());                     // after the at end condition a READ is '46' (§2023:9.1.13.7 GR6): read it afresh
@@ -1427,8 +1404,7 @@ public sealed class SequentialCommitControlSweepBTests : SequentialCommitControl
         {
             Ok(u.Open(FileOpenMode.Output));
             Ok(u.Write("X1"));
-            OkRollback(u);
-            Ok(u.Close());
+            OkRollback(u);   // and closes it (§2023:9.1.15)
             Ok(u.Open(FileOpenMode.Input), "35");
         });
 
@@ -1439,8 +1415,7 @@ public sealed class SequentialCommitControlSweepBTests : SequentialCommitControl
         {
             Ok(u.Open(FileOpenMode.Extend), "05");
             Ok(u.Write("X1"));
-            OkRollback(u);
-            Ok(u.Close());
+            OkRollback(u);   // and closes it (§2023:9.1.15)
             Ok(u.Open(FileOpenMode.Input), "05");
         });
 

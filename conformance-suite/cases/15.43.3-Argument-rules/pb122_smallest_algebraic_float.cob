@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb122_smallest_algebraic_float
 *> rules: [AR-15.43.3-2, AR-15.83.3-4, RV-15.83.4-1, RV-15.83.4-2,
-*>    DOC-A.1-180]
+*>    DOC-A.1-180, RV-15.6-T21.77]
 *> accept: {from: 2023}
 *> requires: [A.3-3]
 *> source-format: free

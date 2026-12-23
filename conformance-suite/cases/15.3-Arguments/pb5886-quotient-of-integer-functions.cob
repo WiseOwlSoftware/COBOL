@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5886-quotient-of-integer-functions
-      *> rules: [AR-15.3-6]
+      *> rules: [AR-15.3-6, RV-15.6-T21.38]
       *> accept: {from: 2002}
       *> requires: [A.4.12]
       *> source-format: fixed

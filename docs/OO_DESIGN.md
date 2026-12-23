@@ -398,7 +398,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    SR2 import; null when the two are the same description; and `InterfaceDifference`, which the override, IMPLEMENTS and interface
    checks ask: that identity, but for two variable-length groups the last sentence of §2023:9.3.8.2.3, that they are compatible and every variable-length
    data item corresponds to one, `GroupCompatibility.UnpairedTable`. The sentence asks no length, so two such groups whose last fixed run differs in
-   length conform, and a dynamic-capacity table opposite a fixed or OCCURS DEPENDING table, or beyond the other group's end, does not), and the identities and statement validities more than one of
+   length conform, and a dynamic-capacity table opposite a fixed or OCCURS DEPENDING table (whatever its elements hold), or beyond the other group's end, does not), and the identities and statement validities more than one of
    them reads (`MoveViolation`, `MaySet`, the clause and object-reference identities, the §2023:8.5.1.12 walk) are the
    internal `ActivationClauses`, one copy each. `ParameterConformance.CheckArgument`
    is the ONE bind-time entry: CALL Format 2, a function reference and INVOKE build the argument's description
@@ -618,7 +618,7 @@ positions are the property's value), the SET after, and a missing GET is not ref
 store through a window once for every whole-receiver arm). The GET's PLACEMENT follows the reference's evaluation
 window exactly as a function activation's does (§2023:8.8.4.13 GR2): a reference evaluated once per
 statement is a statement-level pre-op, but one written in a per-evaluation window — a PERFORM UNTIL / VARYING
-condition, a SEARCH WHEN, an EVALUATE object, a non-first AND/OR operand, a VARYING BY / AFTER FROM operand — is
+condition, a SEARCH WHEN, an EVALUATE object, a non-first AND, OR or XOR operand, a VARYING BY / AFTER FROM operand — is
 drained by that window (`OperandEvaluationWindow.Mark` marks BOTH pending lists; `OoBinder.OoDrainPropertyGets`) and fetched at
 each evaluation, and not at all when a short-circuit never reaches it. Every such reference is sending, so the
 window never needs the GR2 SET. A RECEIVING reference identifies ONE object (§2023:14.6.4 "Item identification is the process of identifying
@@ -972,13 +972,17 @@ in a DECLARATION slot (data-, condition-, paragraph-, section-, method-, file-, 
 would be renamed silently, so it is COBOL2239; one written in a data REFERENCE fails downstream as an
 undefined name once substituted.
 
-**Determinations.** (1) IDENTITY is the expansion NAME (§2023:9.3.12 / §2023:9.3.13 "same externalized name … same actual
-parameters … are the same class instance"): specifiers repeating one (name, definition, actuals) triple in any
-number of source elements create ONE class; a name reused with a different definition or different actuals is
-COBOL2240. (2) The skeleton's `AS literal-1` externalizes the SKELETON and is not carried into an expansion —
+**Determinations.** (1) IDENTITY is the expansion's EXTERNALIZED name (§2023:9.3.12 / §2023:9.3.13 "same externalized name … same
+actual parameters … are the same class instance"): the literal of its specifier's AS phrase, else the word the specifier
+declares (§2023:12.3.8.4 GR2). The word belongs to one REPOSITORY paragraph (§2023:8.4.6.4): two paragraphs may give one word to two
+expansions, and two words, of one paragraph or of two, may name one. Specifiers repeating one (externalized name, definition,
+actuals) triple in any number of source elements create ONE class, the definition and the actuals compared by their externalized
+names as well; an externalized name reused with a different definition or different actuals is COBOL2240. The class table holds an
+expansion under its word when that is its externalized name, else under a key of the externalized name (`ExpansionNames.GroupNameOf`),
+and its emitted type is named by the externalized name, so two groups that give it different words name one type. (2) The skeleton's `AS literal-1` externalizes the SKELETON and is not carried into an expansion —
 §2023:9.3.12 forbids two expansions with different actuals to share an externalized name, so carrying it would make
 every program with two expansions non-conforming by construction; an expansion's externalized name is its
-specifier's object-class-name-1 (GR5: "a class object-class-name-1 is created"). (3) Only the header and end
+specifier's own (determination 1). (3) Only the header and end
 marker are renamed: a METHOD-ID spelled like its class is legal (method-names and class-names are different
 categories of user-defined word), so the definition's own name is not a
 formal and is not substituted in the body; a body reference to it names the skeleton, which §2023:12.3.8.4 GR1 confines
@@ -1206,9 +1210,9 @@ THE OO IDENTIFIERS IN THE EXPRESSION TIER (§2023:8.4.3.1.3 SR1; live; golden
   (`IntrinsicArgumentRules.IsDigitDecodable`).
   The object of an object-property identifier (`BAL OF SELF`, `BAL OF [K OF] SUPER`, `BAL OF U AS C`) is Format 7's
   identifier-3 — see the PROPERTY paragraph above (`ObjectPropertyResolver.ResolveObjectProperty`).
-  NOT YET: the statement operand rules that list `functionCall` / `inlineMethodInvocation` outside the expression tier
-  (MOVE's sender, …), where an object operand is illegal anyway and is refused by a parse error rather than by its own
-  rule (MOVE §2023:14.9.25.3 SR1).
+  OUTSIDE the expression tier a sending identifier is the grammar's `sendingIdentifier`, which has the same formats, bound by
+  `SendingIdentifierBinder` (DESIGN-frontend-grammar.md §3.15). An object operand there is refused by its statement's own rule
+  (MOVE §2023:14.9.25.3 SR1), never as a parse error.
 
 DYNAMIC/UNIVERSAL dispatch (live; goldens oo_universal / _name / _inherit / _relation):
   INVOKE U MNAME USING X RETURNING R →

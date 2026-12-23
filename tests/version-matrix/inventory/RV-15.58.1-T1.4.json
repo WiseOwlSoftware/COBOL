@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.58.1-T1.4",
+ "rule-digest": "16962f8bd332",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NumericFunctionResult",
+ "test-ref": "conformance:cases/15.58-LOWEST-ALGEBRAIC-function/rv_lowest_algebraic_scaled_no_integer",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.58.1: the function in an integer operand position is refused COBOL1627 (§2023:8.4.3.2.3 SR11).",
+ "facility": "function:LOWEST-ALGEBRAIC"
+}

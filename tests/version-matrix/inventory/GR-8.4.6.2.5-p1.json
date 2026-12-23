@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.6.2.5-p1",
+ "rule-digest": "a2e03311521b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#InheritReport",
+ "test-ref": "conformance:cases/13.14-Report-description/l1c27_global_report_counters; conformance:wiseowl/cases/8.4.6.2-Local-and-global-names/GR-8_4_6_2_5-p1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.6.2.5 p1. A contained program reads PAGE-COUNTER and LINE-COUNTER of a GLOBAL report. Local arm: draft. add 2023 to l1c27_global_report_counters (run at 2023: passes)."
+}

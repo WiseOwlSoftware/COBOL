@@ -373,6 +373,13 @@ public sealed class EmitTreeCheckerTests
             var held = b.NewLocal("held", Int);
             return b.Block(b.DisplayClass(env, [held], false, b.Block(Use(b, b.Load(b.Captured(env, b.NewLocal("other", Int)))))));
         }), "does not hold variable 'other'");
+        // A local another builder made has the held variable's id by chance: it is not that variable.
+        AssertFinding(Wrap(b =>
+        {
+            int env = b.NewEnvironment();
+            var held = b.NewLocal("held", Int);
+            return b.Block(b.DisplayClass(env, [held], false, b.Block(Use(b, b.Load(b.Captured(env, new Local(held.Id, "stray", Int)))))));
+        }), "does not hold variable 'stray'");
         // The environment ends with its scope.
         AssertFinding(Wrap(b =>
         {

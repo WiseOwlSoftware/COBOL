@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3227_contained_own_name_shares_storage
-      *> rules: [GR-14.9.4.4-9, GR-14.2.3-8]
+      *> rules: [GR-14.9.4.4-9, GR-14.2.3-8, SR-8.4.6.8-p1]
       *> accept: {from: 2023}
       *> requires: [A.3-15]
       *> source-format: fixed

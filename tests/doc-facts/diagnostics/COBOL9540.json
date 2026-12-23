@@ -1,0 +1,14 @@
+{
+  "code": "COBOL9540",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "continue-after-interval-precision",
+      "severity": "warning",
+      "title": "The interval of CONTINUE AFTER is a numeric literal with a nonzero digit after the third decimal place. The precision of the interval is a processor-dependent element (§2023:4.2.6; Annex A.3 item 8), and WiseOwl COBOL provides milliseconds: the digits after the third are truncated, as §2023:14.9.9.4 GR1 stores the interval. See the conformance statement, DOC-A.3-8.",
+      "rule": "ISO §2023:4.2.6 ¶3 / Annex A.3 item 8 / §2023:14.9.9.4 GR1",
+      "no1985Rule": "The AFTER phrase of CONTINUE is not in ANSI X3.23-1985, whose CONTINUE statement is the word alone, so the 1985 text has no rule of it.",
+      "suppressKey": "recognized-not-implemented"
+    }
+  ]
+}

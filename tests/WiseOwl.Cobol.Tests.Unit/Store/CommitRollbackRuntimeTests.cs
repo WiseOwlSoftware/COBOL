@@ -168,16 +168,17 @@ public abstract class CommitRollbackRuntimeHarness
 public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
 {
     /// <summary>§2023:14.9.36.4 GR3, the run unit's own changes: a WRITE, a REWRITE and a DELETE under commit control, then
-    /// ROLLBACK — one statement — leaves the file as at the start of the run unit, and nothing of the transaction behind.</summary>
+    /// ROLLBACK — one statement — leaves the file as at the last COMMIT, and nothing of the transaction behind.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void Rollback_restores_the_run_units_changes_to_the_start_of_the_run_unit(FileOrg org)
+    public void Rollback_restores_the_run_units_changes_to_the_last_commit(FileOrg org)
     {
         string host = Tmp($"pb3337-rollback-{org}");
         try
         {
             Seed(host, org);
             var a = Open(host, org, commit: true);
+            Assert.Null(a.Transactions.Commit());   // open at the COMMIT, so the ROLLBACK leaves it open
             Assert.Equal("00", Write(a, org, 7, "A007"));
             AssertHoldingsAreTheUndoKeys(a);
             Assert.Equal("00", Rewrite(a, org, 2, "B002"));
@@ -297,6 +298,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         {
             Seed(host, FileOrg.Indexed);
             var a = Open(host, FileOrg.Indexed, commit: true);
+            Assert.Null(a.Transactions.Commit());   // open at the COMMIT, so the ROLLBACK leaves it open
             var b = Open(host, FileOrg.Indexed, commit: false);
             Assert.Equal("00", Rewrite(a, FileOrg.Indexed, 1, "X001"));
             Assert.Equal("00", Rewrite(a, FileOrg.Indexed, 1, "Y001"));
@@ -1709,23 +1711,23 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
 
     /// <summary>⛔ A KEYED FILE CREATED SINCE THE LAST COMMIT IS ABSENT AGAIN AFTER THE ROLLBACK (§2023:14.9.36.4 GR3, the state at the start
     /// of the run unit had no file; §2023:14.9.27.4 GR17, GR18; 2.2.2.14) — whether the connector is CLOSEd at the ROLLBACK or still OPEN
-    /// on it: the open connector stays in its open mode on no file, so a READ finds no record ('23'), its
-    /// next WRITE creates the file again (the next ROLLBACK removes it again, a COMMIT keeps it with that record), and a run unit
-    /// that writes nothing more and ends normally (§2023:9.1.18.5's COMMIT, then the implicit CLOSE) leaves no file — never the empty
-    /// file the rolled-back creation made.</summary>
+    /// on it: the ROLLBACK closes the open one, which was not open at the start of the run unit (§2023:9.1.15), so a WRITE is '48' and a READ
+    /// '47' (§2023:9.1.13.7 GR7, GR8), its next OPEN creates the file again (the next ROLLBACK removes it again, a COMMIT keeps it
+    /// with that record), and a run unit that ends normally with nothing more leaves no file — never the empty file the rolled-back
+    /// creation made.</summary>
     [Theory]
     [InlineData(FileOrg.Relative, FileOpenMode.Output, "closed")]
     [InlineData(FileOrg.Indexed, FileOpenMode.Output, "closed")]
-    [InlineData(FileOrg.Relative, FileOpenMode.Output, "write-then-rollback")]
-    [InlineData(FileOrg.Indexed, FileOpenMode.Output, "write-then-rollback")]
-    [InlineData(FileOrg.Relative, FileOpenMode.Output, "write-then-commit")]
-    [InlineData(FileOrg.Indexed, FileOpenMode.Output, "write-then-commit")]
-    [InlineData(FileOrg.Relative, FileOpenMode.IO, "read-then-end")]
-    [InlineData(FileOrg.Indexed, FileOpenMode.IO, "read-then-end")]
-    [InlineData(FileOrg.Relative, FileOpenMode.IO, "write-then-commit")]
-    [InlineData(FileOrg.Indexed, FileOpenMode.IO, "write-then-commit")]
-    [InlineData(FileOrg.Relative, FileOpenMode.Output, "write-then-commit", FileSharing.AllOther)]   // the column suspended and resumed
-    [InlineData(FileOrg.Indexed, FileOpenMode.IO, "write-then-rollback", FileSharing.AllOther)]
+    [InlineData(FileOrg.Relative, FileOpenMode.Output, "open-then-rollback")]
+    [InlineData(FileOrg.Indexed, FileOpenMode.Output, "open-then-rollback")]
+    [InlineData(FileOrg.Relative, FileOpenMode.Output, "open-then-commit")]
+    [InlineData(FileOrg.Indexed, FileOpenMode.Output, "open-then-commit")]
+    [InlineData(FileOrg.Relative, FileOpenMode.IO, "end")]
+    [InlineData(FileOrg.Indexed, FileOpenMode.IO, "end")]
+    [InlineData(FileOrg.Relative, FileOpenMode.IO, "open-then-commit")]
+    [InlineData(FileOrg.Indexed, FileOpenMode.IO, "open-then-commit")]
+    [InlineData(FileOrg.Relative, FileOpenMode.Output, "open-then-commit", FileSharing.AllOther)]   // the column goes with the file lock
+    [InlineData(FileOrg.Indexed, FileOpenMode.IO, "open-then-rollback", FileSharing.AllOther)]
     public void A_keyed_file_created_since_the_last_commit_is_removed_by_the_rollback(FileOrg org, FileOpenMode mode, string then,
         FileSharing sharing = FileSharing.NoOther)
     {
@@ -1741,24 +1743,30 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             Assert.Null(a.Transactions.Rollback());
             Assert.False(File.Exists(host));   // GR3: the state at the start of the run unit had no file
             AssertNoJournalLeft(host);
+            Assert.Equal("47", Read(a, org, 2, out _));
             string?[]? expected = null;
             switch (then)
             {
-                case "write-then-rollback":
-                    Assert.Equal("00", Write(a, org, 2, "C002"));   // the WRITE creates the file again
+                case "open-then-rollback":
+                    Reopen();
+                    Assert.Equal("00", Write(a, org, 2, "C002"));
                     Assert.True(File.Exists(host));
                     a.Close("F");
                     Assert.Null(a.Transactions.Rollback());
                     break;
-                case "write-then-commit":
+                case "open-then-commit":
+                    Reopen();
                     Assert.Equal("00", Write(a, org, 3, "C003"));
                     Assert.Null(a.Transactions.Commit());
                     expected = new string?[10];
                     expected[3] = Rec(3, "C003");
                     break;
-                case "read-then-end":
-                    Assert.Equal("23", Read(a, org, 2, out _));     // no file, no record
-                    break;
+            }
+            void Reopen()
+            {
+                Assert.Equal("48", Write(a, org, 2, "C002"));
+                a.OpenStatic("F", mode);
+                Assert.Equal(mode == FileOpenMode.IO ? "05" : "00", a.Status("F"));   // the file is absent again, so the OPEN creates it
             }
             a.CloseAll();   // §2023:9.1.18.5: the normal end commits, then the implicit CLOSE
             Assert.Equal(expected, StateOf(host, org));
@@ -1767,17 +1775,16 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A KEYED WRITE THAT WOULD CREATE THE FILE AGAIN MEETS A FILE ANOTHER RUN UNIT MADE AT THE PATH MEANWHILE (
-    /// the sequential twin is <c>SequentialConnector.CreateTheFileAgain</c>): the ROLLBACK releases the file lock of a file not
-    /// open at the last COMMIT (§2023:9.1.15) and reverses only this run unit's own changes (§2023:14.9.36.4 GR3), so what the other run unit
-    /// created there is protected from this one (§2023:9.1.17): the WRITE answers '30' (§2023:9.1.13.6 GR1) and the later COMMIT or ROLLBACK
-    /// leaves the other's file as its creator wrote it, no journal left.</summary>
+    /// <summary>⛔ A KEYED FILE ANOTHER RUN UNIT MAKES AT THE PATH AFTER A ROLLBACK REMOVED THIS ONE'S IS THAT RUN UNIT'S (the sequential twin
+    /// is in <see cref="SequentialCommitControlTests"/>): the ROLLBACK closes a file not open at the last COMMIT, releases its file lock
+    /// (§2023:9.1.15) and reverses only this run unit's own changes (§2023:14.9.36.4 GR3), so a WRITE is '48' (§2023:9.1.13.7 GR8) and the
+    /// later COMMIT or ROLLBACK leaves the other's file as its creator wrote it, no journal left.</summary>
     [Theory]
     [InlineData(FileOrg.Relative, false)]
     [InlineData(FileOrg.Relative, true)]
     [InlineData(FileOrg.Indexed, false)]
     [InlineData(FileOrg.Indexed, true)]
-    public void A_keyed_write_creating_the_file_again_meets_a_file_another_run_unit_made_meanwhile_30(FileOrg org, bool commit)
+    public void A_keyed_file_another_run_unit_makes_after_a_rollback_removed_this_ones_is_untouched(FileOrg org, bool commit)
     {
         string host = Tmp($"pb3635-again-{org}-{commit}");
         try
@@ -1793,7 +1800,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             Assert.Equal("00", Write(b, org, 3, "B003", name: "B"));
             b.Close("B");
             Assert.Equal("00", b.Status("B"));
-            Assert.Equal("30", Write(a, org, 4, "A004"));
+            Assert.Equal("48", Write(a, org, 4, "A004"));
             Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             a.CloseAll();
             var expected = new string?[10];
@@ -2958,9 +2965,8 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     /// the store adopts the file again through the kept writable handle, so the ROLLBACK restores the file and the COMMIT promotes
     /// the change, each answering no status on a healthy medium (before the fix both answered '30'). While the medium still refuses,
     /// the statement is refused as any statement is (§2023:9.1.13.6 GR1: '30', its file named): a refused COMMIT leaves the kept state
-    /// for the ROLLBACK that follows it (§2023:14.6.13.1.3 GR8), and a refused ROLLBACK ends the kept state all the same
-    /// (<c>TransactionCoordinator.ReleaseKeptOf</c>), the transaction it leaves standing being the dead-owner step's, which the next writable
-    /// OPEN of another run unit runs.</summary>
+    /// for the ROLLBACK that follows it (§2023:14.6.13.1.3 GR8), and a refused ROLLBACK leaves it for the next ROLLBACK, which restores the
+    /// file through it once the medium answers (<c>TransactionCoordinator.ReleaseAllKept</c>).</summary>
     [Theory]
     [InlineData(FileOrg.Relative, true, false)]
     [InlineData(FileOrg.Relative, false, false)]
@@ -2999,17 +3005,14 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             {
                 Assert.Equal("F", told);
                 Assert.Equal("30", a.Status("F"));
-                // A refused COMMIT leaves the kept state standing for the ROLLBACK §2023:14.6.13.1.3 GR8 executes next; a refused
-                // ROLLBACK has ended it (ReleaseCommitLocks) and left the transaction to the dead-owner step.
-                if (commit) Assert.Null(a.Transactions.Rollback());
+                // The transaction and the kept state stand for the next ROLLBACK, after a refused COMMIT §2023:14.6.13.1.3 GR8's.
+                Assert.Equal(id, a.TransactionOf("F"));
+                Assert.Null(a.Transactions.Rollback());
             }
-            else
-            {
-                Assert.Null(told);
-                Assert.Equal(0ul, a.TransactionOf("F"));
-            }
+            else Assert.Null(told);
+            Assert.Equal(0ul, a.TransactionOf("F"));
             // What the statement left is read by another run unit: the kept state ended with it, so its record locks and its
-            // file lock are given back (the transaction a refused statement left standing is settled by this OPEN's dead-owner step).
+            // file lock are given back.
             var b = Open(host, org, commit: false, name: "B");
             Assert.Equal("00", Read(b, org, 1, out _, name: "B"));
             Assert.Equal(commit && !mediumStillRefuses ? "00" : "23", Read(b, org, 7, out var seven, name: "B"));

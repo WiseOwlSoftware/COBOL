@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7272_rewrite_file_runtime_length_2023
-      *> rules: [GR-14.9.35.4-9, GR-14.9.35.4-16, GR-14.9.35.4-17]
+      *> rules: [GR-14.9.35.4-9, GR-14.9.35.4-16, GR-14.9.35.4-17,
+      *>    DOC-A.4.13-1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

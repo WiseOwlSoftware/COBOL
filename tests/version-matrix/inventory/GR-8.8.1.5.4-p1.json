@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.1.5.4-p1",
+ "rule-digest": "feb3c96802c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowStandard",
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb1606_float_item_conversion",
+ "editions": "2014,2023",
+ "notes": "§2023:8.8.1.5.4. Introductory statement; the conversion rules carry the effect."
+}

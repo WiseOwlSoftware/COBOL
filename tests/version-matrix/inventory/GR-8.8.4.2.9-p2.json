@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.9-p2",
+ "rule-digest": "76670dda72ce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.2.9-Simple-relation-conditions/GR-8_8_4_2_9-p2",
+ "editions": "2002,2014,2023",
+ "notes": "The locale collation and the standard comparison order the same operands differently, the mixed alphanumeric and national pair included. The program passes at 2023."
+}

@@ -1,0 +1,3 @@
+---
+cells: ["DOC-A.3-28", "REEL/UNIT phrase of the CLOSE statement", "14.9.6", "Partial", "Every physical file is of §2023:14.9.6.4 GR2's category a) Non-unit or d) Non-sequential (A.1 item 24). On a sequential file the phrase executes Table 14's Non-unit cell e: the CLOSE is successful, the file stays open, its position is unchanged and the I-O status is '07'. The provided subset is a standard extension (§2023:4.2.6 \"that subset shall be identified as a standard extension\", §2023:4.2.9). Not provided, for want of a reel or unit device: the unit swap and the volume pointer of Table 14's unit columns. No source form distinguishes them, so there is no diagnostic"]
+---

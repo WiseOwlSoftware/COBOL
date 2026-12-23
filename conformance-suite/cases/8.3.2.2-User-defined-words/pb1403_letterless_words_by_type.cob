@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1403_letterless_words_by_type
-      *> rules: [SR-8.3.2.2-3]
-      *> accept: [85, 2002]
+      *> rules: [SR-8.3.2.2-3, GR-8.3.2.2-p2, GR-8.3.2.2.6-p1]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *>---
       *> kb/Work PB1403 - ISO 8.3.2.2: "With the exception of section-names, paragraph-names, and level-numbers, each

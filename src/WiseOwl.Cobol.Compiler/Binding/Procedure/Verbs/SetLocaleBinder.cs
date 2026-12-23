@@ -77,7 +77,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
         }
         // The TO operand: USER-DEFAULT / SYSTEM-DEFAULT / locale-name-1 / identifier-10.
         // The grammar split the keywords from the names (setLocaleSource): USER-DEFAULT / SYSTEM-DEFAULT
-        // arrive as a formatWord, identifier-10 / locale-name-1 as the dataReference.
+        // arrive as a formatWord, identifier-10 / locale-name-1 as the sendingIdentifier.
         var source = sl.setLocaleSource();
         string first = setsUserDefault ? "SET LOCALE USER-DEFAULT" : $"SET LOCALE {string.Join(' ', words.Skip(1).Select(x => x.GetText()))}";
         if (source.formatWord() is { } keyword)
@@ -91,18 +91,28 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
             }
             return new BoundSetLocale(categories, false, user ? LocaleSetSource.UserDefault : LocaleSetSource.SystemDefault, null, null);
         }
-        var to = source.dataReference();
-        string toText = to.GetText();
-        string toTextWritten = WrittenSource.Of(to);
+        var identifier = source.sendingIdentifier();
+        string toTextWritten = WrittenSource.Of(identifier);
+        var to = identifier.dataReference();
         // A bare word that is a declared locale-name (SR26): §2023:8.3.2.2 keeps the two name types apart within one
         // source element. A locale-name a CONTAINING element declares yields to the referring element's own item of
         // the same spelling — "a source element's reference to such a name, even when it is a different type of
         // user-defined word, is to the item which that source element describes" (§2023:8.4.6.1) — so
         // the own-item test is asked first, and only the locale-name reading records the §2023:8.3.2.2 use.
-        if (to.ChildCount == 1 && ctx.Symbols.DeclaresConfigurationName(NameClasses.Locale, toText) && !ctx.Refs.DescribesOwnItem(to)
+        if (to is { ChildCount: 1 } && ctx.Symbols.DeclaresConfigurationName(NameClasses.Locale, to.GetText()) && !ctx.Refs.DescribesOwnItem(to)
             && ctx.Symbols.Identify(to, NameClasses.Locale, report: true)?.Symbol is { } symbol)
             return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.LocaleName, symbol, null);
-        // identifier-10: an elementary data item of category data-pointer (SR27).
+        // identifier-10: an elementary data item of category data-pointer (SR27) — the temporary item of an identifier that references
+        // one (a function-identifier, an inline method invocation, ADDRESS OF), or a declared item.
+        if (host.SendingId.Temporary(identifier, "SET LOCALE") is { } temporary)
+        {
+            if (temporary is BoundOperandError) return BoundRejected.Reported(ctx.Edition);
+            if (temporary is BoundFieldOperand { Place: { Item.Pic.Category: PicCategory.Pointer } saved })
+                return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, saved);
+            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"{first} TO {toTextWritten}: identifier-10 shall reference an elementary data item of category "
+                + $"data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR26", "§2023:14.9.39.3 SR27", y2014: "§2014:14.9.35.2 SR27")})");
+        }
+        if (to is null) return BoundRejected.Reported(ctx.Edition);   // a syntax error inside the identifier, reported by the parser
         if (ctx.Refs.Probe(to) is { } probe)
         {
             if (probe.Item.Pic?.Category is not PicCategory.Pointer)
@@ -115,7 +125,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
             return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, place);
         }
         // Neither: the ONE undeclared-locale-name diagnostic, with this site named (SR26).
-        ctx.Data.SpecialNames.ResolveLocaleName(to, toText, $"{first} TO {toTextWritten}",
+        ctx.Data.SpecialNames.ResolveLocaleName(to, to.GetText(), $"{first} TO {toTextWritten}",
             ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR25", "§2023:14.9.39.3 SR26", y2014: "§2014:14.9.35.2 SR26")
             + " — locale-name-1 shall be specified in the LOCALE clause of the SPECIAL-NAMES paragraph; or "
             + ctx.Edition.Edition.CiteFrom2002("SR26", "SR27", y2014: "SR27")

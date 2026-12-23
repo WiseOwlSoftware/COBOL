@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.7-p4",
+ "rule-digest": "893321a251ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.Describe; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.EmitFormatted; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Analyze",
+ "test-ref": "conformance:cases/_unassigned/l1_fdt_rules_2014; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.3.3.7-Combined-date-and-time-formats/combined_data_needs_uppercase_t",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.3.7. Data without the uppercase T is rejected (combined_data_needs_uppercase_t)."
+}

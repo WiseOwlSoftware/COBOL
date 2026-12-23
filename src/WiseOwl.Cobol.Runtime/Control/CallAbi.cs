@@ -1334,8 +1334,11 @@ public static class CobolArgAdapt
     /// universal/interface-name/object-class-name on both sides. Same category plus same class means the same
     /// <c>PicInfo.Carrier</c>, so a conforming pairing IS a same-<c>T</c> carrier (§2023:14.2.3 GR8's "same storage
     /// area", realized with zero indirection). A carrier of any other shape means the two sides disagreed about
-    /// the crossing — it degrades to the loud omitted carrier rather than reinterpreting storage, the same way
+    /// the crossing — it fails the activation (<see cref="Unreadable{T}"/>) rather than reinterpreting storage, the same way
     /// <see cref="VarGroup"/> does.</para>
+    /// <para>⛔ THAT IS THE BY REFERENCE RULE. A BY CONTENT argument's record is of the FORMAL's description, filled by "a SET
+    /// statement" (§2023:14.2.3 GR9), so an object reference of another description that the SET admits is read into a cell of the
+    /// formal's type (<see cref="SetReference{T}"/>).</para>
     /// <para>⛔ The ONE other carrier a slot admits is <see cref="PredefinedNullArgument"/> — the predefined NULL
     /// written as the argument. It carries no storage of any type, because its category is the
     /// FORMAL's (§2023:8.4.3.10.3 SR1 names "the associated data item's class"), so the formal's adapter supplies the
@@ -1348,6 +1351,7 @@ public static class CobolArgAdapt
         {
             ManagedPointer<T> mp => mp,
             PredefinedNullArgument => ManagedPointer<T>.Cell(PredefinedNull<T>()),
+            { } sender when args[i].Mode is not CobolPassMode.Reference && SetReference<T>(sender) is { } record => record,
             _ => Unreadable<T>(args, i, "a pointer or object-reference formal"),
         };
     }
@@ -1356,8 +1360,8 @@ public static class CobolArgAdapt
     /// by the activating runtime element", the argument its sending operand in <i>"a SET statement"</i> when the
     /// formal is of class object or pointer): a DETACHED cell holding the argument's reference value, so the
     /// callee's stores never reach the caller's storage. That SET of one pointer (or object reference) from
-    /// another of the same category IS the reference copy this cell performs — there is no conversion for it
-    /// to apply, which is why the numeric lane's landing machinery has no counterpart here. A NULL argument
+    /// another of the same description IS the reference copy this cell performs, and one of an object reference of another
+    /// description is <see cref="SetReference{T}"/>'s. A NULL argument
     /// (§2023:14.9.4.3 SR22 admits identifier-4 of class pointer or object BY VALUE, and NULL is one — §2023:8.4.3.1.2
     /// Format 8) takes the same arm <see cref="Slot{T}"/> does.</summary>
     [GeneratedCodeCallable]
@@ -1368,9 +1372,23 @@ public static class CobolArgAdapt
         {
             ManagedPointer<T> mp => ManagedPointer<T>.Cell(mp.Value),
             PredefinedNullArgument => ManagedPointer<T>.Cell(PredefinedNull<T>()),
+            { } sender when SetReference<T>(sender) is { } record => record,
             _ => Unreadable<T>(args, i, "a BY VALUE pointer or object-reference formal"),
         };
     }
+
+    /// <summary>⛔ THE "SET statement" OF §2023:14.2.3 GR9 AND GR10 BETWEEN TWO OBJECT REFERENCES OF DIFFERENT DESCRIPTIONS: a record of the
+    /// formal's type <typeparamref name="T"/> holding the reference <paramref name="sender"/> holds, or null when no SET is valid.
+    /// §2023:14.8.2.3.3 p2 makes the pair conform "as if a SET statement were performed in the activating runtime element with the
+    /// argument as the sending operand", so a reference to a subclass, or to a class or interface that implements the formal's
+    /// interface, is the sender of the formal's (§2023:14.9.39.3 SR12), and any object reference is that of a universal formal
+    /// (<see cref="CobolObject"/>, which C# does not derive an interface from). The answer is the DESCRIPTIONS', never the object's: a
+    /// superclass reference is no sender for a subclass formal whatever it refers to, and a null one crosses as the null reference. The
+    /// twin of the returning item's <see cref="StoreReturn{T}(CobolArg?, T)"/>.</summary>
+    private static ManagedPointer<T>? SetReference<T>(ManagedPointer sender) =>
+        sender.ObjectReferenceType is { } described && (typeof(T) == typeof(CobolObject) || typeof(T).IsAssignableFrom(described))
+            ? ManagedPointer<T>.Cell((T)sender.ObjectReferenceValue!)
+            : null;
 
     /// <summary>⛔ THE NULL VALUE OF A MANAGED-SLOT CARRIER — the ONE runtime statement of it. §2023:8.4.3.10.4
     /// GR1–GR3: associated with a data-pointer, program-pointer or function-pointer, the predefined address NULL

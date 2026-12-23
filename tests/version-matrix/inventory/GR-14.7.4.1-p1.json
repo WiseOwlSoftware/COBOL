@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.4.1-p1",
+ "rule-digest": "3ef5240e834e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
+ "test-ref": "conformance:cases/14.7.4-ROUNDED/FMT-14_7_4_2",
+ "editions": "85,2002,2014,2023",
+ "notes": "FMT-14_7_4_2 stores -2.7 into PIC S9 with ROUNDED MODE TRUNCATION and prints -2: the cut is at the fraction the resultant identifier provides (§2023:14.7.4.1)."
+}

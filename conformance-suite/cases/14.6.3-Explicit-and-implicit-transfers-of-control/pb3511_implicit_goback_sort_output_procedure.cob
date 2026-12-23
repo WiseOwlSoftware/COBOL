@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3511_implicit_goback_sort_output_procedure
-      *> rules: [GR-14.6.3-3, GR-14.9.40.4-13, GR-14.9.40.4-14]
+      *> rules: [GR-14.6.3-3, GR-14.9.40.4-13, GR-14.9.40.4-14,
+      *>    GR-14.6.3-p9, GR-14.6.3-p7, GR-14.6.3-p4]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

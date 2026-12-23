@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.8.3.1-p2",
+ "rule-digest": "2d3ac649ffb0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation",
+ "test-ref": "conformance:cases/14.8.3.3-Elementary-items/pb1164-call-returning-superclass-into-subclass; conformance:cases/14.8.3.3-Elementary-items/pb1164_call_returning_set_rule",
+ "editions": "2002,2014,2023",
+ "notes": "The activated returning item is the sender: a superclass returning item into a subclass receiver is refused, and pb1164_call_returning_set_rule delivers the subclass into the superclass receiver (DERIVED). Add 2023 to pb1164_call_returning_set_rule; it matches at 2023."
+}

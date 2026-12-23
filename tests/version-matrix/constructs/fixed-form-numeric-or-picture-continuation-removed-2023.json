@@ -1,0 +1,15 @@
+{
+ "id": "fixed-form-numeric-or-picture-continuation-removed-2023",
+ "description": "Continuation of a numeric literal or of a PICTURE character-string across fixed-form lines via the col-7 hyphen: permitted through 2014 ('A COBOL word, literal, or picture character-string may be broken', §2002:6.2.4, §2014:6.3.4; §1985:IV.7.2.2), and by no rule of ISO 2023, whose §2023:6.3.5 indicates the continuation of an alphanumeric, boolean or national literal only. Emit site: the frontend LogicalLineBuilder; 0902 error strict / warning permissive at 2023, pre-removal join semantics preserved. No archaic standing at 2002 or 2014: the archaic items name COBOL words only (§2002:G.1 item 1; §2014:F.1 item 1; kb/Work PB7946).",
+ "display": "continuation of a numeric literal or a PICTURE character-string in fixed-form reference format",
+ "diagnosticCode": "COBOL0902",
+ "citation": "§2023:6.3.5; §2014:6.3.4 (a literal or picture character-string may be broken); §1985:IV.7.2.2",
+ "introducedIn": 85,
+ "removedIn": 2023,
+ "obsoleteIn": null,
+ "archaicIn": null,
+ "expectDiagnostic": "COBOL0902",
+ "vcr": "VCR row 2 (the sentence of §2014:6.3.4 that §2023:6.3.5 no longer has)",
+ "sourceFormat": "fixed",
+ "source": "000100 IDENTIFICATION DIVISION.\n000200 PROGRAM-ID. VMWC2.\n000300 DATA DIVISION.\n000400 WORKING-STORAGE SECTION.\n000500 01 W-N PIC 9(\n000600-    3) VALUE 123.\n000700 PROCEDURE DIVISION.\n000800 MAIN.\n000900     DISPLAY W-N.\n001000     STOP RUN.\n"
+}

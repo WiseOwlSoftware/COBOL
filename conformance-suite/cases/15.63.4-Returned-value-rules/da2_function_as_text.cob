@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: da2_function_as_text
-      *> rules: [RV-15.63.4-1, DOC-A.1-92]
+      *> rules: [RV-15.63.4-1, DOC-A.1-92, RV-15.70.1-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

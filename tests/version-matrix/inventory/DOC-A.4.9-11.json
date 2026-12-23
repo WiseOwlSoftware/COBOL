@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.9-11",
+ "rule-digest": "c5f49371b713",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
+ "test-ref": "conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-5; conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-2",
+ "editions": "2014,2023",
+ "notes": "Claimed; \"a\" before \"B\" is the order of ISO/IEC 14651, the reverse of the native one.",
+ "enumerates": "none"
+}

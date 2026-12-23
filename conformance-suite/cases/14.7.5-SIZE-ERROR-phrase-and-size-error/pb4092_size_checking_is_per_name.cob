@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4092_size_checking_is_per_name
       *> rules: [GR-14.7.5-3, GR-7.3.25.4-6, DOC-A.1-179, DOC-A.1-70,
-      *>    2014-GR-14.7.4-L3.2, 2014-GR-14.7.4-L3.4]
+      *>    GR-14.7.5-p1, 2014-GR-14.7.4-L3.2, 2014-GR-14.7.4-L3.4]
       *> accept: {from: 2002}
       *> requires: [A.3-22, A.4.12]
       *> source-format: fixed

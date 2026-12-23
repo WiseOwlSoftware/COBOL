@@ -1,6 +1,6 @@
 {
  "rule-id": "SR-8.8.4.12.1-2",
- "rule-digest": "4edde5702a66",
+ "rule-digest": "954c041e6b9a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindSoleOperandCondition",
  "test-ref": "conformance-test:AbbreviatedConditionDifferentialTests.Abbreviated; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1390_abbreviated_tail_and_or; conformance:cases/7.3.8-Constant-conditional-expression/pb1390_abbreviated_tail_xor",

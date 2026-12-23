@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-A.4.1-p2",
+ "rule-digest": "4de778b57723",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#DiagnosticCatalog",
+ "test-ref": "unit:DeclinedFacilityAnnexDriftTests.EveryDeclinedDescriptor_AgreesWithTheConformanceRegisters",
+ "editions": "2014,2023",
+ "notes": "Scopes optionality (associated rules are optional too); carried by the rows of each A.4 element."
+}

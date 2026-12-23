@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.67.1-p1",
+ "rule-digest": "8652e79cc4d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics",
+ "test-ref": "conformance:cases/15.67-NUMVAL/numval_argument_formats",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.67.1. V1 (\" 12.34 \") shows leading and trailing spaces ignored; V1-V4 show the represented value.",
+ "facility": "function:NUMVAL"
+}

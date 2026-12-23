@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.3.4-p1",
+ "rule-digest": "b88482c6efff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#computerName",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb373_object_computer_name_inert",
+ "editions": "85,2002,2014,2023",
+ "notes": "A computer-name may identify an equipment configuration: WiseOwl identifies none (DOC-A.1-127), so a computer-name is inert (pb373). §2023:8.3.2.3.4."
+}

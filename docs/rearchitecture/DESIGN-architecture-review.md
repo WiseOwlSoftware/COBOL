@@ -1515,7 +1515,8 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
     rows, each a `NameSetClass` flag and a static arm that offers its class's declarations from that class's table in both views;
     `NearestInNameSet` walks the rows in order with the one tie rule (`Offer`, strictly nearer wins), and `DeclaredNearerInNameSet`
     and `ReferenceableOtherThanData` are its own. The arms are today's, in today's order (data item, report entry, sum counter,
-    constant-name, index-name, file-name, report-name, cd-name, condition-name, CAPACITY register); a row reads its table through the
+    constant-name, index-name, file-name, report-name, cd-name, condition-name, CAPACITY register, record-key-name, type-name, procedure-name, the name
+    the element's own identification division gives it); a row reads its table through the
     element's table it was made over and the forest, report and inheritance slices. `Declarations` (`Declarations.cs`) is top level,
     over the element's table and the binder it was nested beside. `SymbolTable` is one file, not `partial`: the composition, the
     recording funnel (`Identify<T>`, the typed funnels and the candidate sets they count), and the sweeps over several tables
@@ -2051,7 +2052,7 @@ file, which is its own handle, the handle a CLOSE under commit control kept, and
 `CarryKeptHoldings`, `CarryKeptOver`, `ReleaseKept`, `RetireKept`, `InheritKept`, the nested `KeptGivenBack`, and the hooks
 an organization fills); the OPEN and CLOSE arms that move the hold (`FixedAttributeConflict`, `OpenCore`, `AbandonOpen`,
 `CloseCore`, `SettleDeadOwnersOfTheOpen`); the arms of the whole-file journal under commit control (`JournalCreation`,
-`JournalCapture`, `LeaveTheRemovedFile`, `CreateTheFileAgain`, `AdoptRestored`, `CommitTransaction`,
+`JournalCapture`, `LeaveTheRemovedFile`, `AdoptRestored`, `CommitTransaction`,
 `RollbackTransaction`), whose state is `FileConnector`'s; and the coherent statement entry (`BeginStatement`, `Enter`,
 `InStoreMutex`, `WaitOutsideStatement`).
 *Verdict: not cut further.* The collaborators that had a seam are types already: `StoreHandle` (the handle and its share

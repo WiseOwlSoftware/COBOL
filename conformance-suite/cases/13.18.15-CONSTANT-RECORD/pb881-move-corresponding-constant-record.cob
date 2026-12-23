@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb881-move-corresponding-constant-record
-*> rules: [SR-13.18.15.3-2, 2014-GR-13.18.15-p1]
+*> rules: [SR-13.18.15.3-2, 2014-GR-13.18.15-p1, GR-13.18.15.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---

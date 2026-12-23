@@ -130,12 +130,12 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **40** (Annex A.3, processor-dependent): Claimed (2002 and later)
+- **DOC-A.3-40** (Annex A.3, processor-dependent): SOURCE phrase of RECORD KEY / ALTERNATE RECORD KEY
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **D-DEBUG-DATA** (determination): when a data-name, ALL REFERENCES OF or cd-name USE FOR DEBUGGING section runs
 - **D-RELCLASS** (determination): a relation outside [§2023:8.8.4.2.1](../../../../standard/2023/clause-8-8/#8-8-4-2-1)'s "Comparisons are defined for the following:" list is refused
 - **NEXT-GROUP** (documented non-support): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open
-- **A.4.11** (Annex A.4, optional module): Claimed
+- **A.4.11** (Annex A.4, optional module): Report Writer
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

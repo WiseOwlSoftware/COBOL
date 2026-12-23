@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb23_week_date_beyond_integer_date_form
 *> rules: [GR-15.3.3.6.1-3, AR-15.48.3-4, AR-15.48.3-5, RV-15.48.4-1,
-*>    AR-15.79.3-5, RV-15.92.4-1, FMT-15.92.2]
-*> accept: {from: 2023}
+*>    AR-15.79.3-5, RV-15.92.4-1, FMT-15.92.2, GR-15.3-p5,
+*>    GR-15.3.1.7-p3, GR-15.3.2-p2, GR-15.3.3.6.2-p1, GR-15.3.1.7-p2,
+*>    GR-15.3.1.7-p4, RV-15.6-T21.42, RV-15.6-T21.86, AR-15.48.3-2,
+*>    AR-15.79.3-2, 2014-AR-15.44.2-2, 2014-AR-15.74.2-2]
+*> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
 *>---
@@ -45,7 +48,7 @@
        01 W-WD23 PIC X(22).
        01 W-T  PIC 9(2) VALUE 0.
        01 W-S  PIC 9(5) VALUE 0.
-       01 W-F  PIC 9(5).99 VALUE 0.
+       01 W-F  PIC 9(5).99.
 01  W-N-E PIC ZZZZZZ9.
 01  W-T-E PIC Z9.
 01  W-S-E PIC ZZZZ9.

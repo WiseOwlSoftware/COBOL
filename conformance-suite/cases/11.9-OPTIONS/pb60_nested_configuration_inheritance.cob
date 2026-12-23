@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb60_nested_configuration_inheritance
 *> rules: [GR-11.9.4-1, GR-12.3.4-1, GR-12.3.6.4-1, GR-12.3.6.4-11,
-*>    AR-15.67.3-5, 2014-SR-8.4.5-p5, 2014-GR-12.3.6.3-1,
+*>    AR-15.67.3-5, GR-8.8.1.3-p1, 2014-SR-8.4.5-p5, 2014-GR-12.3.6.3-1,
 *>    2014-GR-11.9.3-1, 2014-GR-12.3.3-1]
 *> accept: {from: 2014}
 *> requires: [A.3-3]

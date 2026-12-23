@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.1.2-p1",
+ "rule-digest": "15b21d1f8d24",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Tokenize",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.3.1.2-Calendar-date-formats/calendar_date_format_case",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.1.2. CAL-B=18741016. A lowercase format letter is refused (calendar_date_format_case)."
+}

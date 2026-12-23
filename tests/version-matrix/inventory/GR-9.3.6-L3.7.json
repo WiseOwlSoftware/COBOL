@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-9.3.6-L3.7",
- "rule-digest": "05bf97df1436",
+ "rule-digest": "33f3a803fb75",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke; src/WiseOwl.Cobol.Runtime/Values/MoveValidity.cs#Table16Refusal; src/WiseOwl.Cobol.Runtime/Control/ActivationMatch.cs#ReturningMatches; src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#MoveViolation",
  "test-ref": "conformance:cases/9.3.6-Method-invocation/w59-invoke-returning-narrower-receiver; conformance:cases/9.3.6-Method-invocation/pb2076_universal_returning_move_match; conformance:cases/9.3.6-Method-invocation/pb2076-universal-returning-move-match-below-2002",

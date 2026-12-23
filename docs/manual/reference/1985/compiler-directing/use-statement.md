@@ -166,7 +166,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-SORT-IMPLICIT-TRANSFERS** (determination): The SORT/MERGE implicit transfers after an unsuccessful as-if OPEN, READ, WRITE or CLOSE ([§2023:14.9.40.4 GR12](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr12), GR15, GR17; [§2023:14.9.24.4 GR7](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr7), GR12; [§2023:9.1.13.1](../../../../standard/2023/clause-9/#9-1-13-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
 - **ADVANCING-PAGE-OVERFLOW** (documented non-support): WRITE ADVANCING PAGE on a logical page is a page overflow
-- **A.4.3** (Annex A.4, optional module): Claimed
+- **A.4.3** (Annex A.4, optional module): Commit and rollback
 - **DOC-A.1-110** (Annex A.1, implementor-defined): I-O status 9x — the value of x
 - **DOC-A.1-218** (Annex A.1, implementor-defined): USE statement — action taken after the USE procedure when the I-O status value indicates a fatal exception condition
 <!-- /generated:specifics -->

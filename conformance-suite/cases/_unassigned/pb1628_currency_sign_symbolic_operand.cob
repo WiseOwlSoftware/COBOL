@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1628_currency_sign_symbolic_operand
-*> rules: []
+*> rules: [GR-12.3.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

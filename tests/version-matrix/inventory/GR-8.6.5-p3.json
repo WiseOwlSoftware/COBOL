@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.5-p3",
+ "rule-digest": "ec1c0771cd1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/PtrBindBasedAndAddressablesPass.cs#PtrBindBasedAndAddressablesPass; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#CobolPtr; src/WiseOwl.Cobol.Runtime/Control/StorageEnd.cs#StorageEnd",
+ "test-ref": "conformance:cases/13.18.5-BASED/pb1216_ls_and_cancel_pointer_lifetime; conformance:cases/13.18.5-BASED/pb1216_recursive_initial_pointer_lifetime; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_4-p3; conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_5-p3",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.6.5: the association of a based item ends with its section's data: LOCAL-STORAGE, CANCEL and INITIAL (the pb1216 cases) and the linkage section (GR-8_6_5-p3)."
+}

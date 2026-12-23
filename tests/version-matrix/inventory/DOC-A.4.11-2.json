@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.11-2",
+ "rule-digest": "cfa60a5fd2c2",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Rows",
+ "test-ref": "conformance:cases/13.4.5-File-description/SR-13_4_5_3-8; conformance:cases/13.18.46-REPORT/GR-13_18_46_4-1",
+ "editions": "2014,2023",
+ "notes": "Claimed; a file description entry with the REPORT clause and no record description is opened and takes the reports.",
+ "enumerates": "none"
+}

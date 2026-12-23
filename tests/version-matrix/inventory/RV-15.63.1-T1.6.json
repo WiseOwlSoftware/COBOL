@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.63.1-T1.6",
+ "rule-digest": "14a4c9e70184",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NumericFunctionResult; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#UniformArgumentType",
+ "test-ref": "conformance:cases/15.63-MIN-function/rv_min_mixed_no_integer_operand",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.63.1: the function in an integer operand position is refused COBOL1627 (§2023:8.4.3.2.3 SR11).",
+ "facility": "function:MIN"
+}

@@ -89,6 +89,39 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         }
     }
 
+    /// <summary>The RD CODE clause's identifier-1 (§2023:13.18.12.2): the place the engine reads at each body group (GR3), through the one
+    /// resolution of a sending identifier. A data-name's item was screened and sized by the data phase
+    /// (<c>ReportResolver.ResolveReportCode</c>); an identifier of any other format references a temporary item, which SR2 is asked of here: of
+    /// category alphanumeric, and of a length the source fixes, since the code is part of every logical record's size (GR2).</summary>
+    private void BindCodeIdentifier(ReportModel r, ReportCodeModel code, Core.SendingIdentifierContext identifier)
+    {
+        using var at = ctx.Edition.At(identifier);
+        int? width = null;
+        var (operand, steps) = WithSteps(() =>
+        {
+            var value = host.SendingId.Bind(identifier, "the CODE clause");
+            if (value is BoundOperandError || code.Item is not null) return value;
+            bool alphanumeric = value is BoundFieldOperand { Place: { } item } ? ItemCategory.IsAlphanumeric(item.Item, ctx.Edition.Edition)
+                : IntrinsicResultType.OperandCategory(value) is PicCategory.Alphanumeric;
+            width = IntrinsicBinder.KnownWidth(value);
+            string? why = !alphanumeric ? "does not reference an alphanumeric data item"
+                : width is null ? "references a data item whose length only its evaluation gives, so the characters it occupies in every logical record are not a fixed number"
+                : null;
+            if (why is not null)
+            {
+                ReportResolver.RefuseCodeIdentifier(ctx.Edition, r, code, why);
+                return value;
+            }
+            return host.SendingId.NameOf(value, "reportcode").Place is { } temporary ? new BoundFieldOperand(temporary) : value;
+        });
+        if (operand is BoundOperandError || code.Refused) return;
+        if (operand is BoundStringLiteral folded) code.Literal = folded.Value;
+        else if (operand is BoundFieldOperand { Place: { } place }) (code.Value, code.Steps) = (place, steps);
+        if (width is not { } length) return;
+        code.Length = length;
+        ReportResolver.SizeLineOfRecord(ctx.Edition, r);
+    }
+
     /// <summary>One report's clause expressions, bound with the scope the REPORT SECTION gives them: the RD in whose
     /// description they are written (§2023:8.4.2.2.3 SR9/SR10 — "In the report section, an unqualified reference to the
     /// PAGE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference
@@ -98,15 +131,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     {
         ctx.Refs.EnclosingReport = r;
         ctx.Refs.VaryingScope = null;
-        // The RD CODE clause's identifier-1 (§2023:13.18.12.2): the place the engine reads at each body group (GR3), through
-        // the same ONE sending-operand resolution a SOURCE identifier takes. Asked only of a base item the data phase
-        // resolved (ReportResolver.ResolveReportCode): an unresolved or ambiguous one was reported there, once.
-        if (r.Code is { Reference: { } codeRef, Item: not null } code)
-        {
-            using var at = ctx.Edition.At(codeRef);
-            var (operand, steps) = WithSteps(() => host.Expr.FieldOperand(codeRef));
-            if (operand is BoundFieldOperand { Place: { } codePlace }) (code.Value, code.Steps) = (codePlace, steps);
-        }
+        if (r.Code is { Identifier: { } codeIdentifier, Refused: false } code) BindCodeIdentifier(r, code, codeIdentifier);
         foreach (var g in r.Groups)
             foreach (var ln in g.Lines)
             {

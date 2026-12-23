@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.3.3.3.2-4",
- "rule-digest": "a83fee6e0e06",
+ "rule-digest": "ebd2635ef89a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#numericLiteralCore; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#tokensAreContiguous; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.Normalize; src/WiseOwl.Cobol.Compiler/Binding/EditionContext.cs#CheckDigitCapacity; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#TryUnscaledParts",
  "test-ref": "conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446_comma_point_literal_value_and_size; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446-leading-zeros-count-toward-literal-size; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446_comma_decimal_leftmost_literal_stands_alone",

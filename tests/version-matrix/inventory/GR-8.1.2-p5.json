@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p5",
+ "rule-digest": "95936f2016e4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#BytesPerPositionOf",
+ "test-ref": "conformance:cases/8.1.2-Computer-s-coded-character-set/GR-8_1_2-p2",
+ "editions": "2002,2014,2023",
+ "notes": "A permission with a duty only when provided; WiseOwl does not provide mixed data (DOC-A.1-38), so nothing is obliged here (§2023:8.1.2)."
+}

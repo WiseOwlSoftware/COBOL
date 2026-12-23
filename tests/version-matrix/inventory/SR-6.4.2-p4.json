@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.4.2-p4",
+ "rule-digest": "b7dfa4925fe4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.ContinueFloating",
+ "test-ref": "conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.4.2 p4. W-B of pb1359 free has a comment line and an empty line between the parts of the literal.",
+ "restricts": "no",
+ "identified-as": "other"
+}

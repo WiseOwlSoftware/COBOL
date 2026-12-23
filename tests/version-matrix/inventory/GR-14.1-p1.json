@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.1-p1",
+ "rule-digest": "a3ff924a01fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#ProcedureFormatPass",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb1146_procedure_division_formats",
+ "editions": "85,2002,2014,2023",
+ "notes": "Describes the procedure division; its format and statement rules (§2023:14.2) carry the effect."
+}

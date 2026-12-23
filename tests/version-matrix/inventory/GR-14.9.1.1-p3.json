@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.9.1.1-p3",
+ "rule-digest": "72b01564f323",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#ScreenFormatOf",
+ "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned",
+ "editions": "2002,2014,2023",
+ "notes": "Screen-format ACCEPT is the unclaimed optional element A.4.2 (docs/conformance); the refusal cases refuse it with COBOL1707 at 2023."
+}

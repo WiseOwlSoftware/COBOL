@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.25.1-p1",
+ "rule-digest": "88d16cd3c2c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DayToYyyyddd",
+ "test-ref": "conformance:cases/15.25-DAY-TO-YYYYDDD/AR-15_25_3-2; conformance:cases/15.23.3-Argument-rules/pb65_date_windowing",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.25.1 p1: AR-15_25_3-2 prints 2010032, 1911032, 1995001 with explicit argument-3 2000, both sides of the window. Probe: boundaries for window 50 hold.",
+ "facility": "function:DAY-TO-YYYYDDD"
+}

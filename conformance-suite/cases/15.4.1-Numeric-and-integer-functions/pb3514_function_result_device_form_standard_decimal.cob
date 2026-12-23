@@ -1,10 +1,14 @@
 *>--- conformance-case
 *> id: pb3514_function_result_device_form_standard_decimal
-*> rules: [GR-14.9.11.4-1, RV-15.4.1-L2.2, DOC-A.1-92, DOC-A.1-56]
-*> accept: [2014]
+*> rules: [GR-14.9.11.4-1, RV-15.4.1-p3, DOC-A.1-92, DOC-A.1-56,
+*>    RV-15.73.3-3, 2014-RV-15.68.2-4]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---
+      *> §2023:15.73.3 RV3: "If standard-decimal arithmetic is in effect, the
+      *> returned value is exactly 3.141592653589793238462643383279503."
+      *> The PI line shows all 34 digits of it.
       *> kb/Work PB3514 (DOC-A.1-92) under ARITHMETIC IS STANDARD-DECIMAL (§2023:8.8.1.5; §2023:15.4.1: "the returned value for numeric
       *> and integer functions is contained in a temporary standard data item in the intermediate form defined for the
       *> arithmetic mode in effect"). A function the native mode answers in binary64 (SQRT, EXP, PI) answers on the SDIDI

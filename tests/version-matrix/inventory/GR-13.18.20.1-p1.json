@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.18.20.1-p1",
+ "rule-digest": "54ea2021825f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName",
+ "test-ref": "conformance:cases/13.18.20-Entry-name/SR-13_18_20_3-1; conformance:cases/13.18.20-Entry-name/l1c08-entry-name-qualified",
+ "editions": "85,2002,2014,2023",
+ "notes": "Describes the entry-name clause; its syntax and general rules (§2023:13.18.20) carry the effect."
+}

@@ -199,7 +199,7 @@ Each entry below restates one of the standard's definitions in plain words and n
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **43** (Annex A.3, processor-dependent): Claimed — on BOTH organizations the item names, from COBOL-2002 on
+- **DOC-A.3-43** (Annex A.3, processor-dependent): Zero-length record for relative/sequential files
 - **D-85-ADVANCING-ZERO** (determination): the figurative constant ZERO as the integer of an ADVANCING phrase at COBOL-85
 - **D-85-FILE-STATUS-SIZE** (determination): "two-character" for the FILE STATUS item is measured in character positions of its storage at COBOL-85
 - **D-85-OPERATOR-SPACING** (determination): where a left parenthesis stands in for the space beside an operator at COBOL-85

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb64t1_ec_locale_missing
-*> rules: [GR-14.6.6-4, GR-14.9.39.4-24, 2002-GR-14.8.35.3-21,
-*>    2014-DOC-A.4.8-1]
+*> rules: [GR-8.2.1-p11, GR-14.6.6-4, GR-14.9.39.4-24,
+*>    2002-GR-14.8.35.3-21, 2014-DOC-A.4.8-1]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.3-40",
+ "rule-digest": "4491276349cc",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-40; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#FileControlBinder.CaptureRecordKeySource",
+ "test-ref": "conformance:cases/12.4.5.12-RECORD-KEY/GR-12_4_5_12_4-2; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/GR-12_4_5_6_4-2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 40. Claimed on both clauses; key order follows the SOURCE concatenation.",
+ "enumerates": "none"
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.2-p3",
+ "rule-digest": "0ef59bb01c9d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.MaxFractionDigits",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_time_fraction_max_digits; conformance:cases/_unassigned/l1-time-fraction-past-max",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.3.2. F9 takes the floor of nine, F18 the documented maximum (docs/conformance DOC-A.1-202); 19 digits refused COBOL1631."
+}

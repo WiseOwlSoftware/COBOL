@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.11.3-p4",
+ "rule-digest": "6cc7d3daf671",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/l1_vldi_reduce_regrow",
+ "editions": "2014,2023",
+ "notes": "The time of freeing is implementor-defined and needs no documentation (§2023:A.1 item 220 'actual time when the resources used are freed'); row DOC-A.1-220 carries it, and the persistence rows carry what a program sees. (§2023:A.1 \"actual time when the resources used are freed\")"
+}

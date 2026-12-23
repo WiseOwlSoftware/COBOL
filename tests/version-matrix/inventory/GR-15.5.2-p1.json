@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.5.2-p1",
+ "rule-digest": "9ba84809b4d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/IntegerDateForm.cs#IntegerDateForm",
+ "test-ref": "conformance:cases/15.46.4-Returned-value-rule/l1_integer_date_form_returned; conformance:cases/15.39.3-Argument-rules/l1_formatted_date_integer_date_form; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.5.2. Arms: day 1 is 1601-01-01 - DATE-MIN=1; Monday epoch - WK-B=1874W425; greater than zero and at most 3067671 - l1_formatted_date_integer_date_form caught lines and DATE-MAX=3067671."
+}

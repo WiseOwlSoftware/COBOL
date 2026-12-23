@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: message-tag-external
-*> rules: [SR-13.18.22.3-4]
+*> rules: [SR-13.18.22.3-4, GR-8.5.2.9-p2]
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free

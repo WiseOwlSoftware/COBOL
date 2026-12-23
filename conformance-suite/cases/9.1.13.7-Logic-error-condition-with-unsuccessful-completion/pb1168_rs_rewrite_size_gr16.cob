@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1168_rs_rewrite_size_gr16
       *> rules: [GR-9.1.13.7-4, GR-14.9.35.4-14, GR-14.9.35.4-16,
-      *>    2014-GR-9.1.12-6]
-      *> accept: [85, 2002, 2014]
+      *>    GR-9.1.7.2-p2, 2014-GR-9.1.12-6]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

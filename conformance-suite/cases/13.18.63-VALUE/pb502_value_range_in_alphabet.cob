@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb502_value_range_in_alphabet
 *> rules: [SR-13.18.63.3-26, SR-13.18.63.3-31, GR-13.18.63.4-18,
-*>    FMT-13.18.63.2, 2014-SR-13.18.63.2-26, 2014-GR-14.7.7-2]
-*> accept: [2002, 2014]
+*>    FMT-13.18.63.2, GR-13.18.63.1-p1, 2014-SR-13.18.63.2-26,
+*>    2014-GR-14.7.7-2]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

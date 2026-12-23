@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c33_terminate_single_in_exc_perform
-      *> rules: [SR-14.9.46.3-3]
+      *> rules: [SR-14.9.46.3-3, DOC-A.4.11-25]
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed

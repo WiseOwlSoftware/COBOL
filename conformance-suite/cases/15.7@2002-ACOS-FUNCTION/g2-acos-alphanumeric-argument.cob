@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-acos-alphanumeric-argument
-      *> rules: [2002-AR-15.7.2-1]
+      *> rules: [2002-AR-15.7.2-1, RV-15.6-T21.2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.5-p3",
+ "rule-digest": "0d86aa8e3417",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#NormalizeToFreeFormMapped; docs/CONFORMANCE.md#DOC-A.1-117",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/SR-7_2_4_3-8; conformance-test:Listing2023Tests.ReplaceAndReplacing_MarkEachChangedLine_WithTheTextCompiled",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.5 p3. The converted text is what is compiled (SR-7_2_4_3-8); the listing half is Listing2023Tests (DOC-A.1-117)."
+}

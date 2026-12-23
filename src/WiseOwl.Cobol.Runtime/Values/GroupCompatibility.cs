@@ -44,6 +44,21 @@ public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int Ele
     /// <summary>A variable-length data item (§2023:8.5.1.11.1) — a component of the <see cref="CobolVarGroup"/> carrier;
     /// every other atom's characters lie in the carrier's fixed run.</summary>
     public bool IsComponent => Kind is GroupAtomKind.DynamicLength or GroupAtomKind.DynamicTable;
+
+    /// <summary>The occurrence count of a table that <see cref="HoldsVariableElements"/> (an OCCURS DEPENDING one its
+    /// maximum); zero for every other atom. It is stated because the lengths cannot give it: an element of dynamic-length
+    /// items alone is zero bytes long.</summary>
+    [GeneratedCodeCallable]
+    public int Occurs { get; init; }
+
+    /// <summary>A table with a fixed number of occurrences, or an OCCURS DEPENDING one, whose ELEMENT is a variable-length
+    /// group. It is a table where the other group has a dynamic-capacity table at its position (§2023:8.5.1.12.2 sentence
+    /// 2, §2023:8.5.1.12.3 sentence 3: "treated as though it were a dynamic-capacity table"); opposite anything else its
+    /// occurrences' items are the group's own items, each at its own relative byte position, and the walk takes them one by
+    /// one (<see cref="GroupCompatibility.Pair"/>). Its fixed characters lie in the carrier's fixed run and its components
+    /// among the carrier's, occurrence after occurrence.</summary>
+    public bool HoldsVariableElements =>
+        Kind is GroupAtomKind.Table or GroupAtomKind.OdoTable && Element is { } e && GroupCompatibility.HasComponent(e);
 }
 
 /// <summary>Why two groups are not compatible (§2023:8.5.1.12.1 rules 1–3) — the facts a diagnostic names; the compiler
@@ -75,17 +90,29 @@ public enum GroupMismatchKind
 
 /// <summary>The reason two groups are not compatible.</summary>
 /// <param name="Kind">The rule that failed.</param>
-/// <param name="OnFirst">True when <paramref name="Atom"/> indexes the FIRST group's atoms.</param>
-/// <param name="Atom">The atom the reason is about (for a table pair, the first group's table).</param>
-/// <param name="OtherAtom">The other group's atom of a table pair; −1 otherwise.</param>
+/// <param name="OnFirst">True when <paramref name="Atom"/> is one of the FIRST group's atoms.</param>
+/// <param name="Atom">The atom the reason is about (for a table pair, the first group's table); null for
+/// <see cref="GroupMismatchKind.ElementShapeDiffers"/>, whose tables the outer reason names.</param>
+/// <param name="OtherAtom">The other group's atom of a table pair; null otherwise.</param>
 /// <param name="Position">The relative byte position the reason is stated at.</param>
 /// <param name="Inner">For <see cref="GroupMismatchKind.ElementsIncompatible"/>, the elements' reason.</param>
 /// <param name="FirstLength">For <see cref="GroupMismatchKind.ElementBytesDiffer"/>, the first table's element byte
 /// length as the pair measures it (§2023:8.5.1.12.3 — not its one-occurrence atom when the element holds a dynamic-capacity
 /// table); zero otherwise.</param>
 /// <param name="SecondLength">The other table's element byte length, likewise.</param>
-public sealed record GroupMismatch(GroupMismatchKind Kind, bool OnFirst, int Atom, int OtherAtom, long Position,
+public sealed record GroupMismatch(GroupMismatchKind Kind, bool OnFirst, GroupAtom? Atom, GroupAtom? OtherAtom, long Position,
     GroupMismatch? Inner = null, long FirstLength = 0, long SecondLength = 0);
+
+/// <summary>⛔ TWO COMPATIBLE GROUPS IN THE FORM THE PAIR TAKES THEM, and their correspondence. Whether a fixed table of
+/// variable-length elements is one table or its occurrences' items is a fact of the PAIR
+/// (<see cref="GroupAtom.HoldsVariableElements"/>), so the atoms the correspondence is stated over are the pair's:
+/// each group's own atoms with every such table that has no dynamic-capacity table opposite it replaced by its
+/// occurrences' atoms.</summary>
+/// <param name="First">The first group's atoms in the pair's form (its own array when nothing was replaced).</param>
+/// <param name="Second">The second group's, likewise.</param>
+/// <param name="Pairs">Every corresponding pair, dynamic-length items and tables, as indices of
+/// <paramref name="First"/> and <paramref name="Second"/>, left to right.</param>
+public sealed record GroupPair(GroupAtom[] First, GroupAtom[] Second, List<(int First, int Second)> Pairs);
 
 /// <summary>A dynamic-capacity table of one of two compatible groups that corresponds to no variable-length data item of the
 /// other (<see cref="GroupCompatibility.UnpairedTable"/>).</summary>
@@ -132,71 +159,165 @@ public sealed class GroupCharTally
 public static class GroupCompatibility
 {
     /// <summary>Null when <paramref name="a"/> and <paramref name="b"/> are compatible per §2023:8.5.1.12, else the reason.
-    /// <paramref name="pairs"/>, when not null, receives every CORRESPONDING pair the walk matched — dynamic-length
-    /// items and tables — as (<paramref name="a"/> index, <paramref name="b"/> index), left to right;
-    /// <paramref name="tally"/>, when not null, the pair-relative character lengths.</summary>
-    public static GroupMismatch? Walk(GroupAtom[] a, GroupAtom[] b, List<(int First, int Second)>? pairs = null,
-        GroupCharTally? tally = null) => Walk(a, b, pairs, tally, out _, out _);
+    /// <paramref name="tally"/>, when not null, receives the pair-relative character lengths.</summary>
+    public static GroupMismatch? Walk(GroupAtom[] a, GroupAtom[] b, GroupCharTally? tally = null) =>
+        Walk(new Side(a), new Side(b), null, tally, out _, out _);
+
+    /// <summary>The correspondence of <paramref name="a"/> and <paramref name="b"/>, in the form the pair takes them; null,
+    /// with <paramref name="why"/> the reason, when they are not compatible per §2023:8.5.1.12.</summary>
+    public static GroupPair? Pair(GroupAtom[] a, GroupAtom[] b, out GroupMismatch? why)
+    {
+        var (first, second) = (new Side(a), new Side(b));
+        var pairs = new List<(int, int)>();
+        why = Walk(first, second, pairs, null, out _, out _);
+        return why is null ? new GroupPair(first.Taken(), second.Taken(), pairs) : null;
+    }
+
+    /// <summary><paramref name="atoms"/> with every fixed table of variable-length elements replaced by its occurrences'
+    /// atoms, at every level: the group's items as they lie, with no other group to correspond with.</summary>
+    private static GroupAtom[] Flat(GroupAtom[] atoms)
+    {
+        var side = new Side(atoms);
+        while (!side.AtEnd)
+            if (side.Current.HoldsVariableElements) side.Unroll();
+            else side.Take();
+        return side.Taken();
+    }
+
+    /// <summary>One group's atoms as the walk reads them, left to right, and the atoms it has taken: a fixed table of
+    /// variable-length elements is taken whole (<see cref="Take"/>) or opened into its occurrences' atoms
+    /// (<see cref="Unroll"/>).</summary>
+    private sealed class Side
+    {
+        private readonly GroupAtom[] _own;
+
+        public Side(GroupAtom[] atoms) => _own = _atoms = atoms;
+
+        /// <summary>The opened tables around the position, innermost last: the atoms read next, the index of the next one,
+        /// and how many more times they are read.</summary>
+        private readonly Stack<(GroupAtom[] Atoms, int Next, int Left)> _outer = new();
+        private GroupAtom[] _atoms;
+        private int _next;
+        private int _left = 1;
+
+        /// <summary>The atoms taken, or null while they are the group's own first ones.</summary>
+        private List<GroupAtom>? _taken;
+        private int _count;
+
+        /// <summary>The index the current atom takes in <see cref="Taken"/>.</summary>
+        public int Index => _count;
+
+        public bool AtEnd => _next >= _atoms.Length;
+
+        public GroupAtom Current => _atoms[_next];
+
+        public void Take()
+        {
+            _taken?.Add(Current);
+            _count++;
+            _next++;
+            Settle();
+        }
+
+        /// <summary>Replace the current atom, a table, by its occurrences' atoms.</summary>
+        public void Unroll()
+        {
+            var table = Current;
+            _taken ??= [.. _own.AsSpan(0, _count)];
+            _next++;
+            _outer.Push((_atoms, _next, _left));
+            (_atoms, _next, _left) = (table.Element!, 0, table.Occurs);
+            Settle();
+        }
+
+        /// <summary>Move on from the end of an opened table's element: to its next occurrence, or past the table.</summary>
+        private void Settle()
+        {
+            while (_next >= _atoms.Length)
+                if (--_left > 0) _next = 0;
+                else if (_outer.Count == 0) return;
+                else (_atoms, _next, _left) = _outer.Pop();
+        }
+
+        /// <summary>The atoms taken, once the walk has reached the end: the group's own array when no table was opened.</summary>
+        public GroupAtom[] Taken() => _taken is null ? _own : [.. _taken];
+    }
 
     /// <summary>The walk itself. <paramref name="lengthA"/> / <paramref name="lengthB"/> receive the two groups'
     /// pair-relative BYTE lengths — each group's length under §2023:8.5.1.12.3's conventions as they apply to THIS pair
     /// (sentences 3 and 4 decide a corresponding table's length from the pair, not from either table alone) — and are
     /// meaningful only when the walk returns null. They are what §2023:8.5.1.12.3 sentence 2's "the byte length of their
     /// elements" means for two group elements (<see cref="Elements"/>).</summary>
-    private static GroupMismatch? Walk(GroupAtom[] a, GroupAtom[] b, List<(int First, int Second)>? pairs,
+    private static GroupMismatch? Walk(Side a, Side b, List<(int First, int Second)>? pairs,
         GroupCharTally? tally, out long lengthA, out long lengthB)
     {
-        int ia = 0, ib = 0;
         long pa = 0, pb = 0;
         lengthA = lengthB = 0;
-        while (ia < a.Length || ib < b.Length)
+        // The reason a fixed table of variable-length elements did not match the dynamic-capacity table at its position. Its
+        // occurrences' items may still correspond one by one (a dynamic-capacity table that starts its element is a table
+        // at that position too), so the walk goes on over them; when that fails as well, the tables are what differs.
+        GroupMismatch? tables = null;
+        while (!a.AtEnd || !b.AtEnd)
         {
-            if (ia >= a.Length)
+            if (a.AtEnd)
             {
                 lengthA = pa;
-                return Tail(b, ib, pb, pa, tally, first: false, out lengthB);
+                var beyond = Tail(b, pb, pa, tally, first: false, out lengthB);
+                return beyond is null ? null : tables ?? beyond;
             }
-            if (ib >= b.Length)
+            if (b.AtEnd)
             {
                 lengthB = pb;
-                return Tail(a, ia, pa, pb, tally, first: true, out lengthA);
+                var beyond = Tail(a, pa, pb, tally, first: true, out lengthA);
+                return beyond is null ? null : tables ?? beyond;
             }
+            var x = a.Current;
+            var y = b.Current;
             // The two sides are walked to the SAME relative byte position before any correspondence is decided:
             // §2023:8.5.1.12.2 states BOTH correspondences as "the same relative byte positions within their groups".
             if (pa < pb)
             {
-                if (tally is not null) tally.First += a[ia].Chars;
-                if (Skip(a, ref ia, ref pa, first: true) is { } e) return e;
+                if (x.HoldsVariableElements) { a.Unroll(); continue; }
+                if (tally is not null) tally.First += x.Chars;
+                if (Skip(a, ref pa, first: true) is { } e) return tables ?? e;
                 continue;
             }
             if (pb < pa)
             {
-                if (tally is not null) tally.Second += b[ib].Chars;
-                if (Skip(b, ref ib, ref pb, first: false) is { } e) return e;
+                if (y.HoldsVariableElements) { b.Unroll(); continue; }
+                if (tally is not null) tally.Second += y.Chars;
+                if (Skip(b, ref pb, first: false) is { } e) return tables ?? e;
                 continue;
             }
 
-            var x = a[ia];
-            var y = b[ib];
+            // A fixed table of variable-length elements corresponds, as a table, to a dynamic-capacity table only.
+            bool xDyn = x.Kind is GroupAtomKind.DynamicTable, yDyn = y.Kind is GroupAtomKind.DynamicTable;
+            if (x.HoldsVariableElements && !yDyn)
+            {
+                // Two such tables: the one whose element starts with a dynamic-capacity table is opened first, because that
+                // table and the other one start at the same position and may be the pair.
+                (y.HoldsVariableElements && StartsWithDynamicTable(y) && !StartsWithDynamicTable(x) ? b : a).Unroll();
+                continue;
+            }
+            if (y.HoldsVariableElements && !xDyn) { b.Unroll(); continue; }
             // Rule 3: dynamic-length items correspond by position and then ALWAYS match.
             if (x.Kind is GroupAtomKind.DynamicLength || y.Kind is GroupAtomKind.DynamicLength)
             {
                 if (x.Kind != y.Kind)
                 {
                     bool loneFirst = x.Kind is GroupAtomKind.DynamicLength;
-                    return new GroupMismatch(GroupMismatchKind.DynamicLengthUnpaired, loneFirst,
-                        loneFirst ? ia : ib, -1, pa);
+                    return tables ?? new GroupMismatch(GroupMismatchKind.DynamicLengthUnpaired, loneFirst,
+                        loneFirst ? x : y, null, pa);
                 }
-                pairs?.Add((ia, ib));
-                ia++; ib++;
+                pairs?.Add((a.Index, b.Index));
+                a.Take(); b.Take();
                 continue;
             }
             // Rules 1 and 2 (§2023:8.5.1.12.2 sentence 2 + §2023:8.5.1.12.3 sentences 2-4).
-            bool xDyn = x.Kind is GroupAtomKind.DynamicTable, yDyn = y.Kind is GroupAtomKind.DynamicTable;
             if (xDyn || yDyn)
             {
                 if (!x.IsTable || !y.IsTable)
-                    return new GroupMismatch(GroupMismatchKind.DynamicTableOppositeNonTable, xDyn, xDyn ? ia : ib, -1, pa);
+                    return tables ?? new GroupMismatch(GroupMismatchKind.DynamicTableOppositeNonTable, xDyn, xDyn ? x : y, null, pa);
                 // §2023:8.5.1.12.3 sentence 2: "Two corresponding tables match when the byte length of their elements is
                 // equal and their elements are compatible". The element lengths compared are the ones the element walk
                 // MEASURES for the pair: an element holding a dynamic-capacity table has no static
@@ -205,76 +326,98 @@ public static class GroupCompatibility
                 // the rest agrees, although their one-element atoms are 1 and 2 bytes.
                 var elementChars = tally is null ? null : new GroupCharTally();
                 var inner = Elements(x, y, elementChars, out long ex, out long ey);
-                if (inner is null or { Kind: GroupMismatchKind.ElementShapeDiffers } && ex != ey)
-                    return new GroupMismatch(GroupMismatchKind.ElementBytesDiffer, true, ia, ib, pa,
-                        FirstLength: ex, SecondLength: ey);
-                if (inner is not null)
-                    return new GroupMismatch(GroupMismatchKind.ElementsIncompatible, true, ia, ib, pa, inner);
+                var differ = inner is null or { Kind: GroupMismatchKind.ElementShapeDiffers } && ex != ey
+                        ? new GroupMismatch(GroupMismatchKind.ElementBytesDiffer, true, x, y, pa, FirstLength: ex, SecondLength: ey)
+                    : inner is not null ? new GroupMismatch(GroupMismatchKind.ElementsIncompatible, true, x, y, pa, inner)
+                    : null;
+                if (differ is not null)
+                {
+                    if (!x.HoldsVariableElements && !y.HoldsVariableElements) return tables ?? differ;
+                    tables ??= differ;
+                    (x.HoldsVariableElements ? a : b).Unroll();
+                    continue;
+                }
                 // §2023:8.5.1.12.3 sentence 3: when only ONE of the pair is a dynamic-capacity table, the dynamic one "is
                 // considered to be the same length as the corresponding table"; when BOTH are, sentence 4 makes each
                 // "the length of a single element of that table" — the element length the pair just measured.
                 bool both = xDyn && yDyn;
-                long len = both ? ex : xDyn ? y.Bytes : x.Bytes;
+                pa += both ? ex : xDyn ? FixedTable(y, y.Bytes, ey) : FixedTable(x, x.Bytes, ex);
+                pb = pa;
                 if (tally is not null)
                 {
                     // The same two sentences in CHARACTER positions.
-                    tally.First += both ? elementChars!.First : !xDyn ? x.Chars : y.Chars;
-                    tally.Second += both ? elementChars!.Second : !yDyn ? y.Chars : x.Chars;
+                    long chars = both ? 0 : xDyn ? FixedTable(y, y.Chars, elementChars!.Second) : FixedTable(x, x.Chars, elementChars!.First);
+                    tally.First += both ? elementChars!.First : chars;
+                    tally.Second += both ? elementChars!.Second : chars;
                 }
-                pairs?.Add((ia, ib));
-                pa += len; pb += len; ia++; ib++;
+                pairs?.Add((a.Index, b.Index));
+                a.Take(); b.Take();
                 continue;
             }
             // Plain material on both sides: consume one atom and let the position compare above re-align.
             if (tally is not null) tally.First += x.Chars;
-            pa += x.Bytes; ia++;
+            pa += x.Bytes; a.Take();
         }
         (lengthA, lengthB) = (pa, pb);
         return null;
+
+        // A fixed table's length for the pair: its own, or, when its elements are variable-length groups, its occurrences at
+        // the element length the pair measured (a dynamic-capacity table in the element is as long as the one opposite it).
+        static long FixedTable(GroupAtom table, long own, long element) =>
+            table.HoldsVariableElements ? table.Occurs * element : own;
+
+        static bool StartsWithDynamicTable(GroupAtom table)
+        {
+            var at = table.Element![0];
+            while (at.HoldsVariableElements) at = at.Element![0];
+            return at.Kind is GroupAtomKind.DynamicTable;
+        }
     }
 
     /// <summary>⛔ THE SECOND CONJUNCT OF THE INTERFACE RULE (ISO §2023:9.3.8.2.3, §2014:9.3.8.1.2): "Variable-length groups conform if they
     /// are compatible groups, and all variable-length data items correspond to variable-length data items". Compatibility alone
     /// lets a dynamic-capacity table correspond to a table that is none (§2023:8.5.1.12.3 sentence 3) or, beyond the shorter group's
     /// last character, to "a space-filled fixed-length table" (§2023:8.5.1.12.2); neither of those is a variable-length data item
-    /// (§2023:8.5.1.11.1). A dynamic-length item corresponds to nothing but another one, so only a dynamic-capacity table can fail
+    /// (§2023:8.5.1.11.1), whatever its elements are: a fixed or OCCURS DEPENDING table of variable-length elements holds
+    /// variable-length items and is none. A dynamic-length item corresponds to nothing but another one, so only a dynamic-capacity table can fail
     /// here. It is asked of two groups the walk found compatible, a corresponding table's elements included. Null when every
     /// variable-length item has its counterpart, else the first table that has none.</summary>
     internal static UnpairedDynamicTable? UnpairedTable(GroupAtom[] a, GroupAtom[] b)
     {
-        var pairs = new List<(int First, int Second)>();
-        if (Walk(a, b, pairs) is { } why)
-            throw new InvalidOperationException($"internal error: groups that are not compatible ({why.Kind}) were asked for an unpaired table");
+        if (Pair(a, b, out var why) is not { } pair)
+            throw new InvalidOperationException($"internal error: groups that are not compatible ({why!.Kind}) were asked for an unpaired table");
+        var (first, second, pairs) = pair;
         foreach (var (i, j) in pairs)
         {
-            if (a[i].IsComponent != b[j].IsComponent)
-                return new UnpairedDynamicTable(a[i].IsComponent, a[i].IsComponent ? Position(a, i) : Position(b, j));
-            if (a[i].Element is { } x && b[j].Element is { } y && UnpairedTable(x, y) is { } inner) return inner;
+            var (x, y) = (first[i], second[j]);
+            if (x.IsComponent != y.IsComponent)
+                return new UnpairedDynamicTable(x.IsComponent, x.IsComponent ? Position(first, i) : Position(second, j));
+            if (x.Element is { } ex && y.Element is { } ey && UnpairedTable(ex, ey) is { } inner) return inner;
         }
-        return Beyond(a, pairs.Select(p => p.First), first: true) ?? Beyond(b, pairs.Select(p => p.Second), first: false);
+        return Beyond(first, pairs.Select(p => p.First), onFirst: true) ?? Beyond(second, pairs.Select(p => p.Second), onFirst: false);
 
         // every pair before the unpaired table is of two variable-length items, so its own atoms give the table's position
         static long Position(GroupAtom[] atoms, int at) => atoms.Take(at).Sum(x => (long)x.Bytes);
-        static UnpairedDynamicTable? Beyond(GroupAtom[] atoms, IEnumerable<int> paired, bool first)
+        static UnpairedDynamicTable? Beyond(GroupAtom[] atoms, IEnumerable<int> paired, bool onFirst)
         {
             var seen = paired.ToHashSet();
             for (int i = 0; i < atoms.Length; i++)
-                if (atoms[i].IsComponent && !seen.Contains(i)) return new UnpairedDynamicTable(first, Position(atoms, i));
+                if (atoms[i].IsComponent && !seen.Contains(i)) return new UnpairedDynamicTable(onFirst, Position(atoms, i));
             return null;
         }
     }
 
     /// <summary>Walk the lagging side forward over material the other side has already passed. A variable-length item
     /// found here sits at a byte position the other group has no counterpart at, so it fails rules 1/3.</summary>
-    private static GroupMismatch? Skip(GroupAtom[] list, ref int i, ref long p, bool first)
+    private static GroupMismatch? Skip(Side side, ref long p, bool first)
     {
-        var at = list[i];
+        var at = side.Current;
         if (at.Kind is GroupAtomKind.DynamicLength)
-            return new GroupMismatch(GroupMismatchKind.DynamicLengthUnpaired, first, i, -1, p);
+            return new GroupMismatch(GroupMismatchKind.DynamicLengthUnpaired, first, at, null, p);
         if (at.Kind is GroupAtomKind.DynamicTable)
-            return new GroupMismatch(GroupMismatchKind.DynamicTableUnpaired, first, i, -1, p);
+            return new GroupMismatch(GroupMismatchKind.DynamicTableUnpaired, first, at, null, p);
         p += at.Bytes;
-        i++;
+        side.Take();
         return null;
     }
 
@@ -286,25 +429,26 @@ public static class GroupCompatibility
     /// treated as if it corresponds to a space-filled fixed-length table" — and grants it to TABLES ONLY: a trailing
     /// dynamic-LENGTH item still needs a real counterpart (rule 3), so it fails. <paramref name="length"/> receives
     /// the longer group's byte length.</summary>
-    private static GroupMismatch? Tail(GroupAtom[] list, int i, long p, long shorter, GroupCharTally? tally,
+    private static GroupMismatch? Tail(Side side, long p, long shorter, GroupCharTally? tally,
         bool first, out long length)
     {
         length = 0;
-        for (; i < list.Length; i++)
+        while (!side.AtEnd)
         {
-            var at = list[i];
+            var at = side.Current;
+            if (at.HoldsVariableElements) { side.Unroll(); continue; }
             if (tally is not null)
             {
                 if (first) tally.First += at.Chars;
                 else tally.Second += at.Chars;
             }
             if (p < shorter && at.IsComponent)
-                return at.Kind is GroupAtomKind.DynamicLength
-                    ? new GroupMismatch(GroupMismatchKind.DynamicLengthUnpaired, first, i, -1, p)
-                    : new GroupMismatch(GroupMismatchKind.DynamicTableUnpaired, first, i, -1, p);
+                return new GroupMismatch(at.Kind is GroupAtomKind.DynamicLength ? GroupMismatchKind.DynamicLengthUnpaired
+                    : GroupMismatchKind.DynamicTableUnpaired, first, at, null, p);
             if (at.Kind is GroupAtomKind.DynamicLength)
-                return new GroupMismatch(GroupMismatchKind.DynamicLengthBeyondEnd, first, i, -1, p);
+                return new GroupMismatch(GroupMismatchKind.DynamicLengthBeyondEnd, first, at, null, p);
             p += at.Bytes;
+            side.Take();
         }
         length = p;
         return null;
@@ -318,7 +462,7 @@ public static class GroupCompatibility
     private static GroupMismatch? Elements(GroupAtom x, GroupAtom y, GroupCharTally? chars, out long xBytes,
         out long yBytes)
     {
-        if (x.Element is { } ex && y.Element is { } ey) return Walk(ex, ey, null, chars, out xBytes, out yBytes);
+        if (x.Element is { } ex && y.Element is { } ey) return Walk(new Side(ex), new Side(ey), null, chars, out xBytes, out yBytes);
         (xBytes, yBytes) = (x.ElementBytes, y.ElementBytes);
         if (chars is not null)
         {
@@ -326,20 +470,21 @@ public static class GroupCompatibility
             chars.Second += y.ElementChars;
         }
         return (x.Element is null) != (y.Element is null)
-            ? new GroupMismatch(GroupMismatchKind.ElementShapeDiffers, x.Element is null, -1, -1, 0)
+            ? new GroupMismatch(GroupMismatchKind.ElementShapeDiffers, x.Element is null, null, null, 0)
             : null;
     }
 
     /// <summary>⛔ THE GROUP'S §2023:8.5.1.12 LAYOUT as the carrier reads it — flat <c>(kind, chars, elementChars)</c>
     /// triples in CHARACTER positions, the kinds being <see cref="GroupLayoutKind"/>'s:
     ///consecutive fixed material merged into one run, a fixed table its whole width, an OCCURS DEPENDING table
-    /// its maximum, a dynamic-capacity table one element, a dynamic-length item nothing. Derived from the atoms, so the
-    /// layout and the compatibility walk read one description of the group.</summary>
+    /// its maximum, a dynamic-capacity table one element, a dynamic-length item nothing, and a fixed table of variable-length
+    /// elements its occurrences' items. Derived from the atoms, so the layout and the compatibility walk read one
+    /// description of the group.</summary>
     public static int[] Layout(GroupAtom[] atoms)
     {
         var outp = new List<int>(atoms.Length * 3);
         int run = 0;
-        foreach (var a in atoms)
+        foreach (var a in Flat(atoms))
         {
             if (a.Kind is GroupAtomKind.Fixed)
             {
@@ -404,6 +549,7 @@ public static class GroupCompatibility
 
     private static bool Overlays(GroupAtom[] formal, GroupAtom[] area, bool prefix)
     {
+        (formal, area) = (Flat(formal), Flat(area));
         int[] f = Layout(formal), a = Layout(area);
         if (prefix ? f.Length > a.Length : f.Length != a.Length) return false;
         for (int k = 0; k < f.Length; k += 3)
@@ -433,7 +579,7 @@ public static class GroupCompatibility
         {
             var (x, y) = (a[i], b[i]);
             if (x.Kind != y.Kind || x.Bytes != y.Bytes || x.Chars != y.Chars || x.ElementBytes != y.ElementBytes
-                || x.ElementChars != y.ElementChars || (x.Element is null) != (y.Element is null)
+                || x.ElementChars != y.ElementChars || x.Occurs != y.Occurs || (x.Element is null) != (y.Element is null)
                 || (x.Element is { } ex && !SameShape(ex, y.Element!)))
                 return false;
         }

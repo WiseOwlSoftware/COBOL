@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c01_group_start_typed_national_bit
-      *> rules: [DOC-A.1-6, 2014-DOC-A.1-6]
-      *> accept: [2002, 2014]
+      *> rules: [DOC-A.1-6, GR-8.5.1.6.5-p2, GR-8.5.1.6.1-p2,
+      *>    2014-DOC-A.1-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:8.5.1.6.5 — strongly-typed, national-first and bit-item

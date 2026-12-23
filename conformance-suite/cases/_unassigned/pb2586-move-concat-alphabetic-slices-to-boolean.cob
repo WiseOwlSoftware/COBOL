@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2586-move-concat-alphabetic-slices-to-boolean
-*> rules: []
+*> rules: [RV-15.18.1-T1.1]
 *> source-format: free
 *> portable: unverified
 *>---

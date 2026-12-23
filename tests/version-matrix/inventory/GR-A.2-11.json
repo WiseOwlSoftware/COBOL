@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-A.2-11",
+ "rule-digest": "2fe19b584e0d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.6-Execution/GR-14_6_3-2; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb367_use_procedure_is_the_section",
+ "editions": "2002,2014,2023",
+ "notes": "Undefined flow in a declarative section; the §2023:14.6.3 rows carry the flow rules, including abnormal termination for a fatal condition (witnesses: cases/14.6-Execution/GR-14_6_3-2, cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb367_use_procedure_is_the_section)."
+}

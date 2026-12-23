@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb40_integer_argument_positions
-*> rules: [FMT-15.7.2, FMT-15.36.2]
+*> rules: [FMT-15.7.2, FMT-15.36.2, RV-15.7.1-T1.1]
 *> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified

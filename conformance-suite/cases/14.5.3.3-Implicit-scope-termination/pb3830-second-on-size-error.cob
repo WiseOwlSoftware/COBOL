@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3830-second-on-size-error
-      *> rules: [GR-14.5.3.3-4, 2014-FMT-14.9.2.1]
+      *> rules: [GR-14.5.3.3-4, GR-14.5.3.3-p2, 2014-FMT-14.9.2.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

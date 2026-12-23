@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.9.49.1-p1",
+ "rule-digest": "c6aeef71fb7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve",
+ "test-ref": "conformance:cases/14.9.49-USE/pb365_report_group_qualified; conformance:cases/14.9.49-USE/pb367b_use_selection_tiers; conformance:cases/14.9.49-USE/pb326_flow_report_unconditional",
+ "editions": "2002,2014,2023",
+ "notes": "The three kinds of USE procedure are carried by 14.9.49.4; §2023:14.9.49.4 GR1 \"The USE statement defines the conditions calling for\". The effects are §2023:14.9.49.4 GR3, GR6 and GR8."
+}

@@ -14,8 +14,8 @@ DOC = (
     "# Conformance\n"
     "## 1. Summary\n\nprose\n\n"
     "## 2. Annex A.3 — dispositions\n\n"
-    "| A.3 # | Element | § | Disposition | Note |\n|---|---|---|---|---|\n"
-    "| 1 | e1 | 13.1 | **Claimed** | a \\| b |\n| 2 | e2 | 13.2 | Not claimed | n |\n| 3 | short |\n\n"
+    "| A.3 item | Element | § | Disposition | Note |\n|---|---|---|---|---|\n"
+    "| DOC-A.3-1 | e1 | 13.1 | **Claimed** | a \\| b |\n| DOC-A.3-2 | e2 | 13.2 | Not claimed | n |\n| DOC-A.3-3 | short |\n\n"
     "## 3. Determinations\n\n"
     "- **D-ONE first.** The one.\n  continued\n- **D-TWO second.** The two.\n\n"
     "### 3.1 Undefined cases\n\n- **D-UND a case.** text\n\n"
@@ -30,7 +30,7 @@ DOC = (
     "## 10. Annex B.1 of 2002\n\n| B.1 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
     "| 2002-DOC-B.1-1 | **el** | `DOC-A.1-1`; `DOC-A.1-82` | shared | — |\n| 2002-DOC-B.1-2 | **e2** | — | own | `T` |\n\n"
     "## 11. Annex B.3 of 2002\n\n| B.3 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
-    "| 2002-DOC-B.3-12 | e | `28–30` | shared | — |\n")
+    "| 2002-DOC-B.3-12 | e | `DOC-A.3-28` | shared | — |\n")
 
 
 def case_00_a_section_runs_to_the_next_heading_of_its_level_or_shallower(expect):
@@ -66,11 +66,12 @@ def case_01_a_missing_section_is_an_empty_answer_or_a_named_refusal(expect):
 def case_02_a_table_has_a_header_row_a_separator_and_cells_split_on_unescaped_pipes(expect):
     conf = cs.parse(DOC)
     a3 = conf.a3_dispositions()
-    expect.equal("the header and separator are no rows, a row of two cells is none of A.3's five", [r["items"] for r in a3], ["1", "2"])
+    expect.equal("the header and separator are no rows, a row of two cells is none of A.3's five", [(r["key"], r["item"]) for r in a3],
+                 [("DOC-A.3-1", "1"), ("DOC-A.3-2", "2")])
     expect.equal("an escaped pipe stays in its cell", a3[0]["note"], "a | b")
     expect.equal("a row of the table with its line", [line for line, _ in conf.rows_at("2")][:2],
-                 [DOC.split("\n").index("| 1 | e1 | 13.1 | **Claimed** | a \\| b |") + 1,
-                  DOC.split("\n").index("| 2 | e2 | 13.2 | Not claimed | n |") + 1])
+                 [DOC.split("\n").index("| DOC-A.3-1 | e1 | 13.1 | **Claimed** | a \\| b |") + 1,
+                  DOC.split("\n").index("| DOC-A.3-2 | e2 | 13.2 | Not claimed | n |") + 1])
     expect.equal("cells of a bare line", cs.cells("| a | b \\| c |"), ["a", "b | c"])
 
 
@@ -85,8 +86,8 @@ def case_03_the_register_sections_read_as_the_audits_need_them(expect):
     expect.equal("section 10's rows by key, each with the §7 keys its Shares cell names (none for —)",
                  [(r.key, r.shared_keys(), r.determination) for r in conf.annex_rows(cs.OLDER_ANNEXES[0])],
                  [("2002-DOC-B.1-1", ["DOC-A.1-1", "DOC-A.1-82"], "shared"), ("2002-DOC-B.1-2", [], "own")])
-    expect.equal("section 11's rows are not section 10's, and a range key is shared whole",
-                 [(r.key, r.shared_keys()) for r in conf.annex_rows(cs.OLDER_ANNEXES[1])], [("2002-DOC-B.3-12", ["28–30"])])
+    expect.equal("section 11's rows are not section 10's, and a §2 key is shared as it is written",
+                 [(r.key, r.shared_keys()) for r in conf.annex_rows(cs.OLDER_ANNEXES[1])], [("2002-DOC-B.3-12", ["DOC-A.3-28"])])
     dup = cs.parse(DOC.replace("DOC-A.1-82", "DOC-A.1-1"))
     try:
         dup.a1_determinations()

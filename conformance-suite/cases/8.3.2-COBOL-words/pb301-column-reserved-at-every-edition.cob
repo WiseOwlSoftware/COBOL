@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb301-column-reserved-at-every-edition
-*> rules: [SR-8.3.2.1-1, 2014-SR-8.9-T1]
+*> rules: [SR-8.3.2.1-1, SR-8.3.2.4.1-p1, 2014-SR-8.9-T1]
 *> source-format: free
 *> portable: unverified
 *>---

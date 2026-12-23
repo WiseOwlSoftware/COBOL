@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb326_ec_flow_report
-*> rules: [GR-14.9.49.4-10]
+*> rules: [GR-14.9.49.4-10, DOC-A.4.11-25]
 *> accept: {from: 2023}
 *> requires: [A.4.11, A.4.12]
 *> source-format: free

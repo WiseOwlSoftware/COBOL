@@ -43,19 +43,19 @@ public sealed class OperandWalkCoverageTests
     private static readonly string[] ServedRules =
     [
         "comparisonOperand", "valueOperand",
-        "sendingOperand", "arithmeticPhraseOperand",
+        "sendingOperand", "sendingIdentifier", "arithmeticPhraseOperand",
     ];
 
     /// <summary>The walk's arms, in <c>BindOperandExprCore</c>'s own order. Keep this list in step with that
     /// method — it is the ONE place the two must agree, and the test names the file to edit when they do not.
     /// <para>The receiving identifier's two non-reference forms (<c>nonReceivableIdentifier</c>, and a
     /// <c>dataAddressIdentifier</c> under a <c>receivingIdentifier</c>) are an arm because the mixed-role rule reads
-    /// them in their Format-2 SENDING role, and <c>classObjectOrPointerIdentifier</c> is <c>sendingOperand</c>'s own form of
-    /// them; the arithmetic statement's identifier rule refuses each there.</para>
+    /// them in their Format-2 SENDING role, and <c>addressIdentifier</c>, <c>objectView</c> and <c>selfAndSuper</c> are
+    /// <c>sendingIdentifier</c>'s own forms of them; the arithmetic statement's identifier rule refuses each there.</para>
     /// </summary>
     private static readonly string[] WalkArms =
         ["arithmeticExpression", "functionCall", "inlineMethodInvocation", "nonReceivableIdentifier",
-         "classObjectOrPointerIdentifier", "dataAddressIdentifier", "nonNumericLiteral", "literal", "dataReference"];
+         "dataAddressIdentifier", "addressIdentifier", "objectView", "selfAndSuper", "nonNumericLiteral", "literal", "dataReference"];
 
     private static readonly string[] GrammarFiles =
     [

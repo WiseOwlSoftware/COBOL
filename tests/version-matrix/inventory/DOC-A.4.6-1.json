@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.6-1",
+ "rule-digest": "efaba58931f9",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.6; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#EXT_CHAR; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#Violation",
+ "test-ref": "conformance:cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters_2023",
+ "editions": "2014,2023",
+ "notes": "Claimed; the data-names hold extended letters and are found in the other case; refusing or not folding one changes the output.",
+ "enumerates": "none"
+}

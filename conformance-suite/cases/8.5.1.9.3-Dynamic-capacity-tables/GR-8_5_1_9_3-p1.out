@@ -1,0 +1,9 @@
+ADD   2
+CMP   4
+GIV   6
+QUA   8
+INI   9
+STR   2
+UNS   4 q  r  
+ACC   6
+RM   8[ z ]
