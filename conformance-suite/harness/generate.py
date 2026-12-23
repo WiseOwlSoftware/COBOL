@@ -332,9 +332,9 @@ class Inputs:
     #: What reaches each variant of the edge in a program (reach.py), and the format points each test credits at the older edition.
     reach: Any = reach.EMPTY
     credited: Any = field(default_factory=dict)
-    #: Each rule of the newer edition's catalog to the rules of the older edition its upheld SAME read pairs it with and no variant of
-    #: the edge alters (`lineage.read_continued_by`, kb/Work PB7218): an older rule so paired stands at the newer edition, in its band.
-    read_credit: dict[str, list[str]] = field(default_factory=dict)
+    #: What each edge between two adjacent editions credits, the oldest edge first (`lineage.edge_credit`, kb/Work PB7218, PB9150): each
+    #: newer rule to the older rules it continues unchanged. An older rule so continued stands at the newer edition, in its band.
+    edge_credits: tuple[lineage.EdgeCredit, ...] = ()
 
     @property
     def editions(self) -> list[str]:
@@ -343,11 +343,13 @@ class Inputs:
     def band(self, rule_id: str) -> list[str]:
         """The editions at which the rule exists: the newest edition's row states its band; an older edition's rule is
         at its own edition, and, where its change record is chained (KEPT), at every edition that record bridges
-        (`lineage.spanned`, the band rule of §10.2): its successor at a later edition states the same requirement."""
+        (`lineage.spanned`, the band rule of §10.2): its successor at a later edition states the same requirement. An older
+        rule the edges credit stands at each edition they carry it to (`lineage.carried_to`)."""
         if rule_id in self.older:
             ed = self.older[rule_id]
-            credited = lineage.chained(self.rows[rule_id], self.schema) or rule_id in self.read_credited()
-            return lineage.spanned(ed, self.schema) if credited else [ed.spelling]
+            own = lineage.spanned(ed, self.schema) if lineage.chained(self.rows[rule_id], self.schema) else [ed.spelling]
+            carried = {*own, *self._carried_to.get(rule_id, ())}
+            return own if len(carried) == len(own) else [e for e in self.schema.editions if e in carried]
         return self.schema.split(self.rows[rule_id].get("editions", ""), self.schema.editions_sep)
 
     def absent_at(self, rules: list[str], editions: Iterable[str], partly: bool = False,
@@ -369,14 +371,9 @@ class Inputs:
                     if not ((spoken_for if r in self.older else by_older) and reached & set(self.band(r)))]
         return out
 
-    def read_credited(self) -> frozenset[str]:
-        """The rules of the older edition some upheld SAME read pairs a newer rule with (`read_credit`): the one set `band` and the
-        obligations' continuation (`obligations.continuation`) both read."""
-        return self._read_credited
-
     @cached_property
-    def _read_credited(self) -> frozenset[str]:
-        return frozenset(x for xs in self.read_credit.values() for x in xs)   # once: `band` asks for every rule of every test
+    def _carried_to(self) -> dict[str, tuple[str, ...]]:
+        return lineage.carried_to(self.edge_credits)   # once: `band` asks for every rule of every test
 
     def year_of(self, rule_id: str) -> int | None:
         """The year of the older held edition whose rule this is, or None for a rule of the newest edition."""
@@ -1736,10 +1733,6 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         return lineage.own_derivation_stands(row, ed, schema, by_year[ed.next_held])
 
     edge = placement.variants.load("85|2002", schema)
-    altered = edge.by_rule()
-    read_credit = {rid: kept for rid, xs in lineage.read_continued_by(
-        by_year[int(edge.older) + 1900].values(), lineage.upheld_reads(int(edge.newer)), schema).items()
-        if (kept := [x for x in xs if x not in altered])}
     spec = SPEC_PATH.read_text(encoding="utf-8")
     optional = optional_constructs()
     inputs = Inputs(
@@ -1750,10 +1743,24 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
         departure_closed=lambda row: row.get("rule-id") in departure_closed,
-        edge_register=edge, read_credit=read_credit, successors=placement.successors(rows, older),
+        edge_register=edge, edge_credits=edge_credits(schema, by_year), successors=placement.successors(rows, older),
         variant_baseline=placement.load_baseline(), reach=(edge_reach := reach.load("85|2002")),
         credited=reach.credited("85") if any(s.points for s in edge_reach.specs.values()) else {})
     return inputs, problems
+
+
+def edge_credits(schema: inventory_schema.Schema, by_year: dict[int, dict[str, dict[str, Any]]]) -> tuple[lineage.EdgeCredit, ...]:
+    """What each edge of the schema's `variants.edges` credits (`lineage.edge_credit`), in the editions' order. `by_year` holds each
+    older held edition's rows by id."""
+    year = {e.spelling: e.year for e in schema.all_editions}
+    out = []
+    for edge, spec in sorted(schema.variants["edges"].items(), key=lambda kv: year[kv[0].partition("|")[0]]):
+        older, _, newer = edge.partition("|")
+        out.append(lineage.edge_credit(
+            edge, list(by_year[year[older]].values()), list(by_year[year[newer]].values()),
+            placement.variants.load(edge, schema).by_rule(), lineage.edge_continued_by(REPO / spec["pairs"] if "pairs" in spec else None),
+            lineage.upheld_reads(year[newer], year[older]), schema))
+    return tuple(out)
 
 
 # ── running ──────────────────────────────────────────────────────────────────────────────────────────────────────────

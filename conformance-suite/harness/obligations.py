@@ -155,8 +155,9 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
     implementor may decline (ENTER) is a choice a refusal test pins.
 
     `continues` names, for a row, the rules of an older edition the row continues (the rule lineage, DESIGN-conformance-suite.md
-    §3.5: `lineage.continued_by` and `lineage.read_continued_by`, less each rule with a recorded variant). A test of such a rule that accepts at the edition
-    names the row as well: the test is the older rule's, placed at the edition because the rule stands there unchanged."""
+    §3.5: `continuation`). A test of such a rule that accepts at the edition names the row as well: the test is the older rule's,
+    placed at the edition because the rule stands there unchanged. It clears the row only where it is cleared AT THE EDITION
+    (`Case.cleared_at`): a test cleared at the older edition alone, or one WiseOwl fails here, credits nothing."""
     cases = list(cases)
     by_id = {c.test_id: c for c in cases}
     named: dict[str, list[Any]] = {}
@@ -284,19 +285,12 @@ def repair_headers(root: Path, cases: Iterable[Any], todo: dict[str, list[str]])
 
 # ── running ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def continuation(edition: str, rows: list[dict[str, Any]], inputs: Any) -> Callable[[dict[str, Any]], Iterable[str]]:
-    """Each row of `edition`'s catalog to the rules of the older edition it continues (a KEPT chain through the same rule, or
-    its upheld SAME read, `inputs.read_credit`, kb/Work PB7218) and no variant alters: the register of the edge
-    (`inputs.edge_register`) names the older rules whose content differs at the newer edition, and those credit nothing.
-    An edition that is not the edge's newer one continues nothing."""
-    edge = inputs.edge_register
-    if edition != edge.newer:
-        return lambda row: ()
-    older = inventory_view.inventory(int(edge.older) + 1900, inputs.schema)
-    altered = edge.by_rule()
-    carried = lineage.continued_by(older, rows, inputs.schema)
-    return lambda row: sorted({x for x in carried.get(row["rule-id"], []) + inputs.read_credit.get(row["rule-id"], [])
-                               if x not in altered})
+def continuation(edition: str, inputs: Any) -> Callable[[dict[str, Any]], Iterable[str]]:
+    """Each row of `edition`'s catalog to the older rules it continues unchanged, through one edge after another
+    (`lineage.continued_through` over `inputs.edge_credits`: a 2014 rule that continues a 2002 rule continues the 1985 rule that one
+    continues). An edition no edge ends at continues nothing."""
+    continues = lineage.continued_through(inputs.edge_credits, edition)
+    return lambda row: continues.get(row["rule-id"], ())
 
 
 def suite_edition(edition: str) -> str:
@@ -327,7 +321,7 @@ def _facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any]
     rows = inventory_view.inventory(year, schema)
     facts = classify(rows, reader.cases, diagnostics=inputs.diagnostics, determined=inputs.determined,
                      derived=inputs.derived, implementor_only=inputs.implementor_only,
-                     departure_closed=inputs.departure_closed, continues=continuation(edition, rows, inputs),
+                     departure_closed=inputs.departure_closed, continues=continuation(edition, inputs),
                      test_refs=lambda row: schema.split(row.get("test-ref", ""), schema.test_ref_sep), edition=edition)
     return facts, reader.cases, inputs
 
@@ -339,7 +333,7 @@ def verdict_line(c: dict[str, int], edition: str) -> str:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--edition", default="85", help="the edition, as 85 (or 1985) or 2002")
+    ap.add_argument("--edition", default="85", help="the edition, as 85 (or 1985), 2002 or 2014")
     ap.add_argument("--repair-headers", action="store_true",
                     help="add every `header-omits` row to the header of each accepted-at-the-edition test its test-ref names")
     args = ap.parse_args(argv)

@@ -19,7 +19,8 @@ asks every question its triggers know, and a pair a trigger flags is decided by 
   THE SCREEN    the edge's trigger table (`scripts/spec/data/lineage-screen-triggers-<older>-<newer>.json`), read by the mechanisms
                 of `lineage_screen.py` and this module's own (`MECHANISMS`), which look at what the words refer to: a clause or a
                 rule cited by number, an operand or a format of the general format, a defined term, an exception condition, a
-                behaviour the compiler switches between the two editions, a rule the edge's register names as a variant.
+                rule the edge's register names as a variant (each behaviour the compiler switches between the editions is one:
+                `behaviour_errors`).
   THE READ      a pair a trigger flags, and a newer rule with no pair, is OWED a read, a case of
                 `tests/version-matrix/lineage-reads-<newer>/<slice>.json` in the form of every read record (`lineage_reads.py`) that
                 names the older rule in `counterpart-<older>`. A SAME its refuter UPHELD continues that rule; any other read, or
@@ -35,7 +36,7 @@ import json
 import pathlib
 import re
 import sys
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Mapping
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -89,11 +90,16 @@ def same_subject(a: Rule, b: Rule) -> bool:
     return n > 0 and (x[:n] == y[:n] or x[-n:] == y[-n:])
 
 
-def pairs(older: Iterable[Rule], newer: Iterable[Rule]) -> list[dict[str, Any]]:
+def pairs(older: Iterable[Rule], newer: Iterable[Rule], titles_older: Mapping[str, str] | None = None,
+          titles_newer: Mapping[str, str] | None = None) -> list[dict[str, Any]]:
     """The pairs as the screen reads them, one per older rule: `rule-id` the older rule, `to` the newer rules of its words, `match`
     `exact` or, when no newer rule of the words is one construct with it, `other-subject`. A newer rule that several older rules
-    share (one construct prints a sentence twice) goes to the one of its own ordinal and format band; where none decides, every
-    one of them is marked `shared`."""
+    share goes to the one whose clause has its clause's title (`titles_*`: clause number to title; the sentence `The type of this
+    function is numeric` stands in every function's clause under one subject), then to the one of its own ordinal and format band
+    (one construct prints a sentence twice); where neither decides, every one of them is marked `shared`."""
+    def title(r: Rule, titles: Mapping[str, str] | None) -> Rule:
+        return {"subject": (titles or {}).get(r["section"], "")}
+
     by: dict[tuple[str, str], list[Rule]] = {}
     for r in older:
         by.setdefault(key(r), []).append(r)
@@ -102,6 +108,7 @@ def pairs(older: Iterable[Rule], newer: Iterable[Rule]) -> list[dict[str, Any]]:
     for r in newer:
         hits = by.get(key(r), [])
         own = [h for h in hits if same_subject(h, r)]
+        own = [h for h in own if same_subject(title(h, titles_older), title(r, titles_newer))] or own
         same_place = [h for h in own if h["ordinal"] == r["ordinal"] and h.get("band-formats") == r.get("band-formats")]
         found = own if len(own) == 1 else same_place if len(same_place) == 1 else own or hits
         kind = "other-subject" if not own else "exact" if len(found) == 1 else "shared"
@@ -273,9 +280,11 @@ def screen_of(edge: str, table: dict[str, Any] | None = None) -> Screen:
     if table is None:
         table = json.loads(table_path(edge).read_text(encoding="utf-8"))
         screen.triggers(table)
-        table["register"] = register_rows(variants.load(edge, schema))
+        register = variants.load(edge, schema)
+        table["register"] = register_rows(register)
+        table["register-sources"] = {x: i.verdict for i in register.items for x in i.sources}
     s = Screen.between(older, newer, [], table)
-    s.pairs = pairs(s.rules.values(), s.newer_rules.values())
+    s.pairs = pairs(s.rules.values(), s.newer_rules.values(), s.clauses(older).title, s.clauses(newer).title)
     return s
 
 
@@ -313,6 +322,18 @@ def document(edge: str, s: Screen) -> dict[str, Any]:
 
 def pairs_path(edge: str, schema: inventory_schema.Schema | None = None) -> pathlib.Path:
     return REPO / (schema or inventory_schema.load_schema()).variants["edges"][edge]["pairs"]
+
+
+def behaviour_errors(s: Screen) -> list[str]:
+    """The dialect behaviours that changed on the edge which no variant of its register states: the `register` trigger flags the rules
+    a variant names, so a behaviour stands for its rules only through the variant judged from its `source`."""
+    placed, judged = s.table.get("behaviours", {}), s.table.get("register-sources", {})
+    out = []
+    for b in screen.behaviour_window(s):
+        source = placed.get(b["id"], {}).get("source")
+        if judged.get(source) != "variant":
+            out.append(f"behaviours.{b['id']}: its source {source!r} is no source of a variant of the edge's register")
+    return out
 
 
 def read_errors(edge: str, s: Screen) -> list[str]:
@@ -391,7 +412,7 @@ def main(argv: list[str] | None = None) -> int:
             pathlib.Path(a.side_by_side).write_text(side_by_side(edge, s, doc, wanted), encoding="utf-8", newline="\n")
             continue
         text = json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
-        errs = screen.table_errors(s) + read_errors(edge, s)
+        errs = screen.table_errors(s) + behaviour_errors(s) + read_errors(edge, s)
         for o in screen.undecided(s):
             print(f"  · owed: {o}")
         for e in errs:
