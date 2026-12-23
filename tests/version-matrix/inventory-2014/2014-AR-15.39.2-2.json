@@ -3,6 +3,6 @@
  "rule-digest": "e064aa9666c0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindAlgebraicFold",
- "test-ref": "conformance:cases/15.43.3-Argument-rules/pb7716-highest-algebraic-standard-arithmetic; conformance:cases/15.43.3-Argument-rules/pb7716_algebraic_standard_arithmetic",
- "notes": "§2014:15.39.2 AR2. FLOAT-BINARY-64 under standard arithmetic refused: the pb7716 refusal; other usages admitted: pb7716_algebraic_standard_arithmetic. FLOAT-BINARY-32 and -128, FLOAT-DECIMAL-16 and -34 refused: probe only (the last three are refused as unsupported too)."
+ "test-ref": "conformance:cases/15.43.3-Argument-rules/pb7716-highest-algebraic-standard-arithmetic; conformance:cases/15.43.3-Argument-rules/pb7716_algebraic_standard_arithmetic; conformance:cases/15.39@2014-HIGHEST-ALGEBRAIC-function/suite14-highest-algebraic-float-binary-32-standard; conformance:cases/15.43.3-Argument-rules/suite14-highest-algebraic-float-binary-32-standard-decimal",
+ "notes": "§2014:15.39.2 AR2. FLOAT-BINARY-64 under standard arithmetic refused: the pb7716 refusal; other usages admitted: pb7716_algebraic_standard_arithmetic. FLOAT-BINARY-32 and -128, FLOAT-DECIMAL-16 and -34 refused: suite14-highest-algebraic-float-binary-32-standard, suite14-highest-algebraic-float-binary-32-standard-decimal."
 }

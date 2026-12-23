@@ -3,6 +3,6 @@
  "rule-digest": "4b8367e14d10",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatArgument.cs#DateTimeFormatArgument",
- "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.39.3-Argument-rules/pb11-format-wrong-kind",
- "notes": "§2014:15.35.2 AR2. Date formats accepted (CAL, ORD, WK lines); a time format refused (COBOL1631). Combined format refused: probe only (COBOL1631 at 2014)."
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.39.3-Argument-rules/pb11-format-wrong-kind; conformance:cases/15.39.3-Argument-rules/suite14-formatted-date-combined-format",
+ "notes": "§2014:15.35.2 AR2. Date formats accepted (CAL, ORD, WK lines); a time format refused (COBOL1631). Combined format refused: suite14-formatted-date-combined-format."
 }
