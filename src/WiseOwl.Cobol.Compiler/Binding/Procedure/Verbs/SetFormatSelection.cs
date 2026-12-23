@@ -324,6 +324,8 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
             PicCategory.ProgramPointer => SetOperandKind.ProgramPointer,       // SR21
             PicCategory.FunctionPointer => SetOperandKind.FunctionPointer,     // SR20
             PicCategory.ObjectReference => SetOperandKind.ObjectReference,     // SR8
+            // A refused description says neither "integer" nor "not an integer": the entry's report is the one diagnostic (kb/Work PB8596).
+            _ when item.Pic is { IsRecovery: true } => SetOperandKind.Unclassified,
             _ => item.Pic is { IsIntegerDescription: true }
                 ? SetOperandKind.IntegerItem : SetOperandKind.OtherDataItem,  // SR1
         };

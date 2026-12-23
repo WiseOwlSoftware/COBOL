@@ -949,7 +949,7 @@ in range by construction.
 
 `PositionOffset` is the ONE structured form of every address the place model computes from subscripts: an origin plus
 Σ (index − 1) × stride, outermost level first. A Tier-B view's byte offset (`ClassOffset + Σ (index − 1) × level
-width`, ISO §2023:13.18.44), its bit twin (`8 × (displacement) + ClassBitOffset + Σ (index − 1) × stride bits`), a cell
+width`, ISO §2023:13.18.44), its bit twin (`displacement in bits + ClassBitOffset + Σ (index − 1) × stride bits`), a cell
 component ordinal (`ClassDynOrdinal + Σ (index − 1) × components per occurrence`) and the ADDRESS OF displacement are all
 this node. The ORIGIN is any position: the static in-class offset or ordinal (a `PositionConstant`), that constant
 displaced by a BASED pointer (`PositionPointerOffset + c`), or an enclosing window's own offset — so a member window a
@@ -1033,8 +1033,9 @@ once per occurrence by the `ViewCursor` that INITIALIZE, VALIDATE, the group MOV
 walk (its `Base` and its `WindowScope`), and CORRESPONDING too: its pair items are that cursor walked from the group's
 anchor, re-based on the statement-start hoisted local (`CorrespondingBinder.CorrOperand`). The ADDRESS OF
 displacement takes `FixedLevelTerm`; the cell walk of `IntrinsicBinder`'s length composer builds its own origins. Every view window is built by
-`RedefViewPlace.For` from a byte `Position`, a runtime displacement `Position?` and the bit terms (`WindowScope.ViewOf` for
-the walk and the cursor).
+`RedefViewPlace.For` from a byte `Position`, a runtime displacement in bits (`Position?`) and the bit terms (`WindowScope.ViewOf` for
+the walk and the cursor). A cursor entered at a bit window takes that displacement from the window's own first bit
+(`RedefViewPlace.FirstBit`), because the byte offset strides whole bytes per occurrence.
 
 #### 3.9.3 The lowering builds positions; identification hoists nodes
 

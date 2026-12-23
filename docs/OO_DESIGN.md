@@ -228,7 +228,8 @@ PROPERTY setter — so signature and argument lists cannot drift. In the body an
 cell (an area formal's a blank cell whose pointer answers IsNull) and nothing is stored back; every REFERENCE to it (or to a subordinate) renders through
 `OmittedFormal.Ref(ref local, __omittedN, Method, …)`, which raises EC-OO-ARG-OMITTED under checking (§2023:14.9.23.4
 GR10; INTERPROGRAM_DESIGN's OMITTED paragraph holds the one mechanism for all three
-element kinds). The universal switch admits `__a.Length` down to one past
+element kinds). An accessor a PROPERTY clause generates has no formal of its own: its signature describes the SUBJECT of the clause,
+which is the object's data and never omitted (`OoMethodSymbol.LinkageFormals` leaves it out). The universal switch admits `__a.Length` down to one past
 the last non-OPTIONAL formal (§2023:14.8.2.1; §2023:9.3.6 match rule 1), reads `CobolInvokeArg.Omitted`, and exempts a
 spelled OMITTED (descriptor `CobolInvokeArg.OmittedDescriptor`) from the descriptor check against an OPTIONAL
 formal only (§2023:9.3.6 match rule 3 b) — "no further checking is performed"). Binder side: `OoBindResolvedInvoke`
@@ -271,9 +272,12 @@ formal (the two returning items) to be "of the same type". Such a group crosses 
 vector of its record struct's PHYSICAL fields (`OoClassTable.LeafCarried` selects it, ahead of `StringCarried`, in
 `OoSignatureNodes.CrossingType`; `RecordStructEmitter.LeafMembers` gives that struct and every struct nested in it `AsLeaves()` and
 an instance `WithLeaves`; `PlaceTree.GroupLeaves` / `WriteGroupLeaves` are the one reader and writer): an elementary
-field by value (an object reference as the reference), a fixed table as a copy of its array, a nested group by its own
+field by value (an object reference as the reference), a fixed table as an array of its occurrences, a nested group by its own
 vector, a dynamic-length item as its current content and a dynamic-capacity table as its current occurrences in its
-element's form. `WithLeaves` is an instance method because a dynamic-capacity table is recreated in the
+element's form. **An entry's form is a function of the item's DESCRIPTION alone** (`LeafEntry`): the two sides of a crossing are two
+records, and how each keeps a number (a native field, or the characters of its storage) is that record's own storage decision, which
+the other side cannot know. A numeric or index item (`PicInfo.HasImageByteForm`) is therefore always its storage image, which a cell's
+window reads directly and a native field encodes and decodes; every other item is its own element type. `WithLeaves` is an instance method because a dynamic-capacity table is recreated in the
 RECEIVER's description (§2023:14.6.9.2; `CobolDynTable.Recreated`): its minimum, expected capacity and element seeds are the
 receiving table's, which a vector cannot carry. BY REFERENCE copies back, BY CONTENT does not, RETURNING delivers it, and
 a group MOVE between two groups of the type is the same vector (§2023:14.9.25.3 SR2). **Why a field-wise copy and not one
@@ -284,7 +288,9 @@ conversion; the vector is the one carrier that works between any two of them, an
 **The program ABI** (CALL / user function, `CobolArg`) carries such a group as its cell AREA: BY
 REFERENCE the argument's own, BY CONTENT a detached copy (`CobolArgAdapt.ContentRecord`), RETURNING a store into the
 receiver's area (`CobolArgAdapt.StoreReturnArea`); a variable-length one's components ride the same area
-(`StorageCell.CopyArea` / `StoreArea`). `ParameterConformance.CheckArgument` /
+(`StorageCell.CopyArea` / `StoreArea`). Every operand that may cross so is in a cell: an item an activation names, a method's
+RETURNING item among them (`PtrBindBasedAndAddressablesPass`), and every compiler temporary of such a description, so a property
+reference, an inline invocation or a function-identifier written as an argument (`CompilerTemps.Create`). `ParameterConformance.CheckArgument` /
 `ReturningCarrierResidue` refuse only storage no cell claim reaches, naming the carrier, after the rule has admitted it. Universal dispatch carries it: the caller boxes the same leaf vector, and the
 run-time relations admit only an argument of the same type (§2023:8.5.2.1 category = type-name, §2023:8.5.3.1 identity).
 

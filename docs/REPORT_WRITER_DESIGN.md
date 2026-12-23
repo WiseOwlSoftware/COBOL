@@ -621,10 +621,14 @@ off-by-one through every later counter check.
   "separately according to the above rules"); the UPON phrase is refused with data-name-1 (SR4 a)). A SOURCE operand
   that names a VARYING counter (§2023:13.18.64.4 GR3) is that occurrence's value, a compose-local when the entry prints,
   so such an addition's closure is a BLOCK that declares the same counter locals for the occurrence it adds, by the
-  one `EmitVaryingCounters` the compose uses (`ReportItemOccurrence.VaryingDependent`). An identifier-1 addend may be
+  one `VaryingCounters` the compose uses (`ReportItemOccurrence.CountersNamed`). An identifier-1 addend may be
   SUBSCRIPTED by a counter (§2023:13.18.54.3 SR5 asks only that the item itself be outside the report section; an addend that is
   the counter breaks SR5, an expression with it SR6): each occurrence of the SUM entry has its own sum counter (GR1), so its
-  GENERATE-driven addition declares the counters at that occurrence (`ReportSumModel.VaryingDependent`).
+  GENERATE-driven addition declares the counters at that occurrence (`ReportSumModel.CountersNamedBy`). A counter whose FROM or
+  BY has no value (D-FUNCTION-NOT-ACTIVATED) takes out of the addition the addends that name it, directly or through another
+  counter's FROM or BY, and no other (GR9): each counter and each addend is evaluated in a window of its own, and
+  `VaryingCounters` hands its readers an answer for each counter that can be without a value (`CounterValues`). A PRESENT
+  WHEN condition reads the counters the same way.
 - **The FD side**: `FileModel.ReportNames` (the §2023:13.18.46 REPORT clause, captured in `BindFileSection`);
   a report file is an FD with a non-empty list — legally record-less (§2023:9.1.22). `FileModel.RecordClause.Upper`
   is the record's size in ANY of the three RECORD formats (integer-1, integer-3, integer-5; §2023:13.18.43.4 GR6, GR7,

@@ -96,9 +96,67 @@ internal static class VariableLengthCompatibility
     /// element is a group — the element's own atoms, which §2023:8.5.1.12.3's "their elements are compatible" recurses
     /// into.</summary>
     private static GroupAtom TableAtom(DataItem c, GroupAtomKind kind, int occurrences, Sink sink) =>
-        new(kind, RecordLayout.ItemSize(RecordLayout.Product(c.ByteWidth, occurrences)), RecordLayout.ItemSize(RecordLayout.Product(c.ImageWidth, occurrences)),
-            c.ByteWidth, c.ImageWidth,
-            c.IsGroup ? sink.Element(c) : null);
+        new(kind, RecordLayout.ItemSize(RecordLayout.Product(c.ByteWidth, occurrences)), RecordLayout.ItemSize(RecordLayout.Product(Sink.CharsOf(c), occurrences)),
+            c.ByteWidth, Sink.CharsOf(c),
+            c.IsGroup ? sink.Element(c) : null)
+        {
+            National = RecordLayout.IsNationalClass(c),
+            ElementBits = BitLayout.IsBitItem(c) && BitLayout.WidthBits(c) % BitLayout.BitsPerCharacter != 0 ? BitLayout.WidthBits(c) : 0,
+        };
+
+    /// <summary>The atom of a table whose occurrences share bytes: its extent is that of its bits, and it states how many occurrences there are
+    /// (<see cref="GroupAtom.Packed"/>).</summary>
+    private static GroupAtom PackedTableAtom(DataItem c, int occurrences, Sink sink)
+    {
+        int bytes = BitLayout.Characters(BitLayout.TableBits(c, occurrences));
+        return FixedTableAtom(c, occurrences, sink) with { Bytes = bytes, Chars = bytes, Occurs = occurrences };
+    }
+
+    /// <summary>The atom of a table with a fixed number of occurrences or an OCCURS DEPENDING one, at its maximum length.</summary>
+    private static GroupAtom FixedTableAtom(DataItem c, int occurrences, Sink sink) =>
+        TableAtom(c, c.OccursSpec?.DependingOperand is null ? GroupAtomKind.Table : GroupAtomKind.OdoTable, occurrences, sink);
+
+    /// <summary>An item placed by its bits in a run of bit items or in a RENAMES window: all its occurrences, <paramref name="Bits"/>
+    /// from <paramref name="At"/>. <paramref name="Whole"/> is false for a part of it, one occurrence or a slice.</summary>
+    private readonly record struct PlacedItem(DataItem Item, long At, long Bits, bool Whole, RenamesSpanPart? Part);
+
+    /// <summary>The items of a bit run's member <paramref name="c"/>, which begins at bit <paramref name="at"/> of the run: the member itself, or the
+    /// items of a bit group that is no table (relative position is nesting-blind, as in <see cref="Atoms"/>).</summary>
+    private static void PlaceBits(DataItem c, long at, List<PlacedItem> placed)
+    {
+        if (c.IsGroup && c.Occurs is null)
+            foreach (var child in c.StorageChildren) PlaceBits(child, at + BitLayout.StartBitWithin(c, child), placed);
+        else
+            placed.Add(new PlacedItem(c, at, BitLayout.RunBits(c), Whole: true, null));
+    }
+
+    /// <summary>⛔ THE ATOMS OF ITEMS PLACED BY THEIR BITS. The relation of §2023:8.5.1.12 is stated in bytes, so items that share a byte
+    /// (§2023:8.5.1.6.3) are one fixed atom, the filler that completes its last byte included, and an item that begins on a byte and shares none has
+    /// an atom of its own: a table atom when it is a whole table, whatever items stand beside it. A table that shares a byte with another
+    /// item is not one: §2023:8.5.1.12.2 pairs tables that "occupy the same relative byte positions", and the shared byte is not the table's.</summary>
+    private static void AddByByte(List<PlacedItem> placed, Sink sink)
+    {
+        for (int i = 0; i < placed.Count; i++)
+        {
+            var first = placed[i];
+            long end = first.At + first.Bits;
+            bool shares = false;
+            for (; i + 1 < placed.Count && placed[i + 1].At < BitLayout.Characters(end) * BitLayout.BitsPerCharacter; i++, shares = true)
+                end = placed[i + 1].At + placed[i + 1].Bits;
+            if (!shares && first is { Whole: true, Item.Occurs: { } n })
+            {
+                sink.Add(OccurrencesHoldBytes(first.Item, n) ? FixedTableAtom(first.Item, n, sink) : PackedTableAtom(first.Item, n, sink), first.Item, first.Part);
+                continue;
+            }
+            int bytes = RecordLayout.ItemSize(BitLayout.Characters(end - first.At));
+            sink.Add(new GroupAtom(GroupAtomKind.Fixed, bytes, bytes) { National = !shares && RecordLayout.IsNationalClass(first.Item) }, first.Item, first.Part);
+        }
+    }
+
+    /// <summary>Each occurrence of the table begins on a byte: any item but a bit item, and a bit item whose occurrences are whole bytes apart
+    /// (<c>PIC 1(8)</c>, or a shorter one with ALIGNED) or that has one occurrence.</summary>
+    private static bool OccurrencesHoldBytes(DataItem table, int occurrences) =>
+        occurrences == 1 || !BitLayout.IsBitItem(table) || BitLayout.StrideBits(table) % BitLayout.BitsPerCharacter == 0;
 
     /// <summary>The accumulator of one <see cref="AtomsOf"/> walk: the atoms of one level, and the sites of every level's.</summary>
     private sealed class Sink(Dictionary<GroupAtom, TableSite> sites)
@@ -110,6 +168,11 @@ internal static class VariableLengthCompatibility
             Atoms.Add(atom);
             sites.Add(atom, new TableSite(item, part));
         }
+
+        /// <summary>One occurrence of <paramref name="item"/> in the characters of the carrier (<see cref="GroupAtom.Chars"/>), where a national
+        /// position is two storage characters (<see cref="RecordLayout.StorageCharacters"/>). The item's own <see cref="DataItem.ImageWidth"/> counts it
+        /// once, and a reshape by that number takes every item after the first element from the wrong place.</summary>
+        public static int CharsOf(DataItem item) => RecordLayout.ItemSize(RecordLayout.StorageCharacters(item));
 
         /// <summary>A table element's own atoms.</summary>
         public GroupAtom[] Element(DataItem element)
@@ -136,25 +199,29 @@ internal static class VariableLengthCompatibility
     /// puts "an elementary bit data item immediately following an elementary bit data item or bit group item of the
     /// same level" at "the next bit position in storage", so the members of a run SHARE bytes and a per-member byte
     /// sum misplaces everything after them; "all other bit data items" are "at the first bit position of the first
-    /// available byte", so whatever follows a run starts on a byte boundary. A run that is not byte-granular
-    /// (<see cref="BitLayout.IsByteGranular"/>) is therefore ONE fixed atom of <see cref="BitLayout.RunCharacters"/>
-    /// bytes — the slice the physical-field walk gives the run in the carrier — named by its leader; a byte-granular
-    /// run's members each start on a byte boundary, so they take the per-item arms below unchanged and a table among
-    /// them keeps its table atom. A dynamic-capacity table is no run member at all (<see cref="BitLayout.RunsOf"/>): it
+    /// available byte", so whatever follows a run starts on a byte boundary. A run's items, those of its bit groups among
+    /// them, are therefore placed by their bits and atoms are formed at its byte boundaries (<see cref="AddByByte"/>): a table that
+    /// shares no byte with another item keeps its table atom, whatever its neighbors are. A dynamic-capacity table is no run member at all (<see cref="BitLayout.RunsOf"/>): it
     /// is out-of-line storage that starts a byte of its own, so its atom has the relative byte
     /// position §2023:8.5.1.12.2 pairs tables by, and the item after it starts on the next byte boundary.</para></summary>
     private static void Atoms(DataItem g, Sink sink)
     {
         var runs = BitLayout.RunsOf(g.Children);
-        int runRest = 0;   // the members of a collapsed run still to pass over (RunsOf keeps a run's members adjacent)
+        int runRest = 0;   // the members of a run still to pass over (RunsOf keeps a run's members adjacent)
         foreach (var c in g.StorageChildren)
         {
             if (!(c.IsGroup || c.IsElementary)) continue;
             if (runRest > 0) { runRest--; continue; }
-            if (runs.RunLedBy(c) is { } run && !BitLayout.IsByteGranular(run))
+            if (runs.RunLedBy(c) is { } run)
             {
-                int chars = BitLayout.RunCharacters(run);
-                sink.Add(new GroupAtom(GroupAtomKind.Fixed, chars, chars), c);
+                var placed = new List<PlacedItem>();
+                long at = 0;
+                foreach (var member in run)
+                {
+                    PlaceBits(member, at, placed);
+                    at += BitLayout.RunBits(member);
+                }
+                AddByByte(placed, sink);
                 runRest = run.Count - 1;
                 continue;
             }
@@ -166,15 +233,15 @@ internal static class VariableLengthCompatibility
                 // for an occurs-depending group passed by reference, and §2023:8.5.1.12.3 sentence 3's "its fixed
                 // number of occurrences or the value of the DEPENDING operand, as applicable" resolved
                 // statically (the DEPENDING operand's run-time value is not a compile-time quantity).
-                var table = TableAtom(c, c.OccursSpec?.DependingOperand is null ? GroupAtomKind.Table : GroupAtomKind.OdoTable, n, sink);
+                var table = FixedTableAtom(c, n, sink);
                 sink.Add(table.HoldsVariableElements ? table with { Occurs = n } : table, c);
             }
             else if (c.IsDynamicLength)
-                sink.Add(new GroupAtom(GroupAtomKind.DynamicLength, 0, 0), c);
+                sink.Add(new GroupAtom(GroupAtomKind.DynamicLength, 0, 0) { National = RecordLayout.IsNationalClass(c) }, c);
             else if (c.IsGroup)
                 Atoms(c, sink);
             else
-                sink.Add(new GroupAtom(GroupAtomKind.Fixed, c.ByteWidth, c.ImageWidth), c);
+                sink.Add(new GroupAtom(GroupAtomKind.Fixed, c.ByteWidth, Sink.CharsOf(c)) { National = RecordLayout.IsNationalClass(c) }, c);
         }
     }
 
@@ -187,32 +254,10 @@ internal static class VariableLengthCompatibility
     /// atom can arise and the alias is always a FIXED-length group); every other part, including a single occurrence
     /// or a partial slice of one, is plain bytes, because a table only part of which lies in the window is not a table
     /// of the alias.
-    /// <para>PARTS THAT SHARE A BYTE ARE ONE ATOM, as a run of bit items that is not byte-granular is in <see cref="Atoms"/>: the relation
-    /// compares bytes, and only a part that begins on a byte and shares its last one with no other has bytes of its own
-    /// (§2023:8.5.1.6.3). The filler that completes a part's last byte is in its atom.</para></summary>
-    private static void AliasAtoms(RenamesInfo ren, Sink sink)
-    {
-        for (int i = 0; i < ren.Span.Count; i++)
-        {
-            var part = ren.Span[i];
-            var leaf = part.Leaf;
-            long at = part.At, end = at + part.LengthBits;
-            bool shares = false;
-            for (; i + 1 < ren.Span.Count && ren.Span[i + 1].At < BitLayout.Characters(end) * BitLayout.BitsPerCharacter; i++, shares = true)
-                end = ren.Span[i + 1].At + ren.Span[i + 1].LengthBits;
-            if (shares)
-            {
-                int bytes = RecordLayout.ItemSize(BitLayout.Characters(end - at));
-                sink.Add(new GroupAtom(GroupAtomKind.Fixed, bytes, bytes), leaf, part);
-                continue;
-            }
-            // The relation is stated in storage BYTES; the part's CHARACTER positions (a
-            // national leaf's character is two bytes) are RenamesSpanPart.Positions, the one conversion.
-            sink.Add(part.IsWhole && leaf.Occurs is { } n && RenamesSpanPart.CellBits(leaf) % BitLayout.BitsPerCharacter == 0   // else plain bytes, as a run of bits is in Atoms
-                ? TableAtom(leaf, GroupAtomKind.Table, n, sink)
-                : new GroupAtom(GroupAtomKind.Fixed, part.LengthBytes, part.Positions), leaf, part);
-        }
-    }
+    /// <para>The alias's image is the window's storage bytes, and its parts are placed by their bits, as the items of a run are
+    /// (<see cref="AddByByte"/>).</para></summary>
+    private static void AliasAtoms(RenamesInfo ren, Sink sink) =>
+        AddByByte([.. ren.Span.Select(part => new PlacedItem(part.Leaf, part.At, part.LengthBits, part.IsWhole, part))], sink);
 
     private static Laid AtomsOf(DataItem g)
     {

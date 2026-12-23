@@ -319,7 +319,8 @@ public sealed class ProgramTable
     /// here (<see cref="ActivationConformance.Admit"/>).</param>
     /// <param name="callerPath">The activating program's path (<see cref="OutermostPath"/>, <see cref="ContainedPath"/>),
     /// whose §2023:8.4.6.3 scope locates <paramref name="name"/>; <c>""</c> for a CALL written in a METHOD, which is contained in
-    /// no program; <c>null</c> for an activator outside every program, a .NET host — the run unit's OUTERMOST activation
+    /// no program. A CALL that names its program by a program-prototype-name passes the path of the program that directly contains
+    /// that one, <c>""</c> for an outermost program (§2023:12.3.8.4 GR10, §2023:8.4.6.8); <c>null</c> for an activator outside every program, a .NET host — the run unit's OUTERMOST activation
     /// boundary (<see cref="CallFromHost"/>).</param>
     /// <param name="notFoundRule">The citation the CALL site's edition gives a program that cannot be located, or null for
     /// COBOL-2023's (<see cref="CallSiteRules"/>).</param>

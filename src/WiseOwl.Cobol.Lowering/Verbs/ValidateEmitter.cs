@@ -109,17 +109,6 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
     private PlaceTree Tree => (ctx.Tree ?? throw new InvalidOperationException("ValidateEmitter: the unit has no emit tree (every program class and OO class half has one)")).Places;
 
-    /// <summary>The statements of a scope that declares walk variables (a loop's variable, a VARYING clause's counters): where a condition's per-evaluation window (a lambda,
-    /// §2023:8.4.3.2.4 GR1) reads one, the variable is captured (<see cref="Closures.Convert"/>), and the scope gets a block of its own, as the next stage declares the same names.</summary>
-    private ImmutableArray<EmitStmt> Scoped(ImmutableArray<EmitStmt> scope)
-    {
-        var converted = Closures.Convert(B, scope);
-        return Closures.NeedsBlock(converted) ? [B.Block(converted)] : converted;
-    }
-
-    /// <summary>The block of a scope that declares walk variables, captured where a window reads one (<see cref="Scoped"/>).</summary>
-    private Block ScopeBlock(ImmutableArray<EmitStmt> scope) => B.Block(Closures.Convert(B, scope));
-
     /// <summary>The VALIDATE statement's nodes.</summary>
     public ImmutableArray<EmitStmt> Emit(BoundValidate v)
     {
@@ -455,7 +444,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                     var o = b.NewLocal(LocalNames.Of(d.Var), Long);
                     Tree.Declare(d.Var, o);
                     // each occurrence of the subject (GR8)
-                    return Scoped([For(o, b.Constant(Long, (long)d.Occurs), Occurrence(dimension + 1))]);
+                    return [For(o, b.Constant(Long, (long)d.Occurs), Occurrence(dimension + 1))];
                 }
                 var done = b.NewLocal(doneName, Bool);
                 var referenced = b.NewLocal(referencedName, Bool);
@@ -863,7 +852,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             // The counters of the table's VARYING clause, "an independent temporary integer data item that shall be large enough to contain the
             // maximum expected value" (§2023:13.18.64.4 GR1): Int128, the widest native fixed-point carrier, one per stage's walk.
             ImmutableArray<EmitStmt> block = [.. DeclareCounters(l.Counters), .. Occurrences(l, count)];
-            run.Add(b.Commented(owner.ScopeBlock(block), $"VARYING {string.Join(", ", l.Counters.Select(c => c.Name))}: established for each occurrence at this stage (§2023:13.18.64.4 GR3)",
+            run.Add(b.Commented(b.Block(block), $"VARYING {string.Join(", ", l.Counters.Select(c => c.Name))}: established for each occurrence at this stage (§2023:13.18.64.4 GR3)",
                 CommentPlacement.OwnLine));
             return run.ToImmutable();
         }
@@ -892,7 +881,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             body.AddRange(plan.EstablishCounters(l.Counters, i));
             if (first) body.AddRange(plan.Establish(l.Establishes));   // stage one assigns each occurrence's default to its cell (§2023:13.18.17.4 GR1)
             body.AddRange(Each(l.Body));
-            return owner.Scoped([owner.For(i, count, body.ToImmutable())]);
+            return [owner.For(i, count, body.ToImmutable())];
         }
 
         /// <summary>The one occurrence identifier-1 pins in a table whose entry wrote a VARYING clause: its counters established for occurrences 1
@@ -908,7 +897,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             block.Add(owner.For(o, position, plan.EstablishCounters(p.Counters, o)));
             if (first) block.AddRange(plan.Establish(p.Establishes));   // stage one assigns the occurrence's default to its cell (§2023:13.18.17.4 GR1)
             block.AddRange(Each(p.Body));
-            return [b.Commented(owner.ScopeBlock(block.ToImmutable()),
+            return [b.Commented(b.Block(block.ToImmutable()),
                 $"VARYING {string.Join(", ", p.Counters.Select(c => c.Name))}: identifier-1 is one occurrence; the counters hold its values (§2023:13.18.64.4 GR3)", CommentPlacement.OwnLine)];
         }
 

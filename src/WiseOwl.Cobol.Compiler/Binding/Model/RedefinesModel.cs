@@ -46,21 +46,6 @@ public sealed record RenamesSpanPart(DataItem Leaf, int? Occurrence, long At, lo
     /// <summary>A part that covers only some bits of its occurrence (renders as a byte slice of the cell's storage
     /// image).</summary>
     public bool IsPartial => Occurrence is not null && (StartBit != 0 || LengthBits != CellBits(Leaf));
-
-    /// <summary>The part's extent in its leaf's CHARACTER positions when it covers whole positions — the carrier
-    /// geometry a <c>GroupAtom</c> records beside the bytes (a national position is two bytes, D-N1) — and its bytes
-    /// otherwise: a slice that splits a national character covers no whole position of the leaf, and the alias's
-    /// image holds it as the storage bytes it is.</summary>
-    public int Positions
-    {
-        get
-        {
-            int perPosition = Leaf.ImageWidth > 0 ? Leaf.ByteWidth / Leaf.ImageWidth : 1;
-            return (StartByte - 1) % perPosition == 0 && LengthBytes % perPosition == 0
-                ? LengthBytes / perPosition
-                : LengthBytes;
-        }
-    }
 }
 
 /// <summary>

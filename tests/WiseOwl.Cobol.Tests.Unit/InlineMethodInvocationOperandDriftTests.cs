@@ -179,7 +179,7 @@ public sealed class InlineMethodInvocationOperandDriftTests
         Assert.Contains("literal", seg);
         // The argument BRACE repeats INSIDE the one parenthesis pair (§2023:5.2.6.3, §2023:5.2.7), so a written
         // pair holds at least one argument — the list is required inside the optional group, never `argumentList?`.
-        Assert.Matches(@"\(\s*LPAREN\s+argumentList\s+RPAREN\s*\)\s*\?", seg);
+        Assert.Matches(@"\(\s*FNARG_LPAREN\s+argumentList\s+FNARG_RPAREN\s*\)\s*\?", seg);
 
         // The §2023:8.7.4 invocation operator is a LEXER token of its own — without it the construct is
         // punctuation and cannot be an operand.
