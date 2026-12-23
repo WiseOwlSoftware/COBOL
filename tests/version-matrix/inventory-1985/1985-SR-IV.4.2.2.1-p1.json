@@ -3,6 +3,6 @@
  "rule-digest": "58aec438316a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#CobolWordRule; src/WiseOwl.Cobol.Frontend/Parsing/WordCharacterScreen.cs#WordCharacterScreen; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VersionConformancePass.CheckWordLength",
- "test-ref": "conformance:cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-p1; conformance:cases/8.3.2.1-General/pb7949_paragraph_name_of_31_digits; conformance:cases/8.3.2.1-General/pb7949_section_name_of_31_digits; conformance:cases/8.3.2.1-General/pb7949_procedure_name_of_30_digits",
+ "test-ref": "conformance:cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-p1; conformance:cases/IV.4.2.2.1@1985-COBOL-Words/pb7949_paragraph_name_of_31_digits; conformance:cases/IV.4.2.2.1@1985-COBOL-Words/pb7949_section_name_of_31_digits; conformance:cases/IV.4.2.2.1@1985-COBOL-Words/pb7949_procedure_name_of_30_digits",
  "notes": "kb/Work PB7949: a paragraph-name or section-name of digits alone is a COBOL word too: 30 digits run, 31 are COBOL1567."
 }

@@ -3,6 +3,6 @@
  "rule-digest": "67451c65d427",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#UserWordDeclarations.CheckLetter; src/WiseOwl.Cobol.Compiler/Binding/UserWordKind.cs#UserWordKinds.MayBeLetterless; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.IsLetteredWordShape",
- "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-p5-legal; conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-p5; conformance:cases/7.3.11-DEFINE/pb7950_compilation_variable_name_no_letter; conformance:cases/7.3.11-DEFINE/pb7950_compilation_variable_name_digits_only; conformance:cases/7.3.11-DEFINE/pb7950_compilation_variable_name_with_a_letter",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-p5-legal; conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-p5; conformance:cases/8.3.2.2-User-defined-words/pb7950_compilation_variable_name_no_letter; conformance:cases/8.3.2.2-User-defined-words/pb7950_compilation_variable_name_digits_only; conformance:cases/8.3.2.2-User-defined-words/pb7950_compilation_variable_name_with_a_letter",
  "notes": "kb/Work PB7950: a compilation-variable-name holds a letter as every other user-defined word does: >>DEFINE 1-2 and >>DEFINE 77 are COBOL2651, 1-A is defined."
 }
