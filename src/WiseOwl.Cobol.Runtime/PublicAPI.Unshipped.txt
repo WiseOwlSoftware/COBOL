@@ -2143,3 +2143,4 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndIdentifyingStatement() -> vo
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.IdentificationEndsStatement.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.IdentificationEndsStatement.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.EndIdentifyingStatement() -> void
+const WiseOwl.Cobol.Runtime.ActivationCategory.MessageTag = "message-tag" -> string!
