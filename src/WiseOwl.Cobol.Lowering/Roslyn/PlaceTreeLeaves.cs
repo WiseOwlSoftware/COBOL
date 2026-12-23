@@ -111,8 +111,7 @@ internal sealed partial class PlaceTree
                 IndexLambda(k, element, value)));
 
     /// <summary>The lambda <c>k =&gt; value</c> of <c>Func&lt;int, T&gt;</c>, its occurrence variable bound (<see cref="Bind"/>) while <paramref name="value"/> is built, so every
-    /// position that names it reads it. A table nested in a table reads the enclosing lambda's occurrence variable from inside its own lambda, which
-    /// <see cref="Closures.Lambda"/> captures.</summary>
+    /// position that names it reads it. A table nested in a table reads the enclosing lambda's occurrence variable from inside its own lambda.</summary>
     private Lambda IndexLambda(string k, EmitType result, Func<EmitExpr> value)
     {
         var occurrence = _b.NewLocal(k, Int);
