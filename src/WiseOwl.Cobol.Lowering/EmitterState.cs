@@ -458,6 +458,51 @@ internal sealed partial class DispatchState
     public bool InDebugSection(ElementEmissionScope element) => element.DebugSectionRanges.Any(r => CurrentPc >= r.Start && CurrentPc <= r.End);
 }
 
+/// <summary>⛔ THE I-O STATUSES ONE STATEMENT SETS, each file once. A condition that leaves the statement passes the FILE STATUS store the statement
+/// would have made, and ISO §2023:9.1.13.1 (§2002:9.1.12; §2014:9.1.12) sets the I-O status before any applicable exception processing, so the raise
+/// site that selects the condition's procedure makes the store first (<c>EcEmitter.PendingStatusStores</c>). <c>EcEmitter.WithStatusStores</c> opens the
+/// frame and names the file of an input-output statement; the one FILE STATUS store adds the files of the as-if statements of a SORT or
+/// MERGE.</summary>
+internal sealed class StatusStores
+{
+    /// <summary>One file. <paramref name="before"/> is the local that holds the file's status count where the operation begins; <paramref name="store"/> makes
+    /// the store into the FILE STATUS item, null for a file with none.</summary>
+    internal sealed class Entry(FileModel file, Tree.Local before, Func<Tree.EmitStmt>? store)
+    {
+        public FileModel File { get; } = file;
+        public Tree.Local Before { get; } = before;
+        public Func<Tree.EmitStmt>? Store { get; } = store;
+
+        /// <summary>The operation begins after the MOVE of a FROM phrase, where the lowering reads the count
+        /// (<c>SequentialIoEmitter.FromMove</c>), and not where the statement does.</summary>
+        public bool BeginsAfterMove { get; set; }
+    }
+
+    private readonly List<Entry> _entries = [];
+
+    public IReadOnlyList<Entry> Entries => _entries;
+
+    /// <summary>The input-output statement's own file; null for a statement that is none (a SORT, a MOVE).</summary>
+    public Entry? Operation { get; private set; }
+
+    /// <summary>The input-output statement is a READ or START, which leaves no valid record position when it is unsuccessful
+    /// (§2023:14.9.30.4 GR18, §2023:14.9.41.4 GR7).</summary>
+    public bool Positions { get; private set; }
+
+    /// <summary>A condition was selected inside the statement or can be caught around it, so the counts are read.</summary>
+    public bool Read { get; set; }
+
+    public Entry Add(FileModel file, Func<Tree.Local> before, Func<Func<Tree.EmitStmt>?> store)
+    {
+        if (_entries.Find(e => ReferenceEquals(e.File, file)) is { } known) return known;
+        var added = new Entry(file, before(), store());
+        _entries.Add(added);
+        return added;
+    }
+
+    public void SetOperation(Entry entry, bool positions) => (Operation, Positions) = (entry, positions);
+}
+
 /// <summary>The exception-condition emission state (ISO §2023:14.6.13 / §2023:7.3.25) shared by the EC wrappers, the
 /// arithmetic size-error emission, the I/O hooks, CALL propagation, and pointer checks.</summary>
 internal sealed class EcState
@@ -479,6 +524,11 @@ internal sealed class EcState
     /// <summary>The wrapper context of the statement being emitted (else null) — statement-scoped, saved/restored
     /// around each <c>BoundEcChecked</c> body.</summary>
     public EcStatementInfo? Info { get; set; }
+
+    /// <summary>The I-O statuses of the statement being emitted where a condition of it can be selected, else null: opened by
+    /// <c>EcEmitter.WithStatusStores</c> and closed over every nested source statement list, which has guards of its own. Written by the one FILE STATUS store
+    /// (<c>SequentialIoEmitter.EmitStoreFileStatus</c>), read by the raise-site selection (<c>EcEmitter.Select</c>).</summary>
+    public StatusStores? StatusStores { get; set; }
 
     /// <summary>True while the code being emitted runs with some statement's run-time checking state STANDING — a
     /// guard's flags (inside an <c>EcEmitter.GateScope</c> scope) or its ambient statement context (inside

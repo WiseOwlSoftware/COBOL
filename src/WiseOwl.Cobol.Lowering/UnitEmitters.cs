@@ -88,7 +88,7 @@ internal sealed class UnitEmitters
                 TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), OoEmitter.CellBackingBridges(data), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], OoEmitter.PointerFieldStatics(data)), unitType);
         Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
-        Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);
+        Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements, Places);
         Ptr = new PtrEmitter(Ctx, Num, ecState, Ec);
         Cond = new ConditionRenderer(Num, Ctx, Statements, Ptr);   // an address-identifier relation operand reads through Ptr
 

@@ -153,7 +153,8 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   a transfer continues — `DispatchResult.SuppressesFatal`). A raise site whose exception-name is known at compile time calls
   `EmitConditionRaise` (or `EmitConditionSet` when its own conditional phrase takes the condition), which reads
   the fatality from Table 13 (`EcInfo.IsFatal`) instead of the site's author; a dynamic-name site (CALL catch, the
-  GOBACK RAISING pickup, the EC-SIZE family, the statement guard's rethrow) passes its terminate statement.
+  GOBACK RAISING pickup, the EC-SIZE family, the statement guard's rethrow) passes its terminate statement. Inside an input-output statement
+  `Select` first sets and stores the I-O status (§2023:9.1.13.1; `EcEmitter.PendingStatusStores`, FILES_DESIGN.md D30).
   Before this, each site spelled `dispatch + ResumeTransfer` and had to remember the fatal default itself — the
   SET … ADDRESS OF PROGRAM / FUNCTION sites did not, so a failed SET with checking on and no declarative CONTINUED
   the run unit while the CALL arm of the same EC-PROGRAM-NOT-FOUND terminated it. Nothing else renders the selector

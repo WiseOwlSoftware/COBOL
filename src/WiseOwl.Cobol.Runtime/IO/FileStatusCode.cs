@@ -206,6 +206,14 @@ public static class FileStatusCode
     /// too, and §2023:9.1.13.11 lets no status duplicate another's condition; it leaves the value of x to the implementor.</para></summary>
     public const string KeyOutsideLocaleSequence = "9A";
 
+    /// <summary>'9B' — the FOURTH implementor-defined I-O status (§2023:9.1.13.11 GR1; docs/CONFORMANCE.md DOC-A.1-110): an exception
+    /// condition that evaluating an operand of the input-output statement set to exist (a BASED item with no address, a subscript out
+    /// of range) ended the statement before the connector was called, and no rule gives the condition a status. The statement is
+    /// unsuccessful and the medium is untouched. The exception condition is the operand's own; the status starts none.
+    /// <para>Why not '30': a permanent error stays in effect for every later statement on the connector (Annex A.1 item 105), and nothing
+    /// is wrong with the file. Why a letter: as for '9A'.</para></summary>
+    public const string OperandCondition = "9B";
+
     /// <summary>61 — OPEN failed: a sharing conflict, based on the sharing mode of a previously-opened file
     /// connector or this OPEN's SHARING phrase, prevents the open (§2023:9.1.13.9 GR1, sub-cases a–e).</summary>
     public const string FileSharingConflict = "61";

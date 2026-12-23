@@ -54,6 +54,7 @@ internal static class NameStems
     public static readonly NameStem RaiseResult = new("__r", NameSequence.Exception);
     public static readonly NameStem ActivationResume = new("__as", NameSequence.Exception);
     public static readonly NameStem NonfatalResume = new("__nr", NameSequence.Exception);
+    public static readonly NameStem StatusBefore = new("__ios", NameSequence.Exception);
     public static readonly NameStem EnteredStatement = new("__ecs", NameSequence.Exception);
     public static readonly NameStem ActivationFatal = new("__af", NameSequence.Exception);
     public static readonly NameStem SavedChecking = new("__ck", NameSequence.Exception);

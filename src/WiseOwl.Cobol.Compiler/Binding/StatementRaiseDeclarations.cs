@@ -186,6 +186,21 @@ internal static class StatementRaiseDeclarations
         _ => [],
     };
 
+    /// <summary>The input-output statement that <paramref name="s"/> is, or carries behind the steps that evaluate its operands, with its file; null for a
+    /// statement that is not one of the eight whose execution sets an I-O status ("a CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE
+    /// statement", §2023:9.1.13.1). A SORT or MERGE sets the status of the as-if statement it is executing and no other, and a COMMIT or ROLLBACK that of
+    /// a file it is refused for, so neither is one. An OPEN or CLOSE of several files is one statement for each (§2023:14.9.27.4 GR20,
+    /// §2023:14.9.6.4 GR10), and the binder gives each its own node.</summary>
+    public static (BoundStatement Statement, FileModel File)? IoOperation(BoundStatement s) => s switch
+    {
+        BoundEcChecked ec => IoOperation(ec.Inner),
+        BoundActivationSite site => IoOperation(site.Inner),
+        BoundReceiverBrackets brackets => IoOperation(brackets.Inner),
+        BoundSequence { Steps: [.., var last] } => IoOperation(last),
+        BoundSort or BoundMerge or BoundCommitRollback => null,
+        _ => IoFilesOf(s).ToList() is [var file] ? (s, file) : null,
+    };
+
     /// <summary>The EC-I-O family, once per file <see cref="IoFilesOf"/> names.</summary>
     internal static readonly FileRaise IoRaise = new(IoFilesOf, IoNames);
 
