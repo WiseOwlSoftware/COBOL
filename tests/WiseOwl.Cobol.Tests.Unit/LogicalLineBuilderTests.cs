@@ -260,6 +260,7 @@ public sealed class LogicalLineBuilderTests
     [Theory] // §2023:7.3.3 SR1: "A compiler directive shall be specified on one line"; COBOL-85 has no compiler directive.
     [InlineData(2002, ">>", "IF 1 = 1", true)]
     [InlineData(2023, ">>I", "F 1 = 1", true)]
+    [InlineData(2002, ">", "> IF 1 = 1", false)]   // the indicator itself is split: COBOL2496, and no second message
     [InlineData(85, ">>", "IF 1 = 1", false)]
     public void Directive_SplitAcrossTheJoin_IsDiagnosedOnce(int std, string head, string next, bool diagnosed)
     {

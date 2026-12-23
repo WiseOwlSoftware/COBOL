@@ -456,8 +456,9 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             head = head.TrimSpacesEnd();
             // §2023:7.3.3 SR1: the directive indicator on one line and its directive word, or the word's end, on the next is a
             // compiler directive that is not "specified on one line". That is the one fault of the join, which is kept, so the
-            // directive the author meant is read.
-            bool completesDirective = gates.HasCompilerDirectives && IsDirectiveLine(head + area[first..]);
+            // directive the author meant is read. An indicator that is itself split is that fault (COBOL2496), below.
+            bool completesDirective = gates.HasCompilerDirectives && head.AsSpan().TrimStart(' ').StartsWith(CompilerDirectiveLine.Indicator, StringComparison.Ordinal)
+                && IsDirectiveLine(head + area[first..]);
             if (completesDirective) gates.OnDirectiveContinued(file, site.Line, site.Col(first));
             else if (LastNonSpace(head) is { } prev)
             {
