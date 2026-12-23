@@ -368,7 +368,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         if (n.Environment is { } id)
         {
             // the loop's variables are one variable for the whole loop (ECMA-334 §13.9.4), fields of an environment made at the for's entry, as C# makes it
-            IlEnvironment environment = OpenEnvironment(id, n.Init.Select(i => i.Local), !_isStatic && Closures.CapturesThis(id, n.Body));
+            IlEnvironment environment = OpenEnvironment(id, n.Init.Select(i => i.Local), !_isStatic && Closures.CapturesThis(id, n));
             foreach (var init in n.Init)
                 if (init.Init is { } value)
                 {

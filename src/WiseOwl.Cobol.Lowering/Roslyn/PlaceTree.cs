@@ -131,8 +131,7 @@ internal sealed partial class PlaceTree
     private readonly Dictionary<string, Local> _parameters = [];
 
     /// <summary>⛔ THE ONE BINDING OF A STATEMENT LOCAL TO A PLACE THAT IS NO LOCAL OF THE BODY, for the returned scope's life: a lambda's own parameter (<see cref="ParamPlace"/>, a
-    /// table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), or the local <see cref="Closures.Lambda"/> turns into one, or a variable a closure
-    /// environment holds (<see cref="CapturedPlace"/>, a captured parameter among them). Every position that names <paramref name="identity"/> inside the scope reads
+    /// table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), or the local <see cref="Closures.Lambda"/> turns into one. Every position that names <paramref name="identity"/> inside the scope reads
     /// <paramref name="place"/>; a binding of an identity already bound is an internal fault (two scopes of one statement local never nest).</summary>
     public IDisposable Bind(MethodLocal identity, EmitPlace place)
     {
