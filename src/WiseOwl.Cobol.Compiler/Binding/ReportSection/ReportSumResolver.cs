@@ -123,7 +123,9 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
             if (sumAmbiguous) return;
             // A word that names no data item may be a function written without FUNCTION, or a property of an object (COBOL-2002): the
             // procedure phase's one identifier resolution binds the addend, asks its class, and reports a word that is none of them.
+            // A name the report section declares (a VARYING counter) is that declaration, which SR5 refuses.
             if (addend.Reference is { } reference && reference.Register() == SpecialRegister.None
+                && _names.ReportSectionNameIn(addend.Ctx, varyingOf: model) is null
                 && ConstructRegistry.IsAvailable(Edition.Edition, Constructs.RepositoryFunction2002))
             {
                 addend.Rejected = false;
