@@ -201,9 +201,9 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     public BoundStatement BindUnstring(Core.UnstringStatementContext un)
     {
         // DA4: the sender is an identifier, so it may be a function-identifier (§2023:14.9.48.2 + §2023:8.4.3.1.2 Format 1).
-        string senderText = WrittenSource.Of(un.strUnstrSender());
+        string senderText = WrittenSource.Of(un.sendingIdentifier());
         var order = host.OperandOrder.Operands();   // identifier-1 and the delimiters, as written (§2023:14.6.4 GR7)
-        var source = order.Operand(() => StrUnstrSender(un.strUnstrSender(), $"UNSTRING source '{senderText}'"));
+        var source = order.Operand(() => StrUnstrSender(un.sendingIdentifier(), $"UNSTRING source '{senderText}'"));
         if (source is BoundOperandError) return new BoundUnsupported($"UNSTRING source '{senderText}'");
         // ⛔ identifier-1 IS AN IDENTIFIER, NOT A LITERAL SLOT. §2023:13.10.3 SR2 lets a constant-name stand
         // "anywhere that a format specifies a literal", and the UNSTRING format specifies identifier-1 only (SR8: "the
@@ -215,7 +215,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // "Identifier-1 is a data item": 2023 says so in SR8, whose lineage record is 1985's GR2 ("represents the sending
         // area"); the 1985 rule that refuses a literal here is SR2 ("Identifier-1 ... must reference data items"), so the
         // citation is by hand.
-        if (un.strUnstrSender().dataReference() is { } aliasRef && host.Expr.LiteralAliasOf(aliasRef) is { } alias)
+        if (un.sendingIdentifier().dataReference() is { } aliasRef && host.Expr.LiteralAliasOf(aliasRef) is { } alias)
             return Reject(alias.Constant is not null
                 ? $"UNSTRING sender '{senderText}' is a constant-name, which stands only where a format specifies a "
                     + $"literal; identifier-1 is a data item ({ctx.Edition.Edition.CiteRule("§1985:VI.6.27.3 SR2", "§2023:14.9.48.3 SR8", y2002: "§2002:14.8.44.2 SR8", y2014: "§2014:14.9.44.2 SR8")}{ctx.Edition.Edition.Cite("", "; §2023:13.10.3 SR2", y2002: "; §2002:13.9.2 SR2", y2014: "; §2014:13.10.2 SR2")})"
@@ -461,36 +461,27 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// <para>ONE helper serves all four sending positions (STRING identifier-1 and identifier-2, UNSTRING
     /// identifier-1 and the DELIMITED BY … OR … items), so this arm is written once rather than four times. The
     /// grammar names the two shapes — <c>strUnstrOperand</c> (identifier or literal) and its strict subset
-    /// <c>strUnstrSender</c> (identifier only) — so this takes ONE context parameter rather than a row of
+    /// <c>sendingIdentifier</c> (identifier only) — so this takes ONE context parameter rather than a row of
     /// mutually-exclusive nullable ones that a caller could transpose.</para>
     /// </summary>
     private BoundOperand StrUnstrOperand(Core.StrUnstrOperandContext? op, string role)
         => op is null ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, role)
-        : op.strUnstrSender() is { } snd ? StrUnstrSender(snd, role)
+        : op.sendingIdentifier() is { } snd ? StrUnstrSender(snd, role)
         : op.literal() is { } lit ? host.Expr.LiteralOperand(lit)
         : op.figurativeConstant() is { } fig ? host.Expr.FigurativeOperand(fig)
         : BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
 
-    /// <summary>Bind the narrower SENDER shape — an identifier only (a function-identifier or a data reference),
-    /// no literal. This is what §2023:14.9.48.2's `UNSTRING identifier-1` admits, and
-    /// <see cref="StrUnstrOperand"/> delegates its two identifier arms here so the shapes cannot drift apart.</summary>
-    private BoundOperand StrUnstrSender(Core.StrUnstrSenderContext? snd, string role)
-        => snd?.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)   // §2023:8.4.3.1.2 Format 4
-        : snd?.functionCall() is { } fn ? IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(fn), functionValue: true)
-        : snd?.classObjectOrPointerIdentifier() is { } id ? host.AddressId.ClassObjectOrPointerOperand(id, role)   // Formats 6 and 9
-        : snd?.dataReference() is { } dref ? ScreenedField(dref, role)
-        : BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
-
-    /// <summary>A sending data reference, screened for an INDEX-NAME (kb/Work R16): STRING/UNSTRING are none
+    /// <summary>The narrower SENDER shape — an identifier only, no literal, as §2023:14.9.48.2's `UNSTRING identifier-1` prints it —
+    /// screened for an INDEX-NAME (kb/Work R16): STRING/UNSTRING are none
     /// of §2023:13.18.38.3 SR7's five index-name contexts, and this funnel serves all four sending positions — the
     /// one place, so the diagnostic cannot cover three slots and miss the fourth. Before, the reference
     /// compiled clean and aborted at run time in the string channel.</summary>
-    private BoundOperand ScreenedField(Core.DataReferenceContext dref, string role)
+    private BoundOperand StrUnstrSender(Core.SendingIdentifierContext sender, string role)
     {
-        using var operandAt = ctx.Edition.At(dref);   // the operand's own position, not the statement's
-        var op = host.Expr.FieldOperand(dref);
-        return host.Expr.ScreenIndexNameOperand(op, WrittenSource.Of(dref), role)
-            ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"{role}: the index-name '{WrittenSource.Of(dref)}' (ISO §2023:13.18.38.3 r7)")
+        using var operandAt = ctx.Edition.At(sender);   // the operand's own position, not the statement's
+        var op = host.SendingId.Bind(sender, role);
+        return host.Expr.ScreenIndexNameOperand(op, WrittenSource.Of(sender), role)
+            ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"{role}: the index-name '{WrittenSource.Of(sender)}' (ISO §2023:13.18.38.3 r7)")
             : op;
     }
 

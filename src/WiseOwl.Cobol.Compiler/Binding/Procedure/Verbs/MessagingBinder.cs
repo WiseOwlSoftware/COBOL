@@ -159,22 +159,17 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ SEND's identifier-1 IS ANY IDENTIFIER (ISO §2023:14.9.38.2; §2023:8.4.3.1.2 Format 1 is the function-identifier,
     /// and Format 4 the inline method invocation; both are barred only from a RECEIVING operand, §2023:8.4.3.2.3 SR1, §2023:8.4.3.4.3 SR1), so the operand is a <see cref="BoundOperand"/>: a data item's place, or a
     /// function's or method's value, as every other sending identifier is. SR3 asks about "the data description entries of
-    /// identifier-1", which only a data item has, so only a place is walked (<see cref="ScreenMessageArea"/>).</summary>
+    /// identifier-1", which an intrinsic function's value has none of; every other identifier references an item with a description, a
+    /// temporary one included ("the description, class, and category" of the returning item, §2023:8.4.3.2.4 GR1), and is walked
+    /// (<see cref="ScreenMessageArea"/>).</summary>
     private BoundOperand? BindSendFrom(Core.MessagingSendStatementContext s, ref BoundStatement? refusal)
     {
-        BoundOperand? operand = null;
-        if (s.functionCall() is { } function) operand = host.Intrinsic.IntrinsicOperand(function);
-        else if (s.inlineMethodInvocation() is { } invocation) operand = host.Oo.OoInlineInvocationOperand(invocation);
-        else if (DataReferencesAfter(s, Core.FROM).FirstOrDefault() is { } reference)
-        {
-            // A repository function written without FUNCTION is a function-identifier too (§2023:8.4.3.2.3 SR2), read as FieldOperand reads it.
-            if (host.Intrinsic.KeywordOmittedFunction(reference) is { } keywordOmitted) operand = IntrinsicBinder.OperandOf(keywordOmitted, functionValue: true);
-            else if (Sending(reference, ref refusal) is { } place)
-            {
-                if (ScreenMessageArea(reference, place, receiving: false) is { } areaRefusal) refusal ??= areaRefusal;
-                operand = new BoundFieldOperand(place);
-            }
-        }
+        if (s.sendingIdentifier() is not { } identifier) return null;
+        var operand = host.SendingId.Temporary(identifier, "SEND FROM");
+        if (operand is null && identifier.dataReference() is { } reference && Sending(reference, ref refusal) is { } place)
+            operand = new BoundFieldOperand(place);
+        if (operand is BoundFieldOperand { Place: var item } && ScreenMessageArea(identifier, item, receiving: false) is { } areaRefusal)
+            refusal ??= areaRefusal;
         if (operand is not BoundOperandError) return operand;
         refusal ??= BoundRejected.Reported(ctx.Edition);
         return null;
@@ -218,7 +213,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// (COBOL1548, §2023:13.18.15.3 SR2), before this screen sees a place. The message is the item's image, so each forbidden clause is one whose storage is no part
     /// of an image (a pointer, an object reference), has no fixed extent (ANY LENGTH, DYNAMIC-LENGTH, an ODO whose count the receiving run unit does not
     /// hold) or is not the message area's own (BASED).</summary>
-    private BoundStatement? ScreenMessageArea(Core.DataReferenceContext operand, Place place, bool receiving)
+    private BoundStatement? ScreenMessageArea(ParserRuleContext operand, Place place, bool receiving)
     {
         // ⛔ A REFERENCE-MODIFIED identifier-1: §2023:8.4.3.3.4 GR5 makes the slice "a unique data item that is a subset of the data
         // item referenced by identifier-1" with NO subordinates, and GR6 gives it its base's class, category and usage, so its one data description entry is the

@@ -297,18 +297,15 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             Func<BoundOperand>? bind = child switch
             {
                 Core.LiteralContext lit => () => host.Expr.LiteralOperand(lit),
-                Core.DataReferenceContext dref => () => host.Expr.FieldOperand(dref),
-                // DISPLAY FUNCTION … (ISO §2023:8.4.4.1 — an identifier includes a function-identifier; §2023:14.9.11.2).
-                Core.FunctionCallContext fc => () => host.Intrinsic.IntrinsicOperand(fc),
-                // §2023:14.9.11.3 SR1's operand-1 is an identifier: §2023:8.4.3.1.2 Format 4 too.
-                Core.InlineMethodInvocationContext imi => () => host.Oo.OoInlineInvocationOperand(imi),
-                // Formats 6 and 9 too: identifiers of class object and pointer, which the operand-class gate below refuses.
-                Core.ClassObjectOrPointerIdentifierContext id => () => host.AddressId.ClassObjectOrPointerOperand(id, "DISPLAY"),
+                // §2023:14.9.11.2's identifier-1, in every format (§2023:8.4.3.1.3 SR1); the operand-class gate below refuses one of
+                // class object or pointer.
+                Core.DataReferenceContext or Core.FunctionCallContext or Core.InlineMethodInvocationContext or Core.AddressIdentifierContext
+                    or Core.ObjectViewContext or Core.SelfAndSuperContext => () => host.SendingId.BindFormat((Antlr4.Runtime.ParserRuleContext)child, "DISPLAY"),
                 _ => null,
             };
             if (bind is null) continue;
             var op = order.Operand(bind);
-            string text = child is Core.ClassObjectOrPointerIdentifierContext classed ? WrittenSource.Of(classed) : child.GetText();
+            string text = child is Antlr4.Runtime.ParserRuleContext written ? WrittenSource.Of(written) : child.GetText();
             // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts (kb/Work R16 — this compiled
             // clean and aborted at run time before).
             if (child is Core.DataReferenceContext && host.Expr.ScreenIndexNameOperand(op, text, "DISPLAY"))

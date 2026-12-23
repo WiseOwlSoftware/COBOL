@@ -373,14 +373,20 @@ public sealed class StandardCompareTests
 
     /// <summary>§2023:15.85.3 AR4 — "Neither argument-1 nor argument-2 shall be a zero-length literal" — reached
     /// through the ONE ordinal schema every other zero-length clause rides, not a hand-written
-    /// arm; and r1/r2's class screen rejects a numeric operand.</summary>
+    /// arm; and r1/r2's class screen rejects a numeric operand. §2014:15.79.2 AR4 is the same rule; COBOL-2002 has none, and no
+    /// zero-length literal either.</summary>
     [Theory]
-    [InlineData("FUNCTION STANDARD-COMPARE(\"\" \"b\")", "COBOL1627")]
-    [InlineData("FUNCTION STANDARD-COMPARE(\"a\" \"\")", "COBOL1627")]
-    [InlineData("FUNCTION STANDARD-COMPARE(5 \"b\")", "COBOL1627")]
-    public void Argument1And2_ObeyTheClassAndZeroLengthRules(string call, string code)
+    [InlineData("FUNCTION STANDARD-COMPARE(\"\" \"b\")", 2014, "COBOL1627")]
+    [InlineData("FUNCTION STANDARD-COMPARE(\"a\" \"\")", 2014, "COBOL1627")]
+    [InlineData("FUNCTION STANDARD-COMPARE(\"\" \"b\")", 2023, "COBOL1627")]
+    [InlineData("FUNCTION STANDARD-COMPARE(\"a\" \"\")", 2023, "COBOL1627")]
+    [InlineData("FUNCTION STANDARD-COMPARE(5 \"b\")", 2002, "COBOL1627")]
+    [InlineData("FUNCTION STANDARD-COMPARE(5 \"b\")", 2014, "COBOL1627")]
+    [InlineData("FUNCTION STANDARD-COMPARE(5 \"b\")", 2023, "COBOL1627")]
+    [InlineData("FUNCTION STANDARD-COMPARE(\"\" \"b\")", 2002, "COBOL0900")]
+    public void Argument1And2_ObeyTheClassAndZeroLengthRules(string call, int edition, string code)
     {
-        var (ok, errors, _) = Compile(Ot1, $"           MOVE {call} TO R.\n");
+        var (ok, errors, _) = Compile(Ot1, $"           MOVE {call} TO R.\n", edition: edition);
         Assert.False(ok);
         Assert.Contains(errors, e => e.Contains(code));
     }

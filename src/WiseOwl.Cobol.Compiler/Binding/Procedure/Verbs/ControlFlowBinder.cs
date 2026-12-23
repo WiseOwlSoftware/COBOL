@@ -140,14 +140,11 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBinder host)
                 // §2023:14.9.17.3 SR1 — identifier-1 is a class-closed position: screened through the
                 // ONE operand-class screen, BOTH halves of the rule at once (numeric elementary AND integer). A
                 // PIC 9V9 selector would otherwise be truncated by the emitter and silently select procedure-name-2.
-                // identifier-1 is any identifier format the grammar's sending slot admits: a
+                // identifier-1 is any identifier format: a
                 // function-identifier's temporary item (§2023:8.4.3.2.4 GR1) is classed by its result by the same screen.
-                var (selector, written) =
-                    g.functionCall() is { } fc ? (host.Intrinsic.IntrinsicOperand(fc), (Antlr4.Runtime.ParserRuleContext)fc)
-                    : g.inlineMethodInvocation() is { } imi ? (host.Oo.OoInlineInvocationOperand(imi), imi)
-                    : (host.Expr.FieldOperand(g.dataReference()), g.dataReference());
+                var selector = host.SendingId.Bind(g.sendingIdentifier(), "GO TO DEPENDING");
                 bool admitted = OperandClassScreen.Screen(ctx.Edition, OperandPositions.GoToDependingSelector,
-                    selector, WrittenSource.Of(written));
+                    selector, WrittenSource.Of(g.sendingIdentifier()));
                 return resolved && admitted
                     ? new BoundGoToDepending(selector, targets, ctx.SourceLine(g))
                     : BoundRejected.Reported(ctx.Edition);
