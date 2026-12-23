@@ -133,6 +133,9 @@ public sealed class EditionCitationNetDriftTests
     [InlineData("pb8400-rewrite-file-literal-cites-rewrite", "2002", "COBOL7352", "(ISO §2002:14.8.33.2 SR10b)")]
     [InlineData("pb8400-rewrite-file-literal-cites-rewrite", "2014", "COBOL7352", "(ISO §2014:14.9.33.2 SR9b)")]
     [InlineData("pb8400-rewrite-file-literal-cites-rewrite", "2023", "COBOL7352", "(ISO §2023:14.9.35.3 SR10b)")]
+    [InlineData("pb2490-debugging-line-between-literal-parts-source", "2002", "COBOL3473", "(ISO §2002:6.2.4 p8)")]
+    [InlineData("pb2490-debugging-line-between-literal-parts-source", "2014", "COBOL3473", "(ISO §2014:6.3.4 p8)")]
+    [InlineData("pb2490-debugging-line-between-literal-parts-source", "2023", "COBOL3473", "(ISO §2023:6.3.5 p7)")]
     public void ARuleTheEditionNumbersItsOwnWay_IsCitedByItsNumberThere(string id, string edition, string code, string cite)
     {
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[id], edition);
