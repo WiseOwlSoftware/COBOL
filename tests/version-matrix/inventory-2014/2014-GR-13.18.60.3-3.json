@@ -3,6 +3,6 @@
  "rule-digest": "40b5fa89b762",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder",
- "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-GR-13_18_60_3-3; conformance:cases/14.9.50-VALIDATE/pb5577-validate-usage-format",
+ "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-GR-13_18_60_3-3; conformance:cases/14.9.50-VALIDATE/pb5577-validate-usage-format; conformance:cases/13.18.60-USAGE/validate_ignores_index_pointer_object_items",
  "notes": "§2014:13.18.60.3 GR3. Index, data-pointer and program-pointer ignored: no INVALID line. A failed format check marks the item invalid: pb5577-validate-usage-format. Object reference and function-pointer: probe only."
 }

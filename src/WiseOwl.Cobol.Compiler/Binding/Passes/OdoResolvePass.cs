@@ -52,7 +52,7 @@ internal sealed class OdoResolvePass : IBindPass
             if (table.ClonedFrom is { } source && SubscriptLimit.FirstBeyond(source.SubscriptArity)) continue;
             using var _ = binder.Edition.At(table.ReferenceSite);
             binder.Edition.Error(DiagnosticCatalog.TableNestingTooDeep,
-                $"table '{table.DisplayNameOrMember}' is nested under seven other OCCURS entries: a reference to "
+                $"table '{table.DisplayName}' is nested under seven other OCCURS entries: a reference to "
                 + "it needs eight subscripts, and " + SubscriptLimit.Rule(binder.Edition.Edition) + table.ViaReference);
         }
 
@@ -61,7 +61,7 @@ internal sealed class OdoResolvePass : IBindPass
             if (item.OccursSpec is not { DependingOperand: { } dependingOperand } spec) continue;
             string depName = dependingOperand.Name;
             using var _ = binder.Edition.At(item);
-            string subject = item.DisplayNameOrMember;
+            string subject = item.DisplayName;
             // ⛔ A TYPE DECLARATION IS SCREENED, NOT PLACED. Its OCCURS DEPENDING ON phrase is source (§2023:4.3),
             // so every rule that is a fact of the declaration alone — SR16's bounds, the counter's own SR17/SR2 when it
             // resolves — is asked of it; a use site is asked again through its clone. But §2023:13.18.57.4 GR1 makes a TYPE
@@ -320,7 +320,7 @@ internal sealed class OdoResolvePass : IBindPass
     {
         // A sum counter is a global name when its report is (§2023:13.18.27.4 GR1), whatever its register's root.
         bool globalDep = binder.SumCounterReportOf(dep) is ({ } counterReport, _) ? counterReport.IsGlobal : dep.IsGlobalName;
-        bool tableGlobal = table.IsGlobalName, tableExternal = table.Root.HasExternalClause || table.Root.ExternalFromType;
+        bool tableGlobal = table.IsGlobalName, tableExternal = table.Root.IsDescribedExternal;
         var ed = binder.Edition.Edition;
         // "Described in the same data division" (§1985:VI.5.8.3 SR8/SR9; §2023:13.18.38.3 SR18/SR21): a counter this unit inherited
         // from a containing program (DataBinder.InheritContainerGlobalData) is described in that program's data division.

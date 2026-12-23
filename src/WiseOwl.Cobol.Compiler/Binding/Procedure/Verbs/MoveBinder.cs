@@ -787,14 +787,14 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             case MoveRule.StrongGroup:
                 // StrongGroup is keyed on a strongly-typed group RECEIVER, which is always a plain data item.
                 ctx.Edition.Error(DiagnosticCatalog.StrongMoveMismatch, "MOVE to strongly-typed group "
-                    + $"'{receiverItem!.DisplayNameOrMember}': {refusal.Reason}{ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)}");
+                    + $"'{receiverItem!.DisplayName}': {refusal.Reason}{ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)}");
                 break;
             case MoveRule.VariableLength:
                 // Name the operand that IS the variable-length group — the receiver when it is one.
                 var vl = receiverItem is not null && VariableLengthCompatibility.IsVariableLength(receiverItem)
                     ? receiverItem : MoveTable16.OperandItem(source)!;
                 ctx.Edition.Error(DiagnosticCatalog.MoveVariableLengthIncompatible,
-                    $"MOVE involving the variable-length group '{vl.DisplayNameOrMember}': {refusal.Reason} — "
+                    $"MOVE involving the variable-length group '{vl.DisplayName}': {refusal.Reason} — "
                     + "ISO " + ctx.Edition.Edition.CiteFrom2014("§2014:14.9.24.2 SR9", "§2023:14.9.25.3 SR9") + " requires the two groups to be compatible as specified in " + ctx.Edition.Edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12") + ""
                     + ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf));
                 break;

@@ -35,6 +35,23 @@ internal sealed record ClausePlacementRule(
     public string SentenceIn(WiseOwl.Cobol.Editions.EditionInfo edition) =>
         edition.Cite(Sentence1985 ?? Sentence, Sentence, y2002: Sentence2002 ?? Sentence, y2014: Sentence2014 ?? Sentence);
 
+    /// <summary>Why an entry with the clauses <paramref name="present"/> breaks this row, in words for the diagnostic, or null
+    /// when it does not. The clauses are the WRITTEN ones for <c>DataBinder.ScreenClausePlacement</c>, and the ones the entry has
+    /// once a TYPE or SAME AS clause has composed it for <c>TypeExpansion.RefusesComposedExternal</c>. An
+    /// <see cref="ClausePlacementKind.ElementaryOnly"/> row is asked of the finished forest, so it has no fault here.</summary>
+    public string? Fault(DataClauseKind present, int level, bool isFiller, EntrySection? section) => Kind switch
+    {
+        // Level 77 is not level 1: §2023:13.16.3 SR1 lists them as distinct level-numbers, and a residence
+        // sentence admits 77 only where it says so (SR16 — the row's ResidenceLevels).
+        ClausePlacementKind.Residence => ResidenceFault(level, section, (present & DataClauseKind.Typedef) != 0),
+        ClausePlacementKind.NotAtLevel when Levels!.Contains(level) => $"this entry's level-number is {level:00}",
+        ClausePlacementKind.DataNameRequired when isFiller =>
+            "this entry has no data-name (the FILLER format of the entry-name clause, written or implied)",
+        ClausePlacementKind.NotWith when (present & Excluded) is var bad && bad != DataClauseKind.None =>
+            $"this entry also specifies {DataClauseKinds.Name(bad)}",
+        _ => null,
+    };
+
     /// <summary>Why an entry at <paramref name="level"/> in <paramref name="section"/> breaks this
     /// <see cref="ClausePlacementKind.Residence"/> row, in words for the diagnostic — or null when it does not.
     /// ⛔ THE ONE residence test: <c>DataBinder.ScreenClausePlacement</c> asks it of a WRITTEN clause and

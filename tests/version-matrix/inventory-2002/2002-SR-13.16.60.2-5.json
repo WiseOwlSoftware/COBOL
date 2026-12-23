@@ -3,6 +3,6 @@
  "rule-digest": "bcfdc7b941ce",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusTarget",
- "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-index-class; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-5",
+ "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-index-class; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-5; conformance:cases/13.18.62-VALIDATE-STATUS/validate-status-for-pointer-item; conformance:cases/13.18.62-VALIDATE-STATUS/validate-status-for-program-pointer-item; conformance:cases/13.18.62-VALIDATE-STATUS/validate-status-for-object-item",
  "notes": "§2002:13.16.60.2 SR5 'Identifier-2 shall not be of class index, object, or pointer.' ScreenStatusTarget refuses those classes. pb5577-validate-status-index-class (refuse-at includes 2002) refused at --std 2002 with COBOL9097 citing §2002:13.16.60.2 SR5; control 2002-SR-13_16_60_2-5 (numeric identifier-2, elementary and inside a subgroup) passes (S1=N S2=E). Object and pointer go through the same class check; only the index leg is witnessed by a case."
 }

@@ -953,8 +953,8 @@ public sealed class ReferenceResolver
         bool report = ReportOnce(dref);
         if (!report && cap.Fault is not CapacityRefFault.Ambiguous) return null;
         string text = WrittenSource.Of(dref);
-        string subject = cap.Register.DisplayNameOrMember;
-        string table = cap.Table.DisplayNameOrMember;
+        string subject = cap.Register.DisplayName;
+        string table = cap.Table.DisplayName;
         // The CAPACITY register's rules at the edition in force (OCCURS DYNAMIC is COBOL-2014's).
         var edition = _data.Edition.Edition;
         string sr30 = RegisterDefinitionRule;
