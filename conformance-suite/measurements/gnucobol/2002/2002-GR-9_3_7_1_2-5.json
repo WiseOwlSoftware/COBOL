@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' is a reserved word, but isn't supported", "cause": "gnucobol-nonconformance", "citation": "§2002:9.3.7.1.2 GR5"}
+{"verdict": "FAIL", "bucket": "compile: 'N' is a reserved word, but isn't supported", "cause": "gnucobol-nonconformance", "citation": "§2002:9.3.7.1.2 GR5", "defects": ["PB8533"]}

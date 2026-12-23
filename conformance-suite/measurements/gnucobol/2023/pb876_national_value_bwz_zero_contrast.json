@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: handling of USAGE NATIONAL is unfinished; implementation is likely to be changed [-Wunfinished]", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.63.4 GR8"}
+{"verdict": "FAIL", "bucket": "compile: handling of USAGE NATIONAL is unfinished; implementation is likely to be changed [-Wunfinished]", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:13.18.63.4 GR8", "defects": ["PB8531"]}

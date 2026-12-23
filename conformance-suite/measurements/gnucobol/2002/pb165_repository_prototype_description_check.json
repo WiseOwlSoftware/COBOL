@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: handling of PROGRAM PROTOTYPE is unfinished; implementation is likely to be changed [-Wunfinished]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.4.3 GR3d"}
+{"verdict": "FAIL", "bucket": "compile: handling of PROGRAM PROTOTYPE is unfinished; implementation is likely to be changed [-Wunfinished]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.4.3 GR3d", "defects": ["PB3877", "PB3878"]}
