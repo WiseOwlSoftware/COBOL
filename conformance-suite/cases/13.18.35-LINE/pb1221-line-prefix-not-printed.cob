@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1221-line-prefix-not-printed
-      *> rules: [FMT-13.18.35.2, SR-13.18.35.3-2]
+      *> rules: [FMT-13.18.35.2, SR-13.18.35.3-2, 2014-FMT-13.18.35.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

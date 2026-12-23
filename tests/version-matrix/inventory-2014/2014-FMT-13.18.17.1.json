@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.17.1",
+ "rule-digest": "e8b36a0b4e4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateDefaultClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DefaultSender; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#IsNone",
+ "test-ref": "conformance:cases/13.18.17@2014-DEFAULT-clause/2014-FMT-13_18_17_1; conformance:cases/13.16.16@2002-DEFAULT-clause/2002-FMT-13_16_16_1; conformance:cases/13.16.16@2002-DEFAULT-clause/2002-GR-13_16_16_3-2; conformance:cases/13.16.16@2002-DEFAULT-clause/2002-GR-13_16_16_3-4",
+ "notes": "§2014:13.18.17.1. Arms: literal-1, identifier-1, NONE, IS written and omitted: 2002-FMT-13_16_16_1, 2002-GR-13_16_16_3-2, -4; two operands: this case."
+}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_38-p2
-      *> rules: [2002-RV-15.38-p2, 2014-RV-15.6-T22.39]
+      *> rules: [2002-RV-15.38-p2, 2014-RV-15.6-T22.39,
+      *>    2014-RV-15.45-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

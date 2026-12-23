@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb489-linage-phrases-out-of-order
-*> rules: [FMT-13.18.34.2]
+*> rules: [FMT-13.18.34.2, 2014-FMT-13.18.34.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1298-control-footing-or-page-not-in-format
-*> rules: [FMT-13.18.57.2]
+*> rules: [FMT-13.18.57.2, 2014-FMT-13.18.57.1]
 *> source-format: free
 *> portable: unverified
 *>---

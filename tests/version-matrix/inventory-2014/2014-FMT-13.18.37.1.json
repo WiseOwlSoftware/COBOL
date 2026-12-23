@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.37.1",
+ "rule-digest": "4579f2732172",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportNextGroupClause",
+ "test-ref": "conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-FMT-13_18_37_1; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/g2-rgd-next-group-level-1; conformance:cases/13.16.35@2002-NEXT-GROUP-clause/2002-GR-13_16_35_3-6; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-FMT-13_13_1; conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-FMT-13_18_37_1-legal",
+ "notes": "§2014:13.18.37.1. Arms: integer-1, PLUS, NEXT PAGE, WITH RESET, IS written and omitted: g2-rgd-next-group-level-1, 2002-GR-13_16_35_3-6, 2002-FMT-13_13_1; two operands: this case; WITH omitted before RESET: the case in place-r36b."
+}

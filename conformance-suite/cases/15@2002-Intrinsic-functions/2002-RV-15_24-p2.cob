@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-RV-15_24-p2
-      *> rules: [2002-RV-15.24-p2]
+      *> rules: [2002-RV-15.24-p2, 2014-RV-15.26-p2]
       *> source-format: fixed
       *> portable: unverified
       *>---

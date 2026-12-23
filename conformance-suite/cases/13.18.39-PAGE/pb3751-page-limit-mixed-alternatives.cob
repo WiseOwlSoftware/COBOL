@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3751-page-limit-mixed-alternatives
-      *> rules: [FMT-13.18.39.2]
+      *> rules: [FMT-13.18.39.2, 2014-FMT-13.18.39.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

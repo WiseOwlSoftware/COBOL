@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.29.1",
+ "rule-digest": "915aca1da3e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#groupUsageClause",
+ "test-ref": "conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/2002-GR-13_16_27_3-1; conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/g2-gu-bit-group-ws-and-cd; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-GR-13_14_3-2; conformance:cases/13.16.16@2002-DEFAULT-clause/2002-GR-13_16_16_3-1-2; conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/2002-FMT-13_16_27_1",
+ "notes": "The 2014 diagram matches 2002 and 2023 by reading. All run at 2014. Arms: BIT and NATIONAL with IS and without: the four accept cases; another word refused: 2002-FMT-13_16_27_1 (COBOL5506, record pins 2002 only, same at 2014)."
+}
