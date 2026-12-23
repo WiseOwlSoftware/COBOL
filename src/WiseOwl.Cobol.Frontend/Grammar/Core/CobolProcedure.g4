@@ -251,11 +251,12 @@ statement
     //    program that DECLARES the word has every occurrence retyped to IDENTIFIER by the reservation gate (PB655).
     //    COMMIT / ROLLBACK (reserved from 2023, their introduction) keep facilityWord: the statement is the bare verb,
     //    so `COMMIT.` at 2014, where COMMIT is a user word, IS a paragraph header and no parse can tell otherwise. ──
-    | {wordAhead("RECEIVE")}?     messagingReceiveStatement
+    | {wordAhead("RECEIVE") && !communicationNameFollows()}? messagingReceiveStatement
     | {wordAhead("SEND") && !communicationNameFollows()}? messagingSendStatement
     //    ⛔ THE COMMUNICATION FACILITY'S STATEMENTS ARE THE UNION GRAMMAR TOO (kb/Work PB4677; CobolCommunication.g4), keyword-led
-    //    like the arms above, and gated on recognition (communication-facility-removed-2014). RECEIVE parts itself from the 2023
-    //    format by the word after its operand. `SEND x FROM y` is the shape of both SENDs, so a declared cd-name decides, which
+    //    like the arms above, and gated on recognition (communication-facility-removed-2014). RECEIVE and SEND
+    //    have a 2023 format too: a declared cd-name after the verb decides, so a malformed statement is reported by the format it is of,
+    //    and `SEND x FROM y`, the shape of both SENDs, is read as the one it is, which
     //    only the predicate above can read; a SEND that writes an indicator fails the 2023 arm and arrives here whatever x is.
     | {wordAhead("RECEIVE")}?     communicationReceiveStatement
     | {wordAhead("SEND")}?        communicationSendStatement

@@ -135,7 +135,7 @@ public closed class CobolParserCoreBase : Parser
         if (name?.Text is { } text) _communicationNames.Add(CobolNames.UpperFold(text));
     }
 
-    /// <summary>Whether the word after the current token (SEND) is a declared cd-name, the one reading of <c>SEND x FROM y</c>
+    /// <summary>Whether the word after the current token (SEND or RECEIVE) is a declared cd-name, the one reading of <c>SEND x FROM y</c>
     /// no parse alternative can make: it is ISO/IEC 1989:2002 A.2.6.1 Format 1 when x is a cd-name and the 2023 format
     /// (§2023:14.9.38.2) otherwise. A literal LEFT-EDGE predicate over LT(2), so ANTLR may evaluate it from an enclosing rule.</summary>
     protected bool communicationNameFollows() =>
