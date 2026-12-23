@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -1215,7 +1216,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             using var scope = Numeric();
             if (!StandardIntermediate) return K.B.Call(RuntimeRefs.DecArithmetic.Sdidi, null, IntermediateModeNode);
             var roundingType = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.CobolRounding]);
-            EmitExpr rounding = IntrinsicCarrierRules.RoundsStandardArgument("INTEGER", ctx.Data.DialectLevel)
+            EmitExpr rounding = IntrinsicCarrierRules.RoundsStandardArgument(IntrinsicFunction.Integer, ctx.Data.DialectLevel)
                 ? K.B.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.CobolRounding), K.Mode(SidiRoundingOf))
                 : K.B.Default(roundingType);
             return K.B.Call(RuntimeRefs.DecArithmetic.Standard, null, IntermediateModeNode, rounding);

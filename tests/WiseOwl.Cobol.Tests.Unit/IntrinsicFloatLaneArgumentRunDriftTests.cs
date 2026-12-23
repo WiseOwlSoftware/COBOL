@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -50,13 +50,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </remarks>
 public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBase
 {
-    /// <summary>The catalog rows, read from the source so the population cannot drift away from the table:
-    /// name → (result type, max args, bind).</summary>
-    private static readonly Regex Row = new(
-        "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.(?<t>\\w+),\\s*IntrinsicArity\\.\\w+,\\s*[-\\w]+,"
-        + "\\s*(?<max>[-\\w.]+),\\s*IntrinsicBind\\.(?<bind>\\w+)",
-        RegexOptions.Compiled);
-
     /// <summary>One legal reference per mixed-class row, with a <c>FLOAT-LONG</c> operand at a position the
     /// function's own §15.x.3 rules describe — an integer position where the row has one (FIND-STRING's
     /// argument-3, §2023:15.37.3 AR3), else the string position itself, which <c>--permissive</c> reaches through the
@@ -86,22 +79,15 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
     /// dispatch is the channel it reaches, and (b) has at least one argument position §2023:15.3 does not type as
     /// numeric — read through the same <c>ArgumentRunIsAllNumeric</c> derivation the renderer dispatches on, so
     /// the test cannot disagree with the compiler about who is in the set.</summary>
-    private static List<string> MixedClassNumericRows()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-        var all = Row.Matches(src).ToList();
-        Assert.True(all.Count >= 79,
-            $"only {all.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex, do not lower the floor.");
-        return [.. all
-            .Where(m => m.Groups["t"].Value is "Numeric" or "Integer")
-            .Where(m => m.Groups["max"].Value != "0")
+    private static List<string> MixedClassNumericRows() =>
+        [.. IntrinsicCatalog.All
+            .Where(sig => sig.Type is IntrinsicType.Numeric or IntrinsicType.Integer && sig.MaxArgs != 0)
             // A row the binder always folds (the ALGEBRAIC family) never reaches the renderer; LENGTH and BYTE-LENGTH fold too, but a
             // run-time length does reach it.
-            .Where(m => m.Groups["bind"].Value == nameof(IntrinsicBind.Runtime) || m.Groups["n"].Value is "LENGTH" or "BYTE-LENGTH")
+            .Where(sig => sig.Bind == IntrinsicBind.Runtime || sig.Id is IntrinsicFunction.Length or IntrinsicFunction.ByteLength)
             // argCount: every DECLARED position plus one tail position, so a variadic tail is exercised too.
-            .Where(m => !IntrinsicArgumentRules.ArgumentRunIsAllNumeric(m.Groups["n"].Value, PastEveryDeclaredPosition))
-            .Select(m => m.Groups["n"].Value)];
-    }
+            .Where(sig => !IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Id, PastEveryDeclaredPosition))
+            .Select(sig => sig.Name)];
 
     [Fact]
     public void AFloatArgument_NeverMovesAMixedClassCallToTheBinary64Lane()
@@ -151,18 +137,9 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
     [Fact]
     public void NoFloatFamilyRow_MixesANonNumericArgumentPosition()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-        var floatRow = new Regex(
-            "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.\\w+,\\s*[-\\w]+,"
-            + "\\s*[-\\w.]+,\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false)\\b");
-        var all = floatRow.Matches(src).ToList();
-        Assert.True(all.Count >= 79,
-            $"only {all.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex, do not lower the floor.");
-
-        var mixed = all
-            .Where(m => m.Groups["float"].Value == "true")
-            .Select(m => m.Groups["n"].Value)
-            .Where(n => !IntrinsicArgumentRules.ArgumentRunIsAllNumeric(n, PastEveryDeclaredPosition))
+        var mixed = IntrinsicCatalog.All
+            .Where(sig => sig.Float && !IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Id, PastEveryDeclaredPosition))
+            .Select(sig => sig.Name)
             .Order(StringComparer.Ordinal)
             .ToList();
         Assert.True(mixed.Count == 0,

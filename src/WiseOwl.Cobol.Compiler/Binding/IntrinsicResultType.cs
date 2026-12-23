@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
 
@@ -157,13 +158,12 @@ internal static class IntrinsicResultType
     /// floating-math membership (its catalog row), its resolved type, and, for the arguments written, which positions are §2023:15.3 type 6
     /// (integer) positions and whether the run is numeric-only (its argument schema). The bound layer's carrier rules read them as data
     /// (<see cref="IntrinsicCarrierFacts"/>, on <see cref="BoundIntrinsicCall.CarrierFacts"/>), decided once with the call's type.</summary>
-    public static IntrinsicCarrierFacts CarrierFacts(in IntrinsicSig sig, IReadOnlyList<BoundOperand> args, IntrinsicType type)
+    public static IntrinsicCarrierFacts CarrierFacts(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, IntrinsicType type)
     {
-        string name = sig.Name;
-        return new IntrinsicCarrierFacts(name, sig.Float, type is IntrinsicType.Integer,
-            [.. Enumerable.Range(0, args.Count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(name, i))],
-            IntrinsicArgumentRules.ArgumentRunIsAllNumeric(name, args.Count),
-            ValueMayLeaveCarrier(name, args));
+        return new IntrinsicCarrierFacts(sig.Id, sig.Float, type is IntrinsicType.Integer,
+            [.. Enumerable.Range(0, args.Count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(sig.Id, i))],
+            IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Id, args.Count),
+            ValueMayLeaveCarrier(sig.Id, args));
     }
 
     /// <summary>⛔ CAN THE EXACT VALUE OF A FUNCTION WHOSE ARGUMENT'S SIZE IS NOT ITS VALUE'S PASS THE <see cref="Int128"/> CARRIER? The value of
@@ -171,15 +171,15 @@ internal static class IntrinsicResultType
     /// (§2023:15.36.4 RV1), so the bound the argument's description gives decides the carrier (<c>FunctionValueLane</c>,
     /// <c>IntrinsicRenderer.RenderNum</c>); an argument with no bound may pass it. Every other numeric function's value is bounded by the
     /// values of its arguments, which <see cref="IntrinsicCarrierRules"/> reads.</summary>
-    private static bool ValueMayLeaveCarrier(string function, IReadOnlyList<BoundOperand> args) => (function, args) switch
+    private static bool ValueMayLeaveCarrier(IntrinsicFunction function, IReadOnlyList<BoundOperand> args) => (function, args) switch
     {
-        ("INTEGER-OF-BOOLEAN", [{ } boolean, ..]) =>
+        (IntrinsicFunction.IntegerOfBoolean, [{ } boolean, ..]) =>
             Procedure.Verbs.BooleanExpressionBinder.GreatestPositions(boolean) is not { } positions || positions > CobolIntrinsics.ScaledBooleanPositions,
-        ("FACTORIAL", [BoundNumericLiteral literal, ..]) =>
+        (IntrinsicFunction.Factorial, [BoundNumericLiteral literal, ..]) =>
             !NumericLiteral.TryGetIntegerValue(literal.Text, out Int128 n) || n > CobolIntrinsics.ScaledFactorialArgument,
         // A one-digit integer item is at most 9; two digits reach 99.
-        ("FACTORIAL", [BoundFieldOperand { Place: { DenotedItem.Pic: { Category: PicCategory.Numeric, IsFloat: false, Scale: 0, UnscaledDigitBound: 1 } } }, ..]) => false,
-        ("FACTORIAL", _) => true,
+        (IntrinsicFunction.Factorial, [BoundFieldOperand { Place: { DenotedItem.Pic: { Category: PicCategory.Numeric, IsFloat: false, Scale: 0, UnscaledDigitBound: 1 } } }, ..]) => false,
+        (IntrinsicFunction.Factorial, _) => true,
         _ => false,
     };
 
