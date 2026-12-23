@@ -612,13 +612,13 @@ internal sealed partial class CallEmitter
             p.Item.IsGroup && !p.Item.IsAsIfElementary ? CallEmitter.BoundaryImageWidth(p.Item) : null);
     }
 
-    /// <summary>The carrier <paramref name="view"/> of the BY REFERENCE argument <paramref name="p"/>, a CALL's or an INVOKE's: the view itself, and for a window that a subscript
-    /// can leave without an occurrence <c>CobolArgAdapt.Selected</c>, which then gives the formal parameter an area of its own that holds the empty value
+    /// <summary>The carrier <paramref name="view"/> of the BY REFERENCE argument <paramref name="p"/>, a CALL's or an INVOKE's: the view itself, and where a subscript can
+    /// select no occurrence (<see cref="PlaceTree.SelectionOf"/>) <c>CobolArgAdapt.Selected</c>, which then gives the formal parameter an area of its own that holds the empty value
     /// (D-FATAL-UNCHECKED). A character argument's is spaces, <paramref name="width"/> of them or the item's own number; a number, a boolean item, a pointer and a
     /// variable-length group are whole as the view reads them.</summary>
     internal EmitExpr Selected(Place p, EmitType carrier, EmitExpr view, int? width = null)
     {
-        if (Tree.Places.WindowPositionOf(p) is not { } position) return view;
+        if (Tree.Places.SelectionOf(p) is not { } position) return view;
         var b = B;
         int positions = EmitTypeText.Is(carrier, Primitive.String) ? EmptyPositions(p, width) : 0;
         return positions == 0 ? b.Call(new MethodInstance(RuntimeRefs.CobolArgAdapt.Selected_Int64_ManagedPointer_T, [carrier]), null, position, view)
@@ -627,7 +627,7 @@ internal sealed partial class CallEmitter
 
     /// <summary>The characters <paramref name="image"/> of a BY CONTENT argument as the record the activating element allocates for it (§2023:14.2.3 GR9): at the item's own
     /// number of positions, which an occurrence out of range does not have, so its record is spaces.</summary>
-    private EmitExpr WholeContent(Place p, EmitExpr image)
+    internal EmitExpr WholeContent(Place p, EmitExpr image)
     {
         if (!PlaceTree.CanSelectNone(p)) return image;
         int positions = EmptyPositions(p, p.Item.IsGroup && !p.Item.IsAsIfElementary ? CallEmitter.BoundaryImageWidth(p.Item) : null);
