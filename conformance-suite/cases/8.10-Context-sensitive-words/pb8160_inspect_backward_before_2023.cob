@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8160_inspect_backward_before_2023
-      *> rules: [2002-GR-8.10-p1, 2014-GR-8.10-p1]
+      *> rules: [GR-8.10-p1, 2002-GR-8.10-p1, 2014-GR-8.10-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

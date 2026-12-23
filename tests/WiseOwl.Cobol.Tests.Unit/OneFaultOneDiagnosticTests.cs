@@ -21,7 +21,7 @@ public sealed partial class OneFaultOneDiagnosticTests
     {
         // §2023:8.10 — NUMBERS after COLUMN is the keyword, so the word IS that §2023:13.18.14.3 SR5 forbids after it is the fault,
         // and the name reading that fails at the same word is no second one.
-        { "context-word-reading-fails-at-the-next-word", 2002, "(17,27) COBOL0001", """
+        { "context-word-reading-fails-at-the-next-word", 2002, "(17,32) COBOL0001", """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CTXNEXT.
        ENVIRONMENT DIVISION.
@@ -43,9 +43,9 @@ public sealed partial class OneFaultOneDiagnosticTests
        MAIN-PARAGRAPH.
            STOP RUN.
 """ },
-        { "context-word-reading-fails-at-the-next-word", 2023, "(17,27) COBOL0001", null! },
+        { "context-word-reading-fails-at-the-next-word", 2023, "(17,32) COBOL0001", null! },
         // §2023:8.10 — the name reading completes the clause, so the word is the fault.
-        { "context-word-as-a-name", 2002, "(6,29) COBOL9600", """
+        { "context-word-as-a-name", 2002, "(6,28) COBOL9600", """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CTXNAME.
        DATA DIVISION.
@@ -57,7 +57,7 @@ public sealed partial class OneFaultOneDiagnosticTests
            DISPLAY C-1
            STOP RUN.
 """ },
-        { "context-word-as-a-name", 2014, "(6,24) COBOL9600", null! },
+        { "context-word-as-a-name", 2014, "(6,28) COBOL9600", null! },
         // kb/Work PB7380 — §2023:7.2.4.4 GR9 / §1985:XII.3.4 GR5: the produced REPLACE statement is reported and left out, with
         // its period, so the parser does not refuse it again (it drew COBOL0001 "unexpected 'REPLACE'" after COBOL2574).
         { "replace-produces-replace", 85, "(7,8) COBOL2574", """

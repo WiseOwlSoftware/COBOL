@@ -21,10 +21,19 @@
        01  C-1 CONSTANT AS BYTE-LENGTH OF W-X.
        01  C-2 CONSTANT AS 1 + BYTE-LENGTH.
        01  C-3 CONSTANT AS (BYTE-LENGTH) + 2.
+       01  N-1 PIC 9 VALUE C-1.
+       01  N-2 PIC 9 VALUE C-2.
+       01  N-3 PIC 9 VALUE C-3.
        01  N-4 PIC 9 VALUE BYTE-LENGTH.
-       01  E-4 PIC 9/.
+       01  E-1 PIC 9/.
        PROCEDURE DIVISION.
        MAIN-P.
-           MOVE N-4 TO E-4
-           DISPLAY C-1 " " C-2 " " C-3 " " E-4
+           MOVE N-1 TO E-1
+           DISPLAY E-1
+           MOVE N-2 TO E-1
+           DISPLAY E-1
+           MOVE N-3 TO E-1
+           DISPLAY E-1
+           MOVE N-4 TO E-1
+           DISPLAY E-1
            STOP RUN.
