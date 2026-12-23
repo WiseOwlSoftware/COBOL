@@ -960,8 +960,9 @@ conformance-suite/
   adapters/<compiler>.json      compile, run, flag and conformance commands, the driver as entry, edition map (§5)
   baselines/<compiler>/<edition>/<test id>.json     the compiler's recorded verdict of one test at one edition (§5)
   measurements/<compiler>/<edition>/<test id>.json  the compiler's verdict of one test an edition's catalog rows name, and a
-                                failure's bucket and cause (§5)
-  measurements/<compiler>/record.json  the version line of the compiler measured and the editions whose record is complete (§5)
+                                failure's bucket, cause and upstream records, for every version measured (§5)
+  measurements/<compiler>/record.json  the version line of the compiler measured, the editions whose record is complete, and
+                                per version and edition the most failures with no cause or no link (§5)
   harness/                      the generator, its sibling modules, the runner
   wiseowl/diagnostics/<file>.jsonl  WiseOwl's diagnoses, one line per test (§3.2)
   wiseowl/points/<test id>.json points WiseOwl's parse credits, per test and accepted edition, as catalog point numbers, with
@@ -993,8 +994,8 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   that names a file, its one reader and its one writer are `config.py`'s (`sidecar_name`, `load_sidecars`,
   `write_sidecars`, and `load_editions` and `write_editions` for a record per edition); the writer rewrites a file only
   when its entry changes. What is not a test's entry is derived or kept apart: each status read names the reading that
-  made it (a merge cannot mix two readings unseen), and the measurement's version line and its complete editions are
-  `measurements/<compiler>/record.json`, which `record` rewrites only when either changes. A summary every slice rewrites
+  made it (a merge cannot mix two readings unseen), and the measurement's version line, its complete editions and its
+  falling counts (§5) are `measurements/<compiler>/record.json`, which is rewritten only when one of them changes. A summary every slice rewrites
   (a count, a digest of the whole) is no part of a record. Each record's
   directory is one object per file, and no JSON file under `conformance-suite/` but the generated suites holds the
   entries of two tests. A branch that still writes a record's single file meets its directory at its merge of main; §8
@@ -1180,10 +1181,29 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   that accepts the edition and whose header names a row of that edition's own text (at 2002 and 2023, every test of `cases/` accepted or flagged there, `measurements.WHOLE_POPULATION`: GnuCOBOL at 2002 is 3,205 tests; GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
   NOT APPLICABLE 9, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
   compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
-  one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002, `§2023:` at 2023), `non-portable-test`, `wiseowl-expectation-defect`, or
+  one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002, `§2023:` at 2023), `gnucobol-edition-unclaimed` (cited alike: a facility new in 2023, which no mode of the compiler claims: a feature request and no defect), `non-portable-test`, `wiseowl-expectation-defect`, or
   `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
-  `cite.py --check`. GnuCOBOL at 85 has none left unclassified, and none is a wiseowl-expectation-defect.
+  `cite.py --check`.
+  **The link to the upstream register.** A failure of either of the first two causes names the `kb/Work` notes of kind
+  `upstream` it shows, `"defects": ["PB<number>", ...]`: one note is one defect or missing feature of the compiler, and many
+  tests show it. A failure that shows a defect and a 2023 request is a nonconformance. The link is part of the test's adjudication,
+  so a renamed test carries it and `record` keeps it while the bucket is the same. The generator reads no `kb/` file: it checks the
+  link's shape, and `work.py check` (`scripts/spec/work_upstream.py`) refuses a link to a note that does not exist, is no upstream
+  record of this compiler, is withdrawn, or does not have the defect in a version that shows the failure. A failure with no cause,
+  or the compiler's with no link, is OWED. `record.json` holds for each edition the most that may be owed: `generate.py --check`
+  refuses more, so a new failure arrives categorized and linked, and only `measurements.py owed --lower` changes the count, down.
+  `work.py upstream` gives for each record the tests that show it, and in one line how many defects are known and how many
+  are not reported.
+  **Several versions of one compiler.** The record's own version is the release every change is measured on. Another version
+  (`3.3-dev r5751`, `4.0-dev r<revision>`) is measured with `measure_version.py --version V --install DIR`, whole or in parts,
+  and stands in the same files: `"versions": {V: {"verdict", "bucket"}}`. A judgement belongs to a test and a bucket, so versions
+  that fail alike share it and it is made once; `"judged"` holds that of a bucket the record's own version does not show. A test
+  with no entry was not measured on that version; `bring_current.py` drops the entries of a test whose program changed. Each
+  version has its own counts, and `work.py upstream` answers for each how many defects are still there and unreported. An
+  upstream record names the versions with and without its defect (`upstream_in`, `upstream_not_in`).
+  **Judging in bulk.** `python scripts/spec/upstream_verdicts.py DIR` applies the verdict files of several judges together: it
+  sets causes and links and writes one record for each new defect, or refuses the whole set and names every gap.
   A population is wider than the edition's suite: a test clears into the suite only once its verdict is recorded (§8
   Stage 2). `run.py --population` runs every `cases/` test the wiseowl manifest holds at each chosen edition, cleared or
   not, and `record` keeps the population of what that run gives.
@@ -1199,7 +1219,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   which the later one resolves by re-running that test (§8). `harness/measurements.py record` writes the tests' files
   from `run.py`'s `results.json` (a whole run is fine: `select` takes the edition's population out of it and counts the rest as set aside; keeping a cause already adjudicated for the same bucket) and the cleared tests' verdicts
   into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and a suite test whose recorded verdict its baseline does not carry (no entry, or another verdict: `measurements.unbaselined_verdicts`) as stale against the baseline file, and refuses a failure with no bucket
-  or cause, a cause outside the three and a citation off its own edition's text. An edition's records may join runs over
+  or cause, a cause outside the list above and a citation off its own edition's text. An edition's records may join runs over
   an unchanged tree: the 85 records hold one whole run's 1,624 tests and a run of the 138 tests the header repair added
   to the population; a changed test's record is stale until `record` is run again. A run of some
   tests re-measures those and keeps every other recorded verdict (a test that left the population goes), so a clearing that
