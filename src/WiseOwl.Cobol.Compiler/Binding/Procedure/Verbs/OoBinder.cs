@@ -78,7 +78,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
 
             // identifier-3's own evaluation first (§2023:8.4.3.1.4 GR1 a)–c) before d)), then the GET — once, whichever
             // accessors the polarity needs.
-            List<BoundStatement> open = [.. op.Prelude], close = [];
+            List<BoundStatement> open = [.. op.Prelude], fetch = [], close = [];
             // ⛔ ONE OBJECT PER RECEIVING REFERENCE. Item identification evaluates "all of that
             // identifier's references" once (ISO §2023:14.6.4), and a property used as a receiving item has ONE temporary
             // (§2023:8.4.3.9.4 GR2/GR3), so its GET and its SET reach the object identifier-3 named when the statement identified
@@ -95,7 +95,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 open.Add(new BoundSetObjectRef([identified], written, SourceIsNull: false, SourceIsSelf: false));
                 receiver = identified;
             }
-            if (needGet && PropertyGet(op, receiver) is { } get) open.AddRange(get);
+            if (needGet && PropertyGet(op, receiver) is { } get) fetch.AddRange(get);
             // D-PROP1 (docs/CONFORMANCE.md): with no get method the positions a part-store does not reach
             // are the temporary's INITIAL value at EVERY execution, never what the previous execution left in it (the
             // temporary is program storage, so a second pass of `STRING ... INTO NM OF D` stored "QBCDEF" for "Q     ").
@@ -115,10 +115,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
                         null, op.OwnerClrNameOf(op.Set), op.Set))));
             }
-            if (op.Interleaved) brackets.Add(new ReceiverBracket(new PropertyReceiverKey(op.Temp),[.. open.Select(Operand)], [.. close.Select(Operand)]));
+            if (op.Interleaved) brackets.Add(new ReceiverBracket(new PropertyReceiverKey(op.Temp), [.. open.Select(Operand)], [.. fetch.Select(Operand)], [.. close.Select(Operand)]));
             else
             {
                 pre.AddRange(open);
+                pre.AddRange(fetch);
                 post.AddRange(close);
             }
         }
@@ -129,7 +130,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // profile is EcNameSetBinder.EcWrap's sequence stamp, which reaches these steps (and the brackets' through
         // BoundReceiverBrackets).
         var evaluations = ctx.Data.Procedure.OperandEvaluations;
-        evaluations.Advance(evaluations.Current + Evaluations(pre) + Evaluations(post) + brackets.Sum(b => Evaluations(b.Open) + Evaluations(b.Close)));
+        evaluations.Advance(evaluations.Current + Evaluations(pre) + Evaluations(post) + brackets.Sum(b => Evaluations(b.Open) + Evaluations(b.Fetch) + Evaluations(b.Close)));
         BoundStatement inner = brackets.Count == 0 ? core : new BoundReceiverBrackets(core, brackets);
         return pre.Count + post.Count == 0
             ? inner

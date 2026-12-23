@@ -63,7 +63,7 @@ internal sealed partial class EcEmitter
         body.AddRange(PendingStatusStores(b));
         body.Add(b.LocalDecl(r, DispatchCall(ecName(), file?.Invoke() ?? b.Constant(StrT, ""))));
         // The ONE landing: it unwinds by itself inside an operand-evaluation step.
-        body.Add(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
+        body.Add(dispatch.ResumeLandingNode(b, b.Load(b.LocalAt(r))));
         if (terminate is null)
             return body.ToImmutable();   // nonfatal: declarative completed / RESUME NEXT / no handler all continue (§2023:14.6.13.1.4 3)/4))
         EmitExpr Result() => b.Load(b.LocalAt(r));
@@ -211,7 +211,7 @@ internal sealed partial class EcEmitter
     private CatchClause ResumeCatch(EmitBuilder b, string name, string why, ImmutableArray<EmitStmt> first = default)
     {
         var signal = b.NewLocal(name, RuntimeRefs.Types.RaiseResumeSignal);
-        var landing = dispatch.ResumeLandingNode(b.Call(RuntimeRefs.RaiseResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal))));
+        var landing = dispatch.ResumeLandingNode(b, b.Call(RuntimeRefs.RaiseResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal))));
         return b.Catch(RuntimeRefs.Types.RaiseResumeSignal, signal, null, first.IsDefaultOrEmpty ? b.Block(landing) : b.Block([.. first, landing]));
     }
 
@@ -256,7 +256,7 @@ internal sealed partial class EcEmitter
             "§2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel"));
         var r = b.NewLocal(NameStems.RaiseResult.At(id), IntT);
         body.Add(b.LocalDecl(r, ObjectDispatch(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null))));
-        body.Add(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
+        body.Add(dispatch.ResumeLandingNode(b, b.Load(b.LocalAt(r))));
         // Normal/ResumeNext/NoHandler: declarative completed / RESUME NEXT / no match: continue after RAISE (§2023:14.9.29.4 GR2); the continue-after-RAISE path IS the normal exit
         // (GR2: never fatal by itself).
         return Lowered.Through(body.ToImmutable());

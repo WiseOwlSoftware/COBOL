@@ -434,7 +434,8 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         var output = new List<EmitStmt>();
         NumX from = RenderPerEvaluation(lv.From, output);
         if (lv.Var is not SetIndexTarget)
-            output.AddRange(brackets.Receive(lv.Var, () => set.StoreSetTarget(lv.Var, from)));   // GR12: identified as it is set
+            // GR12: identified as it is set; the setting operation only stores the variable, so an object property's GET is not invoked for it (§2023:8.4.3.9.4 GR2, GR3)
+            output.AddRange(brackets.Receive(lv.Var, () => set.StoreSetTarget(lv.Var, from), storesOnly: true));
         else
             output.AddRange(SetNodes.Landed(ctx, num, from, "PERFORM VARYING index-name FROM", (b, places, landed) =>
                 [.. RangeCheckedFrom(b, v, lv, landed), SetNodes.Occurrence(b, places, lv.Var, landed)]));
