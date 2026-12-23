@@ -49,14 +49,16 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// (<see cref="ProcedureBindState.ClaimInterleavedReceiver"/>) gets a <see cref="ReceiverBracket"/> under a
     /// <see cref="BoundReceiverBrackets"/>, and the statement's emitter places it where the statement's rules identify and
     /// store that receiver (<c>ReceiverBracketEmitter</c>): identified as it is stored — the arithmetic statements
-    /// (§2023:14.7.7 GR4b)), every MOVE built by <c>MoveBinder.BindMoveOf</c> (the written MOVE and the implicit moves of READ /
-    /// RETURN … INTO, ACCEPT, UNSTRING and INITIALIZE; §2023:14.9.25.4 GR1), SET Format 1 (§2023:14.9.39.4 GR2), a PERFORM VARYING
+    /// (§2023:14.7.7 GR4b), the boolean COMPUTE among them, every MOVE built by <c>MoveBinder.BindMoveOf</c> (the written MOVE and the implicit moves of READ /
+    /// RETURN … INTO, ACCEPT, UNSTRING and INITIALIZE; §2023:14.9.25.4 GR1), SET Format 1 (§2023:14.9.39.4 GR2) and the
+    /// pointer formats 7 to 10 (GR12, GR14, GR16, GR20), a PERFORM VARYING
     /// induction variable (§2023:14.9.28.4 GR12) and the SEARCH VARYING item; or identified at the statement's start and SET
     /// with its store, before the statement's phrase bodies — STRING, UNSTRING and CALL (§2023:14.6.4 GR7, §2023:14.9.4.4 GR3a).
     /// Every other reference keeps the statement-level shape, the Prelude and GET before the statement and the SET after
     /// it, which is §2023:14.6.4 GR7's identification at the start for a statement with no phrase body that reads its own
-    /// receiver: INSPECT (§2023:14.9.22.4 GR6), ACCEPT, INVOKE RETURNING (§2023:14.9.23.4 GR7a)), SET Format 5 (GR9 states no
-    /// per-receiver identification) and the pointer formats (whose receivers cannot change an identifier-3).</para></summary>
+    /// receiver: INSPECT (§2023:14.9.22.4 GR6), ACCEPT, INVOKE RETURNING (§2023:14.9.23.4 GR7a)), and SET Formats 5 and 15 (which state no
+    /// per-receiver identification). <paramref name="core"/> is one implicit statement when the written one is several
+    /// (<c>StatementBinder.ImplicitStatement</c>: INITIALIZE, FREE, VALIDATE).</para></summary>
     public BoundStatement OoWrapPropertyOps(BoundStatement core, int mark)
     {
         if (host.Window.TakePropertyOps(mark) is not { } taken) return core;
@@ -886,7 +888,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private BoundStatement NewWithoutBase(string where, OoClassSymbol cls, string rule) =>
         BoundRejected.Report(ctx.Edition, DiagnosticCatalog.NewWithoutBase,
             $"{where}: class '{cls.DisplayName}' does not inherit from the standard class BASE, so its factory interface "
-            + "has no method New — New belongs to BASE's factory interface, BaseFactoryInterface ({StandardClassesRule}), and a "
+            + $"has no method New — New belongs to BASE's factory interface, BaseFactoryInterface ({StandardClassesRule}), and a "
             + $"class has it only through INHERITS ({ctx.Edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")}); write `INHERITS FROM BASE` in its CLASS-ID paragraph "
             + $"(or in a superclass's) with `CLASS BASE` in that class's REPOSITORY paragraph ({rule})");
 
