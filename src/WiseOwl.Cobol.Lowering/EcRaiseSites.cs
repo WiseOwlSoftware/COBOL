@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -568,11 +569,15 @@ internal sealed partial class EcEmitter
     }
 
     /// <summary>The setter of the ambient flag <paramref name="flag"/> (<c>ExceptionState.&lt;Flag&gt;</c>).</summary>
-    private static MethodRef GateSetter(string flag) =>
-        RuntimeRefs.All.Where(entry => entry.Reference is PropertyRef { Setter: not null } property && property.Name == flag
-                                       && property.DeclaringType.Equals(RuntimeRefs.Types.ExceptionState))
-            .Select(entry => ((PropertyRef)entry.Reference).Setter!).FirstOrDefault()
-        ?? throw new InvalidOperationException($"'{flag}' is no ambient checking flag of ExceptionState (EcEmitter.NonfatalAmbientGates, FatalAmbientGates)");
+    private static MethodRef GateSetter(string flag) => GateSetters.TryGetValue(flag, out var setter)
+        ? setter
+        : throw new InvalidOperationException($"'{flag}' is no ambient checking flag of ExceptionState (EcEmitter.NonfatalAmbientGates, FatalAmbientGates)");
+
+    /// <summary>The settable properties of <c>ExceptionState</c>, by name. Read once: every flag of every checked statement asks for one.</summary>
+    private static readonly FrozenDictionary<string, MethodRef> GateSetters = RuntimeRefs.All
+        .Select(entry => entry.Reference).OfType<PropertyRef>()
+        .Where(property => property.Setter is not null && property.DeclaringType.Equals(RuntimeRefs.Types.ExceptionState))
+        .ToFrozenDictionary(property => property.Name, property => property.Setter!, StringComparer.Ordinal);
 
     /// <summary>A checking scope at the BASELINE (every flag off) around <paramref name="body"/>, code that runs OTHER source statements, but only when a statement guard's flags are
     /// statically standing here; otherwise the run-time state already IS the baseline and the body's statements come back as they are. §2023:7.3.25.4 GR5/GR6 make each statement's
