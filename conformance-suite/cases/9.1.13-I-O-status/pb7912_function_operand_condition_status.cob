@@ -19,7 +19,8 @@
       *> statement the function was activated for. The function
       *> is activated during the execution of the WRITE, so the
       *> status is set, unsuccessful, before the declarative
-      *> runs. The second WRITE has the function in its FROM
+      *> runs. The second WRITE has an alphanumeric function
+      *> (§2023:14.9.51.3 SR4) that does the same in its FROM
       *> phrase: the condition is that of the MOVE statement
       *> which the phrase stands for and which precedes the WRITE
       *> (§2023:14.9.51.4 GR5, §2002:14.8.47.3 GR3,
@@ -39,11 +40,21 @@
            GOBACK RAISING EXCEPTION EC-USER-OOPS.
        END FUNCTION PB7912N.
        IDENTIFICATION DIVISION.
+       FUNCTION-ID. PB7912X.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  X PIC X(4).
+       PROCEDURE DIVISION RETURNING X RAISING EC-USER-OOPS.
+           MOVE "B" TO X
+           GOBACK RAISING EXCEPTION EC-USER-OOPS.
+       END FUNCTION PB7912X.
+       IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7912E.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           FUNCTION PB7912N.
+           FUNCTION PB7912N
+           FUNCTION PB7912X.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT PRT ASSIGN TO "PB7912E.PRT"
@@ -75,7 +86,7 @@
            WRITE PR AFTER ADVANCING PB7912N LINES
            DISPLAY "FROM"
            MOVE "??" TO FS
-           WRITE PR FROM PB7912N
+           WRITE PR FROM PB7912X
            DISPLAY "FS " FS
            CLOSE PRT
            DISPLAY "END " FS
