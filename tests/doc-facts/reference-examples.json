@@ -9341,6 +9341,15 @@
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LISTVAL.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PRINT-FILE ASSIGN TO \"GRADES.TXT\"\n               ORGANIZATION IS SEQUENTIAL.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PRINT-FILE\n           RECORD CONTAINS 20 CHARACTERS\n           REPORT IS GRADES.\n       REPORT SECTION.\n       RD  GRADES.\n       01  GRADE-LINE TYPE IS DETAIL LINE NUMBER IS PLUS 1.\n           05  COLUMN NUMBERS ARE 1 5 9 PIC X\n               VALUES ARE \"A\" \"B\" \"C\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT PRINT-FILE\n           INITIATE GRADES\n           GENERATE GRADE-LINE\n           TERMINATE GRADES\n           CLOSE PRINT-FILE\n           DISPLAY \"REPORT WRITTEN\"\n           STOP RUN.\n",
       "expected": "REPORT WRITTEN\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9740_0",
+      "page": "docs/manual/reference/diagnostics/cobol9740.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BIGFILL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BIG-BUFFER          PIC X(10000000) VALUE ALL \"AB\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF BIG-BUFFER = ALL \"AB\"\n               DISPLAY \"FILLED\"\n           END-IF\n           STOP RUN.\n",
+      "expected": "FILLED\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [

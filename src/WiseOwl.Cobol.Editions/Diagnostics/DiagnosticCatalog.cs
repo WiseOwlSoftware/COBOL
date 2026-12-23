@@ -11312,6 +11312,20 @@ public static class DiagnosticCatalog
         "ISO §2023:7.2.3.2",
         No1985Rule: "The LEADING and TRAILING phrases of COPY REPLACING are not in ANSI X3.23-1985, whose REPLACING phrase replaces whole text words only (§1985:XII.2.2).");
 
+    /// <summary>COBOL9740: the different text constants of the generated program are more than one .NET assembly holds. The literals of an
+    /// assembly share a heap that instructions address with 24 bits (ECMA-335 II.24.2.4, III.1.9), 16 MB of two bytes a character. The repeated
+    /// text of a figurative constant or an ALL literal is generated as a fill (<c>LongText</c> in the lowering), so only the text the source
+    /// itself writes counts. Reported once for the compilation group, by whichever back end writes the assembly
+    /// (<c>TreePrinterBackend</c>), at every edition: §1985:I.1.7 and §2023:4.5 admit the limits of an implementation.</summary>
+    public static readonly DiagnosticDescriptor ProgramTextBeyondLimit = new(
+        "COBOL9740", "program-text-beyond-limit", DiagnosticSeverity.Error,
+        "IMPLEMENTOR-DEFINED LIMIT. The literals of the compilation group are more text than one .NET assembly holds: 16 MB, about 8,300,000 "
+        + "characters. Each different literal counts once; the text that ALL literal and the other figurative constants repeat does not count. "
+        + "ISO §2023:4.5: 'Translation may be unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE "
+        + "names 'the limits of an implementation'. The limit is documented in the conformance statement, section 3 D-PROGRAM-TEXT.",
+        "ISO §2023:4.5",
+        Rule1985: "§1985:I.1.7");
+
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>
     public static IReadOnlyList<DiagnosticDescriptor> All { get; } = typeof(DiagnosticCatalog)

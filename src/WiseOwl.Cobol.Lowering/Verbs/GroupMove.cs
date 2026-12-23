@@ -216,7 +216,7 @@ internal static class GroupMove
         return sender switch
         {
             BoundFigurative f => b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(IntType, width)),
-            BoundAllLiteral all => b.Constant(StringType, EmitText.RepeatToWidth(all.Literal, width)),
+            BoundAllLiteral all => LongText.Repeated(b, all.Literal, width),
             _ => AlphanumericMove.Fit(b, SenderImage(tree, chars, sender), width, justified: false),
         };
     }

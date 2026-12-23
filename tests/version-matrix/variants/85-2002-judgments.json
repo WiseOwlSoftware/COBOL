@@ -17236,6 +17236,30 @@
     "reached": false,
     "why": "Every INSPECT replacement or converting pair has equal sizes (single characters, equal-length literals or an item of the literal's length); sizes never differ at run time."
    }
+  },
+  "pb8240_long_all_literal": {
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "Every ALL literal is the VALUE of, is moved to or is compared with an alphanumeric item or a group; no numeric or numeric-edited item is declared."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "Every ALL literal is the VALUE of, is moved to or is compared with an alphanumeric item or a group; no numeric or numeric-edited item is declared."
+   },
+   "VCR-7.138": {
+    "reached": false,
+    "why": "No numeric item is declared: the MOVE ALL fills go to an alphanumeric item and an alphanumeric group."
+   }
+  },
+  "pb8240_many_all_literals": {
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "Every ALL literal is the VALUE of, is moved to or is compared with an alphanumeric item or a group; no numeric or numeric-edited item is declared."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "Every ALL literal is the VALUE of, is moved to or is compared with an alphanumeric item or a group; no numeric or numeric-edited item is declared."
+   }
   }
  }
 }

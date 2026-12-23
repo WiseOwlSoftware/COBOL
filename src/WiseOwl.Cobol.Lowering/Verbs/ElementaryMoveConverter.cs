@@ -10,7 +10,6 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>THE ONE ELEMENTARY MOVE CONVERSION (DESIGN-architecture-review §8.3): the C# expression a sending operand
 /// converts to when stored into an elementary receiver, <see cref="Convert"/>, with the receiving half of a character store
@@ -257,7 +256,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         if (source is BoundAllLiteral a && pic.Category is not PicCategory.Numeric && !pic.IsCharacterEdited
             && AllLiteralNumber(source, target) is null)
             return runtimeWidth is null
-                ? b.Constant(Text, RepeatToWidth(a.Literal, pic.Length))
+                ? LongText.Repeated(b, a.Literal, pic.Length)
                 : AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolString.Repeat, null, b.Constant(Text, a.Literal), runtimeWidth()), runtimeWidth(), justified: false);
 
         // ⭐ THE EDITED CHARACTER CATEGORIES — alphanumeric-edited and national-edited — take ONE arm, ABOVE the
@@ -277,7 +276,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             var edited = source switch
             {
                 BoundFigurative ff => Fill(MoveClassifier.FillFor(ff, target), b.Constant(IntType, pic.Length)),
-                BoundAllLiteral al => b.Constant(Text, RepeatToWidth(al.Literal, pic.Length)),
+                BoundAllLiteral al => LongText.Repeated(b, al.Literal, pic.Length),
                 _ => SendingCharacters(source, target),
             };
             return CharacterStore(target, edited, width);
