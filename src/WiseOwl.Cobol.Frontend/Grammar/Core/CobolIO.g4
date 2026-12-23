@@ -340,9 +340,9 @@ ioControlParagraph
 // specified") is a SYNTAX RULE, checked at bind (FileControlBinder.BindIoControl), so the empty clause is refused by name
 // rather than by a parse error. file-name-1 and identifier-1 both arrive as dataReference: only the symbol table
 // tells them apart (SR1 vs SR3), so the binder classifies each operand. COMMIT stays the required anchor, so the
-// clause can never match on APPLY alone.
+// clause can never match on APPLY alone: its predicate leaves an APPLY without COMMIT to the name slots of the lists.
 applyCommitClause
-    : APPLY COMMIT ON? ({!keywordContinuesHere()}? refDataReference1=dataReference)*
+    : {applyCommitAhead()}? APPLY COMMIT ON? ({!keywordContinuesHere()}? refDataReference1=dataReference)*
     ;
 
 ioControlClause

@@ -131,6 +131,49 @@ internal sealed class ResimulationWalk : ParserATNSimulator
             EveryWordStandsForALiteral(recognizer.Atn, configs), walk.TakenOnlyAt);
     }
 
+    /// <summary>⛔ DOES THE GENERAL FORMAT PERMIT THE KEYWORD <paramref name="word"/> SPELLS AT ITS POSITION? The question of
+    /// ISO §2023:8.10: "If a context-sensitive word is used where the context-sensitive word is permitted in the general format,
+    /// the word is treated as a keyword; otherwise it is treated as a user-defined word". The walk re-runs
+    /// <paramref name="construct"/>, the statement, entry or paragraph that holds the word, from its first token to the word, every
+    /// predicate evaluated (<see cref="AdmittedAt"/>), and asks whether a configuration takes the word as a keyword.
+    /// <para>The walk obeys the same rule at every context-sensitive word before it (<paramref name="isContextWord"/>): where the
+    /// keyword is permitted, the paths that take the word as a name are dropped. After <c>COLUMN CENTER</c> only the paths past the
+    /// alignment word are left, so a second CENTER stands where no format permits the keyword.</para></summary>
+    public static bool TakesAsKeyword(Parser recognizer, ParserRuleContext construct, IToken word, Func<IToken, bool> isContextWord)
+    {
+        var stream = (ITokenStream)recognizer.InputStream;
+        var walk = new ResimulationWalk(recognizer, recognizer.Atn.ruleToStartState[construct.RuleIndex], construct,
+            evaluateBefore: construct.Start, skipsErrorProductions: true);
+        for (var at = construct.Start; at.TokenIndex != word.TokenIndex; )
+        {
+            if (at.TokenIndex > word.TokenIndex || TokenSpan.NextDefault(stream, at.TokenIndex) is not { Type: not TokenConstants.EOF } next)
+                return false;
+            walk.startIndex = next.TokenIndex;   // the closure after `at` precedes `next`: its predicates are next's
+            var moved = isContextWord(at) ? walk.MoveAsKeyword(at.Type) : [];
+            if (moved.Count == 0) moved = walk.Move(walk._configs, at.Type);
+            if (moved.Count == 0) return false;
+            (walk._entered, walk._configs) = (moved, walk.Close(moved));
+            at = next;
+        }
+        return walk.MoveAsKeyword(word.Type).Count > 0;
+    }
+
+    /// <summary>The walk's configurations moved over a token of type <paramref name="ttype"/> where a format spells it as a keyword:
+    /// over the keyword's own edge, or, for a word that is no token (IDENTIFIER), over the edge of a rule that is that one word
+    /// (<see cref="ParserGrammarFacts.IsContextWordRule"/>), which its predicate opened for this word alone.</summary>
+    private List<ATNConfig> MoveAsKeyword(int ttype)
+    {
+        var moved = new List<ATNConfig>();
+        foreach (var c in _configs.Elements)
+            for (int i = 0; i < c.state.NumberOfTransitions; i++)
+                if (c.state.Transition(i) is var edge && !ParserGrammarFacts.IsNameSlot(edge)
+                    && c.state.ruleIndex is not (CobolParserCore.RULE_cobolWord or CobolParserCore.RULE_reservedGatedWord)
+                    && (ttype != CobolLexer.IDENTIFIER || ParserGrammarFacts.IsContextWordRule(c.state.ruleIndex))
+                    && GetReachableTarget(edge, ttype) is { } target)
+                    moved.Add(new ATNConfig(c, target));
+        return moved;
+    }
+
     /// <summary>The tokens the position takes at <paramref name="places"/> alone: every configuration that takes the token stands at
     /// one of them (kb/Work PB7773). A syntax diagnostic does not name them as expected where the edition prints nothing at
     /// those places.</summary>

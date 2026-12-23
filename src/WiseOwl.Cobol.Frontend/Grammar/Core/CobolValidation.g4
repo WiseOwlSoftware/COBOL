@@ -110,10 +110,14 @@ validateClassOperand
     ;
 
 // ISO §2023:13.18.17.2 — DEFAULT IS { literal-1 | identifier-1 | NONE }. NONE is a §2023:8.10 context-sensitive word
-// ("DEFAULT clause") and needs no token of its own: it rides dataReference, and the binder names the clause
-// either way. IS is not underlined in the printed format (an optional word, §2023:5.2.3).
+// ("DEFAULT clause") with no token of its own, so the keyword is recognized by its spelling (defaultNoneWord, listed before
+// the data reference that would also take it). IS is not underlined in the printed format (an optional word, §2023:5.2.3).
 validateDefaultClause
-    : DEFAULT IS? (literal | refDataReference1=dataReference)
+    : DEFAULT IS? (literal | defaultNoneWord | refDataReference1=dataReference)
+    ;
+
+defaultNoneWord
+    : {wordAhead("NONE")}? IDENTIFIER
     ;
 
 // ISO §2023:13.18.18.2 — DESTINATION IS { identifier-1 } … (DESTINATION underlined, IS not).

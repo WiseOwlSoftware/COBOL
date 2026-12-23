@@ -140,6 +140,11 @@ public static class DiagnosticDescriptors
     public static readonly DiagnosticDescriptor COBOL5506 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.WrittenKindNotAdmitted.Code, "{0}");
 
+    // COBOL9600: a context-sensitive word written as a name where the general format permits its keyword
+    // (CobolParserCoreBase.ExitRule composes the message). Same single-sourcing as 2269.
+    public static readonly DiagnosticDescriptor COBOL9600 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ContextSensitiveWordAsName.Code, "{0}");
+
     // ══════════════════════════════════════
     // CBL3620–3622: COPY preprocessing (ISO §2023:7.2.3). All three are unconditional errors: CBL3620 is library
     // text that cannot be located (§2023:7.2.3.4 GR1/GR2 — at every edition and on every path;
