@@ -83,7 +83,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
             {
                 var image = Places.Read(p);
                 var profile = Places.Profile(p.Item);
-                if (sending.FixedPointChecked()) image = b.Call(RuntimeRefs.CobolNum.SendingImage, null, image, profile);
+                if (sending.FixedPointChecked(pic)) image = b.Call(RuntimeRefs.CobolNum.SendingImage, null, image, profile);
                 return b.Call(RuntimeRefs.CobolNum.InspectedDigits, null, image, profile);
             }
         }
