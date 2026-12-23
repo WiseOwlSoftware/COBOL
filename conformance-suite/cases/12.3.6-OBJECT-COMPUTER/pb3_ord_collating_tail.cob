@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3_ord_collating_tail
 *> rules: [GR-12.3.6.4-2, GR-12.3.6.4-9, GR-12.3.6.4-11, RV-15.70.4-1,
-*>    FMT-12.3.6.2, 2014-RV-15.65.3-1]
+*>    FMT-12.3.6.2, 2014-RV-15.65.3-1, 2014-RV-15.65-p1]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

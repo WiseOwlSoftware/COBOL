@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_pi_format_native
-      *> rules: [RV-15.73.3-1, FMT-15.73.2, 2014-RV-15.68.2-1]
+      *> rules: [RV-15.73.3-1, FMT-15.73.2, 2014-RV-15.68.2-1,
+      *>    2014-RV-15.68-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

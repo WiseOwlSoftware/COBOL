@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-B.3.1-T1.4",
+ "rule-digest": "8c222722ab77",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.B2014Letters; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf",
+ "test-ref": "conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_4; conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_4; conformance:cases/C@2014-Rules/2014-GR-C_2-p1; unit:AnnexBCDriftTests.Edition2014Repertoire_IsAnnexB_WithSpecialAndCombiningMedial; conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_4-2; conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_4-3",
+ "notes": "§2014:B.3.1 row Armenian 0531-0556, 0561-0587. Arms: first, middle and last of each range accepted at the start, inside and at the end of a word: this case; more characters of the row: 2002-GR-C_2_1-T1_4 and 2014-GR-C_2-p1; every code point of the ranges and its neighbours: the unit test, which reads the §2014 table; 0560 and 0588 refused: the refusal cases placed with this one."
+}

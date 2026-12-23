@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-16_1_2-p1
-      *> rules: [2002-GR-16.1.2-p1]
-      *> accept: [2002]
+      *> rules: [2002-GR-16.1.2-p1, 2014-GR-16.2.2-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:16.1.2 p1 (BASE class). An output test: the program must
