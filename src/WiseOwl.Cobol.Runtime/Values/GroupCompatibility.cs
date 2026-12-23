@@ -46,10 +46,27 @@ public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int Ele
     public bool IsComponent => Kind is GroupAtomKind.DynamicLength or GroupAtomKind.DynamicTable;
 
     /// <summary>The occurrence count of a table that <see cref="HoldsVariableElements"/> (an OCCURS DEPENDING one its
-    /// maximum); zero for every other atom. It is stated because the lengths cannot give it: an element of dynamic-length
-    /// items alone is zero bytes long.</summary>
+    /// maximum) or that is <see cref="Packed"/>; zero for every other atom. It is stated because the lengths cannot give it: an element of
+    /// dynamic-length items alone is zero bytes long, and packed occurrences share bytes.</summary>
     [GeneratedCodeCallable]
     public int Occurs { get; init; }
+
+    /// <summary>The bits of one occurrence of a table of bit items when they do not fill <see cref="ElementBytes"/> bytes; zero for every other
+    /// atom.</summary>
+    [GeneratedCodeCallable]
+    public int ElementBits { get; init; }
+
+    /// <summary>A table whose occurrences follow each other bit by bit (§2023:8.5.1.6.3), so that they share bytes. One element is still
+    /// <see cref="ElementBytes"/> bytes long for §2023:8.5.1.12.3 (§2023:15.14.4 RV4 rounds a length in bits up to a whole byte), and a dynamic-capacity
+    /// table holds each of its own in that many. The conversion and the comparison read the table as such occurrences
+    /// (<see cref="VarGroupGeometry.Content"/>).</summary>
+    public bool Packed => ElementBits != 0 && Occurs != 0;
+
+    /// <summary>The atom is one national item, a table of national elements or a dynamic-length national item, so each of its positions is two
+    /// storage characters and the space of a position is the national space (§2023:8.1.2: "a single national coded character value used … for
+    /// space filling of national data items"), never the character 0x20 twice, which is U+2020 (<see cref="VarGroupGeometry.SpaceFill"/>).</summary>
+    [GeneratedCodeCallable]
+    public bool National { get; init; }
 
     /// <summary>A table with a fixed number of occurrences, or an OCCURS DEPENDING one, whose ELEMENT is a variable-length
     /// group. It is a table where the other group has a dynamic-capacity table at its position (§2023:8.5.1.12.2 sentence
@@ -569,6 +586,11 @@ public static class GroupCompatibility
     public static bool HasComponent(GroupAtom[] atoms) =>
         atoms.Any(x => x.IsComponent || x.Element is { } e && HasComponent(e));
 
+    /// <summary>A carrier of shape <paramref name="from"/> is the carrier of shape <paramref name="to"/> as it stands: one shape, and a receiver whose
+    /// every created or space-filled element takes the space its receiving store knows of (<see cref="VarGroupGeometry.Blanks"/>).</summary>
+    [GeneratedCodeCallable]
+    public static bool CarriedAlike(GroupAtom[] from, GroupAtom[] to) => SameShape(from, to) && VarGroupGeometry.Of(to).Blanks is null;
+
     /// <summary>True when the two layouts are the same atom for atom (element atoms included) — a pair whose carriers
     /// need no reshaping (<see cref="VarGroupConversion.Reshape"/>).</summary>
     public static bool SameShape(GroupAtom[] a, GroupAtom[] b)
@@ -579,7 +601,7 @@ public static class GroupCompatibility
         {
             var (x, y) = (a[i], b[i]);
             if (x.Kind != y.Kind || x.Bytes != y.Bytes || x.Chars != y.Chars || x.ElementBytes != y.ElementBytes
-                || x.ElementChars != y.ElementChars || x.Occurs != y.Occurs || (x.Element is null) != (y.Element is null)
+                || x.ElementChars != y.ElementChars || x.Occurs != y.Occurs || x.ElementBits != y.ElementBits || (x.Element is null) != (y.Element is null)
                 || (x.Element is { } ex && !SameShape(ex, y.Element!)))
                 return false;
         }
