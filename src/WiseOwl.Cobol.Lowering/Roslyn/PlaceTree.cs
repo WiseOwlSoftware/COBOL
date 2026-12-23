@@ -211,7 +211,7 @@ internal sealed partial class PlaceTree
         // (CobolBits.ReadWindow), a national member's UTF-16BE pairs transcoded to its value (NationalImage.ReadWindow, the offset counted from zero), and a dynamic-length
         // member's content on its cell's slot, agreed with this description's maximum (§2023:14.6.13.2 GR5, CobolDynString.Agree)
         RedefViewPlace { Coding: BitWindow bits } v =>
-            _b.Call(RuntimeRefs.CobolBits.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(bits.Offset), _b.Constant(Int, bits.Bits)),
+            _b.Call(RuntimeRefs.CobolBits.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), BitPositionOf(bits.Offset), _b.Constant(Int, bits.Bits)),
         RedefViewPlace { Coding: NationalWindow national } v =>
             _b.Call(RuntimeRefs.NationalImage.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
         RedefViewPlace { Coding: DynSlotWindow slot } v => _b.Call(RuntimeRefs.CobolDynString.Agree, null, SlotContent(v, slot), _b.Constant(Int, v.ViewItem.DynMaxSize)),
@@ -398,7 +398,7 @@ internal sealed partial class PlaceTree
         var backing = Value(Walk(v.Backing, AccessDir.Receiving));
         var spliced = v.Coding switch
         {
-            BitWindow bits => _b.Call(RuntimeRefs.CobolBits.WriteWindow, null, backing, Int32Of(bits.Offset),
+            BitWindow bits => _b.Call(RuntimeRefs.CobolBits.WriteWindow, null, backing, BitPositionOf(bits.Offset),
                 _b.Call(RuntimeRefs.CobolBool.Store, null, rhs, _b.Constant(Int, bits.Bits), _b.Constant(Bool, false))),
             NationalWindow national => _b.Call(RuntimeRefs.NationalImage.WriteWindow, null, backing, Int32Of(v.Offset), _b.Constant(Int, national.Positions), rhs),
             _ => throw new InvalidOperationException($"CodedWindowWrite has no arm for a {v.Coding!.GetType().Name}"),
@@ -414,11 +414,21 @@ internal sealed partial class PlaceTree
         return v.ViewItem.ImageUnit > 1 ? _b.Call(RuntimeRefs.NationalImage.FromStorage, null, content) : content;
     }
 
-    /// <summary>A position as the <c>int</c> a runtime window helper takes, <c>(int)(position)</c>: its <c>long</c> narrowed unchecked.</summary>
-    private EmitExpr Int32Of(Position position) => ToInt32(PositionOf(position));
+    /// <summary>A position as the <c>int</c> a runtime window helper takes (<see cref="ToInt32"/>).</summary>
+    public EmitExpr Int32Of(Position position) => ToInt32(PositionOf(position));
 
-    /// <summary><paramref name="e"/> as the <c>int</c> a runtime window helper takes: an <c>int</c> position (a component ordinal base) as it is, any other narrowed unchecked from its <c>long</c>.</summary>
-    private EmitExpr ToInt32(EmitExpr e) => EmitTypeText.Is(e.Type, Primitive.Int32) ? e : _b.Convert(ToLong(e), Int, ConversionKind.NumericNarrowUnchecked);
+    /// <summary>A position counted in bits as an <c>int</c>, by the saturating <c>CobolNum.Position32</c>: 2^30 bits may lie inside a record.</summary>
+    private EmitExpr BitPositionOf(Position position)
+    {
+        var at = PositionOf(position);
+        return at is Constant || IsInt(at) ? ToInt32(at) : _b.Call(Position32, null, WideOf(at));
+    }
+
+    /// <summary><paramref name="e"/> as the <c>int</c> a runtime window helper takes: an <c>int</c> position (a component ordinal base) as it is, a constant narrowed, and any
+    /// other by <c>CobolTable.WindowPosition</c>, which keeps a position <c>int</c> cannot hold outside the record.</summary>
+    private EmitExpr ToInt32(EmitExpr e) => EmitTypeText.Is(e.Type, Primitive.Int32) ? e
+        : e is Constant ? _b.Convert(ToLong(e), Int, ConversionKind.NumericNarrowUnchecked)
+        : _b.Call(RuntimeRefs.CobolTable.WindowPosition, null, ToLong(e));
 
     /// <summary>The store of a figurative constant's fill character or an <c>ALL literal</c>'s literal, <paramref name="seed"/>, into the slice <paramref name="p"/>: the seed
     /// repeated character by character over every position of the slice (§2023:8.3.3.6.4 GR2, sized against the data item §2023:8.4.3.3.4 GR5 makes the slice), whose length
@@ -510,7 +520,7 @@ internal sealed partial class PlaceTree
     private EmitExpr WindowStart(RedefViewPlace v)
     {
         var start = Arithmetic(BinaryOp.Add, PositionOf(v.Offset), LongConstant(1));
-        return IsInt(start) ? start : _b.Convert(start, Int, ConversionKind.NumericNarrowUnchecked);
+        return ToInt32(start);
     }
 
     // ── the walk ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
