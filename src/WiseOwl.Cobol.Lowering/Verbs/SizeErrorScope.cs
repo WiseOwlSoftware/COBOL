@@ -60,6 +60,8 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
 
         public ImmutableArray<EmitStmt> EmitProcedureRange(PcRange range, string comment = "", Local? lastUsed = null) =>
             owner.Isolated(() => inner.EmitProcedureRange(range, comment, lastUsed));
+
+        public EmitExpr? NothingHandled() => inner.NothingHandled();
     }
 
     /// <summary>What <paramref name="write"/> lowers outside the two-phase shape being built (another emitter's statements, a statement of a phrase): the shape the

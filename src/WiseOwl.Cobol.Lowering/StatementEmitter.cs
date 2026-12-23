@@ -65,6 +65,9 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
         _oo = oo;
     }
 
+    /// <inheritdoc/>
+    public EmitExpr? NothingHandled() => _ecEmit.NothingHandled();
+
     /// <summary>The bounded dispatch that runs ONE procedure range from inside a statement — an out-of-line
     /// PERFORM, a SORT/MERGE INPUT or OUTPUT PROCEDURE, as the nodes of <see cref="DispatchState.DispatchCallNodes"/> (the ONE caller of them:
     /// <c>ProcedureRangeCheckingDriftTests</c> pins that): the range's paragraphs are OTHER source statements, so

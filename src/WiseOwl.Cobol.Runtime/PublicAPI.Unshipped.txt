@@ -207,6 +207,9 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.ProgramRegistry.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.ReturningConformance.CallReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
 *REMOVED*static WiseOwl.Cobol.Runtime.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal.ExitPerformSignal(int id) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal.Id.get -> int
 WiseOwl.Cobol.Runtime.ActivationDescription.Aligned.get -> WiseOwl.Cobol.Runtime.AlignedIdentity
 WiseOwl.Cobol.Runtime.ActivationDescription.Aligned.init -> void
 WiseOwl.Cobol.Runtime.ActivationDescription.AnyLengthClauses.get -> string?
@@ -460,6 +463,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.MoveToBooleanContentUnchecked = 92 -> Wise
 WiseOwl.Cobol.Runtime.DialectBehavior.NativeArithmeticComparison = 59 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NegativeBaseRequiresIntegerExponent = 17 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NextGroupNeedsLineNumber = 41 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.NonfatalProcedureLeavesTheStatement = 97 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalCCurrencyContentRules = 12 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalFExponentRules = 85 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalSpacesBeforeFirstDigitIgnored = 91 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -516,6 +520,8 @@ WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Deconstruct(out WiseOwl.Cobol
 WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Edition.get -> int
 WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Edition.init -> void
 WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Equals(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext other) -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.HandledNonfatals.get -> int
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.HandledNonfatals.init -> void
 WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.IsCobol85.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Selector.get -> WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector?
 WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Selector.init -> void
@@ -566,6 +572,20 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeTruncationChecking.get -> b
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeTruncationChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeUnderflowChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeUnderflowChecking.set -> void
+WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.NonfatalGoesOn -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.HandledNonfatals.get -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.HandledWarning(int selected) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.NonfatalGoesOnChecking.get -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.NonfatalGoesOnChecking.set -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.NonfatalOutcomeOf(int selected, bool fatal) -> int
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExit.Perform = 0 -> WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExit.Paragraph = 1 -> WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExit.Section = 2 -> WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExitSignal
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExitSignal.Exit.get -> WiseOwl.Cobol.Runtime.Exceptions.HandlerExit
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExitSignal.HandlerExitSignal(int id, WiseOwl.Cobol.Runtime.Exceptions.HandlerExit exit) -> void
+WiseOwl.Cobol.Runtime.Exceptions.HandlerExitSignal.Id.get -> int
 WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity
 WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity.ActivatingActivation.get -> long
 WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity.CurrentActivation.get -> long
@@ -1858,6 +1878,11 @@ static WiseOwl.Cobol.Runtime.EcFunctions.Statement(int length) -> string!
 static WiseOwl.Cobol.Runtime.EcFunctions.StatementLength(int editionYear) -> int
 static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator !=(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext left, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext right) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator ==(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext left, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext right) -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.HandledNonfatals.get -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.HandledWarning(int selected) -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.NonfatalGoesOnChecking.get -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.NonfatalGoesOnChecking.set -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.NonfatalOutcomeOf(int selected, bool fatal) -> int
 static WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.CompletedNotNormally(int result) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events, int dialectLevel) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3, int dialectLevel) -> bool

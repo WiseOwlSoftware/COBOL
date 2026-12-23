@@ -3,7 +3,7 @@
  "rule-digest": "f414a9331a35",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom",
- "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/l1_read_key_of_reference",
+ "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/l1_read_key_of_reference; conformance:cases/14.9.30-READ/read_indexed_random_first_duplicate_and_absent",
  "editions": "85,2002,2014,2023",
  "notes": "READ ... KEY IS the alternate, then READ NEXT walks in alternate order (01/DD, not 03/BB); prime and alternate orders are exact opposites in this file. First READ ... KEY IS in the corpus."
 }

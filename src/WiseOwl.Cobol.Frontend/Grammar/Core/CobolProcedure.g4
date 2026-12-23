@@ -320,7 +320,11 @@ embeddedBlockStatement
 // `messageKeyword cobolWord`, so `CONTINUE AFTER MESSAGE FOO` compiled. RECEIVED stays a cobolWord because §2023:8.9 does not reserve it and §2023:8.10 does not list
 // it as context-sensitive. The two statements are named for the facility, not for its message control system, because the communication facility has an MCS too.
 messagingReceiveStatement
-    : RECEIVE FROM? refDataReference1=dataReference GIVING refDataReference2=dataReference refDataReference3=dataReference
+    // §2023:14.9.31.2 prints GIVING without brackets: it is required, and the binder names its omission (COBOL1850). A required
+    // token here left a RECEIVE without it to the communication facility's rule, the one that takes a word after the operand
+    // (its messageKeyword), so the report was that format's (kb/Work PB8014):
+    // audit:required-word GIVING decided-by MessagingBinder.BindReceive
+    : RECEIVE FROM? refDataReference1=dataReference GIVING? refDataReference2=dataReference refDataReference3=dataReference
       (CONTINUE AFTER? (arithmeticExpression SECONDS? | messageKeyword {wordAhead("RECEIVED")}? nnCobolWord1=cobolWord))?
       conditionalPhrases
       END_RECEIVE?
