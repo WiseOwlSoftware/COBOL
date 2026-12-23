@@ -27,8 +27,12 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// deliberately: §2023:8.8.4.7.4 GR2 gives a float sign test a well-defined answer for NaN (it reads the IEEE sign
 /// bit), and §2023:14.9.25.4 GR6c makes a same-usage MOVE a verbatim transfer with no conversion. Fixed-point has
 /// neither special rule, so neither exemption.</para>
-/// <para>Rule 1 (a boolean sending item) shares rule 2's two-entry list; when it is wired it reads
-/// <see cref="FixedPointChecked"/>'s sibling off this same value rather than growing a third flag.</para>
+/// <para>Rule 1 (a boolean sending item) shares rule 2's two-entry list, so its reading
+/// (<see cref="SendingRefRules.BooleanChecked"/>) and rule 2's (<see cref="SendingRefRules.FixedPointChecked"/>) ask one predicate.</para>
+/// <para><b>Each rule names its SUBJECT as well as its exemptions</b>, and the clause's opening sentence closes the set: "Incompatible data exists
+/// when the content of a sending operand is not valid only in the following cases". A reading that depends on the item therefore takes the item's
+/// description: rule 2 is about a NUMERIC sending item, so an index data item, whose class is index (§2023:13.18.60.4 GR10) and whose profile is
+/// numeric for the storage model alone, is never checked, whatever its content and whatever storage holds it.</para>
 /// <para><b>And one rule that is not §2023:14.6.13.2's at all.</b> §2023:14.9.25.4 GR6d 1's closing sentence raises
 /// EC-DATA-INCOMPATIBLE for an ALPHANUMERIC sending operand whose content is not numeric — a rule §2023:14.6.13.2
 /// cannot state, because such content is perfectly valid for the SENDER's own data description; it is the MOVE
@@ -85,10 +89,21 @@ internal enum SendingRef
 /// once, next to the other. A rule added here states its list beside these two rather than growing a flag.</summary>
 internal static class SendingRefRules
 {
-    /// <summary>§2023:14.6.13.2 <b>rule 2</b>: emit the EC-DATA-INCOMPATIBLE checked read of a FIXED-POINT numeric
-    /// sending operand? Exempt in a class condition and in VALIDATE — and in nothing else that references the content
-    /// (<see cref="SendingRef.NotReferenced"/> does not).</summary>
-    public static bool FixedPointChecked(this SendingRef r) =>
+    /// <summary>§2023:14.6.13.2 <b>rule 2</b>: emit the EC-DATA-INCOMPATIBLE checked read of the FIXED-POINT numeric
+    /// sending operand <paramref name="pic"/> describes? Exempt in a class condition and in VALIDATE — and in nothing else that
+    /// references the content (<see cref="SendingRef.NotReferenced"/> does not).
+    /// <para>⛔ AND ONLY AN ITEM OF CLASS NUMERIC (<see cref="PicInfo.IsClassNumeric"/>, never the storage category): "the content of a numeric
+    /// sending item". An index data item is read through the same windowed decode where its record is held as characters, and
+    /// §2023:14.9.39.4 GR2b places its content "unchanged".</para></summary>
+    public static bool FixedPointChecked(this SendingRef r, PicInfo pic) =>
+        pic is { IsClassNumeric: true, IsFloat: false } && r.ReferencesContent();
+
+    /// <summary>§2023:14.6.13.2 <b>rule 1</b>: emit the EC-DATA-INCOMPATIBLE checked read of a BOOLEAN sending operand? The list is rule 2's, word for
+    /// word.</summary>
+    public static bool BooleanChecked(this SendingRef r) => r.ReferencesContent();
+
+    /// <summary>The exemption list rules 1 and 2 both state: a class condition and VALIDATE, and a read that references no content.</summary>
+    private static bool ReferencesContent(this SendingRef r) =>
         r is not (SendingRef.ClassCondition or SendingRef.Validate or SendingRef.NotReferenced);
 
     /// <summary>§2023:14.9.17.4 <b>GR2</b> (§2002:14.8.16.3 GR2 and §2014:14.9.16.3 GR2 the same): does unchecked content that is not numeric read as a value that selects no

@@ -48,6 +48,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             // (the interpolated RejectReason names the actual leaf).
             if (binder.ForceStringCanonical(root, "BASED item") is not { } cls)
             {
+                if (DataItem.AreaHasRefusedDescription(root.Class?.Members ?? [root])) continue;   // reported at that entry
                 binder.Edition.Error(DiagnosticCatalog.BasedRecordSubstrate,
                     $"BASED item '{root.DisplayName}' has a subordinate the shared byte cell cannot carry "
                     + $"({root.Class?.RejectReason ?? "unclassified"}) — ALLOCATE/ADDRESS bridging for it "
