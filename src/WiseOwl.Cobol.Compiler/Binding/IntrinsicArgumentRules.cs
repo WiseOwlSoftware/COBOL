@@ -240,6 +240,11 @@ internal readonly record struct ArgPredicate(ArgPredicateKind Kind, string Claus
 
     /// <summary>Does the rule of <paramref name="editionYear"/> (85, 2002, 2014, 2023) state this predicate?</summary>
     public bool AppliesAt(int editionYear) => editionYear >= Since;
+
+    /// <summary>A message's words where they follow whether the edition states this predicate: <paramref name="stated"/> from
+    /// <see cref="Since"/> on, <paramref name="otherwise"/> before it.</summary>
+    public string Words(EditionInfo edition, string stated, string otherwise) => edition.Cite(
+        Since <= 85 ? stated : otherwise, stated, Since <= 2002 ? stated : otherwise, Since <= 2014 ? stated : otherwise);
 }
 
 /// <summary>A §15.x.3 rule about the argument list AS A WHOLE, which no per-position code can express.</summary>
@@ -1270,10 +1275,23 @@ internal static partial class IntrinsicArgumentRules
         bool alphabeticStandsAsAlphanumeric = edition.AlphabeticIsAlphanumeric && ok.Contains(CobolClass.Alphanumeric);
         if (candidates.Any(c => ok.Contains(c) || (alphabeticStandsAsAlphanumeric && c == CobolClass.Alphabetic))) return null;
 
-        string wanted = ok.Length == 1
-            ? Name(ok[0])
-            : string.Join(", ", ok[..^1].Select(Name)) + " or " + Name(ok[^1]);
-        return $"is of class {Describe(candidates)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
+        string wanted = Wanted(ok, edition);
+        string byClass = $"is of class {Describe(candidates)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
+        foreach (var p in rule.Predicates)
+            if (p.Kind == ArgPredicateKind.CharacterCategory)
+                return p.Words(edition, stated: $"is of class {Describe(candidates)}, and shall be of category {wanted}", otherwise: byClass);
+        return byClass;
+    }
+
+    /// <summary>What a position requires, in the words of its rule: the §2023:8.5.2.1 Table 2 classes of its admissible set, without
+    /// the ones the edition does not have. A numeric-edited member is not named: it is a CATEGORY of class alphanumeric or national,
+    /// so a class-worded rule admits it by naming its class, and a category-worded one (the position's
+    /// <see cref="ArgPredicateKind.CharacterCategory"/> predicate, which the caller reads for the word "category") refuses it.</summary>
+    private static string Wanted(CobolClass[] admissible, EditionInfo edition)
+    {
+        string[] names = [.. admissible.Select(TableTwoClass).Distinct()
+            .Where(c => c != CobolClass.National || edition.HasClassNational).Select(Name)];
+        return names.Length == 1 ? names[0] : string.Join(", ", names[..^1]) + " or " + names[^1];
     }
 
     /// <summary>Why this operand violates a per-position <see cref="ArgPredicate"/>, or <see langword="null"/>.
