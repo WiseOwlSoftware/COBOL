@@ -3,6 +3,6 @@
  "rule-digest": "3b017783a323",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#additiveExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#powerExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindChain; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindExprCore",
- "test-ref": "conformance:cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/g85_bf14_01; conformance:cases/8.8@2002-Expressions/2002-SR-8_8_1-p1",
+ "test-ref": "conformance:cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/g85_bf14_01; conformance:cases/8.8@2002-Expressions/2002-SR-8_8_1-p1; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/gr_8_8_1_2_precedence",
  "notes": "§2002:8.8.1.1 GR1: operations within parentheses execute first and 'When nested parentheses are specified, operations are executed from within the least inclusive set of parentheses to the most inclusive set'. g85_bf14_01 (accept [85, 2002], MATCH at --std 2002): (A + B) * C = 20 (not 14), ((A + B) * (C - A)) - B = 7, (A + (B * (C + 1))) * 2 = 34, - (A + B) ** 2 = 25; 2002-SR-8_8_1-p1: (A + 3) * (A - ZEROS) = 70. The parser makes a parenthesized expression a primary, so the binder (BindChain over the operator tiers) evaluates it as a single operand before the enclosing operation, innermost first."
 }

@@ -1,0 +1,6 @@
+IN 5
+HIGH [ABC  ]
+IN 0
+NEG []
+IN 5
+PROC [ABC  ]

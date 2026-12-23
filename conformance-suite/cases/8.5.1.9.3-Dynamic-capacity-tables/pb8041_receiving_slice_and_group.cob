@@ -1,0 +1,63 @@
+*>--- conformance-case
+*> id: pb8041_receiving_slice_and_group
+*> rules: [GR-8.5.1.9.3-p1, 2014-GR-8.5.1.6.3.2-p1, GR-8.5.1.9.2-p2, 2014-GR-8.5.1.6.3.1-p2]
+*> accept: {from: 2014}
+*> source-format: free
+*> portable: unverified
+*>---
+      *> kb/Work PB8041. The value of a statement is taken before its receiving element is created: a sending reference to an
+      *> element past the capacity is outside the table (8.5.1.9.2; 2014:8.5.1.6.3.1, EC-BOUND-SUBSCRIPT), and only a receiving
+      *> one creates the element (8.5.1.9.3; 2014:8.5.1.6.3.2), whatever the class of the element and also under reference
+      *> modification, where the other positions hold what INITIALIZED gave the new element.
+      *>  1 to 3    an alphanumeric element, whole and in part.    4 to 9  a group element, and a redefined item of it.
+      *>  10, 11    a strongly typed element.    12, 13  an element that holds a dynamic-length item.
+      *>  14, 15    a bit group.    16, 17  national.    18  numeric display.    19 to 22  STRING and INITIALIZE.
+>>TURN EC-BOUND-SUBSCRIPT CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB8041GR.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 T. 02 E PIC X(3) OCCURS DYNAMIC CAPACITY IN C INITIALIZED VALUE "abc".
+01 G. 02 GE OCCURS DYNAMIC CAPACITY IN GC INITIALIZED. 03 GA PIC X VALUE "p". 03 GB PIC 9(2) VALUE 12. 03 GR REDEFINES GB PIC XX.
+01 ST TYPEDEF STRONG. 02 SA PIC X. 02 SB PIC 9(4) COMP.
+01 STT TYPEDEF STRONG. 02 SE TYPE ST OCCURS DYNAMIC CAPACITY IN SC INITIALIZED.
+01 STI TYPE STT.
+01 S1 TYPE ST.
+01 V. 02 VE OCCURS DYNAMIC CAPACITY IN VC. 03 VA PIC X DYNAMIC LENGTH. 03 VB PIC X(2).
+01 V1. 03 VA1 PIC X DYNAMIC LENGTH VALUE "long". 03 VB1 PIC X(2) VALUE "vb".
+01 B. 02 BE GROUP-USAGE BIT OCCURS DYNAMIC CAPACITY IN BC. 03 B1 PIC 1(2). 03 B2 PIC 1(2).
+01 NG. 02 NE PIC N(3) OCCURS DYNAMIC CAPACITY IN NC.
+01 NU. 02 N PIC 9(3) OCCURS DYNAMIC CAPACITY IN UC.
+01 L PIC 99.
+PROCEDURE DIVISION.
+DECLARATIVES.
+D2 SECTION. USE AFTER EXCEPTION CONDITION EC-BOUND-SUBSCRIPT.
+DQ. DISPLAY "SUBSCRIPT " WITH NO ADVANCING. RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+M SECTION.
+MP.
+ MOVE "z" TO E (3) (2:1) MOVE C TO L DISPLAY "1 " L E (3)
+ SET C TO 0 MOVE ALL "z" TO E (3) (2:2) MOVE C TO L DISPLAY "2 " L E (3)
+ SET C TO 0 MOVE E (3) (1:1) TO E (3) (2:1) MOVE C TO L DISPLAY "3 " L
+ MOVE "xyz" TO GE (3) (2:2) MOVE GC TO L DISPLAY "4 " L GE (3)
+ SET GC TO 0 MOVE GE (3) TO GE (3) MOVE GC TO L DISPLAY "5 " L
+ SET GC TO 0 MOVE "Q77" TO GE (3) MOVE GC TO L DISPLAY "6 " L GE (3) GE (2)
+ SET GC TO 0 MOVE "88" TO GR (3) MOVE GC TO L DISPLAY "7 " L GE (3)
+ SET GC TO 0 MOVE GR (3) TO GR (3) MOVE GC TO L DISPLAY "8 " L
+ SET GC TO 0 MOVE GB (2) TO GR (3) MOVE GC TO L DISPLAY "9 " L
+ MOVE "s" TO SA OF S1 MOVE 5 TO SB OF S1
+ MOVE S1 TO SE (3) MOVE SC TO L DISPLAY "10 " L SA OF SE (3) SB OF SE (3)
+ SET SC TO 0 MOVE SE (3) TO SE (3) MOVE SC TO L DISPLAY "11 " L
+ MOVE V1 TO VE (3) MOVE VC TO L DISPLAY "12 " L VA (3) VB (3)
+ SET VC TO 0 MOVE VE (3) TO VE (3) MOVE VC TO L DISPLAY "13 " L
+ MOVE B"1001" TO BE (3) MOVE BC TO L DISPLAY "14 " L BE (3)
+ SET BC TO 0 MOVE BE (3) TO BE (3) MOVE BC TO L DISPLAY "15 " L
+ MOVE N"xy" TO NE (3) MOVE NC TO L DISPLAY "16 " L NE (3) "|"
+ SET NC TO 0 MOVE N"q" TO NE (3) (2:1) MOVE NC TO L DISPLAY "17 " L NE (3) (2:1)
+ MOVE 5 TO N (3) SET UC TO 0 MOVE "7" TO N (3) (3:1) MOVE UC TO L DISPLAY "18 " L N (3) (3:1)
+ SET GC TO 0 STRING "zz" DELIMITED BY SIZE INTO GE (3) MOVE GC TO L DISPLAY "19 " L GE (3)
+ SET GC TO 0 INITIALIZE GE (3) MOVE GC TO L DISPLAY "20 " L GE (3)
+ SET GC TO 0 INITIALIZE GE (3) TO DEFAULT MOVE GC TO L DISPLAY "21 " L
+ SET SC TO 0 INITIALIZE SE (2) MOVE SC TO L DISPLAY "22 " L SB OF SE (2)
+ STOP RUN.
+END PROGRAM PB8041GR.
