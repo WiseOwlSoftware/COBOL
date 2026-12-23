@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.2.1-T1.1",
+ "rule-digest": "f6bba13c437b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6.1@2002-Indicators/2002-SR-6_1_1-p1; conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line",
+ "notes": "§2014:6.2.1 Table 1 row 1. '*' line is a comment: WRONG-STAR would print."
+}

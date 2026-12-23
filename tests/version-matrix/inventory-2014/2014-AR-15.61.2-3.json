@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.61.2-3",
+ "rule-digest": "ee1404c10555",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckRepertoireArgs",
+ "test-ref": "conformance:cases/_unassigned/pb59-national-of-hex-apostrophe-zero",
+ "notes": "§2014:15.61.2 AR3. One arm: zero-length literal refused (COBOL1546 citing §2014:15.61.2 AR3); the quoted form \"\" was also probed and refused."
+}

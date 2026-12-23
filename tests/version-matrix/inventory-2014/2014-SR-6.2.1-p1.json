@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.2.1-p1",
+ "rule-digest": "9eff749a3608",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf",
+ "test-ref": "conformance:cases/6.1@2002-Indicators/2002-SR-6_1_1-p1; conformance:cases/6.3.4-Program-text-area/pb1494-indicator-not-fixed; conformance:cases/_unassigned/pb1494-debugging-line-at-2014",
+ "notes": "§2014:6.2.1 p1. Arms: the listed column 7 indicators are honoured (2002-SR-6_1_1-p1: WRONG-STAR or WRONG-SLASH would print); an unlisted character is refused (pb1494-indicator-not-fixed, COBOL2616); the debugging indicator D, which the 2014 list does not hold, is refused at 2014 (pb1494-debugging-line-at-2014, COBOL0902)."
+}

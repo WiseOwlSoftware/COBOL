@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.59.3-3",
+ "rule-digest": "3dbb65e90802",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#OperandCategory",
+ "test-ref": "conformance:cases/15.59@2014-MIN-function/2014-RV-15_59_3-3; conformance:cases/A.2.23@1985-MAX-FUNCTION/w85_pb7024_max_min_alpha",
+ "notes": "§2014:15.59.3 RV3. Arms: alphanumeric size of the selected argument (w85_pb7024_max_min_alpha MIN size lines); national size (draft N1, N2)."
+}

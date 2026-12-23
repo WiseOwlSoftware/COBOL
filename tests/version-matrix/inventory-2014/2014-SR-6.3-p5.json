@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3-p5",
+ "rule-digest": "fdcab3562714",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.MarginRIndex; src/WiseOwl.Cobol.Frontend/Common/MarginRCut.cs#MarginRCut",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb2555_text_past_margin_r_is_ignored; conformance:cases/6@2002-Reference-format/2002-SR-6_2-p8-2",
+ "notes": "§2014:6.3 p5. Margin R after column 72: prints A, not AB."
+}
