@@ -3,10 +3,15 @@
       *> rules: [1989-GR-A.2.23.1-T1.1, 1989-GR-A.2.23.1-T1.2,
       *>    1989-GR-A.2.27.1-T1.1, 1989-GR-A.2.27.1-T1.2,
       *>    1989-GR-A.2.27.1-p1, 1989-GR-A.2.4-p6, 1989-AR-A.2.2-2,
-      *>    2014-RV-15.6-T22.49, 2014-RV-15.6-T22.53]
-      *> accept: [85, 2014]
+      *>    2014-RV-15.6-T22.49, 2014-RV-15.6-T22.53, RV-15.63.4-3,
+      *>    1989-RV-A.2.27.4-3, 2002-RV-15.51.3-3, 2014-RV-15.59.3-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
+      *> §2023:15.63.4 RV3: "If the type of the function is alphanumeric or
+      *> national, the size of the returned value is the same as the size of
+      *> the selected argument-1." MIN (X1 X2) selects "A-1", so its length
+      *> is 3 and not X2's 5; MIN (AL1 "PEAR") selects "APPLE", length 5.
       *> The MAX and MIN functions' table rows 1 and 2 (rows
       *> 1989-GR-A.2.23.1-T1.1, -T1.2, 1989-GR-A.2.27.1-T1.1, -T1.2):
       *> MAX and MIN of alphabetic, and of alphanumeric,
