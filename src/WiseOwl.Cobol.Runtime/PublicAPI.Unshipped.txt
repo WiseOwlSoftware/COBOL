@@ -2230,6 +2230,7 @@ static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(System.Int128 divisor
 static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(System.UInt128 divisor) -> void
 static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(WiseOwl.Cobol.Runtime.CobolExact divisor) -> void
 static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(WiseOwl.Cobol.Runtime.CobolWide divisor) -> void
+static WiseOwl.Cobol.Runtime.CobolTable.Subscript(WiseOwl.Cobol.Runtime.Occurrence occurrence) -> long
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.get -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.set -> void
 static readonly WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.OfEvaluatingStatement -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!

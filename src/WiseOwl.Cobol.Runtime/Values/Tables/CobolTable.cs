@@ -166,6 +166,15 @@ public static class CobolTable
         return occurrence.Value;
     }
 
+    /// <summary>The <see cref="Subscript(Occurrence, long)"/> of a table with no upper bound: a dynamic-capacity table, whose receiving reference grows it to
+    /// any positive occurrence (§2023:8.5.1.9.3) and whose sending reference is compared with the current capacity where the element is read.</summary>
+    [GeneratedCodeCallable]
+    public static long Subscript(Occurrence occurrence)
+    {
+        if (occurrence.Value < 1) SubscriptOutOfRange(occurrence, null);
+        return occurrence.Value;
+    }
+
     /// <summary>The <see cref="Subscript(Occurrence, long)"/> of an element of an occurs-depending table: the same bound test of
     /// data-name-1 (§2023:13.18.38.4 GR7) the <see cref="At{T}(T[], Occurrence, Occurrence, int, int)"/> of an
     /// element path makes, before the subscript's own range (§2023:8.4.2.3.4 GR2 against integer-2).</summary>

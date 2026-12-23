@@ -1136,7 +1136,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Reported(ctx.Edition);
             args.Add(a);
             int at = i;
-            order.Bound(before, a.WriteBack ? null : h => args[at] = a with
+            if (a.WriteBack) order.Identified(before, a.Source);
+            else order.Bound(before, h => args[at] = a with
             {
                 Source = a.Source is { } source ? h.Item(source) : null,
                 ContentExpr = a.ContentExpr is { } expr ? h.Expr(expr) : null,

@@ -30,7 +30,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
 
     private EmitBuilder B => Tree.Builder;
 
-    private bool Checking(string ecName) => ecState.Info?.Enabled.Any(e => e.Ec == ecName) == true;
+    private bool Checking(string ecName) => ecState.Checks(ecName);
 
     /// <summary>A construct the compiler gives no pointer value: <c>NotImplemented.Value&lt;ManagedPointer&gt;(feature)</c>, which fails loud when it is reached (§1.4).</summary>
     private EmitExpr LoudPointer(string feature) => B.Call(RuntimeRefs.NotImplemented.Value.On(Pointer), null, B.Constant(Text, feature));

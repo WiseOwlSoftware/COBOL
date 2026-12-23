@@ -538,6 +538,9 @@ internal sealed class EcState
     /// around each <c>BoundEcChecked</c> body.</summary>
     public EcStatementInfo? Info { get; set; }
 
+    /// <summary>Whether the statement being emitted checks the exception condition <paramref name="condition"/>.</summary>
+    public bool Checks(string condition) => Info?.Enabled.Any(e => e.Ec == condition) == true;
+
     /// <summary>The I-O statuses of the statement being emitted where a condition of it can be selected, else null: opened by
     /// <c>EcEmitter.WithStatusStores</c> and closed over every nested source statement list, which has guards of its own. Written by the one FILE STATUS store
     /// (<c>SequentialIoEmitter.EmitStoreFileStatus</c>), read by the raise-site selection (<c>EcEmitter.Select</c>).</summary>

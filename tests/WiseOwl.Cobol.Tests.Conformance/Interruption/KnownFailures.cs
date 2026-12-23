@@ -18,9 +18,6 @@ internal static class KnownFailures
     /// <summary>Every entry.</summary>
     public static readonly IReadOnlyList<KnownFailure> All =
     [
-        // A subscript out of range is detected where the item is accessed.
-        new("PB8290", ["ADD-CORRESPONDING", "INVOKE", "STRING-RECEIVERS"], static c => c.Point is { Kind: PointKind.OutOfRange, Position: 1 }),
-        new("PB8290", ["INSPECT-TALLYING", "UNSTRING", "UNSTRING-DELIMITER-COUNT"], static c => c.Point.Kind == PointKind.OutOfRange),
     ];
 
     /// <summary>The entry that lists <paramref name="cell"/>, or null.</summary>

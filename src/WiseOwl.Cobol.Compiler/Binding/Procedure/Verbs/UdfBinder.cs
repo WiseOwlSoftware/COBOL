@@ -266,10 +266,11 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
 
         // GR2's order for the arguments whose VALUE is read at the activation (BY CONTENT / BY VALUE): a BY REFERENCE
         // identifier designates the caller's storage, and GR6a hands the activated function "the values of argument-1
-        // … at the time control is transferred", so it is never frozen. The conformance above ran on the operands as
+        // … at the time control is transferred", so it is identified where it is written and never frozen. The conformance above ran on the operands as
         // written; the crossing reads the intermediate result item (BoundCallArg.Holding).
         var frozen = order.Freeze(operands.Where((o, i) => o is not null
-            && callArgs[i] is { Omitted: false, Mode: not CobolPassMode.Reference }).Select(o => o!));
+            && callArgs[i] is { Omitted: false, Mode: not CobolPassMode.Reference }).Select(o => o!),
+            identified: operands.Where((o, i) => o is not null && callArgs[i].Mode is CobolPassMode.Reference).Select(o => o!));
         if (frozen.Count > 0)
             for (int i = 0; i < operands.Count; i++)
                 if (operands[i] is { } written && frozen.TryGetValue(written, out var held))

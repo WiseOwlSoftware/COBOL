@@ -37,7 +37,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         // the accessors read the identification from inside their lambdas, so its locals are the variables of the statement's closure environment
         return PlaceIdentification.InCaptureFrame(ctx, tree, () =>
         {
-            var declared = PlaceIdentification.Declare(ctx, EmitFamily.InterProgramCommunication, identify);
+            var declared = PlaceIdentification.Declare(ctx, EmitFamily.InterProgramCommunication, identify, ecState);
             return Lowered.Through([.. declared, .. Activation(c)]);
         });
     }
