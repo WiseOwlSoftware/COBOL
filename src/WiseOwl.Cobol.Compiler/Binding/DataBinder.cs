@@ -2846,8 +2846,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // (§2023:13.16.3 SR7) and EXTERNAL×REDEFINES/BASED (§2023:13.16.3 SR5). A refused clause is DROPPED here, so it never
         // reaches the written entry (WrittenEntry) — the only input of CallBindExternalAndGlobal's re-basing
         // and global-name registration.
-        // (The place of a refused level-number is no level the program wrote: the rules about one are asked as of a subordinate entry.)
-        DataClauseKind placementRefused = ScreenClausePlacement(written, levelRefused ? 49 : level, isFiller, section, entryWhere);
+        // (A refused level-number is no level the rules about one can judge: such a clause is dropped, and only the level-number is reported.)
+        DataClauseKind placementRefused = ScreenClausePlacement(written, levelRefused ? null : level, isFiller, section, entryWhere);
         if ((placementRefused & DataClauseKind.External) != 0) { hasExternal = false; externalClause = null; }
         if ((placementRefused & DataClauseKind.Property) != 0) property = null;   // §2023:13.16.3 SR21 — no accessor from a refused clause
         if ((placementRefused & DataClauseKind.Based) != 0) isBased = false;      // §2023:13.16.3 SR16 — ordinary storage, never a half-based state

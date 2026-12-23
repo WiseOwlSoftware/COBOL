@@ -108,13 +108,13 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         Place? target;
         if (modifies)
         {
-            if ((target = host.Expr.ResolveReceiving(dref1)) is null)
-                return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
+            if ((target = host.Expr.ResolveReceiving(dref1)) is null)   // the receiving chokepoint reported it — not a deferral
+                return BindPhrases(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"INSPECT identifier-1 '{WrittenSource.Of(dref1)}'"), ins);
         }
         else if (CounterRegisterOperand(dref1) is { } register)
             return BindPhrases(register, ins);   // Format 1 only READS identifier-1: the register's digits, as identifier-3's are
         else if (host.Expr.ResolveSending(dref1) is var sent && (target = sent.Place) is null)
-            return sent.Refusal(ctx.Edition);   // the resolver's answer
+            return BindPhrases(sent.OperandError(ctx.Edition), ins);   // the resolver's answer
         // SR1: identifier-1 is an alphanumeric/national group or an elementary usage DISPLAY/NATIONAL item — a
         // binary/packed/float/index elementary item has no character image to inspect. USAGE NATIONAL joined
         // the admitted set at Phase 4a (M2-DATA-3): a national item is a plain string under D-N1, so the
@@ -168,7 +168,9 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Bind the TALLYING / REPLACING / CONVERTING phrases over an already-bound identifier-1. Split out
     /// from <see cref="Bind"/> so the DATA-REFERENCE and FUNCTION-IDENTIFIER targets share one body rather than
     /// two copies of the phrase walk — the target's SHAPE is the only thing that differs, and it differs
-    /// only in whether a Place exists to store back into.</summary>
+    /// only in whether a Place exists to store back into. An identifier-1 that was refused or is not built
+    /// (<see cref="BoundOperandError"/>) refuses the statement, after the phrases are bound: their operands are
+    /// other operands, and a fault of theirs is reported beside its.</summary>
     private BoundStatement BindPhrases(BoundOperand targetOperand, Core.InspectStatementContext ins)
     {
         // ⛔ ISO §2023:14.9.22.3 SR4: "If any of identifier-1,
@@ -182,7 +184,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         try
         {
             var bound = BindPhraseOperands(targetOperand, ins);
-            if (bound is BoundInspect)
+            if (bound is BoundInspect or BoundUnsupported)   // a refused operand has no class, and leaves the others theirs
             {
                 var all = _sr4Operands.Select(e => e.Class).ToArray();
                 var triggers = _sr4Operands.Where(e => e.Triggers).Select(e => e.Class).ToArray();
@@ -206,6 +208,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         var order = host.OperandOrder.Operands(identificationStep: true);
         if (ins.inspectReplacingPhrase() is null && ins.inspectConvertingPhrase() is null) order.Operand(() => targetOperand);
         else order.Receiving(() => (targetOperand as BoundFieldOperand)?.Place);
+        BoundStatement? refusal = targetOperand is BoundOperandError ? new BoundUnsupported("INSPECT identifier-1") : null;
         bool backward = ins.BACKWARD() is not null;   // inspect-backward-2023: the pass owns the edition gate (Exec Step E)
 
         var tallying = new List<BoundInspectTally>();
@@ -222,7 +225,19 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 // none of them, so a legal PAGE-COUNTER counter fell out as an unresolved name and became a
                 // COBOL1756 run-time abort — the chokepoint's other arm, unfixed.
                 if (order.Receiving(() => host.Expr.ResolveReceiving(item.receivingIdentifier())) is not { } counter)
-                    return new BoundUnsupported("INSPECT TALLYING count operand");   // the chokepoint reported it — not a deferral
+                {
+                    refusal ??= new BoundUnsupported("INSPECT TALLYING count operand");   // the chokepoint reported it — not a deferral
+                    foreach (var phrase in item.inspectCountPhrase())   // the phrase's other operands report their own faults
+                    {
+                        _ = InspectDelimiters(order, phrase.inspectDelimiters());
+                        foreach (var operand in phrase.inspectCountOperand())
+                        {
+                            _ = InspectCharOperand(order, operand.sendingOperand());
+                            _ = InspectDelimiters(order, operand.inspectDelimiters());
+                        }
+                    }
+                    continue;
+                }
                 ctx.Validation.CheckInspectTallyCounter(counter);   // SR5 — pure check; binding continues
                 // The grammar spells the printed phrase: ONE FOR per counter, each CHARACTERS / ALL / LEADING
                 // phrase carrying its adjective once and then its operands — GR10, ALL and LEADING are transitive
@@ -327,6 +342,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // 2014 texts) from the leftmost one, whatever the AFTER phrase says.
         bool beforeFromLeftmost = !DialectBehaviors.IsActive(
             DialectBehavior.InspectBeforeFromFirstEligiblePosition, ctx.Edition.Edition.Year);
+        if (refusal is not null) return refusal;
         // ⛔ GR6 — ITEM IDENTIFICATION IS THE FIRST OPERATION, AND IT IS DONE ONCE (§2023:14.9.22.4 GR6; GR19 extends it across a format 3's two
         // passes): every operand's subscripts / reference modifier are identified here, left to right, ahead of the statement (BoundIdentify), so a
         // subscript that names a TALLYING counter (`YE(J) … TALLYING J`) still addresses the item the statement identified when the replaced image
