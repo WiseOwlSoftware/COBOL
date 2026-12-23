@@ -128,7 +128,7 @@ internal static class ExternalNumber
     }
 
     private static int HalfByte(char c) =>
-        HexDigits.IndexOf(c) is >= 0 and var value ? value : throw new FormatException("an external digit of a packed-decimal item is not 0 - 9 or A - F");
+        HexDigits.IndexOf(c) is >= 0 and var value ? value : throw new FormatException("a hexadecimal digit of the external text is not 0 - 9 or A - F");
 
     private static int SignHalfByte(char c) => c switch
     {
@@ -174,28 +174,70 @@ internal static class ExternalNumber
 
     // ── FLOATING-POINT ───────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The width of a floating-point item's text: a sign and an <c>E</c> exponent form of 9 (binary32) or 17 (binary64) significant digits, which restores every finite value exactly, a
-    /// negative zero among them.</summary>
+    /// <summary>The width of a floating-point item's text, whatever its content: a sign and an <c>E</c> exponent form of 9 (binary32) or 17 (binary64) significant digits, which restores every finite
+    /// value exactly, a negative zero among them. The text of an infinity or a not-a-number is shorter and is filled with spaces.</summary>
     public static int FloatWidth(in NumProfile item) => item.ByteForm is NumericByteForm.Ieee32 ? 16 : 24;
 
-    /// <summary>The text of a floating-point item whose image is <paramref name="image"/>. An infinity and a not-a-number have none: the WRITE is unsuccessful.</summary>
+    private const string InfinityText = "Infinity";
+    private const string NaNText = "NaN(";
+
+    /// <summary>The bits of the fraction field of the item's ISO/IEC 60559 interchange format, which the exponent field stands above.</summary>
+    private static int FractionBits(in NumProfile item) => item.ByteForm is NumericByteForm.Ieee32 ? 23 : 52;
+
+    /// <summary>The exponent field, all ones in an infinity and a not-a-number.</summary>
+    private static ulong ExponentField(in NumProfile item) => item.ByteForm is NumericByteForm.Ieee32 ? 0x7F80_0000UL : 0x7FF0_0000_0000_0000UL;
+
+    private static ulong SignBit(in NumProfile item) => item.ByteForm is NumericByteForm.Ieee32 ? 0x8000_0000UL : 0x8000_0000_0000_0000UL;
+
+    /// <summary>The text of a floating-point item whose image is <paramref name="image"/>: a finite value's sign and digits, <c>+Infinity</c>, or a not-a-number's sign and its fraction field in
+    /// hexadecimal, <c>+NaN(8000000000000)</c>, which holds the quiet bit and the payload. The bits are asked, never the decoded value: a widening to binary64 quiets a signaling NaN.</summary>
     public static string FloatTextOf(string image, in NumProfile item)
     {
+        ulong bits = CobolNum.ImageFloatBits(image, item);
+        ulong exponent = ExponentField(item);
+        int fractionBits = FractionBits(item);
+        if ((bits & exponent) == exponent)
+        {
+            ulong fraction = bits & ((1UL << fractionBits) - 1);
+            string sign = (bits & SignBit(item)) == 0 ? "+" : "-";
+            string content = fraction == 0 ? InfinityText : NaNText + fraction.ToString("X" + HexDigitsOf(fractionBits), CultureInfo.InvariantCulture) + ")";
+            return (sign + content).PadRight(FloatWidth(item));
+        }
         double value = CobolNum.ParseImageFloat(image, item);
-        if (!double.IsFinite(value)) throw new FormatException("a floating-point item holding a non-finite value has no external text");
         string body = item.ByteForm is NumericByteForm.Ieee32
             ? Math.Abs((float)value).ToString("E8", CultureInfo.InvariantCulture)
             : Math.Abs(value).ToString("E16", CultureInfo.InvariantCulture);
         return (double.IsNegative(value) ? "-" : "+") + body;
     }
 
+    private static string HexDigitsOf(int bits) => ((bits + 3) / 4).ToString(CultureInfo.InvariantCulture);
+
     /// <summary>The image of a floating-point item whose text is <paramref name="text"/>.</summary>
     public static string FloatImageOf(string text, in NumProfile item)
     {
         if (text.Length == 0 || text[0] is not ('+' or '-')) throw new FormatException("a floating-point item's external text opens with its sign");
         bool single = item.ByteForm is NumericByteForm.Ieee32;
+        if (text.Length > 1 && text[1] is 'I' or 'N')
+        {
+            ulong bits = ExponentField(item) | NonFiniteFraction(text.AsSpan(1).TrimEnd(' '), item);
+            if (text[0] == '-') bits |= SignBit(item);
+            return single ? CobolNum.FormatImageSingle(BitConverter.UInt32BitsToSingle((uint)bits), item) : CobolNum.FormatImageFloat(BitConverter.UInt64BitsToDouble(bits), item);
+        }
         double value = single ? float.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture) : double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
         if (!double.IsFinite(value)) throw new FormatException("the external text exceeds the floating-point item");
         return single ? CobolNum.FormatImageSingle((float)value, item) : CobolNum.FormatImageFloat(value, item);
+    }
+
+    /// <summary>The fraction field that <c>Infinity</c> or <c>NaN(hexadecimal digits)</c> states: zero for an infinity, any other value for a not-a-number.</summary>
+    private static ulong NonFiniteFraction(ReadOnlySpan<char> text, in NumProfile item)
+    {
+        if (text.SequenceEqual(InfinityText)) return 0;
+        int digits = (FractionBits(item) + 3) / 4;
+        ulong fraction = 0;
+        if (text.Length == NaNText.Length + digits + 1 && text.StartsWith(NaNText, StringComparison.Ordinal) && text[^1] == ')')
+            foreach (char c in text.Slice(NaNText.Length, digits))
+                fraction = (fraction << 4) | (uint)HalfByte(c);
+        if (fraction == 0 || fraction >> FractionBits(item) != 0) throw new FormatException("the external text is no infinity and no not-a-number of the floating-point item");
+        return fraction;
     }
 }

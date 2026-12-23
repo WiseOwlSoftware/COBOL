@@ -305,7 +305,7 @@ public sealed class RecordFormat
         CharacterWithoutImage,
 
         /// <summary>The external text of an item is not the representation of any content of the item (a record this
-        /// implementation did not write).</summary>
+        /// implementation did not write): a READ's answer alone, for every content of an item has a text.</summary>
         NotRepresentable,
     }
 
@@ -389,15 +389,7 @@ public sealed class RecordFormat
         foreach (var step in plan.Steps)
         {
             if (!IsActive(step, internalImage, outside)) continue;   // an occurrence the DEPENDING ON item's value does not reach is not on the medium
-            string piece;
-            try
-            {
-                if (!TryEncodeStep(step, internalImage, out piece)) return Failure.CharacterWithoutImage;
-            }
-            catch (FormatException)
-            {
-                return Failure.NotRepresentable;
-            }
+            if (!TryEncodeStep(step, internalImage, out string piece)) return Failure.CharacterWithoutImage;
             text.Append(piece);
         }
         external = text.ToString();

@@ -1224,8 +1224,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <summary>The I-O status of a record the <see cref="Format"/> could not translate: 45 when no record description entry is
     /// selected (§2023:9.1.13.7 GR5), the status of a character the file's coded character set has no code for
     /// (§2023:14.9.51.4 GR23 for a line sequential file, §2023:9.1.13.11 for the others — the whole-record CODE-SET's own
-    /// answers), and the permanent error (§2023:9.1.13.6 GR1) for an item whose value has no external text or whose external
-    /// text is no value.</summary>
+    /// answers), and the permanent error (§2023:9.1.13.6 GR1) for an item whose external text, on a READ, is no
+    /// content of the item.</summary>
     private string RefusalStatus(RecordFormat.Failure failure) => failure switch
     {
         RecordFormat.Failure.NoRecordSelected => FileStatusCode.RecordIdentificationFailure,
