@@ -261,7 +261,7 @@ internal static class UsageCollectionPass
             if (!n.IsFunction) Channel(n.Returning);
             return false;
         }
-        public bool Visit(BoundCancel n) { foreach (var (_, dn) in n.Targets) Op(dn); return false; }
+        public bool Visit(BoundCancel n) { foreach (var (_, dn, _) in n.Targets) Op(dn); return false; }
         // ⛔ THE INVOKE TWINS OF BoundCallProgram's CHANNELS: a
         // method is an activated runtime element like a program, so §2023:14.2.3 GR8's shared storage makes a BY REFERENCE
         // argument's characters the formal's, and §2023:14.9.23.4 GR8 places the RETURNING content into identifier-4.

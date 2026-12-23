@@ -185,12 +185,12 @@ internal sealed class OoDriver(BindSession session)
         RepositoryPrototypeBinder.ResolveFunctions(data, unit: null, repository, position, session.Binders);
         // A method contains no program and is contained in none: a CALL or CANCEL literal of its body reaches an outermost program of
         // the compilation group (§2023:8.4.6.3 SR3), the scope both rosters' binders carry.
-        var programsInScope = BinderDriver.ProgramsInScopeOf(caller: null, group, session);
+        Func<ExternalizedProgramName, BoundUnit?> programReached = name => BinderDriver.ProgramVisibleFrom(caller: null, name, group);
         var binder = new StatementBinder(data)
         {
             OoClasses = session.OoClasses,
             OoCurrentClass = cls.Symbol,   // the SELF/SUPER resolution root (§2023:8.4.3.8; slice 3b)
-            ProgramsInScope = programsInScope,
+            ProgramReached = programReached,
         };
         RepositoryPrototypeBinder.ResolvePrograms(data, unit: null, repository, position, session.Binders);
         binder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);   // methods fold the same source-ordered >>TURN state (§2023:7.3.25.4 GR6)
@@ -208,7 +208,7 @@ internal sealed class OoDriver(BindSession session)
             OoClasses = session.OoClasses,
             OoCurrentClass = cls.Symbol,
             OoInFactory = true,
-            ProgramsInScope = programsInScope,
+            ProgramReached = programReached,
         };
         RepositoryPrototypeBinder.ResolvePrograms(fdata, unit: null, repository, position, session.Binders);
         fbinder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);
