@@ -635,6 +635,11 @@ public static class CellComponents
     /// <summary>True when <paramref name="item"/> is a component of its scope.</summary>
     public static bool IsComponent(DataItem item) => DynSlotWindow.CarriedBySlot(item) || item.IsDynamicTable;
 
+    /// <summary>⛔ THE ONE STATEMENT OF WHAT A COMPONENT IS TO THE RUN TIME: the storage width of a dynamic-capacity table's element, zero
+    /// when each of its items is of variable length, and <c>CellGroupShape.DynamicLengthItem</c> for a dynamic-length item.</summary>
+    public static int TableWidthOf(DataItem component) =>
+        component.IsDynamicTable ? component.ByteWidth : CellGroupShape.DynamicLengthItem;
+
     /// <summary>How many components ONE occurrence of <paramref name="item"/> holds in its scope — the stride a
     /// subscript of a fixed table level displaces a component ordinal by. A component counts one (a table's own
     /// elements hold theirs in the element cells); a group, the sum over its storage children, each times its
@@ -666,7 +671,7 @@ public static class CellComponents
     /// <summary>⛔ THE ONE CONSTRUCTION OF A SCOPE'S WINDOW SHAPE (<c>CellGroupShape</c>): the fixed
     /// run's width, and for each component of <paramref name="group"/> — enumerated by <paramref name="walk"/>, <see cref="Of"/>
     /// for an item a storage class holds or <see cref="InLayout"/> for a description none holds — its position, its table
-    /// element width (0 for a dynamic-length item), its maximum, its layout code and, for a dynamic-capacity table whose elements are
+    /// element width (<see cref="TableWidthOf"/>), its maximum, its layout code and, for a dynamic-capacity table whose elements are
     /// themselves variable-length groups, the element's own shape one scope down. Null for a scope with no component.</summary>
     public static CellGroupShape? ShapeOf(DataItem group,
         Func<DataItem, IEnumerable<(DataItem Item, int At, Subscripts Fixed)>> walk)
@@ -674,7 +679,7 @@ public static class CellComponents
         var parts = walk(group).ToList();
         return parts.Count == 0 ? null
             : new CellGroupShape(group.ByteWidth, parts.Select(p => p.At).ToArray(),
-                parts.Select(p => p.Item.IsDynamicTable ? p.Item.ByteWidth : 0).ToArray(),
+                parts.Select(p => TableWidthOf(p.Item)).ToArray(),
                 parts.Select(p => p.Item.SlotMaxSize).ToArray(),
                 parts.Select(p => RecordLayout.LayoutCodeOf(p.Item)).ToArray(),
                 parts.Select(p => p.Item.IsDynamicTable && p.Item.IsGroup ? ShapeOf(p.Item, walk) : null).ToArray());
@@ -710,7 +715,7 @@ public static class CellComponents
 /// CELL-BACKED class with variable-length components under it (<see cref="CellComponents"/>). Its window is
 /// <see cref="RedefViewPlace.Width"/> bytes of its scope's backing from the window's offset, in which each component
 /// sits at <paramref name="DynFixedAt"/> (relative to the group): a dynamic-length item occupying nothing, a
-/// dynamic-capacity table reserving its one-element extent <paramref name="DynTable"/> (0 for a dynamic-length item).
+/// dynamic-capacity table reserving its one-element extent <paramref name="DynTable"/> (<see cref="CellComponents.TableWidthOf"/>).
 /// The components are the cell's slots <paramref name="DynBase"/> onward (a typed position, the
 /// first ordinal), with maximum sizes <paramref name="DynMax"/> (a table's in occurrences, a dynamic-length item's in
 /// the image characters of its slot: <c>DataItem.SlotMaxSize</c>, twice its LIMIT for a national item), each laid out in
@@ -750,7 +755,7 @@ public sealed record VarGroupWindow(AccessPath Cell, Position DynBase, IReadOnly
                 parts.Select(p => p.At).ToList(),
                 parts.Select(p => p.Item.SlotMaxSize).ToList(),
                 parts.Select(p => RecordLayout.LayoutCodeOf(p.Item)).ToList(),
-                parts.Select(p => p.Item.IsDynamicTable ? p.Item.ByteWidth : 0).ToList(),
+                parts.Select(p => CellComponents.TableWidthOf(p.Item)).ToList(),
                 OdoOf(group),
                 parts.Select(p => p.Item.IsDynamicTable ? ElementShapeOf(p.Item) : null).ToList());
     }
