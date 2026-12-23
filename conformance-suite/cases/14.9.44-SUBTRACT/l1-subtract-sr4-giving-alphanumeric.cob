@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-subtract-sr4-giving-alphanumeric
-      *> rules: [SR-14.9.44.3-4]
+      *> rules: [SR-14.9.44.3-4, 2014-SR-14.9.40.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

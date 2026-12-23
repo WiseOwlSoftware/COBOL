@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7722-unstring-delimiter-variable-length-group
-*> rules: [SR-14.9.48.3-10]
+*> rules: [SR-14.9.48.3-10, 2014-SR-14.9.44.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

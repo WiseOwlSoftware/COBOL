@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb361-use-outside-declaratives
-      *> rules: [SR-14.9.49.3-1]
+      *> rules: [SR-14.9.49.3-1, 2014-SR-14.9.45.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-17",
+ "rule-digest": "40636abe6c52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+ "test-ref": "conformance:cases/14.9.41-START/pb370_start_indexed_reverse; conformance:cases/14.9.41-START/pb3334_start_indexed_tree_operators; conformance:cases/14.9.41-START/pb355_start_length_past_operand; conformance:cases/14.9.41-START/pb355_start_length_national_past_operand; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/file_collating_seq; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source",
+ "notes": "Arms: temporary key from the record area (generic and SOURCE keys), length from LENGTH / record-key-name / data-name, forward search for =, >, NOT LESS, >= (pb3334 P1-P3, F2), reverse for <, NOT GREATER, <= (pb370 reverse, pb3334 P4/P5), the file collating sequence (file_collating_seq), national comparison (pb355 national), none satisfies (LT0 23). §2014:14.9.37.3 GR17."
+}

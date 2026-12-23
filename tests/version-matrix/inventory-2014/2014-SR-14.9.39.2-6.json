@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.39.2-6",
+ "rule-digest": "7def2540c187",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb88-string-into-strong-group; conformance:cases/14.9.43-STRING/SR-14_9_43_3-6",
+ "notes": "INTO a TYPEDEF STRONG group refused (one violation); a plain group receiver accepted. §2014:14.9.39.2 SR6."
+}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb392-subtract-corresponding-bit-group
-*> rules: [SR-14.9.2.3-6, SR-14.9.44.3-6, 2014-GR-14.7.5-p1]
+*> rules: [SR-14.9.2.3-6, SR-14.9.44.3-6, 2014-GR-14.7.5-p1,
+*>    2014-SR-14.9.40.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

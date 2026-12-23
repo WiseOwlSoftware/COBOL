@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1567_string_delimited_omitted
-*> rules: [SR-14.9.43.3-9, 2002-SR-14.8.39.2-8]
-*> accept: [2002]
+*> rules: [SR-14.9.43.3-9, 2002-SR-14.8.39.2-8, 2014-SR-14.9.39.2-9]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1567 - a STRING statement with its DELIMITED phrase omitted, at the provisional introducing

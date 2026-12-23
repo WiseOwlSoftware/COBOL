@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: unlock-sort-file
-*> rules: [SR-14.9.47.3-1]
+*> rules: [SR-14.9.47.3-1, 2014-SR-14.9.43.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

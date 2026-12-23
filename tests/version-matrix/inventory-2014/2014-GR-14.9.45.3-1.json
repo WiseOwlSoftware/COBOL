@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.45.3-1",
+ "rule-digest": "92bcab32136b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection",
+ "test-ref": "conformance:cases/14.9.49-USE/pb362_declaratives_reference_boundary",
+ "notes": "§2014:14.9.45.3 GR1. PERFORM of a whole declarative section passes over the USE sentence with no effect (AFTER-SECTION N=2)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: da7-unstring-into-binary
-*> rules: []
+*> rules: [2014-SR-14.9.44.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

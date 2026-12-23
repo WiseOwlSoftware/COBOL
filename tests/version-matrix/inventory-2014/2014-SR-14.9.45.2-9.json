@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.45.2-9",
+ "rule-digest": "de200ff25211",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+ "test-ref": "conformance:cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-9; conformance:cases/14.9.49-USE/pb365_report_group_qualified; conformance:cases/14.9.49-USE/pb365-report-group-ambiguous; conformance:cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-9-2; conformance:cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-9-3",
+ "notes": "§2014:14.9.45.2 SR9. identifier-1 names a report group and no group twice: a data item and a report element refused, one group in two statements refused (one draft each, COBOL0897); qualified accepted and ambiguous refused (pb365_report_group_qualified, pb365-report-group-ambiguous)."
+}

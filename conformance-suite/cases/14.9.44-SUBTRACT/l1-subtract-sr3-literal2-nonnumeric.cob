@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-subtract-sr3-literal2-nonnumeric
-      *> rules: [SR-14.9.44.3-3]
+      *> rules: [SR-14.9.44.3-3, 2014-SR-14.9.40.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

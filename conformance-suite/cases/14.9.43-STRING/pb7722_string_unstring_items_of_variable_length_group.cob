@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7722_string_unstring_items_of_variable_length_group
-*> rules: [SR-14.9.43.3-11, SR-14.9.48.3-10]
+*> rules: [SR-14.9.43.3-11, SR-14.9.48.3-10, 2014-SR-14.9.39.2-11]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

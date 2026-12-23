@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-use-format3-names-sort-file
-*> rules: [SR-14.9.49.3-2]
+*> rules: [SR-14.9.49.3-2, 2014-SR-14.9.45.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.41.3-1",
+ "rule-digest": "48146abb243f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindSuppress; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SuppressPrinting",
+ "test-ref": "conformance:cases/14.9.45-SUPPRESS/pb1186_suppress_named_group_85; conformance:cases/14.9.45-SUPPRESS/GR-14_9_45_4-1",
+ "notes": "§2014:14.9.41.3 GR1. Inhibiting whichever group is current would remove [A3] from pb1186. Arms: named group inhibited: B4 absent; SUPPRESS performed from another group or from MAIN has no effect: B2, A3. Widen to 2014."
+}

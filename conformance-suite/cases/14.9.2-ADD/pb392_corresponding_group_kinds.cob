@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb392_corresponding_group_kinds
-*> rules: [SR-14.9.2.3-6, SR-14.9.44.3-6, 2014-GR-14.7.5-p1]
+*> rules: [SR-14.9.2.3-6, SR-14.9.44.3-6, 2014-GR-14.7.5-p1,
+*>    2014-SR-14.9.40.2-6]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

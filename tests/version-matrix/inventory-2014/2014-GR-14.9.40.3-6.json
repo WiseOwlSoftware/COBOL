@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.40.3-6",
+ "rule-digest": "dd641c45f238",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindSubtract; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindSubtractCorresponding",
+ "test-ref": "conformance:cases/14.9.44-SUBTRACT/pb395_subtract_incompatible_sender; conformance:cases/14.9.44-SUBTRACT/pb8090_standard_float_subtract_keeps_every_digit; conformance:cases/14.9.44-SUBTRACT/GR-14_9_44_4-5; conformance:cases/14.8.40@2002-SUBTRACT-STATEMENT/2002-SR-14_8_40_2-1-2",
+ "notes": "§2014:14.9.40.3 GR6 points to other clauses; each is wired to SUBTRACT: incompatible data (pb395), ROUNDED (pb8090 NEAR), SIZE ERROR (pb8090 NEG), CORRESPONDING (GR-14_9_44_4-5), arithmetic statements (composite refusal). Their content is judged on their own rows."
+}

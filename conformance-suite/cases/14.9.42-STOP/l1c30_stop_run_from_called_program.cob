@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c30_stop_run_from_called_program
-      *> rules: [GR-14.9.42.4-6]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.42.4-6, 2014-GR-14.9.38.3-6]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.42.4 GR6 — STOP RUN ends the whole run unit

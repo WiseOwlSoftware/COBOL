@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3226_unstring_symbolic_delimiter
-      *> rules: [GR-14.9.48.4-7, GR-14.9.48.4-8]
+      *> rules: [GR-14.9.48.4-7, GR-14.9.48.4-8, 2014-GR-14.9.44.3-7]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

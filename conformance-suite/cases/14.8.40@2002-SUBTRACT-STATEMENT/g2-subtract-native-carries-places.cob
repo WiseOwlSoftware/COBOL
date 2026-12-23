@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-subtract-native-carries-places
-      *> rules: [2002-GR-14.8.40.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.40.3-4, 2014-GR-14.9.40.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.40.3 GR4 - native arithmetic carries enough places

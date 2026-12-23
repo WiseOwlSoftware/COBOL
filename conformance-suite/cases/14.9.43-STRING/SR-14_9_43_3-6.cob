@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_9_43_3-6
-      *> rules: [SR-14.9.43.3-6]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.43.3-6, 2014-SR-14.9.39.2-6]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.43.3 SR6 (STRING statement). An output test: the

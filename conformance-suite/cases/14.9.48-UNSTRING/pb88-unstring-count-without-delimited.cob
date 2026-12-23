@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb88-unstring-count-without-delimited
-      *> rules: [SR-14.9.48.3-5, SR-14.9.48.3-7]
+      *> rules: [SR-14.9.48.3-5, SR-14.9.48.3-7, 2014-SR-14.9.44.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

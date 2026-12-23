@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-11",
+ "rule-digest": "616b4096fe7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+ "test-ref": "conformance:cases/14.9.41-START/l1_start_first_last_relative; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions",
+ "notes": "Arms: first existing record on a sparse file (FK=3), no records gives INVALID KEY and 23 (EF). §2014:14.9.37.3 GR11."
+}

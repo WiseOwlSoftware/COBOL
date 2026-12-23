@@ -1,1 +1,1 @@
-{"warn-at": ["85"], "expect": "COBOL2375"}
+{"warn-at": ["85", "2014"], "expect": "COBOL2375"}

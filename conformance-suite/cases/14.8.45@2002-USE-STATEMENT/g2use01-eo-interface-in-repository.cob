@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2use01-eo-interface-in-repository
-      *> rules: [2002-SR-14.8.45.2-17]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.45.2-17, 2014-SR-14.9.45.2-17]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.45.2 SR17 - "Interface-name-1 shall be the name of an

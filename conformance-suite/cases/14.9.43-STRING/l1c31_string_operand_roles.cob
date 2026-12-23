@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c31_string_operand_roles
-      *> rules: [SR-14.9.43.3-10]
-      *> accept: [85, 2002]
+      *> rules: [SR-14.9.43.3-10, 2014-SR-14.9.39.2-10]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.43.3 SR10 — literal-1/identifier-1 send, identifier-3

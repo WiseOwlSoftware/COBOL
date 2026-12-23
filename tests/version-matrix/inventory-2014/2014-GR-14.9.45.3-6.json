@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.45.3-6",
+ "rule-digest": "95f9c0d81d86",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#UseModeView",
+ "test-ref": "conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions; conformance:cases/14.9.30-READ/pb344_use_mode_invalid_key_2014; conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_2014; conformance:cases/14.9.49-USE/pb5825_use_output_for_file_open_output; conformance:cases/14.9.49-USE/l1_use_four_mode_phrases; conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-3; conformance:cases/14.9.49-USE/pb5821_use_global_input_excepts_named_file; conformance:cases/VII.4.3@1985-OPEN-STATEMENT/pb5200_use_mode_of_open_refused_closed_with_lock_38",
+ "notes": "§2014:14.9.45.3 GR6. Open-mode phrases apply to files open or being opened in that mode, unless a file-name USE or AT END or INVALID KEY takes precedence: AT END and INVALID KEY (pb870), INPUT (pb344_use_mode_read_exception_2014), OUTPUT open (pb5825), I-O and EXTEND opening (l1_use_four_mode_phrases), I-O open (2002-GR-14_8_45_3-3), named file excepted (pb5821), OUTPUT in the process of being opened (pb5200, status 38)."
+}

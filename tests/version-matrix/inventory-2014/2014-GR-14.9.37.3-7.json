@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-7",
+ "rule-digest": "b0fcad206f70",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Unsuccessful; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#StartFail; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#StartFail",
+ "test-ref": "conformance:cases/14.9.30-READ/pb359_unsuccessful_read_start_position; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last",
+ "notes": "READ after a failed START gives 46 on relative (pb870 S3), indexed (pb359 X6/X7) and sequential (pb352 ER=46). The undefined key of reference has no further observation because the next read is refused. §2014:14.9.37.3 GR7."
+}

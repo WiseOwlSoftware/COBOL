@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb355_start_length_past_operand
-      *> rules: [GR-14.9.41.4-13, GR-14.9.41.4-17]
-      *> accept: [2002]
+      *> rules: [GR-14.9.41.4-13, GR-14.9.41.4-17, 2014-GR-14.9.37.3-13,
+      *>    2014-GR-14.9.37.3-17]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> !! START'S TEMPORARY KEY AREA IS CUT OUT OF THE RECORD AREA

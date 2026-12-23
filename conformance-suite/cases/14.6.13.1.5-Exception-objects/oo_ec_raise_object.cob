@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: oo_ec_raise_object
 *> rules: [GR-14.6.13.1.5-2, SR-14.9.49.3-15, GR-14.9.49.4-14, RV-15.33.3-1, 2002-SR-14.8.45.2-15,
-*>    2002-RV-15.28.2-1]
-*> accept: [2002]
+*>    2002-RV-15.28.2-1, 2014-SR-14.9.45.2-15]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

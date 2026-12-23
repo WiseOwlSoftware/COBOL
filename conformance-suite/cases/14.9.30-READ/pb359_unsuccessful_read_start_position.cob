@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb359_unsuccessful_read_start_position
       *> rules: [GR-14.9.30.4-18, GR-14.9.41.4-7, 2014-GR-9.1.12.6-6,
-      *>    2014-GR-14.9.29.3-16]
+      *>    2014-GR-14.9.29.3-16, 2014-GR-14.9.37.3-7]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified

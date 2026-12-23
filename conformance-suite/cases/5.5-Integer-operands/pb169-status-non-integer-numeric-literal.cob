@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb169-status-non-integer-numeric-literal
-*> rules: [SR-5.5-2, SR-14.9.42.3-3, 2014-SR-5.5-2]
+*> rules: [SR-5.5-2, SR-14.9.42.3-3, 2014-SR-5.5-2, 2014-SR-14.9.38.2-3]
 *> source-format: free
 *> portable: unverified
 *>---
