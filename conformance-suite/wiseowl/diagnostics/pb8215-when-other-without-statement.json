@@ -1,0 +1,1 @@
+{"refuse-at": ["85", "2002", "2014", "2023"], "expect": "COBOL2072: unexpected 'WHEN'. The WHEN OTHER phrase carries an imperative-statement INSIDE its bracket"}

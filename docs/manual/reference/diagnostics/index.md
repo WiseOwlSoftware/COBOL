@@ -843,4 +843,5 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9640](cobol9640/) | error | The declaratives of a procedure division shall be grouped at its beginning, preceded by the keyword DECLARATIVES and… |
 | [COBOL9641](cobol9641/) | error | A separator period in the procedure division ends no statement. |
 | [COBOL9642](cobol9642/) | error | A conditional phrase (AT END, ON SIZE ERROR, ELSE, WHEN and the others of §2023:14.5.1 Table 12) follows a separator… |
+| [COBOL9680](cobol9680/) | error | The operand after BY of a LEADING or TRAILING phrase of a COPY statement is not written between == delimiters. |
 | [COBOL9700](cobol9700/) | error | The VALUE clause of a report group description entry is written in a format of another entry. |

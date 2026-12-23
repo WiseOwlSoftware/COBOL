@@ -50,13 +50,42 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         // §2023:13.18.51.4 GR2: a SELECT WHEN clause in the working-storage, local-storage or linkage section has no effect — but its
         // condition-name is a name, and a name that names nothing is refused wherever it is written.
         foreach (var root in binder.State.Forest.Roots)
-            if (root.SelectWhen is { IsOther: false } sw && !inFiles.Contains(root) && binder.Symbols.ConditionNames.SelectWhenConditionsOf(root).Count == 0)
+            if (root.SelectWhen is { IsOther: false } sw && !inFiles.Contains(root))
             {
                 using var _ = binder.Edition.At(sw.At);
-                binder.Edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: '{sw.ConditionName}' is not the name of a level-88 entry (a SELECT WHEN clause names a condition-name, "
-                    + $"{RecordFormatCitations.SelectWhen(binder.Edition.DialectLevel, "SR3")})");
+                Identify(binder, root, sw);
             }
+    }
+
+    /// <summary>The level-88 entry the condition-name of <paramref name="record"/>'s SELECT WHEN clause identifies, or null, reported:
+    /// the reference identifies exactly one, its qualifiers applied (§2023:8.4.2.2.3 SR1; COBOL1639, as every other reference), a name no
+    /// level-88 entry answers is no condition-name (COBOL7343), and its subscripts are the ones a reference to the conditional variable
+    /// takes (<see cref="DataBinder.ScreenOperandOccurrence"/>). An operand refused when it was captured is silent here.</summary>
+    private static Condition88? Identify(DataBinder binder, DataItem record, SelectWhenSpec sw)
+    {
+        if (sw.Operand is not { } operand || binder.State.Clauses.RefusedClauseOperands.Contains(operand.Name)) return null;
+        var edition = binder.Edition;
+        var candidates = binder.Symbols.IdentifySelectWhenCondition(record, operand);
+        if (candidates.Count == 0)
+        {
+            bool misqualified = operand.Qualifiers.Count > 0 && binder.Symbols.IdentifySelectWhenCondition(record, new WrittenDataName(operand.Name)).Count > 0;
+            edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
+                misqualified
+                    ? $"SELECT WHEN {sw.Written}: {NameResolution.MisqualifiedConditionText(operand.Written, operand.SpelledName, operand.QualifiersAsWritten ?? operand.Qualifiers, edition.Edition)}"
+                    : $"SELECT WHEN {sw.Written}: '{operand.Written}' is not the name of a level-88 entry (a SELECT WHEN clause names a condition-name, "
+                      + $"{RecordFormatCitations.SelectWhen(edition.DialectLevel, "SR3")})");
+            return null;
+        }
+        if (candidates.Count > 1)
+        {
+            edition.Error(DiagnosticCatalog.UndefinedReference,
+                $"SELECT WHEN {sw.Written}: the condition-name '{operand.Written}' does not uniquely identify a level-88 — {candidates.Count} declarations match "
+                + $"({edition.Edition.CiteRuleFrom2002("§2002:8.4.1.1 Format 2", "§2023:8.4.2.2 Format 2", y2014: "§2014:8.4.1.1 Format 2")} — qualification shall establish "
+                + "uniqueness). Qualify by the conditional variable or its containing groups");
+            return null;
+        }
+        var condition = candidates[0];
+        return DataBinder.ScreenOperandOccurrence(condition.Parent, sw.Subscripts, "SELECT WHEN", sw.Written, edition) ? condition : null;
     }
 
     private static void Screen(DataBinder binder, FileModel file)
@@ -91,26 +120,20 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                         + $"({RecordFormatCitations.SelectWhen(level, "SR6")})");
                 continue;
             }
-            var inFile = binder.Symbols.ConditionNames.SelectWhenConditionsOf(record).Where(c => FileKeyMatching.IsInRecordOfFile(file, c.Parent)).ToList();
-            if (inFile.Count == 0)
+            if (Identify(binder, record, sw) is not { } condition) continue;
+            if (!FileKeyMatching.IsInRecordOfFile(file, condition.Parent))
             {
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: '{sw.ConditionName}' is not a condition-name of a record description entry of file '{file.DisplayName}' "
+                    $"SELECT WHEN {sw.Written}: '{sw.Written}' is not a condition-name of a record description entry of file '{file.DisplayName}' "
                     + $"(the conditional variables of the condition-names of one file lie in its records, {RecordFormatCitations.SelectWhen(level, "SR4")})");
                 continue;
             }
-            if (inFile.Count > 1)
-            {
-                edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: '{sw.ConditionName}' names {inFile.Count} level-88 entries of the records of file '{file.DisplayName}', and the clause cannot say which");
-                continue;
-            }
-            sw.Condition = inFile[0];
+            sw.Condition = condition;
             // SR3: "A given condition-name-1 shall be specified in the SELECT WHEN clause of only one record description entry
             // associated with a given file-name."
             if (named.TryGetValue(sw.Condition, out var first))
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName} is specified in record description entry '{record.DisplayName}' and in '{first.DisplayName}' of file "
+                    $"SELECT WHEN {sw.Written} is specified in record description entry '{record.DisplayName}' and in '{first.DisplayName}' of file "
                     + $"'{file.DisplayName}' ({RecordFormatCitations.SelectWhen(level, "SR3")})");
             else named[sw.Condition] = record;
         }
@@ -120,19 +143,19 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         foreach (var record in records)
         {
             if (record.SelectWhen is not { Condition: { } cond } sw) continue;
-            var shape = ShapeOf(cond.Parent);
+            var shape = ShapeOf(cond.Parent, sw.Subscripts);
             using var _ = edition.At(sw.At);
             if (shape is null)
             {
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: its conditional variable '{cond.Parent.DisplayName}' has no one position in the record (it is in a table), so it cannot be "
+                    $"SELECT WHEN {sw.Written}: its conditional variable '{cond.Parent.DisplayName}' has no one position in the record, so it cannot be "
                     + $"at the same position in every record description entry ({RecordFormatCitations.SelectWhen(level, "SR4")})");
                 continue;
             }
             if (reference is not { } r) { reference = shape; continue; }
             if (shape.Value != r)
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: its conditional variable '{cond.Parent.DisplayName}' is {shape.Value.Describe()}, but "
+                    $"SELECT WHEN {sw.Written}: its conditional variable '{cond.Parent.DisplayName}' is {shape.Value.Describe()}, but "
                     + $"another condition-name of file '{file.DisplayName}' has a variable that is {r.Describe()}: all shall be at the same position, with the same "
                     + $"usage and the same size ({RecordFormatCitations.SelectWhen(level, "SR4")})");
         }
@@ -165,11 +188,12 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             CheckFormatRecord(binder, record, file);
             // SR5: "If a FORMAT clause is specified for the file description entry, the conditional variable associated with
             // condition-name-1 shall be the first elementary data item in the record description entry."
-            if (record.SelectWhen is { Condition: { } cond } sw && !ReferenceEquals(FirstElementary(record), cond.Parent))
+            if (record.SelectWhen is { Condition: { } cond } sw
+                && (!ReferenceEquals(FirstElementary(record), cond.Parent) || sw.Subscripts.Any(static s => s != 1)))
             {
                 using var _ = edition.At(sw.At);
                 edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.ConditionName}: its conditional variable '{cond.Parent.DisplayName}' is not the first elementary data item of record description entry "
+                    $"SELECT WHEN {sw.Written}: its conditional variable '{cond.Parent.DisplayName}' is not the first elementary data item of record description entry "
                     + $"'{record.DisplayName}', and file '{file.DisplayName}' has a FORMAT clause ({RecordFormatCitations.SelectWhen(level, "SR5")})");
             }
         }
@@ -253,13 +277,14 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         private static string Count(long n, string unit) => n == 1 ? $"1 {unit}" : $"{n} {unit}s";
     }
 
-    /// <summary>The position, usage and size of a conditional variable in its record (SELECT WHEN SR4), or null when it has no one position.
-    /// A usage bit item is placed by <see cref="BitLayout.StartBitInRecord"/>; any other begins a byte of the record's image.</summary>
-    private static VariableShape? ShapeOf(DataItem variable)
+    /// <summary>The position, usage and size of a conditional variable in its record, at the occurrence the clause's subscripts name (SELECT
+    /// WHEN SR4), or null when it has no one position. A usage bit item is placed by <see cref="BitLayout.StartBitInRecord"/>; any other begins
+    /// a byte of the record's image.</summary>
+    private static VariableShape? ShapeOf(DataItem variable, IReadOnlyList<int> subscripts)
     {
-        if (RecordLayout.OffsetInRecord(variable.Root, variable) is not { } offset) return null;
+        if (RecordLayout.OffsetOf(variable, subscripts) is not { } offset) return null;
         if (BitLayout.IsBitItem(variable))
-            return BitLayout.StartBitInRecord(variable) is { } bit ? new(bit, Usage.Bit, BitLayout.WidthBits(variable)) : null;
+            return BitLayout.StartBitInRecord(variable, subscripts) is { } bit ? new(bit, Usage.Bit, BitLayout.WidthBits(variable)) : null;
         return new(offset * (long)BitLayout.BitsPerCharacter, UsageOf(variable), RecordLayout.PhysicalWidth(variable) * (long)BitLayout.BitsPerCharacter);
     }
 

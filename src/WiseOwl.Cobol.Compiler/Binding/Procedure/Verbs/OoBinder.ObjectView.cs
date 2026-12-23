@@ -97,7 +97,7 @@ internal sealed partial class OoBinder
                     factory: phrase.FACTORY() is not null, only: phrase.ONLY() is not null,
                     $"the object-view '{written} {phraseText}'", "ISO §2023:8.4.3.5.2",
                     DiagnosticCatalog.ObjectViewInterfacePhrase, "ISO §2023:8.4.3.5.2; §2023:8.4.3.5.4 GR6");
-            if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForObjectView(view)) is not { } temp)
+            if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForObjectView(view, $"{written} {phraseText}")) is not { } temp)
                 return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, "the object-view's temporary");
             ctx.Data.Procedure.PendingPreOps.Add(new BoundObjectView(temp, source, view, $"{written} {phraseText}"));
             source = temp;

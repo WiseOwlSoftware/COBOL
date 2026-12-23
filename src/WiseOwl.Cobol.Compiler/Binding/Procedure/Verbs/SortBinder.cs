@@ -308,7 +308,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 // A table key lies UNDER the table's OCCURS by SR14 a), so the subscript sentence is SR14 b)'s own. COBOL-2002
                 // prints no SR14 b) sentence; there the key data-name names the key data item each table element contains, which
                 // GR18 compares element by element, and a subscript would name one element's key instead (D-CLAUSE-SUBSCRIPT).
-                if (!DataBinder.ScreenDataNameShape(dref, "SORT table key", ctx.Edition, DataBinder.OperandSubscriptRule(ctx.Edition.Edition, "",
+                if (!ctx.Data.ScreenDataNameShape(dref, "SORT table key", DataBinder.OperandSubscriptRule(ctx.Edition.Edition, "",
                         "a key data-name names the key data item of every table element, for \"the table element containing the key data "
                         + "item with the lower value has the lower occurrence number\" (ISO §2002:14.8.36.3 GR18), and a subscript would "
                         + "name the key data item of one element (docs/conformance, D-CLAUSE-SUBSCRIPT)",

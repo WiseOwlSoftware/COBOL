@@ -8,8 +8,8 @@
       *> returning an ACTIVE-CLASS item is admitted (the ban is 2014's,
       *> kb/Work PB5598), but a MOVE operand shall not be of class
       *> object (§2002:14.8.24.2 SR1): both operands are refused under
-      *> that rule, the sender named as the compiler temporary it is,
-      *> never by its internal name.
+      *> that rule, the sender named by the invocation it is written as,
+      *> never by the compiler's internal name for its result.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5660P.
        ENVIRONMENT DIVISION.

@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL1626: INSPECT identifier-1 'O :: \"COUNT-OF\" (1)' is an elementary item of USAGE COMPUTATIONAL"}
