@@ -2,8 +2,8 @@
 """A citation must name the construct its comment is about — the check `cite.py` cannot make for you.
 
     python scripts/spec/audit_code_citations.py            # report
-    python scripts/spec/audit_code_citations.py --check    # exit 1 on any finding (the gate)
-    python scripts/spec/audit_code_citations.py --agreement  # AGREEMENT alone, in seconds; exit 1 on a finding
+    python scripts/spec/audit_code_citations.py --check    # exit 1 on any finding
+    python scripts/spec/audit_code_citations.py --agreement  # AGREEMENT alone, in seconds; exit 1 on a finding (doc_audits runs it)
     python scripts/spec/audit_code_citations.py --self-test  # prove each check FAILS on a known defect
 
 ⛔ WHY THIS EXISTS, AND WHY `cite.py` AND `audit_doc_citations.py` CANNOT SEE THIS DEFECT.
