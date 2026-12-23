@@ -495,7 +495,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
     private ImmutableArray<EmitStmt> EmitOverflow(EmitBuilder b, Func<EmitExpr> flag, string ecName, IReadOnlyList<BoundStatement>? onOverflow, IReadOnlyList<BoundStatement>? notOnOverflow)
     {
         var raised = ec.EmitOverflow(flag(), ecName, hasPhrase: onOverflow is not null);
-        return [.. raised, .. ConditionalPhrase.ComplementaryPair(b, statements, flag(), onOverflow, notOnOverflow)];
+        return [.. raised, .. ConditionalPhrase.ComplementaryPair(b, statements, flag, onOverflow, notOnOverflow)];
     }
 
     /// <summary>The character image of the STRING receiver, in the direction its store takes (§1985:VI.5.8.4 GR3b; §2023:13.18.38.4 GR8b):

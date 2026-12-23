@@ -198,14 +198,14 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
             if (rd.IntoMove is { } intoMove) arm.AddRange(move.Emit(intoMove));
             using (debug.OweAfterAction())
             {
-                if (rd.NotAtEnd is { } not) arm.AddRange(io.EmitNotPhrase(hook, not));
+                if (rd.NotAtEnd is { } not) arm.AddRange(io.EmitNotPhrase(not));
                 // §2023:14.9.30.4 GR13c — on a successful READ "control is transferred to the end of the READ statement,
                 // or, if the NOT AT END phrase or NOT INVALID KEY phrase is specified, to imperative-statement-2".
                 // The phrase is never conforming source on this arm (Format 1 has no INVALID KEY bracket — the
                 // binder reports COBOL1720), so this renders only under --permissive, where the bind stands and
                 // the block has to MEAN something rather than vanish. There is deliberately NO invalid-key arm: a
                 // sequential-organization READ raises no '2x' status (§2023:9.1.13.5), so the condition cannot exist.
-                if (rd.InvalidKey?.NotInvalid is { } notInvalid) arm.AddRange(io.EmitNotPhrase(hook, notInvalid));
+                if (rd.InvalidKey?.NotInvalid is { } notInvalid) arm.AddRange(io.EmitNotPhrase(notInvalid));
             }
             arm.AddRange(debug.LandAfterActionKeeping());   // after the NOT phrases, which are inside the READ; kept for the arm below: a READ that delivered none runs the section too unless its AT END statement ran
             return arm.ToImmutable();
