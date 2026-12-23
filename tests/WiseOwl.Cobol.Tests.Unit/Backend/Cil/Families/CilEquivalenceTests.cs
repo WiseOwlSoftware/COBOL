@@ -23,7 +23,19 @@ public sealed class CilEquivalenceTests
     public void EveryBackEnd_CompilesAndRunsTheWitness_AsItsRuleSays(string name)
     {
         CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
-        CilWitness.WithEach(witness, CilWitness.All, compilations =>
+        AssertRuns(witness, CilWitness.All);
+    }
+
+    /// <summary>The same witnesses with their bodies divided over several methods as a large program's are (kb/Work PB8298, <see cref="WiseOwl.Cobol.Lowering.Tree.BodyDivision"/>), under a bound that moves
+    /// all but the smallest runs of statements: no statement of any family changes its meaning in a part. The C# printer and one IL writer read the one divided tree.</summary>
+    [Theory]
+    [MemberData(nameof(Witnesses))]
+    public void TheWitness_Divided_RunsAsItsRuleSays(string name) =>
+        AssertRuns(CilWitnesses.All.Single(w => w.Name == name), [BackendId.CSharp, BackendId.CilSrm], bodyBound: 60);
+
+    private static void AssertRuns(CilWitnessProgram witness, IReadOnlyList<BackendId> backends, int? bodyBound = null)
+    {
+        CilWitness.WithEach(witness, backends, compilations =>
         {
             foreach (CilCompilation c in compilations)
                 Assert.True(c.Result.Success, CilWitness.Describe(c));
@@ -43,7 +55,7 @@ public sealed class CilEquivalenceTests
                     string actual = File.ReadAllText(path).Replace("\r\n", "\n");
                     Assert.True(expected == actual, $"{BackendNames.Of(c.Backend)} on {witness}: {file}\nexpected: {expected}\nactual:   {actual}");
                 }
-        });
+        }, bodyBound);
     }
 
     /// <summary>The lowering is deterministic and writer-neutral, so srm's and cecil's images of a witness (assembly and
