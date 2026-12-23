@@ -746,8 +746,12 @@ VALIDATE). One thing ends it in every edition that has the rule, with a procedur
 arithmetic statement with a SIZE ERROR phrase identifies its operands (`IdentificationEndsStatement`; "execution of the arithmetic
 statement ceases", §2023:14.7.5 p2; D-SIZE-ERROR-IN-IDENTIFICATION), or while an argument is evaluated: of a CALL or INVOKE statement (the same
 flag; §2023:14.9.4.4 GR3a), or of a function or a method in line in any statement ("no function is activated", §2023:8.4.3.2.4 GR6a;
-D-FUNCTION-NOT-ACTIVATED). The last is known where the pickup is emitted, because the binder marks the steps of an argument
-(`BoundStatement.ArgumentEvaluation`), so it needs no run-time flag: the pickup asks `ArgumentOutcomeOf`. In every edition the interrupted statement's NOT phrase is not executed: `NonfatalOutcome` counts each handled condition in
+D-FUNCTION-NOT-ACTIVATED). A condition an activation propagates into an argument is known where the pickup is emitted, because the binder marks
+the steps of an argument (`BoundStatement.ArgumentEvaluation`), and the pickup asks `ArgumentOutcomeOf`. EC-DATA-CONVERSION, the one nonfatal condition the run
+time raises while it reads an operand, is known by a count, `CheckingFlags.ArgumentDepth`: `BeginArguments` and `EndArguments` stand round the
+arguments of each function and method, written by one emitter (`ArgumentConditions`) and only where the condition is checked. Every one of these
+raise sites answers the same `DispatchResult.NoValue`, and what stands around the evaluation decides what goes on: a statement's landing, the next
+statement; a report clause, the next report item (`ReportSectionEmitter.WithoutValue`; §2023:14.9.16.4 GR8). In every edition the interrupted statement's NOT phrase is not executed: `NonfatalOutcome` counts each handled condition in
 `ActivationContext.HandledNonfatals`, and a statement with a NOT phrase compares the count before and after (`ConditionalPhrase.Gated`). The
 determination, with each rule quoted, is D-NONFATAL-PROCEDURE-COMPLETION (`docs/conformance/3/`). A RESUME is different — it is
 an explicit transfer — and it unwinds through `RaiseResumeSignal`, a type DISTINCT from `ResumeSignal` because the

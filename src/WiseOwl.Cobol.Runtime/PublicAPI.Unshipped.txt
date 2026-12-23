@@ -2244,8 +2244,14 @@ static WiseOwl.Cobol.Runtime.CobolTable.RequirePositiveSubscript(WiseOwl.Cobol.R
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.get -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.set -> void
 static readonly WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.OfEvaluatingStatement -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
-const WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NextReportItem = -6 -> int
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentOutcomeOf(int selected, bool fatal, int left) -> int
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentObjectOutcomeOf(int selected, int left) -> int
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentOutcomeOf(int selected, bool fatal, int left) -> int
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentObjectOutcomeOf(int selected, int left) -> int
+const WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NoValue = -6 -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentOutcomeOf(int selected, bool fatal) -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentObjectOutcomeOf(int selected) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentOutcomeOf(int selected, bool fatal) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentObjectOutcomeOf(int selected) -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BeginArguments() -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.EndArguments(int outer) -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentsEvaluated<T>(int outer, T value) -> T
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!
