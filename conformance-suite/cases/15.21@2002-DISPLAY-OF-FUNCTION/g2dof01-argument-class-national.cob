@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2dof01-argument-class-national
-      *> rules: [2002-AR-15.21.2-1, 2014-AR-15.23.2-1]
+      *> rules: [2002-AR-15.21.2-1, 2014-AR-15.23.2-1,
+      *>    2014-GR-8.5.2-T3.5, 2014-GR-8.5.2-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

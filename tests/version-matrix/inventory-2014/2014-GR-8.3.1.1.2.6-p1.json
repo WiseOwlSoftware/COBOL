@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.2.6-p1",
+ "rule-digest": "ddf7df795ec6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#SpecialNamesBinder.LocaleBind; src/WiseOwl.Cobol.Runtime/Globalization/LocaleIdentification.cs#LocaleIdentification.Normalize",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb2500_locale_constant_name; conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare",
+ "notes": "§2014:8.3.1.1.2.6 p1. Arms: the name selects cultural elements: pb2500 line LW=[2026/08/19] becomes the root form if the word were ignored; pb64t1 ES lines change the collation."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.3-p4",
+ "rule-digest": "26717adf3499",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandTemplate",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p4; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p4-legal",
+ "notes": "STRONG on an elementary typedef refused COBOL1529; the group control runs. Widen the p4 sidecar to 2014 (the message cites later-edition clause numbers)."
+}

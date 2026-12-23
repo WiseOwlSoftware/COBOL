@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.5-p1",
+ "rule-digest": "4307011cabc4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindFunctionResult; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.DeclaresFunctionPrototype",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_5-p1; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_5-p1-legal; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/g2-function-prototype-name-sources",
+ "notes": "§2014:8.4.5.5 p1. Arms: not declared refused COBOL1501; REPOSITORY entry runs; the containing function own name: recursive G2FACT line P2 is lost otherwise."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.10-p1",
+ "rule-digest": "6da1a6dc94c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ObjectPropertyResolver.ResolveObjectProperty; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PropertyNames.cs#PropertyNames.DeclaresPropertySpecifier",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_10-p1; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_10-p1-legal; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-GR-12_3_7_3-15",
+ "notes": "§2014:8.4.5.10 p1. Arms: undeclared property refused COBOL0843; own REPOSITORY runs; containing element REPOSITORY: the contained program of 2014-GR-12_3_7_3-15 reads CNT OF OBJ."
+}

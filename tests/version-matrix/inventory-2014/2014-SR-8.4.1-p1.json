@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1-p1",
+ "rule-digest": "d9528a0f3379",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#NameResolution.ReportUnidentified; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.IdentifyDataName",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-SR-8_4_1-p1; conformance:cases/8.4.1@2002-Uniqueness-of-reference/2002-SR-8_4_1_1-6",
+ "notes": "§2014:8.4.1 p1. Arms: qualification, subscript and reference modification each pick the right item in the first case; a reference that does not identify uniquely is refused COBOL1639."
+}

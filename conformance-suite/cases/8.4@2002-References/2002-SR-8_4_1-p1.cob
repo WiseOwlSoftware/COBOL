@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1-p1
-      *> rules: [2002-SR-8.4.1-p1]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.1-p1, 2014-SR-8.4.1-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.1 p1 (References). An output test: the program must

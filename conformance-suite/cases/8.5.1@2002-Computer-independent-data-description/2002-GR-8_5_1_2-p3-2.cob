@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-8_5_1_2-p3-2
-      *> rules: [2002-GR-8.5.1.2-p3]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.5.1.2-p3, 2014-GR-8.5.1.2-p1,
+      *>    2014-GR-8.5.1.2-p3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.5.1.2 p3 (Computer independent data description). An

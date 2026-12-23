@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2740-omitted-branch-turn-name-below-2023
-*> rules: [SR-7.3.25.3-2, 2014-SR-7.3.20.2-2]
+*> rules: [SR-7.3.25.3-2, 2014-SR-7.3.20.2-2, 2014-GR-8.3.1.1.6-p1]
 *> source-format: free
 *> portable: unverified
 *>---

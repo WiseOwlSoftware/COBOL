@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb485-level-50-linkage
-      *> rules: [SR-13.18.33.3-5]
+      *> rules: [SR-13.18.33.3-5, 2014-SR-8.5.1.2.1-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

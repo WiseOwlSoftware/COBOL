@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.2-p3",
+ "rule-digest": "8046f16cea80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.BindEntries",
+ "test-ref": "conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_2-p3-2; conformance:cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p2-legal",
+ "notes": "Arms: group of one item, chain of groups and an item in several groups (p3-2); group of several groups (p2-legal, line [ABCDE])."
+}

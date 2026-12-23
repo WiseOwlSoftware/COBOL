@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1246-section-first-entry-not-level-1
 *> rules: [GR-8.5.1.3.2-3, GR-13.18.33.4-1, FMT-13.5.2, 2014-FMT-13.5.1,
-*>    2014-GR-13.18.33.3-1]
+*>    2014-GR-13.18.33.3-1, 2014-SR-8.5.1.2.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---
