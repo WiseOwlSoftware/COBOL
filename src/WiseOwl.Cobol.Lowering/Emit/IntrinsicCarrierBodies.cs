@@ -15,18 +15,16 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// </summary>
 /// <remarks>
 /// <para>The columns are the carriers on which a function's value is formed from EXACT arguments: the SDIDI under native and under a
-/// standard arithmetic mode (<see cref="Row.SdidiFor"/>, <c>IntrinsicRenderer.RenderDec</c>), the run-time-scaled exact value
+/// standard arithmetic mode (<see cref="Row.SdidiFor"/>, <c>IntrinsicRenderer.RenderSdidi</c>), the run-time-scaled exact value
 /// (<see cref="Row.Exact"/>, <c>RenderExactUnary</c>), the exact wide intermediate (<see cref="Row.Wide"/>, <c>RenderWide</c>) and
 /// the native common-scale list's whole value (<see cref="Row.WholeAligned"/>, <c>RenderWholeAligned</c>). Two columns are not
 /// here, each for its own reason: the binary64 column is <see cref="IntrinsicRenderer.Binary64Bodies"/>, a function-keyed table
 /// already, with the intake refinements <see cref="IntrinsicRenderer.WholeRangeBodies"/>, <see cref="IntrinsicRenderer.WideBodies"/>
-/// and <see cref="IntrinsicRenderer.ExactListBodies"/>; and the scaled Int128 column is <c>RenderNum</c>'s explicit switch, because
+/// and <see cref="IntrinsicRenderer.ExactListBodies"/>; and the scaled Int128 column is <c>RenderScaled</c>'s explicit switch, because
 /// each of its arms takes its arguments its own way (the unsigned-wide twins, the receiver-bound selection, the aligned pair, the
 /// date intake).</para>
-/// <para>Which column a call takes is not this table's question: the lane choice is <c>RenderNum</c>'s and
-/// <c>IntrinsicCarrierRules</c>'. The bound layer's restatements of the SDIDI column
-/// (<c>IntrinsicCarrierRules.NativeSdidiBodies</c> and its two result sets) are held to these rows by
-/// <c>FunctionValueLaneDriftTests</c>, which reads the rows themselves.</para>
+/// <para>Which column a call takes is not this table's question: <see cref="FunctionCarrierLaw"/> decides it, from the columns
+/// <see cref="CarrierProfile.Columns"/> declares. <c>FunctionValueLaneDriftTests</c> holds the declared columns to these rows.</para>
 /// </remarks>
 internal static class IntrinsicCarrierBodies
 {
@@ -168,9 +166,9 @@ internal static class IntrinsicCarrierBodies
     }
 
     /// <summary>⛔ THE ROWS. The SDIDI column's reasons are stated on the bodies' renderer
-    /// (<c>IntrinsicRenderer.RenderDec</c>) and on each runtime body; a row says only which body serves which carrier.</summary>
+    /// (<c>IntrinsicRenderer.RenderSdidi</c>) and on each runtime body; a row says only which body serves which carrier.</summary>
     /// <remarks>
-    /// <para>SQRT has a STANDARD-mode SDIDI body only (§2023:15.84.4 RV2): RenderDec is also consulted under native arithmetic when a float-typed argument is present, and a native body would
+    /// <para>SQRT has a STANDARD-mode SDIDI body only (§2023:15.84.4 RV2): a native body would
     /// flip native float SQRT onto the SDIDI lane, a behavior change §2023:15.4.1's approximation licence does not ask for.</para>
     /// <para>ANNUITY's argument-2 rides the SDIDI (<see cref="SdidiIntake.ArithmeticDecPair"/>, <see cref="SdidiIntake.ModeExactThenDec"/>):
     /// §2023:15.9.3 AR3's "positive integer" is a sign rule, so the argument is total and never lands on a native integer
