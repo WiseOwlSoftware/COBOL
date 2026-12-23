@@ -111,13 +111,25 @@ public sealed class CobolDynStringTests
 
     // ── §2023:14.9.39 Format 16 GR37–GR39 — SET [SIZE OF] ───────────────────────────────────────────────────────────
 
+    // The statement as the generated code runs it: the length is set, then the condition the call names is raised.
+    private static string SetSize(string current, double amount, int max) => Raised(CobolDynString.SetSize(current, amount, max, out bool na), na);
+    private static string SetSize(string current, CobolDec amount, int max) => Raised(CobolDynString.SetSize(current, amount, max, out bool na), na);
+    private static string SetSize(string current, Int128 amount, int scale, int max) => Raised(CobolDynString.SetSize(current, amount, scale, max, out bool na), na);
+    private static string SetSize(string current, UInt128 amount, int scale, int max) => Raised(CobolDynString.SetSize(current, amount, scale, max, out bool na), na);
+
+    private static string Raised(string resized, bool notAvailable)
+    {
+        if (notAvailable) CobolDynString.SizeNotAvailable();
+        return resized;
+    }
+
     /// <summary>GR37 — a value that does not evaluate to a nonnegative number sets the length to 0. The sign test
     /// precedes the toward-zero truncation, so a fractional negative in (−1,0) is caught.</summary>
     [Theory]
     [InlineData(-1.0)]
     [InlineData(-0.5)]
     public void SetSize_NotNonnegative_YieldsLengthZero(double newLen)
-        => Assert.Equal("", CobolDynString.SetSize("ABCDE", newLen, 20));
+        => Assert.Equal("", SetSize("ABCDE", newLen, 20));
 
     /// <summary>GR37 has TWO consequents ("the length of data-name-3 is set to 0 and an
     /// EC-STORAGE-NOT-AVAIL exception condition is set to exist"), and a NaN, which is not a number at all, must
@@ -135,7 +147,7 @@ public sealed class CobolDynStringTests
         {
             ExceptionState.Clear();
             ExceptionState.StorageNotAvailChecking = true;
-            Assert.Equal(expected, CobolDynString.SetSize("ABC", newLen, 5));
+            Assert.Equal(expected, SetSize("ABC", newLen, 5));
             Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
             Assert.False(ExceptionState.LastFatal);   // Table 13: EC-STORAGE-NOT-AVAIL is nonfatal
         });
@@ -144,13 +156,13 @@ public sealed class CobolDynStringTests
     /// <summary>GR39 — the added positions are SPACES, and previously-truncated content is never restored.</summary>
     [Fact]
     public void SetSize_Grow_FillsTheAddedPositionsWithSpaces()
-        => Assert.Equal("AB   ", CobolDynString.SetSize("AB", 5, 20));
+        => Assert.Equal("AB   ", SetSize("AB", 5, 20));
 
     /// <summary>GR37 — a non-integer nonnegative value truncates toward zero; a shrink drops the trailing
     /// positions.</summary>
     [Fact]
     public void SetSize_Shrink_TruncatesTowardZeroAndDropsTrailingPositions()
-        => Assert.Equal("ABC", CobolDynString.SetSize("ABCDE", 3.9, 20));
+        => Assert.Equal("ABC", SetSize("ABCDE", 3.9, 20));
 
     /// <summary>GR37 second sentence — "truncated to the nearest integer" is applied as truncation
     /// TOWARD ZERO, the reading the standard's own TRUNCATION rounding mode fixes (§2023:14.7.4.3 GR10 "rounded to the
@@ -169,7 +181,7 @@ public sealed class CobolDynStringTests
         {
             ExceptionState.Clear();
             ExceptionState.StorageNotAvailChecking = true;
-            Assert.Equal(expected, CobolDynString.SetSize("ABCDEFGHI", newLen, 9));
+            Assert.Equal(expected, SetSize("ABCDEFGHI", newLen, 9));
             Assert.Null(ExceptionState.LastName);
         });
     }
@@ -186,16 +198,16 @@ public sealed class CobolDynStringTests
         {
             ExceptionState.Clear();
             ExceptionState.StorageNotAvailChecking = true;
-            Assert.Equal("AB", CobolDynString.SetSize("ABCDEFGHI", (Int128)299999999999999999L, 17, 9));
-            Assert.Equal("ABCDEFGHI", CobolDynString.SetSize("ABCDEFGHI", (Int128)9, 0, 9));
+            Assert.Equal("AB", SetSize("ABCDEFGHI", (Int128)299999999999999999L, 17, 9));
+            Assert.Equal("ABCDEFGHI", SetSize("ABCDEFGHI", (Int128)9, 0, 9));
             Assert.Null(ExceptionState.LastName);
 
-            Assert.Equal("", CobolDynString.SetSize("ABC", (Int128)(-1), 17, 9));
+            Assert.Equal("", SetSize("ABC", (Int128)(-1), 17, 9));
             Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
 
             ExceptionState.Clear();
             ExceptionState.StorageNotAvailChecking = true;
-            Assert.Equal("ABCDEFGHI", CobolDynString.SetSize("ABCDEFGHI", (Int128)900000000000000001L, 17, 9));
+            Assert.Equal("ABCDEFGHI", SetSize("ABCDEFGHI", (Int128)900000000000000001L, 17, 9));
             Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
         });
     }
@@ -211,22 +223,22 @@ public sealed class CobolDynStringTests
         {
             ExceptionState.Clear();
             ExceptionState.StorageNotAvailChecking = true;
-            Assert.Equal("AB", CobolDynString.SetSize("ABCDEFGHI", CobolDec.From(299999999999999999L, 17), 9));
+            Assert.Equal("AB", SetSize("ABCDEFGHI", CobolDec.From(299999999999999999L, 17), 9));
             Assert.Null(ExceptionState.LastName);
-            Assert.Equal("AB", CobolDynString.SetSize("ABCDEFGHI", (UInt128)2, 0, 9));
+            Assert.Equal("AB", SetSize("ABCDEFGHI", (UInt128)2, 0, 9));
             Assert.Null(ExceptionState.LastName);
 
-            Assert.Equal("", CobolDynString.SetSize("ABC", CobolDec.From(-5, 1), 9));
+            Assert.Equal("", SetSize("ABC", CobolDec.From(-5, 1), 9));
             Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
 
             ExceptionState.Clear();
             ExceptionState.StorageNotAvailChecking = true;
-            Assert.Equal("ABCDE", CobolDynString.SetSize("ABCDE", new CobolDec(1, 40), 5));
+            Assert.Equal("ABCDE", SetSize("ABCDE", new CobolDec(1, 40), 5));
             Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
 
             ExceptionState.Clear();
             ExceptionState.StorageNotAvailChecking = true;
-            Assert.Equal("ABCDE", CobolDynString.SetSize("ABCDE", UInt128.MaxValue, 0, 5));
+            Assert.Equal("ABCDE", SetSize("ABCDE", UInt128.MaxValue, 0, 5));
             Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
         });
     }
@@ -237,7 +249,7 @@ public sealed class CobolDynStringTests
     [Fact]
     public void SetSize_RequestPastTwoToThe32_ClampsToTheMaximum_NeverWrapsToItsLowBits()
     {
-        string got = CobolDynString.SetSize("ABCDE", 4_294_967_306d, 5);
+        string got = SetSize("ABCDE", 4_294_967_306d, 5);
         Assert.Equal("ABCDE", got);          // GR38 — clamped to the maximum size, 5
         Assert.Equal(5, got.Length);         // and emphatically NOT 10, the low 32 bits of the request
     }
@@ -247,7 +259,7 @@ public sealed class CobolDynStringTests
     /// clamp is the only outcome.</summary>
     [Fact]
     public void SetSize_RequestPastIntMaxValue_ClampsToTheMaximum_NeverThrows()
-        => Assert.Equal("ABCDE", CobolDynString.SetSize("ABCDE", 3_000_000_000d, 5));
+        => Assert.Equal("ABCDE", SetSize("ABCDE", 3_000_000_000d, 5));
 
     /// <summary>The two arms above, composed with the maximum an item with NO LIMIT phrase actually gets: the
     /// clamp target is the implementor maximum, which is inside the carrier's capacity — so the narrowing that
@@ -269,7 +281,7 @@ public sealed class CobolDynStringTests
     /// back UNCHANGED rather than an <see cref="OutOfMemoryException"/> escaping into generated code.</summary>
     [Fact]
     public void SetSize_StorageNotAvailable_LeavesTheSizeUnchanged()
-        => Assert.Equal("AB", CobolDynString.SetSize("AB", 2_000_000_000d, int.MaxValue));
+        => Assert.Equal("AB", SetSize("AB", 2_000_000_000d, int.MaxValue));
 
     /// <summary>GR38 once per statement: a request above the maximum takes the clamp leg, which sets
     /// EC-STORAGE-NOT-AVAIL; when the clamped growth is then refused by the host (the third leg) the condition is
@@ -288,7 +300,7 @@ public sealed class CobolDynStringTests
             var modules = RunUnit.Current.Modules;
             var saved = modules.Running;
             modules.InstallSelector(counter);
-            try { Assert.Equal("AB", CobolDynString.SetSize("AB", newLen, int.MaxValue)); }
+            try { Assert.Equal("AB", SetSize("AB", newLen, int.MaxValue)); }
             finally { modules.Running = saved; }
             Assert.Equal(expectedDispatches, counter.Count);
         });

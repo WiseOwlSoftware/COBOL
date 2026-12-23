@@ -51,7 +51,8 @@ internal sealed partial class PlaceTree
         : group switch
         {
             MemberPlace m => Write(group, StructCall(m.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
-            DynTablePlace d => Write(group, StructCall(d.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
+            // the element is received into, and its record struct is remade from the leaves: both references are receiving ones (§2023:8.5.1.9.3)
+            DynTablePlace d => AfterValue(d, leaves, held => _b.Do(_b.Store(PathPlace(d.Path, AccessDir.Receiving), StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.WithLeaves, held)))),
             OdoGroupPlace o => WriteGroupLeaves(o.Inner, leaves),
             _ => throw new InvalidOperationException($"the leaf vector stored into a {group.GetType().Name}, which no strongly-typed group is (ActivationCrossing.LeafCarried)"),
         };

@@ -93,6 +93,8 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         // identifier-3 denotes no item, and §2023:8.5.1.10.4 makes it a fixed-length item of the current length.
         bool dynInto = s.Into.DescribedItem is { IsDynamicLength: true };
         var old = b.NewLocal(NameStems.StringOld.At(id), Text);
+        // identifier-3 is "the receiving operand" (§2023:14.9.43.3 SR10) although its untouched positions are read below (GR7)
+        body.AddRange(Places.ReferenceElements([s.Into], AccessDir.Receiving));
         // ⛔ Identifier-3 is stored once, so an object-property identifier-3 has its SET after that store
         // (ReceiverBracketEmitter.Receive), and not after the statement's ON OVERFLOW phrase bodies.
         body.AddRange(brackets.Receive(s.Into, null, () =>

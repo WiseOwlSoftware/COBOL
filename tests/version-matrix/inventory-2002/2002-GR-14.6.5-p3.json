@@ -3,6 +3,6 @@
  "rule-digest": "e8acb015540d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#EmitHoists",
- "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_5-p3",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_5-p3; conformance:cases/14.7.6-CORRESPONDING/pb8042_corresponding_identified_once",
  "notes": "§2002:14.6.5 p3 (cite.py OK both sentences). Case 2002-GR-14_6_5-p3 passes at 2002: MOVE CORRESPONDING S-ENT (N OF CTL) TO CTL moves N first (CTL N becomes 2); V still comes from S-ENT(1) giving A, because the group is identified once at statement start; per-pair identification would read S-ENT(2) and show B. Code: Bind hoists each group operand's anchor at statement start (perPair only for a MOVE below 2002); the emitter walks pairs in D1 declaration order (CorrMatch loops D1's members). The ordering sentence has no independent program-visible effect apart from which size error is 'last' (overlapping operands are undefined, §2002:14.5.9), so the case witnesses the identification sentence and the order is by code reading."
 }

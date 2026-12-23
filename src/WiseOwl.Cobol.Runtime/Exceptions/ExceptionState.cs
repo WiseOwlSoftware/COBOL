@@ -531,8 +531,8 @@ public sealed class ExceptionEngine
     /// method's prologue, so a condition raised inside a CALLed program selects THAT program's declaratives
     /// (§2023:14.9.49.4 GR4a) and never the activator's.</para></summary>
     /// <param name="nextStatementContinues">True for a condition whose own rule names RESUME AT NEXT STATEMENT as
-    /// a CONTINUATION of the interrupted operation rather than a transfer out of it — today only EC-BOUND-OVERFLOW,
-    /// whose §2023:8.5.1.9.6 GR1 says a declarative "that executes a RESUME statement with the NEXT STATEMENT phrase"
+    /// a CONTINUATION of the interrupted operation rather than a transfer out of it: a dynamic-capacity table taken
+    /// past its expected capacity, implicitly (EC-BOUND-OVERFLOW) or by a SET (EC-BOUND-SET). §2023:8.5.1.9.6 GR1 says a declarative "that executes a RESUME statement with the NEXT STATEMENT phrase"
     /// leaves "the operation … allowed to continue, thus exceeding the receiving table's specified expected
     /// capacity". The raise site then returns as it does for a declarative that completed
     /// normally; the statement finishes and control reaches the next statement, which is where the resume was
@@ -742,8 +742,12 @@ public sealed class ExceptionEngine
 
     /// <summary>Record EC-BOUND-SET when a SET Format 14 statement gives a dynamic-capacity table a new capacity
     /// above its expected maximum capacity (§2023:14.9.39.4 GR30, second arm — every such SET, not only the first
-    /// crossing). Nonfatal (Table 13), so it never throws on its own account; the change follows the raise.</summary>
-    public void BoundSetError(string detail) => NonfatalIfEnabled(BoundSetChecking, "EC-BOUND-SET");
+    /// crossing). Nonfatal (Table 13), so it never throws on its own account; the change follows the raise, after a
+    /// declarative that completes normally AND after one that executes RESUME AT NEXT STATEMENT: GR30 leaves the capacity
+    /// unchanged for its first arm only, and §2023:8.5.1.9.6 GR1 lets the operation that exceeds the expected capacity
+    /// continue, as for the implicit twin <see cref="BoundOverflowError"/>.</summary>
+    public void BoundSetError(string detail) =>
+        NonfatalIfEnabled(BoundSetChecking, "EC-BOUND-SET", nextStatementContinues: true);
 
     // ── EC-RANGE-INVALID ambient statement gate (an inverted alphanumeric/national THROUGH range) ──────────────
 

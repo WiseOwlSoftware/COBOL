@@ -256,9 +256,9 @@ public sealed class CobolDynTable<T>
         // that takes it there. The rule does not make the capacity unchanged (contrast its first arm), so the
         // change is made. ⚠ ORDER — the SAME shape as the implicit twin in RefReceiving, and §2023:8.5.1.9.6's model
         // of an exceeded expected capacity ("the operation shall be allowed to continue"): the condition is
-        // raised FIRST and the change follows. With checking off, or a declarative that completes normally
-        // (§2023:14.6.13.1.4 GR3), the change is made; a RESUME that leaves the statement abandons it with the rest of
-        // the statement. Nonfatal (Table 13) — it records the status only while checking is enabled.
+        // raised FIRST and the change follows. With checking off, a declarative that completes normally
+        // (§2023:14.6.13.1.4 GR3) or one that executes RESUME AT NEXT STATEMENT, the change is made; RESUME AT
+        // procedure-name abandons it with the rest of the statement. Nonfatal (Table 13) — it records the status only while checking is enabled.
         if (n <= MaxOccurrences && _expected is { } exp && n > exp)
             ExceptionState.BoundSetError(
                 $"SET of an OCCURS DYNAMIC capacity to {n} exceeds the expected capacity {exp} (ISO §2023:14.9.39.4 GR30)");
