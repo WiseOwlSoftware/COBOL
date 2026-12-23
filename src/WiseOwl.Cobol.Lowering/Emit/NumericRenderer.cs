@@ -383,20 +383,24 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     }
 
     public NumX Visit(BoundNumLiteral n) =>
-        n.Carrier is { } carrier && _rcv.Real && !StandardDecimal ? CarrierLiteral(n.Text, carrier) : LiteralNum(n.Text);
+        n.Carrier is { } carrier ? CarrierLiteral(n.Text, carrier, n.FunctionValue) : LiteralNum(n.Text);
 
-    /// <summary>A literal that DENOTES a binary float carrier value (<see cref="BoundNumLiteral.Carrier"/>), rendered as that exact value on the binary64 lane where the expression evaluates there: under native
-    /// arithmetic into an all-floating-point resultant set (<see cref="ReceiverContext.Real"/>, D16). The text rounds
-    /// to the carrier value (it is that value's image), and the bits are materialized through the ONE opaque
-    /// from-bits call. Elsewhere — a relation, a fixed-point resultant, a standard mode — the literal keeps its
-    /// decimal lane, so an exact decimal comparison against the extreme is unchanged.</summary>
-    private static NumX CarrierLiteral(string text, BinaryFloatCarrier carrier)
+    /// <summary>⛔ A LITERAL THAT DENOTES A BINARY FLOAT CARRIER VALUE (<see cref="BoundNumLiteral.Carrier"/>) IS THAT VALUE IN EVERY POSITION: a binary64 the renderer
+    /// treats as it treats a floating-point item's content (<see cref="FieldNum"/>). §2023:15.43.4 RV2 and §2023:15.58.4 RV2 return the value "that may be represented in
+    /// argument-1", so an item that holds it equals it and a MOVE transfers all its digits. The text is the value's shortest image and rounds to it; the bits are
+    /// materialized through the ONE opaque from-bits call.
+    /// <para>Under standard-decimal arithmetic a function's returned value "is contained in a temporary standard data item in the intermediate form" (§2014:15.4.1,
+    /// §2023:15.4.1), in every use of it, so <paramref name="functionValue"/> converts it by the one rule that converts the item (<see cref="DecOperandNode"/>;
+    /// D-ALGEBRAIC-EXTREME-VALUE). Under ARITHMETIC IS STANDARD the function's argument has a floating-point usage, which makes its evaluation native
+    /// (§2002:8.8.1.3). The value a SET CONTENT stores is no function's: "exactly … regardless of the mode of arithmetic" (§2023:15.43.1).</para></summary>
+    private NumX CarrierLiteral(string text, BinaryFloatCarrier carrier, bool functionValue)
     {
         const System.Globalization.NumberStyles Float = System.Globalization.NumberStyles.Float;
         using var scope = Numeric();
-        return carrier == BinaryFloatCarrier.Binary32
+        var value = carrier == BinaryFloatCarrier.Binary32
             ? new NumX(K.AsDouble(K.FloatFromBits(BitConverter.SingleToUInt32Bits(float.Parse(text, Float)), single: true)), 0, Real: true)
             : new NumX(K.FloatFromBits(BitConverter.DoubleToUInt64Bits(double.Parse(text, Float)), single: false), 0, Real: true);
+        return functionValue && StandardDecimalOperands ? new NumX(DecOperandNode(value), 0, Dec: true) : value;
     }
 
     /// <summary>⛔ THE ONE numeric-literal → <see cref="NumX"/> rendering, for EVERY position, EITHER notation and EVERY arithmetic mode: the
@@ -600,7 +604,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     // ── IBoundOperandVisitor<NumX> ───────────────────────────────────────────────────────────────────────────
     public NumX Visit(BoundNumericLiteral n) =>   // the SAME rendering as the expression arm (D-B)
-        LiteralNum(n.Text, moved: _sending == SendingRef.MoveToNumeric);
+        n.Carrier is { } carrier ? CarrierLiteral(n.Text, carrier, n.FunctionValue) : LiteralNum(n.Text, moved: _sending == SendingRef.MoveToNumeric);
     public NumX Visit(BoundFieldOperand n) => FieldNum(n.Place);
     public NumX Visit(BoundComputedOperand n)
     {

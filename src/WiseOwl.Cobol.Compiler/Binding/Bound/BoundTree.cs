@@ -337,10 +337,11 @@ public closed record BoundExpr
 /// <summary>A numeric literal, kept as raw source text (e.g. <c>"3.5"</c>, <c>"-12"</c>); the backend scales it.
 /// <paramref name="Carrier"/> is set only where the value is a BINARY floating-point carrier value that the text
 /// merely images — the §2023:15.43 / §2023:15.58 / §2023:15.83 fold of a binary32 or binary64 usage's extreme.
-/// The text is then a decimal that ROUNDS to that value (the binary64 maximum's exact expansion has 309 digits, and
-/// the SDIDI carries 34), which round-to-nearest recovers and a directed §2023:14.7.4.3 mode does not: stored into a
-/// COMP-2 under the implied TRUNCATION, <c>1.7976931348623157E+308</c> lands one ulp below the maximum it names.
-/// The backend therefore hands a floating-point resultant the carrier value itself.</summary>
+/// The text is then the shortest decimal that ROUNDS to that value, the image a DISPLAY of the item shows, and is not the value:
+/// the greatest binary32 is 340282346638528859811704183484516925440, which <c>3.4028235E+38</c> is above, and the greatest binary64
+/// has 309 digits. §2023:15.43.4 RV2 returns the value "that may be represented in argument-1", so the backend evaluates such a
+/// literal as an item holding that value is evaluated (<c>NumericRenderer.CarrierLiteral</c>), in every position, and reads the text
+/// only for its characters.</summary>
 public sealed record BoundNumLiteral(string Text, BinaryFloatCarrier? Carrier = null) : BoundExpr
 {
     /// <summary>True when this literal is a FUNCTION-IDENTIFIER's value folded at bind time (a LENGTH of a fixed item,
@@ -372,7 +373,7 @@ public sealed record BoundNumLiteral(string Text, BinaryFloatCarrier? Carrier = 
     /// (<c>IntrinsicBinder.OperandOf</c>, <see cref="BoundComputedOperand.EnclosedOperand"/>): a folded function keeps saying so, and its
     /// type, and the source's decimal separator travels.</summary>
     public BoundNumericLiteral AsOperand() =>
-        new(Text) { FunctionValue = FunctionValue, FunctionType = FunctionType, FoldedFunction = FoldedFunction, DecimalSeparator = DecimalSeparator };
+        new(Text) { Carrier = Carrier, FunctionValue = FunctionValue, FunctionType = FunctionType, FoldedFunction = FoldedFunction, DecimalSeparator = DecimalSeparator };
 }
 
 /// <summary>The ISO/IEC 60559 binary interchange format a <see cref="BoundNumLiteral"/>'s value is exactly a value
@@ -831,9 +832,12 @@ public sealed record BoundStringLiteral(string Value) : BoundOperand
 /// <summary>A numeric literal operand, kept as raw source text.</summary>
 public sealed record BoundNumericLiteral(string Text) : BoundOperand
 {
+    /// <summary>The binary floating-point carrier whose value the text images, else null: see <see cref="BoundNumLiteral.Carrier"/>.</summary>
+    public BinaryFloatCarrier? Carrier { get; init; }
+
     /// <summary>True when the operand is a FUNCTION-IDENTIFIER's value folded at bind time, not a literal the source
     /// wrote — see <see cref="BoundNumLiteral.FunctionValue"/>. Value-wise it IS the literal (every renderer reads
-    /// <see cref="Text"/>); only the syntax rules that name a literal, or a data item, tell the two apart.</summary>
+    /// <see cref="Text"/>, or the value <see cref="Carrier"/> says it images); only the syntax rules that name a literal, or a data item, tell the two apart.</summary>
     public bool FunctionValue { get; init; }
 
     /// <summary>The folded function's §2023:15.2 type — see <see cref="BoundNumLiteral.FunctionType"/>.</summary>

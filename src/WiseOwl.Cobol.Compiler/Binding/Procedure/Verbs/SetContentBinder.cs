@@ -118,7 +118,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                 // dispatch at construction and the binder's storage-fact passes only see nodes that exist by
                 // the end of binding (an emitter-built move escaped both and aborted a run).
                 stores.Add(new SetContentStore(place,
-                    new BoundMove(new BoundComputedOperand(new BoundNumLiteral(value)), [place])));
+                    new BoundMove(new BoundComputedOperand(new BoundNumLiteral(value, value == magnitude ? AlgebraicRanges.BinaryCarrierOf(pic) : null)), [place])));
                 continue;
             }
 

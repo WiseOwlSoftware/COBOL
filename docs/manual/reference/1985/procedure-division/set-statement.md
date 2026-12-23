@@ -120,6 +120,7 @@ condition-names act as separate SET statements, in the order written ([§1985:VI
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-ALGEBRAIC-EXTREME-VALUE** (determination): HIGHEST-ALGEBRAIC and LOWEST-ALGEBRAIC of a floating-point item: the exact number, and the carrier that holds it
 - **D-DL2** (determination): the SIZE of a dynamic-length RECEIVING operand is its maximum size
 - **set-program-pointer-to-entry** (nonstandard extension): SET program-pointer TO ENTRY literal-or-identifier (COBOL-2002 and later)
 - **DOC-A.1-128** (Annex A.1, implementor-defined): OCCURS clause — range of values allowed in the index
