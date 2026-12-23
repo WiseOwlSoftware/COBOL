@@ -233,10 +233,12 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     public EmitExpr Visit(BoundUdfEvaluated n) => Window(Steps(n.Activations), Node(n.Inner));   // the steps are lowered first: the condition reads the values they hold
 
     /// <summary><paramref name="test"/> evaluated after <paramref name="steps"/>, both each time the condition is reached. A value a step holds
-    /// (<see cref="BoundHoldValue"/>) is in a local of this window, captured where a lambda of the test reads it.</summary>
+    /// (<see cref="BoundHoldValue"/>) is in a local of this window, captured where a lambda of the test reads it; the window's environment is an identity of
+    /// the body it stands in, which its own builder allocates.</summary>
     private EmitExpr Window(ImmutableArray<EmitStmt> steps, EmitExpr test)
     {
-        var b = K.B;
+        var b = ctx.RequiredTree("a condition's evaluation window").Builder;
+        using var family = b.Family(EmitFamily.Conditions);
         return K.Evaluated(b.Block(Closures.Convert(b, [.. steps, b.Return(test)])));
     }
 
