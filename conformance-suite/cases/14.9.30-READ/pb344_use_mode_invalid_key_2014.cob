@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb344_use_mode_invalid_key_2014
 *> rules: [GR-14.9.30.4-28, 2014-GR-14.9.29.3-26, 2014-GR-14.9.45.3-5,
-*>    2014-GR-14.9.45.3-6, 2014-GR-14.9.47.3-33]
+*>    2014-GR-14.9.45.3-6, 2014-GR-14.9.47.3-33, 2014-GR-9.1.12-p2]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

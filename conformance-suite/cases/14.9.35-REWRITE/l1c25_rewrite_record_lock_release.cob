@@ -2,7 +2,7 @@
       *> id: l1c25_rewrite_record_lock_release
       *> rules: [GR-14.9.35.4-12, 2014-GR-12.4.4.8.3-7,
       *>    2014-GR-12.4.4.8.3-5, 2014-GR-12.4.4.8.3-6,
-      *>    2014-GR-14.9.33.3-11]
+      *>    2014-GR-14.9.33.3-11, 2014-GR-9.1.15-p1, 2014-GR-9.1.15-p3]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

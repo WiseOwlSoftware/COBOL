@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_10-T1_5
-      *> rules: [2002-SR-8.10-T1.5]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.10-T1.5, 2014-SR-8.10-T1.6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.10 Table 1 row 5 (Language fundamentals). An output

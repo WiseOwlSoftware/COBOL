@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1587_write_released_to_input_reader
 *> rules: [GR-14.9.51.4-12, GR-9.1.15-2, DOC-A.1-164, 2002-GR-14.8.47.3-11,
-*>    2014-DOC-A.1-145, 2014-GR-14.9.47.3-12]
+*>    2014-DOC-A.1-145, 2014-GR-14.9.47.3-12, 2014-GR-9.1.12-p5]
 *> accept: [2002, 2014]
 *> requires: [A.4.7]
 *> source-format: free

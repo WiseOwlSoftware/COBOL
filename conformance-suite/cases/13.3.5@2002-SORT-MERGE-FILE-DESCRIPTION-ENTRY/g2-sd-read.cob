@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-sd-read
-      *> rules: [2002-SR-13.3.5.2-3, 2014-SR-13.4.5.2-3]
+      *> rules: [2002-SR-13.3.5.2-3, 2014-SR-13.4.5.2-3,
+      *>    2014-SR-9.1.16-p2, 2014-SR-9.1.17-p2]
       *> source-format: fixed
       *> portable: unverified
       *>---

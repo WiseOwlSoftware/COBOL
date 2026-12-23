@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7731_exception_file_of_last_exception
       *> rules: [RV-15.28.4-1, RV-15.29.4-1, 2014-RV-15.25.2-1,
-      *>    2014-RV-15.26.2-1]
+      *>    2014-RV-15.26.2-1, 2014-GR-9.1.12-p1]
       *> accept: {from: 2002}
       *> portable: unverified
       *> source-format: fixed

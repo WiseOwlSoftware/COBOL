@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c25_rewrite_position_unaffected
       *> rules: [GR-14.9.35.4-13, 2014-GR-14.9.33.3-12,
-      *>    2014-GR-14.9.33.3-4]
+      *>    2014-GR-14.9.33.3-4, 2014-GR-9.1.11-p1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

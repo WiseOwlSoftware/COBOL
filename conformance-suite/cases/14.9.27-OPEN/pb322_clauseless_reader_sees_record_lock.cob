@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb322_clauseless_reader_sees_record_lock
 *> rules: [GR-14.9.27.4-23, DOC-A.1-131, 2002-GR-14.8.26.3-22,
-*>    2014-DOC-A.1-120, 2014-DOC-A.1-134, 2014-GR-14.9.43.3-1]
+*>    2014-DOC-A.1-120, 2014-DOC-A.1-134, 2014-GR-14.9.43.3-1,
+*>    2014-GR-9.1.15-p3]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
