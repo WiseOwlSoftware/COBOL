@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -19,6 +22,11 @@ public enum DirectiveStackKind { Push, Pop }
 /// nothing else.</param>
 public readonly record struct DirectiveStackOp(int Line, DirectiveStackKind Kind, string? Row)
 {
+    /// <summary>For an implicit op (<see cref="ExceptionPerformDirectiveScope"/>) whose phrase the pass read in the wrong reference
+    /// format: the 1-based physical line the phrase is written on, which need not be the one <see cref="Line"/> begins with. Null for
+    /// every other op.</summary>
+    public int? PhysicalLine { get; init; }
+
     /// <summary>Read a parsed directive line as a PUSH/POP op. False when the line is not a PUSH or POP, and also
     /// when its operand is malformed — <c>COBOL1911</c> has already said so at the one recognition point,
     /// and a malformed directive changes no state.</summary>
@@ -73,8 +81,10 @@ public interface IDirectiveStateCarrier
 /// <item>§2023:7.3.20.4 GR1 / GR3 — a POP restores the named directive's (or, for ALL, every directive's) state
 /// "previously stored by a PUSH directive and … not removed by a POP directive". Each directive therefore has a
 /// STACK of saved states, and a POP removes the most recent one.</item>
-/// <item>§2023:7.3.20.4 GR2 — a named POP with nothing stored "is unsuccessful"; <see cref="Apply"/> answers that, and
-/// <see cref="DirectiveSiteProcessor"/> is the one place that warns (<c>COBOL2297</c>).</item>
+/// <item>§2023:7.3.20.4 GR2 — a named POP with nothing stored "is unsuccessful"; <see cref="Apply"/> answers that, and the
+/// stage that sees every PUSH and POP of the directive warns (<c>COBOL2297</c>, <see cref="ReportUnsuccessfulPop"/>): the
+/// normalizer for the SOURCE FORMAT directive, whose PUSH and POP act in the false path of an IF or EVALUATE directive too
+/// (§2023:7.2.1 step 1), and <see cref="DirectiveSiteProcessor"/> for every other.</item>
 /// </list>
 ///
 /// <para>The state itself lives where each directive is processed — the reference format in the normalizer, the
@@ -136,6 +146,30 @@ public sealed class DirectiveStateStack
             }
         }
         return any;
+    }
+
+    /// <summary>The warning of an unsuccessful POP (§2023:7.3.20.4 GR2), COBOL2297. An edition that has no POP directive has no such
+    /// rule: the line is refused there as a directive of a later edition (COBOL0900), and that is all there is to say of it.</summary>
+    internal static void ReportUnsuccessfulPop(DiagnosticBag diagnostics, EditionInfo edition, string operand, SourceLocation at)
+    {
+        if (!ConstructRegistry.IsAvailable(edition, Constructs.PopDirective2023)) return;
+        diagnostics.ReportWarning(DiagnosticCatalog.PopDirectiveUnsuccessful.Code,
+            $">>POP {operand.ToUpperInvariant()} is unsuccessful: no state of that directive "
+            + "was saved by a PUSH directive that an earlier POP has not already restored, so nothing "
+            + "is restored (ISO §2023:7.3.20.4 GR2)", at, default);
+    }
+
+    /// <summary>The states of <paramref name="row"/> a PUSH saved and no POP restored, the oldest first.</summary>
+    public IEnumerable<object?> SavedOf(string row) => _saved.TryGetValue(row, out var stack) ? stack.Reverse() : [];
+
+    /// <summary>Take the last <paramref name="restored"/> saved states of <paramref name="row"/> off and put
+    /// <paramref name="saved"/> on, the oldest first, the state in effect untouched: what a text this instance does not read did to
+    /// the stack, for a stage that reads each text with an instance of its own (<see cref="SavedFormatFlow"/>).</summary>
+    public void Exchange(string row, int restored, IEnumerable<object?> saved)
+    {
+        if (!_saved.TryGetValue(row, out var stack)) _saved[row] = stack = new Stack<object?>();
+        for (int i = 0; i < restored && stack.Count > 0; i++) stack.Pop();
+        foreach (var state in saved) stack.Push(state);
     }
 
     /// <summary>Apply every op of the replayed program written on a line BEFORE <paramref name="line"/> — call it

@@ -131,6 +131,78 @@ public sealed class WholeRangeBodiesDriftTests
             $"{method}({sig}E{exp}) = {actual:R}, oracle {expected:R} ({Math.Abs(actual - expected) / ulp:F1} ulps)");
     }
 
+    /// <summary>⛔ ONE ARGUMENT VALUE, ONE RETURNED VALUE (ISO §2023:15.4.1: "the returned value is the same for all instances
+    /// of a given function … so long as the value and order of the arguments … are unchanged"): an argument that is exactly a binary64 gives the binary64 body's result on every carrier — the SDIDI, the
+    /// exact wide form and the run-time-formed exact value, a floating-point item's content among them.</summary>
+    [Theory]
+    [InlineData("Exp", 700)]
+    [InlineData("Exp10", 300)]
+    [InlineData("Sin", 1000)]
+    [InlineData("Cos", 1000)]
+    [InlineData("Tan", 1000)]
+    [InlineData("Log", 1000)]
+    [InlineData("Log10", 1000)]
+    [InlineData("Acos", 1)]
+    [InlineData("Asin", 1)]
+    [InlineData("Sqrt", 1000)]
+    [InlineData("Atan", 1000)]
+    public void ABinary64Value_HasOneResult_OnEveryCarrier(string method, int bound)
+    {
+        const int Places = 12;                                          // 2^-12 has 12 decimal places
+        const int WidePlaces = 40;                                      // past the Int128 carrier
+        var (binary64, sdidi, wide, exact) = Bodies(method);
+        for (int i = 1; i <= 2000; i++)
+        {
+            double d = Math.Floor(bound * 4096.0 * i / 2000) / 4096;    // bound/2000 … bound, in 4096ths
+            if (d == 0) continue;
+            Int128 unscaled = (Int128)(d * 4096) * (Pow(12) / 4096);
+            double expected = binary64(d);
+            Assert.Equal(expected, sdidi(new CobolDec(unscaled, -Places)));
+            Assert.Equal(expected, exact(CobolExact.FromBinary64(d)));
+            Assert.Equal(expected, exact(CobolExact.From(unscaled, Places)));
+            Assert.Equal(expected, wide(CobolWide.Up(CobolWide.From(unscaled), WidePlaces - Places), WidePlaces));
+        }
+    }
+
+    private static Int128 Pow(int e) => e == 0 ? 1 : 10 * Pow(e - 1);
+
+    private static (Func<double, double> Binary64, Func<CobolDec, double> Sdidi, Func<CobolWide, int, double> Wide, Func<CobolExact, double> Exact)
+        Bodies(string method) => method switch
+    {
+        "Exp" => (CobolIntrinsics.Exp, CobolIntrinsics.Exp, CobolIntrinsics.ExpWide, CobolIntrinsics.Exp),
+        "Exp10" => (CobolIntrinsics.Exp10, CobolIntrinsics.Exp10, CobolIntrinsics.Exp10Wide, CobolIntrinsics.Exp10),
+        // A wide or run-time-formed argument of these two is narrowed (their recipes: Binary64Intake.SdidiLead and Doubles).
+        "Sqrt" => (CobolIntrinsics.Sqrt, x => CobolIntrinsics.Sqrt(x), (x, s) => CobolIntrinsics.Sqrt(x.ToDec(s)), x => CobolIntrinsics.Sqrt(x.Image)),
+        "Atan" => (CobolIntrinsics.Atan, x => CobolIntrinsics.Atan(x.ToDouble()), (x, s) => CobolIntrinsics.Atan(x.ToDouble(s)), x => CobolIntrinsics.Atan(x.ToDouble())),
+        "Sin" => (CobolIntrinsics.Sin, CobolIntrinsics.Sin, CobolIntrinsics.SinWide, CobolIntrinsics.Sin),
+        "Cos" => (CobolIntrinsics.Cos, CobolIntrinsics.Cos, CobolIntrinsics.CosWide, CobolIntrinsics.Cos),
+        "Tan" => (CobolIntrinsics.Tan, CobolIntrinsics.Tan, CobolIntrinsics.TanWide, CobolIntrinsics.Tan),
+        "Log" => (CobolIntrinsics.Log, x => CobolIntrinsics.Log(x), (x, s) => CobolIntrinsics.LogWide(x, s), x => CobolIntrinsics.Log(x)),
+        "Log10" => (CobolIntrinsics.Log10, x => CobolIntrinsics.Log10(x), (x, s) => CobolIntrinsics.Log10Wide(x, s), x => CobolIntrinsics.Log10(x)),
+        "Acos" => (CobolIntrinsics.Acos, x => CobolIntrinsics.Acos(x), (x, s) => CobolIntrinsics.AcosWide(x, s), x => CobolIntrinsics.Acos(x)),
+        "Asin" => (CobolIntrinsics.Asin, x => CobolIntrinsics.Asin(x), (x, s) => CobolIntrinsics.AsinWide(x, s), x => CobolIntrinsics.Asin(x)),
+        _ => throw new ArgumentOutOfRangeException(nameof(method), method, "no such body"),
+    };
+
+    /// <summary>A value of the run time's form is screened on its own value: the binary64 of a float item's content, a NaN
+    /// among them, and the exact value of any other.</summary>
+    [Fact]
+    public void TheExactScreen_IsTheOnePredicate()
+    {
+        static CobolExact? Screen(CobolExact x) =>
+            CobolIntrinsics.DomainExactAdmitted(x, CobolIntrinsics.ArgumentDomain.ClosedUnit, "ACOS", "§2023:15.8.3 rule 2");
+        UnderChecking(false, () =>
+        {
+            Assert.NotNull(Screen(CobolExact.FromBinary64(-1)));
+            Assert.Null(Screen(CobolExact.FromBinary64(Math.BitIncrement(1.0))));
+            Assert.Null(Screen(CobolExact.FromBinary64(double.NaN)));
+            Assert.NotNull(Screen(X("1")));
+            Assert.Null(Screen(X("1000000000000000000000000000000001", -33)));
+            Assert.True(double.IsNaN(CobolIntrinsics.Acos((CobolExact?)null)));
+        });
+        UnderChecking(true, () => Assert.Throws<CobolFatalException>(() => Screen(CobolExact.FromBinary64(2))));
+    }
+
     /// <summary>⛔ ANNUITY's §2023:15.9.4 RV1b denominator 1 − (1 + rate)^−n, evaluated without forming 1 + rate in
     /// binary64: a rate below 2^−53 made it 1 − 1 = 0 and the value 0 where it is about 1/n.
     /// Oracle: Python <c>decimal</c> at 80 digits, to within two ulps.</summary>
