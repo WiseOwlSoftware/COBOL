@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.8-p1",
+ "rule-digest": "3d0e3b277c30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfActivate; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#CheckArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#CallBinder",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb1418-function-arg-picture-mismatch; conformance:cases/14.9.4-CALL/pb237-call-prototype-argument-count; conformance:cases/14.8.1.2@2014-Elementary-items/2014-SR-14_8_1_2_1-4; conformance:cases/14@2002-Procedure-division/2002-GR-14_7-p1; conformance:cases/14@2002-Procedure-division/2002-GR-14_7-p1-legal",
+ "notes": "§2014:14.8 p1. Arms (compile time, by syntax rule): user function (pb1418 COBOL2470 would go), program-prototype CALL (pb237 COBOL1684), INVOKE on a non-universal reference (2014-SR-14_8_1_2_1-4 COBOL0828); legal control prints 0042. NOTE 1 is not normative beyond these."
+}

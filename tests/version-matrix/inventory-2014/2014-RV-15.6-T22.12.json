@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.12",
+ "rule-digest": "2aa15b00f86f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CurrentDate",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_11-2",
+ "notes": "§2014:15.6 Table 22 row 12. Alphanumeric date, time and differential: length 21, date between two ACCEPT DATE reads, field ranges and sign checks would fail."
+}

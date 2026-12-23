@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.1.2.1-p2",
+ "rule-digest": "8fcb2eb7094e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ByReferenceViolation",
+ "test-ref": "conformance:cases/14.8.1.2@2014-Elementary-items/2014-SR-14_8_1_2_1-p2; conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_2-p2; conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-p2; conformance:cases/14.8.2-Formal-parameters-and-arguments/pb6342-call-by-reference-restricted-address-unrestricted-formal; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb4107-call-byref-pointer-two-types",
+ "notes": "§2014:14.8.1.2.1 p2. Arms: pointer argument by reference with a non-pointer formal refused (this case); the converse (2002-SR-14_7_1_2_2-p2); category mismatch (2002-SR-14_7_1_2_1-p2, pb4107-call-byref-pointer-two-types); restriction mismatch (pb6342)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.5-p4",
+ "rule-digest": "65e6d95ab60f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#NamesakeCounts",
+ "test-ref": "conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_2-p2; conformance:cases/14.9.2-ADD/pb229_corresponding_size_error_per_pair; conformance:cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_size_error_forms_85; conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_2-3; conformance:cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-GR-VI_6_26_4-5",
+ "notes": "§2014:14.7.5 p4. Arms: the handler runs after all implied statements (1985-GR-VI_6_4_2-p2 L7 SE X=10 Y= 5; 1985-GR-VI_6_4_2-3 SIZE ERROR 5 50 30 for ADD); NOT SIZE ERROR ignored (no L7 WRONG NOSE; pb229 no NS); SUBTRACT, with the pairs around the one in error stored (1985-GR-VI_6_26_4-5)."
+}

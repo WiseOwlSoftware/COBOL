@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.1-p1",
+ "rule-digest": "0a419a0ef0a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ArgumentCountConforms; src/WiseOwl.Cobol.Runtime/Control/ActivationConformance.cs#Admit",
+ "test-ref": "conformance:cases/14.7@2002-Conformance-for-parameters-and-returning-items/2002-SR-14_7_1-p1-2; conformance:cases/14.9.4-CALL/pb237-call-prototype-argument-count; conformance:cases/14.7@2002-Conformance-for-parameters-and-returning-items/2002-SR-14_7_1-p1; conformance:cases/14.9.4-CALL/pb133_arg_mismatch_checked",
+ "notes": "§2014:14.8.1 p1. Arms: too few (2002-SR-14_7_1-p1-2 COBOL1684); too many (pb237); trailing OPTIONAL omitted accepted (2002-SR-14_7_1-p1 'OMITTED' line); runtime shortfall (pb133 'MISMATCH-CAUGHT')."
+}

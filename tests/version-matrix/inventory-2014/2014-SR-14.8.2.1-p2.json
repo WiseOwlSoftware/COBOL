@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.1-p2",
+ "rule-digest": "8b01b4889e60",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
+ "test-ref": "conformance:cases/14.8.2@2014-Returning-items/2014-SR-14_8_2_1-p2; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_1-p2-2; conformance:cases/14.8.2@2014-Returning-items/2014-SR-14_8_2_1-p2-2",
+ "notes": "§2014:14.8.2.1 p2. Arms: only the activated element's returning item strong, refused (this case); only the receiving item strong, refused (the second placed case); two different strong types (2002-SR-14_7_2_1-p2-2); same type accepted (the controls)."
+}
