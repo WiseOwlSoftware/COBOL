@@ -37,6 +37,7 @@ internal static class NameStems
     public static readonly NameStem RemainderQuotient = new("__sq", NameSequence.StoreTemporary);
     public static readonly NameStem StoredValue = new("__sv", NameSequence.StoreTemporary);
     public static readonly NameStem SenderHeld = new("__sg", NameSequence.StoreTemporary);
+    public static readonly NameStem HeldValue = new("__held", NameSequence.StoreTemporary);
     public static readonly NameStem NewFactory = new("__nf", NameSequence.StoreTemporary);
     public static readonly NameStem ReceiverBracket = new("__rb", NameSequence.StoreTemporary);
     public static readonly NameStem UniversalArguments = new("__ua", NameSequence.StoreTemporary);

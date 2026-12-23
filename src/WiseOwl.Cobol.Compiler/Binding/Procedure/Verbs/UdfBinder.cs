@@ -178,6 +178,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // left to right": the window records each operand and the pre-ops it registered, and Freeze below stores an
         // earlier argument's value before a later argument's activation can change it (OperandOrder).
         using var order = host.OperandOrder.Open();
+        using var crossing = ctx.Data.Procedure.ShowsValues.Push(false);   // an argument is evaluated for its formal parameter (§2023:14.2.3 GR9), whatever shows the function's result
         var operands = new List<BoundOperand?>();
         foreach (var a in argCtxs)
             operands.Add(a.OMITTED() is not null ? null : host.Intrinsic.BindArgOperand(a, function: null));

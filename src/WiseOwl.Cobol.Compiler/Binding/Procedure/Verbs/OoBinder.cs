@@ -1340,6 +1340,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     {
         var formal = oof.Item;
         void Err(string msg) => ctx.Edition.Error(DiagnosticCatalog.InvokeArgumentNotConforming, $"{verb} \"{methodName}\": {msg}");
+        string ContentRefusal(string argument, string why) => $"BY CONTENT argument '{argument}' does not conform to formal '{formal.DisplayName}': {why} "
+            + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1 via §2002:14.8.22.2 SR5c", "§2023:14.8.2 via §2023:14.9.23.3 SR5c", y2014: "§2014:14.8.1 via §2014:14.9.22.2 SR5c")})";
         // ⛔ AN ARGUMENT THAT DOES NOT MATCH IS NEVER BOUND TO THE METHOD (kb/Work PB7491, PB7520): the statement compiles, the method is
         // never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)), and the INVOKE raises EC-OO-METHOD when it runs, with the checking on or off.
         BoundInvokeArg Located(BoundInvokeArg bound, ArgumentVerdict verdict, string shown)
@@ -1609,10 +1611,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             else if (fnOperand is BoundStringLiteral { Category: PicCategory.Alphanumeric } foldedText)
             { foldedAlnum = foldedText.Value; arithCtx = null; }
             // ⛔ A NUMERIC-typed function takes the SAME lane. It does not stay on the expression arm,
-            // which would refuse `BY CONTENT FUNCTION INTEGER(N)` into a PIC X formal as legal source, because the §2023:15.4
-            // temporary would move as its 30-digit implementor description rather than as the function. The temporary
-            // IS the function for every MOVE (SendingValueTemp.OfComputed: an INTEGER function at scale 0, the text
-            // image DOC-A.1-92's literal form), so rule 2 d)'s MOVE question is asked of it by the ONE chain
+            // which would refuse `BY CONTENT FUNCTION INTEGER(N)` into a PIC X formal as legal source. It is moved into an item of the
+            // formal's description (SendingValueTemp.MaterializeFor), and rule 2 d)'s MOVE question is asked of the function by the ONE chain
             // (ParameterConformance.ContentConformanceReason → the relation's Table 16): an INTEGER function (§2023:15.2 GR5) conforms to an
             // alphanumeric formal and a NUMERIC one (item 4, the Noninteger row) does not — the answer
             // `MOVE FUNCTION f TO x` gets for the same pair.
@@ -1625,7 +1625,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // value (docs/CONFORMANCE.md D-B4), which the §2023:15.4 temporary's own text image ("-15", "-1.500") is not. The call stays on
             // the expression arm, whose value the emitter sends through the one group-move sender (StorageImage.GroupMoveSender).
             else if (fnOperand is BoundComputedOperand { IsNumericFunctionValue: true } && formal.IsPlainGroup) { }
-            else if (host.SendingValue.Materialize(fnOperand, "invokearg", use: SendingValueTemp.ValueUse.Text) is { } fnTemp) inlinePlace = fnTemp;
+            // ⛔ A NUMERIC FUNCTION'S VALUE IS MOVED INTO AN ITEM OF THE FORMAL'S DESCRIPTION (§2023:14.2.3 GR9), never into one the compiler chose: its value has no
+            // description, and any chosen item would cut the digits a longer one has. Rule 2 d)'s question is asked of the function, not of that item.
+            else if (IntrinsicResultType.OperandCategory(fnOperand) is PicCategory.Numeric)
+            {
+                if (ContentArgumentVerdict(oof, LiteralArg(fnOperand)).Refusal is { } unfit) { Err(ContentRefusal(WrittenSource.Of(soleFn), unfit)); return null; }
+                inlinePlace = host.SendingValue.MaterializeFor(fnOperand, formal, "invokearg");
+            }
+            else if (host.SendingValue.Materialize(fnOperand, "invokearg") is { } fnTemp) inlinePlace = fnTemp;
             else
             {
                 Err($"BY CONTENT function-identifier argument '{WrittenSource.Of(soleFn)}' for formal "
@@ -1721,9 +1728,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 new BoundCallArg(WiseOwl.Cobol.Runtime.CobolPassMode.Content, place, null), invokedWith);
             if (contentVerdict.Refusal is { } cerr)
             {
-                Err($"BY CONTENT argument '{argText}' does not conform to formal "
-                    + $"'{formal.DisplayName}': {cerr} ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1 via §2002:14.8.22.2 SR5c",
-                        "§2023:14.8.2 via §2023:14.9.23.3 SR5c", y2014: "§2014:14.8.1 via §2014:14.9.22.2 SR5c")})");
+                Err(ContentRefusal(argText, cerr));
                 return null;
             }
             // §2023:14.8.2.3.3 rule 2a is "the same as for a COMPUTE statement", and a COMPUTE takes any numeric sender

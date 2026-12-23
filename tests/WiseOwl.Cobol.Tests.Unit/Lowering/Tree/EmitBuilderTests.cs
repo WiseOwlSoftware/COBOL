@@ -32,6 +32,19 @@ public sealed class EmitBuilderTests
         Assert.Throws<ArgumentException>(() => b.Family(EmitFamily.None));
     }
 
+    /// <summary>A builder that outlives a unit makes nodes and allocates no identity: an environment of its numbering has, in some compilation, the id of one of the body its node
+    /// stands in, and that compilation is refused by the CIL back ends (kb/Work PB8001).</summary>
+    [Fact]
+    public void ABuilderWithoutIdentities_BuildsNodes_AndRefusesEveryIdentity()
+    {
+        var b = EmitBuilder.WithoutIdentities();
+        using (b.Family(EmitFamily.Conditions)) Assert.Equal(EmitFamily.Conditions, b.Constant(Int, 1).Origin);
+        Assert.Throws<InvalidOperationException>(() => b.NewLocal("v", Int));
+        Assert.Throws<InvalidOperationException>(() => b.NewLabel("l"));
+        Assert.Throws<InvalidOperationException>(() => b.NewEnvironment());
+        Assert.Throws<InvalidOperationException>(() => b.NewLocalFunction("f", Int));
+    }
+
     [Fact]
     public void ScopesClosedOutOfOrder_AreRefused()
     {

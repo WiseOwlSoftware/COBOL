@@ -246,6 +246,13 @@ internal sealed partial class CallEmitter
         if (rcv.Receiverless && rendered is { Real: true, Approximate: true })
             return SdidiArg(a.Mode, b.Call(RuntimeRefs.CobolDec.FromApproximation, null, rendered.Node));
         NumX x = num.Landed(rendered, rcv);
+        // An engine's approximation that reaches the transfer still a binary64 (a sum over a function's value, a held one) lands at a fixed-point formal's scale as the
+        // COMPUTE lands it, by its shortest round-trip decimal; a float item's content crosses as itself.
+        if (x is { Real: true, Approximate: true } && rcv.RoundsAtItsScale)
+        {
+            using var landing = NumNodes.Shared.B.Family(EmitFamily.NumericExpressions);
+            x = new NumX(NumNodes.Shared.FromDouble(x.Node, rcv.Scale, rcv.Rounding, num.CheckedFlagNode), rcv.Scale);
+        }
         if (x.Real)
         {
             approximateReal = x.Approximate;

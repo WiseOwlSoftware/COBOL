@@ -1,0 +1,33 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+
+using WiseOwl.Cobol.Compiler.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
+
+/// <summary>⛔ A NUMERIC VALUE COMPUTED ONCE AND HELD WHOLE, for a statement that reads it later than the point it is evaluated at: an EVALUATE
+/// selection subject "assigned a numeric value according to the rules for evaluating an arithmetic expression" at the beginning of the statement
+/// (ISO §2023:14.9.13.4 GR3c), an argument a later argument's activation would overtake (§2023:8.4.3.2.4 GR2), a function-identifier read after
+/// one. <see cref="BoundHoldValue"/> evaluates <paramref name="Source"/> into a local of the statement; this node, in the operand's stead, reads it.
+/// <para>⛔ THE LOCAL HAS THE TYPE OF THE CARRIER THE VALUE WAS COMPUTED ON, NOT A PICTURE. The value of an expression or of a numeric function has no
+/// data description: how many digits it has, and where its point falls, is known when it is computed (a quotient, a power, NUMVAL's parse, a
+/// binary64, an SDIDI, an exact product of any size). A data item described at compile time is narrower than some value it would be given, so there is
+/// none.</para>
+/// <para>A question about the operand as written (its §2023:15.2 type, whether it is an integer for every valuation, the arithmetic that evaluated it)
+/// is <see cref="Source"/>'s; only the value is the local's.</para></summary>
+/// <param name="Source">The expression or function call evaluated.</param>
+/// <param name="Ordinal">The unit's serial of this held value, which its step and every read of it name.</param>
+/// <param name="AsText">True when the statement shows the value or measures it (DISPLAY, FUNCTION LENGTH): a quotient in it then has the digits the
+/// same expression has where it is shown without being held.</param>
+public sealed record BoundHeldValue(BoundExpr Source, int Ordinal, bool AsText) : BoundExpr
+{
+    /// <summary>⛔ THE WORKING SCALE A NATIVE QUOTIENT IN <see cref="Source"/> IS EVALUATED FOR. A quotient that does not terminate is cut at guard digits
+    /// past its receiver's scale (docs/CONFORMANCE.md DOC-A.1-123), and a held value is computed before the scale of what reads it is known: it takes the largest
+    /// scale a fixed-point receiver or comparand has, so no reader finds fewer digits than it would have asked for itself. A condition evaluates the
+    /// quotients beside it for the same scale (<c>ConditionRenderer.HeldScaleOf</c>), so <c>EVALUATE A / B WHEN A / B</c> compares one value with itself.</summary>
+    public int WorkingScale => AsText ? 0 : PicInfo.ScaledCarrierDigits;
+}
+
+/// <summary>The step that evaluates a held value (<see cref="BoundHeldValue"/>) into a local of the statement. The binder registers it as a pre-op of the
+/// statement at the place the operand's evaluation owns (<c>SendingValueTemp.Hold</c>).</summary>
+public sealed record BoundHoldValue(BoundHeldValue Held) : BoundStatement;

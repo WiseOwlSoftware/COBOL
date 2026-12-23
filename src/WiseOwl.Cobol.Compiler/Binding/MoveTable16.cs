@@ -199,6 +199,7 @@ public static class MoveTable16
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } =>
             new Table16Operand(ic.ResultCategory, ic.ResultIsAlphabetic,
                 IsNonInteger: ic.ResultCategory is PicCategory.Numeric && !IntrinsicResultType.IsIntegerOperand(source)),
+        BoundComputedOperand { Expr: BoundHeldValue held } computed => SenderPosition(computed with { Expr = held.Source }),
         BoundComputedOperand => new Table16Operand(PicCategory.Numeric),
         _ => new Table16Operand(PicCategory.Group),   // figuratives (ShapeRefusal's own arms) / errors — category-exempt
     };
