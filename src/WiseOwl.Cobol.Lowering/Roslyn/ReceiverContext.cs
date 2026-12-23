@@ -74,10 +74,16 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// an ADD or SUBTRACT statement's sum onto binary64 as a FLOAT-SHORT, FLOAT-LONG or FLOAT-EXTENDED one does
 /// (<c>NumericRenderer.SumCore</c>). An arithmetic expression does not ask it (D16).
 /// </param>
+/// <param name="UnsignedWide">
+/// True when the resultant identifier is an unsigned 16-byte binary item (<c>PicInfo.IsUnsignedWideBinary</c>), whose values reach 2^128 - 1
+/// (DOC-A.1-208): the final transfer of an exact value, a product or a quotient lands in it as a magnitude (<c>CobolExact.ToUnscaledMagnitude</c>),
+/// because an <c>Int128</c> holds none of the values from 2^127 up.
+/// </param>
 internal readonly record struct ReceiverContext(
     int Scale, bool Real, CobolRounding Rounding, SizeChecks Checks, int IntegerDigits = 0,
     bool Receiverless = false, bool FloatEdited = false, bool Single = false, int FloatSignificandDigits = 0,
-    bool KeepsSignificance = false, bool Rounded = false, bool? UnderflowIsSizeError = null, bool StandardFloat = false)
+    bool KeepsSignificance = false, bool Rounded = false, bool? UnderflowIsSizeError = null, bool StandardFloat = false,
+    bool UnsignedWide = false)
 {
     /// <summary>⛔ THE ONE PREDICATE "THIS RESULTANT IS FLOATING-POINT": a binary64 or binary32 item (every FLOAT usage, COMP-1, COMP-2:
     /// <see cref="Real"/>) or a floating-point numeric-edited item (<see cref="FloatEdited"/>). <see cref="RoundsAtItsScale"/> is its
@@ -107,7 +113,8 @@ internal readonly record struct ReceiverContext(
             pic is null ? 0 : Math.Max(0, pic.DigitPositions - scale), FloatEdited: pic is { IsFloatEdited: true },
             Single: pic is { IsFloat: true, IsSingle: true },
             FloatSignificandDigits: pic?.FloatSignificandDigits() ?? 0, Rounded: rounded,
-            UnderflowIsSizeError: underflowIsSizeError, StandardFloat: IsStandardFloat(pic));
+            UnderflowIsSizeError: underflowIsSizeError, StandardFloat: IsStandardFloat(pic),
+            UnsignedWide: pic is { IsUnsignedWideBinary: true });
     }
 
     /// <summary>⛔ THE ONE RULE FOR "THE CONTEXT OF A SET OF RESULTANTS": the context a statement with

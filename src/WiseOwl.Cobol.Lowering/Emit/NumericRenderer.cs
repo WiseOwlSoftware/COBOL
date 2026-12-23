@@ -214,7 +214,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     {
         using var scope = Numeric();
         return !x.Wide && !x.Exact ? SidiAtTransfer(x, rcv, outermost)
-            : outermost && rcv.RoundsAtItsScale ? TransferWide(x, rcv.Scale, rcv.Rounding, LandingTaken(rcv))
+            : outermost && rcv.RoundsAtItsScale ? TransferWide(x, rcv.Scale, rcv.Rounding, LandingTaken(rcv), rcv.UnsignedWide)
             : outermost && rcv.LandsAsBinary64
                 ? rcv.UnderflowIsSizeError is { } underflow
                     ? new NumX(K.ExactToBinary64(ExactOperandNode(x), rcv.Rounding, rcv.Single, LandingTaken(rcv), underflow), 0, Real: true)
@@ -262,11 +262,13 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// receiver's <paramref name="toScale"/> and rounded ONCE with <paramref name="mode"/> (<c>CobolWide.ToUnscaled</c>), with the
     /// statement's disposition past the carrier (<paramref name="checkedTransfer"/>: the size error; unchecked, the low-order digits a
     /// store can use, as a MOVE keeps them). The final transfer of <see cref="Settle"/> and a MOVE's store of a function
-    /// whose value is wide (<c>MoveEmitter</c>) are the same transfer; every other value passes through.</summary>
-    internal static NumX TransferWide(NumX x, int toScale, CobolRounding mode, bool checkedTransfer)
+    /// whose value is wide (<c>MoveEmitter</c>) are the same transfer; every other value passes through. An unsigned 16-byte binary receiver
+    /// (<paramref name="unsignedWide"/>, <see cref="ReceiverContext.UnsignedWide"/>) takes the value's magnitude on the unsigned carrier.</summary>
+    internal static NumX TransferWide(NumX x, int toScale, CobolRounding mode, bool checkedTransfer, bool unsignedWide)
     {
         using var scope = Numeric();
-        return x.Wide ? new NumX(K.WideToUnscaled(x.Node, x.Scale, toScale, mode, checkedTransfer), toScale)
+        return unsignedWide && (x.Wide || x.Exact) ? new NumX(K.ExactToUnscaledMagnitude(ExactOperandNode(x), toScale, mode, checkedTransfer), toScale, U: true)
+            : x.Wide ? new NumX(K.WideToUnscaled(x.Node, x.Scale, toScale, mode, checkedTransfer), toScale)
             : x.Exact ? new NumX(K.ExactToUnscaled(x.Node, toScale, mode, checkedTransfer), toScale)
             : x;
     }
@@ -1338,7 +1340,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             // The final transfer to ONE fixed-point resultant: exact, rounded once at ITS scale with ITS mode. A
             // receiver-less or floating-point context has no such transfer (the bound alone cannot tell the value's
             // magnitude), and a nested product is not it either.
-            if (_outermost && _rcv.RoundsAtItsScale && !a.Wide && !b.Wide)
+            // An unsigned 16-byte resultant takes the exact product below: its own landing is Settle's (ReceiverContext.UnsignedWide).
+            if (_outermost && _rcv.RoundsAtItsScale && !_rcv.UnsignedWide && !a.Wide && !b.Wide)
                 return new NumX(K.DecMulAtScale(a.Node, a.Scale, b.Node, b.Scale, _rcv.Scale, _rcv.Rounding, CheckedLanding), _rcv.Scale);
             // ⛔ A NESTED PRODUCT KEEPS EVERY DIGIT: the exact wide form, whenever the operands' digit
             // bounds prove the exact product fits it. Rounding it to 34 digits here — as the SDIDI below does — left
@@ -1420,6 +1423,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // The scaled Int128 lane or the exact wide form; an SDIDI-carried operand reaches Divide only as a nested
         // quotient (CombineCore), and a float never does.
         bool exact = !a.Dec && !b.Dec;
+        if (exact && _outermost && _rcv.RoundsAtItsScale && _rcv.UnsignedWide) return ExactFinalQuotient(a, b, CobolRounding.Truncation);
         if (exact && !a.Wide && !b.Wide && _outermost && _rcv.RoundsAtItsScale)
             return new NumX(DivideAt(a, b, _rcv.Scale, _rcv.Rounding), _rcv.Scale);
         if (NestedQuotient)
@@ -1489,7 +1493,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // GnuCOBOL's cob_decimal_div then cob_decimal_get_field). A statement that carries an SDIDI intermediate under
         // INTERMEDIATE ROUNDING IS PROHIBITED screens the 34-digit quotient (below), so it keeps that lane.
         if (_outermost && _rcv.RoundsAtItsScale && intermediate != CobolRounding.Prohibited)
-            return new NumX(K.ExactQuotientAtScale(ExactOperandNode(a), ExactOperandNode(b), _rcv.Scale, _rcv.Rounding, CheckedLanding), _rcv.Scale);
+            return _rcv.UnsignedWide
+                ? new NumX(K.ExactQuotientMagnitudeAtScale(ExactOperandNode(a), ExactOperandNode(b), _rcv.Scale, _rcv.Rounding, CheckedLanding), _rcv.Scale, U: true)
+                : new NumX(K.ExactQuotientAtScale(ExactOperandNode(a), ExactOperandNode(b), _rcv.Scale, _rcv.Rounding, CheckedLanding), _rcv.Scale);
         return new(K.ExactDivToOdd(ExactOperandNode(a), ExactOperandNode(b), K.Mode(intermediate), FinalTransferSignificandDigits), 0, Dec: true);
     }
 

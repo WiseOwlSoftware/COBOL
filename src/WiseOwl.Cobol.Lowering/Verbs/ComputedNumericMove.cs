@@ -44,7 +44,7 @@ internal static class ComputedNumericMove
         using var family = b.Family(EmitFamily.Move);
         int scale = target.Item.OperandPic!.ReceiverScale();
         var value = NumericRenderer.TransferWide(num.AsNum(sender, ElementaryMoveConverter.SenderContext(target.Item), SendingRef.MoveToNumeric, keepWide: true),
-            scale, CobolRounding.Truncation, checkedTransfer: false);
+            scale, CobolRounding.Truncation, checkedTransfer: false, target.Item.OperandPic!.IsUnsignedWideBinary);
         var form = tree.Places.CarrierForm(target, NumValue.Narrowed(b, NumericRenderer.StoreNode(value, scale, profile), carrier));
         statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, form, form.Type,
             v => tree.Places.TryWrite(target, v, out var store) ? store : null);
