@@ -148,9 +148,7 @@ internal sealed class CompilerTemps(DataBinder data)
         };
         DescriptionCopier.Copy(model, t, DescriptionReceiver.Temporary);
         t.Uid = data.TakeUid();
-        if (model.IsGroup)
-            foreach (var child in model.Children)
-                AddClone(t, CloneNode(child, t));
+        if (model.IsGroup) CloneSubordinates(model, t);
         data.State.Forest.AddTemporaryRoot(t);
         Clones.Add((t, model));
         return t;
@@ -224,9 +222,17 @@ internal sealed class CompilerTemps(DataBinder data)
         DescriptionCopier.Copy(src, clone, DescriptionReceiver.Temporary);
         clone.Uid = data.TakeUid();
         clone.Parent = newParent;
-        foreach (var child in src.Children)
-            AddClone(clone, CloneNode(child, clone));
+        CloneSubordinates(src, clone);
         return clone;
+    }
+
+    /// <summary>The subordinates of <paramref name="src"/>, cloned under <paramref name="clone"/>, but for one that redefines another: it
+    /// describes storage the other already has (ISO §2023:13.18.44.4 GR1) and is no larger (§2023:13.18.44.3 SR8), and no reference reaches a
+    /// subordinate of a temporary, so without it the temporary has the size and the content of the item it stands for.</summary>
+    private void CloneSubordinates(DataItem src, DataItem clone)
+    {
+        foreach (var child in src.Children)
+            if (child.RedefinesTargetName is null) AddClone(clone, CloneNode(child, clone));
     }
 
     /// <summary>Adds <paramref name="clone"/> to its place in a compiler temporary, and gives a dynamic-capacity table its CAPACITY

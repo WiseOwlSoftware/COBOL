@@ -144,7 +144,7 @@ internal static class DescriptionRuleSet
     {
         DataClauseKind.Occurs => ClauseCarry.Composed,
 
-        // A subordinate of a temporary loses its REDEFINES clause (kb/Work PB8430).
+        // A subordinate that redefines another is left out whole, and its clause with it (CompilerTemps.CloneSubordinates).
         DataClauseKind.Redefines => ClauseCarry.Excluded,
 
         // The statement stores a temporary before anything reads it, so no initial value of one is seen, and the FROM subscripts of a table
