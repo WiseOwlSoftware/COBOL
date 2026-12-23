@@ -1653,11 +1653,13 @@ code:
     PERFORM a line closes, so a pass that does not know a POP yet reads the END-PERFORM line in the format the handler left in
     force: a free-form `END-PERFORM` is a sequence area then, and the text from that line on is other text, which may or may not
     parse, and whose tree says nothing of the program. What stands BEFORE the first line so misread was read rightly, and its scope
-    terminators bracket its statements. So `EndPerformLocator` reads the pass's tokens forward once, keeping the statements open, and
-    knows at each line which PERFORM an END-PERFORM there closes. When that is an exception-checking PERFORM that saved another
-    format, the phrase is the END-PERFORM the pass read, or a line that fixed form gives no word at that place: one that in free
-    form has an END-PERFORM beginning in the sequence number or indicator area. A phrase further right is the same word in both
-    forms, so no word in a literal, a comment, a false path or a nested PERFORM is taken for it. The search parses nothing and is linear in
+    terminators bracket its statements. So `EndPerformLocator` reads the pass's tokens forward once, keeping the statements open
+    (`OpenStatements`), and knows at each line which PERFORM an END-PERFORM there closes. While an exception-checking PERFORM is open
+    that saved another format than the one in force, each physical line whose text the two formats read differently is read by the
+    areas of the format saved, and nothing else of it counts; the phrase is the first line that closes the PERFORM so, or the
+    END-PERFORM the pass read. A line may be whole in both formats: a comment, text past margin R, a literal or a word of a COPY
+    statement in the one in force, and the phrase in the other. It is read as the first, and only a source that has no legal text
+    so is read a second time with such a line as the phrase (`ImplicitOpFixedPoint.Run`). The search parses nothing and is linear in
     the text; a program none of whose handlers changes the format is read once. The tokens also place the ops of a pass that did not
     parse, so no recovered tree is asked. Each pass finds one phrase, and the next reads the text after it: re-runs are made
     while they place ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
