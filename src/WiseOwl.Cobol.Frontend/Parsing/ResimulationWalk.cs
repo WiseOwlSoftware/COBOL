@@ -138,7 +138,9 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// predicate evaluated (<see cref="AdmittedAt"/>), and asks whether a configuration takes the word as a keyword.
     /// <para>The walk obeys the same rule at every context-sensitive word before it (<paramref name="isContextWord"/>): where the
     /// keyword is permitted, the paths that take the word as a name are dropped. After <c>COLUMN CENTER</c> only the paths past the
-    /// alignment word are left, so a second CENTER stands where no format permits the keyword.</para></summary>
+    /// alignment word are left, so a second CENTER stands where no format permits the keyword.</para>
+    /// <para>False too where no reading takes the token after the word (<c>COL NUMBERS IS 3</c>): the parse fails there, and that syntax
+    /// error is the one report of the fault.</para></summary>
     public static bool TakesAsKeyword(Parser recognizer, ParserRuleContext construct, IToken word, Func<IToken, bool> isContextWord)
     {
         var stream = (ITokenStream)recognizer.InputStream;
@@ -155,7 +157,10 @@ internal sealed class ResimulationWalk : ParserATNSimulator
             (walk._entered, walk._configs) = (moved, walk.Close(moved));
             at = next;
         }
-        return walk.MoveAsKeyword(word.Type).Count > 0;
+        if (walk.MoveAsKeyword(word.Type).Count == 0) return false;
+        if (TokenSpan.NextDefault(stream, word.TokenIndex) is not { Type: not TokenConstants.EOF } after) return true;
+        walk.startIndex = after.TokenIndex;
+        return walk.Consume(word.Type) && walk.Takes(after.Type);
     }
 
     /// <summary>The walk's configurations moved over a token of type <paramref name="ttype"/> where a format spells it as a keyword:

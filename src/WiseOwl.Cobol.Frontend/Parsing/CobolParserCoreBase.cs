@@ -221,6 +221,12 @@ public closed class CobolParserCoreBase : Parser
     /// position is listed: the grammar and the edition's table hold both.</summary>
     public override void ExitRule()
     {
+        try { HoldNameToItsFormat(); }
+        finally { base.ExitRule(); }   // a refusal of the speculative pass is thrown, and each rule it leaves still ends
+    }
+
+    private void HoldNameToItsFormat()
+    {
         if (Context is CobolParserCore.CobolWordContext { exception: null, Start: { } word } && ContextWordOf(word) is { } entry
             && !ErrorHandler.InErrorRecoveryMode(this) && ContextWordConstruct(word) is { } construct
             && ResimulationWalk.TakesAsKeyword(this, construct, word, t => ContextWordOf(t) is not null))
@@ -229,7 +235,6 @@ public closed class CobolParserCoreBase : Parser
             if (ErrorHandler is BailErrorStrategy) throw new ParseCanceledException();
             NotifyParseError(word, new ParseError(Diagnostics.DiagnosticDescriptors.COBOL9600.Code, ContextWordIsKeywordMessage(word, entry)), null);
         }
-        base.ExitRule();
     }
 
     /// <summary>The §2023:8.10 row of the word <paramref name="token"/> spells, where the edition lists it: a synonym a
@@ -604,17 +609,25 @@ public closed class CobolParserCoreBase : Parser
     /// <c>--permissive</c> never changes the meaning of conforming source (`05 BIT PIC 1(8).` under --permissive at
     /// 2023 must not become an 8-byte item named BIT).</para>
     /// <para>The clause reading is asked of the grammar itself (<see cref="ReadingParses"/>), never of a list,
-    /// so every gated word that begins a clause — every USAGE keyword (BINARY-LONG, FLOAT-LONG, PROGRAM-POINTER …),
-    /// ALIGNED, BASED, GROUP-USAGE — is covered by construction. It runs only for a gated word §2023:8.9 reserves here
-    /// at the head of an entry, which conforming source writes only as an unnamed clause.</para></summary>
+    /// so a context-sensitive word that begins a clause of the entry (<c>05 BELL LINE 1 …</c>, a screen item with no name) is the
+    /// clause by §2023:8.10, and every gated word that begins a clause — every USAGE keyword (BINARY-LONG, FLOAT-LONG, PROGRAM-POINTER …),
+    /// ALIGNED, BASED, GROUP-USAGE — is covered by construction. It runs only for a context-sensitive word or a gated word
+    /// §2023:8.9 reserves here at the head of an entry; the latter conforming source writes only as an unnamed clause.</para></summary>
     protected bool entryNameHere(int bodyRule)
     {
-        if (TokenStream.LT(1) is not { } word || ReservedGatedWord(word) is null) return true;
+        if (TokenStream.LT(1) is not { } word || ReservedGatedWord(word) is null && !ContextWordBegins(bodyRule, word)) return true;
         if (_entryClauseProbe is { } p && p.Index == word.TokenIndex && p.Rule == bodyRule) return !p.Parses;
         bool parses = ReadingParses(bodyRule);
         _entryClauseProbe = (word.TokenIndex, bodyRule, parses);
         return !parses;
     }
+
+    /// <summary>Is <paramref name="word"/> a context-sensitive word of the edition that <paramref name="rule"/> can begin with as a keyword? The
+    /// error productions take any word as a name, so the entry's rest parsing is no answer by itself: <c>01 BELL PIC X.</c> in the
+    /// WORKING-STORAGE SECTION is an item named BELL.</summary>
+    private bool ContextWordBegins(int rule, IToken word) =>
+        word.Type != CobolLexer.IDENTIFIER && ContextWordOf(word) is not null
+        && KeywordFollows(Interpreter.atn, Interpreter.atn.ruleToStartState[rule], null, word.Type);
 
     private (int Index, int Rule, bool Parses)? _entryClauseProbe;
 
