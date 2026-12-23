@@ -67,7 +67,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         {
             // SR19 first sentence's "shall reference a data-pointer" — identifier-6 as a plain pointer item.
             if (PtrResolvePointer(sref, "identifier-6, the sending operand of SET Format 7 "
-                                        + $"({Set7Citations(withFormat: false)})", receiving: false) is not { } src)
+                                        + $"({Set7Citations(withFormat: false)})", PointerOperandRole.Sending) is not { } src)
                 return BoundRejected.Reported(ctx.Edition);
             source = src;
             senderRef = sref;
@@ -140,7 +140,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // for every Format-7 sender that is a plain pointer or NULL, and those reach this screen,
             // because the receiving LIST may mix the two spellings).
             if (PtrResolvePointer(dref, "identifier-5, a receiving operand of SET Format 7 "
-                                      + $"({Set7Citations(withFormat: false)})", receiving: true) is not { } tp) return BoundRejected.Reported(ctx.Edition);
+                                      + $"({Set7Citations(withFormat: false)})", PointerOperandRole.ReceivingAtStore) is not { } tp) return BoundRejected.Reported(ctx.Edition);
             // §2023:14.9.39.3 SR19's first sentence over identifier-5 ("If identifier-5 references a restricted
             // data-pointer, identifier-6 shall be the predefined address NULL or shall reference a data-pointer
             // restricted to the same type") and SR20's converse, which the ADDRESS OF sender supplies through
@@ -150,6 +150,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Reported(ctx.Edition);
             receivers.Add(new BoundPointerReceiver(tp, null));
         }
+        ctx.Data.Procedure.ClaimInterleavedReceiver(receivers.Select(r => r.Pointer));   // GR12: each identified immediately before its store
         return new BoundSetPointer(receivers, source, toNull, address);
     }
 
@@ -301,7 +302,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                 _ = host.Expr.ResolveReceiving(returningId);
                 return BoundRejected.Reported(ctx.Edition);
             }
-            if (PtrResolvePointer(returningRef, "ALLOCATE RETURNING (ISO §2023:14.9.3.3 SR3 — category data-pointer)", receiving: true) is not { } rp)
+            if (PtrResolvePointer(returningRef, "ALLOCATE RETURNING (ISO §2023:14.9.3.3 SR3 — category data-pointer)", PointerOperandRole.Receiving) is not { } rp)
                 return BoundRejected.Reported(ctx.Edition);
             returning = rp;
         }
@@ -396,7 +397,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         foreach (var dref in fr.dataReference())
         {
             if (host.ImplicitStatement(() => PtrResolvePointer(dref, "a FREE operand (ISO §2023:14.9.15.3 SR1 — data-pointers only)",
-                    receiving: true) is { } p ? new BoundFree([p]) : null) is not { } free)
+                    PointerOperandRole.Receiving) is { } p ? new BoundFree([p]) : null) is not { } free)
                 return BoundRejected.Reported(ctx.Edition);
             members.Add(free);
         }
@@ -428,7 +429,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         foreach (var dref in drefs)
         {
             if (SetIndexNameOperand(dref)) return BoundRejected.Reported(ctx.Edition);
-            if (PtrResolvePointer(dref, "a SET UP/DOWN BY receiver mixed with data-pointers (ISO §2023:14.9.39.3 SR23)", receiving: true) is not { } p)
+            if (PtrResolvePointer(dref, "a SET UP/DOWN BY receiver mixed with data-pointers (ISO §2023:14.9.39.3 SR23)", PointerOperandRole.ReceivingAtStore) is not { } p)
                 return BoundRejected.Reported(ctx.Edition);
             // §2023:14.9.39.3 SR24 — "Identifier-9 shall not be a data-pointer restricted to a type described with the
             // STRONG phrase". Pointer arithmetic leaves the type's storage, which is exactly what
@@ -443,6 +444,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             }
             targets.Add(p);
         }
+        ctx.Data.Procedure.ClaimInterleavedReceiver(targets);   // GR20: each is identified "immediately before the value of that data item is changed"
         var amount = host.Expr.BindExpr(ud.arithmeticExpression());   // arithmetic-expression-3: no index (§2023:8.8.1.1)
         return new BoundSetPointerUpDown(targets, amount, ud.DOWN() is not null);
     }
@@ -474,15 +476,23 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             y2002: $"ISO §2002:14.8.35.1{f}; §2002:14.8.35.2 SR17", y2014: $"ISO §2014:14.9.35.1{f}; §2014:14.9.35.2 SR17");
     }
 
+    /// <summary>What a statement does with a data-pointer operand: reads it, stores into it, or stores into it having identified it immediately before
+    /// that store (SET's identifier-5 and identifier-9, §2023:14.9.39.4 GR12 and GR20).</summary>
+    private enum PointerOperandRole { Sending, Receiving, ReceivingAtStore }
+
     /// <summary>Resolve a reference that must be a USAGE POINTER item (the 0869 pointer band). A RECEIVING operand
     /// (SET's identifier-5, ALLOCATE RETURNING, FREE's operand, SET UP/DOWN's receiver) resolves through the one
     /// receiving chokepoint and a sending one through the sending entry — the caller states which.</summary>
     /// <para>Null means REPORTED: a reference that did not resolve carries the resolver's or the
     /// receiving chokepoint's diagnostic, never a second "shall be a USAGE POINTER" one naming the wrong rule.</para>
-    private Place? PtrResolvePointer(Core.DataReferenceContext dref, string what, bool receiving)
+    private Place? PtrResolvePointer(Core.DataReferenceContext dref, string what, PointerOperandRole role)
     {
-        if ((receiving ? host.Expr.ResolveReceiving(dref) : host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition))
-            is not { } p) return null;
+        if (role switch
+            {
+                PointerOperandRole.Sending => host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition),
+                PointerOperandRole.Receiving => host.Expr.ResolveReceiving(dref),
+                _ => host.Expr.ResolveReceivingAtStore(dref),
+            } is not { } p) return null;
         if (p.Item.Pic?.Category is PicCategory.Pointer) return p;
         ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
             $"'{WrittenSource.Of(dref)}': {what} shall be a USAGE POINTER data item");
