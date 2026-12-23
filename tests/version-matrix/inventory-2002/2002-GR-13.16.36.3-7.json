@@ -2,6 +2,7 @@
  "rule-id": "2002-GR-13.16.36.3-7",
  "rule-digest": "e4c90edcd917",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#WindowScopeOf; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#Subscript",
- "test-ref": "conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5605-fd-second-record-odo-bound-2002; conformance:cases/13.18.38-OCCURS/pb7998_search_odo_bound"
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#WindowScopeOf; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#Displacement",
+ "test-ref": "conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5605-fd-second-record-odo-bound-2002; conformance:cases/13.18.38-OCCURS/pb7998_search_odo_bound",
+ "notes": "retired-witness: src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#Subscript (the method is renamed Displacement, which the row names now)"
 }
