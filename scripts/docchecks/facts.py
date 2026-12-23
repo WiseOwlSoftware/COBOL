@@ -130,10 +130,10 @@ def reserved_word_findings(conformance: Conformance, extension_reserved: set[str
             f"data only {sorted(extension_reserved - documented)})"]
 
 
-# ── the declined raise sites (EcRaiseSiteRegistryDriftTests) ───────────────────────────────────────────────────────
+# ── the undetected conditions (UndetectedExceptionConditionTests) ───────────────────────────────────────────────────
 
 def raise_site_findings(conformance: Conformance, sites: list[dict]) -> list[str]:
-    """Each exception-name no statement declares and no code raises is quoted by the CONFORMANCE.md row or section that
+    """Each exception-name no statement can enable is quoted by the CONFORMANCE.md row or section that
     says why: `DOC-A.1-n` is that Annex A.1 row (it must quote the name); `§4` is "Documented non-support facilities" (it
     must quote the name or its level-2 family); `§3:D-x` is the §3 determination bullet that begins `- **D-x`."""
     section4 = conformance.body_of(conformance_source.FACILITIES_SECTION)

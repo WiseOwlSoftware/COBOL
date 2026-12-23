@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-9.3.9-p3",
+ "rule-digest": "3575310e4507",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateOverrideSignatures; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateMultipleInheritance",
+ "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/w61b-pb1166-override-picture-clause; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb972-raising-override-widens; conformance:cases/11.7-METHOD-ID/SR-11_7_3-9; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb4442-override-returning-pointer-two-prototypes; conformance:cases/11.7-METHOD-ID/pb7483_inherited_prototypes_override_2023",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.9. An override with a differing parameter PICTURE is refused COBOL0829; a widened RAISING is refused; a conforming override runs. A differing returning item is refused COBOL0829 (pb4442); two superclasses are pb7483.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

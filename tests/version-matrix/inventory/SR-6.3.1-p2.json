@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.3.1-p2",
+ "rule-digest": "9717e77707a1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.SequenceArea; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.ConvertLine",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1; conformance:cases/A.1-Implementor-defined-language-element-list/l1_margin_r_program_text_area",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.1 p2. Positions count from the first character: the sequence numbers and the column-7 indicator of SR-6_3_4-1 and l1_margin_r are read where they stand.",
+ "restricts": "no",
+ "identified-as": "other"
+}

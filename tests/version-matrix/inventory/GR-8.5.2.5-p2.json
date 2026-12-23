@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.5-p2",
+ "rule-digest": "8a03fca84892",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "test-ref": "conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_5-1; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_5-2; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_5-3; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_5-4",
+ "editions": "2002,2014,2023",
+ "notes": "The sentence only names the items of the category (boolean data item); it obliges nothing by itself. Its effect is carried by GR-8.5.2.5-1..4 (§2023:8.5.2.5 GR1 \"An elementary data item described as boolean\")."
+}

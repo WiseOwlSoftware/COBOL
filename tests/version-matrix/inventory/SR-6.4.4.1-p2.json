@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.4.4.1-p2",
+ "rule-digest": "754f08198aa5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#CommentAt; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ReportComment",
+ "test-ref": "conformance:cases/6.5-Logical-conversion/pb1496_lone_cr_is_a_character; conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets",
+ "editions": "2002,2014,2023",
+ "notes": "Any character in comment-text except line terminators (rule 3b; LINE FEED only, DOC-A.1-156): pb1496 keeps a lone CR inside a comment; pb793 has non-ASCII in free-form comment lines. Probe: FF, VT, NUL, DEL, NEL, U+2028/9, astral characters and quotes in free and fixed comments compile and run.",
+ "restricts": "no",
+ "identified-as": "other"
+}

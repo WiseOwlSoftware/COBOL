@@ -55,11 +55,14 @@ public static class IntrinsicArguments
     }
 
     /// <summary>THE one place a variadic intrinsic body asserts that its argument list is NOT EMPTY (§2023:15.3 AR14), the invariant
-    /// every statistical body silently depends on when it indexes <c>xs[0]</c> or divides by <c>xs.Length</c>.
-    /// <para>⛔ IT IS AN ASSERTION, NOT A ROUTINE PATH. The written lane is held by the arity gate (<c>IntrinsicBinder</c>, COBOL1504 at
-    /// <c>MinArgs</c>); the table(ALL) lane is held by <see cref="AllArgs{T}"/>. The arity gate ALONE does not hold it:
+    /// every statistical body silently depends on when it indexes <c>xs[0]</c> or divides by <c>xs.Length</c>. A function whose
+    /// repeated argument stands after a required one (CONCAT, PRESENT-VALUE, SUBSTITUTE) asks it of the arguments after
+    /// argument-1, <paramref name="n"/>: a table(ALL) that is the whole list and has one element in its range gives none
+    /// (docs/conformance/3/D-ALL-SUBSCRIPT-ARGUMENTS.md).
+    /// <para>⛔ The written lane is held by the arity gate (<c>IntrinsicBinder</c>, COBOL1504 at
+    /// <c>MinArgs</c>); the table(ALL) lane's first argument is held by <see cref="AllArgs{T}"/>. The arity gate ALONE does not hold it:
     /// <c>TableAllPlace.StaticCount</c> is null for an OCCURS DEPENDING or DYNAMIC ALL level, so <c>FUNCTION VARIANCE(TBL(ALL))</c>
-    /// passes arity with <c>given == 1</c> whatever the run-time count is. Every body therefore asserts it at its own entry, delegating
+    /// passes it whatever the run-time count is. Every body therefore asserts it at its own entry, delegating
     /// bodies included, so every carrier (<c>double</c>, <c>CobolDec</c>, <c>Int128</c>) answers the empty case the one way, the raise, and none invents a value or
     /// indexes <c>xs[0]</c> past the end.</para></summary>
     internal static void RequireArguments(int n, string function)
@@ -74,6 +77,27 @@ public static class IntrinsicArguments
     private static Exception EmptyArgumentList(string subject) =>
         ExceptionState.ArgumentFunctionViolation(subject + " — the evaluation of an ALL subscript shall result in at least one argument ("
             + ExceptionState.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3") + ")");
+
+    /// <summary>⛔ THE ONE RUN-TIME TEST OF AN ARGUMENT'S LENGTH, for every function whose argument rule states one: exactly one character
+    /// position (ORD, DISPLAY-OF, NATIONAL-OF, TRIM), at least one (UPPER-CASE, LOWER-CASE, REVERSE, CONVERT), eight (LOCALE-DATE) or six
+    /// (LOCALE-TIME). The compile-time width predicates (<c>ArgPredicateKind.MinWidth</c>, <c>ArgPredicateKind.ExactWidth</c>) decide the
+    /// operands whose width is static and leave the rest to the run: a reference modification of a computed length, an ANY LENGTH or
+    /// DYNAMIC LENGTH item, an OCCURS DEPENDING group, a function's result. A length the rule does not admit is an incorrect value for
+    /// that argument (§2002:15.2 p3, §2014:15.3 p5, §2023:15.3 AR14).
+    /// <para>Null when <paramref name="value"/> has from <paramref name="minimum"/> to <paramref name="maximum"/> positions (a null
+    /// maximum is no upper limit); otherwise the breach in words, the rule cited in the activation's edition
+    /// (<paramref name="rule1985"/> null for a function COBOL-85 does not have). The caller hands it to the raise of its own substituted
+    /// result (<see cref="ExceptionState.ArgumentError(string)"/> or a text twin): the result's length differs by function
+    /// (docs/CONFORMANCE.md row DOC-A.1-90).</para></summary>
+    internal static string? LengthViolation(string function, int argument, string value, int minimum, int? maximum, string? rule1985, string rule)
+    {
+        if (value.Length >= minimum && value.Length <= (maximum ?? int.MaxValue)) return null;
+        string actual = value.Length == 0 ? "is of zero length" : $"is {Positions(value.Length)} in length";
+        return $"FUNCTION {function} argument-{argument} {actual}, and shall be {(maximum is null ? "at least " : "")}{Positions(minimum)} in length "
+            + $"({(rule1985 is null ? rule : ExceptionState.EditionRule(rule1985, rule))})";
+
+        static string Positions(int n) => n == 1 ? "1 character position" : $"{n} character positions";
+    }
 
     /// <summary>The intrinsic argument list assembled from written operands and <see cref="AllArgs{T}"/> enumerations,
     /// in source order — the ONE array a <c>params T[]</c> body receives.</summary>

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.6-p6",
+ "rule-digest": "638c81acfb5f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/15.37.3-Argument-rules/find_string_argument1_classes",
+ "editions": "2014,2023",
+ "notes": "The notation of Table 21's Arguments column; the RV-15.6-T21 rows carry its effect; §2023:15.6 \"If more than one argument type may appear in a given position\"."
+}

@@ -239,7 +239,7 @@ An OPEN that names several files has the same effect as a separate OPEN for each
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **33-34** (Annex A.3, processor-dependent): ACCEPTED and executes [§2023:14.9.27.4 GR11](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr11) exactly
+- **DOC-A.3-33** (Annex A.3, processor-dependent): WITH NO REWIND phrase of the OPEN statement
 - **D-85-OPEN-OF-AN-OPEN-FILE** (determination): a second file connector's OPEN of a physical file another connector of the run unit holds open, each edition by its own text (the owner's decision at COBOL-85)
 - **D-MEDIUM-85** (determination): the storage medium of a file at COBOL-85
 - **D-REVERSED-LINE-DELIMITED-85** (determination): COBOL-85 OPEN ... REVERSED of a sequential file whose RECORD DELIMITER IS LINE-SEQUENTIAL ([§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10))
@@ -253,8 +253,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **11** (Annex A.3, processor-dependent): Claimed
-- **41-42** (Annex A.3, processor-dependent): Claimed (2002 and later)
+- **DOC-A.3-11** (Annex A.3, processor-dependent): I-O status '37' for insufficient authority
 - **D-F3S** (determination): the reach of an exception-checking PERFORM's WHEN phrase: dynamic within the activation, bounded by it ([§2023:14.9.28.4 GR1](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr1), GR17, GR20; [§2023:14.6.13.1.4 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-4-gr2); [§2023:9.1.12 GR1](../../../../standard/2023/clause-9/#9-1-12-gr1); the clauses word the…
 - **D-IO-STATUS-04** (determination): I-O status '04' (record-length mismatch, [§2023:14.9.30.4 GR14](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr14) / [§2023:9.1.13.2 GR3](../../../../standard/2023/clause-9/#9-1-13-2-gr3), [§2014:14.9.29.3 GR14](../../../../standard/2014/clause-14-9-29/#14-9-29-3-gr14) / [§2014:9.1.12.1 GR3](../../../../standard/2014/clause-9/#9-1-12-1-gr3))
 - **D-IO-STATUS-07-OPEN-CLOSE** (determination): I-O status '07' restricted to OPEN/CLOSE ([§2023:9.1.13.2 GR6](../../../../standard/2023/clause-9/#9-1-13-2-gr6); E.2 item 16)
@@ -262,6 +261,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-IO-STATUS-37-AUTHORITY** (determination): I-O status '37' insufficient authority on OPEN/DELETE FILE ([§2023:9.1.13.6 GR6b](../../../../standard/2023/clause-9/#9-1-13-6-gr6); E.2 item 18)
 - **D-IO-STATUS-37-WRITE** (determination): I-O status '37' write capability on OPEN ([§2023:14.9.27.4 GR16](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr16); [§2023:9.1.13.6 GR6a](../../../../standard/2023/clause-9/#9-1-13-6-gr6))
 - **D-IO-STATUS-39** (determination): I-O status '39' (fixed-file-attribute conflict, [§2023:9.1.13.6 GR7](../../../../standard/2023/clause-9/#9-1-13-6-gr7); E.3.3 item 35) — TWO DIFFERENT CASES, and only one of them is a gap
+- **D-KEY-LOCALE** (determination): an indexed file whose key sequence is locale based ([§2023:12.4.5.7](../../../../standard/2023/clause-12/#12-4-5-7)) and its locale conditions
 - **D-SORT-IMPLICIT-TRANSFERS** (determination): The SORT/MERGE implicit transfers after an unsuccessful as-if OPEN, READ, WRITE or CLOSE ([§2023:14.9.40.4 GR12](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr12), GR15, GR17; [§2023:14.9.24.4 GR7](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr7), GR12; [§2023:9.1.13.1](../../../../standard/2023/clause-9/#9-1-13-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-USE-OPEN-MODE-BOTH** (determination): the USE procedure of an OPEN that fails on a file open in another mode
 - **ADVANCING-PAGE-OVERFLOW** (documented non-support): WRITE ADVANCING PAGE on a logical page is a page overflow

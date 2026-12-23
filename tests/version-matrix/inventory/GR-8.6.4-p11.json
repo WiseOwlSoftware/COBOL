@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.4-p11",
+ "rule-digest": "b2cdcc95e9bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#AutomaticData",
+ "test-ref": "conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_4-p11",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.6.4 p11: the index of a LOCAL-STORAGE table is per activation and that of a WORKING-STORAGE table is one shared value."
+}

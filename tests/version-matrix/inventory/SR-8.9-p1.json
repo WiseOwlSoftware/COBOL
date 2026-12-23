@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.9-p1",
+ "rule-digest": "11e1cb5ad363",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ReservedWords.cs#AdmitsAsUserWord; src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs#ReservedWords",
+ "test-ref": "unit:ReservedWordsDriftTests.The2023Flag_IsTheReservedWordListOfThe2023Text; unit:ReservedWordMigrationGateDriftTests.AdmitsAsUserWord_GrantsTheMigrationExemption_OnlyWhereAnOlderEditionLeftTheWordFree; unit:CobolWordsReachDriftTests.EveryReservedWordsSynonym_RejectsAsAUserWord_OnBothSidesOfTheLexerPartition",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.9. The table's 2023 flag equals the 410 words of the text, both ways, and each flag decides the refusal of its word. The further reserved words (COMP-n, JSON, XML, ENTRY, END-JSON, END-XML) are documented extensions (docs/conformance/3/D-RW1.md; §2023:4.2.10).",
+ "restricts": "no",
+ "identified-as": "other"
+}

@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.7.6-p1",
+ "rule-digest": "2371c05fa739",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionBinder",
+ "test-ref": "conformance:cases/8.8.4.11-Complex-Combined-conditions/logical_xor; conformance:cases/8.8.4.11-Complex-Combined-conditions/w73a_xor_parenthesized_condition; conformance:cases/8.7-Operators/logical_operators_and_or_not_2023",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.7.6: AND, OR and NOT (logical_operators_and_or_not_2023: AND-TRUE, AND2-FALSE, NOT-TRUE, NOTAND-FALSE), XOR and EXCLUSIVE-OR as equivalents (logical_xor, w73a).",
+ "restricts": "no",
+ "identified-as": "other"
+}

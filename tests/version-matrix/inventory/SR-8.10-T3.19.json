@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.10-T3.19",
+ "rule-digest": "1f91fdfd1b2d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_ec_order_not_supported; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.10. RESUME AT NEXT STATEMENT. Use as a user-defined word elsewhere (§2023:8.3.2.1 SR3): probe only (draft passes at 2023). The other arm, \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words).",
+ "restricts": "no",
+ "identified-as": "other"
+}

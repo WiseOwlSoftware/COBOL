@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.7-p1",
+ "rule-digest": "f486da3bf76c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/FMT-13_18_38_2",
+ "editions": "2014,2023",
+ "notes": "Defines the fixed-capacity table; the effect is in GR-13.18.38.4-4 (§2023:13.18.38.4 GR4 'represents the fixed number of occurrences of the subject'). (§2023:13.18.38.4 GR4 \"represents the fixed number of occurrences of the subject\")"
+}

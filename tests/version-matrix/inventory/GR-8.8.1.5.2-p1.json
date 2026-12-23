@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.1.5.2-p1",
+ "rule-digest": "07ed88304040",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec",
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_even; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_pow_range",
+ "editions": "2014,2023",
+ "notes": "Describes the abstract intermediate item; §2023:8.8.1.5.2 p3 and its numbered rules (rows GR-8.8.1.5.2-1..3) carry the effect. (§2023:8.8.1.5.2 'result values are equivalent to those that would be returned')"
+}

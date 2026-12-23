@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.3.1-p3",
+ "rule-digest": "cd4028d85450",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "Elementary TCL belongs to TRW and to TBL: the group MOVE to TBL fills it, and DISPLAY TRW (1) and DISPLAY TBL show it, also after the store into TCL (1, 3)."
+}

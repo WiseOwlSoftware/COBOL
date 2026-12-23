@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.9-10",
+ "rule-digest": "cd949abd15ee",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#LocaleBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetBind",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb2500_locale_constant_name; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_locale_key_sequence; conformance:cases/14.9.49-USE/pb367b_nonfatal_runtime_dispatch",
+ "editions": "2014,2023",
+ "notes": "Claimed; the LOCALE clause: the LK, LF, LW lines; ALPHABET FOR NATIONAL IS LOCALE: the PRIME order of pb7695; ALPHABET IS LOCALE (alphanumeric): accepted and used by pb367b.",
+ "enumerates": "none"
+}

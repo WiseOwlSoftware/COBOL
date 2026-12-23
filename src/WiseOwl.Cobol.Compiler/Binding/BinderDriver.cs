@@ -1039,10 +1039,10 @@ internal sealed class BinderDriver
             }
             foreach (var c in oo.Classes)
                 yield return ("CLASS-ID", Spell("CLASS-ID", c.DisplayName, c.Name, c.ExternalizedName),
-                              c.ExternalizedName, CursorOf(sources.Of(c)), false);
+                              c.ExternalizedName, CursorOf(sources.NameOf(c)), false);
             foreach (var i in oo.Interfaces)
                 yield return ("INTERFACE-ID", Spell("INTERFACE-ID", i.DisplayName, i.Name, i.ExternalizedName),
-                              i.ExternalizedName, CursorOf(sources.Of(i)), false);
+                              i.ExternalizedName, CursorOf(sources.NameOf(i)), false);
             // §2023:8.3.2.2 list item 2 — the EXTERNAL data items, records and files of EVERY source element: a
             // contained program's and a class's (object and factory halves) included, since the clause names the
             // item, not the unit that holds it. ONE producer per source element

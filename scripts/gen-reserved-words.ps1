@@ -166,36 +166,19 @@ for ($i = 0; $i -lt $lines.Count; $i++) {
     if ($start -ge 0 -and $lines[$i] -match '^#{2,}\s+8\.10\s') { $end = $i; break }
 }
 if ($start -lt 0 -or $end -lt 0) { throw "spec §2023:8.9 section not located (start=$start end=$end)" }
-# ONE normalization for a spec word line - the list bullet, the inline-code fence that keeps Markdown from
-# eating '>' and '>>', and the &nbsp; padding of an OCR continuation fragment. Both the STEM line and the
-# CONTINUATION line must go through it.
-function Normalize-SpecWordLine([string]$line) {
-    return ($line -replace '^\s*-\s+', '' -replace '`', '' -replace '&nbsp;', '').Trim()
-}
 $iso2023 = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
 for ($i = $start + 1; $i -lt $end; $i++) {
     # The list is a real Markdown list (bare lines render as run-on prose), and the
     # special-character words are inline code so Markdown cannot eat them — `>` and `>>` would VANISH into a
     # blockquote. Strip the bullet and the code fence before matching; the word regex below is unchanged.
-    $t = Normalize-SpecWordLine $lines[$i]
+    $t = ($lines[$i] -replace '^\s*-\s+', '' -replace '`', '').Trim()
     if ($t.Length -eq 0) { continue }
     # The printed list's misprints (EMD-START, i-O, I-OICONTROL) are corrected in the transcription itself, each an
     # attributed departure in its Addendum (C1, C15): the words are read as they stand, with no remap here.
     $t = $t.Replace([char]0x2013, '-').Replace([char]0x2014, '-').ToUpperInvariant()
-    # OCR line-splits: a long word wraps as 'STEM-' + an '&NBSP;&NBSP;FRAGMENT' continuation line
-    # (the FLOAT-NOT-A-NUMBER-QUIET/-SIGNALING pair, DEVLOG 585) — join stem + next non-empty line.
-    # ⛔ THE CONTINUATION NEEDS THE SAME NORMALIZATION AS THE STEM. The transcription
-    # repair that made the list a real Markdown list also bulleted and code-fenced the CONTINUATION lines
-    # ('- `&nbsp;&nbsp;QUIET`'), and this branch stripped only the entity - so the join produced
-    # 'FLOAT-NOT-A-NUMBER-- `QUIET`', the word regex dropped it, and a re-run of this generator SILENTLY
-    # un-reserved FLOAT-NOT-A-NUMBER-QUIET and -SIGNALING at 2023. Two normalizations, one shape: one place.
-    if ($t.EndsWith('-')) {
-        for ($j = $i + 1; $j -lt $end; $j++) {
-            $cont = (Normalize-SpecWordLine $lines[$j]).ToUpperInvariant()
-            if ($cont.Length -eq 0) { continue }
-            $t = $t + $cont; $i = $j; break
-        }
-    }
+    # One list item is one word: a word the page wraps after a hyphen is written whole in the transcription. A stem
+    # left with its hyphen would match no word below and be dropped in silence, so it stops the run.
+    if ($t -match '[A-Z0-9]-$') { throw "§2023:8.9: '$t' is a word cut at its hyphen; write it whole in the transcription" }
     # ⛔ PAGE IS A §2023:8.9 WORD. Dropping PAGE with NOTE — an OCR-era guard against a
     # running page header, for a list that is not a real Markdown list — would un-reserve PAGE at 2023:
     # `- PAGE` sits between PACKED-DECIMAL and PAGE-COUNTER (`cite.py --check 8.9 "PAGE-COUNTER"`), and the

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.2-p2",
+ "rule-digest": "7617c73405b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Classify",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form",
+ "editions": "2014,2023",
+ "notes": "Defines common time format; 15.3.3 carries its effect; §2023:15.3.3.1 \"The basic common time format with integer seconds\"."
+}

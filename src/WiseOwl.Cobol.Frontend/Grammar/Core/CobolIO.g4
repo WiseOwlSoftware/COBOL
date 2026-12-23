@@ -244,7 +244,7 @@ accessMode
 // `{ data-name-2 } …` brace pair takes the ellipsis, hence `dataReference+` (ONE or more), and §2023:12.4.5.12.4
 // GR2 / §2023:12.4.5.6.4 GR2 say what the repetition MEANS: "Record-key-name-1 defines a record key consisting of
 // the concatenation of all occurrences of data-name-2 in the order specified." Annex A.3 item 40 makes the
-// capability processor-dependent and this implementation provides it (docs/CONFORMANCE.md §2 row 40): the
+// capability processor-dependent and this implementation provides it (docs/CONFORMANCE.md DOC-A.3-40): the
 // binder's FileControlBinder.CaptureRecordKeySource reads the phrase and the key is a list of byte windows end to end
 // (docs/FILES_DESIGN.md, "THE SECOND KEY FORM"). It is a post-1985 form, gated once on this shared
 // rule (VersionConformancePass.VisitRecordKeySourcePhrase, record-key-source-2002).
@@ -962,7 +962,7 @@ stringStatement
 // repository name + parens) still parses as a dataReference and is resolved by the binder's
 // KeywordOmittedFunction path — unchanged.
 strUnstrSender
-    : functionCall | inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference1=dataReference
+    : functionCall | inlineMethodInvocation | refDataReference1=dataReference | classObjectOrPointerIdentifier
     ;
 
 strUnstrOperand
@@ -1045,7 +1045,7 @@ unstringTallying
 // The function-identifier is an added ALTERNATIVE beside dataReference rather than a shared operand rule, so
 // the generated .dataReference() accessor stays; unifying it is kb/Work PB2114.
 inspectStatement
-    : INSPECT BACKWARD? (functionCall | inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference1=dataReference)
+    : INSPECT BACKWARD? (functionCall | inlineMethodInvocation | refDataReference1=dataReference | classObjectOrPointerIdentifier)
       ( inspectTallyingPhrase inspectReplacingPhrase?
       | inspectReplacingPhrase
       | inspectConvertingPhrase )

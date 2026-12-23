@@ -718,6 +718,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         cell.Load(0, N);
         var (a, _) = cell.Open("A", FileOpenMode.IO, commit: true);
         var (b, _) = cell.Open("B", FileOpenMode.IO);
+        Assert.Null(a.Transactions.Commit());   // the file is open at the COMMIT, so the ROLLBACK leaves it open (§2023:14.9.36.4 GR3)
         int[] ours = cell.Keys[100..(100 + M)], theirs = cell.Keys[200..220];
         // A REWRITE whose alternate key WITH DUPLICATES meets another record's value answers '02' (§2023:9.1.13.2 GR2).
         foreach (int n in theirs) Assert.Matches("^0[02]$", Rewrite(b, "B", cell, n, Changed(n)));

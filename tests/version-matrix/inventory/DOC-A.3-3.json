@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.3-3",
+ "rule-digest": "fa7e06517035",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-3; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
+ "test-ref": "conformance:cases/11.9.11-INTERMEDIATE-ROUNDING/pb1510_intermediate_rounding_nearest_even_tie",
+ "editions": "2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 3. Claimed. The case runs ARITHMETIC IS STANDARD-DECIMAL; its TIE-EVEN-DIFFERS and WIDE lines change if the 34-digit intermediate item is not used.",
+ "enumerates": "none"
+}

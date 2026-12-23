@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.3.3.1-p3",
+ "rule-digest": "0ec2f2d019c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.RepertoireViolation; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.FirstOutsideRepertoire; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#LiteralScreen.Screen",
+ "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/r03_hexadecimal_national_and_boolean_literals; conformance:cases/8.3.3.2-Alphanumeric-literals/w73a-hex-literal-non-hex-digit; conformance:cases/8.3.3.4-Boolean-literals/w73a-hex-boolean-literal-non-hex-digit; conformance:cases/8.3.3.5-National-literals/w73a-hex-national-literal-non-hex-digit; conformance:cases/8.3.3.2-Alphanumeric-literals/da3_hex_literal_operand; conformance:cases/8.3.3.2-Alphanumeric-literals/pb1545_hex_alphanumeric_literal_2023",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.3.1: \"Hexadecimal digits are used to specify the value of the literal in the hexadecimal-alphanumeric, hexadecimal-boolean, and hexadecimal-national formats of literals\". Arms: the three formats take their values from the digits (r03, p3-legal) and each refuses a non-digit, COBOL2630. retired-witness: conformance:cases/8.3.3.2-Alphanumeric-literals/pb1545_hex_alphanumeric_literal (its header names a rule whose band ends before 2023, so it does not run at 2023; the 2023 twin does)",
+ "restricts": "no",
+ "identified-as": "other"
+}

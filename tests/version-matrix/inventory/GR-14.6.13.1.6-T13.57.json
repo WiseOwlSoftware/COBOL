@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.57",
+ "rule-digest": "709f4e512ef9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.9.28-PERFORM/pb6260_f3_when_other_skips_unenabled_fatal_and_invalid_key",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-I-O-PERMANENT-ERROR Fatal: the program names it, the run ends abnormally with stderr naming it, and the output lacks 'AE-1', which a nonfatal category would reach."
+}

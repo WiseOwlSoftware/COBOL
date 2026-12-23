@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.29.1-p1",
+ "rule-digest": "ad38e5237394",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#SetIo; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File",
+ "test-ref": "conformance:cases/15.28.1-EXCEPTION-FILE-function/rv_exception_file_after_raising_last; conformance:cases/15.28.4-Returned-value-rules/pb7731_exception_file_of_last_exception; conformance:cases/15.28.4-Returned-value-rules/pb7731_exception_file_of_named_exception",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.29.1. EXCEPTION-FILE-N gives the I-O status and file-name of the connector of the last exception status, also after RAISING LAST EXCEPTION and PROPAGATE ON; two spaces when a RAISING phrase names an EC-I-O exception-name.",
+ "facility": "function:EXCEPTION-FILE-N"
+}

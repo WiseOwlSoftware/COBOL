@@ -63,7 +63,7 @@ same specification ([§1985:VII.2.8.4 GR6](../../../../standard/1985/section-vii
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **26** (Annex A.3, processor-dependent): Not claimed — the STANDARD-1 phrase only; the clause's other arm is provided (§7, item 150)
+- **DOC-A.3-26** (Annex A.3, processor-dependent): STANDARD-1 phrase of RECORD DELIMITER
 - **D-REVERSED-LINE-DELIMITED-85** (determination): COBOL-85 OPEN ... REVERSED of a sequential file whose RECORD DELIMITER IS LINE-SEQUENTIAL ([§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10))
 - **DOC-A.1-149** (Annex A.1, implementor-defined): RECORD DELIMITER clause — consistency rules when used with external file connectors
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it

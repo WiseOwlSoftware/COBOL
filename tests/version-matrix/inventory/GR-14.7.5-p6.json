@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.5-p6",
+ "rule-digest": "1a32a0065b4e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb3869_not_size_error_alone; unit:OnSizeErrorDifferentialTests.BothPhrases_OkPath_RunsNotOnSizeErrorOnly",
+ "editions": "2002,2014,2023",
+ "notes": "No size error: SIZE ERROR is ignored and NOT SIZE ERROR runs (F=N lines, OK path), then the statement ends."
+}

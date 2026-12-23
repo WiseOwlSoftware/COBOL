@@ -135,7 +135,6 @@ internal static class NameStems
     public static readonly NameStem ReleasedRecord = new("__rel", NameSequence.Keyed);
     public static readonly NameStem WriteStatus = new("__wst", NameSequence.Keyed);
     public static readonly NameStem RewriteStatus = new("__rwst", NameSequence.Keyed);
-    public static readonly NameStem RewriteImplicitRecord = new("__rwimp", NameSequence.Keyed);
 
     // ── INVOKE ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     public static readonly NameStem InvokeArgument = new("__iv", NameSequence.Invoke, Indices: 1);
@@ -208,6 +207,7 @@ internal static class NameStems
     public static readonly NameStem InitializeOccurrence = new("__ini", NameSequence.Bound);
     public static readonly NameStem ValidateOccurrence = new("__val", NameSequence.Bound);
     public static readonly NameStem ElementMoveOccurrence = new("__vlm", NameSequence.Bound);
+    public static readonly NameStem TableComparisonOccurrence = new("__tcmp", NameSequence.Bound);
     public static readonly NameStem CorrespondingSendingAnchor = new("__corr", NameSequence.Bound, Suffix: "s");
     public static readonly NameStem CorrespondingReceivingAnchor = new("__corr", NameSequence.Bound, Suffix: "t");
     public static readonly NameStem TableAllIndices = new("__all", NameSequence.Bound);

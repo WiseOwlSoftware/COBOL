@@ -694,7 +694,6 @@
       "WiseOwl.Cobol.Tests.Unit.EcImplementorNamesDocumentationDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.EcRaiseSelectionDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.EcRaiseSiteDriftTests": 1.2,
-      "WiseOwl.Cobol.Tests.Unit.EcRaiseSiteRegistryDriftTests": 5.0,
       "WiseOwl.Cobol.Tests.Unit.EcSizeGuardDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.EditionCitationCatalogDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.EditionCiteAnalyzerTests": 4.8,

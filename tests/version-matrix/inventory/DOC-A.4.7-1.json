@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.7-1",
+ "rule-digest": "331c61afbb45",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.7; src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#OfSharingMode; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Conflicts",
+ "test-ref": "conformance:cases/9.1.15-Sharing-mode/pb683_open_sharing_no_other; conformance:cases/9.1.15-Sharing-mode/pb683_open_sharing_read_only; conformance:cases/9.1.15-Sharing-mode/pb771_keyed_file_lock_2023",
+ "editions": "2014,2023",
+ "notes": "Claimed; the 61 of a second OPEN and the 51 of a READ disappear if the sharing mode is ignored.",
+ "enumerates": "none"
+}

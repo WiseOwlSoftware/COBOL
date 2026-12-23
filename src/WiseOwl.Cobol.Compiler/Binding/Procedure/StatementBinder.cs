@@ -575,17 +575,10 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // each one the statement site a RESUME … NEXT STATEMENT resumes AFTER. A desugar wrap that enclosed the
         // series in a BoundSequence would hide it from EcWrap and silently restore the lost-resume defect for every
         // such statement carrying a function-identifier or an object-property reference; Rewrap therefore lands
-        // the hoist on the FIRST implicit statement — the one whose operands it evaluates — and leaves the series
-        // outermost. A non-series statement goes through untouched.
-        // The receivers' identification brackets innermost: the emitter opens each at its receiver's store, inside
-        // the statement the hoist and the property wrap below enclose.
-        core = BoundImplicitSeries.Rewrap(core, n => WrapReceiverIdentifications(n, identificationMark));
-        core = BoundImplicitSeries.Rewrap(core, n => Window.Hoist(n, marks.PreOps));
-        core = BoundImplicitSeries.Rewrap(core, n => Oo.OoWrapPropertyOps(n, marks.PropertyOps));
-        // ISO §2023:14.9.33.4 GR2a 2./3. — the statement an operand activation was specified in is where a RESUME AT
-        // NEXT STATEMENT for the condition it propagates lands. Through Rewrap like the hoist above, so a
-        // multi-operand statement's landing is the implicit statement the activation belongs to.
-        if (data.Procedure.OperandEvaluations.Current > 0) core = BoundImplicitSeries.Rewrap(core, n => new BoundActivationSite(n));
+        // the hoist on the FIRST implicit statement and leaves the series outermost. An operand of an implicit statement
+        // of its own (an identifier-1 of INITIALIZE, FREE or VALIDATE) is not among what is left here: ImplicitStatement
+        // gave that implicit statement its steps. A non-series statement goes through untouched.
+        core = BoundImplicitSeries.Rewrap(core, n => WithOperandSteps(n, marks, identificationMark));
         StatementLine = savedLine;
         evaluations.Dispose();
         // ⛔ THE ONE PLACE A STATEMENT BECOMES A DEBUG TRIGGER (X3.23-1985 USE FOR DEBUGGING general rules 5-8;
@@ -641,6 +634,38 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             foreach (var step in identification.Open)
                 if (BoundReferences.Of(step).Places.Any(place => Ctx.Table.IsDebugRegister(place.NamedItem))) return true;
         return false;
+    }
+
+    /// <summary><paramref name="core"/> with the operand-evaluation steps registered past <paramref name="marks"/> and the receivers' identifications
+    /// past <paramref name="identificationMark"/>: the identification brackets innermost (the emitter opens each at its receiver's store), then the
+    /// hoisted pre-ops, then the object-property accessors. When a step activates something the whole is a <see cref="BoundActivationSite"/>: the
+    /// statement an operand activation was specified in is where a RESUME AT NEXT STATEMENT for the condition it propagates lands
+    /// (ISO §2023:14.9.33.4 GR2a 2./3.).</summary>
+    private BoundStatement WithOperandSteps(BoundStatement core, OperandEvaluationWindow.PendingMark marks, int identificationMark)
+    {
+        core = WrapReceiverIdentifications(core, identificationMark);
+        core = Window.Hoist(core, marks.PreOps);
+        core = Oo.OoWrapPropertyOps(core, marks.PropertyOps);
+        return data.Procedure.OperandEvaluations.Current > 0 ? new BoundActivationSite(core) : core;
+    }
+
+    /// <summary>⛔ ONE IMPLICIT STATEMENT OF A MULTI-OPERAND STATEMENT, WITH ITS OWN OPERANDS' EVALUATION: INITIALIZE (ISO §2023:14.9.20.4 GR3), FREE
+    /// (§2023:14.9.15.4 GR2) and VALIDATE (§2023:14.9.50.4 GR3) with several identifiers are each "the same as if a separate … statement had been
+    /// written for each" of them "in the same order", so what identifies an operand (a subscript or reference modifier lowered to a §2023:15.4
+    /// temporary, a function activation in one, an object property's accessors) runs when that implicit statement begins, after the ones before it have
+    /// stored (§2023:14.6.4: "as the first operation of the execution of that statement"), never ahead of the written statement. Null when
+    /// <paramref name="bind"/> refused the operand.
+    /// <para><paramref name="repeated"/> are the steps of an operand the written statement names once and every implicit statement has
+    /// (INITIALIZE's identifier-2): each implicit statement evaluates it for itself, after its identifier-1 (left to right).</para></summary>
+    internal BoundStatement? ImplicitStatement(Func<BoundStatement?> bind, IReadOnlyList<BoundStatement>? repeated = null)
+    {
+        var marks = Window.Mark;
+        int identificationMark = data.Procedure.ReceiverIdentifications.Mark();
+        using var evaluations = data.Procedure.OperandEvaluations.Enter(0);
+        if (bind() is not { } core) return null;
+        if (!core.At.IsSet) core.At = data.Edition.Cursor;
+        if (repeated is { Count: > 0 }) core = new BoundSequence([.. Window.OperandSteps([.. repeated]), core]);
+        return WithOperandSteps(core, marks, identificationMark);
     }
 
     /// <summary>The receivers <paramref name="core"/> identifies as it stores each one (<c>ExpressionBinder.ResolveReceivingAtStore</c>), drained from <paramref name="mark"/> into the <see cref="BoundReceiverBrackets"/> whose scope the emitter opens

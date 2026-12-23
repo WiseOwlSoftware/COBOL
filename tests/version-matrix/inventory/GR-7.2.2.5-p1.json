@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.2.2.5-p1",
+ "rule-digest": "50d15e85f5d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner",
+ "test-ref": "conformance:cases/7.2.2-Text-manipulation-elements/GR-7_2_2_5-1; conformance:cases/7.2.2-Text-manipulation-elements/GR-7_2_2_5-2",
+ "editions": "2002,2014,2023",
+ "notes": "Defines text-word; §2023:7.2.2.5 GR1 to GR3 set it for each form and §2023:7.2.3.4 uses it."
+}

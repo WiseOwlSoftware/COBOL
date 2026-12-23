@@ -47,6 +47,13 @@ public sealed class LocaleCollation : CobolCollation
     /// it (<see cref="_pinned"/>).</summary>
     private readonly bool _pins;
 
+    /// <summary>False for a <see cref="KeyOrderSnapshot"/>, whose comparisons set no condition.</summary>
+    private readonly bool _checksOperands = true;
+
+    /// <summary>The rule a comparison cites when it sets EC-LOCALE-INCOMPATIBLE, or null when this sequence's comparisons set
+    /// none (<see cref="_checksOperands"/>).</summary>
+    private string? OperandRule => _checksOperands ? _incompatibleRule : null;
+
     /// <summary>A snapshot's collator, set by its first <see cref="Resolve"/>; null before it and for every sequence that
     /// is not a snapshot.</summary>
     private Collator? _pinned;
@@ -81,8 +88,9 @@ public sealed class LocaleCollation : CobolCollation
     public LocaleCollation(string? localeTag, string? incompatibleRule, string? missingRule)
         : this(localeTag, incompatibleRule, missingRule, pins: false) { }
 
-    private LocaleCollation(string? localeTag, string? incompatibleRule, string? missingRule, bool pins)
+    private LocaleCollation(string? localeTag, string? incompatibleRule, string? missingRule, bool pins, bool checksOperands = true)
     {
+        _checksOperands = checksOperands;
         _localeTag = localeTag?.Trim();
         _incompatibleRule = incompatibleRule ?? IncompatibleRule2023;
         _missingRule = missingRule ?? MissingRule2023;
@@ -118,6 +126,9 @@ public sealed class LocaleCollation : CobolCollation
         return ResolveNow();
     }
 
+    /// <inheritdoc/>
+    internal override void Require() => Resolve();
+
     private Collator ResolveNow()
     {
         if (_localeTag is { } tag)
@@ -143,10 +154,21 @@ public sealed class LocaleCollation : CobolCollation
         _pins ? this : new LocaleCollation(_localeTag ?? RunUnit.Current.Locale.Current(LocaleCategory.Collate), _incompatibleRule, _missingRule, pins: true);
 
     /// <inheritdoc/>
+    internal override CobolCollation KeyOrderSnapshot() =>
+        new LocaleCollation(_localeTag ?? RunUnit.Current.Locale.Current(LocaleCategory.Collate), _incompatibleRule, _missingRule, pins: true, checksOperands: false);
+
+    /// <inheritdoc/>
+    internal override void RequireOrdered(ReadOnlySpan<char> operand)
+    {
+        if (!Collator.IsWellFormed(TrimForLocale(operand)))
+            ExceptionState.LocaleIncompatibleError($"a record key the locale's collating sequence does not order — an ill-formed UTF-16 operand ({_incompatibleRule})");   // L6
+    }
+
+    /// <inheritdoc/>
     public override int Compare(string? left, string? right)
     {
         ReadOnlySpan<char> a = TrimForLocale(left.AsSpan()), b = TrimForLocale(right.AsSpan());
-        if (!Collator.IsWellFormed(a) || !Collator.IsWellFormed(b))
+        if (_checksOperands && (!Collator.IsWellFormed(a) || !Collator.IsWellFormed(b)))
             ExceptionState.LocaleIncompatibleError($"a locale-based comparison over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand ({_incompatibleRule})");   // L6
         return Resolve().Compare(a, b);
     }
@@ -162,7 +184,7 @@ public sealed class LocaleCollation : CobolCollation
     /// <summary>The engine's key of the operand (§2023:8.8.4.2.11-trimmed) through the <see cref="CollationKeyCache"/> of the
     /// collator in effect — what SORT/MERGE and the indexed-file connector compare instead of walking the elements
     /// again for every comparison. An ill-formed operand sets EC-LOCALE-INCOMPATIBLE like <see cref="Compare"/> does.</summary>
-    public override CollationKey KeyOf(string? value) => KeyOf(value.AsSpan(), CollationKeyCache.For(Resolve()), _incompatibleRule);
+    public override CollationKey KeyOf(string? value) => KeyOf(value.AsSpan(), CollationKeyCache.For(Resolve()), OperandRule);
 
     /// <summary>Two operands' keys built by ONE resolution of the sequence (<see cref="CobolCollation.CompareByKeys"/>):
     /// a key cache the process drops between two lookups (<c>LocaleCollationResolver.ClearLocaleCache</c>) can then never hand the
@@ -170,7 +192,7 @@ public sealed class LocaleCollation : CobolCollation
     internal override int CompareByKeys(ReadOnlySpan<char> left, ReadOnlySpan<char> right)
     {
         var cache = CollationKeyCache.For(Resolve());
-        return KeyOf(left, cache, _incompatibleRule).CompareTo(KeyOf(right, cache, _incompatibleRule));
+        return KeyOf(left, cache, OperandRule).CompareTo(KeyOf(right, cache, OperandRule));
     }
 
     /// <summary>The probe's key built once, in the cache of ONE resolution of the sequence, which every comparison of the
@@ -178,7 +200,7 @@ public sealed class LocaleCollation : CobolCollation
     internal override CollationProbe ProbeOf(ReadOnlySpan<char> probe)
     {
         var cache = CollationKeyCache.For(Resolve());
-        return new KeyedProbe(cache, KeyOf(probe, cache, _incompatibleRule), _incompatibleRule);
+        return new KeyedProbe(cache, KeyOf(probe, cache, OperandRule), OperandRule);
     }
 
     /// <summary>A probe's key and the cache it came from.</summary>
@@ -186,9 +208,9 @@ public sealed class LocaleCollation : CobolCollation
     {
         private readonly CollationKeyCache _cache;
         private readonly CollationKey _probe;
-        private readonly string _incompatibleRule;
+        private readonly string? _incompatibleRule;
 
-        public KeyedProbe(CollationKeyCache cache, CollationKey probe, string incompatibleRule)
+        public KeyedProbe(CollationKeyCache cache, CollationKey probe, string? incompatibleRule)
         {
             _cache = cache;
             _probe = probe;
@@ -198,11 +220,12 @@ public sealed class LocaleCollation : CobolCollation
         public override int Against(ReadOnlySpan<char> value) => KeyOf(value, _cache, _incompatibleRule).CompareTo(_probe);
     }
 
-    /// <summary>The key of the §2023:8.8.4.2.11-trimmed operand, looked up by its characters: a cached key costs no string.</summary>
-    private static CollationKey KeyOf(ReadOnlySpan<char> value, CollationKeyCache cache, string incompatibleRule)
+    /// <summary>The key of the §2023:8.8.4.2.11-trimmed operand, looked up by its characters: a cached key costs no string. A null
+    /// <paramref name="incompatibleRule"/> sets no condition (<see cref="OperandRule"/>).</summary>
+    private static CollationKey KeyOf(ReadOnlySpan<char> value, CollationKeyCache cache, string? incompatibleRule)
     {
         var trimmed = TrimForLocale(value);
-        if (!Collator.IsWellFormed(trimmed))
+        if (incompatibleRule is not null && !Collator.IsWellFormed(trimmed))
             ExceptionState.LocaleIncompatibleError($"a locale-based key over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand ({incompatibleRule})");   // L6
         return cache.GetKey(trimmed);
     }
@@ -229,7 +252,7 @@ public sealed class LocaleCollation : CobolCollation
     {
         if (margin <= 0) return [];
         var collator = Resolve();
-        var primary = KeyOf(prefix, CollationKeyCache.For(collator), _incompatibleRule).Level(1);
+        var primary = KeyOf(prefix, CollationKeyCache.For(collator), OperandRule).Level(1);
         int floor = PadOf(collator).Floor, n = Math.Min(margin, primary.Length);
         for (int i = 0; i < n; i++)
             if (primary[i] < floor)
@@ -244,7 +267,7 @@ public sealed class LocaleCollation : CobolCollation
     internal override int ComparePrimary(ReadOnlySpan<char> value, int[] bound)
     {
         if (bound.Length == 0) return 0;
-        var primary = KeyOf(value, CollationKeyCache.For(Resolve()), _incompatibleRule).Level(1);
+        var primary = KeyOf(value, CollationKeyCache.For(Resolve()), OperandRule).Level(1);
         return primary[..Math.Min(primary.Length, bound.Length)].SequenceCompareTo(bound);
     }
 

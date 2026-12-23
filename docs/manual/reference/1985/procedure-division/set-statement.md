@@ -120,6 +120,7 @@ condition-names act as separate SET statements, in the order written ([§1985:VI
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-DL2** (determination): the SIZE of a dynamic-length RECEIVING operand is its maximum size
 - **set-program-pointer-to-entry** (nonstandard extension): SET program-pointer TO ENTRY literal-or-identifier (COBOL-2002 and later)
 - **DOC-A.1-128** (Annex A.1, implementor-defined): OCCURS clause — range of values allowed in the index
 - **DOC-A.1-189** (Annex A.1, implementor-defined): SPECIAL-NAMES paragraph, device-name (names available, restrictions on use)
@@ -220,9 +221,10 @@ TRACE OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.39-SET/pb6119-set-index-no-sending-operand`
+- `conformance-suite/cases/14.9.39-SET/pb8120_set_condition_name_order`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-FMT-VI_6_23_2`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-2`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-3`

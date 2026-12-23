@@ -106,7 +106,7 @@ The design names the structures each part reads. Every claim is from the tree at
 | The kind of each fixed-form line | `FixedFormConverter.KindOf` classifies each line it converts into a PRIVATE enum `FixedFormConverter.LineKind` (`Source`, `Comment` for both '*' and '/', `Continuation`, `Debugging`, `CcvsExcluded`, `NotAnIndicator`) and keeps no record of the answer; `FixedFormConverter._inCommentEntry` knows a comment-entry line; `FreeFormConverter.Convert` classifies free-form lines the same way, unrecorded |
 | Resultant line to physical file, line and column | `SourceLineMap.Origin`, `SourceLineMap.Locate`, `LineOrigin.Spans`, `OriginSpan.Layout` (src/WiseOwl.Cobol.Frontend/Common/SourceLineMap.cs); `FrontendResult.LineMap` |
 | Lines a false `>>IF`/`>>WHEN` branch omitted | `LineOrigin.Omitted`, `SourceLineMap.IsOmitted`, marked in `ConditionalCompilationProcessor.Run.Render` |
-| COPY expansion, its depth, the copybook found | `CopyProcessor.ExpandCopiesOneLevel` (the `expandCopybook` callback gets the depth and the resultant line piece where the copybook begins), `CopyProcessor.ResolveOneCopy` (`OneCopyResult`: outcome, path, mapped text), `CopyProcessor.ParseCopyStatement` (reads SUPPRESS) |
+| COPY expansion, its depth, the copybook found | `CopyProcessor.ExpandCopiesOneLevel` (the `expandCopybook` callback gets the depth and the resultant line piece where the copybook begins), `CopyProcessor.ResolveOneCopy` (`OneCopyResult`: outcome, path, the library text as written, the REPLACING operands), `CopyProcessor.ParseCopyStatement` (reads SUPPRESS) |
 | COPY text-names and library-names | `CopyNameUse`, `FrontendResult.CopyNames` |
 | REPLACE and COPY REPLACING | `ReplaceStatementProcessor.ApplyReplaceStatements`, `ReplacingMatcher.ApplyReplacements` |
 | `>>LISTING`, `>>PAGE` | (before step 4a) Consumed with no effect: `ConditionalCompilationProcessor.Run.Render`'s default arm (`CompilerDirectiveCatalog.IsDirective`); `DirectiveStateRegistry`'s `Constructs.ListingDirective2002` row said "NONE HELD". (Step 4a:) `Render`'s `LISTING` and `PAGE` arms; the driver holds the LISTING state, carried for PUSH / POP; section 4.4 |
@@ -408,8 +408,10 @@ Events, each recorded at the one place the stage acts:
   an op inside the library text after its last directive acts before GR5 restores. Without a listing nothing reads the
   LISTING state (GR1), so no boundary is recorded and the encounter program is the one a compilation without a listing had.
 - **Every fact carries the inclusion OPEN when the stage met it** (`TextStageTrace.Current`): a directive, a DISPLAY transfer,
-  a PAGE directive, and a COPY REPLACING match (made in `ResolveOneCopy` before the inclusion begins, so `OneCopyResult`
-  carries the matched lines to `BeginInclusion`). A copybook copied twice therefore places each fact in its own block. A
+  a PAGE directive, and a COPY REPLACING match (made in `RenderCopybook` once the lines of the library text are selected, while its
+  inclusion is open: `TextStageTrace.ReplacedByCopy`). A line a false path omits is therefore never a changed line, and it
+  keeps its own line inside a match, so it is still marked omitted. A nested inclusion recorded before the replacement moves
+  with its text (`MoveNestedInclusions`). A copybook copied twice therefore places each fact in its own block. A
   REPLACE match is made after every inclusion closed, so it is recorded by the merged driver's output line
   (`ApplyReplaceStatements` reports each match's offset to an observer only a listing passes) and carried to the resultant
   frame by `ToResultantFrame` with the inclusion ranges; the listing places it through `ListingLineIndex.Of(int, SourceOrigin)`.
@@ -1578,6 +1580,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       `DeclaresUnresolvedKeyNamed(FileModel, WrittenDataName)` replace `FileModel.RecordKeyNameCandidates` and its four comparisons;
       `ContainerLocalFileSpelled` answers APPLY COMMIT's containing-element file (§2023:12.4.6.3.3 SR1), and `FormalSpelled` the
       formal an OMITTED condition's data-name-1 spells (§2023:8.8.4.8.3 SR1), each comparison now the table's.
+      `SymbolTable.IdentifyRecordKeyName` is the lookup of a reference: the nearest source element's keys over `FileNames.FilesInNameSet`,
+      ranked with the other classes by the `NameSet` row (§2023:8.4.6.2.1 GR3).
     - *What remains of part B.* The data-entry clause operands still kept as text (OCCURS KEY, REDEFINES, RENAMES, SAME AS, a
       DYNAMIC CAPACITY IN name) and the lookups that read them (`DataBinder.QualifiedCandidates`, `EntryClauseCandidates`,
       `RegionClauseCandidates`, `SubtreeCandidates`, `QualifierWalk`; `DataNames.TryResolve`, `TryResolveUnqualified`,
@@ -1654,7 +1658,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *The §2023:8.3.2.2 census is a table of the element's names, so it is a type of the table's namespace.* `UserWordCensus` (a top-level type of `Binding.NameTables` since DESIGN-architecture-review section 8.3 (10) step 5), keyed by
       `CobolName`, made per element as before (`SourceElementScopes.CensusOf`); the declaration funnel's once-per-word refusals (a letterless
       word, a REPOSITORY intrinsic, §2023:8.3.2.1 SR5) are `DeclarationRefusals.FirstRefusal`, one per binder as before; a specifier that
-      names this unit is `PrototypeNames.NamesOwnUnit`, read off the program entry `DeclareProgram` makes (§2023:12.3.8.3 SR11, SR15).
+      names this unit is `PrototypeNames.SpecifierNamesOwnUnit`, of the specifier's own kind, read off the program entry `DeclareProgram` makes (§2023:12.3.8.3 SR11, SR15).
     - *A declaration question of the data division's own entries is the table's.* The screen-names' distinct first spellings
       (`DeclareScreenNames` answers them), the 1985 index-name uniqueness (`IndexNames.RepeatedIndexNames`, §1985:VI.5.8.3 SR14), a
       file-name described twice (`DeclareFileDescriptions`, `DescribedEarlier`), a SAME clause's distinct file-names

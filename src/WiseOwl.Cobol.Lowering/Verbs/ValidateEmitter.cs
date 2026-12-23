@@ -475,7 +475,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                         effects.Add(Effect(state, clause.Error, (int)clause.On));
                     }
                     // the implicit MOVE into the subject (GR4)
-                    clauseRun.Add(b.If(b.Chain(LogicalOp.OrElse, effects), b.Block([.. move.Emit(clause.Move),
+                    clauseRun.Add(b.If(b.Chain(LogicalOp.OrElse, effects), b.Block([.. Steps(clause.Reads), .. move.Emit(clause.Move),
                         b.Do(b.Store(b.LocalAt(done), b.Constant(Bool, true)))])));
                     subject.Add(b.If(notDone, b.Block(clauseRun.ToImmutable())));
                 }
@@ -780,6 +780,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidateGroup g) => g.Members.SelectMany(step => step.Accept(this));
         public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidatePinned p) => p.Body.SelectMany(step => step.Accept(this));
         public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidatePresent p) => [(p, inLoop), .. p.Body.SelectMany(step => step.Accept(this))];
+        public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidateEstablish e) => [];
         public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidateStatusMark m) => m.Body.SelectMany(step => step.Accept(this));
     }
 
@@ -793,6 +794,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         public IEnumerable<ValidateLoop> Visit(ValidateGroup g) => g.Members.SelectMany(step => step.Accept(this));
         public IEnumerable<ValidateLoop> Visit(ValidatePresent p) => p.Body.SelectMany(step => step.Accept(this));
         public IEnumerable<ValidateLoop> Visit(ValidatePinned p) => p.Body.SelectMany(step => step.Accept(this));   // processed once: no repetition
+        public IEnumerable<ValidateLoop> Visit(ValidateEstablish e) => [];
         public IEnumerable<ValidateLoop> Visit(ValidateStatusMark m) => m.Body.SelectMany(step => step.Accept(this));
     }
 
@@ -915,6 +917,9 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             if (stage.Order is GroupOrder.AfterSubordinates) run.AddRange(stage.Element(g.Group));
             return run.ToImmutable();
         }
+
+        /// <summary>A default stage one establishes at its element's place; no other stage acts on it.</summary>
+        public ImmutableArray<EmitStmt> Visit(ValidateEstablish e) => first ? plan.Establish([e.Default]) : [];
 
         /// <summary>An element a VALIDATE-STATUS clause names, at this occurrence (<see cref="ValidateEmitter.Mark"/>).</summary>
         public ImmutableArray<EmitStmt> Visit(ValidateStatusMark m) => plan.Mark(m, first, () => Each(m.Body));

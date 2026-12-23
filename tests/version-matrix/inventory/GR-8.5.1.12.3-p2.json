@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.12.3-p2",
+ "rule-digest": "8f10e8968081",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#Mismatch",
+ "test-ref": "conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-element-width; conformance:cases/14.2-Procedure-division-structure/pb2690_fixed_group_vlg_element_tables_call; conformance:cases/8.5.1.12.3-Variable-length-groups/GR-8_5_1_12_3-p2",
+ "editions": "2014,2023",
+ "notes": "Unequal element length refused (element-width); compatible nested elements accepted (pb2690, run at 2023: MATCH). Equal length with incompatible elements refused (COBOL1931): probe only."
+}

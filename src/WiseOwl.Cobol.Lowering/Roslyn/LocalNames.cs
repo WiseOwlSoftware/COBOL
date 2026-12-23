@@ -52,6 +52,7 @@ internal static class LocalNames
         StatementLocalRole.InitializeOccurrence => NameStems.InitializeOccurrence,
         StatementLocalRole.ValidateOccurrence => NameStems.ValidateOccurrence,
         StatementLocalRole.ElementMoveOccurrence => NameStems.ElementMoveOccurrence,
+        StatementLocalRole.TableComparisonOccurrence => NameStems.TableComparisonOccurrence,
         StatementLocalRole.CorrespondingSendingAnchor => NameStems.CorrespondingSendingAnchor,
         StatementLocalRole.CorrespondingReceivingAnchor => NameStems.CorrespondingReceivingAnchor,
         StatementLocalRole.TableAllIndices => NameStems.TableAllIndices,

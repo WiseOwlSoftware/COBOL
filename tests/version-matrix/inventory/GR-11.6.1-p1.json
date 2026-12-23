@@ -1,0 +1,10 @@
+{
+ "rule-id": "GR-11.6.1-p1",
+ "rule-digest": "81c9c29cf47d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.8-OBJECT/GR-11_8_4-1; conformance:cases/11.6-INTERFACE-ID/GR-11_6_4-2; conformance:cases/11.6-INTERFACE-ID/GR-11_6_4-3",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:11.6.1. Arms: introduces and names an interface (GR-11_8_4-1: INVOKE through a reference typed IGreet); attributes INHERITS (GR-11_6_4-2, M1 VIA I2) and USING (GR-11_6_4-3, EXPANDS of a parameterized interface).",
+ "facility": "construct:interface-definition-2002"
+}

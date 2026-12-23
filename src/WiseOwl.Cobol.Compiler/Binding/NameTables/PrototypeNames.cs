@@ -74,9 +74,10 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// occurrence of the entry when it spells the unit's name.</summary>
     internal void DeclareProgram(BoundUnit unit, Antlr4.Runtime.ParserRuleContext? endMarker)
     {
-        _ownUnitName = NameKeys.Key(unit.Name);
+        OwnUnitName = (NameKeys.Key(unit.Name), unit.DeclaredAt.Line);
+        _ownUnitIsFunction = unit.IsFunction;
         var id = entries.Enter(NameClass.Program, unit.Name, NameKeys.PositionOf(unit.DeclaredAt), unit, unit.WrittenName);
-        if (endMarker is not null && NameKeys.WordOf(endMarker) == _ownUnitName) entries.Record(id, endMarker, report: true);
+        if (endMarker is not null && NameKeys.WordOf(endMarker) == OwnUnitName?.Word) entries.Record(id, endMarker, report: true);
     }
 
     /// <summary>⛔ THE OCCURRENCE OF A PROGRAM A CALL OR CANCEL LITERAL NAMES (DESIGN-listing.md sections 6.7 and 6.7.1, "The program-name
@@ -91,14 +92,18 @@ internal sealed class PrototypeNames(ElementEntries entries)
         return entries.Record(entry, written, report: true);
     }
 
-    /// <summary>The program-name or user-function-name <see cref="DeclareProgram"/> declared; none for a class, interface or method,
+    /// <summary>The program-name or user-function-name <see cref="DeclareProgram"/> declared, with the line of its paragraph; none for a class, interface or method,
     /// whose name the OO driver declares.</summary>
-    private CobolName? _ownUnitName;
+    internal (CobolName Word, int Line)? OwnUnitName { get; private set; }
 
-    /// <summary>Does a REPOSITORY specifier's <paramref name="word"/> name this unit itself? Such a specifier is ignored
-    /// (§2023:12.3.8.3 SR11 for a function-specifier, SR15 for a program-specifier, each of which says the specifier is ignored), so it declares no
-    /// user-defined word: the unit's own name is the one declaration of that word.</summary>
-    internal bool NamesOwnUnit(string word) => _ownUnitName == NameKeys.Key(word);
+    private bool _ownUnitIsFunction;
+
+    /// <summary>Whether a REPOSITORY specifier of <paramref name="kind"/> names this unit itself: a function-specifier that names "the
+    /// function definition in which this REPOSITORY paragraph is specified" (§2023:12.3.8.3 SR11), a program-specifier that names "the
+    /// program definition" (§2023:12.3.8.3 SR15). Such a specifier is ignored, so it declares no user-defined word: the unit's own
+    /// name is the one declaration of that word. A specifier of the other kind is not ignored.</summary>
+    internal bool SpecifierNamesOwnUnit(string word, UserWordKind kind)
+        => kind == (_ownUnitIsFunction ? UserWordKind.FunctionPrototypeName : UserWordKind.ProgramPrototypeName) && OwnUnitName?.Word == NameKeys.Key(word);
 
     /// <summary>Declare a program-specifier as written (<c>DataBinder.BindProgramSpecifier</c>); a repeat of a name keeps the first. Its
     /// entry stands at the program-prototype-name the specifier writes (§2023:12.3.8.2).</summary>

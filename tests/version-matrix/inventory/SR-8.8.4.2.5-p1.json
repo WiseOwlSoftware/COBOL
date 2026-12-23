@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.8.4.2.5-p1",
+ "rule-digest": "8c8446520f34",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckGeneralRelationComparability",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/pb3691_relation_function_operands; conformance:cases/8.8.4.2-Simple-relation-conditions/pb3691_relation_national_function_controls; conformance:cases/8.8.4.2-Simple-relation-conditions/pb1468-relation-numeric-not-integer; conformance:cases/8.8.4.2-Simple-relation-conditions/SR-8_8_4_2_5-p1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.2.5. A numeric operand compared with alphanumeric is an integer.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

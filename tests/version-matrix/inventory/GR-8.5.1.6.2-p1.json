@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.6.2-p1",
+ "rule-digest": "ff0451e07d17",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "test-ref": "conformance:wiseowl/cases/8.5.1.6-Alignment-of-data-items-in-storage/GR-8_5_1_6_2-p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.5.1.6.2. A national item after a bit item begins at the next byte."
+}

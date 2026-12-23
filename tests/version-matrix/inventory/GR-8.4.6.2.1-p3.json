@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.6.2.1-p3",
+ "rule-digest": "96d39670b3d5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#NearestDeclaring; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable",
+ "test-ref": "conformance:cases/8.4.6.2-Local-and-global-names/pb1047_nearest_declaring_element; conformance:cases/8.4.6.2-Local-and-global-names/pb1047-two-globals-one-element-ambiguous; conformance:cases/8.4.6.2-Local-and-global-names/pb5786_own_data_item_hides_container_global_file_name",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.6.2.1: GR2 and GR3a the own item wins (pb5786), GR3b the nearest container then outward (pb1047_nearest_declaring_element), two in one element are ambiguous (pb1047-two-globals). Probed: a non-global item of A is skipped for the outer global; two local items in B are ambiguous. GR1 qualification over the whole set is probe only."
+}

@@ -1,0 +1,4230 @@
+{
+ "$comment": [
+  "Written by scripts/spec/measure_margin_levels.py --edition 2023 --write; never edit by hand (kb/Work PB5449 item 3, decision PB5448 point 4).",
+  "Every paragraph a numbered rule's text holds after the rule's own, measured on the printed PDF: level 0 prints at the block's margin (a margin paragraph of the clause, a unit), deeper at the rule's hanging indent (its continuation). A paragraph the measurement cannot place is read on the rendered page (margin-readings-2023.json): its level is the reading's, with 'read_on_page'. Keyed as a unit's disposition is: clause, digest, order."
+ ],
+ "calibration": {
+  "lead-ins": 157,
+  "measured": 157,
+  "base_offset_pt": -0.0,
+  "level_step_pt": 17.5,
+  "lead-in levels": {
+   "0": 157
+  }
+ },
+ "paragraphs": [
+  {
+   "clause": "4.2.10",
+   "follows": "GR3",
+   "digest": "376b54fa93fa",
+   "order": 0,
+   "page": 53,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "An implementation that introduces additional reserved words as nonstandard exten"
+  },
+  {
+   "clause": "4.2.10",
+   "follows": "GR3",
+   "digest": "c3bf6b15a729",
+   "order": 0,
+   "page": 53,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Documentation associated with an implementation shall identify nonstandard exten"
+  },
+  {
+   "clause": "4.2.10",
+   "follows": "GR3",
+   "digest": "940288511d87",
+   "order": 0,
+   "page": 53,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "An implementation shall provide a warning mechanism that optionally may be invok"
+  },
+  {
+   "clause": "4.4",
+   "follows": "GR2",
+   "digest": "878f6923c23d",
+   "order": 0,
+   "page": 55,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "The processing of a conforming run unit is predictable only to the extent define"
+  },
+  {
+   "clause": "4.4",
+   "follows": "GR2",
+   "digest": "35bcfe1020fc",
+   "order": 0,
+   "page": 56,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Situations in which the results of executing a statement are explicitly undefine"
+  },
+  {
+   "clause": "6.3.5",
+   "follows": "SR2",
+   "digest": "144189efdf4c",
+   "order": 0,
+   "page": 67,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "In the case of continuation with a fixed continuation indicator, any spaces at t"
+  },
+  {
+   "clause": "6.3.5",
+   "follows": "SR2",
+   "digest": "be0ab6a6a44b",
+   "order": 0,
+   "page": 67,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "In the case of continuation with either a fixed or floating literal continuation"
+  },
+  {
+   "clause": "6.3.5",
+   "follows": "SR2",
+   "digest": "f52558c9e0d2",
+   "order": 0,
+   "page": 67,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "National literals may be continued only with a floating literal continuation ind"
+  },
+  {
+   "clause": "6.3.5",
+   "follows": "SR2",
+   "digest": "753f9e2131ab",
+   "order": 0,
+   "page": 67,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "All characters composing any multiple-character separator or multiple-character "
+  },
+  {
+   "clause": "6.3.5",
+   "follows": "SR2",
+   "digest": "88b8bd80e7bb",
+   "order": 0,
+   "page": 67,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Comment lines and blank lines may be interspersed among lines containing the par"
+  },
+  {
+   "clause": "6.3.5",
+   "follows": "SR2",
+   "digest": "793828f391fe",
+   "order": 0,
+   "page": 68,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If there is no fixed continuation indicator in a line, a space is implied before"
+  },
+  {
+   "clause": "6.5",
+   "follows": "GR9",
+   "digest": "64d8e083ab6b",
+   "order": 0,
+   "page": 71,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "At the end of the compilation group, processing continues with the resultant log"
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "b5e613bee8f7",
+   "order": 0,
+   "page": 118,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Source code rules are described in 8.1.3, COBOL character repertoire."
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "8df626987716",
+   "order": 0,
+   "page": 118,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The implementor shall specify the number of bits in a byte for each supported co"
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "cedd577c1bb4",
+   "order": 0,
+   "page": 118,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The implementor shall specify the set of characters in and the encoding of each "
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "bcd426735c10",
+   "order": 0,
+   "page": 118,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The implementor shall specify one and only one alphanumeric coded character valu"
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "130e663b8784",
+   "order": 0,
+   "page": 119,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "There shall be a single alphanumeric coded character value used for the figurati"
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "004e1e97c5a7",
+   "order": 0,
+   "page": 119,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "There shall be a single alphanumeric coded character value used for the figurati"
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "c3ef3f2ee0b6",
+   "order": 0,
+   "page": 119,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "The implementor shall specify one and only one national coded character value as"
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "224966453dd1",
+   "order": 0,
+   "page": 119,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "There shall be a single national coded character value used for the figurative c"
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "7346e098e42c",
+   "order": 0,
+   "page": 119,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "There shall be a single national coded character value used for the figurative c"
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "1838d6d73674",
+   "order": 0,
+   "page": 119,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "The coded character values required for the alphanumeric character set and the c"
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "bf2dab35bc9f",
+   "order": 0,
+   "page": 119,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "When the computer's coded character set at runtime differs from the coded charac"
+  },
+  {
+   "clause": "8.1.2",
+   "follows": "GR3",
+   "digest": "c9f1984ea2f8",
+   "order": 0,
+   "page": 120,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When the computer's compile-time coded character set includes characters that ar"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "SR3",
+   "digest": "93922d366412",
+   "order": 0,
+   "page": 128,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Further rules for uniqueness are specified in 8.4.2, Uniqueness of reference."
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "SR3",
+   "digest": "c2907ba50d4c",
+   "order": 0,
+   "page": 129,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "With the exception of section-names, paragraph-names, and level-numbers, each us"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "SR3",
+   "digest": "bb31bc5b8d8b",
+   "order": 0,
+   "page": 129,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "The following user-defined words shall be externalized to the operating environm"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "GRL2.2",
+   "digest": "e0800a00bb94",
+   "order": 0,
+   "page": 129,
+   "level": 0,
+   "x_offset_pt": 0.1,
+   "text": "The implementor shall specify whether extended letters may be specified in user-"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "GRL2.2",
+   "digest": "8712da36e5d1",
+   "order": 0,
+   "page": 129,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "For any externalized user-defined words for which the AS phrase is specified, th"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "GRL2.2",
+   "digest": "14b9b987b6b0",
+   "order": 0,
+   "page": 129,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "For any externalized user-defined words for which the AS phrase is not specified"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "GRL2.2",
+   "digest": "4906e61b37a9",
+   "order": 0,
+   "page": 129,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Within a run unit, all instances of a given name that is externalized to the ope"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "GRL2.2",
+   "digest": "ce5a1320cec7",
+   "order": 0,
+   "page": 129,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Externalized names shall be referenced in a source element only:"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "SRL3.6",
+   "digest": "0169aa5cb7ff",
+   "order": 0,
+   "page": 129,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "All other references to names for which externalization is permitted shall be sp"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "SRL3.6",
+   "digest": "a8cbba203966",
+   "order": 0,
+   "page": 130,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "In the AS phrases, only the externalized names shall be referenced. In the CALL,"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "SRL3.6",
+   "digest": "540bf7b13bac",
+   "order": 0,
+   "page": 130,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When an INVOKE statement or an inline method invocation references a method-name"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "GRL4.2",
+   "digest": "dee5f9a2881f",
+   "order": 0,
+   "page": 130,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When an INVOKE statement or an inline method invocation references a method-name"
+  },
+  {
+   "clause": "8.3.2.2",
+   "follows": "GRL4.2",
+   "digest": "bd30256d2d6e",
+   "order": 0,
+   "page": 130,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When a CALL statement, a CANCEL statement, or a program-address-identifier refer"
+  },
+  {
+   "clause": "8.3.3.2.3",
+   "follows": "SR2",
+   "digest": "46631d450598",
+   "order": 0,
+   "page": 137,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "An implementation is neither required to recognize nor prohibited from recognizi"
+  },
+  {
+   "clause": "8.3.3.3.2",
+   "follows": "GR4",
+   "digest": "87abaab8adcd",
+   "order": 0,
+   "page": 139,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "An integer literal is a fixed-point numeric literal that contains no decimal poi"
+  },
+  {
+   "clause": "8.3.3.6.4",
+   "follows": "GR6",
+   "digest": "89514e64d6ba",
+   "order": 0,
+   "page": 146,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "At runtime, when referenced outside the SPECIAL-NAMES paragraph, the high-value "
+  },
+  {
+   "clause": "8.3.3.6.4",
+   "follows": "GR6",
+   "digest": "510aeeee4d75",
+   "order": 0,
+   "page": 146,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "When locale category LC_COLLATE is in effect for the program collating sequence,"
+  },
+  {
+   "clause": "8.3.3.6.4",
+   "follows": "GR6",
+   "digest": "5df338365bb5",
+   "order": 0,
+   "page": 146,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the context of the figurative constant requires national characters, the nati"
+  },
+  {
+   "clause": "8.3.3.6.4",
+   "follows": "GR7",
+   "digest": "05869f3bbdb9",
+   "order": 0,
+   "page": 146,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "At runtime, when referenced outside the SPECIAL-NAMES paragraph, the low-value f"
+  },
+  {
+   "clause": "8.3.3.6.4",
+   "follows": "GR7",
+   "digest": "35fe798cf785",
+   "order": 0,
+   "page": 147,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "When locale category LC_COLLATE is in effect for the program collating sequence,"
+  },
+  {
+   "clause": "8.3.3.6.4",
+   "follows": "GR7",
+   "digest": "5df338365bb5",
+   "order": 1,
+   "page": 147,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the context of the figurative constant requires national characters, the nati"
+  },
+  {
+   "clause": "8.4.3.3.3",
+   "follows": "SR1",
+   "digest": "bc0cfc275e63",
+   "order": 0,
+   "page": 161,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "For reference modification, bit group items and national group items are treated"
+  },
+  {
+   "clause": "8.4.3.3.4",
+   "follows": "GR5",
+   "digest": "13089a98772e",
+   "order": 0,
+   "page": 162,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the evaluation of leftmost-position or length results in a non-integer value,"
+  },
+  {
+   "clause": "8.5.1.3.2",
+   "follows": "GR3",
+   "digest": "1ba387ec334d",
+   "order": 0,
+   "page": 182,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Entries describing items by means of RENAMES clauses for the purpose of re-group"
+  },
+  {
+   "clause": "8.5.1.3.2",
+   "follows": "GR3",
+   "digest": "4f0723a1642d",
+   "order": 0,
+   "page": 182,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Entries that specify noncontiguous data items that are not subdivisions of other"
+  },
+  {
+   "clause": "8.5.1.3.2",
+   "follows": "GR3",
+   "digest": "944b66cfdfe9",
+   "order": 0,
+   "page": 182,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Entries that specify condition-names to be associated with particular values of "
+  },
+  {
+   "clause": "8.5.1.6.4",
+   "follows": "GR2",
+   "digest": "fd18b1c0c359",
+   "order": 0,
+   "page": 185,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Each implementor who provides for special types of alignment shall specify the p"
+  },
+  {
+   "clause": "8.5.1.9.1",
+   "follows": "SR3",
+   "digest": "c2f0c6d67e47",
+   "order": 0,
+   "page": 186,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "A dynamic-capacity table also differs from fixed-capacity and occurs-depending t"
+  },
+  {
+   "clause": "8.5.1.9.1",
+   "follows": "SR3",
+   "digest": "bd6d35d833c4",
+   "order": 0,
+   "page": 186,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The current capacity of a dynamic-capacity table may be initialized explicitly i"
+  },
+  {
+   "clause": "8.5.1.9.1",
+   "follows": "SR3",
+   "digest": "890f0ffd1e72",
+   "order": 0,
+   "page": 186,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The TO phrase of the OCCURS clause may be used to specify an upper value for the"
+  },
+  {
+   "clause": "8.5.1.11.3",
+   "follows": "GR7",
+   "digest": "df2a8b11be00",
+   "order": 0,
+   "page": 190,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The actual time when the resources used by a variable-length data item are freed"
+  },
+  {
+   "clause": "8.5.2.3",
+   "follows": "GR4",
+   "digest": "fec6a7bc048a",
+   "order": 0,
+   "page": 193,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Such an item is referred to as an alphanumeric data item."
+  },
+  {
+   "clause": "8.5.2.5",
+   "follows": "GR4",
+   "digest": "95c21b2476f6",
+   "order": 0,
+   "page": 193,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Such an item is referred to as a boolean data item."
+  },
+  {
+   "clause": "8.5.2.8",
+   "follows": "GR2",
+   "digest": "22d6768e68e8",
+   "order": 0,
+   "page": 193,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Such an item is referred to as an index data item."
+  },
+  {
+   "clause": "8.5.2.10",
+   "follows": "GR4",
+   "digest": "4a355de75fc7",
+   "order": 0,
+   "page": 194,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Such an item is referred to as a national data item."
+  },
+  {
+   "clause": "8.5.2.12",
+   "follows": "GR7",
+   "digest": "41b658e86b7e",
+   "order": 0,
+   "page": 195,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Such an item is referred to as a numeric data item."
+  },
+  {
+   "clause": "8.5.2.13",
+   "follows": "GR2",
+   "digest": "3fef8da25799",
+   "order": 0,
+   "page": 195,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Such an item is referred to as a numeric-edited data item."
+  },
+  {
+   "clause": "8.5.3.1",
+   "follows": "GR2",
+   "digest": "4bed2c6b7bca",
+   "order": 0,
+   "page": 196,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Additionally, locale specifications in the PICTURE clauses match if and only if:"
+  },
+  {
+   "clause": "8.8.1.2",
+   "follows": "GR4",
+   "digest": "dec35fae2155",
+   "order": 0,
+   "page": 206,
+   "level": 2,
+   "x_offset_pt": 27.4,
+   "text": "The letter 'P' indicates a permissible pair of symbols. The character '—' indica"
+  },
+  {
+   "clause": "8.8.1.4.4",
+   "follows": "GR2",
+   "digest": "c77a1a20d308",
+   "order": 0,
+   "page": 209,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "(operand-2 = 3) the equivalent expression shall be"
+  },
+  {
+   "clause": "8.8.1.4.4",
+   "follows": "GR2",
+   "digest": "db20941ecf77",
+   "order": 0,
+   "page": 209,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "((operand-1 \\* operand-1) \\* operand-1) d) When operand-2 is an integer and the "
+  },
+  {
+   "clause": "8.8.1.4.4",
+   "follows": "GR2",
+   "digest": "b6daf62dc46a",
+   "order": 0,
+   "page": 209,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "(operand-2 = 4) the equivalent expression shall be"
+  },
+  {
+   "clause": "8.8.1.4.4",
+   "follows": "GR2",
+   "digest": "c98cbad68eb9",
+   "order": 0,
+   "page": 209,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "((operand-1 \\* operand-1) \\* (operand-1 \\* operand-1)) e) Otherwise, the equival"
+  },
+  {
+   "clause": "8.8.1.4.4",
+   "follows": "GR3",
+   "digest": "77fe435c53d9",
+   "order": 0,
+   "page": 209,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "(1 / (operand-1 ** FUNCTION ABS (operand-2)))"
+  },
+  {
+   "clause": "8.8.1.5.4",
+   "follows": "GR1",
+   "digest": "356a192b7913",
+   "order": 0,
+   "page": 211,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "(1)"
+  },
+  {
+   "clause": "8.8.1.5.4",
+   "follows": "GR2",
+   "digest": "6055a412d962",
+   "order": 0,
+   "page": 211,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "(operand-2 = 1) the equivalent expression shall be"
+  },
+  {
+   "clause": "8.8.1.5.4",
+   "follows": "GR2",
+   "digest": "fd4f3c061276",
+   "order": 0,
+   "page": 211,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "(operand-1) b) When operand-2 is an integer and the following condition is true"
+  },
+  {
+   "clause": "8.8.1.5.4",
+   "follows": "GR2",
+   "digest": "16ffc9eb41fd",
+   "order": 0,
+   "page": 211,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "(operand-2 = 2) the equivalent expression shall be"
+  },
+  {
+   "clause": "8.8.1.5.4",
+   "follows": "GR2",
+   "digest": "2c18943e9d6a",
+   "order": 0,
+   "page": 211,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "(operand-1 \\* operand-1) c) When operand-2 is an integer and the following condi"
+  },
+  {
+   "clause": "8.8.1.5.4",
+   "follows": "GR2",
+   "digest": "c77a1a20d308",
+   "order": 0,
+   "page": 211,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "(operand-2 = 3) the equivalent expression shall be"
+  },
+  {
+   "clause": "8.8.1.5.4",
+   "follows": "GR2",
+   "digest": "db20941ecf77",
+   "order": 0,
+   "page": 211,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "((operand-1 \\* operand-1) \\* operand-1) d) When operand-2 is an integer and the "
+  },
+  {
+   "clause": "8.8.1.5.4",
+   "follows": "GR2",
+   "digest": "b6daf62dc46a",
+   "order": 0,
+   "page": 211,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "(operand-2 = 4) the equivalent expression shall be"
+  },
+  {
+   "clause": "8.8.1.5.4",
+   "follows": "GR2",
+   "digest": "ca822cadf8aa",
+   "order": 0,
+   "page": 211,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "((operand-1 \\* operand-1) \\* (operand-1 \\* operand-1)) e) Otherwise, the equival"
+  },
+  {
+   "clause": "8.8.1.5.4",
+   "follows": "GR3",
+   "digest": "77fe435c53d9",
+   "order": 0,
+   "page": 212,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "(1 / (operand-1 ** FUNCTION ABS (operand-2)))"
+  },
+  {
+   "clause": "8.8.2",
+   "follows": "SR2",
+   "digest": "28938a4845bd",
+   "order": 0,
+   "page": 212,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Otherwise the expression shall end with one of the following: — the symbol ')' —"
+  },
+  {
+   "clause": "8.8.2",
+   "follows": "SR6",
+   "digest": "3f1723a4f0b9",
+   "order": 0,
+   "page": 213,
+   "level": 1,
+   "x_offset_pt": 24.0,
+   "text": "Legend: &nbsp;&nbsp; P &nbsp; indicates a permissible pair &nbsp;&nbsp;&nbsp;&nb"
+  },
+  {
+   "clause": "8.8.2",
+   "follows": "GR8",
+   "digest": "b4e208cf36ec",
+   "order": 0,
+   "page": 214,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Shift left boolean operations shall proceed from the leftmost boolean digit and "
+  },
+  {
+   "clause": "8.8.2",
+   "follows": "GR8",
+   "digest": "b116ad51b1d8",
+   "order": 0,
+   "page": 214,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Shift right boolean operations shall proceed from the rightmost boolean digit an"
+  },
+  {
+   "clause": "8.8.2",
+   "follows": "GR8",
+   "digest": "f4ea6393e4c2",
+   "order": 0,
+   "page": 214,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the second operand is greater than 1, the boolean shift operation is repeated"
+  },
+  {
+   "clause": "8.8.4.2.1",
+   "follows": "GR13",
+   "digest": "5f7757fd0e4c",
+   "order": 0,
+   "page": 216,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "For comparison, an alphanumeric group item shall be treated as an elementary alp"
+  },
+  {
+   "clause": "8.8.4.2.1",
+   "follows": "GR13",
+   "digest": "a45c8aa31ddb",
+   "order": 0,
+   "page": 217,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Comparison of a variable-length group with a compatible group is defined below i"
+  },
+  {
+   "clause": "8.8.4.2.1",
+   "follows": "GR13",
+   "digest": "aa5c9596aae8",
+   "order": 0,
+   "page": 217,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "The first operand is called the subject of the condition; the second operand is "
+  },
+  {
+   "clause": "8.8.4.2.7",
+   "follows": "GR2",
+   "digest": "968105b98f74",
+   "order": 0,
+   "page": 220,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When local-based comparisons are specified, for purposes of comparison, trailing"
+  },
+  {
+   "clause": "8.8.4.2.7",
+   "follows": "GR2",
+   "digest": "e0ae9d32d04d",
+   "order": 0,
+   "page": 220,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the locale does not specify a distinct alphanumeric collating sequence, class"
+  },
+  {
+   "clause": "8.8.4.2.7",
+   "follows": "GR2",
+   "digest": "fc35eaf0f2cf",
+   "order": 0,
+   "page": 220,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Comparison then proceeds by the algorithm associated with the collating sequence"
+  },
+  {
+   "clause": "8.8.4.2.7",
+   "follows": "GR2",
+   "digest": "53c6c5aac48f",
+   "order": 0,
+   "page": 220,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the locale does not define a collating sequence for all characters of the ope"
+  },
+  {
+   "clause": "8.8.4.12.1",
+   "follows": "SR2",
+   "digest": "4660053bf6ca",
+   "order": 0,
+   "page": 232,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Within a sequence of relation conditions, both forms of omission may be used."
+  },
+  {
+   "clause": "9.1.12",
+   "follows": "GR2",
+   "digest": "08fa2af44d89",
+   "order": 0,
+   "page": 252,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The first one in the list that matches is the one selected. Any others that matc"
+  },
+  {
+   "clause": "9.1.14",
+   "follows": "GR4",
+   "digest": "29104c671876",
+   "order": 0,
+   "page": 260,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the invalid key condition does not exist after the execution of the input-out"
+  },
+  {
+   "clause": "9.1.15",
+   "follows": "GR3",
+   "digest": "acb79172a114",
+   "order": 0,
+   "page": 261,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Multiple paths of access may exist in the same runtime element, contained elemen"
+  },
+  {
+   "clause": "9.1.15",
+   "follows": "GR3",
+   "digest": "43e2429f2649",
+   "order": 0,
+   "page": 261,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "The successful opening of a file establishes a file lock for the applicable shar"
+  },
+  {
+   "clause": "9.2.3",
+   "follows": "GR1",
+   "digest": "6fd98673f494",
+   "order": 0,
+   "page": 267,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "CRT status = 0000. The input statement was successfully executed. Termination wa"
+  },
+  {
+   "clause": "9.3.5.3",
+   "follows": "GR7",
+   "digest": "91976618f38c",
+   "order": 0,
+   "page": 272,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Parametric polymorphism is an optional feature in this Working Draft Internation"
+  },
+  {
+   "clause": "9.3.6",
+   "follows": "GR2",
+   "digest": "ae748e4879a5",
+   "order": 0,
+   "page": 272,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Additionally, if an invocation specifies the object using SUPER, the invocation "
+  },
+  {
+   "clause": "9.3.6",
+   "follows": "GR2",
+   "digest": "96553cb50b3b",
+   "order": 0,
+   "page": 272,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If an invocation specifies the object using a class name, the factory object of "
+  },
+  {
+   "clause": "9.3.6",
+   "follows": "GR2",
+   "digest": "b8b125147b16",
+   "order": 0,
+   "page": 272,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Method resolution proceeds as follows:"
+  },
+  {
+   "clause": "9.3.6",
+   "follows": "GRL2.6",
+   "digest": "130f1f9d4aaa",
+   "order": 0,
+   "page": 273,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "For a method invocation to match the method resolution signature of a method, th"
+  },
+  {
+   "clause": "9.3.6",
+   "follows": "GRL3.7",
+   "digest": "eee8441b2fa4",
+   "order": 0,
+   "page": 275,
+   "level": 0,
+   "x_offset_pt": 0.1,
+   "text": "Additionally, for each parameter that is passed by value or by content, and for "
+  },
+  {
+   "clause": "9.3.6",
+   "follows": "GRL4.3",
+   "digest": "eb85c946f1e3",
+   "order": 0,
+   "page": 276,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "For the purpose of determining an exact match, an alphanumeric, boolean, or nati"
+  },
+  {
+   "clause": "9.3.6",
+   "follows": "GRL4.3",
+   "digest": "f32c50a616e5",
+   "order": 0,
+   "page": 276,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "All parameters passed by reference are exact matches. A method invocation is con"
+  },
+  {
+   "clause": "9.3.6",
+   "follows": "GRL4.3",
+   "digest": "4bbb780b6dc6",
+   "order": 0,
+   "page": 276,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If two or more methods in a class match, preference is given to the method that "
+  },
+  {
+   "clause": "9.3.8.2.3",
+   "follows": "GR5",
+   "digest": "f8808a6aad59",
+   "order": 0,
+   "page": 279,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the description of the returning item of a method in interface-1 directly or "
+  },
+  {
+   "clause": "9.3.8.2.3",
+   "follows": "GR6",
+   "digest": "1bd3cca4ca6c",
+   "order": 0,
+   "page": 279,
+   "level": 1,
+   "x_offset_pt": 17.6,
+   "text": "Additionally, locale specifications in the PICTURE clauses match if and only if:"
+  },
+  {
+   "clause": "9.3.8.2.3",
+   "follows": "GR9",
+   "digest": "d93214643adc",
+   "order": 0,
+   "page": 280,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "An alphanumeric group item that is not strongly typed is, for the purpose of con"
+  },
+  {
+   "clause": "9.3.8.2.3",
+   "follows": "GR9",
+   "digest": "07f760cfaa9c",
+   "order": 0,
+   "page": 280,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Variable-length groups conform if they are compatible groups, and all variable-l"
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR7",
+   "digest": "22954d383cd1",
+   "order": 0,
+   "page": 327,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Table 6, Relationship of alphabet-name to coded character set and collating sequ"
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR7",
+   "digest": "e213ec2b0357",
+   "order": 0,
+   "page": 328,
+   "level": 1,
+   "x_offset_pt": 9.5,
+   "text": "**KEY**: Y in the Coded character set column indicates that the alphabet operand"
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR7",
+   "digest": "4ebdc5df4179",
+   "order": 0,
+   "page": 328,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "When the ALPHABET clause is specified: a) When the ALPHANUMERIC phrase is specif"
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR12",
+   "digest": "0f99933ad51e",
+   "order": 0,
+   "page": 331,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The value of each literal specifies: a) When the literal is numeric, the ordinal"
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR12",
+   "digest": "8b7a4d85b093",
+   "order": 0,
+   "page": 331,
+   "level": 1,
+   "x_offset_pt": 17.6,
+   "text": "If the THROUGH phrase is specified, the contiguous characters in the native char"
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR13",
+   "digest": "0faf32f56951",
+   "order": 0,
+   "page": 331,
+   "level": 1,
+   "x_offset_pt": 17.6,
+   "text": "The runtime value of literal-7 is the currency string."
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR14",
+   "digest": "6e1f769b5a89",
+   "order": 0,
+   "page": 332,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "The character written in character-strings, and inserted in numeric-edited items"
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR14",
+   "digest": "f34d81b72a4c",
+   "order": 0,
+   "page": 332,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The DECIMAL-POINT IS COMMA clause has no effect on the editing or de-editing of "
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR18",
+   "digest": "8d14cbee4c23",
+   "order": 0,
+   "page": 332,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The length field shall be capable of supporting the following values, at minimum"
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR18",
+   "digest": "d8dfc69c7b3d",
+   "order": 0,
+   "page": 332,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "DYNAMIC LENGTH STRUCTURE phrase &nbsp;&nbsp;&nbsp;&nbsp; value"
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR18",
+   "digest": "ed517384e63e",
+   "order": 0,
+   "page": 332,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the implementor allows larger values, the maximum value that can be expressed"
+  },
+  {
+   "clause": "12.3.7.4",
+   "follows": "GR18",
+   "digest": "cbb1f1d23bc1",
+   "order": 0,
+   "page": 333,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The maximum size of records described with a DYNAMIC LENGTH phrase is defined by"
+  },
+  {
+   "clause": "12.3.8.3",
+   "follows": "SR6",
+   "digest": "85189626a312",
+   "order": 0,
+   "page": 335,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "&nbsp;&nbsp;&nbsp;&nbsp;a) If literal-1 is specified, there shall be information"
+  },
+  {
+   "clause": "12.3.8.3",
+   "follows": "SR6",
+   "digest": "a6fae919a1cf",
+   "order": 0,
+   "page": 335,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": null,
+   "text": "&nbsp;&nbsp;&nbsp;&nbsp;b) If literal-1 is not specified, there shall be informa",
+   "read_on_page": 335
+  },
+  {
+   "clause": "12.3.8.4",
+   "follows": "GR8",
+   "digest": "6306851b1b4b",
+   "order": 0,
+   "page": 338,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The interface interface-name-2 is created from the parameterized interface inter"
+  },
+  {
+   "clause": "13.8.6.2.3",
+   "follows": "SR2",
+   "digest": "502b25d035ea",
+   "order": 0,
+   "page": 382,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "A report item referenced in a function identifier or inline method invocation sh"
+  },
+  {
+   "clause": "13.17.3",
+   "follows": "SR10",
+   "digest": "325b344cf603",
+   "order": 0,
+   "page": 401,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "where length is the length of the literal as specified in 8.3.3, Literals."
+  },
+  {
+   "clause": "13.18.13.4",
+   "follows": "GR4",
+   "digest": "f5a45995afc6",
+   "order": 0,
+   "page": 415,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Alphabet-name-1 is used for code-set conversion of each data item described with"
+  },
+  {
+   "clause": "13.18.14.4",
+   "follows": "GR19",
+   "digest": "6a9731e13db0",
+   "order": 0,
+   "page": 420,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Otherwise, if the starting column and length of a screen item are such that the "
+  },
+  {
+   "clause": "13.18.35.4",
+   "follows": "GR4",
+   "digest": "40abf2845e7e",
+   "order": 0,
+   "page": 452,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The nature of the page fit test depends on the format of the first LINE clause s"
+  },
+  {
+   "clause": "13.18.35.4",
+   "follows": "GR4",
+   "digest": "98e53ca18ae2",
+   "order": 0,
+   "page": 452,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The page fit test takes one of the following forms: a) If the first LINE clause "
+  },
+  {
+   "clause": "13.18.35.4",
+   "follows": "GR4",
+   "digest": "da477a4cc838",
+   "order": 0,
+   "page": 453,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "If any of the LINE clauses used in computing the trial sum are subject to a PRES"
+  },
+  {
+   "clause": "13.18.35.4",
+   "follows": "GR4",
+   "digest": "fc252d1baf43",
+   "order": 0,
+   "page": 453,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "If the trial sum is less than or equal to the lower limit for the report group, "
+  },
+  {
+   "clause": "13.18.35.4",
+   "follows": "GR4",
+   "digest": "fb4bb171c1fe",
+   "order": 0,
+   "page": 453,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the page fit was declared successful, no page advance takes place and the rep"
+  },
+  {
+   "clause": "13.18.38.3",
+   "follows": "SR25",
+   "digest": "48005bcb9a92",
+   "order": 0,
+   "page": 463,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "In all other cases, the STEP phrase is optional."
+  },
+  {
+   "clause": "13.18.38.4",
+   "follows": "GR7",
+   "digest": "7853ba7577cf",
+   "order": 0,
+   "page": 465,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The subject of this entry has a variable number of occurrences. The value of int"
+  },
+  {
+   "clause": "13.18.38.4",
+   "follows": "GR7",
+   "digest": "a7c5a69fd3b3",
+   "order": 0,
+   "page": 465,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "At the time the subject of entry is referenced or any data item subordinate or s"
+  },
+  {
+   "clause": "13.18.38.4",
+   "follows": "GR12",
+   "digest": "1a823a570e3d",
+   "order": 0,
+   "page": 466,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If no STEP phrase is specified, the vertical or horizontal interval between succ"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR13",
+   "digest": "eb0dd17d6f29",
+   "order": 0,
+   "page": 476,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "The significand shall be a valid character-string for either a numeric item or a"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR13",
+   "digest": "22f355583d58",
+   "order": 0,
+   "page": 477,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "The exponent shall be '+9', '+99', '+999', '+9999', or '+9(n)' where n = 1, 2, 3"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "679511ea8a51",
+   "order": 0,
+   "page": 477,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "A Each symbol 'A' represents a character position that shall contain any charact"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "c38270e2958f",
+   "order": 0,
+   "page": 477,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The characters represented may be graphic characters or non-graphic characters. "
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "cdc99f113cfc",
+   "order": 0,
+   "page": 477,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "B Each symbol 'B' represents a character position into which the character space"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "b491e39bac1d",
+   "order": 0,
+   "page": 477,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "E The symbol 'E' represents a character position into which the character 'E' wi"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "1a39fb141ef8",
+   "order": 0,
+   "page": 477,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The symbol 'E' is used to separate the significand and the exponent of a floatin"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "9806024cf355",
+   "order": 0,
+   "page": 477,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "N Each symbol 'N' represents a national character position that shall contain a "
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "a96a541bce48",
+   "order": 0,
+   "page": 477,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "P The symbol 'P' specifies the location of an assumed decimal point when that po"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "323ccf055fce",
+   "order": 0,
+   "page": 477,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The symbol 'P' implies an assumed decimal point that is either — to the left of "
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "f553e9614295",
+   "order": 0,
+   "page": 477,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "In certain operations that reference a data item whose picture character-string "
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "019c7a51d7df",
+   "order": 0,
+   "page": 477,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The operations that use the algebraic value are the following: a) Any operation "
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "927b60cf6271",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "In all other operations, the digit positions specified with the symbol 'P' are i"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "0bbc90098d58",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "S The symbol 'S' indicates the presence, but neither the representation nor, nec"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "fec06b1714ff",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "V The symbol 'V' indicates the position of the assumed decimal point for alignme"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "caa741f82950",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "When the assumed decimal point position is to the right of the rightmost digit p"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "41eaeee2e5c9",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "X Each symbol 'X' represents a character position that shall contain any charact"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "f7bfa2c791fa",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The characters represented may be graphic characters or non-graphic characters."
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "30eb6eb9a125",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Z Each symbol 'Z' represents a leading numeric position that during editing will"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "3451b3e98be7",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "0 Each symbol '0' (zero) represents a character position into which the characte"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "edee850e89b2",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "1 Each symbol '1' represents a boolean position that shall contain a boolean cha"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "2dfaafef82bd",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "9 Each symbol '9' represents a decimal digit position of the value of the item. "
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "b9074c209fab",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "/ Each symbol '/' (slant) represents a character position into which the charact"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "456d388b3dbc",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": ", Each symbol ',' (comma) represents a character position into which the charact"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "6d43765360af",
+   "order": 0,
+   "page": 478,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": ". The symbol '.' (period) represents a character position into which the charact"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "51f2379fb6c1",
+   "order": 0,
+   "page": 479,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "In addition, the symbol '.' indicates the decimal point position for alignment p"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "41ace60baa35",
+   "order": 0,
+   "page": 479,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "\\+ - CR DB These symbols represent the character position(s) into which the edit"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "6e3a454376d0",
+   "order": 0,
+   "page": 479,
+   "level": 1,
+   "x_offset_pt": 17.6,
+   "text": "\\* Each symbol '\\*' represents a leading numeric position that during editing wi"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "8ef0831a76bc",
+   "order": 0,
+   "page": 479,
+   "level": 1,
+   "x_offset_pt": 17.6,
+   "text": "cs A currency symbol represents character positions into which the currency stri"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "80f35b9ae1a6",
+   "order": 0,
+   "page": 479,
+   "level": 1,
+   "x_offset_pt": 17.6,
+   "text": "The first occurrence of the currency symbol adds the number of characters in the"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR14",
+   "digest": "07cae1f91bae",
+   "order": 0,
+   "page": 479,
+   "level": 1,
+   "x_offset_pt": 17.6,
+   "text": "es Character-1 in character-string-1 represents a character position into which "
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "22b53104e11a",
+   "order": 0,
+   "page": 480,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**E** The symbol 'E' represents a character position that will be checked to con"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "47f3446c392f",
+   "order": 0,
+   "page": 480,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**N** Each symbol 'N' represents a character position that will be checked to co"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "51d010d0f74b",
+   "order": 0,
+   "page": 480,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**S** The symbol 'S' specifies that the data item will be checked for the presen"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "6b19a5d1aced",
+   "order": 0,
+   "page": 480,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**Z** Each symbol 'Z' represents a character position that will be checked to co"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "b199c83491ff",
+   "order": 0,
+   "page": 480,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**0** Each symbol '0' (zero) represents a character position that will be checke"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "ab3c7889f0df",
+   "order": 0,
+   "page": 480,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**1** Each symbol '1' represents a boolean position that will be checked to cont"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "92476d0ab92e",
+   "order": 0,
+   "page": 480,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**9** Each symbol '9' represents a character position that will be checked to co"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "0205dc17d449",
+   "order": 0,
+   "page": 480,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**/** Each symbol '/' (slant) represents a character position that will be check"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "c5e01116df18",
+   "order": 0,
+   "page": 481,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": ", Each symbol ',' (comma) represents a character position that will be checked t"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "a811ecf52cf7",
+   "order": 0,
+   "page": 481,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": ". The symbol '.' (period) represents a character position that will be checked t"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "112f6c2780fb",
+   "order": 0,
+   "page": 481,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "+ - CR DB These symbols represent character positions that will be checked to co"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "9aa32bbf0f2e",
+   "order": 0,
+   "page": 481,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "\\* Each symbol '\\*' represents a character position that will be checked to cont"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "e041268df938",
+   "order": 0,
+   "page": 481,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "cs The character position(s) corresponding to the currency symbol will be checke"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "5b8ee15d800b",
+   "order": 0,
+   "page": 481,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "es If the FOR clause is not specified, the character position (s) corresponding "
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR15",
+   "digest": "0c986f874e6d",
+   "order": 0,
+   "page": 481,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "All other symbols have no effect on format validation."
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR18",
+   "digest": "a141ffae10d2",
+   "order": 0,
+   "page": 482,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**Z** Each symbol 'Z' represents a leading numeric position that during editing "
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR18",
+   "digest": "e76861f6b072",
+   "order": 0,
+   "page": 482,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**9** Each symbol '9' represents a digit position that shall contain a numeric c"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR18",
+   "digest": "3b80746f3b6c",
+   "order": 0,
+   "page": 482,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**.** The symbol '.' (period) represents a character position into which the dec"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR18",
+   "digest": "51f2379fb6c1",
+   "order": 1,
+   "page": 482,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "In addition, the symbol '.' indicates the decimal point position for alignment p"
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR18",
+   "digest": "7fbac45c0e75",
+   "order": 0,
+   "page": 482,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**+** The symbol '+' indicates that the item is to be signed in accordance with "
+  },
+  {
+   "clause": "13.18.40.4",
+   "follows": "GR18",
+   "digest": "7c65698badfd",
+   "order": 0,
+   "page": 482,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "**cs** The currency symbol indicates that the item is to include a currency stri"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR1",
+   "digest": "cd513367a0b5",
+   "order": 0,
+   "page": 482,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "There are four types of insertion editing: — simple insertion — special insertio"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR1",
+   "digest": "8f58aa461ed4",
+   "order": 0,
+   "page": 482,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "There are two types of suppression with replacement: — zero suppression with rep"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR5",
+   "digest": "4b2bdbe30dd0",
+   "order": 0,
+   "page": 484,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Table 8, Results of fixed insertion editing, shows the character(s) produced by "
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR5",
+   "digest": "ce62bbf3e4c2",
+   "order": 0,
+   "page": 484,
+   "level": 1,
+   "x_offset_pt": 13.1,
+   "text": "Literal-2 or literal-3 or spaces means one instance of literal-2 or literal-3 or"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR5",
+   "digest": "521b84402c42",
+   "order": 0,
+   "page": 484,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The uppercase letters CR and DB are the insertion characters for the insertion s"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR6",
+   "digest": "cc0c8df343cf",
+   "order": 0,
+   "page": 484,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The currency symbol, the extended editing sign control symbols, if specified, an"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR6",
+   "digest": "642c817bee22",
+   "order": 0,
+   "page": 484,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Floating insertion editing is indicated by specifying a string of at least two i"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR6",
+   "digest": "eb40c65a397f",
+   "order": 0,
+   "page": 484,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The leftmost symbol of the insertion string represents the leftmost limit of the"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR6",
+   "digest": "e0c0b1bb7278",
+   "order": 0,
+   "page": 484,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The second floating symbol represents the leftmost limit of the numeric data tha"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR6",
+   "digest": "1baf441138cf",
+   "order": 0,
+   "page": 484,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If truncation occurs, the value of the data that is used for editing is the valu"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR6",
+   "digest": "1f0d5b439c5d",
+   "order": 0,
+   "page": 484,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "There are two ways of representing floating insertion editing: a) One way is to "
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR6",
+   "digest": "0db5934d2d07",
+   "order": 0,
+   "page": 485,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "Any character positions preceding this (these) insertion character(s) will conta"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR6",
+   "digest": "6cdd37a58323",
+   "order": 0,
+   "page": 485,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Table 9, Results of floating insertion editing, shows the character produced by "
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR7",
+   "digest": "5734ebf6e65b",
+   "order": 0,
+   "page": 485,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The symbols 'Z' and '*' are used as the symbols for zero suppression with replac"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR7",
+   "digest": "2578a7f4e8bd",
+   "order": 0,
+   "page": 485,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Zero suppression with replacement is indicated by specifying a string of one or "
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR7",
+   "digest": "4ba67716735d",
+   "order": 0,
+   "page": 485,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "There are two ways of representing zero suppression with replacement: a) One way"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR8",
+   "digest": "15e41cdb2cab",
+   "order": 0,
+   "page": 486,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the value to be edited into a floating-point edited item is zero, then after "
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR14",
+   "digest": "89cab34adfc2",
+   "order": 0,
+   "page": 486,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The hypothetical data item is then moved to the data item being edited. The foll"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR15",
+   "digest": "22c02f7f4220",
+   "order": 0,
+   "page": 487,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "&nbsp;&nbsp;&nbsp;&nbsp;The symbol 'Z' is used as the symbol for zero suppressio"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR15",
+   "digest": "d551c0d34186",
+   "order": 0,
+   "page": 487,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "&nbsp;&nbsp;&nbsp;&nbsp;Zero suppression with replacement is indicated by specif"
+  },
+  {
+   "clause": "13.18.40.5",
+   "follows": "GR15",
+   "digest": "c087a025d6d6",
+   "order": 0,
+   "page": 487,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "&nbsp;&nbsp;&nbsp;&nbsp;There are two ways of representing zero suppression with"
+  },
+  {
+   "clause": "13.18.42.4",
+   "follows": "GR1",
+   "digest": "a19702307c53",
+   "order": 0,
+   "page": 495,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the subject of this entry is of category alphanumeric-edited, national-edited"
+  },
+  {
+   "clause": "13.18.42.4",
+   "follows": "GR1",
+   "digest": "48c60e4914eb",
+   "order": 0,
+   "page": 495,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Otherwise, the implicit definition of this method is as follows:"
+  },
+  {
+   "clause": "13.18.42.4",
+   "follows": "GR1",
+   "digest": "18af4e09e30d",
+   "order": 0,
+   "page": 495,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Where LS-data-name has the data description of the subject of the entry with the"
+  },
+  {
+   "clause": "13.18.42.4",
+   "follows": "GR2",
+   "digest": "21ee6a63b9d4",
+   "order": 0,
+   "page": 495,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the subject of this entry is of class index, message-tag, object, or pointer,"
+  },
+  {
+   "clause": "13.18.42.4",
+   "follows": "GR2",
+   "digest": "d241894ea35e",
+   "order": 0,
+   "page": 496,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the subject of this entry is of category alphanumeric-edited, national-edited"
+  },
+  {
+   "clause": "13.18.42.4",
+   "follows": "GR2",
+   "digest": "48c60e4914eb",
+   "order": 1,
+   "page": 496,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Otherwise, the implicit definition of this method is as follows:"
+  },
+  {
+   "clause": "13.18.42.4",
+   "follows": "GR2",
+   "digest": "18af4e09e30d",
+   "order": 1,
+   "page": 496,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Where LS-data-name has the data description of the subject of the entry with the"
+  },
+  {
+   "clause": "13.18.43.4",
+   "follows": "GR16",
+   "digest": "6fb4f91ac62d",
+   "order": 0,
+   "page": 500,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the number of bytes determined as above is zero, the record is a zero-length "
+  },
+  {
+   "clause": "13.18.54.3",
+   "follows": "SR4",
+   "digest": "3061b8cd4e78",
+   "order": 0,
+   "page": 518,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "The current report group may be a control footing and data-name-1 may be defined"
+  },
+  {
+   "clause": "13.18.54.3",
+   "follows": "SR4",
+   "digest": "9513c5ea8663",
+   "order": 0,
+   "page": 518,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "The current report group may be a detail and data-name-1 may be defined in a dif"
+  },
+  {
+   "clause": "13.18.54.3",
+   "follows": "SR4",
+   "digest": "a8273ec6e5f8",
+   "order": 0,
+   "page": 518,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "The current report group may be a report footing and data-name-1 may be defined "
+  },
+  {
+   "clause": "13.18.54.3",
+   "follows": "SR4",
+   "digest": "803ff66721d6",
+   "order": 0,
+   "page": 518,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "The current report group may be a page footing and data-name-1 may be defined in"
+  },
+  {
+   "clause": "13.18.54.4",
+   "follows": "GR7",
+   "digest": "db36b78b645a",
+   "order": 0,
+   "page": 520,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If two or more instances of data-name-1 or identifier-1 specify the same data it"
+  },
+  {
+   "clause": "13.18.57.4",
+   "follows": "GR6",
+   "digest": "25965a715798",
+   "order": 0,
+   "page": 528,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If a report footing is defined and is not on a page by itself, the page footing "
+  },
+  {
+   "clause": "13.18.60.4",
+   "follows": "GR12",
+   "digest": "6e618d00a309",
+   "order": 0,
+   "page": 537,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The minimum ranges are:"
+  },
+  {
+   "clause": "13.18.63.4",
+   "follows": "GR6",
+   "digest": "a392cb5f67b9",
+   "order": 0,
+   "page": 552,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If a VALUE clause is associated with the data item referenced by a DEPENDING phr"
+  },
+  {
+   "clause": "14.2.3",
+   "follows": "GR2",
+   "digest": "96c4991406dc",
+   "order": 0,
+   "page": 559,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The correspondence between the arguments and the formal parameters is establishe"
+  },
+  {
+   "clause": "14.2.3",
+   "follows": "GR2",
+   "digest": "2dcafd04df54",
+   "order": 0,
+   "page": 560,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The conformance requirements for formal parameters and returning items are speci"
+  },
+  {
+   "clause": "14.2.3",
+   "follows": "GR9",
+   "digest": "0a34b5407b47",
+   "order": 0,
+   "page": 560,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the activated runtime element is a program for which there is no program-spec"
+  },
+  {
+   "clause": "14.2.3",
+   "follows": "GR9",
+   "digest": "d25eba6cca4f",
+   "order": 0,
+   "page": 560,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the activated runtime element is one of the following: — a program for which "
+  },
+  {
+   "clause": "14.2.3",
+   "follows": "GR9",
+   "digest": "6f7c8ed193e8",
+   "order": 0,
+   "page": 561,
+   "level": 1,
+   "x_offset_pt": 17.6,
+   "text": "The argument is used as the sending operand and the allocated record as the rece"
+  },
+  {
+   "clause": "14.2.3",
+   "follows": "GR9",
+   "digest": "fe266ccf90fa",
+   "order": 0,
+   "page": 561,
+   "level": 1,
+   "x_offset_pt": 17.6,
+   "text": "The allocated record is then treated as if it were the argument and it were pass"
+  },
+  {
+   "clause": "14.5.3.3",
+   "follows": "GR4",
+   "digest": "8d8385e32167",
+   "order": 0,
+   "page": 566,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Any phrase encountered is the next phrase of the most-recently preceding untermi"
+  },
+  {
+   "clause": "14.5.3.3",
+   "follows": "GR4",
+   "digest": "66f56118572c",
+   "order": 0,
+   "page": 566,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "A contained statement is also referred to as a nested statement."
+  },
+  {
+   "clause": "14.6.2.3.2",
+   "follows": "GR3",
+   "digest": "86f44a6f4d8c",
+   "order": 0,
+   "page": 568,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When data in a function, method, or program is placed in the initial state, the "
+  },
+  {
+   "clause": "14.6.2.3.2",
+   "follows": "GRL2.7",
+   "digest": "225b40eb8e13",
+   "order": 0,
+   "page": 568,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Before data is placed in the initial state, the initial alphanumeric and nationa"
+  },
+  {
+   "clause": "14.6.3",
+   "follows": "GR3",
+   "digest": "cd7494ad07d0",
+   "order": 0,
+   "page": 569,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "An explicit transfer of control may be caused only by the execution of a procedu"
+  },
+  {
+   "clause": "14.6.3",
+   "follows": "GR3",
+   "digest": "1e9df80f92ef",
+   "order": 0,
+   "page": 569,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If control is transferred either implicitly or explicitly to a procedure contain"
+  },
+  {
+   "clause": "14.6.3",
+   "follows": "GR3",
+   "digest": "1a1713a74d2d",
+   "order": 0,
+   "page": 570,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "In this document, the term 'next executable statement' is used to refer to the n"
+  },
+  {
+   "clause": "14.6.3",
+   "follows": "GR3",
+   "digest": "43df8029f6db",
+   "order": 0,
+   "page": 570,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "There is no next executable statement when the execution of an EXIT PROGRAM, GOB"
+  },
+  {
+   "clause": "14.6.3",
+   "follows": "GR3",
+   "digest": "c8d947bdec90",
+   "order": 0,
+   "page": 570,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "In the declarative section for a fatal exception condition, there is no next exe"
+  },
+  {
+   "clause": "14.6.3",
+   "follows": "GR3",
+   "digest": "3e4546a972f1",
+   "order": 0,
+   "page": 570,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "There is also no next executable statement after the last statement in a source "
+  },
+  {
+   "clause": "14.6.4",
+   "follows": "GR7",
+   "digest": "def3247a64e1",
+   "order": 0,
+   "page": 570,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Unless otherwise specified, item identification is done for an identifier as the"
+  },
+  {
+   "clause": "14.6.9.2",
+   "follows": "GR2",
+   "digest": "ebd9819e3737",
+   "order": 0,
+   "page": 574,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the receiving table is a dynamic-capacity table specifying a minimum capacity"
+  },
+  {
+   "clause": "14.6.9.2",
+   "follows": "GR2",
+   "digest": "fcd3cc149179",
+   "order": 0,
+   "page": 574,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Correspondingly numbered elements are moved according to the rules of the MOVE s"
+  },
+  {
+   "clause": "14.6.10",
+   "follows": "GR2",
+   "digest": "c3c5179368c5",
+   "order": 0,
+   "page": 575,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "Similarly, when the rules for a statement explicitly or implicitly specify or re"
+  },
+  {
+   "clause": "14.6.10",
+   "follows": "GR2",
+   "digest": "37f97699ea16",
+   "order": 0,
+   "page": 575,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "In the case of reference modification, the unique data item produced by referenc"
+  },
+  {
+   "clause": "14.6.13.1.3",
+   "follows": "GR8",
+   "digest": "3591dfe386eb",
+   "order": 0,
+   "page": 580,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If checking is not enabled for a fatal exception condition and the exception con"
+  },
+  {
+   "clause": "14.6.13.1.5",
+   "follows": "GR2",
+   "digest": "65da1b7c93b7",
+   "order": 0,
+   "page": 580,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If an exception object is raised by a RAISE statement, the associated declarativ"
+  },
+  {
+   "clause": "14.6.13.1.5",
+   "follows": "GR2",
+   "digest": "d9f3f097cf28",
+   "order": 0,
+   "page": 581,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If an exception object is raised by an EXIT or GOBACK statement, one of the foll"
+  },
+  {
+   "clause": "14.6.13.2",
+   "follows": "GR6",
+   "digest": "f95fd2900fbc",
+   "order": 0,
+   "page": 589,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If the content of a sending operand is not referenced by a given execution of a "
+  },
+  {
+   "clause": "14.7.5",
+   "follows": "GR8",
+   "digest": "685bccb7a2c5",
+   "order": 0,
+   "page": 592,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If the size error condition exists and the SIZE ERROR phrase is specified, the f"
+  },
+  {
+   "clause": "14.7.5",
+   "follows": "GRL2.3",
+   "digest": "4ea182f81fc7",
+   "order": 0,
+   "page": 593,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If the size error condition exists and a SIZE ERROR phrase is not specified:"
+  },
+  {
+   "clause": "14.7.5",
+   "follows": "GRL3.5",
+   "digest": "add61a6ca2ff",
+   "order": 0,
+   "page": 593,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If no size error condition occurs during the execution of the arithmetic operati"
+  },
+  {
+   "clause": "14.7.6",
+   "follows": "GR6",
+   "digest": "dd8d0b200d5b",
+   "order": 0,
+   "page": 594,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Any item identification associated with a corresponding pair of operands is done"
+  },
+  {
+   "clause": "14.7.6",
+   "follows": "GR6",
+   "digest": "09b75cc01b35",
+   "order": 0,
+   "page": 594,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "For the arithmetic statements with the CORRESPONDING phrase, if the SIZE ERROR p"
+  },
+  {
+   "clause": "14.7.6",
+   "follows": "GR6",
+   "digest": "7363e8fad149",
+   "order": 0,
+   "page": 594,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "For the arithmetic statements with the CORRESPONDING phrase, if the SIZE ERROR p"
+  },
+  {
+   "clause": "14.7.6",
+   "follows": "GR6",
+   "digest": "dba99b0bea41",
+   "order": 0,
+   "page": 594,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "For any statement with the CORRESPONDING phrase, if any of the implied statement"
+  },
+  {
+   "clause": "14.7.9.3",
+   "follows": "GR4",
+   "digest": "d54483db67e9",
+   "order": 0,
+   "page": 598,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If the mass storage control system permits the requested access on one of these "
+  },
+  {
+   "clause": "14.7.9.3",
+   "follows": "GR4",
+   "digest": "56fecea87f08",
+   "order": 0,
+   "page": 598,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "Otherwise, the statement is unsuccessful, the appropriate value is placed in the"
+  },
+  {
+   "clause": "14.8.2.2",
+   "follows": "SR2",
+   "digest": "ad1e8d7dff95",
+   "order": 0,
+   "page": 599,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If either the formal parameter or the corresponding argument is a strongly-typed"
+  },
+  {
+   "clause": "14.8.2.2",
+   "follows": "SR2",
+   "digest": "d9fc827690c5",
+   "order": 0,
+   "page": 599,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If either the formal parameter or the argument is a variable length group, the f"
+  },
+  {
+   "clause": "14.8.2.2",
+   "follows": "SR2",
+   "digest": "dfa82c159dd0",
+   "order": 0,
+   "page": 599,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "For an argument or formal parameter that is described as an occurs-depending gro"
+  },
+  {
+   "clause": "14.8.2.3.2",
+   "follows": "GR4",
+   "digest": "b957896ace6c",
+   "order": 0,
+   "page": 600,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If either the argument or the formal parameter is of class pointer, the correspo"
+  },
+  {
+   "clause": "14.8.2.3.2",
+   "follows": "GR4",
+   "digest": "8c1781db73c1",
+   "order": 0,
+   "page": 600,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the formal parameter or the corresponding argument is of class object-referen"
+  },
+  {
+   "clause": "14.8.2.3.2",
+   "follows": "GR4",
+   "digest": "809d4c17fac2",
+   "order": 0,
+   "page": 600,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If neither the formal parameter nor the argument is of class message-tag, object"
+  },
+  {
+   "clause": "14.8.2.3.2",
+   "follows": "GRL2.2",
+   "digest": "69df36c33a31",
+   "order": 0,
+   "page": 601,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Additionally: a) Locale specifications in the PICTURE clauses match if and only "
+  },
+  {
+   "clause": "14.8.2.3.3",
+   "follows": "GR2",
+   "digest": "da60a152170a",
+   "order": 0,
+   "page": 601,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If the formal parameter is of class pointer or an object reference described wit"
+  },
+  {
+   "clause": "14.8.2.3.3",
+   "follows": "GR2",
+   "digest": "e7fe1fd33ced",
+   "order": 0,
+   "page": 601,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If the formal parameter is not of class object or pointer, the conformance rules"
+  },
+  {
+   "clause": "14.8.3.3",
+   "follows": "GR2",
+   "digest": "74dd8f11c26d",
+   "order": 0,
+   "page": 603,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the sending operand defined above is described with an object-class-name or a"
+  },
+  {
+   "clause": "14.8.3.3",
+   "follows": "GR2",
+   "digest": "30c1a2336abc",
+   "order": 0,
+   "page": 604,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the sending operand is not an object reference, the receiving operand shall h"
+  },
+  {
+   "clause": "14.8.3.3",
+   "follows": "GRL2.3",
+   "digest": "755349cb4ddd",
+   "order": 0,
+   "page": 604,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "Additionally, if the sending operand is not an object reference:"
+  },
+  {
+   "clause": "14.9.1.4",
+   "follows": "GR22",
+   "digest": "14a045a1f222",
+   "order": 0,
+   "page": 611,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The transfer occurs after the terminal operator has been given the opportunity t"
+  },
+  {
+   "clause": "14.9.1.4",
+   "follows": "GR22",
+   "digest": "1a15a820e97b",
+   "order": 0,
+   "page": 611,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "`COMPUTE receiving-field = FUNCTION NUMVAL (screen-item)` b) If the screen item "
+  },
+  {
+   "clause": "14.9.1.4",
+   "follows": "GR22",
+   "digest": "afc0fec30b5c",
+   "order": 0,
+   "page": 611,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "`COMPUTE receiving-field = FUNCTION NUMVAL-C (screen-item)` c) Otherwise, the da"
+  },
+  {
+   "clause": "14.9.1.4",
+   "follows": "GR22",
+   "digest": "597a4457f75d",
+   "order": 0,
+   "page": 611,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "`MOVE screen-item TO receiving-field` where:"
+  },
+  {
+   "clause": "14.9.1.4",
+   "follows": "GR22",
+   "digest": "841ddb9e3131",
+   "order": 0,
+   "page": 611,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "receiving-field is the data item referenced in the TO or USING clause, and scree"
+  },
+  {
+   "clause": "14.9.2.4",
+   "follows": "GR2",
+   "digest": "220b04fe7dba",
+   "order": 0,
+   "page": 614,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "When standard-decimal arithmetic or standard-binary arithmetic is in effect, the"
+  },
+  {
+   "clause": "14.9.2.4",
+   "follows": "GR2",
+   "digest": "4b01c531a4ee",
+   "order": 0,
+   "page": 615,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "(operand-11 + operand-12 + ... + operand-1n + operand-2) where the values of ope"
+  },
+  {
+   "clause": "14.9.2.4",
+   "follows": "GR3",
+   "digest": "f94946fd1d9c",
+   "order": 0,
+   "page": 615,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "When standard-decimal arithmetic or standard-binary arithmetic is in effect, the"
+  },
+  {
+   "clause": "14.9.2.4",
+   "follows": "GR3",
+   "digest": "6629837095b7",
+   "order": 0,
+   "page": 615,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "(operand-1 + operand-2) where the value of operand-1 is the value of the data it"
+  },
+  {
+   "clause": "14.9.4.4",
+   "follows": "GR2",
+   "digest": "5676abf03e43",
+   "order": 0,
+   "page": 621,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The effect of the USING phrase on the activated runtime element is described in "
+  },
+  {
+   "clause": "14.9.4.4",
+   "follows": "GR3",
+   "digest": "a7bf8a3086f9",
+   "order": 0,
+   "page": 622,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If the program being called is a COBOL program, the runtime system attempts to l"
+  },
+  {
+   "clause": "14.9.4.4",
+   "follows": "GR3",
+   "digest": "d3af12cb3128",
+   "order": 0,
+   "page": 622,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If the data item referenced by identifier-1 contains the predefined address NULL"
+  },
+  {
+   "clause": "14.9.4.4",
+   "follows": "GR3",
+   "digest": "94f35ec0b70e",
+   "order": 0,
+   "page": 622,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If one of the rules listed above is violated and checking for it is enabled for "
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "dfb3a9bd4367",
+   "order": 0,
+   "page": 628,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The definitions of the symbols in Table 14, Relationship of categories of physic"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "7f23b3decd1c",
+   "order": 0,
+   "page": 628,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "<u>Input files and input-output files</u>:"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "08bdaa26bc3c",
+   "order": 0,
+   "page": 628,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "All units in the physical file prior to the current unit are closed except those"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "0faf7a13ebe1",
+   "order": 0,
+   "page": 628,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If the current unit is not the last in the physical file, the units in the physi"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "d7004a671519",
+   "order": 0,
+   "page": 628,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "<u>Output files</u>:"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "575e31507e9c",
+   "order": 0,
+   "page": 628,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "All units in the physical file prior to the current unit are closed except those"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "1f79a132527d",
+   "order": 0,
+   "page": 628,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "The current unit is left in its current position. c) Close file"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "36f672bfd48d",
+   "order": 0,
+   "page": 628,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "Closing operations specified by the implementor are executed. d) Unit removal"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "03e49f787c6a",
+   "order": 0,
+   "page": 628,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "The current unit is rewound, when applicable, and the unit is logically removed "
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "d288905cb9f4",
+   "order": 0,
+   "page": 629,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "<u>Input files and input-output files (unit media)</u>: 1\\. If the current unit "
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "61461d037af4",
+   "order": 0,
+   "page": 629,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "<u>Output files (unit media)</u>:"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "16bfa7f8e51c",
+   "order": 0,
+   "page": 629,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "A unit swap occurs and the current volume pointer is updated to point to the new"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "9427e18e241d",
+   "order": 0,
+   "page": 629,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "<u>Input files, input-output files, and output files (non-unit media)</u>:"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "0e1c01ece2fd",
+   "order": 0,
+   "page": 629,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "Execution of this statement is considered successful. The file remains in the op"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "b3a59331bf47",
+   "order": 0,
+   "page": 629,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "The current reel or analogous device is positioned at its physical beginning. g)"
+  },
+  {
+   "clause": "14.9.6.4",
+   "follows": "GR3",
+   "digest": "050e9b3f6232",
+   "order": 0,
+   "page": 629,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "The CLOSE statement is executed as if none of the optional phrases were present."
+  },
+  {
+   "clause": "14.9.8.4",
+   "follows": "GR3",
+   "digest": "7ff699da35c2",
+   "order": 0,
+   "page": 633,
+   "level": 1,
+   "x_offset_pt": 17.6,
+   "text": "Boolean-expression-1 evaluates to the value of that boolean expression, subject "
+  },
+  {
+   "clause": "14.9.10.4",
+   "follows": "GR15",
+   "digest": "f1eca897be0a",
+   "order": 0,
+   "page": 637,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": null,
+   "text": "When the file sharing conflict condition exists as a result of the DELETE FILE s",
+   "read_on_page": 637
+  },
+  {
+   "clause": "14.9.11.4",
+   "follows": "GR13",
+   "digest": "b7764b687427",
+   "order": 0,
+   "page": 642,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The transfer takes place and each elementary screen item is displayed on the ter"
+  },
+  {
+   "clause": "14.9.12.4",
+   "follows": "GR1",
+   "digest": "b57dae0ae8c4",
+   "order": 0,
+   "page": 646,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "(dividend / divisor) where the values of dividend and divisor are defined in the"
+  },
+  {
+   "clause": "14.9.12.4",
+   "follows": "GR7",
+   "digest": "936ba1720bef",
+   "order": 0,
+   "page": 647,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "(dividend - (subsidiary-quotient \\* divisor)) where the values of dividend and d"
+  },
+  {
+   "clause": "14.9.13.3",
+   "follows": "SR10",
+   "digest": "9c25774fa7ba",
+   "order": 0,
+   "page": 650,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": 0.3,
+   "text": "The letter 'Y' indicates a permissible combination. A space indicates an invalid",
+   "read_on_page": 650
+  },
+  {
+   "clause": "14.9.18.4",
+   "follows": "GR1",
+   "digest": "b8b19df19a20",
+   "order": 0,
+   "page": 663,
+   "level": 4,
+   "x_offset_pt": 70.1,
+   "text": "3 exception for EC-USER and that exception condition is not specified in the RAI"
+  },
+  {
+   "clause": "14.9.20.4",
+   "follows": "GR4",
+   "digest": "07ed9020f899",
+   "order": 0,
+   "page": 669,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the category of a receiving-operand is data-pointer, function-pointer, messag"
+  },
+  {
+   "clause": "14.9.20.4",
+   "follows": "GR4",
+   "digest": "fccf19c773fa",
+   "order": 0,
+   "page": 669,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SET receiving-operand TO sending-operand"
+  },
+  {
+   "clause": "14.9.20.4",
+   "follows": "GR4",
+   "digest": "bb0323da8a15",
+   "order": 0,
+   "page": 669,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Otherwise, the implicit statement is:"
+  },
+  {
+   "clause": "14.9.20.4",
+   "follows": "GR4",
+   "digest": "0f732cb065b2",
+   "order": 0,
+   "page": 669,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MOVE sending-operand TO receiving-operand."
+  },
+  {
+   "clause": "14.9.22.4",
+   "follows": "GR9",
+   "digest": "b470a52bb8ca",
+   "order": 0,
+   "page": 678,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "This is the character position at which literal-1 or the implied operand of the "
+  },
+  {
+   "clause": "14.9.23.4",
+   "follows": "GR3",
+   "digest": "2d3404896d61",
+   "order": 0,
+   "page": 684,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The effect of the USING phrase on the activated runtime element is described in "
+  },
+  {
+   "clause": "14.9.23.4",
+   "follows": "GR7",
+   "digest": "7743a1e4e36d",
+   "order": 0,
+   "page": 685,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If one of the rules listed above is violated and checking for it is enabled for "
+  },
+  {
+   "clause": "14.9.24.4",
+   "follows": "GR7",
+   "digest": "afbfab46be5d",
+   "order": 0,
+   "page": 691,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "These implicit functions are performed such that any applicable USE procedures a"
+  },
+  {
+   "clause": "14.9.24.4",
+   "follows": "GR7",
+   "digest": "86ba11d12a8d",
+   "order": 0,
+   "page": 691,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The value of the data item referenced by the DEPENDING ON phrase of a RECORD IS "
+  },
+  {
+   "clause": "14.9.24.4",
+   "follows": "GR12",
+   "digest": "916faed7ac50",
+   "order": 0,
+   "page": 692,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "These implicit functions are performed such that any associated USE procedures a"
+  },
+  {
+   "clause": "14.9.24.4",
+   "follows": "GR12",
+   "digest": "aa48bd272c4f",
+   "order": 0,
+   "page": 692,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The value of the data item referenced by the DEPENDING ON phrase of a RECORD IS "
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR1",
+   "digest": "479e0842d619",
+   "order": 0,
+   "page": 697,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The length of the data item referenced by identifier-1 is evaluated only once, i"
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR1",
+   "digest": "928ef30e35ad",
+   "order": 0,
+   "page": 697,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The evaluation of the length of identifier-1 or identifier-2 may be affected by "
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR1",
+   "digest": "107303c223c9",
+   "order": 0,
+   "page": 697,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The result of the statement"
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR1",
+   "digest": "6c760073a8fa",
+   "order": 0,
+   "page": 697,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "MOVE a (b) TO b, c (b) is equivalent to:"
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR1",
+   "digest": "134a39ec5a41",
+   "order": 0,
+   "page": 697,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "MOVE a (b) TO temp MOVE temp TO b MOVE temp to c (b) where 'temp' is an intermed"
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR6",
+   "digest": "1b40f0c8997f",
+   "order": 0,
+   "page": 698,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The following rules apply: a) When an alphanumeric, alphanumeric-edited, nationa"
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR6",
+   "digest": "c9589dd594cc",
+   "order": 0,
+   "page": 699,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "Otherwise, if the content of the sending operand would result in a false value i"
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR6",
+   "digest": "acc4185a63cb",
+   "order": 0,
+   "page": 700,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "Alignment of the numeric value by decimal point, any necessary zero filling, any"
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR7",
+   "digest": "d7c3f66818e9",
+   "order": 0,
+   "page": 701,
+   "level": 2,
+   "x_offset_pt": 41.2,
+   "text": "— indicates the figurative constant category does not depend on the category of "
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR9",
+   "digest": "a5b9c29f9b7d",
+   "order": 0,
+   "page": 702,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If the sending group is longer than the receiving group, the character positions"
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR9",
+   "digest": "b5eee25370a0",
+   "order": 0,
+   "page": 702,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If the sending group is shorter than the receiving group, each location that occ"
+  },
+  {
+   "clause": "14.9.25.4",
+   "follows": "GR9",
+   "digest": "fc62c863e3ff",
+   "order": 0,
+   "page": 702,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "The common part of the variable-length groups is now moved according to the rule"
+  },
+  {
+   "clause": "14.9.26.4",
+   "follows": "GR3",
+   "digest": "d1c18dce5480",
+   "order": 0,
+   "page": 704,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "(multiplier \\* multiplicand) where the values for multiplier and multiplicand ar"
+  },
+  {
+   "clause": "14.9.27.4",
+   "follows": "GR4",
+   "digest": "226ce45f3b2b",
+   "order": 0,
+   "page": 706,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "A file is available if it is physically present and is recognized by the operati"
+  },
+  {
+   "clause": "14.9.27.4",
+   "follows": "GR8",
+   "digest": "a43e44c71bfe",
+   "order": 0,
+   "page": 708,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "20, Permissible I-O statements by access mode and open mode, 'X' at an intersect"
+  },
+  {
+   "clause": "14.9.27.4",
+   "follows": "GR17",
+   "digest": "6245949e9e33",
+   "order": 0,
+   "page": 710,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "OPEN OUTPUT file-name-1. CLOSE file-name-1."
+  },
+  {
+   "clause": "14.9.27.4",
+   "follows": "GR17",
+   "digest": "74b40040b40c",
+   "order": 0,
+   "page": 710,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "These statements are followed by execution of the OPEN statement specified in th"
+  },
+  {
+   "clause": "14.9.28.4",
+   "follows": "GR13",
+   "digest": "7aa0d0aa46ce",
+   "order": 0,
+   "page": 719,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "During the execution of the specified set of statements associated with the PERF"
+  },
+  {
+   "clause": "14.9.30.4",
+   "follows": "GR15",
+   "digest": "3e90dc2666f9",
+   "order": 0,
+   "page": 726,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the number of bytes in the record that is read is greater than the maximum si"
+  },
+  {
+   "clause": "14.9.30.4",
+   "follows": "GR21",
+   "digest": "37db564e44c5",
+   "order": 0,
+   "page": 727,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The setting of the file position indicator at the start of the execution of the "
+  },
+  {
+   "clause": "14.9.30.4",
+   "follows": "GR21",
+   "digest": "9e391b27a664",
+   "order": 0,
+   "page": 727,
+   "level": 1,
+   "x_offset_pt": 17.6,
+   "text": "When the file is an indexed file: a) Comparisons for records relate to the value"
+  },
+  {
+   "clause": "14.9.30.4",
+   "follows": "GR21",
+   "digest": "76117811317a",
+   "order": 0,
+   "page": 728,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "When the file is a relative file: a) Comparisons for records in relative files r"
+  },
+  {
+   "clause": "14.9.30.4",
+   "follows": "GR21",
+   "digest": "acb14e396492",
+   "order": 0,
+   "page": 729,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "When the file is a sequential file: a) Comparisons for records in sequential fil"
+  },
+  {
+   "clause": "14.9.30.4",
+   "follows": "GR22",
+   "digest": "84f8778a8b53",
+   "order": 0,
+   "page": 730,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the file is not open for file sharing, the ADVANCING ON LOCK phrase is ignore"
+  },
+  {
+   "clause": "14.9.30.4",
+   "follows": "GR24",
+   "digest": "2426a81af6d8",
+   "order": 0,
+   "page": 730,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "When the at end condition exists, execution of the READ statement is unsuccessfu"
+  },
+  {
+   "clause": "14.9.35.4",
+   "follows": "GR24",
+   "digest": "c44b183d1061",
+   "order": 0,
+   "page": 746,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If the SUPPRESS WHEN phrase is specified in the ALTERNATE RECORD KEY clause and "
+  },
+  {
+   "clause": "14.9.35.4",
+   "follows": "GR24",
+   "digest": "a0ae14763ffb",
+   "order": 0,
+   "page": 746,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If alternate record key suppression is specified for this alternate record key a"
+  },
+  {
+   "clause": "14.9.35.4",
+   "follows": "GR24",
+   "digest": "f0d9a7a15c8b",
+   "order": 0,
+   "page": 746,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "The comparison used for determining changes to the key is based on the collating"
+  },
+  {
+   "clause": "14.9.35.4",
+   "follows": "GR25",
+   "digest": "35460de259fb",
+   "order": 0,
+   "page": 747,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "When the invalid key condition is recognized, the execution of the REWRITE state"
+  },
+  {
+   "clause": "14.9.37.4",
+   "follows": "GR3",
+   "digest": "3041bebd9c81",
+   "order": 0,
+   "page": 753,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Only the data item and indexes indicated are varied by the search operation. All"
+  },
+  {
+   "clause": "14.9.39.3",
+   "follows": "SR19",
+   "digest": "cacc9588ff63",
+   "order": 0,
+   "page": 766,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If identifier-6 references a restricted data-pointer, either identifier-5 shall "
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "0406c05bff7c",
+   "order": 0,
+   "page": 767,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": 70.1,
+   "text": "—the EC-BOUND-SUBSCRIPT exception condition is set to exist, and",
+   "read_on_page": 767
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "2c8782f824f6",
+   "order": 0,
+   "page": 768,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": 70.0,
+   "text": "—the execution of the SET statement is unsuccessful and",
+   "read_on_page": 768
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "4a2ad55b99fc",
+   "order": 0,
+   "page": 768,
+   "level": 4,
+   "x_offset_pt": 70.0,
+   "text": "—the content of the receiving operand is unchanged. b. Otherwise, if the value o"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "919db28dee54",
+   "order": 0,
+   "page": 768,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": 70.0,
+   "text": "—the EC-RANGE-INDEX exception condition is set to exist, and",
+   "read_on_page": 768
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "6ed0acea298c",
+   "order": 0,
+   "page": 768,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": 70.0,
+   "text": "—the execution of the SET statement is unsuccessful, and",
+   "read_on_page": 768
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "cdaa9f69c99d",
+   "order": 0,
+   "page": 768,
+   "level": 4,
+   "x_offset_pt": 70.0,
+   "text": "—the content of the receiving operand is unchanged. c. Otherwise, the evaluation"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "919db28dee54",
+   "order": 1,
+   "page": 768,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": 70.0,
+   "text": "—the EC-RANGE-INDEX exception condition is set to exist, and",
+   "read_on_page": 768
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "6ed0acea298c",
+   "order": 1,
+   "page": 768,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": 70.0,
+   "text": "—the execution of the SET statement is unsuccessful, and",
+   "read_on_page": 768
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "1a39c2b3db7c",
+   "order": 0,
+   "page": 768,
+   "level": 4,
+   "x_offset_pt": 70.0,
+   "text": "—the content of the receiving operand is unchanged. b. Otherwise, index-name-1 i"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "919db28dee54",
+   "order": 2,
+   "page": 768,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": 70.0,
+   "text": "—the EC-RANGE-INDEX exception condition is set to exist, and",
+   "read_on_page": 768
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "6ed0acea298c",
+   "order": 2,
+   "page": 768,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": 70.0,
+   "text": "—the execution of the SET statement is unsuccessful, and",
+   "read_on_page": 768
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR2",
+   "digest": "ea469243636a",
+   "order": 0,
+   "page": 768,
+   "level": 4,
+   "x_offset_pt": 70.0,
+   "text": "—the content of the receiving operand is unchanged. c. Otherwise, index-name-1 i"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR30",
+   "digest": "42afb181ed54",
+   "order": 0,
+   "page": 772,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the new capacity of the table exceeds the implementor's maximum capacity for "
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR30",
+   "digest": "198b362d728b",
+   "order": 0,
+   "page": 773,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the new capacity of the table is less than the minimum capacity defined in th"
+  },
+  {
+   "clause": "14.9.39.4",
+   "follows": "GR30",
+   "digest": "4c7c23d2e2af",
+   "order": 0,
+   "page": 773,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the new capacity of the table is greater than the previous current capacity, "
+  },
+  {
+   "clause": "14.9.40.4",
+   "follows": "GR12",
+   "digest": "df39b1bd7b0f",
+   "order": 0,
+   "page": 781,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "These implicit functions are performed such that any applicable USE procedures a"
+  },
+  {
+   "clause": "14.9.40.4",
+   "follows": "GR12",
+   "digest": "b37b133cb5d5",
+   "order": 0,
+   "page": 781,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The value of the data item referenced by the DEPENDING ON phrase of a RECORD IS "
+  },
+  {
+   "clause": "14.9.40.4",
+   "follows": "GR15",
+   "digest": "b7072574787b",
+   "order": 0,
+   "page": 782,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "These implicit functions are performed such that any associated USE AFTER EXCEPT"
+  },
+  {
+   "clause": "14.9.40.4",
+   "follows": "GR15",
+   "digest": "523eb6bbae36",
+   "order": 0,
+   "page": 782,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "The value of the data item referenced by the DEPENDING ON phrase of a RECORD IS "
+  },
+  {
+   "clause": "14.9.48.4",
+   "follows": "GR10",
+   "digest": "5353e381d6c3",
+   "order": 0,
+   "page": 801,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Each delimiter is applied to the sending field in the sequence specified in the "
+  },
+  {
+   "clause": "14.9.50.4",
+   "follows": "GR6",
+   "digest": "0563ad0188d3",
+   "order": 0,
+   "page": 813,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "Any number of INVALID clauses may be present in the same data description entry."
+  },
+  {
+   "clause": "14.9.50.4",
+   "follows": "GR6",
+   "digest": "345a4540e5de",
+   "order": 0,
+   "page": 813,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If both a group item and a subordinate data item within that group are subject t"
+  },
+  {
+   "clause": "14.9.50.4",
+   "follows": "GR6",
+   "digest": "268d18271f60",
+   "order": 0,
+   "page": 813,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "If the internal indicator of any of the operand's data items is set to other tha"
+  },
+  {
+   "clause": "14.9.50.4",
+   "follows": "GR6",
+   "digest": "1dc3b3f3c8e2",
+   "order": 0,
+   "page": 813,
+   "level": 2,
+   "x_offset_pt": 35.0,
+   "text": "Any elementary data item whose corresponding internal indicator is set to indica"
+  },
+  {
+   "clause": "14.9.50.4",
+   "follows": "GR6",
+   "digest": "7bbe2bc2d074",
+   "order": 0,
+   "page": 813,
+   "level": 2,
+   "x_offset_pt": 37.6,
+   "text": "The data items whose data description entries contain a VALIDATE-STATUS clause w"
+  },
+  {
+   "clause": "14.9.51.4",
+   "follows": "GR8",
+   "digest": "d8fc95afc418",
+   "order": 0,
+   "page": 819,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "MOVE literal-1 TO implicit-record-1 b) The statement:"
+  },
+  {
+   "clause": "14.9.51.4",
+   "follows": "GR8",
+   "digest": "320a74149907",
+   "order": 0,
+   "page": 819,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "WRITE implicit-record-1 where implicit-record-1 refers to the record area for fi"
+  },
+  {
+   "clause": "14.9.51.4",
+   "follows": "GR41",
+   "digest": "9bcc3bba20cd",
+   "order": 0,
+   "page": 825,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "Any number of records may have the same alternate key value equal to its key sup"
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR14",
+   "digest": "78f4392f9632",
+   "order": 0,
+   "page": 828,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "A variable-length group shall be referenced as an argument to a function only wh"
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR14",
+   "digest": "48f745b23722",
+   "order": 0,
+   "page": 828,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If any function permits a type declaration as an argument, the type declaration "
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR14",
+   "digest": "3171a986a1be",
+   "order": 0,
+   "page": 828,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "The rules for a function may place constraints on the permissible values for arg"
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR14",
+   "digest": "a4fb40657d8e",
+   "order": 0,
+   "page": 828,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When the definition of a function permits an argument to be repeated a variable "
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR14",
+   "digest": "462fd90ada31",
+   "order": 0,
+   "page": 828,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "If the subscript ALL is specified for a dynamic-capacity table, the range of val"
+  },
+  {
+   "clause": "15.3",
+   "follows": "AR14",
+   "digest": "e9784dce8c24",
+   "order": 0,
+   "page": 828,
+   "level": 0,
+   "x_offset_pt": -0.0,
+   "text": "When ALL is specified as a subscript, the effect is as if each table element ass"
+  },
+  {
+   "clause": "15.3.3.6.1",
+   "follows": "GR3",
+   "digest": "167af7143a64",
+   "order": 0,
+   "page": 833,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If the data contains a zero in that character position, the offset-hours and off"
+  },
+  {
+   "clause": "15.3.3.6.1",
+   "follows": "GR3",
+   "digest": "0de087974c6a",
+   "order": 0,
+   "page": 833,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "If the values contained in offset-hours and offset-minutes subfields of data in "
+  },
+  {
+   "clause": "15.3.3.6.1",
+   "follows": "GR3",
+   "digest": "69bfaa515c28",
+   "order": 0,
+   "page": 833,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "The colon character in the offset subformat of an extended offset time format ap"
+  },
+  {
+   "clause": "15.4.1",
+   "follows": "RV2",
+   "digest": "9fd35c6e45f0",
+   "order": 0,
+   "page": 835,
+   "level": 0,
+   "x_offset_pt": 0.0,
+   "text": "When a numeric or integer function does not have an equivalent arithmetic expres"
+  },
+  {
+   "clause": "15.14.4",
+   "follows": "RV7",
+   "digest": "53ed82970ac1",
+   "order": 0,
+   "page": 854,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If argument-1 is not physically located where it is defined, the returned value "
+  },
+  {
+   "clause": "15.19.4",
+   "follows": "RV1",
+   "digest": "8f32ab36d2ba",
+   "order": 0,
+   "page": 861,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "If the translated value does not correspond to a valid set of characters from th"
+  },
+  {
+   "clause": "15.19.4",
+   "follows": "RV5",
+   "digest": "1a963962aee7",
+   "order": 0,
+   "page": 862,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "Result: \"E0\" expressed in national characters"
+  },
+  {
+   "clause": "15.27.3",
+   "follows": "RV1",
+   "digest": "7b2108b2104b",
+   "order": 0,
+   "page": 873,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "(2 + 0.71828182845904523536028747135​26)."
+  },
+  {
+   "clause": "15.27.3",
+   "follows": "RV2",
+   "digest": "35467babf382",
+   "order": 0,
+   "page": 873,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "(14,114,126,198,520,207,781,233,383,725,636,853 / (2 ** 112))."
+  },
+  {
+   "clause": "15.27.3",
+   "follows": "RV3",
+   "digest": "e27ef543492f",
+   "order": 0,
+   "page": 873,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "(2.7182818284590452353602874713​52662)."
+  },
+  {
+   "clause": "15.34.4",
+   "follows": "RV1",
+   "digest": "6aeb767d12ee",
+   "order": 0,
+   "page": 884,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "(FUNCTION E ** (argument-1))"
+  },
+  {
+   "clause": "15.35.4",
+   "follows": "RV1",
+   "digest": "84b4f48c49a4",
+   "order": 0,
+   "page": 885,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "(10 \\*\\* (argument-1))"
+  },
+  {
+   "clause": "15.42.4",
+   "follows": "RV1",
+   "digest": "25bb29443031",
+   "order": 0,
+   "page": 894,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "(argument-1 - FUNCTION INTEGER-PART (argument-1)) where the argument for the INT"
+  },
+  {
+   "clause": "15.49.4",
+   "follows": "RV1",
+   "digest": "a1f9a12c5591",
+   "order": 0,
+   "page": 902,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "(FUNCTION SIGN (argument-1) \\* FUNCTION INTEGER (FUNCTION ABS (argument-1))) whe"
+  },
+  {
+   "clause": "15.51.4",
+   "follows": "RV5",
+   "digest": "7321ba68dc11",
+   "order": 0,
+   "page": 905,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'=' if the arguments compare equ"
+  },
+  {
+   "clause": "15.61.4",
+   "follows": "RV1",
+   "digest": "56dfb6577275",
+   "order": 0,
+   "page": 916,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "(argument-a)"
+  },
+  {
+   "clause": "15.61.4",
+   "follows": "RV2",
+   "digest": "c0071f7c163e",
+   "order": 0,
+   "page": 916,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "((argument-b + argument-c) / 2)"
+  },
+  {
+   "clause": "15.62.4",
+   "follows": "RV1",
+   "digest": "0cce7cf84852",
+   "order": 0,
+   "page": 917,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "((FUNCTION MAX (argument-list) + FUNCTION MIN (argument-list)) / 2) where argume"
+  },
+  {
+   "clause": "15.64.4",
+   "follows": "RV1",
+   "digest": "c0c6204e0b73",
+   "order": 0,
+   "page": 919,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "((argument-1) - ((argument-2) \\* FUNCTION INTEGER ((argument-1) / (argument-2)))"
+  },
+  {
+   "clause": "15.67.3",
+   "follows": "AR1",
+   "digest": "881144d2d1dc",
+   "order": 0,
+   "page": 923,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": null,
+   "text": "or where — digit is a string of one or more of the digits 0 through 9, and — spa",
+   "read_on_page": 923
+  },
+  {
+   "clause": "15.68.3",
+   "follows": "AR4",
+   "digest": "0d9914f897b8",
+   "order": 0,
+   "page": 926,
+   "level": "continues the rule (read on the page)",
+   "x_offset_pt": null,
+   "text": "[ space-string ] [ currency ] [ space-string ] { digit [ , digit ] ... [ . [ dig",
+   "read_on_page": 926
+  },
+  {
+   "clause": "15.68.3",
+   "follows": "AR4",
+   "digest": "b1ef883a79cc",
+   "order": 0,
+   "page": 926,
+   "level": 4,
+   "x_offset_pt": 61.7,
+   "text": "[ space-string ] where — digit is a string of one or more of the digits 0 throug"
+  },
+  {
+   "clause": "15.69.3",
+   "follows": "AR1",
+   "digest": "80c4d2a36ba3",
+   "order": 0,
+   "page": 928,
+   "level": 1,
+   "x_offset_pt": 17.5,
+   "text": "where - digit is a string of one or more of the digits 0 through 9; - space-stri"
+  },
+  {
+   "clause": "15.73.3",
+   "follows": "RV1",
+   "digest": "6a6ddf1ce5b2",
+   "order": 0,
+   "page": 933,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "(3 + 0.1415926535897932384626433832795)"
+  },
+  {
+   "clause": "15.73.3",
+   "follows": "RV2",
+   "digest": "4f5e34cec483",
+   "order": 0,
+   "page": 933,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "(16,312,081,666,030,376,401,667,486,162,748,272 / (2 \\*\\* 112))."
+  },
+  {
+   "clause": "15.73.3",
+   "follows": "RV3",
+   "digest": "38f17e216236",
+   "order": 0,
+   "page": 933,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "3.141592653589793238462643383279503."
+  },
+  {
+   "clause": "15.76.4",
+   "follows": "RV1",
+   "digest": "7a6bd26184b1",
+   "order": 0,
+   "page": 936,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "(FUNCTION MAX (argument-list) - FUNCTION MIN (argument-list)) where argument-lis"
+  },
+  {
+   "clause": "15.77.4",
+   "follows": "RV1",
+   "digest": "01697b270845",
+   "order": 0,
+   "page": 937,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "((argument-1) - ((argument-2) \\* FUNCTION INTEGER-PART ((argument-1) / (argument"
+  },
+  {
+   "clause": "15.79.4",
+   "follows": "RV1",
+   "digest": "b496be0a27ab",
+   "order": 0,
+   "page": 939,
+   "level": 2,
+   "x_offset_pt": 35.1,
+   "text": "((H \\* 3600) + (M \\* 60) + S) where H is the portion of argument-2 corresponding"
+  },
+  {
+   "clause": "15.85.4",
+   "follows": "RV6",
+   "digest": "cf5c71ca5a39",
+   "order": 0,
+   "page": 947,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "\"=\" if the arguments compare equal, \"<\" if argument-1 is less than argument-2, \""
+  },
+  {
+   "clause": "15.86.4",
+   "follows": "RV1",
+   "digest": "44c4a40c0c12",
+   "order": 0,
+   "page": 948,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "(FUNCTION SQRT (FUNCTION VARIANCE (argument-list))) where argument-list is the a"
+  },
+  {
+   "clause": "15.93.4",
+   "follows": "RV1",
+   "digest": "5f67c53a5e55",
+   "order": 0,
+   "page": 956,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "(0) b) Otherwise, if one or more characters are in error, the position of the fi"
+  },
+  {
+   "clause": "15.93.4",
+   "follows": "RV1",
+   "digest": "4917147cd726",
+   "order": 0,
+   "page": 956,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "(FUNCTION LENGTH (argument-1) + 1). NOTE These errors include, but are not limit"
+  },
+  {
+   "clause": "15.95.4",
+   "follows": "RV1",
+   "digest": "4917147cd726",
+   "order": 0,
+   "page": 961,
+   "level": 3,
+   "x_offset_pt": 52.6,
+   "text": "(FUNCTION LENGTH (argument-1) + 1)**.** NOTE These errors include, but are not l"
+  },
+  {
+   "clause": "15.99.3",
+   "follows": "RV1",
+   "digest": "2d2787d8fad4",
+   "order": 0,
+   "page": 968,
+   "level": 1,
+   "x_offset_pt": 16.4,
+   "text": "20-21 Two numeric digits are returned in the range 00 through 59 indicating the "
+  },
+  {
+   "clause": "15.100.4",
+   "follows": "RV2",
+   "digest": "ec4b27bf1c64",
+   "order": 0,
+   "page": 970,
+   "level": 3,
+   "x_offset_pt": 52.5,
+   "text": "(argument-1 + 100 \\* (FUNCTION INTEGER (maximum-year/100) - 1)) NOTE 1 In the ye"
+  }
+ ]
+}

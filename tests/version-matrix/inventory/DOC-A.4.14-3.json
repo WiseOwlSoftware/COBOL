@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.14-3",
+ "rule-digest": "1c996ed93cdc",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.14; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter",
+ "test-ref": "conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination",
+ "editions": "2014,2023",
+ "notes": "DESTINATION: the receiver lines change if input distribution is lost. docs/CONFORMANCE.md A.4.14 claims every element of the module (§2023:4.2.7).",
+ "enumerates": "none"
+}

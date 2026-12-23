@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.1-p1",
+ "rule-digest": "f8d1c5969933",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#BindComparison; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/FMT-8_7_5_1; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.2.1. True and false relation outcomes."
+}

@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.6.9.2-2",
- "rule-digest": "c0e43a820dd0",
+ "rule-digest": "da271a8eebca",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#FromCurrentImage; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#ElementMovesOf; src/WiseOwl.Cobol.Compiler/Binding/Passes/StorageFormPass.cs#Classify; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitElementMoves",
  "test-ref": "conformance:cases/8.5.1.9.6-Exceeding-capacity/pb1144_dyn_move_recreate; conformance:cases/14.6.9.2-Moving-a-table/pb1144_dyn_move_elements; conformance:cases/14.6.9.2-Moving-a-table/pb1144-dyn-element-move-illegal; conformance:cases/14.6.9.2-Moving-a-table/pb393_move_varlen_table; conformance:cases/14.6.9.2-Moving-a-table/pb1939_dyn_numeric_element_spaces; conformance:cases/14.6.9-Operations-on-dynamic-capacity-tables/GR-14_6_9_2-2",

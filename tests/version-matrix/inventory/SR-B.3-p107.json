@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-B.3-p107",
+ "rule-digest": "cf308210f881",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#B3Anywhere; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#PositionOf; src/WiseOwl.Cobol.Frontend/Parsing/WordCharacterScreen.cs#RunOnTree",
+ "test-ref": "conformance:cases/B.3-Characters-permitted-in-user-defined-words/b3_item_1_characters; unit:AnnexBCDriftTests.AnnexBList_EqualsTheSpec",
+ "editions": "2023",
+ "notes": "§2023:B.3 item 1 permits the characters anywhere in a word: the program writes them as the first and as the last character of its data-names; its output line \"Old_Persian\" is missing or the program is refused if one is not accepted there. A row of more than 400 characters is written with the ends and middle of each range; AnnexBList_EqualsTheSpec compares every code point of the item with the table.",
+ "restricts": "no",
+ "identified-as": "other"
+}

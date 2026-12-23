@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.5-p1",
+ "rule-digest": "3869ab376ed9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating",
+ "test-ref": "conformance:cases/14.9.24-MERGE/pb678_sort_national_key_collating; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_literal_key_sequence",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.1.5: alphanumeric and national sequences are separate. Arms: comparison (2002-GR-8_1_4-p1-2: N\"A\" > N\"B\" while the alphanumeric pair stays native), sort and merge (pb678), indexed keys (pb7695). A composite sequence is permission. Add 2023 to 2002-GR-8_1_4-p1-2. retired-witness: conformance:cases/12.3.6-OBJECT-COMPUTER/alphabet_national (its header names a rule whose band ends before 2023, so it does not run at 2023)"
+}

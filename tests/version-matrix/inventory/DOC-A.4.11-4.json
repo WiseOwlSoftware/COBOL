@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.11-4",
+ "rule-digest": "5a9c5242a94f",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
+ "test-ref": "conformance:cases/13.14-Report-description/GR-13_14_4-1; conformance:cases/13.18.39-PAGE/GR-13_18_39_4-3",
+ "editions": "2014,2023",
+ "notes": "Claimed; the RD with GLOBAL and PAGE LIMIT: the BEFORE and AFTER lines and the page advance.",
+ "enumerates": "none"
+}

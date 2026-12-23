@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.2.2-T1.2",
+ "rule-digest": "062a40b2a609",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf; src/WiseOwl.Cobol.Listing/Text/PageComposer.cs#PageComposer",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1; unit:Listing2023Tests.ASlantLine_StartsAPage_AndAnAsteriskLineFollowsItsPredecessor",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.2.2 table row 2. Comment line: SR-6_3_4-1 does not print WRONG from its '/' line. Page ejection: the Listing2023Tests case (page break only before the slant line)."
+}

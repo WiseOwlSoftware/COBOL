@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.156",
+ "rule-digest": "3ee83812cad8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStageFive",
+ "test-ref": "conformance:cases/14.6.13.1.6-Exception-names/table13-nonfatal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-VALIDATE-CONTENT NF: table13-nonfatal prints 'VALIDATE EC-VALIDATE-CONTENT' and 'AFTER'."
+}

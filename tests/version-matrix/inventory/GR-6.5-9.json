@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-6.5-9",
- "rule-digest": "8223293338a8",
+ "rule-digest": "954514631442",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/PhysicalLines.cs#Read; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#NormalizeCopybookMapped",
  "test-ref": "conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format; conformance:cases/6.5-Logical-conversion/pb1496_lone_cr_is_a_character; unit:PhysicalLinesTests.SegmentsKeepFileLineNumbers",

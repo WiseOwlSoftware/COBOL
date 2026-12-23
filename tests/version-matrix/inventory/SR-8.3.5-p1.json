@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.3.5-p1",
+ "rule-digest": "6e0225cff4a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#CobolLexer",
+ "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/SR-8_3_3_2_3-2; conformance:cases/8.3.3.2-Alphanumeric-literals/SR-8_3_3_2_3-3; conformance:cases/8.3.5-Separators/SR-8_3_5-p1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.5 p1. Spaces inside literals stay in the value ([ B  ] and [  Z] lines of l1c17); a colon inside a literal is text (g2acp01). Other separator characters inside a literal: draft. add 2023 to l1c17_separator_spaces, g2acp01_chronological_items (run at 2023: passes).",
+ "restricts": "no",
+ "identified-as": "other"
+}

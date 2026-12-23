@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.2.2.3-p1",
+ "rule-digest": "658fe368de09",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#Preprocess",
+ "test-ref": "conformance:cases/7.3.10-COBOL-WORDS/pb4488_cobol_words_directing_statements_precede_the_directive",
+ "editions": "2002,2014,2023",
+ "notes": "Defines source text and library text; the effect is COPY incorporation (§2023:7.2.3.4). Witness pb4488."
+}

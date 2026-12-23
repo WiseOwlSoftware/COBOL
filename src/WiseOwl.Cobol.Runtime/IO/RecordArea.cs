@@ -235,6 +235,10 @@ internal sealed class RecordArea
             ? image + CurrentRecord[image.Length..Math.Min(length, CurrentRecord.Length)]
             : image;
 
+    /// <summary>Is <paramref name="bytes"/> outside the sizes the RECORD clause of a file of variable-length records allows
+    /// (§2023:13.18.43.4 GR14, GR19)? A file of fixed-length records has no range: every record is integer-1 bytes (GR6).</summary>
+    public bool OutsideRange(int bytes) => IsVarying && (bytes < VaryMin || bytes > VaryMax);
+
     /// <summary>The stored image of a record being written: a varying record keeps exactly its declared length
     /// (ISO §2023:13.18.43.4 GR13 — truncate/pad the area image to it); a fixed record fills the record width. Returns
     /// null (→ '44') when a varying length violates the declared bounds (GR14 / §2023:14.9.35.4 GR20).</summary>
@@ -242,7 +246,7 @@ internal sealed class RecordArea
     {
         if (!IsVarying) return Fit(image);
         int len = length >= 0 ? length : image.Length;
-        if (len < VaryMin || len > VaryMax) return null;
+        if (OutsideRange(len)) return null;
         return image.Length == len ? image : image.Length > len ? image[..len] : FitRecord(image, len, National);   // the ONE pad
     }
 

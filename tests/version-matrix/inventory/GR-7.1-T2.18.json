@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.1-T2.18",
+ "rule-digest": "77ba3fe1e356",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#Process",
+ "test-ref": "conformance:cases/7.1-General/GR-7_1-T2_18",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:7.1 table. TURN in a false path has no effect (GR-7_1-T2_18)."
+}

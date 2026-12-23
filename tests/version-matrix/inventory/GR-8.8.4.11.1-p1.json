@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.11.1-p1",
+ "rule-digest": "ba0fc61b6c7d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#condition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence",
+ "test-ref": "conformance:cases/8.8.4.11-Complex-Combined-conditions/logical_xor; conformance:cases/8.8.4.11-Complex-Combined-conditions/w73a_xor_parenthesized_condition; conformance:cases/8.8.4-Conditional-expressions/GR-8_8_4_13-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.11.1. XOR: logical_xor. EXCLUSIVE-OR: w73a X2. AND, OR: GR-8_8_4_13-1."
+}

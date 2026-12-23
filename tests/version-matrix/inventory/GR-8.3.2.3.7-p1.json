@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.3.7-p1",
+ "rule-digest": "ddf7df795ec6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#SpecialNamesBinder.LocaleBind; src/WiseOwl.Cobol.Runtime/Globalization/LocaleIdentification.cs#LocaleIdentification.Normalize",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb2500_locale_constant_name; conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare_2023",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.3.7: \"An external-locale-name identifies a locale that specifies a set of cultural elements\". Different external-locale-names give different date layouts (2026/08/19 against 19/08/2026). retired-witness: conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare (its header names a rule whose band ends before 2023, so it does not run at 2023; the 2023 twin does)"
+}

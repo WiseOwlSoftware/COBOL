@@ -500,4 +500,71 @@ public sealed class IntrinsicArgumentClassDriftTests
             + "has gone blind; fix the walk, do not lower the floor.");
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
+
+    /// <summary>
+    /// The refusal of an argument's class names exactly what the position accepts, at each edition the function exists in: every class or
+    /// category in the list is admitted, the numeric-edited category is admitted by a list of classes (§2023:8.5.2.1 Table 2 puts it in
+    /// class alphanumeric or national) and refused by a list of categories, and COBOL-85, whose data has three classes
+    /// (§1985:IV.4.3.3 p1), is offered no class national.
+    /// </summary>
+    [Fact]
+    public void TheClassScreensMessage_NamesOnlyWhatThePositionAccepts()
+    {
+        var witnesses = ClassWitnesses().ToList();
+        var problems = new List<string>();
+        int classLists = 0, categoryLists = 0;
+        foreach (int year in new[] { 85, 2002, 2014, 2023 })
+        {
+            var edition = EditionInfo.Of(year);
+            foreach (var (key, schema) in IntrinsicArgumentRules.Verified)
+            {
+                string fn = key.Word;
+                if (!IntrinsicCatalog.TryGet(fn, out var sig) || sig.IntroducedIn > year) continue;
+                for (int i = 0; i < schema.Positions.Length + 1; i++)
+                {
+                    if (RuleAt(schema, i) is not { } rule || IntrinsicArgumentRules.IsName(rule.Class)) continue;
+                    string? Refusal(BoundOperand op) =>
+                        rule.Predicates.Where(p => p.Kind == ArgPredicateKind.CharacterCategory && p.AppliesAt(year))
+                            .Select(p => IntrinsicArgumentRules.PredicateViolation(p, op, null, edition, fn)).FirstOrDefault(w => w is not null)
+                        ?? IntrinsicArgumentRules.Violation(rule, op, edition, ArithmeticMode.Native, fn);
+                    foreach (string why in witnesses.Select(w => Refusal(w.Item2)).OfType<string>().Distinct())
+                    {
+                        var m = Regex.Match(why, "(?:requires (class)|shall be of (category)) ([a-z, ()-]+)$");
+                        if (!m.Success) continue;
+                        bool category = m.Groups[2].Success;
+                        if (category) categoryLists++; else classLists++;
+                        string where = $"{year} FUNCTION {fn} argument-{i + 1}: \"{why}\"";
+                        string[] named = m.Groups[3].Value.Split([", ", " or "], StringSplitOptions.RemoveEmptyEntries);
+                        if (year == 85 && named.Contains("national")) problems.Add($"{where} offers a class COBOL-85 does not have");
+                        foreach (string name in named)
+                        {
+                            if (!witnesses.Any(w => IntrinsicArgumentRules.Name(w.Item1) == name))
+                                problems.Add($"{where} names '{name}', of which there is no witness");
+                            foreach (var (cls, op) in witnesses.Where(w => IntrinsicArgumentRules.Name(w.Item1) == name))
+                                if (Refusal(op) is { } refused) problems.Add($"{where} names '{name}' and refuses {cls}: {refused}");
+                            foreach (var (cls, op) in witnesses.Where(w => IntrinsicArgumentRules.Name(w.Item1) != name
+                                         && IntrinsicArgumentRules.Name(IntrinsicArgumentRules.TableTwoClass(w.Item1)) == name))
+                                if (Refusal(op) is null == category)
+                                    problems.Add($"{where} {(category ? "names categories and admits" : "names classes and refuses")} {cls}");
+                        }
+                    }
+                }
+            }
+        }
+        Assert.True(classLists >= 40 && categoryLists >= 10,
+            $"{classLists} list(s) of classes and {categoryLists} of categories read — the message's wording changed and this test reads nothing");
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems.Distinct().Order()));
+    }
+
+    /// <summary>A message names an operand by the number its function's general format gives it: STANDARD-COMPARE is "( argument-1
+    /// argument-2 [ ordering-name-1 ] [ argument-4 ] )" (§2023:15.85.2), so its third operand is argument-4, and it is the only format
+    /// with a name before a numbered argument. In every other schema an operand's number is its place.</summary>
+    [Fact]
+    public void AnOperandsNumber_IsTheGeneralFormats()
+    {
+        Assert.Equal([1, 2, 4], Enumerable.Range(0, 3).Select(IntrinsicArgumentRules.Verified[new("STANDARD-COMPARE")].NumberOf));
+        foreach (var (key, schema) in IntrinsicArgumentRules.Verified.Where(kv => kv.Key.Word != "STANDARD-COMPARE"))
+            for (int i = 0; i < schema.OperandCount + (schema.Tail is null ? 0 : 3); i++)
+                Assert.True(schema.NumberOf(i) == i + 1, $"FUNCTION {key.Word}: operand {i + 1} is called argument-{schema.NumberOf(i)}");
+    }
 }

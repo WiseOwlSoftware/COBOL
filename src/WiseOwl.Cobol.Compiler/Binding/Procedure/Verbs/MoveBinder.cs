@@ -601,7 +601,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         {
             if (BitLayout.IsBitItem(sender.Item))
                 host.Params.ScreenBitAlignment(sender, DiagnosticCatalog.FilePhraseBitAlignment, rules.Statement,
-                    BitAlignmentStatement.FilePhrase);
+                    rules.AreaVerb is RecordAreaVerb.Rewrite ? BitAlignmentStatement.RewriteFile : BitAlignmentStatement.WriteFile);
             // A reference-modified operand is "a unique data item" of a run-time length (§2023:8.4.3.3.4 GR6), so it denotes no item and is held once.
             if (sender.DenotedItem is not null) return sender;
         }

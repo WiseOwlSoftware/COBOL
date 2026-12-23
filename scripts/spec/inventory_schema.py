@@ -1284,11 +1284,18 @@ class Schema:
         determination cannot be filed under the wrong item the way kb/Work A11 recorded: the §2023:15.3.3.2
         fractional-seconds determination sat under item 87, whose obligation is FORMATTED-CURRENT-DATE's
         accuracy, because the number was inherited and never re-derived.
+
+        A list whose statement is one row for several items (section 5: one row for each optional module of Annex A.4)
+        names that row by the kind's `shared-anchors`, still a function of the rule-id.
         """
         kind = self.kinds.get(row.get("kind") or "")
         if not kind or not kind.get("anchor-template"):
             return None
-        return kind["anchor-template"].replace("{rule-id}", row.get("rule-id", ""))
+        rid = row.get("rule-id", "")
+        for shared in kind.get("shared-anchors", []):
+            if re.fullmatch(shared["pattern"], rid):
+                return re.sub(shared["pattern"], shared["anchor"], rid)
+        return kind["anchor-template"].replace("{rule-id}", rid)
 
     def anchor_obliged(self, row: dict[str, Any], register: set[str] | None = None) -> bool:
         """Must this row CARRY the anchor `anchor_for` computes — i.e. is there a determination to point at?

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-10.4-p5",
+ "rule-digest": "aed21df75286",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.CollectUnits",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade",
+ "editions": "2002,2014,2023",
+ "notes": "Says how contained code is regarded; what a program sees of it is required by §2023:14.9.5.4 GR4 (cancelling a program cancels those it contains) and by the scope-of-names rules of 8.4.6. Witness: cases/11.10-PROGRAM-ID/pb154_cancel_cascade (matches at 2023)."
+}

@@ -168,17 +168,32 @@ public class TextStageTrace
 
     /// <summary>A COPY statement begins its inclusion (<c>CopyProcessor.ExpandCopiesOneLevel</c>, once
     /// <c>ResolveOneCopy</c> has decided it); the inclusion now open is the parent of any COPY met in its library text until
-    /// <see cref="EndInclusion"/>. <paramref name="suppress"/>: the statement writes SUPPRESS; <paramref name="replacedLines"/>:
-    /// the physical lines of the library text where its REPLACING phrase matched (the replacing action ran before the
-    /// inclusion began, in <c>CopyProcessor.ResolveOneCopy</c>).</summary>
+    /// <see cref="EndInclusion"/>. <paramref name="suppress"/>: the statement writes SUPPRESS.</summary>
     internal virtual void BeginInclusion(int depth, SourceOrigin copyFirst, SourceOrigin copyLast, string textName,
-        string? libraryName, string? file, TextInclusionOutcome outcome, bool suppress, IReadOnlyList<SourceOrigin> replacedLines)
+        string? libraryName, string? file, TextInclusionOutcome outcome, bool suppress)
     {
         var open = new Open(_inclusions.Count + 1, Current, depth, copyFirst, copyLast,
             textName, libraryName, file, outcome, suppress);
         _inclusions.Add(open);
         _open.Push(open);
-        foreach (var origin in replacedLines) _replaced.Add(new TextReplacedLine(open.Id, origin, 0));
+    }
+
+    /// <summary>The REPLACING phrase of the inclusion now open matched on physical <paramref name="origin"/> of its library text
+    /// (<c>ConditionalCompilationProcessor.Run.RenderCopybook</c>).</summary>
+    internal virtual void ReplacedByCopy(SourceOrigin origin) => _replaced.Add(new TextReplacedLine(_open.Peek().Id, origin, 0));
+
+    /// <summary>The REPLACING phrase of the inclusion now open made its library text anew, and <paramref name="replacedLine"/>
+    /// says where a line of the driver's output frame landed: every inclusion placed INSIDE that library text moves with
+    /// its text. (§2023:7.2.3.4 GR10 forbids such an inclusion, but the listing of a refused program places it too.)</summary>
+    internal virtual void MoveNestedInclusions(Func<int, int> replacedLine)
+    {
+        foreach (var nested in _inclusions.Skip(_open.Peek().Id))
+        {
+            if (nested.OutputFirst < 0 || nested.OutputCount == 0) continue;
+            int last = replacedLine(nested.OutputFirst + nested.OutputCount - 1);
+            nested.OutputFirst = replacedLine(nested.OutputFirst);
+            nested.OutputCount = last - nested.OutputFirst + 1;
+        }
     }
 
     /// <summary>The library text of the inclusion now open was rendered at 0-based line <paramref name="outputFirst"/> of the
@@ -245,8 +260,9 @@ public class TextStageTrace
     {
         public override bool Records => false;
         internal override void BeginInclusion(int depth, SourceOrigin copyFirst, SourceOrigin copyLast, string textName,
-            string? libraryName, string? file, TextInclusionOutcome outcome, bool suppress, IReadOnlyList<SourceOrigin> replacedLines)
-            => throw NotRecording();
+            string? libraryName, string? file, TextInclusionOutcome outcome, bool suppress) => throw NotRecording();
+        internal override void ReplacedByCopy(SourceOrigin origin) => throw NotRecording();
+        internal override void MoveNestedInclusions(Func<int, int> replacedLine) => throw NotRecording();
         internal override void PlaceInclusion(int outputFirst, int lineCount) => throw NotRecording();
         internal override void EndInclusion() => throw NotRecording();
         internal override void ListingDirective(SourceOrigin at, bool on) => throw NotRecording();

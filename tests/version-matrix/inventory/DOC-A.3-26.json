@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.3-26",
+ "rule-digest": "00f469484d7a",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-26; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#FileControlBinder",
+ "test-ref": "conformance-test:DocumentedNonSupportWitnessTests.RecordDelimiterStandard1_NamedNonSupportWarning_PinnedToSpec",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 26. Not claimed (STANDARD-1 only), stated by entry 26; accepted inert with warning COBOL1778, pinned at 2023 by the unit test.",
+ "enumerates": "none"
+}

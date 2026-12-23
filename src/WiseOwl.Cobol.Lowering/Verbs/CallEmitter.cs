@@ -481,7 +481,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// <see cref="NumericLandingPic"/>. A non-numeric ELEMENTARY formal (<see cref="IsMovedFormal"/>) states its RECORD
     /// BUILDER instead (<c>MoveLanding</c>) — GR9's "otherwise, a MOVE statement", the receiving half
     /// rendered by the MOVE emitter (<see cref="MovedRecordBuilder.MovedRecord"/>) over the sending half the activating element states.
-    /// <para>A formal that states nothing has no registration (null), and the registrar states the unstated <see cref="UnstatedFormal"/> in its place, so the
+    /// <para>A formal that states nothing has no registration (null), and the registrar states the unstated <see cref="UnstatedItem"/> in its place, so the
     /// array stays positional.</para></summary>
     internal EmitExpr? RegisterFormal(EmitBuilder b, Place p, bool describe, ActivationDescription? description)
     {
@@ -512,8 +512,9 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         return b.New(RuntimeRefs.MoveLanding.New, builder);
     }
 
-    /// <summary>The unstated registered formal, <c>new BoundaryItem(null)</c>: neither compared nor landed, present only so the registered array stays positional.</summary>
-    internal static EmitExpr UnstatedFormal(EmitBuilder b)
+    /// <summary>The registered item that states nothing, <c>new BoundaryItem(null)</c>: neither compared nor landed, present so the registered formals stay
+    /// positional and a header's RETURNING item is registered whatever it states (§2023:14.8.3.1).</summary>
+    internal static EmitExpr UnstatedItem(EmitBuilder b)
     {
         using var family = b.Family(EmitFamily.ParametersAndLinkage);
         return BoundaryItemNew(b, null, CobolArg.Unstated, null, null);

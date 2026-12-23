@@ -94,7 +94,7 @@ public sealed class TextManipulationStageOrderTests : WiseOwlCobolTestBase
         ("COPY NOSUCH REPLACING ==\"A\"C== BY ==B==.", "COBOL2633"), // a literal of pseudo-text
         (">>IF 1 = 1\n    DISPLAY\"AB\".\n>>END-IF", "COBOL2633"),  // a nested false path
         (">>IF \"A\"= \"A\"\n>>END-IF", "COBOL2633"),    // a compiler directive's operand
-        (">>DEFINE 1-2 AS 1", "COBOL2693"),              // a compilation-variable-name with no letter
+        (">>DEFINE 1-2 AS 1", "COBOL2651"),              // a compilation-variable-name with no letter
         (">>IF 1-2 IS DEFINED\n>>END-IF", "COBOL2693"),
         ("01 C CONSTANT FROM 1-2.", "COBOL0001"),
         ("COPY .", "COBOL2449"),                          // a COPY statement naming no library text

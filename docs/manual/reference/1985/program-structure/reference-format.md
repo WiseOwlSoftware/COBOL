@@ -170,7 +170,7 @@ FIRSTSECOND
 <!-- generated:diagnostics -->
 - [COBOL2616](../../../../reference/diagnostics/cobol2616/) (error): The indicator area (column 7) of a fixed-form line holds a character that is not a fixed indicator.
 - [COBOL2684](../../../../reference/diagnostics/cobol2684/) (error): The first nonblank character of a continuation line of a literal is not the quotation symbol used in the literal's…
-- [COBOL2688](../../../../reference/diagnostics/cobol2688/) (error): A continuation line completes a multiple-character separator or operator (== or ::) begun at the end of the line it…
+- [COBOL2688](../../../../reference/diagnostics/cobol2688/) (error): A continuation line completes a multiple-character separator or operator (==, ::, or an opening delimiter of a literal…
 - [COBOL3473](../../../../reference/diagnostics/cobol3473/) (error): A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal.
 - [COBOL3734](../../../../reference/diagnostics/cobol3734/) (error): COBOL-85 fixed-form reference format places a division, section or paragraph header, a level indicator, level-number 01…
 - [COBOL3735](../../../../reference/diagnostics/cobol3735/) (error): COBOL-85 fixed-form reference format reserves area A (character positions 8-11) for division, section and paragraph…
@@ -182,8 +182,12 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-55 conformance-suite test(s) name a rule of this entry in their header:
+59 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_hyphen_between_character_strings`
+- `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_numeric_literal_broken`
+- `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_picture_string_broken`
+- `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_special_character_word_broken`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_3-p1`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_5-p1`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-continuation-literal-area-a-85`

@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.3.2.2.13-p1",
+ "rule-digest": "47d9b65bb071",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#LevelNumberPass; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.EntryOrder.cs#DataBinder.EntryLevel",
+ "test-ref": "conformance:cases/13.18.33-Level-number/pb1246-level-number-three-digits; conformance:cases/13.18.33-Level-number/GR-13_18_33_4-1; conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal_2023",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.2.13. A level-number is one or two digits (GR-13_18_33_4-1; three digits refused, pb1246); hierarchy and 77 (pb1246 legal). retired-witness: conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal (its header names a rule whose band ends before 2023, so it does not run at 2023; the 2023 twin does)",
+ "restricts": "no",
+ "identified-as": "other"
+}

@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.7.5-8",
- "rule-digest": "7fd11ab67954",
+ "rule-digest": "674c820e37b4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#CobolSizeError; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#ProhibitedInexact; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Divide",
  "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb74_sdidi_intermediate_prohibited_ec; conformance:cases/14.7.4-ROUNDED/pb1196_float_resultant_rounded_mode; unit:EcSizeGuardDriftTests.CobolSizeError_IsACobolFatalException_WithItsLevel3Name",

@@ -28,3 +28,7 @@
   sending operand is zero, no data is moved and the new length of the dynamic-length elementary item is set to zero"*). **Rejected
   reading:** the maximum as the size to fill, which reads the device to its end for an item without a LIMIT phrase. The transfer is
   `AcceptSource.DeviceTransfer`; witnessed by `conformance:cases/14.9.1-ACCEPT/pb8091_accept_dynamic_length`.
+  **SET of a condition-name fills no maximum either.** §2023:14.9.39.4 GR6 and GR7 and §2014:14.9.35.3 GR6 and GR7 say *"If the length of the
+  conditional variable is zero, the SET statement leaves it unchanged"*. A dynamic-length conditional variable whose current length is zero
+  has room for the VALUE literal, which becomes its content and gives it its length (§2014:8.5.1.7.3, §2023:8.5.1.10.4); that sentence is for
+  zero-length items of the other kinds.

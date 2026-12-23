@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.157",
+ "rule-digest": "142000bae5ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStageFive",
+ "test-ref": "conformance:cases/14.9.49-USE/pb7243-validate-first-condition-when",
+ "editions": "2002,2014,2023",
+ "notes": "pb7243 run 1 raises EC-VALIDATE-FORMAT in a WHEN phrase and run 2 in a declarative with no RESUME; the lines \"2 WHEN EC-VALIDATE-CONTENT\", \"USE FORMAT\" and \"3 WHEN CONTENT, WHEN RELATION\" print, which a fatal condition would prevent (§2023:14.6.13.1.3, §2023:14.6.13.1.4)."
+}

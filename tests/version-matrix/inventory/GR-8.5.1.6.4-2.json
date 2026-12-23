@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.5.1.6.4-2",
- "rule-digest": "8863bf755814",
+ "rule-digest": "140069ec3441",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits",
  "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_sync_occurs_and_no_auto_align",

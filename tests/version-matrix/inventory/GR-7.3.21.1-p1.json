@@ -1,0 +1,10 @@
+{
+ "rule-id": "GR-7.3.21.1-p1",
+ "rule-digest": "430e756a6c90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/PropagateDirectiveProcessor.cs#Process",
+ "test-ref": "conformance:cases/7.3.21-PROPAGATE/GR-7_3_21_4-2",
+ "editions": "2002,2014,2023",
+ "notes": "The directive propagates an unhandled exception to the activator: the case (accept from 2023) changes output if propagation is lost.",
+ "facility": "construct:propagate-directive-2002"
+}

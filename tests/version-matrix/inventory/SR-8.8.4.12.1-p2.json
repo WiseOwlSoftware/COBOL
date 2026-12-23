@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.8.4.12.1-p2",
+ "rule-digest": "dd3e67cead13",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#abbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbrevCarry.cs#AbbrevCarry",
+ "test-ref": "conformance:cases/7.3.8-Constant-conditional-expression/pb1390_abbreviated_tail_xor",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.12.1 p2. Line X6 40 0 of pb1390_abbreviated_tail_xor: A > B XOR < C AND D omits the subject (< C) and then subject and operator (D) in one sequence.",
+ "restricts": "no",
+ "identified-as": "other"
+}

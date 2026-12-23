@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.9.2-p3",
+ "rule-digest": "c08a5ddfcca6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.RefReceiving",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/dyn_initialized",
+ "editions": "2014,2023",
+ "notes": "§2023:8.5.1.9.2: a receiver within capacity stores without reinitialising or moving occurrences (R lines). Add 2023 to dyn_initialized."
+}

@@ -25,6 +25,10 @@ internal sealed class ProcedureNames(ElementEntries entries)
         public ProcedureDefinitions<SectionInfo> Sections { get; } = new();
     }
 
+    /// <summary>The headers the program's (or function's) procedure division writes, read before its data division binds: the name
+    /// set's row (<see cref="NameSet"/>). A method's are its <see cref="MethodTier.ProcedureHeaders"/>.</summary>
+    internal WrittenProcedureNames Headers { get; } = new();
+
     /// <summary>The procedure-names of the program (or function) outside every method.</summary>
     private readonly ProcedureScope _procedures = new();
 

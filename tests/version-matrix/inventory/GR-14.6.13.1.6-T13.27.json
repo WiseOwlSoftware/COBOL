@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.27",
+ "rule-digest": "8d23b9f69439",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:wiseowl/cases/12.4.5-File-control/w68r_pb1079_external_entry_identity; conformance:cases/14.6.13.1.6-Exception-names/GR-14_6_13_1_6-T13_27",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: file control mismatch raised. The category Fatal: the run unit ends after the declarative (no AFTER line)."
+}
